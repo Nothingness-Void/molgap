@@ -104,6 +104,11 @@ ADDONS = MappingProxyType({
         ("3",), execution_modes=(("3", "composed"),),
         apply_hook="molgap.k1_pair_token_slot:apply_addon",
         extra_source_files=("src/molgap/k1_pair_token.py",)),
+    ("k1_post_graph_rms", "1"): AddonContract(
+        "neural_atom_k1", "k1-local-normalization", "molgap.k1_graph_rms",
+        family_versions=("3",), execution_modes=(("3", "composed"),),
+        apply_hook="molgap.k1_graph_rms:apply_addon",
+    ),
     ("k1_joint_aggregation", "1"): AddonContract(
         "neural_atom_k1", "k1-local-aggregation", "molgap.k1_joint_aggregation",
         (AddonConfigField("layer", value=6), AddonConfigField("latent_channels", value=64),
