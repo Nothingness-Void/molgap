@@ -48,7 +48,7 @@
     "account": "nothingnessvoid",
     "arms": [
       "pair_update_norm",
-      "tokengt_bond_token"
+      "tokengt_bond"
     ],
     "seeds": [
       42
@@ -112,7 +112,7 @@
       "arm_id": "pair_update_norm"
     },
     {
-      "arm_id": "tokengt_bond_token",
+      "arm_id": "tokengt_bond",
       "model": {
         "family": "gptrans_t",
         "version": "2",
