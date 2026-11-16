@@ -96,7 +96,7 @@
     "kaggle": {
       "account": "kaseichou",
       "kernel": "kaseichou/molgap-k1-graph-rms-muon-500k-20261117-s42",
-      "title": "MolGap K1 GraphRMS Muon 500K 20261117 S42",
+      "title": "MolGap K1 Graph RMS Muon 500K 20261117 S42",
       "datasets": [
         "kaseichou/k1-graph-rms-muon-500k-20261117-src",
         "kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1"
