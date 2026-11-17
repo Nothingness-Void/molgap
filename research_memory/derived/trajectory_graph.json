@@ -71,6 +71,16 @@
       "type": "action_produced_evidence"
     },
     {
+      "source": "T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-pair_update_norm:A001",
+      "target": "experiments/pcqm_gptrans_tokengt_bond_100k_20261117/generated/7567668c088540630d4dc075860e12f54ed65bbab9ad62217540330ce0bf0d22/pair_update_norm/recipe.json",
+      "type": "action_produced_evidence"
+    },
+    {
+      "source": "T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-tokengt_bond:A001",
+      "target": "experiments/pcqm_gptrans_tokengt_bond_100k_20261117/generated/7567668c088540630d4dc075860e12f54ed65bbab9ad62217540330ce0bf0d22/tokengt_bond/recipe.json",
+      "type": "action_produced_evidence"
+    },
+    {
       "source": "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm:A001",
       "target": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/generated/4e35e68a5e3b13c78258bc4fa55a95a9e8586d84131d3e639118dcb3f7c277ed/joint_norm/recipe.json",
       "type": "action_produced_evidence"
@@ -1772,6 +1782,16 @@
     },
     {
       "source": "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm",
+      "target": "T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-pair_update_norm",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm",
+      "target": "T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-tokengt_bond",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm",
       "target": "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm",
       "type": "prior_evidence"
     },
@@ -1808,6 +1828,16 @@
     {
       "source": "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm",
       "target": "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "target": "T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-pair_update_norm",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "target": "T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-tokengt_bond",
       "type": "prior_evidence"
     },
     {
@@ -3999,6 +4029,14 @@
       "type": "evidence"
     },
     {
+      "id": "ev-terminal-T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-pair_update_norm",
+      "type": "evidence"
+    },
+    {
+      "id": "ev-terminal-T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-tokengt_bond",
+      "type": "evidence"
+    },
+    {
       "id": "ev-terminal-T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r3-joint_norm",
       "type": "evidence"
     },
@@ -4692,6 +4730,14 @@
     },
     {
       "id": "T-pcqm-gptrans-pairnorm-wd-500k-s44-20261103-wd_low",
+      "type": "trajectory"
+    },
+    {
+      "id": "T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-pair_update_norm",
+      "type": "trajectory"
+    },
+    {
+      "id": "T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-tokengt_bond",
       "type": "trajectory"
     },
     {
