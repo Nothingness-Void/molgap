@@ -50,8 +50,7 @@ class HLGaussReadout(nn.Module):
         logits = self.bin_head(self.act(self.norm(self.proj(graph_state))))
         if getattr(self, "_return_logits", False):
             return logits
-        with torch.no_grad():
-            return decode_cdf_median(logits).unsqueeze(-1)
+        return decode_cdf_median(logits).unsqueeze(-1)
 
 
 def hl_gauss_objective(model, batch, prepared_forward, recipe):
