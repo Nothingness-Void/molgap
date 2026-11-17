@@ -131,6 +131,16 @@
       "type": "action_produced_evidence"
     },
     {
+      "source": "T-pcqm-k1-graph-rms-muon-500k-20261117-s42-muon_bn:A001",
+      "target": "experiments/pcqm_k1_graph_rms_muon_500k_20261117/generated/ea0a9f55f06abb561c7beb736d7dcd5bb56cb20525b7db75852b304629752411/muon_bn/recipe.json",
+      "type": "action_produced_evidence"
+    },
+    {
+      "source": "T-pcqm-k1-graph-rms-muon-500k-20261117-s42-muon_graph_rms:A001",
+      "target": "experiments/pcqm_k1_graph_rms_muon_500k_20261117/generated/ea0a9f55f06abb561c7beb736d7dcd5bb56cb20525b7db75852b304629752411/muon_graph_rms/recipe.json",
+      "type": "action_produced_evidence"
+    },
+    {
       "source": "T-pcqm-k1-hop-shell-100k-s42-hop_mixed:A001",
       "target": "experiments/pcqm_k1_hop_shell_100k/generated/d1f1d49a8ca8ecf9906cbbcd3122509dc1c72fcec4b67bfdfa2aa1940100a984/hop_mixed/recipe.json",
       "type": "action_produced_evidence"
@@ -2101,6 +2111,16 @@
       "type": "prior_evidence"
     },
     {
+      "source": "ev-terminal-T-pcqm-k1-muon-100k-20261106-s42-muon",
+      "target": "T-pcqm-k1-graph-rms-muon-500k-20261117-s42-muon_bn",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-k1-muon-100k-20261106-s42-muon",
+      "target": "T-pcqm-k1-graph-rms-muon-500k-20261117-s42-muon_graph_rms",
+      "type": "prior_evidence"
+    },
+    {
       "source": "ev-terminal-T-pcqm-k1-rms-position-160ep-100k-s42-20261022-post_node_rms",
       "target": "T-pcqm-k1-message-norm-100k-s42-msgnorm_fixed",
       "type": "prior_evidence"
@@ -2108,6 +2128,16 @@
     {
       "source": "ev-terminal-T-pcqm-k1-rms-position-160ep-100k-s42-20261022-post_node_rms",
       "target": "T-pcqm-k1-message-norm-100k-s42-msgnorm_learned",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-k1-rms-scope-gain-160ep-100k-s42-20261022-post_graph_rms",
+      "target": "T-pcqm-k1-graph-rms-muon-500k-20261117-s42-muon_bn",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-k1-rms-scope-gain-160ep-100k-s42-20261022-post_graph_rms",
+      "target": "T-pcqm-k1-graph-rms-muon-500k-20261117-s42-muon_graph_rms",
       "type": "prior_evidence"
     },
     {
@@ -4023,6 +4053,14 @@
       "type": "evidence"
     },
     {
+      "id": "ev-terminal-T-pcqm-k1-graph-rms-muon-500k-20261117-s42-muon_bn",
+      "type": "evidence"
+    },
+    {
+      "id": "ev-terminal-T-pcqm-k1-graph-rms-muon-500k-20261117-s42-muon_graph_rms",
+      "type": "evidence"
+    },
+    {
       "id": "ev-terminal-T-pcqm-k1-hop-shell-100k-s42-hop_mixed",
       "type": "evidence"
     },
@@ -4740,6 +4778,14 @@
     },
     {
       "id": "T-pcqm-k1-extremal-readout-100k-s42-candidate",
+      "type": "trajectory"
+    },
+    {
+      "id": "T-pcqm-k1-graph-rms-muon-500k-20261117-s42-muon_bn",
+      "type": "trajectory"
+    },
+    {
+      "id": "T-pcqm-k1-graph-rms-muon-500k-20261117-s42-muon_graph_rms",
       "type": "trajectory"
     },
     {
