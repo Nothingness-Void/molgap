@@ -97,6 +97,12 @@ ADDONS = MappingProxyType({
     ("k1_pair_value", "1"): AddonContract(
         "neural_atom_k1", "pair-token-replacement", "molgap.k1_pair_token",
     ),
+    ("k1_line_graph_bond", "1"): AddonContract(
+        "neural_atom_k1", "k1-line-graph-bond", "molgap.k1_line_graph_bond",
+        family_versions=("3",),
+        execution_modes=(("3", "composed"),),
+        apply_hook="molgap.k1_line_graph_bond:apply_addon",
+    ),
     ("k1_pair_token", "1"): AddonContract("neural_atom_k1",
         "slot-pair-token", "molgap.k1_pair_token_slot",
         tuple(AddonConfigField(key, value=value) for key, value in (
