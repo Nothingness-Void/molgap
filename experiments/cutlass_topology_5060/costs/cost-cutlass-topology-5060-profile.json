@@ -1,0 +1,30 @@
+{
+  "schema": "molgap-cost-event-v1",
+  "cost_event_id": "cost-cutlass-topology-5060-profile",
+  "trajectory_id": "TB-cutlass-topology-5060-20261118",
+  "action_id": "A001",
+  "run_id": "cutlass-topology-5060",
+  "attempt_id": "final-profile-pair",
+  "platform": "local",
+  "hardware": "NVIDIA GeForce RTX 5060",
+  "category": "audit",
+  "evidence_ref": "experiments/cutlass_topology_5060/decision.md",
+  "measurement": {
+    "device_hours": {
+      "value": null,
+      "status": "measurement_missing"
+    },
+    "cpu_hours": {
+      "value": null,
+      "status": "measurement_missing"
+    },
+    "queue_hours": {
+      "value": null,
+      "status": "not_applicable"
+    },
+    "wall_hours": {
+      "value": 0.007587933138893277,
+      "status": "measured"
+    }
+  }
+}

@@ -6113,7 +6113,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 689,
+  "explicit_role_event_count": 691,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -11086,6 +11086,22 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "TB-matched-500k-v4-three-arm"
+      }
+    ],
+    "pcqm_fixed_100k_v1:1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:train": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-cutlass-shuffle-5060-train-labels",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-cutlass-shuffle-5060-20261119"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-cutlass-topology-5060-train-labels",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-cutlass-topology-5060-20261118"
       }
     ]
   },
@@ -19250,6 +19266,22 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-matched-500k-v4-three-arm"
+      }
+    ],
+    "pcqm_fixed_100k_v1:1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:train": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-cutlass-shuffle-5060-train-labels",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-cutlass-shuffle-5060-20261119"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-cutlass-topology-5060-train-labels",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-cutlass-topology-5060-20261118"
       }
     ]
   }

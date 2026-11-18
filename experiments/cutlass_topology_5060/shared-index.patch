@@ -1,0 +1,63 @@
+--- a/src/molgap/cutlass_gt.py
++++ b/src/molgap/cutlass_gt.py
+@@ -95,22 +95,20 @@
+         self.swiglu_in = nn.Linear(d_model, 2 * ffn_hidden)
+         self.swiglu_out = nn.Linear(ffn_hidden, d_model)
+ 
+-    def forward(self, x_pad: torch.Tensor, batch_idx: torch.Tensor, local_idx: torch.Tensor, edge_index: torch.Tensor,
+-                e_emb: torch.Tensor, key_mask: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor,
++    def forward(self, x_pad: torch.Tensor, bond_layout, e_emb: torch.Tensor, key_mask: torch.Tensor,
++                node_mask: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor,
+                 v1_res: torch.Tensor | None) -> tuple[torch.Tensor, torch.Tensor]:
+         bsz, n_pad, d_model = x_pad.shape
+         # 1. Sparse O(|E|) directed 1-hop BondLocal covalent message
+-        if edge_index.numel() > 0:
++        if bond_layout is not None:
++            gu, gv, lu, lv, flat_dst = bond_layout
+             xn = self.norm_bond(x_pad)
+-            u, v = edge_index[0], edge_index[1]
+-            gu, gv = batch_idx[u], batch_idx[v]
+-            xu = xn[gu, local_idx[u]]
+-            xv = xn[gv, local_idx[v]]
++            xu = xn[gu, lu]
++            xv = xn[gv, lv]
+             ef = F.silu(self.bond_proj(e_emb))
+             cat_e = torch.cat((xu, xv, ef), dim=-1)
+             msg = self.bond_msg(cat_e) * torch.sigmoid(self.bond_gate(cat_e))
+             upd = x_pad.new_zeros((bsz * n_pad, d_model))
+-            flat_dst = gv * n_pad + local_idx[v]
+             upd.index_add_(0, flat_dst, msg)
+             x_pad = x_pad + upd.view(bsz, n_pad, d_model)
+ 
+@@ -142,7 +140,7 @@
+         # 3. Pre-LN SwiGLU FFN
+         u_g, v_g = self.swiglu_in(self.norm_ffn(x_pad)).chunk(2, dim=-1)
+         x_pad = x_pad + self.swiglu_out(F.silu(u_g) * v_g)
+-        x_pad = x_pad * key_mask.unsqueeze(-1).to(x_pad.dtype)
++        x_pad = x_pad * node_mask
+         return x_pad, v1_out
+ 
+ 
+@@ -179,11 +177,19 @@
+         angles = angles.view(bsz, n_pad, N_HEADS, D_ROPE // 2).transpose(1, 2)
+         cos, sin = torch.cos(angles), torch.sin(angles)
+ 
++        bond_layout = None
++        if batch.edge_index.numel() > 0:
++            u, v = batch.edge_index
++            gu, gv = batch_idx[u], batch_idx[v]
++            lu, lv = local_idx[u], local_idx[v]
++            bond_layout = (gu, gv, lu, lv, gv * n_pad + lv)
++        node_mask = key_mask.unsqueeze(-1).to(x_pad.dtype)
++
+         v1_res = None
+         for blk in self.blocks:
+-            x_pad, v1_res = blk(x_pad, batch_idx, local_idx, batch.edge_index, e_emb, key_mask, cos, sin, v1_res)
+-
+-        x_pad = self.final_norm(x_pad) * key_mask.unsqueeze(-1).to(x_pad.dtype)
++            x_pad, v1_res = blk(x_pad, bond_layout, e_emb, key_mask, node_mask, cos, sin, v1_res)
++
++        x_pad = self.final_norm(x_pad) * node_mask
+         real_mask = key_mask.clone()
+         real_mask[:, 0] = False
+         real_sum = (x_pad * real_mask.unsqueeze(-1).to(x_pad.dtype)).sum(dim=1)

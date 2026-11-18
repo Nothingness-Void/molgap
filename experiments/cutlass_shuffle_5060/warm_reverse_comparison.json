@@ -1,0 +1,226 @@
+{
+  "runtime": {
+    "seed": 42,
+    "precision": "fp32",
+    "tf32_enabled": false,
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "deterministic_algorithms": true,
+    "cublas_workspace_config": ":4096:8",
+    "float32_matmul_precision": "highest"
+  },
+  "data_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "torch": "2.7.1+cu128",
+  "source_commit": "5a22dc684e49b05bb21043e2683b9254e471cc69",
+  "data_cache_warmed": true,
+  "candidate_source_sha256": "99d91d77c549e1c5faa9d383841e22e05652a67da59475d056428562583d8fb7",
+  "benchmark_source_sha256": "32bd15d9ccc2cc43b91afb3465d8985eb770d40af917c9fcef3253978bbe84a8",
+  "variants": {
+    "cutlass_prepared": {
+      "parameters": 5303649,
+      "recipe": {
+        "format": "molgap-family-training-recipe-v1",
+        "family": "gptrans_t",
+        "mode": "cutlass_gt",
+        "seed": 42,
+        "initialization_sha256": "2bf4b2b1db03800f2e0f8bf7946efedc73d7812e3617a4d7b0939f3d9c17def9",
+        "dataset": {
+          "manifest": "pcqm_fixed_100k_v1/manifest.json",
+          "manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+          "development": false
+        },
+        "train_rows": 100000,
+        "development_rows": 0,
+        "optimizer_steps": 1562,
+        "learning_rate": 0.001,
+        "weight_decay": 0.05,
+        "schedule": {
+          "kind": "warmup_cosine_epoch",
+          "total_units": 60,
+          "minimum_lr": 1e-06,
+          "warmup_units": 4,
+          "reference_epochs": 60
+        },
+        "selection": "final-ema",
+        "sampler": "torch-pass-randperm",
+        "checkpoint_every": 512,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.2750902063230531,
+        "ema_decay": 0.999,
+        "batch_size": 128,
+        "gradient_clip": 1.0,
+        "finite_check_every": 50,
+        "drop_last": true,
+        "torch_version": "2.7.1",
+        "execution_policy": {
+          "name": "shared-family-accelerated",
+          "family": "gptrans_t",
+          "cpu_layout": true,
+          "precision": "fp32",
+          "tf32": false,
+          "optimizer": "foreach-adamw",
+          "adamw_betas": [
+            0.9,
+            0.999
+          ],
+          "adamw_epsilon": 1e-08,
+          "ema": "bound-foreach",
+          "torch_version": "2.7.1"
+        }
+      },
+      "passes": [
+        {
+          "optimizer_steps": 781,
+          "presentations": 99968,
+          "cumulative_seconds": 28.875303099979647,
+          "metrics": {
+            "normalized_train_gap_mae": 0.2796341688318533,
+            "development": null,
+            "learning_rates_used": [
+              0.00025
+            ],
+            "scheduler_next_learning_rates": [
+              0.00025
+            ]
+          }
+        },
+        {
+          "optimizer_steps": 1562,
+          "presentations": 199936,
+          "cumulative_seconds": 57.61785329997656,
+          "metrics": {
+            "normalized_train_gap_mae": 0.19966005712327822,
+            "development": null,
+            "learning_rates_used": [
+              0.0005
+            ],
+            "scheduler_next_learning_rates": [
+              0.0005
+            ]
+          }
+        }
+      ],
+      "parity": {
+        "batches": 24,
+        "max_topology_abs": 0.0,
+        "prediction_and_gradients_bitwise": true
+      },
+      "seconds": 57.80865939997602,
+      "presentations": 199936,
+      "ms_per_update": 37.009385019190795,
+      "molecules_per_second": 3458.58219296611,
+      "peak_cuda_allocated_bytes": 685286912,
+      "state_sha256": {
+        "model": "d493bffd370bf7769e519a2056b7c78907841581ffd48f7d5720ceda3380ac5a",
+        "optimizer": "eb0db1cc220bcd424c92356f60164ebb2cda65c61b48f1296917ea673cde80c2",
+        "ema": "55e1c5b13fde874b8f1413dd19dfa3b9390403edb597489a2b4bd1dadd6c87fa",
+        "scheduler": "35312addb0397b0a63b8c51ce2426a2a28d9c5ff4e48d20be6a4917beced78f3",
+        "rng_state": "4352b153b01c9538349d30baebebb2a1e69c733c09216617e338d226eb7161eb"
+      },
+      "last_gradient_sha256": "6aef064cbf400fb0ddb2767ee50abf0fb0307e96c6baaa936efb61af07faecab",
+      "checkpoint_file_sha256": "84c5d8cc74bfc7c80636bbde378a9bd4e1c47c75f4274f5125b5b4991246081e"
+    },
+    "cutlass_original": {
+      "parameters": 5303649,
+      "recipe": {
+        "format": "molgap-family-training-recipe-v1",
+        "family": "gptrans_t",
+        "mode": "cutlass_gt",
+        "seed": 42,
+        "initialization_sha256": "2bf4b2b1db03800f2e0f8bf7946efedc73d7812e3617a4d7b0939f3d9c17def9",
+        "dataset": {
+          "manifest": "pcqm_fixed_100k_v1/manifest.json",
+          "manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+          "development": false
+        },
+        "train_rows": 100000,
+        "development_rows": 0,
+        "optimizer_steps": 1562,
+        "learning_rate": 0.001,
+        "weight_decay": 0.05,
+        "schedule": {
+          "kind": "warmup_cosine_epoch",
+          "total_units": 60,
+          "minimum_lr": 1e-06,
+          "warmup_units": 4,
+          "reference_epochs": 60
+        },
+        "selection": "final-ema",
+        "sampler": "torch-pass-randperm",
+        "checkpoint_every": 512,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.2750902063230531,
+        "ema_decay": 0.999,
+        "batch_size": 128,
+        "gradient_clip": 1.0,
+        "finite_check_every": 50,
+        "drop_last": true,
+        "torch_version": "2.7.1",
+        "execution_policy": {
+          "name": "shared-family-accelerated",
+          "family": "gptrans_t",
+          "cpu_layout": true,
+          "precision": "fp32",
+          "tf32": false,
+          "optimizer": "foreach-adamw",
+          "adamw_betas": [
+            0.9,
+            0.999
+          ],
+          "adamw_epsilon": 1e-08,
+          "ema": "bound-foreach",
+          "torch_version": "2.7.1"
+        }
+      },
+      "passes": [
+        {
+          "optimizer_steps": 781,
+          "presentations": 99968,
+          "cumulative_seconds": 29.61578369999188,
+          "metrics": {
+            "normalized_train_gap_mae": 0.2796341688318533,
+            "development": null,
+            "learning_rates_used": [
+              0.00025
+            ],
+            "scheduler_next_learning_rates": [
+              0.00025
+            ]
+          }
+        },
+        {
+          "optimizer_steps": 1562,
+          "presentations": 199936,
+          "cumulative_seconds": 59.31778620000114,
+          "metrics": {
+            "normalized_train_gap_mae": 0.19966005712327822,
+            "development": null,
+            "learning_rates_used": [
+              0.0005
+            ],
+            "scheduler_next_learning_rates": [
+              0.0005
+            ]
+          }
+        }
+      ],
+      "seconds": 59.499381599976914,
+      "presentations": 199936,
+      "ms_per_update": 38.091793597936565,
+      "molecules_per_second": 3360.3038321339054,
+      "peak_cuda_allocated_bytes": 789704704,
+      "state_sha256": {
+        "model": "d493bffd370bf7769e519a2056b7c78907841581ffd48f7d5720ceda3380ac5a",
+        "optimizer": "eb0db1cc220bcd424c92356f60164ebb2cda65c61b48f1296917ea673cde80c2",
+        "ema": "55e1c5b13fde874b8f1413dd19dfa3b9390403edb597489a2b4bd1dadd6c87fa",
+        "scheduler": "35312addb0397b0a63b8c51ce2426a2a28d9c5ff4e48d20be6a4917beced78f3",
+        "rng_state": "4352b153b01c9538349d30baebebb2a1e69c733c09216617e338d226eb7161eb"
+      },
+      "last_gradient_sha256": "6aef064cbf400fb0ddb2767ee50abf0fb0307e96c6baaa936efb61af07faecab",
+      "checkpoint_file_sha256": "6535f6a5f04dcdaec5a5bd0e29c6e3456d05850b9eafaa33240e69f2ecaf7894"
+    }
+  },
+  "measured_process_seconds": 130.36603950001881,
+  "endpoint_bitwise": true
+}

@@ -1,0 +1,93 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "trajectory_id": "TB-cutlass-topology-5060-20261118",
+  "family_id": "cutlass-topology-5060",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "question": "Can materializing CutlassGT topology once remove training operator CPU stalls while preserving outputs and gradients bitwise?",
+  "state_at_start": {
+    "source_commit": "5a22dc684e49b05bb21043e2683b9254e471cc69",
+    "source_config_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+    "contract_refs": [
+      "experiments/cutlass_topology_5060/protocol.md"
+    ],
+    "prior_evidence_ids": [
+      "family-session-speed-20261014",
+      "family-checkpoint-efficiency-20261013"
+    ],
+    "prior_trajectory_ids": [
+      "TB-family-session-speed-20261014",
+      "TB-family-checkpoint-efficiency-20261013"
+    ],
+    "role_snapshot_refs": [
+      "experiments/cutlass_topology_5060/protocol.md"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": [],
+    "budget_snapshot_ref": "experiments/cutlass_topology_5060/protocol.md"
+  },
+  "hypothesis": {
+    "hypothesis_id": "H-cutlass-topology-5060",
+    "observed_deficiency": "CutlassGT forward synchronizes CUDA, copies a regularized Laplacian to CPU for inversion, and recomputes random-walk features every time.",
+    "changed_mechanism": "materialize-static-operator-output-per-batch",
+    "alternative_explanations": [
+      "The rest of the training step may dominate wall clock."
+    ],
+    "supporting_evidence_ids": [
+      "family-session-speed-20261014",
+      "family-checkpoint-efficiency-20261013"
+    ],
+    "related_closed_family_ids": [
+      "shared-family-execution",
+      "k1-gptrans-checkpoint-execution"
+    ],
+    "historical_unknowns": [],
+    "cheapest_falsifier": "Replay identical train-only batches and reject if parity fails or cached wall time does not improve.",
+    "decision_changed_if_positive": "Retain the operator for repeated fixed-layout execution.",
+    "decision_changed_if_negative": "Retain the original operator.",
+    "expected_native_cost_ref": "cost-cutlass-topology-5060-profile"
+  },
+  "actions": [
+    {
+      "action_id": "A001",
+      "type": "execution_profile",
+      "source_commit": "5a22dc684e49b05bb21043e2683b9254e471cc69",
+      "run_ids": [
+        "cutlass-topology-5060"
+      ],
+      "attempt_ids": [
+        "deterministic-fp32",
+        "native-fp32"
+      ],
+      "evidence_refs": [
+        "experiments/cutlass_topology_5060/measurement.json",
+        "experiments/cutlass_topology_5060/measurement_native.json"
+      ],
+      "cost_event_ids": [
+        "cost-cutlass-topology-5060-profile"
+      ]
+    }
+  ],
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": [
+      "experiments/cutlass_topology_5060/measurement.json",
+      "experiments/cutlass_topology_5060/measurement_native.json"
+    ]
+  },
+  "decision": {
+    "outcome": "NO_TRAIN",
+    "decision_ref": "experiments/cutlass_topology_5060/decision.md",
+    "next_allowed_actions": [],
+    "reopen_conditions": [
+      "A fixed-layout replay user or a new exact shuffled-cache implementation."
+    ]
+  },
+  "comparison_class": "CONTEXT_ONLY",
+  "comparison_readiness_ref": "experiments/cutlass_topology_5060/protocol.md",
+  "comparison_blockers": [
+    "Forward/backward diagnostic without optimizer updates or development metrics."
+  ],
+  "reference_bundle_id": null
+}

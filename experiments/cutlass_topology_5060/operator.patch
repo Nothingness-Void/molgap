@@ -1,0 +1,30 @@
+--- a/src/molgap/cutlass_gt.py
++++ b/src/molgap/cutlass_gt.py
+@@ -162,13 +162,24 @@
+         self.final_norm = nn.LayerNorm(D_MODEL)
+         self.readout = nn.Sequential(nn.Linear(2 * D_MODEL, D_MODEL), nn.SiLU(), nn.Linear(D_MODEL, 1))
+ 
++    @staticmethod
++    @torch.no_grad()
++    def prepare_wire_topology(batch) -> None:
++        """Materialize on the input device and in the forward autocast context.
++
++        The result belongs to this batch layout, device and autocast mode.
++        """
++        batch.wire_topology = _compute_wire_topo_and_pad(batch.batch, batch.edge_index, batch.x.shape[0])
++
+     def forward(self, batch) -> torch.Tensor:
+         x_emb = self.atom_encoder(batch.x.long())
+         e_emb = self.bond_encoder(batch.edge_attr.long()) if batch.edge_attr.numel() > 0 else x_emb.new_zeros((0, 64))
+         batch_idx = batch.batch
+-        bsz = int(batch_idx.max().item()) + 1 if batch_idx.numel() > 0 else 1
+-
+-        local_idx, topo_flat, key_mask, counts, n_pad = _compute_wire_topo_and_pad(batch_idx, batch.edge_index, x_emb.shape[0])
++        wire_topology = batch.get("wire_topology")
++        if wire_topology is None:
++            wire_topology = _compute_wire_topo_and_pad(batch_idx, batch.edge_index, x_emb.shape[0])
++        local_idx, topo_flat, key_mask, counts, n_pad = wire_topology
++        bsz = key_mask.shape[0]
+         x_nodes = x_emb + self.topo_proj(topo_flat)
+         x_pad = x_emb.new_zeros((bsz, n_pad, D_MODEL))
+         x_pad[:, 0:1] = self.virt_token.expand(bsz, 1, D_MODEL)

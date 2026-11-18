@@ -1,0 +1,441 @@
+{
+  "runtime": {
+    "seed": 42,
+    "precision": "fp32",
+    "tf32_enabled": false,
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": true,
+    "deterministic_algorithms": true,
+    "cublas_workspace_config": ":4096:8",
+    "float32_matmul_precision": "highest"
+  },
+  "data_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "torch": "2.7.1+cu128",
+  "source_commit": "5a22dc684e49b05bb21043e2683b9254e471cc69",
+  "candidate_source_sha256": "d13ca9cc34626ae032cca9f614edd482b95fec5982e1b8df65dead41d323e243",
+  "variants": {
+    "cutlass_original": {
+      "parameters": 5303649,
+      "recipe": {
+        "format": "molgap-family-training-recipe-v1",
+        "family": "gptrans_t",
+        "mode": "cutlass_gt",
+        "seed": 42,
+        "initialization_sha256": "2bf4b2b1db03800f2e0f8bf7946efedc73d7812e3617a4d7b0939f3d9c17def9",
+        "dataset": {
+          "manifest": "pcqm_fixed_100k_v1/manifest.json",
+          "manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+          "development": false
+        },
+        "train_rows": 100000,
+        "development_rows": 0,
+        "optimizer_steps": 1562,
+        "learning_rate": 0.001,
+        "weight_decay": 0.05,
+        "schedule": {
+          "kind": "warmup_cosine_epoch",
+          "total_units": 60,
+          "minimum_lr": 1e-06,
+          "warmup_units": 4,
+          "reference_epochs": 60
+        },
+        "selection": "final-ema",
+        "sampler": "torch-pass-randperm",
+        "checkpoint_every": 512,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.2750902063230531,
+        "ema_decay": 0.999,
+        "batch_size": 128,
+        "gradient_clip": 1.0,
+        "finite_check_every": 50,
+        "drop_last": true,
+        "torch_version": "2.7.1",
+        "execution_policy": {
+          "name": "shared-family-accelerated",
+          "family": "gptrans_t",
+          "cpu_layout": true,
+          "precision": "fp32",
+          "tf32": false,
+          "optimizer": "foreach-adamw",
+          "adamw_betas": [
+            0.9,
+            0.999
+          ],
+          "adamw_epsilon": 1e-08,
+          "ema": "bound-foreach",
+          "torch_version": "2.7.1"
+        }
+      },
+      "passes": [
+        {
+          "optimizer_steps": 781,
+          "presentations": 99968,
+          "cumulative_seconds": 35.03298839999479,
+          "metrics": {
+            "normalized_train_gap_mae": 0.2796341688318533,
+            "development": null,
+            "learning_rates_used": [
+              0.00025
+            ],
+            "scheduler_next_learning_rates": [
+              0.00025
+            ]
+          }
+        },
+        {
+          "optimizer_steps": 1562,
+          "presentations": 199936,
+          "cumulative_seconds": 65.59235540000373,
+          "metrics": {
+            "normalized_train_gap_mae": 0.19966005712327822,
+            "development": null,
+            "learning_rates_used": [
+              0.0005
+            ],
+            "scheduler_next_learning_rates": [
+              0.0005
+            ]
+          }
+        }
+      ],
+      "seconds": 65.78217200000654,
+      "presentations": 199936,
+      "ms_per_update": 42.114066581310205,
+      "molecules_per_second": 3039.364525695201,
+      "peak_cuda_allocated_bytes": 683615744,
+      "state_sha256": {
+        "model": "d493bffd370bf7769e519a2056b7c78907841581ffd48f7d5720ceda3380ac5a",
+        "optimizer": "eb0db1cc220bcd424c92356f60164ebb2cda65c61b48f1296917ea673cde80c2",
+        "ema": "55e1c5b13fde874b8f1413dd19dfa3b9390403edb597489a2b4bd1dadd6c87fa",
+        "scheduler": "35312addb0397b0a63b8c51ce2426a2a28d9c5ff4e48d20be6a4917beced78f3",
+        "rng_state": "46d85a3f49163880a1eb48f560f2bc90ef64597732b28de8e7a966b4e66bb820"
+      },
+      "last_gradient_sha256": "6aef064cbf400fb0ddb2767ee50abf0fb0307e96c6baaa936efb61af07faecab",
+      "checkpoint_file_sha256": "bc07e8d6d52aff5ee0d8a2cfcc5b45dd4ccf443df736fa6f9aff311ba5d2a07b"
+    },
+    "cutlass_prepared": {
+      "parameters": 5303649,
+      "recipe": {
+        "format": "molgap-family-training-recipe-v1",
+        "family": "gptrans_t",
+        "mode": "cutlass_gt",
+        "seed": 42,
+        "initialization_sha256": "2bf4b2b1db03800f2e0f8bf7946efedc73d7812e3617a4d7b0939f3d9c17def9",
+        "dataset": {
+          "manifest": "pcqm_fixed_100k_v1/manifest.json",
+          "manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+          "development": false
+        },
+        "train_rows": 100000,
+        "development_rows": 0,
+        "optimizer_steps": 1562,
+        "learning_rate": 0.001,
+        "weight_decay": 0.05,
+        "schedule": {
+          "kind": "warmup_cosine_epoch",
+          "total_units": 60,
+          "minimum_lr": 1e-06,
+          "warmup_units": 4,
+          "reference_epochs": 60
+        },
+        "selection": "final-ema",
+        "sampler": "torch-pass-randperm",
+        "checkpoint_every": 512,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.2750902063230531,
+        "ema_decay": 0.999,
+        "batch_size": 128,
+        "gradient_clip": 1.0,
+        "finite_check_every": 50,
+        "drop_last": true,
+        "torch_version": "2.7.1",
+        "execution_policy": {
+          "name": "shared-family-accelerated",
+          "family": "gptrans_t",
+          "cpu_layout": true,
+          "precision": "fp32",
+          "tf32": false,
+          "optimizer": "foreach-adamw",
+          "adamw_betas": [
+            0.9,
+            0.999
+          ],
+          "adamw_epsilon": 1e-08,
+          "ema": "bound-foreach",
+          "torch_version": "2.7.1"
+        }
+      },
+      "passes": [
+        {
+          "optimizer_steps": 781,
+          "presentations": 99968,
+          "cumulative_seconds": 29.952402599999914,
+          "metrics": {
+            "normalized_train_gap_mae": 0.2796341688318533,
+            "development": null,
+            "learning_rates_used": [
+              0.00025
+            ],
+            "scheduler_next_learning_rates": [
+              0.00025
+            ]
+          }
+        },
+        {
+          "optimizer_steps": 1562,
+          "presentations": 199936,
+          "cumulative_seconds": 59.56996279998566,
+          "metrics": {
+            "normalized_train_gap_mae": 0.19966005712327822,
+            "development": null,
+            "learning_rates_used": [
+              0.0005
+            ],
+            "scheduler_next_learning_rates": [
+              0.0005
+            ]
+          }
+        }
+      ],
+      "parity": {
+        "batches": 24,
+        "max_topology_abs": 0.0,
+        "prediction_and_gradients_bitwise": true
+      },
+      "seconds": 59.75456390000181,
+      "presentations": 199936,
+      "ms_per_update": 38.25516254801653,
+      "molecules_per_second": 3345.9536301626986,
+      "peak_cuda_allocated_bytes": 791375872,
+      "state_sha256": {
+        "model": "d493bffd370bf7769e519a2056b7c78907841581ffd48f7d5720ceda3380ac5a",
+        "optimizer": "eb0db1cc220bcd424c92356f60164ebb2cda65c61b48f1296917ea673cde80c2",
+        "ema": "55e1c5b13fde874b8f1413dd19dfa3b9390403edb597489a2b4bd1dadd6c87fa",
+        "scheduler": "35312addb0397b0a63b8c51ce2426a2a28d9c5ff4e48d20be6a4917beced78f3",
+        "rng_state": "4352b153b01c9538349d30baebebb2a1e69c733c09216617e338d226eb7161eb"
+      },
+      "last_gradient_sha256": "6aef064cbf400fb0ddb2767ee50abf0fb0307e96c6baaa936efb61af07faecab",
+      "checkpoint_file_sha256": "84c5d8cc74bfc7c80636bbde378a9bd4e1c47c75f4274f5125b5b4991246081e"
+    },
+    "k1_adamw": {
+      "parameters": 3658817,
+      "recipe": {
+        "format": "molgap-family-training-recipe-v1",
+        "family": "neural_atom_k1",
+        "mode": "reference",
+        "seed": 42,
+        "initialization_sha256": "8ef6d4ba1abdca04d8740a11ec0e04587358117b1e9f9534b4fc19d2b6caedbd",
+        "dataset": {
+          "manifest": "pcqm_fixed_100k_v1/manifest.json",
+          "manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+          "development": false
+        },
+        "train_rows": 100000,
+        "development_rows": 0,
+        "optimizer_steps": 1562,
+        "learning_rate": 0.0004,
+        "weight_decay": 1e-05,
+        "schedule": {
+          "kind": "cosine_epoch",
+          "total_units": 60,
+          "minimum_lr": 1e-06,
+          "warmup_units": 0,
+          "reference_epochs": 60
+        },
+        "selection": "final-ema",
+        "sampler": "torch-pass-randperm",
+        "checkpoint_every": 512,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.2750902063230531,
+        "ema_decay": 0.999,
+        "batch_size": 128,
+        "gradient_clip": 1.0,
+        "finite_check_every": 50,
+        "drop_last": true,
+        "torch_version": "2.7.1",
+        "execution_policy": {
+          "name": "shared-family-accelerated",
+          "family": "neural_atom_k1",
+          "cpu_layout": true,
+          "precision": "fp32",
+          "tf32": false,
+          "optimizer": "native-adamw",
+          "adamw_betas": [
+            0.9,
+            0.999
+          ],
+          "adamw_epsilon": 1e-08,
+          "ema": "bound-foreach",
+          "torch_version": "2.7.1"
+        }
+      },
+      "passes": [
+        {
+          "optimizer_steps": 781,
+          "presentations": 99968,
+          "cumulative_seconds": 41.657756400003564,
+          "metrics": {
+            "normalized_train_gap_mae": 0.27811872814132066,
+            "development": null,
+            "learning_rates_used": [
+              0.0004
+            ],
+            "scheduler_next_learning_rates": [
+              0.0003997265921835375
+            ]
+          }
+        },
+        {
+          "optimizer_steps": 1562,
+          "presentations": 199936,
+          "cumulative_seconds": 83.45471560000442,
+          "metrics": {
+            "normalized_train_gap_mae": 0.22284491413610388,
+            "development": null,
+            "learning_rates_used": [
+              0.0003997265921835375
+            ],
+            "scheduler_next_learning_rates": [
+              0.00039890711812597053
+            ]
+          }
+        }
+      ],
+      "seconds": 83.85334560001502,
+      "presentations": 199936,
+      "ms_per_update": 53.68331984636045,
+      "molecules_per_second": 2384.353284527316,
+      "peak_cuda_allocated_bytes": 691880448,
+      "state_sha256": {
+        "model": "9f733dd492d2ceb32d3443fd22bb815459723db7bf773e339c69d1f3446dbcef",
+        "optimizer": "39faded0ac4477ba49675b3a00db026521f8d477baf62bb3ca91ec3df8409994",
+        "ema": "9fcbb29b0b47cb027e4c622f99d87faf7d19a0432b331add63270f1fbd8cf20b",
+        "scheduler": "44aaac5cd1f62e49ffb085dea5db4898ec2d9596436d6ea6b62d26247633fe81",
+        "rng_state": "46b0da617c20e2036625d3ddc18a2c666ced8de32616e114b131eb3bba7c103c"
+      },
+      "last_gradient_sha256": "7b865c9dbe4542e6b33870b5eba45957252e5ef3e3c115144532f405a1cfc32e",
+      "checkpoint_file_sha256": "138c0657427f11518f7343c19801d0e40116dc2a80ada11995037906295726a6"
+    },
+    "k1_muon": {
+      "parameters": 3658817,
+      "recipe": {
+        "format": "molgap-family-training-recipe-v1",
+        "family": "neural_atom_k1",
+        "mode": "reference",
+        "seed": 42,
+        "initialization_sha256": "8ef6d4ba1abdca04d8740a11ec0e04587358117b1e9f9534b4fc19d2b6caedbd",
+        "dataset": {
+          "manifest": "pcqm_fixed_100k_v1/manifest.json",
+          "manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+          "development": false
+        },
+        "train_rows": 100000,
+        "development_rows": 0,
+        "optimizer_steps": 1562,
+        "learning_rate": 0.0004,
+        "weight_decay": 1e-05,
+        "schedule": {
+          "kind": "cosine_epoch",
+          "total_units": 60,
+          "minimum_lr": 1e-06,
+          "warmup_units": 0,
+          "reference_epochs": 60
+        },
+        "selection": "final-ema",
+        "sampler": "torch-pass-randperm",
+        "checkpoint_every": 512,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.2750902063230531,
+        "ema_decay": 0.999,
+        "batch_size": 128,
+        "gradient_clip": 1.0,
+        "finite_check_every": 50,
+        "drop_last": true,
+        "torch_version": "2.7.1",
+        "optimizer": "k1-muon-adamw-fp32-v1",
+        "execution_policy": {
+          "name": "shared-family-accelerated",
+          "family": "neural_atom_k1",
+          "cpu_layout": true,
+          "precision": "fp32",
+          "tf32": false,
+          "optimizer": "k1-muon-adamw-fp32-v1",
+          "adamw_betas": [
+            0.9,
+            0.999
+          ],
+          "adamw_epsilon": 1e-08,
+          "ema": "bound-foreach",
+          "torch_version": "2.7.1",
+          "muon": {
+            "momentum": 0.95,
+            "nesterov": true,
+            "ns_coefficients": [
+              3.4445,
+              -4.775,
+              2.0315
+            ],
+            "ns_steps": 5,
+            "eps": 1e-07,
+            "adjust_lr_fn": "match_rms_adamw",
+            "compute_dtype": "float32",
+            "parameter_selection": "k1-hidden-linear-and-attention-v1"
+          }
+        }
+      },
+      "passes": [
+        {
+          "optimizer_steps": 781,
+          "presentations": 99968,
+          "cumulative_seconds": 78.97483339998871,
+          "metrics": {
+            "normalized_train_gap_mae": 0.2629812840233997,
+            "development": null,
+            "learning_rates_used": [
+              0.0004,
+              0.0004
+            ],
+            "scheduler_next_learning_rates": [
+              0.0003997265921835375,
+              0.0003997265921835375
+            ]
+          }
+        },
+        {
+          "optimizer_steps": 1562,
+          "presentations": 199936,
+          "cumulative_seconds": 158.13957499997923,
+          "metrics": {
+            "normalized_train_gap_mae": 0.1888448236350366,
+            "development": null,
+            "learning_rates_used": [
+              0.0003997265921835375,
+              0.0003997265921835375
+            ],
+            "scheduler_next_learning_rates": [
+              0.00039890711812597053,
+              0.00039890711812597053
+            ]
+          }
+        }
+      ],
+      "seconds": 158.35741889997735,
+      "presentations": 199936,
+      "ms_per_update": 101.38119007681009,
+      "molecules_per_second": 1262.561624133851,
+      "peak_cuda_allocated_bytes": 645110784,
+      "state_sha256": {
+        "model": "8ad8eeee2a9e9c4699e4d2dd417c24fcd9d78d36dab60d8c749f26e6800c7d82",
+        "optimizer": "75d0a297252fc66736f7ed084fb2bff4ac766c9f0fc2f752a68fafc7b742f9ac",
+        "ema": "deeaff6f3a2483d209d121ef72d9e23489cd617b196e1b1c87e42107b79371d3",
+        "scheduler": "e53fdea70fdec70fc611a2269382ec13c228690c6a8575d6f9c0de68b92946b3",
+        "rng_state": "46b0da617c20e2036625d3ddc18a2c666ced8de32616e114b131eb3bba7c103c"
+      },
+      "last_gradient_sha256": "a66c4590fccebaf9a36ca789b7508b56580888749b622f909167ee0469225c9c",
+      "checkpoint_file_sha256": "a2b2d31a3d1b606e7900acaae0984de83b0aa5bc258d851d31acf92fdbdb9c3d"
+    }
+  },
+  "measured_process_seconds": 373.74479199998314,
+  "endpoint_bitwise": false
+}

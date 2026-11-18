@@ -311,6 +311,26 @@
       "type": "action_produced_evidence"
     },
     {
+      "source": "TB-cutlass-shuffle-5060-20261119:A001",
+      "target": "experiments/cutlass_shuffle_5060/serial_comparison.json",
+      "type": "action_produced_evidence"
+    },
+    {
+      "source": "TB-cutlass-shuffle-5060-20261119:A001",
+      "target": "experiments/cutlass_shuffle_5060/warm_reverse_comparison.json",
+      "type": "action_produced_evidence"
+    },
+    {
+      "source": "TB-cutlass-topology-5060-20261118:A001",
+      "target": "experiments/cutlass_topology_5060/measurement.json",
+      "type": "action_produced_evidence"
+    },
+    {
+      "source": "TB-cutlass-topology-5060-20261118:A001",
+      "target": "experiments/cutlass_topology_5060/measurement_native.json",
+      "type": "action_produced_evidence"
+    },
+    {
       "source": "TB-distance-angle-triangle-500k-20260911:A000",
       "target": "experiments/pcqm_distance_angle_500k/results/scheduler_20260923.json",
       "type": "action_produced_evidence"
@@ -1108,6 +1128,11 @@
     {
       "source": "TB-chemical-aux-fixed-train-cache-20260930",
       "target": "TB-chemical-aux-component-cache-retry2-20260930",
+      "type": "parent_trajectory"
+    },
+    {
+      "source": "TB-cutlass-topology-5060-20261118",
+      "target": "TB-cutlass-shuffle-5060-20261119",
       "type": "parent_trajectory"
     },
     {
@@ -2332,7 +2357,27 @@
     },
     {
       "source": "family-checkpoint-efficiency-20261013",
+      "target": "TB-cutlass-shuffle-5060-20261119",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "family-checkpoint-efficiency-20261013",
+      "target": "TB-cutlass-topology-5060-20261118",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "family-checkpoint-efficiency-20261013",
       "target": "TB-family-session-speed-20261014",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "family-session-speed-20261014",
+      "target": "TB-cutlass-shuffle-5060-20261119",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "family-session-speed-20261014",
+      "target": "TB-cutlass-topology-5060-20261118",
       "type": "prior_evidence"
     },
     {
@@ -4892,6 +4937,14 @@
     },
     {
       "id": "TB-chemical-aux-fixed-train-cache-20260930",
+      "type": "trajectory"
+    },
+    {
+      "id": "TB-cutlass-shuffle-5060-20261119",
+      "type": "trajectory"
+    },
+    {
+      "id": "TB-cutlass-topology-5060-20261118",
       "type": "trajectory"
     },
     {

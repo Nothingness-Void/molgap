@@ -1,0 +1,449 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "torch": "2.7.1+cu128",
+  "source_commit": "5a22dc684e49b05bb21043e2683b9254e471cc69",
+  "data_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "train_rows": 1536,
+  "batch_size": 128,
+  "deterministic": true,
+  "parameters": 5303649,
+  "max_nodes_per_batch": [
+    18,
+    18,
+    18,
+    17,
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    18
+  ],
+  "precision": "fp32",
+  "parity": [
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    },
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    },
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    },
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    },
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    },
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    },
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    },
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    },
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    },
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    },
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    },
+    {
+      "reference": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "shared_index": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "cached_topology": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "combined": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      },
+      "uncached_fallback": {
+        "prediction_max_abs": 0.0,
+        "loss_abs": 0.0,
+        "gradient_max_abs": 0.0,
+        "bitwise_equal": true
+      }
+    }
+  ],
+  "timing_blocks_ms_per_batch": {
+    "reference": [
+      39.91213333332174,
+      39.99923333321931,
+      50.083083333447576,
+      39.84605833344782
+    ],
+    "shared_index": [
+      39.96784999981173,
+      39.79541666679628,
+      41.892449999674376,
+      40.37555833322889
+    ],
+    "cached_topology": [
+      37.561425000603776,
+      37.11531666704104,
+      37.29212499941544,
+      37.28381666587666
+    ],
+    "combined": [
+      36.65914166655663,
+      37.020675000045834,
+      37.12876666637991,
+      37.80325833334549
+    ]
+  },
+  "median_ms_per_batch": {
+    "reference": 39.95568333327053,
+    "shared_index": 40.171704166520314,
+    "cached_topology": 37.28797083264605,
+    "combined": 37.07472083321287
+  },
+  "preparation_ms": 28.274600001168437,
+  "break_even_replays": 0.8832348561595292,
+  "cache_bytes": 989696,
+  "reshuffle_topology_max_abs": 1.9073486328125e-06,
+  "elapsed_s": 14.804162300002645,
+  "peak_cuda_allocated_bytes": 771288064
+}

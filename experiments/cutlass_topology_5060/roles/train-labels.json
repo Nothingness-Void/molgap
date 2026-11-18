@@ -1,0 +1,13 @@
+{
+  "schema": "molgap-role-event-v1",
+  "role_event_id": "role-cutlass-topology-5060-train-labels",
+  "trajectory_id": "TB-cutlass-topology-5060-20261118",
+  "action_id": "A001",
+  "run_id": "cutlass-topology-5060",
+  "dataset_identity": "pcqm_fixed_100k_v1",
+  "row_manifest_hash": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "role_name": "train",
+  "access_kind": "labels_read",
+  "selection_used": false,
+  "evidence_ref": "experiments/cutlass_topology_5060/protocol.md"
+}

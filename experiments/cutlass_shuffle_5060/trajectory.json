@@ -1,0 +1,96 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "trajectory_id": "TB-cutlass-shuffle-5060-20261119",
+  "family_id": "cutlass-shuffle-5060",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "question": "Can moving CutlassGT's unchanged CPU inverse before transfer preserve deterministic FP32 training yet improve shuffled end-to-end updates?",
+  "state_at_start": {
+    "source_commit": "5a22dc684e49b05bb21043e2683b9254e471cc69",
+    "source_config_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+    "contract_refs": [
+      "experiments/cutlass_shuffle_5060/protocol.md"
+    ],
+    "prior_evidence_ids": [
+      "family-session-speed-20261014",
+      "family-checkpoint-efficiency-20261013"
+    ],
+    "prior_trajectory_ids": [
+      "TB-family-session-speed-20261014",
+      "TB-family-checkpoint-efficiency-20261013"
+    ],
+    "role_snapshot_refs": [
+      "experiments/cutlass_shuffle_5060/protocol.md"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": [
+      "TB-cutlass-topology-5060-20261118"
+    ],
+    "budget_snapshot_ref": "experiments/cutlass_shuffle_5060/protocol.md"
+  },
+  "hypothesis": {
+    "hypothesis_id": "H-cutlass-shuffle-5060",
+    "observed_deficiency": "CutlassGT forward synchronizes CUDA, copies a regularized Laplacian to CPU for inversion, and recomputes random-walk features every time.",
+    "changed_mechanism": "cpu-prepare-exact-damped-laplacian-diagonal",
+    "alternative_explanations": [
+      "CPU collation and preparation may offset device synchronization savings."
+    ],
+    "supporting_evidence_ids": [
+      "family-session-speed-20261014",
+      "family-checkpoint-efficiency-20261013"
+    ],
+    "related_closed_family_ids": [
+      "cutlass-topology-5060",
+      "shared-family-execution"
+    ],
+    "historical_unknowns": [],
+    "cheapest_falsifier": "Reject any topology or training-state difference or lack of end-to-end speedup.",
+    "decision_changed_if_positive": "Retain the shuffled exact preparation path for an independent serial validation.",
+    "decision_changed_if_negative": "Keep the frozen execution path.",
+    "expected_native_cost_ref": "cost-cutlass-shuffle-5060-planned"
+  },
+  "actions": [
+    {
+      "action_id": "A001",
+      "type": "execution_profile",
+      "source_commit": "5a22dc684e49b05bb21043e2683b9254e471cc69",
+      "run_ids": [
+        "cutlass-shuffle-5060"
+      ],
+      "attempt_ids": [
+        "profile-001",
+        "profile-002"
+      ],
+      "evidence_refs": [
+        "experiments/cutlass_shuffle_5060/serial_comparison.json",
+        "experiments/cutlass_shuffle_5060/warm_reverse_comparison.json"
+      ],
+      "cost_event_ids": [
+        "cost-cutlass-shuffle-5060-planned",
+        "cost-cutlass-shuffle-5060-measured"
+      ]
+    }
+  ],
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": [
+      "experiments/cutlass_shuffle_5060/serial_comparison.json",
+      "experiments/cutlass_shuffle_5060/warm_reverse_comparison.json"
+    ]
+  },
+  "decision": {
+    "outcome": "NO_TRAIN",
+    "decision_ref": "experiments/cutlass_shuffle_5060/decision.md",
+    "next_allowed_actions": [
+      "Independent serial matched quality validation on the approved development role."
+    ],
+    "reopen_conditions": []
+  },
+  "comparison_class": "CONTEXT_ONLY",
+  "comparison_readiness_ref": "experiments/cutlass_shuffle_5060/protocol.md",
+  "comparison_blockers": [
+    "Bounded execution diagnostic; no development or training promotion comparison."
+  ],
+  "reference_bundle_id": null
+}
