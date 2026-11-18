@@ -103956,6 +103956,36 @@
     {
       "reasons": [
         "canonical_trace_marked_ineligible",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "paused_stop_for_cost"
+      ],
+      "run_id": "pcqm-k1-rrwp-mixer-500k-20261118-s42:muon_bn:downstream",
+      "trajectory_id": "T-pcqm-k1-rrwp-mixer-500k-20261118-s42-muon_bn"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "paused_stop_for_cost"
+      ],
+      "run_id": "pcqm-k1-rrwp-mixer-500k-20261118-s42:muon_rrwp_mixer:downstream",
+      "trajectory_id": "T-pcqm-k1-rrwp-mixer-500k-20261118-s42-muon_rrwp_mixer"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
         "closure_synthesized_manifest_not_prelaunch_calibrated",
         "missing_comparability_identity:dataset_identity",
         "missing_comparability_identity:ema_semantics",
@@ -104377,5 +104407,5 @@
     }
   ],
   "format": "molgap-rml-replay-pool-v1",
-  "source_digest": "64d9402042e8a0c55e35e90caa2fda02f0fafe988aa941eafd154e62fc8053a2"
+  "source_digest": "49177fbeaa80e20b6c9b7a448a5cd2e8f5203070d38c7b863f3fe035e3065195"
 }

@@ -261,6 +261,16 @@
       "type": "action_produced_evidence"
     },
     {
+      "source": "T-pcqm-k1-rrwp-mixer-500k-20261118-s42-muon_bn:A001",
+      "target": "experiments/pcqm_k1_rrwp_mixer_500k_20261118/generated/77750ef04c1d8fe03dba47c3be234a7e4a6845e9e8d97566c2893017a0861593/muon_bn/recipe.json",
+      "type": "action_produced_evidence"
+    },
+    {
+      "source": "T-pcqm-k1-rrwp-mixer-500k-20261118-s42-muon_rrwp_mixer:A001",
+      "target": "experiments/pcqm_k1_rrwp_mixer_500k_20261118/generated/77750ef04c1d8fe03dba47c3be234a7e4a6845e9e8d97566c2893017a0861593/muon_rrwp_mixer/recipe.json",
+      "type": "action_produced_evidence"
+    },
+    {
       "source": "T-pcqm-k1-sam-100k-s42-r2-baseline:A001",
       "target": "experiments/pcqm_k1_sam_100k/generated/235449e6ed11ece2046c0eede3617a18e04a0c5026559e553ceceb4ade6c2332/baseline/recipe.json",
       "type": "action_produced_evidence"
@@ -2098,6 +2108,16 @@
     {
       "source": "ev-terminal-T-pcqm-k1-message-norm-100k-s42-msgnorm_learned",
       "target": "T-pcqm-k1-init-noise-100k-s44-ref_s42",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-k1-muon-100k-20261106-s42-muon",
+      "target": "T-pcqm-k1-rrwp-mixer-500k-20261118-s42-muon_bn",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-k1-muon-100k-20261106-s42-muon",
+      "target": "T-pcqm-k1-rrwp-mixer-500k-20261118-s42-muon_rrwp_mixer",
       "type": "prior_evidence"
     },
     {
@@ -4127,6 +4147,14 @@
       "type": "evidence"
     },
     {
+      "id": "ev-terminal-T-pcqm-k1-rrwp-mixer-500k-20261118-s42-muon_bn",
+      "type": "evidence"
+    },
+    {
+      "id": "ev-terminal-T-pcqm-k1-rrwp-mixer-500k-20261118-s42-muon_rrwp_mixer",
+      "type": "evidence"
+    },
+    {
       "id": "ev-terminal-T-pcqm-k1-sam-100k-s42-r2-baseline",
       "type": "evidence"
     },
@@ -4844,6 +4872,14 @@
     },
     {
       "id": "T-pcqm-k1-rms-scope-gain-160ep-100k-s42-20261022-post_node_ada",
+      "type": "trajectory"
+    },
+    {
+      "id": "T-pcqm-k1-rrwp-mixer-500k-20261118-s42-muon_bn",
+      "type": "trajectory"
+    },
+    {
+      "id": "T-pcqm-k1-rrwp-mixer-500k-20261118-s42-muon_rrwp_mixer",
       "type": "trajectory"
     },
     {
