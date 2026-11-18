@@ -1,7 +1,7 @@
 {
   "format": "molgap-scientific-experiment-v1",
   "experiment_id": "pcqm_gptrans_real_tri_late3_100k_20261118",
-  "logical_run_id": "pcqm-gptrans-real-tri-late3-100k-20261118-s42",
+  "logical_run_id": "pcqm-gptrans-real-tri-late3-100k-20261118-r2-s42",
   "attempt_id": "v1",
   "machine_profile": "D:/molgap-machine-profile.json",
   "timestamp": "2026-11-18T13:00:00+09:00",
@@ -78,10 +78,10 @@
       "kernel": "kaseichou/molgap-gptrans-real-tri-late3-100k-20261118-s42",
       "title": "MolGap GPTrans Real Tri Late3 100K 20261118 S42",
       "datasets": [
-        "kaseichou/molgap-gptrans-real-tri-late3-100k-20261118-s42-src",
+        "kaseichou/gptrans-real-tri-late3-100k-20261118-src",
         "kaseichou/pcqm4mv2-ogb-fixed-100k-v1"
       ],
-      "source_dataset": "kaseichou/molgap-gptrans-real-tri-late3-100k-20261118-s42-src",
+      "source_dataset": "kaseichou/gptrans-real-tri-late3-100k-20261118-src",
       "accelerator": "NvidiaTeslaT4",
       "allocation_wall_limit_seconds": 16200,
       "cleanup_reserve_seconds": 180
