@@ -100,6 +100,7 @@ class TBEigenGNN(nn.Module):
 
         self.register_buffer("dos_grid", torch.linspace(-6.0, 6.0, 25), persistent=False)
         self.register_buffer("dos_gammas", torch.tensor([0.15, 0.50]), persistent=False)
+        self.trm_fb = nn.Sequential(nn.LayerNorm(66), nn.Linear(66, d_node), nn.SiLU(), nn.Linear(d_node, d_node))
         self.readout_norm = nn.LayerNorm(66 + d_node + d_pair)
         self.readout = nn.Sequential(
             nn.Linear(66 + d_node + d_pair, 256),
@@ -169,34 +170,36 @@ class TBEigenGNN(nn.Module):
         nh_raw = x[:, 4].clamp(0, 9)
         nh_dense[batch_idx, local_idx] = torch.where(nh_raw < 9, nh_raw, torch.zeros_like(nh_raw))
         diag_prior = self.orb_prior.view(1, 1, ORBS_PER_ATOM) + self.z_onsite(z_dense) + self.nh_onsite(nh_dense)
+        n_e = self._valence_electrons(x, batch_idx, bsz)
 
-        h_ii = self.h_diag_head(node).view(bsz, n_max, ORBS_PER_ATOM, ORBS_PER_ATOM)
-        h_ii = h_ii + torch.diag_embed(diag_prior)
-        h_ij = self.h_hop_head(pair).view(bsz, n_max, n_max, ORBS_PER_ATOM, ORBS_PER_ATOM)
-        h_ij = h_ij + torch.diag_embed(bond_beta_dense)
+        spec_1 = self._solve_hamiltonian(node, pair, diag_prior, bond_beta_dense, node_valid, counts, n_e)
+        node = node + self.trm_fb(spec_1).unsqueeze(1) * node_valid.unsqueeze(-1).to(node.dtype)
+        node, pair = self.layers[-1](node, pair, node_valid, pair_valid)
+        spec_2 = self._solve_hamiltonian(node, pair, diag_prior, bond_beta_dense, node_valid, counts, n_e)
 
-        eye_n = torch.eye(n_max, dtype=torch.bool, device=x.device).view(1, n_max, n_max, 1, 1)
-        h_blocks = torch.where(eye_n, h_ii.unsqueeze(2), h_ij)
+        n_sum = node.sum(dim=1) / counts.clamp_min(1).unsqueeze(-1).to(node.dtype)
+        p_sum = pair.sum(dim=(1, 2)) / pair_valid.sum(dim=(1, 2)).clamp_min(1).unsqueeze(-1).to(pair.dtype)
+        feats = torch.cat([spec_2, n_sum, p_sum], dim=-1)
+        return self.readout(self.readout_norm(feats)).squeeze(-1)
+
+    def _solve_hamiltonian(self, node, pair, diag_prior, bond_beta_dense, node_valid, counts, n_e) -> torch.Tensor:
+        bsz, n_max, _ = node.shape
+        h_ii = self.h_diag_head(node).view(bsz, n_max, ORBS_PER_ATOM, ORBS_PER_ATOM) + torch.diag_embed(diag_prior)
+        h_ij = self.h_hop_head(pair).view(bsz, n_max, n_max, ORBS_PER_ATOM, ORBS_PER_ATOM) + torch.diag_embed(bond_beta_dense)
+        eye_n = torch.eye(n_max, dtype=torch.bool, device=node.device).view(1, n_max, n_max, 1, 1)
         m_orbs = n_max * ORBS_PER_ATOM
-        H = h_blocks.permute(0, 1, 3, 2, 4).reshape(bsz, m_orbs, m_orbs)
+        H = torch.where(eye_n, h_ii.unsqueeze(2), h_ij).permute(0, 1, 3, 2, 4).reshape(bsz, m_orbs, m_orbs)
         H = 0.5 * (H + H.transpose(-1, -2))
 
         orb_valid = node_valid.unsqueeze(-1).expand(bsz, n_max, ORBS_PER_ATOM).reshape(bsz, m_orbs)
-        orb_pair_valid = orb_valid.unsqueeze(1) & orb_valid.unsqueeze(2)
-        H = H * orb_pair_valid.to(H.dtype)
-
-        # Zero-trace gauge fix over valid orbitals, non-degenerate padded diagonals
+        H = H * (orb_valid.unsqueeze(1) & orb_valid.unsqueeze(2)).to(H.dtype)
         diag = torch.diagonal(H, dim1=-2, dim2=-1)
         valid_f = orb_valid.to(H.dtype)
         diag_mean = (diag * valid_f).sum(dim=-1, keepdim=True) / valid_f.sum(dim=-1, keepdim=True).clamp_min(1.0)
-        pad_diag = 100.0 + 0.1 * torch.arange(m_orbs, device=x.device, dtype=H.dtype).unsqueeze(0)
-        new_diag = torch.where(orb_valid, diag - diag_mean, pad_diag)
-        H = H - torch.diag_embed(diag) + torch.diag_embed(new_diag)
+        pad_diag = 100.0 + 0.1 * torch.arange(m_orbs, device=node.device, dtype=H.dtype).unsqueeze(0)
+        H = H - torch.diag_embed(diag) + torch.diag_embed(torch.where(orb_valid, diag - diag_mean, pad_diag))
 
         evals = torch.linalg.eigvalsh(H.float())
-
-        # FermiScope readout
-        n_e = self._valence_electrons(x, batch_idx, bsz)
         valid_orbs = counts * ORBS_PER_ATOM
         n_occ = n_e // 2
         is_odd = (n_e % 2).float().unsqueeze(-1)
@@ -204,36 +207,26 @@ class TBEigenGNN(nn.Module):
         somo_idx = torch.minimum(n_occ, valid_orbs - 1)
         lumo_idx = torch.minimum(torch.where(n_e % 2 == 1, n_occ + 1, n_occ), valid_orbs - 1)
 
-        b_ar = torch.arange(bsz, device=x.device)
+        b_ar = torch.arange(bsz, device=node.device)
         e_homo = evals[b_ar, homo_idx].unsqueeze(-1)
         e_somo = evals[b_ar, somo_idx].unsqueeze(-1)
         e_lumo = evals[b_ar, lumo_idx].unsqueeze(-1)
         mu = torch.where(is_odd > 0.5, e_somo, 0.5 * (e_homo + e_lumo))
 
-        offsets_w = torch.arange(-3, 5, device=x.device).unsqueeze(0)
-        win_raw = homo_idx.unsqueeze(1) + offsets_w
+        win_raw = homo_idx.unsqueeze(1) + torch.arange(-3, 5, device=node.device).unsqueeze(0)
         win_mask = (win_raw >= 0) & (win_raw < valid_orbs.unsqueeze(1))
-        win_idx = win_raw.clamp(0, m_orbs - 1)
-        win_vals = (evals.gather(1, win_idx) - mu) * win_mask.to(evals.dtype)
+        win_vals = (evals.gather(1, win_raw.clamp(0, m_orbs - 1)) - mu) * win_mask.to(evals.dtype)
 
-        fermi_gaps = []
-        for kt in (0.05, 0.2, 0.5):
-            occ = torch.sigmoid(-(evals - mu) / kt) * valid_f
-            fermi_gaps.append(occ.sum(dim=-1, keepdim=True) / valid_f.sum(dim=-1, keepdim=True).clamp_min(1.0))
-
+        fermi_gaps = [
+            (torch.sigmoid(-(evals - mu) / kt) * valid_f).sum(dim=-1, keepdim=True) / valid_f.sum(dim=-1, keepdim=True).clamp_min(1.0)
+            for kt in (0.05, 0.2, 0.5)
+        ]
         diff_dos = (evals - mu).unsqueeze(-1) - self.dos_grid.view(1, 1, -1)
-        dos_feats = []
-        for gamma in self.dos_gammas:
-            lor = (gamma / (diff_dos.square() + gamma * gamma)) * valid_f.unsqueeze(-1)
-            dos_feats.append(lor.sum(dim=1) / valid_f.sum(dim=-1, keepdim=True).clamp_min(1.0))
-
-        n_sum = node.sum(dim=1) / counts.clamp_min(1).unsqueeze(-1).to(node.dtype)
-        p_sum = pair.sum(dim=(1, 2)) / pair_valid.sum(dim=(1, 2)).clamp_min(1).unsqueeze(-1).to(pair.dtype)
-        feats = torch.cat(
-            [e_lumo - e_homo, e_somo - e_homo, e_lumo - e_somo, mu, is_odd, win_vals, *fermi_gaps, *dos_feats, n_sum, p_sum],
-            dim=-1,
-        )
-        return self.readout(self.readout_norm(feats)).squeeze(-1)
+        dos_feats = [
+            ((gamma / (diff_dos.square() + gamma * gamma)) * valid_f.unsqueeze(-1)).sum(dim=1) / valid_f.sum(dim=-1, keepdim=True).clamp_min(1.0)
+            for gamma in self.dos_gammas
+        ]
+        return torch.cat([e_lumo - e_homo, e_somo - e_homo, e_lumo - e_somo, mu, is_odd, win_vals, *fermi_gaps, *dos_feats], dim=-1)
 
 
 def construct_family_model(recipe, state) -> nn.Module:
