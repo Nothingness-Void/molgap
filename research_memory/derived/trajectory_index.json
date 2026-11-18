@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "b5b987bc7bd23be1752a7e56230317284522b3e9535d07d2cf34deece08ea3c2",
+  "source_digest": "1930cac7c856155f9cde82734153c4651792f0542d3390ecf095ed5be7613e72",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -794,13 +794,15 @@
       "completeness_status": "complete",
       "decision_ref": "experiments/pcqm_k1_nb_topa_500k_20261118/decision.md",
       "family_id": "pcqm-k1-nb-topa-500k-20261118",
-      "outcome": "ACTIVE",
+      "outcome": "STOP_FOR_COST",
       "owner": "desktop",
       "parent_trajectory_ids": [],
       "ready_package_ids": [],
       "record_mode": "prospective",
-      "record_path": "experiments/pcqm_k1_nb_topa_500k_20261118/runs/pcqm-k1-nb-topa-500k-20261118-s42/prospective/muon_nb_topa/trajectory.json",
-      "result_evidence_ids": [],
+      "record_path": "experiments/pcqm_k1_nb_topa_500k_20261118/runs/pcqm-k1-nb-topa-500k-20261118-s42/prospective/muon_nb_topa/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-k1-nb-topa-500k-20261118-s42-muon_nb_topa"
+      ],
       "track": "B",
       "trajectory_id": "T-pcqm-k1-nb-topa-500k-20261118-s42-muon_nb_topa"
     },
