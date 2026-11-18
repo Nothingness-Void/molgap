@@ -191,6 +191,16 @@
       "type": "action_produced_evidence"
     },
     {
+      "source": "T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_bn:A001",
+      "target": "experiments/pcqm_k1_line_graph_bond_500k_20261118/generated/85f740a706e14b1a764a534b2577bab7cba65871ea4b460dc2dc6dfb19c436b4/muon_bn/recipe.json",
+      "type": "action_produced_evidence"
+    },
+    {
+      "source": "T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_line_graph:A001",
+      "target": "experiments/pcqm_k1_line_graph_bond_500k_20261118/generated/85f740a706e14b1a764a534b2577bab7cba65871ea4b460dc2dc6dfb19c436b4/muon_line_graph/recipe.json",
+      "type": "action_produced_evidence"
+    },
+    {
       "source": "T-pcqm-k1-lr2e4-100k-s42-lr2e4_i43:A001",
       "target": "experiments/pcqm_k1_lr2e4_100k/generated/1aa1a06cfead5a0a74c37ad76d985fb79e92ec9cb45fea63b86985ec3642811e/lr2e4_i43/recipe.json",
       "type": "action_produced_evidence"
@@ -2098,6 +2108,16 @@
     {
       "source": "ev-terminal-T-pcqm-k1-message-norm-100k-s42-msgnorm_learned",
       "target": "T-pcqm-k1-init-noise-100k-s44-ref_s42",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-k1-muon-100k-20261106-s42-muon",
+      "target": "T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_bn",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-k1-muon-100k-20261106-s42-muon",
+      "target": "T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_line_graph",
       "type": "prior_evidence"
     },
     {
@@ -4071,6 +4091,14 @@
       "type": "evidence"
     },
     {
+      "id": "ev-terminal-T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_bn",
+      "type": "evidence"
+    },
+    {
+      "id": "ev-terminal-T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_line_graph",
+      "type": "evidence"
+    },
+    {
       "id": "ev-terminal-T-pcqm-k1-lr2e4-100k-s42-lr2e4_i43",
       "type": "evidence"
     },
@@ -4788,6 +4816,14 @@
     },
     {
       "id": "T-pcqm-k1-initial-residual-100k-s42-initial_residual",
+      "type": "trajectory"
+    },
+    {
+      "id": "T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_bn",
+      "type": "trajectory"
+    },
+    {
+      "id": "T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_line_graph",
       "type": "trajectory"
     },
     {
