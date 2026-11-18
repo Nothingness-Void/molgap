@@ -15,6 +15,7 @@ from .training_reproducibility import sha256_file
 CUTOFF = 5.0
 RBF_BINS = 32
 NUM_LAYERS = 7
+EXPECTED_POS_MANIFEST_SHA256 = "81c445a0d8aaeba27f94c3df6d42c3989f292b789edc6458a64a20381f2e4526"
 
 
 class _PosDataset:
@@ -57,6 +58,8 @@ def attach_inputs(input_root: Path, sidecar, data):
     if not candidates:
         raise FileNotFoundError(f"pos_manifest.json not found under {root}")
     manifest_path = candidates[0]
+    if sha256_file(manifest_path) != EXPECTED_POS_MANIFEST_SHA256:
+        raise ValueError(f"pos_manifest.json SHA256 mismatch: {manifest_path}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     pos_dir = manifest_path.parent
     loaded_tables: list[tuple[int, int, dict]] = []
