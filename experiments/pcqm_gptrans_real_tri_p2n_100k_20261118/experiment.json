@@ -18,8 +18,7 @@
     "changed_mechanism": "pre-gpa-real-atom-triangle-plus-pair-to-node-vector-feedback",
     "supporting_evidence": [
       "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
-      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm",
-      "ev-terminal-T-pcqm-gptrans-real-tri-pair-100k-20261118-s42-real_tri_pair"
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
     ],
     "alternatives": [
       "Scalar attention bias already suffices for pair-to-node communication",
