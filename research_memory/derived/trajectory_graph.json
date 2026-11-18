@@ -311,6 +311,16 @@
       "type": "action_produced_evidence"
     },
     {
+      "source": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm:A001",
+      "target": "experiments/pcqm_tb_eigengnn_100k_20261118/generated/aaca6351894015da53a0aa0e79f4fbd7b3746ebaa3e879b4cc92cfa637e8fd10/pair_update_norm/recipe.json",
+      "type": "action_produced_evidence"
+    },
+    {
+      "source": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn:A001",
+      "target": "experiments/pcqm_tb_eigengnn_100k_20261118/generated/aaca6351894015da53a0aa0e79f4fbd7b3746ebaa3e879b4cc92cfa637e8fd10/tb_eigengnn/recipe.json",
+      "type": "action_produced_evidence"
+    },
+    {
       "source": "TB-distance-angle-triangle-500k-20260911:A000",
       "target": "experiments/pcqm_distance_angle_500k/results/scheduler_20260923.json",
       "type": "action_produced_evidence"
@@ -1811,6 +1821,16 @@
       "type": "prior_evidence"
     },
     {
+      "source": "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm",
+      "target": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm",
+      "target": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
+      "type": "prior_evidence"
+    },
+    {
       "source": "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
       "target": "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm",
       "type": "prior_evidence"
@@ -1848,6 +1868,16 @@
     {
       "source": "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
       "target": "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "target": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "target": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
       "type": "prior_evidence"
     },
     {
@@ -4167,6 +4197,14 @@
       "type": "evidence"
     },
     {
+      "id": "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
+      "type": "evidence"
+    },
+    {
+      "id": "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
+      "type": "evidence"
+    },
+    {
       "id": "ev-terminal-TB-local-k1-channel-gain-flow-20261023-r3",
       "type": "evidence"
     },
@@ -4884,6 +4922,14 @@
     },
     {
       "id": "T-pcqm-single-model-total-budget-500k-s42-b_16x256",
+      "type": "trajectory"
+    },
+    {
+      "id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
+      "type": "trajectory"
+    },
+    {
+      "id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
       "type": "trajectory"
     },
     {

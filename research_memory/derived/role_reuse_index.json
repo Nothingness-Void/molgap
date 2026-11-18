@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 873,
+  "ambiguous_historical_role_record_count": 879,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -2012,6 +2012,48 @@
     },
     {
       "evidence_id": "ev-terminal-T-pcqm-single-model-total-budget-500k-s42-b_16x256",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -6113,7 +6155,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 689,
+  "explicit_role_event_count": 699,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -7573,6 +7615,62 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-wd5e2-100k-s42-wd5e2_i44"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
       }
     ],
     "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:development_decoded": [
@@ -8459,6 +8557,20 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-wd5e2-100k-s42-wd5e2_i44"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
       }
     ],
     "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:baa5f49fbad78af4964d9ec7eaf2d6327b2d2ca1f4dcf54e2394dfff2e36d58e:train_decoded": [
@@ -11163,6 +11275,8 @@
       "ev-terminal-T-pcqm-k1-wd5e2-100k-s42-wd5e2_i44",
       "ev-terminal-T-pcqm-single-model-total-budget-500k-s42-a_12x384",
       "ev-terminal-T-pcqm-single-model-total-budget-500k-s42-b_16x256",
+      "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
       "ev-terminal-TB-local-k1-channel-gain-flow-20261023-r3",
       "ev-terminal-TB-pcqm-k1-ln-norm-160ep-100k-s42-20261021-release1-bn_long",
       "ev-terminal-TB-pcqm-k1-ln-norm-160ep-100k-s42-20261021-release1-ln_long",
@@ -11353,6 +11467,8 @@
       "ev-terminal-T-pcqm-k1-wd5e2-100k-s42-wd5e2_i44",
       "ev-terminal-T-pcqm-single-model-total-budget-500k-s42-a_12x384",
       "ev-terminal-T-pcqm-single-model-total-budget-500k-s42-b_16x256",
+      "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
       "ev-terminal-TB-local-k1-channel-gain-flow-20261023-r3",
       "ev-terminal-TB-pcqm-k1-ln-norm-160ep-100k-s42-20261021-release1-bn_long",
       "ev-terminal-TB-pcqm-k1-ln-norm-160ep-100k-s42-20261021-release1-ln_long",
@@ -12886,6 +13002,62 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-wd5e2-100k-s42-wd5e2_i44"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
       }
     ],
     "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:internal_development": [
@@ -16188,6 +16360,62 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-wd5e2-100k-s42-wd5e2_i44"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
       }
     ],
     "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:development_decoded": [
@@ -17028,6 +17256,20 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-wd5e2-100k-s42-wd5e2_i44"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
       }
     ],
     "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:baa5f49fbad78af4964d9ec7eaf2d6327b2d2ca1f4dcf54e2394dfff2e36d58e:train_decoded": [
