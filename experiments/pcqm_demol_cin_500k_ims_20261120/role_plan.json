@@ -1,0 +1,17 @@
+{
+  "development": "rows 100000..149999 of the fixed 100K view, used only to check the scorer (DeMol 0.134635, GPT-T 0.139440 eV)",
+  "tail": "tail_holdout_v1 rows 3250000..3378605, scored once per checkpoint, never trained or selected on",
+  "official_validation": "forbidden",
+  "test_dev": "forbidden",
+  "test_challenge": "forbidden",
+  "roles": [
+    {
+      "role": "development",
+      "rows": "100000..149999"
+    },
+    {
+      "role": "tail_holdout_v1",
+      "rows": "3250000..3378605"
+    }
+  ]
+}
