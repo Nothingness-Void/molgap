@@ -1,0 +1,101 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "f0-local-tail-score-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-pcqm-demol-cin-500k-ims-20261120-f0-tail-gap-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_demol_cin_500k_ims_20261120/protocol.md"
+      ],
+      "run_ids": [
+        "f0-local-tail-score"
+      ],
+      "source_commit": "6a8175039890f39d19866cb34195c69ec549a044",
+      "type": "inference"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_demol_cin_500k_ims_20261120/protocol.md",
+    "next_allowed_actions": [
+      "one local tail scoring per checkpoint, then the F0 rule"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": [
+      "terminal evidence"
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "SCORE_TAIL_OFFLINE",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_demol_cin_500k_ims_20261120/protocol.md",
+    "chosen_action": "SCORE_TAIL_OFFLINE",
+    "policy_id": "pcqm-demol-cin-500k-ims-20261120-f0",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_cin_500k_ims_20261120/role_plan.json"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_demol_cin_500k_ims_20261120/rml_decision_snapshots/73e17027f8e03b8c4bce02d3792a688651a5d7cee7be3d5f8e42fb82f24f8653.json",
+    "snapshot_sha256": "73e17027f8e03b8c4bce02d3792a688651a5d7cee7be3d5f8e42fb82f24f8653",
+    "state_timestamp": "2026-11-20T23:00:00+09:00"
+  },
+  "family_id": "pcqm-demol-cin-500k-ims-20261120-f0",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Scorer mismatch for DeMol cell fields",
+      "Tail gap smaller than dev gap because of selection bias"
+    ],
+    "changed_mechanism": "demol-cin-sparse-cellular-complex-0-1-2-cell-virtual-hub",
+    "cheapest_falsifier": "Offline score of the two retrieved Kaggle s42 selected checkpoints: dev check (0.134635 / 0.139440 eV, 1e-4), then tail once each.",
+    "decision_changed_if_negative": "Delta_tail > -1.0 meV: NO_TRAIN, submit nothing.",
+    "decision_changed_if_positive": "Delta_tail <= -1.0 admits J1+J2; <= -2.0 may admit J3-J5 if Q2-Q4 pass.",
+    "expected_native_cost_ref": "cost-T-pcqm-demol-cin-500k-ims-20261120-f0-tail-gap-planned",
+    "historical_unknowns": [
+      "Kaggle strict pairing blocked by runtime-certificate scope mismatch; cause unproven"
+    ],
+    "hypothesis_id": "H-T-pcqm-demol-cin-500k-ims-20261120-f0-tail-gap",
+    "observed_deficiency": "The dev gain was the best of 60 passes on the same dev rows; the tail has no selection bias.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-triplet-norm-100k-20261104",
+      "pcqm-gptrans-norm-ema-100k-20261104"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does the DeMol-CIN minus GPT-T pair_update_norm 100K s42 gap (-4.80 meV dev) survive on tail_holdout_v1? Delta_tail = DeMol - GPT-T; rule in protocol.md.",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_demol_cin_500k_ims_20261120/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_demol_cin_500k_ims_20261120/protocol.md",
+      "experiments/pcqm_demol_cin_500k_ims_20261120/role_plan.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "prior_trajectory_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_cin_500k_ims_20261120/role_plan.json"
+    ],
+    "source_commit": "6a8175039890f39d19866cb34195c69ec549a044",
+    "source_config_identity": "e2d86f99762f8d163cb491827cd864e86428a812d621dc31abe63aea5357b80d"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-demol-cin-500k-ims-20261120-f0-tail-gap"
+}

@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "e6cbf9efa9aca1ca81263d310191b519d791abc5522378dc5d89ac9b56136db3",
+  "source_digest": "854a0b3092dcb0a537c00e992e02e45a3bbb07cad5f9be72992a98ccb61405c6",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -17,6 +17,20 @@
       ],
       "track": "B",
       "trajectory_id": "T-gptrans-chemical-aux-feasibility"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_cin_500k_ims_20261120/protocol.md",
+      "family_id": "pcqm-demol-cin-500k-ims-20261120-f0",
+      "outcome": "ACTIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_cin_500k_ims_20261120/prospective_f0/trajectory.json",
+      "result_evidence_ids": [],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-cin-500k-ims-20261120-f0-tail-gap"
     },
     {
       "completeness_status": "complete",

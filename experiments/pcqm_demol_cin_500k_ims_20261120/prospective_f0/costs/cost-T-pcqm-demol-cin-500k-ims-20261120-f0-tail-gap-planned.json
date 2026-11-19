@@ -1,0 +1,30 @@
+{
+  "action_id": "A001",
+  "attempt_id": "f0-local-tail-score-v1",
+  "category": "inference",
+  "cost_event_id": "cost-T-pcqm-demol-cin-500k-ims-20261120-f0-tail-gap-planned",
+  "evidence_ref": "experiments/pcqm_demol_cin_500k_ims_20261120/protocol.md",
+  "hardware": "RTX 5060 FP32 (local)",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 0.5
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "estimated",
+      "value": 0.5
+    }
+  },
+  "platform": "local",
+  "run_id": "f0-local-tail-score",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-demol-cin-500k-ims-20261120-f0-tail-gap"
+}
