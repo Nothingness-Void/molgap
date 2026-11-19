@@ -311,6 +311,11 @@
       "type": "action_produced_evidence"
     },
     {
+      "source": "TB-demol-cin-execution-5060-20261119:A001",
+      "target": "experiments/demol_cin_execution_5060/protocol.md",
+      "type": "action_produced_evidence"
+    },
+    {
       "source": "TB-distance-angle-triangle-500k-20260911:A000",
       "target": "experiments/pcqm_distance_angle_500k/results/scheduler_20260923.json",
       "type": "action_produced_evidence"
@@ -2333,6 +2338,11 @@
     {
       "source": "family-checkpoint-efficiency-20261013",
       "target": "TB-family-session-speed-20261014",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "family-session-speed-20261014",
+      "target": "TB-demol-cin-execution-5060-20261119",
       "type": "prior_evidence"
     },
     {
@@ -4892,6 +4902,10 @@
     },
     {
       "id": "TB-chemical-aux-fixed-train-cache-20260930",
+      "type": "trajectory"
+    },
+    {
+      "id": "TB-demol-cin-execution-5060-20261119",
       "type": "trajectory"
     },
     {

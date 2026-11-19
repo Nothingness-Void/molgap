@@ -1,0 +1,74 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "trajectory_id": "TB-demol-cin-execution-5060-20261119",
+  "family_id": "demol-cin-local-execution",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "question": "Can static incidence count reuse or ring projection before gather speed the exact DeMol-CIN training path?",
+  "state_at_start": {
+    "source_commit": "0582ace09e6f2fc1f0b1d1277e0fa6f9ea96839a",
+    "source_config_identity": "6c559fab11b61b89ee257a2ae6de43a916eb8b1eea47865bab53e02273a1fa65",
+    "contract_refs": [
+      "experiments/demol_cin_execution_5060/protocol.md"
+    ],
+    "prior_evidence_ids": [
+      "family-session-speed-20261014"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": [],
+    "role_snapshot_refs": [
+      "experiments/demol_cin_execution_5060/protocol.md"
+    ],
+    "budget_snapshot_ref": "experiments/demol_cin_execution_5060/protocol.md"
+  },
+  "hypothesis": {
+    "hypothesis_id": "H-demol-cin-execution-5060",
+    "observed_deficiency": "Every cellular layer rebuilds incidence counts and repeats each ring projection per membership.",
+    "changed_mechanism": "separate-count-reuse-and-projection-before-gather",
+    "alternative_explanations": [
+      "A different reduction order can break FP32 equality; loader or other work can dominate wall time."
+    ],
+    "supporting_evidence_ids": [
+      "family-session-speed-20261014"
+    ],
+    "related_closed_family_ids": [
+      "shared-family-execution"
+    ],
+    "cheapest_falsifier": "Profile original real train batches, then reject nonidentical scratch-step candidates before timing.",
+    "expected_native_cost_ref": "cost-demol-cin-execution-5060-planned",
+    "decision_changed_if_positive": "Record an exact faster execution candidate for review.",
+    "decision_changed_if_negative": "Keep frozen remote source and baseline execution path."
+  },
+  "actions": [
+    {
+      "action_id": "A001",
+      "type": "execution_profile",
+      "source_commit": "0582ace09e6f2fc1f0b1d1277e0fa6f9ea96839a",
+      "run_ids": [
+        "demol-cin-execution-5060"
+      ],
+      "attempt_ids": [
+        "profile-001"
+      ],
+      "evidence_refs": [
+        "experiments/demol_cin_execution_5060/protocol.md"
+      ],
+      "cost_event_ids": [
+        "cost-demol-cin-execution-5060-planned"
+      ]
+    }
+  ],
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": [
+      "experiments/demol_cin_execution_5060/measurement.json"
+    ]
+  },
+  "decision": {
+    "outcome": "NO_TRAIN",
+    "decision_ref": "experiments/demol_cin_execution_5060/decision.md",
+    "next_allowed_actions": [],
+    "reopen_conditions": []
+  }
+}

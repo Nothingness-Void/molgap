@@ -1,0 +1,137 @@
+{
+  "device": "NVIDIA GeForce RTX 5060",
+  "torch": "2.7.1+cu128",
+  "contract_sha256": "04945d1f0d360f61ada47e9177fb12683b3f9f94acfa5507c220a76891d4d83d",
+  "initial_file_sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+  "dataset_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "raw_input_seconds": 0.2833690000115894,
+  "cell_cache_seconds": 38.10104280000087,
+  "gates": {
+    "count_cache": {
+      "exact": true,
+      "checks": {
+        "initial": true,
+        "rows": true,
+        "gradients": true,
+        "model": true,
+        "optimizer": true,
+        "ema": true,
+        "aux_ema": true,
+        "scheduler": true,
+        "predictions": true
+      },
+      "prediction_max_abs": 0.0,
+      "source_sha256": "9e32b084a669fc75576d3266385024829905f372ba4742d2ccb13e6bd1f1f35b"
+    },
+    "project_first": {
+      "exact": false,
+      "checks": {
+        "initial": true,
+        "rows": true,
+        "gradients": false,
+        "model": false,
+        "optimizer": false,
+        "ema": false,
+        "aux_ema": false,
+        "scheduler": true,
+        "predictions": false
+      },
+      "prediction_max_abs": 1.5497207641601562e-06,
+      "source_sha256": "36ee41b4eaf841980a6379fc6e82469f4e07ea49d7fca5fa939e0e6897d05f17"
+    }
+  },
+  "timing": [
+    {
+      "mode": "original",
+      "startup_ms_per_update": 96.85002500009432,
+      "warm_ms_per_update": 91.55185390613951
+    },
+    {
+      "mode": "count_cache",
+      "startup_ms_per_update": 93.28213749904535,
+      "warm_ms_per_update": 84.64537500003644
+    },
+    {
+      "mode": "count_cache",
+      "startup_ms_per_update": 88.87371250057186,
+      "warm_ms_per_update": 89.30718515625813
+    },
+    {
+      "mode": "original",
+      "startup_ms_per_update": 101.9972374997451,
+      "warm_ms_per_update": 91.04340781254905
+    }
+  ],
+  "profile_baseline": {
+    "loader": {
+      "calls_per_update": 1.0,
+      "host_ms_per_update": 12.77956249032286,
+      "stream_ms_per_update": 12.672151803970337
+    },
+    "cpu_layout": {
+      "calls_per_update": 1.0,
+      "host_ms_per_update": 0.3988625066995155,
+      "stream_ms_per_update": 0.38694799318909645
+    },
+    "prepare_transfer": {
+      "calls_per_update": 1.0,
+      "host_ms_per_update": 0.707187493389938,
+      "stream_ms_per_update": 0.7104960009455681
+    },
+    "zero_grad": {
+      "calls_per_update": 1.0,
+      "host_ms_per_update": 0.562849993002601,
+      "stream_ms_per_update": 0.5462239980697632
+    },
+    "linear": {
+      "calls_per_update": 180.0,
+      "host_ms_per_update": 11.840412505989661,
+      "stream_ms_per_update": 12.995720016304404
+    },
+    "scatter_add": {
+      "calls_per_update": 84.0,
+      "host_ms_per_update": 12.378212468320271,
+      "stream_ms_per_update": 11.146964017301798
+    },
+    "scatter_mean_inclusive": {
+      "calls_per_update": 59.0,
+      "host_ms_per_update": 17.997237489908002,
+      "stream_ms_per_update": 16.96819594874978
+    },
+    "r2a_r2b": {
+      "calls_per_update": 16.0,
+      "host_ms_per_update": 1.0567875106062274,
+      "stream_ms_per_update": 1.016832001041621
+    },
+    "forward": {
+      "calls_per_update": 1.0,
+      "host_ms_per_update": 43.60336249374086,
+      "stream_ms_per_update": 43.593971252441406
+    },
+    "backward": {
+      "calls_per_update": 1.0,
+      "host_ms_per_update": 34.335487507632934,
+      "stream_ms_per_update": 34.81416392326355
+    },
+    "gradient_clip": {
+      "calls_per_update": 1.0,
+      "host_ms_per_update": 1.5743750009278301,
+      "stream_ms_per_update": 1.1209040135145187
+    },
+    "optimizer": {
+      "calls_per_update": 1.0,
+      "host_ms_per_update": 3.534900002705399,
+      "stream_ms_per_update": 3.536551982164383
+    },
+    "ema": {
+      "calls_per_update": 1.0,
+      "host_ms_per_update": 2.045125005679438,
+      "stream_ms_per_update": 2.201055943965912
+    },
+    "update_including_loader": {
+      "calls_per_update": 1.0,
+      "host_ms_per_update": 99.81842499109916,
+      "stream_ms_per_update": 99.82481861114502
+    }
+  }
+}
