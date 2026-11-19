@@ -81,7 +81,7 @@ def build_plan():
         plan_path = HERE / name / "plan_input.json"
         cost = f"cost-{trajectory}-planned"
         hours = round(passes * 85 / 3600, 2)
-        plan["costs"] = [{**plan0["costs"][0], "attempt_id": run + "-v1", "cost_event_id": cost,
+        plan["costs"] = [{**plan0["costs"][0], "attempt_id": "demol_cin-v1", "cost_event_id": cost,
             "evidence_ref": f"{EXP}/protocol.md", "hardware": "NVIDIA GeForce RTX 5060 FP32", "platform": "local",
             "run_id": run + ":demol_cin:downstream", "trajectory_id": trajectory,
             "measurement": {"cpu_hours": {"status": "measurement_missing", "value": None},
@@ -93,7 +93,7 @@ def build_plan():
             role_snapshot_refs=[f"{EXP}/protocol.md"], state_timestamp="2026-11-19T12:00:00+09:00",
             available_actions=["RUN_PAIRED_100K", "DEFER"], chosen_action="RUN_PAIRED_100K")
         traj = plan["trajectory"]
-        traj["actions"] = [{**traj["actions"][0], "attempt_ids": [run + "-v1"], "cost_event_ids": [cost],
+        traj["actions"] = [{**traj["actions"][0], "attempt_ids": ["demol_cin-v1"], "cost_event_ids": [cost],
             "evidence_refs": [f"{EXP}/{name}/recipe.json"], "run_ids": [run + ":demol_cin:downstream"],
             "source_commit": commit}]
         traj["decision"]["decision_ref"] = f"{EXP}/decision.md"
@@ -132,7 +132,7 @@ def build_plan():
         validate_screen_recipe(loaded, "demol_cin", record)
         (HERE / name / "preparation.json").write_text(dump({"arms": [{"arm_id": "demol_cin", "device": 0,
             "initial_state": INITIAL_STATE, "recipe": f"{EXP}/{name}/recipe.json"}],
-            "format": "molgap-family-training-preparation-v1", "source_files": [f"{EXP}/protocol.md"],
+            "format": "molgap-family-training-preparation-v1", "source_files": [f"{EXP}/protocol.md", "src/molgap/local_training.py"],
             "spec_identity": loaded.identity}), encoding="utf-8", newline="")
         print(name, "plan ok", loaded.identity)
 
