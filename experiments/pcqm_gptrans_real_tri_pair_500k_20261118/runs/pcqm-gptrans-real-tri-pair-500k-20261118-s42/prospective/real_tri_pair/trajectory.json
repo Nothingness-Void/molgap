@@ -1,0 +1,116 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "pcqm-gptrans-real-tri-pair-500k-20261118-s42-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-pcqm-gptrans-real-tri-pair-500k-20261118-s42-real_tri_pair-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/generated/587ac2a141495abd33dfd7cc10834a03377efdf60e6c664898c2e0e3bf70f197/real_tri_pair/recipe.json"
+      ],
+      "run_ids": [
+        "pcqm-gptrans-real-tri-pair-500k-20261118-s42:real_tri_pair:downstream"
+      ],
+      "source_commit": "21d467c74c296699dd1383024fd00529fa11c46e",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/decision.md",
+    "next_allowed_actions": [
+      "one authorized frozen experiment"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": [
+      "terminal evidence"
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_PAIRED_500K",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/authority.json",
+    "chosen_action": "RUN_PAIRED_500K",
+    "policy_id": "pcqm-gptrans-real-tri-pair-500k-20261118",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/runs/pcqm-gptrans-real-tri-pair-500k-20261118-s42/prospective/rml_decision_snapshots/5224ba52c4925bb55b967b68a944f41ff4ef9399f42f0d11587d188a9fc13e0d.json",
+    "snapshot_sha256": "5224ba52c4925bb55b967b68a944f41ff4ef9399f42f0d11587d188a9fc13e0d",
+    "state_timestamp": "2026-11-18T13:08:00+09:00"
+  },
+  "family_id": "pcqm-gptrans-real-tri-pair-500k-20261118",
+  "hypothesis": {
+    "alternative_explanations": [
+      "500K scale does not clear the -3.0 meV material gate (or fails the Pass-40 -1.5 meV continuation gate)",
+      "Node-to-pair outer-product updates already capture sufficient path geometry at 500K",
+      "Additional triangle pair capacity overfits or adds wall cost without sufficient gain"
+    ],
+    "changed_mechanism": "gptrans-real-atom-asymmetric-low-rank-triangle-pair-update",
+    "cheapest_falsifier": "One same-job 500K T4x2 pair (2-segment with Pass-40 pause at step 156240) comparing BondLocal+PairNorm against BondLocal+PairNorm+RealAtomTrianglePair from identical gptrans.pt initialization.",
+    "decision_changed_if_negative": "Close at Pass-40 STOP_FOR_COST if Pass-40 same-pass EMA delta > -1.5 meV, or close after v2 if terminal gate fails.",
+    "decision_changed_if_positive": "NOMINATE if real_tri_pair - pair_update_norm selected EMA MAE <= -3.0 meV and paired 95% bootstrap CI upper bound < 0 under strict acceptance; no automatic full-scale run.",
+    "expected_native_cost_ref": "cost-T-pcqm-gptrans-real-tri-pair-500k-20261118-s42-real_tri_pair-planned",
+    "historical_unknowns": [],
+    "hypothesis_id": "H-T-pcqm-gptrans-real-tri-pair-500k-20261118-s42-real_tri_pair",
+    "observed_deficiency": "At 100K, real_tri_pair improved development MAE by -1.667 meV (95% CI [-2.615, -0.749] meV) with early -4.6 meV gains fading into late-horizon overfitting; whether 500K training data converts that structural advantage into a >= 3.0 meV gain is unmeasured.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-triplet-norm-100k-20261104",
+      "pcqm-gptrans-norm-ema-100k-20261104"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-pairnorm-lr-500k-s42-pairnorm_lr1e3",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does adding an asymmetric low-rank real-atom triangle multiplicative pair update at layers 2, 4, 6, 8, and 10 reduce 500K 60-pass internal development EMA MAE over the retained BondLocal+PairNorm GPTrans-T parent?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/authority.json",
+    "contract_refs": [
+      "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/generated/587ac2a141495abd33dfd7cc10834a03377efdf60e6c664898c2e0e3bf70f197/real_tri_pair/recipe.json",
+      "experiments/pcqm_gptrans_bondlocal_pairnorm_lr_500k/data_declaration.json",
+      "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/experiment.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-pairnorm-lr-500k-s42-pairnorm_lr1e3",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-gptrans-pairnorm-lr-500k-s42-pairnorm_lr1e3",
+      "T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/protocol.md"
+    ],
+    "same_run_replay": {
+      "arm_id": "real_tri_pair",
+      "comparison_role": "candidate",
+      "logical_run_id": "pcqm-gptrans-real-tri-pair-500k-20261118-s42",
+      "reference_arm_id": "pair_update_norm",
+      "reference_trajectory_id": "T-pcqm-gptrans-real-tri-pair-500k-20261118-s42-pair_update_norm",
+      "reference_trajectory_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/runs/pcqm-gptrans-real-tri-pair-500k-20261118-s42/prospective/pair_update_norm/trajectory.json",
+      "schema": "molgap-same-run-replay-binding-v1",
+      "spec_identity": "696e48f4b4039fc87e94c13f88d80f11e645a23ceef7f36bfeb763941cad6f84"
+    },
+    "source_commit": "21d467c74c296699dd1383024fd00529fa11c46e",
+    "source_config_identity": "10e5c38efa0e9577fa45e14b86a1a3b94530709340f35573994e68a6e3447071"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-gptrans-real-tri-pair-500k-20261118-s42-real_tri_pair"
+}
