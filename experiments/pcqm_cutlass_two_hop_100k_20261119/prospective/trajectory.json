@@ -1,0 +1,101 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "cutlass_gt_two_hop-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-local-pcqm-cutlass-two-hop-100k-20261119-s42-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_cutlass_two_hop_100k_20261119/recipe.json"
+      ],
+      "run_ids": [
+        "local-pcqm-cutlass-two-hop-100k-20261119-s42:cutlass_gt_two_hop:downstream"
+      ],
+      "source_commit": "736e10974d1e33ce0998af1fa19f5f15ae7e3ac7",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_cutlass_two_hop_100k_20261119/protocol.md",
+    "next_allowed_actions": [
+      "one authorized frozen experiment"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": [
+      "terminal evidence"
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_PAIRED_100K",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_cutlass_two_hop_100k_20261119/protocol.md",
+    "chosen_action": "RUN_PAIRED_100K",
+    "policy_id": "pcqm-cutlass-gt-100k-20261118",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_cutlass_two_hop_100k_20261119/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_cutlass_two_hop_100k_20261119/rml_decision_snapshots/a632fec4a06b262d081f303430a7835773328bfb5b92e33f31021f22509c0f15.json",
+    "snapshot_sha256": "a632fec4a06b262d081f303430a7835773328bfb5b92e33f31021f22509c0f15",
+    "state_timestamp": "2026-11-19T11:10:19+09:00"
+  },
+  "family_id": "cutlass-gt-two-hop-100k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "A static two-bond indicator is redundant with WIRE and BondLocal.",
+      "A denser attention mask costs the speed advantage."
+    ],
+    "changed_mechanism": "fixed-head-shared-two-bond-shortest-path-logit-bias",
+    "cheapest_falsifier": "One local 60-pass candidate; compare against both retained RTX 5060 controls without retraining.",
+    "decision_changed_if_negative": "Do not scale this exact candidate or sweep its bias strength.",
+    "decision_changed_if_positive": "Retain the candidate for review if the same-row 3 meV gate against CGT passes and it remains faster than GPTrans-T.",
+    "expected_native_cost_ref": "cost-T-local-pcqm-cutlass-two-hop-100k-20261119-s42-planned",
+    "historical_unknowns": [],
+    "hypothesis_id": "H-T-local-pcqm-cutlass-two-hop-100k-20261119-s42",
+    "observed_deficiency": "Prepared CutlassGT has atom-wise walk features but no exact atom-pair shortest bond path bias.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-triplet-norm-100k-20261104",
+      "pcqm-gptrans-norm-ema-100k-20261104"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does a single two-bond shortest-path logit bias narrow CutlassGT's 9.729 meV deficit on fixed PCQM 100K while retaining its time advantage?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_cutlass_two_hop_100k_20261119/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_cutlass_two_hop_100k_20261119/recipe.json",
+      "experiments/pcqm_cutlass_two_hop_100k_20261119/protocol.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "prior_trajectory_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_cutlass_two_hop_100k_20261119/protocol.md"
+    ],
+    "source_commit": "736e10974d1e33ce0998af1fa19f5f15ae7e3ac7",
+    "source_config_identity": "cb4c5f0e1895cdb513cd0f85e1056840022e2dcdc3a52e2c6c7161376702580d"
+  },
+  "track": "B",
+  "trajectory_id": "T-local-pcqm-cutlass-two-hop-100k-20261119-s42"
+}
