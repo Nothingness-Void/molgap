@@ -371,6 +371,7 @@ def _bootstrap(*, spec, package_dir, expected_package_identity, arm_id, mode, re
     validate_accelerator_request(spec.to_dict()["platform"]["accelerator"], torch.cuda.get_device_name(0),
         hip_runtime=torch.version.hip is not None)
     tuning = ExecutionTuning(independent_models=len(spec.to_dict()["arms"]),
+        training_workers=0 if sys.platform == "win32" and policy.attach_inputs is not None else 1,
         total_cpu_budget=spec.to_dict()["platform"]["cpu_cores"])
     torch.set_num_threads(tuning.cpu_threads)
     runtime = build_runtime_manifest(configure_fp32_determinism(recipe.seed))
