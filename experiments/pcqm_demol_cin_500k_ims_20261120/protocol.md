@@ -125,3 +125,12 @@ Base: ims_weekend_plan.md. Authority: user "do everything, then shut down"; 11-1
 9. Opus pre-submit review (section 4) of the final commit. Blocker → fix and re-review; 3 failed rounds on one job → drop it (with J1/J2 as a pair).
 10. Submit serially in the order J1, J2, J3, J5, J4 (only the admitted set), one `submit_from_windows.py` call each. After each: `jobinfo -c` shows the preflight + held train; log the job ids in `ims_submission.md`; commit. Error → no blind retry; check jobinfo; on a clear pre-queue refusal, fix and re-review; otherwise record UNKNOWN and stop further submits.
 11. Write the state files and the morning report (section 5), then shut down.
+
+## F0 result (2026-11-20, local RTX 5060, run after the prospective trajectory commit 86e146bd1)
+Scorer: `platforms/local/pcqm_tail_holdout_eval.py` with the extra_batch_fields fix (infra 3169a41c8), under `guard.py` (max handles 20000, max working set 25 GB). One invocation per model, so dev and tail were computed together; dev was checked first against the recorded value and the tail number is trusted only because dev matched.
+- Dev 100000:150000: DeMol 0.134635 eV (recorded 0.134635), GPT-T pair_update_norm 0.139440 eV (recorded 0.139440). Both match to 1e-6.
+- Tail (tail_holdout_v1, 128,606 rows, once per checkpoint, no selection): DeMol **149.389 meV**, GPT-T **155.491 meV**.
+- **Delta_tail = 149.389 - 155.491 = -6.102 meV.** Rule: <= -2.0 admits J1+J2 (and J3-J5 if Q2-Q4 pass). It is larger than the dev gain (-4.805). Single seed each; not strict; nomination only.
+- Guard: no trip; peak handles 1,240 and 1,240; peak working set 2.91 and 3.00 GB; no child processes (in-process loader). Evidence: `f0_evidence/`.
+- Leaderboard `D:/molgap-artifacts/tail_holdout_master_leaderboard.json` updated (both added to `all` and `top_100k`).
+- J3-J5 stay dropped: Q4 has no RAM fact (see admission.md).
