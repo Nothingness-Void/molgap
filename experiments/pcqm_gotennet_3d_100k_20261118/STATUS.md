@@ -1,5 +1,7 @@
 # Status
 
+Update 2026-11-20 (record audit): RML terminal record is missing; trajectories stay ACTIVE. "Closed" is the experiment-level NO_TRAIN call.
+
 Closed 2026-11-19 JST as NO_TRAIN (infrastructure failure before any training). No retry is authorized.
 
 Run `pcqm-gotennet-3d-100k-20261118-s42` (`v1`), kernel `nvoid912/molgap-gotennet-3d-100k-20261118-s42` (id 145744721, version 1), source commit `409469c0`. The kernel scheduler shows ERROR. No output manifest exists, and retrieval stops at `remote_manifests` (404 for `experiment/pair_update_norm/output_manifest.json`).
