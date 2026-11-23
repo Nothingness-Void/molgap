@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 213,
+    "trajectories_total": 214,
     "with_complete_native_measurement": 36,
-    "with_cost_event": 202,
-    "with_incomplete_native_measurement": 166,
+    "with_cost_event": 203,
+    "with_incomplete_native_measurement": 167,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 110,
+      "count": 111,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm",
@@ -104,6 +104,7 @@
         "TB-molgap-k1-cost-quality-100k-s43-v1-mean2",
         "TB-molgap-k1-cost-quality-100k-s43-v1-single",
         "TB-pcqm-c3-checkpoint-space",
+        "TB-pcqm-c3-full-tail",
         "TB-pcqm-expert-oracle-feasibility-20260930",
         "TB-pcqm-geometry-component-attribution-20260928",
         "TB-pcqm-geometry-reliability-screen-20260928",
@@ -159,7 +160,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 166,
+      "count": 167,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-bond_local",
@@ -301,6 +302,7 @@
         "TB-molgap-k1-clean-second-100k-s42-v1-mean2",
         "TB-molgap-k1-cost-quality-100k-s43-v1-mean2",
         "TB-molgap-k1-cost-quality-100k-s43-v1-single",
+        "TB-pcqm-c3-full-tail",
         "TB-pcqm-geometry-component-attribution-20260928",
         "TB-pcqm-geometry-reliability-screen-20260928",
         "TB-pcqm-gptrans-resistance-100k-s42-20261020-bond_local",
