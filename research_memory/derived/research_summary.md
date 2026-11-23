@@ -1,16 +1,16 @@
 # MolGap Research Memory Summary
 
 ## Evidence
-- Validated V5 evidence: 196
+- Validated V5 evidence: 197
 - Evidence without trajectory: 0
 
 ## Trajectories
-- ACTIVE: 8
+- ACTIVE: 7
 - CLOSED: 38
 - INCONCLUSIVE: 23
 - INFRASTRUCTURE_ONLY: 10
 - NEGATIVE_UNDER_CONTRACT: 67
-- NO_TRAIN: 59
+- NO_TRAIN: 60
 - POSITIVE_UNDER_CONTRACT: 10
 
 ## Transfer
@@ -19,8 +19,8 @@
 - Missing references: 0
 
 ## Roles
-- Explicit role events: 796
-- Coarse historical role records: 951
+- Explicit role events: 804
+- Coarse historical role records: 960
 - Repeatedly selected role identities: 48
 
 ## Cost
@@ -160,10 +160,10 @@
 - RTX 5060 FP32 and CPU graph loading device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - RTX 5060 FP32 and CPU graph loading queue_hours: not applicable (1 records); measurement_missing=0
 - RTX 5060 FP32 and CPU graph loading wall_hours: measured=0.010671 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
-- RTX 5060 and CPU cpu_hours: measured=0.614909 (4 measured records), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
-- RTX 5060 and CPU device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=4, not_applicable=0
-- RTX 5060 and CPU queue_hours: not applicable (4 records); measurement_missing=0
-- RTX 5060 and CPU wall_hours: measured=0.564456 (4 measured records), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
+- RTX 5060 and CPU cpu_hours: measured=0.672214 (6 measured records), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
+- RTX 5060 and CPU device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=6, not_applicable=0
+- RTX 5060 and CPU queue_hours: not applicable (6 records); measurement_missing=0
+- RTX 5060 and CPU wall_hours: measured=0.622203 (6 measured records), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
 - RTX 5060 and desktop CPU cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=5, not_applicable=0
 - RTX 5060 and desktop CPU device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=5, not_applicable=0
 - RTX 5060 and desktop CPU queue_hours: not applicable (5 records); measurement_missing=0
@@ -296,14 +296,18 @@
 - Z100SM DCU device_hours: measured=0.073889 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
 - Z100SM DCU queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - Z100SM DCU wall_hours: measured=0.073889 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
-- desktop CPU cpu_hours: measured=1.456050 (5 measured records), estimated=unknown (0 estimated records), measurement_missing=4, not_applicable=0
-- desktop CPU device_hours: not applicable (9 records); measurement_missing=0
-- desktop CPU queue_hours: not applicable (9 records); measurement_missing=0
-- desktop CPU wall_hours: measured=0.551604 (8 measured records), estimated=0.500000 (1 estimated record), measurement_missing=0, not_applicable=0
+- desktop CPU cpu_hours: measured=1.457804 (6 measured records), estimated=unknown (0 estimated records), measurement_missing=4, not_applicable=0
+- desktop CPU device_hours: not applicable (10 records); measurement_missing=0
+- desktop CPU queue_hours: not applicable (10 records); measurement_missing=0
+- desktop CPU wall_hours: measured=0.553370 (9 measured records), estimated=0.500000 (1 estimated record), measurement_missing=0, not_applicable=0
 - desktop CPU (12 xtb workers) cpu_hours: measured=5.219553 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
 - desktop CPU (12 xtb workers) device_hours: not applicable (1 records); measurement_missing=0
 - desktop CPU (12 xtb workers) queue_hours: not applicable (1 records); measurement_missing=0
 - desktop CPU (12 xtb workers) wall_hours: measured=0.442619 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
+- desktop CPU (4 workers) cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
+- desktop CPU (4 workers) device_hours: not applicable (1 records); measurement_missing=0
+- desktop CPU (4 workers) queue_hours: not applicable (1 records); measurement_missing=0
+- desktop CPU (4 workers) wall_hours: measured=0.015698 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
 - desktop CPU; synthetic-only cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
 - desktop CPU; synthetic-only device_hours: not applicable (2 records); measurement_missing=0
 - desktop CPU; synthetic-only queue_hours: not applicable (2 records); measurement_missing=0
@@ -324,8 +328,8 @@
 - unknown-before-authorized-device-query device_hours: measured=unknown (0 measured records), estimated=0.250000 (1 estimated record), measurement_missing=0, not_applicable=0
 - unknown-before-authorized-device-query queue_hours: not applicable (1 records); measurement_missing=0
 - unknown-before-authorized-device-query wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
-- Measurement-missing cost events: 441
-- Cost-event coverage: 204/215 trajectories; incomplete native measurement=167
+- Measurement-missing cost events: 444
+- Cost-event coverage: 204/215 trajectories; incomplete native measurement=166
 
 ## Screening Backtest
 - Status: available
@@ -335,7 +339,7 @@
 ## Memory Gaps
 - [INFO] trace_unavailable_for_backtest: 112
 - [WARN] historical_partial_record: 20
-- [WARN] incomplete_native_cost_measurement: 167
+- [WARN] incomplete_native_cost_measurement: 166
 - [WARN] missing_cost_event: 11
-- [WARN] missing_explicit_role_identity: 54
-- [WARN] trajectory_without_v5_evidence: 19
+- [WARN] missing_explicit_role_identity: 53
+- [WARN] trajectory_without_v5_evidence: 18

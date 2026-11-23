@@ -55,6 +55,7 @@ SCORING_SHARD_SHA256 = {
 }
 FIXED_500K_MANIFEST_SHA256 = "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
 FIXED_500K_DEV_SHARD_SHA256 = "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1"
+FULL_TRAIN_DEV_SHARD_SHA256 = "3879dc27106034c27c893bac7d182d54fbbe93906efb83108e9dac541e0894ae"
 
 MODEL_PINS = {
     "s43": {
@@ -494,6 +495,8 @@ def stage2_predict_ema60(
     dev_shard_path: Path,
     arm_paths: dict[str, dict[str, Path]],
     out_dir: Path,
+    *,
+    dev_shard_expected_sha: str = FIXED_500K_DEV_SHARD_SHA256,
 ) -> dict:
     """Run deterministic EMA@60 inference on untouched shards (score labels unread)."""
     import torch
@@ -508,7 +511,7 @@ def stage2_predict_ema60(
     assert device == "cuda", "Stage 2 requires CUDA for deterministic GPTrans-T parity"
 
     # Load verified dev shard (500K development role)
-    verify_pinned(dev_shard_path, FIXED_500K_DEV_SHARD_SHA256, "dev train_shard_0010.pt")
+    verify_pinned(dev_shard_path, dev_shard_expected_sha, "dev train_shard_0010.pt")
     dev_ds = PackedGraphDataset(dev_shard_path, mmap=True).topology_only()
     assert len(dev_ds) == SHARD_ROWS
     dev_graphs = [dev_ds[i] for i in range(SHARD_ROWS)]
@@ -1459,15 +1462,21 @@ def run_local_smoke(out_dir: Path, n_workers: int):
         raise SystemExit(2)
 
 
-def run_kaggle(input_root: Path, out_dir: Path, n_workers: int):
-    paths = discover_kaggle_paths(input_root)
+def _run_diagnostic(paths: dict, out_dir: Path, n_workers: int, *, dev_shard_expected_sha: str):
     target_indices = build_target_indices(SCORING_SHARDS)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     s1 = stage1_structures_and_real_pairs(paths["archive"], target_indices, out_dir, n_workers=n_workers)
     print("STAGE1 DONE:", json.dumps({k: s1[k] for k in ("rows_total", "real_pairs_count", "molecule_coverage", "wall_seconds")}), flush=True)
 
-    s2 = stage2_predict_ema60(target_indices, paths["scoring_shards"], paths["dev_shard"], paths["arms"], out_dir)
+    s2 = stage2_predict_ema60(
+        target_indices,
+        paths["scoring_shards"],
+        paths["dev_shard"],
+        paths["arms"],
+        out_dir,
+        dev_shard_expected_sha=dev_shard_expected_sha,
+    )
     print("STAGE2 DONE:", json.dumps({k: s2[k] for k in ("rows_total", "replay_max_abs_eV", "dev_ema60_abs_diff_eV", "wall_seconds")}), flush=True)
 
     s3 = stage3_rewire_and_gate(paths["archive"], paths["scoring_shards"], out_dir / "stage1_real_pairs.npz",
@@ -1478,15 +1487,47 @@ def run_kaggle(input_root: Path, out_dir: Path, n_workers: int):
     print("STAGE4 DONE:", json.dumps({"verdict": res["verdict"], "rows_total": res.get("rows_total")}), flush=True)
 
 
+def run_kaggle(input_root: Path, out_dir: Path, n_workers: int):
+    paths = discover_kaggle_paths(input_root)
+    _run_diagnostic(paths, out_dir, n_workers, dev_shard_expected_sha=FIXED_500K_DEV_SHARD_SHA256)
+
+
+def run_local_full(out_dir: Path, n_workers: int):
+    full_root = Path("D:/molgap-data/pcqm_full_train_v1")
+    verify_pinned(full_root / "manifest.json", FULL_TRAIN_MANIFEST_SHA256, "pcqm_full_train_v1 manifest.json")
+    run_root = Path("D:/molgap-artifacts/retrieved/pcqm-gptrans-pairnorm-init-noise-500k-s43/v1/version1")
+    init_root = Path("D:/molgap-artifacts/initializations/gptrans-pairnorm-init-noise-500k")
+    paths = {
+        "archive": Path("D:/molgap-data/ogb_pcqm4mv2_raw/pcqm4m-v2.zip"),
+        "dev_shard": full_root / "store/topology/train/train_shard_0010.pt",
+        "scoring_shards": {s: full_root / f"store/topology/train/train_shard_{s:04d}.pt" for s in SCORING_SHARDS},
+        "arms": {
+            arm: {
+                "init": init_root / f"{arm}.pt",
+                "manifest": run_root / f"init_{arm}" / "output_manifest.json",
+                "contract": run_root / f"init_{arm}" / "training_contract.json",
+                "selected_model": run_root / f"init_{arm}" / "selected_model.pt",
+                "predictions": run_root / f"init_{arm}" / "development_predictions.pt",
+                "resume": run_root / f"init_{arm}" / "last_checkpoint.pt",
+                "trace": run_root / f"init_{arm}" / "canonical_trace.json",
+            }
+            for arm in ("s43", "s44")
+        },
+    }
+    _run_diagnostic(paths, out_dir, n_workers, dev_shard_expected_sha=FULL_TRAIN_DEV_SHARD_SHA256)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=("local-smoke", "kaggle"), required=True)
+    parser.add_argument("--mode", choices=("local-smoke", "local-full", "kaggle"), required=True)
     parser.add_argument("--input-root", type=Path, default=Path("/kaggle/input"))
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
     if args.mode == "local-smoke":
         run_local_smoke(args.out_dir, args.workers)
+    elif args.mode == "local-full":
+        run_local_full(args.out_dir, args.workers)
     else:
         run_kaggle(args.input_root, args.out_dir, args.workers)
 
