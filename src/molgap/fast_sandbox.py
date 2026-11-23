@@ -299,6 +299,32 @@ def run_family_sandbox(family: str, *, addons=(), k1_execution=None, addon_param
     return result
 
 
+def _standalone_probe(report, model, recipe, initial_state, seed, threads):
+    """A standalone architecture has no baseline to match: check finite output, gradients and a state round trip."""
+    import torch
+    from .family_training_kernel import load_family_model
+    from .shared_model_adapter import validate_model_output
+    with _cpu_scope(seed, threads):
+        forward, batch = _family_forward(recipe.family), synthetic_batch()
+        predict = lambda m: validate_model_output(forward(m, batch), rows=batch.y.numel(), device=batch.y.device)
+        model.train()
+        predict(model).sum().backward()
+        bad = sorted(n for n, p in model.named_parameters() if p.grad is None or not bool(torch.isfinite(p.grad).all()))
+        report["checks"]["finite_gradients"] = {"status": "FAILED" if bad else "PASSED", "bad": bad}
+        model.eval()
+        buffer = BytesIO()
+        torch.save(_tensor_state(model), buffer)
+        buffer.seek(0)
+        fresh = _module(load_family_model(recipe, initial_state)[0])
+        fresh.load_state_dict(torch.load(buffer, map_location="cpu", weights_only=True), strict=True)
+        fresh.eval()
+        with torch.no_grad():
+            same = bool(torch.equal(predict(model), predict(fresh)))
+        report["checks"]["state_roundtrip"] = {"status": "PASSED" if same else "FAILED"}
+    report["status"] = "FAILED" if any(c["status"] == "FAILED" for c in report["checks"].values()) else "PASSED"
+    return report
+
+
 def run_frozen_arm_sandbox(baseline_recipe, recipe, initial_state, *, seed=42, threads=1):
     """Probe frozen CPU models on synthetic graphs, without training qualification.
     Identical recipes prove repeatability, not baseline equivalence.
@@ -316,6 +342,9 @@ def run_frozen_arm_sandbox(baseline_recipe, recipe, initial_state, *, seed=42, t
     bits = lambda t: t.detach().contiguous().view(torch.int32)
     try:
         model = _module(load_family_model(recipe, initial_state)[0])
+        from .family_training_policy import mode_policy
+        if mode_policy(recipe.family, recipe.mode).standalone_model:
+            return _standalone_probe(report, model, recipe, initial_state, seed, threads)
         probe = verify_loaded_family_model(recipe, model, seed=seed, threads=threads)
         report["addons"] = probe["addon_reports"]
         for result in report["addons"].values():
