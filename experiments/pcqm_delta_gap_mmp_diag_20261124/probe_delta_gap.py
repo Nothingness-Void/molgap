@@ -1392,7 +1392,7 @@ def discover_kaggle_paths(input_root: Path) -> dict:
             raise FileNotFoundError(f"Expected 1 SHA-matched '{filename}' ({expected_sha[:12]}), found {len(matches)} among {[str(x) for x in cands]}")
         return matches[0]
 
-    archive_path = pick_pinned("pcqm4m-v2.zip", OFFICIAL_ARCHIVE_SHA256)
+    archive_path = pick_pinned("pcqm4m_v2_zip.bin", OFFICIAL_ARCHIVE_SHA256)
     dev_shard_path = pick_pinned("train_shard_0010.pt", FIXED_500K_DEV_SHARD_SHA256, "fixed-500k")
     scoring_shards = {s: pick_pinned(f"train_shard_{s:04d}.pt", SCORING_SHARD_SHA256[s]) for s in SCORING_SHARDS}
 

@@ -14,7 +14,7 @@ import tempfile
 import time
 
 # Embedded SHA256 bindings populated and verified before upload.
-EXPECTED_BINDINGS_SHA256 = "303e492f44786ed026dcb3cb6ada0cece361bdfe4730ab8e272bb1b1c1d93016"
+EXPECTED_BINDINGS_SHA256 = "7fe5ad8ad133b2534eb1afc352b7b8a008f8ba5ec46d1dd3d67824fb0fe8eb45"
 INPUT_ROOT = Path("/kaggle/input")
 WORK_ROOT = Path("/kaggle/temp/delta-gap-diag")
 OUTPUT_ROOT = Path("/kaggle/working/delta_gap_diag")
