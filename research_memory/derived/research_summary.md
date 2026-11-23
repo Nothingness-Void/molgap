@@ -5,7 +5,7 @@
 - Evidence without trajectory: 0
 
 ## Trajectories
-- ACTIVE: 7
+- ACTIVE: 8
 - CLOSED: 38
 - INCONCLUSIVE: 23
 - INFRASTRUCTURE_ONLY: 10
@@ -112,6 +112,10 @@
 - IMS_GPU_UNSPECIFIED device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - IMS_GPU_UNSPECIFIED queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - IMS_GPU_UNSPECIFIED wall_hours: measured=12.135869 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
+- Kaggle2 Tesla T4 and 4 CPU cores cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
+- Kaggle2 Tesla T4 and 4 CPU cores device_hours: measured=unknown (0 measured records), estimated=0.400000 (1 estimated record), measurement_missing=0, not_applicable=0
+- Kaggle2 Tesla T4 and 4 CPU cores queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
+- Kaggle2 Tesla T4 and 4 CPU cores wall_hours: measured=unknown (0 measured records), estimated=0.400000 (1 estimated record), measurement_missing=0, not_applicable=0
 - LOCAL_CPU_UNSPECIFIED cpu_hours: measured=0.001389 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=5, not_applicable=0
 - LOCAL_CPU_UNSPECIFIED device_hours: not applicable (6 records); measurement_missing=0
 - LOCAL_CPU_UNSPECIFIED queue_hours: not applicable (6 records); measurement_missing=0
@@ -320,8 +324,8 @@
 - unknown-before-authorized-device-query device_hours: measured=unknown (0 measured records), estimated=0.250000 (1 estimated record), measurement_missing=0, not_applicable=0
 - unknown-before-authorized-device-query queue_hours: not applicable (1 records); measurement_missing=0
 - unknown-before-authorized-device-query wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
-- Measurement-missing cost events: 440
-- Cost-event coverage: 203/214 trajectories; incomplete native measurement=166
+- Measurement-missing cost events: 441
+- Cost-event coverage: 204/215 trajectories; incomplete native measurement=167
 
 ## Screening Backtest
 - Status: available
@@ -329,9 +333,9 @@
 - Excluded traces: 39
 
 ## Memory Gaps
-- [INFO] trace_unavailable_for_backtest: 111
+- [INFO] trace_unavailable_for_backtest: 112
 - [WARN] historical_partial_record: 20
-- [WARN] incomplete_native_cost_measurement: 166
+- [WARN] incomplete_native_cost_measurement: 167
 - [WARN] missing_cost_event: 11
-- [WARN] missing_explicit_role_identity: 53
-- [WARN] trajectory_without_v5_evidence: 18
+- [WARN] missing_explicit_role_identity: 54
+- [WARN] trajectory_without_v5_evidence: 19

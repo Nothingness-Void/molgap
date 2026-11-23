@@ -856,6 +856,11 @@
       "type": "action_produced_evidence"
     },
     {
+      "source": "TB-pcqm-delta-gap-mmp-diag-20261124:A001",
+      "target": "experiments/pcqm_delta_gap_mmp_diag_20261124/protocol.md",
+      "type": "action_produced_evidence"
+    },
+    {
       "source": "TB-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-r2:A001",
       "target": "experiments/pcqm_structural_bias_norm_100k/gptrans/training_recipe_bond_local.json",
       "type": "action_produced_evidence"
@@ -1616,6 +1621,11 @@
       "type": "parent_trajectory"
     },
     {
+      "source": "TB-pcqm-c3-checkpoint-space",
+      "target": "TB-pcqm-delta-gap-mmp-diag-20261124",
+      "type": "parent_trajectory"
+    },
+    {
       "source": "TB-pcqm-geometry-component-attribution-20260928",
       "target": "TB-pcqm-geometry-reliability-screen-20260928",
       "type": "parent_trajectory"
@@ -1663,6 +1673,11 @@
     {
       "source": "TB-pcqm-residual-spread-fit",
       "target": "TB-pcqm-c3-checkpoint-space",
+      "type": "parent_trajectory"
+    },
+    {
+      "source": "TB-pcqm-residual-spread-fit",
+      "target": "TB-pcqm-delta-gap-mmp-diag-20261124",
       "type": "parent_trajectory"
     },
     {
@@ -1937,6 +1952,11 @@
     },
     {
       "source": "ev-terminal-T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43",
+      "target": "TB-pcqm-delta-gap-mmp-diag-20261124",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43",
       "target": "TB-pcqm-pairnorm-residual-2d-p0",
       "type": "prior_evidence"
     },
@@ -1948,6 +1968,11 @@
     {
       "source": "ev-terminal-T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s44",
       "target": "T-pcqm-gptrans-pairnorm-wd-500k-s44-20261103-wd_low",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "ev-terminal-T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s44",
+      "target": "TB-pcqm-delta-gap-mmp-diag-20261124",
       "type": "prior_evidence"
     },
     {
@@ -2428,6 +2453,11 @@
     {
       "source": "pcqm-c3-checkpoint-space-20261123",
       "target": "TB-pcqm-c2-xtb-diagnostic",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "pcqm-c3-checkpoint-space-20261123",
+      "target": "TB-pcqm-delta-gap-mmp-diag-20261124",
       "type": "prior_evidence"
     },
     {
@@ -3568,6 +3598,11 @@
     {
       "source": "pcqm-residual-spread-fit-20261123",
       "target": "TB-pcqm-c3-checkpoint-space",
+      "type": "prior_evidence"
+    },
+    {
+      "source": "pcqm-residual-spread-fit-20261123",
+      "target": "TB-pcqm-delta-gap-mmp-diag-20261124",
       "type": "prior_evidence"
     },
     {
@@ -5522,6 +5557,10 @@
     },
     {
       "id": "TB-pcqm-c3-checkpoint-space",
+      "type": "trajectory"
+    },
+    {
+      "id": "TB-pcqm-delta-gap-mmp-diag-20261124",
       "type": "trajectory"
     },
     {
