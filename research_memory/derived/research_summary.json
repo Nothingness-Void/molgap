@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 217,
+      "trajectories_total": 218,
       "with_complete_native_measurement": 32,
-      "with_cost_event": 206,
-      "with_incomplete_native_measurement": 174,
+      "with_cost_event": 207,
+      "with_incomplete_native_measurement": 175,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -958,6 +958,56 @@
           "measured": {
             "known_records": 3,
             "known_total": 30.97416666666667
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
+      "IMS A100-SXM4-80GB x1": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 8.5
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 8.2569
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 8.5
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 8.2569
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -3213,6 +3263,56 @@
           "unknown_records": 0
         }
       },
+      "desktop CPU": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 1,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 1,
+          "unknown_records": 0
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        }
+      },
       "desktop CPU; synthetic-only": {
         "cpu_hours": {
           "estimated": {
@@ -3514,17 +3614,17 @@
         }
       }
     },
-    "unknown_events": 440
+    "unknown_events": 443
   },
   "evidence": {
-    "validated": 189,
+    "validated": 190,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 115,
+      "count": 116,
       "severity": "INFO"
     },
     {
@@ -3534,7 +3634,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 174,
+      "count": 175,
       "severity": "WARN"
     },
     {
@@ -3554,19 +3654,19 @@
     }
   ],
   "roles": {
-    "coarse_historical": 873,
-    "explicit_events": 689,
+    "coarse_historical": 879,
+    "explicit_events": 692,
     "repeatedly_selected": 26
   },
-  "source_digest": "2b277b3d51f8f6f99c2e60e5090588e1dd474277f41614a1ca6a4d200de672e2",
+  "source_digest": "e3f50ecc107ed9f53dd3076ffa202747f19047df4470e65f3403dbe7469c9a1b",
   "trajectories": {
-    "count": 217,
+    "count": 218,
     "outcomes": {
       "ACTIVE": 8,
       "CLOSED": 37,
       "INCONCLUSIVE": 23,
       "INFRASTRUCTURE_ONLY": 10,
-      "NEGATIVE_UNDER_CONTRACT": 68,
+      "NEGATIVE_UNDER_CONTRACT": 69,
       "NO_TRAIN": 59,
       "POSITIVE_UNDER_CONTRACT": 12
     }
