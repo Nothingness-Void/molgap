@@ -11,6 +11,8 @@ from torch import nn
 import torch.nn.functional as F
 from torch_geometric.data import Data
 
+from fast_gptrans import safe_torch_load_shard
+
 PROTECTED_ROW_START = 3_250_000
 MAX_RING_SIZE = 8
 MAX_RINGS = 16
@@ -514,7 +516,7 @@ class GPUResidentCellStore:
         has_pos = pos_tables is not None
 
         for spath in shard_paths:
-            data, slices = torch.load(Path(spath), map_location="cpu", weights_only=False)
+            data, slices = safe_torch_load_shard(spath)
             n_g = int(slices["x"].shape[0] - 1)
             sidx = data.source_idx.view(-1).long()
             if int(sidx.max().item()) >= PROTECTED_ROW_START:

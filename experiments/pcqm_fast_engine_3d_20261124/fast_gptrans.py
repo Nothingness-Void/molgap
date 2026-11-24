@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import pickle
 from types import SimpleNamespace
 
 import numpy as np
@@ -12,6 +13,7 @@ from ogb.graphproppred.mol_encoder import AtomEncoder, BondEncoder
 import torch
 from torch import nn
 import torch.nn.functional as F
+from torch_geometric.data import Data as _PyGData
 
 FROZEN_GPTRANS_INIT_SHA256 = "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320"
 EXPECTED_POS_MANIFEST_SHA256 = "81c445a0d8aaeba27f94c3df6d42c3989f292b789edc6458a64a20381f2e4526"
@@ -26,6 +28,41 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+class _CompatWedgeData(_PyGData):
+    """Standalone PyG Data compatibility class matching molgap.pcqm_wedge.WedgeData."""
+
+    def __inc__(self, key, value, *args, **kwargs):
+        if key == "wedge_edge_ids":
+            return int(self.edge_index.shape[1])
+        return super().__inc__(key, value, *args, **kwargs)
+
+    def __cat_dim__(self, key, value, *args, **kwargs):
+        if key == "wedge_edge_ids":
+            return 0
+        return super().__cat_dim__(key, value, *args, **kwargs)
+
+
+class _ShardCompatUnpickler(pickle.Unpickler):
+    def find_class(self, module: str, name: str):
+        if module == "molgap.pcqm_wedge" and name == "WedgeData":
+            return _CompatWedgeData
+        return super().find_class(module, name)
+
+
+_COMPAT_PICKLE_MODULE = SimpleNamespace(**{k: getattr(pickle, k) for k in dir(pickle)})
+_COMPAT_PICKLE_MODULE.Unpickler = _ShardCompatUnpickler
+
+
+def safe_torch_load_shard(path: Path):
+    """Load pickled PyG shard or pos table without requiring molgap package."""
+    return torch.load(
+        Path(path),
+        map_location="cpu",
+        weights_only=False,
+        pickle_module=_COMPAT_PICKLE_MODULE,
+    )
 
 
 class FastDropPath(nn.Module):
@@ -450,7 +487,7 @@ class GPUResidentGraphStore:
         has_pos = pos_tables is not None
 
         for spath in shard_paths:
-            data, slices = torch.load(Path(spath), map_location="cpu", weights_only=False)
+            data, slices = safe_torch_load_shard(spath)
             n_graphs = int(slices["x"].shape[0] - 1)
             sidx = data.source_idx.view(-1).long()
             if int(sidx.max().item()) >= PROTECTED_ROW_START:
@@ -703,6 +740,6 @@ def load_pos_tables(pos_manifest_path: Path, expected_manifest_sha256: str | Non
         pt_path = pos_dir / meta["file"]
         if sha256_file(pt_path) != meta["sha256"]:
             raise ValueError(f"SHA256 mismatch for {pt_path}")
-        tbl = torch.load(pt_path, map_location="cpu", weights_only=False)
+        tbl = safe_torch_load_shard(pt_path)
         tables.append((int(meta["source_idx_start"]), int(meta["source_idx_stop"]), tbl))
     return tables

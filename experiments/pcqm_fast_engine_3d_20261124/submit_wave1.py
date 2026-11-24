@@ -94,11 +94,13 @@ def ensure_source_dataset(job: dict, dry_run: bool) -> dict:
             return {"dataset": ds_ref, "status": "DRY_RUN", "hashes": hashes}
 
         api = connect_kaggle(job["credentials"])
+        prev_ver = 0
         existing = _dataset_status(api, ds_ref)
         if existing is None:
             resp = api.dataset_create_new(str(staged), public=False, quiet=True, convert_to_csv=False, dir_mode="zip")
             action = "created"
         else:
+            prev_ver = int(_dataset_details(api, ds_ref).current_version_number)
             resp = api.dataset_create_version(
                 str(staged),
                 version_notes=f"Wave1 sync {datetime.now(timezone.utc).isoformat()}",
@@ -110,19 +112,29 @@ def ensure_source_dataset(job: dict, dry_run: bool) -> dict:
             action = "updated"
         if getattr(resp, "error", None):
             raise RuntimeError(f"Dataset upload error for {ds_ref}: {resp.error}")
-        status, forbidden = _poll_source_ready(api, ds_ref)
-        if forbidden or not status or status.get("status") != "ready":
-            raise RuntimeError(f"Source dataset not ready for {ds_ref}: status={status}, forbidden={forbidden}")
-        details = _dataset_details(api, ds_ref)
+        deadline = time.time() + 180.0
+        while True:
+            status, forbidden = _poll_source_ready(api, ds_ref)
+            if forbidden:
+                raise RuntimeError(f"Source dataset forbidden for {ds_ref}: status={status}")
+            details = _dataset_details(api, ds_ref)
+            cur_ver = int(details.current_version_number)
+            if status and status.get("status") == "ready" and cur_ver > prev_ver:
+                break
+            if time.time() >= deadline:
+                raise RuntimeError(
+                    f"Source dataset v{prev_ver + 1} not ready for {ds_ref}: status={status}, cur_ver={cur_ver}, prev_ver={prev_ver}"
+                )
+            time.sleep(5)
         return {
             "dataset": ds_ref,
             "action": action,
-            "version": int(details.current_version_number),
+            "version": cur_ver,
             "hashes": hashes,
         }
 
 
-def make_entry_script(mode: str, expected_init_sha: str) -> str:
+def make_entry_script(mode: str, expected_init_sha: str, fast_gptrans_sha12: str) -> str:
     return f'''"""Auto-generated Kaggle Wave-1 bootstrap entrypoint."""
 import json
 import os
@@ -150,7 +162,7 @@ if len(runners) != 1:
     raise RuntimeError(f"Expected 1 run_kaggle_fast.py under /kaggle/input, found {{len(runners)}}: {{runners}}")
 src_dir = str(runners[0].parent)
 sys.path.insert(0, src_dir)
-print("Bootstrapped from:", src_dir, "| init_sha_expected:", "{expected_init_sha}", flush=True)
+print("Bootstrapped from:", src_dir, "| init_sha_expected:", "{expected_init_sha}", "| fast_gptrans_sha12:", "{fast_gptrans_sha12}", flush=True)
 
 import run_kaggle_fast
 raise SystemExit(run_kaggle_fast.main(["--mode", "{mode}", "--input-root", "/kaggle/input", "--output-dir", "/kaggle/working"]))
@@ -182,7 +194,8 @@ def submit_job(job: dict, ds_info: dict, dry_run: bool) -> dict:
         }
         (pkg / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
         init_sha = ds_info["hashes"]["gptrans.pt"]
-        (pkg / "run.py").write_text(make_entry_script(job["mode"], init_sha), encoding="utf-8")
+        fast_sha12 = ds_info["hashes"]["fast_gptrans.py"][:12]
+        (pkg / "run.py").write_text(make_entry_script(job["mode"], init_sha, fast_sha12), encoding="utf-8")
         if dry_run:
             return {"label": job["label"], "kernel": kernel_ref, "status": "DRY_RUN", "datasets": datasets}
         res = push_kernel_with_accelerator(

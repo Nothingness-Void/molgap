@@ -29,6 +29,7 @@ from fast_gptrans import (
     FastBondLocalPairNormGPTrans,
     GPUResidentGraphStore,
     load_pos_tables,
+    safe_torch_load_shard,
     sha256_file,
 )
 from fast_demol_cin import FastDeMolCINReg, GPUResidentCellStore
@@ -159,10 +160,15 @@ def try_compile_gptrans(
 ) -> tuple[torch.nn.Module, str, str | None]:
     if mode == "none" or not hasattr(torch, "compile"):
         return model, "none", None
+    init_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
     try:
         opt_model = torch.compile(model, mode=mode, dynamic=False)
         idx = torch.arange(bs, device="cpu")
         batch = store.get_batch(idx, pad_to_n=20, e_bucket=256)
+        if getattr(model, "use_3d", False) and batch["pos"] is None:
+            dev = batch["dense_x"].device
+            batch["pos"] = torch.randn((bs, 20, 3), device=dev)
+            batch["geom_valid"] = torch.ones((bs,), dtype=torch.bool, device=dev)
         opt_model.train()
         opt = torch.optim.AdamW(model.parameters(), lr=1e-3, fused=True)
         scaler = torch.amp.GradScaler("cuda", enabled=use_amp_fp16)
@@ -180,6 +186,8 @@ def try_compile_gptrans(
         return opt_model, mode, None
     except Exception as exc:
         return model, "none", f"{type(exc).__name__}: {str(exc)[:300]}"
+    finally:
+        model.load_state_dict(init_state)
 
 
 def probe_best_compile_mode(
@@ -772,7 +780,7 @@ def run_phase_a_speed_matrix(train_shards: list[Path], gptrans_init: Path, out_d
 
     # DeMol-CIN quick timing on first 4096 graphs
     from fast_demol_cin import extract_cellular_parts, LEVEL_SPEC, GPUResidentCellStore
-    d0, s0 = torch.load(train_shards[0], map_location="cpu", weights_only=False)
+    d0, s0 = safe_torch_load_shard(train_shards[0])
     # Build minimal 2048-mol CellStore by writing temp subset? No, measure DeMol directly on first 2048 graphs using GPUResidentCellStore? Wait: GPUResidentCellStore reads shards; build 2048 graphs in ~1s!
     from types import SimpleNamespace
     import fast_demol_cin as fdc
@@ -848,6 +856,9 @@ def run_phase_a_speed_matrix(train_shards: list[Path], gptrans_init: Path, out_d
     ddp_out = {}
     if torch.cuda.device_count() >= 2:
         try:
+            src_dir = str(Path(__file__).resolve().parent)
+            prev_pp = os.environ.get("PYTHONPATH", "")
+            os.environ["PYTHONPATH"] = f"{src_dir}{os.pathsep}{prev_pp}" if prev_pp else src_dir
             mgr = mp.Manager()
             ret = mgr.dict()
             for per_bs in (64, 128):
@@ -942,6 +953,9 @@ def worker_entrypoint(args_ns) -> None:
 def _spawn_gpu_cmd(gpu_id: int, script_path: Path, extra_args: list[str]) -> subprocess.Popen:
     env = os.environ.copy()
     env["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
+    src_dir = str(script_path.parent)
+    prev_pp = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = f"{src_dir}{os.pathsep}{prev_pp}" if prev_pp else src_dir
     cmd = [sys.executable, str(script_path), "--worker", *extra_args]
     return subprocess.Popen(cmd, env=env)
 
