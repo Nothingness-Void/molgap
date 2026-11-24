@@ -1,6 +1,7 @@
 # Status
 
-PREPARED_FOR_PLATFORM, 2026-11-24 JST. Not submitted; waits for the Opus pre-submit review. Run `pcqm-gpspp-mpnn-100k-20261124-s42` (`v1`),
+CLOSED, 2026-11-24 JST: gpspp_mpnn NEGATIVE_UNDER_CONTRACT (see `audit_closure/decision.md` and `audit_closure/correction_note_20261124.md`). The text below is the pre-submission status, kept as written.
+At preparation: PREPARED_FOR_PLATFORM, not submitted, waiting for the Opus pre-submit review. Run `pcqm-gpspp-mpnn-100k-20261124-s42` (`v1`),
 kaggle1 (`nothingnessvoid`), T4x2 one arm per card. Gates and bands: `protocol.md`.
 
 ## Local checks (RTX 5060, shared with other desktop programs, deterministic FP32, workers 0)

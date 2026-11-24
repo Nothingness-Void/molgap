@@ -15,11 +15,9 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 113,
+      "count": 111,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
-        "T-pcqm-gpspp-mpnn-100k-20261124-s42-gpspp_mpnn",
-        "T-pcqm-gpspp-mpnn-100k-20261124-s42-pair_update_norm",
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm",
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm",
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm",
@@ -355,11 +353,9 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 55,
+      "count": 53,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
-        "T-pcqm-gpspp-mpnn-100k-20261124-s42-gpspp_mpnn",
-        "T-pcqm-gpspp-mpnn-100k-20261124-s42-pair_update_norm",
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm",
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm",
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm",
@@ -417,10 +413,8 @@
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 20,
+      "count": 18,
       "items": [
-        "T-pcqm-gpspp-mpnn-100k-20261124-s42-gpspp_mpnn",
-        "T-pcqm-gpspp-mpnn-100k-20261124-s42-pair_update_norm",
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm",
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm",
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm",
