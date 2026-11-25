@@ -1,0 +1,104 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_wave1_demol_blend_20261125/protocol.md",
+      "name": "protocol.md",
+      "sha256": "782b2203f814a0fd83c3b52951b2feaf4e03a1f0be278f875fe9cc1c0d363b77"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_wave1_demol_blend_20261125/inputs.json",
+      "name": "inputs.json",
+      "sha256": "84dae99bdc112ee892734257e663fc90c696ced46bee60e05ba0cf7bc8e9e17a"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_wave1_demol_blend_20261125/results.json",
+      "name": "results.json",
+      "sha256": "258f3be5df0fef1c03845d010e4bf8b2981a6603362d36414282e7a1ecf2dc2e"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_wave1_demol_blend_20261125/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "3a471035dd3bfedeaf93f9d0f27c8297e504f211c608a8e0d8128b5dad40bccf"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_wave1_demol_blend_20261125/decision.md",
+      "name": "decision.md",
+      "sha256": "43cfda8c2b77d4ea086d190b7d8986bbf4bebeb73a62ac7046654460b6efcba7"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/etkdg3d/k3_gptrans_2d_ctrl_60ep_best_dev_preds.pt",
+      "name": "k3_gptrans_2d_ctrl_60ep_best_dev_preds.pt",
+      "sha256": "cb8dd7903b3989a07df08930d6e7f9134fd55cd8f2cb5224aaf2cc60da68ac78"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/200ep-demolreg/k2_demol_reg_60ep_best_dev_preds.pt",
+      "name": "k2_demol_reg_60ep_best_dev_preds.pt",
+      "sha256": "563b266cd252c795885540bba0e0a43646d1dabfac9d69cc392b072e4aebbc1c"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/etkdg3d/k3_demol_3d_60ep_best_dev_preds.pt",
+      "name": "k3_demol_3d_60ep_best_dev_preds.pt",
+      "sha256": "adf7b9f45c678213e8e66e3957fa9ebff56b447e412800f2bdc4e514e821cc3b"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/speed-parity/k1_fast_fp16_60ep_best_dev_preds.pt",
+      "name": "k1_fast_fp16_60ep_best_dev_preds.pt",
+      "sha256": "8ed847106b7fa7340dce83108aea57b6061aedbec762aff4a0972963c9fddf8a"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_wave1_demol_blend_20261125/protocol.md",
+      "experiments/pcqm_wave1_demol_blend_20261125/inputs.json",
+      "experiments/pcqm_wave1_demol_blend_20261125/results.json",
+      "experiments/pcqm_wave1_demol_blend_20261125/acceptance.json",
+      "experiments/pcqm_wave1_demol_blend_20261125/decision.md"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-wave1-demol-blend-20261125",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-wave1-demol-blend-20261125-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-11-25",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Terminal binding of this prospective CPU diagnostic; upstream runs are retained inputs."
+  },
+  "observed_execution": {
+    "execution_ref": "experiments/pcqm_wave1_demol_blend_20261125/results.json",
+    "inference_executed": false,
+    "training_executed": false
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "defer_geometry_training",
+    "comparison_status": "paired_fixed_predictions_context_only",
+    "execution_status": "complete_no_training",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "BELOW_NOMINATION_GATE",
+    "transfer_status": "not_evaluated"
+  },
+  "role_use": {
+    "common": "untouched",
+    "internal_development": "consumed",
+    "official_validation": "untouched",
+    "ood": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched",
+    "train": "untouched"
+  },
+  "scope": "pcqm-wave1-demol-blend-20261125",
+  "track": "B"
+}

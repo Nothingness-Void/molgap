@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
-  "estimated_event_count": 216,
-  "event_count": 679,
+  "estimated_event_count": 217,
+  "event_count": 681,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,8 +11,8 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 629,
-  "not_applicable_event_count": 136,
+  "measurement_missing_event_count": 630,
+  "not_applicable_event_count": 138,
   "retry_event_ids": [],
   "totals_by_category": {
     "acceptance": {
@@ -792,11 +792,11 @@
           "known_total": null
         },
         "measured": {
-          "known_records": 6,
-          "known_total": 1.4578038194444445
+          "known_records": 7,
+          "known_total": 1.4598350694444444
         },
         "not_applicable_records": 0,
-        "unknown_records": 3
+        "unknown_records": 4
       },
       "desktop CPU:device_hours": {
         "estimated": {
@@ -807,7 +807,7 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 9,
+        "not_applicable_records": 11,
         "unknown_records": 0
       },
       "desktop CPU:queue_hours": {
@@ -819,17 +819,17 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 9,
+        "not_applicable_records": 11,
         "unknown_records": 0
       },
       "desktop CPU:wall_hours": {
         "estimated": {
-          "known_records": 1,
-          "known_total": 0.5
+          "known_records": 2,
+          "known_total": 0.53
         },
         "measured": {
-          "known_records": 6,
-          "known_total": 0.44517281858334173
+          "known_records": 7,
+          "known_total": 0.4472678663888974
         },
         "not_applicable_records": 0,
         "unknown_records": 2
@@ -9408,11 +9408,11 @@
           "known_total": null
         },
         "measured": {
-          "known_records": 6,
-          "known_total": 1.4578038194444445
+          "known_records": 7,
+          "known_total": 1.4598350694444444
         },
         "not_applicable_records": 0,
-        "unknown_records": 6
+        "unknown_records": 7
       },
       "device_hours": {
         "estimated": {
@@ -9423,7 +9423,7 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 12,
+        "not_applicable_records": 14,
         "unknown_records": 0
       },
       "queue_hours": {
@@ -9435,17 +9435,17 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 12,
+        "not_applicable_records": 14,
         "unknown_records": 0
       },
       "wall_hours": {
         "estimated": {
-          "known_records": 1,
-          "known_total": 0.5
+          "known_records": 2,
+          "known_total": 0.53
         },
         "measured": {
-          "known_records": 9,
-          "known_total": 0.5533704624722264
+          "known_records": 10,
+          "known_total": 0.555465510277782
         },
         "not_applicable_records": 0,
         "unknown_records": 2
@@ -34153,6 +34153,56 @@
         },
         "not_applicable_records": 0,
         "unknown_records": 1
+      }
+    },
+    "TB-pcqm-wave1-demol-blend-20261125": {
+      "desktop CPU:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 0.00203125
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "desktop CPU:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 2,
+        "unknown_records": 0
+      },
+      "desktop CPU:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 2,
+        "unknown_records": 0
+      },
+      "desktop CPU:wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 0.03
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 0.002095047805555623
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
       }
     },
     "TB-xian-determinism-audit-20260915": {

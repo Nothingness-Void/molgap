@@ -1,0 +1,126 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "score-v1"
+      ],
+      "cost_event_ids": [
+        "cost-wave1-demol-blend-expected",
+        "cost-wave1-demol-blend-observed"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_wave1_demol_blend_20261125/protocol.md",
+        "experiments/pcqm_wave1_demol_blend_20261125/inputs.json"
+      ],
+      "run_ids": [
+        "pcqm-wave1-demol-blend-20261125-score"
+      ],
+      "source_commit": "77ce7c61746363160e5ae7e23e3d168d1ec21a3a",
+      "type": "RUN_SAVED_BLEND_DIAGNOSTIC"
+    }
+  ],
+  "comparison_blockers": [
+    "Cross-job DeMol recipes and selected epochs differ.",
+    "Same development rows selected the retained checkpoints."
+  ],
+  "comparison_class": "CONTEXT_ONLY",
+  "comparison_readiness_ref": "experiments/pcqm_wave1_demol_blend_20261125/protocol.md",
+  "decision": {
+    "decision_ref": "experiments/pcqm_wave1_demol_blend_20261125/decision.md",
+    "facts": {
+      "ci_meV": [
+        -1.4470900118350982,
+        -0.47360478490591057
+      ],
+      "effect_meV": -0.97027587890625,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "DeMol",
+        "GPTrans",
+        "equal weight blend",
+        "ETKDG",
+        "retained predictions"
+      ],
+      "source": "experiments/pcqm_wave1_demol_blend_20261125/results.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "New independent evidence warrants a separately authorized one-variable registered geometry comparison."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_SAVED_BLEND_DIAGNOSTIC",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_wave1_demol_blend_20261125/protocol.md",
+    "chosen_action": "RUN_SAVED_BLEND_DIAGNOSTIC",
+    "policy_id": "pcqm-wave1-demol-blend-20261125",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_wave1_demol_blend_20261125/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_wave1_demol_blend_20261125/rml_decision_snapshots/c8582450db105f1c9e413f37424a83fe052b2f229e439f78fb726e161da8ea22.json",
+    "snapshot_sha256": "c8582450db105f1c9e413f37424a83fe052b2f229e439f78fb726e161da8ea22",
+    "state_timestamp": "2026-11-25T10:22:22.6864000+00:00"
+  },
+  "family_id": "pcqm-wave1-demol-blend-20261125",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Recipe, regularization and epoch differ across the retained DeMol members.",
+      "The effect may depend on the GPTrans anchor or on development checkpoint selection."
+    ],
+    "changed_mechanism": "Replace the fixed DeMol member only in an existing-prediction 50/50 blend.",
+    "cheapest_falsifier": "Apply the existing paired bootstrap to the two prespecified saved-prediction blends on identical internal development rows.",
+    "decision_changed_if_negative": "Retain the 2D combination as the simpler reference; defer geometry training.",
+    "decision_changed_if_positive": "Nominate the 3D combination for controlled validation.",
+    "expected_native_cost_ref": "cost-wave1-demol-blend-expected",
+    "hypothesis_id": "H-TB-pcqm-wave1-demol-blend-20261125",
+    "observed_deficiency": "Wave 1 gives no same-anchor comparison of equally sized 2D and 3D member combinations.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-split-ensemble-500k-20261112"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-split-ensemble-500k-20261112-s42-split_s43"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does replacing the regularized DeMol 2D member with DeMol 3D improve a fixed GPTrans 2D equal-weight blend on the retained internal 50K development cohort?",
+  "record_mode": "prospective",
+  "reference_bundle_id": null,
+  "result": {
+    "evidence_ids": [
+      "pcqm-wave1-demol-blend-20261125"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_wave1_demol_blend_20261125/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_wave1_demol_blend_20261125/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_wave1_demol_blend_20261125/protocol.md",
+      "experiments/pcqm_wave1_demol_blend_20261125/inputs.json"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-gptrans-split-ensemble-500k-20261112-s42-split_s43"
+    ],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-split-ensemble-500k-20261112-s42-split_s43"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_wave1_demol_blend_20261125/protocol.md"
+    ],
+    "source_commit": "79038d0dc74fd647dc4df1fe985ec6f4d67c28b1",
+    "source_config_identity": "782b2203f814a0fd83c3b52951b2feaf4e03a1f0be278f875fe9cc1c0d363b77"
+  },
+  "track": "B",
+  "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+}

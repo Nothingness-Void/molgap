@@ -1,0 +1,54 @@
+{
+  "format": "molgap-wave1-retained-blend-result-v1",
+  "inputs_sha256": "84dae99bdc112ee892734257e663fc90c696ced46bee60e05ba0cf7bc8e9e17a",
+  "prospective_sha256": "5d07c87b993acc87cad2d6a23b68e004dd554001412231c03be071ce5748e498",
+  "n_rows": 50000,
+  "source_idx_int64le_sha256": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+  "standalone_mae_meV": {
+    "gptrans_2d": 140.32478630542755,
+    "demol_reg_2d": 133.00009071826935,
+    "demol_3d": 131.62975013256073,
+    "gptrans_fast_2d": 140.1624232530594
+  },
+  "selected_passes": {
+    "gptrans_2d": 42,
+    "demol_reg_2d": 50,
+    "demol_3d": 60,
+    "gptrans_fast_2d": 48
+  },
+  "comparison": {
+    "gptrans_2d": {
+      "cand_mae_meV": 126.6552060842514,
+      "ref_mae_meV": 127.6254802942276,
+      "delta_meV": -0.97027587890625,
+      "ci95_meV": [
+        -1.4470900118350982,
+        -0.47360478490591057
+      ],
+      "residual_corr_all": 0.9512348374649395
+    },
+    "gptrans_fast_2d": {
+      "cand_mae_meV": 126.48893892765045,
+      "ref_mae_meV": 127.44732201099396,
+      "delta_meV": -0.9583950042724609,
+      "ci95_meV": [
+        -1.4330971956253051,
+        -0.44298268035054217
+      ],
+      "residual_corr_all": 0.9509068810208846
+    }
+  },
+  "runtime": {
+    "device": "cpu",
+    "intraop_threads": 1,
+    "torch": "2.7.1+cu128",
+    "numpy": "1.26.4"
+  },
+  "model_execution": false,
+  "training_executed": false,
+  "primary_gate_passed": false,
+  "sensitivity_direction_agrees": true,
+  "wall_seconds": 7.5421721000002435,
+  "process_cpu_seconds": 7.3125,
+  "completed_at": "2026-11-25T10:23:16.019186+00:00"
+}

@@ -1,7 +1,7 @@
 # MolGap Research Memory Summary
 
 ## Evidence
-- Validated V5 evidence: 261
+- Validated V5 evidence: 262
 - Evidence without trajectory: 0
 
 ## Trajectories
@@ -10,7 +10,7 @@
 - INCONCLUSIVE: 26
 - INFRASTRUCTURE_ONLY: 10
 - NEGATIVE_UNDER_CONTRACT: 80
-- NO_TRAIN: 62
+- NO_TRAIN: 63
 - POSITIVE_BELOW_GATE: 12
 - POSITIVE_UNDER_CONTRACT: 11
 - STOP_FOR_COST: 8
@@ -21,8 +21,8 @@
 - Missing references: 0
 
 ## Roles
-- Explicit role events: 1118
-- Coarse historical role records: 1168
+- Explicit role events: 1122
+- Coarse historical role records: 1176
 - Repeatedly selected role identities: 51
 
 ## Cost
@@ -330,10 +330,10 @@
 - Z100SM DCU device_hours: measured=0.073889 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
 - Z100SM DCU queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - Z100SM DCU wall_hours: measured=0.073889 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
-- desktop CPU cpu_hours: measured=1.457804 (6 measured records), estimated=unknown (0 estimated records), measurement_missing=6, not_applicable=0
-- desktop CPU device_hours: not applicable (12 records); measurement_missing=0
-- desktop CPU queue_hours: not applicable (12 records); measurement_missing=0
-- desktop CPU wall_hours: measured=0.553370 (9 measured records), estimated=0.500000 (1 estimated record), measurement_missing=2, not_applicable=0
+- desktop CPU cpu_hours: measured=1.459835 (7 measured records), estimated=unknown (0 estimated records), measurement_missing=7, not_applicable=0
+- desktop CPU device_hours: not applicable (14 records); measurement_missing=0
+- desktop CPU queue_hours: not applicable (14 records); measurement_missing=0
+- desktop CPU wall_hours: measured=0.555466 (10 measured records), estimated=0.530000 (2 estimated records), measurement_missing=2, not_applicable=0
 - desktop CPU (12 xtb workers) cpu_hours: measured=5.219553 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
 - desktop CPU (12 xtb workers) device_hours: not applicable (1 records); measurement_missing=0
 - desktop CPU (12 xtb workers) queue_hours: not applicable (1 records); measurement_missing=0
@@ -366,8 +366,8 @@
 - unknown-before-authorized-device-query device_hours: measured=unknown (0 measured records), estimated=0.250000 (1 estimated record), measurement_missing=0, not_applicable=0
 - unknown-before-authorized-device-query queue_hours: not applicable (1 records); measurement_missing=0
 - unknown-before-authorized-device-query wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
-- Measurement-missing cost events: 629
-- Cost-event coverage: 274/285 trajectories; incomplete native measurement=235
+- Measurement-missing cost events: 630
+- Cost-event coverage: 275/286 trajectories; incomplete native measurement=235
 
 ## Screening Backtest
 - Status: available
@@ -375,7 +375,7 @@
 - Excluded traces: 51
 
 ## Memory Gaps
-- [INFO] trace_unavailable_for_backtest: 126
+- [INFO] trace_unavailable_for_backtest: 127
 - [WARN] historical_partial_record: 20
 - [WARN] incomplete_native_cost_measurement: 235
 - [WARN] missing_cost_event: 11
