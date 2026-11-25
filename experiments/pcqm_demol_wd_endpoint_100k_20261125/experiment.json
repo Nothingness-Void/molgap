@@ -68,10 +68,10 @@
         "demol_cin"
       ]
     },
-    "recipe_ref": "experiments/pcqm_gptrans_norm_ema_100k_20261104/recipe.json",
+    "recipe_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/recipe.json",
     "data_ref": {
-      "spec_ref": "experiments/pcqm_gptrans_norm_ema_100k_20261104/data_declaration.json",
-      "arm_id": "pair_update_norm"
+      "spec_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/data_declaration.json",
+      "arm_id": "demol_cin"
     },
     "initial_state_ref": "D:/molgap-artifacts/initializations/structural-bias-norm-100k/gptrans.pt",
     "training": {},
