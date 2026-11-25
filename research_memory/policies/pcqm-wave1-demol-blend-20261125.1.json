@@ -1,0 +1,33 @@
+{
+  "schema": "molgap-policy-v1",
+  "policy_id": "pcqm-wave1-demol-blend-20261125",
+  "version": "1",
+  "policy_type": "research_action",
+  "status": "candidate",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-wave1-demol-blend-20261125-v1"
+  },
+  "required_observable_fields": [
+    "frozen_artifacts_and_scope_reviewed"
+  ],
+  "action_rule": {
+    "action": "RUN_SAVED_BLEND_DIAGNOSTIC",
+    "field": "frozen_artifacts_and_scope_reviewed",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "borderline_action": "DEFER",
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "cost_model": {
+    "kind": "measured_only",
+    "assumptions": []
+  },
+  "created_from_source_digest": "782b2203f814a0fd83c3b52951b2feaf4e03a1f0be278f875fe9cc1c0d363b77",
+  "observation_point": null,
+  "early_stop_rule": null,
+  "promotion_rule": null
+}

@@ -1,0 +1,54 @@
+{
+  "dataset": "pcqm4mv2-ogb-fixed-100k-v1",
+  "role": "internal_development",
+  "source_bounds": [
+    100000,
+    150000
+  ],
+  "target_f32le_sha256": "a1c0b711815225f0bccee905419d124174e1bf01c76877f5c661b063ee170137",
+  "source_commit": "77ce7c61746363160e5ae7e23e3d168d1ec21a3a",
+  "bootstrap_draws": 2000,
+  "bootstrap_seed": 20261124,
+  "member_weights": [
+    0.5,
+    0.5
+  ],
+  "material_gain_meV": 1,
+  "predictions": {
+    "gptrans_2d": {
+      "job_id": "147145126",
+      "version": 2,
+      "locator": "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/etkdg3d/k3_gptrans_2d_ctrl_60ep_best_dev_preds.pt",
+      "sha256": "cb8dd7903b3989a07df08930d6e7f9134fd55cd8f2cb5224aaf2cc60da68ac78"
+    },
+    "demol_reg_2d": {
+      "job_id": "147145060",
+      "version": 2,
+      "locator": "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/200ep-demolreg/k2_demol_reg_60ep_best_dev_preds.pt",
+      "sha256": "563b266cd252c795885540bba0e0a43646d1dabfac9d69cc392b072e4aebbc1c"
+    },
+    "demol_3d": {
+      "job_id": "147145126",
+      "version": 2,
+      "locator": "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/etkdg3d/k3_demol_3d_60ep_best_dev_preds.pt",
+      "sha256": "adf7b9f45c678213e8e66e3957fa9ebff56b447e412800f2bdc4e514e821cc3b"
+    },
+    "gptrans_fast_2d": {
+      "job_id": "147144978",
+      "version": 2,
+      "locator": "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/speed-parity/k1_fast_fp16_60ep_best_dev_preds.pt",
+      "sha256": "8ed847106b7fa7340dce83108aea57b6061aedbec762aff4a0972963c9fddf8a"
+    }
+  },
+  "receipts": {
+    "git_path": "experiments/pcqm_fast_engine_3d_20261124/submissions/wave1_receipts.json",
+    "locator": "external:///D:/molgap-worktrees/fast-engine-200ep-3d-kaggle-20261124/experiments/pcqm_fast_engine_3d_20261124/submissions/wave1_receipts.json",
+    "sha256": "b50b287e275527222d6e5b0f84a34dd51926ba5f5061c2fa8890d292ae6a32a1"
+  },
+  "source": {
+    "git_path": "experiments/pcqm_fast_engine_3d_20261124/run_kaggle_fast.py",
+    "locator": "external:///D:/molgap-worktrees/fast-engine-200ep-3d-kaggle-20261124/experiments/pcqm_fast_engine_3d_20261124/run_kaggle_fast.py",
+    "normalized_lf_sha256": "757a40ae5a660a67705139f365c9abd918e441249b77d9f03738431dad239e91",
+    "callable": "paired_bootstrap_meV"
+  }
+}
