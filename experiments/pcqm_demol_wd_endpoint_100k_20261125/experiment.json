@@ -1,0 +1,95 @@
+{
+  "format": "molgap-scientific-experiment-v1",
+  "experiment_id": "pcqm_demol_wd_endpoint_100k_20261125",
+  "logical_run_id": "pcqm-demol-wd-endpoint-100k-20261125-s42",
+  "attempt_id": "v1",
+  "machine_profile": "D:/molgap-machine-profile.json",
+  "timestamp": "2026-11-25T19:51:13.7417874+09:00",
+  "question": {
+    "policy_id": "pcqm-demol-wd-endpoint-100k-20261125",
+    "action": "RUN_PAIRED_100K",
+    "question": "Does increasing DeMol-CIN weight decay from 0.05 to 0.10 reduce its fixed pass-60 development error and late give-back?",
+    "deficiency": "The exact predecessor's reported EMA improved to 134.635 meV at pass 35, then gave back 3.791 meV by pass 60. A 36-pass cosine shortened exposure and gave back 1.153 meV but did not improve the best.",
+    "changed_mechanism": "demol_cin_adamw_weight_decay_only_005_vs_010",
+    "supporting_evidence": [
+      "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "alternatives": [
+      "Stronger weight decay increases bias at all passes.",
+      "The observed give-back comes from the schedule or this seed rather than decay strength."
+    ],
+    "closed_families": [
+      "pcqm-gptrans-norm-ema-100k-20261104",
+      "pcqm-gptrans-triplet-norm-100k-20261104"
+    ],
+    "positive_decision": "Nominate B only when pass-60 candidate minus reference is <= -3 meV, paired row-bootstrap upper <0, and candidate give-back <1 meV. No automatic scale-up.",
+    "negative_decision": "Close B at this exposure without a decay grid; incomplete endpoint binding is inconclusive.",
+    "reference_ids": []
+  },
+  "profile": {
+    "owner": "desktop",
+    "track": "B",
+    "platform": "kaggle",
+    "hardware": "Tesla T4x2 FP32",
+    "estimated_device_hours": 10.8,
+    "estimated_wall_hours": 5.4,
+    "cheapest_falsifier": "One matched 60-pass same-seed DeMol-CIN pair. Legacy DeMol precision evidence lacks matching strict runtime scope."
+  },
+  "authority": {
+    "format": "molgap-execution-authority-v1",
+    "user_authorized": true,
+    "account": "nothingnessvoid",
+    "arms": [
+      "wd005",
+      "wd010"
+    ],
+    "seeds": [
+      42
+    ],
+    "same_run_reference_arm_id": "wd005",
+    "allocated_t4_hours_ceiling": 12,
+    "user_notebook_wall_ceiling_seconds": 21600,
+    "allocation_wall_limit_seconds": 21600,
+    "cleanup_reserve_seconds": 180,
+    "development_role_label_use": true,
+    "protected_roles_authorized": [],
+    "authority": "User authorized one experiment on each Kaggle account on 2026-11-25. Paper-council deployment plan assigns this pair to Kaggle1.",
+    "scope": "One fixed 100K FP32 T4x2 pair, seed 42, 60 passes; train and internal development only."
+  },
+  "seeds": [
+    42
+  ],
+  "shared": {
+    "model": {
+      "family": "gptrans_t",
+      "version": "2",
+      "addons": [
+        "demol_cin"
+      ]
+    },
+    "recipe_ref": "experiments/pcqm_gptrans_norm_ema_100k_20261104/recipe.json",
+    "data_ref": {
+      "spec_ref": "experiments/pcqm_gptrans_norm_ema_100k_20261104/data_declaration.json",
+      "arm_id": "pair_update_norm"
+    },
+    "initial_state_ref": "D:/molgap-artifacts/initializations/structural-bias-norm-100k/gptrans.pt",
+    "training": {},
+    "purpose": "optimizer_comparison"
+  },
+  "arms": [
+    {
+      "arm_id": "wd005"
+    },
+    {
+      "arm_id": "wd010",
+      "training": {
+        "weight_decay": 0.1
+      }
+    }
+  ],
+  "same_run": {
+    "reference_arm_id": "wd005",
+    "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"
+  }
+}
