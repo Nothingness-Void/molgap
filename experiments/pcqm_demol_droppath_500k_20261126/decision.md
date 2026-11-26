@@ -1,3 +1,3 @@
 # Decision
 
-Pending the capacity rehearsal and frozen strict acceptance.
+Pending strict acceptance and the frozen pass-60 comparison.
