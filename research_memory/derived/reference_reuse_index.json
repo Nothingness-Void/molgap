@@ -3244,6 +3244,31 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified",
+        "machine_local_verified"
+      ],
+      "comparison_status": "structure_coverage_only",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_use": {
+        "common": "untouched",
+        "internal_development": "metric_computed",
+        "official_validation": "untouched",
+        "ood": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched",
+        "train": "untouched"
+      },
+      "scientific_scope": "pcqm-demol-fused-position-diag-20261127",
+      "source_envelope": "experiments/pcqm_demol_fused_position_diag_20261127/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_evaluated",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "durable_local_verified",
         "durable_remote_and_local_verified"
       ],

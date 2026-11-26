@@ -1,0 +1,168 @@
+{
+  "format": "molgap-rml-terminal-package-v1",
+  "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127",
+  "run_id": "pcqm-demol-fused-position-diag-20261127",
+  "action_id": "A001",
+  "finalized_at": "2026-11-27T02:05:27.5793199+09:00",
+  "acceptance_ref": "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json",
+  "artifact_hashes": {
+    "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md": "fbd24539a417e2adc50a89600da62b7e5ee39dabfa6ac9cffd28180169f6e360",
+    "experiments/pcqm_demol_fused_position_diag_20261127/coverage.py": "d04a843470b775c7916cce133ca6ff19fa660ae835652678ba00d1f39da0a297",
+    "experiments/pcqm_demol_fused_position_diag_20261127/coverage.json": "ed7ab0357389004373ce5d6f09dd9fb822e007fdf9da4d81090cbd810ac09cd7",
+    "experiments/pcqm_demol_fused_position_diag_20261127/decision.md": "f65d55ad2cbd26a8f9892c77fbadd36adb71696c95976e2d88189350a1503fc6",
+    "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json": "1f3f74087608cf55fee133a2924a651722baedd255bdb827cce56c4a0cdae857",
+    "external:///D:/molgap-data/pcqm_fixed_100k_v1/train/train_shard_0002.pt": "f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a"
+  },
+  "evidence": {
+    "format": "molgap-v5-evidence-envelope-v1",
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+    "track": "B",
+    "scope": "pcqm-demol-fused-position-diag-20261127",
+    "legacy_contract": "pcqm-demol-fused-position-diag-20261127-v1",
+    "outcome": {
+      "execution_status": "complete_no_training",
+      "artifact_status": "local_hash_verified",
+      "comparison_status": "structure_coverage_only",
+      "scientific_status": "INSUFFICIENT_MATCHED_COVERAGE",
+      "transfer_status": "not_evaluated",
+      "budget_decision": "defer_position_training",
+      "full_handoff_status": "not_applicable"
+    },
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+        "experiments/pcqm_demol_fused_position_diag_20261127/coverage.py",
+        "experiments/pcqm_demol_fused_position_diag_20261127/coverage.json",
+        "experiments/pcqm_demol_fused_position_diag_20261127/decision.md",
+        "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json"
+      ]
+    },
+    "role_use": {
+      "internal_development": "metric_computed",
+      "train": "untouched",
+      "official_validation": "untouched",
+      "test_dev": "untouched",
+      "test_challenge": "untouched",
+      "tail_holdout_v1": "untouched",
+      "common": "untouched",
+      "ood": "untouched"
+    },
+    "observed_execution": {
+      "training_executed": false,
+      "inference_executed": false,
+      "execution_ref": "experiments/pcqm_demol_fused_position_diag_20261127/coverage.json"
+    },
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "name": "protocol.md",
+        "locator": "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+        "sha256": "fbd24539a417e2adc50a89600da62b7e5ee39dabfa6ac9cffd28180169f6e360"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "name": "coverage.py",
+        "locator": "experiments/pcqm_demol_fused_position_diag_20261127/coverage.py",
+        "sha256": "d04a843470b775c7916cce133ca6ff19fa660ae835652678ba00d1f39da0a297"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "name": "coverage.json",
+        "locator": "experiments/pcqm_demol_fused_position_diag_20261127/coverage.json",
+        "sha256": "ed7ab0357389004373ce5d6f09dd9fb822e007fdf9da4d81090cbd810ac09cd7"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "name": "decision.md",
+        "locator": "experiments/pcqm_demol_fused_position_diag_20261127/decision.md",
+        "sha256": "f65d55ad2cbd26a8f9892c77fbadd36adb71696c95976e2d88189350a1503fc6"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "name": "acceptance.json",
+        "locator": "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json",
+        "sha256": "1f3f74087608cf55fee133a2924a651722baedd255bdb827cce56c4a0cdae857"
+      },
+      {
+        "availability": "machine_local_verified",
+        "name": "train_shard_0002.pt",
+        "locator": "external:///D:/molgap-data/pcqm_fixed_100k_v1/train/train_shard_0002.pt",
+        "sha256": "f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a"
+      }
+    ],
+    "migration": {
+      "migrated_at": "2026-11-27",
+      "scientific_reinterpretation": false,
+      "verification_scope": "Terminal binding of the prospective local topology coverage screen.",
+      "inference_executed": false,
+      "training_executed": false
+    }
+  },
+  "decision": {
+    "outcome": "NO_TRAIN",
+    "decision_ref": "experiments/pcqm_demol_fused_position_diag_20261127/decision.md",
+    "next_allowed_actions": [],
+    "reopen_conditions": [
+      "A separately authorized development cohort yields enough independent straight/bent matched groups under a preregistered rule."
+    ],
+    "facts": {
+      "format": "molgap-closure-facts-v1",
+      "failure_mode": "discriminator_missing",
+      "source": "experiments/pcqm_demol_fused_position_diag_20261127/coverage.json",
+      "search_terms": [
+        "DeMol",
+        "fused rings",
+        "bond positions",
+        "matched isomers"
+      ]
+    }
+  },
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-pcqm-demol-fused-position-diag-20261127-observed",
+      "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127",
+      "action_id": "A001",
+      "attempt_id": "coverage-v1",
+      "run_id": "pcqm-demol-fused-position-diag-20261127",
+      "category": "audit",
+      "hardware": "desktop CPU",
+      "platform": "local-windows",
+      "evidence_ref": "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.0073615427222222226
+        }
+      }
+    }
+  ],
+  "roles": [
+    {
+      "schema": "molgap-role-event-v1",
+      "role_event_id": "role-pcqm-demol-fused-position-diag-20261127-structure-count",
+      "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127",
+      "action_id": "A001",
+      "run_id": "pcqm-demol-fused-position-diag-20261127",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-100k-v1",
+      "role_name": "internal_development",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "access_kind": "metric_computed",
+      "selection_used": false,
+      "evidence_ref": "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"development_rows": 50000, "shard_sha256": "f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a", "topology_counts": {"bent": 1, "straight": 1}, "matched_groups": 0, "required_groups": 20, "eligible": false, "matched_source_indices": []}

@@ -1,0 +1,42 @@
+{
+  "acceptance_ref": "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json": "1f3f74087608cf55fee133a2924a651722baedd255bdb827cce56c4a0cdae857",
+    "experiments/pcqm_demol_fused_position_diag_20261127/coverage.json": "ed7ab0357389004373ce5d6f09dd9fb822e007fdf9da4d81090cbd810ac09cd7",
+    "experiments/pcqm_demol_fused_position_diag_20261127/coverage.py": "d04a843470b775c7916cce133ca6ff19fa660ae835652678ba00d1f39da0a297",
+    "experiments/pcqm_demol_fused_position_diag_20261127/decision.md": "f65d55ad2cbd26a8f9892c77fbadd36adb71696c95976e2d88189350a1503fc6",
+    "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md": "fbd24539a417e2adc50a89600da62b7e5ee39dabfa6ac9cffd28180169f6e360",
+    "external:///D:/molgap-data/pcqm_fixed_100k_v1/train/train_shard_0002.pt": "f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a"
+  },
+  "finalized_at": "2026-11-27T02:05:27.5793199+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-demol-fused-position-diag-20261127-observed.json",
+        "sha256": "96128d83d55045a9abf9f6b5824df1d23c2343d79d64b4485c501400be1ac01a"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "1f07b1e77bec7677fae0c49a678d6a9e51990d95b03ede56faa03a6d8b4a6833"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "59d5a9db14f843d4ef66ca188a3a4865eb4c3aa3b137bcfa7a1c5d1e525adf22"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-demol-fused-position-diag-20261127-structure-count.json",
+        "sha256": "fcc67d72532405e10700cc90509af9457d1ee2c0d8d5b430d06d31f8be7eb941"
+      }
+    ]
+  },
+  "run_id": "pcqm-demol-fused-position-diag-20261127",
+  "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127"
+}

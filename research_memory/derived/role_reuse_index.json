@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1198,
+  "ambiguous_historical_role_record_count": 1206,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -4293,6 +4293,62 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "common",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "internal_development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "ood",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "train",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-distance-angle-triangle-500k-20260911",
       "role_identity": null,
       "role_name": "internal_development",
@@ -8388,7 +8444,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1168,
+  "explicit_role_event_count": 1169,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -15079,6 +15135,13 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-k1-slot96-cpu-qualification-20261002"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-fused-position-diag-20261127-structure-count",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127"
       }
     ],
     "pcqm4mv2-ogb-fixed-100k-v1:55c16e35f7ac7600b4dafef2c59c615a1ff42f7a022c0d9a54f1890ab3c4c604:official_train_prefix_0_100000": [
@@ -16972,6 +17035,7 @@
       "pcqm-chemical-aux-cpu-fixtures-inconclusive-20260930",
       "pcqm-chemical-aux-fixed-cache-no-train-20260930",
       "pcqm-delta-gap-mmp-diag-20261124",
+      "pcqm-demol-fused-position-diag-20261127",
       "pcqm-distance-angle-triangle-500k-20260911",
       "pcqm-expert-oracle-feasibility-no-train-20260930",
       "pcqm-geometry-component-attribution-no-train-20260928",
@@ -17244,6 +17308,7 @@
       "pcqm-chemical-aux-cpu-fixtures-inconclusive-20260930",
       "pcqm-chemical-aux-fixed-cache-no-train-20260930",
       "pcqm-delta-gap-mmp-diag-20261124",
+      "pcqm-demol-fused-position-diag-20261127",
       "pcqm-distance-angle-triangle-500k-20260911",
       "pcqm-expert-oracle-feasibility-no-train-20260930",
       "pcqm-geometry-component-attribution-no-train-20260928",
@@ -22202,6 +22267,13 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-k1-slot96-cpu-qualification-20261002"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-fused-position-diag-20261127-structure-count",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:091f104f9b97f7f91a53be56e77631155d8fd40aa520cf970525cc76735eedee:dev_scalar_control_selection": [
@@ -29601,6 +29673,13 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-k1-slot96-cpu-qualification-20261002"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-fused-position-diag-20261127-structure-count",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127"
       }
     ],
     "pcqm4mv2-ogb-fixed-100k-v1:TRAIN[0,100000):1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:train": [

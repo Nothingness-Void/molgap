@@ -1,0 +1,92 @@
+{
+  "format": "molgap-local-topology-coverage-acceptance-v1",
+  "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+  "run_id": "pcqm-demol-fused-position-diag-20261127",
+  "outcome": {
+    "execution_status": "complete_no_training",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "structure_coverage_only",
+    "scientific_status": "INSUFFICIENT_MATCHED_COVERAGE",
+    "transfer_status": "not_evaluated",
+    "budget_decision": "defer_position_training",
+    "full_handoff_status": "not_applicable"
+  },
+  "trajectory_decision": {
+    "outcome": "NO_TRAIN",
+    "decision_ref": "experiments/pcqm_demol_fused_position_diag_20261127/decision.md",
+    "next_allowed_actions": [],
+    "reopen_conditions": [
+      "A separately authorized development cohort yields enough independent straight/bent matched groups under a preregistered rule."
+    ],
+    "facts": {
+      "format": "molgap-closure-facts-v1",
+      "failure_mode": "discriminator_missing",
+      "source": "experiments/pcqm_demol_fused_position_diag_20261127/coverage.json",
+      "search_terms": [
+        "DeMol",
+        "fused rings",
+        "bond positions",
+        "matched isomers"
+      ]
+    }
+  },
+  "comparison_class": "CONTEXT_ONLY",
+  "analysis_ref": "experiments/pcqm_demol_fused_position_diag_20261127/coverage.json",
+  "role_use": {
+    "internal_development": "metric_computed",
+    "train": "untouched",
+    "official_validation": "untouched",
+    "test_dev": "untouched",
+    "test_challenge": "untouched",
+    "tail_holdout_v1": "untouched",
+    "common": "untouched",
+    "ood": "untouched"
+  },
+  "roles": [
+    {
+      "schema": "molgap-role-event-v1",
+      "role_event_id": "role-pcqm-demol-fused-position-diag-20261127-structure-count",
+      "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127",
+      "action_id": "A001",
+      "run_id": "pcqm-demol-fused-position-diag-20261127",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-100k-v1",
+      "role_name": "internal_development",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "access_kind": "metric_computed",
+      "selection_used": false,
+      "evidence_ref": "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json"
+    }
+  ],
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-pcqm-demol-fused-position-diag-20261127-observed",
+      "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127",
+      "action_id": "A001",
+      "attempt_id": "coverage-v1",
+      "run_id": "pcqm-demol-fused-position-diag-20261127",
+      "category": "audit",
+      "hardware": "desktop CPU",
+      "platform": "local-windows",
+      "evidence_ref": "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.0073615427222222226
+        }
+      }
+    }
+  ]
+}
