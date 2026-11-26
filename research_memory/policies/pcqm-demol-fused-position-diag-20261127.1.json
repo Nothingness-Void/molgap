@@ -1,0 +1,33 @@
+{
+  "schema": "molgap-policy-v1",
+  "policy_id": "pcqm-demol-fused-position-diag-20261127",
+  "version": "1",
+  "policy_type": "research_action",
+  "status": "candidate",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-demol-fused-position-diag-20261127-v1"
+  },
+  "required_observable_fields": [
+    "fixed_graph_role_and_match_rule_reviewed"
+  ],
+  "action_rule": {
+    "action": "COUNT_FUSED_POSITION_MATCHES",
+    "field": "fixed_graph_role_and_match_rule_reviewed",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "borderline_action": "DEFER",
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "cost_model": {
+    "kind": "measured_only",
+    "assumptions": []
+  },
+  "created_from_source_digest": "fbd24539a417e2adc50a89600da62b7e5ee39dabfa6ac9cffd28180169f6e360",
+  "observation_point": null,
+  "early_stop_rule": null,
+  "promotion_rule": null
+}

@@ -1,0 +1,128 @@
+{
+  "trajectory": {
+    "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127",
+    "schema": "molgap-trajectory-v1",
+    "track": "B",
+    "owner": "desktop",
+    "family_id": "pcqm-demol-fused-position-diag-20261127",
+    "question": "Do straight versus bent three-ring fused isomers occur in enough topologically matched groups to test DeMol gap-difference compression?",
+    "record_mode": "prospective",
+    "hypothesis": {
+      "hypothesis_id": "H-TB-pcqm-demol-fused-position-diag-20261127",
+      "supporting_evidence_ids": [
+        "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010"
+      ],
+      "alternative_explanations": [
+        "Substituent identity or placement may explain cross-molecule gap differences."
+      ],
+      "related_closed_family_ids": [
+        "pcqm-demol-shared-bond-rings-100k-20261126"
+      ],
+      "observed_deficiency": "The prior shared-bond experiment does not isolate relative bond positions around the central ring.",
+      "changed_mechanism": "Measure matched coverage for straight and bent central fusion.",
+      "cheapest_falsifier": "Count topology-defined matched groups without reading predictions or labels.",
+      "expected_native_cost_ref": "cost-pcqm-demol-fused-position-diag-20261127-expected",
+      "decision_changed_if_positive": "Evaluate saved DeMol fixed-endpoint predictions for gap-difference compression.",
+      "decision_changed_if_negative": "Defer the position training comparison for lack of development coverage."
+    },
+    "state_at_start": {
+      "source_commit": "3e64f776d80902a2e3ddf483a06551ac33113398",
+      "source_config_identity": "fbd24539a417e2adc50a89600da62b7e5ee39dabfa6ac9cffd28180169f6e360",
+      "contract_refs": [
+        "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+        "experiments/pcqm_demol_fused_position_diag_20261127/coverage.py"
+      ],
+      "reference_ids": [],
+      "parent_trajectory_ids": [
+        "T-pcqm-demol-droppath-100k-20261125-s42-droppath010"
+      ],
+      "prior_evidence_ids": [
+        "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010"
+      ],
+      "role_snapshot_refs": [
+        "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md"
+      ],
+      "budget_snapshot_ref": "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md"
+    },
+    "comparison_class": "CONTEXT_ONLY",
+    "comparison_readiness_ref": "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+    "comparison_blockers": [
+      "Structure-only coverage scan, with no prediction or label metric."
+    ],
+    "reference_bundle_id": null,
+    "actions": [
+      {
+        "action_id": "A001",
+        "type": "COUNT_FUSED_POSITION_MATCHES",
+        "source_commit": "3e64f776d80902a2e3ddf483a06551ac33113398",
+        "run_ids": [
+          "pcqm-demol-fused-position-diag-20261127"
+        ],
+        "attempt_ids": [
+          "coverage-v1"
+        ],
+        "cost_event_ids": [
+          "cost-pcqm-demol-fused-position-diag-20261127-expected"
+        ],
+        "evidence_refs": [
+          "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+          "experiments/pcqm_demol_fused_position_diag_20261127/coverage.py"
+        ]
+      }
+    ],
+    "result": {
+      "evidence_ids": [],
+      "evidence_refs": []
+    },
+    "decision": {
+      "decision_ref": "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+      "outcome": "ACTIVE",
+      "next_allowed_actions": [
+        "COUNT_FUSED_POSITION_MATCHES"
+      ],
+      "reopen_conditions": []
+    }
+  },
+  "decision_state": {
+    "available_actions": [
+      "COUNT_FUSED_POSITION_MATCHES",
+      "DEFER"
+    ],
+    "chosen_action": "COUNT_FUSED_POSITION_MATCHES",
+    "policy_id": "pcqm-demol-fused-position-diag-20261127",
+    "policy_version": "1",
+    "state_timestamp": "2026-11-26T17:03:18.7207594+00:00"
+  },
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-pcqm-demol-fused-position-diag-20261127-expected",
+      "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127",
+      "action_id": "A001",
+      "attempt_id": "coverage-v1",
+      "run_id": "pcqm-demol-fused-position-diag-20261127",
+      "category": "audit",
+      "hardware": "desktop CPU",
+      "platform": "local-windows",
+      "evidence_ref": "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "estimated",
+          "value": 0.03
+        }
+      }
+    }
+  ]
+}
