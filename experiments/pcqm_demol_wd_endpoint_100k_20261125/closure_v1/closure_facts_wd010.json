@@ -1,0 +1,16 @@
+{
+  "ci_meV": [
+    -1.150225883245468,
+    0.5441838426589964
+  ],
+  "effect_meV": -0.3201810121536255,
+  "failure_mode": "below_gate",
+  "format": "molgap-closure-facts-v1",
+  "search_terms": [
+    "DeMol-CIN",
+    "weight decay",
+    "pass-60 EMA",
+    "late give-back"
+  ],
+  "source": "experiments/pcqm_demol_wd_endpoint_100k_20261125/closure_v1/measured_pcqm-demol-wd-endpoint-100k-20261125-s42.json"
+}

@@ -1,0 +1,112 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "pcqm-demol-wd-endpoint-100k-20261125-s42-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_demol_wd_endpoint_100k_20261125/generated/bd8ff0b4caa0e3273ec1624afc44ffb475c8620e671201cba623d2b263f5836e/wd010/recipe.json"
+      ],
+      "run_ids": [
+        "pcqm-demol-wd-endpoint-100k-20261125-s42:wd010:downstream"
+      ],
+      "source_commit": "21799fa987fca23035b4d9f73025202dbb9c6819",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/decision.md",
+    "next_allowed_actions": [
+      "one authorized frozen experiment"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": [
+      "terminal evidence"
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_PAIRED_100K",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/generated/bd8ff0b4caa0e3273ec1624afc44ffb475c8620e671201cba623d2b263f5836e/authority.json",
+    "chosen_action": "RUN_PAIRED_100K",
+    "policy_id": "pcqm-demol-wd-endpoint-100k-20261125",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_wd_endpoint_100k_20261125/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/rml_decision_snapshots/da6e38042235d5176eb8c38899dba7dec39829276772c5ed97cd499b2f330fee.json",
+    "snapshot_sha256": "da6e38042235d5176eb8c38899dba7dec39829276772c5ed97cd499b2f330fee",
+    "state_timestamp": "2026-11-25T19:51:13.7417874+09:00"
+  },
+  "family_id": "pcqm-demol-wd-endpoint-100k-20261125",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Stronger weight decay increases bias at all passes.",
+      "The observed give-back comes from the schedule or this seed rather than decay strength."
+    ],
+    "changed_mechanism": "demol_cin_adamw_weight_decay_only_005_vs_010",
+    "cheapest_falsifier": "One matched 60-pass same-seed DeMol-CIN pair. Legacy DeMol precision evidence lacks matching strict runtime scope.",
+    "decision_changed_if_negative": "Close B at this exposure without a decay grid; incomplete endpoint binding is inconclusive.",
+    "decision_changed_if_positive": "Nominate B only when pass-60 candidate minus reference is <= -3 meV, paired row-bootstrap upper <0, and candidate give-back <1 meV. No automatic scale-up.",
+    "expected_native_cost_ref": "cost-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-planned",
+    "historical_unknowns": [],
+    "hypothesis_id": "H-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010",
+    "observed_deficiency": "The exact predecessor's reported EMA improved to 134.635 meV at pass 35, then gave back 3.791 meV by pass 60. A 36-pass cosine shortened exposure and gave back 1.153 meV but did not improve the best.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-norm-ema-100k-20261104",
+      "pcqm-gptrans-triplet-norm-100k-20261104"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does increasing DeMol-CIN weight decay from 0.05 to 0.10 reduce its fixed pass-60 development error and late give-back?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/generated/bd8ff0b4caa0e3273ec1624afc44ffb475c8620e671201cba623d2b263f5836e/authority.json",
+    "contract_refs": [
+      "experiments/pcqm_demol_wd_endpoint_100k_20261125/generated/bd8ff0b4caa0e3273ec1624afc44ffb475c8620e671201cba623d2b263f5836e/wd010/recipe.json",
+      "experiments/pcqm_demol_wd_endpoint_100k_20261125/data_declaration.json",
+      "experiments/pcqm_demol_wd_endpoint_100k_20261125/experiment.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "prior_trajectory_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_wd_endpoint_100k_20261125/protocol.md"
+    ],
+    "same_run_replay": {
+      "arm_id": "wd010",
+      "comparison_role": "candidate",
+      "logical_run_id": "pcqm-demol-wd-endpoint-100k-20261125-s42",
+      "reference_arm_id": "wd005",
+      "reference_trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005",
+      "reference_trajectory_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/wd005/trajectory.json",
+      "schema": "molgap-same-run-replay-binding-v1",
+      "spec_identity": "5c6b881a6c4c9cadf1c924ab03bec8cc32fc0c01696b7c9017eb449309e370cf"
+    },
+    "source_commit": "21799fa987fca23035b4d9f73025202dbb9c6819",
+    "source_config_identity": "70751d63c1ed65343128bbd546887e45294d46f9f1e59222f92187a082461069"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+}

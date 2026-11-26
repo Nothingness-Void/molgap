@@ -1,0 +1,15 @@
+{
+  "baseline_mae_eV": 0.13463522148549556,
+  "candidate_mae_eV": 0.13431504047334195,
+  "lower_95_eV": -0.0011502258832454682,
+  "mean_delta_eV": -0.0003201810121536255,
+  "n_bootstrap": 2000,
+  "n_molecules": 50000,
+  "noninferiority_margin_eV": 0.0005,
+  "passes_material_gate": false,
+  "passes_noninferiority_gate": false,
+  "probability_candidate_better": 0.7755,
+  "seed": 42,
+  "threshold_eV": 0.003,
+  "upper_95_eV": 0.0005441838426589963
+}

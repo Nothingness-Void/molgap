@@ -1,0 +1,30 @@
+{
+  "action_id": "A001",
+  "attempt_id": "pcqm-demol-wd-endpoint-100k-20261125-s42-v1",
+  "category": "other",
+  "cost_event_id": "cost-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-allocation-0",
+  "evidence_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/wd010/terminal_staging/v1/6277ea3f9c45dbfe/observed.json",
+  "hardware": "Tesla T4",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measured",
+      "value": 5.279151160764167
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "kaggle",
+  "run_id": "pcqm-demol-wd-endpoint-100k-20261125-s42:wd010:downstream",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+}

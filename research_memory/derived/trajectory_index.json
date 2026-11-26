@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "d98b656806632e7db3b5938d4623116cff18f7d8d3673d777724714e046ccdca",
+  "source_digest": "4b7541e74018907d502c2609907042f173f6f26d2807aa98832b6c990efd1452",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -17,6 +17,38 @@
       ],
       "track": "B",
       "trajectory_id": "T-gptrans-chemical-aux-feasibility"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/closure_v1/decision.md",
+      "family_id": "pcqm-demol-wd-endpoint-100k-20261125",
+      "outcome": "CLOSED",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/wd005/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/closure_v1/decision.md",
+      "family_id": "pcqm-demol-wd-endpoint-100k-20261125",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/wd010/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
     },
     {
       "completeness_status": "complete",

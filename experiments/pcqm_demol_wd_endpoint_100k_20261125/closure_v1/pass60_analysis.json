@@ -1,0 +1,74 @@
+{
+  "op": "paired",
+  "role_id": "internal-development-100k",
+  "inputs": [
+    {
+      "path": "D:\\molgap-artifacts\\runs\\pcqm-demol-wd-endpoint-100k-20261125-s42\\v1\\reports\\pass60_endpoint\\wd005.pt",
+      "sha256": "d3fce796b2e7ca6363632e194c5edf03376b49882ee1c12b76f0a871801c8e5e"
+    },
+    {
+      "path": "D:\\molgap-artifacts\\runs\\pcqm-demol-wd-endpoint-100k-20261125-s42\\v1\\reports\\pass60_endpoint\\wd010.pt",
+      "sha256": "7bb449dab8c33251147625bfeb0bc99ca5b6463bc05719dcc69efe96f91d5023"
+    }
+  ],
+  "row_count": 50000,
+  "source_idx_sha256": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+  "results": {
+    "reference": "wd005",
+    "reference_mae_meV": 138.426214684844,
+    "candidates": {
+      "wd010": {
+        "mae_meV": 137.7192270773649,
+        "delta": -0.7069876074790955,
+        "ci95": [
+          -1.7217961528897285,
+          0.2890267042517651
+        ],
+        "probability_better": 0.9265,
+        "n_bootstrap": 2000,
+        "seed": 42
+      }
+    }
+  },
+  "posthoc": true,
+  "arms": {
+    "wd005": {
+      "endpoint_eV": 0.13842621445655823,
+      "local_endpoint_eV": 0.13842621445655823,
+      "best_eV": 0.13463521003723145,
+      "best_pass": 35,
+      "giveback_meV": 3.7910044193267822,
+      "live_train_normalized_last": 0.02780069266034531,
+      "checkpoint_sha256": "96059e78850b459c64b2e9f34fa8ef9f43d9e1d40f5a8be1201199943c5fbde9",
+      "trace_sha256": "ee0522d8a011846c00402e347250bfc6583ec9d5cff2b14f88d0c08300a014a5",
+      "recipe_sha256": "04945d1f0d360f61ada47e9177fb12683b3f9f94acfa5507c220a76891d4d83d"
+    },
+    "wd010": {
+      "endpoint_eV": 0.13771922886371613,
+      "local_endpoint_eV": 0.13771922886371613,
+      "best_eV": 0.13431504368782043,
+      "best_pass": 43,
+      "giveback_meV": 3.404185175895691,
+      "live_train_normalized_last": 0.03971733384921899,
+      "checkpoint_sha256": "99939da4f643623208f4eda78bc8a3854487e54f9451609386a293492a7ef868",
+      "trace_sha256": "45aed6aae108260baffe9aa3160c013248908b27b6ae66e8f1f6fc2133bfdf7b",
+      "recipe_sha256": "2f408ee45622f1b5206c68e16bb0d0eb24c3d4a130c35c7da491c96291d8b6f0"
+    }
+  },
+  "target_sha256": "a1c0b711815225f0bccee905419d124174e1bf01c76877f5c661b063ee170137",
+  "dataset_manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "runtime": {
+    "device": "NVIDIA GeForce RTX 5060",
+    "torch": "2.7.1+cu128",
+    "batch_size": 128,
+    "tf32": false,
+    "scorer_sha256": "874c25eef7a86599a20b0c508a2119ebae4b38701a0210ba82f0e2b69750f123"
+  },
+  "source_commit": "21799fa987fca23035b4d9f73025202dbb9c6819",
+  "receipt_identity": "ffe483f1e8d13e22f5021c9e3d7a696ef4382c1e1014d611624463b961d28c19",
+  "paired_bootstrap_draws": 2000,
+  "paired_bootstrap_seed": 42,
+  "completed_at": "2026-11-26T01:49:40.246819+00:00",
+  "local_wall_seconds": 95.15469529999973,
+  "local_process_cpu_seconds": 156.671875
+}
