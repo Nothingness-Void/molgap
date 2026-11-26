@@ -1,0 +1,30 @@
+{
+  "action_id": "A002",
+  "attempt_id": "gptrans-b1024-l20-200ep-s42-20261127-v1",
+  "category": "training",
+  "cost_event_id": "cost-T-pcqm-gptrans-l20-200ep-ims-20261127-gptrans-b1024-l20-200ep-s42-20261127-planned",
+  "evidence_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/protocol.md",
+  "hardware": "NVIDIA A100 TF32",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 46
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "estimated",
+      "value": 46
+    }
+  },
+  "platform": "ims",
+  "run_id": "gptrans-b1024-l20-200ep-s42-20261127",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-gptrans-l20-200ep-ims-20261127"
+}
