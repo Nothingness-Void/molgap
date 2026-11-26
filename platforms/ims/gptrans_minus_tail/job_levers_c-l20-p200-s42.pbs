@@ -1,0 +1,32 @@
+#!/bin/bash
+#PBS -N GPTL200
+#PBS -l select=1:ncpus=8:mpiprocs=1:ompthreads=1:ngpus=1
+#PBS -l walltime=24:00:00
+#PBS -j oe
+# GPT-T minus-tail B1024, 20 layers, 200 passes (arm c-l20-p200-s42; experiments/pcqm_gptrans_l20_200ep_ims_20261127/protocol.md): jsub -q H code/platforms/ims/gptrans_minus_tail/job_levers_c-l20-p200-s42.pbs
+# SEGMENTED: 200 passes need about 46 A100 h, so one segment never finishes. Each segment pauses by itself at WALL_S - 1800 s (24 h = 86400 s,
+# 1800 s reserve for startup, VRAM load and the final checkpoint). The runner exits 0 for both PAUSED and COMPLETE: read the "[SEGMENT] status=" log line,
+# or training_complete.json / pause_receipt.json. PAUSED: resubmit the SAME command (it resumes from last_checkpoint.pt); never rename the run directory.
+# A shorter last segment:  jsub -q H -l walltime=HH:MM:SS -v WALL_S=<seconds> ...  (keep WALL_S equal to the walltime in seconds; the launcher refuses below 5400 s = 01:30:00).
+# The 24 h limit (v4 launcher.py:213) is NOT enforced on this route, and neither is the monthly maintenance window: check the RCCS notice before each submit.
+set -euo pipefail
+
+ROOT=/lustre/home/users/sm2/chou/molgap-gptrans-l20-200ep-s42-20261127
+RB=/lustre/home/users/sm2/chou/molgap-pcqm-route-b
+OGB_ZIP=/lustre/home/users/sm2/chou/molgap-k1-gpttrans-full/inputs/ogb-1.3.6.zip  # pure-python ogb 1.3.6 (AtomEncoder/BondEncoder); same archive the K1/GPT-T full jobs use
+PYTHON=/lustre/home/users/sm2/chou/molgap/.venv/bin/python
+WALL_S=${WALL_S:-86400}
+
+cd "$ROOT"
+test "$(realpath "$ROOT")" = "$ROOT"
+test "$(realpath "$RB/vendor-cu126-torch271")" = "$RB/vendor-cu126-torch271"
+test -x "$PYTHON"
+test -f "$OGB_ZIP"
+mkdir -p "$ROOT/logs" "$ROOT/runs"
+
+export PYTHONPATH="$RB/code/platforms/ims/pcqm_route_b/shims:$RB/vendor-cu126-torch271:$OGB_ZIP:$ROOT/code/src:$ROOT/code"
+export MOLGAP_GPTRANS_LAYERS=20
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1 PYTHONHASHSEED=42
+
+echo "[job] ${PBS_JOBID:-nojob} start $(date -u +%FT%TZ) WALL_S=$WALL_S"
+"$PYTHON" -u "$ROOT/code/platforms/ims/gptrans_minus_tail/run_gptrans_levers.py" --arm c-l20-p200-s42 --root "$ROOT" --wall-s "$WALL_S" 2>&1 | tee -a "$ROOT/logs/train.log"
