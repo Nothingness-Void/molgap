@@ -27,14 +27,17 @@ count, so this run must never resume a 60-pass directory.
 
 ## Data identity
 The job reads the same bytes lever C read: the 65-shard store of the s42 root, manifest sha `7d358a67...`, through
-read-only symlinks. It does not read the fixed root (`pcqm4mv2-fixed-v1`, registry manifest `3068631c...`, 68 shards).
+symlinks. The links are not read-only: the target store is writable, so nothing here stops a write through them. It does not read the fixed root (`pcqm4mv2-fixed-v1`, registry manifest `3068631c...`, 68 shards).
 The launcher pins `7d358a67...` and fails if any shard from 0065 on exists under its `data/`.
 
 ## Segments
 One job cannot finish 200 passes: lever C ran 13.82 A100 h per 60 passes (829 s per pass), so 200 passes need about 46 h.
 Each job runs 24 h and pauses itself 1,800 s before the end (training budget 84,600 s) and writes `pause_receipt.json`.
 The runner exits 0 whether it paused or finished. Read `[SEGMENT] status=` in the log, or the files:
-`training_complete.json` means done; else `early_exit.json` means stop; else `pause_receipt.json` means resubmit the same command.
+The launcher (`segment_report` in `run_gptrans_levers.py`) checks the files in this order: `early_exit.json` first (status ABORTED, exit 1),
+else `training_complete.json` (COMPLETE), else `pause_receipt.json` (PAUSED, resubmit the same command), else UNKNOWN.
+Both `early_exit.json` and `training_complete.json` can exist if the watcher fires during the last passes. The launcher then reports
+ABORTED, not COMPLETE. When that happens, read the log and `training_complete.json` yourself before treating the run as lost.
 Two segments hold 169,200 s of training for about 165,800 s of need, a 2 percent margin, so a short third segment is likely.
 
 ## Readout, fixed now
@@ -44,6 +47,10 @@ Two segments hold 169,200 s of training for about 165,800 s of need, a 2 percent
   and the run's `run_config.json` via `--run-config`, as in decision_CD.md.
   The scorer on this branch has no `--run-config` (lever C was scored with the levers-branch scorer, record `gptrans_c.json`,
   script sha `756227a3...`). Before scoring, put that scorer version in place and check its sha against the record.
+- Guard before scoring: load `ema_model.pt` and check that `["optimizer_step"] == 634600` (200 passes x 3,173 steps).
+  Any other value means the file is not the final pass: do not score it.
+- Tail scoring needs the levers-branch scorer: script sha `756227a3...`, from branch `codex/exp/gptrans-full-levers-20261115`,
+  commit `292ceb39c`. Check out that file and verify its sha256 before scoring.
 - No snapshot choice, no early-pass pick, no second read.
 - Dev and probe curves (`train_log.jsonl`) are descriptive only. They do not pick a model.
 
@@ -51,6 +58,12 @@ Two segments hold 169,200 s of training for about 165,800 s of need, a 2 percent
 - Improvement of 1.5 meV or more against 87.048 (tail <= 85.548): longer training helps at this size.
 - Otherwise: no detectable change. A worse score is reported as it is.
 - One init, one run: state this with the verdict.
+
+## Maintenance and segments
+- IMS maintenance window: Sunday 2026-12-06 09:00 to Monday 2026-12-07 09:00 JST.
+- Segment 1 must be submitted by Thursday 2026-12-03 09:00 JST.
+- No 24 h segment may start after Saturday 2026-12-05 09:00 JST.
+- The v4 `maintenance_guard` is not applied on this route. Nothing in code enforces these dates.
 
 ## Early exits (enforced inside the job by a launcher thread that checks `train_log.jsonl` every 60 s)
 On a breach the thread writes `early_exit.json` and sends SIGTERM to its own process; the runner then pauses cleanly and the
@@ -91,3 +104,9 @@ All paths stay under `/lustre/home/users/sm2/chou`. Layout record: [ims_submissi
 - Watcher (forced breach): `[EARLY EXIT]`, clean pause, `early_exit.json`, `[SEGMENT] status=ABORTED`, exit 1; the next start refuses with exit 3.
 - Rule tests on synthetic logs: non-finite, 3 slow passes in a row, 2 slow then recovery, first-pass-of-session exemption, too few passes.
 - Not rehearsed: IMS staging, the lever-C source tree (the rehearsal used this branch's `src`), a signal sent from a thread on Linux, queue H at 24:00:00.
+
+## Follow-ups (not done here)
+- If more B1024 IMS runs are planned, lift the v4 batch-128 refusal (`platforms/ims/v4_submit/launcher.py`, line 170) and move the
+  watcher, `segment_report` and early-exit rules into the v4 driver, so the maintenance guard and checks apply.
+- This branch edits shared source (`family_model_ops.py`, `gptrans_bond_local.py`). It must NOT merge to `molgap-desktop` as is.
+
