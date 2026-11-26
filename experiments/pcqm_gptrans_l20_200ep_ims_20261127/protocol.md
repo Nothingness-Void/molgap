@@ -80,3 +80,14 @@ All paths stay under `/lustre/home/users/sm2/chou`. Layout record: [ims_submissi
 5. `mkdir -p ROOT/data/ogb-train-full`, then symlink `manifest.json`, `.verified_65_shards` and `store` from
    `molgap-gptrans-minus-tail-b1024-20261114/data/ogb-train-full/`. `realpath` of every link and of ROOT must lie inside the chou tree.
 6. `cd ROOT && jsub -q H code/platforms/ims/gptrans_minus_tail/job_levers_c-l20-p200-s42.pbs`; resubmit the same line after each PAUSED segment.
+
+## Local rehearsal (RTX 5060 8 GB, 1 shard, committed launcher, `training_workers` 0; no IMS job)
+- 20-layer model built by the real runner: 9,529,761 parameters, 20 blocks. With the layer variable unset: 12 blocks, 5,871,201.
+- B1024: starts, preflight and recipe lines correct, wall-based pause writes `last_checkpoint.pt` and `pause_receipt.json`.
+  The 8 GB card is full at B1024 (0.04 step/s), so B1024 memory is proven only by job 2004614 on an A100.
+- B256, 5 passes: pause at step 120 (wall), resume from it, per-pass checkpoints at epochs 1-5,
+  `training_complete.json` (5 passes, 975 steps). The stale `pause_receipt.json` stays on disk; `[SEGMENT]` still reads COMPLETE.
+  A rerun prints "Already completed" and `[SEGMENT] status=COMPLETE`.
+- Watcher (forced breach): `[EARLY EXIT]`, clean pause, `early_exit.json`, `[SEGMENT] status=ABORTED`, exit 1; the next start refuses with exit 3.
+- Rule tests on synthetic logs: non-finite, 3 slow passes in a row, 2 slow then recovery, first-pass-of-session exemption, too few passes.
+- Not rehearsed: IMS staging, the lever-C source tree (the rehearsal used this branch's `src`), a signal sent from a thread on Linux, queue H at 24:00:00.
