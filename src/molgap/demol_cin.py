@@ -8,8 +8,9 @@ from ogb.graphproppred.mol_encoder import AtomEncoder, BondEncoder
 import torch
 from torch import nn
 import torch.nn.functional as F
-from torch.utils.data import Dataset
-from torch_geometric.data import Batch, Data
+from torch.utils.data import ConcatDataset, Dataset
+from torch_geometric.data import Batch, Data, InMemoryDataset
+from torch_geometric.data.separate import separate
 
 EXTRA_BATCH_FIELDS = (
     "atom_spse",
@@ -193,17 +194,120 @@ def extract_cellular_complex(graph: Data) -> CellData:
     return out
 
 
+def _cell_graphs(base):
+    if type(base) is ConcatDataset:
+        for part in base.datasets:
+            yield from _cell_graphs(part)
+    elif (isinstance(base, InMemoryDataset) and type(base).get is InMemoryDataset.get
+          and type(base).__getitem__ is InMemoryDataset.__getitem__ and base.len() > 1
+          and base._data_list is None):
+        # PyG's lazy per-item cache would retain all decoded graphs during packing.
+        data = base._data
+        for idx in base.indices():
+            graph = separate(type(data), data, idx, base.slices, decrement=False)
+            yield base.transform(graph) if base.transform is not None else graph
+    else:
+        for idx in range(len(base)):
+            yield base[idx]
+
+
 class _CellDataset(Dataset):
+    _ROW_GROUPS = (
+        ("node_ptr", "x", 0, ("x", "atom_spse", "random_walk_pe")),
+        ("edge_ptr", "edge_index", 1, ("edge_index", "edge_attr")),
+        ("bond_ptr", "bond_attr", 0, ("bond_attr", "bond_to_atom", "bond_spse")),
+        ("lg_ptr", "lg_edge_index", 1, ("lg_edge_index", "lg_center_atom")),
+        ("ring_ptr", "ring_size", 0, ("ring_size",)),
+        ("ra_ptr", "ring_to_atom", 1, ("ring_to_atom",)),
+        ("rb_ptr", "ring_to_bond", 1, ("ring_to_bond",)),
+    )
+    _COLUMN_FIELDS = {"edge_index", "bond_to_atom", "lg_edge_index", "ring_to_atom", "ring_to_bond"}
+    _INT16_FIELDS = _COLUMN_FIELDS | {"x", "edge_attr", "bond_attr", "lg_center_atom"}
+
     def __init__(self, base) -> None:
-        self.base = base
         self.transform = None
-        self._items = [extract_cellular_complex(base[i]) for i in range(len(base))]
+        self._size = len(base)
+        for ptr, *_ in self._ROW_GROUPS:
+            setattr(self, ptr, torch.zeros(self._size + 1, dtype=torch.int64))
+        self._fields = {}
+        self._values = {}
+        if not self._size:
+            return
+
+        graphs = iter(_cell_graphs(base))
+        groups = {key: ptr for ptr, _, _, keys in self._ROW_GROUPS for key in keys}
+        storage_dtypes = dict.fromkeys(self._INT16_FIELDS, torch.int16)
+        storage_dtypes.update(ring_size=torch.uint8, atom_spse=torch.float32,
+                              bond_spse=torch.float32, source_idx=torch.int64)
+        chunks = {}
+        chunk_size = 4096
+        for start in range(0, self._size, chunk_size):
+            stop = min(start + chunk_size, self._size)
+            lengths = {ptr: [] for ptr, *_ in self._ROW_GROUPS}
+            pending = {key: [] for key in self._fields}
+            for idx in range(start, stop):
+                fields = extract_cellular_complex(next(graphs)).to_dict()
+                del fields["bond_batch"], fields["ring_batch"]
+                if idx == 0:
+                    for key, value in fields.items():
+                        tensor = torch.is_tensor(value)
+                        value = torch.as_tensor(value)
+                        ptr = groups.get(key)
+                        self._fields[key] = (ptr, value.dtype, value.shape if ptr is None else None, tensor)
+                    chunks = {key: [] for key in fields}
+                    pending = {key: [] for key in fields}
+                if fields.keys() != self._fields.keys():
+                    raise ValueError("Cell dataset graphs must share the same fields")
+                for ptr, key, dim, _ in self._ROW_GROUPS:
+                    lengths[ptr].append(fields[key].size(dim))
+                for key, (ptr, dtype, shape, tensor) in self._fields.items():
+                    value = fields[key] if tensor else torch.as_tensor(fields[key])
+                    if value.dtype != dtype or (ptr is None and value.shape != shape):
+                        raise ValueError(f"Inconsistent cell dataset field {key}")
+                    if key in self._COLUMN_FIELDS:
+                        value = value.t()
+                    elif ptr is None:
+                        value = value.reshape(1, -1)
+                    pending[key].append(value)
+
+            for ptr, counts in lengths.items():
+                offsets = getattr(self, ptr)
+                offsets[start + 1:stop + 1] = torch.tensor(counts).cumsum_(0).add_(offsets[start])
+            for key, values in pending.items():
+                joined = torch.cat(values, dim=0)
+                packed = joined.to(storage_dtypes.get(key, joined.dtype))
+                if packed.dtype != joined.dtype and not torch.equal(packed.to(joined.dtype), joined):
+                    raise ValueError(f"Cell dataset field {key} exceeds its compact dtype")
+                chunks[key].append(packed)
+            del pending, values, joined, packed
+
+        for key, parts in chunks.items():
+            self._values[key] = torch.cat(parts, dim=0) if len(parts) > 1 else parts[0]
+            parts.clear()
 
     def __len__(self) -> int:
-        return len(self._items)
+        return self._size
 
     def __getitem__(self, idx: int) -> CellData:
-        return self._items[idx]
+        if idx < 0:
+            idx += self._size
+        if not 0 <= idx < self._size:
+            raise IndexError(idx)
+        spans = {ptr: slice(*getattr(self, ptr)[idx:idx + 2].tolist()) for ptr, *_ in self._ROW_GROUPS}
+        fields = {}
+        for key, (ptr, dtype, shape, tensor) in self._fields.items():
+            stored = self._values[key]
+            value = stored[idx] if ptr is None else stored[spans[ptr]]
+            if key in self._COLUMN_FIELDS:
+                value = value.t().to(dtype=dtype, memory_format=torch.contiguous_format, copy=True)
+            else:
+                value = value.to(dtype=dtype, copy=True)
+            if ptr is None:
+                value = value.reshape(shape)
+            fields[key] = value if tensor else value.item()
+        fields["bond_batch"] = torch.zeros(fields["bond_attr"].shape[0], dtype=torch.long)
+        fields["ring_batch"] = torch.zeros(fields["ring_size"].shape[0], dtype=torch.long)
+        return CellData(**fields)
 
 
 def attach_inputs(input_root, sidecar, data):
@@ -230,13 +334,41 @@ def _scatter_add(src: torch.Tensor, index: torch.Tensor, dim_size: int) -> torch
     return out
 
 
-def _scatter_mean(src: torch.Tensor, index: torch.Tensor, dim_size: int) -> torch.Tensor:
+def _count(index, dim_size, like):
+    cnt = like.new_zeros((dim_size, 1))
+    if index.numel() > 0:
+        cnt.index_add_(0, index, like.new_ones((index.numel(), 1)))
+    return cnt.clamp_min_(1.0)
+
+
+def _scatter_mean(src: torch.Tensor, index: torch.Tensor, dim_size: int, cnt=None) -> torch.Tensor:
     out = _scatter_add(src, index, dim_size)
     if src.numel() > 0:
-        cnt = src.new_zeros((dim_size, 1))
-        cnt.index_add_(0, index, src.new_ones((src.shape[0], 1)))
-        out = out / cnt.clamp_min(1.0)
+        out = out / (_count(index, dim_size, src) if cnt is None else cnt)
     return out
+
+
+class BatchContext:
+    def __init__(self, batch, bsz, like):
+        n_a, n_b, n_r = batch.x.shape[0], batch.bond_attr.shape[0], batch.ring_size.shape[0]
+        if n_b > 0:
+            self.u, self.v = batch.bond_to_atom.unbind()
+        self.has_lg = batch.lg_edge_index.numel() > 0
+        if self.has_lg:
+            self.src, self.dst = batch.lg_edge_index.unbind()
+            self.c = batch.lg_center_atom
+            self.other_src = self.u[self.src] + self.v[self.src] - self.c
+            self.other_dst = self.u[self.dst] + self.v[self.dst] - self.c
+        if n_r > 0:
+            self.ra_a, self.ra_r = batch.ring_to_atom.unbind()
+            self.rb_b, self.rb_r = batch.ring_to_bond.unbind()
+            self.cnt_ra_r = _count(self.ra_r, n_r, like)
+            self.cnt_rb_r = _count(self.rb_r, n_r, like)
+            self.cnt_ra_a = _count(self.ra_a, n_a, like)
+            self.cnt_rb_b = _count(self.rb_b, n_b, like)
+        self.cnt_atom_graph = _count(batch.batch, bsz, like)
+        self.cnt_bond_graph = _count(batch.bond_batch, bsz, like)
+        self.cnt_ring_graph = _count(batch.ring_batch, bsz, like)
 
 
 def _mlp(in_d: int, hid_d: int, out_d: int) -> nn.Sequential:
@@ -274,32 +406,47 @@ class CellBlock(nn.Module):
         self.ffn_b = _SwiGLU(d_b, int(1.5 * d_b))
         self.ffn_r = _SwiGLU(d_r, int(1.5 * d_r))
 
-    def forward(self, h_a, h_b, h_r, h_v, batch, bsz: int):
+    def forward(self, h_a, h_b, h_r, h_v, batch, bsz: int, ctx=None):
         na, nb, nr, nv = self.na(h_a), self.nb(h_b), self.nr(h_r), self.nv(h_v)
         n_a, n_b, n_r = na.shape[0], nb.shape[0], nr.shape[0]
         if n_b > 0:
-            u, v = batch.bond_to_atom[0], batch.bond_to_atom[1]
-            pair_a = torch.cat((nb, na[u] + na[v], (na[u] - na[v]).abs()), dim=-1)
+            u, v = batch.bond_to_atom.unbind() if ctx is None else (ctx.u, ctx.v)
+            na_u, na_v = na[u], na[v]
+            pair_a = torch.cat((nb, na_u + na_v, (na_u - na_v).abs()), dim=-1)
             mb = self.b2a(pair_a)
             h_a = h_a + _scatter_add(mb, u, n_a) + _scatter_add(mb, v, n_a)
             h_b = h_b + self.a2b(pair_a)
-        if batch.lg_edge_index.numel() > 0:
-            src, dst = batch.lg_edge_index[0], batch.lg_edge_index[1]
-            c = batch.lg_center_atom
-            other_src = u[src] + v[src] - c
-            other_dst = u[dst] + v[dst] - c
-            dir_diff = na[other_dst] - na[other_src]
-            gate = self.lg_gate(torch.cat((nb[src], nb[dst], na[c], dir_diff), dim=-1))
-            msg = self.lg_msg(torch.cat((nb[src], na[other_src] - na[c]), dim=-1))
+        if (batch.lg_edge_index.numel() > 0 if ctx is None else ctx.has_lg):
+            if ctx is None:
+                src, dst = batch.lg_edge_index.unbind()
+                c = batch.lg_center_atom
+                other_src = u[src] + v[src] - c
+                other_dst = u[dst] + v[dst] - c
+            else:
+                src, dst, c = ctx.src, ctx.dst, ctx.c
+                other_src, other_dst = ctx.other_src, ctx.other_dst
+            nb_src, nb_dst, na_c = nb[src], nb[dst], na[c]
+            na_other_src = na[other_src]
+            gate = self.lg_gate(torch.cat((nb_src, nb_dst, na_c, na[other_dst] - na_other_src), dim=-1))
+            msg = self.lg_msg(torch.cat((nb_src, na_other_src - na_c), dim=-1))
             h_b = h_b + self.lg_out(_scatter_add(gate * msg, dst, n_b))
         if n_r > 0:
-            ra_a, ra_r = batch.ring_to_atom[0], batch.ring_to_atom[1]
-            rb_b, rb_r = batch.ring_to_bond[0], batch.ring_to_bond[1]
-            h_r = h_r + self.r_in(torch.cat((nr, _scatter_mean(na[ra_a], ra_r, n_r), _scatter_mean(nb[rb_b], rb_r, n_r)), dim=-1))
+            if ctx is None:
+                ra_a, ra_r = batch.ring_to_atom.unbind()
+                rb_b, rb_r = batch.ring_to_bond.unbind()
+                cnt_ra_r = cnt_rb_r = cnt_ra_a = cnt_rb_b = None
+            else:
+                ra_a, ra_r, rb_b, rb_r = ctx.ra_a, ctx.ra_r, ctx.rb_b, ctx.rb_r
+                cnt_ra_r, cnt_rb_r, cnt_ra_a, cnt_rb_b = ctx.cnt_ra_r, ctx.cnt_rb_r, ctx.cnt_ra_a, ctx.cnt_rb_b
+            ra_mean = _scatter_mean(na[ra_a], ra_r, n_r, cnt_ra_r)
+            rb_mean = _scatter_mean(nb[rb_b], rb_r, n_r, cnt_rb_r)
+            h_r = h_r + self.r_in(torch.cat((nr, ra_mean, rb_mean), dim=-1))
             nr2 = self.nr(h_r)
-            h_a = h_a + _scatter_mean(self.r2a(nr2[ra_r]), ra_a, n_a)
-            h_b = h_b + _scatter_mean(self.r2b(nr2[rb_r]), rb_b, n_b)
-        va, vb, vr = _scatter_mean(na, batch.batch, bsz), _scatter_mean(nb, batch.bond_batch, bsz), _scatter_mean(nr, batch.ring_batch, bsz)
+            h_a = h_a + _scatter_mean(self.r2a(nr2[ra_r]), ra_a, n_a, cnt_ra_a)
+            h_b = h_b + _scatter_mean(self.r2b(nr2[rb_r]), rb_b, n_b, cnt_rb_b)
+        va = _scatter_mean(na, batch.batch, bsz, None if ctx is None else ctx.cnt_atom_graph)
+        vb = _scatter_mean(nb, batch.bond_batch, bsz, None if ctx is None else ctx.cnt_bond_graph)
+        vr = _scatter_mean(nr, batch.ring_batch, bsz, None if ctx is None else ctx.cnt_ring_graph)
         h_v = h_v + self.v_upd(torch.cat((nv, va, vb, vr), dim=-1))
         nv2 = self.nv(h_v)
         h_a = h_a + self.v2a(nv2)[batch.batch]
@@ -314,6 +461,7 @@ class DeMolCIN(nn.Module):
     """Standalone Pure-2D cellular complex network with GNN+ SwiGLU & SPSE."""
 
     accepts_prepared_batch = True
+    cached_context = True
 
     def __init__(self, d_a: int = 144, d_b: int = 112, d_r: int = 112, d_v: int = 144, num_layers: int = 8, *, drop_path: float = 0.0, depth_scaled: bool = False) -> None:
         super().__init__()
@@ -345,9 +493,10 @@ class DeMolCIN(nn.Module):
             h_b = h_a.new_zeros((0, self.bond_spse_proj.out_features))
         h_r = self.ring_emb(batch.ring_size.long().clamp(0, MAX_RING_SIZE)) if batch.ring_size.shape[0] > 0 else h_a.new_zeros((0, self.ring_emb.embedding_dim))
         h_v = self.virt_init.expand(bsz, -1)
+        ctx = BatchContext(batch, bsz, h_a) if self.cached_context else None
         for index, block in enumerate(self.blocks):
             incoming = (h_a, h_b, h_r, h_v)
-            outgoing = block(*incoming, batch, bsz)
+            outgoing = block(*incoming, batch, bsz, ctx=ctx)
             if self.training and self.drop_path:
                 probability = self.drop_path
                 if self.depth_scaled:
@@ -361,10 +510,10 @@ class DeMolCIN(nn.Module):
             h_a, h_b, h_r, h_v = outgoing
         ha, hb, hr, hv = self.norm_a(h_a), self.norm_b(h_b), self.norm_r(h_r), self.norm_v(h_v)
         return self.readout(torch.cat((
-            _scatter_mean(ha, batch.batch, bsz),
+            _scatter_mean(ha, batch.batch, bsz, None if ctx is None else ctx.cnt_atom_graph),
             _scatter_add(ha, batch.batch, bsz) * 0.1,
-            _scatter_mean(hb, batch.bond_batch, bsz),
-            _scatter_mean(hr, batch.ring_batch, bsz),
+            _scatter_mean(hb, batch.bond_batch, bsz, None if ctx is None else ctx.cnt_bond_graph),
+            _scatter_mean(hr, batch.ring_batch, bsz, None if ctx is None else ctx.cnt_ring_graph),
             hv,
         ), dim=-1)).squeeze(-1)
 
