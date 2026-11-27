@@ -1,0 +1,105 @@
+{
+  "format": "molgap-scientific-experiment-v1",
+  "experiment_id": "pcqm_geco_2d_100k_20261128",
+  "logical_run_id": "pcqm-geco-2d-100k-20261128-s42",
+  "attempt_id": "v1",
+  "machine_profile": "D:/molgap-machine-profile.json",
+  "timestamp": "2026-11-28T02:37:00+09:00",
+  "role_ref": "experiments/pcqm_geco_2d_100k_20261128/protocol.md",
+  "decision_ref": "experiments/pcqm_geco_2d_100k_20261128/decision.md",
+  "monitor_paths": [
+    "experiments/pcqm_geco_2d_100k_20261128/STATUS.md"
+  ],
+  "question": {
+    "policy_id": "pcqm-geco-2d-100k-20261128",
+    "action": "RUN_PAIRED_100K",
+    "question": "Does standalone pure-2D GECO improve selected EMA development MAE over BondLocal+PairNorm GPTrans-T at matched 100K exposure and recipe?",
+    "deficiency": "The GPTrans-T control uses attention and dense pair states. It remains open whether a bond-local model with canonical sequence convolution can improve 100K development MAE.",
+    "changed_mechanism": "standalone-geco-2d-wl-implicit-convolution-multiplicative-gating",
+    "supporting_evidence": [
+      "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "alternatives": [
+      "Canonical sequence convolution contributes insufficient global context.",
+      "A gain at 100K may attenuate at 500K.",
+      "A gain may reflect the larger candidate parameter count or its seed-based initialization."
+    ],
+    "closed_families": [
+      "pcqm-gptrans-triplet-norm-100k-20261104",
+      "pcqm-gptrans-norm-ema-100k-20261104"
+    ],
+    "positive_decision": "Nominate only if the effect is at most -4.6 meV and the paired 95% interval upper bound is below zero. Any scale-up requires a separate decision.",
+    "negative_decision": "Close the screen when the nomination gate is missed. Any replication or ablation requires a separate decision.",
+    "reference_ids": []
+  },
+  "profile": {
+    "owner": "desktop",
+    "track": "B",
+    "platform": "kaggle",
+    "hardware": "Tesla T4x2 FP32",
+    "estimated_device_hours": null,
+    "estimated_wall_hours": null,
+    "cheapest_falsifier": "One same-job 100K 60-pass T4x2 pair, with BondLocal+PairNorm GPTrans-T against standalone GECO 2D under the same recipe."
+  },
+  "authority": {
+    "format": "molgap-execution-authority-v1",
+    "user_authorized": true,
+    "account": "nothingnessvoid",
+    "arms": [
+      "pair_update_norm",
+      "geco_2d"
+    ],
+    "seeds": [
+      42
+    ],
+    "same_run_reference_arm_id": "pair_update_norm",
+    "allocated_t4_hours_ceiling": 10,
+    "user_notebook_wall_ceiling_seconds": 18000,
+    "allocation_wall_limit_seconds": 18000,
+    "cleanup_reserve_seconds": 180,
+    "development_role_label_use": true,
+    "protected_roles_authorized": [],
+    "authority": "User authorized all three Kaggle accounts before the 2026-11-28 09:00 JST quota reset, including this paired 100K pure-2D GECO screen on Kaggle1.",
+    "scope": "One 100K 60-pass T4x2 paired run on nothingnessvoid (s42); train and internal development only; no protected roles; no automatic scale-up or retry."
+  },
+  "seeds": [
+    42
+  ],
+  "shared": {
+    "model": {
+      "family": "gptrans_t",
+      "version": "2",
+      "addons": [
+        "gptrans_degree_bond_local_pair_update_norm"
+      ]
+    },
+    "recipe_ref": "experiments/pcqm_gptrans_norm_ema_100k_20261104/recipe.json",
+    "data_ref": {
+      "spec_ref": "experiments/pcqm_gptrans_norm_ema_100k_20261104/data_declaration.json",
+      "arm_id": "pair_update_norm"
+    },
+    "initial_state_ref": "D:/molgap-artifacts/initializations/structural-bias-norm-100k/gptrans.pt",
+    "training": {},
+    "purpose": "architecture_comparison"
+  },
+  "arms": [
+    {
+      "arm_id": "pair_update_norm"
+    },
+    {
+      "arm_id": "geco_2d",
+      "model": {
+        "family": "gptrans_t",
+        "version": "2",
+        "addons": [
+          "geco_2d"
+        ]
+      }
+    }
+  ],
+  "same_run": {
+    "reference_arm_id": "pair_update_norm",
+    "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"
+  }
+}
