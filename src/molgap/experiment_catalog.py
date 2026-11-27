@@ -74,6 +74,12 @@ ADDONS = MappingProxyType({
         execution_modes=(("2", "degree_bond_local_pair_update_norm_ema999"),),
         policy_hook="molgap.gptrans_bond_pair_norm:policy",
     ),
+    ("unified_graph_gt", "1"): AddonContract(
+        "gptrans_t", "local-bond-architecture", "molgap.unified_graph_gt",
+        family_versions=("2",), single_addon=True,
+        execution_modes=(("2", "unified_graph_gt"),),
+        policy_hook="molgap.unified_graph_gt:policy",
+    ),
     ("gptrans_dft_distance_aux", "1"): AddonContract(
         "gptrans_t", "local-bond-architecture", "molgap.gptrans_dft_distance_aux",
         family_versions=("2",), single_addon=True,

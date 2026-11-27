@@ -1,0 +1,104 @@
+{
+  "format": "molgap-scientific-experiment-v1",
+  "experiment_id": "pcqm_unified_graph_gt_100k_20261128",
+  "logical_run_id": "pcqm-unified-graph-gt-100k-20261128-s42",
+  "attempt_id": "v1",
+  "machine_profile": "D:/molgap-machine-profile.json",
+  "timestamp": "2026-11-28T02:37:00+09:00",
+  "role_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/protocol.md",
+  "decision_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/decision.md",
+  "monitor_paths": [
+    "experiments/pcqm_unified_graph_gt_100k_20261128/STATUS.md"
+  ],
+  "question": {
+    "policy_id": "pcqm-unified-graph-gt-100k-20261128",
+    "action": "RUN_PAIRED_100K",
+    "question": "At matched exposure and with the same recipe, does a standalone pure-2D Transformer over heavy atom, bond and ring tokens improve selected EMA 0.999 development Gap MAE relative to BondLocal+PairNorm GPTrans-T on the fixed 100K split?",
+    "deficiency": "The control represents bonds and topology through pair state and local updates. The effect of giving bonds and rings their own tokens in shared attention remains unknown on this split.",
+    "changed_mechanism": "standalone-unified-graph-gt-heavy-atoms-bonds-chordless-rings-dual-ffn",
+    "supporting_evidence": [
+      "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "alternatives": [
+      "The control captures the useful 2D topology at this exposure.",
+      "Any difference may reflect capacity or another part of the backbone change."
+    ],
+    "closed_families": [
+      "pcqm-gptrans-triplet-norm-100k-20261104",
+      "pcqm-gptrans-norm-ema-100k-20261104"
+    ],
+    "positive_decision": "Nominate for separate review if the accepted candidate-minus-control effect is at most -4.6 meV with a paired 95% interval upper bound below zero.",
+    "negative_decision": "Close this 100K screen without an automatic retry or scale-up.",
+    "reference_ids": []
+  },
+  "profile": {
+    "owner": "desktop",
+    "track": "B",
+    "platform": "kaggle",
+    "hardware": "Tesla T4x2 FP32",
+    "estimated_device_hours": 10,
+    "estimated_wall_hours": 5,
+    "cheapest_falsifier": "One same-job seed-42 100K pair at 60 passes on two T4s, comparing the standalone unified token GT to BondLocal+PairNorm GPTrans-T under the frozen recipe."
+  },
+  "authority": {
+    "format": "molgap-execution-authority-v1",
+    "user_authorized": true,
+    "account": "kaseichou",
+    "arms": [
+      "pair_update_norm",
+      "unified_graph_gt"
+    ],
+    "seeds": [
+      42
+    ],
+    "same_run_reference_arm_id": "pair_update_norm",
+    "allocated_t4_hours_ceiling": 10,
+    "user_notebook_wall_ceiling_seconds": 18000,
+    "allocation_wall_limit_seconds": 18000,
+    "cleanup_reserve_seconds": 180,
+    "development_role_label_use": true,
+    "protected_roles_authorized": [],
+    "authority": "User authorized all three Kaggle accounts before the 2026-11-28 09:00 JST quota reset, including this paired 100K unified multi-type token GT screen on Kaggle2.",
+    "scope": "One seed-42 100K 60-pass T4x2 paired run on kaseichou, using train and internal development. No protected roles or automatic scale-up or retry."
+  },
+  "seeds": [
+    42
+  ],
+  "shared": {
+    "model": {
+      "family": "gptrans_t",
+      "version": "2",
+      "addons": [
+        "gptrans_degree_bond_local_pair_update_norm"
+      ]
+    },
+    "recipe_ref": "experiments/pcqm_gptrans_norm_ema_100k_20261104/recipe.json",
+    "data_ref": {
+      "spec_ref": "experiments/pcqm_gptrans_norm_ema_100k_20261104/data_declaration.json",
+      "arm_id": "pair_update_norm"
+    },
+    "initial_state_ref": "D:/molgap-artifacts/initializations/structural-bias-norm-100k/gptrans.pt",
+    "training": {},
+    "purpose": "architecture_comparison"
+  },
+  "arms": [
+    {
+      "arm_id": "pair_update_norm"
+    },
+    {
+      "arm_id": "unified_graph_gt",
+      "model": {
+        "family": "gptrans_t",
+        "version": "2",
+        "addons": [
+          "unified_graph_gt"
+        ]
+      }
+    }
+  ],
+  "same_run": {
+    "reference_arm_id": "pair_update_norm",
+    "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"
+  }
+}
