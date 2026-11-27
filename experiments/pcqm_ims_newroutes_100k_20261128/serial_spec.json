@@ -1,0 +1,35 @@
+{
+ "format": "molgap-ims-family-serial-v1",
+ "items": [
+  {
+   "name": "base-100k-s43",
+   "recipe": "experiments/pcqm_ims_newroutes_100k_20261128/base_100k/recipe.json",
+   "recipe_sha256": "472588fa7ef9df00aab11d8ead599bd46512e96dd7599bef3d797f551018bf3d",
+   "budget_s": 5400,
+   "initial_state": "experiments/pcqm_gptrans_dft_distance_aux_20261121/init/s43.pt",
+   "initial_state_sha256": "2ccd1eb79de4b82fffb58522b9e2325026d36f04f398be0d49d3eea55ee05f3c"
+  },
+  {
+   "name": "clg-self-100k-s43",
+   "recipe": "experiments/pcqm_ims_newroutes_100k_20261128/clg_self_100k/recipe.json",
+   "recipe_sha256": "6e5cccdfc7f2a29573c7543d2a1f8bef328bfe1df37d8fd38831f897159878d6",
+   "budget_s": 5400,
+   "initial_state": "experiments/pcqm_gptrans_dft_distance_aux_20261121/init/s43.pt",
+   "initial_state_sha256": "2ccd1eb79de4b82fffb58522b9e2325026d36f04f398be0d49d3eea55ee05f3c"
+  },
+  {
+   "name": "clg-shallow-100k-s43",
+   "recipe": "experiments/pcqm_ims_newroutes_100k_20261128/clg_shallow_100k/recipe.json",
+   "recipe_sha256": "f2df1fddd446694783fc26bf90f1325a876900e719dba772907d1e08a21ebcc3",
+   "budget_s": 5400,
+   "initial_state": "experiments/pcqm_gptrans_dft_distance_aux_20261121/init/s43.pt",
+   "initial_state_sha256": "2ccd1eb79de4b82fffb58522b9e2325026d36f04f398be0d49d3eea55ee05f3c"
+  },
+  {
+   "name": "motif-site-100k-s43",
+   "recipe": "experiments/pcqm_ims_newroutes_100k_20261128/motif_site_100k/recipe.json",
+   "recipe_sha256": "3c4ac39e0d89912a0bd9574176e1645ea60aa93f8b45822e3156b666fb00e653",
+   "budget_s": 5400
+  }
+ ]
+}

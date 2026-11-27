@@ -89,6 +89,19 @@ ADDONS = MappingProxyType({
         )
         for name, suffix in (("gptrans_dft_input_p1", "p1"), ("gptrans_dft_input_zeros", "zeros"))
     },
+    **{
+        (name, "1"): AddonContract(
+            "gptrans_t", "local-bond-architecture", "molgap.gptrans_cross_layer_gate",
+            family_versions=("2",), single_addon=True, execution_modes=(("2", name),),
+            policy_hook="molgap.gptrans_cross_layer_gate:policy",
+        )
+        for name in ("gptrans_cross_layer_self", "gptrans_cross_layer_shallow")
+    },
+    ("motif_site_gnn", "1"): AddonContract(
+        "gptrans_t", "local-bond-architecture", "molgap.motif_site_gnn",
+        family_versions=("2",), single_addon=True, execution_modes=(("2", "motif_site_gnn"),),
+        policy_hook="molgap.motif_site_gnn:policy",
+    ),
     ("edge_state_depth", "1"): AddonContract(
         "edge_state_gps", "edge-state-architecture", "molgap.edge_state_model_only_v1",
         (AddonConfigField("num_layers", "integer", minimum=EDGE_STATE_MIN_LAYERS,
