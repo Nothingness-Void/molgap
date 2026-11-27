@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1198,
+  "ambiguous_historical_role_record_count": 1204,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -570,6 +570,48 @@
     },
     {
       "evidence_id": "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-no_droppath",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -8388,7 +8430,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1168,
+  "explicit_role_event_count": 1174,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -12678,6 +12720,34 @@
     "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2:development": [
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43-development-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -13722,6 +13792,20 @@
       }
     ],
     "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:be4b3c536ea19ff1514e0cf2d086c66fd06ba637c2b0b48d7768dd8b42f57cad:train": [
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-droppath010-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-droppath010"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
       {
         "access_kind": "training_membership",
         "role_event_id": "role-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43-train-training_membership",
@@ -16828,6 +16912,8 @@
       "ev-failed-TB-local-k1-channel-gain-flow-20261023-r2",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-no_droppath",
+      "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
+      "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
       "ev-terminal-T-pcqm-demol-droppath-depth-100k-20261126-s42-depth_scaled010",
       "ev-terminal-T-pcqm-demol-droppath-depth-100k-20261126-s42-uniform010",
       "ev-terminal-T-pcqm-demol-ring-identity-100k-20261125-s42-ring_mean",
@@ -17100,6 +17186,8 @@
       "ev-failed-TB-local-k1-channel-gain-flow-20261023-r2",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-no_droppath",
+      "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
+      "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
       "ev-terminal-T-pcqm-demol-droppath-depth-100k-20261126-s42-depth_scaled010",
       "ev-terminal-T-pcqm-demol-droppath-depth-100k-20261126-s42-uniform010",
       "ev-terminal-T-pcqm-demol-ring-identity-100k-20261125-s42-ring_mean",
@@ -20488,6 +20576,34 @@
       }
     ],
     "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2:development": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
       {
         "access_kind": "labels_read",
         "role_event_id": "role-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43-development-labels_read",
@@ -27429,6 +27545,34 @@
     "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2:development": [
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43-development-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -28443,6 +28587,20 @@
       }
     ],
     "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:be4b3c536ea19ff1514e0cf2d086c66fd06ba637c2b0b48d7768dd8b42f57cad:train": [
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-droppath010-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-droppath010"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
       {
         "access_kind": "training_membership",
         "role_event_id": "role-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43-train-training_membership",

@@ -1,0 +1,68 @@
+{
+  "artifacts": [
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-500k-20261126-s42/v1/version2/no_droppath/training_contract.json",
+      "name": "contract",
+      "sha256": "ba470df01eed1326e61a18d94407957fd1720461015a29cc265bb52f55bbba3d"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-500k-20261126-s42/v1/version2/no_droppath/canonical_trace.json",
+      "name": "training_trace",
+      "sha256": "b1165782e064983aea8f419b12729686eb3b1710c6c647448f13d832e57fa967"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-500k-20261126-s42/v1/version2/no_droppath/canonical_trace.json.context.json",
+      "name": "trace_context",
+      "sha256": "486a1242549cfeb4beac768937c3ca9e074b2a27c893bfc039fbc5605fc0c379"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-500k-20261126-s42/v1/version2/no_droppath/data_open_provenance.json",
+      "name": "data_open",
+      "sha256": "23dfa00aeeb9b0d13d3528d653d657a0eaf5904065f306c405c4dbbc3a5f3131"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_demol_droppath_500k_20261126/decision.md"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "experiments/pcqm_demol_droppath_500k_20261126/generated/56c60761735be3b383d9d156c52b2e91d23b0d4ef2d7a6d077dca0a4d8693a18/no_droppath/recipe.json",
+  "metrics": {
+    "development_mae_eV": null,
+    "missing_reason": "Development metric not observed",
+    "selected_optimizer_step": null,
+    "selected_weights": null,
+    "source_ref": "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/no_droppath/terminal_staging/v1/e8e3a07e24afa01b/observed.json",
+    "unit": "eV"
+  },
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "terminal_staging",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "retained output bytes and explicit decision"
+  },
+  "outcome": {
+    "artifact_status": "partial",
+    "budget_decision": "NOT_EVALUATED",
+    "comparison_status": "NOT_EVALUATED",
+    "execution_status": "interrupted",
+    "full_handoff_status": "NOT_EVALUATED",
+    "scientific_status": "STOP_FOR_COST",
+    "transfer_status": "NOT_EVALUATED"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "terminal_output_inspection",
+  "track": "B"
+}
