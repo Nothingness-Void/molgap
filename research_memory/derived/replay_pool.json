@@ -209222,6 +209222,36 @@
     {
       "reasons": [
         "canonical_trace_marked_ineligible",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "stock_strict_closure_blocked_by_three_segment_predecessor_check"
+      ],
+      "run_id": "pcqm-demol-droppath-fast-500k-20261127-s42:droppath010:downstream",
+      "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "stock_strict_closure_blocked_by_three_segment_predecessor_check"
+      ],
+      "run_id": "pcqm-demol-droppath-fast-500k-20261127-s42:no_droppath:downstream",
+      "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
         "closure_synthesized_manifest_not_prelaunch_calibrated",
         "missing_comparability_identity:dataset_identity",
         "missing_comparability_identity:ema_semantics",
@@ -209842,5 +209872,5 @@
     }
   ],
   "format": "molgap-rml-replay-pool-v1",
-  "source_digest": "49986b17afd45347b4f77851958189df2053df1833a786329c69668fecf02036"
+  "source_digest": "c5b566986967c7a994dc4c4177b2650b30677465f7d813a60688619ccda5d81e"
 }

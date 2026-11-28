@@ -1,0 +1,4 @@
+{
+  "droppath010": "experiments/pcqm_demol_droppath_fast_500k_20261127/closure_v1/roles_droppath010.json",
+  "no_droppath": "experiments/pcqm_demol_droppath_fast_500k_20261127/closure_v1/roles_no_droppath.json"
+}

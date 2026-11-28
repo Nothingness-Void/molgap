@@ -1,0 +1,111 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "pcqm-demol-droppath-fast-500k-20261127-s42-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_demol_droppath_fast_500k_20261127/generated/fd56feb0e851dff04f7ecce5f077758b063888eff028bac015351c2df3d3166d/no_droppath/recipe.json"
+      ],
+      "run_ids": [
+        "pcqm-demol-droppath-fast-500k-20261127-s42:no_droppath:downstream"
+      ],
+      "source_commit": "dcaec19163dccab9a58086fb5c337564c4ee1eda",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/decision.md",
+    "next_allowed_actions": [
+      "one authorized frozen experiment"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": [
+      "terminal evidence"
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_DEMOL_DROPPATH_PAIRED_500K",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/generated/fd56feb0e851dff04f7ecce5f077758b063888eff028bac015351c2df3d3166d/authority.json",
+    "chosen_action": "RUN_DEMOL_DROPPATH_PAIRED_500K",
+    "policy_id": "pcqm-demol-droppath-fast-500k-20261127",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_droppath_fast_500k_20261127/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/runs/pcqm-demol-droppath-fast-500k-20261127-s42/prospective/rml_decision_snapshots/2a406f0afcc73450a1dfcf5a77bd8cdbda523dfc5045059921b223d51a46a0d7.json",
+    "snapshot_sha256": "2a406f0afcc73450a1dfcf5a77bd8cdbda523dfc5045059921b223d51a46a0d7",
+    "state_timestamp": "2026-11-27T16:01:00+09:00"
+  },
+  "family_id": "pcqm-demol-droppath-fast-500k-20261127",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Late give-back primarily reflects other regularizers.",
+      "Residual dropping reduces fitting without improving development."
+    ],
+    "changed_mechanism": "demol_cin_graph_residual_stochastic_depth_p010",
+    "cheapest_falsifier": "One exact same-job 500K control and candidate pair with uniform 0.10 stochastic depth as the only change.",
+    "decision_changed_if_negative": "Close the fixed 500K scale-transfer test without nomination.",
+    "decision_changed_if_positive": "Nominate only if the paired pass-60 delta is <= -3 meV with interval upper < 0 and give-back < 1 meV.",
+    "expected_native_cost_ref": "cost-T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath-planned",
+    "historical_unknowns": [],
+    "hypothesis_id": "H-T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath",
+    "observed_deficiency": "The 100K study showed a 6.238 meV pass-60 benefit; its transfer to 500K is unknown.",
+    "related_closed_family_ids": [
+      "pcqm-demol-droppath-100k-20261125",
+      "pcqm-demol-droppath-depth-100k-20261126",
+      "pcqm-demol-droppath-500k-20261126"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does uniform 0.10 stochastic depth retain its fixed-endpoint and late give-back benefit on 500K?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/generated/fd56feb0e851dff04f7ecce5f077758b063888eff028bac015351c2df3d3166d/authority.json",
+    "contract_refs": [
+      "experiments/pcqm_demol_droppath_fast_500k_20261127/generated/fd56feb0e851dff04f7ecce5f077758b063888eff028bac015351c2df3d3166d/no_droppath/recipe.json",
+      "experiments/pcqm_demol_droppath_fast_500k_20261127/data_declaration.json",
+      "experiments/pcqm_demol_droppath_fast_500k_20261127/experiment.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010"
+    ],
+    "prior_trajectory_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_droppath_fast_500k_20261127/protocol.md"
+    ],
+    "same_run_replay": {
+      "arm_id": "no_droppath",
+      "comparison_role": "reference",
+      "logical_run_id": "pcqm-demol-droppath-fast-500k-20261127-s42",
+      "reference_arm_id": "no_droppath",
+      "reference_trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath",
+      "reference_trajectory_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/runs/pcqm-demol-droppath-fast-500k-20261127-s42/prospective/no_droppath/trajectory.json",
+      "schema": "molgap-same-run-replay-binding-v1",
+      "spec_identity": "0a29751fb622aad8754018e26bcd4553fa08212c66c6aafc562a2eb41585f269"
+    },
+    "source_commit": "dcaec19163dccab9a58086fb5c337564c4ee1eda",
+    "source_config_identity": "c2e98ff719c8730dfa87443dc85b6fd5c21d16fd4fb68b280eba3b7343f87c9c"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath"
+}

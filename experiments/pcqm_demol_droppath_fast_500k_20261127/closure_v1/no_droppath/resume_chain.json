@@ -1,0 +1,108 @@
+{
+  "handoffs": [
+    {
+      "authority": {
+        "path": "experiments/pcqm_demol_droppath_fast_500k_20261127/generated/fd56feb0e851dff04f7ecce5f077758b063888eff028bac015351c2df3d3166d/authority.json",
+        "sha256": "791be738ae2c114a20fbb759c50c096ad4246bae5f1e5e4cf7a6f12df9a694c7"
+      },
+      "checkpoint": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/resume_seg2/source_dataset/resume/no_droppath/files/last_checkpoint.pt",
+        "sha256": "38aa81f18c54d69059791ff88d8b0634a3587332126cadd0f6e44bad01e48a3c"
+      },
+      "pause_receipt": {
+        "path": "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version1/no_droppath/pause_receipt.json",
+        "sha256": "67043eb313c6a4a1687253cc884297d40096961d563d4f74e020400a1aa58f25"
+      },
+      "prepared_launch": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/resume_seg2/source_dataset/experiment_launch.json",
+        "sha256": "fa14f773781d13bcda462e8aed6426048f808b00745ce8f4175df5bb2b3be236"
+      },
+      "resume_bundle": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/resume_seg2/source_dataset/resume/no_droppath/resume_bundle.json",
+        "sha256": "5c0ffb9485c112e3dc32f777fa7b85519d2279de453d83f2f0125ec647529a4b"
+      },
+      "source_optimizer_steps": 112355,
+      "source_passes": 28,
+      "source_receipt": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/operations/launch_receipt.json",
+        "sha256": "2091b16edaeb658077cb505d47c0bd27b7315fd3c2cd90620b6e0832577b6683"
+      },
+      "source_trace": {
+        "path": "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version1/no_droppath/canonical_trace.json",
+        "sha256": "042b50f9f4dd8b7eb76d4190bcb3582da80b41de058e40c59226fbf6fc628047"
+      },
+      "submission_journal": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/resume_seg2-operations/submission_state.json",
+        "sha256": "85ee025c8e875a0866dd9019df7caff991571278ed5b69f224c6d0f5ddfebc80"
+      },
+      "successor_receipt": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/resume_seg2-operations/launch_receipt.json",
+        "sha256": "5184fceb53e50e3614e9d759dbfa276ffdf5ea03d3f8a89a15cc919d475ec1ce"
+      },
+      "successor_trace": {
+        "path": "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version2/no_droppath/canonical_trace.json",
+        "sha256": "1f4d86926dfbd8ed9080e3b2526748f5d5fcb01bc1a296e0f153cd2979a8bcc3"
+      }
+    },
+    {
+      "actual_resume_certificate": {
+        "path": "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/_resume_preflight/no_droppath/actual_resume_certificate.json",
+        "sha256": "fb47df7ed0f538d0e7f79c84d6d82ebf16ca26c2e5a2f2a85b1306f73e152fb0"
+      },
+      "authority": {
+        "path": "experiments/pcqm_demol_droppath_fast_500k_20261127/generated/fd56feb0e851dff04f7ecce5f077758b063888eff028bac015351c2df3d3166d/authority.json",
+        "sha256": "791be738ae2c114a20fbb759c50c096ad4246bae5f1e5e4cf7a6f12df9a694c7"
+      },
+      "checkpoint": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/resume_seg3/source_dataset/resume/no_droppath/files/last_checkpoint.pt",
+        "sha256": "b78ee44630349df113edc9d88de48f97c2d9e4cc30071e56f2c0158641121ddf"
+      },
+      "pause_receipt": {
+        "path": "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version2/no_droppath/pause_receipt.json",
+        "sha256": "ddddc6463f723e58449c6227cf151e6326ec9e6044a3d246fb686bad16c3f956"
+      },
+      "prepared_launch": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/resume_seg3/source_dataset/experiment_launch.json",
+        "sha256": "407bfce9fbb13a7f4cae0e249eb8db075b0f57e2630bb05c3a54ba6eb9568100"
+      },
+      "resume_bundle": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/resume_seg3/source_dataset/resume/no_droppath/resume_bundle.json",
+        "sha256": "094c96c493c91ffb9a735ae1c148d6f0d3c8b350308d1e413980c925a188730b"
+      },
+      "source_optimizer_steps": 210129,
+      "source_passes": 53,
+      "source_receipt": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/resume_seg2-operations/launch_receipt.json",
+        "sha256": "5184fceb53e50e3614e9d759dbfa276ffdf5ea03d3f8a89a15cc919d475ec1ce"
+      },
+      "source_trace": {
+        "path": "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version2/no_droppath/canonical_trace.json",
+        "sha256": "1f4d86926dfbd8ed9080e3b2526748f5d5fcb01bc1a296e0f153cd2979a8bcc3"
+      },
+      "submission_journal": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/resume_seg3-operations/submission_state.json",
+        "sha256": "c2692135479c95d5af1dc0eb5dfc6173abc89f1c98e91c8ce8a687a498bb3ba2"
+      },
+      "successor_receipt": {
+        "path": "external:///D:/molgap-artifacts/runs/pcqm-demol-droppath-fast-500k-20261127-s42/v1/resume_seg3-operations/launch_receipt.json",
+        "sha256": "180f24f8fcd7f09e2a3d5b1da58646a59a03e63334edc1f0b0c391d8802a7304"
+      },
+      "successor_trace": {
+        "path": "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/no_droppath/canonical_trace.json",
+        "sha256": "2c880b6422de6e21f83264b0093ab184033b312bb328033b3c2328dcc924dfb2"
+      }
+    }
+  ],
+  "segments": [
+    1,
+    2,
+    3
+  ],
+  "terminal_progress": {
+    "completed_passes": 60,
+    "next_batch": 0,
+    "optimizer_steps": 234360,
+    "sample_presentations": 29998080,
+    "status": "complete"
+  }
+}

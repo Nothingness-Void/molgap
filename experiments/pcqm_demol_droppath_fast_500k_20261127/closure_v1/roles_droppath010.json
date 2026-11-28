@@ -1,0 +1,99 @@
+{
+  "context": {
+    "account": "nvoid912",
+    "arm_id": "droppath010",
+    "arm_identity": "44f1544fd95d48b8ed8f7354170a23621aac6043f6cfd1ccdd5dfa4a829c0925",
+    "experiment_id": "pcqm_demol_droppath_fast_500k_20261127",
+    "family_name": "gptrans_t",
+    "family_version": "2",
+    "logical_run_id": "pcqm-demol-droppath-fast-500k-20261127-s42",
+    "package_identity": "1b9b6d03b2381ce3cfa24764adcc58329a9cf2c382ff7e46a59fd423aa3bde37",
+    "platform": "kaggle",
+    "platform_version": "3",
+    "run_reference": "nvoid912/molgap-demol-droppath-fast-500k-20261127-s42",
+    "source_archive_sha256": "0bdd2ea0f6c431214eed8164076dde29c6aa213e5d80a7075af4b8d58c50f6fb",
+    "source_commit": "dcaec19163dccab9a58086fb5c337564c4ee1eda",
+    "spec_identity": "0a29751fb622aad8754018e26bcd4553fa08212c66c6aafc562a2eb41585f269",
+    "training_recipe_sha256": "c997345f3b6313a48fd62bee63200584f1bd310887876c4c15c9614d335c786a"
+  },
+  "protected_role_evidence": {
+    "record": {
+      "path": "data_open_provenance.json",
+      "sha256": "180f78f597eb96620f1ecedf1590c474a49972b7c0ace34c06d38de245997a2a"
+    },
+    "status": "untouched",
+    "text": "Hash-bound record data_open_provenance.json (sha256 180f78f597eb96620f1ecedf1590c474a49972b7c0ace34c06d38de245997a2a, listed in output_manifest.json) shows the frozen training process opened 11 dataset shard file(s): every selected development/train shard in each of 3 invocation(s), and no official_validation, test_dev or test_challenge file. This record covers only Python-level file opens in the training main process. It does not cover native code or child processes, nor network access (the Kaggle kernel has internet), nor opens of files outside the directory that holds the frozen dataset manifest. 'untouched' means that process did not open protected-role files through Python; it does not prove the data was unreachable."
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "training_membership",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/closure_v1/roles_droppath010.json",
+      "role_event_id": "role-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-train-training_membership",
+      "role_name": "train",
+      "row_manifest_hash": "be4b3c536ea19ff1514e0cf2d086c66fd06ba637c2b0b48d7768dd8b42f57cad",
+      "run_id": "pcqm-demol-droppath-fast-500k-20261127-s42:droppath010:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/closure_v1/roles_droppath010.json",
+      "role_event_id": "role-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-droppath-fast-500k-20261127-s42:droppath010:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/closure_v1/roles_droppath010.json",
+      "role_event_id": "role-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-droppath-fast-500k-20261127-s42:droppath010:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/closure_v1/roles_droppath010.json",
+      "role_event_id": "role-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-droppath-fast-500k-20261127-s42:droppath010:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    },
+    {
+      "access_kind": "selection_used",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/closure_v1/roles_droppath010.json",
+      "role_event_id": "role-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-development-selection_used",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-droppath-fast-500k-20261127-s42:droppath010:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    }
+  ]
+}
