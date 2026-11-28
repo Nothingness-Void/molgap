@@ -1,0 +1,59 @@
+{
+  "status": "RETRIEVED",
+  "observation": {
+    "run_id": "ims-newroutes-100k-20261128",
+    "source": {
+      "archive_sha256": "99ac8fe862c751c3b76e7c5f041bc1e34e3a34ceff974e64853eff702441db86",
+      "commit": "45219887f7f292de5723b8e6ad6174f4c35560b5"
+    },
+    "contract": {
+      "path": "experiments/pcqm_ims_newroutes_100k_20261128/serial_spec.json",
+      "physical_batch_per_device": 128,
+      "precision": "fp32",
+      "sha256": "d3d6f2b362b8bdb4961fe855379f6ca697d9a312d7eca48f478d0b72b3cdd670",
+      "tail_batch_policy": "drop_last",
+      "tf32": false
+    },
+    "output_root": "/lustre/home/users/sm2/chou/molgap-v4-submit/runs/ims-newroutes-100k-20261128/output",
+    "required_outputs": {
+      "train": [
+        "training/serial_summary.json",
+        "training/base-100k-s43/selected_model.pt",
+        "training/base-100k-s43/train_log.jsonl",
+        "training/clg-self-100k-s43/selected_model.pt",
+        "training/clg-self-100k-s43/train_log.jsonl",
+        "training/clg-shallow-100k-s43/selected_model.pt",
+        "training/clg-shallow-100k-s43/train_log.jsonl",
+        "training/motif-site-100k-s43/selected_model.pt",
+        "training/motif-site-100k-s43/train_log.jsonl"
+      ]
+    },
+    "submission": {
+      "format": "molgap-ims-v4-submission-v1",
+      "mode": "serial_chain",
+      "resume_jobs": [
+        "2209639.ccpbs1"
+      ],
+      "run_id": "ims-newroutes-100k-20261128",
+      "status": "submitted",
+      "training_job": "2204148.ccpbs1"
+    },
+    "stages": {
+      "train": {
+        "outputs_sha256": {
+          "training/base-100k-s43/selected_model.pt": "3840b378426762786676ca9d685881f785434a35e0765d1009ca8faf1985bccb",
+          "training/base-100k-s43/train_log.jsonl": "20a85a53c5155a5afb408d577ac44ddf6632a5ea7b1c0ef18eaa8b624f817de3",
+          "training/clg-self-100k-s43/selected_model.pt": "97ab7edd3da130768b2887241366bdf04c7b572c19a94eabc19e2c8d98ef3eee",
+          "training/clg-self-100k-s43/train_log.jsonl": "1183bb4d8fef18024bbb9becf48611a11cecdea2cda80e4f3ae1ef1a8b24a20e",
+          "training/clg-shallow-100k-s43/selected_model.pt": "0d816b134d2e1433e0920efc1cc43ded00ec0e1dcfd9a397f86c6ccdd5a2feb3",
+          "training/clg-shallow-100k-s43/train_log.jsonl": "f0a3d5d058f034cb18e24c1da4709e61177311d90d8c2c8dc18ffb01779d9a73",
+          "training/motif-site-100k-s43/selected_model.pt": "5153b8a2841d5ef0cae69770454792560d26ee0c0bbd99dd7d04d480d76b90d6",
+          "training/motif-site-100k-s43/train_log.jsonl": "d37d0831c3c6260911ff2b83bd65f0d19f7c6ca5c1a0637d9289f8bb1a363ec3",
+          "training/serial_summary.json": "1011b8df82c8e0ce63f9d105ebcadcc8c9b1e569519b8264701291ec88abb380"
+        },
+        "stage": "train",
+        "status": "complete"
+      }
+    }
+  }
+}

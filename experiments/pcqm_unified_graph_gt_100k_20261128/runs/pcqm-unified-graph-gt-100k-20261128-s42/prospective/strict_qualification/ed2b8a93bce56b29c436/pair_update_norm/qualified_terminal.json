@@ -1,0 +1,361 @@
+{
+  "acceptance_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/pair_update_norm/terminal_staging/v1/72e514c7b5428a2c/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/closure_facts_pair_update_norm.json": "a830aacc3643af8b04454f604ff377e756b0571739b91ce053b7d0226de58ab4",
+    "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/roles_pair_update_norm.json": "4b8b7c8a384e795de290002a3e6480ec4f3ed112ee61684fd5c31c52fa5f59e8",
+    "experiments/pcqm_unified_graph_gt_100k_20261128/decision.md": "e03b382ab5687d4aabe50c8d56418b1dfde135a2b8bed8202dd6c05f5ecc185a",
+    "experiments/pcqm_unified_graph_gt_100k_20261128/generated/f4247b9f9ea8e1b70fc7a16b53206781e12e58f27ecaac6efbf5de065b84c620/authority.json": "a96c82cb1e7ea23371ca381b283eeb83d86d05e5f8eec8cb994d9a632ab4fb41",
+    "experiments/pcqm_unified_graph_gt_100k_20261128/generated/f4247b9f9ea8e1b70fc7a16b53206781e12e58f27ecaac6efbf5de065b84c620/pair_update_norm/recipe.json": "9650c5fba866e814b961a8ddd9138915953821f679b9f4a13733eec08d74d1b6",
+    "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/pair_update_norm/terminal_staging/v1/72e514c7b5428a2c/acceptance.json": "20097d8b7e3383725298ac849aaae76ad731c2904481c213676036fd44258531",
+    "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/pair_update_norm/terminal_staging/v1/72e514c7b5428a2c/observed.json": "ace45c2e4f2bca9c371a61172debd3478d8863aefb09501b1b630827375b6dad",
+    "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/strict_qualification/ed2b8a93bce56b29c436/pair_update_norm/reference_bundle.json": "7ac03482c09bd06e36e2942df3fd499bd43cf4c2826289f5b1d999d94c442da9",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/_execution/allocation_ledger.json": "4efea92e0637c07ca33a8c00f4d50eef2ac0dfcda34331dd940e6075683bb7bb",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/_execution/execution_retention.json": "7d3cd2f995a415b12e6f520f3e566f5ad73a99869279945f033f536d0142e119",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/_execution/pair_update_norm/allocation_ledger.json": "4efea92e0637c07ca33a8c00f4d50eef2ac0dfcda34331dd940e6075683bb7bb",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/canonical_trace.json": "3b896233127ab3809855c59e0f090629da8d98236df623070e7f417f5725e923",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/canonical_trace.json.context.json": "d6eb0b33765ad99f74e31bf8045d5b310525818c761123ce8089554884f48fe7",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/data_open_provenance.json": "e587b324edaff46086ce8b512c61d986f37b0bd841db12472a1835624ee19a75",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/development_predictions.pt": "2ff43815f7d62b5ddd22b82189b09f4b271df4e479f5207699d3ef72e307f858",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/development_predictions_ema0.9999.pt": "4f317425edbd080719a62b21d6c9946f34b59cbb8d672e718640a5997a814297",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/last_checkpoint.pt": "aad274d8b05d617cd015bbb91495c5d2d959db37fedf36716800c6ee7cfba8cd",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/output_manifest.json": "5d6bf439c16ae44af09636c4d2aba907f8bcf3e39473cb66a9d25b7e775c76e9",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/selected_model.pt": "823d91918b19ad887900ff2b4bc9c73bc4f100dd730abcb1f15f274344f6e7dd",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/selected_model_ema0.9999.pt": "2daaa8167ec83214adf74c285e849ab7907f6f3f9472d732855c7b3ff4f5bebc",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/training_contract.json": "9650c5fba866e814b961a8ddd9138915953821f679b9f4a13733eec08d74d1b6",
+    "external:///D:/molgap-artifacts/runs/pcqm-unified-graph-gt-100k-20261128-s42/v1/reports/diagnostic_a5ba62428fc1dbb581d3be4a7a171ae2314da71aeb8cb33f994d6372cdb836ca.json": "bbaa90bbc04b603f4689c923d2d3f308401ca407455647afe34c731f64b0476f"
+  },
+  "closure_blockers": [],
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-unified-graph-gt-100k-20261128-s42-v1",
+      "category": "training",
+      "cost_event_id": "cost-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-0",
+      "evidence_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/pair_update_norm/terminal_staging/v1/72e514c7b5428a2c/observed.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.8193919673372223
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:pair_update_norm:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+    },
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-unified-graph-gt-100k-20261128-s42-v1",
+      "category": "other",
+      "cost_event_id": "cost-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-allocation-0",
+      "evidence_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/pair_update_norm/terminal_staging/v1/72e514c7b5428a2c/observed.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 2.9314805875747223
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:pair_update_norm:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": null,
+      "source": null
+    },
+    "final": true,
+    "next_allowed_actions": [],
+    "outcome": "CLOSED",
+    "reopen_conditions": []
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/_execution/execution_retention.json",
+        "name": "execution_retention",
+        "sha256": "7d3cd2f995a415b12e6f520f3e566f5ad73a99869279945f033f536d0142e119"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/_execution/allocation_ledger.json",
+        "name": "allocation_ledger",
+        "sha256": "4efea92e0637c07ca33a8c00f4d50eef2ac0dfcda34331dd940e6075683bb7bb"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/_execution/pair_update_norm/allocation_ledger.json",
+        "name": "arm_allocation_ledger",
+        "sha256": "4efea92e0637c07ca33a8c00f4d50eef2ac0dfcda34331dd940e6075683bb7bb"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/training_contract.json",
+        "name": "contract",
+        "sha256": "9650c5fba866e814b961a8ddd9138915953821f679b9f4a13733eec08d74d1b6"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/data_open_provenance.json",
+        "name": "data_open",
+        "sha256": "e587b324edaff46086ce8b512c61d986f37b0bd841db12472a1835624ee19a75"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/development_predictions.pt",
+        "name": "predictions",
+        "sha256": "2ff43815f7d62b5ddd22b82189b09f4b271df4e479f5207699d3ef72e307f858"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/development_predictions_ema0.9999.pt",
+        "name": "predictions_ema_0p9999",
+        "sha256": "4f317425edbd080719a62b21d6c9946f34b59cbb8d672e718640a5997a814297"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/last_checkpoint.pt",
+        "name": "resume",
+        "sha256": "aad274d8b05d617cd015bbb91495c5d2d959db37fedf36716800c6ee7cfba8cd"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/selected_model.pt",
+        "name": "selected_model",
+        "sha256": "823d91918b19ad887900ff2b4bc9c73bc4f100dd730abcb1f15f274344f6e7dd"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/selected_model_ema0.9999.pt",
+        "name": "selected_model_ema_0p9999",
+        "sha256": "2daaa8167ec83214adf74c285e849ab7907f6f3f9472d732855c7b3ff4f5bebc"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/canonical_trace.json",
+        "name": "training_trace",
+        "sha256": "3b896233127ab3809855c59e0f090629da8d98236df623070e7f417f5725e923"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/canonical_trace.json.context.json",
+        "name": "trace_context",
+        "sha256": "d6eb0b33765ad99f74e31bf8045d5b310525818c761123ce8089554884f48fe7"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_unified_graph_gt_100k_20261128/decision.md"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "ev-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "experiments/pcqm_unified_graph_gt_100k_20261128/generated/f4247b9f9ea8e1b70fc7a16b53206781e12e58f27ecaac6efbf5de065b84c620/pair_update_norm/recipe.json",
+    "metrics": {
+      "development_mae_eV": 0.13944019207894803,
+      "missing_reason": null,
+      "selected_optimizer_step": 32802,
+      "selected_weights": "ema",
+      "source_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/pair_update_norm/terminal_staging/v1/72e514c7b5428a2c/observed.json",
+      "unit": "eV"
+    },
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "terminal_staging",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "retained output bytes and explicit decision"
+    },
+    "outcome": {
+      "artifact_status": "mechanically_verified",
+      "budget_decision": "NOT_EVALUATED",
+      "comparison_status": "NOT_EVALUATED",
+      "execution_status": "complete",
+      "full_handoff_status": "NOT_EVALUATED",
+      "scientific_status": "CLOSED",
+      "transfer_status": "NOT_EVALUATED"
+    },
+    "role_use": {
+      "official_validation": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "terminal_output_inspection",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-28T15:27:55.485329+00:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "requested_outcome": "CLOSED",
+  "role_use": {
+    "official_validation": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "training_membership",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/roles_pair_update_norm.json",
+      "role_event_id": "role-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-train-training_membership",
+      "role_name": "train",
+      "row_manifest_hash": "baa5f49fbad78af4964d9ec7eaf2d6327b2d2ca1f4dcf54e2394dfff2e36d58e",
+      "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:pair_update_norm:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/roles_pair_update_norm.json",
+      "role_event_id": "role-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:pair_update_norm:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/roles_pair_update_norm.json",
+      "role_event_id": "role-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:pair_update_norm:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/roles_pair_update_norm.json",
+      "role_event_id": "role-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:pair_update_norm:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+    },
+    {
+      "access_kind": "selection_used",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/roles_pair_update_norm.json",
+      "role_event_id": "role-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-development-selection_used",
+      "role_name": "development",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:pair_update_norm:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+    }
+  ],
+  "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:pair_update_norm:downstream",
+  "same_run_observation": {
+    "attempt_id": "pcqm-unified-graph-gt-100k-20261128-s42-v1",
+    "logical_run_id": "pcqm-unified-graph-gt-100k-20261128-s42",
+    "platform_name": "kaggle",
+    "platform_run_reference": "kaseichou/molgap-unified-graph-gt-100k-20261128-s42",
+    "schema": "molgap-same-run-observation-v1",
+    "source_commit": "a3c8f10944d76cabdb407f930e1f0a70861eb04e",
+    "source_package_sha256": "bf3e20e740157baa8d229f674d2544491a0fea05fc72e960d44a3b97d35aea9a",
+    "spec_identity": "ad13d301c331eb538391bfca7422e9d45ceca45ba6e2cfb7169433736d360b71"
+  },
+  "trace_manifest": {
+    "backtest_eligibility": {
+      "eligible": true,
+      "exclusion_reasons": []
+    },
+    "comparability_identity": {
+      "architecture_identity": "unspecified_in_contract",
+      "dataset_identity": "unspecified_in_contract",
+      "ema_semantics": "unknown",
+      "evaluation_role_identity": "internal_development",
+      "lr_schedule_identity": "unspecified_in_contract",
+      "matched_architecture_required": false,
+      "optimizer_identity": "unspecified_in_contract",
+      "precision_identity": "unspecified_in_contract",
+      "row_split_identity": "unspecified_in_contract",
+      "scientific_contract": "molgap-family-training-recipe-v1",
+      "selection_role_identity": "best_development_metric",
+      "target_transform_identity": "unspecified_in_contract",
+      "terminal_endpoint_identity": "endpoint_46860",
+      "x_axis_semantics": "optimizer_steps"
+    },
+    "comparison_role": "reference",
+    "contract_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/generated/f4247b9f9ea8e1b70fc7a16b53206781e12e58f27ecaac6efbf5de065b84c620/pair_update_norm/recipe.json",
+    "evaluation_role_identity": "internal_development",
+    "exposure": {
+      "optimizer_steps": 46860,
+      "sample_presentations": 5998080
+    },
+    "metric_semantics": "Gap MAE in eV",
+    "model_identity": "unspecified_in_contract",
+    "presentation_semantics_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/generated/f4247b9f9ea8e1b70fc7a16b53206781e12e58f27ecaac6efbf5de065b84c620/pair_update_norm/recipe.json",
+    "reference_id": "ev-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm",
+    "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:pair_update_norm:downstream",
+    "schema": "molgap-trace-manifest-v1",
+    "selection_semantics": "best_development_metric",
+    "terminal_evidence_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/pair_update_norm/terminal_staging/v1/72e514c7b5428a2c/terminal.json",
+    "trace_artifact_ref": "external:///D:/molgap-artifacts/retrieved/pcqm-unified-graph-gt-100k-20261128-s42/v1/version1/pair_update_norm/canonical_trace.json",
+    "trace_artifact_sha256": "3b896233127ab3809855c59e0f090629da8d98236df623070e7f417f5725e923",
+    "trace_fields": {
+      "checkpoint_identity": true,
+      "ema_dev_metric": true,
+      "epoch_or_pass": true,
+      "learning_rate": true,
+      "live_dev_metric": false,
+      "live_train_metric": true,
+      "optimizer_step": true,
+      "sample_presentations": true
+    },
+    "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm",
+    "weight_semantics": "ema_and_live",
+    "x_axis": "optimizer_steps"
+  },
+  "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+}

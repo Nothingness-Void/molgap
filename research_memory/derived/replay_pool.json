@@ -209222,6 +209222,68 @@
     {
       "reasons": [
         "canonical_trace_marked_ineligible",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "stock_strict_closure_blocked_by_three_segment_predecessor_check"
+      ],
+      "run_id": "pcqm-demol-droppath-fast-500k-20261127-s42:droppath010:downstream",
+      "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "stock_strict_closure_blocked_by_three_segment_predecessor_check"
+      ],
+      "run_id": "pcqm-demol-droppath-fast-500k-20261127-s42:no_droppath:downstream",
+      "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "closure_synthesized_manifest_not_prelaunch_calibrated",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "missing_frozen_reference"
+      ],
+      "run_id": "pcqm-geco-2d-100k-20261128-s42:geco_2d:downstream",
+      "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "closure_synthesized_manifest_not_prelaunch_calibrated",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "missing_frozen_reference"
+      ],
+      "run_id": "pcqm-geco-2d-100k-20261128-s42:pair_update_norm:downstream",
+      "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
         "closure_synthesized_manifest_not_prelaunch_calibrated",
         "missing_comparability_identity:dataset_identity",
         "missing_comparability_identity:ema_semantics",
@@ -209433,6 +209495,38 @@
       ],
       "run_id": "pcqm-single-model-total-budget-500k-s42:b_16x256:downstream",
       "trajectory_id": "T-pcqm-single-model-total-budget-500k-s42-b_16x256"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "closure_synthesized_manifest_not_prelaunch_calibrated",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "missing_frozen_reference"
+      ],
+      "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:pair_update_norm:downstream",
+      "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "closure_synthesized_manifest_not_prelaunch_calibrated",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "missing_frozen_reference"
+      ],
+      "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:unified_graph_gt:downstream",
+      "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-unified_graph_gt"
     },
     {
       "reasons": [
@@ -209842,5 +209936,5 @@
     }
   ],
   "format": "molgap-rml-replay-pool-v1",
-  "source_digest": "49986b17afd45347b4f77851958189df2053df1833a786329c69668fecf02036"
+  "source_digest": "309fb8832ed18dda56d9fc35b8305f7aae556074de6620194668cc9a7f850e2e"
 }

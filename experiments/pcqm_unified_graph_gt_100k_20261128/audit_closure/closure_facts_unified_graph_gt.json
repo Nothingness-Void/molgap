@@ -1,0 +1,11 @@
+{
+  "ci_meV": [
+    63.94079674720764,
+    67.1464327700138
+  ],
+  "effect_meV": 65.51513362884522,
+  "failure_mode": "endpoint_regression",
+  "format": "molgap-closure-facts-v1",
+  "search_terms": null,
+  "source": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/measured_pcqm-unified-graph-gt-100k-20261128-s42.json"
+}

@@ -1,0 +1,43 @@
+{
+  "inputs": [
+    {
+      "path": "D:\\molgap-artifacts\\retrieved\\pcqm-unified-graph-gt-100k-20261128-s42\\v1\\version1\\pair_update_norm\\development_predictions.pt",
+      "sha256": "2ff43815f7d62b5ddd22b82189b09f4b271df4e479f5207699d3ef72e307f858"
+    },
+    {
+      "path": "D:\\molgap-artifacts\\retrieved\\pcqm-unified-graph-gt-100k-20261128-s42\\v1\\version1\\unified_graph_gt\\development_predictions.pt",
+      "sha256": "bd8bc99819eba2e9983f3fd27f8763a591909a9b14884c2f8279f8ad62685187"
+    }
+  ],
+  "op": "summary",
+  "posthoc": true,
+  "results": {
+    "D_meV": 65.5151336288452,
+    "ensemble_gain_meV": 15.902630877494829,
+    "ensemble_mae_meV": 156.2951280158758,
+    "fit": null,
+    "m_meV": 65.51513362884522,
+    "n_inits": 2,
+    "pairs": [
+      {
+        "candidate": "unified_graph_gt",
+        "ci95": [
+          63.94079674720764,
+          67.1464327700138
+        ],
+        "delta": 65.51513362884522,
+        "n_bootstrap": 2000,
+        "probability_better": 0.0,
+        "reference": "pair_update_norm",
+        "seed": 42
+      }
+    ],
+    "singles_meV": {
+      "pair_update_norm": 139.44019207894803,
+      "unified_graph_gt": 204.95532570779324
+    }
+  },
+  "role_id": "internal_development",
+  "row_count": 50000,
+  "source_idx_sha256": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4"
+}

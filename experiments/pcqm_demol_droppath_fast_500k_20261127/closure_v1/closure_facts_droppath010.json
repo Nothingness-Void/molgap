@@ -1,0 +1,11 @@
+{
+  "ci_meV": [
+    -1.0487623436450957,
+    -0.03539951467514121
+  ],
+  "effect_meV": -0.5033830547332764,
+  "failure_mode": "below_gate",
+  "format": "molgap-closure-facts-v1",
+  "search_terms": null,
+  "source": "experiments/pcqm_demol_droppath_fast_500k_20261127/closure_v1/measured_pcqm-demol-droppath-fast-500k-20261127-s42.json"
+}

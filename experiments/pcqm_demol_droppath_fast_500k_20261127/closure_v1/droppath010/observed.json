@@ -1,0 +1,226 @@
+{
+  "allocation_observation": {
+    "artifact_refs": [
+      "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/_execution/allocation_ledger.json",
+      "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/_execution/droppath010/allocation_ledger.json",
+      "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/_execution/execution_retention.json"
+    ],
+    "cumulative_costs_evaluated": false,
+    "devices": [
+      {
+        "allocated_seconds": 11502.963041524,
+        "arm_id": "droppath010",
+        "device": 1,
+        "hardware": "Tesla T4"
+      }
+    ],
+    "observed_at": "2026-11-28T12:04:53.627867+00:00",
+    "prior_segments_recorded": 2,
+    "prior_unobserved_intervals": false,
+    "scope": "Python bootstrap/runtime observation window; includes idle allocated devices",
+    "started_at": "2026-11-28T08:53:10.664817+00:00",
+    "status": "complete"
+  },
+  "context": {
+    "account": "nvoid912",
+    "arm_id": "droppath010",
+    "arm_identity": "44f1544fd95d48b8ed8f7354170a23621aac6043f6cfd1ccdd5dfa4a829c0925",
+    "experiment_id": "pcqm_demol_droppath_fast_500k_20261127",
+    "family_name": "gptrans_t",
+    "family_version": "2",
+    "logical_run_id": "pcqm-demol-droppath-fast-500k-20261127-s42",
+    "package_identity": "1b9b6d03b2381ce3cfa24764adcc58329a9cf2c382ff7e46a59fd423aa3bde37",
+    "platform": "kaggle",
+    "platform_version": "3",
+    "run_reference": "nvoid912/molgap-demol-droppath-fast-500k-20261127-s42",
+    "source_archive_sha256": "0bdd2ea0f6c431214eed8164076dde29c6aa213e5d80a7075af4b8d58c50f6fb",
+    "source_commit": "dcaec19163dccab9a58086fb5c337564c4ee1eda",
+    "spec_identity": "0a29751fb622aad8754018e26bcd4553fa08212c66c6aafc562a2eb41585f269",
+    "training_recipe_sha256": "c997345f3b6313a48fd62bee63200584f1bd310887876c4c15c9614d335c786a"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-demol-droppath-fast-500k-20261127-s42-v3",
+      "category": "training",
+      "cost_event_id": "cost-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-0",
+      "evidence_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/closure_v1/droppath010/observed.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 20.86527914103417
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-demol-droppath-fast-500k-20261127-s42:droppath010:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    },
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-demol-droppath-fast-500k-20261127-s42-v3",
+      "category": "other",
+      "cost_event_id": "cost-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-allocation-0",
+      "evidence_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/closure_v1/droppath010/observed.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 3.195267511534445
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-demol-droppath-fast-500k-20261127-s42:droppath010:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    }
+  ],
+  "mechanical_verification": {
+    "blockers": [],
+    "context": {
+      "account": "nvoid912",
+      "arm_id": "droppath010",
+      "arm_identity": "44f1544fd95d48b8ed8f7354170a23621aac6043f6cfd1ccdd5dfa4a829c0925",
+      "experiment_id": "pcqm_demol_droppath_fast_500k_20261127",
+      "family_name": "gptrans_t",
+      "family_version": "2",
+      "logical_run_id": "pcqm-demol-droppath-fast-500k-20261127-s42",
+      "package_identity": "1b9b6d03b2381ce3cfa24764adcc58329a9cf2c382ff7e46a59fd423aa3bde37",
+      "platform": "kaggle",
+      "platform_version": "3",
+      "run_reference": "nvoid912/molgap-demol-droppath-fast-500k-20261127-s42",
+      "source_archive_sha256": "0bdd2ea0f6c431214eed8164076dde29c6aa213e5d80a7075af4b8d58c50f6fb",
+      "source_commit": "dcaec19163dccab9a58086fb5c337564c4ee1eda",
+      "spec_identity": "0a29751fb622aad8754018e26bcd4553fa08212c66c6aafc562a2eb41585f269",
+      "training_recipe_sha256": "c997345f3b6313a48fd62bee63200584f1bd310887876c4c15c9614d335c786a"
+    },
+    "observed": {
+      "artifacts": {
+        "contract": {
+          "path": "training_contract.json",
+          "sha256": "c997345f3b6313a48fd62bee63200584f1bd310887876c4c15c9614d335c786a"
+        },
+        "data_open": {
+          "path": "data_open_provenance.json",
+          "sha256": "180f78f597eb96620f1ecedf1590c474a49972b7c0ace34c06d38de245997a2a"
+        },
+        "predictions": {
+          "path": "development_predictions.pt",
+          "sha256": "da13eb3aca4d16468576df69eb83e24aa80cea2a7a3e618b1a3c076b2bd85aba"
+        },
+        "predictions_ema_0p9999": {
+          "path": "development_predictions_ema0.9999.pt",
+          "sha256": "e81e6e434e647929023ab251c23662e94cb727123eabb59375d2eb967f7eb946"
+        },
+        "resume": {
+          "path": "last_checkpoint.pt",
+          "sha256": "8bdff05363b91c2b2da17e59ea21a4ea48627dab6eb4cc5f0dd6ffb89df47161"
+        },
+        "selected_model": {
+          "path": "selected_model.pt",
+          "sha256": "cc2678745ddbd2aabfec35386eaf55eec82e3867a6ce548381990926d5d8fb75"
+        },
+        "selected_model_ema_0p9999": {
+          "path": "selected_model_ema0.9999.pt",
+          "sha256": "62b7ffc2fc3801b45a3819a7de27fa56b1b6964ad0144e88ea1a589cba9ffb68"
+        },
+        "trace": {
+          "path": "canonical_trace.json",
+          "sha256": "2dc3027e2a231c29ead405e16c923e6b2e3f58127a01caf03d42486524864337"
+        },
+        "trace_context": {
+          "path": "canonical_trace.json.context.json",
+          "sha256": "03bddda4311b6b9ea8ef0e2123bcee8ed5bbd46c7409ddf4843e04928620b0ac"
+        }
+      },
+      "auxiliary_ema": {
+        "0.9999": {
+          "development_mae_eV": 0.09735755026817322,
+          "selected_optimizer_step": 203112,
+          "selected_weights": "ema-0.9999",
+          "target_identity": {
+            "acceptance_plan_sha256": "5f4f70ba012e14837a20415ed0fe3dd95449832dfb975b8154d52b006586cacb",
+            "encoding": "little-endian-float32-contiguous-raw-bytes",
+            "manifest": {
+              "path": "experiments/pcqm_k1_initialization_forward_500k/target_manifest.json",
+              "sha256": "6c692170ac97e5c92f5323691a2428c19d8ad5b983744c2973e458043865dc80"
+            }
+          }
+        }
+      },
+      "costs": [
+        {
+          "hardware": "Tesla T4",
+          "metric": "wall_seconds",
+          "scope": "entry through acknowledged training endpoint; excludes terminal inspection/publication",
+          "semantics": "process_wall",
+          "status": "measured",
+          "unit": "seconds",
+          "value": 75115.004907723
+        },
+        {
+          "hardware": "Tesla T4",
+          "metric": "device_seconds",
+          "reason": "requires platform allocation accounting",
+          "semantics": "allocated_device",
+          "status": "missing",
+          "unit": "seconds",
+          "value": null
+        }
+      ],
+      "development_mae_eV": 0.09742831333637238,
+      "producer_platform_version": null,
+      "progress": {
+        "completed_passes": 60,
+        "next_batch": 0,
+        "optimizer_steps": 234360,
+        "sample_presentations": 29998080,
+        "status": "complete"
+      },
+      "selected_optimizer_step": 195300,
+      "selected_weights": "ema",
+      "target_identity": {
+        "acceptance_plan_sha256": "5f4f70ba012e14837a20415ed0fe3dd95449832dfb975b8154d52b006586cacb",
+        "encoding": "little-endian-float32-contiguous-raw-bytes",
+        "manifest": {
+          "path": "experiments/pcqm_k1_initialization_forward_500k/target_manifest.json",
+          "sha256": "6c692170ac97e5c92f5323691a2428c19d8ad5b983744c2973e458043865dc80"
+        }
+      }
+    },
+    "replay_readiness": "NOT_EVALUATED",
+    "runtime_qualification": "NOT_EVALUATED",
+    "scientific_acceptance": "NOT_EVALUATED",
+    "status": "MECHANICALLY_VERIFIED"
+  },
+  "missing_evidence": [
+    "stock_strict_closure_blocked_by_three_segment_predecessor_check"
+  ],
+  "resume_chain_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/closure_v1/droppath010/resume_chain.json",
+  "roles": []
+}

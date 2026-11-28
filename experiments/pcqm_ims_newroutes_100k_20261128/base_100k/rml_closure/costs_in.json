@@ -1,0 +1,28 @@
+{
+  "events": [
+    {
+      "attempt_id": "2204148.ccpbs1",
+      "category": "training",
+      "hardware": "NVIDIA A100",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 1.9909166666666667
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.9909166666666667
+        }
+      },
+      "platform": "ims"
+    }
+  ]
+}

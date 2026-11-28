@@ -1,0 +1,13 @@
+{
+  "access_kind": "prediction_input",
+  "action_id": "A001",
+  "dataset_identity": "pcqm4mv2-ogb-official-train",
+  "evidence_ref": "experiments/pcqm_ims_newroutes_100k_20261128/base_100k/rml_closure/acceptance.json",
+  "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-prediction_input",
+  "role_name": "dev_100k",
+  "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+  "run_id": "ims-newroutes-100k-20261128:base-100k-s43",
+  "schema": "molgap-role-event-v1",
+  "selection_used": true,
+  "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+}

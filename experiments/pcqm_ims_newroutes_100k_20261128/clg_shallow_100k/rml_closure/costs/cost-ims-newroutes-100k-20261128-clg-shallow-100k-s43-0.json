@@ -1,0 +1,30 @@
+{
+  "action_id": "A001",
+  "attempt_id": "2204148.ccpbs1",
+  "category": "training",
+  "cost_event_id": "cost-ims-newroutes-100k-20261128-clg-shallow-100k-s43-0",
+  "evidence_ref": "experiments/pcqm_ims_newroutes_100k_20261128/clg_shallow_100k/rml_closure/acceptance.json",
+  "hardware": "NVIDIA A100",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measured",
+      "value": 2.033916666666667
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 2.033916666666667
+    }
+  },
+  "platform": "ims",
+  "run_id": "ims-newroutes-100k-20261128:clg-shallow-100k-s43",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+}

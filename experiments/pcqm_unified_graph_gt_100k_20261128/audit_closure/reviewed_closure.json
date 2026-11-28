@@ -1,0 +1,15 @@
+{
+  "arms": {
+    "pair_update_norm": {
+      "decision_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/decision.md",
+      "facts_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/closure_facts_pair_update_norm.json",
+      "outcome": "CLOSED"
+    },
+    "unified_graph_gt": {
+      "decision_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/decision.md",
+      "facts_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/closure_facts_unified_graph_gt.json",
+      "outcome": "NEGATIVE_UNDER_CONTRACT"
+    }
+  },
+  "role_audit": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/audit_map.json"
+}

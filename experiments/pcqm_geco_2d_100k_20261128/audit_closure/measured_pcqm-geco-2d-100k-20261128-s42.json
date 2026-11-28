@@ -1,0 +1,43 @@
+{
+  "inputs": [
+    {
+      "path": "D:\\molgap-artifacts\\retrieved\\pcqm-geco-2d-100k-20261128-s42\\v1\\version1\\pair_update_norm\\development_predictions.pt",
+      "sha256": "8f9a421a0216390f6a4ffa5a9320f1c7ce874e4b0a8844f52d314f2cce56ee13"
+    },
+    {
+      "path": "D:\\molgap-artifacts\\retrieved\\pcqm-geco-2d-100k-20261128-s42\\v1\\version1\\geco_2d\\development_predictions.pt",
+      "sha256": "6a31601a3663f1cee622ad5a2382ab86d2ad91ad85d4a058dac2e46a6dd97a9d"
+    }
+  ],
+  "op": "summary",
+  "posthoc": true,
+  "results": {
+    "D_meV": 28.296130433082567,
+    "ensemble_gain_meV": 11.091077964305867,
+    "ensemble_mae_meV": 142.49717933118345,
+    "fit": null,
+    "m_meV": 28.29613043308258,
+    "n_inits": 2,
+    "pairs": [
+      {
+        "candidate": "geco_2d",
+        "ci95": [
+          27.052424118638037,
+          29.486367116212843
+        ],
+        "delta": 28.29613043308258,
+        "n_bootstrap": 2000,
+        "probability_better": 0.0,
+        "reference": "pair_update_norm",
+        "seed": 42
+      }
+    ],
+    "singles_meV": {
+      "geco_2d": 167.7363225120306,
+      "pair_update_norm": 139.44019207894803
+    }
+  },
+  "role_id": "internal_development",
+  "row_count": 50000,
+  "source_idx_sha256": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4"
+}

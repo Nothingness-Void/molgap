@@ -1,0 +1,15 @@
+{
+  "arms": {
+    "pair_update_norm": {
+      "decision_ref": "",
+      "facts_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/closure_facts_pair_update_norm.json",
+      "outcome": ""
+    },
+    "unified_graph_gt": {
+      "decision_ref": "",
+      "facts_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/closure_facts_unified_graph_gt.json",
+      "outcome": ""
+    }
+  },
+  "role_audit": "experiments/pcqm_unified_graph_gt_100k_20261128/audit_closure/audit_map.json"
+}

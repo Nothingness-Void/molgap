@@ -1,0 +1,75 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_ims_newroutes_100k_20261128/evidence/retrieval.json",
+      "name": "retrieval.json",
+      "sha256": "7a45d78724a4ea6be2329b0c5262f5c7cc918365b700451f85fc322989381688"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_ims_newroutes_100k_20261128/evidence/serial_summary.json",
+      "name": "serial_summary.json",
+      "sha256": "1011b8df82c8e0ce63f9d105ebcadcc8c9b1e569519b8264701291ec88abb380"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_ims_newroutes_100k_20261128/clg_shallow_100k/rml_closure/evidence/tail_holdout_v1.json",
+      "name": "tail_holdout_v1.json",
+      "sha256": "7bfcf3ac558f7eeb1ea8762fef16fa27d04b0264b0a54df623930fb4caf979c3"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_ims_newroutes_100k_20261128/clg_shallow_100k/rml_closure/evidence/train_log.jsonl",
+      "name": "train_log.jsonl",
+      "sha256": "f0a3d5d058f034cb18e24c1da4709e61177311d90d8c2c8dc18ffb01779d9a73"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_ims_newroutes_100k_20261128/decision.md",
+      "name": "decision.md",
+      "sha256": "e7b0ecf952b717cae23c1c76c11ef9622227c66c6801df69740532f90545e190"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_ims_newroutes_100k_20261128/clg_shallow_100k/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "8081756fe83397771bc4e96f7521d7393a8b61855c8376a99714574793398d3e"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_ims_newroutes_100k_20261128/decision.md",
+      "experiments/pcqm_ims_newroutes_100k_20261128/clg_shallow_100k/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "ims-newroutes-100k-20261128-clg-shallow-100k-s43",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "molgap-ims-family-serial-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-11-28",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "closed",
+    "comparison_status": "context_only_single_seed_point_estimates",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "dev_100k": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "consumed",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "clg-shallow-100k-s43, single-seed pure-2D PCQM 100K screen and offline tail report",
+  "track": "C"
+}

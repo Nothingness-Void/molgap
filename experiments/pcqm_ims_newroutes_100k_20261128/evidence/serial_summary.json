@@ -1,0 +1,85 @@
+{
+  "format": "molgap-ims-family-serial-summary-v1",
+  "order": [
+    "base-100k-s43",
+    "clg-self-100k-s43",
+    "clg-shallow-100k-s43",
+    "motif-site-100k-s43"
+  ],
+  "driver_starts": [
+    "2026-11-27T18:39:23Z",
+    "2026-11-28T08:48:43Z"
+  ],
+  "items": {
+    "base-100k-s43": {
+      "status": "COMPLETE",
+      "attempts": [
+        {
+          "end_utc": "2026-11-27T20:38:50Z",
+          "exit_code": 0,
+          "wall_s": 7167.3,
+          "peak_rss_bytes": 2503237632,
+          "failed": false
+        }
+      ],
+      "output": "/lustre/home/users/sm2/chou/molgap-v4-submit/runs/ims-newroutes-100k-20261128/output/training/base-100k-s43",
+      "reason": "completion_manifest.json exists",
+      "peak_rss_bytes": 2503237632,
+      "dev_mae_eV": 0.13918505609035492
+    },
+    "clg-self-100k-s43": {
+      "status": "COMPLETE",
+      "attempts": [
+        {
+          "end_utc": "2026-11-27T22:41:44Z",
+          "exit_code": 0,
+          "wall_s": 7374.5,
+          "peak_rss_bytes": 2484695040,
+          "failed": false
+        }
+      ],
+      "output": "/lustre/home/users/sm2/chou/molgap-v4-submit/runs/ims-newroutes-100k-20261128/output/training/clg-self-100k-s43",
+      "reason": "completion_manifest.json exists",
+      "peak_rss_bytes": 2484695040,
+      "dev_mae_eV": 0.13741180300712585
+    },
+    "clg-shallow-100k-s43": {
+      "status": "COMPLETE",
+      "attempts": [
+        {
+          "end_utc": "2026-11-28T00:43:46Z",
+          "exit_code": 0,
+          "wall_s": 7322.1,
+          "peak_rss_bytes": 2553425920,
+          "failed": false
+        }
+      ],
+      "output": "/lustre/home/users/sm2/chou/molgap-v4-submit/runs/ims-newroutes-100k-20261128/output/training/clg-shallow-100k-s43",
+      "reason": "completion_manifest.json exists",
+      "peak_rss_bytes": 2553425920,
+      "dev_mae_eV": 0.1396341174840927
+    },
+    "motif-site-100k-s43": {
+      "status": "COMPLETE",
+      "attempts": [
+        {
+          "end_utc": "2026-11-28T09:31:51Z",
+          "exit_code": 0,
+          "wall_s": 2588.3,
+          "peak_rss_bytes": 3212984320,
+          "failed": false
+        }
+      ],
+      "output": "/lustre/home/users/sm2/chou/molgap-v4-submit/runs/ims-newroutes-100k-20261128/output/training/motif-site-100k-s43",
+      "reason": "completion_manifest.json written",
+      "peak_rss_bytes": 3212984320,
+      "dev_mae_eV": 0.16533592343330383
+    }
+  },
+  "wall_s": 28680.0,
+  "reserve_s": 1800.0,
+  "spec_sha256": "d3d6f2b362b8bdb4961fe855379f6ca697d9a312d7eca48f478d0b72b3cdd670",
+  "source_commit": "45219887f7f292de5723b8e6ad6174f4c35560b5",
+  "memory_limit_bytes": 30000000000,
+  "last_driver_end_utc": "2026-11-28T09:31:51Z"
+}
