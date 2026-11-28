@@ -1,0 +1,14 @@
+{
+  "id": "kaseichou/demol-500k-t4-speed-benchmark",
+  "title": "DeMol 500K T4 Speed Benchmark",
+  "code_file": "benchmark.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": ["kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1"],
+  "competition_sources": [],
+  "kernel_sources": []
+}
