@@ -1,0 +1,92 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "A002",
+      "attempt_id": "gptrans-b1024-l20-200ep-s42-20261127-v1",
+      "category": "training",
+      "cost_event_id": "cost-gptrans-b1024-l20-200ep-s42-20261127-0",
+      "evidence_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/rml_closure/A002/acceptance.json",
+      "hardware": "NVIDIA A100 TF32",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 45.1129
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 45.1129
+        }
+      },
+      "platform": "ims",
+      "run_id": "gptrans-b1024-l20-200ep-s42-20261127",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-gptrans-l20-200ep-ims-20261127"
+    }
+  ],
+  "evidence_id": "pcqm-gptrans-l20-200ep-ims-20261127-closure",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_adoption",
+    "comparison_status": "tail_holdout_v1_single_run_vs_recorded_control_descriptive",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NO_DETECTABLE_CHANGE_BELOW_1P5_BAR",
+    "transfer_status": "not_assessed_one_init_pass_count_and_late_lr_confounded"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "metric_computed",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A002",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/rml_closure/A002/acceptance.json",
+      "role_event_id": "role-gptrans-b1024-l20-200ep-s42-20261127-tail_holdout_v1-metric_computed",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "gptrans-b1024-l20-200ep-s42-20261127",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-gptrans-l20-200ep-ims-20261127"
+    }
+  ],
+  "run_id": "gptrans-b1024-l20-200ep-s42-20261127",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "gptrans l20",
+        "200 passes",
+        "longer training",
+        "tail holdout",
+        "one init",
+        "cosine schedule",
+        "no detectable change",
+        "3.25m rows"
+      ],
+      "source": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/l20_200ep_s42.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A new question with its own frozen decision; any official valid or test read needs explicit user authority."
+    ]
+  }
+}

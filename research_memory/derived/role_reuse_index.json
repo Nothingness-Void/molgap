@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1198,
+  "ambiguous_historical_role_record_count": 1202,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -5350,6 +5350,34 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-gptrans-l20-200ep-ims-20261127-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-gptrans-l20-200ep-ims-20261127-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-gptrans-l20-200ep-ims-20261127-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-gptrans-l20-200ep-ims-20261127-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-gptrans-local-bias-rwse16-100k-s42-a2",
       "role_identity": null,
       "role_name": "internal_development",
@@ -8388,7 +8416,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1168,
+  "explicit_role_event_count": 1169,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -16745,6 +16773,13 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-gptrans-full-wd-c4"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-gptrans-b1024-l20-200ep-s42-20261127-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-gptrans-l20-200ep-ims-20261127"
       }
     ],
     "pcqm4mv2-ogb-official-train:fda4bdc512ba78a641299fe0805b4b426ca4acb23c1bdd573791d0d66a685ccb:alignment_500k": [
@@ -17002,6 +17037,7 @@
       "pcqm-gptrans-geometry-distance-only-100k-s42-v1-infra",
       "pcqm-gptrans-input-init-k1pair-candidate-100k-s42-r3",
       "pcqm-gptrans-input-init-k1pair-reference-100k-s42-r3",
+      "pcqm-gptrans-l20-200ep-ims-20261127-closure",
       "pcqm-gptrans-local-bias-rwse16-100k-s42-a2",
       "pcqm-gptrans-local-bias-rwse16-100k-s42-v1-infra",
       "pcqm-gptrans-local-bias-rwse16-local-edge-100k-s42-a2",
@@ -17274,6 +17310,7 @@
       "pcqm-gptrans-geometry-distance-only-100k-s42-v1-infra",
       "pcqm-gptrans-input-init-k1pair-candidate-100k-s42-r3",
       "pcqm-gptrans-input-init-k1pair-reference-100k-s42-r3",
+      "pcqm-gptrans-l20-200ep-ims-20261127-closure",
       "pcqm-gptrans-local-bias-rwse16-100k-s42-a2",
       "pcqm-gptrans-local-bias-rwse16-100k-s42-v1-infra",
       "pcqm-gptrans-local-bias-rwse16-local-edge-100k-s42-a2",
@@ -30317,6 +30354,13 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-gptrans-full-wd-c4"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-gptrans-b1024-l20-200ep-s42-20261127-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-gptrans-l20-200ep-ims-20261127"
       }
     ],
     "pcqm4mv2-ogb-official-train:fda4bdc512ba78a641299fe0805b4b426ca4acb23c1bdd573791d0d66a685ccb:dev_replay_128": [

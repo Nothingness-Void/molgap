@@ -1,0 +1,10 @@
+{
+  "events": [
+    {"attempt_id": "gptrans-b1024-l20-200ep-s42-20261127-v1", "platform": "ims", "hardware": "NVIDIA A100 TF32", "category": "training",
+     "measurement": {
+       "cpu_hours": {"status": "measurement_missing", "value": null},
+       "device_hours": {"status": "measured", "value": 45.1129},
+       "queue_hours": {"status": "measurement_missing", "value": null},
+       "wall_hours": {"status": "measured", "value": 45.1129}}}
+  ]
+}

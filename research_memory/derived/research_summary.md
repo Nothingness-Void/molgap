@@ -1,7 +1,7 @@
 # MolGap Research Memory Summary
 
 ## Evidence
-- Validated V5 evidence: 271
+- Validated V5 evidence: 272
 - Evidence without trajectory: 0
 
 ## Trajectories
@@ -9,7 +9,7 @@
 - CLOSED: 68
 - INCONCLUSIVE: 26
 - INFRASTRUCTURE_ONLY: 10
-- NEGATIVE_UNDER_CONTRACT: 84
+- NEGATIVE_UNDER_CONTRACT: 85
 - NO_TRAIN: 62
 - POSITIVE_BELOW_GATE: 12
 - POSITIVE_UNDER_CONTRACT: 12
@@ -21,8 +21,8 @@
 - Missing references: 0
 
 ## Roles
-- Explicit role events: 1168
-- Coarse historical role records: 1198
+- Explicit role events: 1169
+- Coarse historical role records: 1202
 - Repeatedly selected role identities: 51
 
 ## Cost
@@ -134,6 +134,10 @@
 - NVIDIA A100 FP32 device_hours: measured=20.898444 (1 measured record), estimated=11.600000 (1 estimated record), measurement_missing=0, not_applicable=0
 - NVIDIA A100 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
 - NVIDIA A100 FP32 wall_hours: measured=20.898444 (1 measured record), estimated=11.600000 (1 estimated record), measurement_missing=0, not_applicable=0
+- NVIDIA A100 TF32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
+- NVIDIA A100 TF32 device_hours: measured=45.112900 (1 measured record), estimated=46.000000 (1 estimated record), measurement_missing=0, not_applicable=0
+- NVIDIA A100 TF32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
+- NVIDIA A100 TF32 wall_hours: measured=45.112900 (1 measured record), estimated=46.000000 (1 estimated record), measurement_missing=0, not_applicable=0
 - NVIDIA A100-SXM4-40GB cpu_hours: measured=0.064568 (2 measured records), estimated=unknown (0 estimated records), measurement_missing=7, not_applicable=0
 - NVIDIA A100-SXM4-40GB device_hours: measured=0.068322 (3 measured records), estimated=0.666667 (2 estimated records), measurement_missing=4, not_applicable=0
 - NVIDIA A100-SXM4-40GB queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=9, not_applicable=0
@@ -350,6 +354,10 @@
 - local CPU device_hours: not applicable (1 records); measurement_missing=0
 - local CPU queue_hours: not applicable (1 records); measurement_missing=0
 - local CPU wall_hours: measured=unknown (0 measured records), estimated=0.300000 (1 estimated record), measurement_missing=0, not_applicable=0
+- local RTX 5060 8 GB TF32/AMP cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
+- local RTX 5060 8 GB TF32/AMP device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
+- local RTX 5060 8 GB TF32/AMP queue_hours: not applicable (1 records); measurement_missing=0
+- local RTX 5060 8 GB TF32/AMP wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - local Windows CPU, four intra-op threads cpu_hours: measured=unknown (0 measured records), estimated=1.333333 (1 estimated record), measurement_missing=0, not_applicable=0
 - local Windows CPU, four intra-op threads device_hours: not applicable (1 records); measurement_missing=0
 - local Windows CPU, four intra-op threads queue_hours: not applicable (1 records); measurement_missing=0
@@ -366,8 +374,8 @@
 - unknown-before-authorized-device-query device_hours: measured=unknown (0 measured records), estimated=0.250000 (1 estimated record), measurement_missing=0, not_applicable=0
 - unknown-before-authorized-device-query queue_hours: not applicable (1 records); measurement_missing=0
 - unknown-before-authorized-device-query wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
-- Measurement-missing cost events: 659
-- Cost-event coverage: 284/295 trajectories; incomplete native measurement=245
+- Measurement-missing cost events: 662
+- Cost-event coverage: 285/296 trajectories; incomplete native measurement=246
 
 ## Screening Backtest
 - Status: available
@@ -375,9 +383,9 @@
 - Excluded traces: 51
 
 ## Memory Gaps
-- [INFO] trace_unavailable_for_backtest: 126
+- [INFO] trace_unavailable_for_backtest: 127
 - [WARN] historical_partial_record: 20
-- [WARN] incomplete_native_cost_measurement: 245
+- [WARN] incomplete_native_cost_measurement: 246
 - [WARN] missing_cost_event: 11
 - [WARN] missing_explicit_role_identity: 59
 - [WARN] trajectory_without_v5_evidence: 24

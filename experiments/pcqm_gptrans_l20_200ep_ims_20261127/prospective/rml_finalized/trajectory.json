@@ -1,0 +1,142 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "l20-200ep-local-rehearsal-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-pcqm-gptrans-l20-200ep-ims-20261127-l20-200ep-local-rehearsal-v1-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_gptrans_l20_200ep_ims_20261127/protocol.md"
+      ],
+      "run_ids": [
+        "l20-200ep-local-rehearsal-v1"
+      ],
+      "source_commit": "filled-by-planner",
+      "type": "diagnostic"
+    },
+    {
+      "action_id": "A002",
+      "attempt_ids": [
+        "gptrans-b1024-l20-200ep-s42-20261127-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-pcqm-gptrans-l20-200ep-ims-20261127-gptrans-b1024-l20-200ep-s42-20261127-planned",
+        "cost-gptrans-b1024-l20-200ep-s42-20261127-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_gptrans_l20_200ep_ims_20261127/protocol.md"
+      ],
+      "run_ids": [
+        "gptrans-b1024-l20-200ep-s42-20261127"
+      ],
+      "source_commit": "filled-by-planner",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "gptrans l20",
+        "200 passes",
+        "longer training",
+        "tail holdout",
+        "one init",
+        "cosine schedule",
+        "no detectable change",
+        "3.25m rows"
+      ],
+      "source": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/l20_200ep_s42.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A new question with its own frozen decision; any official valid or test read needs explicit user authority."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "LOCAL_REHEARSAL",
+      "RUN_GPTRANS_L20_200EP_IMS_SEGMENTS",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/protocol.md",
+    "chosen_action": "RUN_GPTRANS_L20_200EP_IMS_SEGMENTS",
+    "policy_id": "pcqm-gptrans-l20-200ep-ims-20261127",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_gptrans_l20_200ep_ims_20261127/role_plan.json"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/rml_decision_snapshots/7e661458fe7c3e583086301130945e5a5908df67951980b9d2aba7d51e13ebee.json",
+    "snapshot_sha256": "7e661458fe7c3e583086301130945e5a5908df67951980b9d2aba7d51e13ebee",
+    "state_timestamp": "2026-11-27T12:00:00+09:00"
+  },
+  "family_id": "pcqm-gptrans-l20-200ep-ims-20261127",
+  "hypothesis": {
+    "alternative_explanations": [
+      "One seed and one init: noise can hide or fake a 1.5 meV gap (four-init sigma at 12 layers was 0.099 meV)",
+      "A 200-pass cosine also lowers the late-stage lr, so pass count and schedule shape are not separated",
+      "TF32 kernels are not bit-exact; segment pauses and resumes may add run noise"
+    ],
+    "changed_mechanism": "pass count only: 200 cosine passes (634,600 steps) instead of 60 (190,380), warmup stays 4 passes; 20 layers, width 256, batch 1024, init, seed 42, data (3.25M rows), optimizer and lr unchanged",
+    "cheapest_falsifier": "Final-EMA tail_holdout_v1 MAE above 85.548 meV (less than 1.5 meV below the lever C control 87.048) means no detectable change from longer training.",
+    "decision_changed_if_negative": "Stop spending passes on GPT-T at 3.25M rows; the 60-pass recipe stays. Expected value of this run is low; the user chose to run it.",
+    "decision_changed_if_positive": "A longer schedule is a candidate for the strongest single GPT-T recipe; nothing is adopted by this job.",
+    "expected_native_cost_ref": "cost-T-pcqm-gptrans-l20-200ep-ims-20261127-gptrans-b1024-l20-200ep-s42-20261127-planned",
+    "historical_unknowns": [
+      "Time for 200 passes is scaled from lever C (13.82 A100 h per 60 passes, 829 s per pass): about 46 h estimated, not measured",
+      "Whether 200 passes overfit 3.25M rows is unmeasured",
+      "Whether segment pause and resume across about three 24 h jobs changes the result is unmeasured"
+    ],
+    "hypothesis_id": "H-T-pcqm-gptrans-l20-200ep-ims-20261127",
+    "observed_deficiency": "Arm D (90 passes, 12 layers) gave no gain over its 60-pass control (tail 87.130 vs 87.048 for lever C); the fast-engine 200-pass experiment (IMS job 2176763, 500K rows) gave tail 107.76 meV against a bar of 106.02: no detectable change. The expected value of 200 passes at 3.25M rows is low. The user decided to run it anyway.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-pairnorm-init-noise-500k"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s44"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does 200 passes beat 60 for the strongest GPT-T single model (lever C, 20 layers, B1024, 3.25M rows, seed 42; tail control 87.048 meV)?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-gptrans-l20-200ep-ims-20261127-closure"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_gptrans_l20_200ep_ims_20261127/prospective/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_gptrans_l20_200ep_ims_20261127/protocol.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s44"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s44"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_gptrans_l20_200ep_ims_20261127/role_plan.json"
+    ],
+    "source_commit": "2aeebbb246a4596be6d8580c8410c3b03e63ad30",
+    "source_config_identity": "d4df945331d2c94fcf790b1ecc0c44e92058ea039d9e3c25eba936b8add0fdfc"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-gptrans-l20-200ep-ims-20261127"
+}

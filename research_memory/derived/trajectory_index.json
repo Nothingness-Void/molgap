@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "39b172d140bc6257d4d6bfebde1489db0b51d4b0739b1a167d85bc668f2174e3",
+  "source_digest": "fc271e5dc1c19f56230878be20b33b930350de68f1d65ca881542c4d5549dbd5",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -289,6 +289,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-gptrans-hl-gauss-100k-20261118-s42-pair_update_norm"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/decision.md",
+      "family_id": "pcqm-gptrans-l20-200ep-ims-20261127",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/prospective/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-gptrans-l20-200ep-ims-20261127-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-gptrans-l20-200ep-ims-20261127"
     },
     {
       "completeness_status": "complete",

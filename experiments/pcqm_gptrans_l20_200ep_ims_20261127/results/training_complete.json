@@ -1,0 +1,10 @@
+{
+  "arm": "gptrans_pairnorm",
+  "status": "COMPLETE",
+  "optimizer_steps": 634600,
+  "sample_presentations": 649830400,
+  "completed_passes": 200,
+  "selection": "final-ema",
+  "batch_size": 1024,
+  "learning_rate": 0.0028284271247461905
+}

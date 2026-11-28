@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 295,
+      "trajectories_total": 296,
       "with_complete_native_measurement": 39,
-      "with_cost_event": 284,
-      "with_incomplete_native_measurement": 245,
+      "with_cost_event": 285,
+      "with_incomplete_native_measurement": 246,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -1358,6 +1358,56 @@
           "measured": {
             "known_records": 1,
             "known_total": 20.898444444444443
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
+      "NVIDIA A100 TF32": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 46.0
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 45.1129
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 46.0
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 45.1129
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -4063,6 +4113,56 @@
           "unknown_records": 0
         }
       },
+      "local RTX 5060 8 GB TF32/AMP": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 1,
+          "unknown_records": 0
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        }
+      },
       "local Windows CPU, four intra-op threads": {
         "cpu_hours": {
           "estimated": {
@@ -4264,17 +4364,17 @@
         }
       }
     },
-    "unknown_events": 659
+    "unknown_events": 662
   },
   "evidence": {
-    "validated": 271,
+    "validated": 272,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 126,
+      "count": 127,
       "severity": "INFO"
     },
     {
@@ -4284,7 +4384,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 245,
+      "count": 246,
       "severity": "WARN"
     },
     {
@@ -4304,19 +4404,19 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1198,
-    "explicit_events": 1168,
+    "coarse_historical": 1202,
+    "explicit_events": 1169,
     "repeatedly_selected": 51
   },
-  "source_digest": "39b172d140bc6257d4d6bfebde1489db0b51d4b0739b1a167d85bc668f2174e3",
+  "source_digest": "fc271e5dc1c19f56230878be20b33b930350de68f1d65ca881542c4d5549dbd5",
   "trajectories": {
-    "count": 295,
+    "count": 296,
     "outcomes": {
       "ACTIVE": 13,
       "CLOSED": 68,
       "INCONCLUSIVE": 26,
       "INFRASTRUCTURE_ONLY": 10,
-      "NEGATIVE_UNDER_CONTRACT": 84,
+      "NEGATIVE_UNDER_CONTRACT": 85,
       "NO_TRAIN": 62,
       "POSITIVE_BELOW_GATE": 12,
       "POSITIVE_UNDER_CONTRACT": 12,
