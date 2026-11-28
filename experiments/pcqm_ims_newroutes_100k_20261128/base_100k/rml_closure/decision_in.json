@@ -1,0 +1,30 @@
+{
+  "decision_ref": "experiments/pcqm_ims_newroutes_100k_20261128/decision.md",
+  "evidence_id": "ims-newroutes-100k-20261128-base-100k-s43",
+  "facts": {
+    "ci_meV": null,
+    "effect_meV": null,
+    "failure_mode": null,
+    "search_terms": [
+      "gptrans",
+      "pure 2d",
+      "shared reference"
+    ],
+    "source": null
+  },
+  "finalized_at": "2026-11-28T15:28:00+00:00",
+  "legacy_contract": "molgap-ims-family-serial-v1",
+  "next_allowed_actions": [],
+  "outcome": "CLOSED",
+  "reopen_conditions": [],
+  "scope": "base-100k-s43, single-seed pure-2D PCQM 100K screen and offline tail report",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "closed",
+    "comparison_status": "context_only_single_seed_point_estimates",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "CLOSED",
+    "transfer_status": "not_assessed"
+  }
+}

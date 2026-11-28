@@ -1,0 +1,82 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "2209639.ccpbs1"
+      ],
+      "cost_event_ids": [
+        "cost-ims-newroutes-100k-20261128-motif-site-100k-s43-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_ims_newroutes_100k_20261128/motif_site_100k/recipe.json",
+        "experiments/pcqm_ims_newroutes_100k_20261128/serial_spec.json",
+        "experiments/pcqm_ims_newroutes_100k_20261128/protocol.md"
+      ],
+      "run_ids": [
+        "ims-newroutes-100k-20261128:motif-site-100k-s43"
+      ],
+      "source_commit": "45219887f7f292de5723b8e6ad6174f4c35560b5",
+      "type": "bounded_100k_screen"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_ims_newroutes_100k_20261128/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "confounded_change",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "motif pooling",
+        "local gine",
+        "model depth",
+        "underfitting"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": []
+  },
+  "family_id": "pcqm-ims-newroutes-100k-20261128",
+  "hypothesis": {
+    "alternative_explanations": [],
+    "changed_mechanism": "attachment-site-motif-pooling",
+    "historical_unknowns": [
+      "No retained prospective RML trajectory or paired uncertainty estimate."
+    ],
+    "hypothesis_id": "H-TC-ims-newroutes-100k-20261128-motif-site-100k-s43",
+    "related_closed_family_ids": [],
+    "supporting_evidence_ids": []
+  },
+  "owner": "desktop",
+  "question": "Does attachment-site motif pooling improve on the shared reference?",
+  "record_mode": "retrospective_partial",
+  "result": {
+    "evidence_ids": [
+      "ims-newroutes-100k-20261128-motif-site-100k-s43"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_ims_newroutes_100k_20261128/motif_site_100k/rml_closure/v5_evidence.json",
+      "experiments/pcqm_ims_newroutes_100k_20261128/motif_site_100k/rml_closure/acceptance.json",
+      "experiments/pcqm_ims_newroutes_100k_20261128/motif_site_100k/rml_closure/terminal.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "contract_refs": [
+      "experiments/pcqm_ims_newroutes_100k_20261128/motif_site_100k/recipe.json",
+      "experiments/pcqm_ims_newroutes_100k_20261128/serial_spec.json",
+      "experiments/pcqm_ims_newroutes_100k_20261128/protocol.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [],
+    "source_commit": "45219887f7f292de5723b8e6ad6174f4c35560b5",
+    "source_config_identity": "3c4ac39e0d89912a0bd9574176e1645ea60aa93f8b45822e3156b666fb00e653"
+  },
+  "track": "C",
+  "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+}

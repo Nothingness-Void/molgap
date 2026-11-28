@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1207,
+  "ambiguous_historical_role_record_count": 1227,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -3736,6 +3736,146 @@
       "evidence_id": "family-session-speed-20261014",
       "role_identity": null,
       "role_name": "train",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-base-100k-s43",
+      "role_identity": null,
+      "role_name": "dev_100k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-base-100k-s43",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-base-100k-s43",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-base-100k-s43",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-base-100k-s43",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-clg-self-100k-s43",
+      "role_identity": null,
+      "role_name": "dev_100k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-clg-self-100k-s43",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-clg-self-100k-s43",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-clg-self-100k-s43",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-clg-self-100k-s43",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-clg-shallow-100k-s43",
+      "role_identity": null,
+      "role_name": "dev_100k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-clg-shallow-100k-s43",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-clg-shallow-100k-s43",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-clg-shallow-100k-s43",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-clg-shallow-100k-s43",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-motif-site-100k-s43",
+      "role_identity": null,
+      "role_name": "dev_100k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-motif-site-100k-s43",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-motif-site-100k-s43",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-motif-site-100k-s43",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ims-newroutes-100k-20261128-motif-site-100k-s43",
+      "role_identity": null,
+      "role_name": "test_dev",
       "semantics": "coarse_historical",
       "state": "untouched"
     },
@@ -8451,7 +8591,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1173,
+  "explicit_role_event_count": 1201,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -16239,6 +16379,120 @@
         "trajectory_id": "TB-pcqm-delta-gap-mmp-diag-20261124"
       }
     ],
+    "pcqm4mv2-ogb-official-train:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:dev_100k": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      }
+    ],
     "pcqm4mv2-ogb-official-train:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:development_100k_saved_verification": [
       {
         "access_kind": "labels_read",
@@ -16838,6 +17092,90 @@
         "trajectory_id": "TB-pcqm-gptrans-full-wd-c4"
       },
       {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
         "access_kind": "metric_computed",
         "role_event_id": "role-pcqm-gptrans-width-500k-20261117-F3-s43-tail_holdout_v1-metric_computed",
         "selection_used": true,
@@ -17058,6 +17396,10 @@
       "ev-terminal-TB-pcqm-k1-ln-optimization-160ep-100k-s42-20261021-release1-ln_low_lr_warmup",
       "family-checkpoint-efficiency-20261013",
       "family-session-speed-20261014",
+      "ims-newroutes-100k-20261128-base-100k-s43",
+      "ims-newroutes-100k-20261128-clg-self-100k-s43",
+      "ims-newroutes-100k-20261128-clg-shallow-100k-s43",
+      "ims-newroutes-100k-20261128-motif-site-100k-s43",
       "k1-hop-fusion-qualification-100k-evidence",
       "k1-muon-gptrans-fusion-500k-20261108-evidence",
       "k1-saved-bn-rows-20261008-evidence",
@@ -17332,6 +17674,10 @@
       "ev-terminal-TB-pcqm-k1-ln-optimization-160ep-100k-s42-20261021-release1-ln_low_lr_warmup",
       "family-checkpoint-efficiency-20261013",
       "family-session-speed-20261014",
+      "ims-newroutes-100k-20261128-base-100k-s43",
+      "ims-newroutes-100k-20261128-clg-self-100k-s43",
+      "ims-newroutes-100k-20261128-clg-shallow-100k-s43",
+      "ims-newroutes-100k-20261128-motif-site-100k-s43",
       "k1-hop-fusion-qualification-100k-evidence",
       "k1-muon-gptrans-fusion-500k-20261108-evidence",
       "k1-saved-bn-rows-20261008-evidence",
@@ -22931,6 +23277,120 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-residual-block-transfer"
+      }
+    ],
+    "pcqm4mv2-ogb-official-train:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:dev_100k": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
       }
     ],
     "pcqm4mv2-ogb-official-train:4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2:dev_50k_primary": [
@@ -30310,6 +30770,120 @@
         "trajectory_id": "TB-matched-500k-v4-three-arm"
       }
     ],
+    "pcqm4mv2-ogb-official-train:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:dev_100k": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      }
+    ],
     "pcqm4mv2-ogb-official-train:60d0822bfcaabfe301d735e92509fec7c1cfb2d244a8f28116263a9434b655af:p0_fit_rows_reused": [
       {
         "access_kind": "labels_read",
@@ -30505,6 +31079,90 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-gptrans-full-wd-c4"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-base-100k-s43-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-self-100k-s43-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-clg-shallow-100k-s43-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-ims-newroutes-100k-20261128-motif-site-100k-s43-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
       },
       {
         "access_kind": "metric_computed",

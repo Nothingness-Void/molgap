@@ -2971,6 +2971,90 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "context_only_single_seed_point_estimates",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "ims-newroutes-100k-20261128-base-100k-s43",
+      "role_use": {
+        "dev_100k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "base-100k-s43, single-seed pure-2D PCQM 100K screen and offline tail report",
+      "source_envelope": "experiments/pcqm_ims_newroutes_100k_20261128/base_100k/rml_closure/v5_evidence.json",
+      "track": "C",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "context_only_single_seed_point_estimates",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "ims-newroutes-100k-20261128-clg-self-100k-s43",
+      "role_use": {
+        "dev_100k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "clg-self-100k-s43, single-seed pure-2D PCQM 100K screen and offline tail report",
+      "source_envelope": "experiments/pcqm_ims_newroutes_100k_20261128/clg_self_100k/rml_closure/v5_evidence.json",
+      "track": "C",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "context_only_single_seed_point_estimates",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "ims-newroutes-100k-20261128-clg-shallow-100k-s43",
+      "role_use": {
+        "dev_100k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "clg-shallow-100k-s43, single-seed pure-2D PCQM 100K screen and offline tail report",
+      "source_envelope": "experiments/pcqm_ims_newroutes_100k_20261128/clg_shallow_100k/rml_closure/v5_evidence.json",
+      "track": "C",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "context_only_single_seed_point_estimates",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "ims-newroutes-100k-20261128-motif-site-100k-s43",
+      "role_use": {
+        "dev_100k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "motif-site-100k-s43, single-seed pure-2D PCQM 100K screen and offline tail report",
+      "source_envelope": "experiments/pcqm_ims_newroutes_100k_20261128/motif_site_100k/rml_closure/v5_evidence.json",
+      "track": "C",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "descriptive_aligned_retained_predictions",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

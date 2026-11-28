@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "0c68f969aa37919b8f49660ccb72446c8e0ebf60b85fbb6b2924c4f49c3d73a4",
+  "source_digest": "cb70553606c79aa34a566d159de59d2abf18f5297449fe096afce8300c94eb1b",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -4868,6 +4868,70 @@
       ],
       "track": "C",
       "trajectory_id": "TC-gptrans-flow-ablation-100k-s42"
+    },
+    {
+      "completeness_status": "partial",
+      "decision_ref": "experiments/pcqm_ims_newroutes_100k_20261128/decision.md",
+      "family_id": "pcqm-ims-newroutes-100k-20261128",
+      "outcome": "CLOSED",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "retrospective_partial",
+      "record_path": "experiments/pcqm_ims_newroutes_100k_20261128/base_100k/rml_closure/trajectory.json",
+      "result_evidence_ids": [
+        "ims-newroutes-100k-20261128-base-100k-s43"
+      ],
+      "track": "C",
+      "trajectory_id": "TC-ims-newroutes-100k-20261128-base-100k-s43"
+    },
+    {
+      "completeness_status": "partial",
+      "decision_ref": "experiments/pcqm_ims_newroutes_100k_20261128/decision.md",
+      "family_id": "pcqm-ims-newroutes-100k-20261128",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "retrospective_partial",
+      "record_path": "experiments/pcqm_ims_newroutes_100k_20261128/clg_self_100k/rml_closure/trajectory.json",
+      "result_evidence_ids": [
+        "ims-newroutes-100k-20261128-clg-self-100k-s43"
+      ],
+      "track": "C",
+      "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-self-100k-s43"
+    },
+    {
+      "completeness_status": "partial",
+      "decision_ref": "experiments/pcqm_ims_newroutes_100k_20261128/decision.md",
+      "family_id": "pcqm-ims-newroutes-100k-20261128",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "retrospective_partial",
+      "record_path": "experiments/pcqm_ims_newroutes_100k_20261128/clg_shallow_100k/rml_closure/trajectory.json",
+      "result_evidence_ids": [
+        "ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+      ],
+      "track": "C",
+      "trajectory_id": "TC-ims-newroutes-100k-20261128-clg-shallow-100k-s43"
+    },
+    {
+      "completeness_status": "partial",
+      "decision_ref": "experiments/pcqm_ims_newroutes_100k_20261128/decision.md",
+      "family_id": "pcqm-ims-newroutes-100k-20261128",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "retrospective_partial",
+      "record_path": "experiments/pcqm_ims_newroutes_100k_20261128/motif_site_100k/rml_closure/trajectory.json",
+      "result_evidence_ids": [
+        "ims-newroutes-100k-20261128-motif-site-100k-s43"
+      ],
+      "track": "C",
+      "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
     },
     {
       "completeness_status": "complete",
