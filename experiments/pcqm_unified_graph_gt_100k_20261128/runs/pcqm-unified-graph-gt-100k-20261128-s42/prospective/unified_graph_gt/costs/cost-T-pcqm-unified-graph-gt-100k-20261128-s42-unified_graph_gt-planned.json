@@ -1,0 +1,30 @@
+{
+  "action_id": "A001",
+  "attempt_id": "pcqm-unified-graph-gt-100k-20261128-s42-v1",
+  "category": "training",
+  "cost_event_id": "cost-T-pcqm-unified-graph-gt-100k-20261128-s42-unified_graph_gt-planned",
+  "evidence_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/generated/f4247b9f9ea8e1b70fc7a16b53206781e12e58f27ecaac6efbf5de065b84c620/authority.json",
+  "hardware": "Tesla T4x2 FP32",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 10
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "estimated",
+      "value": 5
+    }
+  },
+  "platform": "kaggle",
+  "run_id": "pcqm-unified-graph-gt-100k-20261128-s42:unified_graph_gt:downstream",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-unified_graph_gt"
+}

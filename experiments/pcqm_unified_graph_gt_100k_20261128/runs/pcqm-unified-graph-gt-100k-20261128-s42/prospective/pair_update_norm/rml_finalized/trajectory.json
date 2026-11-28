@@ -1,0 +1,123 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "pcqm-unified-graph-gt-100k-20261128-s42-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-planned",
+        "cost-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-0",
+        "cost-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-allocation-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_unified_graph_gt_100k_20261128/generated/f4247b9f9ea8e1b70fc7a16b53206781e12e58f27ecaac6efbf5de065b84c620/pair_update_norm/recipe.json"
+      ],
+      "run_ids": [
+        "pcqm-unified-graph-gt-100k-20261128-s42:pair_update_norm:downstream"
+      ],
+      "source_commit": "a3c8f10944d76cabdb407f930e1f0a70861eb04e",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": null,
+      "source": null
+    },
+    "final": true,
+    "next_allowed_actions": [],
+    "outcome": "CLOSED",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_PAIRED_100K",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/generated/f4247b9f9ea8e1b70fc7a16b53206781e12e58f27ecaac6efbf5de065b84c620/authority.json",
+    "chosen_action": "RUN_PAIRED_100K",
+    "policy_id": "pcqm-unified-graph-gt-100k-20261128",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_unified_graph_gt_100k_20261128/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/rml_decision_snapshots/0858067e1583c84b628ae9a54f154087bc840b6bc0b813f61f8aa6b5f26ffdc9.json",
+    "snapshot_sha256": "0858067e1583c84b628ae9a54f154087bc840b6bc0b813f61f8aa6b5f26ffdc9",
+    "state_timestamp": "2026-11-28T02:37:00+09:00"
+  },
+  "family_id": "pcqm-unified-graph-gt-100k-20261128",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The control captures the useful 2D topology at this exposure.",
+      "Any difference may reflect capacity or another part of the backbone change."
+    ],
+    "changed_mechanism": "standalone-unified-graph-gt-heavy-atoms-bonds-chordless-rings-dual-ffn",
+    "cheapest_falsifier": "One same-job seed-42 100K pair at 60 passes on two T4s, comparing the standalone unified token GT to BondLocal+PairNorm GPTrans-T under the frozen recipe.",
+    "decision_changed_if_negative": "Close this 100K screen without an automatic retry or scale-up.",
+    "decision_changed_if_positive": "Nominate for separate review if the accepted candidate-minus-control effect is at most -4.6 meV with a paired 95% interval upper bound below zero.",
+    "expected_native_cost_ref": "cost-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-planned",
+    "historical_unknowns": [],
+    "hypothesis_id": "H-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm",
+    "observed_deficiency": "The control represents bonds and topology through pair state and local updates. The effect of giving bonds and rings their own tokens in shared attention remains unknown on this split.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-triplet-norm-100k-20261104",
+      "pcqm-gptrans-norm-ema-100k-20261104"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At matched exposure and with the same recipe, does a standalone pure-2D Transformer over heavy atom, bond and ring tokens improve selected EMA 0.999 development Gap MAE relative to BondLocal+PairNorm GPTrans-T on the fixed 100K split?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "ev-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/pair_update_norm/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/generated/f4247b9f9ea8e1b70fc7a16b53206781e12e58f27ecaac6efbf5de065b84c620/authority.json",
+    "contract_refs": [
+      "experiments/pcqm_unified_graph_gt_100k_20261128/generated/f4247b9f9ea8e1b70fc7a16b53206781e12e58f27ecaac6efbf5de065b84c620/pair_update_norm/recipe.json",
+      "experiments/pcqm_gptrans_norm_ema_100k_20261104/data_declaration.json",
+      "experiments/pcqm_unified_graph_gt_100k_20261128/experiment.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "prior_trajectory_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_unified_graph_gt_100k_20261128/protocol.md"
+    ],
+    "same_run_replay": {
+      "arm_id": "pair_update_norm",
+      "comparison_role": "reference",
+      "logical_run_id": "pcqm-unified-graph-gt-100k-20261128-s42",
+      "reference_arm_id": "pair_update_norm",
+      "reference_trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm",
+      "reference_trajectory_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/pair_update_norm/trajectory.json",
+      "schema": "molgap-same-run-replay-binding-v1",
+      "spec_identity": "ad13d301c331eb538391bfca7422e9d45ceca45ba6e2cfb7169433736d360b71"
+    },
+    "source_commit": "a3c8f10944d76cabdb407f930e1f0a70861eb04e",
+    "source_config_identity": "4993d8c7ace6ba56db41afffd09ca4ea115ec34d757922749e8442b46c2b2648"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+}

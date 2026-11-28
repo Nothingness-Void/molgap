@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "9daef1edb54662d38dd96469e9619c32a6084336d88011dcec8e78f7d272e816",
+  "source_digest": "327045701c99c8ec56643808e7908576fe01be567308195def6d841d9d00e46e",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -2233,6 +2233,38 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/decision.md",
+      "family_id": "pcqm-unified-graph-gt-100k-20261128",
+      "outcome": "CLOSED",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_unified_graph_gt_100k_20261128/decision.md",
+      "family_id": "pcqm-unified-graph-gt-100k-20261128",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/unified_graph_gt/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-unified_graph_gt"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-unified-graph-gt-100k-20261128-s42-unified_graph_gt"
     },
     {
       "completeness_status": "complete",
