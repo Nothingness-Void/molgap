@@ -4124,6 +4124,26 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "tail_holdout_v1_single_run_vs_recorded_control_descriptive",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-gptrans-l20-200ep-ims-20261127-closure",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "metric_computed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "GPT-T 20 layers, B1024, seed 42, one init, 200 passes at 3.25M rows vs lever C at 60 passes; final EMA scored once on tail_holdout_v1; official valid and test not read.",
+      "source_envelope": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/prospective/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_one_init_pass_count_and_late_lr_confounded",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "durable_local_verified"
       ],
       "comparison_status": "same_job_reference",

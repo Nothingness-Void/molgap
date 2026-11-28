@@ -1,0 +1,30 @@
+{
+  "action_id": "A001",
+  "attempt_id": "l20-200ep-local-rehearsal-v1",
+  "category": "training",
+  "cost_event_id": "cost-T-pcqm-gptrans-l20-200ep-ims-20261127-l20-200ep-local-rehearsal-v1-planned",
+  "evidence_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/protocol.md",
+  "hardware": "local RTX 5060 8 GB TF32/AMP",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "not_applicable",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "local",
+  "run_id": "l20-200ep-local-rehearsal-v1",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-gptrans-l20-200ep-ims-20261127"
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "molgap-policy-v1",
+  "policy_id": "pcqm-gptrans-l20-200ep-ims-20261127",
+  "version": "1",
+  "policy_type": "research_action",
+  "status": "candidate",
+  "required_observable_fields": [
+    "local_rehearsal_passed"
+  ],
+  "observation_point": null,
+  "comparability_selector": {
+    "scientific_contract": "pcqm-gptrans-l20-200ep-ims-20261127"
+  },
+  "action_rule": {
+    "action": "RUN_GPTRANS_L20_200EP_IMS_SEGMENTS",
+    "field": "local_rehearsal_passed",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "borderline_action": "NO_TRAIN",
+  "early_stop_rule": null,
+  "promotion_rule": null,
+  "cost_model": {
+    "kind": "measured_only",
+    "assumptions": []
+  },
+  "approval": {
+    "approved_by": null,
+    "approved_at": null,
+    "authority_ref": null
+  },
+  "created_from_source_digest": "d4df945331d2c94fcf790b1ecc0c44e92058ea039d9e3c25eba936b8add0fdfc"
+}

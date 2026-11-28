@@ -1,16 +1,16 @@
 # gptrans (GPT-T, GPTrans, GPT-T pair transformer)
 
 ## Quick answer
-Last closed (of 106, 25 are CLOSED reference arms):
+Last closed (of 107, 25 are CLOSED reference arms):
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
 Open (ACTIVE) 10: T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm, T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3, T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm, +7 more
 Reopen: Recover the original local-001 test-runner receipt/logs from pre-existing artifacts; no rerun is aut / New user authority for another distance-head arm or for coordinates beyond row 499,999. / Explicit user authority for P2 or P6, for a 100K companion pair, or for a tail, official-valid or te
 src (src/molgap/): gptrans.py, gptrans_adapter.py, gptrans_bond_local.py, gptrans_bond_pair_norm.py, gptrans_dft_distance_aux.py, gptrans_dft_input_p1.py, gptrans_execution_backend.py, gptrans_execution_hotpath.py, gptrans_execution_tuning.py, gptrans_memory.py, +5 more
-Experiments: pcqm_gptrans_100k_transfer_control, pcqm_gptrans_500k_frozen_readout, pcqm_gptrans_bondlocal_pairnorm_100k, pcqm_gptrans_bondlocal_pairnorm_lr_500k, pcqm_gptrans_centered_logits_100k, pcqm_gptrans_centered_logits_100k_kaggle1_pair, pcqm_gptrans_chemical_aux, pcqm_gptrans_conditional_flow_history, pcqm_gptrans_dft_distance_aux_20261121, pcqm_gptrans_dft_input_p1_20261123, +41 more
+Experiments: pcqm_gptrans_100k_transfer_control, pcqm_gptrans_500k_frozen_readout, pcqm_gptrans_bondlocal_pairnorm_100k, pcqm_gptrans_bondlocal_pairnorm_lr_500k, pcqm_gptrans_centered_logits_100k, pcqm_gptrans_centered_logits_100k_kaggle1_pair, pcqm_gptrans_chemical_aux, pcqm_gptrans_conditional_flow_history, pcqm_gptrans_dft_distance_aux_20261121, pcqm_gptrans_dft_input_p1_20261123, +43 more
 
-## Closed (106)
+## Closed (107)
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
@@ -110,6 +110,7 @@ T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s44 | NEGATIVE_UNDER_CONTRACT |
 T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43 | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-pairnorm-init-noise-500k | initialization-seed-noise | null (see experiments/pcqm_gptrans_pairnorm_init_noise_500k/decision.md) | -
 T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema | CLOSED | pcqm-gptrans-norm-ema-100k-20261104 | normalization-affine-decay-and-same-trajectory-ema-timescale | null | -
 T-pcqm-gptrans-norm-ema-100k-20261104-s42-norm_no_decay_multi_ema | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-norm-ema-100k-20261104 | normalization-affine-decay-and-same-trajectory-ema-timescale | +1.77 | -
+T-pcqm-gptrans-l20-200ep-ims-20261127 | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-l20-200ep-ims-20261127 | pass-count-only-200-cosine-passes | null (see experiments/pcqm_gptrans_l20_200ep_ims_20261127/decision.md) | below_gate
 T-pcqm-gptrans-hl-gauss-100k-20261118-s42-pair_update_norm | CLOSED | pcqm-gptrans-hl-gauss-100k-20261118 | hl-gauss-512-bin-distributional-readout-cdf-median-decode | null | -
 T-pcqm-gptrans-hl-gauss-100k-20261118-s42-hl_gauss_512 | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-hl-gauss-100k-20261118 | hl-gauss-512-bin-distributional-readout-cdf-median-decode | +10.71 | below_gate
 T-pcqm-gptrans-dft-input-p1-20261123 | POSITIVE_BELOW_GATE | pcqm-gptrans-dft-input-p1-20261123 | train-time-dft-distance-rbf-input-to-initial-pair-state-with-modality-dropout-noise-and-denoising-pure-2d-inference | -1.23 | below_gate
@@ -147,6 +148,7 @@ gptrans-clean-chemical-descriptor-aux | gptrans-chemical-descriptor-aux-100k-s42
 Recover the original local-001 test-runner receipt/logs from pre-existing artifacts; no rerun is authorized to manufacture a receipt.
 New user authority for another distance-head arm or for coordinates beyond row 499,999.
 Explicit user authority for P2 or P6, for a 100K companion pair, or for a tail, official-valid or test read.
+A new question with its own frozen decision; any official valid or test read needs explicit user authority.
 a separate training prospective and explicit launch authorization
 explicit_prospective_input_policy_and_complete_CPU_cache_acceptance
 Separately frozen native training/platform performance contract
@@ -212,6 +214,7 @@ src/molgap/pcqm_k1_gptrans_fusion.py
 - experiments/pcqm_gptrans_flow_ablation_100k: scripts -
 - experiments/pcqm_gptrans_frozen_transfer_probe: scripts -
 - experiments/pcqm_gptrans_full_convergence: scripts package_repair.py, run.py
+- experiments/pcqm_gptrans_full_levers_20261115: scripts -
 - experiments/pcqm_gptrans_full_wd_c4_20261123: scripts bootstrap_c4.py, score_c4_once.py
 - experiments/pcqm_gptrans_geometry_channels_100k_kaggle1: scripts -
   - trace experiments/pcqm_gptrans_geometry_channels_100k_kaggle1/prospective_attempt_002/distance_angle/rml_finalized/trace.json
@@ -220,6 +223,7 @@ src/molgap/pcqm_k1_gptrans_fusion.py
   - trace experiments/pcqm_gptrans_hl_gauss_100k_20261118/runs/pcqm-gptrans-hl-gauss-100k-20261118-s42/prospective/hl_gauss_512/rml_finalized/trace.json
   - trace experiments/pcqm_gptrans_hl_gauss_100k_20261118/runs/pcqm-gptrans-hl-gauss-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trace.json
 - experiments/pcqm_gptrans_input_init_100k: scripts -
+- experiments/pcqm_gptrans_l20_200ep_ims_20261127: scripts -
 - experiments/pcqm_gptrans_local_inductive_bias_100k_kaggle1: scripts -
   - trace experiments/pcqm_gptrans_local_inductive_bias_100k_kaggle1/prospective_attempt_002/rwse16/rml_finalized/trace.json
   - trace experiments/pcqm_gptrans_local_inductive_bias_100k_kaggle1/prospective_attempt_002/rwse16_local_edge/rml_finalized/trace.json

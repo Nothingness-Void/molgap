@@ -1,0 +1,183 @@
+{
+  "acceptance_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/rml_closure/A002/acceptance.json",
+  "action_id": "A002",
+  "artifact_hashes": {
+    "experiments/pcqm_gptrans_l20_200ep_ims_20261127/decision.md": "4ac9e5171c2acbead2a917baeec8e28ac4b02bc7141afec2ec23f62b5d638969",
+    "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/arm_record.json": "8e5f8529563a084dc54076d7259f644afe04c978bc1227c868f5831d33b45f13",
+    "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/l20_200ep_s42.attempt1_load_error.log": "84ddafe5f89f841abc2fc81062a34dbdee5da49d4177237a9acd184d3587745e",
+    "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/l20_200ep_s42.json": "2ad444acf66bc0a8a80427fc6b4185c02a95c36200fea0874e13879e30e8ff5e",
+    "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/l20_200ep_s42.log": "72d707aa642a5ba8f2d2014b884b97e6867c3e119e953a5161faf5662921ac99",
+    "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/run_provenance.json": "ecd2d98115ac56849162e84e5dffca38ab587b5ff1d39a1b4d8ff579ded9e028",
+    "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/sessions.jsonl": "7d1ce484de228c0ab96bebc07219b890138bb430c698fe48d5936a3b420d7b29",
+    "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/training_complete.json": "dc31d2f2630e3a0800b1c0cc3d21a764239a5de67c84e4afd96447dad03c944f",
+    "experiments/pcqm_gptrans_l20_200ep_ims_20261127/rml_closure/A002/acceptance.json": "530e281556a07f3faff0bd5962320879b4a0f225754dd27e2db2aa5ce1d0cc35"
+  },
+  "costs": [
+    {
+      "action_id": "A002",
+      "attempt_id": "gptrans-b1024-l20-200ep-s42-20261127-v1",
+      "category": "training",
+      "cost_event_id": "cost-gptrans-b1024-l20-200ep-s42-20261127-0",
+      "evidence_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/rml_closure/A002/acceptance.json",
+      "hardware": "NVIDIA A100 TF32",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 45.1129
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 45.1129
+        }
+      },
+      "platform": "ims",
+      "run_id": "gptrans-b1024-l20-200ep-s42-20261127",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-gptrans-l20-200ep-ims-20261127"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "gptrans l20",
+        "200 passes",
+        "longer training",
+        "tail holdout",
+        "one init",
+        "cosine schedule",
+        "no detectable change",
+        "3.25m rows"
+      ],
+      "source": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/l20_200ep_s42.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A new question with its own frozen decision; any official valid or test read needs explicit user authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/arm_record.json",
+        "name": "arm_record.json",
+        "sha256": "8e5f8529563a084dc54076d7259f644afe04c978bc1227c868f5831d33b45f13"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/l20_200ep_s42.attempt1_load_error.log",
+        "name": "l20_200ep_s42.attempt1_load_error.log",
+        "sha256": "84ddafe5f89f841abc2fc81062a34dbdee5da49d4177237a9acd184d3587745e"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/l20_200ep_s42.json",
+        "name": "l20_200ep_s42.json",
+        "sha256": "2ad444acf66bc0a8a80427fc6b4185c02a95c36200fea0874e13879e30e8ff5e"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/l20_200ep_s42.log",
+        "name": "l20_200ep_s42.log",
+        "sha256": "72d707aa642a5ba8f2d2014b884b97e6867c3e119e953a5161faf5662921ac99"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/run_provenance.json",
+        "name": "run_provenance.json",
+        "sha256": "ecd2d98115ac56849162e84e5dffca38ab587b5ff1d39a1b4d8ff579ded9e028"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/sessions.jsonl",
+        "name": "sessions.jsonl",
+        "sha256": "7d1ce484de228c0ab96bebc07219b890138bb430c698fe48d5936a3b420d7b29"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/results/training_complete.json",
+        "name": "training_complete.json",
+        "sha256": "dc31d2f2630e3a0800b1c0cc3d21a764239a5de67c84e4afd96447dad03c944f"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/decision.md",
+        "name": "decision.md",
+        "sha256": "4ac9e5171c2acbead2a917baeec8e28ac4b02bc7141afec2ec23f62b5d638969"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/rml_closure/A002/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "530e281556a07f3faff0bd5962320879b4a0f225754dd27e2db2aa5ce1d0cc35"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_gptrans_l20_200ep_ims_20261127/decision.md",
+        "experiments/pcqm_gptrans_l20_200ep_ims_20261127/rml_closure/A002/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-gptrans-l20-200ep-ims-20261127-closure",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-gptrans-l20-200ep-ims-20261127-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-11-29",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_adoption",
+      "comparison_status": "tail_holdout_v1_single_run_vs_recorded_control_descriptive",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "NO_DETECTABLE_CHANGE_BELOW_1P5_BAR",
+      "transfer_status": "not_assessed_one_init_pass_count_and_late_lr_confounded"
+    },
+    "role_use": {
+      "official_validation": "untouched",
+      "tail_holdout_v1": "metric_computed",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "GPT-T 20 layers, B1024, seed 42, one init, 200 passes at 3.25M rows vs lever C at 60 passes; final EMA scored once on tail_holdout_v1; official valid and test not read.",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-29T12:00:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A002",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/rml_closure/A002/acceptance.json",
+      "role_event_id": "role-gptrans-b1024-l20-200ep-s42-20261127-tail_holdout_v1-metric_computed",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "gptrans-b1024-l20-200ep-s42-20261127",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-gptrans-l20-200ep-ims-20261127"
+    }
+  ],
+  "run_id": "gptrans-b1024-l20-200ep-s42-20261127",
+  "trajectory_id": "T-pcqm-gptrans-l20-200ep-ims-20261127"
+}

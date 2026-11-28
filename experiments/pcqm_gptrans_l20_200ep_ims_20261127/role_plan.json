@@ -1,0 +1,13 @@
+{
+  "development": "Dev rows 0..49999 are inside the training range. Report only: the job logs dev and probe curves in train_log.jsonl; selection is final-ema, so it never picks a checkpoint.",
+  "official_validation": "forbidden",
+  "test_dev": "forbidden",
+  "test_challenge": "forbidden",
+  "held_out": "tail_holdout_v1 untouched by training; scored offline once from the retrieved final EMA weights with platforms/local/pcqm_tail_holdout_eval.py",
+  "roles": [
+    {
+      "role": "train",
+      "rows": "0..3249999"
+    }
+  ]
+}

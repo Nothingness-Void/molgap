@@ -1,0 +1,13 @@
+{
+  "arm": "c-l20-p200-s42",
+  "layers": 20,
+  "passes": 200,
+  "batch": 1024,
+  "lr_mult": 2.8284271247461903,
+  "ema_decay": 0.992027944069944,
+  "init_file": "gptrans_init_l20_s42.pt",
+  "init_file_sha256": "8ee2d6aa69168b451285aed872217b6bd7149ed81f7c6ed7c98beca035611b5e",
+  "init_state_sha256": "15aa22a9a36606ef17ef74fb35d88347ed6bf3822fae297b0e260745bca085e9",
+  "total_steps": 634600,
+  "runner_sha256": "120d5571593c56647afe8f7c6f6060afeb7781ff8aea101fb9454fdac0ee5b37"
+}

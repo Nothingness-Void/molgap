@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
-  "estimated_event_count": 232,
-  "event_count": 744,
+  "estimated_event_count": 233,
+  "event_count": 747,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,8 +11,8 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 693,
-  "not_applicable_event_count": 138,
+  "measurement_missing_event_count": 696,
+  "not_applicable_event_count": 139,
   "retry_event_ids": [],
   "totals_by_category": {
     "acceptance": {
@@ -3726,6 +3726,54 @@
         "not_applicable_records": 0,
         "unknown_records": 1
       },
+      "NVIDIA A100 TF32:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "NVIDIA A100 TF32:device_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 46.0
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 45.1129
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "NVIDIA A100 TF32:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "NVIDIA A100 TF32:wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 46.0
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 45.1129
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
       "NVIDIA A100:cpu_hours": {
         "estimated": {
           "known_records": 0,
@@ -5646,6 +5694,54 @@
         "not_applicable_records": 0,
         "unknown_records": 1
       },
+      "local RTX 5060 8 GB TF32/AMP:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "local RTX 5060 8 GB TF32/AMP:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "local RTX 5060 8 GB TF32/AMP:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 1,
+        "unknown_records": 0
+      },
+      "local RTX 5060 8 GB TF32/AMP:wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
       "local RTX 5060 FP32:cpu_hours": {
         "estimated": {
           "known_records": 0,
@@ -7095,6 +7191,56 @@
         },
         "not_applicable_records": 0,
         "unknown_records": 1
+      }
+    },
+    "NVIDIA A100 TF32": {
+      "cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "device_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 46.0
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 45.1129
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 46.0
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 45.1129
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
       }
     },
     "NVIDIA A100-SXM4-40GB": {
@@ -9797,6 +9943,56 @@
         "unknown_records": 0
       }
     },
+    "local RTX 5060 8 GB TF32/AMP": {
+      "cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 1,
+        "unknown_records": 0
+      },
+      "wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      }
+    },
     "local RTX 5060 FP32": {
       "cpu_hours": {
         "estimated": {
@@ -12349,6 +12545,104 @@
         },
         "not_applicable_records": 0,
         "unknown_records": 0
+      }
+    },
+    "T-pcqm-gptrans-l20-200ep-ims-20261127": {
+      "NVIDIA A100 TF32:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "NVIDIA A100 TF32:device_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 46.0
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 45.1129
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "NVIDIA A100 TF32:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "NVIDIA A100 TF32:wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 46.0
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 45.1129
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "local RTX 5060 8 GB TF32/AMP:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "local RTX 5060 8 GB TF32/AMP:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "local RTX 5060 8 GB TF32/AMP:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 1,
+        "unknown_records": 0
+      },
+      "local RTX 5060 8 GB TF32/AMP:wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
       }
     },
     "T-pcqm-gptrans-norm-ema-100k-20261104-s42-norm_no_decay_multi_ema": {

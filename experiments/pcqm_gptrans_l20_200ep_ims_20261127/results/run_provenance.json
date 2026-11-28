@@ -1,0 +1,39 @@
+{
+  "arm": "gptrans_pairnorm",
+  "dataset_manifest_sha256": "7d358a679d299bd5de6c5822e42dcef34b0e0b9fa9598c684709509c0b94021d",
+  "train_rows": 3250000,
+  "train_row_range": [
+    0,
+    3250000
+  ],
+  "training_membership_source_idx": [
+    0,
+    3250000
+  ],
+  "tail_holdout_v1": {
+    "rows": [
+      3250000,
+      3378606
+    ],
+    "read_by_training": false,
+    "selection_used": false
+  },
+  "official_valid_read": false,
+  "test_read": false,
+  "recipe": {
+    "batch_size": 1024,
+    "learning_rate": 0.0028284271247461905,
+    "selection": "final-ema",
+    "ema_decay": 0.992027944069944,
+    "target_mean_eV": 5.69484785548952,
+    "target_std_eV": 1.1609073178422544
+  },
+  "probe": {
+    "rows": 20480,
+    "seed": 12345,
+    "in_train": true
+  },
+  "snapshot_every_passes": 3,
+  "total_steps": 634600,
+  "steps_per_epoch": 3173
+}

@@ -1,0 +1,57 @@
+{
+  "format": "molgap-tail-holdout-eval-v1",
+  "role": "tail_holdout_v1",
+  "rows": [
+    3250000,
+    3378606
+  ],
+  "tail_source_idx_sha256": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+  "dev_range": [
+    0,
+    50000
+  ],
+  "dev_source_idx_sha256": "99835b4a6a1d86dd61428c4c86125f548be78b200c78ef8462688b5b8947927e",
+  "protected_roles_read": {
+    "official_validation": false,
+    "test_dev": false,
+    "test_challenge": false
+  },
+  "results": {
+    "l20_200ep_s42": {
+      "train_rows": 3250000,
+      "checkpoint_sha256": "ce135245d1784590df25130535d309e58920371f4605efded2c477eec9f75d54",
+      "tail_holdout_v1": {
+        "mae_ev": 0.08681541681289673,
+        "rows": 128606
+      },
+      "development": {
+        "mae_ev": 0.04895855486392975,
+        "rows": 50000
+      }
+    }
+  },
+  "script_sha256": "756227a32bac9964ca63e0f033f45d7d7c5a40f2738764effe8b9cb1cf15feba",
+  "environment": {
+    "torch": "2.7.1+cu128",
+    "torch_geometric": "2.6.1",
+    "rdkit": "2025.03.5",
+    "numpy": "1.26.4",
+    "python": "3.10.6",
+    "platform": "Windows-10-10.0.26320-SP0",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5060"
+  },
+  "recipe_source": {
+    "D:/molgap-artifacts/ims_retrieved_20261129/l20_200ep/gptrans_pairnorm/run_config.json": {
+      "path": "D:\\molgap-artifacts\\ims_retrieved_20261129\\l20_200ep\\gptrans_pairnorm\\run_config.json",
+      "sha256": "6d6868f836f59828c2a82004ff909ea644276339efb0120c62cfa47590d57635"
+    },
+    "D:/molgap-artifacts/retrieved/pcqm-gptrans-levers-c-l20-s42-20261115/gptrans_init_l20_s42.pt": {
+      "path": "D:\\molgap-artifacts\\retrieved\\pcqm-gptrans-levers-c-l20-s42-20261115\\gptrans_init_l20_s42.pt",
+      "sha256": "8ee2d6aa69168b451285aed872217b6bd7149ed81f7c6ed7c98beca035611b5e"
+    },
+    "b1024_runner_sha256": "549ff3c50adbf8bdffa027626cc9ca4b559739b8da0ee1d574338b2da4d28a62"
+  },
+  "weights_key": "model",
+  "per_row_predictions_saved": true
+}
