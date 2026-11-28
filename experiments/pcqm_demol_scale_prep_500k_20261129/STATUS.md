@@ -1,3 +1,3 @@
 # DeMol 500K status
 
-Package A is prepared for Kaggle2. Package B is a prospective Kaggle1 configuration. The batch choice is provisional pending the benchmark, source review, and execution authorization.
+Package A's Kaggle2 benchmark was queued when checked. On 2026-11-29 the user authorized Package B on Kaggle1 at batch size 256 per T4, capped at two nine-hour T4x2 sessions.

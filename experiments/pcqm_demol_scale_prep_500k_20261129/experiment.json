@@ -34,23 +34,23 @@
   "attempt_id": "v1",
   "authority": {
     "account": "nothingnessvoid",
-    "allocated_t4_hours_ceiling": 54,
+    "allocated_t4_hours_ceiling": 36,
     "allocation_wall_limit_seconds": 32400,
     "arms": [
       "legacy_b256_fp16",
       "fixed_b256_fp16"
     ],
-    "authority": "The user authorized local preparation and validation. Kaggle execution awaits explicit authorization.",
+    "authority": "On 2026-11-29 the user authorized overnight execution of Package B on Kaggle1 (nothingnessvoid) only, with no local GPU use and no protected roles.",
     "cleanup_reserve_seconds": 180,
     "development_role_label_use": true,
     "format": "molgap-execution-authority-v1",
     "protected_roles_authorized": [],
     "same_run_reference_arm_id": "legacy_b256_fp16",
-    "scope": "Proposed three T4x2 sessions of at most nine hours each; ordinary fixed train and internal development only.",
+    "scope": "Up to two nine-hour T4x2 sessions on Kaggle1, totaling 36 T4-hours and 18 wall hours, using only the fixed training and internal development roles.",
     "seeds": [
       42
     ],
-    "user_authorized": false,
+    "user_authorized": true,
     "user_notebook_wall_ceiling_seconds": 32400
   },
   "decision_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
@@ -63,8 +63,8 @@
   ],
   "profile": {
     "cheapest_falsifier": "Package A on one T4, followed by one seed-42 500K pair when authorized.",
-    "estimated_device_hours": 54,
-    "estimated_wall_hours": 27,
+    "estimated_device_hours": 36,
+    "estimated_wall_hours": 18,
     "hardware": "Tesla T4x2 FP16 AMP",
     "owner": "desktop",
     "platform": "kaggle",
