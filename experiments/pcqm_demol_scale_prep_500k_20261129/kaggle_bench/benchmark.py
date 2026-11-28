@@ -611,9 +611,45 @@ def data_manifest(root):
     return matches[0]
 
 
+class WedgeData(Data):
+    def __inc__(self, key, value, *args, **kwargs):
+        if key == "wedge_edge_ids":
+            return int(self.edge_index.shape[1])
+        return super().__inc__(key, value, *args, **kwargs)
+
+    def __cat_dim__(self, key, value, *args, **kwargs):
+        if key == "wedge_edge_ids":
+            return 0
+        return super().__cat_dim__(key, value, *args, **kwargs)
+
+
+def _molgap_unpickle_module():
+    import pickle
+    import types
+
+    class _CompatUnpickler(pickle.Unpickler):
+        def find_class(self, module, name):
+            if module.startswith("molgap") and name.endswith("Data"):
+                return WedgeData
+            return super().find_class(module, name)
+
+    pkg = sys.modules.setdefault("molgap", types.ModuleType("molgap"))
+    wedge_mod = sys.modules.setdefault("molgap.pcqm_wedge", types.ModuleType("molgap.pcqm_wedge"))
+    wedge_mod.WedgeData = WedgeData
+    pkg.pcqm_wedge = wedge_mod
+
+    shim = types.ModuleType("_molgap_compat_pickle")
+    for attr in dir(pickle):
+        if not attr.startswith("__"):
+            setattr(shim, attr, getattr(pickle, attr))
+    shim.Unpickler = _CompatUnpickler
+    return shim
+
+
 def sample_train(manifest):
     inventory = json.loads(manifest.read_bytes())["geometry_shards"]
     shards = [shard for shard in inventory if shard["role"] == "train"]
+    pickle_shim = _molgap_unpickle_module()
     generator = torch.Generator().manual_seed(42)
     sample, large = [], []
     for shard in shards[::3]:
@@ -626,7 +662,7 @@ def sample_train(manifest):
                 digest.update(chunk)
         if digest.hexdigest() != shard["sha256"]:
             raise ValueError(f"Shard SHA mismatch: {path}")
-        data, slices = torch.load(path, map_location="cpu", weights_only=False, mmap=True)
+        data, slices = torch.load(path, map_location="cpu", weights_only=False, mmap=True, pickle_module=pickle_shim)
         start, rows = shard["source_idx_min"], shard["rows"]
         if not torch.equal(data.source_idx.reshape(-1), torch.arange(start, start + rows)):
             raise ValueError(f"Unexpected source row IDs: {path}")
