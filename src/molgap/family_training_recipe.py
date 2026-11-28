@@ -13,6 +13,7 @@ from .family_training_data import DatasetSelection
 from .screen_policy import canonical_fingerprint
 from .k1_execution_backend import K1ExecutionConfig
 from .family_training_state import CalibrationPolicy
+from .foreach_ema import BATCH_SCALED_EMA_DECAYS, EMA_DECAYS
 
 
 RECIPE_FORMAT = "molgap-family-training-recipe-v1"
@@ -44,8 +45,8 @@ def aux_ema_names(decay):
             f"selected_model_ema{label}.pt", f"development_predictions_ema{label}.pt", f"ema_{slug}_dev_metric")
 
 
-AUX_EMA_ROLES = {d: aux_ema_names(d)[2:4] for d in (.999, .9999)}
-AUX_EMA_FILES = tuple(f for d in (.999, .9999) for f in aux_ema_names(d)[4:6])
+AUX_EMA_ROLES = {d: aux_ema_names(d)[2:4] for d in EMA_DECAYS}
+AUX_EMA_FILES = tuple(f for d in EMA_DECAYS for f in aux_ema_names(d)[4:6])
 
 
 MODES = {family: tuple(dict.fromkeys(("reference", *(entry.mode for entry in adapter.addons))))
@@ -147,6 +148,7 @@ class FamilyRecipe:
     no_decay_modules: tuple[str, ...] = ()
     auxiliary_ema_decays: tuple[float, ...] = ()
     optimizer: str = "adamw"
+    precision: str = "fp32"
     _frozen_read: InitVar[bool] = False
 
     def __post_init__(self, _frozen_read):
@@ -192,8 +194,11 @@ class FamilyRecipe:
         for key in ("train_rows", "optimizer_steps", "checkpoint_every", "finite_check_every", "batch_size"):
             _integer(getattr(self, key), key)
         _integer(self.development_rows, "development_rows", 0)
-        if self.batch_size != 128:
-            raise ValueError("Live family training retains physical batch 128")
+        demol_droppath = self.mode in {"demol_cin_droppath", "demol_cin_droppath_fixed"}
+        if self.batch_size not in ((128, 256, 512) if demol_droppath else (128,)):
+            raise ValueError("Unsupported physical batch for the selected mode")
+        if self.precision not in (("fp32", "fp16", "bf16") if demol_droppath else ("fp32",)):
+            raise ValueError("Unsupported precision for the selected mode")
         for key in ("learning_rate", "weight_decay", "gradient_clip"):
             _number(getattr(self, key), key)
         _number(self.target_mean_eV, "target_mean_eV")
@@ -209,7 +214,8 @@ class FamilyRecipe:
             raise ValueError("Dataset role selection differs from the weight-selection policy")
         if self.dataset.development != (self.development_rows > 0):
             raise ValueError("Development row declaration differs from selected roles")
-        if self.ema_decay is not None and (type(self.ema_decay) not in (float, int) or self.ema_decay not in (.999, .9999)):
+        ema_decays = (*EMA_DECAYS, *BATCH_SCALED_EMA_DECAYS) if demol_droppath else EMA_DECAYS
+        if self.ema_decay is not None and (type(self.ema_decay) not in (float, int) or self.ema_decay not in ema_decays):
             raise ValueError("Unsupported EMA decay")
         if self.selection.endswith("ema") and self.ema_decay is None:
             raise ValueError("EMA weight selection requires EMA state")
@@ -221,7 +227,7 @@ class FamilyRecipe:
                 or any(name not in NORM_MODULE_TYPES for name in self.no_decay_modules)):
             raise ValueError("Zero-decay ownership must name distinct reviewed normalization module kinds")
         if (type(self.auxiliary_ema_decays) is not tuple or len(set(self.auxiliary_ema_decays)) != len(self.auxiliary_ema_decays)
-                or any(type(v) not in (float, int) or v not in (.999, .9999) or v == self.ema_decay for v in self.auxiliary_ema_decays)
+                or any(type(v) not in (float, int) or v not in EMA_DECAYS or v == self.ema_decay for v in self.auxiliary_ema_decays)
                 or (self.auxiliary_ema_decays and (self.ema_decay is None or self.selection.endswith("clean-ema")
                     or (self.dataset.development and self.selection != "best-development-ema")))):
             raise ValueError("Auxiliary EMAs require distinct supported decays, a primary EMA and best-development-ema selection")
@@ -260,7 +266,9 @@ class FamilyRecipe:
     @property
     def execution_policy(self):
         policy = {"name": "shared-family-accelerated", "family": self.family,
-            "cpu_layout": True, "precision": "fp32", "tf32": False,
+            "cpu_layout": self.mode != "demol_cin_droppath_fixed" and self.precision == "fp32"
+                          and self.batch_size == 128,
+            "precision": self.precision, "tf32": False,
             "optimizer": "native-adamw" if self.family == "neural_atom_k1" else "foreach-adamw",
             "adamw_betas": list(ADAMW_BETAS), "adamw_epsilon": ADAMW_EPSILON,
             "ema": "bound-foreach" if self.ema_decay is not None else None,
@@ -284,6 +292,7 @@ class FamilyRecipe:
     def to_dict(self):
         values = asdict(self)
         if self.optimizer == "adamw": values.pop("optimizer")
+        if self.precision == "fp32": values.pop("precision")
         for name in ("input_sidecar", "k1_execution"):
             if getattr(self, name) is None: values.pop(name)
         if self.clean_bn is None: values.pop("clean_bn")
@@ -302,7 +311,7 @@ class FamilyRecipe:
     def from_dict(cls, record, *, _frozen_read=False):
         expected = {field.name for field in fields(cls)} | {"format", "execution_policy"}
         for name in ("input_sidecar", "k1_execution", "addons", "clean_bn", "resume_chunks",
-                     "development_reports", "no_decay_modules", "auxiliary_ema_decays", "optimizer"):
+                     "development_reports", "no_decay_modules", "auxiliary_ema_decays", "optimizer", "precision"):
             if type(record) is dict and name not in record: expected.remove(name)
         if type(record) is not dict or set(record) != expected or record["format"] != RECIPE_FORMAT:
             raise ValueError("Missing or unknown shared training recipe fields")

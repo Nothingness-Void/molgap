@@ -137,11 +137,21 @@ def validate_session_resume(recipe, state):
         keys.add("auxiliary_selections")
     if recipe.clean_bn is not None:
         keys.add("weight_state")
+    if recipe.precision == "fp16":
+        keys.add("grad_scaler")
     if type(cursor) is dict and "norm_diagnostics" in cursor:
         keys.add("norm_diagnostics")
     if (type(cursor) is not dict or set(cursor) != keys or cursor["recipe_identity"] != recipe.identity
             or type(step) is not int or not 1 <= step <= plan.optimizer_steps):
         raise ValueError("Resume identity or step differs from the frozen recipe")
+    if recipe.precision == "fp16":
+        scaler = cursor["grad_scaler"]
+        if (type(scaler) is not dict or set(scaler) != {
+                "scale", "growth_factor", "backoff_factor", "growth_interval", "_growth_tracker"}
+                or not math.isfinite(scaler["scale"]) or scaler["scale"] < 1
+                or (scaler["growth_factor"], scaler["backoff_factor"], scaler["growth_interval"]) != (2., .5, 2000)
+                or type(scaler["_growth_tracker"]) is not int or not 0 <= scaler["_growth_tracker"] < 2000):
+            raise ValueError("Resume FP16 loss scale differs from the training policy")
     if "norm_diagnostics" in cursor:
         diagnostic = cursor["norm_diagnostics"]
         if (type(diagnostic) is not dict
@@ -305,6 +315,8 @@ class FamilyTrainingSession:
                 "selected_step": self.auxiliary_selected_step[k]} for k in self.auxiliary_best}
         if self.recipe.clean_bn is not None:
             cursor["weight_state"] = self.kernel.training_state.calibration_state_dict()
+        if self.recipe.precision == "fp16":
+            cursor["grad_scaler"] = self.kernel.scaler.state_dict()
         return cursor
 
     def _checkpoint_state(self):
@@ -373,6 +385,8 @@ class FamilyTrainingSession:
                 self.kernel.model.load_state_dict(value["model"], strict=True)
             self.kernel.optimizer.load_state_dict(value["optimizer"])
             self.schedule.load_state_dict(value["scheduler"])
+            if self.recipe.precision == "fp16":
+                self.kernel.scaler.load_state_dict(value["cursor"]["grad_scaler"])
             if self.kernel.ema is not None:
                 self.kernel.ema.load_state_dict(value["ema"])
             for k, aux in self.kernel.auxiliary_emas.items():

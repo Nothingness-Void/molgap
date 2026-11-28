@@ -93,7 +93,7 @@ def _requirements(recipe, source_idx_sha256, target_sha256):
     return {"optimizer_steps": recipe.optimizer_steps,
         "sample_presentations": passes * per_pass + min(offset * recipe.batch_size, per_pass),
         "completed_passes": passes, "next_batch": offset, "development_rows": recipe.development_rows,
-        "source_idx_sha256": source_idx_sha256, "target_sha256": target_sha256, "precision": "fp32"}
+        "source_idx_sha256": source_idx_sha256, "target_sha256": target_sha256, "precision": recipe.precision}
 
 
 def build_screen_recipe(mode, *, configuration, family, source_idx_sha256=None,
@@ -372,7 +372,7 @@ def _bootstrap(*, spec, package_dir, expected_package_identity, arm_id, mode, re
     tuning = ExecutionTuning(independent_models=len(spec.to_dict()["arms"]),
         total_cpu_budget=spec.to_dict()["platform"]["cpu_cores"])
     torch.set_num_threads(tuning.cpu_threads)
-    runtime = build_runtime_manifest(configure_fp32_determinism(recipe.seed))
+    runtime = build_runtime_manifest({**configure_fp32_determinism(recipe.seed), "precision": recipe.precision})
     source_root = _loaded_source(package_dir)
     provenance = {"context": context.to_dict(), "recipe_identity": recipe.identity,
         "dataset_manifest_sha256": recipe.dataset.manifest_sha256, "initialization": initial,
@@ -1107,6 +1107,6 @@ def run_screen_arm(*, output, preflight_dir=None, target_identity=None, pause_af
         {"metric": "device_seconds", "unit": "seconds", "value": None, "status": "missing",
         "semantics": "allocated_device", "hardware": hardware, "reason": "requires platform allocation accounting"}]
     return outputs.complete(progress, runtime={"platform": context.platform, "account": context.account,
-        "precision": "fp32", "source_commit": context.source_commit,
+        "precision": recipe.precision, "source_commit": context.source_commit,
         "source_archive_sha256": context.source_archive_sha256,
         "runtime_certificate_id": canonical_fingerprint(certificate)}, costs=costs, target_identity=target_identity)

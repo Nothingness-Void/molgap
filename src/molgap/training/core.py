@@ -238,6 +238,7 @@ def observed_context(context, observer, label):
 def optimizer_update(
     model, optimizer, loss_builder: Callable, *, clip_norm: float,
     check_finite: bool, ema=None, label: str = "Training", clip_parameters=None, observer=None,
+    scaler=None,
 ):
     """Shared zero-grad/backward/clip/update order; loss stays family-owned.
 
@@ -251,24 +252,40 @@ def optimizer_update(
     if (type(clip_norm) not in (int, float) or not math.isfinite(clip_norm)
             or clip_norm <= 0 or type(check_finite) is not bool):
         raise ValueError("Invalid gradient clipping or finite-check policy")
-    with update_scope(observer, "zero_grad"):
-        optimizer.zero_grad(set_to_none=True)
-    loss, metrics = loss_builder()
-    if check_finite and not bool(torch.isfinite(loss)):
-        raise RuntimeError(label + " loss became non-finite")
-    with update_scope(observer, "backward"):
-        loss.backward()
-    if observer is not None and observer.after_backward is not None:
-        observer.after_backward(model)
-    with update_scope(observer, "gradient_clip"):
-        gradient_norm = torch.nn.utils.clip_grad_norm_(
-            model.parameters() if clip_parameters is None else clip_parameters, clip_norm)
-    if observer is not None and observer.after_clip is not None:
-        observer.after_clip(model, gradient_norm)
-    if check_finite and not bool(torch.isfinite(gradient_norm)):
+    while True:
+        with update_scope(observer, "zero_grad"):
+            optimizer.zero_grad(set_to_none=True)
+        loss, metrics = loss_builder()
+        if (check_finite or scaler is not None) and not bool(torch.isfinite(loss)):
+            raise RuntimeError(label + " loss became non-finite")
+        with update_scope(observer, "backward"):
+            if scaler is None:
+                loss.backward()
+            else:
+                scaler.scale(loss).backward()
+                scaler.unscale_(optimizer)
+        if observer is not None and observer.after_backward is not None:
+            observer.after_backward(model)
+        with update_scope(observer, "gradient_clip"):
+            gradient_norm = torch.nn.utils.clip_grad_norm_(
+                model.parameters() if clip_parameters is None else clip_parameters, clip_norm)
+        if observer is not None and observer.after_clip is not None:
+            observer.after_clip(model, gradient_norm)
+        if not (check_finite or scaler is not None) or bool(torch.isfinite(gradient_norm)):
+            break
+        if scaler is not None:
+            previous_scale = scaler.get_scale()
+            scaler.update()
+            if 1 <= scaler.get_scale() < previous_scale:
+                # Redo this batch before advancing the schedule, sampler or EMA.
+                continue
         raise RuntimeError(label + " gradient became non-finite")
     with update_scope(observer, "optimizer"):
-        optimizer.step()
+        if scaler is None:
+            optimizer.step()
+        else:
+            scaler.step(optimizer)
+            scaler.update()
     if ema is not None:
         with update_scope(observer, "ema"):
             ema.update(model)
@@ -278,7 +295,7 @@ def optimizer_update(
 def normalized_gap_update(
     model, optimizer, batch, mean, std, *, forward: Callable,
     clip_norm: float, check_finite: bool, cast_target_float: bool,
-    ema=None, label: str = "Training", clip_parameters=None, observer=None,
+    ema=None, label: str = "Training", clip_parameters=None, observer=None, scaler=None,
 ):
     """Single-forward Gap L1 kernel shared by both families and all scales."""
     import torch.nn.functional as functional
@@ -292,7 +309,8 @@ def normalized_gap_update(
         return functional.l1_loss(prediction, target), None
 
     return optimizer_update(model, optimizer, loss_builder, clip_norm=clip_norm,
-        check_finite=check_finite, ema=ema, label=label, clip_parameters=clip_parameters, observer=observer)[0]
+        check_finite=check_finite, ema=ema, label=label, clip_parameters=clip_parameters,
+        observer=observer, scaler=scaler)[0]
 
 
 def evaluate_development(model, batches, *, forward, rows, source_start, mean, std):

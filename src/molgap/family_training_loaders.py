@@ -54,7 +54,8 @@ class FamilyLoaders:
             self.development = DataLoader(data.development, batch_size=recipe.batch_size,
                 shuffle=False, generator=torch.Generator().manual_seed(recipe.seed),
                 **training_loader_options(tuning.development_workers))
-            source = PreparedLoader(self.development) if recipe.family == "gptrans_t" else self.development
+            source = (PreparedLoader(self.development)
+                      if recipe.family == "gptrans_t" and not policy.standalone_model else self.development)
             self.development_cache = PreparedDevelopmentCache(source, rows=data.development_rows,
                 batch_size=recipe.batch_size, max_bytes=tuning.development_cache_bytes,
                 source_start=data.development_source_start, retain_model_inputs=True,

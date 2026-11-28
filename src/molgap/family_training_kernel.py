@@ -139,6 +139,8 @@ class FamilyKernel:
         self._qualification_execution_observer = None
         self.model, self.initialization = load_family_model(recipe, initial_state)
         self.model.to(self.device)
+        self.scaler = (torch.amp.GradScaler(self.device.type, init_scale=1024)
+                       if recipe.precision == "fp16" else None)
         self.optimizer = make_family_optimizer(recipe, parameter_groups_for_recipe(recipe, self.model))
         self._clip_parameters = tuple(self.model.parameters())
         expected = [id(p) for p in self.model.parameters() if p.requires_grad]
@@ -184,12 +186,15 @@ class FamilyKernel:
         from .gptrans_execution_backend import prepare_layout
         from .gptrans_execution_hotpath import MODEL_FIELDS
         # Borrow immutable CPU data through a fresh PyG storage wrapper.
-        prepared = copy(batch) if hasattr(batch, "execution_layout") else prepare_layout(copy(batch))
         policy = mode_policy(self.recipe.family, self.recipe.mode)
+        prepared = copy(batch)
+        if not policy.standalone_model and not hasattr(prepared, "execution_layout"):
+            prepared = prepare_layout(prepared)
         if policy.prepare_batch is not None:
             prepared = policy.prepare_batch(prepared, training=training)
         extra = tuple(f for f in policy.extra_batch_fields if hasattr(prepared, f))
-        fields = (*MODEL_FIELDS, *extra, *(("y",) if training else ()))
+        inputs = ("x", "batch") if policy.standalone_model else MODEL_FIELDS
+        fields = (*inputs, *extra, *(("y",) if training else ()))
         return prepared.to(self.device, *fields, non_blocking=True)
 
     def step(self, cpu_batch, *, check_finite, observer=None):
@@ -227,8 +232,16 @@ class FamilyKernel:
                         clip_norm=self.recipe.gradient_clip, check_finite=check_finite,
                         clip_parameters=self._clip_parameters, observer=observer)
                 else:
+                    forward = prepared_forward
+                    if self.recipe.precision != "fp32":
+                        from .demol_cin import training_autocast
+
+                        def forward(model, batch):
+                            with training_autocast(self.device.type, self.recipe.precision):
+                                return prepared_forward(model, batch)
+
                     loss = normalized_gap_update(self.model, self.optimizer, batch, mean, std,
-                        forward=prepared_forward, clip_norm=self.recipe.gradient_clip,
+                        forward=forward, clip_norm=self.recipe.gradient_clip, scaler=self.scaler,
                         check_finite=check_finite, cast_target_float=True,
                         clip_parameters=self._clip_parameters, observer=observer)
                     absolute, rows = loss * int(batch.num_graphs), int(batch.num_graphs)
@@ -261,7 +274,9 @@ class FamilyKernel:
                 batch = k1_batch_to_device(borrowed, self.device, training=False)
                 return k1_forward(model, batch)
         from .gptrans_execution_backend import prepared_forward
-        return prepared_forward(model, self._gptrans_batch(cpu_batch, training=False))
+        from torch.amp import autocast
+        with autocast(self.device.type, enabled=False):
+            return prepared_forward(model, self._gptrans_batch(cpu_batch, training=False))
 
     def close(self):
         self.weight_view.clear()

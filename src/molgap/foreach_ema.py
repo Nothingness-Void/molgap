@@ -1,10 +1,13 @@
 """Tensor-list EMA primitive, independent of any profiling/training entrypoint."""
 
+EMA_DECAYS = (.999, .9999)
+BATCH_SCALED_EMA_DECAYS = (.999 ** 2, .999 ** 4)
+
 
 class ExponentialMovingAverage:
     """Retained EMA state ABI without a dependency on a trainer or its constants."""
     def __init__(self, model, decay=0.9999):
-        if decay not in (0.9999, 0.999):
+        if decay not in (*EMA_DECAYS, *BATCH_SCALED_EMA_DECAYS):
             raise ValueError("EMA decay must be a reviewed frozen value")
         self.decay = decay
         self.state = {name: value.detach().clone() for name, value in model.state_dict().items()}
