@@ -3,6 +3,18 @@
 This file is the single source of truth for repository naming. Names should let
 a human identify an artifact's role and scope without opening it.
 
+## Canonical Project Names (Human & Agent Glossary)
+
+| Canonical Name | Meaning / Scope | Deprecated Aliases (Do Not Use) |
+|---|---|---|
+| `GPT-T` | Primary graph transformer model family (`gptrans_t`) | 第一家族, 主力模型 |
+| `DeMol` | Ring cell-complex network model family (`demol_cin`) | 第二家族, 多阶胞腔 |
+| `3D-GPT-T` | 500K 3D-supervised GPT-T teacher weights (`P1` 3D checkpoints) | 旧三维教师, P1 教师 |
+| `全量集` | 3.25M tail-excluded training split (rows `0..3,249,999`) | 扣尾全量, 325 万集 |
+| `开发集` | 50K development split | 5 万集, 验证集 |
+| `尾部集` | Offline `tail_holdout_v1` split (rows `3,250,000..3,378,605`, [row count](AGENTS.md#hard-constraints)) | 尾部保留集, 离线集 |
+| `IMS` | Molecular Research Server A100 cluster | 分子研究服务器, 超算 |
+
 ## General rules
 
 - Use lowercase ASCII `snake_case` for directories and files.
