@@ -12,6 +12,7 @@ from molgap.demol_cin import DeMolCIN, _CellDataset
 from molgap.family_training_data import TrainingData
 from molgap.family_training_kernel import FamilyKernel
 from molgap.family_training_loaders import FamilyLoaders
+from molgap.family_training_outputs import export_checkpoint_aliases
 from molgap.family_training_runner import _state_fingerprint, read_recipe
 from molgap.family_training_session import FamilyTrainingSession
 from molgap.gptrans_execution_tuning import ExecutionTuning
@@ -21,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def run_update(recipe, data, output, *, pause=False, restore=None):
+    output.mkdir()
     configure_fp32_determinism(42)
     kernel = FamilyKernel(recipe, output, device="cpu")
     tuning = ExecutionTuning(training_workers=0, independent_models=1)
@@ -42,8 +44,12 @@ def run_update(recipe, data, output, *, pause=False, restore=None):
                     assert pred.dtype == torch.float32 and torch.equal(pred, reference)
         assert session.run(should_pause=(lambda: True) if pause else None).status == ("paused" if pause else "complete")
         observed = torch.load(output / "last_checkpoint.pt", weights_only=True)
+        export_checkpoint_aliases(output)
+        assert (output / "last.pt").read_bytes() == (output / "last_checkpoint.pt").read_bytes()
         if not pause:
-            assert (output / "selected_model.pt").is_file()
+            assert (output / "best.pt").read_bytes() == (output / "selected_model.pt").read_bytes()
+        else:
+            assert not (output / "best.pt").exists()
         assert all(p.dtype == torch.float32 for p in kernel.model.parameters())
         assert all(value.dtype == torch.float32 for value in observed["ema"].values())
     session.close()
@@ -79,9 +85,9 @@ def main():
             side_effect=lambda *_: (DeMolCIN(16, 16, 16, 16, num_layers=2, drop_path=.1), {}),
         ):
             output = Path(scratch)
-            uninterrupted = run_update(recipe, view, output)
-            paused = run_update(recipe, view, output, pause=True)
-            resumed = run_update(recipe, view, output, restore=paused)
+            uninterrupted = run_update(recipe, view, output / "uninterrupted")
+            paused = run_update(recipe, view, output / "paused", pause=True)
+            resumed = run_update(recipe, view, output / "resumed", restore=paused)
         assert _state_fingerprint(uninterrupted) == _state_fingerprint(resumed)
         assert ("grad_scaler" in resumed["cursor"]) == (precision == "fp16")
         print(f"{precision} batch {batch_size}: 2 updates, atomic checkpoint, exact pause/resume, FP32 eval")

@@ -1092,6 +1092,9 @@ def run_screen_arm(*, output, preflight_dir=None, target_identity=None, pause_af
         finally:
             _end_data_open_record()
             signal.signal(signal.SIGTERM, previous_signal)
+    if mode_policy(recipe.family, recipe.mode).standalone_model:
+        from .family_training_outputs import export_checkpoint_aliases
+        export_checkpoint_aliases(root)
     elapsed = time.perf_counter() - began
     total = _finish_cost_interval(root, context, prior_cost, elapsed)
     if progress.status != "complete":

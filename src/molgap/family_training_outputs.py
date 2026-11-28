@@ -22,6 +22,13 @@ from .training_reproducibility import atomic_torch_save
 _COMMIT_FILES = {"selected_model.pt", "development_predictions.pt", *AUX_EMA_FILES, "canonical_trace.json", "last_checkpoint.pt"}
 
 
+def export_checkpoint_aliases(root):
+    """Export compatibility names once the canonical segment checkpoint is durable."""
+    atomic_write(root / "last.pt", _artifact_path(root, "last_checkpoint.pt").read_bytes())
+    if (root / "selected_model.pt").is_file():
+        atomic_write(root / "best.pt", _artifact_path(root, "selected_model.pt").read_bytes())
+
+
 def _recover_commit(root, context, *, _published_hashes=None):
     """Recover only a hash-bound producer transaction, never truncate evidence."""
     companion = root / "canonical_trace.json.context.json"
