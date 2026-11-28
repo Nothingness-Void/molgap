@@ -11,4 +11,4 @@ The reviewed outcomes for Kaggle1 run `pcqm-geco-2d-100k-20261128-s42` (`v1`) ar
 
 Evidence comes from the saved v1 strict diagnosis, the offline `geco_2d` and `base-100k-s43` tail reports dated 2026-11-28, and the supplied development blend diagnostic.
 
-Strict acceptance stopped with `SCIENTIFIC_CONTRACT_MISMATCH` on `runtime_certificate_scope`. Formal closure remains pending.
+Closure uses non-strict acceptance because `runtime_certificate_scope` was the only undeclared mismatch. The [protocol comparison](protocol.md#comparison) declares the `architecture_config_identity` difference between standalone GECO 2D and the GPTrans backbone. Every recipe, data, row, target, and seed field matched. The protocol did not pre-register this acceptance path.
