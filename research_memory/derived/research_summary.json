@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 296,
+      "trajectories_total": 298,
       "with_complete_native_measurement": 39,
-      "with_cost_event": 285,
-      "with_incomplete_native_measurement": 246,
+      "with_cost_event": 287,
+      "with_incomplete_native_measurement": 248,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -3224,7 +3224,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 52
+          "unknown_records": 54
         },
         "device_hours": {
           "estimated": {
@@ -3236,7 +3236,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 0
+          "unknown_records": 2
         },
         "queue_hours": {
           "estimated": {
@@ -3248,7 +3248,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 52
+          "unknown_records": 54
         },
         "wall_hours": {
           "estimated": {
@@ -3260,7 +3260,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 0
+          "unknown_records": 2
         }
       },
       "Tesla T4x2 FP32, one arm per device": {
@@ -4314,7 +4314,7 @@
         }
       }
     },
-    "unknown_events": 662
+    "unknown_events": 664
   },
   "evidence": {
     "validated": 272,
@@ -4324,7 +4324,7 @@
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 127,
+      "count": 129,
       "severity": "INFO"
     },
     {
@@ -4334,7 +4334,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 246,
+      "count": 248,
       "severity": "WARN"
     },
     {
@@ -4344,12 +4344,12 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 59,
+      "count": 61,
       "severity": "WARN"
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 24,
+      "count": 26,
       "severity": "WARN"
     }
   ],
@@ -4358,11 +4358,11 @@
     "explicit_events": 1172,
     "repeatedly_selected": 51
   },
-  "source_digest": "9daef1edb54662d38dd96469e9619c32a6084336d88011dcec8e78f7d272e816",
+  "source_digest": "82cebe5f3ebc7b691437af05e2281968e6aac07948150d23d71cc8798b22b2f7",
   "trajectories": {
-    "count": 296,
+    "count": 298,
     "outcomes": {
-      "ACTIVE": 13,
+      "ACTIVE": 15,
       "CLOSED": 68,
       "INCONCLUSIVE": 26,
       "INFRASTRUCTURE_ONLY": 10,

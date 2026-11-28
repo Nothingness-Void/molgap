@@ -1,0 +1,4 @@
+{
+  "geco_2d": "experiments/pcqm_geco_2d_100k_20261128/audit_closure/roles_geco_2d.json",
+  "pair_update_norm": "experiments/pcqm_geco_2d_100k_20261128/audit_closure/roles_pair_update_norm.json"
+}

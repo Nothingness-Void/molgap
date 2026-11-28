@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 296,
+    "trajectories_total": 298,
     "with_complete_native_measurement": 39,
-    "with_cost_event": 285,
-    "with_incomplete_native_measurement": 246,
+    "with_cost_event": 287,
+    "with_incomplete_native_measurement": 248,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,9 +15,11 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 127,
+      "count": 129,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
+        "T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
+        "T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm",
         "T-pcqm-gptrans-dft-distance-aux-20261121",
         "T-pcqm-gptrans-dft-input-p1-20261123",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
@@ -176,7 +178,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 246,
+      "count": 248,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-pcqm-demol-droppath-100k-20261125-s42-droppath010",
@@ -189,6 +191,8 @@
         "T-pcqm-demol-shared-bond-rings-100k-20261126-s42-shared_bond_ring",
         "T-pcqm-gated-chebyshev-100k-20261126-s42-chebyshev4",
         "T-pcqm-gated-chebyshev-100k-20261126-s42-local_filter",
+        "T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
+        "T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm",
         "T-pcqm-gpspp-mpnn-100k-20261124-s42-gpspp_mpnn",
         "T-pcqm-gpspp-mpnn-100k-20261124-s42-pair_update_norm",
         "T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-bond_local",
@@ -447,9 +451,11 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 59,
+      "count": 61,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
+        "T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
+        "T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3",
         "T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm",
@@ -513,8 +519,10 @@
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 24,
+      "count": 26,
       "items": [
+        "T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
+        "T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3",
         "T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm",

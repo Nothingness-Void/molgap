@@ -1,0 +1,15 @@
+{
+  "arms": {
+    "geco_2d": {
+      "decision_ref": "",
+      "facts_ref": "experiments/pcqm_geco_2d_100k_20261128/audit_closure/closure_facts_geco_2d.json",
+      "outcome": ""
+    },
+    "pair_update_norm": {
+      "decision_ref": "",
+      "facts_ref": "experiments/pcqm_geco_2d_100k_20261128/audit_closure/closure_facts_pair_update_norm.json",
+      "outcome": ""
+    }
+  },
+  "role_audit": "experiments/pcqm_geco_2d_100k_20261128/audit_closure/audit_map.json"
+}
