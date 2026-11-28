@@ -4,6 +4,12 @@ Close Kaggle2 run `pcqm-unified-graph-gt-100k-20261128-s42` (`v1`) with
 `unified_graph_gt = NEGATIVE_UNDER_CONTRACT` and `pair_update_norm = CLOSED`.
 The candidate failed the material improvement gate in [the protocol](protocol.md).
 
+Strict comparison flagged only `runtime_certificate_scope` alongside the
+declared `architecture_config_identity` difference between the standalone model
+and the GPTrans backbone ([protocol arms](protocol.md#question-and-arms)).
+Every recipe, data, row, target, and seed field matched, so closure proceeded
+via the non-strict acceptance path.
+
 Both arms completed 60 passes and 46,860 optimizer steps on the fixed 100K
 training set. The selected EMA 0.999 checkpoints scored **204.955326 meV**
 for `unified_graph_gt` and **139.440192 meV** for `pair_update_norm` across
