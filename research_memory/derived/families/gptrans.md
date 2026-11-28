@@ -7,7 +7,7 @@ TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
 Open (ACTIVE) 10: T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm, T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3, T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm, +7 more
 Reopen: Recover the original local-001 test-runner receipt/logs from pre-existing artifacts; no rerun is aut / New user authority for another distance-head arm or for coordinates beyond row 499,999. / Explicit user authority for P2 or P6, for a 100K companion pair, or for a tail, official-valid or te
-src (src/molgap/): gptrans.py, gptrans_adapter.py, gptrans_bond_local.py, gptrans_bond_pair_norm.py, gptrans_dft_distance_aux.py, gptrans_dft_input_p1.py, gptrans_execution_backend.py, gptrans_execution_hotpath.py, gptrans_execution_tuning.py, gptrans_memory.py, +5 more
+src (src/molgap/): gptrans.py, gptrans_adapter.py, gptrans_bond_local.py, gptrans_bond_pair_norm.py, gptrans_execution_backend.py, gptrans_execution_hotpath.py, gptrans_execution_tuning.py, gptrans_memory.py, gptrans_screen_workflow.py, gptrans_variants.py, +3 more
 Experiments: pcqm_gptrans_100k_transfer_control, pcqm_gptrans_500k_frozen_readout, pcqm_gptrans_bondlocal_pairnorm_100k, pcqm_gptrans_bondlocal_pairnorm_lr_500k, pcqm_gptrans_centered_logits_100k, pcqm_gptrans_centered_logits_100k_kaggle1_pair, pcqm_gptrans_chemical_aux, pcqm_gptrans_conditional_flow_history, pcqm_gptrans_dft_distance_aux_20261121, pcqm_gptrans_dft_input_p1_20261123, +43 more
 
 ## Closed (107)
@@ -177,8 +177,6 @@ src/molgap/gptrans.py
 src/molgap/gptrans_adapter.py
 src/molgap/gptrans_bond_local.py
 src/molgap/gptrans_bond_pair_norm.py
-src/molgap/gptrans_dft_distance_aux.py
-src/molgap/gptrans_dft_input_p1.py
 src/molgap/gptrans_execution_backend.py
 src/molgap/gptrans_execution_hotpath.py
 src/molgap/gptrans_execution_tuning.py
