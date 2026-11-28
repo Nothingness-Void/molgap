@@ -15,11 +15,9 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 129,
+      "count": 127,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
-        "T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
-        "T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm",
         "T-pcqm-gptrans-dft-distance-aux-20261121",
         "T-pcqm-gptrans-dft-input-p1-20261123",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
@@ -451,11 +449,9 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 61,
+      "count": 59,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
-        "T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
-        "T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3",
         "T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm",
@@ -519,10 +515,8 @@
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 26,
+      "count": 24,
       "items": [
-        "T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
-        "T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3",
         "T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm",

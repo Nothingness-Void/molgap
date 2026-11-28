@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "82cebe5f3ebc7b691437af05e2281968e6aac07948150d23d71cc8798b22b2f7",
+  "source_digest": "8a54ed8b35c85526b6f2997a0cb006d8af0f857290489a4e8f84f434c6034393",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -182,13 +182,15 @@
       "completeness_status": "complete",
       "decision_ref": "experiments/pcqm_geco_2d_100k_20261128/decision.md",
       "family_id": "pcqm-geco-2d-100k-20261128",
-      "outcome": "ACTIVE",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
       "ready_package_ids": [],
       "record_mode": "prospective",
-      "record_path": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/geco_2d/trajectory.json",
-      "result_evidence_ids": [],
+      "record_path": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/geco_2d/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
+      ],
       "track": "B",
       "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
     },
@@ -196,13 +198,15 @@
       "completeness_status": "complete",
       "decision_ref": "experiments/pcqm_geco_2d_100k_20261128/decision.md",
       "family_id": "pcqm-geco-2d-100k-20261128",
-      "outcome": "ACTIVE",
+      "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
       "ready_package_ids": [],
       "record_mode": "prospective",
-      "record_path": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/pair_update_norm/trajectory.json",
-      "result_evidence_ids": [],
+      "record_path": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm"
+      ],
       "track": "B",
       "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm"
     },

@@ -209232,6 +209232,38 @@
         "missing_comparability_identity:target_transform_identity",
         "missing_frozen_reference"
       ],
+      "run_id": "pcqm-geco-2d-100k-20261128-s42:geco_2d:downstream",
+      "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "closure_synthesized_manifest_not_prelaunch_calibrated",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "missing_frozen_reference"
+      ],
+      "run_id": "pcqm-geco-2d-100k-20261128-s42:pair_update_norm:downstream",
+      "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "closure_synthesized_manifest_not_prelaunch_calibrated",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "missing_frozen_reference"
+      ],
       "run_id": "pcqm-gpspp-mpnn-100k-20261124-s42:gpspp_mpnn:downstream",
       "trajectory_id": "T-pcqm-gpspp-mpnn-100k-20261124-s42-gpspp_mpnn"
     },
@@ -209842,5 +209874,5 @@
     }
   ],
   "format": "molgap-rml-replay-pool-v1",
-  "source_digest": "49986b17afd45347b4f77851958189df2053df1833a786329c69668fecf02036"
+  "source_digest": "6c5aef80303fea677ff5ade33f5139a2c2f30db59ee565a08cfd7a714232a94c"
 }

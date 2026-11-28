@@ -1,0 +1,116 @@
+{
+  "artifacts": [
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/_execution/execution_retention.json",
+      "name": "execution_retention",
+      "sha256": "1baf79f55bb66d6ba9603e449f8b31198ad0429adb02dc6bc06ad75c6d664f75"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/_execution/allocation_ledger.json",
+      "name": "allocation_ledger",
+      "sha256": "645340c024652d011a6fde7b6b73db384770cc56f5e06a0f35938d77fa0d6f03"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/_execution/geco_2d/allocation_ledger.json",
+      "name": "arm_allocation_ledger",
+      "sha256": "645340c024652d011a6fde7b6b73db384770cc56f5e06a0f35938d77fa0d6f03"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/training_contract.json",
+      "name": "contract",
+      "sha256": "21d417a0939c684df1428bd5f91b6b7ee9a05c503a281fb9910978f28c7a6957"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/data_open_provenance.json",
+      "name": "data_open",
+      "sha256": "596247d9ff506ea6726669ee30b68d0f78400da441c959c92aff19b60d1d6a6b"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/development_predictions.pt",
+      "name": "predictions",
+      "sha256": "6a31601a3663f1cee622ad5a2382ab86d2ad91ad85d4a058dac2e46a6dd97a9d"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/development_predictions_ema0.9999.pt",
+      "name": "predictions_ema_0p9999",
+      "sha256": "4152b19b4284d09d58bd4f9cbc58336b9a775a8f37bc26fdb6d433fe1bb417d6"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/last_checkpoint.pt",
+      "name": "resume",
+      "sha256": "aa5e0cddcf1fa89f9998f205592bca51286f4f4742f3236b3a47f9ac9fc36353"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/selected_model.pt",
+      "name": "selected_model",
+      "sha256": "d65fd1f82808e17b123d70150afa68799a30ec1e274680cfe8c3ba1acf8de5f0"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/selected_model_ema0.9999.pt",
+      "name": "selected_model_ema_0p9999",
+      "sha256": "b5cce435d6012f62c1b764f8a7a93127a7f8717f902a2995532660cc5eb7d8b9"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/canonical_trace.json",
+      "name": "training_trace",
+      "sha256": "0e454c764acfd387fa0ec9a41c62f16bfd274dec78ac3787960d49ca241c94fb"
+    },
+    {
+      "availability": "machine_local_verified",
+      "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/canonical_trace.json.context.json",
+      "name": "trace_context",
+      "sha256": "1ceade2c562cd4ebc7ca2d6b333105d7e0c8b85be112e4d657ec10eac70ffcfc"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_geco_2d_100k_20261128/decision.md"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "ev-terminal-T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "experiments/pcqm_geco_2d_100k_20261128/generated/b874a4e02ed2739e5f5ac5ea610368e429c91375219574dab270482430f3ebfe/geco_2d/recipe.json",
+  "metrics": {
+    "development_mae_eV": 0.1677363225120306,
+    "missing_reason": null,
+    "selected_optimizer_step": 23430,
+    "selected_weights": "ema",
+    "source_ref": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/geco_2d/terminal_staging/v1/3eb7f6dc7c03a683/observed.json",
+    "unit": "eV"
+  },
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "terminal_staging",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "retained output bytes and explicit decision"
+  },
+  "outcome": {
+    "artifact_status": "mechanically_verified",
+    "budget_decision": "NOT_EVALUATED",
+    "comparison_status": "NOT_EVALUATED",
+    "execution_status": "complete",
+    "full_handoff_status": "NOT_EVALUATED",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "NOT_EVALUATED"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "terminal_output_inspection",
+  "track": "B"
+}

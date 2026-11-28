@@ -1,0 +1,367 @@
+{
+  "acceptance_ref": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/geco_2d/terminal_staging/v1/3eb7f6dc7c03a683/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_geco_2d_100k_20261128/audit_closure/closure_facts_geco_2d.json": "b90d38f82d75fa62adf7345c33cd2dd0ea49a72200019bf283313d2d1854897e",
+    "experiments/pcqm_geco_2d_100k_20261128/audit_closure/measured_pcqm-geco-2d-100k-20261128-s42.json": "e7c346348b3ce783d769e24b2e88975c999beeffb62707e05d58ef312cb283cf",
+    "experiments/pcqm_geco_2d_100k_20261128/audit_closure/roles_geco_2d.json": "8a18c7aec2b46778227c99476ad0328bea994e8928c4bd92dca0c339ef09be4c",
+    "experiments/pcqm_geco_2d_100k_20261128/decision.md": "5ae8a77ecd0000ba39c79d64b8664ce3f86521e737cff8be119242188f120eb8",
+    "experiments/pcqm_geco_2d_100k_20261128/generated/b874a4e02ed2739e5f5ac5ea610368e429c91375219574dab270482430f3ebfe/authority.json": "341fc65f897e8cb003f8f7ba2f3d1a80eb41f527ac6558d6233e1b520a2f5b5d",
+    "experiments/pcqm_geco_2d_100k_20261128/generated/b874a4e02ed2739e5f5ac5ea610368e429c91375219574dab270482430f3ebfe/geco_2d/recipe.json": "21d417a0939c684df1428bd5f91b6b7ee9a05c503a281fb9910978f28c7a6957",
+    "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/geco_2d/terminal_staging/v1/3eb7f6dc7c03a683/acceptance.json": "d6a4a77b489cf1d933d3fa8492e2e9bc9d3054350718900192f12cc91342bf65",
+    "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/geco_2d/terminal_staging/v1/3eb7f6dc7c03a683/observed.json": "c2344bc04b4fa406f042e0e5a2289a3746f2842a56ac0f96240d39ed27a79155",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/_execution/allocation_ledger.json": "645340c024652d011a6fde7b6b73db384770cc56f5e06a0f35938d77fa0d6f03",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/_execution/execution_retention.json": "1baf79f55bb66d6ba9603e449f8b31198ad0429adb02dc6bc06ad75c6d664f75",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/_execution/geco_2d/allocation_ledger.json": "645340c024652d011a6fde7b6b73db384770cc56f5e06a0f35938d77fa0d6f03",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/canonical_trace.json": "0e454c764acfd387fa0ec9a41c62f16bfd274dec78ac3787960d49ca241c94fb",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/canonical_trace.json.context.json": "1ceade2c562cd4ebc7ca2d6b333105d7e0c8b85be112e4d657ec10eac70ffcfc",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/data_open_provenance.json": "596247d9ff506ea6726669ee30b68d0f78400da441c959c92aff19b60d1d6a6b",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/development_predictions.pt": "6a31601a3663f1cee622ad5a2382ab86d2ad91ad85d4a058dac2e46a6dd97a9d",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/development_predictions_ema0.9999.pt": "4152b19b4284d09d58bd4f9cbc58336b9a775a8f37bc26fdb6d433fe1bb417d6",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/last_checkpoint.pt": "aa5e0cddcf1fa89f9998f205592bca51286f4f4742f3236b3a47f9ac9fc36353",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/output_manifest.json": "59c8f12fba1176fc0dc5a9e11720a521247c1201774bfd961ad6073f97b0ebc6",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/selected_model.pt": "d65fd1f82808e17b123d70150afa68799a30ec1e274680cfe8c3ba1acf8de5f0",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/selected_model_ema0.9999.pt": "b5cce435d6012f62c1b764f8a7a93127a7f8717f902a2995532660cc5eb7d8b9",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/training_contract.json": "21d417a0939c684df1428bd5f91b6b7ee9a05c503a281fb9910978f28c7a6957",
+    "external:///D:/molgap-artifacts/runs/pcqm-geco-2d-100k-20261128-s42/v1/reports/diagnostic_5a69d688caa786675d1617eff060486da98a923f5c839e42a9e9f5ff60d94fb7.json": "6b5e84a327ac31c3fe930258c82e693ae15402a82bf900fcc43533754c274a48"
+  },
+  "closure_blockers": [],
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-geco-2d-100k-20261128-s42-v1",
+      "category": "training",
+      "cost_event_id": "cost-terminal-T-pcqm-geco-2d-100k-20261128-s42-geco_2d-0",
+      "evidence_ref": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/geco_2d/terminal_staging/v1/3eb7f6dc7c03a683/observed.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.7500736003641666
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-geco-2d-100k-20261128-s42:geco_2d:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
+    },
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-geco-2d-100k-20261128-s42-v1",
+      "category": "other",
+      "cost_event_id": "cost-terminal-T-pcqm-geco-2d-100k-20261128-s42-geco_2d-allocation-0",
+      "evidence_ref": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/geco_2d/terminal_staging/v1/3eb7f6dc7c03a683/observed.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 2.7595374024097223
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-geco-2d-100k-20261128-s42:geco_2d:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_geco_2d_100k_20261128/decision.md",
+    "facts": {
+      "ci_meV": [
+        27.052424118638037,
+        29.486367116212843
+      ],
+      "effect_meV": 28.29613043308258,
+      "failure_mode": "endpoint_regression",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": null,
+      "source": "experiments/pcqm_geco_2d_100k_20261128/audit_closure/measured_pcqm-geco-2d-100k-20261128-s42.json"
+    },
+    "final": true,
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": []
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/_execution/execution_retention.json",
+        "name": "execution_retention",
+        "sha256": "1baf79f55bb66d6ba9603e449f8b31198ad0429adb02dc6bc06ad75c6d664f75"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/_execution/allocation_ledger.json",
+        "name": "allocation_ledger",
+        "sha256": "645340c024652d011a6fde7b6b73db384770cc56f5e06a0f35938d77fa0d6f03"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/_execution/geco_2d/allocation_ledger.json",
+        "name": "arm_allocation_ledger",
+        "sha256": "645340c024652d011a6fde7b6b73db384770cc56f5e06a0f35938d77fa0d6f03"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/training_contract.json",
+        "name": "contract",
+        "sha256": "21d417a0939c684df1428bd5f91b6b7ee9a05c503a281fb9910978f28c7a6957"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/data_open_provenance.json",
+        "name": "data_open",
+        "sha256": "596247d9ff506ea6726669ee30b68d0f78400da441c959c92aff19b60d1d6a6b"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/development_predictions.pt",
+        "name": "predictions",
+        "sha256": "6a31601a3663f1cee622ad5a2382ab86d2ad91ad85d4a058dac2e46a6dd97a9d"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/development_predictions_ema0.9999.pt",
+        "name": "predictions_ema_0p9999",
+        "sha256": "4152b19b4284d09d58bd4f9cbc58336b9a775a8f37bc26fdb6d433fe1bb417d6"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/last_checkpoint.pt",
+        "name": "resume",
+        "sha256": "aa5e0cddcf1fa89f9998f205592bca51286f4f4742f3236b3a47f9ac9fc36353"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/selected_model.pt",
+        "name": "selected_model",
+        "sha256": "d65fd1f82808e17b123d70150afa68799a30ec1e274680cfe8c3ba1acf8de5f0"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/selected_model_ema0.9999.pt",
+        "name": "selected_model_ema_0p9999",
+        "sha256": "b5cce435d6012f62c1b764f8a7a93127a7f8717f902a2995532660cc5eb7d8b9"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/canonical_trace.json",
+        "name": "training_trace",
+        "sha256": "0e454c764acfd387fa0ec9a41c62f16bfd274dec78ac3787960d49ca241c94fb"
+      },
+      {
+        "availability": "machine_local_verified",
+        "locator": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/canonical_trace.json.context.json",
+        "name": "trace_context",
+        "sha256": "1ceade2c562cd4ebc7ca2d6b333105d7e0c8b85be112e4d657ec10eac70ffcfc"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_geco_2d_100k_20261128/decision.md"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "ev-terminal-T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "experiments/pcqm_geco_2d_100k_20261128/generated/b874a4e02ed2739e5f5ac5ea610368e429c91375219574dab270482430f3ebfe/geco_2d/recipe.json",
+    "metrics": {
+      "development_mae_eV": 0.1677363225120306,
+      "missing_reason": null,
+      "selected_optimizer_step": 23430,
+      "selected_weights": "ema",
+      "source_ref": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/geco_2d/terminal_staging/v1/3eb7f6dc7c03a683/observed.json",
+      "unit": "eV"
+    },
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "terminal_staging",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "retained output bytes and explicit decision"
+    },
+    "outcome": {
+      "artifact_status": "mechanically_verified",
+      "budget_decision": "NOT_EVALUATED",
+      "comparison_status": "NOT_EVALUATED",
+      "execution_status": "complete",
+      "full_handoff_status": "NOT_EVALUATED",
+      "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+      "transfer_status": "NOT_EVALUATED"
+    },
+    "role_use": {
+      "official_validation": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "terminal_output_inspection",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-28T15:33:19.824675+00:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "requested_outcome": "NEGATIVE_UNDER_CONTRACT",
+  "role_use": {
+    "official_validation": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "training_membership",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_geco_2d_100k_20261128/audit_closure/roles_geco_2d.json",
+      "role_event_id": "role-pcqm-geco-2d-100k-20261128-s42-geco_2d-train-training_membership",
+      "role_name": "train",
+      "row_manifest_hash": "baa5f49fbad78af4964d9ec7eaf2d6327b2d2ca1f4dcf54e2394dfff2e36d58e",
+      "run_id": "pcqm-geco-2d-100k-20261128-s42:geco_2d:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_geco_2d_100k_20261128/audit_closure/roles_geco_2d.json",
+      "role_event_id": "role-pcqm-geco-2d-100k-20261128-s42-geco_2d-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "pcqm-geco-2d-100k-20261128-s42:geco_2d:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_geco_2d_100k_20261128/audit_closure/roles_geco_2d.json",
+      "role_event_id": "role-pcqm-geco-2d-100k-20261128-s42-geco_2d-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "pcqm-geco-2d-100k-20261128-s42:geco_2d:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_geco_2d_100k_20261128/audit_closure/roles_geco_2d.json",
+      "role_event_id": "role-pcqm-geco-2d-100k-20261128-s42-geco_2d-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "pcqm-geco-2d-100k-20261128-s42:geco_2d:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
+    },
+    {
+      "access_kind": "selection_used",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_geco_2d_100k_20261128/audit_closure/roles_geco_2d.json",
+      "role_event_id": "role-pcqm-geco-2d-100k-20261128-s42-geco_2d-development-selection_used",
+      "role_name": "development",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "pcqm-geco-2d-100k-20261128-s42:geco_2d:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
+    }
+  ],
+  "run_id": "pcqm-geco-2d-100k-20261128-s42:geco_2d:downstream",
+  "same_run_observation": {
+    "attempt_id": "pcqm-geco-2d-100k-20261128-s42-v1",
+    "logical_run_id": "pcqm-geco-2d-100k-20261128-s42",
+    "platform_name": "kaggle",
+    "platform_run_reference": "nothingnessvoid/molgap-geco-2d-100k-20261128-s42",
+    "schema": "molgap-same-run-observation-v1",
+    "source_commit": "cdc0b933d05ca722ef87ef8ef98e10cf56dc85fb",
+    "source_package_sha256": "4ecc6474734c223c9a3d2bb2cc0af1678b28fe75e92ccf6963176773b11f6632",
+    "spec_identity": "09a128712ae7aded5f2676c421064305e7b89cad915982faccbfe3709a26414b"
+  },
+  "trace_manifest": {
+    "backtest_eligibility": {
+      "eligible": false,
+      "exclusion_reasons": [
+        "closure_synthesized_manifest_not_prelaunch_calibrated",
+        "missing_frozen_reference"
+      ]
+    },
+    "comparability_identity": {
+      "architecture_identity": "unspecified_in_contract",
+      "dataset_identity": "unspecified_in_contract",
+      "ema_semantics": "unknown",
+      "evaluation_role_identity": "internal_development",
+      "lr_schedule_identity": "unspecified_in_contract",
+      "matched_architecture_required": false,
+      "optimizer_identity": "unspecified_in_contract",
+      "precision_identity": "unspecified_in_contract",
+      "row_split_identity": "unspecified_in_contract",
+      "scientific_contract": "molgap-family-training-recipe-v1",
+      "selection_role_identity": "best_development_metric",
+      "target_transform_identity": "unspecified_in_contract",
+      "terminal_endpoint_identity": "endpoint_46860",
+      "x_axis_semantics": "optimizer_steps"
+    },
+    "comparison_role": "candidate",
+    "contract_ref": "experiments/pcqm_geco_2d_100k_20261128/generated/b874a4e02ed2739e5f5ac5ea610368e429c91375219574dab270482430f3ebfe/geco_2d/recipe.json",
+    "evaluation_role_identity": "internal_development",
+    "exposure": {
+      "optimizer_steps": 46860,
+      "sample_presentations": 5998080
+    },
+    "metric_semantics": "Gap MAE in eV",
+    "model_identity": "unspecified_in_contract",
+    "presentation_semantics_ref": "experiments/pcqm_geco_2d_100k_20261128/generated/b874a4e02ed2739e5f5ac5ea610368e429c91375219574dab270482430f3ebfe/geco_2d/recipe.json",
+    "reference_id": "ev-terminal-T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm",
+    "run_id": "pcqm-geco-2d-100k-20261128-s42:geco_2d:downstream",
+    "schema": "molgap-trace-manifest-v1",
+    "selection_semantics": "best_development_metric",
+    "terminal_evidence_ref": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/geco_2d/terminal_staging/v1/3eb7f6dc7c03a683/terminal.json",
+    "trace_artifact_ref": "external:///D:/molgap-artifacts/retrieved/pcqm-geco-2d-100k-20261128-s42/v1/version1/geco_2d/canonical_trace.json",
+    "trace_artifact_sha256": "0e454c764acfd387fa0ec9a41c62f16bfd274dec78ac3787960d49ca241c94fb",
+    "trace_fields": {
+      "checkpoint_identity": true,
+      "ema_dev_metric": true,
+      "epoch_or_pass": true,
+      "learning_rate": true,
+      "live_dev_metric": false,
+      "live_train_metric": true,
+      "optimizer_step": true,
+      "sample_presentations": true
+    },
+    "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
+    "weight_semantics": "ema_and_live",
+    "x_axis": "optimizer_steps"
+  },
+  "trajectory_id": "T-pcqm-geco-2d-100k-20261128-s42-geco_2d"
+}
