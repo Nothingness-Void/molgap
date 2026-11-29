@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "RUN_BRIDGE_FOREST_DIAG",
+    "field": "protocol_frozen",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "DEFER",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-bridge-forest-diag-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "created_from_source_digest": "5f6e97307807fa2bef5764cf4cdbb32cf3eb1b298beb917f311cf1166070a7fe",
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-bridge-forest-diag",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "protocol_frozen"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1"
+}
