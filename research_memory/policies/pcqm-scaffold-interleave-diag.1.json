@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "RUN_SCAFFOLD_INTERLEAVE_DIAG",
+    "field": "protocol_frozen",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "DEFER",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-scaffold-interleave-diag-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "created_from_source_digest": "a961d1af561e0cf6dc949668cf043ef0032101fa65a75093dc9061caf395d87b",
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-scaffold-interleave-diag",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "protocol_frozen"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1"
+}
