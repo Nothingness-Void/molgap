@@ -1,0 +1,15 @@
+{
+  "l20_200ep_s42": {
+    "train_rows": 3250000,
+    "checkpoint_sha256": "ce135245d1784590df25130535d309e58920371f4605efded2c477eec9f75d54",
+    "tail_holdout_v1": {
+      "mae_ev": 0.08681541681289673,
+      "rows": 128606
+    },
+    "development": {
+      "mae_ev": 0.04895855486392975,
+      "rows": 50000
+    }
+  }
+}
+EXIT=0

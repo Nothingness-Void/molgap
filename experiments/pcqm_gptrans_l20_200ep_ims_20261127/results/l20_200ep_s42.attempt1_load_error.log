@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "D:\molgap-artifacts\tail_eval_20261128\evaluate.py", line 27, in <module>
+    exec(compile(source, str(entry), "exec"), {"__file__": str(entry), "__name__": "__main__", "os": os})
+  File "C:\Users\17449\AppData\Local\Temp\claude\D-----molgap\ae838cec-819e-4e2a-ab6c-3541b4647a44\scratchpad\tail292\platforms\local\pcqm_tail_holdout_eval.py", line 175, in <module>
+  File "C:\Users\17449\AppData\Local\Temp\claude\D-----molgap\ae838cec-819e-4e2a-ab6c-3541b4647a44\scratchpad\tail292\platforms\local\pcqm_tail_holdout_eval.py", line 142, in main
+    for key, graphs in sets.items():
+  File "C:\Users\17449\AppData\Local\Temp\claude\D-----molgap\ae838cec-819e-4e2a-ab6c-3541b4647a44\scratchpad\tail292\platforms\local\pcqm_tail_holdout_eval.py", line 50, in load
+    model, _ = load_family_model(recipe, Path(initial_state))
+  File "C:\Users/17449/AppData/Local/Temp/claude/D-----molgap/ae838cec-819e-4e2a-ab6c-3541b4647a44/scratchpad/tail292/src\molgap\family_training_kernel.py", line 46, in load_family_model
+    exact_load(model)
+  File "C:\Users/17449/AppData/Local/Temp/claude/D-----molgap/ae838cec-819e-4e2a-ab6c-3541b4647a44/scratchpad/tail292/src\molgap\family_training_kernel.py", line 31, in exact_load
+    raise ValueError("Frozen initialization tensor keys/shape/dtype differ from the base model")
+ValueError: Frozen initialization tensor keys/shape/dtype differ from the base model
