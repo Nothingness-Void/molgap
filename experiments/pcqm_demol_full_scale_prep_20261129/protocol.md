@@ -22,3 +22,10 @@ Host-memory and input-build work for DeMol-CIN at 3.25M rows (view `ogb-train-fu
 
 ## Decision rule
 Each gate is reported PASS or FAIL with its number. A failed gate is not tuned afterwards; a new fix needs a new dated entry. `decision.md` states facts only.
+
+## Amendments (dated, written after the first measurement series and before the final series)
+The first series ran the fix with a private hashlib digest. It gave a fitted peak working set of 9.7 GB and private 19.2 GB at 3.25M rows, with identical content hashes. These numbers were seen before the amendments below. After that the module was changed to reuse `v4_runtime.state_dict_sha256` (one fewer hashlib file for the infra budget) and to hand shards to workers as plain pickled bytes (no torch shared-memory handoff). All "after" numbers in `results/` come from the final code.
+- **A1.** M1 passes only if BOTH projections (peak working set and peak private bytes) are <= 24.0 GB. This is stricter than the first text. Reason: Windows trims the working set under pressure, and private bytes is the closer match to Linux anonymous memory.
+- **A2.** A direct 65-shard run (6 workers, tree peak summed over parent and workers) is added. It overrides the fit if the two differ by more than 15%. Pool workers add to the tree peak; the 8-worker IMS default is projected as parent peak + 8 x worker peak.
+- **A3.** The host was loaded by other work while the first series ran (CPU 80%), so absolute rows/s are not usable. Build rate is judged from an interleaved ABAB run at 2 shards (vendored module vs fixed module, one process each, same minute). B1 is reported for three paths: serial cold, parallel cold, warm cache.
+- **A4.** C1 adds a negative test: the cache key must change with the shard bytes, `MAX_RINGS`, and an edited extraction function (`results/key_negative.json`).
