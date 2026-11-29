@@ -1,0 +1,44 @@
+{
+  "acceptance_ref": "experiments/pcqm_tree_view_corr_probe_20261129/rml_closure/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_tree_view_corr_probe_20261129/decision.md": "350b20081ba000742967ba9bdefc3194c459481e299ccf66148245cfd4dfffcf",
+    "experiments/pcqm_tree_view_corr_probe_20261129/results/analysis.json": "7831e4a0fc406363137d6b1fdb26d9089a9f74e19a97ca5f1a74f265d9761b7a",
+    "experiments/pcqm_tree_view_corr_probe_20261129/results/descriptor_names.json": "45bd97f46e2bd83f1004a9a54399cc4f3764a7a97555b52dd2a285282c6a06cc",
+    "experiments/pcqm_tree_view_corr_probe_20261129/results/development_predictions.pt": "4ca0c774c90366bce74c1be2afde38bfbc82ba31495cc0d3ff23be288c462c0a",
+    "experiments/pcqm_tree_view_corr_probe_20261129/results/features.log": "2ee788fb410e1c48bae3e4604bcc24f0e99cb2ca905871671cf33101eeb3563b",
+    "experiments/pcqm_tree_view_corr_probe_20261129/results/train.log": "c69103691041414b4384b43beccecb0a2a098debf46585032097f48c55cbccdb",
+    "experiments/pcqm_tree_view_corr_probe_20261129/results/train_result.json": "2b402092d1cfb5999b7f4f820f99f6bfec0b4e182f487e0c66e1ae58ee285a18",
+    "experiments/pcqm_tree_view_corr_probe_20261129/rml_closure/A001/acceptance.json": "138a535387802ccfc36cd7bcecff47c14394b54d3466af5abac3fe51d1242f0f"
+  },
+  "finalized_at": "2026-11-29T15:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-tree-view-corr-probe-20261129-run-0.json",
+        "sha256": "61181b232a10e65860379f03bd50609c6708525436bf586ac6973218bf9fc285"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "1b64f05627565c551c7f1c3f6cbaf5029aedb3e4e3985a1e42727d46b2b00b01"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "234dc0ff38bc5dac0e6c4f5b00e84e0a3b4d245050a3c29f049237c13fcd1768"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-tree-view-corr-probe-20261129-run-dev_500k-metric_computed.json",
+        "sha256": "fe2e92adebc93ceb0fc95c7a073bfdfa0939ea20965174cbf1cdb8b9174429b5"
+      }
+    ]
+  },
+  "run_id": "pcqm-tree-view-corr-probe-20261129-run",
+  "trajectory_id": "TB-pcqm-tree-view-corr-probe-20261129"
+}

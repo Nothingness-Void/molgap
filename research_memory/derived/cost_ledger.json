@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
-  "estimated_event_count": 233,
-  "event_count": 747,
+  "estimated_event_count": 234,
+  "event_count": 749,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,8 +11,8 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 696,
-  "not_applicable_event_count": 139,
+  "measurement_missing_event_count": 698,
+  "not_applicable_event_count": 141,
   "retry_event_ids": [],
   "totals_by_category": {
     "acceptance": {
@@ -796,7 +796,7 @@
           "known_total": 1.4578038194444445
         },
         "not_applicable_records": 0,
-        "unknown_records": 3
+        "unknown_records": 5
       },
       "desktop CPU:device_hours": {
         "estimated": {
@@ -807,7 +807,7 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 9,
+        "not_applicable_records": 11,
         "unknown_records": 0
       },
       "desktop CPU:queue_hours": {
@@ -819,17 +819,17 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 9,
+        "not_applicable_records": 11,
         "unknown_records": 0
       },
       "desktop CPU:wall_hours": {
         "estimated": {
-          "known_records": 1,
-          "known_total": 0.5
+          "known_records": 2,
+          "known_total": 1.5
         },
         "measured": {
-          "known_records": 6,
-          "known_total": 0.44517281858334173
+          "known_records": 7,
+          "known_total": 0.6412328185833418
         },
         "not_applicable_records": 0,
         "unknown_records": 2
@@ -9704,7 +9704,7 @@
           "known_total": 1.4578038194444445
         },
         "not_applicable_records": 0,
-        "unknown_records": 6
+        "unknown_records": 8
       },
       "device_hours": {
         "estimated": {
@@ -9715,7 +9715,7 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 12,
+        "not_applicable_records": 14,
         "unknown_records": 0
       },
       "queue_hours": {
@@ -9727,17 +9727,17 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 12,
+        "not_applicable_records": 14,
         "unknown_records": 0
       },
       "wall_hours": {
         "estimated": {
-          "known_records": 1,
-          "known_total": 0.5
+          "known_records": 2,
+          "known_total": 1.5
         },
         "measured": {
-          "known_records": 9,
-          "known_total": 0.5533704624722264
+          "known_records": 10,
+          "known_total": 0.7494304624722264
         },
         "not_applicable_records": 0,
         "unknown_records": 2
@@ -36455,6 +36455,56 @@
         },
         "not_applicable_records": 0,
         "unknown_records": 1
+      }
+    },
+    "TB-pcqm-tree-view-corr-probe-20261129": {
+      "desktop CPU:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "desktop CPU:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 2,
+        "unknown_records": 0
+      },
+      "desktop CPU:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 2,
+        "unknown_records": 0
+      },
+      "desktop CPU:wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 1.0
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 0.19606
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
       }
     },
     "TB-xian-determinism-audit-20260915": {

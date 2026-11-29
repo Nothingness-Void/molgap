@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 308,
+    "trajectories_total": 309,
     "with_complete_native_measurement": 39,
-    "with_cost_event": 297,
-    "with_incomplete_native_measurement": 258,
+    "with_cost_event": 298,
+    "with_incomplete_native_measurement": 259,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 133,
+      "count": 134,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-pcqm-gptrans-dft-distance-aux-20261121",
@@ -140,6 +140,7 @@
         "TB-pcqm-scale-transfer-attribution",
         "TB-pcqm-scale-transfer-diagnostic",
         "TB-pcqm-scale-transfer-reassessment-20260925",
+        "TB-pcqm-tree-view-corr-probe-20261129",
         "TB-recurrent-graph-state-100k-seed42",
         "TB-route-b-four-encoder-specialist",
         "TB-xian-determinism-audit-20260915",
@@ -186,7 +187,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 258,
+      "count": 259,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-pcqm-demol-droppath-100k-20261125-s42-droppath010",
@@ -439,6 +440,7 @@
         "TB-pcqm-scale-transfer-attribution",
         "TB-pcqm-scale-transfer-diagnostic",
         "TB-pcqm-scale-transfer-reassessment-20260925",
+        "TB-pcqm-tree-view-corr-probe-20261129",
         "TB-xian-determinism-audit-20260915",
         "TC-ims-newroutes-100k-20261128-base-100k-s43",
         "TC-ims-newroutes-100k-20261128-clg-self-100k-s43",

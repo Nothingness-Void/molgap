@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "3535644dc1b0130b31cc615b579dcb4a9115585a58eec75086e07855ca8deb53",
+  "source_digest": "417ad0fbc8228832639143d80fc690460b219c514b5e5037216c3dc5cdcf57b7",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -4916,6 +4916,22 @@
       ],
       "track": "B",
       "trajectory_id": "TB-pcqm-scale-transfer-reassessment-20260925"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_tree_view_corr_probe_20261129/decision.md",
+      "family_id": "pcqm-tree-view-corr-probe",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_tree_view_corr_probe_20261129/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-tree-view-corr-probe-20261129-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "TB-pcqm-tree-view-corr-probe-20261129"
     },
     {
       "completeness_status": "partial",

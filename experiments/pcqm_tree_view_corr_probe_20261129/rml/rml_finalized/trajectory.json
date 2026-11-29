@@ -1,0 +1,127 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "run-v1"
+      ],
+      "cost_event_ids": [
+        "cost-TB-pcqm-tree-view-corr-probe-20261129-expected",
+        "cost-pcqm-tree-view-corr-probe-20261129-run-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-tree-view-corr-probe-20261129-run"
+      ],
+      "source_commit": "92e3c6e3f9c7a707581a0b0cf4532b37f01083a2",
+      "type": "RUN_TREE_VIEW_CORR_PROBE"
+    }
+  ],
+  "comparison_blockers": [
+    "Post-hoc residual-geometry diagnostic against frozen experts; not a same-job training pair."
+  ],
+  "comparison_class": "CONTEXT_ONLY",
+  "comparison_readiness_ref": "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md",
+  "decision": {
+    "decision_ref": "experiments/pcqm_tree_view_corr_probe_20261129/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "tree model",
+        "lightgbm",
+        "rdkit descriptors",
+        "morgan counts",
+        "residual correlation",
+        "different view",
+        "expert blend",
+        "dev only"
+      ],
+      "source": "experiments/pcqm_tree_view_corr_probe_20261129/results/analysis.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A new question with its own frozen protocol, for example weighted or stacked use of a weak low-correlation member; any tail, official valid or test read needs explicit authority."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_TREE_VIEW_CORR_PROBE",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md",
+    "chosen_action": "RUN_TREE_VIEW_CORR_PROBE",
+    "policy_id": "pcqm-tree-view-corr-probe",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_tree_view_corr_probe_20261129/rml_decision_snapshots/f4193c91e6a51e61f0f11670344217bcb4f3ab04732170fa55ea56757d49f828.json",
+    "snapshot_sha256": "f4193c91e6a51e61f0f11670344217bcb4f3ab04732170fa55ea56757d49f828",
+    "state_timestamp": "2026-11-29T02:30:00+00:00"
+  },
+  "family_id": "pcqm-tree-view-corr-probe",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The tree is too weak (MAE far above experts), so low correlation is a weak-model artifact.",
+      "Descriptor/fingerprint errors correlate with graph errors through shared molecule difficulty."
+    ],
+    "changed_mechanism": "Stand-alone label-trained LightGBM on 217 RDKit descriptors + Morgan count 2048, train rows only, no residual target and no dev fitting.",
+    "cheapest_falsifier": "One pre-registered CPU run; mean residual correlation vs the 44 experts >= 0.80 falsifies the different-view claim in this setting.",
+    "decision_changed_if_negative": "Close the tree-on-descriptors view as an ensemble-diversity source for these experts.",
+    "decision_changed_if_positive": "May justify a separate protocol for a tree-view ensemble member or aux head; no automatic release.",
+    "expected_native_cost_ref": "cost-TB-pcqm-tree-view-corr-probe-20261129-expected",
+    "hypothesis_id": "H-TB-pcqm-tree-view-corr-probe-20261129",
+    "observed_deficiency": "Graph experts share signed residuals at r 0.85-0.89, so equal-weight ensembles of them gain little; prior post-hoc 2D residual trees failed to transfer.",
+    "related_closed_family_ids": [
+      "pcqm-pairnorm-residual-2d-p0",
+      "pcqm-residual-block-transfer",
+      "pcqm-residual-spread-fit",
+      "pcqm-c2-xtb-diagnostic"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-pairnorm-residual-2d-p0-20261122",
+      "pcqm-residual-block-transfer-20261123"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Is a LightGBM on RDKit descriptors + Morgan counts, trained on official train rows 0..449999 only, a different view: mean dev signed-residual correlation < 0.80 against the 44 graph experts (rows 500000..549999)?",
+  "record_mode": "prospective",
+  "reference_bundle_id": null,
+  "result": {
+    "evidence_ids": [
+      "pcqm-tree-view-corr-probe-20261129-closure"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_tree_view_corr_probe_20261129/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md",
+      "experiments/pcqm_tree_view_corr_probe_20261129/tree_view_probe.py"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-pairnorm-residual-2d-p0-20261122",
+      "pcqm-residual-block-transfer-20261123"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md"
+    ],
+    "source_commit": "92e3c6e3f9c7a707581a0b0cf4532b37f01083a2",
+    "source_config_identity": "a961d1af561e0cf6dc949668cf043ef0032101fa65a75093dc9061caf395d87b"
+  },
+  "track": "B",
+  "trajectory_id": "TB-pcqm-tree-view-corr-probe-20261129"
+}
