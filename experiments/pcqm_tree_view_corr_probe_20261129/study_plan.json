@@ -1,0 +1,69 @@
+{
+  "trajectory": {
+    "trajectory_id": "TB-pcqm-tree-view-corr-probe-20261129",
+    "family_id": "pcqm-tree-view-corr-probe",
+    "owner": "desktop",
+    "track": "B",
+    "question": "Is a LightGBM on RDKit descriptors + Morgan counts, trained on official train rows 0..449999 only, a different view: mean dev signed-residual correlation < 0.80 against the 44 graph experts (rows 500000..549999)?",
+    "comparison_class": "CONTEXT_ONLY",
+    "reference_bundle_id": null,
+    "comparison_blockers": ["Post-hoc residual-geometry diagnostic against frozen experts; not a same-job training pair."],
+    "comparison_readiness_ref": "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md",
+    "hypothesis": {
+      "hypothesis_id": "H-TB-pcqm-tree-view-corr-probe-20261129",
+      "observed_deficiency": "Graph experts share signed residuals at r 0.85-0.89, so equal-weight ensembles of them gain little; prior post-hoc 2D residual trees failed to transfer.",
+      "changed_mechanism": "Stand-alone label-trained LightGBM on 217 RDKit descriptors + Morgan count 2048, train rows only, no residual target and no dev fitting.",
+      "alternative_explanations": ["The tree is too weak (MAE far above experts), so low correlation is a weak-model artifact.", "Descriptor/fingerprint errors correlate with graph errors through shared molecule difficulty."],
+      "cheapest_falsifier": "One pre-registered CPU run; mean residual correlation vs the 44 experts >= 0.80 falsifies the different-view claim in this setting.",
+      "decision_changed_if_positive": "May justify a separate protocol for a tree-view ensemble member or aux head; no automatic release.",
+      "decision_changed_if_negative": "Close the tree-on-descriptors view as an ensemble-diversity source for these experts.",
+      "related_closed_family_ids": ["pcqm-pairnorm-residual-2d-p0", "pcqm-residual-block-transfer", "pcqm-residual-spread-fit", "pcqm-c2-xtb-diagnostic"],
+      "supporting_evidence_ids": ["pcqm-pairnorm-residual-2d-p0-20261122", "pcqm-residual-block-transfer-20261123"],
+      "expected_native_cost_ref": "cost-TB-pcqm-tree-view-corr-probe-20261129-expected"
+    },
+    "state_at_start": {
+      "budget_snapshot_ref": "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md",
+      "contract_refs": ["experiments/pcqm_tree_view_corr_probe_20261129/protocol.md", "experiments/pcqm_tree_view_corr_probe_20261129/tree_view_probe.py"],
+      "parent_trajectory_ids": [],
+      "prior_evidence_ids": ["pcqm-pairnorm-residual-2d-p0-20261122", "pcqm-residual-block-transfer-20261123"],
+      "reference_ids": [],
+      "role_snapshot_refs": ["experiments/pcqm_tree_view_corr_probe_20261129/protocol.md"],
+      "source_commit": "92e3c6e3f9c7a707581a0b0cf4532b37f01083a2",
+      "source_config_identity": "a961d1af561e0cf6dc949668cf043ef0032101fa65a75093dc9061caf395d87b"
+    },
+    "actions": [{
+      "action_id": "A001", "type": "RUN_TREE_VIEW_CORR_PROBE", "attempt_ids": ["run-v1"],
+      "cost_event_ids": ["cost-TB-pcqm-tree-view-corr-probe-20261129-expected"],
+      "evidence_refs": ["experiments/pcqm_tree_view_corr_probe_20261129/protocol.md"],
+      "run_ids": ["pcqm-tree-view-corr-probe-20261129-run"],
+      "source_commit": "92e3c6e3f9c7a707581a0b0cf4532b37f01083a2"
+    }],
+    "decision": {
+      "decision_ref": "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md",
+      "next_allowed_actions": ["RUN_TREE_VIEW_CORR_PROBE"], "outcome": "ACTIVE", "reopen_conditions": []
+    }
+  },
+  "decision_state": {
+    "available_actions": ["RUN_TREE_VIEW_CORR_PROBE", "DEFER"],
+    "chosen_action": "RUN_TREE_VIEW_CORR_PROBE",
+    "policy_id": "pcqm-tree-view-corr-probe", "policy_version": "1",
+    "budget_snapshot_ref": "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md",
+    "role_snapshot_refs": ["experiments/pcqm_tree_view_corr_probe_20261129/protocol.md"],
+    "source_commit": "92e3c6e3f9c7a707581a0b0cf4532b37f01083a2",
+    "state_timestamp": "2026-11-29T02:30:00+00:00"
+  },
+  "costs": [{
+    "action_id": "A001", "attempt_id": "run-v1", "category": "audit",
+    "cost_event_id": "cost-TB-pcqm-tree-view-corr-probe-20261129-expected",
+    "evidence_ref": "experiments/pcqm_tree_view_corr_probe_20261129/protocol.md",
+    "hardware": "desktop CPU", "platform": "local-windows",
+    "measurement": {
+      "cpu_hours": {"status": "measurement_missing", "value": null},
+      "device_hours": {"status": "not_applicable", "value": null},
+      "queue_hours": {"status": "not_applicable", "value": null},
+      "wall_hours": {"status": "estimated", "value": 1.0}
+    },
+    "run_id": "pcqm-tree-view-corr-probe-20261129-run", "schema": "molgap-cost-event-v1",
+    "trajectory_id": "TB-pcqm-tree-view-corr-probe-20261129"
+  }]
+}
