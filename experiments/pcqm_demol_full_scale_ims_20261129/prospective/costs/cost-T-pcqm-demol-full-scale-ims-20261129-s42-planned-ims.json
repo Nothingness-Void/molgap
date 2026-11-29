@@ -1,0 +1,30 @@
+{
+  "action_id": "A002",
+  "attempt_id": "pcqm-demol-full-scale-ims-20261129-s42-v1",
+  "category": "training",
+  "cost_event_id": "cost-T-pcqm-demol-full-scale-ims-20261129-s42-planned-ims",
+  "evidence_ref": "experiments/pcqm_demol_full_scale_ims_20261129/protocol.md",
+  "hardware": "NVIDIA A100 FP32",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 88
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "estimated",
+      "value": 88
+    }
+  },
+  "platform": "ims",
+  "run_id": "pcqm-demol-full-scale-ims-20261129-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+}
