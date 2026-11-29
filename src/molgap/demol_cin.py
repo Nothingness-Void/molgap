@@ -3,6 +3,13 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import replace
+import inspect
+import multiprocessing
+import os
+import pickle
+from pathlib import Path
+import sys
+import tempfile
 
 from ogb.graphproppred.mol_encoder import AtomEncoder, BondEncoder
 import torch
@@ -11,6 +18,8 @@ import torch.nn.functional as F
 from torch.utils.data import ConcatDataset, Dataset
 from torch_geometric.data import Batch, Data, InMemoryDataset
 from torch_geometric.data.separate import separate
+
+from .v4_runtime import state_dict_sha256
 
 EXTRA_BATCH_FIELDS = (
     "atom_spse",
@@ -195,10 +204,7 @@ def extract_cellular_complex(graph: Data) -> CellData:
 
 
 def _cell_graphs(base):
-    if type(base) is ConcatDataset:
-        for part in base.datasets:
-            yield from _cell_graphs(part)
-    elif (isinstance(base, InMemoryDataset) and type(base).get is InMemoryDataset.get
+    if (isinstance(base, InMemoryDataset) and type(base).get is InMemoryDataset.get
           and type(base).__getitem__ is InMemoryDataset.__getitem__ and base.len() > 1
           and base._data_list is None):
         # PyG's lazy per-item cache would retain all decoded graphs during packing.
@@ -209,6 +215,41 @@ def _cell_graphs(base):
     else:
         for idx in range(len(base)):
             yield base[idx]
+
+
+# PREP (full scale): one compact store per base shard, built once, cached by content hash, assembled into
+# preallocated tensors. No second copy of the store, and each base shard is released once packed.
+def _tensor_digest(tensors: dict, seed: bytes = b"") -> str:
+    named = {f"{k}|{t.dtype}|{tuple(t.shape)}": t for k, t in tensors.items()}
+    named["seed"] = torch.frombuffer(bytearray(seed or b"\0"), dtype=torch.uint8)
+    return state_dict_sha256(named)
+
+
+def _part_key(part):
+    """Cache key: shard bytes + extraction source + torch build + platform (float32 SPSE may differ across builds)."""
+    if not (isinstance(part, InMemoryDataset) and part._data is not None and part.transform is None):
+        return None
+    code = "".join(inspect.getsource(o) for o in (_find_chordless_rings, _spse_counts, extract_cellular_complex, CellData, _CellDataset._pack))
+    tensors = {k: v for k, v in part._data.to_dict().items() if torch.is_tensor(v)}
+    tensors.update({"slice:" + k: v for k, v in part.slices.items()})
+    return _tensor_digest(tensors, f"cell1|{code}|{MAX_RING_SIZE}|{MAX_RINGS}|{torch.__version__}|{sys.platform}".encode())
+
+
+def _pack_part(job):
+    part, path = job
+    part = pickle.loads(part) if isinstance(part, bytes) else part
+    fields, values, ptrs = _CellDataset._pack(part)
+    tmp = path.with_name(path.name + ".tmp")
+    torch.save({"fields": fields, "values": values, "ptrs": ptrs, "sha256": _tensor_digest({**values, **ptrs})}, tmp)
+    os.replace(tmp, path)
+
+
+def _parts(base):
+    if type(base) is ConcatDataset:
+        for part in base.datasets:
+            yield from _parts(part)
+    else:
+        yield base
 
 
 class _CellDataset(Dataset):
@@ -224,54 +265,108 @@ class _CellDataset(Dataset):
     _COLUMN_FIELDS = {"edge_index", "bond_to_atom", "lg_edge_index", "ring_to_atom", "ring_to_bond"}
     _INT16_FIELDS = _COLUMN_FIELDS | {"x", "edge_attr", "bond_attr", "lg_center_atom"}
 
-    def __init__(self, base) -> None:
+    def __init__(self, base, *, cache_dir=None, workers: int = 1, release: bool = False) -> None:
         self.transform = None
-        self._size = len(base)
+        parts = list(_parts(base))
+        self._size = sum(len(part) for part in parts)
         for ptr, *_ in self._ROW_GROUPS:
             setattr(self, ptr, torch.zeros(self._size + 1, dtype=torch.int64))
         self._fields = {}
         self._values = {}
         if not self._size:
             return
+        cache = Path(cache_dir) if cache_dir else None
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
+            paths = []
 
-        graphs = iter(_cell_graphs(base))
-        groups = {key: ptr for ptr, _, _, keys in self._ROW_GROUPS for key in keys}
-        storage_dtypes = dict.fromkeys(self._INT16_FIELDS, torch.int16)
+            def todo():  # a part is released after it was handed over (pickled) to a worker or packed
+                for i, part in enumerate(parts):
+                    key = _part_key(part) if cache else None
+                    paths.append(cache / f"{key}.pt" if key else Path(scratch) / f"part{i}.pt")
+                    if not paths[-1].exists():
+                        yield part, paths[-1]
+                    if release and isinstance(part, InMemoryDataset):
+                        part._data = part.slices = None
+
+            if cache:
+                cache.mkdir(parents=True, exist_ok=True)
+            if workers > 1:
+                jobs = ((pickle.dumps(part, 4), path) for part, path in todo())  # plain bytes: no torch shared-memory handoff
+                with multiprocessing.get_context("spawn").Pool(workers, torch.set_num_threads, (1,)) as pool:
+                    for _ in pool.imap_unordered(_pack_part, jobs):
+                        pass
+            else:
+                for job in todo():
+                    _pack_part(job)
+            self._assemble(paths)
+
+    def _assemble(self, paths) -> None:
+        load = lambda path: torch.load(path, mmap=True, weights_only=False)
+        heads = [load(path) for path in paths]
+        self._fields = heads[0]["fields"]
+        if any(head["fields"] != self._fields for head in heads):
+            raise ValueError("Cell dataset graphs must share the same fields")
+        for key, ref in heads[0]["values"].items():
+            rows = sum(head["values"][key].shape[0] for head in heads)
+            self._values[key] = torch.empty((rows, *ref.shape[1:]), dtype=ref.dtype)
+        del heads
+        cursor, row = dict.fromkeys(self._values, 0), 0
+        for path in paths:
+            store = load(path)
+            if _tensor_digest({**store["values"], **store["ptrs"]}) != store["sha256"]:
+                raise ValueError(f"Cell cache entry is corrupt, delete it: {path}")
+            for key, out in self._values.items():
+                n = store["values"][key].shape[0]
+                out[cursor[key]:cursor[key] + n] = store["values"][key]
+                cursor[key] += n
+            for ptr, *_ in self._ROW_GROUPS:
+                offsets, local = getattr(self, ptr), store["ptrs"][ptr]
+                offsets[row + 1:row + local.numel()] = local[1:] + offsets[row]
+            row += store["ptrs"]["node_ptr"].numel() - 1
+            del store
+
+    @classmethod
+    def _pack(cls, part):
+        size = len(part)
+        ptrs = {ptr: torch.zeros(size + 1, dtype=torch.int64) for ptr, *_ in cls._ROW_GROUPS}
+        fields, chunks = {}, {}
+        graphs = iter(_cell_graphs(part))
+        groups = {key: ptr for ptr, _, _, keys in cls._ROW_GROUPS for key in keys}
+        storage_dtypes = dict.fromkeys(cls._INT16_FIELDS, torch.int16)
         storage_dtypes.update(ring_size=torch.uint8, atom_spse=torch.float32,
                               bond_spse=torch.float32, source_idx=torch.int64)
-        chunks = {}
         chunk_size = 4096
-        for start in range(0, self._size, chunk_size):
-            stop = min(start + chunk_size, self._size)
-            lengths = {ptr: [] for ptr, *_ in self._ROW_GROUPS}
-            pending = {key: [] for key in self._fields}
+        for start in range(0, size, chunk_size):
+            stop = min(start + chunk_size, size)
+            lengths = {ptr: [] for ptr, *_ in cls._ROW_GROUPS}
+            pending = {key: [] for key in fields}
             for idx in range(start, stop):
-                fields = extract_cellular_complex(next(graphs)).to_dict()
-                del fields["bond_batch"], fields["ring_batch"]
+                cell = extract_cellular_complex(next(graphs)).to_dict()
+                del cell["bond_batch"], cell["ring_batch"]
                 if idx == 0:
-                    for key, value in fields.items():
+                    for key, value in cell.items():
                         tensor = torch.is_tensor(value)
                         value = torch.as_tensor(value)
                         ptr = groups.get(key)
-                        self._fields[key] = (ptr, value.dtype, value.shape if ptr is None else None, tensor)
-                    chunks = {key: [] for key in fields}
-                    pending = {key: [] for key in fields}
-                if fields.keys() != self._fields.keys():
+                        fields[key] = (ptr, value.dtype, value.shape if ptr is None else None, tensor)
+                    chunks = {key: [] for key in cell}
+                    pending = {key: [] for key in cell}
+                if cell.keys() != fields.keys():
                     raise ValueError("Cell dataset graphs must share the same fields")
-                for ptr, key, dim, _ in self._ROW_GROUPS:
-                    lengths[ptr].append(fields[key].size(dim))
-                for key, (ptr, dtype, shape, tensor) in self._fields.items():
-                    value = fields[key] if tensor else torch.as_tensor(fields[key])
+                for ptr, key, dim, _ in cls._ROW_GROUPS:
+                    lengths[ptr].append(cell[key].size(dim))
+                for key, (ptr, dtype, shape, tensor) in fields.items():
+                    value = cell[key] if tensor else torch.as_tensor(cell[key])
                     if value.dtype != dtype or (ptr is None and value.shape != shape):
                         raise ValueError(f"Inconsistent cell dataset field {key}")
-                    if key in self._COLUMN_FIELDS:
+                    if key in cls._COLUMN_FIELDS:
                         value = value.t()
                     elif ptr is None:
                         value = value.reshape(1, -1)
                     pending[key].append(value)
 
             for ptr, counts in lengths.items():
-                offsets = getattr(self, ptr)
+                offsets = ptrs[ptr]
                 offsets[start + 1:stop + 1] = torch.tensor(counts).cumsum_(0).add_(offsets[start])
             for key, values in pending.items():
                 joined = torch.cat(values, dim=0)
@@ -281,40 +376,17 @@ class _CellDataset(Dataset):
                 chunks[key].append(packed)
             del pending, values, joined, packed
 
-        for key, parts in chunks.items():
-            self._values[key] = torch.cat(parts, dim=0) if len(parts) > 1 else parts[0]
-            parts.clear()
-
-    def __len__(self) -> int:
-        return self._size
-
-    def __getitem__(self, idx: int) -> CellData:
-        if idx < 0:
-            idx += self._size
-        if not 0 <= idx < self._size:
-            raise IndexError(idx)
-        spans = {ptr: slice(*getattr(self, ptr)[idx:idx + 2].tolist()) for ptr, *_ in self._ROW_GROUPS}
-        fields = {}
-        for key, (ptr, dtype, shape, tensor) in self._fields.items():
-            stored = self._values[key]
-            value = stored[idx] if ptr is None else stored[spans[ptr]]
-            if key in self._COLUMN_FIELDS:
-                value = value.t().to(dtype=dtype, memory_format=torch.contiguous_format, copy=True)
-            else:
-                value = value.to(dtype=dtype, copy=True)
-            if ptr is None:
-                value = value.reshape(shape)
-            fields[key] = value if tensor else value.item()
-        fields["bond_batch"] = torch.zeros(fields["bond_attr"].shape[0], dtype=torch.long)
-        fields["ring_batch"] = torch.zeros(fields["ring_size"].shape[0], dtype=torch.long)
-        return CellData(**fields)
+        return fields, {key: torch.cat(parts, dim=0) if len(parts) > 1 else parts[0] for key, parts in chunks.items()}, ptrs
 
 
 def attach_inputs(input_root, sidecar, data):
+    """Consumes data.train/development: each base shard is released once packed (see _CellDataset)."""
+    workers = int(os.environ.get("MOLGAP_CELL_WORKERS", 1 if sys.platform == "win32" else min(8, len(os.sched_getaffinity(0)))))
+    kwargs = dict(cache_dir=os.environ.get("MOLGAP_CELL_CACHE"), workers=workers, release=True)
     return replace(
         data,
-        train=_CellDataset(data.train),
-        development=_CellDataset(data.development) if data.development is not None else None,
+        train=_CellDataset(data.train, **kwargs),
+        development=_CellDataset(data.development, **kwargs) if data.development is not None else None,
     )
 
 
