@@ -52,3 +52,19 @@ ruling exists; it also conflicts with the train = inference input rule.
 - Descriptive and dev-only. Do not use these numbers as a gate, a promotion argument or a selection step.
 - Any ensemble or category rule built from them must declare members and weights before one tail read.
 - Closed RML families stay closed; this note releases no experiment.
+
+## Feasibility checks for two pasted candidates (2026-11-29, read-only, CPU, no training)
+Both were killed before any training. Neither read tail, official valid or test rows.
+
+**Orbital-midpoint auxiliary head ((HOMO+LUMO)/2): kill unless external labels are ruled allowed.**
+- Per-row HOMO/LUMO coverage in the PCQM4Mv2 train rows is 0 of 3,378,606. The raw file, the fixed 100K/500K/full views and the official training SDF hold the gap only.
+- The only source is external PubChemQC. The OGB-LSC rules say "We do not allow the use of any external datasets to train models". Gray area; the user has not ruled; the repo has no precedent (the 11-21 DFT-coordinate authority covers coordinates shipped in the official set).
+- Related train-only auxiliaries gave -3.70 meV at 100K and -0.14 meV at 500K (DFT distance aux), -1.13 vs gate 2.0 (P1).
+- Paste claims: 13.18 h belongs to DeMol-CIN 500K J3; 97.43 dev / 103.30 tail belong to DeMol DropPath 0.10 (75,115 s over three Kaggle versions); no "6 h cap" found in the repo.
+- Cheapest falsifier, only if external labels are permitted: join ~2,000 train rows to PubChemQC and require HOMO-LUMO to reproduce the gap with median error < 1 meV. Report: `D:/molgap-artifacts/feasibility_orbital_midpoint_20261129/report.md`.
+
+**Matched-pair signed-gap-difference loss: kill; already measured and closed.**
+- `experiments/pcqm_delta_gap_mmp_diag_20261124` (NO_TRAIN / INCONCLUSIVE_DO_NOT_TRAIN) scored two saved 500K GPT-T models on 190,450 untouched rows: real pairs recovered 13.64/13.66 meV, matched controls 14.61/14.81 meV (excess -0.97/-1.15 meV, intervals below 0). The model already predicts pair differences (pair-difference MAE ~123 meV vs ~0.4 eV for the edit family alone).
+- Support is large (500K view: 63.5% of molecules have a partner, ~3.30M capped pairs; 3.25M view: 81.5%), but a scaffold-grouped split cannot keep pairs together (largest block 87-93% of pairs; 35-42% of pairs cross 5 hashed folds) and 56.8% of dev rows have a 500K-view partner.
+- Train molecules have at most 20 heavy atoms; the 40-72 heavy-atom regime does not exist in this data, so no result here can speak to large molecules.
+- Remaining cheap falsifier (not run): re-score the closed diagnostic's saved predictions on pairs with true |delta gap| above ~1 eV against a rewired control matched on |delta gap|. Outputs: `D:/molgap-artifacts/feasibility_matched_pairs_20261129/`.
