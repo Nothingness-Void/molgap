@@ -1,0 +1,72 @@
+{
+ "acceptance_requirements": {
+  "completed_passes": 3,
+  "development_rows": 0,
+  "next_batch": 0,
+  "optimizer_steps": 2343,
+  "precision": "fp32",
+  "sample_presentations": 299904,
+  "source_idx_sha256": null,
+  "target_sha256": null
+ },
+ "auxiliary_ema_decays": [
+  0.9999
+ ],
+ "batch_size": 128,
+ "checkpoint_every": 128,
+ "dataset": {
+  "development": false,
+  "manifest": "subsets/ogb-train-100k/manifest.json",
+  "manifest_sha256": "fed575a4ae3fa43290d83aa35e42ab85467a0c155b29e453cfbf5db9be5fe256"
+ },
+ "development_role_identity": null,
+ "development_rows": 0,
+ "drop_last": true,
+ "ema_decay": 0.999,
+ "execution_policy": {
+  "adamw_betas": [
+   0.9,
+   0.999
+  ],
+  "adamw_epsilon": 1e-08,
+  "auxiliary_ema": [
+   "0.9999"
+  ],
+  "cpu_layout": true,
+  "ema": "bound-foreach",
+  "family": "gptrans_t",
+  "name": "shared-family-accelerated",
+  "optimizer": "foreach-adamw",
+  "precision": "fp32",
+  "tf32": false,
+  "torch_version": "2.7.1"
+ },
+ "family": "gptrans_t",
+ "finite_check_every": 50,
+ "format": "molgap-family-training-recipe-v1",
+ "gradient_clip": 1.0,
+ "initialization_sha256": "f504fa4ef25e987b505202be04a69f43a0e4a02de1d761c617d7a28059c9b99a",
+ "learning_rate": 0.001,
+ "logging": {
+  "interval": null,
+  "mode": "epoch"
+ },
+ "mode": "demol_cin_droppath",
+ "optimizer_steps": 2343,
+ "sampler": "torch-pass-randperm",
+ "schedule": {
+  "kind": "warmup_cosine_epoch",
+  "minimum_lr": 1e-06,
+  "reference_epochs": 3,
+  "total_units": 3,
+  "warmup_units": 1
+ },
+ "seed": 42,
+ "selection": "final-ema",
+ "target_mean_eV": 5.338300266634226,
+ "target_std_eV": 1.2750902063230574,
+ "torch_version": "2.7.1",
+ "train_role_identity": "baa5f49fbad78af4964d9ec7eaf2d6327b2d2ca1f4dcf54e2394dfff2e36d58e",
+ "train_rows": 100000,
+ "weight_decay": 0.05
+}
