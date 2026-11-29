@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 from collections import deque
+from contextlib import ExitStack
 from dataclasses import replace
 import inspect
+from itertools import chain
 import multiprocessing
 import os
 import pickle
@@ -276,13 +278,18 @@ class _CellDataset(Dataset):
         if not self._size:
             return
         cache = Path(cache_dir) if cache_dir else None
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
+        with ExitStack() as cleanup:
             paths = []
+            scratch = None
 
             def todo():  # a part is released after it was handed over (pickled) to a worker or packed
+                nonlocal scratch
                 for i, part in enumerate(parts):
                     key = _part_key(part) if cache else None
-                    paths.append(cache / f"{key}.pt" if key else Path(scratch) / f"part{i}.pt")
+                    if key is None and scratch is None:
+                        scratch = Path(cleanup.enter_context(
+                            tempfile.TemporaryDirectory(dir=cache, ignore_cleanup_errors=True)))
+                    paths.append(cache / f"{key}.pt" if key else scratch / f"part{i}.pt")
                     if not paths[-1].exists():
                         yield part, paths[-1]
                     if release and isinstance(part, InMemoryDataset):
@@ -290,13 +297,15 @@ class _CellDataset(Dataset):
 
             if cache:
                 cache.mkdir(parents=True, exist_ok=True)
-            if workers > 1:
-                jobs = ((pickle.dumps(part, 4), path) for part, path in todo())  # plain bytes: no torch shared-memory handoff
+            pending = todo()
+            first = next(pending, None)
+            if first is not None and workers > 1:
+                jobs = ((pickle.dumps(part, 4), path) for part, path in chain((first,), pending))
                 with multiprocessing.get_context("spawn").Pool(workers, torch.set_num_threads, (1,)) as pool:
                     for _ in pool.imap_unordered(_pack_part, jobs):
                         pass
-            else:
-                for job in todo():
+            elif first is not None:
+                for job in chain((first,), pending):
                     _pack_part(job)
             self._assemble(paths)
 

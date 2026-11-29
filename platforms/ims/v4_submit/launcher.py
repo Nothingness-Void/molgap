@@ -541,8 +541,11 @@ def worker(run_root: Path, stage_name: str) -> None:
         context["mem_bytes"] = str(spec["resources"]["ncpus"] * MEM_PER_CORE_BYTES)
     runtime = runtimes["runtimes"][spec["runtime_id"]]
     pythonpath = [item.format(**context) for item in runtime["pythonpath"]]
+    scratch = require_below(run_root / "output" / "tmp", run_root)
+    scratch.mkdir(exist_ok=True)
     environment = os.environ.copy()
     environment.update(
+        TMPDIR=str(scratch),
         PYTHONNOUSERSITE="1",
         PYTHONPATH=os.pathsep.join(pythonpath),
         OMP_NUM_THREADS=str(spec["resources"]["ompthreads"]),

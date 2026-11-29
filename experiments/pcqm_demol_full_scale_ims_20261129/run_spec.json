@@ -73,6 +73,6 @@
   },
   "environment": {
     "MOLGAP_CELL_CACHE": "{output_root}/cell_cache",
-    "MOLGAP_CELL_WORKERS": 6
+    "MOLGAP_CELL_WORKERS": 1
   }
 }
