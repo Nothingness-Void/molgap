@@ -1,0 +1,25 @@
+{
+ "arm": "k1_l1_s43",
+ "epochs_done": 40,
+ "files": {
+  "config.json": "6d68a8422456b993ffede7d1aa9c895bbe6caf9b33153c408ca8c5908b7535fa",
+  "curve.json": "64dd8a6cded282b16a332ddcabb300035dbb7416798fe6620ad18a376247db18",
+  "dev_pred_best.npz": "1622f0c6aa7848af2a985f15bc771e0b1a360424173a003ecd413ff8184a9032",
+  "dev_pred_final.npz": "1622f0c6aa7848af2a985f15bc771e0b1a360424173a003ecd413ff8184a9032",
+  "env.json": "c842de943b424f56137dcfd8dfcec6e44a851e292ef1235723b4b563ca675969",
+  "model_final.pt": "36654a0e30294e1c8be9fa0241eef5c232830ab3d0c278c6268d9814895080fd",
+  "timing.json": "676f07a6b539ecdd1a00cdd21f338409c5254e8464a1d55a39e74d84efbdfff4",
+  "train_pred_final.npz": "d6c7484dfa53c13d7af1a810f293adf5e8f33d4f5e0515b42a7fd39e5f84c8f1",
+  "train_probe_final.npz": "e566243571ce62950477821780a7e5503a7888319417355855eed60da984612e"
+ },
+ "gstep": 31240,
+ "metrics": {
+  "best_epoch": 40,
+  "dev_mae_best_eV": 0.14054206013679504,
+  "dev_mae_final_eV": 0.14054206013679504,
+  "train_mae_eV": 0.07996100187301636,
+  "train_probe_mae_eV": 0.07655937969684601
+ },
+ "params": 3658817,
+ "status": "complete"
+}

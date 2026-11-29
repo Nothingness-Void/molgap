@@ -1,0 +1,37 @@
+{
+  "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-closure",
+  "scope": "K1 device-resident input speed test, kernel pair pcqm-k1-devinput-speed-pair2-20261110-s42, arm muon_on, Kaggle T4 pair, paused at optimizer step 1562 (two passes); wall time only, no error bar, arms concurrent on shared host CPU and PCIe; train and dev shards only; official valid, test and tail not read.",
+  "legacy_contract": "pcqm-k1-devinput-speed-pair2-20261110-v1",
+  "finalized_at": "2026-11-29T18:00:00+09:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "concurrent_same_kernel_pair_no_error_bar_not_solo_times",
+    "execution_status": "paused_at_step_1562_as_designed",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NO_SPEED_GAIN_OBSERVED_DEFAULT_UNCHANGED",
+    "transfer_status": "not_assessed_t4_one_pair"
+  },
+  "outcome": "INFRASTRUCTURE_ONLY",
+  "decision_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A new frozen question plus user authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "search_terms": [
+      "k1",
+      "device resident input",
+      "speed",
+      "t4",
+      "kaggle",
+      "paused step 1562",
+      "no speed gain",
+      "default unchanged"
+    ],
+    "source": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/allocation_costs.json"
+  }
+}

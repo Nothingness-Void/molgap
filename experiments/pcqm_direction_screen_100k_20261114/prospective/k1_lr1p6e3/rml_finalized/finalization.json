@@ -1,0 +1,31 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-72a8109b7ab3d206063c7098e943407f1cdee29d7ce0f5a0b957bfa53515e48a",
+  "finalized_at": "2026-11-29T18:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_direction_screen_100k_20261114/decision.md": "4e7806b9696f6ae838c32b7a20165ee5cb4cdb9ca366f701c0ed004effbb0645",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/SUMMARY.md": "6f868fe7eb378a77106c5ce002e987be3361359d37309432a0a8f0848f5c31c8",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json": "84dce6c97772ae73074c9281ede0d7804d89b3e7333eb4e46156b137cde93756",
+    "experiments/pcqm_direction_screen_100k_20261114/results/schedule/arms.json": "a5a382be22cb48d39037b40e6da77e59f8126009c2bf7b5ac6cfe3b62d35147d",
+    "experiments/pcqm_direction_screen_100k_20261114/results/schedule/jobs.json": "e8e4615c1a54419248d97696717de810622aab2424c36bcdc30182e4635d666c",
+    "experiments/pcqm_direction_screen_100k_20261114/rml_closure/k1_lr1p6e3/A001/acceptance.json": "09d6e2064972cbf8a38efaa518c56f63d78900965a94426f2cb49ac4898c87b9"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lr1p6e3/trajectory.json",
+  "prospective_sha256": "ac58d5fb976dc10e59180ed0aaebff6c25703fcd1a6b9dcddc26febd8da7af78",
+  "published_hashes": {
+    "costs/cost-pcqm-direction-screen-100k-20261114-k1_lr1p6e3-0.json": "0cb4cb2b93df6044ba9812aebe7371ad12cb49ce3c0139830a54348de90526b8",
+    "terminal_input.json": "d0612b33ed773be7cf8b2f1d69541850ae5f74a6b4e543c75b292fb84c418ec7",
+    "trajectory.json": "caed97d423058b7a5e2a685f2ba283381cb5196d892c6d56ba3117757359a0d9",
+    "v5_evidence.json": "30d3bd846a247ae8c84cd42cc47c6b429280e603f91101933cdb427d760cd767"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lr1p6e3/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "72a8109b7ab3d206063c7098e943407f1cdee29d7ce0f5a0b957bfa53515e48a",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-ds-d3-k1-lr1p6e3"
+}

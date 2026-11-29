@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 326,
+      "trajectories_total": 365,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 315,
-      "with_incomplete_native_measurement": 275,
+      "with_cost_event": 354,
+      "with_incomplete_native_measurement": 314,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -1324,19 +1324,19 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 12
+          "unknown_records": 48
         },
         "device_hours": {
           "estimated": {
-            "known_records": 0,
-            "known_total": null
+            "known_records": 17,
+            "known_total": 15.375
           },
           "measured": {
             "known_records": 4,
             "known_total": 6.792277777777777
           },
           "not_applicable_records": 0,
-          "unknown_records": 8
+          "unknown_records": 27
         },
         "queue_hours": {
           "estimated": {
@@ -1348,7 +1348,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 12
+          "unknown_records": 48
         },
         "wall_hours": {
           "estimated": {
@@ -1360,7 +1360,7 @@
             "known_total": 6.792277777777777
           },
           "not_applicable_records": 0,
-          "unknown_records": 8
+          "unknown_records": 44
         }
       },
       "NVIDIA A100 AMP FP16": {
@@ -1608,6 +1608,56 @@
           "measured": {
             "known_records": 2,
             "known_total": 13.98025
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
+      "NVIDIA A100-SXM4-80GB FP32, card shared by up to 4 arms": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 26
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 26
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 26
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 26,
+            "known_total": 8.319884717924289
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -2261,6 +2311,56 @@
           },
           "not_applicable_records": 0,
           "unknown_records": 140
+        }
+      },
+      "Tesla T4 (one of T4x2, arms concurrent)": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 4
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 4
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 4
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 4,
+            "known_total": 0.4129506486672222
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
         }
       },
       "Tesla T4 FP32": {
@@ -3713,6 +3813,56 @@
           "unknown_records": 0
         }
       },
+      "Tesla T4x2 FP32/noTF32, one newly trained model per device, identical recipe on both arms": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 2,
+            "known_total": 2.0
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 2,
+            "known_total": 1.0
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
       "Tesla T4x2 FP32/noTF32,one arm per device,single forward": {
         "cpu_hours": {
           "estimated": {
@@ -4263,6 +4413,56 @@
           "unknown_records": 0
         }
       },
+      "local CPU (LightGBM)": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        }
+      },
       "local RTX 5060 8 GB TF32/AMP": {
         "cpu_hours": {
           "estimated": {
@@ -4473,7 +4673,7 @@
             "known_records": 0,
             "known_total": null
           },
-          "not_applicable_records": 2,
+          "not_applicable_records": 13,
           "unknown_records": 0
         },
         "device_hours": {
@@ -4485,7 +4685,7 @@
             "known_records": 0,
             "known_total": null
           },
-          "not_applicable_records": 2,
+          "not_applicable_records": 13,
           "unknown_records": 0
         },
         "queue_hours": {
@@ -4497,7 +4697,7 @@
             "known_records": 0,
             "known_total": null
           },
-          "not_applicable_records": 2,
+          "not_applicable_records": 13,
           "unknown_records": 0
         },
         "wall_hours": {
@@ -4509,7 +4709,7 @@
             "known_records": 0,
             "known_total": null
           },
-          "not_applicable_records": 2,
+          "not_applicable_records": 13,
           "unknown_records": 0
         }
       },
@@ -4614,17 +4814,17 @@
         }
       }
     },
-    "unknown_events": 735
+    "unknown_events": 804
   },
   "evidence": {
-    "validated": 302,
+    "validated": 341,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 149,
+      "count": 188,
       "severity": "INFO"
     },
     {
@@ -4634,7 +4834,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 275,
+      "count": 314,
       "severity": "WARN"
     },
     {
@@ -4644,7 +4844,7 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 61,
+      "count": 72,
       "severity": "WARN"
     },
     {
@@ -4654,20 +4854,20 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1335,
-    "explicit_events": 1313,
+    "coarse_historical": 1530,
+    "explicit_events": 1341,
     "repeatedly_selected": 52
   },
-  "source_digest": "d97fbecf0a2c697aa397afec45dbe080e026ac6b7fa414576cbc15def3f36f49",
+  "source_digest": "60f5ffb51c46629903fb6ddcbbda399c0c3304b40f695ba6ce46603a38d9c876",
   "trajectories": {
-    "count": 326,
+    "count": 365,
     "outcomes": {
       "ACTIVE": 13,
-      "CLOSED": 75,
-      "INCONCLUSIVE": 29,
-      "INFRASTRUCTURE_ONLY": 11,
-      "NEGATIVE_UNDER_CONTRACT": 94,
-      "NO_TRAIN": 67,
+      "CLOSED": 87,
+      "INCONCLUSIVE": 35,
+      "INFRASTRUCTURE_ONLY": 13,
+      "NEGATIVE_UNDER_CONTRACT": 102,
+      "NO_TRAIN": 78,
       "POSITIVE_BELOW_GATE": 14,
       "POSITIVE_UNDER_CONTRACT": 13,
       "STOP_FOR_COST": 10

@@ -1,0 +1,52 @@
+{
+  "events": [
+    {
+      "attempt_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-v1",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 (one of T4x2, arms concurrent)",
+      "category": "preflight",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.01873011351611112
+        }
+      }
+    },
+    {
+      "attempt_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-v1",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 (one of T4x2, arms concurrent)",
+      "category": "training",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.19205927292694444
+        }
+      }
+    }
+  ]
+}

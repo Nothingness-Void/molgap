@@ -1,0 +1,28 @@
+{
+  "events": [
+    {
+      "attempt_id": "k1_binhyb-v1",
+      "platform": "ims",
+      "hardware": "NVIDIA A100-SXM4-80GB FP32, card shared by up to 4 arms",
+      "category": "training",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.9210068327037152
+        }
+      }
+    }
+  ]
+}

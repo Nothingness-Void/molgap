@@ -1,0 +1,75 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/schedule/arms.json",
+      "name": "arms.json",
+      "sha256": "a5a382be22cb48d39037b40e6da77e59f8126009c2bf7b5ac6cfe3b62d35147d"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/schedule/jobs.json",
+      "name": "jobs.json",
+      "sha256": "e8e4615c1a54419248d97696717de810622aab2424c36bcdc30182e4635d666c"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json",
+      "name": "summary.json",
+      "sha256": "84dce6c97772ae73074c9281ede0d7804d89b3e7333eb4e46156b137cde93756"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/analysis/SUMMARY.md",
+      "name": "SUMMARY.md",
+      "sha256": "6f868fe7eb378a77106c5ce002e987be3361359d37309432a0a8f0848f5c31c8"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "name": "decision.md",
+      "sha256": "4e7806b9696f6ae838c32b7a20165ee5cb4cdb9ca366f701c0ed004effbb0645"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/rml_closure/k1_lr1p6e3/A001/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "09d6e2064972cbf8a38efaa518c56f63d78900965a94426f2cb49ac4898c87b9"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "experiments/pcqm_direction_screen_100k_20261114/rml_closure/k1_lr1p6e3/A001/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lr1p6e3-closure",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-direction-screen-100k-20261114-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-11-29",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_cost_incurred_needs_new_authority",
+    "comparison_status": "not_applicable",
+    "execution_status": "not_executed_not_scheduled",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NO_TRAIN_NOT_SCHEDULED",
+    "transfer_status": "not_applicable"
+  },
+  "role_use": {
+    "development": "not_applicable",
+    "official_validation": "not_applicable",
+    "tail_holdout_v1": "not_applicable",
+    "test_challenge": "not_applicable",
+    "test_dev": "not_applicable"
+  },
+  "scope": "Frozen arm k1_lr1p6e3 was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+  "track": "B"
+}

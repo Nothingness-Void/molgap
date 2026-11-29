@@ -1,0 +1,36 @@
+{
+  "format": "molgap-allocation-ledger-v1",
+  "spec_identity": "0b561c212fa5a59de803fea65bcb41b63e7c5d2aedfb973f6f3656737799a05d",
+  "started_at": "2026-11-10T07:41:39.976207+00:00",
+  "observed_at": "2026-11-10T07:59:06.633376+00:00",
+  "status": "complete",
+  "allocation_device_count": 2,
+  "wall_seconds": 1046.657162043,
+  "allocated_device_seconds": 2093.314324086,
+  "unassigned_device_seconds": 0.0,
+  "devices": [
+    {
+      "device": 0,
+      "hardware": "Tesla T4",
+      "arm_id": "muon_off",
+      "allocated_seconds": 1046.657162043
+    },
+    {
+      "device": 1,
+      "hardware": "Tesla T4",
+      "arm_id": "muon_on",
+      "allocated_seconds": 1046.657162043
+    }
+  ],
+  "scope": "Python bootstrap/runtime observation window; includes idle allocated devices",
+  "provisioning_before_python_seconds": {
+    "value": null,
+    "status": "measurement_missing"
+  },
+  "queue_seconds": {
+    "value": null,
+    "status": "measurement_missing"
+  },
+  "prior_segments": [],
+  "prior_unobserved_intervals": false
+}

@@ -1,0 +1,50 @@
+{
+  "acceptance_ref": "experiments/pcqm_direction_screen_100k_20261114/rml_closure/gine_laplace/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_direction_screen_100k_20261114/decision.md": "4e7806b9696f6ae838c32b7a20165ee5cb4cdb9ca366f701c0ed004effbb0645",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/SUMMARY.md": "6f868fe7eb378a77106c5ce002e987be3361359d37309432a0a8f0848f5c31c8",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json": "84dce6c97772ae73074c9281ede0d7804d89b3e7333eb4e46156b137cde93756",
+    "experiments/pcqm_direction_screen_100k_20261114/results/gine_h192/config.json": "1c554dfdc36b7ab5133e83fcf153b3b12b2fe7648cd448d6026513c164cea2ef",
+    "experiments/pcqm_direction_screen_100k_20261114/results/gine_h192/curve.json": "e8f5199bc718b349416390bb559c54c12f8332e60417220c75fbf6316da8aab7",
+    "experiments/pcqm_direction_screen_100k_20261114/results/gine_h192/done.json": "e1e7e4e0c8770dc1f5a1fb10edb9aef670fbea7eab8a673724d1a0de5d8a55b3",
+    "experiments/pcqm_direction_screen_100k_20261114/results/gine_h192/env.json": "3eeb11eba4326b49755a81bb1ce621c83cef85a1089f99941bcedfa81d931baf",
+    "experiments/pcqm_direction_screen_100k_20261114/results/gine_h192/timing.json": "d65eefbb3ddca4d62ede0b88be11fce6d53f3bf897b111a16ed91c2de86f98ac",
+    "experiments/pcqm_direction_screen_100k_20261114/results/gine_laplace/config.json": "2f8ddb38f6d2c05f05936f82cbe35670af918b264a7b2ba0ae0f561ed8daffe2",
+    "experiments/pcqm_direction_screen_100k_20261114/results/gine_laplace/curve.json": "5732d5570bfd5baac90737ffa66b2779bcd4abdee948656d73d834567d5dc335",
+    "experiments/pcqm_direction_screen_100k_20261114/results/gine_laplace/done.json": "e795b80d33e09307696b3247b8f4cea28ac2f60e8c421363932a129d48286fea",
+    "experiments/pcqm_direction_screen_100k_20261114/results/gine_laplace/env.json": "3eeb11eba4326b49755a81bb1ce621c83cef85a1089f99941bcedfa81d931baf",
+    "experiments/pcqm_direction_screen_100k_20261114/results/gine_laplace/timing.json": "4a079ed1410178f34a44a363b28ca3ce9860b5d5016b21c0a4bcf22086de075b",
+    "experiments/pcqm_direction_screen_100k_20261114/rml_closure/gine_laplace/A001/acceptance.json": "0f693ef66cb529f8b090f2eb3858a501273ce190f56b9726a7db5a7607151092"
+  },
+  "finalized_at": "2026-11-29T18:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-direction-screen-100k-20261114-gine_laplace-0.json",
+        "sha256": "688064720a57e355d5a6824d5a604690059e8a0b0c197d2d382659da72582973"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "da243c22b17864f455c87cb7a99737e32946e9de367f4e06df6d292e6fe663e3"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "2902e3ef1d859bb6e4ec41bc3d859ac69ee57b658d3f1d83b6c4ae2adda56531"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-direction-screen-100k-20261114-gine_laplace-development-metric_computed.json",
+        "sha256": "1b8f63038a219704636b55c428baf5d75b2f615bb59a433dcdecb468f534faaf"
+      }
+    ]
+  },
+  "run_id": "pcqm-direction-screen-100k-20261114:gine_laplace",
+  "trajectory_id": "T-pcqm-ds-d4-gine-laplace"
+}

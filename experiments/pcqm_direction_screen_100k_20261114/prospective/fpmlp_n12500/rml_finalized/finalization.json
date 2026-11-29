@@ -1,0 +1,35 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-27938672674b8e21e502f8f7deacc0418f8057b55adb67de64c40d8e93ede74b",
+  "finalized_at": "2026-11-29T18:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_direction_screen_100k_20261114/decision.md": "4e7806b9696f6ae838c32b7a20165ee5cb4cdb9ca366f701c0ed004effbb0645",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/SUMMARY.md": "6f868fe7eb378a77106c5ce002e987be3361359d37309432a0a8f0848f5c31c8",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json": "84dce6c97772ae73074c9281ede0d7804d89b3e7333eb4e46156b137cde93756",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n12500/config.json": "1a831972135f1aaa263c92779374345aeb34a65dee9fd07331b65b986b2546f5",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n12500/curve.json": "798bd9b37310057ac527fe9da77012126baf4f808f03b2457ccf3d97e0c12c72",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n12500/done.json": "bfb828c33ea4e9e5a99004eb2a888167dd2b97ea7b50c3bba5d95d41ab8bbd3b",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n12500/env.json": "3eeb11eba4326b49755a81bb1ce621c83cef85a1089f99941bcedfa81d931baf",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n12500/timing.json": "498d933e4b919eddc0e435b70f780a949c92cb29d232f952f66563f0986c3026",
+    "experiments/pcqm_direction_screen_100k_20261114/rml_closure/fpmlp_n12500/A001/acceptance.json": "687e880fc2628d2682d25604e553b319c28c1b48af5952d378acc65daf3fe938"
+  },
+  "outcome": "CLOSED",
+  "prospective_ref": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n12500/trajectory.json",
+  "prospective_sha256": "8a2b53a3edd2e1e5ea4adb602225ad2dff4b61e4dc3b1646b7cf4ab8c7a89203",
+  "published_hashes": {
+    "costs/cost-pcqm-direction-screen-100k-20261114-fpmlp_n12500-0.json": "7b2a2900f535f616987bd98d30ca47f74b5e5c1735c20016d2bfe50575cffb1d",
+    "roles/role-pcqm-direction-screen-100k-20261114-fpmlp_n12500-development-metric_computed.json": "5397829b0480a6e11d60c06ac5d90aa407adb477406d55a4f438a700465afeb1",
+    "terminal_input.json": "2fcf416f422d617907e3fa6092f9655e26d991f9bb2328de1b2c7f6d11c5b8a5",
+    "trajectory.json": "da280cb31b3d8e1f821ab92abd4298b27cd706d7c6f18bba27f800a913171468",
+    "v5_evidence.json": "47da0044585781230a5fdd3fb301838ae12f6fed9ab5fb30634cf8bb2cedf6ca"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n12500/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "27938672674b8e21e502f8f7deacc0418f8057b55adb67de64c40d8e93ede74b",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-ds-d1-fpmlp-n12500"
+}

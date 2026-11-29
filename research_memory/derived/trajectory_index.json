@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "d97fbecf0a2c697aa397afec45dbe080e026ac6b7fa414576cbc15def3f36f49",
+  "source_digest": "60f5ffb51c46629903fb6ddcbbda399c0c3304b40f695ba6ce46603a38d9c876",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -373,6 +373,598 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d1-data-curve-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n100000/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d1-fpmlp-n100000"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d1-data-curve-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n12500/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d1-fpmlp-n12500"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d1-data-curve-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n25000/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-fpmlp_n25000-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d1-fpmlp-n25000"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d1-data-curve-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n50000/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-fpmlp_n50000-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d1-fpmlp-n50000"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d1-data-curve-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n100000/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_n100000-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d1-gine-n100000"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d1-data-curve-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n12500/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_n12500-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d1-gine-n12500"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d1-data-curve-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n25000/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_n25000-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d1-gine-n25000"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d1-data-curve-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n50000/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_n50000-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d1-gine-n50000"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d1-data-curve-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_n12500/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_n12500-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d1-k1-n12500"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d1-data-curve-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_n25000/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_n25000-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d1-k1-n25000"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d1-data-curve-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_n50000/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_n50000-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d1-k1-n50000"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d2-capacity-proxy-20261114",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_h192_l12/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_h192_l12-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d2-gine-h192-l12"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d2-capacity-proxy-20261114",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_h384_l6/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_h384_l6-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d2-gine-h384-l6"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d2-capacity-proxy-20261114",
+      "outcome": "CLOSED",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_h96_l6/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_h96_l6-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d2-gine-h96-l6"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d3-train-budget-20261114",
+      "outcome": "NO_TRAIN",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_ep20/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_ep20-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d3-k1-ep20"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d3-train-budget-20261114",
+      "outcome": "NO_TRAIN",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_ep80/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_ep80-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d3-k1-ep80"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d3-train-budget-20261114",
+      "outcome": "NO_TRAIN",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lr1e4/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_lr1e4-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d3-k1-lr1e4"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d3-train-budget-20261114",
+      "outcome": "NO_TRAIN",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lr1p6e3/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_lr1p6e3-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d3-k1-lr1p6e3"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d3-train-budget-20261114",
+      "outcome": "NO_TRAIN",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_soap/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_soap-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d3-k1-soap"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d3-train-budget-20261114",
+      "outcome": "NO_TRAIN",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_wd0p1/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_wd0p1-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d3-k1-wd0p1"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "INCONCLUSIVE",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_binhyb/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_binhyb-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-gine-binhyb"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "INCONCLUSIVE",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_huber/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_huber-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-gine-huber"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "INCONCLUSIVE",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_laplace/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_laplace-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-gine-laplace"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "INCONCLUSIVE",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_lds/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_lds-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-gine-lds"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "INCONCLUSIVE",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_mse/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_mse-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-gine-mse"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "INCONCLUSIVE",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_oversample/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-gine_oversample-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-gine-oversample"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_binhyb/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_binhyb-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-k1-binhyb"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_huber/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_huber-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-k1-huber"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_laplace/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_laplace-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-k1-laplace"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lds/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_lds-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-k1-lds"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_mse/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_mse-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-k1-mse"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d4-objective-sampling-20261114",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_oversample/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_oversample-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d4-k1-oversample"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d5-reference-20261114",
+      "outcome": "NO_TRAIN",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/smilest_n100000/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-smilest_n100000-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d5-smilest-n100000"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d7-ensemble-noise-20261114",
+      "outcome": "NO_TRAIN",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_s42_a100/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_s42_a100-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d7-k1-s42-a100"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d7-ensemble-noise-20261114",
+      "outcome": "NO_TRAIN",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_s45/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_s45-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d7-k1-s45"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d7-ensemble-noise-20261114",
+      "outcome": "NO_TRAIN",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_s46/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-k1_s46-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d7-k1-s46"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "family_id": "pcqm-direction-d8-residual-analysis-20261114",
+      "outcome": "NO_TRAIN",
+      "owner": "server",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/d8_residual_lgbm/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-direction-screen-100k-20261114-d8_residual_lgbm-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ds-d8-d8-residual-lgbm"
     },
     {
       "completeness_status": "complete",
@@ -1453,6 +2045,38 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-k1-degree-calibration-100k-20261107-s42-r2-muon"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/decision.md",
+      "family_id": "pcqm-k1-devinput-speed-pair2-20261110",
+      "outcome": "INFRASTRUCTURE_ONLY",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_k1_devinput_speed_pair2_20261110/runs/pcqm-k1-devinput-speed-pair2-20261110-s42/prospective/muon_off/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/decision.md",
+      "family_id": "pcqm-k1-devinput-speed-pair2-20261110",
+      "outcome": "INFRASTRUCTURE_ONLY",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_k1_devinput_speed_pair2_20261110/runs/pcqm-k1-devinput-speed-pair2-20261110-s42/prospective/muon_on/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on"
     },
     {
       "completeness_status": "complete",

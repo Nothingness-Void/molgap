@@ -1,0 +1,123 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-v1",
+      "category": "preflight",
+      "cost_event_id": "cost-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-downstream-0",
+      "evidence_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/rml_closure/muon_off/A001/acceptance.json",
+      "hardware": "Tesla T4 (one of T4x2, arms concurrent)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.018719355950277787
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-k1-devinput-speed-pair2-20261110-s42:muon_off:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off"
+    },
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-downstream-1",
+      "evidence_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/rml_closure/muon_off/A001/acceptance.json",
+      "hardware": "Tesla T4 (one of T4x2, arms concurrent)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.18344190627388887
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-k1-devinput-speed-pair2-20261110-s42:muon_off:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off"
+    }
+  ],
+  "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-closure",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "concurrent_same_kernel_pair_no_error_bar_not_solo_times",
+    "execution_status": "paused_at_step_1562_as_designed",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NO_SPEED_GAIN_OBSERVED_DEFAULT_UNCHANGED",
+    "transfer_status": "not_assessed_t4_one_pair"
+  },
+  "role_use": {
+    "development": "metric_computed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm_fixed_100k_v1 manifest 1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/rml_closure/muon_off/A001/acceptance.json",
+      "role_event_id": "role-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-downstream-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a",
+      "run_id": "pcqm-k1-devinput-speed-pair2-20261110-s42:muon_off:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off"
+    }
+  ],
+  "run_id": "pcqm-k1-devinput-speed-pair2-20261110-s42:muon_off:downstream",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "k1",
+        "device resident input",
+        "speed",
+        "t4",
+        "kaggle",
+        "paused step 1562",
+        "no speed gain",
+        "default unchanged"
+      ],
+      "source": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/allocation_costs.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "INFRASTRUCTURE_ONLY",
+    "reopen_conditions": [
+      "A new frozen question plus user authority."
+    ]
+  }
+}
