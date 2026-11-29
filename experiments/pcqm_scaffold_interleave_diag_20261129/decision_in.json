@@ -1,0 +1,28 @@
+{
+  "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+  "scope": "Sampler batch-composition count: torch-pass-randperm, seeds 42-44, passes 0-2, batch 128/256/1024, SMILES of rows 0..499999 only; acyclic-skeleton, all-acyclic and generic-Murcko keys; no label, tail, official valid or test read; no training.",
+  "legacy_contract": "pcqm-scaffold-interleave-diag-v1",
+  "finalized_at": "2026-11-29T20:00:00+09:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "descriptive_no_frozen_reference",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "KILL_RULE_K1_FIRED_COLLISIONS_EQUAL_NULL_SETS_UNCHANGED",
+    "transfer_status": "not_assessed"
+  },
+  "outcome": "NO_TRAIN",
+  "decision_ref": "experiments/pcqm_scaffold_interleave_diag_20261129/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A new frozen question with its own protocol and user authority; any tail, official valid or test read needs explicit authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "search_terms": ["scaffold", "interleave", "batch composition", "sampler order", "shuffle", "collision", "acyclic", "drop last"],
+    "source": "experiments/pcqm_scaffold_interleave_diag_20261129/results/summary.json"
+  }
+}

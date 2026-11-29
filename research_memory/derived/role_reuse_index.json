@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1535,
+  "ambiguous_historical_role_record_count": 1539,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -10509,6 +10509,34 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-scale-fit-retained-diagnostic-20261001",
       "role_identity": null,
       "role_name": "internal_development",
@@ -20716,6 +20744,7 @@
       "pcqm-residual-block-transfer-20261123",
       "pcqm-residual-spread-fit-20261123",
       "pcqm-route-b-four-encoder-specialist",
+      "pcqm-scaffold-interleave-diag-20261129-closure",
       "pcqm-scale-fit-retained-diagnostic-20261001",
       "pcqm-scale-transfer-attribution-no-train",
       "pcqm-scale-transfer-diagnostic-evidence",
@@ -21048,6 +21077,7 @@
       "pcqm-residual-block-transfer-20261123",
       "pcqm-residual-spread-fit-20261123",
       "pcqm-route-b-four-encoder-specialist",
+      "pcqm-scaffold-interleave-diag-20261129-closure",
       "pcqm-scale-fit-retained-diagnostic-20261001",
       "pcqm-scale-transfer-attribution-no-train",
       "pcqm-scale-transfer-diagnostic-evidence",

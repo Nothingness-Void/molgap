@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 365,
+    "trajectories_total": 366,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 354,
-    "with_incomplete_native_measurement": 314,
+    "with_cost_event": 355,
+    "with_incomplete_native_measurement": 315,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 188,
+      "count": 189,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt",
@@ -189,6 +189,7 @@
         "TB-pcqm-pairnorm-residual-2d-p0",
         "TB-pcqm-residual-block-transfer",
         "TB-pcqm-residual-spread-fit",
+        "TB-pcqm-scaffold-interleave-diag-20261129",
         "TB-pcqm-scale-fit-retained-20261001",
         "TB-pcqm-scale-transfer-attribution",
         "TB-pcqm-scale-transfer-diagnostic",
@@ -241,7 +242,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 314,
+      "count": 315,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt",
@@ -545,6 +546,7 @@
         "TB-pcqm-k1-prenorm-norm-100k-s42-k1_pre_bn",
         "TB-pcqm-k1-single-true-ema-100k",
         "TB-pcqm-pairnorm-residual-2d-p0",
+        "TB-pcqm-scaffold-interleave-diag-20261129",
         "TB-pcqm-scale-fit-retained-20261001",
         "TB-pcqm-scale-transfer-attribution",
         "TB-pcqm-scale-transfer-diagnostic",
@@ -580,7 +582,7 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 71,
+      "count": 72,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin",
@@ -644,6 +646,7 @@
         "TB-pcqm-gptrans-resistance-100k-s42-20261020-resistance",
         "TB-pcqm-k1-post-ln-100k-s42-20261020-post_bn",
         "TB-pcqm-k1-post-ln-100k-s42-20261020-post_ln",
+        "TB-pcqm-scaffold-interleave-diag-20261129",
         "TB-pcqm-scale-transfer-attribution",
         "TB-pcqm-scale-transfer-diagnostic",
         "TB-pcqm-scale-transfer-reassessment-20260925",

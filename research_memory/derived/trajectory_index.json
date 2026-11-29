@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "14325061d3f7b180039a3bda298e36835b0b184daf463061fe31022f302d4147",
+  "source_digest": "3cad71450d5a2a52bf1e02e50a37ef1daa510e63e19344a66f7cab4cda88d288",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -5726,6 +5726,22 @@
       ],
       "track": "B",
       "trajectory_id": "TB-pcqm-residual-spread-fit"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_scaffold_interleave_diag_20261129/decision.md",
+      "family_id": "pcqm-scaffold-interleave-diag",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_scaffold_interleave_diag_20261129/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-scaffold-interleave-diag-20261129-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "TB-pcqm-scaffold-interleave-diag-20261129"
     },
     {
       "completeness_status": "complete",

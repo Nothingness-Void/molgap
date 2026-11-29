@@ -7028,6 +7028,26 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "descriptive_no_frozen_reference",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Sampler batch-composition count: torch-pass-randperm, seeds 42-44, passes 0-2, batch 128/256/1024, SMILES of rows 0..499999 only; acyclic-skeleton, all-acyclic and generic-Murcko keys; no label, tail, official valid or test read; no training.",
+      "source_envelope": "experiments/pcqm_scaffold_interleave_diag_20261129/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "fixed_prefix_consumed_role_diagnostic",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

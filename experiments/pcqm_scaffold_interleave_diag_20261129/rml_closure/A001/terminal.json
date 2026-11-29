@@ -1,0 +1,127 @@
+{
+  "acceptance_ref": "experiments/pcqm_scaffold_interleave_diag_20261129/rml_closure/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_scaffold_interleave_diag_20261129/decision.md": "30fafc093363ca6d2b32efc1bb169dccad4086275f57a411fcca2f2632c04acc",
+    "experiments/pcqm_scaffold_interleave_diag_20261129/results/summary.json": "91cf812709269c3949eab84c41c3512a3b60eaeda6ec2f5d27461b5795e38998",
+    "experiments/pcqm_scaffold_interleave_diag_20261129/rml_closure/A001/acceptance.json": "1a070eedb32f02005f5103a7b8789ed096cabddc5c25b492dd600bf8ff54917c"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "run-v1",
+      "category": "audit",
+      "cost_event_id": "cost-pcqm-scaffold-interleave-diag-20261129-run-0",
+      "evidence_ref": "experiments/pcqm_scaffold_interleave_diag_20261129/rml_closure/A001/acceptance.json",
+      "hardware": "desktop CPU",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.0167
+        }
+      },
+      "platform": "local-windows",
+      "run_id": "pcqm-scaffold-interleave-diag-20261129-run",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "TB-pcqm-scaffold-interleave-diag-20261129"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_scaffold_interleave_diag_20261129/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "scaffold",
+        "interleave",
+        "batch composition",
+        "sampler order",
+        "shuffle",
+        "collision",
+        "acyclic",
+        "drop last"
+      ],
+      "source": "experiments/pcqm_scaffold_interleave_diag_20261129/results/summary.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A new frozen question with its own protocol and user authority; any tail, official valid or test read needs explicit authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_scaffold_interleave_diag_20261129/results/summary.json",
+        "name": "summary.json",
+        "sha256": "91cf812709269c3949eab84c41c3512a3b60eaeda6ec2f5d27461b5795e38998"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_scaffold_interleave_diag_20261129/decision.md",
+        "name": "decision.md",
+        "sha256": "30fafc093363ca6d2b32efc1bb169dccad4086275f57a411fcca2f2632c04acc"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_scaffold_interleave_diag_20261129/rml_closure/A001/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "1a070eedb32f02005f5103a7b8789ed096cabddc5c25b492dd600bf8ff54917c"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_scaffold_interleave_diag_20261129/decision.md",
+        "experiments/pcqm_scaffold_interleave_diag_20261129/rml_closure/A001/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-scaffold-interleave-diag-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-11-29",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_followup_released",
+      "comparison_status": "descriptive_no_frozen_reference",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "KILL_RULE_K1_FIRED_COLLISIONS_EQUAL_NULL_SETS_UNCHANGED",
+      "transfer_status": "not_assessed"
+    },
+    "role_use": {
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Sampler batch-composition count: torch-pass-randperm, seeds 42-44, passes 0-2, batch 128/256/1024, SMILES of rows 0..499999 only; acyclic-skeleton, all-acyclic and generic-Murcko keys; no label, tail, official valid or test read; no training.",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-29T20:00:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [],
+  "run_id": "pcqm-scaffold-interleave-diag-20261129-run",
+  "trajectory_id": "TB-pcqm-scaffold-interleave-diag-20261129"
+}
