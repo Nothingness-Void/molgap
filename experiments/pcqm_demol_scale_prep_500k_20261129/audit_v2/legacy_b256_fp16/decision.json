@@ -1,0 +1,34 @@
+{
+  "reopen_conditions": [],
+  "decision_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+  "next_allowed_actions": [],
+  "finalized_at": "2026-11-29T14:23:33.4304012+00:00",
+  "evidence_id": "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16",
+  "outcome": "CLOSED",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "full_handoff_status": "NOT_EVALUATED",
+    "comparison_status": "contextual_saved_development_predictions",
+    "artifact_status": "mechanically_verified_recipe_precision_audit",
+    "transfer_status": "NOT_EVALUATED",
+    "scientific_status": "CLOSED",
+    "budget_decision": "within_observed_allocation_ceiling"
+  },
+  "scope": "seed-42 500K Gap internal-development alignment",
+  "facts": {
+    "source": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/paired_historical_best.json",
+    "effect_meV": 0.7315904331207276,
+    "failure_mode": "confounded_change",
+    "search_terms": [
+      "demol",
+      "batch-256",
+      "fp16",
+      "uncapped rings",
+      "rms readout"
+    ],
+    "ci_meV": [
+      0.264179183959961,
+      1.2124103176593775
+    ]
+  }
+}

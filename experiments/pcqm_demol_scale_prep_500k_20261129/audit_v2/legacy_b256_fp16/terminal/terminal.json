@@ -1,0 +1,396 @@
+{
+  "acceptance_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/_kernel_log.json": "b7495df9ce41549e87e85a588d660f6348e0167d46010a46a7469e4b0e7e52aa",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/_kernel_retrieval.json": "5c6558127cdde6beee57b8363c04a86b7fde653389df483099831dfef06df5d1",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/allocation_ledger.json": "69bae050792649a64d1c7041a052a5320ed8a2bba527e15e1a3219d0b06119ff",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/bench_summary.json": "144056be18318fec2e8609ad70d8d18bb73b9bd68ff6427f44f6d4353aa93483",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/execution_report.json": "3af1c54973a09389acdcfef13e5e5ad0ddbccc4c8c1f71a7d172e3d6fd7245dc",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/execution_retention.json": "27bd57674e3c238c982a73b2f01c4896f73c843c3d9f893bddd6bf2cf1ef954b",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/inspection.json": "03f7598b5f755a53a4d141c14c9dccce689b0bccfaa904160fe376f1690ea8cc",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/paired_historical_best.json": "379ae55aec78d7db9dd8d7355a004eb4a451dfd36bd9c209e4e78e82d24d2611",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/paired_selected.json": "a02d3351080c84ecfa05345a9da0523e0fef66bf474b1d05b9d7144ce8656a3b",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/actual_resume_certificate.json": "0e3bc900ffcb3827acd9703040351bad0861ef6a9c3d0467361119654b2589c0",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/canonical_trace.json": "7c097f22a8350550876cd5ac8755ba1650c3d4be6c38d95ce276f79447ea6f86",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/canonical_trace.json.context.json": "b2ff81f7d1354d05db53d5232152e865eadece006f7a3985f5c629aa5f4642c3",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/data_open_provenance.json": "1dac588777fece29de318f5562f9d1c1921609434592be3e896396d36c0bfd05",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/output_manifest.json": "bb6939287742b0d90ffbb244df163e40c29a7a544f250b8e52f97cc936e5f2dc",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/preceding_pause_receipt.json": "c987bb8675a3af7961d5bcb2ddfd5c1e8bbb3a2f6ba7818aa70079da7dc4ae08",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/train.log": "f291e3736358e3b5ab3a800dfe8ae711bbb99151de7e43b6a66040a6f4fb9909",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/training_contract.json": "aba6e040ae28d0bacf96c0b403ac66a15c6d18033db07f14f3cb1fe9c878286f",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json": "eddd8d9f8a2778fb540516e12656ad25c166a8a0dce8b0897770f9299a7ecbfb",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md": "a83c24d164a5eb7ae32da4c15b6bc9bb19bc1c7de5fa8931ee934744efec83ee"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-demol-scale-prep-500k-20261129-s42-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-0",
+      "evidence_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 8.951376812328611
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:legacy_b256_fp16:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+    },
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-demol-scale-prep-500k-20261129-s42-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-1",
+      "evidence_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 4.281759117654444
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:legacy_b256_fp16:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+    "facts": {
+      "ci_meV": [
+        0.264179183959961,
+        1.2124103176593775
+      ],
+      "effect_meV": 0.7315904331207276,
+      "failure_mode": "confounded_change",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "demol",
+        "batch-256",
+        "fp16",
+        "uncapped rings",
+        "rms readout"
+      ],
+      "source": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/paired_historical_best.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "CLOSED",
+    "reopen_conditions": []
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/actual_resume_certificate.json",
+        "name": "actual_resume_certificate.json",
+        "sha256": "0e3bc900ffcb3827acd9703040351bad0861ef6a9c3d0467361119654b2589c0"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/canonical_trace.json",
+        "name": "canonical_trace.json",
+        "sha256": "7c097f22a8350550876cd5ac8755ba1650c3d4be6c38d95ce276f79447ea6f86"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/canonical_trace.json.context.json",
+        "name": "canonical_trace.json.context.json",
+        "sha256": "b2ff81f7d1354d05db53d5232152e865eadece006f7a3985f5c629aa5f4642c3"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/data_open_provenance.json",
+        "name": "data_open_provenance.json",
+        "sha256": "1dac588777fece29de318f5562f9d1c1921609434592be3e896396d36c0bfd05"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/output_manifest.json",
+        "name": "output_manifest.json",
+        "sha256": "bb6939287742b0d90ffbb244df163e40c29a7a544f250b8e52f97cc936e5f2dc"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/preceding_pause_receipt.json",
+        "name": "preceding_pause_receipt.json",
+        "sha256": "c987bb8675a3af7961d5bcb2ddfd5c1e8bbb3a2f6ba7818aa70079da7dc4ae08"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/train.log",
+        "name": "train.log",
+        "sha256": "f291e3736358e3b5ab3a800dfe8ae711bbb99151de7e43b6a66040a6f4fb9909"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/training_contract.json",
+        "name": "training_contract.json",
+        "sha256": "aba6e040ae28d0bacf96c0b403ac66a15c6d18033db07f14f3cb1fe9c878286f"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/_kernel_log.json",
+        "name": "_kernel_log.json",
+        "sha256": "b7495df9ce41549e87e85a588d660f6348e0167d46010a46a7469e4b0e7e52aa"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/_kernel_retrieval.json",
+        "name": "_kernel_retrieval.json",
+        "sha256": "5c6558127cdde6beee57b8363c04a86b7fde653389df483099831dfef06df5d1"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/allocation_ledger.json",
+        "name": "allocation_ledger.json",
+        "sha256": "69bae050792649a64d1c7041a052a5320ed8a2bba527e15e1a3219d0b06119ff"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/bench_summary.json",
+        "name": "bench_summary.json",
+        "sha256": "144056be18318fec2e8609ad70d8d18bb73b9bd68ff6427f44f6d4353aa93483"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/execution_report.json",
+        "name": "execution_report.json",
+        "sha256": "3af1c54973a09389acdcfef13e5e5ad0ddbccc4c8c1f71a7d172e3d6fd7245dc"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/execution_retention.json",
+        "name": "execution_retention.json",
+        "sha256": "27bd57674e3c238c982a73b2f01c4896f73c843c3d9f893bddd6bf2cf1ef954b"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/inspection.json",
+        "name": "inspection.json",
+        "sha256": "03f7598b5f755a53a4d141c14c9dccce689b0bccfaa904160fe376f1690ea8cc"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/paired_historical_best.json",
+        "name": "paired_historical_best.json",
+        "sha256": "379ae55aec78d7db9dd8d7355a004eb4a451dfd36bd9c209e4e78e82d24d2611"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/paired_selected.json",
+        "name": "paired_selected.json",
+        "sha256": "a02d3351080c84ecfa05345a9da0523e0fef66bf474b1d05b9d7144ce8656a3b"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+        "name": "decision.md",
+        "sha256": "a83c24d164a5eb7ae32da4c15b6bc9bb19bc1c7de5fa8931ee934744efec83ee"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "eddd8d9f8a2778fb540516e12656ad25c166a8a0dce8b0897770f9299a7ecbfb"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+        "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "seed-42 500K Gap internal-development alignment",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-11-29",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "mechanically_verified_recipe_precision_audit",
+      "budget_decision": "within_observed_allocation_ceiling",
+      "comparison_status": "contextual_saved_development_predictions",
+      "execution_status": "complete",
+      "full_handoff_status": "NOT_EVALUATED",
+      "scientific_status": "CLOSED",
+      "transfer_status": "NOT_EVALUATED"
+    },
+    "role_use": {
+      "official_validation": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "seed-42 500K Gap internal-development alignment",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-29T23:23:33.4304012+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "training_membership",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json",
+      "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-train-training_membership",
+      "role_name": "train",
+      "row_manifest_hash": "be4b3c536ea19ff1514e0cf2d086c66fd06ba637c2b0b48d7768dd8b42f57cad",
+      "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:legacy_b256_fp16:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json",
+      "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:legacy_b256_fp16:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json",
+      "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:legacy_b256_fp16:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json",
+      "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:legacy_b256_fp16:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+    },
+    {
+      "access_kind": "selection_used",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json",
+      "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-selection_used",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:legacy_b256_fp16:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+    }
+  ],
+  "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:legacy_b256_fp16:downstream",
+  "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16",
+  "same_run_observation": {
+    "platform_run_reference": "nothingnessvoid/molgap-demol-scale-prep-500k-20261129-s42",
+    "logical_run_id": "pcqm-demol-scale-prep-500k-20261129-s42",
+    "platform_name": "kaggle",
+    "source_commit": "f90eb056231803f711c61ff4fb8a24edd0521623",
+    "source_package_sha256": "3621d3c8533f4bebb12cebb2cb2351d90baf3f1cbc8018519bbd4486c48bc8b7",
+    "spec_identity": "d0b0323d4debb5c3df175460e47fa94e8ca341c372f89ea7c0b7464249ff8678",
+    "schema": "molgap-same-run-observation-v1",
+    "attempt_id": "pcqm-demol-scale-prep-500k-20261129-s42-v2"
+  },
+  "trace_manifest": {
+    "backtest_eligibility": {
+      "eligible": false,
+      "exclusion_reasons": [
+        "stock_terminal_inspector_hardcoded_fp32"
+      ]
+    },
+    "comparability_identity": {
+      "architecture_identity": "demol_cin_droppath",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "ema_semantics": "decay_0.998001_per_update",
+      "evaluation_role_identity": "internal_development",
+      "lr_schedule_identity": "warmup_cosine_epoch",
+      "matched_architecture_required": false,
+      "optimizer_identity": "foreach-adamw",
+      "precision_identity": "fp16",
+      "row_split_identity": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "scientific_contract": "molgap-family-training-recipe-v1",
+      "selection_role_identity": "best_development_metric",
+      "target_transform_identity": "unspecified_in_contract",
+      "terminal_endpoint_identity": "endpoint_117180",
+      "x_axis_semantics": "optimizer_steps"
+    },
+    "comparison_role": "reference",
+    "contract_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/generated/bbe645c7e45878c7fd44beb2059b95b4ca95d6800dc7ee47399a9ae63fea1fc3/legacy_b256_fp16/recipe.json",
+    "evaluation_role_identity": "internal_development",
+    "exposure": {
+      "optimizer_steps": 117180,
+      "sample_presentations": 29998080
+    },
+    "metric_semantics": "Gap MAE in eV",
+    "model_identity": "demol_cin_droppath",
+    "presentation_semantics_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/generated/bbe645c7e45878c7fd44beb2059b95b4ca95d6800dc7ee47399a9ae63fea1fc3/legacy_b256_fp16/recipe.json",
+    "reference_id": "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16",
+    "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:legacy_b256_fp16:downstream",
+    "schema": "molgap-trace-manifest-v1",
+    "selection_semantics": "best_development_metric",
+    "terminal_evidence_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/terminal.json",
+    "trace_artifact_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/evidence/canonical_trace.json",
+    "trace_fields": {
+      "checkpoint_identity": true,
+      "ema_dev_metric": true,
+      "epoch_or_pass": true,
+      "learning_rate": true,
+      "live_dev_metric": false,
+      "live_train_metric": true,
+      "optimizer_step": true,
+      "sample_presentations": true
+    },
+    "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16",
+    "weight_semantics": "ema_and_live",
+    "x_axis": "optimizer_steps",
+    "trace_artifact_sha256": "7c097f22a8350550876cd5ac8755ba1650c3d4be6c38d95ce276f79447ea6f86"
+  }
+}

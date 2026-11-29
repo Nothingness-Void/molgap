@@ -209252,6 +209252,24 @@
     {
       "reasons": [
         "canonical_trace_marked_ineligible",
+        "missing_comparability_identity:target_transform_identity",
+        "stock_terminal_inspector_hardcoded_fp32"
+      ],
+      "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:fixed_b256_fp16:downstream",
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "missing_comparability_identity:target_transform_identity",
+        "stock_terminal_inspector_hardcoded_fp32"
+      ],
+      "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:legacy_b256_fp16:downstream",
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
         "closure_synthesized_manifest_not_prelaunch_calibrated",
         "missing_comparability_identity:dataset_identity",
         "missing_comparability_identity:ema_semantics",
@@ -209936,5 +209954,5 @@
     }
   ],
   "format": "molgap-rml-replay-pool-v1",
-  "source_digest": "309fb8832ed18dda56d9fc35b8305f7aae556074de6620194668cc9a7f850e2e"
+  "source_digest": "bc47520b6ddbf18ebf39cedc45bf80284c0dca2b795911044fd8e75868764e01"
 }

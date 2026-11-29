@@ -1,3 +1,3 @@
 # DeMol 500K status
 
-Package A's Kaggle2 benchmark was queued when checked. On 2026-11-29 the user authorized Package B on Kaggle1 at batch size 256 per T4, capped at two nine-hour T4x2 sessions.
+Kaggle2 benchmark complete. Kaggle1 version 2 reached 60/60 passes on both arms and failed post-training precision validation. The [decision](decision.md) records the no-go verdict and retained evidence.

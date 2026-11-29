@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1249,
+  "ambiguous_historical_role_record_count": 1255,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -696,6 +696,48 @@
     },
     {
       "evidence_id": "ev-terminal-T-pcqm-demol-ring-identity-100k-20261125-s42-ring_specific",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -8745,7 +8787,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1232,
+  "explicit_role_event_count": 1242,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -13231,6 +13273,62 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43-development-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -14288,6 +14386,20 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
       },
       {
         "access_kind": "training_membership",
@@ -17641,6 +17753,8 @@
       "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath",
       "ev-terminal-T-pcqm-demol-ring-identity-100k-20261125-s42-ring_mean",
       "ev-terminal-T-pcqm-demol-ring-identity-100k-20261125-s42-ring_specific",
+      "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16",
+      "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16",
       "ev-terminal-T-pcqm-demol-shared-bond-rings-100k-20261126-s42-self_ring",
       "ev-terminal-T-pcqm-demol-shared-bond-rings-100k-20261126-s42-shared_bond_ring",
       "ev-terminal-T-pcqm-gated-chebyshev-100k-20261126-s42-chebyshev4",
@@ -17926,6 +18040,8 @@
       "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath",
       "ev-terminal-T-pcqm-demol-ring-identity-100k-20261125-s42-ring_mean",
       "ev-terminal-T-pcqm-demol-ring-identity-100k-20261125-s42-ring_specific",
+      "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16",
+      "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16",
       "ev-terminal-T-pcqm-demol-shared-bond-rings-100k-20261126-s42-self_ring",
       "ev-terminal-T-pcqm-demol-shared-bond-rings-100k-20261126-s42-shared_bond_ring",
       "ev-terminal-T-pcqm-gated-chebyshev-100k-20261126-s42-chebyshev4",
@@ -21488,6 +21604,62 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
       },
       {
         "access_kind": "labels_read",
@@ -28768,6 +28940,62 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43-development-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -29795,6 +30023,20 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
       },
       {
         "access_kind": "training_membership",

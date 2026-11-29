@@ -1,0 +1,23 @@
+{
+  "context": {
+    "experiment_id": "pcqm_demol_scale_prep_500k_20261129",
+    "logical_run_id": "pcqm-demol-scale-prep-500k-20261129-s42",
+    "arm_id": "fixed_b256_fp16",
+    "arm_identity": "86409c727821bb43833dd63dc71a922bb216de297c3ee5b94fd6098fc178059c",
+    "spec_identity": "d0b0323d4debb5c3df175460e47fa94e8ca341c372f89ea7c0b7464249ff8678",
+    "family_name": "gptrans_t",
+    "family_version": "2",
+    "source_commit": "f90eb056231803f711c61ff4fb8a24edd0521623",
+    "source_archive_sha256": "3621d3c8533f4bebb12cebb2cb2351d90baf3f1cbc8018519bbd4486c48bc8b7",
+    "package_identity": "2ddb8e24cdcc2880e6357c410e944adf39c304155d0a3090dd097efc5d2df9a4",
+    "training_recipe_sha256": "153c264a4a8fa3d76e2f8f9dd056411485efe91c3d68f3e58d577ec8dbe1060b",
+    "platform": "kaggle",
+    "account": "nothingnessvoid",
+    "run_reference": "nothingnessvoid/molgap-demol-scale-prep-500k-20261129-s42",
+    "platform_version": null
+  },
+  "status": "PAUSED",
+  "optimizer_steps": 82576,
+  "sample_presentations": 21139456,
+  "checkpoint_sha256": "62e279ac014b10442c8dd316de3f3080f4460605f3b208ab920532e4c548448f"
+}

@@ -1,0 +1,43 @@
+{
+  "inputs": [
+    {
+      "path": "D:\\molgap-artifacts\\retrieved\\pcqm-demol-scale-prep-500k-20261129-s42\\v1\\version2\\legacy_b256_fp16\\development_predictions.pt",
+      "sha256": "8d3882376a6b17fbd5a788584cf839eea126b1b192d6acd1dbe53ba2fc24d135"
+    },
+    {
+      "path": "D:\\molgap-artifacts\\retrieved\\pcqm-demol-scale-prep-500k-20261129-s42\\v1\\version2\\fixed_b256_fp16\\development_predictions.pt",
+      "sha256": "1cc6ec5bfe8466c675de2976ec7c2570c339e647d18c27f9ff3f689e353dc9f4"
+    }
+  ],
+  "op": "summary",
+  "posthoc": true,
+  "results": {
+    "D_meV": 0.3084363317489789,
+    "ensemble_gain_meV": 2.4296225857734584,
+    "ensemble_mae_meV": 95.88449934959412,
+    "fit": null,
+    "m_meV": 0.3084363317489624,
+    "n_inits": 2,
+    "pairs": [
+      {
+        "candidate": "fixed_b256_fp16",
+        "ci95": [
+          -0.20022781562805175,
+          0.7891339157819748
+        ],
+        "delta": 0.3084363317489624,
+        "n_bootstrap": 2000,
+        "probability_better": 0.1165,
+        "reference": "legacy_b256_fp16",
+        "seed": 42
+      }
+    ],
+    "singles_meV": {
+      "fixed_b256_fp16": 98.46834010124208,
+      "legacy_b256_fp16": 98.1599037694931
+    }
+  },
+  "role_id": "internal_development",
+  "row_count": 50000,
+  "source_idx_sha256": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2"
+}
