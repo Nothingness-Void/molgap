@@ -1,0 +1,168 @@
+{
+  "context": {
+    "account": "nothingnessvoid",
+    "arm_id": "no_droppath",
+    "arm_identity": "c6dcdc89e8d19b8a8a50d2403338f2c86cd3fc740ac060ed148d2769e370c04d",
+    "experiment_id": "pcqm_demol_droppath_500k_20261126",
+    "family_name": "gptrans_t",
+    "family_version": "2",
+    "logical_run_id": "pcqm-demol-droppath-500k-20261126-s42",
+    "package_identity": "d5dbb37fa3698e33d10b8b3d1d8d0351992d33d832833e41e8e5f656e15d2812",
+    "platform": "kaggle",
+    "platform_version": "1",
+    "run_reference": "nothingnessvoid/molgap-demol-droppath-500k-20261126-s42",
+    "source_archive_sha256": "ae4dd83e6f58fcc9103046634a1dd21f3e93f98b8239033cfca3f86b15bcd137",
+    "source_commit": "4d5a0c5bb596e3af10a93b42b8fce9d7f8bed365",
+    "spec_identity": "7b95d4efe0732e3a9aeafbce465161e0a180dbbee1a25bd54c9512bff580e093",
+    "training_recipe_sha256": "ba470df01eed1326e61a18d94407957fd1720461015a29cc265bb52f55bbba3d"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-demol-droppath-500k-20261126-s42-v1",
+      "category": "other",
+      "cost_event_id": "cost-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath-0",
+      "evidence_ref": "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/no_droppath/terminal_staging/v1/e8e3a07e24afa01b/observed.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 9.390224018363613
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-demol-droppath-500k-20261126-s42:no_droppath:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+    }
+  ],
+  "diagnostic_report": null,
+  "mechanical_verification": {
+    "context": {
+      "account": "nothingnessvoid",
+      "arm_id": "no_droppath",
+      "arm_identity": "c6dcdc89e8d19b8a8a50d2403338f2c86cd3fc740ac060ed148d2769e370c04d",
+      "experiment_id": "pcqm_demol_droppath_500k_20261126",
+      "family_name": "gptrans_t",
+      "family_version": "2",
+      "logical_run_id": "pcqm-demol-droppath-500k-20261126-s42",
+      "package_identity": "d5dbb37fa3698e33d10b8b3d1d8d0351992d33d832833e41e8e5f656e15d2812",
+      "platform": "kaggle",
+      "platform_version": "1",
+      "run_reference": "nothingnessvoid/molgap-demol-droppath-500k-20261126-s42",
+      "source_archive_sha256": "ae4dd83e6f58fcc9103046634a1dd21f3e93f98b8239033cfca3f86b15bcd137",
+      "source_commit": "4d5a0c5bb596e3af10a93b42b8fce9d7f8bed365",
+      "spec_identity": "7b95d4efe0732e3a9aeafbce465161e0a180dbbee1a25bd54c9512bff580e093",
+      "training_recipe_sha256": "ba470df01eed1326e61a18d94407957fd1720461015a29cc265bb52f55bbba3d"
+    },
+    "observed": {
+      "artifacts": {
+        "contract": {
+          "path": "training_contract.json",
+          "sha256": "ba470df01eed1326e61a18d94407957fd1720461015a29cc265bb52f55bbba3d"
+        },
+        "data_open": {
+          "path": "data_open_provenance.json",
+          "sha256": "23dfa00aeeb9b0d13d3528d653d657a0eaf5904065f306c405c4dbbc3a5f3131"
+        },
+        "trace": {
+          "path": "canonical_trace.json",
+          "sha256": "b1165782e064983aea8f419b12729686eb3b1710c6c647448f13d832e57fa967"
+        },
+        "trace_context": {
+          "path": "canonical_trace.json.context.json",
+          "sha256": "486a1242549cfeb4beac768937c3ca9e074b2a27c893bfc039fbc5605fc0c379"
+        }
+      },
+      "costs": [
+        {
+          "hardware": "Tesla T4",
+          "metric": "wall_seconds",
+          "reason": null,
+          "semantics": "process_wall",
+          "status": "measured",
+          "unit": "seconds",
+          "value": 33804.806466109
+        },
+        {
+          "hardware": "Tesla T4",
+          "metric": "device_seconds",
+          "reason": "No retained complete native device allocation accounting across v1/v2",
+          "semantics": "allocated_device",
+          "status": "measurement_missing",
+          "unit": "seconds",
+          "value": null
+        }
+      ],
+      "exit_reason": "train_worker_exit_0:paused_at_allocation_limit",
+      "last_retained_trace_observation": {
+        "checkpoint_identity": "d274be412b9007d8201d65597c58b85e58a6473d15a982858016a72de74ec606",
+        "cumulative_device_time_seconds": null,
+        "cumulative_wall_time_seconds": null,
+        "device_time_seconds": null,
+        "ema_0p9999_dev_metric": 0.10087615251541138,
+        "ema_dev_metric": 0.10121750086545944,
+        "epoch_or_pass": 27,
+        "event": "observation",
+        "learning_rate": 0.0006548539886902864,
+        "live_dev_metric": null,
+        "live_train_metric": 0.08896747544117908,
+        "optimizer_step": 105462,
+        "sample_presentations": 13499136,
+        "sequence": 26,
+        "wall_time_seconds": null
+      },
+      "missing_evidence": [
+        "incomplete_attempt",
+        "final_predictions_and_checkpoint_not_verified"
+      ],
+      "progress": {
+        "epoch": 27,
+        "samples": 13572096,
+        "step": 106032
+      },
+      "terminal_status": "interrupted"
+    },
+    "status": "INCOMPLETE_OBSERVED"
+  },
+  "missing_evidence": [
+    "scientific_comparison_not_evaluated",
+    "runtime_qualification_not_evaluated",
+    "replay_readiness_not_evaluated",
+    "incomplete_attempt",
+    "final_predictions_and_checkpoint_not_verified"
+  ],
+  "native_costs": [
+    {
+      "hardware": "Tesla T4",
+      "metric": "wall_seconds",
+      "reason": null,
+      "semantics": "process_wall",
+      "status": "measured",
+      "unit": "seconds",
+      "value": 33804.806466109
+    },
+    {
+      "hardware": "Tesla T4",
+      "metric": "device_seconds",
+      "reason": "No retained complete native device allocation accounting across v1/v2",
+      "semantics": "allocated_device",
+      "status": "measurement_missing",
+      "unit": "seconds",
+      "value": null
+    }
+  ],
+  "roles": []
+}

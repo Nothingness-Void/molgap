@@ -1,0 +1,79 @@
+{
+  "acceptance_ref": "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/no_droppath/terminal_staging/v1/e8e3a07e24afa01b/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_demol_droppath_500k_20261126/decision.md": "e03edeba15b89f73c07bf9d7fd10c7444c43cc64c937ee01f85de3311dcf4c0e",
+    "experiments/pcqm_demol_droppath_500k_20261126/generated/56c60761735be3b383d9d156c52b2e91d23b0d4ef2d7a6d077dca0a4d8693a18/authority.json": "94ceaa9072b1ff8a143932e0a9b62e4302ae3cd25eafa4522d0a4e33a454de32",
+    "experiments/pcqm_demol_droppath_500k_20261126/generated/56c60761735be3b383d9d156c52b2e91d23b0d4ef2d7a6d077dca0a4d8693a18/no_droppath/recipe.json": "ba470df01eed1326e61a18d94407957fd1720461015a29cc265bb52f55bbba3d",
+    "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/no_droppath/terminal_staging/v1/e8e3a07e24afa01b/acceptance.json": "00698fb537b3842ce5c0c74bf463eab6e34a474f0703b3a633aeb2fddb9a1e0e",
+    "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/no_droppath/terminal_staging/v1/e8e3a07e24afa01b/observed.json": "ba5988feb084d64efa76cfef465a0dd2af5bb660d6e1d540c0baa1728166ef7d",
+    "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/no_droppath/terminal_staging/v1/incomplete_roles.json": "b40cdab8ce1b08fb4b412dca1c904444369c52c08bd1d933c57445dc35f9e66a",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-500k-20261126-s42/v1/version2/no_droppath/canonical_trace.json": "b1165782e064983aea8f419b12729686eb3b1710c6c647448f13d832e57fa967",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-500k-20261126-s42/v1/version2/no_droppath/canonical_trace.json.context.json": "486a1242549cfeb4beac768937c3ca9e074b2a27c893bfc039fbc5605fc0c379",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-500k-20261126-s42/v1/version2/no_droppath/data_open_provenance.json": "23dfa00aeeb9b0d13d3528d653d657a0eaf5904065f306c405c4dbbc3a5f3131",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-droppath-500k-20261126-s42/v1/version2/no_droppath/training_contract.json": "ba470df01eed1326e61a18d94407957fd1720461015a29cc265bb52f55bbba3d"
+  },
+  "closure_blockers": [],
+  "finalized_at": "2026-11-27T05:52:19.431642+00:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath-0.json",
+        "sha256": "9fc3781237610362ce18eb08f4b754eadf60252952df96b527b0c3bb7e39abd1"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "4b5b283ec93b26183148fef92b1b563b9c410784ce56913bb425e415375d4b69"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "4cff3533089fb382d6a898da02321b78d3e369e08a8490ed0ad40763ba85c41b"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-train-training_membership.json",
+        "sha256": "d9d3c693645c9c1bc938b0887fb864d3a5b53bdd028f5ed52042a3a20e58c242"
+      },
+      {
+        "ref": "roles/role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-prediction_input.json",
+        "sha256": "078088325a0628dedb6a344a4ac05d2fa105477d7b212e6e79b757b50eea6abd"
+      },
+      {
+        "ref": "roles/role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-labels_read.json",
+        "sha256": "2faea200c7e3149b41263b090de08a4feefe99723c33321c336910049fcf92e0"
+      },
+      {
+        "ref": "roles/role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-metric_computed.json",
+        "sha256": "55716b09b9bdc85d204044cf6590ba1efbd17d0e3b88521f8c794b204c0597c6"
+      },
+      {
+        "ref": "roles/role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-selection_used.json",
+        "sha256": "29baad317b09dfb17ac2a9c1b9a4b28719988795116613ba1572dc6a68c15f78"
+      }
+    ]
+  },
+  "requested_outcome": "STOP_FOR_COST",
+  "role_use": {
+    "official_validation": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "run_id": "pcqm-demol-droppath-500k-20261126-s42:no_droppath:downstream",
+  "same_run_observation": {
+    "attempt_id": "pcqm-demol-droppath-500k-20261126-s42-v1",
+    "logical_run_id": "pcqm-demol-droppath-500k-20261126-s42",
+    "platform_name": "kaggle",
+    "platform_run_reference": "nothingnessvoid/molgap-demol-droppath-500k-20261126-s42",
+    "schema": "molgap-same-run-observation-v1",
+    "source_commit": "4d5a0c5bb596e3af10a93b42b8fce9d7f8bed365",
+    "source_package_sha256": "ae4dd83e6f58fcc9103046634a1dd21f3e93f98b8239033cfca3f86b15bcd137",
+    "spec_identity": "7b95d4efe0732e3a9aeafbce465161e0a180dbbee1a25bd54c9512bff580e093"
+  },
+  "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+}

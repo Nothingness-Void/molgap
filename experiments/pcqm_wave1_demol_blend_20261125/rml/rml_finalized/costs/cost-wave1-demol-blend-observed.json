@@ -1,0 +1,30 @@
+{
+  "action_id": "A001",
+  "attempt_id": "score-v1",
+  "category": "audit",
+  "cost_event_id": "cost-wave1-demol-blend-observed",
+  "evidence_ref": "experiments/pcqm_wave1_demol_blend_20261125/acceptance.json",
+  "hardware": "desktop CPU",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measured",
+      "value": 0.00203125
+    },
+    "device_hours": {
+      "status": "not_applicable",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "not_applicable",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 0.002095047805555623
+    }
+  },
+  "platform": "local-windows",
+  "run_id": "pcqm-wave1-demol-blend-20261125-score",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+}

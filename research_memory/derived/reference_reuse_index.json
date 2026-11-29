@@ -381,6 +381,44 @@
       "comparison_status": "NOT_EVALUATED",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
+      "reference_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
+      "role_use": {
+        "official_validation": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "terminal_output_inspection",
+      "source_envelope": "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/droppath010/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "NOT_EVALUATED",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "machine_local_verified"
+      ],
+      "comparison_status": "NOT_EVALUATED",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
+      "role_use": {
+        "official_validation": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "terminal_output_inspection",
+      "source_envelope": "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/no_droppath/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "NOT_EVALUATED",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "machine_local_verified"
+      ],
+      "comparison_status": "NOT_EVALUATED",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
       "reference_id": "ev-terminal-T-pcqm-demol-droppath-depth-100k-20261126-s42-depth_scaled010",
       "role_use": {
         "official_validation": "untouched",
@@ -522,6 +560,44 @@
       },
       "scientific_scope": "terminal_output_inspection",
       "source_envelope": "experiments/pcqm_demol_shared_bond_rings_100k_20261126/runs/pcqm-demol-shared-bond-rings-100k-20261126-s42/prospective/shared_bond_ring/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "NOT_EVALUATED",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "machine_local_verified"
+      ],
+      "comparison_status": "NOT_EVALUATED",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005",
+      "role_use": {
+        "official_validation": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "terminal_output_inspection",
+      "source_envelope": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/wd005/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "NOT_EVALUATED",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "machine_local_verified"
+      ],
+      "comparison_status": "NOT_EVALUATED",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010",
+      "role_use": {
+        "official_validation": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "terminal_output_inspection",
+      "source_envelope": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/wd010/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "NOT_EVALUATED",
       "used_by_trajectory_ids": []
@@ -3416,6 +3492,27 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "cross_job_frozen_reference_single_seed",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-cutlass-gt-500k-20261118-closure",
+      "role_use": {
+        "dev_500k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "CutlassGT-2026, one 60-pass BS128 FP32 500K run (seed 42, IMS A100, r2), scored once offline on tail_holdout_v1 with the final EMA checkpoint. Cross-job, cross-runtime comparison against the frozen GPT-T reference tail 107.273 meV; no same-job arm.",
+      "source_envelope": "experiments/pcqm_cutlass_gt_500k_20261118/prospective/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_no_100k_companion",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "locally_retained_hash_verified",
         "machine_local_verified"
       ],
@@ -3438,6 +3535,176 @@
       "source_envelope": "experiments/pcqm_delta_gap_mmp_diag_20261124/rml/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "paired_dev_rows_non_strict_same_job_reference_j2",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-demol-cin-500k-chain-20261128-j1",
+      "role_use": {
+        "dev_100k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "DeMol-CIN 500K IMS serial chain item; offline dev and tail scoring only; official valid and test not read; non-strict.",
+      "source_envelope": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j1_chain/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_here_see_j3_j4_inconclusive",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "same_job_reference_for_j1_paired_dev_100k_non_strict",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-demol-cin-500k-chain-20261128-j2",
+      "role_use": {
+        "dev_100k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "DeMol-CIN 500K IMS serial chain item; offline dev and tail scoring only; official valid and test not read; non-strict.",
+      "source_envelope": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j2_chain/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_reference_arm",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "paired_tail_rows_vs_j5_same_platform_non_strict",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-demol-cin-500k-chain-20261128-j3",
+      "role_use": {
+        "dev_500k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "DeMol-CIN 500K IMS serial chain item; offline dev and tail scoring only; official valid and test not read; non-strict.",
+      "source_envelope": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j3/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "inconclusive_delta_in_band_minus_3.0_to_minus_1.5",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "paired_tail_rows_vs_j5_same_platform_non_strict",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-demol-cin-500k-chain-20261128-j4",
+      "role_use": {
+        "dev_500k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "DeMol-CIN 500K IMS serial chain item; offline dev and tail scoring only; official valid and test not read; non-strict.",
+      "source_envelope": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j4/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "inconclusive_delta_in_band_minus_3.0_to_minus_1.5",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "same_platform_reference_for_j3_j4_paired_tail_500k_non_strict",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-demol-cin-500k-chain-20261128-j5",
+      "role_use": {
+        "dev_500k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "DeMol-CIN 500K IMS serial chain item; offline dev and tail scoring only; official valid and test not read; non-strict.",
+      "source_envelope": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j5/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "cross_platform_reference_accepted_G_107.940_kept",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-demol-cin-500k-chain-20261128-old-j1",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Stand-alone IMS job cancelled by the user before training; replaced by the serial chain item. No training, no scoring.",
+      "source_envelope": "experiments/pcqm_demol_cin_s43_100k_ims_20261120/prospective_j1/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Stand-alone IMS job cancelled by the user before training; replaced by the serial chain item. No training, no scoring.",
+      "source_envelope": "experiments/pcqm_demol_cin_s43_100k_ims_20261120/prospective_j2/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified",
+        "machine_local_verified"
+      ],
+      "comparison_status": "structure_coverage_only",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_use": {
+        "common": "untouched",
+        "internal_development": "metric_computed",
+        "official_validation": "untouched",
+        "ood": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched",
+        "train": "untouched"
+      },
+      "scientific_scope": "pcqm-demol-fused-position-diag-20261127",
+      "source_envelope": "experiments/pcqm_demol_fused_position_diag_20261127/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_evaluated",
       "used_by_trajectory_ids": []
     },
     {
@@ -3506,6 +3773,48 @@
       "source_envelope": "experiments/pcqm_expert_oracle_feasibility/rml/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_v5_qualified",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "tail_vs_60_pass_cross_job_no_paired_rows_dev_and_tail_disagree_in_direction",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
+      "role_use": {
+        "dev_500k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Fast engine, 500K rows, BS128, seed 42, 200-pass cosine (781,200 steps) on the GPT-T BondLocal + PairNorm recipe, one item, IMS A100 job 2176763. Dev rows 500000..549999 and tail_holdout_v1 scored offline once; official valid and test not read. Applies only to this recipe: no extension to the full 3.37M set and none to 20 layers (jobs 2187198/2187199 answer that).",
+      "source_envelope": "experiments/pcqm_fast_engine_200ep_ims_20261126/prospective/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_scope_500k_bs128_seed42_only",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "tail_inside_seven_fp32_baselines_speed_vs_cross_job_baseline_no_paired_rows",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "role_use": {
+        "dev_500k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Fast engine (AMP FP16, non-deterministic kernels, fused AdamW, GPU-resident batches, compile enabled) on the 500K GPT-T BondLocal + PairNorm recipe, one item (s42), 60 passes, IMS A100 job 2161635. Dev rows 500000..549999 and tail_holdout_v1 scored offline once; official valid and test not read.",
+      "source_envelope": "experiments/pcqm_fast_engine_500k_ims_20261125/prospective/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
       "used_by_trajectory_ids": []
     },
     {
@@ -4593,6 +4902,27 @@
       "source_envelope": "experiments/pcqm_gptrans_width_500k_20261117/prospective/width_500k/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_assessed_500k_may_not_carry_capacity_signal",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "cross_job_frozen_reference_single_seed",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-grit-spse-500k-20261118-closure",
+      "role_use": {
+        "dev_500k": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "GRIT-SPSE, one 60-pass BS128 FP32 500K run (seed 42, IMS A100, r2), scored once offline on tail_holdout_v1 with the final EMA checkpoint. Cross-job, cross-runtime comparison against the frozen GPT-T reference tail 107.273 meV; no same-job arm.",
+      "source_envelope": "experiments/pcqm_grit_spse_500k_20261118/prospective/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_no_100k_companion",
       "used_by_trajectory_ids": []
     },
     {
@@ -5914,6 +6244,52 @@
       "source_envelope": "experiments/pcqm_scale_transfer_reassessment/v5_evidence.json",
       "track": "B",
       "transfer_status": "no_candidate_promotion",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_dev_only_no_frozen_reference",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-tree-view-corr-probe-20261129-closure",
+      "role_use": {
+        "dev_500k": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "One LightGBM config (L1, 255 leaves, lr 0.05, 2000 rounds, seed 42), 450K fit rows, signed-residual correlation against 44 graph experts on dev rows 500000..549999; tail, official valid and test not read.",
+      "source_envelope": "experiments/pcqm_tree_view_corr_probe_20261129/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified",
+        "machine_local_verified"
+      ],
+      "comparison_status": "paired_fixed_predictions_context_only",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-wave1-demol-blend-20261125",
+      "role_use": {
+        "common": "untouched",
+        "internal_development": "consumed",
+        "official_validation": "untouched",
+        "ood": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched",
+        "train": "untouched"
+      },
+      "scientific_scope": "pcqm-wave1-demol-blend-20261125",
+      "source_envelope": "experiments/pcqm_wave1_demol_blend_20261125/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_evaluated",
       "used_by_trajectory_ids": []
     },
     {

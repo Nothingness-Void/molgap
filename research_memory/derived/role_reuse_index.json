@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1249,
+  "ambiguous_historical_role_record_count": 1335,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -576,6 +576,48 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "ev-terminal-T-pcqm-demol-droppath-depth-100k-20261126-s42-depth_scaled010",
       "role_identity": null,
       "role_name": "official_validation",
@@ -738,6 +780,48 @@
     },
     {
       "evidence_id": "ev-terminal-T-pcqm-demol-shared-bond-rings-100k-20261126-s42-shared_bond_ring",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -4496,6 +4580,41 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-cutlass-gt-500k-20261118-closure",
+      "role_identity": null,
+      "role_name": "dev_500k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-cutlass-gt-500k-20261118-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-cutlass-gt-500k-20261118-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-cutlass-gt-500k-20261118-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-cutlass-gt-500k-20261118-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-delta-gap-mmp-diag-20261124",
       "role_identity": null,
       "role_name": "common",
@@ -4555,6 +4674,293 @@
       "evidence_id": "pcqm-delta-gap-mmp-diag-20261124",
       "role_identity": null,
       "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j1",
+      "role_identity": null,
+      "role_name": "dev_100k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j1",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j1",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j1",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j1",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j2",
+      "role_identity": null,
+      "role_name": "dev_100k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j2",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j2",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j2",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j2",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j3",
+      "role_identity": null,
+      "role_name": "dev_500k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j3",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j3",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j3",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j3",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j4",
+      "role_identity": null,
+      "role_name": "dev_500k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j4",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j4",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j4",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j4",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j5",
+      "role_identity": null,
+      "role_name": "dev_500k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j5",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j5",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j5",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-j5",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-old-j1",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-old-j1",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-old-j1",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-old-j1",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "common",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "internal_development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "ood",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fused-position-diag-20261127",
+      "role_identity": null,
+      "role_name": "train",
       "semantics": "coarse_historical",
       "state": "untouched"
     },
@@ -4644,6 +5050,76 @@
     },
     {
       "evidence_id": "pcqm-expert-oracle-feasibility-no-train-20260930",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
+      "role_identity": null,
+      "role_name": "dev_500k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "role_identity": null,
+      "role_name": "dev_500k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -6247,6 +6723,41 @@
     },
     {
       "evidence_id": "pcqm-gptrans-width-500k-20261117-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-grit-spse-500k-20261118-closure",
+      "role_identity": null,
+      "role_name": "dev_500k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-grit-spse-500k-20261118-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-grit-spse-500k-20261118-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-grit-spse-500k-20261118-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-grit-spse-500k-20261118-closure",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -8717,6 +9228,97 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-tree-view-corr-probe-20261129-closure",
+      "role_identity": null,
+      "role_name": "dev_500k",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-tree-view-corr-probe-20261129-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-tree-view-corr-probe-20261129-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-tree-view-corr-probe-20261129-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-tree-view-corr-probe-20261129-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-wave1-demol-blend-20261125",
+      "role_identity": null,
+      "role_name": "common",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-wave1-demol-blend-20261125",
+      "role_identity": null,
+      "role_name": "internal_development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-wave1-demol-blend-20261125",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-wave1-demol-blend-20261125",
+      "role_identity": null,
+      "role_name": "ood",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-wave1-demol-blend-20261125",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-wave1-demol-blend-20261125",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-wave1-demol-blend-20261125",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-wave1-demol-blend-20261125",
+      "role_identity": null,
+      "role_name": "train",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-xian-determinism-audit-20260915",
       "role_identity": null,
       "role_name": "official_validation",
@@ -8745,7 +9347,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1232,
+  "explicit_role_event_count": 1313,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -9702,6 +10304,62 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-demol-shared-bond-rings-100k-20261126-s42-shared_bond_ring"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
       },
       {
         "access_kind": "labels_read",
@@ -12537,6 +13195,20 @@
       },
       {
         "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      },
+      {
+        "access_kind": "training_membership",
         "role_event_id": "role-pcqm-gated-chebyshev-100k-20261126-s42-chebyshev4-train-training_membership",
         "selection_used": false,
         "semantics": "explicit",
@@ -13173,6 +13845,34 @@
       }
     ],
     "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2:development": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
       {
         "access_kind": "labels_read",
         "role_event_id": "role-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-development-labels_read",
@@ -14275,6 +14975,20 @@
       }
     ],
     "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:be4b3c536ea19ff1514e0cf2d086c66fd06ba637c2b0b48d7768dd8b42f57cad:train": [
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-droppath010-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-droppath010"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
       {
         "access_kind": "training_membership",
         "role_event_id": "role-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-train-training_membership",
@@ -15646,6 +16360,41 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-k1-slot96-cpu-qualification-20261002"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-fused-position-diag-20261127-structure-count",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-wave1-demol-blend-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-wave1-demol-blend-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-wave1-demol-blend-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-wave1-demol-blend-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
       }
     ],
     "pcqm4mv2-ogb-fixed-100k-v1:55c16e35f7ac7600b4dafef2c59c615a1ff42f7a022c0d9a54f1890ab3c4c604:official_train_prefix_0_100000": [
@@ -17090,6 +17839,62 @@
     "pcqm4mv2-ogb-official-train:6f35739b8eb4602eae9695d64f99ae540ce797ababf83e083af552352ddb6191:dev_100k": [
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-gptdft-dev_100k-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -17302,6 +18107,132 @@
     "pcqm4mv2-ogb-official-train:c4658eaee738ddbdf25e62363e06fb1ad616f3cb98e05f8b3f557c3af124a565:dev_500k": [
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-fastpn-200ep-20261126-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-fastpn-200ep-20261126-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-fastpn-200ep-20261126-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-fastpn-500k-20261125-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-fastpn-500k-20261125-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-fastpn-500k-20261125-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-gptdft-dev_500k-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -17355,6 +18286,55 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-gptrans-dft-input-p1-20261123"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tree-view-corr-probe-20261129-run-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-tree-view-corr-probe-20261129"
       }
     ],
     "pcqm4mv2-ogb-official-train:cd3f4cabfeaee0763e71b30c4628f431402b0491668b460701418a4458e9197c:spread_fit_120k": [
@@ -17456,6 +18436,153 @@
         "trajectory_id": "TB-pcqm-gptrans-full-wd-c4"
       },
       {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j1-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j1-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j1-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j3-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j3-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j3-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j4-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j4-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j4-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j5-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j5-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j5-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-fastpn-200ep-20261126-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-fastpn-200ep-20261126-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-fastpn-200ep-20261126-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-fastpn-500k-20261125-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-fastpn-500k-20261125-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-fastpn-500k-20261125-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
         "access_kind": "metric_computed",
         "role_event_id": "role-gptrans-b1024-l20-200ep-s42-20261127-tail_holdout_v1-metric_computed",
         "selection_used": false,
@@ -17547,11 +18674,53 @@
         "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
       },
       {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
         "access_kind": "metric_computed",
         "role_event_id": "role-pcqm-gptrans-width-500k-20261117-F3-s43-tail_holdout_v1-metric_computed",
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-gptrans-width-500k-20261117"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
       }
     ],
     "pcqm4mv2-ogb-official-train:fda4bdc512ba78a641299fe0805b4b426ca4acb23c1bdd573791d0d66a685ccb:alignment_500k": [
@@ -17635,6 +18804,8 @@
       "ev-failed-TB-local-k1-channel-gain-flow-20261023-r2",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-no_droppath",
+      "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
+      "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
       "ev-terminal-T-pcqm-demol-droppath-depth-100k-20261126-s42-depth_scaled010",
       "ev-terminal-T-pcqm-demol-droppath-depth-100k-20261126-s42-uniform010",
       "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010",
@@ -17643,6 +18814,8 @@
       "ev-terminal-T-pcqm-demol-ring-identity-100k-20261125-s42-ring_specific",
       "ev-terminal-T-pcqm-demol-shared-bond-rings-100k-20261126-s42-self_ring",
       "ev-terminal-T-pcqm-demol-shared-bond-rings-100k-20261126-s42-shared_bond_ring",
+      "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005",
+      "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010",
       "ev-terminal-T-pcqm-gated-chebyshev-100k-20261126-s42-chebyshev4",
       "ev-terminal-T-pcqm-gated-chebyshev-100k-20261126-s42-local_filter",
       "ev-terminal-T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
@@ -17788,9 +18961,20 @@
       "pcqm-chemical-aux-component-cache-retry2-no-train-20261001",
       "pcqm-chemical-aux-cpu-fixtures-inconclusive-20260930",
       "pcqm-chemical-aux-fixed-cache-no-train-20260930",
+      "pcqm-cutlass-gt-500k-20261118-closure",
       "pcqm-delta-gap-mmp-diag-20261124",
+      "pcqm-demol-cin-500k-chain-20261128-j1",
+      "pcqm-demol-cin-500k-chain-20261128-j2",
+      "pcqm-demol-cin-500k-chain-20261128-j3",
+      "pcqm-demol-cin-500k-chain-20261128-j4",
+      "pcqm-demol-cin-500k-chain-20261128-j5",
+      "pcqm-demol-cin-500k-chain-20261128-old-j1",
+      "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "pcqm-demol-fused-position-diag-20261127",
       "pcqm-distance-angle-triangle-500k-20260911",
       "pcqm-expert-oracle-feasibility-no-train-20260930",
+      "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
+      "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
       "pcqm-geometry-component-attribution-no-train-20260928",
       "pcqm-geometry-reliability-screen-positive-20260928",
       "pcqm-geometry-transfer-500k-contextual",
@@ -17841,6 +19025,7 @@
       "pcqm-gptrans-t-100k-v4-reference",
       "pcqm-gptrans-t-500k-bridge",
       "pcqm-gptrans-width-500k-20261117-closure",
+      "pcqm-grit-spse-500k-20261118-closure",
       "pcqm-h1-heldout-budget-100k-20261122",
       "pcqm-input-pipeline-local-20261013",
       "pcqm-k1-500k-bn-calibration-20261007",
@@ -17899,6 +19084,8 @@
       "pcqm-scale-transfer-attribution-no-train",
       "pcqm-scale-transfer-diagnostic-evidence",
       "pcqm-scale-transfer-reassessment-no-train-20260925",
+      "pcqm-tree-view-corr-probe-20261129-closure",
+      "pcqm-wave1-demol-blend-20261125",
       "pcqm-xian-determinism-audit-20260915"
     ],
     "test_dev": [
@@ -17920,6 +19107,8 @@
       "ev-failed-TB-local-k1-channel-gain-flow-20261023-r2",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-no_droppath",
+      "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
+      "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
       "ev-terminal-T-pcqm-demol-droppath-depth-100k-20261126-s42-depth_scaled010",
       "ev-terminal-T-pcqm-demol-droppath-depth-100k-20261126-s42-uniform010",
       "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010",
@@ -17928,6 +19117,8 @@
       "ev-terminal-T-pcqm-demol-ring-identity-100k-20261125-s42-ring_specific",
       "ev-terminal-T-pcqm-demol-shared-bond-rings-100k-20261126-s42-self_ring",
       "ev-terminal-T-pcqm-demol-shared-bond-rings-100k-20261126-s42-shared_bond_ring",
+      "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005",
+      "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010",
       "ev-terminal-T-pcqm-gated-chebyshev-100k-20261126-s42-chebyshev4",
       "ev-terminal-T-pcqm-gated-chebyshev-100k-20261126-s42-local_filter",
       "ev-terminal-T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
@@ -18073,9 +19264,20 @@
       "pcqm-chemical-aux-component-cache-retry2-no-train-20261001",
       "pcqm-chemical-aux-cpu-fixtures-inconclusive-20260930",
       "pcqm-chemical-aux-fixed-cache-no-train-20260930",
+      "pcqm-cutlass-gt-500k-20261118-closure",
       "pcqm-delta-gap-mmp-diag-20261124",
+      "pcqm-demol-cin-500k-chain-20261128-j1",
+      "pcqm-demol-cin-500k-chain-20261128-j2",
+      "pcqm-demol-cin-500k-chain-20261128-j3",
+      "pcqm-demol-cin-500k-chain-20261128-j4",
+      "pcqm-demol-cin-500k-chain-20261128-j5",
+      "pcqm-demol-cin-500k-chain-20261128-old-j1",
+      "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "pcqm-demol-fused-position-diag-20261127",
       "pcqm-distance-angle-triangle-500k-20260911",
       "pcqm-expert-oracle-feasibility-no-train-20260930",
+      "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
+      "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
       "pcqm-geometry-component-attribution-no-train-20260928",
       "pcqm-geometry-reliability-screen-positive-20260928",
       "pcqm-geometry-transfer-500k-contextual",
@@ -18126,6 +19328,7 @@
       "pcqm-gptrans-t-100k-v4-reference",
       "pcqm-gptrans-t-500k-bridge",
       "pcqm-gptrans-width-500k-20261117-closure",
+      "pcqm-grit-spse-500k-20261118-closure",
       "pcqm-h1-heldout-budget-100k-20261122",
       "pcqm-input-pipeline-local-20261013",
       "pcqm-k1-500k-bn-calibration-20261007",
@@ -18184,6 +19387,8 @@
       "pcqm-scale-transfer-attribution-no-train",
       "pcqm-scale-transfer-diagnostic-evidence",
       "pcqm-scale-transfer-reassessment-no-train-20260925",
+      "pcqm-tree-view-corr-probe-20261129-closure",
+      "pcqm-wave1-demol-blend-20261125",
       "pcqm-xian-determinism-audit-20260915"
     ]
   },
@@ -19098,6 +20303,62 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-demol-shared-bond-rings-100k-20261126-s42-shared_bond_ring"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
       },
       {
         "access_kind": "labels_read",
@@ -21435,6 +22696,34 @@
     "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2:development": [
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-development-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -23203,6 +24492,41 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-k1-slot96-cpu-qualification-20261002"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-fused-position-diag-20261127-structure-count",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-wave1-demol-blend-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-wave1-demol-blend-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-wave1-demol-blend-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-wave1-demol-blend-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:091f104f9b97f7f91a53be56e77631155d8fd40aa520cf970525cc76735eedee:dev_scalar_control_selection": [
@@ -24101,6 +25425,62 @@
     "pcqm4mv2-ogb-official-train:6f35739b8eb4602eae9695d64f99ae540ce797ababf83e083af552352ddb6191:dev_100k": [
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-gptdft-dev_100k-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -24272,6 +25652,132 @@
     "pcqm4mv2-ogb-official-train:c4658eaee738ddbdf25e62363e06fb1ad616f3cb98e05f8b3f557c3af124a565:dev_500k": [
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-fastpn-200ep-20261126-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-fastpn-200ep-20261126-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-fastpn-200ep-20261126-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-fastpn-500k-20261125-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-fastpn-500k-20261125-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-fastpn-500k-20261125-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-gptdft-dev_500k-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -24325,6 +25831,55 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-gptrans-dft-input-p1-20261123"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tree-view-corr-probe-20261129-run-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-tree-view-corr-probe-20261129"
       }
     ],
     "pcqm4mv2-ogb-official-train:cd3f4cabfeaee0763e71b30c4628f431402b0491668b460701418a4458e9197c:spread_fit_120k": [
@@ -25294,6 +26849,62 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-demol-shared-bond-rings-100k-20261126-s42-shared_bond_ring"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
       },
       {
         "access_kind": "labels_read",
@@ -28083,6 +29694,20 @@
       },
       {
         "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      },
+      {
+        "access_kind": "training_membership",
         "role_event_id": "role-pcqm-gated-chebyshev-100k-20261126-s42-chebyshev4-train-training_membership",
         "selection_used": false,
         "semantics": "explicit",
@@ -28710,6 +30335,34 @@
       }
     ],
     "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2:development": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
       {
         "access_kind": "labels_read",
         "role_event_id": "role-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-development-labels_read",
@@ -29782,6 +31435,20 @@
       }
     ],
     "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:be4b3c536ea19ff1514e0cf2d086c66fd06ba637c2b0b48d7768dd8b42f57cad:train": [
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-droppath010-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-droppath010"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-droppath-500k-20261126-s42-no_droppath-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      },
       {
         "access_kind": "training_membership",
         "role_event_id": "role-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010-train-training_membership",
@@ -30954,6 +32621,41 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-k1-slot96-cpu-qualification-20261002"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-fused-position-diag-20261127-structure-count",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-wave1-demol-blend-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-wave1-demol-blend-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-wave1-demol-blend-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-wave1-demol-blend-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
       }
     ],
     "pcqm4mv2-ogb-fixed-100k-v1:TRAIN[0,100000):1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:train": [
@@ -31691,6 +33393,92 @@
         "trajectory_id": "TB-pcqm-c2-xtb-diagnostic"
       }
     ],
+    "pcqm4mv2-ogb-official-train:6f35739b8eb4602eae9695d64f99ae540ce797ababf83e083af552352ddb6191:dev_100k": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j1-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-gptdft-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-gptrans-dft-distance-aux-20261121"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-gptdft-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-gptrans-dft-distance-aux-20261121"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-gptdft-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-gptrans-dft-distance-aux-20261121"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-gptdft-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-gptrans-dft-distance-aux-20261121"
+      }
+    ],
     "pcqm4mv2-ogb-official-train:9cb0bf822a48e6369f08825fd9923d3ce320a62e780c7e0225f188321a824565:far_score_block_reused": [
       {
         "access_kind": "labels_read",
@@ -31743,6 +33531,132 @@
       }
     ],
     "pcqm4mv2-ogb-official-train:c4658eaee738ddbdf25e62363e06fb1ad616f3cb98e05f8b3f557c3af124a565:dev_500k": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j3-dev_500k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j4-dev_500k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-demol500k-chain-20261121-j5-dev_500k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-fastpn-200ep-20261126-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-fastpn-200ep-20261126-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-fastpn-200ep-20261126-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-fastpn-500k-20261125-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-fastpn-500k-20261125-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-fastpn-500k-20261125-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
       {
         "access_kind": "labels_read",
         "role_event_id": "role-gptdft-dev_500k-labels_read",
@@ -31798,6 +33712,55 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-gptrans-dft-input-p1-20261123"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-dev_500k-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-dev_500k-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tree-view-corr-probe-20261129-run-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-tree-view-corr-probe-20261129"
       }
     ],
     "pcqm4mv2-ogb-official-train:f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89:tail_holdout_v1": [
@@ -31842,6 +33805,153 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-gptrans-full-wd-c4"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j1-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j1-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j1-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j3-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j3-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j3-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j4-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j4-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j4-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-j5-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-j5-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-j5-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-demol500k-chain-20261121-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-demol500k-chain-20261121-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-demol500k-chain-20261121-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-fastpn-200ep-20261126-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-fastpn-200ep-20261126-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-fastpn-200ep-20261126-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-fastpn-500k-20261125-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-fastpn-500k-20261125-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-fastpn-500k-20261125-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
       },
       {
         "access_kind": "metric_computed",
@@ -31935,11 +34045,53 @@
         "trajectory_id": "TC-ims-newroutes-100k-20261128-motif-site-100k-s43"
       },
       {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
         "access_kind": "metric_computed",
         "role_event_id": "role-pcqm-gptrans-width-500k-20261117-F3-s43-tail_holdout_v1-metric_computed",
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-gptrans-width-500k-20261117"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-grit-spse-500k-20261118-s42-grit_spse-downstream-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
       }
     ],
     "pcqm4mv2-ogb-official-train:fda4bdc512ba78a641299fe0805b4b426ca4acb23c1bdd573791d0d66a685ccb:dev_replay_128": [

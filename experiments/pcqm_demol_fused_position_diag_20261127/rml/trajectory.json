@@ -1,0 +1,102 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "coverage-v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-demol-fused-position-diag-20261127-expected"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+        "experiments/pcqm_demol_fused_position_diag_20261127/coverage.py"
+      ],
+      "run_ids": [
+        "pcqm-demol-fused-position-diag-20261127"
+      ],
+      "source_commit": "3e64f776d80902a2e3ddf483a06551ac33113398",
+      "type": "COUNT_FUSED_POSITION_MATCHES"
+    }
+  ],
+  "comparison_blockers": [
+    "Structure-only coverage scan, with no prediction or label metric."
+  ],
+  "comparison_class": "CONTEXT_ONLY",
+  "comparison_readiness_ref": "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+  "decision": {
+    "decision_ref": "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+    "next_allowed_actions": [
+      "COUNT_FUSED_POSITION_MATCHES"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "COUNT_FUSED_POSITION_MATCHES",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+    "chosen_action": "COUNT_FUSED_POSITION_MATCHES",
+    "policy_id": "pcqm-demol-fused-position-diag-20261127",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_demol_fused_position_diag_20261127/rml_decision_snapshots/08b46b6e0ce2759ff73e3f6a24558ca334af5d9d082d97773d11566607d4c3b9.json",
+    "snapshot_sha256": "08b46b6e0ce2759ff73e3f6a24558ca334af5d9d082d97773d11566607d4c3b9",
+    "state_timestamp": "2026-11-26T17:03:18.7207594+00:00"
+  },
+  "family_id": "pcqm-demol-fused-position-diag-20261127",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Substituent identity or placement may explain cross-molecule gap differences."
+    ],
+    "changed_mechanism": "Measure matched coverage for straight and bent central fusion.",
+    "cheapest_falsifier": "Count topology-defined matched groups without reading predictions or labels.",
+    "decision_changed_if_negative": "Defer the position training comparison for lack of development coverage.",
+    "decision_changed_if_positive": "Evaluate saved DeMol fixed-endpoint predictions for gap-difference compression.",
+    "expected_native_cost_ref": "cost-pcqm-demol-fused-position-diag-20261127-expected",
+    "hypothesis_id": "H-TB-pcqm-demol-fused-position-diag-20261127",
+    "observed_deficiency": "The prior shared-bond experiment does not isolate relative bond positions around the central ring.",
+    "related_closed_family_ids": [
+      "pcqm-demol-shared-bond-rings-100k-20261126"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Do straight versus bent three-ring fused isomers occur in enough topologically matched groups to test DeMol gap-difference compression?",
+  "record_mode": "prospective",
+  "reference_bundle_id": null,
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md",
+      "experiments/pcqm_demol_fused_position_diag_20261127/coverage.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-demol-droppath-100k-20261125-s42-droppath010"
+    ],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md"
+    ],
+    "source_commit": "e7512faec9998a4d33490dde1c564dd069203287",
+    "source_config_identity": "fbd24539a417e2adc50a89600da62b7e5ee39dabfa6ac9cffd28180169f6e360"
+  },
+  "track": "B",
+  "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127"
+}

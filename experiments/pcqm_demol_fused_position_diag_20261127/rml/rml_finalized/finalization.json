@@ -1,0 +1,32 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-74e91c4c880576ebd6dff7d1a272b62e65c620c0071a7d83fff0d0cf4fbd1ea7",
+  "finalized_at": "2026-11-27T02:05:27.5793199+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json": "1f3f74087608cf55fee133a2924a651722baedd255bdb827cce56c4a0cdae857",
+    "experiments/pcqm_demol_fused_position_diag_20261127/coverage.json": "ed7ab0357389004373ce5d6f09dd9fb822e007fdf9da4d81090cbd810ac09cd7",
+    "experiments/pcqm_demol_fused_position_diag_20261127/coverage.py": "d04a843470b775c7916cce133ca6ff19fa660ae835652678ba00d1f39da0a297",
+    "experiments/pcqm_demol_fused_position_diag_20261127/decision.md": "f65d55ad2cbd26a8f9892c77fbadd36adb71696c95976e2d88189350a1503fc6",
+    "experiments/pcqm_demol_fused_position_diag_20261127/protocol.md": "fbd24539a417e2adc50a89600da62b7e5ee39dabfa6ac9cffd28180169f6e360",
+    "external:///D:/molgap-data/pcqm_fixed_100k_v1/train/train_shard_0002.pt": "f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_demol_fused_position_diag_20261127/rml/trajectory.json",
+  "prospective_sha256": "881eac7db0a37937584a11daa7e9e90649f79bac41dfb25c4d0d78823e3d0cb3",
+  "published_hashes": {
+    "costs/cost-pcqm-demol-fused-position-diag-20261127-observed.json": "96128d83d55045a9abf9f6b5824df1d23c2343d79d64b4485c501400be1ac01a",
+    "roles/role-pcqm-demol-fused-position-diag-20261127-structure-count.json": "fcc67d72532405e10700cc90509af9457d1ee2c0d8d5b430d06d31f8be7eb941",
+    "terminal_input.json": "5ad80c09990b9cc4e927d743741da091cc626daf1c69e558e4f15e9c105554da",
+    "trajectory.json": "1f07b1e77bec7677fae0c49a678d6a9e51990d95b03ede56faa03a6d8b4a6833",
+    "v5_evidence.json": "59d5a9db14f843d4ef66ca188a3a4865eb4c3aa3b137bcfa7a1c5d1e525adf22"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_demol_fused_position_diag_20261127/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "74e91c4c880576ebd6dff7d1a272b62e65c620c0071a7d83fff0d0cf4fbd1ea7",
+  "trace_status": "unavailable",
+  "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127"
+}

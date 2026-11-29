@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "3535644dc1b0130b31cc615b579dcb4a9115585a58eec75086e07855ca8deb53",
+  "source_digest": "d97fbecf0a2c697aa397afec45dbe080e026ac6b7fa414576cbc15def3f36f49",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -17,6 +17,138 @@
       ],
       "track": "B",
       "trajectory_id": "T-gptrans-chemical-aux-feasibility"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_cutlass_gt_500k_20261118/decision.md",
+      "family_id": "pcqm-cutlass-gt-500k-20261118",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_cutlass_gt_500k_20261118/prospective/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-cutlass-gt-500k-20261118-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_cin_500k_chain_20261121/decision.md",
+      "family_id": "pcqm-demol-cin-ims-replication-20261120",
+      "outcome": "INCONCLUSIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j3/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-demol-cin-500k-chain-20261128-j3"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j3-demol_cin_s42"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_cin_500k_chain_20261121/decision.md",
+      "family_id": "pcqm-demol-cin-ims-replication-20261120",
+      "outcome": "INCONCLUSIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j4/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-demol-cin-500k-chain-20261128-j4"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j4-demol_cin_s43"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_cin_500k_chain_20261121/decision.md",
+      "family_id": "pcqm-demol-cin-ims-replication-20261120",
+      "outcome": "CLOSED",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j5/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-demol-cin-500k-chain-20261128-j5"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-cin-500k-chain-20261121-j5-gptrans_pun_s44"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_cin_500k_chain_20261121/decision.md",
+      "family_id": "pcqm-demol-cin-ims-replication-20261120",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_cin_s43_100k_ims_20261120/prospective_j1/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-demol-cin-500k-chain-20261128-old-j1"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_cin_500k_chain_20261121/decision.md",
+      "family_id": "pcqm-demol-cin-ims-replication-20261120",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j1_chain/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-demol-cin-500k-chain-20261128-j1"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin-chain-20261121"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_cin_500k_chain_20261121/decision.md",
+      "family_id": "pcqm-demol-cin-ims-replication-20261120",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_cin_s43_100k_ims_20261120/prospective_j2/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-demol-cin-500k-chain-20261128-old-j2"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_cin_500k_chain_20261121/decision.md",
+      "family_id": "pcqm-demol-cin-ims-replication-20261120",
+      "outcome": "CLOSED",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j2_chain/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-demol-cin-500k-chain-20261128-j2"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121"
     },
     {
       "completeness_status": "complete",
@@ -49,6 +181,38 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-demol-droppath-100k-20261125-s42-no_droppath"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_droppath_500k_20261126/decision.md",
+      "family_id": "pcqm-demol-droppath-500k-20261126",
+      "outcome": "STOP_FOR_COST",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/droppath010/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-droppath010"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_droppath_500k_20261126/decision.md",
+      "family_id": "pcqm-demol-droppath-500k-20261126",
+      "outcome": "STOP_FOR_COST",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/no_droppath/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath"
     },
     {
       "completeness_status": "complete",
@@ -177,6 +341,70 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-demol-shared-bond-rings-100k-20261126-s42-shared_bond_ring"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/closure_v1/decision.md",
+      "family_id": "pcqm-demol-wd-endpoint-100k-20261125",
+      "outcome": "CLOSED",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/wd005/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_wd_endpoint_100k_20261125/closure_v1/decision.md",
+      "family_id": "pcqm-demol-wd-endpoint-100k-20261125",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/wd010/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_fast_engine_200ep_ims_20261126/decision.md",
+      "family_id": "pcqm-fast-engine-200ep-ims-20261126",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_fast_engine_200ep_ims_20261126/prospective/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-fast-engine-200ep-ims-20261126"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_fast_engine_500k_ims_20261125/decision.md",
+      "family_id": "pcqm-fast-engine-500k-ims-20261125",
+      "outcome": "INFRASTRUCTURE_ONLY",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_fast_engine_500k_ims_20261125/prospective/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
     },
     {
       "completeness_status": "complete",
@@ -1145,6 +1373,22 @@
       "result_evidence_ids": [],
       "track": "B",
       "trajectory_id": "T-pcqm-grit-spse-100k-20261118-s42-pair_update_norm"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_grit_spse_500k_20261118/decision.md",
+      "family_id": "pcqm-grit-spse-500k-20261118",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_grit_spse_500k_20261118/prospective/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-grit-spse-500k-20261118-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
     },
     {
       "completeness_status": "complete",
@@ -4407,6 +4651,24 @@
     },
     {
       "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_fused_position_diag_20261127/decision.md",
+      "family_id": "pcqm-demol-fused-position-diag-20261127",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-demol-droppath-100k-20261125-s42-droppath010"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_fused_position_diag_20261127/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-demol-fused-position-diag-20261127"
+      ],
+      "track": "B",
+      "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127"
+    },
+    {
+      "completeness_status": "complete",
       "decision_ref": "experiments/pcqm_expert_oracle_feasibility/decision.md",
       "family_id": "pcqm-prediction-disagreement-expert-routing",
       "outcome": "NO_TRAIN",
@@ -4916,6 +5178,40 @@
       ],
       "track": "B",
       "trajectory_id": "TB-pcqm-scale-transfer-reassessment-20260925"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_tree_view_corr_probe_20261129/decision.md",
+      "family_id": "pcqm-tree-view-corr-probe",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_tree_view_corr_probe_20261129/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-tree-view-corr-probe-20261129-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "TB-pcqm-tree-view-corr-probe-20261129"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_wave1_demol_blend_20261125/decision.md",
+      "family_id": "pcqm-wave1-demol-blend-20261125",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-gptrans-split-ensemble-500k-20261112-s42-split_s43"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_wave1_demol_blend_20261125/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-wave1-demol-blend-20261125"
+      ],
+      "track": "B",
+      "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
     },
     {
       "completeness_status": "partial",

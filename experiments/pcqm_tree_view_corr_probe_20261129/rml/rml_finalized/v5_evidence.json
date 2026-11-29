@@ -1,0 +1,87 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tree_view_corr_probe_20261129/results/analysis.json",
+      "name": "analysis.json",
+      "sha256": "7831e4a0fc406363137d6b1fdb26d9089a9f74e19a97ca5f1a74f265d9761b7a"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tree_view_corr_probe_20261129/results/descriptor_names.json",
+      "name": "descriptor_names.json",
+      "sha256": "45bd97f46e2bd83f1004a9a54399cc4f3764a7a97555b52dd2a285282c6a06cc"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tree_view_corr_probe_20261129/results/development_predictions.pt",
+      "name": "development_predictions.pt",
+      "sha256": "4ca0c774c90366bce74c1be2afde38bfbc82ba31495cc0d3ff23be288c462c0a"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tree_view_corr_probe_20261129/results/features.log",
+      "name": "features.log",
+      "sha256": "2ee788fb410e1c48bae3e4604bcc24f0e99cb2ca905871671cf33101eeb3563b"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tree_view_corr_probe_20261129/results/train.log",
+      "name": "train.log",
+      "sha256": "c69103691041414b4384b43beccecb0a2a098debf46585032097f48c55cbccdb"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tree_view_corr_probe_20261129/results/train_result.json",
+      "name": "train_result.json",
+      "sha256": "2b402092d1cfb5999b7f4f820f99f6bfec0b4e182f487e0c66e1ae58ee285a18"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tree_view_corr_probe_20261129/decision.md",
+      "name": "decision.md",
+      "sha256": "350b20081ba000742967ba9bdefc3194c459481e299ccf66148245cfd4dfffcf"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tree_view_corr_probe_20261129/rml_closure/A001/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "138a535387802ccfc36cd7bcecff47c14394b54d3466af5abac3fe51d1242f0f"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_tree_view_corr_probe_20261129/decision.md",
+      "experiments/pcqm_tree_view_corr_probe_20261129/rml_closure/A001/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-tree-view-corr-probe-20261129-closure",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-tree-view-corr-probe-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-11-29",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "descriptive_dev_only_no_frozen_reference",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "FROZEN_CORRELATION_RULE_MET_NO_BLEND_GAIN",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "dev_500k": "metric_computed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "One LightGBM config (L1, 255 leaves, lr 0.05, 2000 rounds, seed 42), 450K fit rows, signed-residual correlation against 44 graph experts on dev rows 500000..549999; tail, official valid and test not read.",
+  "track": "B"
+}

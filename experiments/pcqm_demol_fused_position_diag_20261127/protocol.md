@@ -1,0 +1,9 @@
+# DeMol fused-bond position coverage screen
+
+Use only the existing frozen PCQM4Mv2 100K internal development graph shard, rows [100000, 150000). This first stage reads topology only. It measures whether a matched-isomer analysis on retained pass-60 uniform DropPath DeMol predictions could inform a new 100K experiment.
+
+Include an all-carbon aromatic three-ring system formed by exactly three chordless six-membered rings. The ring adjacency must be a path with disjoint fusion bonds. A central perimeter gap of 3 bonds defines straight fusion and a gap of 2 defines bent fusion. Require the molecule to be the bare core or to carry one attached acyclic substituent. Match the exact OGB-typed rooted substituent and bond, attachment in the central or terminal ring and shortest along-ring distance to its nearest fusion atom, and the multiset of core atom feature rows. Count one independent matched group per key; the screen does not access labels, predictions, or other roles.
+
+At least 20 matched groups are required to consider retained-prediction analysis. With less coverage, close this screen without training. For a matched group, the later signed compression measurement would compare the predicted gap difference against the true gap difference; any later training needs directional evidence on the same prespecified groups. This is a coverage screen for the prespecified compressed-gap mechanism.
+
+Prior evidence: [Uniform DropPath 100K](../pcqm_demol_droppath_100k_20261125/closure_v1/decision.md) and [shared-bond ring communication 100K](../pcqm_demol_shared_bond_rings_100k_20261126/closure_v1/decision.md). The screen reuses the DeMol chordless ring extractor from Git commit 6f25aafc5 and writes only a small coverage summary. Budget: one local CPU pass over the development shard.

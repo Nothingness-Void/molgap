@@ -1,0 +1,28 @@
+{
+  "evidence_id": "pcqm-tree-view-corr-probe-20261129-closure",
+  "scope": "One LightGBM config (L1, 255 leaves, lr 0.05, 2000 rounds, seed 42), 450K fit rows, signed-residual correlation against 44 graph experts on dev rows 500000..549999; tail, official valid and test not read.",
+  "legacy_contract": "pcqm-tree-view-corr-probe-v1",
+  "finalized_at": "2026-11-29T15:00:00+09:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "descriptive_dev_only_no_frozen_reference",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "FROZEN_CORRELATION_RULE_MET_NO_BLEND_GAIN",
+    "transfer_status": "not_assessed"
+  },
+  "outcome": "NO_TRAIN",
+  "decision_ref": "experiments/pcqm_tree_view_corr_probe_20261129/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A new question with its own frozen protocol, for example weighted or stacked use of a weak low-correlation member; any tail, official valid or test read needs explicit authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "search_terms": ["tree model", "lightgbm", "rdkit descriptors", "morgan counts", "residual correlation", "different view", "expert blend", "dev only"],
+    "source": "experiments/pcqm_tree_view_corr_probe_20261129/results/analysis.json"
+  }
+}

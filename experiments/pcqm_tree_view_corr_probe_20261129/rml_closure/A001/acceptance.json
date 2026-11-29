@@ -1,0 +1,93 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "run-v1",
+      "category": "audit",
+      "cost_event_id": "cost-pcqm-tree-view-corr-probe-20261129-run-0",
+      "evidence_ref": "experiments/pcqm_tree_view_corr_probe_20261129/rml_closure/A001/acceptance.json",
+      "hardware": "desktop CPU",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.19606
+        }
+      },
+      "platform": "local-windows",
+      "run_id": "pcqm-tree-view-corr-probe-20261129-run",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "TB-pcqm-tree-view-corr-probe-20261129"
+    }
+  ],
+  "evidence_id": "pcqm-tree-view-corr-probe-20261129-closure",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "descriptive_dev_only_no_frozen_reference",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "FROZEN_CORRELATION_RULE_MET_NO_BLEND_GAIN",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "dev_500k": "metric_computed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_tree_view_corr_probe_20261129/rml_closure/A001/acceptance.json",
+      "role_event_id": "role-pcqm-tree-view-corr-probe-20261129-run-dev_500k-metric_computed",
+      "role_name": "dev_500k",
+      "row_manifest_hash": "c4658eaee738ddbdf25e62363e06fb1ad616f3cb98e05f8b3f557c3af124a565",
+      "run_id": "pcqm-tree-view-corr-probe-20261129-run",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-pcqm-tree-view-corr-probe-20261129"
+    }
+  ],
+  "run_id": "pcqm-tree-view-corr-probe-20261129-run",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_tree_view_corr_probe_20261129/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "tree model",
+        "lightgbm",
+        "rdkit descriptors",
+        "morgan counts",
+        "residual correlation",
+        "different view",
+        "expert blend",
+        "dev only"
+      ],
+      "source": "experiments/pcqm_tree_view_corr_probe_20261129/results/analysis.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A new question with its own frozen protocol, for example weighted or stacked use of a weak low-correlation member; any tail, official valid or test read needs explicit authority."
+    ]
+  }
+}

@@ -1,19 +1,19 @@
 # MolGap Research Memory Summary
 
 ## Evidence
-- Validated V5 evidence: 284
+- Validated V5 evidence: 302
 - Evidence without trajectory: 0
 
 ## Trajectories
 - ACTIVE: 13
-- CLOSED: 72
-- INCONCLUSIVE: 27
-- INFRASTRUCTURE_ONLY: 10
-- NEGATIVE_UNDER_CONTRACT: 90
-- NO_TRAIN: 62
+- CLOSED: 75
+- INCONCLUSIVE: 29
+- INFRASTRUCTURE_ONLY: 11
+- NEGATIVE_UNDER_CONTRACT: 94
+- NO_TRAIN: 67
 - POSITIVE_BELOW_GATE: 14
-- POSITIVE_UNDER_CONTRACT: 12
-- STOP_FOR_COST: 8
+- POSITIVE_UNDER_CONTRACT: 13
+- STOP_FOR_COST: 10
 
 ## Transfer
 - READY_FOR_DESKTOP valid: 0
@@ -21,8 +21,8 @@
 - Missing references: 0
 
 ## Roles
-- Explicit role events: 1232
-- Coarse historical role records: 1249
+- Explicit role events: 1313
+- Coarse historical role records: 1335
 - Repeatedly selected role identities: 52
 
 ## Cost
@@ -134,10 +134,14 @@
 - NVIDIA A100 device_hours: measured=6.792278 (4 measured records), estimated=unknown (0 estimated records), measurement_missing=8, not_applicable=0
 - NVIDIA A100 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=12, not_applicable=0
 - NVIDIA A100 wall_hours: measured=6.792278 (4 measured records), estimated=unknown (0 estimated records), measurement_missing=8, not_applicable=0
-- NVIDIA A100 FP32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=4, not_applicable=0
-- NVIDIA A100 FP32 device_hours: measured=69.846667 (2 measured records), estimated=11.600000 (1 estimated record), measurement_missing=1, not_applicable=0
-- NVIDIA A100 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=4, not_applicable=0
-- NVIDIA A100 FP32 wall_hours: measured=69.846667 (2 measured records), estimated=11.600000 (1 estimated record), measurement_missing=1, not_applicable=0
+- NVIDIA A100 AMP FP16 cpu_hours: measured=unknown (0 measured records), estimated=236.000000 (2 estimated records), measurement_missing=0, not_applicable=0
+- NVIDIA A100 AMP FP16 device_hours: measured=unknown (0 measured records), estimated=15.000000 (2 estimated records), measurement_missing=0, not_applicable=0
+- NVIDIA A100 AMP FP16 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
+- NVIDIA A100 AMP FP16 wall_hours: measured=unknown (0 measured records), estimated=15.000000 (2 estimated records), measurement_missing=0, not_applicable=0
+- NVIDIA A100 FP32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=20, not_applicable=0
+- NVIDIA A100 FP32 device_hours: measured=119.162750 (9 measured records), estimated=52.800000 (10 estimated records), measurement_missing=1, not_applicable=0
+- NVIDIA A100 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=20, not_applicable=0
+- NVIDIA A100 FP32 wall_hours: measured=119.162750 (9 measured records), estimated=52.800000 (10 estimated records), measurement_missing=1, not_applicable=0
 - NVIDIA A100 TF32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
 - NVIDIA A100 TF32 device_hours: measured=45.112900 (1 measured record), estimated=46.000000 (1 estimated record), measurement_missing=0, not_applicable=0
 - NVIDIA A100 TF32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
@@ -146,6 +150,10 @@
 - NVIDIA A100-SXM4-40GB device_hours: measured=0.068322 (3 measured records), estimated=0.666667 (2 estimated records), measurement_missing=4, not_applicable=0
 - NVIDIA A100-SXM4-40GB queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=9, not_applicable=0
 - NVIDIA A100-SXM4-40GB wall_hours: measured=0.079196 (5 measured records), estimated=0.666667 (2 estimated records), measurement_missing=2, not_applicable=0
+- NVIDIA A100-SXM4-80GB AMP FP16 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
+- NVIDIA A100-SXM4-80GB AMP FP16 device_hours: measured=13.980250 (2 measured records), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
+- NVIDIA A100-SXM4-80GB AMP FP16 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
+- NVIDIA A100-SXM4-80GB AMP FP16 wall_hours: measured=13.980250 (2 measured records), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
 - NVIDIA GeForce RTX 5060 cpu_hours: measured=0.145885 (6 measured records), estimated=unknown (0 estimated records), measurement_missing=13, not_applicable=0
 - NVIDIA GeForce RTX 5060 device_hours: measured=0.126423 (7 measured records), estimated=1.161111 (3 estimated records), measurement_missing=9, not_applicable=0
 - NVIDIA GeForce RTX 5060 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=8, not_applicable=11
@@ -194,10 +202,10 @@
 - RTX5060 device_hours: measured=unknown (0 measured records), estimated=0.166667 (1 estimated record), measurement_missing=1, not_applicable=0
 - RTX5060 queue_hours: not applicable (2 records); measurement_missing=0
 - RTX5060 wall_hours: measured=0.089502 (1 measured record), estimated=0.166667 (1 estimated record), measurement_missing=0, not_applicable=0
-- Tesla T4 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=287, not_applicable=0
-- Tesla T4 device_hours: measured=513.888490 (141 measured records), estimated=55.000000 (8 estimated records), measurement_missing=138, not_applicable=0
-- Tesla T4 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=287, not_applicable=0
-- Tesla T4 wall_hours: measured=654.213943 (141 measured records), estimated=55.000000 (8 estimated records), measurement_missing=138, not_applicable=0
+- Tesla T4 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=293, not_applicable=0
+- Tesla T4 device_hours: measured=524.446793 (143 measured records), estimated=55.000000 (8 estimated records), measurement_missing=142, not_applicable=0
+- Tesla T4 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=293, not_applicable=0
+- Tesla T4 wall_hours: measured=676.343179 (145 measured records), estimated=55.000000 (8 estimated records), measurement_missing=140, not_applicable=0
 - Tesla T4 FP32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=10, not_applicable=0
 - Tesla T4 FP32 device_hours: measured=unknown (0 measured records), estimated=155.200000 (10 estimated records), measurement_missing=0, not_applicable=0
 - Tesla T4 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=10, not_applicable=0
@@ -290,10 +298,10 @@
 - Tesla T4; version2 separate diagnostic window, excludes recovery training invocation device_hours: measured=0.003323 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
 - Tesla T4; version2 separate diagnostic window, excludes recovery training invocation queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - Tesla T4; version2 separate diagnostic window, excludes recovery training invocation wall_hours: measured=0.003323 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
-- Tesla T4x2 FP32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=58, not_applicable=0
-- Tesla T4x2 FP32 device_hours: measured=unknown (0 measured records), estimated=543.640000 (56 estimated records), measurement_missing=2, not_applicable=0
-- Tesla T4x2 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=58, not_applicable=0
-- Tesla T4x2 FP32 wall_hours: measured=unknown (0 measured records), estimated=284.820000 (56 estimated records), measurement_missing=2, not_applicable=0
+- Tesla T4x2 FP32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=62, not_applicable=0
+- Tesla T4x2 FP32 device_hours: measured=unknown (0 measured records), estimated=673.240000 (60 estimated records), measurement_missing=2, not_applicable=0
+- Tesla T4x2 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=62, not_applicable=0
+- Tesla T4x2 FP32 wall_hours: measured=unknown (0 measured records), estimated=349.620000 (60 estimated records), measurement_missing=2, not_applicable=0
 - Tesla T4x2 FP32, one arm per device cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=32, not_applicable=0
 - Tesla T4x2 FP32, one arm per device device_hours: measured=unknown (0 measured records), estimated=280.400000 (32 estimated records), measurement_missing=0, not_applicable=0
 - Tesla T4x2 FP32, one arm per device queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=32, not_applicable=0
@@ -338,10 +346,10 @@
 - Z100SM DCU device_hours: measured=0.073889 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
 - Z100SM DCU queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - Z100SM DCU wall_hours: measured=0.073889 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
-- desktop CPU cpu_hours: measured=1.457804 (6 measured records), estimated=unknown (0 estimated records), measurement_missing=6, not_applicable=0
-- desktop CPU device_hours: not applicable (12 records); measurement_missing=0
-- desktop CPU queue_hours: not applicable (12 records); measurement_missing=0
-- desktop CPU wall_hours: measured=0.553370 (9 measured records), estimated=0.500000 (1 estimated record), measurement_missing=2, not_applicable=0
+- desktop CPU cpu_hours: measured=1.459835 (7 measured records), estimated=unknown (0 estimated records), measurement_missing=11, not_applicable=0
+- desktop CPU device_hours: not applicable (18 records); measurement_missing=0
+- desktop CPU queue_hours: not applicable (18 records); measurement_missing=0
+- desktop CPU wall_hours: measured=0.758887 (12 measured records), estimated=1.560000 (4 estimated records), measurement_missing=2, not_applicable=0
 - desktop CPU (12 xtb workers) cpu_hours: measured=5.219553 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
 - desktop CPU (12 xtb workers) device_hours: not applicable (1 records); measurement_missing=0
 - desktop CPU (12 xtb workers) queue_hours: not applicable (1 records); measurement_missing=0
@@ -362,6 +370,10 @@
 - local RTX 5060 8 GB TF32/AMP device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - local RTX 5060 8 GB TF32/AMP queue_hours: not applicable (1 records); measurement_missing=0
 - local RTX 5060 8 GB TF32/AMP wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
+- local RTX 5060 AMP FP16 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
+- local RTX 5060 AMP FP16 device_hours: measured=unknown (0 measured records), estimated=1.000000 (2 estimated records), measurement_missing=0, not_applicable=0
+- local RTX 5060 AMP FP16 queue_hours: not applicable (2 records); measurement_missing=0
+- local RTX 5060 AMP FP16 wall_hours: measured=unknown (0 measured records), estimated=1.000000 (2 estimated records), measurement_missing=0, not_applicable=0
 - local RTX 5060 FP32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - local RTX 5060 FP32 device_hours: measured=unknown (0 measured records), estimated=1.000000 (1 estimated record), measurement_missing=0, not_applicable=0
 - local RTX 5060 FP32 queue_hours: not applicable (1 records); measurement_missing=0
@@ -374,26 +386,26 @@
 - not_applicable device_hours: not applicable (2 records); measurement_missing=0
 - not_applicable queue_hours: not applicable (2 records); measurement_missing=0
 - not_applicable wall_hours: not applicable (2 records); measurement_missing=0
-- unknown cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=17, not_applicable=0
-- unknown device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=17, not_applicable=0
-- unknown queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=17, not_applicable=0
-- unknown wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=17, not_applicable=0
+- unknown cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=19, not_applicable=0
+- unknown device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=19, not_applicable=0
+- unknown queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=19, not_applicable=0
+- unknown wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=19, not_applicable=0
 - unknown-before-authorized-device-query cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - unknown-before-authorized-device-query device_hours: measured=unknown (0 measured records), estimated=0.250000 (1 estimated record), measurement_missing=0, not_applicable=0
 - unknown-before-authorized-device-query queue_hours: not applicable (1 records); measurement_missing=0
 - unknown-before-authorized-device-query wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
-- Measurement-missing cost events: 696
-- Cost-event coverage: 297/308 trajectories; incomplete native measurement=258
+- Measurement-missing cost events: 735
+- Cost-event coverage: 315/326 trajectories; incomplete native measurement=275
 
 ## Screening Backtest
 - Status: available
-- Eligible traces: 118
+- Eligible traces: 120
 - Excluded traces: 57
 
 ## Memory Gaps
-- [INFO] trace_unavailable_for_backtest: 133
+- [INFO] trace_unavailable_for_backtest: 149
 - [WARN] historical_partial_record: 24
-- [WARN] incomplete_native_cost_measurement: 258
+- [WARN] incomplete_native_cost_measurement: 275
 - [WARN] missing_cost_event: 11
-- [WARN] missing_explicit_role_identity: 59
+- [WARN] missing_explicit_role_identity: 61
 - [WARN] trajectory_without_v5_evidence: 24

@@ -1,0 +1,10 @@
+{
+  "events": [
+    {"attempt_id": "run-v1", "platform": "local-windows", "hardware": "desktop CPU", "category": "audit",
+     "measurement": {
+       "cpu_hours": {"status": "measurement_missing", "value": null},
+       "device_hours": {"status": "not_applicable", "value": null},
+       "queue_hours": {"status": "not_applicable", "value": null},
+       "wall_hours": {"status": "measured", "value": 0.19606}}}
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "action_id": "A001",
+  "attempt_id": "coverage-v1",
+  "category": "audit",
+  "cost_event_id": "cost-pcqm-demol-fused-position-diag-20261127-observed",
+  "evidence_ref": "experiments/pcqm_demol_fused_position_diag_20261127/acceptance.json",
+  "hardware": "desktop CPU",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "not_applicable",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "not_applicable",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 0.0073615427222222226
+    }
+  },
+  "platform": "local-windows",
+  "run_id": "pcqm-demol-fused-position-diag-20261127",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "TB-pcqm-demol-fused-position-diag-20261127"
+}

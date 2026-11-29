@@ -1,0 +1,23 @@
+{
+ "best_iteration": 2000,
+ "es_slice_mae_mev": 202.29819598165474,
+ "dev_mae_mev": 205.7742861503198,
+ "n_features": 2265,
+ "train_wall_s": 250.77882027626038,
+ "params": {
+  "objective": "regression_l1",
+  "metric": "l1",
+  "learning_rate": 0.05,
+  "num_leaves": 255,
+  "min_data_in_leaf": 50,
+  "feature_fraction": 0.5,
+  "max_bin": 255,
+  "num_threads": 6,
+  "deterministic": true,
+  "force_row_wise": true,
+  "seed": 42,
+  "verbosity": -1
+ },
+ "rounds": 2000,
+ "es_rounds": 100
+}

@@ -1,0 +1,43 @@
+{
+  "inputs": [
+    {
+      "path": "D:\\molgap-artifacts\\retrieved\\pcqm-demol-wd-endpoint-100k-20261125-s42\\v1\\version1\\wd005\\development_predictions.pt",
+      "sha256": "539d5229766d319d72494f34a01f1a5c06f0ddb5addf3469f3572d8c3d9cb2e0"
+    },
+    {
+      "path": "D:\\molgap-artifacts\\retrieved\\pcqm-demol-wd-endpoint-100k-20261125-s42\\v1\\version1\\wd010\\development_predictions.pt",
+      "sha256": "34fd5d91bf67ae85306a20c922d26c0a69d684f6c72d701d64e3782e5b7e3e84"
+    }
+  ],
+  "op": "summary",
+  "posthoc": true,
+  "results": {
+    "D_meV": 0.32018101215359707,
+    "ensemble_gain_meV": 5.250166440010048,
+    "ensemble_mae_meV": 129.2249645394087,
+    "fit": null,
+    "m_meV": -0.3201810121536255,
+    "n_inits": 2,
+    "pairs": [
+      {
+        "candidate": "wd010",
+        "ci95": [
+          -1.150225883245468,
+          0.5441838426589964
+        ],
+        "delta": -0.3201810121536255,
+        "n_bootstrap": 2000,
+        "probability_better": 0.7755,
+        "reference": "wd005",
+        "seed": 42
+      }
+    ],
+    "singles_meV": {
+      "wd005": 134.63522148549555,
+      "wd010": 134.31504047334195
+    }
+  },
+  "role_id": "internal_development",
+  "row_count": 50000,
+  "source_idx_sha256": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4"
+}

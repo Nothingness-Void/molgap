@@ -1,0 +1,57 @@
+{
+  "acceptance_ref": "experiments/pcqm_wave1_demol_blend_20261125/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_wave1_demol_blend_20261125/acceptance.json": "3a471035dd3bfedeaf93f9d0f27c8297e504f211c608a8e0d8128b5dad40bccf",
+    "experiments/pcqm_wave1_demol_blend_20261125/decision.md": "43cfda8c2b77d4ea086d190b7d8986bbf4bebeb73a62ac7046654460b6efcba7",
+    "experiments/pcqm_wave1_demol_blend_20261125/inputs.json": "84dae99bdc112ee892734257e663fc90c696ced46bee60e05ba0cf7bc8e9e17a",
+    "experiments/pcqm_wave1_demol_blend_20261125/protocol.md": "782b2203f814a0fd83c3b52951b2feaf4e03a1f0be278f875fe9cc1c0d363b77",
+    "experiments/pcqm_wave1_demol_blend_20261125/results.json": "258f3be5df0fef1c03845d010e4bf8b2981a6603362d36414282e7a1ecf2dc2e",
+    "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/200ep-demolreg/k2_demol_reg_60ep_best_dev_preds.pt": "563b266cd252c795885540bba0e0a43646d1dabfac9d69cc392b072e4aebbc1c",
+    "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/etkdg3d/k3_demol_3d_60ep_best_dev_preds.pt": "adf7b9f45c678213e8e66e3957fa9ebff56b447e412800f2bdc4e514e821cc3b",
+    "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/etkdg3d/k3_gptrans_2d_ctrl_60ep_best_dev_preds.pt": "cb8dd7903b3989a07df08930d6e7f9134fd55cd8f2cb5224aaf2cc60da68ac78",
+    "external:///D:/molgap-artifacts/retrieved/fast-engine-wave1-20261125/version2/speed-parity/k1_fast_fp16_60ep_best_dev_preds.pt": "8ed847106b7fa7340dce83108aea57b6061aedbec762aff4a0972963c9fddf8a"
+  },
+  "finalized_at": "2026-11-25T10:23:16.019186+00:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-wave1-demol-blend-observed.json",
+        "sha256": "402c34ed84338e0d5ae433aead8875c66d84aa34348bdbf82f2af45898c2ef8e"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "a8642466e85ae7d8338abc7260e786ee828e9933b90b3550cee0df6d0e047a72"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "6a1b32049f04a055e67d7219e4a4f21a92feb3d265ab3744924141b4ff2df6a4"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-wave1-demol-blend-prediction_input.json",
+        "sha256": "a25234c2c038379982619e8238c9597332f47086250865ee9898b95e7195fc80"
+      },
+      {
+        "ref": "roles/role-wave1-demol-blend-labels_read.json",
+        "sha256": "5bbed4b6d9964b9923bb5cf57b9cf1ad4c3a67ae90f935bc2765dbba7970b00f"
+      },
+      {
+        "ref": "roles/role-wave1-demol-blend-metric_computed.json",
+        "sha256": "7883c34414d254fa04bc0ec5424d408745faecd7645fa60e7ab36b5fa6513add"
+      },
+      {
+        "ref": "roles/role-wave1-demol-blend-selection_used.json",
+        "sha256": "fc23db7ebbd7d5b979585a895f07f36f40cdeb3ec70fbb261a57e025ebfda95b"
+      }
+    ]
+  },
+  "run_id": "pcqm-wave1-demol-blend-20261125-score",
+  "trajectory_id": "TB-pcqm-wave1-demol-blend-20261125"
+}
