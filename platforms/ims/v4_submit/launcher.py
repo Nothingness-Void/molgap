@@ -88,14 +88,18 @@ def walltime_seconds(value: str) -> int:
     return hours * 3600 + minutes * 60 + seconds
 
 
-def maintenance_guard(train_seconds: int, now: datetime | None = None) -> None:
-    now = now or datetime.now(ZoneInfo("Asia/Tokyo"))
+def maintenance_window(now: datetime) -> tuple[datetime, datetime]:
     first = now.replace(day=1, hour=9, minute=0, second=0, microsecond=0)
     first_monday = first + timedelta(days=(7 - first.weekday()) % 7)
-    if first_monday < now:
+    if first_monday <= now:
         next_month = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
         first_monday = next_month + timedelta(days=(7 - next_month.weekday()) % 7)
-    protected_start = first_monday - timedelta(days=1)
+    return first_monday - timedelta(days=1), first_monday
+
+
+def maintenance_guard(train_seconds: int, now: datetime | None = None) -> None:
+    now = now or datetime.now(ZoneInfo("Asia/Tokyo"))
+    protected_start, first_monday = maintenance_window(now)
     projected = now + timedelta(seconds=int(train_seconds * 1.25))
     if now >= protected_start or projected >= first_monday:
         raise RuntimeError(
@@ -146,6 +150,24 @@ def is_chain(spec: dict) -> bool:
 
 def stage_names(spec: dict) -> tuple[str, ...]:
     return ("train",) if is_chain(spec) else ("preflight", "train")
+
+
+def cell_environment(spec: dict, output_root: Path) -> dict[str, str]:
+    env = spec.get("environment", {})
+    if not isinstance(env, dict) or set(env) - {"MOLGAP_CELL_CACHE", "MOLGAP_CELL_WORKERS"}:
+        raise RuntimeError("Only the DeMol cell cache and worker environment keys are supported")
+    resolved = {}
+    if "MOLGAP_CELL_CACHE" in env:
+        cache = env["MOLGAP_CELL_CACHE"]
+        if not isinstance(cache, str) or not cache.startswith("{output_root}/"):
+            raise RuntimeError("MOLGAP_CELL_CACHE must be below {output_root}")
+        resolved["MOLGAP_CELL_CACHE"] = str(require_below(output_root / cache.removeprefix("{output_root}/"), output_root))
+    if "MOLGAP_CELL_WORKERS" in env:
+        workers = env["MOLGAP_CELL_WORKERS"]
+        if type(workers) is not int or not 1 <= workers <= spec["resources"]["ncpus"]:
+            raise RuntimeError("MOLGAP_CELL_WORKERS must be within the allocated CPU count")
+        resolved["MOLGAP_CELL_WORKERS"] = str(workers)
+    return resolved
 
 
 def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
@@ -211,6 +233,7 @@ def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
         raise RuntimeError("Preflight walltime exceeds one hour")
     if walltime_seconds(resources["train_walltime"]) > 24 * 3600:
         raise RuntimeError("Training walltime exceeds 24 hours")
+    cell_environment(spec, INFRA_ROOT / "output")
     if set(spec.get("stages", {})) != set(stage_names(spec)):
         raise RuntimeError("Run stages do not match the run mode")
     for stage_name in stage_names(spec):
@@ -507,7 +530,14 @@ def worker(run_root: Path, stage_name: str) -> None:
         "source_commit": spec["source"]["commit"],
     }
     if is_chain(spec):
-        context["train_wall_s"] = str(walltime_seconds(spec["resources"]["train_walltime"]) - WALL_MARGIN_S)
+        wall = walltime_seconds(spec["resources"]["train_walltime"])
+        now = datetime.now(ZoneInfo("Asia/Tokyo"))
+        protected_start, _ = maintenance_window(now)
+        if now + timedelta(seconds=wall) > protected_start:
+            atomic_json(run_root / "output" / stage_name / "stage_status.json",
+                        {"status": "paused", "stage": stage_name, "reason": "queued start overlaps IMS maintenance"})
+            sys.exit(PAUSED_EXIT)
+        context["train_wall_s"] = str(wall - WALL_MARGIN_S)
         context["mem_bytes"] = str(spec["resources"]["ncpus"] * MEM_PER_CORE_BYTES)
     runtime = runtimes["runtimes"][spec["runtime_id"]]
     pythonpath = [item.format(**context) for item in runtime["pythonpath"]]
@@ -519,6 +549,8 @@ def worker(run_root: Path, stage_name: str) -> None:
         MKL_NUM_THREADS=str(spec["resources"]["ompthreads"]),
         OPENBLAS_NUM_THREADS="1",
     )
+    if stage_name == "train":
+        environment.update(cell_environment(spec, require_below(run_root / "output", run_root)))
     if stage_name not in spec["stages"]:
         raise RuntimeError(f"Run has no {stage_name} stage")
     stage = spec["stages"][stage_name]
@@ -531,6 +563,9 @@ def worker(run_root: Path, stage_name: str) -> None:
         if code == PAUSED_EXIT and stage_name == "train":
             atomic_json(status_path, {"status": "paused", "stage": stage_name})
             sys.exit(PAUSED_EXIT)
+        if code == 3 and is_chain(spec):
+            atomic_json(status_path, {"status": "error", "stage": stage_name, "exit_code": code})
+            sys.exit(code)
         if code:
             raise subprocess.CalledProcessError(code, command)
         outputs = {}

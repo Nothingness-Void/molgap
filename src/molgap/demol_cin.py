@@ -300,6 +300,30 @@ class _CellDataset(Dataset):
                     _pack_part(job)
             self._assemble(paths)
 
+    def __len__(self) -> int:
+        return self._size
+
+    def __getitem__(self, idx: int) -> CellData:
+        if idx < 0:
+            idx += self._size
+        if not 0 <= idx < self._size:
+            raise IndexError(idx)
+        spans = {ptr: slice(*getattr(self, ptr)[idx:idx + 2].tolist()) for ptr, *_ in self._ROW_GROUPS}
+        fields = {}
+        for key, (ptr, dtype, shape, tensor) in self._fields.items():
+            stored = self._values[key]
+            value = stored[idx] if ptr is None else stored[spans[ptr]]
+            if key in self._COLUMN_FIELDS:
+                value = value.t().to(dtype=dtype, memory_format=torch.contiguous_format, copy=True)
+            else:
+                value = value.to(dtype=dtype, copy=True)
+            if ptr is None:
+                value = value.reshape(shape)
+            fields[key] = value if tensor else value.item()
+        fields["bond_batch"] = torch.zeros(fields["bond_attr"].shape[0], dtype=torch.long)
+        fields["ring_batch"] = torch.zeros(fields["ring_size"].shape[0], dtype=torch.long)
+        return CellData(**fields)
+
     def _assemble(self, paths) -> None:
         load = lambda path: torch.load(path, mmap=True, weights_only=False)
         heads = [load(path) for path in paths]

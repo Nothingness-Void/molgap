@@ -1,0 +1,78 @@
+{
+  "format": "molgap-ims-v4-run-v1",
+  "mode": "serial_chain",
+  "run_id": "pcqm-demol-full-scale-ims-20261129-s42",
+  "model_id": "demol-cin-droppath-s42",
+  "dataset_ids": [
+    "ogb-train-full-minus-tail-v1"
+  ],
+  "runtime_id": "ims-a100-torch271-v1",
+  "source": {
+    "commit": "filled-by-submit-helper",
+    "archive_sha256": "filled-by-submit-helper"
+  },
+  "contract": {
+    "path": "experiments/pcqm_demol_full_scale_ims_20261129/serial_spec.json",
+    "sha256": "filled-by-submit-helper",
+    "physical_batch_per_device": 128,
+    "precision": "fp32",
+    "tf32": false,
+    "tail_batch_policy": "drop_last"
+  },
+  "resources": {
+    "queue": "H",
+    "ncpus": 16,
+    "ompthreads": 4,
+    "ngpus": 1,
+    "train_walltime": "24:00:00"
+  },
+  "stages": {
+    "train": {
+      "entrypoint": "platforms/ims/family_serial_run.py",
+      "args": [
+        "--spec",
+        "{code_root}/experiments/pcqm_demol_full_scale_ims_20261129/serial_spec.json",
+        "--code-root",
+        "{code_root}",
+        "--input-root",
+        "{dataset_root}",
+        "--output-root",
+        "{training_output}",
+        "--source-commit",
+        "{source_commit}",
+        "--cpus",
+        "16",
+        "--accelerator",
+        "A100",
+        "--ogb-zip",
+        "/lustre/home/users/sm2/chou/molgap-k1-gpttrans-full/inputs/ogb-1.3.6.zip",
+        "--wall-s",
+        "{train_wall_s}",
+        "--memory-limit-bytes",
+        "{mem_bytes}",
+        "--training-workers",
+        "0",
+        "--guard-host-memory"
+      ],
+      "required_outputs": [
+        "training/serial_summary.json",
+        "training/demol-full-s42/completion_manifest.json",
+        "training/demol-full-s42/last_checkpoint.pt",
+        "training/demol-full-s42/selected_model.pt",
+        "training/demol-full-s42/selected_model_ema0.9999.pt",
+        "training/demol-full-s42/run_provenance.json",
+        "training/demol-full-s42/train_log.jsonl",
+        "training/demol-full-s42/initial_state_placeholder.pt"
+      ]
+    }
+  },
+  "sealed_roles": {
+    "official_validation_read": false,
+    "test_dev_read": false,
+    "test_challenge_read": false
+  },
+  "environment": {
+    "MOLGAP_CELL_CACHE": "{output_root}/cell_cache",
+    "MOLGAP_CELL_WORKERS": 6
+  }
+}

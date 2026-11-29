@@ -1,0 +1,11 @@
+{
+  "format": "molgap-ims-family-serial-v1",
+  "items": [
+    {
+      "name": "demol-full-s42",
+      "recipe": "experiments/pcqm_demol_full_scale_ims_20261129/recipe.json",
+      "recipe_sha256": "e5b6d0c97cb58a3bea5e7fd290245f96d403f1a9693ecccad48147a69bce017f",
+      "budget_s": 82800
+    }
+  ]
+}

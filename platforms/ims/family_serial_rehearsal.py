@@ -480,6 +480,129 @@ def write_code(code: Path, repo: Path, serial: dict, contract: str, max_steps: i
     (code / contract).write_text(json.dumps({**serial, "items": items}, indent=1), encoding="utf-8")
 
 
+def rehearse_tiny(a, repo, work, fixed, run, serial, launcher, fsr, env, context) -> int:
+    """Run a single final-EMA recipe on two small shards of contiguous training rows."""
+    import torch
+    from molgap.graph_screen_training import _tree_equal
+    from molgap.packed_graph_dataset import PackedGraphDataset
+    from molgap.training_reproducibility import atomic_json
+
+    item, = serial["items"]
+    record_dict = json.loads((repo / item["recipe"]).read_text(encoding="utf-8"))
+    local = work / "tiny_fixed"
+    manifest_path = local / record_dict["dataset"]["manifest"]
+    pinned = fixed / record_dict["dataset"]["manifest"]
+    if sha(pinned) != record_dict["dataset"]["manifest_sha256"]:
+        raise ValueError("Tiny view source manifest differs from the frozen recipe")
+    manifest = json.loads(pinned.read_text(encoding="utf-8"))
+    source = manifest["assets"]["topology"][0]
+    rows = a.tiny_rows_per_shard
+    count = rows * 2
+    if not 0 < a.max_steps < count // record_dict["batch_size"] or not (
+            source["role"] == "train" and 0 <= source["source_idx_min"] <= source["source_idx_max"] < fsr.TAIL_START
+            and count <= source["rows"] and not record_dict["dataset"]["development"]):
+        raise ValueError("Tiny rehearsal needs a training-only first shard and a pause inside one pass")
+    source_path = fixed / source["file"]
+    if sha(source_path) != source["sha256"]:
+        raise ValueError("Tiny view source shard failed its SHA256 check")
+    data = PackedGraphDataset(source_path, mmap=True).topology_only()
+    start = source["source_idx_min"]
+    records = []
+    for index in range(2):
+        relative = f"store/topology/train/tiny_{index}.pt"
+        path = manifest_path.parent / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        offset = index * rows
+        torch.save(PackedGraphDataset.collate([data[i] for i in range(offset, offset + rows)]), path)
+        root_path = local / relative
+        root_path.parent.mkdir(parents=True, exist_ok=True)
+        os.link(path, root_path)
+        records.append({"file": relative, "role": "train", "rows": rows, "sha256": sha(path),
+                        "bytes": path.stat().st_size, "source_idx_min": start + offset, "source_idx_max": start + offset + rows - 1})
+    manifest["assets"] = {"topology": records}
+    manifest["roles"] = {"train": {"source_idx_start": start, "source_idx_stop": start + count, "rows": count}}
+    manifest["identity"]["train_rows"] = count
+    atomic_json(manifest_path, manifest)
+    record_dict["dataset"]["manifest_sha256"] = sha(manifest_path)
+    record_dict["checkpoint_every"] = 1
+    code = work / "tiny_code"
+    recipe_path = code / item["recipe"]
+    binder = load_module("family_recipe_rehearsal", DRIVER.with_name("family_recipe_run.py"))
+    binder.bind_train_only_recipe(record_dict, manifest_path, recipe_path, passes=1)
+    contract = code / run["contract"]["path"]
+    tiny_item = {**item, "recipe_sha256": sha(recipe_path)}
+    atomic_json(contract, {**serial, "items": [tiny_item]})
+    output_root = work / "launcher_output"
+    cell_env = launcher.cell_environment(run, output_root)
+    env.update(cell_env)
+
+    def launch(name, *, step_limit=None, memory_limit=None):
+        output = output_root / name
+        args = launcher.expand_args(run["stages"]["train"]["args"], {
+            **context, "code_root": str(code), "dataset_root": str(local), "training_output": str(output)})
+        for flag in ("--accelerator", "--ogb-zip"):
+            if flag in args:
+                del args[args.index(flag):args.index(flag) + 2]
+        if "--training-workers" not in args:
+            args += ["--training-workers", "0"]
+        elif args[args.index("--training-workers") + 1] != "0":
+            raise ValueError("Tiny Windows rehearsal requires zero training workers")
+        if step_limit is not None:
+            atomic_json(contract, {**serial, "items": [{**tiny_item, "extra_args": ["--max-steps", str(step_limit)]}]})
+        else:
+            atomic_json(contract, {**serial, "items": [tiny_item]})
+        if memory_limit is not None:
+            args[args.index("--memory-limit-bytes") + 1] = str(memory_limit)
+        log = work / f"{name}_{step_limit or 'final'}.log"
+        return output / item["name"], run_driver(args, log, env, timeout=180), log
+
+    reference, first, _ = launch("uninterrupted")
+    cache_dir = Path(cell_env["MOLGAP_CELL_CACHE"])
+    cache = {p.name: p.stat().st_mtime_ns for p in cache_dir.glob("*.pt")}
+    required = [reference.parent / Path(p).relative_to("training") for p in run["stages"]["train"]["required_outputs"]]
+    missing = [p.name for p in required if not p.is_file()]
+    complete = reference / "completion_manifest.json"
+    completion = json.loads(complete.read_text(encoding="utf-8")) if complete.is_file() else {}
+    provenance = reference / "run_provenance.json"
+    runtime = json.loads(provenance.read_text(encoding="utf-8")) if provenance.is_file() else {}
+    deterministic = runtime.get("determinism", {}).get("deterministic_algorithms")
+    clean = (first["exit"] == 0 and not missing and len(cache) == 2 and deterministic is True
+             and completion["optimizer_steps"] == count // record_dict["batch_size"]
+             and completion["selection"] == "final-ema")
+    record("two shards, forward/backward, checkpoint and final EMA", clean, rows=count, shards=len(records),
+           exit=first["exit"], training_workers=0, cell_environment=cell_env, cache_files=sorted(cache),
+           deterministic=deterministic, optimizer_steps=completion.get("optimizer_steps"), missing_outputs=missing)
+    if not clean:
+        return finish(work)
+    saved, pause, _ = launch("resumed", step_limit=a.max_steps)
+    receipt_path = saved / "pause_receipt.json"
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8")) if receipt_path.is_file() else {}
+    paused = (pause["exit"] == 2 and receipt.get("optimizer_steps") == a.max_steps
+              and receipt["checkpoint_sha256"] == sha(saved / "last_checkpoint.pt"))
+    record("clean pause and durable checkpoint", paused, exit=pause["exit"], receipt=receipt)
+    if not paused:
+        return finish(work)
+    resumed, continuation, log = launch("resumed")
+    exact, same_state = [], False
+    if continuation["exit"] == 0:
+        baseline, following = (torch.load(p / "last_checkpoint.pt", weights_only=True, map_location="cpu")
+                               for p in (reference, resumed))
+        exact = [key for key in baseline.keys() & following.keys() if _tree_equal(baseline[key], following[key])]
+        same_state = baseline.keys() == following.keys() and len(exact) == len(baseline)
+    reused = cache == {p.name: p.stat().st_mtime_ns for p in cache_dir.glob("*.pt")}
+    resumed_at_pause = f"resumed at step {a.max_steps}" in log.read_text(encoding="utf-8", errors="replace")
+    record("exact continuation and cache reuse", same_state and reused and resumed_at_pause,
+           exit=continuation["exit"], identical_checkpoint_fields=exact, cache_reused=reused,
+           resumed_at_step=a.max_steps if resumed_at_pause else None)
+    guarded, rejection, _ = launch("guarded", memory_limit=1)
+    early = guarded / "early_exit.json"
+    facts = json.loads(early.read_text(encoding="utf-8")) if early.is_file() else {}
+    record("pre-train memory guard exits 3 before checkpoint or optimizer step",
+           rejection["exit"] == 3 and facts.get("peak_rss_bytes", 0) > facts.get("limit_bytes", 0)
+           and not (guarded / "last_checkpoint.pt").exists(), exit=rejection["exit"], **facts)
+    return finish(work)
+
+
 def rehearse_spec(a) -> int:
     """The experiment's committed run spec and serial spec, run locally: validation, every rehearsable item N real steps, a shrunk
     one-pass chain with kill and resume, and the start-of-job check on the unshrunk spec."""
@@ -491,9 +614,20 @@ def rehearse_spec(a) -> int:
     repo = work / "archive"
     shutil.rmtree(repo, ignore_errors=True)
     repo.mkdir(parents=True)
-    with subprocess.Popen(["git", "-C", str(checkout), "archive", "--format=tar", "HEAD"], stdout=subprocess.PIPE) as proc, tarfile.open(fileobj=proc.stdout, mode="r|") as tar:
-        tar.extractall(repo)
-    record("code root built from git archive HEAD of --repo", proc.returncode == 0 and (repo / a.run_spec).is_file(), head=subprocess.run(["git", "-C", str(checkout), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip())
+    if a.tiny_rows_per_shard:
+        packager = load_module("v4_package", checkout / "platforms/ims/v4_submit/submit_from_windows.py")
+        payload = work / "payload"
+        frozen = packager.package(checkout, checkout / a.run_spec, payload)
+        prefixes = ("src/", "platforms/ims/", experiment + "/")
+        with tarfile.open(payload / "source.tar.gz", mode="r|gz") as tar:
+            tar.extractall(repo, members=(part for part in tar if part.name.startswith(prefixes)))
+        record("code root extracted from frozen V4 payload", (repo / a.run_spec).is_file(),
+               source=frozen["source"], contract_sha256=frozen["contract"]["sha256"])
+    else:
+        with subprocess.Popen(["git", "-C", str(checkout), "archive", "--format=tar", "HEAD"], stdout=subprocess.PIPE) as proc, tarfile.open(fileobj=proc.stdout, mode="r|") as tar:
+            tar.extractall(repo)
+            proc.wait()
+        record("code root built from git archive HEAD of --repo", proc.returncode == 0 and (repo / a.run_spec).is_file(), head=subprocess.run(["git", "-C", str(checkout), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip())
     global DRIVER
     DRIVER = repo / "platforms/ims/family_serial_run.py"
     sys.path.insert(0, str(repo / "src"))
@@ -506,7 +640,8 @@ def rehearse_spec(a) -> int:
     registry = repo / "platforms/ims/v4_submit"
     datasets, runtimes = (json.loads((registry / n).read_text(encoding="utf-8")) for n in ("dataset_registry.json", "runtime_registry.json"))
     datasets["fixed_root"] = str(fixed)  # the lustre acceptance file does not exist here: validate_registries is not called
-    filled = {**run, "source": {"commit": "0" * 40, "archive_sha256": "0" * 64}, "contract": {**run["contract"], "sha256": sha(contract)}}
+    filled = frozen if a.tiny_rows_per_shard else {**run, "source": {"commit": "0" * 40, "archive_sha256": "0" * 64},
+              "contract": {**run["contract"], "sha256": sha(contract)}}
     try:
         launcher.validate_spec(filled, datasets, runtimes)
         record("run spec validates against the repo's dataset and runtime registries", True, run_id=run["run_id"], items=[i["name"] for i in serial["items"]])
@@ -515,9 +650,16 @@ def rehearse_spec(a) -> int:
         return finish(work)
     res = run["resources"]
     wall = launcher.walltime_seconds(res["train_walltime"]) - launcher.WALL_MARGIN_S
-    context = {"dataset_root": str(fixed), "source_commit": "0" * 40, "train_wall_s": str(wall), "mem_bytes": str(res["ncpus"] * launcher.MEM_PER_CORE_BYTES)}
+    context = {"dataset_root": str(fixed), "source_commit": filled["source"]["commit"], "train_wall_s": str(wall),
+               "mem_bytes": str(res["ncpus"] * launcher.MEM_PER_CORE_BYTES)}
     problems = fsr.validate_spec(serial, wall, 1800.0)
     record("serial spec passes the driver's own validation (wall from the run spec)", not problems, problems=problems)
+    if a.tiny_rows_per_shard:
+        full_problems = fsr.check_inputs(serial, repo, fixed, None, None)
+        record("full-size spec passes the start check against the local fixed-root view", not full_problems, problems=full_problems)
+        if problems or full_problems:
+            return finish(work)
+        return rehearse_tiny(a, repo, work, fixed, run, serial, launcher, fsr, env, context)
     # which items can run here? Each is checked alone against the local fixed root.
     wanted = set(a.items.split(",")) if a.items else {i["name"] for i in serial["items"]}
     usable, missing = [], {}
@@ -598,6 +740,7 @@ def spec_main(argv: list[str]) -> int:
     ap.add_argument("--fixed-root", type=Path, required=True, help="read only")
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--max-steps", type=int, default=20)
+    ap.add_argument("--tiny-rows-per-shard", type=int, help="two local training-only shards, with pause at --max-steps")
     ap.add_argument("--force-gates", action="store_true", help="rehearsal copy only: relax gate thresholds so gated items run")
     ap.add_argument("--items", help="comma list of item names to rehearse (default all)")
     a = ap.parse_args(argv)
