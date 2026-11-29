@@ -1,0 +1,11 @@
+{
+  "ci_meV": [
+    -0.20022781562805175,
+    0.7891339157819748
+  ],
+  "effect_meV": 0.3084363317489624,
+  "failure_mode": null,
+  "format": "molgap-closure-facts-v1",
+  "search_terms": null,
+  "source": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/measured_pcqm-demol-scale-prep-500k-20261129-s42.json"
+}

@@ -1,0 +1,33 @@
+{
+  "checkpoint_sha256": "04042939e19ddc2f41e767fcb386e8403d35d55f901bf4284b830ec9c041377c",
+  "formal_training_exposure": 0,
+  "proof_storage": {
+    "members": {
+      "actual-resume-a.pt": {
+        "sha256": "d5237b434a2e918001bdcaf7d10565eda9064faeb2f4a4acf5baca2ace3a3c59",
+        "size_bytes": 89281936
+      },
+      "actual-resume-b.pt": {
+        "sha256": "c2b4e4ed2b4f82257b182fcb7351be26312d05240a8a3c339836b7a59d4607de",
+        "size_bytes": 89281936
+      }
+    },
+    "path": "actual_resume_proofs.zip",
+    "sha256": "95b233ce476fde79ec8863532f314123e8d7a15a4645afcb1ffccb2e651e5f1f",
+    "size_bytes": 85386970
+  },
+  "proofs": [
+    {
+      "path": "actual-resume-a.pt",
+      "sha256": "d5237b434a2e918001bdcaf7d10565eda9064faeb2f4a4acf5baca2ace3a3c59",
+      "state_fingerprint": "32ac33d0fef0846f98d35b2cf07ef22fe03210aab63ec9519dab3e4fa2f6b01c"
+    },
+    {
+      "path": "actual-resume-b.pt",
+      "sha256": "c2b4e4ed2b4f82257b182fcb7351be26312d05240a8a3c339836b7a59d4607de",
+      "state_fingerprint": "32ac33d0fef0846f98d35b2cf07ef22fe03210aab63ec9519dab3e4fa2f6b01c"
+    }
+  ],
+  "resume_step": 84006,
+  "status": "accepted"
+}

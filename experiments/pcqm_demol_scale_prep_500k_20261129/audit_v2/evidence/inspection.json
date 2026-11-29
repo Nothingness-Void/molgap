@@ -1,0 +1,192 @@
+{
+  "fixed_b256_fp16": {
+    "blockers": [],
+    "context": {
+      "account": "nothingnessvoid",
+      "arm_id": "fixed_b256_fp16",
+      "arm_identity": "86409c727821bb43833dd63dc71a922bb216de297c3ee5b94fd6098fc178059c",
+      "experiment_id": "pcqm_demol_scale_prep_500k_20261129",
+      "family_name": "gptrans_t",
+      "family_version": "2",
+      "logical_run_id": "pcqm-demol-scale-prep-500k-20261129-s42",
+      "package_identity": "2ddb8e24cdcc2880e6357c410e944adf39c304155d0a3090dd097efc5d2df9a4",
+      "platform": "kaggle",
+      "platform_version": null,
+      "run_reference": "nothingnessvoid/molgap-demol-scale-prep-500k-20261129-s42",
+      "source_archive_sha256": "3621d3c8533f4bebb12cebb2cb2351d90baf3f1cbc8018519bbd4486c48bc8b7",
+      "source_commit": "f90eb056231803f711c61ff4fb8a24edd0521623",
+      "spec_identity": "d0b0323d4debb5c3df175460e47fa94e8ca341c372f89ea7c0b7464249ff8678",
+      "training_recipe_sha256": "153c264a4a8fa3d76e2f8f9dd056411485efe91c3d68f3e58d577ec8dbe1060b"
+    },
+    "observed": {
+      "artifacts": {
+        "contract": {
+          "path": "training_contract.json",
+          "sha256": "153c264a4a8fa3d76e2f8f9dd056411485efe91c3d68f3e58d577ec8dbe1060b"
+        },
+        "data_open": {
+          "path": "data_open_provenance.json",
+          "sha256": "d66e515f1e4d3cf7096dd7d144372b7759cb81eb20c4012fa12545c4351c03f1"
+        },
+        "predictions": {
+          "path": "development_predictions.pt",
+          "sha256": "1cc6ec5bfe8466c675de2976ec7c2570c339e647d18c27f9ff3f689e353dc9f4"
+        },
+        "resume": {
+          "path": "last_checkpoint.pt",
+          "sha256": "8e3be1e89f50b4627814c58596e46f861d06a378810c2654c157453d2f6a3cbc"
+        },
+        "selected_model": {
+          "path": "selected_model.pt",
+          "sha256": "6473376ed16a1e71b36f6a09a2e3c60476decb03f10a4df2c7d3e94ce34df074"
+        },
+        "trace": {
+          "path": "canonical_trace.json",
+          "sha256": "15cae8c5e9f201d85773c2659c04607870062ceda83f14d74c6d7c407fca6d24"
+        },
+        "trace_context": {
+          "path": "canonical_trace.json.context.json",
+          "sha256": "498a64bd883b15bcca1967fe5f1a5bd79d599da8891313d4be05565b4517eade"
+        }
+      },
+      "costs": [
+        {
+          "hardware": "Tesla T4",
+          "metric": "wall_seconds",
+          "scope": "entry through acknowledged training endpoint; excludes terminal inspection/publication",
+          "semantics": "process_wall",
+          "status": "measured",
+          "unit": "seconds",
+          "value": 44690.370327059
+        },
+        {
+          "hardware": "Tesla T4",
+          "metric": "device_seconds",
+          "reason": "requires platform allocation accounting",
+          "semantics": "allocated_device",
+          "status": "missing",
+          "unit": "seconds",
+          "value": null
+        }
+      ],
+      "development_mae_eV": 0.09846834010124207,
+      "producer_platform_version": null,
+      "progress": {
+        "completed_passes": 60,
+        "next_batch": 0,
+        "optimizer_steps": 117180,
+        "sample_presentations": 29998080,
+        "status": "complete"
+      },
+      "selected_optimizer_step": 83979,
+      "selected_weights": "ema",
+      "target_identity": {
+        "acceptance_plan_sha256": "f3a73996622175962571a505011e397e44990fb6a38e85cc2db9b556a5a98643",
+        "encoding": "little-endian-float32-contiguous-raw-bytes",
+        "manifest": {
+          "path": "experiments/pcqm_k1_initialization_forward_500k/target_manifest.json",
+          "sha256": "6c692170ac97e5c92f5323691a2428c19d8ad5b983744c2973e458043865dc80"
+        }
+      }
+    },
+    "replay_readiness": "NOT_EVALUATED",
+    "runtime_qualification": "NOT_EVALUATED",
+    "scientific_acceptance": "NOT_EVALUATED",
+    "status": "MECHANICALLY_VERIFIED"
+  },
+  "legacy_b256_fp16": {
+    "blockers": [],
+    "context": {
+      "account": "nothingnessvoid",
+      "arm_id": "legacy_b256_fp16",
+      "arm_identity": "b76067f173e47df5fbbf97e3c9fb4914de3b96110d70e0cd97634ff7c149ad2b",
+      "experiment_id": "pcqm_demol_scale_prep_500k_20261129",
+      "family_name": "gptrans_t",
+      "family_version": "2",
+      "logical_run_id": "pcqm-demol-scale-prep-500k-20261129-s42",
+      "package_identity": "2ddb8e24cdcc2880e6357c410e944adf39c304155d0a3090dd097efc5d2df9a4",
+      "platform": "kaggle",
+      "platform_version": null,
+      "run_reference": "nothingnessvoid/molgap-demol-scale-prep-500k-20261129-s42",
+      "source_archive_sha256": "3621d3c8533f4bebb12cebb2cb2351d90baf3f1cbc8018519bbd4486c48bc8b7",
+      "source_commit": "f90eb056231803f711c61ff4fb8a24edd0521623",
+      "spec_identity": "d0b0323d4debb5c3df175460e47fa94e8ca341c372f89ea7c0b7464249ff8678",
+      "training_recipe_sha256": "aba6e040ae28d0bacf96c0b403ac66a15c6d18033db07f14f3cb1fe9c878286f"
+    },
+    "observed": {
+      "artifacts": {
+        "contract": {
+          "path": "training_contract.json",
+          "sha256": "aba6e040ae28d0bacf96c0b403ac66a15c6d18033db07f14f3cb1fe9c878286f"
+        },
+        "data_open": {
+          "path": "data_open_provenance.json",
+          "sha256": "1dac588777fece29de318f5562f9d1c1921609434592be3e896396d36c0bfd05"
+        },
+        "predictions": {
+          "path": "development_predictions.pt",
+          "sha256": "8d3882376a6b17fbd5a788584cf839eea126b1b192d6acd1dbe53ba2fc24d135"
+        },
+        "resume": {
+          "path": "last_checkpoint.pt",
+          "sha256": "496c170a6782c937f20399efceedae974559c740e03383c0e1ae559874d356b3"
+        },
+        "selected_model": {
+          "path": "selected_model.pt",
+          "sha256": "8c66cbd02e366444ddfc9b8e21da70f663159af71aa5f95542c08845afde9b61"
+        },
+        "trace": {
+          "path": "canonical_trace.json",
+          "sha256": "7c097f22a8350550876cd5ac8755ba1650c3d4be6c38d95ce276f79447ea6f86"
+        },
+        "trace_context": {
+          "path": "canonical_trace.json.context.json",
+          "sha256": "b2ff81f7d1354d05db53d5232152e865eadece006f7a3985f5c629aa5f4642c3"
+        }
+      },
+      "costs": [
+        {
+          "hardware": "Tesla T4",
+          "metric": "wall_seconds",
+          "scope": "entry through acknowledged training endpoint; excludes terminal inspection/publication",
+          "semantics": "process_wall",
+          "status": "measured",
+          "unit": "seconds",
+          "value": 44165.662411312005
+        },
+        {
+          "hardware": "Tesla T4",
+          "metric": "device_seconds",
+          "reason": "requires platform allocation accounting",
+          "semantics": "allocated_device",
+          "status": "missing",
+          "unit": "seconds",
+          "value": null
+        }
+      ],
+      "development_mae_eV": 0.0981599037694931,
+      "producer_platform_version": null,
+      "progress": {
+        "completed_passes": 60,
+        "next_batch": 0,
+        "optimizer_steps": 117180,
+        "sample_presentations": 29998080,
+        "status": "complete"
+      },
+      "selected_optimizer_step": 107415,
+      "selected_weights": "ema",
+      "target_identity": {
+        "acceptance_plan_sha256": "f3a73996622175962571a505011e397e44990fb6a38e85cc2db9b556a5a98643",
+        "encoding": "little-endian-float32-contiguous-raw-bytes",
+        "manifest": {
+          "path": "experiments/pcqm_k1_initialization_forward_500k/target_manifest.json",
+          "sha256": "6c692170ac97e5c92f5323691a2428c19d8ad5b983744c2973e458043865dc80"
+        }
+      }
+    },
+    "replay_readiness": "NOT_EVALUATED",
+    "runtime_qualification": "NOT_EVALUATED",
+    "scientific_acceptance": "NOT_EVALUATED",
+    "status": "MECHANICALLY_VERIFIED"
+  }
+}

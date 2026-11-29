@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "14325061d3f7b180039a3bda298e36835b0b184daf463061fe31022f302d4147",
+  "source_digest": "1aa49ce3240473521a6db839069245a1d9a0d85d26a7b29a3433a929e5e647e5",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -309,6 +309,52 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-demol-ring-identity-100k-20261125-s42-ring_specific"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+      "family_id": "pcqm-demol-scale-prep-500k-20261129",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_scale_prep_500k_20261129/runs/pcqm-demol-scale-prep-500k-20261129-s42/prospective/fixed_b256_fp16/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+      "family_id": "pcqm-demol-scale-prep-500k-20261129",
+      "outcome": "CLOSED",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_scale_prep_500k_20261129/runs/pcqm-demol-scale-prep-500k-20261129-s42/prospective/legacy_b256_fp16/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+      "family_id": "pcqm-demol-scale-prep-500k-20261129",
+      "outcome": "ACTIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_scale_prep_500k_20261129/trajectory.json",
+      "result_evidence_ids": [],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-planning"
     },
     {
       "completeness_status": "complete",

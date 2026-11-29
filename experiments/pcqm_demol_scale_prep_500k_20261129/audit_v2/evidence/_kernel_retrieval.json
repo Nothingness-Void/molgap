@@ -1,0 +1,533 @@
+{
+ "destination": "D:\\molgap-artifacts\\retrieved\\pcqm-demol-scale-prep-500k-20261129-s42\\v1\\version2_raw",
+ "failure_message": "",
+ "files": [
+  {
+   "path": "_kernel_log.json",
+   "sha256": "b7495df9ce41549e87e85a588d660f6348e0167d46010a46a7469e4b0e7e52aa"
+  },
+  {
+   "bytes": 1157,
+   "path": "experiment/_resume_preflight/fixed_b256_fp16/actual_resume_certificate.json",
+   "sha256": "021df4e2db3265808256c80782a0112b403c92b4df4e171c0ba5ae87298625f8",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 85302232,
+   "path": "experiment/_resume_preflight/fixed_b256_fp16/actual_resume_proofs.zip",
+   "sha256": "1b654cace51ede400be9474a985b5ff2ab8d7d9069492f28982600ba5cb16ce1",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 156997794,
+   "path": "experiment/_resume_preflight/fixed_b256_fp16/native_proofs.zip",
+   "sha256": "a4ad7d3245ea340ef1879a36e094c1b21ab4f0391aa165604e45b0d94bb34817",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1471,
+   "path": "experiment/_resume_preflight/fixed_b256_fp16/preflight_costs.json",
+   "sha256": "2fb0a0a8c3ea32791601559cafdf9683793058c5094242985ff12b8682b0c20b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2331,
+   "path": "experiment/_resume_preflight/fixed_b256_fp16/runtime_certificate.json",
+   "sha256": "b1e19759ba2453f1f8c4f89c8e5c6e221c3e76864fab2db178ea92ecd0fc3b4e",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1584,
+   "path": "experiment/_resume_preflight/fixed_b256_fp16/runtime_provenance.json",
+   "sha256": "69c5b68ef9af1402066f3b072b48f146ed0c424d5f88f1c8b863bc7e44b61a7b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1157,
+   "path": "experiment/_resume_preflight/legacy_b256_fp16/actual_resume_certificate.json",
+   "sha256": "0e3bc900ffcb3827acd9703040351bad0861ef6a9c3d0467361119654b2589c0",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 85386970,
+   "path": "experiment/_resume_preflight/legacy_b256_fp16/actual_resume_proofs.zip",
+   "sha256": "95b233ce476fde79ec8863532f314123e8d7a15a4645afcb1ffccb2e651e5f1f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 156515570,
+   "path": "experiment/_resume_preflight/legacy_b256_fp16/native_proofs.zip",
+   "sha256": "f4efe5fd221d0710be3640a084401c20f9ab8b165131b34719e070ce5ccda73a",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1468,
+   "path": "experiment/_resume_preflight/legacy_b256_fp16/preflight_costs.json",
+   "sha256": "e777d38769ad78b9dce44efd00266fe198a5ffa661798709cb3c8e415ec63f63",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2331,
+   "path": "experiment/_resume_preflight/legacy_b256_fp16/runtime_certificate.json",
+   "sha256": "7e09e8131644f0a8a03cc71b02132a6ac590524053f7dc297080db4c3e56c158",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1585,
+   "path": "experiment/_resume_preflight/legacy_b256_fp16/runtime_provenance.json",
+   "sha256": "56979ff585a43c3cd3c8f1e223e9ad6a099db548da219a8019ac0b194bda2d93",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 797,
+   "path": "experiment/allocation_entry_observation.json",
+   "sha256": "e9d2c8e24982287e7ac59a61bdd983a94ccffe2598b446b3c55dc9fb753621f3",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2253,
+   "path": "experiment/allocation_ledger.json",
+   "sha256": "69bae050792649a64d1c7041a052a5320ed8a2bba527e15e1a3219d0b06119ff",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1115,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/allocation_costs.json",
+   "sha256": "14cd89c6ce3d812cad6eaca328ee6effc21a23bf7bc67cd9b7b72ac628395d32",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2251,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/allocation_ledger.json",
+   "sha256": "c3327b8fa5131501ad082781080306215ceaa79e7493bb528dedc88dcb3e1487",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 30096,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/canonical_trace.json",
+   "sha256": "1e4635e6a1c3e49a9606d4716df87e927ee4f7c54483c000b6670efaf70cf706",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 968,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/canonical_trace.json.context.json",
+   "sha256": "498a64bd883b15bcca1967fe5f1a5bd79d599da8891313d4be05565b4517eade",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 4097,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/data_open_provenance.json",
+   "sha256": "d66e515f1e4d3cf7096dd7d144372b7759cb81eb20c4012fa12545c4351c03f1",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 803349,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/development_predictions.pt",
+   "sha256": "1cc6ec5bfe8466c675de2976ec7c2570c339e647d18c27f9ff3f689e353dc9f4",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1004,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/invocation_cost_state.json",
+   "sha256": "19a34e68b78392ed91d8ae8582290da5528b39919e55fde5d2745a21f04867b7",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 89281221,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/last_checkpoint.pt",
+   "sha256": "cc26184c2ca21667adcd31613a85028d6697dc7ed9bb1a9675df51a7093c8f31",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1471,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/preflight_costs.json",
+   "sha256": "b425e6735cd9c3e17078d27f819242f343b932812656aa54e090596d2058556c",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2331,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/runtime_certificate.json",
+   "sha256": "b1e19759ba2453f1f8c4f89c8e5c6e221c3e76864fab2db178ea92ecd0fc3b4e",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1584,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/runtime_provenance.json",
+   "sha256": "69c5b68ef9af1402066f3b072b48f146ed0c424d5f88f1c8b863bc7e44b61a7b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 22298993,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/selected_model.pt",
+   "sha256": "6473376ed16a1e71b36f6a09a2e3c60476decb03f10a4df2c7d3e94ce34df074",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1766,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/training_contract.json",
+   "sha256": "153c264a4a8fa3d76e2f8f9dd056411485efe91c3d68f3e58d577ec8dbe1060b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 5217,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/files/trajectory.json",
+   "sha256": "44a9dbb019307f68698c6ce3a4b5161f1218b2da60c082be7c4d162cff832aa3",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 10247,
+   "path": "experiment/checkpoint_chunks/fixed_b256_fp16/pass_50/resume_bundle.json",
+   "sha256": "6f2c27a917870eddb9741de3d13c30dd8260903de7d69dce3b2ee704abed1658",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1116,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/allocation_costs.json",
+   "sha256": "60661038d1ced8512c71f04c6ee610e50985bfd5fd94c03f7d50fff7597197ee",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2239,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/allocation_ledger.json",
+   "sha256": "cbbf69fc44b85db1c3676cca79d3f3d7ea6808a5c3b7329440d18a6ca56e3084",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 30102,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/canonical_trace.json",
+   "sha256": "52e66bea3fb7bd57474512793ab7c69fedbd981ee664b77d452e4084fc99db85",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 969,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/canonical_trace.json.context.json",
+   "sha256": "b2ff81f7d1354d05db53d5232152e865eadece006f7a3985f5c629aa5f4642c3",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 4098,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/data_open_provenance.json",
+   "sha256": "1dac588777fece29de318f5562f9d1c1921609434592be3e896396d36c0bfd05",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 803349,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/development_predictions.pt",
+   "sha256": "a962930d67b6923cddb37de644cf24b3e30beadbf1e371b19fc873434cb812b0",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1005,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/invocation_cost_state.json",
+   "sha256": "ff5fb58464c708d1b70e78802a7f06db32e08a067e2fac7bf23ba795d21ce84f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 89281221,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/last_checkpoint.pt",
+   "sha256": "790fbf4497bc17e8c7df0f6bdbe2a8a13e0c11527929793cf58b4b75e41786de",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1472,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/preflight_costs.json",
+   "sha256": "4e7eac68b4365c000b9eada9baeb0aa4e6ac1d320482db94b6a7c4f3ef5d437c",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2331,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/runtime_certificate.json",
+   "sha256": "7e09e8131644f0a8a03cc71b02132a6ac590524053f7dc297080db4c3e56c158",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1585,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/runtime_provenance.json",
+   "sha256": "56979ff585a43c3cd3c8f1e223e9ad6a099db548da219a8019ac0b194bda2d93",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 22298993,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/selected_model.pt",
+   "sha256": "62e3ba567df2d30ee428c5123a747f103abc1c431efce7f9c3c87b4babd372cc",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1760,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/training_contract.json",
+   "sha256": "aba6e040ae28d0bacf96c0b403ac66a15c6d18033db07f14f3cb1fe9c878286f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 5225,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/files/trajectory.json",
+   "sha256": "463f84ea1d0161c7dfab1ba1661bce3643fdd7ff591923de6847ebbb5bc833d5",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 10250,
+   "path": "experiment/checkpoint_chunks/legacy_b256_fp16/pass_50/resume_bundle.json",
+   "sha256": "a8f4056d88c1d860e1d67470f3037cbeede334c89678b57d97b6e23d8d06592a",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2287,
+   "path": "experiment/execution_report.json",
+   "sha256": "3af1c54973a09389acdcfef13e5e5ad0ddbccc4c8c1f71a7d172e3d6fd7245dc",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 945,
+   "path": "experiment/execution_retention.json",
+   "sha256": "27bd57674e3c238c982a73b2f01c4896f73c843c3d9f893bddd6bf2cf1ef954b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1118,
+   "path": "experiment/fixed_b256_fp16/allocation_costs.json",
+   "sha256": "72a0f31e24c531f2d5232ecace87bb26d8e4ec0dc0c1526cd453b5899c6c2670",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2253,
+   "path": "experiment/fixed_b256_fp16/allocation_ledger.json",
+   "sha256": "69bae050792649a64d1c7041a052a5320ed8a2bba527e15e1a3219d0b06119ff",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 22298993,
+   "path": "experiment/fixed_b256_fp16/best.pt",
+   "sha256": "6473376ed16a1e71b36f6a09a2e3c60476decb03f10a4df2c7d3e94ce34df074",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 35964,
+   "path": "experiment/fixed_b256_fp16/canonical_trace.json",
+   "sha256": "15cae8c5e9f201d85773c2659c04607870062ceda83f14d74c6d7c407fca6d24",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 968,
+   "path": "experiment/fixed_b256_fp16/canonical_trace.json.context.json",
+   "sha256": "498a64bd883b15bcca1967fe5f1a5bd79d599da8891313d4be05565b4517eade",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 4097,
+   "path": "experiment/fixed_b256_fp16/data_open_provenance.json",
+   "sha256": "d66e515f1e4d3cf7096dd7d144372b7759cb81eb20c4012fa12545c4351c03f1",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 803349,
+   "path": "experiment/fixed_b256_fp16/development_predictions.pt",
+   "sha256": "1cc6ec5bfe8466c675de2976ec7c2570c339e647d18c27f9ff3f689e353dc9f4",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1055,
+   "path": "experiment/fixed_b256_fp16/invocation_cost_state.json",
+   "sha256": "01e48e720b6983dd3c4b01089a96d56c9c6219602de6aa981b8517008d370307",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 89281221,
+   "path": "experiment/fixed_b256_fp16/last.pt",
+   "sha256": "8e3be1e89f50b4627814c58596e46f861d06a378810c2654c157453d2f6a3cbc",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 89281221,
+   "path": "experiment/fixed_b256_fp16/last_checkpoint.pt",
+   "sha256": "8e3be1e89f50b4627814c58596e46f861d06a378810c2654c157453d2f6a3cbc",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 3179,
+   "path": "experiment/fixed_b256_fp16/output_manifest.json",
+   "sha256": "481330d43cde3d5a485cb436fa22a154fa2f7a43a217ad6dd3a5400cb78440c2",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 349,
+   "path": "experiment/fixed_b256_fp16/preflight.log",
+   "sha256": "f02826305e7bf14485cb9c5100982b4973aaa27671e320a8b45354bf73893a8c",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1471,
+   "path": "experiment/fixed_b256_fp16/preflight_costs.json",
+   "sha256": "b425e6735cd9c3e17078d27f819242f343b932812656aa54e090596d2058556c",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2331,
+   "path": "experiment/fixed_b256_fp16/runtime_certificate.json",
+   "sha256": "b1e19759ba2453f1f8c4f89c8e5c6e221c3e76864fab2db178ea92ecd0fc3b4e",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1584,
+   "path": "experiment/fixed_b256_fp16/runtime_provenance.json",
+   "sha256": "69c5b68ef9af1402066f3b072b48f146ed0c424d5f88f1c8b863bc7e44b61a7b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 22298993,
+   "path": "experiment/fixed_b256_fp16/selected_model.pt",
+   "sha256": "6473376ed16a1e71b36f6a09a2e3c60476decb03f10a4df2c7d3e94ce34df074",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 13797,
+   "path": "experiment/fixed_b256_fp16/train.log",
+   "sha256": "8abc1e9f1a49685bc91368a9b587fd8129b20bec2108640e011569106d0a46b9",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1766,
+   "path": "experiment/fixed_b256_fp16/training_contract.json",
+   "sha256": "153c264a4a8fa3d76e2f8f9dd056411485efe91c3d68f3e58d577ec8dbe1060b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 782,
+   "path": "experiment/fixed_b256_fp16/training_progress.json",
+   "sha256": "50f24a21b8e20977e0c8060c7d41413ca8ebb358bd1750c0f953765df6788590",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 736,
+   "path": "experiment/input_resolution.json",
+   "sha256": "653e144c6f113e765ad318fd2160a97e3a0048b7c5daf15e4d030734ff1d28fc",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1122,
+   "path": "experiment/legacy_b256_fp16/allocation_costs.json",
+   "sha256": "90baaa61e227283fb6396d6a2c3a15f3a9bbd4a443336daf9107bdfea2b9bcf7",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2253,
+   "path": "experiment/legacy_b256_fp16/allocation_ledger.json",
+   "sha256": "69bae050792649a64d1c7041a052a5320ed8a2bba527e15e1a3219d0b06119ff",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 22298993,
+   "path": "experiment/legacy_b256_fp16/best.pt",
+   "sha256": "8c66cbd02e366444ddfc9b8e21da70f663159af71aa5f95542c08845afde9b61",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 35966,
+   "path": "experiment/legacy_b256_fp16/canonical_trace.json",
+   "sha256": "7c097f22a8350550876cd5ac8755ba1650c3d4be6c38d95ce276f79447ea6f86",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 969,
+   "path": "experiment/legacy_b256_fp16/canonical_trace.json.context.json",
+   "sha256": "b2ff81f7d1354d05db53d5232152e865eadece006f7a3985f5c629aa5f4642c3",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 4098,
+   "path": "experiment/legacy_b256_fp16/data_open_provenance.json",
+   "sha256": "1dac588777fece29de318f5562f9d1c1921609434592be3e896396d36c0bfd05",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 803349,
+   "path": "experiment/legacy_b256_fp16/development_predictions.pt",
+   "sha256": "8d3882376a6b17fbd5a788584cf839eea126b1b192d6acd1dbe53ba2fc24d135",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1056,
+   "path": "experiment/legacy_b256_fp16/invocation_cost_state.json",
+   "sha256": "1eae9389298284f48133b02733bba45d36463541cc3019fb694596d898f5d047",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 89281221,
+   "path": "experiment/legacy_b256_fp16/last.pt",
+   "sha256": "496c170a6782c937f20399efceedae974559c740e03383c0e1ae559874d356b3",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 89281221,
+   "path": "experiment/legacy_b256_fp16/last_checkpoint.pt",
+   "sha256": "496c170a6782c937f20399efceedae974559c740e03383c0e1ae559874d356b3",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 3183,
+   "path": "experiment/legacy_b256_fp16/output_manifest.json",
+   "sha256": "bb6939287742b0d90ffbb244df163e40c29a7a544f250b8e52f97cc936e5f2dc",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 349,
+   "path": "experiment/legacy_b256_fp16/preflight.log",
+   "sha256": "f02826305e7bf14485cb9c5100982b4973aaa27671e320a8b45354bf73893a8c",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1472,
+   "path": "experiment/legacy_b256_fp16/preflight_costs.json",
+   "sha256": "4e7eac68b4365c000b9eada9baeb0aa4e6ac1d320482db94b6a7c4f3ef5d437c",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2331,
+   "path": "experiment/legacy_b256_fp16/runtime_certificate.json",
+   "sha256": "7e09e8131644f0a8a03cc71b02132a6ac590524053f7dc297080db4c3e56c158",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1585,
+   "path": "experiment/legacy_b256_fp16/runtime_provenance.json",
+   "sha256": "56979ff585a43c3cd3c8f1e223e9ad6a099db548da219a8019ac0b194bda2d93",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 22298993,
+   "path": "experiment/legacy_b256_fp16/selected_model.pt",
+   "sha256": "8c66cbd02e366444ddfc9b8e21da70f663159af71aa5f95542c08845afde9b61",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 13120,
+   "path": "experiment/legacy_b256_fp16/train.log",
+   "sha256": "f291e3736358e3b5ab3a800dfe8ae711bbb99151de7e43b6a66040a6f4fb9909",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 1760,
+   "path": "experiment/legacy_b256_fp16/training_contract.json",
+   "sha256": "aba6e040ae28d0bacf96c0b403ac66a15c6d18033db07f14f3cb1fe9c878286f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 784,
+   "path": "experiment/legacy_b256_fp16/training_progress.json",
+   "sha256": "2c8d2c2d36e6597d81b63e0b4a512151ea7f819c1ee9429d62a283d4659b3147",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2287,
+   "path": "experiment/pair_state.json",
+   "sha256": "3af1c54973a09389acdcfef13e5e5ad0ddbccc4c8c1f71a7d172e3d6fd7245dc",
+   "state": "RETAINED"
+  }
+ ],
+ "kernel": "nothingnessvoid/molgap-demol-scale-prep-500k-20261129-s42",
+ "latest_version": 2,
+ "observed_at": "2026-11-29T14:18:29.335493+00:00",
+ "scheduler_status": "ERROR",
+ "scientific_acceptance": false,
+ "scope": "latest",
+ "version": 2
+}
