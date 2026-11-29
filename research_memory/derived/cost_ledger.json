@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
-  "estimated_event_count": 272,
-  "event_count": 868,
+  "estimated_event_count": 273,
+  "event_count": 870,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,8 +11,8 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 805,
-  "not_applicable_event_count": 158,
+  "measurement_missing_event_count": 807,
+  "not_applicable_event_count": 160,
   "retry_event_ids": [],
   "totals_by_category": {
     "acceptance": {
@@ -796,7 +796,7 @@
           "known_total": 1.4598350694444444
         },
         "not_applicable_records": 0,
-        "unknown_records": 8
+        "unknown_records": 10
       },
       "desktop CPU:device_hours": {
         "estimated": {
@@ -807,7 +807,7 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 15,
+        "not_applicable_records": 17,
         "unknown_records": 0
       },
       "desktop CPU:queue_hours": {
@@ -819,17 +819,17 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 15,
+        "not_applicable_records": 17,
         "unknown_records": 0
       },
       "desktop CPU:wall_hours": {
         "estimated": {
-          "known_records": 4,
-          "known_total": 1.56
+          "known_records": 5,
+          "known_total": 2.5599999999999996
         },
         "measured": {
-          "known_records": 9,
-          "known_total": 0.6506894091111196
+          "known_records": 10,
+          "known_total": 0.6816894091111195
         },
         "not_applicable_records": 0,
         "unknown_records": 2
@@ -10386,7 +10386,7 @@
           "known_total": 1.4598350694444444
         },
         "not_applicable_records": 0,
-        "unknown_records": 11
+        "unknown_records": 13
       },
       "device_hours": {
         "estimated": {
@@ -10397,7 +10397,7 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 18,
+        "not_applicable_records": 20,
         "unknown_records": 0
       },
       "queue_hours": {
@@ -10409,17 +10409,17 @@
           "known_records": 0,
           "known_total": null
         },
-        "not_applicable_records": 18,
+        "not_applicable_records": 20,
         "unknown_records": 0
       },
       "wall_hours": {
         "estimated": {
-          "known_records": 4,
-          "known_total": 1.56
+          "known_records": 5,
+          "known_total": 2.5599999999999996
         },
         "measured": {
-          "known_records": 12,
-          "known_total": 0.7588870530000043
+          "known_records": 13,
+          "known_total": 0.7898870530000042
         },
         "not_applicable_records": 0,
         "unknown_records": 2
@@ -39194,6 +39194,56 @@
         "measured": {
           "known_records": 0,
           "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      }
+    },
+    "TB-pcqm-bridge-forest-diag-20261129": {
+      "desktop CPU:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "desktop CPU:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 2,
+        "unknown_records": 0
+      },
+      "desktop CPU:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 2,
+        "unknown_records": 0
+      },
+      "desktop CPU:wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 1.0
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 0.031
         },
         "not_applicable_records": 0,
         "unknown_records": 0

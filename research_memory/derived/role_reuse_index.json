@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1535,
+  "ambiguous_historical_role_record_count": 1540,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -4308,6 +4308,41 @@
     },
     {
       "evidence_id": "k1-saved-trace-pair-20261008-evidence",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "dev_500k",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -10747,7 +10782,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1342,
+  "explicit_role_event_count": 1343,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -19688,6 +19723,13 @@
         "trajectory_id": "T-pcqm-gptrans-dft-input-p1-20261123"
       },
       {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-bridge-forest-diag-20261129-run-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-bridge-forest-diag-20261129"
+      },
+      {
         "access_kind": "labels_read",
         "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-labels_read",
         "selection_used": false,
@@ -20562,6 +20604,7 @@
       "k1-saved-bn-rows-20261008-evidence",
       "k1-saved-trace-pair-20261008-attempt002-evidence",
       "k1-saved-trace-pair-20261008-evidence",
+      "pcqm-bridge-forest-diag-20261129-closure",
       "pcqm-c2-xtb-diagnostic-20261123",
       "pcqm-c3-checkpoint-space-20261123",
       "pcqm-c3-full-tail-20261123",
@@ -20894,6 +20937,7 @@
       "k1-saved-bn-rows-20261008-evidence",
       "k1-saved-trace-pair-20261008-attempt002-evidence",
       "k1-saved-trace-pair-20261008-evidence",
+      "pcqm-bridge-forest-diag-20261129-closure",
       "pcqm-c2-xtb-diagnostic-20261123",
       "pcqm-c3-checkpoint-space-20261123",
       "pcqm-c3-full-tail-20261123",
@@ -27496,6 +27540,13 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-gptrans-dft-input-p1-20261123"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-bridge-forest-diag-20261129-run-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-bridge-forest-diag-20261129"
       },
       {
         "access_kind": "labels_read",
@@ -35377,6 +35428,13 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-gptrans-dft-input-p1-20261123"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-bridge-forest-diag-20261129-run-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-bridge-forest-diag-20261129"
       },
       {
         "access_kind": "labels_read",

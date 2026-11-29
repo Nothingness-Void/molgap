@@ -3374,6 +3374,27 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_dev_only_no_frozen_reference",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-bridge-forest-diag-20261129-closure",
+      "role_use": {
+        "dev_500k": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "CPU structure statistics of the bridge (cut-edge) forest on train rows 0..499999 and dev rows 500000..549999, invariance test on 4,000 rows, E4 equal-weight fusion headroom and error by forest diameter on dev rows; no training; tail, official valid and test not read.",
+      "source_envelope": "experiments/pcqm_bridge_forest_diag_20261129/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "locally_retained_hash_verified",
         "machine_local_verified"
       ],

@@ -1,0 +1,99 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_bridge_forest_diag_20261129/results/analysis.json",
+      "name": "analysis.json",
+      "sha256": "43cf0908eb57e5ee29351f54438e2e4863de15775ce547f7890e1388c0dd254f"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_bridge_forest_diag_20261129/results/analyze.log",
+      "name": "analyze.log",
+      "sha256": "0dffb2db0f21bcd624927b4842b003c7b12220cfbcfd62382f53b5a73ee881b3"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_bridge_forest_diag_20261129/results/invariance.json",
+      "name": "invariance.json",
+      "sha256": "7587e3f3b963b3c8914a0997a56d6ff0fbb2d8bcf7f5571de09fc75bbe2b43bc"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_bridge_forest_diag_20261129/results/invariance.log",
+      "name": "invariance.log",
+      "sha256": "a67dc4171d9eefd28d87b9feb4741ed609c0afa5acb151924453c66d2c7d52a2"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_bridge_forest_diag_20261129/results/posthoc.json",
+      "name": "posthoc.json",
+      "sha256": "764e51af8ad770f0001ea207944a16044055077e791816a29bb2650a878e2046"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_bridge_forest_diag_20261129/results/posthoc.log",
+      "name": "posthoc.log",
+      "sha256": "1c8631642e7b3c7e82bc12b352660543e880904214e9e7bb1034655304b6d4ea"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_bridge_forest_diag_20261129/results/stats.log",
+      "name": "stats.log",
+      "sha256": "a2c2c35baa1190e3fe7de994fa87b6e9f42ea614ce3f90d3de67232d270add11"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_bridge_forest_diag_20261129/results/stats_first_run.log",
+      "name": "stats_first_run.log",
+      "sha256": "6dd58359676f62716b0948e09b19b18d8a6cf694fc8d8cabea0d3d6c81b656ac"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_bridge_forest_diag_20261129/decision.md",
+      "name": "decision.md",
+      "sha256": "dc8b49e82cc3d2944c236c9fb28e526c9b266856e91c7b8feeda889c22a3adcc"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_bridge_forest_diag_20261129/rml_closure/A001/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "305fe22add3f4aa25581e68668bbb7c8898995a213aa2d30eaf625e6467b5bef"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_bridge_forest_diag_20261129/decision.md",
+      "experiments/pcqm_bridge_forest_diag_20261129/rml_closure/A001/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-bridge-forest-diag-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-11-29",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "descriptive_dev_only_no_frozen_reference",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "STRUCTURE_DIAGNOSTIC_REACH_PATH_FAILED_DEFICIENCY_PATH_NONSPECIFIC",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "dev_500k": "metric_computed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "CPU structure statistics of the bridge (cut-edge) forest on train rows 0..499999 and dev rows 500000..549999, invariance test on 4,000 rows, E4 equal-weight fusion headroom and error by forest diameter on dev rows; no training; tail, official valid and test not read.",
+  "track": "B"
+}

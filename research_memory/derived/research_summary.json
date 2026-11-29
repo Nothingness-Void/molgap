@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 365,
+      "trajectories_total": 366,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 354,
-      "with_incomplete_native_measurement": 314,
+      "with_cost_event": 355,
+      "with_incomplete_native_measurement": 315,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -4174,7 +4174,7 @@
             "known_total": 1.4598350694444444
           },
           "not_applicable_records": 0,
-          "unknown_records": 11
+          "unknown_records": 13
         },
         "device_hours": {
           "estimated": {
@@ -4185,7 +4185,7 @@
             "known_records": 0,
             "known_total": null
           },
-          "not_applicable_records": 18,
+          "not_applicable_records": 20,
           "unknown_records": 0
         },
         "queue_hours": {
@@ -4197,17 +4197,17 @@
             "known_records": 0,
             "known_total": null
           },
-          "not_applicable_records": 18,
+          "not_applicable_records": 20,
           "unknown_records": 0
         },
         "wall_hours": {
           "estimated": {
-            "known_records": 4,
-            "known_total": 1.56
+            "known_records": 5,
+            "known_total": 2.5599999999999996
           },
           "measured": {
-            "known_records": 12,
-            "known_total": 0.7588870530000043
+            "known_records": 13,
+            "known_total": 0.7898870530000042
           },
           "not_applicable_records": 0,
           "unknown_records": 2
@@ -4814,17 +4814,17 @@
         }
       }
     },
-    "unknown_events": 805
+    "unknown_events": 807
   },
   "evidence": {
-    "validated": 342,
+    "validated": 343,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 188,
+      "count": 189,
       "severity": "INFO"
     },
     {
@@ -4834,7 +4834,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 314,
+      "count": 315,
       "severity": "WARN"
     },
     {
@@ -4854,20 +4854,20 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1535,
-    "explicit_events": 1342,
+    "coarse_historical": 1540,
+    "explicit_events": 1343,
     "repeatedly_selected": 52
   },
-  "source_digest": "14325061d3f7b180039a3bda298e36835b0b184daf463061fe31022f302d4147",
+  "source_digest": "4ee67fef2e765ca7a167ebc9257975f0b79b836253c02f625bfcf03aeff039fa",
   "trajectories": {
-    "count": 365,
+    "count": 366,
     "outcomes": {
       "ACTIVE": 12,
       "CLOSED": 87,
       "INCONCLUSIVE": 35,
       "INFRASTRUCTURE_ONLY": 13,
       "NEGATIVE_UNDER_CONTRACT": 103,
-      "NO_TRAIN": 78,
+      "NO_TRAIN": 79,
       "POSITIVE_BELOW_GATE": 14,
       "POSITIVE_UNDER_CONTRACT": 13,
       "STOP_FOR_COST": 10

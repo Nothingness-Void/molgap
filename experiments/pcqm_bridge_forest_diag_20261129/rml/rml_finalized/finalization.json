@@ -1,0 +1,36 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-d870ab806c02409fb21cdfafc6150c3e7c1d55c380fec084b8f9cfdfaf222b9b",
+  "finalized_at": "2026-11-29T17:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_bridge_forest_diag_20261129/decision.md": "dc8b49e82cc3d2944c236c9fb28e526c9b266856e91c7b8feeda889c22a3adcc",
+    "experiments/pcqm_bridge_forest_diag_20261129/results/analysis.json": "43cf0908eb57e5ee29351f54438e2e4863de15775ce547f7890e1388c0dd254f",
+    "experiments/pcqm_bridge_forest_diag_20261129/results/analyze.log": "0dffb2db0f21bcd624927b4842b003c7b12220cfbcfd62382f53b5a73ee881b3",
+    "experiments/pcqm_bridge_forest_diag_20261129/results/invariance.json": "7587e3f3b963b3c8914a0997a56d6ff0fbb2d8bcf7f5571de09fc75bbe2b43bc",
+    "experiments/pcqm_bridge_forest_diag_20261129/results/invariance.log": "a67dc4171d9eefd28d87b9feb4741ed609c0afa5acb151924453c66d2c7d52a2",
+    "experiments/pcqm_bridge_forest_diag_20261129/results/posthoc.json": "764e51af8ad770f0001ea207944a16044055077e791816a29bb2650a878e2046",
+    "experiments/pcqm_bridge_forest_diag_20261129/results/posthoc.log": "1c8631642e7b3c7e82bc12b352660543e880904214e9e7bb1034655304b6d4ea",
+    "experiments/pcqm_bridge_forest_diag_20261129/results/stats.log": "a2c2c35baa1190e3fe7de994fa87b6e9f42ea614ce3f90d3de67232d270add11",
+    "experiments/pcqm_bridge_forest_diag_20261129/results/stats_first_run.log": "6dd58359676f62716b0948e09b19b18d8a6cf694fc8d8cabea0d3d6c81b656ac",
+    "experiments/pcqm_bridge_forest_diag_20261129/rml_closure/A001/acceptance.json": "305fe22add3f4aa25581e68668bbb7c8898995a213aa2d30eaf625e6467b5bef"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_bridge_forest_diag_20261129/rml/trajectory.json",
+  "prospective_sha256": "19c742919116ba76a8c100b2a3be6029d034fad3a36321985bf4553d30b10097",
+  "published_hashes": {
+    "costs/cost-pcqm-bridge-forest-diag-20261129-run-0.json": "9b91218f916a9765ef98027b8465aafee6663b13abc841edbc522b2b9ae79984",
+    "roles/role-pcqm-bridge-forest-diag-20261129-run-dev_500k-metric_computed.json": "d29ef571c52358360194f4e6461df3694277c9bd5676e777808cd94b73887440",
+    "terminal_input.json": "a282158e0a2ce74faee1fd5be4a84a141d4b5c2f98b04fa440d2c5536518193e",
+    "trajectory.json": "126d1b2cc6c0dff06249e60633472d5c264fd9fa5868a54f21a07faca4605579",
+    "v5_evidence.json": "64be5e10183716245d48d70ba80a98b3d9d36648da46eba954c1e71d8b94578f"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_bridge_forest_diag_20261129/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "d870ab806c02409fb21cdfafc6150c3e7c1d55c380fec084b8f9cfdfaf222b9b",
+  "trace_status": "unavailable",
+  "trajectory_id": "TB-pcqm-bridge-forest-diag-20261129"
+}
