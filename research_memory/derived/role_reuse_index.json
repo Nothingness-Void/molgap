@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1530,
+  "ambiguous_historical_role_record_count": 1535,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -9781,6 +9781,41 @@
       "state": "consumed"
     },
     {
+      "evidence_id": "pcqm-k1-single-true-ema-100k-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-k1-single-true-ema-100k-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-k1-single-true-ema-100k-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-k1-single-true-ema-100k-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-k1-single-true-ema-100k-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-k1-slot-readout-diagnostic-20261002",
       "role_identity": null,
       "role_name": "internal_development",
@@ -10712,7 +10747,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1341,
+  "explicit_role_event_count": 1342,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -20346,6 +20381,13 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-k1-single-true-ema-100k-desktop-local-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-k1-single-true-ema-100k"
       }
     ]
   },
@@ -20658,6 +20700,7 @@
       "pcqm-k1-residual-reconciliation",
       "pcqm-k1-scale-attribution-20261025-attempt001-failure",
       "pcqm-k1-scale-attribution-20261025-attempt002",
+      "pcqm-k1-single-true-ema-100k-closure",
       "pcqm-k1-slot-readout-diagnostic-20261002",
       "pcqm-k1-slot-width96-kaggle3-100k-s42-v1-terminal",
       "pcqm-k1-slot96-cpu-qualification-20261002",
@@ -20989,6 +21032,7 @@
       "pcqm-k1-residual-reconciliation",
       "pcqm-k1-scale-attribution-20261025-attempt001-failure",
       "pcqm-k1-scale-attribution-20261025-attempt002",
+      "pcqm-k1-single-true-ema-100k-closure",
       "pcqm-k1-slot-readout-diagnostic-20261002",
       "pcqm-k1-slot-width96-kaggle3-100k-s42-v1-terminal",
       "pcqm-k1-slot96-cpu-qualification-20261002",
@@ -35957,6 +36001,13 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-k1-single-true-ema-100k-desktop-local-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-k1-single-true-ema-100k"
       }
     ]
   }

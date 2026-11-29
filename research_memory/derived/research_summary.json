@@ -1674,7 +1674,7 @@
             "known_total": 0.14588541666666668
           },
           "not_applicable_records": 0,
-          "unknown_records": 13
+          "unknown_records": 14
         },
         "device_hours": {
           "estimated": {
@@ -1682,8 +1682,8 @@
             "known_total": 1.161111111111111
           },
           "measured": {
-            "known_records": 7,
-            "known_total": 0.1264233322500013
+            "known_records": 8,
+            "known_total": 0.6578233322500013
           },
           "not_applicable_records": 0,
           "unknown_records": 9
@@ -1698,7 +1698,7 @@
             "known_total": null
           },
           "not_applicable_records": 11,
-          "unknown_records": 8
+          "unknown_records": 9
         },
         "wall_hours": {
           "estimated": {
@@ -1706,8 +1706,8 @@
             "known_total": 1.161111111111111
           },
           "measured": {
-            "known_records": 11,
-            "known_total": 2.4198057256944456
+            "known_records": 12,
+            "known_total": 2.9512057256944453
           },
           "not_applicable_records": 0,
           "unknown_records": 5
@@ -4814,10 +4814,10 @@
         }
       }
     },
-    "unknown_events": 804
+    "unknown_events": 805
   },
   "evidence": {
-    "validated": 341,
+    "validated": 342,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
@@ -4844,29 +4844,29 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 72,
+      "count": 71,
       "severity": "WARN"
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 24,
+      "count": 23,
       "severity": "WARN"
     }
   ],
   "roles": {
-    "coarse_historical": 1530,
-    "explicit_events": 1341,
+    "coarse_historical": 1535,
+    "explicit_events": 1342,
     "repeatedly_selected": 52
   },
-  "source_digest": "60f5ffb51c46629903fb6ddcbbda399c0c3304b40f695ba6ce46603a38d9c876",
+  "source_digest": "14325061d3f7b180039a3bda298e36835b0b184daf463061fe31022f302d4147",
   "trajectories": {
     "count": 365,
     "outcomes": {
-      "ACTIVE": 13,
+      "ACTIVE": 12,
       "CLOSED": 87,
       "INCONCLUSIVE": 35,
       "INFRASTRUCTURE_ONLY": 13,
-      "NEGATIVE_UNDER_CONTRACT": 102,
+      "NEGATIVE_UNDER_CONTRACT": 103,
       "NO_TRAIN": 78,
       "POSITIVE_BELOW_GATE": 14,
       "POSITIVE_UNDER_CONTRACT": 13,

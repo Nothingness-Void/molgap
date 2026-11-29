@@ -1,0 +1,93 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-k1-single-true-ema-100k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-k1-single-true-ema-100k-desktop-local-0",
+      "evidence_ref": "experiments/pcqm_k1_single_true_ema_100k/rml_closure/A001/acceptance.json",
+      "hardware": "NVIDIA GeForce RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 0.5314
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.5314
+        }
+      },
+      "platform": "local",
+      "run_id": "pcqm-k1-single-true-ema-100k:desktop:local",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "TB-pcqm-k1-single-true-ema-100k"
+    }
+  ],
+  "evidence_id": "pcqm-k1-single-true-ema-100k-closure",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_adoption_k1_archived",
+    "comparison_status": "single_run_vs_recorded_mean2_descriptive_no_paired_interval",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "CLEAN_BN_EMA_BELOW_NON_INFERIORITY_BAR",
+    "transfer_status": "not_assessed_cost_gate_not_tested_one_seed"
+  },
+  "role_use": {
+    "development": "metric_computed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm_fixed_100k_v1 manifest 1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_k1_single_true_ema_100k/rml_closure/A001/acceptance.json",
+      "role_event_id": "role-pcqm-k1-single-true-ema-100k-desktop-local-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a",
+      "run_id": "pcqm-k1-single-true-ema-100k:desktop:local",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "TB-pcqm-k1-single-true-ema-100k"
+    }
+  ],
+  "run_id": "pcqm-k1-single-true-ema-100k:desktop:local",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_k1_single_true_ema_100k/closure.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "k1",
+        "single forward",
+        "true ema",
+        "clean bn",
+        "0.9999",
+        "100k",
+        "mean2",
+        "non-inferiority"
+      ],
+      "source": "experiments/pcqm_k1_single_true_ema_100k/results/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A new question with its own frozen decision; K1 is archived since 2026-11-18."
+    ]
+  }
+}

@@ -6646,6 +6646,27 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "single_run_vs_recorded_mean2_descriptive_no_paired_interval",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-k1-single-true-ema-100k-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "K1 single-forward + true EMA 0.9999 + Clean-BN, seed 42, 40 epochs, local RTX 5060, fixed 100K train and 50K dev rows only; one run, no paired interval; reference is the recorded mean2 dev MAE 0.140257 eV; cost gate not tested (different hardware); live-weight gain +0.887 meV is descriptive and dev-selected; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_k1_single_true_ema_100k/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_cost_gate_not_tested_one_seed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "consumed_role_observational_diagnostic",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

@@ -1,0 +1,10 @@
+{
+  "events": [
+    {"attempt_id": "pcqm-k1-single-true-ema-100k-v1", "platform": "local", "hardware": "NVIDIA GeForce RTX 5060", "category": "training",
+     "measurement": {
+       "cpu_hours": {"status": "measurement_missing", "value": null},
+       "device_hours": {"status": "measured", "value": 0.5314},
+       "queue_hours": {"status": "measurement_missing", "value": null},
+       "wall_hours": {"status": "measured", "value": 0.5314}}}
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "acceptance_ref": "experiments/pcqm_k1_single_true_ema_100k/rml_closure/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_k1_single_true_ema_100k/closure.md": "2acfd91a6ef25f385855c9b21fdd506c8d0c33fe34a9cefd6eae0c5ddea31eff",
+    "experiments/pcqm_k1_single_true_ema_100k/results/result.json": "a83c38b293e72077dfbb1fe1a7650b29b8209d25c137c6ac7074c3033cd704ed",
+    "experiments/pcqm_k1_single_true_ema_100k/results/trace.jsonl": "694e414a7e1790b6d1ef2991f53b52aa23ccd3e175b5f69430474afeda994caa",
+    "experiments/pcqm_k1_single_true_ema_100k/rml_closure/A001/acceptance.json": "24be19b765f2c2fb325b9e0d14d92eb69eba2bbad4a62e93f52f8b05152cd347"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-k1-single-true-ema-100k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-k1-single-true-ema-100k-desktop-local-0",
+      "evidence_ref": "experiments/pcqm_k1_single_true_ema_100k/rml_closure/A001/acceptance.json",
+      "hardware": "NVIDIA GeForce RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 0.5314
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.5314
+        }
+      },
+      "platform": "local",
+      "run_id": "pcqm-k1-single-true-ema-100k:desktop:local",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "TB-pcqm-k1-single-true-ema-100k"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_k1_single_true_ema_100k/closure.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "k1",
+        "single forward",
+        "true ema",
+        "clean bn",
+        "0.9999",
+        "100k",
+        "mean2",
+        "non-inferiority"
+      ],
+      "source": "experiments/pcqm_k1_single_true_ema_100k/results/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A new question with its own frozen decision; K1 is archived since 2026-11-18."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_single_true_ema_100k/results/result.json",
+        "name": "result.json",
+        "sha256": "a83c38b293e72077dfbb1fe1a7650b29b8209d25c137c6ac7074c3033cd704ed"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_single_true_ema_100k/results/trace.jsonl",
+        "name": "trace.jsonl",
+        "sha256": "694e414a7e1790b6d1ef2991f53b52aa23ccd3e175b5f69430474afeda994caa"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_single_true_ema_100k/closure.md",
+        "name": "closure.md",
+        "sha256": "2acfd91a6ef25f385855c9b21fdd506c8d0c33fe34a9cefd6eae0c5ddea31eff"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_single_true_ema_100k/rml_closure/A001/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "24be19b765f2c2fb325b9e0d14d92eb69eba2bbad4a62e93f52f8b05152cd347"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_k1_single_true_ema_100k/closure.md",
+        "experiments/pcqm_k1_single_true_ema_100k/rml_closure/A001/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-k1-single-true-ema-100k-closure",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-k1-single-true-ema-100k-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-11-29",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_adoption_k1_archived",
+      "comparison_status": "single_run_vs_recorded_mean2_descriptive_no_paired_interval",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "CLEAN_BN_EMA_BELOW_NON_INFERIORITY_BAR",
+      "transfer_status": "not_assessed_cost_gate_not_tested_one_seed"
+    },
+    "role_use": {
+      "development": "metric_computed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "K1 single-forward + true EMA 0.9999 + Clean-BN, seed 42, 40 epochs, local RTX 5060, fixed 100K train and 50K dev rows only; one run, no paired interval; reference is the recorded mean2 dev MAE 0.140257 eV; cost gate not tested (different hardware); live-weight gain +0.887 meV is descriptive and dev-selected; official valid, test and tail not read.",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-29T20:00:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm_fixed_100k_v1 manifest 1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_k1_single_true_ema_100k/rml_closure/A001/acceptance.json",
+      "role_event_id": "role-pcqm-k1-single-true-ema-100k-desktop-local-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a",
+      "run_id": "pcqm-k1-single-true-ema-100k:desktop:local",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "TB-pcqm-k1-single-true-ema-100k"
+    }
+  ],
+  "run_id": "pcqm-k1-single-true-ema-100k:desktop:local",
+  "trajectory_id": "TB-pcqm-k1-single-true-ema-100k"
+}

@@ -1,0 +1,40 @@
+{
+  "acceptance_ref": "experiments/pcqm_k1_single_true_ema_100k/rml_closure/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_k1_single_true_ema_100k/closure.md": "2acfd91a6ef25f385855c9b21fdd506c8d0c33fe34a9cefd6eae0c5ddea31eff",
+    "experiments/pcqm_k1_single_true_ema_100k/results/result.json": "a83c38b293e72077dfbb1fe1a7650b29b8209d25c137c6ac7074c3033cd704ed",
+    "experiments/pcqm_k1_single_true_ema_100k/results/trace.jsonl": "694e414a7e1790b6d1ef2991f53b52aa23ccd3e175b5f69430474afeda994caa",
+    "experiments/pcqm_k1_single_true_ema_100k/rml_closure/A001/acceptance.json": "24be19b765f2c2fb325b9e0d14d92eb69eba2bbad4a62e93f52f8b05152cd347"
+  },
+  "finalized_at": "2026-11-29T20:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-k1-single-true-ema-100k-desktop-local-0.json",
+        "sha256": "8da0cdc9c10c28871ba95b49720cf5b8da528937bff24c17bc623eb9f91d63fd"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "8d50cbead0aae341645f1b51c34a9c9af47134b5d3c6f7db2dc4df260345056f"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "7298a4e46e3d6adc78130638f6caaa30e2384d8db4ff76863974803ef2633a58"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-k1-single-true-ema-100k-desktop-local-development-metric_computed.json",
+        "sha256": "a622aaaab4fe0e570b901c82d835df5f1d1f29161f22c4a105e204e9befc070e"
+      }
+    ]
+  },
+  "run_id": "pcqm-k1-single-true-ema-100k:desktop:local",
+  "trajectory_id": "TB-pcqm-k1-single-true-ema-100k"
+}

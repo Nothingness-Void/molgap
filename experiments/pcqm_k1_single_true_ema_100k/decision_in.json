@@ -1,0 +1,28 @@
+{
+  "evidence_id": "pcqm-k1-single-true-ema-100k-closure",
+  "scope": "K1 single-forward + true EMA 0.9999 + Clean-BN, seed 42, 40 epochs, local RTX 5060, fixed 100K train and 50K dev rows only; one run, no paired interval; reference is the recorded mean2 dev MAE 0.140257 eV; cost gate not tested (different hardware); live-weight gain +0.887 meV is descriptive and dev-selected; official valid, test and tail not read.",
+  "legacy_contract": "pcqm-k1-single-true-ema-100k-v1",
+  "finalized_at": "2026-11-29T20:00:00+09:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_adoption_k1_archived",
+    "comparison_status": "single_run_vs_recorded_mean2_descriptive_no_paired_interval",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "CLEAN_BN_EMA_BELOW_NON_INFERIORITY_BAR",
+    "transfer_status": "not_assessed_cost_gate_not_tested_one_seed"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_k1_single_true_ema_100k/closure.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A new question with its own frozen decision; K1 is archived since 2026-11-18."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": "below_gate",
+    "search_terms": ["k1", "single forward", "true ema", "clean bn", "0.9999", "100k", "mean2", "non-inferiority"],
+    "source": "experiments/pcqm_k1_single_true_ema_100k/results/result.json"
+  }
+}

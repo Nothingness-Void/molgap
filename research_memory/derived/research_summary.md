@@ -1,15 +1,15 @@
 # MolGap Research Memory Summary
 
 ## Evidence
-- Validated V5 evidence: 341
+- Validated V5 evidence: 342
 - Evidence without trajectory: 0
 
 ## Trajectories
-- ACTIVE: 13
+- ACTIVE: 12
 - CLOSED: 87
 - INCONCLUSIVE: 35
 - INFRASTRUCTURE_ONLY: 13
-- NEGATIVE_UNDER_CONTRACT: 102
+- NEGATIVE_UNDER_CONTRACT: 103
 - NO_TRAIN: 78
 - POSITIVE_BELOW_GATE: 14
 - POSITIVE_UNDER_CONTRACT: 13
@@ -21,8 +21,8 @@
 - Missing references: 0
 
 ## Roles
-- Explicit role events: 1341
-- Coarse historical role records: 1530
+- Explicit role events: 1342
+- Coarse historical role records: 1535
 - Repeatedly selected role identities: 52
 
 ## Cost
@@ -158,10 +158,10 @@
 - NVIDIA A100-SXM4-80GB FP32, card shared by up to 4 arms device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=26, not_applicable=0
 - NVIDIA A100-SXM4-80GB FP32, card shared by up to 4 arms queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=26, not_applicable=0
 - NVIDIA A100-SXM4-80GB FP32, card shared by up to 4 arms wall_hours: measured=8.319885 (26 measured records), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
-- NVIDIA GeForce RTX 5060 cpu_hours: measured=0.145885 (6 measured records), estimated=unknown (0 estimated records), measurement_missing=13, not_applicable=0
-- NVIDIA GeForce RTX 5060 device_hours: measured=0.126423 (7 measured records), estimated=1.161111 (3 estimated records), measurement_missing=9, not_applicable=0
-- NVIDIA GeForce RTX 5060 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=8, not_applicable=11
-- NVIDIA GeForce RTX 5060 wall_hours: measured=2.419806 (11 measured records), estimated=1.161111 (3 estimated records), measurement_missing=5, not_applicable=0
+- NVIDIA GeForce RTX 5060 cpu_hours: measured=0.145885 (6 measured records), estimated=unknown (0 estimated records), measurement_missing=14, not_applicable=0
+- NVIDIA GeForce RTX 5060 device_hours: measured=0.657823 (8 measured records), estimated=1.161111 (3 estimated records), measurement_missing=9, not_applicable=0
+- NVIDIA GeForce RTX 5060 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=9, not_applicable=11
+- NVIDIA GeForce RTX 5060 wall_hours: measured=2.951206 (12 measured records), estimated=1.161111 (3 estimated records), measurement_missing=5, not_applicable=0
 - NVIDIA GeForce RTX 5060; local desktop execution cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - NVIDIA GeForce RTX 5060; local desktop execution device_hours: measured=unknown (0 measured records), estimated=0.500000 (1 estimated record), measurement_missing=0, not_applicable=0
 - NVIDIA GeForce RTX 5060; local desktop execution queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
@@ -410,7 +410,7 @@
 - unknown-before-authorized-device-query device_hours: measured=unknown (0 measured records), estimated=0.250000 (1 estimated record), measurement_missing=0, not_applicable=0
 - unknown-before-authorized-device-query queue_hours: not applicable (1 records); measurement_missing=0
 - unknown-before-authorized-device-query wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
-- Measurement-missing cost events: 804
+- Measurement-missing cost events: 805
 - Cost-event coverage: 354/365 trajectories; incomplete native measurement=314
 
 ## Screening Backtest
@@ -423,5 +423,5 @@
 - [WARN] historical_partial_record: 24
 - [WARN] incomplete_native_cost_measurement: 314
 - [WARN] missing_cost_event: 11
-- [WARN] missing_explicit_role_identity: 72
-- [WARN] trajectory_without_v5_evidence: 24
+- [WARN] missing_explicit_role_identity: 71
+- [WARN] trajectory_without_v5_evidence: 23
