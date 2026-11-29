@@ -1,0 +1,46 @@
+{
+ "frozen_forest_diam_ge7_vs_le4": {
+  "excess_meV": 42.369749084925985,
+  "share_hi": 0.0762,
+  "share_lo": 0.70226
+ },
+ "placebo_graph_diam_ge11_vs_le8": {
+  "excess_meV": -17.094528091378358,
+  "share_hi": 0.07562,
+  "share_lo": 0.57332
+ },
+ "placebo_bt_diam_ge8_vs_le4": {
+  "excess_meV": 28.50427560420732,
+  "share_hi": 0.10812,
+  "share_lo": 0.39796
+ },
+ "placebo_n_ring_atoms_le6_vs_ge12": {
+  "excess_meV": 12.16592083652902,
+  "share_hi": 0.44626,
+  "share_lo": 0.15062
+ },
+ "placebo_n_bridge_ge9_vs_le5": {
+  "excess_meV": 35.11680966142229,
+  "share_hi": 0.25894,
+  "share_lo": 0.32392
+ },
+ "placebo_forest_atoms_ge11_vs_le6": {
+  "excess_meV": 22.709986322978207,
+  "share_hi": 0.30884,
+  "share_lo": 0.192
+ },
+ "ring_free_vs_rest": {
+  "excess_meV": 84.01403667142246,
+  "share_hi": 0.0233,
+  "share_lo": 0.97668
+ },
+ "spearman_abs_err_vs": {
+  "fdiam": 0.13161879159309575,
+  "graph_diam": -0.025343775147626483,
+  "bt_diam": 0.1048857496277894,
+  "n_bridge": 0.13443670718508086,
+  "fatoms": 0.09491276363721322,
+  "n_atoms": 0.01675052543009597,
+  "ring_atoms": -0.09940923470304042
+ }
+}

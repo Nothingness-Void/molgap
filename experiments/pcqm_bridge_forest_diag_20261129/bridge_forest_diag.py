@@ -185,7 +185,7 @@ def one_mol(smi, hist_size, hist_diam):
         hist_size[min(sz, CAP_SIZE)] += 1; hist_diam[min(c['diam'], CAP_DIAM)] += 1
     rec['fcomp_max'] = mx; rec['fdiam'] = md; rec['fatoms'] = fa
     dm = Chem.GetDistanceMatrix(m)
-    rec['graph_diam'] = int(dm[np.isfinite(dm)].max())
+    rec['graph_diam'] = int(dm[dm < 1e7].max())      # RDKit marks disconnected pairs 1e8; max over fragments
     return rec
 
 
@@ -450,8 +450,40 @@ def analyze():
     print(json.dumps(res, indent=1))
 
 
+def posthoc():
+    """POST-HOC, non-promotional: same stratified-excess statistic with placebo structural splits (not frozen)."""
+    import torch
+    dev, _, _ = load_cols(*DEV)
+    _, y = read_rows(); ydev = y[DEV[0]:DEV[1]]
+    P = np.stack([np.asarray(torch.load(R + p, map_location='cpu', weights_only=False)['prediction_eV'], dtype=np.float64) for p in E4.values()])
+    err = np.abs(P.mean(0) - ydev) * 1000.0
+    qs = np.percentile(dev['n_atoms'], [25, 50, 75]); stratum = np.digitize(dev['n_atoms'], qs)
+    def excess(hi, lo):
+        num = den = 0.0
+        for s_ in range(4):
+            a = hi & (stratum == s_); b = lo & (stratum == s_)
+            if a.sum() < 30 or b.sum() < 30: continue
+            num += (err[a].mean() - err[b].mean()) * a.sum(); den += a.sum()
+        return dict(excess_meV=num / den if den else None, share_hi=float(hi.mean()), share_lo=float(lo.mean()))
+    out = dict(
+        frozen_forest_diam_ge7_vs_le4=excess(dev['fdiam'] >= 7, dev['fdiam'] <= 4),
+        placebo_graph_diam_ge11_vs_le8=excess(dev['graph_diam'] >= 11, dev['graph_diam'] <= 8),
+        placebo_bt_diam_ge8_vs_le4=excess(dev['bt_diam'] >= 8, dev['bt_diam'] <= 4),
+        placebo_n_ring_atoms_le6_vs_ge12=excess(dev['ring_atoms'] <= 6, dev['ring_atoms'] >= 12),
+        placebo_n_bridge_ge9_vs_le5=excess(dev['n_bridge'] >= 9, dev['n_bridge'] <= 5),
+        placebo_forest_atoms_ge11_vs_le6=excess(dev['fatoms'] >= 11, dev['fatoms'] <= 6),
+        ring_free_vs_rest=excess(((dev['n_bridge'] == dev['n_bonds']) & (dev['n_bonds'] > 0)), ((dev['n_bridge'] < dev['n_bonds']))),
+        spearman_abs_err_vs=dict(),
+    )
+    from scipy.stats import spearmanr
+    for k in ('fdiam', 'graph_diam', 'bt_diam', 'n_bridge', 'fatoms', 'n_atoms', 'ring_atoms'):
+        out['spearman_abs_err_vs'][k] = float(spearmanr(err, dev[k])[0])
+    json.dump(out, open(HERE + 'results/posthoc.json', 'w'), indent=1); print(json.dumps(out, indent=1))
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]; smoke = '--smoke' in sys.argv
     if cmd == 'stats': stats(smoke)
     elif cmd == 'invariance': os.makedirs(HERE + 'results', exist_ok=True); invariance()
     elif cmd == 'analyze': analyze()
+    elif cmd == 'posthoc': posthoc()
