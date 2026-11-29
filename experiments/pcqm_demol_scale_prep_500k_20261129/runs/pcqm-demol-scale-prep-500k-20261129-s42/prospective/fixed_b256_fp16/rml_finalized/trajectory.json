@@ -1,0 +1,128 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "pcqm-demol-scale-prep-500k-20261129-s42-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-planned",
+        "cost-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-0",
+        "cost-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-downstream-1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_demol_scale_prep_500k_20261129/generated/bbe645c7e45878c7fd44beb2059b95b4ca95d6800dc7ee47399a9ae63fea1fc3/fixed_b256_fp16/recipe.json"
+      ],
+      "run_ids": [
+        "pcqm-demol-scale-prep-500k-20261129-s42:fixed_b256_fp16:downstream"
+      ],
+      "source_commit": "f90eb056231803f711c61ff4fb8a24edd0521623",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.20022781562805175,
+        0.7891339157819748
+      ],
+      "effect_meV": 0.3084363317489624,
+      "failure_mode": "endpoint_regression",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "demol",
+        "batch-256",
+        "fp16",
+        "uncapped rings",
+        "rms readout"
+      ],
+      "source": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/evidence/paired_selected.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_DEMOL_FIXED_ALIGNMENT_500K",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/generated/bbe645c7e45878c7fd44beb2059b95b4ca95d6800dc7ee47399a9ae63fea1fc3/authority.json",
+    "chosen_action": "RUN_DEMOL_FIXED_ALIGNMENT_500K",
+    "policy_id": "pcqm-demol-scale-prep-500k-20261129",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_scale_prep_500k_20261129/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/runs/pcqm-demol-scale-prep-500k-20261129-s42/prospective/rml_decision_snapshots/22ddef260edaba0914fe01c720fcb9bdbe9d7c07af7d5d620c4f9d4426ec0de5.json",
+    "snapshot_sha256": "22ddef260edaba0914fe01c720fcb9bdbe9d7c07af7d5d620c4f9d4426ec0de5",
+    "state_timestamp": "2026-11-29T09:00:00+09:00"
+  },
+  "family_id": "pcqm-demol-scale-prep-500k-20261129",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Larger updates or FP16 can shift learning even at equal presentation count.",
+      "The newly represented rings and RMS readout can change the train-to-development gap."
+    ],
+    "changed_mechanism": "demol_uncapped_ragged_rings_and_rms_readout",
+    "cheapest_falsifier": "Package A on one T4, followed by one seed-42 500K pair when authorized.",
+    "decision_changed_if_negative": "Keep the historical FP32 result as reference and use the same-run control and traces to localize the regression.",
+    "decision_changed_if_positive": "Accept alignment if best and pass-60 development MAE are each within 0.5 meV of the registered historical threshold.",
+    "expected_native_cost_ref": "cost-T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16-planned",
+    "historical_unknowns": [],
+    "hypothesis_id": "H-T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16",
+    "observed_deficiency": "The 500K DropPath baseline capped ring incidence and used a size-dependent readout channel.",
+    "related_closed_family_ids": [
+      "pcqm-demol-droppath-fast-500k-20261127"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Can uncapped DeMol with RMS readout and FP16 batch-256 training align with the 60-pass DropPath baseline?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "ev-terminal-T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_demol_scale_prep_500k_20261129/runs/pcqm-demol-scale-prep-500k-20261129-s42/prospective/fixed_b256_fp16/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/generated/bbe645c7e45878c7fd44beb2059b95b4ca95d6800dc7ee47399a9ae63fea1fc3/authority.json",
+    "contract_refs": [
+      "experiments/pcqm_demol_scale_prep_500k_20261129/generated/bbe645c7e45878c7fd44beb2059b95b4ca95d6800dc7ee47399a9ae63fea1fc3/fixed_b256_fp16/recipe.json",
+      "experiments/pcqm_demol_scale_prep_500k_20261129/data_declaration.json",
+      "experiments/pcqm_demol_scale_prep_500k_20261129/experiment.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    ],
+    "prior_trajectory_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_scale_prep_500k_20261129/protocol.md"
+    ],
+    "same_run_replay": {
+      "arm_id": "fixed_b256_fp16",
+      "comparison_role": "candidate",
+      "logical_run_id": "pcqm-demol-scale-prep-500k-20261129-s42",
+      "reference_arm_id": "legacy_b256_fp16",
+      "reference_trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16",
+      "reference_trajectory_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/runs/pcqm-demol-scale-prep-500k-20261129-s42/prospective/legacy_b256_fp16/trajectory.json",
+      "schema": "molgap-same-run-replay-binding-v1",
+      "spec_identity": "d0b0323d4debb5c3df175460e47fa94e8ca341c372f89ea7c0b7464249ff8678"
+    },
+    "source_commit": "f90eb056231803f711c61ff4fb8a24edd0521623",
+    "source_config_identity": "86409c727821bb43833dd63dc71a922bb216de297c3ee5b94fd6098fc178059c"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-fixed_b256_fp16"
+}

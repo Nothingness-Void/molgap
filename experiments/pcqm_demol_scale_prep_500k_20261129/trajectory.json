@@ -1,0 +1,81 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "pcqm-demol-scale-prep-500k-20261129-s42-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-pcqm-demol-scale-prep-500k-20261129-s42-planning-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_demol_scale_prep_500k_20261129/recipe_fixed_b256_fp16.json"
+      ],
+      "run_ids": [
+        "pcqm-demol-scale-prep-500k-20261129-s42:fixed_b256_fp16:downstream"
+      ],
+      "source_commit": "0cadee6b45ffb516ee66df9960d1a5d83aae5716",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+    "next_allowed_actions": [
+      "review Package A, lock the formal recipe and obtain explicit execution authority"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": [
+      "terminal evidence"
+    ]
+  },
+  "family_id": "pcqm-demol-scale-prep-500k-20261129",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Larger updates or FP16 can shift learning even at equal presentation count.",
+      "The newly represented rings and RMS readout can change the train-to-development gap."
+    ],
+    "changed_mechanism": "demol_uncapped_ragged_rings_and_rms_readout",
+    "cheapest_falsifier": "Package A on one T4, followed by one seed-42 500K pair when authorized.",
+    "decision_changed_if_negative": "Keep the historical FP32 result as reference and use the same-run control and traces to localize the regression.",
+    "decision_changed_if_positive": "Accept alignment if best and pass-60 development MAE are each within 0.5 meV of the registered historical threshold.",
+    "expected_native_cost_ref": "cost-T-pcqm-demol-scale-prep-500k-20261129-s42-planning-planned",
+    "historical_unknowns": [],
+    "hypothesis_id": "H-T-pcqm-demol-scale-prep-500k-20261129-s42-planning",
+    "observed_deficiency": "The 500K DropPath baseline capped ring incidence and used a size-dependent readout channel.",
+    "related_closed_family_ids": [
+      "pcqm-demol-droppath-fast-500k-20261127"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Can uncapped DeMol with RMS readout and FP16 batch-256 training align with the 60-pass DropPath baseline?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/experiment.json",
+    "contract_refs": [
+      "experiments/pcqm_demol_scale_prep_500k_20261129/recipe_fixed_b256_fp16.json",
+      "experiments/pcqm_demol_scale_prep_500k_20261129/experiment.json",
+      "experiments/pcqm_demol_scale_prep_500k_20261129/data_declaration.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    ],
+    "prior_trajectory_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_scale_prep_500k_20261129/protocol.md"
+    ],
+    "source_commit": "0cadee6b45ffb516ee66df9960d1a5d83aae5716",
+    "source_config_identity": "291ec7469a76aebe9a5be977449624ad962605cdd526e5a4b0e60e49fd2b11c9"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-planning"
+}

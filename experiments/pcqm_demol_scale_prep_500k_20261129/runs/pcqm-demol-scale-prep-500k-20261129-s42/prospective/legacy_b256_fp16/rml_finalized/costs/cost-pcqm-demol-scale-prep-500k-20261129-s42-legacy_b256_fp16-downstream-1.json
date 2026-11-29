@@ -1,0 +1,30 @@
+{
+  "action_id": "A001",
+  "attempt_id": "pcqm-demol-scale-prep-500k-20261129-s42-v1",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16-downstream-1",
+  "evidence_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/legacy_b256_fp16/terminal/acceptance.json",
+  "hardware": "Tesla T4",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measured",
+      "value": 4.281759117654444
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "kaggle",
+  "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:legacy_b256_fp16:downstream",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16"
+}

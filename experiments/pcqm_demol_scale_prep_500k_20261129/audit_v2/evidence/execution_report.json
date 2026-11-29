@@ -1,0 +1,82 @@
+{
+  "format": "molgap-kaggle-two-phase-pair-v2",
+  "spec_identity": "d0b0323d4debb5c3df175460e47fa94e8ca341c372f89ea7c0b7464249ff8678",
+  "hardware": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "phases": [
+    {
+      "phase": "preflight",
+      "workers": [
+        {
+          "arm_id": "legacy_b256_fp16",
+          "device": 0,
+          "started": true,
+          "terminal_status": "preflight_complete",
+          "exit_reason": "preflight_worker_exit_0",
+          "returncode": 0,
+          "worker_wall_seconds": 1190.9896083079998
+        },
+        {
+          "arm_id": "fixed_b256_fp16",
+          "device": 1,
+          "started": true,
+          "terminal_status": "preflight_complete",
+          "exit_reason": "preflight_worker_exit_0",
+          "returncode": 0,
+          "worker_wall_seconds": 1612.160871
+        }
+      ],
+      "status": "complete"
+    },
+    {
+      "phase": "train",
+      "workers": [
+        {
+          "arm_id": "legacy_b256_fp16",
+          "device": 0,
+          "started": true,
+          "terminal_status": "failed",
+          "exit_reason": "train_worker_exit_1",
+          "returncode": 1,
+          "worker_wall_seconds": 13026.074723787
+        },
+        {
+          "arm_id": "fixed_b256_fp16",
+          "device": 1,
+          "started": true,
+          "terminal_status": "failed",
+          "exit_reason": "train_worker_exit_1",
+          "returncode": 1,
+          "worker_wall_seconds": 13550.422288908001
+        }
+      ],
+      "status": "failed"
+    }
+  ],
+  "status": "failed",
+  "arms": {
+    "legacy_b256_fp16": {
+      "device": 0,
+      "training_started": true,
+      "resumed_from_checkpoint": true,
+      "started": true,
+      "terminal_status": "failed",
+      "exit_reason": "train_worker_exit_1",
+      "worker_wall_seconds": 14217.064332095
+    },
+    "fixed_b256_fp16": {
+      "device": 1,
+      "training_started": true,
+      "resumed_from_checkpoint": true,
+      "started": true,
+      "terminal_status": "failed",
+      "exit_reason": "train_worker_exit_1",
+      "worker_wall_seconds": 15162.583159908001
+    }
+  },
+  "maximum_wall_seconds": 31978.827742767,
+  "pair_process_wall_seconds": 15162.590891352,
+  "scope": "orchestration window excluding bootstrap and queue; not per-arm native device cost"
+}

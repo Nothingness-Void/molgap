@@ -1,0 +1,15 @@
+{
+  "arms": {
+    "fixed_b256_fp16": {
+      "decision_ref": "",
+      "facts_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/closure_facts_fixed_b256_fp16.json",
+      "outcome": ""
+    },
+    "legacy_b256_fp16": {
+      "decision_ref": "",
+      "facts_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/closure_facts_legacy_b256_fp16.json",
+      "outcome": ""
+    }
+  },
+  "role_audit": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/audit_map.json"
+}

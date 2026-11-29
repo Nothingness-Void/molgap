@@ -1,0 +1,107 @@
+{
+  "arms": [
+    {
+      "arm_id": "legacy_b256_fp16",
+      "data_ref": {
+        "arm_id": "legacy_b256_fp16",
+        "spec_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/data_declaration.json"
+      },
+      "model": {
+        "addons": [
+          "demol_cin_droppath"
+        ],
+        "family": "gptrans_t",
+        "version": "2"
+      },
+      "recipe_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/recipe_legacy_b256_fp16.json"
+    },
+    {
+      "arm_id": "fixed_b256_fp16",
+      "data_ref": {
+        "arm_id": "fixed_b256_fp16",
+        "spec_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/data_declaration.json"
+      },
+      "model": {
+        "addons": [
+          "demol_cin_droppath_fixed"
+        ],
+        "family": "gptrans_t",
+        "version": "2"
+      },
+      "recipe_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/recipe_fixed_b256_fp16.json"
+    }
+  ],
+  "attempt_id": "v1",
+  "authority": {
+    "account": "nothingnessvoid",
+    "allocated_t4_hours_ceiling": 36,
+    "allocation_wall_limit_seconds": 32400,
+    "arms": [
+      "legacy_b256_fp16",
+      "fixed_b256_fp16"
+    ],
+    "authority": "On 2026-11-29 the user authorized overnight execution of Package B on Kaggle1 (nothingnessvoid) only, with no local GPU use and no protected roles.",
+    "cleanup_reserve_seconds": 180,
+    "development_role_label_use": true,
+    "format": "molgap-execution-authority-v1",
+    "protected_roles_authorized": [],
+    "same_run_reference_arm_id": "legacy_b256_fp16",
+    "scope": "Up to two nine-hour T4x2 sessions on Kaggle1, totaling 36 T4-hours and 18 wall hours, using only the fixed training and internal development roles.",
+    "seeds": [
+      42
+    ],
+    "user_authorized": true,
+    "user_notebook_wall_ceiling_seconds": 32400
+  },
+  "decision_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+  "experiment_id": "pcqm_demol_scale_prep_500k_20261129",
+  "format": "molgap-scientific-experiment-v1",
+  "logical_run_id": "pcqm-demol-scale-prep-500k-20261129-s42",
+  "machine_profile": "D:/molgap-machine-profile.json",
+  "monitor_paths": [
+    "experiments/pcqm_demol_scale_prep_500k_20261129/STATUS.md"
+  ],
+  "profile": {
+    "cheapest_falsifier": "Package A on one T4, followed by one seed-42 500K pair when authorized.",
+    "estimated_device_hours": 36,
+    "estimated_wall_hours": 18,
+    "hardware": "Tesla T4x2 FP16 AMP",
+    "owner": "desktop",
+    "platform": "kaggle",
+    "track": "B"
+  },
+  "question": {
+    "action": "RUN_DEMOL_FIXED_ALIGNMENT_500K",
+    "alternatives": [
+      "Larger updates or FP16 can shift learning even at equal presentation count.",
+      "The newly represented rings and RMS readout can change the train-to-development gap."
+    ],
+    "changed_mechanism": "demol_uncapped_ragged_rings_and_rms_readout",
+    "closed_families": [
+      "pcqm-demol-droppath-fast-500k-20261127"
+    ],
+    "deficiency": "The 500K DropPath baseline capped ring incidence and used a size-dependent readout channel.",
+    "negative_decision": "Keep the historical FP32 result as reference and use the same-run control and traces to localize the regression.",
+    "policy_id": "pcqm-demol-scale-prep-500k-20261129",
+    "positive_decision": "Accept alignment if best and pass-60 development MAE are each within 0.5 meV of the registered historical threshold.",
+    "question": "Can uncapped DeMol with RMS readout and FP16 batch-256 training align with the 60-pass DropPath baseline?",
+    "reference_ids": [],
+    "supporting_evidence": [
+      "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    ]
+  },
+  "role_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/protocol.md",
+  "same_run": {
+    "reference_arm_id": "legacy_b256_fp16",
+    "target_manifest_ref": "experiments/pcqm_k1_initialization_forward_500k/target_manifest.json"
+  },
+  "seeds": [
+    42
+  ],
+  "shared": {
+    "initial_state_ref": "D:/molgap-artifacts/initializations/structural-bias-norm-100k/gptrans.pt",
+    "purpose": "architecture_comparison",
+    "training": {}
+  },
+  "timestamp": "2026-11-29T09:00:00+09:00"
+}

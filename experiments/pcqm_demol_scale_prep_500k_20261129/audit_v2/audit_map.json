@@ -1,0 +1,4 @@
+{
+  "fixed_b256_fp16": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/roles_fixed_b256_fp16.json",
+  "legacy_b256_fp16": "experiments/pcqm_demol_scale_prep_500k_20261129/audit_v2/roles_legacy_b256_fp16.json"
+}

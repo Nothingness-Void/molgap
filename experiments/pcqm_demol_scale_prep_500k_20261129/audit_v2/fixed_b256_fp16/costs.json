@@ -1,0 +1,52 @@
+{
+  "events": [
+    {
+      "category": "training",
+      "hardware": "Tesla T4",
+      "attempt_id": "pcqm-demol-scale-prep-500k-20261129-s42-v1",
+      "platform": "kaggle",
+      "measurement": {
+        "cpu_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "device_hours": {
+          "value": 8.951376812328611,
+          "status": "measured"
+        },
+        "queue_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "wall_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        }
+      }
+    },
+    {
+      "category": "training",
+      "hardware": "Tesla T4",
+      "attempt_id": "pcqm-demol-scale-prep-500k-20261129-s42-v1",
+      "platform": "kaggle",
+      "measurement": {
+        "cpu_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "device_hours": {
+          "value": 4.281759117654444,
+          "status": "measured"
+        },
+        "queue_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "wall_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        }
+      }
+    }
+  ]
+}

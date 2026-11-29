@@ -1,0 +1,73 @@
+{
+  "format": "molgap-allocation-ledger-v1",
+  "spec_identity": "d0b0323d4debb5c3df175460e47fa94e8ca341c372f89ea7c0b7464249ff8678",
+  "started_at": "2026-11-29T09:35:00.720962+00:00",
+  "observed_at": "2026-11-29T13:51:55.053795+00:00",
+  "status": "failed",
+  "allocation_device_count": 2,
+  "wall_seconds": 15414.332823555998,
+  "allocated_device_seconds": 30828.665647111997,
+  "unassigned_device_seconds": 0.0,
+  "devices": [
+    {
+      "device": 0,
+      "hardware": "Tesla T4",
+      "arm_id": "legacy_b256_fp16",
+      "allocated_seconds": 15414.332823555998
+    },
+    {
+      "device": 1,
+      "hardware": "Tesla T4",
+      "arm_id": "fixed_b256_fp16",
+      "allocated_seconds": 15414.332823555998
+    }
+  ],
+  "scope": "Python bootstrap/runtime observation window; includes idle allocated devices",
+  "provisioning_before_python_seconds": {
+    "value": null,
+    "status": "measurement_missing"
+  },
+  "queue_seconds": {
+    "value": null,
+    "status": "measurement_missing"
+  },
+  "prior_segments": [
+    {
+      "format": "molgap-allocation-ledger-v1",
+      "spec_identity": "d0b0323d4debb5c3df175460e47fa94e8ca341c372f89ea7c0b7464249ff8678",
+      "started_at": "2026-11-28T21:58:55.998331+00:00",
+      "observed_at": "2026-11-29T06:56:00.954865+00:00",
+      "status": "failed",
+      "allocation_device_count": 2,
+      "wall_seconds": 32224.956524383,
+      "allocated_device_seconds": 64449.913048766,
+      "unassigned_device_seconds": 0.0,
+      "devices": [
+        {
+          "device": 0,
+          "hardware": "Tesla T4",
+          "arm_id": "legacy_b256_fp16",
+          "allocated_seconds": 32224.956524383
+        },
+        {
+          "device": 1,
+          "hardware": "Tesla T4",
+          "arm_id": "fixed_b256_fp16",
+          "allocated_seconds": 32224.956524383
+        }
+      ],
+      "scope": "Python bootstrap/runtime observation window; includes idle allocated devices",
+      "provisioning_before_python_seconds": {
+        "value": null,
+        "status": "measurement_missing"
+      },
+      "queue_seconds": {
+        "value": null,
+        "status": "measurement_missing"
+      },
+      "prior_segments": [],
+      "prior_unobserved_intervals": false
+    }
+  ],
+  "prior_unobserved_intervals": false
+}
