@@ -1,0 +1,55 @@
+{
+  "format": "molgap-data-open-record-v1",
+  "context": {
+    "experiment_id": "pcqm_k1_devinput_speed_pair2_20261110",
+    "logical_run_id": "pcqm-k1-devinput-speed-pair2-20261110-s42",
+    "arm_id": "muon_on",
+    "arm_identity": "90717bbef7f6ddb4a69c0090833b0becc7816cb2a5817b183aef624f9e4d7bb9",
+    "spec_identity": "0b561c212fa5a59de803fea65bcb41b63e7c5d2aedfb973f6f3656737799a05d",
+    "family_name": "neural_atom_k1",
+    "family_version": "3",
+    "source_commit": "9e8c53a8408192eecd1c23874cf840327632109b",
+    "source_archive_sha256": "ffcc55b9e712e988ccf901612f8604c4074cc4d5b069a207f90a05818ae4f53b",
+    "package_identity": "061c32b29ea223c28cb018366ddac9e63f4f4e44c47a016375529b5c6751087b",
+    "training_recipe_sha256": "5b95860779e4e2403410f82723a5db6cd40e19ed454b1d8bc86bd748fcc904f8",
+    "platform": "kaggle",
+    "account": "kaseichou",
+    "run_reference": "kaseichou/molgap-k1-devinput-speed-pair2-20261110-s42",
+    "platform_version": null
+  },
+  "dataset_manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "manifest": "manifest.json",
+  "manifest_protected_role_flags": {
+    "official_validation_role_read": false,
+    "test_dev_role_read": false,
+    "test_challenge_role_read": false
+  },
+  "shards": [
+    {
+      "file": "train/train_shard_0000.pt",
+      "role": "train",
+      "sha256": "8cc4c6373c22c8f72ac302f514bb657c5b40a9a1c620c6228b760380ebec705e"
+    },
+    {
+      "file": "train/train_shard_0001.pt",
+      "role": "train",
+      "sha256": "c8cb535c1da6e0f3f851aee530c7903ba6dae9e0856b0bcb695564103b8bd8bd"
+    },
+    {
+      "file": "train/train_shard_0002.pt",
+      "role": "development",
+      "sha256": "f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a"
+    }
+  ],
+  "invocations": [
+    {
+      "had_checkpoint": false,
+      "opened": [
+        "manifest.json",
+        "train/train_shard_0000.pt",
+        "train/train_shard_0001.pt",
+        "train/train_shard_0002.pt"
+      ]
+    }
+  ]
+}

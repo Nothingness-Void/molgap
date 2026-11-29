@@ -1,0 +1,13 @@
+{
+  "access_kind": "metric_computed",
+  "action_id": "A001",
+  "dataset_identity": "pcqm_fixed_100k_v1 manifest 1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "evidence_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/rml_closure/muon_off/A001/acceptance.json",
+  "role_event_id": "role-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-downstream-development-metric_computed",
+  "role_name": "development",
+  "row_manifest_hash": "f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a",
+  "run_id": "pcqm-k1-devinput-speed-pair2-20261110-s42:muon_off:downstream",
+  "schema": "molgap-role-event-v1",
+  "selection_used": false,
+  "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off"
+}

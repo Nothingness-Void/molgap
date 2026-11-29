@@ -1,0 +1,63 @@
+{
+ "N": 100000,
+ "arm": "gine_laplace",
+ "batch": 128,
+ "dev_identity": {
+  "rows": 50000,
+  "source_idx_sha256": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+  "y_sha256": "a1c0b711815225f0bccee905419d124174e1bf01c76877f5c661b063ee170137"
+ },
+ "dev_limit": null,
+ "dev_provenance": {
+  "dropped_3d_keys_present_in_shard": [
+   "edge_distance",
+   "geometry_valid",
+   "mmff_converged",
+   "wedge_angle_cos",
+   "wedge_edge_ids"
+  ],
+  "manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "pure_2d_asserted": true,
+  "role": "development",
+  "rows": 50000,
+  "source_idx_first": 100000,
+  "source_idx_last": 149999
+ },
+ "epochs": 40,
+ "family": "gine",
+ "hidden": 192,
+ "layers": 6,
+ "loss": "laplace",
+ "lr": 0.001,
+ "max_steps": null,
+ "min_lr": 1e-06,
+ "params": 801698,
+ "sampler": "none",
+ "seed": 42,
+ "smoke": false,
+ "steps_per_epoch": 781,
+ "target_mean_eV": 5.338300266634226,
+ "target_std_eV": 1.275090206323082,
+ "train_identity": {
+  "rows": 100000,
+  "source_idx_sha256": "baa5f49fbad78af4964d9ec7eaf2d6327b2d2ca1f4dcf54e2394dfff2e36d58e",
+  "y_sha256": "df5da6a53a51d25edaacfbd72462b53a554c1ac2a667f00718a4df6308d786ce"
+ },
+ "train_provenance": {
+  "dropped_3d_keys_present_in_shard": [
+   "edge_distance",
+   "geometry_valid",
+   "mmff_converged",
+   "wedge_angle_cos",
+   "wedge_edge_ids"
+  ],
+  "manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "pure_2d_asserted": true,
+  "role": "train",
+  "rows": 100000,
+  "source_idx_first": 0,
+  "source_idx_last": 99999
+ },
+ "warmup": 0,
+ "wd": 1e-05
+}

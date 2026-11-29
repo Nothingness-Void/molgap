@@ -1907,7 +1907,26 @@
       "source_envelope": "experiments/pcqm_k1_init_noise_100k/runs/pcqm-k1-init-noise-100k-s43/prospective/ref_s42/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "NOT_EVALUATED",
-      "used_by_trajectory_ids": []
+      "used_by_trajectory_ids": [
+        "T-pcqm-ds-d1-k1-n12500",
+        "T-pcqm-ds-d1-k1-n25000",
+        "T-pcqm-ds-d1-k1-n50000",
+        "T-pcqm-ds-d3-k1-ep20",
+        "T-pcqm-ds-d3-k1-ep80",
+        "T-pcqm-ds-d3-k1-lr1e4",
+        "T-pcqm-ds-d3-k1-lr1p6e3",
+        "T-pcqm-ds-d3-k1-soap",
+        "T-pcqm-ds-d3-k1-wd0p1",
+        "T-pcqm-ds-d4-k1-binhyb",
+        "T-pcqm-ds-d4-k1-huber",
+        "T-pcqm-ds-d4-k1-laplace",
+        "T-pcqm-ds-d4-k1-lds",
+        "T-pcqm-ds-d4-k1-mse",
+        "T-pcqm-ds-d4-k1-oversample",
+        "T-pcqm-ds-d7-k1-s42-a100",
+        "T-pcqm-ds-d7-k1-s45",
+        "T-pcqm-ds-d7-k1-s46"
+      ]
     },
     {
       "artifact_availability": [
@@ -3709,6 +3728,783 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-d8_residual_lgbm-closure",
+      "role_use": {
+        "development": "not_applicable",
+        "official_validation": "not_applicable",
+        "tail_holdout_v1": "not_applicable",
+        "test_challenge": "not_applicable",
+        "test_dev": "not_applicable"
+      },
+      "scientific_scope": "Frozen arm d8_residual_lgbm was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/d8_residual_lgbm/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point fpmlp_n100000, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n100000/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point fpmlp_n12500, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n12500/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-fpmlp_n25000-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point fpmlp_n25000, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n25000/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-fpmlp_n50000-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point fpmlp_n50000, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n50000/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "tail_flags_vs_k1_baseline_no_within_gine_test",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_binhyb-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "GINE 100K, 40 epochs, one seed, objective/sampling lever gine_binhyb; tail flags in the analysis were vs the K1 baseline; no within-GINE tail test was kept; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_binhyb/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "gine_proxy_vs_gine_h192_one_seed_no_frozen_reference",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_h192_l12-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "GINE capacity proxy gine_h192_l12, 100K, 40 epochs, one seed; compared with the GINE h192 six-layer point; proxy, not K1 evidence; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_h192_l12/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_gine_proxy_not_k1_evidence",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "gine_proxy_vs_gine_h192_one_seed_no_frozen_reference",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_h384_l6-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "GINE capacity proxy gine_h384_l6, 100K, 40 epochs, one seed; compared with the GINE h192 six-layer point; proxy, not K1 evidence; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_h384_l6/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_gine_proxy_not_k1_evidence",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_h96_l6-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point gine_h96_l6, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_h96_l6/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "tail_flags_vs_k1_baseline_no_within_gine_test",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_huber-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "GINE 100K, 40 epochs, one seed, objective/sampling lever gine_huber; tail flags in the analysis were vs the K1 baseline; no within-GINE tail test was kept; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_huber/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "tail_flags_vs_k1_baseline_no_within_gine_test",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_laplace-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "GINE 100K, 40 epochs, one seed, objective/sampling lever gine_laplace; tail flags in the analysis were vs the K1 baseline; no within-GINE tail test was kept; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_laplace/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "tail_flags_vs_k1_baseline_no_within_gine_test",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_lds-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "GINE 100K, 40 epochs, one seed, objective/sampling lever gine_lds; tail flags in the analysis were vs the K1 baseline; no within-GINE tail test was kept; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_lds/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "tail_flags_vs_k1_baseline_no_within_gine_test",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_mse-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "GINE 100K, 40 epochs, one seed, objective/sampling lever gine_mse; tail flags in the analysis were vs the K1 baseline; no within-GINE tail test was kept; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_mse/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_n100000-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point gine_n100000, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n100000/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_n12500-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point gine_n12500, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n12500/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_n25000-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point gine_n25000, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n25000/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_n50000-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point gine_n50000, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n50000/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "tail_flags_vs_k1_baseline_no_within_gine_test",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-gine_oversample-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "GINE 100K, 40 epochs, one seed, objective/sampling lever gine_oversample; tail flags in the analysis were vs the K1 baseline; no within-GINE tail test was kept; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_oversample/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "in_round_k1_l1_s42_s43_mean_row_bootstrap_only_not_frozen_reference",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_binhyb-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "K1 100K, 40 epochs, one seed, objective/sampling lever k1_binhyb; 50,000 dev rows 100000..149999; delta vs the in-round mean of k1_l1_s42 and k1_l1_s43 (141.02 meV), row bootstrap only; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_binhyb/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_one_seed_100k_only",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_ep20-closure",
+      "role_use": {
+        "development": "not_applicable",
+        "official_validation": "not_applicable",
+        "tail_holdout_v1": "not_applicable",
+        "test_challenge": "not_applicable",
+        "test_dev": "not_applicable"
+      },
+      "scientific_scope": "Frozen arm k1_ep20 was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_ep20/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_ep80-closure",
+      "role_use": {
+        "development": "not_applicable",
+        "official_validation": "not_applicable",
+        "tail_holdout_v1": "not_applicable",
+        "test_challenge": "not_applicable",
+        "test_dev": "not_applicable"
+      },
+      "scientific_scope": "Frozen arm k1_ep80 was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_ep80/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "in_round_k1_l1_s42_s43_mean_row_bootstrap_only_not_frozen_reference",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_huber-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "K1 100K, 40 epochs, one seed, objective/sampling lever k1_huber; 50,000 dev rows 100000..149999; delta vs the in-round mean of k1_l1_s42 and k1_l1_s43 (141.02 meV), row bootstrap only; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_huber/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_one_seed_100k_only",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "in_round_k1_l1_s42_s43_mean_row_bootstrap_only_not_frozen_reference",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_laplace-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "K1 100K, 40 epochs, one seed, objective/sampling lever k1_laplace; 50,000 dev rows 100000..149999; delta vs the in-round mean of k1_l1_s42 and k1_l1_s43 (141.02 meV), row bootstrap only; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_laplace/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_one_seed_100k_only",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "in_round_k1_l1_s42_s43_mean_row_bootstrap_only_not_frozen_reference",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_lds-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "K1 100K, 40 epochs, one seed, objective/sampling lever k1_lds; 50,000 dev rows 100000..149999; delta vs the in-round mean of k1_l1_s42 and k1_l1_s43 (141.02 meV), row bootstrap only; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lds/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_one_seed_100k_only",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_lr1e4-closure",
+      "role_use": {
+        "development": "not_applicable",
+        "official_validation": "not_applicable",
+        "tail_holdout_v1": "not_applicable",
+        "test_challenge": "not_applicable",
+        "test_dev": "not_applicable"
+      },
+      "scientific_scope": "Frozen arm k1_lr1e4 was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lr1e4/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_lr1p6e3-closure",
+      "role_use": {
+        "development": "not_applicable",
+        "official_validation": "not_applicable",
+        "tail_holdout_v1": "not_applicable",
+        "test_challenge": "not_applicable",
+        "test_dev": "not_applicable"
+      },
+      "scientific_scope": "Frozen arm k1_lr1p6e3 was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lr1p6e3/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "in_round_k1_l1_s42_s43_mean_row_bootstrap_only_not_frozen_reference",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_mse-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "K1 100K, 40 epochs, one seed, objective/sampling lever k1_mse; 50,000 dev rows 100000..149999; delta vs the in-round mean of k1_l1_s42 and k1_l1_s43 (141.02 meV), row bootstrap only; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_mse/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_one_seed_100k_only",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_n12500-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point k1_n12500, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_n12500/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_n25000-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point k1_n25000, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_n25000/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "descriptive_point_no_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_n50000-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Descriptive data-curve or model-family point k1_n50000, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_n50000/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "in_round_k1_l1_s42_s43_mean_row_bootstrap_only_not_frozen_reference",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "K1 100K, 40 epochs, one seed, objective/sampling lever k1_oversample; 50,000 dev rows 100000..149999; delta vs the in-round mean of k1_l1_s42 and k1_l1_s43 (141.02 meV), row bootstrap only; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_oversample/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_one_seed_100k_only",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_s42_a100-closure",
+      "role_use": {
+        "development": "not_applicable",
+        "official_validation": "not_applicable",
+        "tail_holdout_v1": "not_applicable",
+        "test_challenge": "not_applicable",
+        "test_dev": "not_applicable"
+      },
+      "scientific_scope": "Frozen arm k1_s42_a100 was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_s42_a100/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_s45-closure",
+      "role_use": {
+        "development": "not_applicable",
+        "official_validation": "not_applicable",
+        "tail_holdout_v1": "not_applicable",
+        "test_challenge": "not_applicable",
+        "test_dev": "not_applicable"
+      },
+      "scientific_scope": "Frozen arm k1_s45 was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_s45/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_s46-closure",
+      "role_use": {
+        "development": "not_applicable",
+        "official_validation": "not_applicable",
+        "tail_holdout_v1": "not_applicable",
+        "test_challenge": "not_applicable",
+        "test_dev": "not_applicable"
+      },
+      "scientific_scope": "Frozen arm k1_s46 was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_s46/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_soap-closure",
+      "role_use": {
+        "development": "not_applicable",
+        "official_validation": "not_applicable",
+        "tail_holdout_v1": "not_applicable",
+        "test_challenge": "not_applicable",
+        "test_dev": "not_applicable"
+      },
+      "scientific_scope": "Frozen arm k1_soap was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_soap/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-k1_wd0p1-closure",
+      "role_use": {
+        "development": "not_applicable",
+        "official_validation": "not_applicable",
+        "tail_holdout_v1": "not_applicable",
+        "test_challenge": "not_applicable",
+        "test_dev": "not_applicable"
+      },
+      "scientific_scope": "Frozen arm k1_wd0p1 was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_wd0p1/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-screen-100k-20261114-smilest_n100000-closure",
+      "role_use": {
+        "development": "not_applicable",
+        "official_validation": "not_applicable",
+        "tail_holdout_v1": "not_applicable",
+        "test_challenge": "not_applicable",
+        "test_dev": "not_applicable"
+      },
+      "scientific_scope": "Frozen arm smilest_n100000 was never scheduled or run; not executed; needs new authority. No training, no scoring, no cost.",
+      "source_envelope": "experiments/pcqm_direction_screen_100k_20261114/prospective/smilest_n100000/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "durable_local_verified",
         "durable_remote_and_local_verified"
       ],
@@ -5336,6 +6132,48 @@
       "source_envelope": "experiments/pcqm_k1_t4_cost_quality/replication_s43/rml/single/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_evaluated",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "concurrent_same_kernel_pair_no_error_bar_not_solo_times",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "K1 device-resident input speed test, kernel pair pcqm-k1-devinput-speed-pair2-20261110-s42, arm muon_off, Kaggle T4 pair, paused at optimizer step 1562 (two passes); wall time only, no error bar, arms concurrent on shared host CPU and PCIe; train and dev shards only; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_k1_devinput_speed_pair2_20261110/runs/pcqm-k1-devinput-speed-pair2-20261110-s42/prospective/muon_off/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_t4_one_pair",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "concurrent_same_kernel_pair_no_error_bar_not_solo_times",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-closure",
+      "role_use": {
+        "development": "metric_computed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "K1 device-resident input speed test, kernel pair pcqm-k1-devinput-speed-pair2-20261110-s42, arm muon_on, Kaggle T4 pair, paused at optimizer step 1562 (two passes); wall time only, no error bar, arms concurrent on shared host CPU and PCIe; train and dev shards only; official valid, test and tail not read.",
+      "source_envelope": "experiments/pcqm_k1_devinput_speed_pair2_20261110/runs/pcqm-k1-devinput-speed-pair2-20261110-s42/prospective/muon_on/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_t4_one_pair",
       "used_by_trajectory_ids": []
     },
     {

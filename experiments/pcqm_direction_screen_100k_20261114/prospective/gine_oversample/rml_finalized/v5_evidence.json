@@ -1,0 +1,123 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/gine_oversample/config.json",
+      "name": "config.json",
+      "sha256": "030324b7166765b09be1a8f0e0ee5e71ed9def76ae0b74e17c0e9e28f730e9ee"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/gine_oversample/curve.json",
+      "name": "curve.json",
+      "sha256": "72a97c231912a6938160aee85083a01e28704e4d3ce15daac8d6d303e6e1df65"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/gine_oversample/done.json",
+      "name": "done.json",
+      "sha256": "4f84ce6f949e0b1ed4afa9d8c2556afb5afe9b0ec5ebf2070d2ff360433c9e3a"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/gine_oversample/env.json",
+      "name": "env.json",
+      "sha256": "3eeb11eba4326b49755a81bb1ce621c83cef85a1089f99941bcedfa81d931baf"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/gine_oversample/timing.json",
+      "name": "timing.json",
+      "sha256": "73e26542c2f7cd4eec6cfe03cfe24879a6395412b933dfb42ba0ccd80a438a44"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/gine_h192/config.json",
+      "name": "config.json",
+      "sha256": "1c554dfdc36b7ab5133e83fcf153b3b12b2fe7648cd448d6026513c164cea2ef"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/gine_h192/curve.json",
+      "name": "curve.json",
+      "sha256": "e8f5199bc718b349416390bb559c54c12f8332e60417220c75fbf6316da8aab7"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/gine_h192/done.json",
+      "name": "done.json",
+      "sha256": "e1e7e4e0c8770dc1f5a1fb10edb9aef670fbea7eab8a673724d1a0de5d8a55b3"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/gine_h192/env.json",
+      "name": "env.json",
+      "sha256": "3eeb11eba4326b49755a81bb1ce621c83cef85a1089f99941bcedfa81d931baf"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/gine_h192/timing.json",
+      "name": "timing.json",
+      "sha256": "d65eefbb3ddca4d62ede0b88be11fce6d53f3bf897b111a16ed91c2de86f98ac"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json",
+      "name": "summary.json",
+      "sha256": "84dce6c97772ae73074c9281ede0d7804d89b3e7333eb4e46156b137cde93756"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/analysis/SUMMARY.md",
+      "name": "SUMMARY.md",
+      "sha256": "6f868fe7eb378a77106c5ce002e987be3361359d37309432a0a8f0848f5c31c8"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "name": "decision.md",
+      "sha256": "4e7806b9696f6ae838c32b7a20165ee5cb4cdb9ca366f701c0ed004effbb0645"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/rml_closure/gine_oversample/A001/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "10c85f105e64c20d5c520caa8647a94df4bef82e429e2712897fdb24f52be2b0"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "experiments/pcqm_direction_screen_100k_20261114/rml_closure/gine_oversample/A001/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-direction-screen-100k-20261114-gine_oversample-closure",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-direction-screen-100k-20261114-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-11-29",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "tail_flags_vs_k1_baseline_no_within_gine_test",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "OBJECTIVE_EFFECT_NOT_TESTED_WITHIN_GINE",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "development": "metric_computed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "GINE 100K, 40 epochs, one seed, objective/sampling lever gine_oversample; tail flags in the analysis were vs the K1 baseline; no within-GINE tail test was kept; official valid, test and tail not read.",
+  "track": "B"
+}

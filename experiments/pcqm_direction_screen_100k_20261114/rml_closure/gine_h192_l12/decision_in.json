@@ -1,0 +1,37 @@
+{
+  "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h192_l12-closure",
+  "legacy_contract": "pcqm-direction-screen-100k-20261114-v1",
+  "finalized_at": "2026-11-29T18:00:00+09:00",
+  "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A new frozen question plus user authority."
+  ],
+  "scope": "GINE capacity proxy gine_h192_l12, 100K, 40 epochs, one seed; compared with the GINE h192 six-layer point; proxy, not K1 evidence; official valid, test and tail not read.",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "gine_proxy_vs_gine_h192_one_seed_no_frozen_reference",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NO_CAPACITY_SIGNAL_BELOW_5PCT_BAR_GINE_PROXY",
+    "transfer_status": "not_assessed_gine_proxy_not_k1_evidence"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": "below_gate",
+    "search_terms": [
+      "gine",
+      "capacity proxy",
+      "width",
+      "depth",
+      "100k",
+      "direction screen",
+      "one seed",
+      "below gate"
+    ],
+    "source": "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json"
+  }
+}

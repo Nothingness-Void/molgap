@@ -1,0 +1,10 @@
+{
+  "role_use": {
+    "official_validation": "not_applicable",
+    "test_dev": "not_applicable",
+    "test_challenge": "not_applicable",
+    "tail_holdout_v1": "not_applicable",
+    "development": "not_applicable"
+  },
+  "events": []
+}

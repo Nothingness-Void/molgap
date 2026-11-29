@@ -1,0 +1,291 @@
+{
+  "acceptance_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/rml_closure/muon_off/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/decision.md": "11241822a70a80f93a5acad0562711759a6d4e0f587c85ba83acdb5d8ec66a66",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/allocation_costs.json": "360d10dce00f7891c0969b35d5cedbed307f8fd279404028076f03affe1734a2",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/allocation_ledger.json": "61fc889026c01d5a74fc9e8122a9f06e56c2b907f195f609e90053dcecc2d1e0",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/data_open_provenance.json": "bd542bdd78e2d19f7f753698fb8cc1ce582a26b99774ea86f9e5ec489e871743",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/invocation_cost_state.json": "6a3981f0b879cf01e486af3300037fb8fbded17a3da6513ced7443b737a20147",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/pause_receipt.json": "722e9df71bd66bdba78627ba6367d57e6ffbf7682a05250cb453ffa0464b490b",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/preflight_costs.json": "d73ebdfe38f620fdf5299233bb6a4a4838de79d513354f2450a15feadbd0b1e2",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/runtime_certificate.json": "85c88b9b62119690ae1b0172d5621cdfda74d5b268e361872fcc0cda1240833c",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/runtime_provenance.json": "e9fdede9e11418324401465259fb000fedb6d990abfeab8caa0b7e0420d5f04d",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/training_contract.json": "5b95860779e4e2403410f82723a5db6cd40e19ed454b1d8bc86bd748fcc904f8",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/allocation_costs.json": "a2a77ff9c0212d8103bd87d615fb433f20cac8e521acfcaa8e9a27b8b15fe039",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/allocation_ledger.json": "61fc889026c01d5a74fc9e8122a9f06e56c2b907f195f609e90053dcecc2d1e0",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/data_open_provenance.json": "1abf78d10d718bbabb18941cd414c362d7913f8189dfbd01c4d03e85e15e21fc",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/invocation_cost_state.json": "ea78d0f45ab4c15b0f888c37320f8b1877238f61b280cd9ba38a8b85d961a6fb",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/pause_receipt.json": "84442341c0dea84566ea9e4b5d381c4ba90d8ff7f8f8f2624198239423a6262d",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/preflight_costs.json": "8f886ee968fb05fa0ed1b068f2380a34c499e69ae2ac939e87425196833234b3",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/runtime_certificate.json": "63b00df6748d1f11eb5d49583a5371fbdd516581abcd80376e23af740203c2da",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/runtime_provenance.json": "72bed686d3ee4c9cb847e3c3dbb03faecefa1271fc2a243daf38e522f6177d65",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/training_contract.json": "5b95860779e4e2403410f82723a5db6cd40e19ed454b1d8bc86bd748fcc904f8",
+    "experiments/pcqm_k1_devinput_speed_pair2_20261110/rml_closure/muon_off/A001/acceptance.json": "247276db762a0bbb915dcd16173ae45d610ea64b3d70321ea70fc26f206f9757"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-v1",
+      "category": "preflight",
+      "cost_event_id": "cost-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-downstream-0",
+      "evidence_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/rml_closure/muon_off/A001/acceptance.json",
+      "hardware": "Tesla T4 (one of T4x2, arms concurrent)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.018719355950277787
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-k1-devinput-speed-pair2-20261110-s42:muon_off:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off"
+    },
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-downstream-1",
+      "evidence_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/rml_closure/muon_off/A001/acceptance.json",
+      "hardware": "Tesla T4 (one of T4x2, arms concurrent)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.18344190627388887
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-k1-devinput-speed-pair2-20261110-s42:muon_off:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "k1",
+        "device resident input",
+        "speed",
+        "t4",
+        "kaggle",
+        "paused step 1562",
+        "no speed gain",
+        "default unchanged"
+      ],
+      "source": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/allocation_costs.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "INFRASTRUCTURE_ONLY",
+    "reopen_conditions": [
+      "A new frozen question plus user authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/allocation_costs.json",
+        "name": "allocation_costs.json",
+        "sha256": "360d10dce00f7891c0969b35d5cedbed307f8fd279404028076f03affe1734a2"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/allocation_ledger.json",
+        "name": "allocation_ledger.json",
+        "sha256": "61fc889026c01d5a74fc9e8122a9f06e56c2b907f195f609e90053dcecc2d1e0"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/data_open_provenance.json",
+        "name": "data_open_provenance.json",
+        "sha256": "bd542bdd78e2d19f7f753698fb8cc1ce582a26b99774ea86f9e5ec489e871743"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/invocation_cost_state.json",
+        "name": "invocation_cost_state.json",
+        "sha256": "6a3981f0b879cf01e486af3300037fb8fbded17a3da6513ced7443b737a20147"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/pause_receipt.json",
+        "name": "pause_receipt.json",
+        "sha256": "722e9df71bd66bdba78627ba6367d57e6ffbf7682a05250cb453ffa0464b490b"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/preflight_costs.json",
+        "name": "preflight_costs.json",
+        "sha256": "d73ebdfe38f620fdf5299233bb6a4a4838de79d513354f2450a15feadbd0b1e2"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/runtime_certificate.json",
+        "name": "runtime_certificate.json",
+        "sha256": "85c88b9b62119690ae1b0172d5621cdfda74d5b268e361872fcc0cda1240833c"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/runtime_provenance.json",
+        "name": "runtime_provenance.json",
+        "sha256": "e9fdede9e11418324401465259fb000fedb6d990abfeab8caa0b7e0420d5f04d"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_off/training_contract.json",
+        "name": "training_contract.json",
+        "sha256": "5b95860779e4e2403410f82723a5db6cd40e19ed454b1d8bc86bd748fcc904f8"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/allocation_costs.json",
+        "name": "allocation_costs.json",
+        "sha256": "a2a77ff9c0212d8103bd87d615fb433f20cac8e521acfcaa8e9a27b8b15fe039"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/allocation_ledger.json",
+        "name": "allocation_ledger.json",
+        "sha256": "61fc889026c01d5a74fc9e8122a9f06e56c2b907f195f609e90053dcecc2d1e0"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/data_open_provenance.json",
+        "name": "data_open_provenance.json",
+        "sha256": "1abf78d10d718bbabb18941cd414c362d7913f8189dfbd01c4d03e85e15e21fc"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/invocation_cost_state.json",
+        "name": "invocation_cost_state.json",
+        "sha256": "ea78d0f45ab4c15b0f888c37320f8b1877238f61b280cd9ba38a8b85d961a6fb"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/pause_receipt.json",
+        "name": "pause_receipt.json",
+        "sha256": "84442341c0dea84566ea9e4b5d381c4ba90d8ff7f8f8f2624198239423a6262d"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/preflight_costs.json",
+        "name": "preflight_costs.json",
+        "sha256": "8f886ee968fb05fa0ed1b068f2380a34c499e69ae2ac939e87425196833234b3"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/runtime_certificate.json",
+        "name": "runtime_certificate.json",
+        "sha256": "63b00df6748d1f11eb5d49583a5371fbdd516581abcd80376e23af740203c2da"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/runtime_provenance.json",
+        "name": "runtime_provenance.json",
+        "sha256": "72bed686d3ee4c9cb847e3c3dbb03faecefa1271fc2a243daf38e522f6177d65"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/results/muon_on/training_contract.json",
+        "name": "training_contract.json",
+        "sha256": "5b95860779e4e2403410f82723a5db6cd40e19ed454b1d8bc86bd748fcc904f8"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/decision.md",
+        "name": "decision.md",
+        "sha256": "11241822a70a80f93a5acad0562711759a6d4e0f587c85ba83acdb5d8ec66a66"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_k1_devinput_speed_pair2_20261110/rml_closure/muon_off/A001/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "247276db762a0bbb915dcd16173ae45d610ea64b3d70321ea70fc26f206f9757"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_k1_devinput_speed_pair2_20261110/decision.md",
+        "experiments/pcqm_k1_devinput_speed_pair2_20261110/rml_closure/muon_off/A001/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-closure",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-k1-devinput-speed-pair2-20261110-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-11-29",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_followup_released",
+      "comparison_status": "concurrent_same_kernel_pair_no_error_bar_not_solo_times",
+      "execution_status": "paused_at_step_1562_as_designed",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "NO_SPEED_GAIN_OBSERVED_DEFAULT_UNCHANGED",
+      "transfer_status": "not_assessed_t4_one_pair"
+    },
+    "role_use": {
+      "development": "metric_computed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "K1 device-resident input speed test, kernel pair pcqm-k1-devinput-speed-pair2-20261110-s42, arm muon_off, Kaggle T4 pair, paused at optimizer step 1562 (two passes); wall time only, no error bar, arms concurrent on shared host CPU and PCIe; train and dev shards only; official valid, test and tail not read.",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-29T18:00:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm_fixed_100k_v1 manifest 1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_k1_devinput_speed_pair2_20261110/rml_closure/muon_off/A001/acceptance.json",
+      "role_event_id": "role-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-downstream-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a",
+      "run_id": "pcqm-k1-devinput-speed-pair2-20261110-s42:muon_off:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off"
+    }
+  ],
+  "run_id": "pcqm-k1-devinput-speed-pair2-20261110-s42:muon_off:downstream",
+  "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off"
+}

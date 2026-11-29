@@ -1,0 +1,45 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-4b6eaacb9100c07548f60c623bd85ed38fbb0cfa32cbb24609cbd297497674dd",
+  "finalized_at": "2026-11-29T18:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_direction_screen_100k_20261114/decision.md": "4e7806b9696f6ae838c32b7a20165ee5cb4cdb9ca366f701c0ed004effbb0645",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/SUMMARY.md": "6f868fe7eb378a77106c5ce002e987be3361359d37309432a0a8f0848f5c31c8",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json": "84dce6c97772ae73074c9281ede0d7804d89b3e7333eb4e46156b137cde93756",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_l1_s42/config.json": "1e15255b8f865a6bcb5bc04a835d2f981b2c2459a3184ce702923494fa3de274",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_l1_s42/curve.json": "f7fa36bd8efbb4501532e01fb2f0d032fa3e7563e011f54ca20d24f7f394258a",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_l1_s42/done.json": "285b23646e676816137fe083e25ee82e9d9ce729aff2899ef36e42fc41f7508f",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_l1_s42/env.json": "c842de943b424f56137dcfd8dfcec6e44a851e292ef1235723b4b563ca675969",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_l1_s42/timing.json": "9b1791fe0fc76bd551d41d067381b6e582b76be38d1207090b530b87e1d492c0",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_l1_s43/config.json": "6d68a8422456b993ffede7d1aa9c895bbe6caf9b33153c408ca8c5908b7535fa",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_l1_s43/curve.json": "64dd8a6cded282b16a332ddcabb300035dbb7416798fe6620ad18a376247db18",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_l1_s43/done.json": "32dba87ea0ee9e527dd3067c767835116590c4520c79830c9aec6a8a0cdbae9d",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_l1_s43/env.json": "c842de943b424f56137dcfd8dfcec6e44a851e292ef1235723b4b563ca675969",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_l1_s43/timing.json": "676f07a6b539ecdd1a00cdd21f338409c5254e8464a1d55a39e74d84efbdfff4",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_lds/config.json": "f90f300e899fa439b142bcbe1c9c98c76b971d7de0eba9ba7d0bea516e3802a3",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_lds/curve.json": "c4326a17a7ecadd03bd8e580cf0900ba3de55044d09c7d935c268d463bac77ce",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_lds/done.json": "d19be33c2595364a15a9b7b00a91bb7258ce19836689ddd7d7412c22c8e4150d",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_lds/env.json": "c842de943b424f56137dcfd8dfcec6e44a851e292ef1235723b4b563ca675969",
+    "experiments/pcqm_direction_screen_100k_20261114/results/k1_lds/timing.json": "abc4b7655d0a330ac906ba7248b0ba16f7f20b8cccf368398d12451530e33fa9",
+    "experiments/pcqm_direction_screen_100k_20261114/rml_closure/k1_lds/A001/acceptance.json": "512d38e1b63230cc9efe86d254147f6efc63cbf7a302dbb362d8ed7d1d0bd79b"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lds/trajectory.json",
+  "prospective_sha256": "a39394f43f15c3c523edc22b46c50660c9d18d4b2a66c07d901d193f810e69b9",
+  "published_hashes": {
+    "costs/cost-pcqm-direction-screen-100k-20261114-k1_lds-0.json": "68f6b515dccbd2c6e3696e9646127b73e94fe506359ad7447403f2ed4fe8058b",
+    "roles/role-pcqm-direction-screen-100k-20261114-k1_lds-development-metric_computed.json": "aeac4da8d44536fc11471161d13e7083f45ee522514e3cf6552942ab3c4cd86b",
+    "terminal_input.json": "19f974f0a19f05b0df2777a7c5b48fc394b9416eba53df0639a2c15c6920e90a",
+    "trajectory.json": "94ea2ae00bba04ff111e864a3e24d881e08a1ce6c5d77c5ef1d00bfd47dce33e",
+    "v5_evidence.json": "1d8f28267047ddf25e106200afbd0d7a640defdee69b8090846d0ef84908231d"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lds/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "4b6eaacb9100c07548f60c623bd85ed38fbb0cfa32cbb24609cbd297497674dd",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-ds-d4-k1-lds"
+}

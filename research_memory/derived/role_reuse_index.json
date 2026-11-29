@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1335,
+  "ambiguous_historical_role_record_count": 1530,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -4965,6 +4965,1301 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-d8_residual_lgbm-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-d8_residual_lgbm-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-d8_residual_lgbm-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-d8_residual_lgbm-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-d8_residual_lgbm-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n25000-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n25000-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n25000-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n25000-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n25000-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n50000-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n50000-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n50000-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n50000-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n50000-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_binhyb-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_binhyb-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_binhyb-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_binhyb-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_binhyb-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h192_l12-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h192_l12-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h192_l12-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h192_l12-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h192_l12-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h384_l6-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h384_l6-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h384_l6-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h384_l6-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h384_l6-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h96_l6-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h96_l6-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h96_l6-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h96_l6-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_h96_l6-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_huber-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_huber-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_huber-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_huber-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_huber-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_laplace-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_laplace-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_laplace-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_laplace-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_laplace-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_lds-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_lds-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_lds-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_lds-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_lds-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_mse-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_mse-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_mse-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_mse-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_mse-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n100000-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n100000-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n100000-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n100000-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n100000-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n12500-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n12500-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n12500-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n12500-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n12500-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n25000-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n25000-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n25000-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n25000-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n25000-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n50000-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n50000-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n50000-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n50000-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_n50000-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_oversample-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_oversample-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_oversample-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_oversample-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-gine_oversample-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_binhyb-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_binhyb-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_binhyb-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_binhyb-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_binhyb-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_ep20-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_ep20-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_ep20-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_ep20-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_ep20-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_ep80-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_ep80-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_ep80-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_ep80-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_ep80-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_huber-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_huber-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_huber-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_huber-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_huber-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_laplace-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_laplace-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_laplace-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_laplace-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_laplace-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lds-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lds-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lds-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lds-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lds-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lr1e4-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lr1e4-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lr1e4-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lr1e4-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lr1e4-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lr1p6e3-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lr1p6e3-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lr1p6e3-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lr1p6e3-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_lr1p6e3-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_mse-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_mse-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_mse-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_mse-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_mse-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n12500-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n12500-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n12500-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n12500-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n12500-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n25000-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n25000-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n25000-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n25000-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n25000-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n50000-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n50000-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n50000-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n50000-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_n50000-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s42_a100-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s42_a100-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s42_a100-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s42_a100-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s42_a100-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s45-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s45-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s45-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s45-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s45-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s46-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s46-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s46-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s46-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_s46-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_soap-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_soap-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_soap-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_soap-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_soap-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_wd0p1-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_wd0p1-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_wd0p1-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_wd0p1-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-k1_wd0p1-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-smilest_n100000-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-smilest_n100000-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-smilest_n100000-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-smilest_n100000-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
+      "evidence_id": "pcqm-direction-screen-100k-20261114-smilest_n100000-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "not_applicable"
+    },
+    {
       "evidence_id": "pcqm-distance-angle-triangle-500k-20260911",
       "role_identity": null,
       "role_name": "internal_development",
@@ -7604,6 +8899,76 @@
       "state": "labels_read"
     },
     {
+      "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-k1-dropout-consistency2-kaggle3-100k-s42-v1-terminal",
       "role_identity": null,
       "role_name": "fixed50k_development",
@@ -9347,7 +10712,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1313,
+  "explicit_role_event_count": 1341,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -18782,6 +20147,206 @@
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-residual-spread-fit"
       }
+    ],
+    "pcqm_fixed_100k_v1 manifest 1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:development": [
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-fpmlp_n100000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-fpmlp-n100000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-fpmlp_n12500-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-fpmlp-n12500"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-fpmlp_n25000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-fpmlp-n25000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-fpmlp_n50000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-fpmlp-n50000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_binhyb-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-binhyb"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_h192_l12-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d2-gine-h192-l12"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_h384_l6-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d2-gine-h384-l6"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_h96_l6-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d2-gine-h96-l6"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_huber-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-huber"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_laplace-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-laplace"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_lds-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-lds"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_mse-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-mse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_n100000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-gine-n100000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_n12500-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-gine-n12500"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_n25000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-gine-n25000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_n50000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-gine-n50000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_oversample-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-oversample"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_binhyb-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-binhyb"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_huber-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-huber"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_laplace-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-laplace"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_lds-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-lds"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_mse-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-mse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_n12500-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-k1-n12500"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_n25000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-k1-n25000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_n50000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-k1-n50000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_oversample-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-oversample"
+      }
+    ],
+    "pcqm_fixed_100k_v1 manifest 1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a:development": [
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-downstream-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-downstream-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on"
+      }
     ]
   },
   "protected_roles_reported_untouched": {
@@ -18971,6 +20536,32 @@
       "pcqm-demol-cin-500k-chain-20261128-old-j1",
       "pcqm-demol-cin-500k-chain-20261128-old-j2",
       "pcqm-demol-fused-position-diag-20261127",
+      "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
+      "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
+      "pcqm-direction-screen-100k-20261114-fpmlp_n25000-closure",
+      "pcqm-direction-screen-100k-20261114-fpmlp_n50000-closure",
+      "pcqm-direction-screen-100k-20261114-gine_binhyb-closure",
+      "pcqm-direction-screen-100k-20261114-gine_h192_l12-closure",
+      "pcqm-direction-screen-100k-20261114-gine_h384_l6-closure",
+      "pcqm-direction-screen-100k-20261114-gine_h96_l6-closure",
+      "pcqm-direction-screen-100k-20261114-gine_huber-closure",
+      "pcqm-direction-screen-100k-20261114-gine_laplace-closure",
+      "pcqm-direction-screen-100k-20261114-gine_lds-closure",
+      "pcqm-direction-screen-100k-20261114-gine_mse-closure",
+      "pcqm-direction-screen-100k-20261114-gine_n100000-closure",
+      "pcqm-direction-screen-100k-20261114-gine_n12500-closure",
+      "pcqm-direction-screen-100k-20261114-gine_n25000-closure",
+      "pcqm-direction-screen-100k-20261114-gine_n50000-closure",
+      "pcqm-direction-screen-100k-20261114-gine_oversample-closure",
+      "pcqm-direction-screen-100k-20261114-k1_binhyb-closure",
+      "pcqm-direction-screen-100k-20261114-k1_huber-closure",
+      "pcqm-direction-screen-100k-20261114-k1_laplace-closure",
+      "pcqm-direction-screen-100k-20261114-k1_lds-closure",
+      "pcqm-direction-screen-100k-20261114-k1_mse-closure",
+      "pcqm-direction-screen-100k-20261114-k1_n12500-closure",
+      "pcqm-direction-screen-100k-20261114-k1_n25000-closure",
+      "pcqm-direction-screen-100k-20261114-k1_n50000-closure",
+      "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
       "pcqm-distance-angle-triangle-500k-20260911",
       "pcqm-expert-oracle-feasibility-no-train-20260930",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
@@ -19044,6 +20635,8 @@
       "pcqm-k1-consistency-residual-screen-20261004",
       "pcqm-k1-cost-quality-s43-mean2-v1-no-train",
       "pcqm-k1-cost-quality-s43-single-v1-no-train",
+      "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-closure",
+      "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-closure",
       "pcqm-k1-dropout-consistency2-kaggle3-100k-s42-v1-terminal",
       "pcqm-k1-dropout-mean2-kaggle3-100k-s42-v1-terminal",
       "pcqm-k1-flag-cpu-qualification-20261002",
@@ -19274,6 +20867,32 @@
       "pcqm-demol-cin-500k-chain-20261128-old-j1",
       "pcqm-demol-cin-500k-chain-20261128-old-j2",
       "pcqm-demol-fused-position-diag-20261127",
+      "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
+      "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
+      "pcqm-direction-screen-100k-20261114-fpmlp_n25000-closure",
+      "pcqm-direction-screen-100k-20261114-fpmlp_n50000-closure",
+      "pcqm-direction-screen-100k-20261114-gine_binhyb-closure",
+      "pcqm-direction-screen-100k-20261114-gine_h192_l12-closure",
+      "pcqm-direction-screen-100k-20261114-gine_h384_l6-closure",
+      "pcqm-direction-screen-100k-20261114-gine_h96_l6-closure",
+      "pcqm-direction-screen-100k-20261114-gine_huber-closure",
+      "pcqm-direction-screen-100k-20261114-gine_laplace-closure",
+      "pcqm-direction-screen-100k-20261114-gine_lds-closure",
+      "pcqm-direction-screen-100k-20261114-gine_mse-closure",
+      "pcqm-direction-screen-100k-20261114-gine_n100000-closure",
+      "pcqm-direction-screen-100k-20261114-gine_n12500-closure",
+      "pcqm-direction-screen-100k-20261114-gine_n25000-closure",
+      "pcqm-direction-screen-100k-20261114-gine_n50000-closure",
+      "pcqm-direction-screen-100k-20261114-gine_oversample-closure",
+      "pcqm-direction-screen-100k-20261114-k1_binhyb-closure",
+      "pcqm-direction-screen-100k-20261114-k1_huber-closure",
+      "pcqm-direction-screen-100k-20261114-k1_laplace-closure",
+      "pcqm-direction-screen-100k-20261114-k1_lds-closure",
+      "pcqm-direction-screen-100k-20261114-k1_mse-closure",
+      "pcqm-direction-screen-100k-20261114-k1_n12500-closure",
+      "pcqm-direction-screen-100k-20261114-k1_n25000-closure",
+      "pcqm-direction-screen-100k-20261114-k1_n50000-closure",
+      "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
       "pcqm-distance-angle-triangle-500k-20260911",
       "pcqm-expert-oracle-feasibility-no-train-20260930",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
@@ -19347,6 +20966,8 @@
       "pcqm-k1-consistency-residual-screen-20261004",
       "pcqm-k1-cost-quality-s43-mean2-v1-no-train",
       "pcqm-k1-cost-quality-s43-single-v1-no-train",
+      "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-closure",
+      "pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-closure",
       "pcqm-k1-dropout-consistency2-kaggle3-100k-s42-v1-terminal",
       "pcqm-k1-dropout-mean2-kaggle3-100k-s42-v1-terminal",
       "pcqm-k1-flag-cpu-qualification-20261002",
@@ -34136,6 +35757,206 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-residual-spread-fit"
+      }
+    ],
+    "pcqm_fixed_100k_v1 manifest 1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:development": [
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-fpmlp_n100000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-fpmlp-n100000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-fpmlp_n12500-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-fpmlp-n12500"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-fpmlp_n25000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-fpmlp-n25000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-fpmlp_n50000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-fpmlp-n50000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_binhyb-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-binhyb"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_h192_l12-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d2-gine-h192-l12"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_h384_l6-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d2-gine-h384-l6"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_h96_l6-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d2-gine-h96-l6"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_huber-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-huber"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_laplace-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-laplace"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_lds-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-lds"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_mse-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-mse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_n100000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-gine-n100000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_n12500-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-gine-n12500"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_n25000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-gine-n25000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_n50000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-gine-n50000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-gine_oversample-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-gine-oversample"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_binhyb-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-binhyb"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_huber-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-huber"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_laplace-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-laplace"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_lds-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-lds"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_mse-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-mse"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_n12500-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-k1-n12500"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_n25000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-k1-n25000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_n50000-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d1-k1-n50000"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-direction-screen-100k-20261114-k1_oversample-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ds-d4-k1-oversample"
+      }
+    ],
+    "pcqm_fixed_100k_v1 manifest 1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:f8c0d054d4794ce9a8887e6c1799806d89533f6ed3aeb93f3e838b7319ac842a:development": [
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off-downstream-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on-downstream-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on"
       }
     ]
   }

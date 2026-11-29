@@ -1,0 +1,62 @@
+{
+ "N": 12500,
+ "arm": "fpmlp_n12500",
+ "batch": 128,
+ "dev_identity": {
+  "rows": 50000,
+  "source_idx_sha256": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+  "y_sha256": "a1c0b711815225f0bccee905419d124174e1bf01c76877f5c661b063ee170137"
+ },
+ "dev_limit": null,
+ "dev_provenance": {
+  "dropped_3d_keys_present_in_shard": [
+   "edge_distance",
+   "geometry_valid",
+   "mmff_converged",
+   "wedge_angle_cos",
+   "wedge_edge_ids"
+  ],
+  "manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "pure_2d_asserted": true,
+  "role": "development",
+  "rows": 50000,
+  "source_idx_first": 100000,
+  "source_idx_last": 149999
+ },
+ "epochs": 40,
+ "family": "fpmlp",
+ "hidden": 1024,
+ "loss": "l1",
+ "lr": 0.001,
+ "max_steps": null,
+ "min_lr": 1e-06,
+ "params": 2976769,
+ "sampler": "none",
+ "seed": 42,
+ "smoke": false,
+ "steps_per_epoch": 97,
+ "target_mean_eV": 5.232625477132797,
+ "target_std_eV": 1.1877732191874104,
+ "train_identity": {
+  "rows": 12500,
+  "source_idx_sha256": "c36a766793a03e5ada0d86ad59c923c0852ae927cf2acab1b908e5fab0a7911d",
+  "y_sha256": "4d45466b24f69e00487d572f8edd4d7e7936001afd63f176f63a0c8510755f47"
+ },
+ "train_provenance": {
+  "dropped_3d_keys_present_in_shard": [
+   "edge_distance",
+   "geometry_valid",
+   "mmff_converged",
+   "wedge_angle_cos",
+   "wedge_edge_ids"
+  ],
+  "manifest_sha256": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+  "pure_2d_asserted": true,
+  "role": "train",
+  "rows": 12500,
+  "source_idx_first": 0,
+  "source_idx_last": 12499
+ },
+ "warmup": 0,
+ "wd": 0.0001
+}

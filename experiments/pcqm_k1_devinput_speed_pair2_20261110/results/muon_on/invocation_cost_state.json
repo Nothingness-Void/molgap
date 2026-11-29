@@ -1,0 +1,22 @@
+{
+  "context": {
+    "experiment_id": "pcqm_k1_devinput_speed_pair2_20261110",
+    "logical_run_id": "pcqm-k1-devinput-speed-pair2-20261110-s42",
+    "arm_id": "muon_on",
+    "arm_identity": "90717bbef7f6ddb4a69c0090833b0becc7816cb2a5817b183aef624f9e4d7bb9",
+    "spec_identity": "0b561c212fa5a59de803fea65bcb41b63e7c5d2aedfb973f6f3656737799a05d",
+    "family_name": "neural_atom_k1",
+    "family_version": "3",
+    "source_commit": "9e8c53a8408192eecd1c23874cf840327632109b",
+    "source_archive_sha256": "ffcc55b9e712e988ccf901612f8604c4074cc4d5b069a207f90a05818ae4f53b",
+    "package_identity": "061c32b29ea223c28cb018366ddac9e63f4f4e44c47a016375529b5c6751087b",
+    "training_recipe_sha256": "5b95860779e4e2403410f82723a5db6cd40e19ed454b1d8bc86bd748fcc904f8",
+    "platform": "kaggle",
+    "account": "kaseichou",
+    "run_reference": "kaseichou/molgap-k1-devinput-speed-pair2-20261110-s42",
+    "platform_version": null
+  },
+  "status": "closed",
+  "prior_wall_seconds": 0.0,
+  "current_invocation_seconds": 691.413382537
+}

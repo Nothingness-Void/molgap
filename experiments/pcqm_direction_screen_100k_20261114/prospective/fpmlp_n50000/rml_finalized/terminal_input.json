@@ -1,0 +1,45 @@
+{
+  "acceptance_ref": "experiments/pcqm_direction_screen_100k_20261114/rml_closure/fpmlp_n50000/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_direction_screen_100k_20261114/decision.md": "4e7806b9696f6ae838c32b7a20165ee5cb4cdb9ca366f701c0ed004effbb0645",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/SUMMARY.md": "6f868fe7eb378a77106c5ce002e987be3361359d37309432a0a8f0848f5c31c8",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json": "84dce6c97772ae73074c9281ede0d7804d89b3e7333eb4e46156b137cde93756",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/config.json": "c076651fced0d8f744f35a7976bab66861f3c278cd7d655a240fcc216973a6d3",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/curve.json": "973493652aaacc124165255ecf9e6ff1896e60bfcc2828f7d8c0291e8081d3ff",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/done.json": "f53564f7a0e1106674fe1e837058f66399c622ecb2db96616671764803b28ea9",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/env.json": "3eeb11eba4326b49755a81bb1ce621c83cef85a1089f99941bcedfa81d931baf",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/timing.json": "7710413bdd3b7aa4bb30ca8c89a5d9f7c3bb71b7ec8fc7b9e2559f2d4211eeba",
+    "experiments/pcqm_direction_screen_100k_20261114/rml_closure/fpmlp_n50000/A001/acceptance.json": "cf63871365b51d60811709ca025caf725a2db9328044acc9ed7ebeec26949a4d"
+  },
+  "finalized_at": "2026-11-29T18:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-direction-screen-100k-20261114-fpmlp_n50000-0.json",
+        "sha256": "0d9aa8ad434889a4ebf48863c83bbd96ab671f660cedd291346dd1f4ab604e58"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "de537944577157b2af1c2b688aeba9172e3f890b803da2e0fdda51cfe0824d1f"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "5d67f20b0aa0f3b524b1d2d6296a45099a7e22aa8a83f7f5a92df18358852217"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-direction-screen-100k-20261114-fpmlp_n50000-development-metric_computed.json",
+        "sha256": "b934417337da1ff074541b0e4117b36a6793817579a709387ef204e49d128ba6"
+      }
+    ]
+  },
+  "run_id": "pcqm-direction-screen-100k-20261114:fpmlp_n50000",
+  "trajectory_id": "T-pcqm-ds-d1-fpmlp-n50000"
+}

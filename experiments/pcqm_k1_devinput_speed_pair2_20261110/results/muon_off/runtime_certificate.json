@@ -1,0 +1,56 @@
+{
+  "formal_training_exposure": 0,
+  "format": "molgap-runtime-certificate-v1",
+  "probe_recipe_identity": "c106567e7c7a441447ccfab7cd2dd80015ca0f46f7f136a88e3c8d19e336f49a",
+  "profile_proof": {
+    "report": "profile_qualification/profile.json",
+    "sha256": "70602a05f54120af2ce6df71613332564a10fbc1ebc26630803d46b0c66d70ab"
+  },
+  "proof_storage": {
+    "members": {
+      "repeat-a.pt": {
+        "sha256": "c73428bfec90afa96ab369bbddf63c352b30c4f6189151b0bc4d2153c175de0e",
+        "size_bytes": 44946133
+      },
+      "repeat-b.pt": {
+        "sha256": "09c29ad5ced0618a4d2976970bf5bd0726d1cc8b5c6338066cacbffeff3026a6",
+        "size_bytes": 44946133
+      },
+      "resumed-first.pt": {
+        "sha256": "6265446df85df1aa62ba4327ccf6ee082c51167d0c4d59e5362f6b06ce38f508",
+        "size_bytes": 44935595
+      },
+      "resumed.pt": {
+        "sha256": "8f2c87d348404d0a464e7bfff9a07857b2e010252f57406ae1b3db9a7192883d",
+        "size_bytes": 44944567
+      }
+    },
+    "path": "native_proofs.zip",
+    "sha256": "ab0654ccd4d96640f2e5c3b08ef486cfaf65be0ce5512a3c45efdc1d73dfd8bf",
+    "size_bytes": 84243574
+  },
+  "proofs": [
+    {
+      "path": "repeat-a.pt",
+      "sha256": "c73428bfec90afa96ab369bbddf63c352b30c4f6189151b0bc4d2153c175de0e",
+      "state_fingerprint": "c9fdebe8e0f0232c64ef996c8f27a539e22e4e69120f3bc4337a8c8f7d48edbb"
+    },
+    {
+      "path": "repeat-b.pt",
+      "sha256": "09c29ad5ced0618a4d2976970bf5bd0726d1cc8b5c6338066cacbffeff3026a6",
+      "state_fingerprint": "c9fdebe8e0f0232c64ef996c8f27a539e22e4e69120f3bc4337a8c8f7d48edbb"
+    },
+    {
+      "path": "resumed.pt",
+      "sha256": "8f2c87d348404d0a464e7bfff9a07857b2e010252f57406ae1b3db9a7192883d",
+      "state_fingerprint": "c9fdebe8e0f0232c64ef996c8f27a539e22e4e69120f3bc4337a8c8f7d48edbb"
+    }
+  ],
+  "provenance_sha256": "4bf9bafe16b550f76fac30599c9d7a4c4362c342458f1aefb56932ec0686bc73",
+  "resume_origin": {
+    "path": "resumed-first.pt",
+    "sha256": "6265446df85df1aa62ba4327ccf6ee082c51167d0c4d59e5362f6b06ce38f508"
+  },
+  "scientific_acceptance": "NOT_EVALUATED",
+  "status": "accepted"
+}

@@ -1,0 +1,93 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n100000/config.json",
+      "name": "config.json",
+      "sha256": "aea1883bcdbb8aa9935dc94f2d2be08ff871cfe511ffeea28c0fd5c46a6cd3dc"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n100000/curve.json",
+      "name": "curve.json",
+      "sha256": "42593ca297532d0169acce2fd693b0f8ba3ba180092c05cf06a8767bc4add183"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n100000/done.json",
+      "name": "done.json",
+      "sha256": "3100d6d5bf332a636be484206f8feba552aea683eae82384a0e630f78f91bf5c"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n100000/env.json",
+      "name": "env.json",
+      "sha256": "3eeb11eba4326b49755a81bb1ce621c83cef85a1089f99941bcedfa81d931baf"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n100000/timing.json",
+      "name": "timing.json",
+      "sha256": "4f3926b6fc20786120f89b2ea007ea56baf3ab378d076fc4546fdf0cb52a69a9"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json",
+      "name": "summary.json",
+      "sha256": "84dce6c97772ae73074c9281ede0d7804d89b3e7333eb4e46156b137cde93756"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/results/analysis/SUMMARY.md",
+      "name": "SUMMARY.md",
+      "sha256": "6f868fe7eb378a77106c5ce002e987be3361359d37309432a0a8f0848f5c31c8"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "name": "decision.md",
+      "sha256": "4e7806b9696f6ae838c32b7a20165ee5cb4cdb9ca366f701c0ed004effbb0645"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_direction_screen_100k_20261114/rml_closure/fpmlp_n100000/A001/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "d7565aafd904f3c760183d124cb2213ce2ffb9fb8dd34dbac8c2b95fccdaedd8"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+      "experiments/pcqm_direction_screen_100k_20261114/rml_closure/fpmlp_n100000/A001/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-direction-screen-100k-20261114-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-11-29",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "descriptive_point_no_comparator",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "DESCRIPTIVE_POINT_NO_DECISION",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "development": "metric_computed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Descriptive data-curve or model-family point fpmlp_n100000, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+  "track": "B"
+}

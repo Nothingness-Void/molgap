@@ -1,0 +1,28 @@
+{
+  "events": [
+    {
+      "attempt_id": "smilest_n100000-v1",
+      "platform": "not_applicable",
+      "hardware": "not_applicable",
+      "category": "other",
+      "measurement": {
+        "cpu_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "device_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "not_applicable",
+          "value": null
+        }
+      }
+    }
+  ]
+}

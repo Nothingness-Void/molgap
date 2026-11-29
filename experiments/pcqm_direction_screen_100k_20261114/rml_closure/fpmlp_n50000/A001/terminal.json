@@ -1,0 +1,184 @@
+{
+  "acceptance_ref": "experiments/pcqm_direction_screen_100k_20261114/rml_closure/fpmlp_n50000/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_direction_screen_100k_20261114/decision.md": "4e7806b9696f6ae838c32b7a20165ee5cb4cdb9ca366f701c0ed004effbb0645",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/SUMMARY.md": "6f868fe7eb378a77106c5ce002e987be3361359d37309432a0a8f0848f5c31c8",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json": "84dce6c97772ae73074c9281ede0d7804d89b3e7333eb4e46156b137cde93756",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/config.json": "c076651fced0d8f744f35a7976bab66861f3c278cd7d655a240fcc216973a6d3",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/curve.json": "973493652aaacc124165255ecf9e6ff1896e60bfcc2828f7d8c0291e8081d3ff",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/done.json": "f53564f7a0e1106674fe1e837058f66399c622ecb2db96616671764803b28ea9",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/env.json": "3eeb11eba4326b49755a81bb1ce621c83cef85a1089f99941bcedfa81d931baf",
+    "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/timing.json": "7710413bdd3b7aa4bb30ca8c89a5d9f7c3bb71b7ec8fc7b9e2559f2d4211eeba",
+    "experiments/pcqm_direction_screen_100k_20261114/rml_closure/fpmlp_n50000/A001/acceptance.json": "cf63871365b51d60811709ca025caf725a2db9328044acc9ed7ebeec26949a4d"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "fpmlp_n50000-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-direction-screen-100k-20261114-fpmlp_n50000-0",
+      "evidence_ref": "experiments/pcqm_direction_screen_100k_20261114/rml_closure/fpmlp_n50000/A001/acceptance.json",
+      "hardware": "NVIDIA A100-SXM4-80GB FP32, card shared by up to 4 arms",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.03831929931197212
+        }
+      },
+      "platform": "ims",
+      "run_id": "pcqm-direction-screen-100k-20261114:fpmlp_n50000",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-ds-d1-fpmlp-n50000"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "direction screen",
+        "100k",
+        "data curve",
+        "descriptive",
+        "fpmlp",
+        "one seed",
+        "dev only",
+        "no lever"
+      ],
+      "source": "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "CLOSED",
+    "reopen_conditions": [
+      "A new frozen question plus user authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/config.json",
+        "name": "config.json",
+        "sha256": "c076651fced0d8f744f35a7976bab66861f3c278cd7d655a240fcc216973a6d3"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/curve.json",
+        "name": "curve.json",
+        "sha256": "973493652aaacc124165255ecf9e6ff1896e60bfcc2828f7d8c0291e8081d3ff"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/done.json",
+        "name": "done.json",
+        "sha256": "f53564f7a0e1106674fe1e837058f66399c622ecb2db96616671764803b28ea9"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/env.json",
+        "name": "env.json",
+        "sha256": "3eeb11eba4326b49755a81bb1ce621c83cef85a1089f99941bcedfa81d931baf"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_direction_screen_100k_20261114/results/fpmlp_n50000/timing.json",
+        "name": "timing.json",
+        "sha256": "7710413bdd3b7aa4bb30ca8c89a5d9f7c3bb71b7ec8fc7b9e2559f2d4211eeba"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json",
+        "name": "summary.json",
+        "sha256": "84dce6c97772ae73074c9281ede0d7804d89b3e7333eb4e46156b137cde93756"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_direction_screen_100k_20261114/results/analysis/SUMMARY.md",
+        "name": "SUMMARY.md",
+        "sha256": "6f868fe7eb378a77106c5ce002e987be3361359d37309432a0a8f0848f5c31c8"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+        "name": "decision.md",
+        "sha256": "4e7806b9696f6ae838c32b7a20165ee5cb4cdb9ca366f701c0ed004effbb0645"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_direction_screen_100k_20261114/rml_closure/fpmlp_n50000/A001/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "cf63871365b51d60811709ca025caf725a2db9328044acc9ed7ebeec26949a4d"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_direction_screen_100k_20261114/decision.md",
+        "experiments/pcqm_direction_screen_100k_20261114/rml_closure/fpmlp_n50000/A001/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-direction-screen-100k-20261114-fpmlp_n50000-closure",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-direction-screen-100k-20261114-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-11-29",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_followup_released",
+      "comparison_status": "descriptive_point_no_comparator",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "DESCRIPTIVE_POINT_NO_DECISION",
+      "transfer_status": "not_assessed"
+    },
+    "role_use": {
+      "development": "metric_computed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Descriptive data-curve or model-family point fpmlp_n50000, 40 epochs, one seed, 50,000 dev rows; no decision rests on it alone; official valid, test and tail not read.",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-29T18:00:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm_fixed_100k_v1 manifest 1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_direction_screen_100k_20261114/rml_closure/fpmlp_n50000/A001/acceptance.json",
+      "role_event_id": "role-pcqm-direction-screen-100k-20261114-fpmlp_n50000-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "pcqm-direction-screen-100k-20261114:fpmlp_n50000",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-ds-d1-fpmlp-n50000"
+    }
+  ],
+  "run_id": "pcqm-direction-screen-100k-20261114:fpmlp_n50000",
+  "trajectory_id": "T-pcqm-ds-d1-fpmlp-n50000"
+}

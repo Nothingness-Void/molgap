@@ -1,0 +1,31 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-5ab8d921e3de5a5d52232883cdce865815e539c77b84ac2a382bdc1041628366",
+  "finalized_at": "2026-11-29T18:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_direction_screen_100k_20261114/decision.md": "4e7806b9696f6ae838c32b7a20165ee5cb4cdb9ca366f701c0ed004effbb0645",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/SUMMARY.md": "6f868fe7eb378a77106c5ce002e987be3361359d37309432a0a8f0848f5c31c8",
+    "experiments/pcqm_direction_screen_100k_20261114/results/analysis/summary.json": "84dce6c97772ae73074c9281ede0d7804d89b3e7333eb4e46156b137cde93756",
+    "experiments/pcqm_direction_screen_100k_20261114/results/schedule/arms.json": "a5a382be22cb48d39037b40e6da77e59f8126009c2bf7b5ac6cfe3b62d35147d",
+    "experiments/pcqm_direction_screen_100k_20261114/results/schedule/jobs.json": "e8e4615c1a54419248d97696717de810622aab2424c36bcdc30182e4635d666c",
+    "experiments/pcqm_direction_screen_100k_20261114/rml_closure/d8_residual_lgbm/A001/acceptance.json": "95a55c222a123e70891fc7403f364d2892cf553596a83dcde8fec048868a9888"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_direction_screen_100k_20261114/prospective/d8_residual_lgbm/trajectory.json",
+  "prospective_sha256": "ae992ddf3bd1c6a56f51952bbe60f2417d0427253795cfcc62a2d2a59d010357",
+  "published_hashes": {
+    "costs/cost-pcqm-direction-screen-100k-20261114-d8_residual_lgbm-0.json": "f6cc4be09b76e543325460f6f7761a745907f80b0ba63be6c10316172d684671",
+    "terminal_input.json": "53f9e9c60e778c1628943bfd050dc07b5e413ff6612c371aa63c64d7b3adc613",
+    "trajectory.json": "48339f6262258e81033439f8cacf7351c97a7f9d65d96ac1471dfdf310b887f8",
+    "v5_evidence.json": "625fa628266591ac819b35005944bc1a2bdd79b9e05018a75ee3a5091a58aeae"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_direction_screen_100k_20261114/prospective/d8_residual_lgbm/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "5ab8d921e3de5a5d52232883cdce865815e539c77b84ac2a382bdc1041628366",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-ds-d8-d8-residual-lgbm"
+}
