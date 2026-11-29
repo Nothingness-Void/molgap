@@ -502,7 +502,10 @@ class DeMolCIN(nn.Module):
                 if self.depth_scaled:
                     probability *= (2 * index) / (len(self.blocks) - 1)
                 # Keep the random stream aligned even for the always-kept first block.
-                keep = (torch.rand((bsz, 1), device=h_a.device) >= probability).to(h_a.dtype)
+                real = getattr(batch, "_real_graphs", bsz)  # padded batches draw for real graphs only, the pad graph always keeps
+                keep = (torch.rand((real, 1), device=h_a.device) >= probability).to(h_a.dtype)
+                if real < bsz:
+                    keep = torch.cat((keep, keep.new_ones((bsz - real, 1))))
                 if probability:
                     scales = (keep[batch.batch], keep[batch.bond_batch], keep[batch.ring_batch], keep)
                     outgoing = tuple(old + (new - old) * (scale / (1 - probability))

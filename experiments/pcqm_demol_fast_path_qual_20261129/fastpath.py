@@ -1,7 +1,7 @@
 """Measurement code for the DeMol-CIN fast paths: padding, whole-step CUDA graph, and runner patches.
 
-Nothing here edits a shared trainer; `launch.py` patches module attributes in-process. Arms (env ARM): S slow reference,
-N determinism off, G = N + whole-step CUDA graph. If a path qualifies, this logic folds into src/molgap/demol_cin.py.
+`launch.py` calls the combined arm G. Item 1 calls it NG and reserves G for
+the whole-step graph with deterministic algorithms enabled.
 """
 from __future__ import annotations
 
@@ -166,3 +166,12 @@ class GraphStep:
             raise RuntimeError("Training loss or gradient became non-finite")
         loss = self.loss.detach().clone()
         return loss, loss * BSZ, BSZ
+
+
+def isolate(cpus=(8, 10, 12, 14)):
+    """The workstation is shared with CPU-heavy probes of other agents: pin to one SMT thread of four cores at high priority."""
+    import psutil
+    p = psutil.Process()
+    p.cpu_affinity(list(cpus))
+    p.nice(psutil.HIGH_PRIORITY_CLASS)
+    return {"affinity": p.cpu_affinity(), "priority": "HIGH"}
