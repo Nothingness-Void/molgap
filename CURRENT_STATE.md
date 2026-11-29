@@ -34,7 +34,6 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 | Real-tri-pair 500K (two Kaggle segments) | Both arms 60/60, retrieved; dev EMA delta cannot reach the frozen gate | Strict acceptance, role audit, closure | `T-pcqm-gptrans-real-tri-pair-500k-20261118-s42-real_tri_pair` | `codex/exp/gptrans-real-tri-pair-500k-20261118` |
 | Accelerated DeMol DropPath 500K alignment (Kaggle1, RUNNING) | Kernel `nothingnessvoid/molgap-demol-scale-prep-500k-20261129-s42`; arms `legacy_b256_fp16` and `fixed_b256_fp16`; T4x2 segments. Frozen pass thresholds: 97.928322 meV best, 98.532057 meV at pass 60 | Retrieval, strict acceptance, closure | `T-pcqm-demol-scale-prep-500k-20261129-s42-legacy_b256_fp16` (+ `fixed_b256_fp16`) | `codex/exp/demol-scale-prep-500k-20261129` |
 | DeMol-CIN late give-back (local) | Arm A finished; arms B and C not run | Decision and closure for A; B/C need the `training_workers=0` prepare step | `T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin` | `codex/exp/demol-cin-late-giveback-20261119` |
-| Local single-forward/EMA 100K | Clean-EMA misses the frozen primary tolerance; cost crosses RTX 5060 and T4 | Terminal evidence, strict reference | `TB-pcqm-k1-single-true-ema-100k` | `molgap-desktop` |
 | GPT-T triplet norm 100K | Six arms still ACTIVE in the index | Terminal closure | `T-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm` (+5) | `molgap-desktop` |
 
 ## Needs Check (last record is old; confirm on the owner branch first)
