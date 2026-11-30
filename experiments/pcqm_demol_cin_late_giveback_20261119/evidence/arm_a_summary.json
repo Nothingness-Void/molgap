@@ -1,0 +1,68 @@
+{
+  "format": "molgap-arm-a-summary-v1",
+  "experiment_id": "pcqm_demol_cin_late_giveback_20261119",
+  "preregistration": "experiments/pcqm_demol_cin_late_giveback_20261119/protocol.md",
+  "logical_run_id": "local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42",
+  "arm_id": "demol_cin",
+  "trial": "A (a36)",
+  "outcome": "INCONCLUSIVE",
+  "superseded_by": {
+    "family_id": "pcqm_demol_droppath_fast_500k_20261127",
+    "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010",
+    "outcome": "POSITIVE_BELOW_GATE",
+    "give_back_meV": 0.603735
+  },
+  "role_id": "internal_development",
+  "development_rows": 50000,
+  "progress": {
+    "completed_passes": 36,
+    "planned_passes": 36,
+    "optimizer_steps": 28116,
+    "planned_optimizer_steps": 28116,
+    "sample_presentations": 3598848,
+    "status": "complete"
+  },
+  "metrics": {
+    "best_ema_meV": 135.94843447208405,
+    "best_pass": 27,
+    "selected_optimizer_step": 21087,
+    "pass_36_ema_meV": 137.10114359855652,
+    "give_back_meV": 1.152709126472473,
+    "improvement_vs_100k_control_meV": -1.31343447208405,
+    "control_best_meV": 134.635,
+    "online_train_mae_meV": 61.49948264717662
+  },
+  "protocol_rule": {
+    "supports_if": "improvement >= 3 meV and give-back < 1 meV",
+    "improvement_meV": -1.31343447208405,
+    "give_back_meV": 1.152709126472473,
+    "supports_overfit_fixable": false
+  },
+  "measured_report": {
+    "path": "D:/molgap-artifacts/runs/local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42/v2/offline-float32-acceptance/report.json",
+    "status": "MECHANICALLY_VERIFIED",
+    "scientific_acceptance": "NOT_EVALUATED",
+    "selected_weights": "ema",
+    "selected_prediction_recomputed_mae_eV": 135.94842782437802,
+    "original_process_exit_code": 1,
+    "guard_launch_to_exit_seconds": 5135.0154913,
+    "finished_at": "2026-11-20T00:35:19.3476039+09:00",
+    "target_sha256": "a1c0b711815225f0bccee905419d124174e1bf01c76877f5c661b063ee170137"
+  },
+  "source_commit": "ee39e5ed664df78f696a1d50a83c174ce53fc2b0",
+  "artifacts": {
+    "canonical_trace_sha256": "1a3a2a5c78845b674c1001f1e020050df716e553e231ae8ebbaa44ee2880c5d0",
+    "predictions_sha256": "2d54754576788ccb3a22a50a3c09d143aa026f5f94f43b3de0023d8333d5e976",
+    "selected_model_sha256": "5beb817929e926cb329122829a390d3a23abf826e8f0a1489740d850feb57aeb"
+  },
+  "arms_b_c": {
+    "B (wd2)": "NO_TRAIN",
+    "C (s43)": "NO_TRAIN",
+    "reason": "cancelled before any training run; question superseded by the closed 500K DropPath 0.10 study; no noise arm run, so seed noise for A remains unmeasured"
+  },
+  "protected_roles": {
+    "official_validation": "untouched",
+    "official_test": "untouched",
+    "tail_holdout": "untouched"
+  }
+}
