@@ -1,0 +1,102 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "cutlass_gt-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-local-pcqm-cutlass-100k-20261119-s42-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_cutlass_local_5060/cutlass_gt_recipe.json"
+      ],
+      "run_ids": [
+        "local-pcqm-cutlass-100k-20261119-s42:cutlass_gt:downstream"
+      ],
+      "source_commit": "7a38a0481d71e4672af1d3912fe0ff66a25c6464",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_cutlass_local_5060/protocol.md",
+    "next_allowed_actions": [
+      "one authorized frozen experiment"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": [
+      "terminal evidence"
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_PAIRED_100K",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_cutlass_local_5060/protocol.md",
+    "chosen_action": "RUN_PAIRED_100K",
+    "policy_id": "pcqm-cutlass-gt-100k-20261118",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_cutlass_local_5060/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_cutlass_local_5060/prospective/rml_decision_snapshots/d8927b3d34919233a5ef4ff3ce4cee89b0aee885bd489308c316e23ef9bd0023.json",
+    "snapshot_sha256": "d8927b3d34919233a5ef4ff3ce4cee89b0aee885bd489308c316e23ef9bd0023",
+    "state_timestamp": "2026-11-19T03:17:14+09:00"
+  },
+  "family_id": "pcqm-cutlass-gt-100k-20261118",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Explicit 4D pair-state propagation is necessary beyond low-rank FlashBias",
+      "Fused SDPA without 4D pair updates underfits at 100K",
+      "Effect is below the 3 meV material gate"
+    ],
+    "changed_mechanism": "standalone-cutlass-gt-wire-rope-flashbias-resformer-gated-sdpa-swiglu",
+    "cheapest_falsifier": "Run both frozen 100K contracts serially on the same RTX 5060.",
+    "decision_changed_if_negative": "Close this CutlassGT-2026 intervention without hyperparameter grids or automatic retries.",
+    "decision_changed_if_positive": "Nominate only for candidate-minus-reference selected EMA MAE <= -3.0 meV and paired 95% bootstrap CI upper bound < 0 under strict acceptance; no automatic scale-up.",
+    "expected_native_cost_ref": "cost-T-local-pcqm-cutlass-100k-20261119-s42-planned",
+    "historical_unknowns": [],
+    "hypothesis_id": "H-T-local-pcqm-cutlass-100k-20261119-s42",
+    "observed_deficiency": "Dense 4D pair tensors in GPTrans-T incur O(N^2 C) memory and Conv2d overhead without modern fused SDPA, sign-free resistance/walk RoPE, value residuals, or SwiGLU FFNs.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-triplet-norm-100k-20261104",
+      "pcqm-gptrans-norm-ema-100k-20261104"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does a standalone Zero-4D-Tensor Fused Graph Transformer (sparse BondLocal + 8-head Cutlass SDPA with sign-free WIRE RoPE, FlashBias, ResFormer value residual, Gated Attention, and Pre-LN SwiGLU) improve matched 100K development MAE over BondLocal+PairNorm GPTrans-T?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_cutlass_local_5060/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_cutlass_local_5060/cutlass_gt_recipe.json",
+      "experiments/pcqm_cutlass_local_5060/protocol.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "prior_trajectory_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_cutlass_local_5060/protocol.md"
+    ],
+    "source_commit": "7a38a0481d71e4672af1d3912fe0ff66a25c6464",
+    "source_config_identity": "57ac108a5bf7aab56ec2e157a52b5609431e02b9124d3313f8c4c03bbdbb169d"
+  },
+  "track": "B",
+  "trajectory_id": "T-local-pcqm-cutlass-100k-20261119-s42"
+}

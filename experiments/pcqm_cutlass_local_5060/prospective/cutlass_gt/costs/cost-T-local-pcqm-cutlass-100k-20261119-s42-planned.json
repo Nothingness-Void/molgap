@@ -1,0 +1,30 @@
+{
+  "action_id": "A001",
+  "attempt_id": "cutlass_gt-v1",
+  "category": "training",
+  "cost_event_id": "cost-T-local-pcqm-cutlass-100k-20261119-s42-planned",
+  "evidence_ref": "experiments/pcqm_cutlass_local_5060/protocol.md",
+  "hardware": "NVIDIA GeForce RTX 5060",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "local",
+  "run_id": "local-pcqm-cutlass-100k-20261119-s42:cutlass_gt:downstream",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-local-pcqm-cutlass-100k-20261119-s42"
+}
