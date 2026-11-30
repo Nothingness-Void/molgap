@@ -1,0 +1,29 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-b075c04b33df8bd91058a86cf20b1dde09408fa35205986b1ff64233805658f3",
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_demol_cin_100k_20261118/decision.md": "7e3e187126b75c56f19eb2975087bfdf7a7e264006d4c7460d756578b843b921",
+    "experiments/pcqm_demol_cin_100k_20261118/rml_closure/evidence/STATUS.md": "be332367549b9e267880168b4be131902759000c30cb6921eb960be61cee89da",
+    "experiments/pcqm_demol_cin_100k_20261118/rml_closure/evidence/decision.md": "7e3e187126b75c56f19eb2975087bfdf7a7e264006d4c7460d756578b843b921",
+    "experiments/pcqm_demol_cin_100k_20261118/rml_closure/planning/pcqm-demol-cin-100k-20261118-s42-demol_cin/A001/acceptance.json": "9df2134a65773ee0d8058729f746bde3c0e8da05548e6e624761ce91410c2f2f"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-s42/prospective/demol_cin/trajectory.json",
+  "prospective_sha256": "cba3d65d6c515a406ac9b8a831cdfa984e6fd3f53b7a47e67e64b3fe543f2c53",
+  "published_hashes": {
+    "costs/measurement_missing.json": "d90d1984fe9e02a86694de44b37cb33ae38be9506cef31baa0236818ea82d3f5",
+    "terminal_input.json": "bb5f8f1839655620f116ee2134a2a15b9dfec6b7fb137c0f9ea2ccb0bee2964d",
+    "trajectory.json": "bf19402fb2f04cb885166c43f18d851b9cc98f58618daa610ee14f1614d03e8e",
+    "v5_evidence.json": "d96dc7cc775a8c0ff090078691687c6c8b7497e324a978f0c6e9c5291d0b4677"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-s42/prospective/demol_cin/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "b075c04b33df8bd91058a86cf20b1dde09408fa35205986b1ff64233805658f3",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-demol-cin-100k-20261118-s42-demol_cin"
+}

@@ -1,0 +1,100 @@
+{
+  "acceptance_ref": "experiments/pcqm_cutlass_gt_100k_20261118/rml_closure/planning/pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_cutlass_gt_100k_20261118/decision.md": "e59f74e3238b7677bc025e0bc7f1c338f489ad004fb57bee10ee0e275fc8cb70",
+    "experiments/pcqm_cutlass_gt_100k_20261118/rml_closure/evidence/STATUS.md": "2a15dff42f1b18ee19cf9a2ff407a2421bd65146561eb07f54ad1ab54f9cb740",
+    "experiments/pcqm_cutlass_gt_100k_20261118/rml_closure/evidence/decision.md": "e59f74e3238b7677bc025e0bc7f1c338f489ad004fb57bee10ee0e275fc8cb70",
+    "experiments/pcqm_cutlass_gt_100k_20261118/rml_closure/planning/pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm/A001/acceptance.json": "f05c2919794e52e7e4efa4696aabc965b3ad54d0ba85a3bede7ce9a76fbcdb8e"
+  },
+  "costs": [],
+  "decision": {
+    "decision_ref": "experiments/pcqm_cutlass_gt_100k_20261118/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "pcqm cutlass gt 100k 20261118",
+        "pair update norm",
+        "100k",
+        "s42",
+        "no train",
+        "terminal metadata closure"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A new frozen question plus explicit user authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_cutlass_gt_100k_20261118/rml_closure/evidence/decision.md",
+        "name": "decision.md",
+        "sha256": "e59f74e3238b7677bc025e0bc7f1c338f489ad004fb57bee10ee0e275fc8cb70"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_cutlass_gt_100k_20261118/rml_closure/evidence/STATUS.md",
+        "name": "STATUS.md",
+        "sha256": "2a15dff42f1b18ee19cf9a2ff407a2421bd65146561eb07f54ad1ab54f9cb740"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_cutlass_gt_100k_20261118/decision.md",
+        "name": "decision.md",
+        "sha256": "e59f74e3238b7677bc025e0bc7f1c338f489ad004fb57bee10ee0e275fc8cb70"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_cutlass_gt_100k_20261118/rml_closure/planning/pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm/A001/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "f05c2919794e52e7e4efa4696aabc965b3ad54d0ba85a3bede7ce9a76fbcdb8e"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_cutlass_gt_100k_20261118/decision.md",
+        "experiments/pcqm_cutlass_gt_100k_20261118/rml_closure/planning/pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm/A001/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm_cutlass_gt_100k_20261118-terminal-metadata-closure",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-11-30",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_cost_incurred_metadata_closure",
+      "comparison_status": "not_applicable",
+      "execution_status": "not_executed_terminal_metadata_only",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "NO_TRAIN",
+      "transfer_status": "not_applicable"
+    },
+    "role_use": {
+      "official_validation": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Terminal metadata closure for the pcqm_cutlass_gt_100k_20261118 arm that never carried accepted terminal evidence on molgap-desktop. No training, scoring, protected-role read or scientific reinterpretation: the record is closed NO_TRAIN so the index stops reporting it as ACTIVE.",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [],
+  "run_id": "pcqm-cutlass-gt-100k-20261118-s42:pair_update_norm:downstream",
+  "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm"
+}

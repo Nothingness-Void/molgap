@@ -1,0 +1,99 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [],
+  "evidence_id": "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_new_cost_incurred_local_run",
+    "comparison_status": "not_applicable",
+    "execution_status": "complete",
+    "full_handoff_status": "complete",
+    "scientific_status": "INCONCLUSIVE_NO_DISCRIMINATOR",
+    "transfer_status": "not_applicable"
+  },
+  "role_use": {
+    "dev_100k": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_demol_cin_late_giveback_20261119/rml_closure/planning/local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2/A001/acceptance.json",
+      "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-prediction_input",
+      "role_name": "dev_100k",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42:demol_cin:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_demol_cin_late_giveback_20261119/rml_closure/planning/local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2/A001/acceptance.json",
+      "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-labels_read",
+      "role_name": "dev_100k",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42:demol_cin:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_demol_cin_late_giveback_20261119/rml_closure/planning/local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2/A001/acceptance.json",
+      "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-metric_computed",
+      "role_name": "dev_100k",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42:demol_cin:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+    },
+    {
+      "access_kind": "selection_used",
+      "action_id": "A001",
+      "dataset_identity": "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
+      "evidence_ref": "experiments/pcqm_demol_cin_late_giveback_20261119/rml_closure/planning/local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2/A001/acceptance.json",
+      "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-selection_used",
+      "role_name": "dev_100k",
+      "row_manifest_hash": "3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4",
+      "run_id": "local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42:demol_cin:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+    }
+  ],
+  "run_id": "local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42:demol_cin:downstream",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_demol_cin_late_giveback_20261119/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "demol cin late giveback",
+        "a36 spawn fix v2",
+        "100k",
+        "s42",
+        "discriminator missing",
+        "superseded by 500k droppath"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "A new frozen question plus explicit user authority."
+    ]
+  }
+}

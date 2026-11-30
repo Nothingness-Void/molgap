@@ -1,0 +1,30 @@
+{
+  "action_id": "A001",
+  "attempt_id": "unknown",
+  "category": "other",
+  "cost_event_id": "cost-finalize-2a84849592de8c7c3c902f74",
+  "evidence_ref": "experiments/pcqm_demol_cin_late_giveback_20261119/prospective/a36-spawn-fix-v2/rml_finalized/v5_evidence.json",
+  "hardware": "unknown",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "unknown",
+  "run_id": "local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42:demol_cin:downstream",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+}

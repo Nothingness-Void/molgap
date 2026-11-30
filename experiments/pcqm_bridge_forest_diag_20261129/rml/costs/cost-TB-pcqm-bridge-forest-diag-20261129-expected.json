@@ -1,0 +1,30 @@
+{
+  "action_id": "A001",
+  "attempt_id": "run-v1",
+  "category": "audit",
+  "cost_event_id": "cost-TB-pcqm-bridge-forest-diag-20261129-expected",
+  "evidence_ref": "experiments/pcqm_bridge_forest_diag_20261129/protocol.md",
+  "hardware": "desktop CPU",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "not_applicable",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "not_applicable",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "estimated",
+      "value": 1.0
+    }
+  },
+  "platform": "local-windows",
+  "run_id": "pcqm-bridge-forest-diag-20261129-run",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "TB-pcqm-bridge-forest-diag-20261129"
+}

@@ -1,0 +1,100 @@
+{
+  "acceptance_ref": "experiments/pcqm_grit_spse_100k_20261118/rml_closure/planning/pcqm-grit-spse-100k-20261118-s42-grit_spse/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_grit_spse_100k_20261118/decision.md": "1202cb7fb6923e4dc54ece9bd9fa86642beea3088683c790a815288257d03f00",
+    "experiments/pcqm_grit_spse_100k_20261118/rml_closure/evidence/STATUS.md": "74e82a031c6b8defc4fcf6acc1d76502b3f9e2fcdbc0a47ed7ed8377316f5635",
+    "experiments/pcqm_grit_spse_100k_20261118/rml_closure/evidence/decision.md": "1202cb7fb6923e4dc54ece9bd9fa86642beea3088683c790a815288257d03f00",
+    "experiments/pcqm_grit_spse_100k_20261118/rml_closure/planning/pcqm-grit-spse-100k-20261118-s42-grit_spse/A001/acceptance.json": "fff5c45a8cac4b3161902a300ef1f8363ea8158c558c8510649696a11e0e23bb"
+  },
+  "costs": [],
+  "decision": {
+    "decision_ref": "experiments/pcqm_grit_spse_100k_20261118/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "pcqm grit spse 100k 20261118",
+        "grit spse",
+        "100k",
+        "s42",
+        "no train",
+        "terminal metadata closure"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A new frozen question plus explicit user authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_grit_spse_100k_20261118/rml_closure/evidence/decision.md",
+        "name": "decision.md",
+        "sha256": "1202cb7fb6923e4dc54ece9bd9fa86642beea3088683c790a815288257d03f00"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_grit_spse_100k_20261118/rml_closure/evidence/STATUS.md",
+        "name": "STATUS.md",
+        "sha256": "74e82a031c6b8defc4fcf6acc1d76502b3f9e2fcdbc0a47ed7ed8377316f5635"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_grit_spse_100k_20261118/decision.md",
+        "name": "decision.md",
+        "sha256": "1202cb7fb6923e4dc54ece9bd9fa86642beea3088683c790a815288257d03f00"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_grit_spse_100k_20261118/rml_closure/planning/pcqm-grit-spse-100k-20261118-s42-grit_spse/A001/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "fff5c45a8cac4b3161902a300ef1f8363ea8158c558c8510649696a11e0e23bb"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_grit_spse_100k_20261118/decision.md",
+        "experiments/pcqm_grit_spse_100k_20261118/rml_closure/planning/pcqm-grit-spse-100k-20261118-s42-grit_spse/A001/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "ev-terminal-pcqm-grit-spse-100k-20261118-s42-grit_spse",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm_grit_spse_100k_20261118-terminal-metadata-closure",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-11-30",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_cost_incurred_metadata_closure",
+      "comparison_status": "not_applicable",
+      "execution_status": "not_executed_terminal_metadata_only",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "NO_TRAIN",
+      "transfer_status": "not_applicable"
+    },
+    "role_use": {
+      "official_validation": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Terminal metadata closure for the pcqm_grit_spse_100k_20261118 arm that never carried accepted terminal evidence on molgap-desktop. No training, scoring, protected-role read or scientific reinterpretation: the record is closed NO_TRAIN so the index stops reporting it as ACTIVE.",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [],
+  "run_id": "pcqm-grit-spse-100k-20261118-s42:grit_spse:downstream",
+  "trajectory_id": "T-pcqm-grit-spse-100k-20261118-s42-grit_spse"
+}

@@ -29,11 +29,8 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 
 ## Open Acceptance Items (owner branch holds the evidence)
 
-| Item | State | Missing | trajectory_id | Branch |
-|---|---|---|---|---|
-| Real-tri-pair 500K (two Kaggle segments) | Both arms 60/60, retrieved; dev EMA delta cannot reach the frozen gate | Strict acceptance, role audit, closure | `T-pcqm-gptrans-real-tri-pair-500k-20261118-s42-real_tri_pair` | `codex/exp/gptrans-real-tri-pair-500k-20261118` |
-| DeMol-CIN late give-back (local) | Arm A finished; arms B and C not run | Decision and closure for A; B/C need the `training_workers=0` prepare step | `T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin` | `codex/exp/demol-cin-late-giveback-20261119` |
-| GPT-T triplet norm 100K | Six arms still ACTIVE in the index | Terminal closure | `T-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm` (+5) | `molgap-desktop` |
+- All 3 former rows (Real-tri-pair 500K, DeMol-CIN late give-back, GPT-T triplet norm 100K) closed 2026-11-30; the index carries no ACTIVE trajectory.
+- Real-tri-pair 500K decision/dev_analysis are on desktop, but snapshot `5224ba52…` is missing so its `runs/` stays archived on `codex/exp/gptrans-real-tri-pair-500k-20261118`; the active remote run `codex/exp/demol-full-scale-bf16-ims-20261130` stays on its owner branch.
 
 ## Needs Check (last record is old; confirm on the owner branch first)
 

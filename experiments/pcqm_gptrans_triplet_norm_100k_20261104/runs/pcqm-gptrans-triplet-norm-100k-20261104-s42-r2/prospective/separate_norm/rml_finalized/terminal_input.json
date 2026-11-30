@@ -1,0 +1,30 @@
+{
+  "acceptance_ref": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/planning/pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/decision.md": "328526859b71a8dd0b502d22a994992b1cd8cdadeb42861eae4c6c0c972c9506",
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/evidence/STATUS.md": "f8da826d1695c70d52fda0865afcc00964af43bbaa26c3a9d1faab7cdebfeab4",
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/evidence/decision.md": "328526859b71a8dd0b502d22a994992b1cd8cdadeb42861eae4c6c0c972c9506",
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/planning/pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm/A001/acceptance.json": "231ac4fdd915d3a12621d582a0ff8d8123496af866d26c18dbbcbcd4a69f9da9"
+  },
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "d8522ac3a1f264c4f683b302dedfad30c50ee861d244c5fb15c2b71799fa764f"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "693748b54ab39239cc0323fa20e63392076ec32bda5f84c15aa9c02e8f7aa687"
+      }
+    ],
+    "roles": []
+  },
+  "run_id": "pcqm-gptrans-triplet-norm-100k-20261104-s42-r2:separate_norm:downstream",
+  "trajectory_id": "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm"
+}

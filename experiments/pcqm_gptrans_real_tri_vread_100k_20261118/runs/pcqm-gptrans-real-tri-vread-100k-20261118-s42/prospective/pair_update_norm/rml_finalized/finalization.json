@@ -1,0 +1,29 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-6428d5bf8ddf1cf0352f2ece93c75bafa2593cc21d293e80f2ef83314f71ac31",
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/decision.md": "1dc366febc6585fee72f3f9e215ba3a25544889d87397b3dd4fa8e54e385edec",
+    "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/rml_closure/evidence/STATUS.md": "1f672ee2b18d5578097cd54a8ce43cae78e9ced165738b2f644685f320336009",
+    "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/rml_closure/evidence/decision.md": "1dc366febc6585fee72f3f9e215ba3a25544889d87397b3dd4fa8e54e385edec",
+    "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/rml_closure/planning/pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm/A001/acceptance.json": "7b5f402248587d2448960e2265e8f49b307f8928055b41bfa96f953b30563f73"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/runs/pcqm-gptrans-real-tri-vread-100k-20261118-s42/prospective/pair_update_norm/trajectory.json",
+  "prospective_sha256": "6499b73b8a2181fad3e85d4d2be2ffd8c4c895d0ce03a7759a9f5d2274a0d83f",
+  "published_hashes": {
+    "costs/measurement_missing.json": "3be1dc55dbfda84db26162c9d94b7d52f890afec6426e441ce3017f90c6be6c7",
+    "terminal_input.json": "2fc6e17e374762709daf7a3b2dc3d1623ca5313af14a61acb31e873fd87a89ba",
+    "trajectory.json": "706e3b3794c4123243f64a9b6aee5961905695f502101bb235d9a83ae569f243",
+    "v5_evidence.json": "ae1c1e8d3e491946469c2862a771fee3c3184bbe08d8700e334a78eac6fa3332"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/runs/pcqm-gptrans-real-tri-vread-100k-20261118-s42/prospective/pair_update_norm/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "6428d5bf8ddf1cf0352f2ece93c75bafa2593cc21d293e80f2ef83314f71ac31",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm"
+}

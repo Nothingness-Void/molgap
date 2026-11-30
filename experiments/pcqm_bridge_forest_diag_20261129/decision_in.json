@@ -1,0 +1,37 @@
+{
+  "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
+  "scope": "CPU structure statistics of the bridge (cut-edge) forest on train rows 0..499999 and dev rows 500000..549999, invariance test on 4,000 rows, E4 equal-weight fusion headroom and error by forest diameter on dev rows; no training; tail, official valid and test not read.",
+  "legacy_contract": "pcqm-bridge-forest-diag-v1",
+  "finalized_at": "2026-11-29T17:00:00+09:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "descriptive_dev_only_no_frozen_reference",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "STRUCTURE_DIAGNOSTIC_REACH_PATH_FAILED_DEFICIENCY_PATH_NONSPECIFIC",
+    "transfer_status": "not_assessed"
+  },
+  "outcome": "NO_TRAIN",
+  "decision_ref": "experiments/pcqm_bridge_forest_diag_20261129/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A separately frozen same-capacity same-time training protocol with the 3.0 meV gate; the frozen deficiency path passed but placebo structural splits give similar excess, so it does not single out bridge forests. Any tail, official valid or test read needs explicit authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "search_terms": [
+      "bridge",
+      "cut edge",
+      "bridge forest",
+      "two-sweep",
+      "tree message passing",
+      "ring-free",
+      "structure diagnostic",
+      "dev only"
+    ],
+    "source": "experiments/pcqm_bridge_forest_diag_20261129/results/analysis.json"
+  }
+}

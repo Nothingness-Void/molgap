@@ -1,0 +1,103 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "run-v1"
+      ],
+      "cost_event_ids": [
+        "cost-TB-pcqm-bridge-forest-diag-20261129-expected"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_bridge_forest_diag_20261129/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-bridge-forest-diag-20261129-run"
+      ],
+      "source_commit": "9c9e816cadc24f365937d04b32ca226a63c638a4",
+      "type": "RUN_BRIDGE_FOREST_DIAG"
+    }
+  ],
+  "comparison_blockers": [
+    "Structure/headroom diagnostic over frozen dev predictions; not a same-job training pair."
+  ],
+  "comparison_class": "CONTEXT_ONLY",
+  "comparison_readiness_ref": "experiments/pcqm_bridge_forest_diag_20261129/protocol.md",
+  "decision": {
+    "decision_ref": "experiments/pcqm_bridge_forest_diag_20261129/protocol.md",
+    "next_allowed_actions": [
+      "RUN_BRIDGE_FOREST_DIAG"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_BRIDGE_FOREST_DIAG",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_bridge_forest_diag_20261129/protocol.md",
+    "chosen_action": "RUN_BRIDGE_FOREST_DIAG",
+    "policy_id": "pcqm-bridge-forest-diag",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_bridge_forest_diag_20261129/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_bridge_forest_diag_20261129/rml_decision_snapshots/2dc51cb4e5ce055aadc0750fb8ceae439efc123d9e62ab19aa81615ebf088c7c.json",
+    "snapshot_sha256": "2dc51cb4e5ce055aadc0750fb8ceae439efc123d9e62ab19aa81615ebf088c7c",
+    "state_timestamp": "2026-11-29T16:00:00+00:00"
+  },
+  "family_id": "pcqm-bridge-forest-diag",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Forests are shallow (diameter <= K1 depth 9), so full-bond message passing already covers them and two-sweep adds no reach.",
+      "Bridge-bearing molecules are ~all molecules, so coverage is not the limit; the limit is an inductive-bias gain that structure statistics cannot show."
+    ],
+    "changed_mechanism": "Two directed sweeps (leaf to root, root to leaf) over the forest of bridge edges inside a local encoder, all chemical bonds kept, compared with same-capacity same-time full-bond message passing.",
+    "cheapest_falsifier": "One CPU pass over 550K SMILES: reach share R9 (forest diameter > 9) and stratified error excess dE on dev rows; frozen kill rule in protocol.md.",
+    "decision_changed_if_negative": "Close bridge-forest two-sweep as NO_TRAIN; no training screen.",
+    "decision_changed_if_positive": "May justify a separately frozen same-capacity same-time training screen; no release from this diagnostic.",
+    "expected_native_cost_ref": "cost-TB-pcqm-bridge-forest-diag-20261129-expected",
+    "hypothesis_id": "H-TB-pcqm-bridge-forest-diag-20261129",
+    "observed_deficiency": "Nested subgraph (K1 100K) gave -2.031 meV against a -3.0 meV gate; fused-ring position screen had 0 matched groups of 20 required. Pasted claim: only 1,165 of 50,000 dev molecules are ring-free, so a ring-free-confined gain cannot move a fusion by 1 meV.",
+    "related_closed_family_ids": [
+      "pcqm-k1-nested-subgraph-100k-20261113",
+      "pcqm-k1-nb-topa-500k-20261118",
+      "pcqm-k1-line-graph-bond-500k-20261118",
+      "pcqm-demol-fused-position-diag-20261127"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-k1-nested-subgraph-100k-20261113-s42-nested_subgraph"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does the bridge (cut-edge) forest give a two-sweep message-passing schedule a receptive field or error deficiency that same-capacity full-bond message passing lacks? CPU structure statistics on train rows 0..499999 and dev rows 500000..549999, with E4 fusion headroom.",
+  "record_mode": "prospective",
+  "reference_bundle_id": null,
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_bridge_forest_diag_20261129/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_bridge_forest_diag_20261129/protocol.md",
+      "experiments/pcqm_bridge_forest_diag_20261129/bridge_forest_diag.py"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-k1-nested-subgraph-100k-20261113-s42-nested_subgraph"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_bridge_forest_diag_20261129/protocol.md"
+    ],
+    "source_commit": "9c9e816cadc24f365937d04b32ca226a63c638a4",
+    "source_config_identity": "5f6e97307807fa2bef5764cf4cdbb32cf3eb1b298beb917f311cf1166070a7fe"
+  },
+  "track": "B",
+  "trajectory_id": "TB-pcqm-bridge-forest-diag-20261129"
+}

@@ -1,0 +1,35 @@
+{
+  "evidence_id": "ev-terminal-pcqm-demol-cin-100k-20261118-s42-demol_cin",
+  "scope": "Terminal metadata closure for the pcqm_demol_cin_100k_20261118 arm that never carried accepted terminal evidence on molgap-desktop. No training, scoring, protected-role read or scientific reinterpretation: the record is closed NO_TRAIN so the index stops reporting it as ACTIVE.",
+  "legacy_contract": "pcqm_demol_cin_100k_20261118-terminal-metadata-closure",
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_cost_incurred_metadata_closure",
+    "comparison_status": "not_applicable",
+    "execution_status": "not_executed_terminal_metadata_only",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NO_TRAIN",
+    "transfer_status": "not_applicable"
+  },
+  "outcome": "NO_TRAIN",
+  "decision_ref": "experiments/pcqm_demol_cin_100k_20261118/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A new frozen question plus explicit user authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "search_terms": [
+      "pcqm demol cin 100k 20261118",
+      "demol cin",
+      "100k",
+      "s42",
+      "no train",
+      "terminal metadata closure"
+    ],
+    "source": null
+  }
+}

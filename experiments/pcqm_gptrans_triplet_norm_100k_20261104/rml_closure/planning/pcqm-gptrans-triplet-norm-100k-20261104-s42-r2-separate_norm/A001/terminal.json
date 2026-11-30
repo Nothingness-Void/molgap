@@ -1,0 +1,100 @@
+{
+  "acceptance_ref": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/planning/pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/decision.md": "328526859b71a8dd0b502d22a994992b1cd8cdadeb42861eae4c6c0c972c9506",
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/evidence/STATUS.md": "f8da826d1695c70d52fda0865afcc00964af43bbaa26c3a9d1faab7cdebfeab4",
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/evidence/decision.md": "328526859b71a8dd0b502d22a994992b1cd8cdadeb42861eae4c6c0c972c9506",
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/planning/pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm/A001/acceptance.json": "231ac4fdd915d3a12621d582a0ff8d8123496af866d26c18dbbcbcd4a69f9da9"
+  },
+  "costs": [],
+  "decision": {
+    "decision_ref": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "pcqm gptrans triplet norm 100k 20261104",
+        "triplet norm",
+        "100k",
+        "r2",
+        "no train",
+        "terminal metadata closure"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A new frozen question plus explicit user authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/evidence/decision.md",
+        "name": "decision.md",
+        "sha256": "328526859b71a8dd0b502d22a994992b1cd8cdadeb42861eae4c6c0c972c9506"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/evidence/STATUS.md",
+        "name": "STATUS.md",
+        "sha256": "f8da826d1695c70d52fda0865afcc00964af43bbaa26c3a9d1faab7cdebfeab4"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/decision.md",
+        "name": "decision.md",
+        "sha256": "328526859b71a8dd0b502d22a994992b1cd8cdadeb42861eae4c6c0c972c9506"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/planning/pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm/A001/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "231ac4fdd915d3a12621d582a0ff8d8123496af866d26c18dbbcbcd4a69f9da9"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_gptrans_triplet_norm_100k_20261104/decision.md",
+        "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/planning/pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm/A001/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm_gptrans_triplet_norm_100k_20261104-terminal-metadata-closure",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-11-30",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_cost_incurred_metadata_closure",
+      "comparison_status": "not_applicable",
+      "execution_status": "not_executed_terminal_metadata_only",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "NO_TRAIN",
+      "transfer_status": "not_applicable"
+    },
+    "role_use": {
+      "official_validation": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Terminal metadata closure for the pcqm_gptrans_triplet_norm_100k_20261104 arm that never carried accepted terminal evidence on molgap-desktop. No training, scoring, protected-role read or scientific reinterpretation: the record is closed NO_TRAIN so the index stops reporting it as ACTIVE.",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [],
+  "run_id": "pcqm-gptrans-triplet-norm-100k-20261104-s42-r2:separate_norm:downstream",
+  "trajectory_id": "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm"
+}

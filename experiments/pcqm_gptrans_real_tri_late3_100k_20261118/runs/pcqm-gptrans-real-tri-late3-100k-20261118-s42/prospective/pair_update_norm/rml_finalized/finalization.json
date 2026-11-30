@@ -1,0 +1,29 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-3fc74724f4bc131899adc1fd1bcb7147ec43e9fd17cc44ec42286da787ceca88",
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/decision.md": "51d7108d824d25a7b3f0b729951fc580463ae0f3343a366cb3e82134ab5c823f",
+    "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/rml_closure/evidence/STATUS.md": "a15d4109afc3357b1496081b1576e5e391feea9b82c9c20dfc98dc7ae1472652",
+    "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/rml_closure/evidence/decision.md": "51d7108d824d25a7b3f0b729951fc580463ae0f3343a366cb3e82134ab5c823f",
+    "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/rml_closure/planning/pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm/A001/acceptance.json": "746b2d730add3065ce776e8393d7fb5917fdc82f4341d1a3fc66c4b59383dcc9"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/runs/pcqm-gptrans-real-tri-late3-100k-20261118-s42/prospective/pair_update_norm/trajectory.json",
+  "prospective_sha256": "0a7b6aa494d1cf63cddf6b3cdcbd1b1cf9ea4af2c6de21ef7eb8eee98c824d51",
+  "published_hashes": {
+    "costs/measurement_missing.json": "87afe4d58e6c6467db7cb1b03cd664e21b08ecb45a47f3e30f6648d2f20e0ee2",
+    "terminal_input.json": "bd602d00649968fca609376e82e98a4ca9271b0122057bfa3734865136a2e627",
+    "trajectory.json": "cb6e5a42ea64685c456e9cc4abd490c262bcd42124f8d96972b8fd905cbf26b1",
+    "v5_evidence.json": "82d317ce7e9c2f241427b7637758ac2cf2c89ab733c4168f6ed9a0f3f2dbc583"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/runs/pcqm-gptrans-real-tri-late3-100k-20261118-s42/prospective/pair_update_norm/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "3fc74724f4bc131899adc1fd1bcb7147ec43e9fd17cc44ec42286da787ceca88",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm"
+}

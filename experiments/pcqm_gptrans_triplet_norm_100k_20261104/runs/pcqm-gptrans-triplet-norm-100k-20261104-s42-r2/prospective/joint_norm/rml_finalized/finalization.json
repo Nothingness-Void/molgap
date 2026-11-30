@@ -1,0 +1,29 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-c1369622e4b4bb44ef3130aecd950e187742ff9283e76318a74f8efc3dc78265",
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/decision.md": "328526859b71a8dd0b502d22a994992b1cd8cdadeb42861eae4c6c0c972c9506",
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/evidence/STATUS.md": "f8da826d1695c70d52fda0865afcc00964af43bbaa26c3a9d1faab7cdebfeab4",
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/evidence/decision.md": "328526859b71a8dd0b502d22a994992b1cd8cdadeb42861eae4c6c0c972c9506",
+    "experiments/pcqm_gptrans_triplet_norm_100k_20261104/rml_closure/planning/pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm/A001/acceptance.json": "e590b0ac4b432d9ad1f61d9b80ba72c843f3564bbd09303b32538dbf55db1d5c"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42-r2/prospective/joint_norm/trajectory.json",
+  "prospective_sha256": "49c2c4be83452e35be33f8e169b553bfb428699043dda23b2072e7de9414a25a",
+  "published_hashes": {
+    "costs/measurement_missing.json": "76f7e2345f24ee1716a963c1029c862488ad3f0cb9fa544b88819cde96046dbd",
+    "terminal_input.json": "53471b4888a3ff126d99a67df0ac40f685d5d2e867aad930f01c54198d8afabe",
+    "trajectory.json": "f1afd6a2560e618c9de7411c9bd7369f86114f9fdd9a4e8456107103238913eb",
+    "v5_evidence.json": "c63a714a01c8da898669347f96d457a92038386e16f0aa253feb500188ed8a7f"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42-r2/prospective/joint_norm/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "c1369622e4b4bb44ef3130aecd950e187742ff9283e76318a74f8efc3dc78265",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm"
+}

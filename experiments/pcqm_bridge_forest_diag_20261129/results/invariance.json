@@ -1,0 +1,17 @@
+{
+ "n": 4000,
+ "with_forest": 3957,
+ "struct_mismatch": 0,
+ "f1_vs_brute_max": 2.914335439641036e-16,
+ "f1_root_max": 2.914335439641036e-16,
+ "f1_perm_max": 3.3306690738754696e-16,
+ "f2_perm_max": 4.440892098500626e-16,
+ "f2_root_max": 1.6643683224302372,
+ "f2_root_diff_count": 3551,
+ "f2_perm_diff_count": 0,
+ "f1_root_diff_count": 0,
+ "f1_perm_diff_count": 0,
+ "cases_nontrivial_root_choice": 0,
+ "struct_examples": [],
+ "perm_trials": 11871
+}

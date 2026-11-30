@@ -1,0 +1,34 @@
+{
+  "evidence_id": "pcqm-demol-scale-prep-500k-20261129-planning-closure",
+  "scope": "Planning record for the DeMol batch-256 FP16 scale-prep question on molgap-desktop. Both frozen arms were executed and closed through the same-run record (legacy_b256_fp16 CLOSED, fixed_b256_fp16 NEGATIVE_UNDER_CONTRACT); this superseded planning trajectory never carried terminal evidence. No training, no scoring, no protected-role read.",
+  "legacy_contract": "pcqm-demol-scale-prep-500k-20261129-v1",
+  "finalized_at": "2026-11-30T18:00:00+09:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_cost_incurred_route_superseded",
+    "comparison_status": "not_applicable",
+    "execution_status": "not_executed_superseded_or_planning_only",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NO_TRAIN_SUPERSEDED",
+    "transfer_status": "not_applicable"
+  },
+  "outcome": "NO_TRAIN",
+  "decision_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A new frozen question plus explicit user authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "search_terms": [
+      "demol scale prep",
+      "batch 256 fp16",
+      "500k",
+      "planning superseded",
+      "no train"
+    ],
+    "source": null
+  }
+}

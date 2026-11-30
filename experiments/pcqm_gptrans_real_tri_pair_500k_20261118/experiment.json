@@ -1,0 +1,114 @@
+{
+  "format": "molgap-scientific-experiment-v1",
+  "experiment_id": "pcqm_gptrans_real_tri_pair_500k_20261118",
+  "logical_run_id": "pcqm-gptrans-real-tri-pair-500k-20261118-s42",
+  "attempt_id": "v1",
+  "machine_profile": "D:/molgap-machine-profile.json",
+  "timestamp": "2026-11-18T13:08:00+09:00",
+  "authority_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/authority.json",
+  "role_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/protocol.md",
+  "decision_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/decision.md",
+  "monitor_paths": [
+    "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/STATUS.md"
+  ],
+  "question": {
+    "policy_id": "pcqm-gptrans-real-tri-pair-500k-20261118",
+    "action": "RUN_PAIRED_500K",
+    "question": "Does adding an asymmetric low-rank real-atom triangle multiplicative pair update at layers 2, 4, 6, 8, and 10 reduce 500K 60-pass internal development EMA MAE over the retained BondLocal+PairNorm GPTrans-T parent?",
+    "deficiency": "At 100K, real_tri_pair improved development MAE by -1.667 meV (95% CI [-2.615, -0.749] meV) with early -4.6 meV gains fading into late-horizon overfitting; whether 500K training data converts that structural advantage into a >= 3.0 meV gain is unmeasured.",
+    "changed_mechanism": "gptrans-real-atom-asymmetric-low-rank-triangle-pair-update",
+    "supporting_evidence": [
+      "ev-terminal-T-pcqm-gptrans-pairnorm-lr-500k-s42-pairnorm_lr1e3",
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "alternatives": [
+      "500K scale does not clear the -3.0 meV material gate (or fails the Pass-40 -1.5 meV continuation gate)",
+      "Node-to-pair outer-product updates already capture sufficient path geometry at 500K",
+      "Additional triangle pair capacity overfits or adds wall cost without sufficient gain"
+    ],
+    "closed_families": [
+      "pcqm-gptrans-triplet-norm-100k-20261104",
+      "pcqm-gptrans-norm-ema-100k-20261104"
+    ],
+    "positive_decision": "NOMINATE if real_tri_pair - pair_update_norm selected EMA MAE <= -3.0 meV and paired 95% bootstrap CI upper bound < 0 under strict acceptance; no automatic full-scale run.",
+    "negative_decision": "Close at Pass-40 STOP_FOR_COST if Pass-40 same-pass EMA delta > -1.5 meV, or close after v2 if terminal gate fails.",
+    "reference_ids": [],
+    "prior_trajectories": [
+      "T-pcqm-gptrans-pairnorm-lr-500k-s42-pairnorm_lr1e3",
+      "T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ]
+  },
+  "profile": {
+    "owner": "desktop",
+    "track": "B",
+    "platform": "kaggle",
+    "hardware": "Tesla T4x2 FP32/noTF32, one arm per device",
+    "estimated_device_hours": 17.3,
+    "estimated_wall_hours": 8.65,
+    "cheapest_falsifier": "One same-job 500K T4x2 pair (2-segment with Pass-40 pause at step 156240) comparing BondLocal+PairNorm against BondLocal+PairNorm+RealAtomTrianglePair from identical gptrans.pt initialization."
+  },
+  "seeds": [
+    42
+  ],
+  "shared": {
+    "model": {
+      "family": "gptrans_t",
+      "version": "2",
+      "addons": [
+        "gptrans_degree_bond_local_pair_update_norm"
+      ]
+    },
+    "recipe_ref": "experiments/pcqm_gptrans_bondlocal_pairnorm_lr_500k/reference_recipe.json",
+    "data_ref": {
+      "spec_ref": "experiments/pcqm_gptrans_bondlocal_pairnorm_lr_500k/data_declaration.json",
+      "arm_id": "gptrans_local"
+    },
+    "initial_state_ref": "D:/molgap-artifacts/initializations/structural-bias-norm-100k/gptrans.pt",
+    "training": {},
+    "purpose": "architecture_comparison"
+  },
+  "arms": [
+    {
+      "arm_id": "pair_update_norm"
+    },
+    {
+      "arm_id": "real_tri_pair",
+      "model": {
+        "family": "gptrans_t",
+        "version": "2",
+        "addons": [
+          "gptrans_real_atom_triangle_pair"
+        ]
+      }
+    }
+  ],
+  "same_run": {
+    "reference_arm_id": "pair_update_norm",
+    "target_manifest_ref": "experiments/pcqm_k1_initialization_forward_500k/target_manifest.json"
+  },
+  "platform": {
+    "platform": {
+      "name": "kaggle",
+      "accelerator": "NvidiaTeslaT4",
+      "device_count": 2,
+      "cpu_cores": 4,
+      "memory_gib": 29,
+      "atomic_checkpoints": true,
+      "retrievable_chunks": true
+    },
+    "kaggle": {
+      "account": "nothingnessvoid",
+      "kernel": "nothingnessvoid/molgap-gptrans-real-tri-pair-500k-20261118-s42",
+      "title": "MolGap GPTrans Real Tri Pair 500K 20261118 S42",
+      "datasets": [
+        "nothingnessvoid/molgap-gptrans-real-tri-pair-500k-20261118-s42-src",
+        "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1"
+      ],
+      "source_dataset": "nothingnessvoid/molgap-gptrans-real-tri-pair-500k-20261118-s42-src",
+      "accelerator": "NvidiaTeslaT4",
+      "allocation_wall_limit_seconds": 37800,
+      "cleanup_reserve_seconds": 180,
+      "pause_after_step": 156240
+    }
+  }
+}

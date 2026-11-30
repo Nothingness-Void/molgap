@@ -1,0 +1,57 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_cin_late_giveback_20261119/evidence/arm_a_summary.json",
+      "name": "arm_a_summary.json",
+      "sha256": "932d398b28a4de5530d95b9b2a073a9206909878b5a8d4abac0b3971d123c59e"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_cin_late_giveback_20261119/decision.md",
+      "name": "decision.md",
+      "sha256": "ac88741ec44ba10d65190ae210f841e344c28f68695e86578e70c7b14811351c"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_cin_late_giveback_20261119/rml_closure/planning/local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2/A001/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "df1a7d29bb846886d0c0218d89ba45ed4ede4e70b2fae6528d68a01137d6d2a3"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_demol_cin_late_giveback_20261119/decision.md",
+      "experiments/pcqm_demol_cin_late_giveback_20261119/rml_closure/planning/local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2/A001/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm_demol_cin_late_giveback_20261119-terminal-metadata-closure",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-11-30",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_new_cost_incurred_local_run",
+    "comparison_status": "not_applicable",
+    "execution_status": "complete",
+    "full_handoff_status": "complete",
+    "scientific_status": "INCONCLUSIVE_NO_DISCRIMINATOR",
+    "transfer_status": "not_applicable"
+  },
+  "role_use": {
+    "dev_100k": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Guarded v2 incarnation of DeMol-CIN late give-back arm A (a36) on molgap-desktop: 36/36 passes and an offline mechanically verified report, but the give-back sits just above the 1 meV line, the seed-noise arm C never ran and the question was superseded at 500K, so the trial closes INCONCLUSIVE with failure_mode discriminator_missing. No adoption, retry or protected-role read.",
+  "track": "B"
+}

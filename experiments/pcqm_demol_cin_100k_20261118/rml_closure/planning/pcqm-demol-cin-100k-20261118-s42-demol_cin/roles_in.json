@@ -1,0 +1,8 @@
+{
+  "role_use": {
+    "official_validation": "untouched",
+    "test_dev": "untouched",
+    "test_challenge": "untouched"
+  },
+  "events": []
+}

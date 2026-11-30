@@ -1,0 +1,34 @@
+{
+  "acceptance_ref": "experiments/pcqm_scaffold_interleave_diag_20261129/rml_closure/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_scaffold_interleave_diag_20261129/decision.md": "30fafc093363ca6d2b32efc1bb169dccad4086275f57a411fcca2f2632c04acc",
+    "experiments/pcqm_scaffold_interleave_diag_20261129/results/summary.json": "91cf812709269c3949eab84c41c3512a3b60eaeda6ec2f5d27461b5795e38998",
+    "experiments/pcqm_scaffold_interleave_diag_20261129/rml_closure/A001/acceptance.json": "1a070eedb32f02005f5103a7b8789ed096cabddc5c25b492dd600bf8ff54917c"
+  },
+  "finalized_at": "2026-11-29T20:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-scaffold-interleave-diag-20261129-run-0.json",
+        "sha256": "ecbe4a63ca16b5bc081a4bf1d9218206291c471d413935fb67d7772bf6d2f6d1"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "ed24d146715ba7f72e1a9f9bf5ce53131c24a02eebd754a6a9b355e804aa5b9f"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "b1b67793835beb74c274a04619a99f53d064a790c2cd2fc96e4d289c8b5de7f3"
+      }
+    ],
+    "roles": []
+  },
+  "run_id": "pcqm-scaffold-interleave-diag-20261129-run",
+  "trajectory_id": "TB-pcqm-scaffold-interleave-diag-20261129"
+}

@@ -1,0 +1,29 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-fb679b48c9fbc71fb60ec2cc619de8387de4b340a0071b0c8b7e465210ac8421",
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_demol_cin_100k_20261118/decision.md": "7e3e187126b75c56f19eb2975087bfdf7a7e264006d4c7460d756578b843b921",
+    "experiments/pcqm_demol_cin_100k_20261118/rml_closure/evidence/STATUS.md": "be332367549b9e267880168b4be131902759000c30cb6921eb960be61cee89da",
+    "experiments/pcqm_demol_cin_100k_20261118/rml_closure/evidence/decision.md": "7e3e187126b75c56f19eb2975087bfdf7a7e264006d4c7460d756578b843b921",
+    "experiments/pcqm_demol_cin_100k_20261118/rml_closure/planning/pcqm-demol-cin-100k-20261118-s42-pair_update_norm/A001/acceptance.json": "2634e3e9bc611c59aa36d704abc7c3674bf2a58daae481f7820596998e84bc70"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-s42/prospective/pair_update_norm/trajectory.json",
+  "prospective_sha256": "8bf52b7ffb92cd080ee8eeeefd898dbf70498fcb21c81244cef8e7b268875620",
+  "published_hashes": {
+    "costs/measurement_missing.json": "6406a154e6425d116b190e92bdbe5765daaeb79a14883319e529b7fe960364dd",
+    "terminal_input.json": "a9b92d53645af190454df54bde2142f00aa0379d4b89447b2ae71a340a98ba70",
+    "trajectory.json": "961069a6aaa2ae8b6caf34475c1643e74a487b78409816a86570f39a86cc7bcd",
+    "v5_evidence.json": "2554fe47c0f585963e5ec58a68e20cba4684594952680c9db70742436f3a0f23"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-s42/prospective/pair_update_norm/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "fb679b48c9fbc71fb60ec2cc619de8387de4b340a0071b0c8b7e465210ac8421",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-demol-cin-100k-20261118-s42-pair_update_norm"
+}

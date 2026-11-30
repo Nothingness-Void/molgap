@@ -1,0 +1,100 @@
+{
+  "acceptance_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/rml_closure/planning/A001/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md": "a83c24d164a5eb7ae32da4c15b6bc9bb19bc1c7de5fa8931ee934744efec83ee",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/rml_closure/evidence/STATUS.md": "e6de8f0045b43719ca80b32d55bce4522f1a1d5ca754e50223cc9b104f3d4f9c",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/rml_closure/evidence/decision.md": "a83c24d164a5eb7ae32da4c15b6bc9bb19bc1c7de5fa8931ee934744efec83ee",
+    "experiments/pcqm_demol_scale_prep_500k_20261129/rml_closure/planning/A001/acceptance.json": "60ab9010eb5f60e02392bc679c19942b9585b1b533757e201e8aefff955bbc68"
+  },
+  "costs": [],
+  "decision": {
+    "decision_ref": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "demol scale prep",
+        "batch 256 fp16",
+        "500k",
+        "planning superseded",
+        "no train"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A new frozen question plus explicit user authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/rml_closure/evidence/decision.md",
+        "name": "decision.md",
+        "sha256": "a83c24d164a5eb7ae32da4c15b6bc9bb19bc1c7de5fa8931ee934744efec83ee"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/rml_closure/evidence/STATUS.md",
+        "name": "STATUS.md",
+        "sha256": "e6de8f0045b43719ca80b32d55bce4522f1a1d5ca754e50223cc9b104f3d4f9c"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+        "name": "decision.md",
+        "sha256": "a83c24d164a5eb7ae32da4c15b6bc9bb19bc1c7de5fa8931ee934744efec83ee"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_demol_scale_prep_500k_20261129/rml_closure/planning/A001/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "60ab9010eb5f60e02392bc679c19942b9585b1b533757e201e8aefff955bbc68"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_demol_scale_prep_500k_20261129/decision.md",
+        "experiments/pcqm_demol_scale_prep_500k_20261129/rml_closure/planning/A001/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-demol-scale-prep-500k-20261129-planning-closure",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-demol-scale-prep-500k-20261129-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-11-30",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_cost_incurred_route_superseded",
+      "comparison_status": "not_applicable",
+      "execution_status": "not_executed_superseded_or_planning_only",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "NO_TRAIN_SUPERSEDED",
+      "transfer_status": "not_applicable"
+    },
+    "role_use": {
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Planning record for the DeMol batch-256 FP16 scale-prep question on molgap-desktop. Both frozen arms were executed and closed through the same-run record (legacy_b256_fp16 CLOSED, fixed_b256_fp16 NEGATIVE_UNDER_CONTRACT); this superseded planning trajectory never carried terminal evidence. No training, no scoring, no protected-role read.",
+    "track": "B"
+  },
+  "finalized_at": "2026-11-30T18:00:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [],
+  "run_id": "pcqm-demol-scale-prep-500k-20261129-s42:fixed_b256_fp16:downstream",
+  "trajectory_id": "T-pcqm-demol-scale-prep-500k-20261129-s42-planning"
+}

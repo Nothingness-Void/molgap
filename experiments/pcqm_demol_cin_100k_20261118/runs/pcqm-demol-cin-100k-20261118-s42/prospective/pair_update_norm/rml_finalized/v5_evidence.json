@@ -1,0 +1,61 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_cin_100k_20261118/rml_closure/evidence/decision.md",
+      "name": "decision.md",
+      "sha256": "7e3e187126b75c56f19eb2975087bfdf7a7e264006d4c7460d756578b843b921"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_cin_100k_20261118/rml_closure/evidence/STATUS.md",
+      "name": "STATUS.md",
+      "sha256": "be332367549b9e267880168b4be131902759000c30cb6921eb960be61cee89da"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_cin_100k_20261118/decision.md",
+      "name": "decision.md",
+      "sha256": "7e3e187126b75c56f19eb2975087bfdf7a7e264006d4c7460d756578b843b921"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_cin_100k_20261118/rml_closure/planning/pcqm-demol-cin-100k-20261118-s42-pair_update_norm/A001/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "2634e3e9bc611c59aa36d704abc7c3674bf2a58daae481f7820596998e84bc70"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_demol_cin_100k_20261118/decision.md",
+      "experiments/pcqm_demol_cin_100k_20261118/rml_closure/planning/pcqm-demol-cin-100k-20261118-s42-pair_update_norm/A001/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "ev-terminal-pcqm-demol-cin-100k-20261118-s42-pair_update_norm",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm_demol_cin_100k_20261118-terminal-metadata-closure",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-11-30",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_cost_incurred_metadata_closure",
+    "comparison_status": "not_applicable",
+    "execution_status": "not_executed_terminal_metadata_only",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NO_TRAIN",
+    "transfer_status": "not_applicable"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Terminal metadata closure for the pcqm_demol_cin_100k_20261118 arm that never carried accepted terminal evidence on molgap-desktop. No training, scoring, protected-role read or scientific reinterpretation: the record is closed NO_TRAIN so the index stops reporting it as ACTIVE.",
+  "track": "B"
+}

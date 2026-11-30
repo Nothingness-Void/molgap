@@ -1,0 +1,29 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-78e43eb63922b5a97da23de794a881b7a0893d28bf181fdc9c925d87bb93a8e0",
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_grit_spse_100k_20261118/decision.md": "1202cb7fb6923e4dc54ece9bd9fa86642beea3088683c790a815288257d03f00",
+    "experiments/pcqm_grit_spse_100k_20261118/rml_closure/evidence/STATUS.md": "74e82a031c6b8defc4fcf6acc1d76502b3f9e2fcdbc0a47ed7ed8377316f5635",
+    "experiments/pcqm_grit_spse_100k_20261118/rml_closure/evidence/decision.md": "1202cb7fb6923e4dc54ece9bd9fa86642beea3088683c790a815288257d03f00",
+    "experiments/pcqm_grit_spse_100k_20261118/rml_closure/planning/pcqm-grit-spse-100k-20261118-s42-grit_spse/A001/acceptance.json": "fff5c45a8cac4b3161902a300ef1f8363ea8158c558c8510649696a11e0e23bb"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_grit_spse_100k_20261118/runs/pcqm-grit-spse-100k-20261118-s42/prospective/grit_spse/trajectory.json",
+  "prospective_sha256": "8da28ee19049591f51b78f8026c222acac982ee9dd67d322079b9b6026faf84c",
+  "published_hashes": {
+    "costs/measurement_missing.json": "a6670340b7e98b214047889dbdb358a7ab9fdc9989054eb3a9fa5b81bbafe70d",
+    "terminal_input.json": "f2babaf053336cbaa18e556897c2718db5dbf7d0e205ba83b3bc52e9b2ada8b9",
+    "trajectory.json": "865aba20e68c6c9027e52d01c0ce8486f18c2002b68a477c7c153ba079ffe83e",
+    "v5_evidence.json": "027bbe94496b5eefd04d95a6b7e490bdeafeeb7804091fecffaee19b40407977"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_grit_spse_100k_20261118/runs/pcqm-grit-spse-100k-20261118-s42/prospective/grit_spse/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "78e43eb63922b5a97da23de794a881b7a0893d28bf181fdc9c925d87bb93a8e0",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-grit-spse-100k-20261118-s42-grit_spse"
+}

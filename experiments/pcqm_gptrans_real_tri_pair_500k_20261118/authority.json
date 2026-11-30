@@ -1,0 +1,37 @@
+{
+  "format": "molgap-execution-authority-v1",
+  "user_authorized": true,
+  "account": "nothingnessvoid",
+  "arms": [
+    "pair_update_norm",
+    "real_tri_pair"
+  ],
+  "seeds": [
+    42
+  ],
+  "same_run_reference_arm_id": "pair_update_norm",
+  "allocated_t4_hours_ceiling": 21,
+  "user_notebook_wall_ceiling_seconds": 37800,
+  "allocation_wall_limit_seconds": 37800,
+  "cleanup_reserve_seconds": 180,
+  "development_role_label_use": true,
+  "protected_roles_authorized": [],
+  "authority": "User explicitly requested the 500K GPTrans real-atom triangle pair scale-transfer anchor on Kaggle nothingnessvoid.",
+  "scope": "Exactly two fresh models (pair_update_norm, real_tri_pair) on nothingnessvoid, TRAIN/internal-development only, seed 42; 2-segment physical T4x2 execution with planned pause at step 156240 (pass 40 of 60). Launch v2 (156240 -> 234360) only if Pass-40 same-pass EMA delta <= -1.5 meV; otherwise close STOP_FOR_COST.",
+  "continuation": {
+    "logical_attempt": "v1",
+    "maximum_physical_sessions": 2,
+    "cumulative_pass_boundaries": [
+      40,
+      60
+    ],
+    "cumulative_optimizer_step_boundaries": [
+      156240,
+      234360
+    ],
+    "total_entry_wall_hours_ceiling": 21,
+    "total_allocated_t4_device_hours_ceiling": 42,
+    "quota_policy": "Recheck nothingnessvoid quota before continuation; retain account and cumulative ceiling.",
+    "recovery_rule": "Wall-limited or planned-pause exact-state continuation only, retaining optimizer/scheduler/RNG/EMA/counters and receipts."
+  }
+}

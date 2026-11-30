@@ -1,0 +1,29 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-0a384dfbcab4202896fc2251cdf4ddb9315c44514274c410532d93aab32668cc",
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_cutlass_gt_100k_20261118/decision.md": "e59f74e3238b7677bc025e0bc7f1c338f489ad004fb57bee10ee0e275fc8cb70",
+    "experiments/pcqm_cutlass_gt_100k_20261118/rml_closure/evidence/STATUS.md": "2a15dff42f1b18ee19cf9a2ff407a2421bd65146561eb07f54ad1ab54f9cb740",
+    "experiments/pcqm_cutlass_gt_100k_20261118/rml_closure/evidence/decision.md": "e59f74e3238b7677bc025e0bc7f1c338f489ad004fb57bee10ee0e275fc8cb70",
+    "experiments/pcqm_cutlass_gt_100k_20261118/rml_closure/planning/pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm/A001/acceptance.json": "f05c2919794e52e7e4efa4696aabc965b3ad54d0ba85a3bede7ce9a76fbcdb8e"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_cutlass_gt_100k_20261118/runs/pcqm-cutlass-gt-100k-20261118-s42/prospective/pair_update_norm/trajectory.json",
+  "prospective_sha256": "ec2b4b94cac813a799c05ff601a61d0f5ae76b3df7192a4cdf5fbdf7aed53608",
+  "published_hashes": {
+    "costs/measurement_missing.json": "4352b9704ea42e27239513af5465c684109f76502d1d538749d9adb3499990c9",
+    "terminal_input.json": "3cbf0a2ad485bbd0438ff58f46918057d1b9ec3439b7d857cb7026e73abede4d",
+    "trajectory.json": "36ffd80946104b1ffa0ca191a9f3523c391f12f6ff2ef372d57994b43fb63015",
+    "v5_evidence.json": "481e6fea4291d6a21ee85939e6d3b467a514243da42e5a30d1232454ce362caa"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_cutlass_gt_100k_20261118/runs/pcqm-cutlass-gt-100k-20261118-s42/prospective/pair_update_norm/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "0a384dfbcab4202896fc2251cdf4ddb9315c44514274c410532d93aab32668cc",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm"
+}

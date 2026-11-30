@@ -1,0 +1,78 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "run-v1",
+      "category": "audit",
+      "cost_event_id": "cost-pcqm-scaffold-interleave-diag-20261129-run-0",
+      "evidence_ref": "experiments/pcqm_scaffold_interleave_diag_20261129/rml_closure/A001/acceptance.json",
+      "hardware": "desktop CPU",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.0167
+        }
+      },
+      "platform": "local-windows",
+      "run_id": "pcqm-scaffold-interleave-diag-20261129-run",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "TB-pcqm-scaffold-interleave-diag-20261129"
+    }
+  ],
+  "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_followup_released",
+    "comparison_status": "descriptive_no_frozen_reference",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "KILL_RULE_K1_FIRED_COLLISIONS_EQUAL_NULL_SETS_UNCHANGED",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [],
+  "run_id": "pcqm-scaffold-interleave-diag-20261129-run",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_scaffold_interleave_diag_20261129/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "scaffold",
+        "interleave",
+        "batch composition",
+        "sampler order",
+        "shuffle",
+        "collision",
+        "acyclic",
+        "drop last"
+      ],
+      "source": "experiments/pcqm_scaffold_interleave_diag_20261129/results/summary.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A new frozen question with its own protocol and user authority; any tail, official valid or test read needs explicit authority."
+    ]
+  }
+}

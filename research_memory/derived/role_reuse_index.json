@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1541,
+  "ambiguous_historical_role_record_count": 1622,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -534,6 +534,90 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "ev-terminal-T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010",
       "role_identity": null,
       "role_name": "official_validation",
@@ -3922,6 +4006,398 @@
       "state": "used"
     },
     {
+      "evidence_id": "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
+      "role_identity": null,
+      "role_name": "dev_100k",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-cin-100k-20261118-s42-demol_cin",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-cin-100k-20261118-s42-demol_cin",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-cin-100k-20261118-s42-demol_cin",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-cin-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-cin-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-cin-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-vread-100k-20261118-s42-real_tri_vread",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-vread-100k-20261118-s42-real_tri_vread",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-vread-100k-20261118-s42-real_tri_vread",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-separate_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-separate_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-separate_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-joint_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-joint_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-joint_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-grit-spse-100k-20261118-s42-grit_spse",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-grit-spse-100k-20261118-s42-grit_spse",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-grit-spse-100k-20261118-s42-grit_spse",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-grit-spse-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-grit-spse-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-grit-spse-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "family-checkpoint-efficiency-20261013",
       "role_identity": null,
       "role_name": "development",
@@ -4350,6 +4826,41 @@
     },
     {
       "evidence_id": "k1-saved-trace-pair-20261008-evidence",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "dev_500k",
+      "semantics": "coarse_historical",
+      "state": "metric_computed"
+    },
+    {
+      "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-bridge-forest-diag-20261129-closure",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -5003,6 +5514,34 @@
       "evidence_id": "pcqm-demol-fused-position-diag-20261127",
       "role_identity": null,
       "role_name": "train",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-scale-prep-500k-20261129-planning-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-scale-prep-500k-20261129-planning-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-scale-prep-500k-20261129-planning-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-scale-prep-500k-20261129-planning-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
       "semantics": "coarse_historical",
       "state": "untouched"
     },
@@ -10551,6 +11090,34 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-scale-fit-retained-diagnostic-20261001",
       "role_identity": null,
       "role_name": "internal_development",
@@ -10789,7 +11356,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1352,
+  "explicit_role_event_count": 1377,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -10834,6 +11401,36 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "TB-k1-hop-shell-frozen-100k-20261024"
+      }
+    ],
+    "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:dev_100k": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
       }
     ],
     "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:development": [
@@ -11522,6 +12119,118 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-message-norm-100k-s42-msgnorm_learned"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
       },
       {
         "access_kind": "labels_read",
@@ -14578,6 +15287,34 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-message-norm-100k-s42-msgnorm_learned"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
       },
       {
         "access_kind": "training_membership",
@@ -19800,6 +20537,13 @@
         "trajectory_id": "T-pcqm-gptrans-dft-input-p1-20261123"
       },
       {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-bridge-forest-diag-20261129-run-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-bridge-forest-diag-20261129"
+      },
+      {
         "access_kind": "labels_read",
         "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-labels_read",
         "selection_used": false,
@@ -20521,6 +21265,10 @@
       "TB-family-topology-t4-100k-k1_mean2-s42-terminal-20261014",
       "ev-failed-TB-local-k1-channel-gain-flow-20261023",
       "ev-failed-TB-local-k1-channel-gain-flow-20261023-r2",
+      "ev-terminal-T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt",
+      "ev-terminal-T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm",
+      "ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin",
+      "ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-no_droppath",
       "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
@@ -20665,6 +21413,24 @@
       "ev-terminal-TB-pcqm-k1-ln-norm-160ep-100k-s42-20261021-release1-ln_long",
       "ev-terminal-TB-pcqm-k1-ln-optimization-160ep-100k-s42-20261021-release1-ln_low_lr",
       "ev-terminal-TB-pcqm-k1-ln-optimization-160ep-100k-s42-20261021-release1-ln_low_lr_warmup",
+      "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
+      "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
+      "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
+      "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-pcqm-demol-cin-100k-20261118-s42-demol_cin",
+      "ev-terminal-pcqm-demol-cin-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3",
+      "ev-terminal-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-pcqm-gptrans-real-tri-vread-100k-20261118-s42-real_tri_vread",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-separate_norm",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-joint_norm",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm",
+      "ev-terminal-pcqm-grit-spse-100k-20261118-s42-grit_spse",
+      "ev-terminal-pcqm-grit-spse-100k-20261118-s42-pair_update_norm",
       "family-checkpoint-efficiency-20261013",
       "family-session-speed-20261014",
       "ims-newroutes-100k-20261128-base-100k-s43",
@@ -20676,6 +21442,7 @@
       "k1-saved-bn-rows-20261008-evidence",
       "k1-saved-trace-pair-20261008-attempt002-evidence",
       "k1-saved-trace-pair-20261008-evidence",
+      "pcqm-bridge-forest-diag-20261129-closure",
       "pcqm-c2-xtb-diagnostic-20261123",
       "pcqm-c3-checkpoint-space-20261123",
       "pcqm-c3-full-tail-20261123",
@@ -20692,6 +21459,7 @@
       "pcqm-demol-cin-500k-chain-20261128-old-j1",
       "pcqm-demol-cin-500k-chain-20261128-old-j2",
       "pcqm-demol-fused-position-diag-20261127",
+      "pcqm-demol-scale-prep-500k-20261129-planning-closure",
       "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
       "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
       "pcqm-direction-screen-100k-20261114-fpmlp_n25000-closure",
@@ -20830,6 +21598,7 @@
       "pcqm-residual-block-transfer-20261123",
       "pcqm-residual-spread-fit-20261123",
       "pcqm-route-b-four-encoder-specialist",
+      "pcqm-scaffold-interleave-diag-20261129-closure",
       "pcqm-scale-fit-retained-diagnostic-20261001",
       "pcqm-scale-transfer-attribution-no-train",
       "pcqm-scale-transfer-diagnostic-evidence",
@@ -20855,6 +21624,10 @@
       "TB-family-topology-t4-100k-k1_mean2-s42-terminal-20261014",
       "ev-failed-TB-local-k1-channel-gain-flow-20261023",
       "ev-failed-TB-local-k1-channel-gain-flow-20261023-r2",
+      "ev-terminal-T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt",
+      "ev-terminal-T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm",
+      "ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin",
+      "ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-droppath010",
       "ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-no_droppath",
       "ev-terminal-T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
@@ -20999,6 +21772,24 @@
       "ev-terminal-TB-pcqm-k1-ln-norm-160ep-100k-s42-20261021-release1-ln_long",
       "ev-terminal-TB-pcqm-k1-ln-optimization-160ep-100k-s42-20261021-release1-ln_low_lr",
       "ev-terminal-TB-pcqm-k1-ln-optimization-160ep-100k-s42-20261021-release1-ln_low_lr_warmup",
+      "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
+      "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
+      "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
+      "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-pcqm-demol-cin-100k-20261118-s42-demol_cin",
+      "ev-terminal-pcqm-demol-cin-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3",
+      "ev-terminal-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-pcqm-gptrans-real-tri-vread-100k-20261118-s42-real_tri_vread",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-separate_norm",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-joint_norm",
+      "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm",
+      "ev-terminal-pcqm-grit-spse-100k-20261118-s42-grit_spse",
+      "ev-terminal-pcqm-grit-spse-100k-20261118-s42-pair_update_norm",
       "family-checkpoint-efficiency-20261013",
       "family-session-speed-20261014",
       "ims-newroutes-100k-20261128-base-100k-s43",
@@ -21010,6 +21801,7 @@
       "k1-saved-bn-rows-20261008-evidence",
       "k1-saved-trace-pair-20261008-attempt002-evidence",
       "k1-saved-trace-pair-20261008-evidence",
+      "pcqm-bridge-forest-diag-20261129-closure",
       "pcqm-c2-xtb-diagnostic-20261123",
       "pcqm-c3-checkpoint-space-20261123",
       "pcqm-c3-full-tail-20261123",
@@ -21026,6 +21818,7 @@
       "pcqm-demol-cin-500k-chain-20261128-old-j1",
       "pcqm-demol-cin-500k-chain-20261128-old-j2",
       "pcqm-demol-fused-position-diag-20261127",
+      "pcqm-demol-scale-prep-500k-20261129-planning-closure",
       "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
       "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
       "pcqm-direction-screen-100k-20261114-fpmlp_n25000-closure",
@@ -21164,6 +21957,7 @@
       "pcqm-residual-block-transfer-20261123",
       "pcqm-residual-spread-fit-20261123",
       "pcqm-route-b-four-encoder-specialist",
+      "pcqm-scaffold-interleave-diag-20261129-closure",
       "pcqm-scale-fit-retained-diagnostic-20261001",
       "pcqm-scale-transfer-attribution-no-train",
       "pcqm-scale-transfer-diagnostic-evidence",
@@ -21174,6 +21968,36 @@
     ]
   },
   "repeatedly_selected_role_identities": {
+    "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:dev_100k": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+      }
+    ],
     "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:3270b30071692d712c468fa52fa247d37f0a8e4b5444dc7c913aadb8ca0832c4:development": [
       {
         "access_kind": "labels_read",
@@ -21860,6 +22684,118 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-message-norm-100k-s42-msgnorm_learned"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
       },
       {
         "access_kind": "labels_read",
@@ -27670,6 +28606,13 @@
         "trajectory_id": "T-pcqm-gptrans-dft-input-p1-20261123"
       },
       {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-bridge-forest-diag-20261129-run-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-bridge-forest-diag-20261129"
+      },
+      {
         "access_kind": "labels_read",
         "role_event_id": "role-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt-downstream-dev_500k-labels_read",
         "selection_used": false,
@@ -28462,6 +29405,118 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-message-norm-100k-s42-msgnorm_learned"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "selection_used",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-development-selection_used",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
       },
       {
         "access_kind": "labels_read",
@@ -31472,6 +32527,34 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-k1-message-norm-100k-s42-msgnorm_learned"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-demol_cin"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-train-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm"
       },
       {
         "access_kind": "training_membership",
@@ -35619,6 +36702,13 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-gptrans-dft-input-p1-20261123"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-bridge-forest-diag-20261129-run-dev_500k-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "TB-pcqm-bridge-forest-diag-20261129"
       },
       {
         "access_kind": "labels_read",

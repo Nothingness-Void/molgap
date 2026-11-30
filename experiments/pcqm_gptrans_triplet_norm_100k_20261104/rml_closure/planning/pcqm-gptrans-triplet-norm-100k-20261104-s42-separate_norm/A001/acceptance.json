@@ -1,0 +1,44 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [],
+  "evidence_id": "ev-terminal-pcqm-gptrans-triplet-norm-100k-20261104-s42-separate_norm",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_cost_incurred_metadata_closure",
+    "comparison_status": "not_applicable",
+    "execution_status": "not_executed_terminal_metadata_only",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NO_TRAIN",
+    "transfer_status": "not_applicable"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [],
+  "run_id": "pcqm-gptrans-triplet-norm-100k-20261104-s42:separate_norm:downstream",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "pcqm gptrans triplet norm 100k 20261104",
+        "triplet norm",
+        "100k",
+        "s42",
+        "no train",
+        "terminal metadata closure"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A new frozen question plus explicit user authority."
+    ]
+  }
+}

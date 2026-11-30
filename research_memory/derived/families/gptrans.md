@@ -1,16 +1,16 @@
 # gptrans (GPT-T, GPTrans, GPT-T pair transformer)
 
 ## Quick answer
-Last closed (of 107, 25 are CLOSED reference arms):
+Last closed (of 117, 25 are CLOSED reference arms):
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
-Open (ACTIVE) 10: T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm, T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3, T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm, +7 more
+Open (ACTIVE) 0: -
 Reopen: Recover the original local-001 test-runner receipt/logs from pre-existing artifacts; no rerun is aut / New user authority for another distance-head arm or for coordinates beyond row 499,999. / Explicit user authority for P2 or P6, for a 100K companion pair, or for a tail, official-valid or te
 src (src/molgap/): gptrans.py, gptrans_adapter.py, gptrans_bond_local.py, gptrans_bond_pair_norm.py, gptrans_execution_backend.py, gptrans_execution_hotpath.py, gptrans_execution_tuning.py, gptrans_memory.py, gptrans_screen_workflow.py, gptrans_variants.py, +3 more
-Experiments: pcqm_gptrans_100k_transfer_control, pcqm_gptrans_500k_frozen_readout, pcqm_gptrans_bondlocal_pairnorm_100k, pcqm_gptrans_bondlocal_pairnorm_lr_500k, pcqm_gptrans_centered_logits_100k, pcqm_gptrans_centered_logits_100k_kaggle1_pair, pcqm_gptrans_chemical_aux, pcqm_gptrans_conditional_flow_history, pcqm_gptrans_dft_distance_aux_20261121, pcqm_gptrans_dft_input_p1_20261123, +43 more
+Experiments: pcqm_gptrans_100k_transfer_control, pcqm_gptrans_500k_frozen_readout, pcqm_gptrans_bondlocal_pairnorm_100k, pcqm_gptrans_bondlocal_pairnorm_lr_500k, pcqm_gptrans_centered_logits_100k, pcqm_gptrans_centered_logits_100k_kaggle1_pair, pcqm_gptrans_chemical_aux, pcqm_gptrans_conditional_flow_history, pcqm_gptrans_dft_distance_aux_20261121, pcqm_gptrans_dft_input_p1_20261123, +44 more
 
-## Closed (107)
+## Closed (117)
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
@@ -75,8 +75,14 @@ TB-gptrans-100k-local-joint-control-20260925 | INCONCLUSIVE | gptrans-100k-local
 TB-family-checkpoint-efficiency-20261013 | NO_TRAIN | k1-gptrans-checkpoint-execution | shared-per-device-flag-transfer-and | null | -
 TB-chemical-aux-fixed-train-cache-20260930 | NO_TRAIN | gptrans-clean-chemical-aux-cache | construct-accepted-200-normalized-descriptors-and | null | -
 TB-chemical-aux-component-cache-retry2-20260930 | NO_TRAIN | gptrans-clean-chemical-aux-cache | existing-pcqm-topology-parser-descriptor-only | null | -
+T-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm | NO_TRAIN | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
+T-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-joint_norm | NO_TRAIN | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
+T-pcqm-gptrans-triplet-norm-100k-20261104-s42-separate_norm | NO_TRAIN | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
 T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r3-separate_norm | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | -0.62 | -
 T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r3-joint_norm | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | +0.65 | -
+T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm | NO_TRAIN | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
+T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm | NO_TRAIN | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
+T-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm | NO_TRAIN | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
 T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-tokengt_bond | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-tokengt-bond-100k-20261117 | tokengt-explicit-bond-token-incidence-qk-norm-gated-attention | +1.24 | below_gate
 T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-pair_update_norm | CLOSED | pcqm-gptrans-tokengt-bond-100k-20261117 | tokengt-explicit-bond-token-incidence-qk-norm-gated-attention | null | -
 T-pcqm-gptrans-tokengt-100k-20261113-s42-tokengt | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-tokengt-100k-20261113 | tokengt-chebyshev-node-edge-token-transformer | null (see experiments/pcqm_gptrans_tokengt_100k_20261113/decision.md) | endpoint_regression
@@ -84,6 +90,8 @@ T-pcqm-gptrans-split-ensemble-500k-20261112-s42-split_s44 | CLOSED | pcqm-gptran
 T-pcqm-gptrans-split-ensemble-500k-20261112-s42-split_s43 | CLOSED | pcqm-gptrans-split-ensemble-500k-20261112 | equal-compute-two-member-ensemble-30-vs-60-pass | null | -
 T-pcqm-gptrans-rrwp-pairffn-100k-20261118-s42-rrwp_pairffn | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-rrwp-pairffn-100k-20261118 | rrwp-16-step-symmetric-pair-injection-and-preln-swiglu-pair-transition | +0.64 | below_gate
 T-pcqm-gptrans-rrwp-pairffn-100k-20261118-s42-pair_update_norm | CLOSED | pcqm-gptrans-rrwp-pairffn-100k-20261118 | rrwp-16-step-symmetric-pair-injection-and-preln-swiglu-pair-transition | null | -
+T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-real_tri_vread | NO_TRAIN | pcqm-gptrans-real-tri-vread-100k-20261118 | gptrans-real-atom-triangle-pair-plus-l12-virtual-pair-readout | null | -
+T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm | NO_TRAIN | pcqm-gptrans-real-tri-vread-100k-20261118 | gptrans-real-atom-triangle-pair-plus-l12-virtual-pair-readout | null | -
 T-pcqm-gptrans-real-tri-vread-100k-20261118-r2-s42-real_tri_vread | POSITIVE_BELOW_GATE | pcqm-gptrans-real-tri-vread-100k-20261118 | gptrans-real-atom-triangle-pair-plus-l12-virtual-pair-readout | -1.86 | -
 T-pcqm-gptrans-real-tri-vread-100k-20261118-r2-s42-pair_update_norm | CLOSED | pcqm-gptrans-real-tri-vread-100k-20261118 | gptrans-real-atom-triangle-pair-plus-l12-virtual-pair-readout | null | -
 T-pcqm-gptrans-real-tri-rcdrop-100k-20261118-s42-real_tri_rcdrop | POSITIVE_BELOW_GATE | pcqm-gptrans-real-tri-rcdrop-100k-20261118 | gptrans-real-atom-triangle-pair-post-gate-row-col-dropout-p20 | -1.00 | -
@@ -92,6 +100,8 @@ T-pcqm-gptrans-real-tri-pair-100k-20261118-s42-real_tri_pair | POSITIVE_BELOW_GA
 T-pcqm-gptrans-real-tri-pair-100k-20261118-s42-pair_update_norm | CLOSED | pcqm-gptrans-real-tri-pair-100k-20261118 | gptrans-real-atom-asymmetric-low-rank-triangle-pair-update | null | -
 T-pcqm-gptrans-real-tri-p2n-100k-20261118-s42-real_tri_p2n | POSITIVE_BELOW_GATE | pcqm-gptrans-real-tri-p2n-100k-20261118 | pre-gpa-real-atom-triangle-plus-pair-to-node-vector-feedback | -2.59 | below_gate
 T-pcqm-gptrans-real-tri-p2n-100k-20261118-s42-pair_update_norm | CLOSED | pcqm-gptrans-real-tri-p2n-100k-20261118 | pre-gpa-real-atom-triangle-plus-pair-to-node-vector-feedback | null | -
+T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3 | NO_TRAIN | pcqm-gptrans-real-tri-late3-100k-20261118 | gptrans-real-atom-asymmetric-low-rank-triangle-pair-update-late3 | null | -
+T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm | NO_TRAIN | pcqm-gptrans-real-tri-late3-100k-20261118 | gptrans-real-atom-asymmetric-low-rank-triangle-pair-update-late3 | null | -
 T-pcqm-gptrans-real-tri-late3-100k-20261118-r2-s42-real_tri_late3 | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-real-tri-late3-100k-20261118 | gptrans-real-atom-asymmetric-low-rank-triangle-pair-update-late3 | +1.02 | below_gate
 T-pcqm-gptrans-real-tri-late3-100k-20261118-r2-s42-pair_update_norm | CLOSED | pcqm-gptrans-real-tri-late3-100k-20261118 | gptrans-real-atom-asymmetric-low-rank-triangle-pair-update-late3 | null | -
 T-pcqm-gptrans-query-readout-bc-100k-20261105-s42-full6_query6 | POSITIVE_UNDER_CONTRACT | pcqm-gptrans-query-readout-bc-100k-20261105 | propagation-depth-and-dynamic-molecular-query-readout | -4.21 | -
@@ -119,17 +129,7 @@ T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm | POSITIVE_UNDER_CON
 T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-bond_local | CLOSED | pcqm-gptrans-bondlocal-pairnorm-100k | pair-update-channel-normalization | null | -
 T-gptrans-chemical-aux-feasibility | INCONCLUSIVE | gptrans-clean-chemical-aux | clean-input-graph-level-descriptor-and | null | -
 
-## Open (10)
-T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm | ACTIVE | pcqm-gptrans-real-tri-late3-100k-20261118 | gptrans-real-atom-asymmetric-low-rank-triangle-pair-update-late3 | null | -
-T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3 | ACTIVE | pcqm-gptrans-real-tri-late3-100k-20261118 | gptrans-real-atom-asymmetric-low-rank-triangle-pair-update-late3 | null | -
-T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm | ACTIVE | pcqm-gptrans-real-tri-vread-100k-20261118 | gptrans-real-atom-triangle-pair-plus-l12-virtual-pair-readout | null | -
-T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-real_tri_vread | ACTIVE | pcqm-gptrans-real-tri-vread-100k-20261118 | gptrans-real-atom-triangle-pair-plus-l12-virtual-pair-readout | null | -
-T-pcqm-gptrans-triplet-norm-100k-20261104-s42-joint_norm | ACTIVE | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
-T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-joint_norm | ACTIVE | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
-T-pcqm-gptrans-triplet-norm-100k-20261104-s42-r2-separate_norm | ACTIVE | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
-T-pcqm-gptrans-triplet-norm-100k-20261104-s42-separate_norm | ACTIVE | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
-T-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-joint_norm | ACTIVE | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
-T-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm | ACTIVE | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
+## Open (0)
 
 ## Levers (first 10)
 family | arm | outcome | effect_meV | failure_mode | mechanism
@@ -149,6 +149,7 @@ Recover the original local-001 test-runner receipt/logs from pre-existing artifa
 New user authority for another distance-head arm or for coordinates beyond row 499,999.
 Explicit user authority for P2 or P6, for a 100K companion pair, or for a tail, official-valid or test read.
 A new question with its own frozen decision; any official valid or test read needs explicit user authority.
+A new frozen question plus explicit user authority.
 a separate training prospective and explicit launch authorization
 explicit_prospective_input_policy_and_complete_CPU_cache_acceptance
 Separately frozen native training/platform performance contract
@@ -270,6 +271,7 @@ src/molgap/pcqm_k1_gptrans_fusion.py
 - experiments/pcqm_gptrans_real_tri_pair_100k_20261118: scripts -
   - trace experiments/pcqm_gptrans_real_tri_pair_100k_20261118/runs/pcqm-gptrans-real-tri-pair-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trace.json
   - trace experiments/pcqm_gptrans_real_tri_pair_100k_20261118/runs/pcqm-gptrans-real-tri-pair-100k-20261118-s42/prospective/real_tri_pair/rml_finalized/trace.json
+- experiments/pcqm_gptrans_real_tri_pair_500k_20261118: scripts -
 - experiments/pcqm_gptrans_real_tri_rcdrop_100k_20261118: scripts -
   - trace experiments/pcqm_gptrans_real_tri_rcdrop_100k_20261118/runs/pcqm-gptrans-real-tri-rcdrop-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trace.json
   - trace experiments/pcqm_gptrans_real_tri_rcdrop_100k_20261118/runs/pcqm-gptrans-real-tri-rcdrop-100k-20261118-s42/prospective/real_tri_rcdrop/rml_finalized/trace.json

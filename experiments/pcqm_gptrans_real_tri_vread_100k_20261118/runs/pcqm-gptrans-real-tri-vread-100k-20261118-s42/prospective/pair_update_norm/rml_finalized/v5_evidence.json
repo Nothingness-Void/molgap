@@ -1,0 +1,61 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/rml_closure/evidence/decision.md",
+      "name": "decision.md",
+      "sha256": "1dc366febc6585fee72f3f9e215ba3a25544889d87397b3dd4fa8e54e385edec"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/rml_closure/evidence/STATUS.md",
+      "name": "STATUS.md",
+      "sha256": "1f672ee2b18d5578097cd54a8ce43cae78e9ced165738b2f644685f320336009"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/decision.md",
+      "name": "decision.md",
+      "sha256": "1dc366febc6585fee72f3f9e215ba3a25544889d87397b3dd4fa8e54e385edec"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/rml_closure/planning/pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm/A001/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "7b5f402248587d2448960e2265e8f49b307f8928055b41bfa96f953b30563f73"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/decision.md",
+      "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/rml_closure/planning/pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm/A001/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "ev-terminal-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm_gptrans_real_tri_vread_100k_20261118-terminal-metadata-closure",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-11-30",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_cost_incurred_metadata_closure",
+    "comparison_status": "not_applicable",
+    "execution_status": "not_executed_terminal_metadata_only",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NO_TRAIN",
+    "transfer_status": "not_applicable"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Terminal metadata closure for the pcqm_gptrans_real_tri_vread_100k_20261118 arm that never carried accepted terminal evidence on molgap-desktop. No training, scoring, protected-role read or scientific reinterpretation: the record is closed NO_TRAIN so the index stops reporting it as ACTIVE.",
+  "track": "B"
+}

@@ -1,0 +1,29 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-40cf9233fae5100864b48fc1886ef8066bd4062a11be3fa7da6720ed0ce619c3",
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_grit_spse_100k_20261118/decision.md": "1202cb7fb6923e4dc54ece9bd9fa86642beea3088683c790a815288257d03f00",
+    "experiments/pcqm_grit_spse_100k_20261118/rml_closure/evidence/STATUS.md": "74e82a031c6b8defc4fcf6acc1d76502b3f9e2fcdbc0a47ed7ed8377316f5635",
+    "experiments/pcqm_grit_spse_100k_20261118/rml_closure/evidence/decision.md": "1202cb7fb6923e4dc54ece9bd9fa86642beea3088683c790a815288257d03f00",
+    "experiments/pcqm_grit_spse_100k_20261118/rml_closure/planning/pcqm-grit-spse-100k-20261118-s42-pair_update_norm/A001/acceptance.json": "a12769b03400c4e481d29ea94fb543cd3268961e32b29aaae73df9d165b3e798"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_grit_spse_100k_20261118/runs/pcqm-grit-spse-100k-20261118-s42/prospective/pair_update_norm/trajectory.json",
+  "prospective_sha256": "2749cd729458ed361845e61f76b412d9fcd2a2af77fc41beb2a50e1a4666d103",
+  "published_hashes": {
+    "costs/measurement_missing.json": "65ed0c29b1b47acaa9a6d0922cc88b25185d27d4a5e574be16e8d958a8388c9d",
+    "terminal_input.json": "d7ca1700b52aa9194cd1e638a45c3652f3cf6a0584e2273cec291856f9e090fc",
+    "trajectory.json": "bd013693e34fa4f8e10ada3a77958f888900e15d12df18b34dd22f1d94240b3f",
+    "v5_evidence.json": "d294df043027883f790ebd248587b6daeb2532b8a0a7da35f47c1c4612bd003e"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_grit_spse_100k_20261118/runs/pcqm-grit-spse-100k-20261118-s42/prospective/pair_update_norm/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "40cf9233fae5100864b48fc1886ef8066bd4062a11be3fa7da6720ed0ce619c3",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-grit-spse-100k-20261118-s42-pair_update_norm"
+}

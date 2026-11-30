@@ -1,0 +1,32 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-2a84849592de8c7c3c902f74beee0545e4ac7bd71afd11b9d42f0f855dccb15a",
+  "finalized_at": "2026-11-30T22:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_demol_cin_late_giveback_20261119/decision.md": "ac88741ec44ba10d65190ae210f841e344c28f68695e86578e70c7b14811351c",
+    "experiments/pcqm_demol_cin_late_giveback_20261119/evidence/arm_a_summary.json": "932d398b28a4de5530d95b9b2a073a9206909878b5a8d4abac0b3971d123c59e",
+    "experiments/pcqm_demol_cin_late_giveback_20261119/rml_closure/planning/local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2/A001/acceptance.json": "df1a7d29bb846886d0c0218d89ba45ed4ede4e70b2fae6528d68a01137d6d2a3"
+  },
+  "outcome": "INCONCLUSIVE",
+  "prospective_ref": "experiments/pcqm_demol_cin_late_giveback_20261119/prospective/a36-spawn-fix-v2/trajectory.json",
+  "prospective_sha256": "aca705472fe5826b1bc358590f39dbdc821a76244ff699ffa44f5288333b0864",
+  "published_hashes": {
+    "costs/measurement_missing.json": "3a5ab27602133f4d12eb511c1df9774e476bc31f743f16f00467b4d05f9a1dfd",
+    "roles/role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-labels_read.json": "8538f39832f92257c324ef8d4747090d60fc51a6fb2143bde89ff0b88bf637a5",
+    "roles/role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-metric_computed.json": "61d2d33738bb1f16cc7464e447ecd9c165e421739a1eb9a352f0b19bc3c7e9c2",
+    "roles/role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-prediction_input.json": "f2e4e6e0b24bab18779575c6978a3094371b21098580ab97b2e5d952208d3835",
+    "roles/role-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-downstream-dev_100k-selection_used.json": "0a9b69bc261e954f43ff8e15f65a843d64cd2c6bd9f4b8308e96a82bea37a7b3",
+    "terminal_input.json": "b82d4873a9b32fc3b3286afc725b3a78f563d205c29da0bc3064b37a8e8d0738",
+    "trajectory.json": "d582711b560c311668269e91c667579dc70ea33456632442f664fc10b6bfad96",
+    "v5_evidence.json": "d1f0abbfb455b82e5515e711b8ac7ee8278744c82f0c6e91d1fb4acef20ced3a"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_demol_cin_late_giveback_20261119/prospective/a36-spawn-fix-v2/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "2a84849592de8c7c3c902f74beee0545e4ac7bd71afd11b9d42f0f855dccb15a",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+}
