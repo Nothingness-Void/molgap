@@ -1,0 +1,89 @@
+{
+  "format": "molgap-dev-paired-analysis-v1",
+  "experiment_id": "pcqm_gptrans_real_tri_pair_500k_20261118",
+  "logical_run_id": "pcqm-gptrans-real-tri-pair-500k-20261118-s42",
+  "role_id": "internal_development",
+  "row_count": 50000,
+  "source_idx_sha256": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+  "target_sha256": "5a8ef02a608f73dad257269d253d5c507b4e3aa480ce4c452b79e4384095b9a2",
+  "expected_sha256_match": {
+    "source_idx": true,
+    "target_eV": true
+  },
+  "alignment": {
+    "source_idx_identical": true,
+    "target_eV_identical": true
+  },
+  "prediction_sha256": {
+    "pair_update_norm": "3243e225bf62e8a1695d332cdc31341bb488e4d8ce241d92cf95d046a3ec0e52",
+    "real_tri_pair": "19c405a0117aa2bc939528901a62c7e4f07abb4ea00e344735de197497413c14"
+  },
+  "manifest_prediction_sha256": {
+    "pair_update_norm": "3243e225bf62e8a1695d332cdc31341bb488e4d8ce241d92cf95d046a3ec0e52",
+    "real_tri_pair": "19c405a0117aa2bc939528901a62c7e4f07abb4ea00e344735de197497413c14"
+  },
+  "manifest_match": {
+    "pair_update_norm": true,
+    "real_tri_pair": true
+  },
+  "inputs": [
+    {
+      "path": "D:/molgap-artifacts/retrieved/pcqm-gptrans-real-tri-pair-500k-20261118-s42/v1/version2\\pair_update_norm\\development_predictions.pt",
+      "sha256": "3243e225bf62e8a1695d332cdc31341bb488e4d8ce241d92cf95d046a3ec0e52"
+    },
+    {
+      "path": "D:/molgap-artifacts/retrieved/pcqm-gptrans-real-tri-pair-500k-20261118-s42/v1/version2\\real_tri_pair\\development_predictions.pt",
+      "sha256": "19c405a0117aa2bc939528901a62c7e4f07abb4ea00e344735de197497413c14"
+    }
+  ],
+  "op": "summary",
+  "posthoc": true,
+  "results": {
+    "delta_meV": -0.6572149801254272,
+    "ci95_meV": [
+      -1.1785577795505524,
+      -0.11565050077438413
+    ],
+    "probability_better": 0.9915,
+    "pairs": [
+      {
+        "candidate": "real_tri_pair",
+        "reference": "pair_update_norm",
+        "delta": -0.6572149801254272,
+        "ci95": [
+          -1.1785577795505524,
+          -0.11565050077438413
+        ],
+        "probability_better": 0.9915,
+        "n_bootstrap": 2000,
+        "seed": 20261122,
+        "unit": "meV"
+      }
+    ],
+    "singles_mae_meV": {
+      "pair_update_norm": 101.27888037204742,
+      "real_tri_pair": 100.621665391922
+    }
+  },
+  "traces": {
+    "pass_40_ema_eV": {
+      "pair_update_norm": 0.10286661982536316,
+      "real_tri_pair": 0.10115015506744385
+    },
+    "pass_60_ema_eV": {
+      "pair_update_norm": 0.10148245096206665,
+      "real_tri_pair": 0.1011689081788063
+    },
+    "min_ema_pass": {
+      "pair_update_norm": 51,
+      "real_tri_pair": 44
+    },
+    "min_ema_eV": {
+      "pair_update_norm": 0.1012788787484169,
+      "real_tri_pair": 0.10062166303396225
+    },
+    "pass_40_delta_meV": -1.7164647579193115,
+    "pass_60_delta_meV": -0.31354278326034546,
+    "min_ema_delta_meV": -0.6572157144546509
+  }
+}
