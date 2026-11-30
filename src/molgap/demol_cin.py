@@ -239,13 +239,47 @@ def _scatter_add(src: torch.Tensor, index: torch.Tensor, dim_size: int) -> torch
     return out
 
 
-def _scatter_mean(src: torch.Tensor, index: torch.Tensor, dim_size: int) -> torch.Tensor:
+def _scatter_mean(src: torch.Tensor, index: torch.Tensor, dim_size: int, cnt: torch.Tensor | None = None) -> torch.Tensor:
     out = _scatter_add(src, index, dim_size)
     if src.numel() > 0:
-        cnt = src.new_zeros((dim_size, 1))
-        cnt.index_add_(0, index, src.new_ones((src.shape[0], 1)))
-        out = out / cnt.clamp_min(1.0)
+        if cnt is None:
+            cnt = src.new_zeros((dim_size, 1))
+            cnt.index_add_(0, index, src.new_ones((src.shape[0], 1)))
+            cnt = cnt.clamp_min(1.0)
+        out = out / cnt.to(out.dtype)
     return out
+
+
+def _count(index: torch.Tensor, dim_size: int, like: torch.Tensor) -> torch.Tensor | None:
+    """Clamped member count per target row: the same values _scatter_mean builds, computed once per batch."""
+    if index.numel() == 0:
+        return None
+    cnt = like.new_zeros((dim_size, 1))
+    cnt.index_add_(0, index, like.new_ones((index.shape[0], 1)))
+    return cnt.clamp_min(1.0)
+
+
+class BatchContext:
+    """Per-batch gathers and counts every CellBlock reuses (opt-in: DeMolCIN.cached_context). Same values as the per-block code."""
+
+    def __init__(self, batch, bsz: int, like: torch.Tensor) -> None:
+        n_a, n_b, n_r = batch.x.shape[0], batch.bond_attr.shape[0], batch.ring_size.shape[0]
+        self.u = self.v = None
+        if n_b > 0:
+            self.u, self.v = batch.bond_to_atom[0], batch.bond_to_atom[1]
+        self.has_lg = batch.lg_edge_index.numel() > 0
+        if self.has_lg:
+            self.src, self.dst, self.c = batch.lg_edge_index[0], batch.lg_edge_index[1], batch.lg_center_atom
+            self.other_src = self.u[self.src] + self.v[self.src] - self.c
+            self.other_dst = self.u[self.dst] + self.v[self.dst] - self.c
+        if n_r > 0:
+            self.ra_a, self.ra_r = batch.ring_to_atom[0], batch.ring_to_atom[1]
+            self.rb_b, self.rb_r = batch.ring_to_bond[0], batch.ring_to_bond[1]
+            self.cnt_ra_r, self.cnt_rb_r = _count(self.ra_r, n_r, like), _count(self.rb_r, n_r, like)
+            self.cnt_ra_a, self.cnt_rb_b = _count(self.ra_a, n_a, like), _count(self.rb_b, n_b, like)
+        self.cnt_atom_graph = _count(batch.batch, bsz, like)
+        self.cnt_bond_graph = _count(batch.bond_batch, bsz, like)
+        self.cnt_ring_graph = _count(batch.ring_batch, bsz, like)
 
 
 def _mlp(in_d: int, hid_d: int, out_d: int) -> nn.Sequential:
@@ -283,7 +317,44 @@ class CellBlock(nn.Module):
         self.ffn_b = _SwiGLU(d_b, int(1.5 * d_b))
         self.ffn_r = _SwiGLU(d_r, int(1.5 * d_r))
 
-    def forward(self, h_a, h_b, h_r, h_v, batch, bsz: int):
+    def _forward_cached(self, h_a, h_b, h_r, h_v, batch, bsz: int, ctx: BatchContext):
+        """Same maths as forward() with the batch-level gathers and counts taken from ctx and repeated gathers shared."""
+        na, nb, nr, nv = self.na(h_a), self.nb(h_b), self.nr(h_r), self.nv(h_v)
+        n_a, n_b, n_r = na.shape[0], nb.shape[0], nr.shape[0]
+        if n_b > 0:
+            u, v = ctx.u, ctx.v
+            au, av = na[u], na[v]
+            pair_a = torch.cat((nb, au + av, (au - av).abs()), dim=-1)
+            mb = self.b2a(pair_a)
+            h_a = h_a + _scatter_add(mb, u, n_a) + _scatter_add(mb, v, n_a)
+            h_b = h_b + self.a2b(pair_a)
+        if ctx.has_lg:
+            nb_src, nb_dst, na_c = nb[ctx.src], nb[ctx.dst], na[ctx.c]
+            na_os = na[ctx.other_src]
+            gate = self.lg_gate(torch.cat((nb_src, nb_dst, na_c, na[ctx.other_dst] - na_os), dim=-1))
+            msg = self.lg_msg(torch.cat((nb_src, na_os - na_c), dim=-1))
+            h_b = h_b + self.lg_out(_scatter_add(gate * msg, ctx.dst, n_b))
+        if n_r > 0:
+            h_r = h_r + self.r_in(torch.cat((nr, _scatter_mean(na[ctx.ra_a], ctx.ra_r, n_r, ctx.cnt_ra_r),
+                                             _scatter_mean(nb[ctx.rb_b], ctx.rb_r, n_r, ctx.cnt_rb_r)), dim=-1))
+            nr2 = self.nr(h_r)
+            h_a = h_a + _scatter_mean(self.r2a(nr2[ctx.ra_r]), ctx.ra_a, n_a, ctx.cnt_ra_a)
+            h_b = h_b + _scatter_mean(self.r2b(nr2[ctx.rb_r]), ctx.rb_b, n_b, ctx.cnt_rb_b)
+        va = _scatter_mean(na, batch.batch, bsz, ctx.cnt_atom_graph)
+        vb = _scatter_mean(nb, batch.bond_batch, bsz, ctx.cnt_bond_graph)
+        vr = _scatter_mean(nr, batch.ring_batch, bsz, ctx.cnt_ring_graph)
+        h_v = h_v + self.v_upd(torch.cat((nv, va, vb, vr), dim=-1))
+        nv2 = self.nv(h_v)
+        h_a = h_a + self.v2a(nv2)[batch.batch]
+        if n_b > 0:
+            h_b = h_b + self.v2b(nv2)[batch.bond_batch]
+        if n_r > 0:
+            h_r = h_r + self.v2r(nv2)[batch.ring_batch]
+        return h_a + self.ffn_a(h_a), h_b + self.ffn_b(h_b), h_r + self.ffn_r(h_r), h_v
+
+    def forward(self, h_a, h_b, h_r, h_v, batch, bsz: int, ctx: BatchContext | None = None):
+        if ctx is not None:
+            return self._forward_cached(h_a, h_b, h_r, h_v, batch, bsz, ctx)
         na, nb, nr, nv = self.na(h_a), self.nb(h_b), self.nr(h_r), self.nv(h_v)
         n_a, n_b, n_r = na.shape[0], nb.shape[0], nr.shape[0]
         if n_b > 0:
@@ -323,6 +394,7 @@ class DeMolCIN(nn.Module):
     """Standalone Pure-2D cellular complex network with GNN+ SwiGLU & SPSE."""
 
     accepts_prepared_batch = True
+    cached_context = False  # opt-in (execution policy): per-batch gathers and counts computed once, shared by all blocks
 
     def __init__(self, d_a: int = 144, d_b: int = 112, d_r: int = 112, d_v: int = 144, num_layers: int = 8) -> None:
         super().__init__()
@@ -352,14 +424,15 @@ class DeMolCIN(nn.Module):
             h_b = h_a.new_zeros((0, self.bond_spse_proj.out_features))
         h_r = self.ring_emb(batch.ring_size.long().clamp(0, MAX_RING_SIZE)) if batch.ring_size.shape[0] > 0 else h_a.new_zeros((0, self.ring_emb.embedding_dim))
         h_v = self.virt_init.expand(bsz, -1)
+        ctx = BatchContext(batch, bsz, h_a) if self.cached_context else None
         for block in self.blocks:
-            h_a, h_b, h_r, h_v = block(h_a, h_b, h_r, h_v, batch, bsz)
+            h_a, h_b, h_r, h_v = block(h_a, h_b, h_r, h_v, batch, bsz, ctx)
         ha, hb, hr, hv = self.norm_a(h_a), self.norm_b(h_b), self.norm_r(h_r), self.norm_v(h_v)
         return self.readout(torch.cat((
-            _scatter_mean(ha, batch.batch, bsz),
+            _scatter_mean(ha, batch.batch, bsz, ctx.cnt_atom_graph if ctx else None),
             _scatter_add(ha, batch.batch, bsz) * 0.1,
-            _scatter_mean(hb, batch.bond_batch, bsz),
-            _scatter_mean(hr, batch.ring_batch, bsz),
+            _scatter_mean(hb, batch.bond_batch, bsz, ctx.cnt_bond_graph if ctx else None),
+            _scatter_mean(hr, batch.ring_batch, bsz, ctx.cnt_ring_graph if ctx else None),
             hv,
         ), dim=-1)).squeeze(-1)
 
