@@ -8,7 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from molgap.local_storage import clean_local_storage, main
+from molgap import local_storage
+from molgap.local_storage import (clean_local_storage, clean_tier1_storage,
+                                  cleanup_tier1_on_closure, main, tier1_ephemeral_dir)
 from test_machine_paths import profile
 
 
@@ -77,7 +79,7 @@ def test_cache_partial_eviction_retries_and_preserves_legacy_and_unknown(tmp_pat
     monkeypatch.setenv("MOLGAP_SOURCE_CACHE_MAX_ENTRIES", "1")
     namespace = tmp_path / SOURCE_CACHE_NAMESPACE
     namespace.mkdir()
-    names = ("source.tar.gz", "SOURCE_COMMIT.txt", "SOURCE_ARCHIVE_SHA256.txt", "SOURCE_FILES.json")
+    names = tuple(local_storage._CACHE_FILES)
     old, recent, unknown = [namespace / (letter * 64) for letter in "abc"]
     legacy = tmp_path / ("d" * 64)
     for directory in (old, recent, unknown, legacy):
@@ -111,7 +113,7 @@ def test_cache_recovers_only_known_partial_build_intermediates(tmp_path, monkeyp
     from molgap.local_storage import SOURCE_CACHE_NAMESPACE, source_cache_session
     namespace = tmp_path / SOURCE_CACHE_NAMESPACE
     namespace.mkdir()
-    names = ("source.tar.gz", "SOURCE_COMMIT.txt", "SOURCE_ARCHIVE_SHA256.txt", "SOURCE_FILES.json")
+    names = tuple(local_storage._CACHE_FILES)
     partial = namespace / (".partial-" + "a" * 64 + "-abcdefgh")
     unknown = namespace / (".partial-" + "b" * 64 + "-abcdefgh")
     linked = namespace / (".partial-" + "c" * 64 + "-abcdefgh")
@@ -479,3 +481,131 @@ def test_failed_preparation_retry_rechecks_remaining_replacement_bytes(
         assert result["reason"] == "Failed preparation contains unmatched bytes"
         assert (case.old / "kernel/entry.py").read_bytes() == payload
         assert json.loads(receipt_path.read_bytes())["local_payload_retirement"]["status"] == "PENDING"
+
+
+def _tier1_lease(directory, pid=999_999_999, clean=True):
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "ephemeral_lease.json").write_text(json.dumps({"pid": pid, "auto_clean_on_closure": clean}))
+    return directory
+
+
+def _tier1_link(target, link):
+    try:
+        os.symlink(target, link, target_is_directory=True)
+    except OSError:
+        import subprocess
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
+    return link
+
+
+def test_tier1_ephemeral_dir_leases_reclaims_dead_owner_and_honors_opt_out(tmp_path):
+    paths = profile(tmp_path)
+    target = tier1_ephemeral_dir(paths, "arm-a", experiment="exp")
+    lease = target / "ephemeral_lease.json"; record = json.loads(lease.read_bytes())
+    assert target == paths.scratch_root / "ephemeral/arm-a"
+    assert record["pid"] == os.getpid() and record["auto_clean_on_closure"] is True
+    assert record["experiment"] == "exp"
+    with pytest.raises(ValueError, match="live process"):
+        tier1_ephemeral_dir(paths, "arm-a")
+    (target / "stale.pt").write_bytes(b"stale")
+    record["pid"] = 999_999_999
+    lease.write_text(json.dumps(record))
+    assert tier1_ephemeral_dir(paths, "arm-a").is_dir()
+    assert not (target / "stale.pt").exists()
+    lease.write_text(json.dumps(dict(record, auto_clean_on_closure=False)))
+    with pytest.raises(ValueError, match="forbade closure cleanup"):
+        tier1_ephemeral_dir(paths, "arm-a")
+    lease.unlink()
+    with pytest.raises(ValueError, match="no verifiable lease"):
+        tier1_ephemeral_dir(paths, "arm-a")
+
+
+def test_tier1_storage_dry_run_then_execute_removes_only_eligible_entries(tmp_path, monkeypatch):
+    paths = profile(tmp_path)
+    scratch = paths.scratch_root / "ephemeral"
+    dead = _tier1_lease(scratch / "dead")
+    (dead / "payload.pt").write_bytes(b"stale")
+    live = _tier1_lease(scratch / "live", pid=424_242)
+    opted = _tier1_lease(scratch / "opted", clean=False)
+    loose = scratch / "loose.bin"; loose.write_bytes(b"scratch")
+    (scratch / ".lock").write_bytes(b"")
+    (scratch / "arm.dedupe-tmp").write_bytes(b"recovery")
+    direct = paths.scratch_root / "direct.bin"; direct.write_bytes(b"scratch root")
+    target = tmp_path / "outside/target"; target.mkdir(parents=True)
+    (target / "keep.bin").write_bytes(b"keep")
+    link = _tier1_link(target, scratch / "alias")
+    cache = paths.artifact_root / "source-packages/runtime-cache" / (
+        ".incomplete-" + "a" * 64 + "-" + "b" * 32)
+    cache.mkdir(parents=True)
+    for name in local_storage._CACHE_FILES:
+        (cache / name).write_bytes(b"generated")
+    unmanaged = paths.artifact_root / "runs"; unmanaged.mkdir(parents=True)
+    (unmanaged / "evidence.json").write_bytes(b"preserve")
+    for name in ("diagnostics", "retirement", "official_eval"):
+        (paths.artifact_root / name).mkdir()
+    stray_dir = paths.artifact_root / "unmanaged"; stray_dir.mkdir()
+    (paths.artifact_root / "stray.bin").write_bytes(b"not a directory")
+    original = local_storage._pid_alive
+    monkeypatch.setattr(local_storage, "_pid_alive",
+                        lambda pid: int(pid) == 424_242 or original(pid))
+    dry = clean_tier1_storage(paths, tmp_path / "code")
+    assert dry["status"] == "DRY_RUN" and not dry["executed"] and dry["receipt"] is None
+    reasons = {row["path"]: row["reason"] for row in dry["skipped"]}
+    assert reasons[str(live)] == "LIVE_OWNER" and reasons[str(opted)] == "CLOSURE_OPT_OUT"
+    assert reasons[str(scratch / ".lock")] == "LOCK_OR_TEMPORARY"
+    planned = {row["path"] for row in dry["candidates"]}
+    assert {str(dead), str(loose), str(direct), str(link), str(cache)} <= planned
+    assert set(dry["unmanaged_artifact_top_level"]) == {"unmanaged"}
+    assert dead.exists() and cache.exists() and link.exists()
+    assert target.joinpath("keep.bin").read_bytes() == b"keep"
+    done = clean_tier1_storage(paths, tmp_path / "code", execute=True, reason="manual test")
+    assert done["status"] == "REMOVED" and done["executed"]
+    receipt = Path(done["receipt"]); persisted = json.loads(receipt.read_bytes())
+    assert persisted["status"] == "REMOVED" and persisted["executed"]
+    assert set(persisted["removed"]) == planned
+    assert not dead.exists() and not loose.exists() and not direct.exists()
+    assert not cache.exists() and not link.exists()
+    assert target.joinpath("keep.bin").read_bytes() == b"keep"
+    assert live.exists() and opted.exists()
+    assert (scratch / ".lock").exists() and (scratch / "arm.dedupe-tmp").exists()
+    assert (unmanaged / "evidence.json").read_bytes() == b"preserve"
+    assert receipt.parent.name == "tier1-retirement"
+
+
+def test_cleanup_tier1_on_closure_opt_out_default_and_explicit_profile(tmp_path, monkeypatch):
+    paths = profile(tmp_path)
+    stale = _tier1_lease(paths.scratch_root / "ephemeral/closure")
+    monkeypatch.setenv("MOLGAP_CLOSURE_CLEAN_TIER1", "0")
+    disabled = cleanup_tier1_on_closure(tmp_path / "code", profile=paths)
+    assert disabled == {"status": "SKIPPED", "executed": False,
+                       "removed_count": 0, "skipped_count": 0, "free_gb": None,
+                       "low_disk_warning": None, "receipt": None, "unmanaged_count": 0}
+    assert stale.exists()
+    monkeypatch.delenv("MOLGAP_CLOSURE_CLEAN_TIER1")
+    default = cleanup_tier1_on_closure(tmp_path / "code")
+    assert default["status"] == "SKIPPED" and default["removed_count"] == 0
+    assert stale.exists()
+    result = cleanup_tier1_on_closure(tmp_path / "code", profile=paths)
+    assert set(result) == {"status", "executed", "removed_count", "skipped_count",
+                           "free_gb", "low_disk_warning", "receipt", "unmanaged_count"}
+    assert result["status"] == "REMOVED" and result["executed"]
+    assert result["removed_count"] == 1 and result["skipped_count"] == 0
+    assert result["unmanaged_count"] == 0
+    assert result["free_gb"] is not None and type(result["low_disk_warning"]) is bool
+    assert not stale.exists() and Path(result["receipt"]).is_file()
+
+
+def test_tier1_cli_dry_run_execute_and_argument_conflicts(tmp_path, capsys):
+    paths = profile(tmp_path)
+    stale = paths.scratch_root / "ephemeral/cli"; stale.mkdir(parents=True)
+    (stale / "result.pt").write_bytes(b"stale")
+    profile_path = tmp_path / "profile.json"
+    profile_path.write_text(json.dumps({"format": "molgap-machine-paths-v1", **{
+        key: str(getattr(paths, key)) for key in ("python", "data_root", "artifact_root", "scratch_root")}}))
+    argv = ["--profile", str(profile_path), "--repo-root", str(tmp_path / "code"), "--tier1"]
+    assert main(argv) == 0
+    dry = json.loads(capsys.readouterr().out)
+    assert dry["status"] == "DRY_RUN" and stale.exists()
+    assert main([*argv, "--execute"]) == 0
+    done = json.loads(capsys.readouterr().out)
+    assert done["status"] == "REMOVED" and not stale.exists()

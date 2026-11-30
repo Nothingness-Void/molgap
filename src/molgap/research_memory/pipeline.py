@@ -34,8 +34,7 @@ def rebuild_terminal_handoffs(repo_root: str | Path, handoffs: list[dict[str, An
     """Rebuild once after independent canonical transactions; retry without training."""
     root = Path(repo_root).resolve()
     completed = [item for item in handoffs if item.get("finalization_id")]
-    if not completed:
-        return handoffs
+    if not completed: return handoffs
     try:
         derived = repo_local_path(root, "research_memory/derived")
         previous_pool = _prior(derived / "replay_pool.json", {"entries": []})
@@ -43,6 +42,8 @@ def rebuild_terminal_handoffs(repo_root: str | Path, handoffs: list[dict[str, An
         # Compilation owns repository validation. Do not validate the same catalog twice.
         payloads = rebuild_research_memory(root)
         vault = refresh_vault(root)  # never raises: a vault problem cannot fail a closed run
+        from ..local_storage import cleanup_tier1_on_closure
+        tier1 = cleanup_tier1_on_closure(root)
         pool = json.loads(payloads["replay_pool.json"])
         reports = json.loads(payloads["policy_backtest.json"])
         ids = lambda p: {(e["trajectory_id"], e["run_id"]) for e in p["entries"]}
@@ -53,7 +54,8 @@ def rebuild_terminal_handoffs(repo_root: str | Path, handoffs: list[dict[str, An
                       and old.get((p["policy_id"], p["policy_version"])) != p]
         for item in completed:
             item.update(validation_status="VALID", replay_pool_delta=delta,
-                        candidate_policy_deltas=candidates, pipeline_status="COMPLETE", vault_refresh=vault)
+                        candidate_policy_deltas=candidates, pipeline_status="COMPLETE",
+                        vault_refresh=vault, tier1_cleanup=tier1)
     except (ValueError, OSError) as exc:
         for item in completed:
             item.update(pipeline_status="DERIVED_UPDATE_FAILED", validation_status="FAILED",
@@ -70,14 +72,12 @@ def finalize_rebuild_backtest(repo_root: str | Path, trajectory: str | Path,
 
 def recover_terminal_derived(repo_root: str | Path, trajectories: list[str | Path]) -> list[dict[str, Any]]:
     """Verify immutable finalizations and refresh only disposable derived outputs."""
-    if not trajectories:
-        raise ValueError("at least one finalized trajectory is required")
+    if not trajectories: raise ValueError("at least one finalized trajectory is required")
     root = Path(repo_root).resolve()
     handoffs = []
     for trajectory in trajectories:
         path = repo_local_path(root, trajectory)
-        if not path.is_dir():
-            path = path.parent
+        if not path.is_dir(): path = path.parent
         directory = current_finalized_directory(root, path)
         directory.relative_to(root / "experiments")
         receipt = verified_receipt(directory)

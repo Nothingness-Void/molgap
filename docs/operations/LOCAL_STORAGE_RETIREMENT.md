@@ -19,6 +19,21 @@ temporary; retain their identity/rebuild or retrieval instructions instead of al
 copies. Keep one verified necessary artifact copy; a hardlink alias is not another
 independent backup or another allocation of logical bytes.
 
+## Tier-1 default closure cleanup
+
+Rehearsal, steptime, smoke, unit and staging outputs must use
+`scratch_root/ephemeral` via `tier1_ephemeral_dir`. Its `ephemeral_lease.json`
+blocks reuse by a live owner; only a dead owner's auto-clean directory is
+reclaimed, and unknown leases or closure opt-outs are refused.
+
+Canonical RML closure runs `cleanup_tier1_on_closure` by default; set
+`MOLGAP_CLOSURE_CLEAN_TIER1=0` to opt out. It skips live-PID leases, never
+traverses junctions/symlinks (it unlinks the link only), writes a durable
+retirement receipt before the first delete, and reports unmanaged `artifact_root`
+directories read-only while warning below 30 GB free. A storage error never fails
+the closure. Add `--tier1` for the same bounded dry run or `--tier1 --execute` to
+delete; it takes no candidates and excludes `--report`/`--dedupe`.
+
 ## Inspect disposable preparation caches
 
 Use the configured interpreter and the existing checkout wrapper:
@@ -33,64 +48,46 @@ opening payloads. To remove a reported `DISPOSABLE_RETIRED_CACHE`, add its exact
 only the generated files in an atomically retired `.incomplete-*` cache directory.
 An ineligible selection blocks the batch before deletion begins.
 
-Add `--report` instead for a read-only measurement of `artifact_root`: bytes per
-run directory by file-name category (resume state, native-proof copies, selected
-model, predictions, trace, other) and groups of byte-identical large files. It
-never deletes and takes no candidates. Categories describe data; they do not
-authorize removal, and a duplicate is not proof that either copy is unneeded.
-`--dedupe` remains a read-only duplicate report; `--dedupe --execute` is blocked
-before scanning or changing files. Equal bytes and file-name categories do not
-establish immutability. Existing resume code uses `shutil.copy2` for selected
-models, predictions and initial states; linked outputs could change together or
-raise `SameFileError`. Stopping jobs during a swap does not make later writes safe.
-Duplicate bytes describe distinct observed file identities, not reclaimable disk
-space: aliases may exist elsewhere, and logical size is not physical allocation.
-The report leaves `reclaimable_bytes` unknown. Existing `*.dedupe-tmp` files are
-preserved and excluded from reporting; this command does not clean them up.
-Hardlinks already created by earlier invocations remain shared and require
-owner-specific review before future writes. This command does not split them.
+Add `--report` for a read-only per-run measurement of `artifact_root` by
+file-name category and groups of byte-identical large files; it never deletes.
+Categories, duplicate bytes and existing aliases do not authorize removal or
+prove immutability: resume writers use `shutil.copy2`, so linked outputs could
+change together or raise `SameFileError`; stopping jobs does not make later
+writes safe. Logical size is not physical allocation, and `reclaimable_bytes`
+remains unknown. `--dedupe` stays read-only and blocks `--execute` before
+scanning; earlier hardlinks remain shared pending owner review. Existing
+`*.dedupe-tmp` files are preserved and excluded, not cleaned up.
 
-Normal invocation scratch still cleans itself on exit. Scratch of unknown
-ownership, package locks/staging directories and complete caches remain report-only;
-age alone is not proof that they are unused.
-This command does not retire worktrees or remove scientific records. Interrupted
-removal reports `STOPPED`; inspect the remaining directory before retrying.
+Normal invocation scratch still cleans itself on exit. Unknown-ownership
+scratch, package locks/staging and complete caches stay report-only; age is not
+proof of disuse. This does not retire worktrees or scientific records.
+Interrupted removal reports `STOPPED`; inspect before retrying.
 
 Successful preparation retires earlier unpublished failed preparations only when
-their payload bytes match the verified replacement. Unique files, uncertain
-publication, operation journals and links block retirement. Compact reports and
-an inventory receipt survive; interrupted deletion resumes against that receipt.
-On reentry, completed receipts with no remaining payload move byte-for-byte to
-`local_preparation_failures/completed/`, which is not rescanned. Discovery and
-pending cleanup stay bounded per call; overflow or archive conflicts are reported
-without discarding recovery inputs.
-After a Kaggle submission reaches `BOUND`, its journaled cleanup removes verified
-upload payload copies and `source_roundtrip`. Reentry uses the bound identity and
-retirement receipt; failed or unknown publication keeps its recovery inputs.
-Explicit resume preparation uses a temporary input view from the retained frozen
-source package and original initialization pointers, checked against the upload
-receipt. The view is removed on success or failure. Missing or changed originals
-stop recovery; cleanup does not authorize downloads or regenerated initialization.
+payload bytes match the verified replacement; unique files, uncertain publication,
+journals and links block it. A compact receipt survives and interrupted deletion
+resumes against it. Completed empty receipts move to
+`local_preparation_failures/completed/` and are not rescanned; cleanup stays bounded.
+After a Kaggle submission reaches `BOUND`, journaled cleanup removes verified
+upload payload copies and `source_roundtrip`; failed/unknown publication keeps
+recovery inputs. Explicit resume uses a temporary view from the retained frozen
+package checked against the upload receipt, removed on success or failure.
+Missing/changed originals stop recovery without authorizing downloads.
 
-Recipe metadata may set `resume_keep_count` to retire older resume packages that
-are exact duplicates of retained packages. Omission retains existing behavior.
-The count never authorizes deleting a unique resumable state or evidence file.
-These paths do not sweep legacy complete caches, historical evidence or active worktrees.
+Recipe metadata `resume_keep_count` retires older exact-duplicate resume packages;
+omission preserves behavior, and it never authorizes deleting unique states or
+evidence. These paths do not sweep legacy complete caches, evidence or active worktrees.
+New source packaging uses locked `runtime-cache/bounded-v1`, isolated from legacy
+builders; busy caches fall back to direct packaging, each run keeps an independent
+package, and `MOLGAP_SOURCE_CACHE_MAX_ENTRIES` selects 0-128 completed entries
+(0 bypasses caching). Only recognized generated entries are eligible; old roots
+stay report-only and cleanup failure cannot invalidate the run's package.
 
-New source packaging uses `runtime-cache/bounded-v1`, isolated from legacy
-builders. A nonblocking operating-system lock covers cache reads, publication and
-eviction; busy caches fall back to direct packaging. Each run keeps an independent
-source package. The cache normally retains eight recognized completed entries;
-`MOLGAP_SOURCE_CACHE_MAX_ENTRIES` selects 0 through 128 (0 bypasses caching).
-Only recognized generated cache entries are eligible, and cleanup failure cannot
-invalidate the run's package. Old cache roots remain report-only.
-
-New resume chunks may share unchanged payload files with the preceding verified
-immutable bundle of the same owner and attempt. Mutable training outputs are
-always copied. Unsupported hardlinks fall back to verified copies; shared names
-are not independent backups. Unique checkpoints and complete curve history remain
-retained. Partial or unknown old chunks are reported and preserved, and optional
-retention cleanup cannot fail an already committed checkpoint transaction.
+New resume chunks may share unchanged payloads with the preceding verified
+immutable bundle of the same owner/attempt; mutable training outputs are always
+copied, unsupported hardlinks fall back to verified copies, and shared names are
+not independent backups. Unique checkpoints/curves stay; partial old chunks are
+reported and preserved, and retention cleanup cannot fail a committed checkpoint.
 
 ## Retire physical checkouts
 
@@ -148,26 +145,19 @@ For strict replay, archive the union of output-manifest files, native certificat
 dependencies, execution retention and terminal bindings. Preserve original paths
 and byte SHA256 in the custody index. Restore bound files at their exact paths.
 
-The2026-10-25 follow-up to the retained hop-fusion diagnostic classified the
-existing portable failure:103 entries cover93 distinct paths.53 entries match
-the availability overlay and one additional entry matches the custody journal;
-these matches do not by themselves establish current original-byte availability.
-38 entries have exact-SHA cold copies (29 files,31605413 bytes), with overlap
-between these groups.15 entries have neither a match in those receipts nor an
-exact copy in the four checked cold roots; their recovery remains unresolved.
-The global check was not rerun or declared passing. The bounded inspection,
-per-entry matches and actual cold-copy hashes are retained in
+The 2026-10-25 hop-fusion follow-up classified the portable failure: 103 entries
+cover 93 paths, 53 match the availability overlay and one more the custody journal;
+38 entries have exact-SHA cold copies (29 files, 31605413 bytes), with overlap, and
+15 entries remain unresolved in the four checked cold roots. The global check was
+not rerun or declared passing; the evidence is in
 [the local audit](D:/molgap-artifacts/reconciliation/k1-hop-fusion-qualification/custody_gap_audit.json).
 
-That audit also resolves the qualified K1 reference
-`pcqm-k1-v4-100k-reference-s42`: the external locator ending in
-`pcqm_k1_v4_reference_s42_v2/best_development_payload.pt` has an exact local
-keeper at
-`platforms/_records/scnet/k1_v4_reference_payload/neural_atom_k1_v4.pt`
-(801959 bytes, SHA256
-`966ed31ba25e024aa82d8032e7ab6e2797402e5845a01888c8f3cfd4c084da91`).
-The existing retirement journal records that same-byte alias; this follow-up
-rehashed the actual file without loading tensors. The historical K1/PairToken
+That audit also resolves `pcqm-k1-v4-100k-reference-s42`: the external locator
+ending in `pcqm_k1_v4_reference_s42_v2/best_development_payload.pt` has an exact
+local keeper at `platforms/_records/scnet/k1_v4_reference_payload/neural_atom_k1_v4.pt`
+(801959 bytes, SHA256 `966ed31ba25e024aa82d8032e7ab6e2797402e5845a01888c8f3cfd4c084da91`).
+The retirement journal records that same-byte alias; rehashing without loading
+tensors did not change the completed diagnostic. The historical K1/PairToken
 matrix SHA `c52e944def35d8d9ccb41011c9cf820182702c1a9006189b6fc488397169edbb`
-remains unresolved in the inspected receipts and local paths. Neither finding
-changes the completed fusion diagnostic or establishes a new strict comparison.
+remains unresolved in the inspected receipts and local paths; neither finding
+establishes a new strict comparison.
