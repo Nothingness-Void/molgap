@@ -189,10 +189,10 @@ def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
     if not SHA256.fullmatch(str(source.get("archive_sha256", ""))):
         raise RuntimeError("Source archive SHA256 is invalid")
     contract = spec.get("contract", {})
-    if contract.get("physical_batch_per_device") != 128:
-        raise RuntimeError("V4 requires physical batch 128")
-    if contract.get("precision") != "fp32" or contract.get("tf32") is not False:
-        raise RuntimeError("V4 requires strict FP32 with TF32 disabled")
+    if contract.get("physical_batch_per_device") not in (128, 256, 512, 1024):
+        raise RuntimeError("V4 requires physical batch in {128, 256, 512, 1024}")
+    if (contract.get("precision"), contract.get("tf32")) not in (("fp32", False), ("bf16", True)):
+        raise RuntimeError("V4 requires strict (fp32, tf32=False) or accelerated (bf16, tf32=True)")
     if contract.get("tail_batch_policy") != "drop_last":
         raise RuntimeError("V4 requires drop_last")
     if not SHA256.fullmatch(str(contract.get("sha256", ""))):

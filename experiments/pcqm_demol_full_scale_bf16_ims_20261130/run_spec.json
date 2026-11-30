@@ -1,0 +1,68 @@
+{
+  "format": "molgap-ims-v4-run-v1",
+  "mode": "serial_chain",
+  "run_id": "pcqm-demol-full-bf16-b512-20261130-s42",
+  "model_id": "demol-cin-droppath-bf16-b512-s42",
+  "dataset_ids": [
+    "ogb-train-full-minus-tail-v1"
+  ],
+  "runtime_id": "ims-a100-torch271-v1",
+  "source": {
+    "commit": "filled-by-submit-helper",
+    "archive_sha256": "filled-by-submit-helper"
+  },
+  "contract": {
+    "path": "experiments/pcqm_demol_full_scale_bf16_ims_20261130/train_config.json",
+    "sha256": "filled-by-submit-helper",
+    "physical_batch_per_device": 512,
+    "precision": "bf16",
+    "tf32": true,
+    "tail_batch_policy": "drop_last"
+  },
+  "resources": {
+    "queue": "H",
+    "ncpus": 8,
+    "ompthreads": 4,
+    "ngpus": 1,
+    "train_walltime": "12:00:00"
+  },
+  "stages": {
+    "train": {
+      "entrypoint": "platforms/ims/demol_full_vram_train.py",
+      "args": [
+        "--config",
+        "{code_root}/experiments/pcqm_demol_full_scale_bf16_ims_20261130/train_config.json",
+        "--code-root",
+        "{code_root}",
+        "--output-root",
+        "{training_output}",
+        "--cell-cache",
+        "/lustre/home/users/sm2/chou/molgap-v4-submit/runs/pcqm-demol-full-scale-ims-20261129-s42/output/cell_cache",
+        "--source-commit",
+        "{source_commit}",
+        "--cpus",
+        "8",
+        "--ogb-zip",
+        "/lustre/home/users/sm2/chou/molgap-k1-gpttrans-full/inputs/ogb-1.3.6.zip",
+        "--wall-s",
+        "{train_wall_s}",
+        "--memory-limit-bytes",
+        "{mem_bytes}"
+      ],
+      "required_outputs": [
+        "training/serial_summary.json",
+        "training/demol-full-bf16-b512-s42/completion_manifest.json",
+        "training/demol-full-bf16-b512-s42/last_checkpoint.pt",
+        "training/demol-full-bf16-b512-s42/selected_model.pt",
+        "training/demol-full-bf16-b512-s42/selected_model_ema0.9996.pt",
+        "training/demol-full-bf16-b512-s42/run_provenance.json",
+        "training/demol-full-bf16-b512-s42/train_log.jsonl"
+      ]
+    }
+  },
+  "sealed_roles": {
+    "official_validation_read": false,
+    "test_dev_read": false,
+    "test_challenge_read": false
+  }
+}
