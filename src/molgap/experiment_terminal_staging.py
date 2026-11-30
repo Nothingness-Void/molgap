@@ -788,3 +788,94 @@ def stage_incomplete_run(profile, repo_root, run_id, attempt_id, *, retrieved_ro
     publish_immutable_bytes(output, descriptor.to_json().encode())
     return {"status": "DESCRIPTOR_BUILT", "descriptor": str(output), "spec": str(resolved["run_directory"] / "inputs/experiment_spec.json"),
             "terminal_staging": {key: staged[key] for key in ("status", "paths", "blockers")}, "executed": False}
+
+
+def bound_pointers(base: Path) -> dict[str, set[str]]:
+    """Pointer -> digests hash-bound by every finalization receipt under base (revisions included)."""
+    bound: dict[str, set[str]] = {}
+    for receipt in sorted(base.rglob("rml_finalized/finalization.json")):
+        for pointer, digest in (json.loads(receipt.read_text(encoding="utf-8")).get("input_artifact_hashes") or {}).items():
+            bound.setdefault(pointer, set()).add(digest)
+    return bound
+
+
+def rollback_staging(repo_root, experiment: str | None = None, *, execute: bool = False, include_tracked: bool = False) -> dict:
+    """List, check and (with execute) delete terminal_staging directories no finalization binds.
+
+    A directory with any hash-bound file is PROTECTED and never touched, nor is rml_finalized.
+    A closure that ended DERIVED_UPDATE_FAILED is finalized, so its staging is protected:
+    recover it with `research_memory terminal-rebuild`. Tracked drafts need include_tracked.
+    """
+    import shutil
+    import subprocess
+    root = Path(repo_root).resolve()
+    scope = root / "experiments" / experiment if experiment else root / "experiments"
+    bound_cache, report = {}, {"protected": [], "candidates": []}
+    for directory in sorted(scope.glob("**/terminal_staging/*/*")):
+        if directory.is_symlink() or not (directory / "terminal.json").is_file():
+            continue
+        owner = directory.parents[2]
+        base = root / "experiments" / owner.relative_to(root / "experiments").parts[0]
+        bound = bound_cache.setdefault(base, bound_pointers(base))
+        relative = directory.relative_to(root).as_posix()
+        if any(pointer.startswith(relative + "/") for pointer in bound):
+            report["protected"].append(relative)
+            continue
+        tracked = subprocess.run(["git", "-C", str(root), "ls-files", "--", relative], capture_output=True,
+                                 text=True).stdout.split()
+        package = json.loads((directory / "terminal.json").read_text(encoding="utf-8"))
+        dangling = sorted(p for p in package.get("artifact_hashes", {})
+                          if not p.startswith("external:") and not (root / p).exists())
+        report["candidates"].append({"path": relative, "tracked": bool(tracked), "dangling_pointers": dangling,
+            "owner_closed": (owner / "rml_finalized/finalization.json").is_file()})
+    removed = []
+    for item in report["candidates"]:
+        if execute and (include_tracked or not item["tracked"]):
+            shutil.rmtree(root / item["path"])
+            removed.append(item["path"])
+            for parent in (root / item["path"]).parents[:2]:  # empty <attempt> and terminal_staging only
+                try:
+                    parent.rmdir()
+                except OSError:
+                    break
+    return {"status": "ROLLED_BACK" if execute else "DRY_RUN", **report, "removed": removed,
+            "kept_tracked": [i["path"] for i in report["candidates"] if i["tracked"] and not (execute and include_tracked)]}
+
+
+def draft_erratum(repo_root, target: str, *, original: str, correction: str, reason: str, author: str,
+                  not_known: str = "Not stated.", date: str | None = None, recorded_sha256: str | None = None,
+                  output=None) -> dict:
+    """Write a molgap-erratum-v1 for a hash-bound narrative .md; validated by the RML loader (validate._load_errata)."""
+    import tempfile
+    from datetime import date as today
+    from .research_memory.validate import _load_errata
+    root = Path(repo_root).resolve()
+    path = repo_local_path(root, target)
+    parts = Path(target).parts
+    if not path.is_file() or parts[0] != "experiments" or len(parts) < 3:
+        raise ValueError("target must be an existing file inside experiments/<q>/")
+    digests = bound_pointers(root / "experiments" / parts[1]).get(target)
+    if not digests:
+        raise ValueError(f"{target} is not hash-bound by any finalization receipt of experiments/{parts[1]}")
+    recorded = recorded_sha256 or (next(iter(digests)) if len(digests) == 1 else None)
+    if recorded not in digests:
+        raise ValueError(f"choose --recorded-sha256 from the bound digests: {sorted(digests)}")
+    stamp = date or today.today().isoformat()
+    record = {"format": "molgap-erratum-v1", "target_locator": target, "artifact_class": "narrative",
+        "effect": "narrative_only", "recorded_sha256": recorded, "observed_sha256": file_digest(path),
+        "what_is_known": f"Original: {original} Correction: {correction}", "what_is_not_known": not_known,
+        "author": author, "date": stamp, "note": reason}
+    if not all(record[k] for k in ("what_is_known", "author", "note")) or not original or not correction:
+        raise ValueError("original, correction, reason and author must not be empty")
+    name = f"{path.stem}_{stamp.replace('-', '')}.json"
+    destination = Path(output) if output else root / "experiments" / parts[1] / "errata" / name
+    with tempfile.TemporaryDirectory() as scratch:  # same-experiment rule is checked at the intended locator
+        probe = Path(scratch) / "experiments" / parts[1] / "errata" / name
+        probe.parent.mkdir(parents=True)
+        probe.write_text(json.dumps(record), encoding="utf-8")
+        _load_errata(Path(scratch))
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with open(destination, "x", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
+    return {"status": "WRITTEN", "path": str(destination), "effective_for_validate": recorded != record["observed_sha256"],
+            "record": record}

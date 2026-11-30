@@ -47,6 +47,13 @@ def main(argv=None):
     from molgap.experiment_cli import main as experiment_main
 
     arguments = list(sys.argv[1:] if argv is None else argv)
+    readonly = "--readonly" in arguments
+    if readonly:
+        arguments.remove("--readonly")
+        if any(a in {"--execute", "--stage-terminal"} or a.startswith(("--outcome", "--arm-outcome")) for a in arguments):
+            print('{"status": "ERROR", "error": "--readonly cannot be combined with --execute, --stage-terminal or an outcome"}')
+            return 2
+        arguments.append("--strict")
     if any(a in {"-h", "--help"} for a in arguments):
         from contextlib import redirect_stdout
         import io
@@ -60,7 +67,8 @@ def main(argv=None):
                     raise
         help_output = json.loads(output.getvalue())
         help_output["help"] += (
-            "\nWrapper option:\n  --closure-input FILE  JSON with arms: {ARM: {outcome, decision_ref, facts_ref?}} "
+            "\nWrapper options:\n  --readonly  strict recheck of a closed run; files it creates under experiments/ are removed (no --execute).\n"
+            "  --closure-input FILE JSON with arms: {ARM: {outcome, decision_ref, facts_ref?}} "
             "and optional role_audit; replaces individual outcome, decision and role-audit options.\n")
         print(json.dumps(help_output))
         return 0
@@ -86,7 +94,29 @@ def main(argv=None):
     # An explicitly requested --stage-terminal still reaches the owning stager.
     if not reviewed_locations:
         defaults.append("--stage-terminal")
+    if readonly:
+        return _readonly_recheck(root, experiment_main, [*defaults, *arguments])
     return experiment_main([*defaults, *arguments])
+
+
+def _readonly_recheck(root, experiment_main, arguments):
+    """Strict recheck that leaves the checkout unchanged; explains the pre-registered non-strict path."""
+    from contextlib import redirect_stdout
+    import io
+    import json
+    from molgap.experiment_closeout import readonly_guard
+    output = io.StringIO()
+    with readonly_guard(root) as report, redirect_stdout(output):
+        code = experiment_main(arguments)
+    result = json.loads(output.getvalue().strip().splitlines()[-1])
+    result["readonly"] = report
+    if "SCIENTIFIC_CONTRACT_MISMATCH" in json.dumps(result.get("error", "")):
+        result["hint"] = ("Strict replay is blocked by a scientific-contract mismatch. If the protocol pre-registered a "
+            "non-strict closure path (e.g. 'decision 4.1(b)'), this block is expected and the run stays out of the strict "
+            "replay pool. Check the closed run read-only with `python -m molgap.research_memory validate` and "
+            "`check --frozen`; do not re-run strict closure.")
+    print(json.dumps(result, sort_keys=True))
+    return code
 
 
 if __name__ == "__main__":

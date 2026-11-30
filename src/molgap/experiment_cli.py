@@ -87,6 +87,25 @@ def _parser() -> argparse.ArgumentParser:
     closure.add_argument("--continuation-receipt",type=_local)
     closure.add_argument("--resume-prepared",type=_local,help="Resolve the bound successor receipt")
     closure.add_argument("--protected-role-use",action="append",default=[],metavar="ROLE=STATE")
+    rollback=commands.add_parser("staging-rollback",help="List unbound terminal_staging dirs; delete them with --execute")
+    rollback.add_argument("--repo-root",required=True,type=_local)
+    rollback.add_argument("--experiment")
+    rollback.add_argument("--include-tracked",action="store_true",help="Also delete drafts committed to Git")
+    rollback.add_argument("--execute",action="store_true")
+    erratum=commands.add_parser("draft-erratum",help="Write a validated molgap-erratum-v1 for a hash-bound .md file")
+    erratum.add_argument("--repo-root",required=True,type=_local)
+    erratum.add_argument("--target",required=True,help="experiments/<q>/<file>.md")
+    for flag in ("--original","--correction","--reason","--author"):
+        erratum.add_argument(flag,required=True)
+    for flag in ("--not-known","--date","--recorded-sha256"):
+        erratum.add_argument(flag)
+    erratum.add_argument("--output",type=_local,help="Default: experiments/<q>/errata/")
+    closeout=commands.add_parser("closeout",help="Import a closed experiment's evidence into the target branch; dry run by default")
+    closeout.add_argument("--repo-root",required=True,type=_local)
+    closeout.add_argument("--source-branch",required=True)
+    closeout.add_argument("--experiment",required=True,help="Directory name under experiments/")
+    closeout.add_argument("--target-branch",default="molgap-desktop")
+    closeout.add_argument("--execute",action="store_true")
     diagnose=commands.add_parser("diagnose")
     diagnose.add_argument("--control",type=_local)
     diagnose.add_argument("--candidate",type=_local)
@@ -282,6 +301,18 @@ def _dispatch(args) -> tuple[dict, int]:
     if args.command == "locate-run":
         from .experiment_input import locate_run
         return locate_run(args.profile,args.repo_root,args.run_id,args.attempt_id),0
+    if args.command == "staging-rollback":
+        from .experiment_terminal_staging import rollback_staging
+        return rollback_staging(args.repo_root, args.experiment, execute=args.execute, include_tracked=args.include_tracked), 0
+    if args.command == "draft-erratum":
+        from .experiment_terminal_staging import draft_erratum
+        return draft_erratum(args.repo_root, args.target, original=args.original, correction=args.correction,
+            reason=args.reason, author=args.author, not_known=args.not_known or "Not stated.", date=args.date,
+            recorded_sha256=args.recorded_sha256, output=args.output), 0
+    if args.command == "closeout":
+        from .experiment_closeout import closeout
+        result = closeout(args.repo_root, args.source_branch, args.experiment, target=args.target_branch, execute=args.execute)
+        return result, int(bool(result["blockers"]) or result["status"] == "FAILED")
     if args.command == "draft-role-audit":
         from .experiment_terminal_staging import draft_run_role_audits
         return draft_run_role_audits(args.profile, args.repo_root, args.run_id, args.attempt_id,
