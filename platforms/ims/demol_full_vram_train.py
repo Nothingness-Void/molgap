@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from contextlib import nullcontext
 import datetime
+import gc
 import hashlib
 import json
 import math
@@ -28,11 +29,25 @@ def _atomic_json(path: Path, payload: dict) -> None:
     os.replace(tmp, path)
 
 
+def _drop_file_cache(path: Path, *, written: bool = False) -> None:
+    gc.collect()
+    if hasattr(os, "posix_fadvise"):
+        try:
+            with path.open("r+b" if written else "rb") as handle:
+                if written:
+                    # DONTNEED may leave dirty pages in the cache.
+                    os.fsync(handle.fileno())
+                os.posix_fadvise(handle.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+        except OSError:
+            pass  # Cache eviction is advisory.
+
+
 def _atomic_torch_save(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     torch.save(payload, tmp)
     os.replace(tmp, path)
+    _drop_file_cache(path, written=True)
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -72,7 +87,7 @@ class VRAMCellStore:
 
         meta = []
         for path in raw_paths:
-            st = torch.load(path, map_location="cpu", weights_only=False, mmap=True)
+            st = torch.load(path, map_location="cpu", weights_only=False)
             src = st["values"]["source_idx"].reshape(-1)
             n_g = int(st["ptrs"]["node_ptr"].numel() - 1)
             if int(src.numel()) != n_g or n_g <= 0:
@@ -82,7 +97,8 @@ class VRAMCellStore:
                 raise RuntimeError(f"Refusing shard {path}: source_idx {hi} >= tail_holdout {TAIL_START}")
             counts = {g: int(st["ptrs"][g][-1].item()) for g in self.GROUPS}
             meta.append((lo, hi, n_g, path, str(st["sha256"]), counts))
-            del st
+            del src, st
+            _drop_file_cache(path)
 
         meta.sort(key=lambda item: item[0])
         cursor_src = 0
@@ -113,7 +129,7 @@ class VRAMCellStore:
         offs = {g: 0 for g in self.GROUPS}
         row = 0
         for _, _, ng, path, expected_sha, _ in meta:
-            st = torch.load(path, map_location="cpu", weights_only=False, mmap=True)
+            st = torch.load(path, map_location="cpu", weights_only=False)
             if tensor_digest_fn({**st["values"], **st["ptrs"]}) != expected_sha:
                 raise RuntimeError(f"Corrupt cell cache shard: {path}")
             v = st["values"]
@@ -141,7 +157,8 @@ class VRAMCellStore:
             offs["ra_ptr"] += nra
             offs["rb_ptr"] += nrb
             row += ng
-            del st
+            del loc, v, st
+            _drop_file_cache(path)
 
         self.ptrs_gpu = {g: self.ptrs_cpu[g].to(device, non_blocking=True) for g in self.GROUPS}
         if device.type == "cuda":
