@@ -1,0 +1,39 @@
+{
+  "verified_files": 77,
+  "sidecar_shards": 65,
+  "sidecar_valid": 3249995,
+  "sidecar_invalid": 5,
+  "sidecar_distance_outliers": 189,
+  "sidecar_bond_order_inconsistent": 239,
+  "source_commit": "2663c4b0a1855de05b33891caacdfbbe3d4e7a82",
+  "completion": {
+    "status": "COMPLETE",
+    "completed_passes": 60,
+    "identity": {
+      "sidecar_sha256": "188a0ebc8f61d775ac979eb17b60331fc4acea58c72a5e8f33254f127322fc1d",
+      "topology_sha256": "f5f510731172b55a14fd862a6b6d0f083de13c84348f47957e65b84904be5f62",
+      "seed": 42,
+      "rows": 3250000,
+      "batch_size": 1024,
+      "passes": 60,
+      "device": "cuda",
+      "precision": "tf32",
+      "initialization_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+      "ema_decay": 0.992027944069944,
+      "torch_version": "2.7.1+cu126",
+      "source_sha256": "50d4c133be80cc5cdd95a555399bd3b57992bb4957dd97d4b4dd4c37da3877d4"
+    },
+    "selected_sha256": "1cfc3f5fb4a91edfcff473168747741e134ca3bd31a692d181c69323bd3fd3d2"
+  },
+  "training_last": {
+    "epoch": 60,
+    "step": 190380,
+    "lr": 1e-06,
+    "train_mae_eV": 0.058740727652649746,
+    "elapsed_s": 30861.659780167975,
+    "pass_wall_seconds": 510.24148589512333,
+    "eta_seconds": 0.0
+  },
+  "pure_2d_train_rows_rehearsed": 1024,
+  "transfer_digest_sha256": "de8462beea8cad87054bc96bbef4d35e7dc155483cf1180516a11a68c4d05e46"
+}
