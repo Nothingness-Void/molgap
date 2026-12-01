@@ -18,7 +18,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-PAUSED_EXIT = 75
+PAUSED_EXIT = 2  # Matches v4_submit/launcher.py's train pause status.
 TAIL_START = 3_250_000
 
 
@@ -61,6 +61,18 @@ def _peak_rss_bytes() -> int | None:
         return rss * 1024 if sys.platform.startswith("linux") else rss
     except Exception:
         return None
+
+
+def _host_rss_bytes() -> dict[str, int] | None:
+    if sys.platform != "linux":
+        return None
+    fields = {"VmRSS", "VmHWM", "RssAnon", "RssFile", "RssShmem"}
+    status = Path("/proc/self/status").read_text(encoding="utf-8")
+    return {
+        key: int(value.split()[0]) * 1024
+        for key, _, value in (line.partition(":") for line in status.splitlines())
+        if key in fields
+    }
 
 
 class GPUCellBatch:
@@ -232,6 +244,7 @@ def _lr_for_step(step_zero: int, warmup_steps: int, total_steps: int, base_lr: f
     return min_lr + 0.5 * (base_lr - min_lr) * (1.0 + math.cos(math.pi * progress))
 
 
+@torch.no_grad()  # Keep the in-place EMA from retaining an autograd chain across steps.
 def _update_ema(ema_params: list[torch.Tensor], live_params: list[torch.Tensor], decay: float) -> None:
     torch._foreach_lerp_(ema_params, live_params, 1.0 - decay)
 
@@ -257,6 +270,8 @@ def main() -> None:
     p.add_argument("--memory-limit-bytes", type=int, required=True)
     p.add_argument("--ogb-zip", type=Path, default=None)
     p.add_argument("--reserve-s", type=float, default=900.0)
+    p.add_argument("--resume-from", type=Path, default=None, help="Predecessor checkpoint for a new output directory")
+    p.add_argument("--resume-from-sha256", type=str, default=None, help="Expected SHA-256 of the predecessor checkpoint")
     args = p.parse_args()
 
     start_mono = time.monotonic()
@@ -330,8 +345,19 @@ def main() -> None:
     completed_passes = 0
     global_step = 0
     elapsed_offset_s = 0.0
-    if ckpt_path.exists():
-        saved = torch.load(ckpt_path, map_location=device, weights_only=False)
+    resume_local = ckpt_path.exists()
+    resume_path = ckpt_path if resume_local else args.resume_from
+    if resume_path is not None:
+        with resume_path.open("rb") as checkpoint:
+            if not resume_local and args.resume_from_sha256 is not None:
+                digest = hashlib.sha256()
+                for block in iter(lambda: checkpoint.read(1024 * 1024), b""):
+                    digest.update(block)
+                if digest.hexdigest() != args.resume_from_sha256:
+                    raise RuntimeError(f"Checkpoint SHA-256 mismatch for {resume_path}: {digest.hexdigest()}")
+                checkpoint.seek(0)
+            saved = torch.load(checkpoint, map_location=device, weights_only=True)
+        _drop_file_cache(resume_path)
         if saved.get("config_sha256") != cfg_sha:
             raise RuntimeError("Checkpoint config_sha256 differs from current config")
         model.load_state_dict(saved["model"])
@@ -347,6 +373,7 @@ def main() -> None:
             torch.set_rng_state(saved["torch_rng"].cpu())
         if device.type == "cuda" and "cuda_rng" in saved and saved["cuda_rng"] is not None:
             torch.cuda.set_rng_state(saved["cuda_rng"].cpu(), device)
+        del saved
         print(f"[Resume] Restored pass {completed_passes}/{total_passes} (step {global_step:,})", flush=True)
 
     def write_summary(status: str) -> None:
@@ -437,10 +464,9 @@ def main() -> None:
             "elapsed_s": round(total_elapsed, 1),
             "train_mae_eV": train_mae,
             "mol_per_s": round(mol_s, 1),
+            "pass_s": round(pass_dt, 1),
+            "host_rss_before_checkpoint_bytes": _host_rss_bytes(),
         }
-        with log_path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(rec) + "\n")
-        print(f"[Pass {completed_passes:02d}/{total_passes}] step={global_step:,} lr={last_lr:.2e} train_mae={train_mae*1000:.2f} meV ({mol_s:,.0f} mol/s, {pass_dt:.1f}s)", flush=True)
 
         _atomic_torch_save(ckpt_path, {
             "config_sha256": cfg_sha,
@@ -455,6 +481,10 @@ def main() -> None:
             "torch_rng": torch.get_rng_state(),
             "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
         })
+        rec["host_rss_after_checkpoint_bytes"] = _host_rss_bytes()
+        with log_path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec) + "\n")
+        print(f"[Pass {completed_passes:02d}/{total_passes}] step={global_step:,} lr={last_lr:.2e} train_mae={train_mae*1000:.2f} meV ({mol_s:,.0f} mol/s, {pass_dt:.1f}s)", flush=True)
         write_summary("RUNNING")
 
     ema_primary_sd = _ema_state_dict(model, ema_params)

@@ -1,7 +1,7 @@
 {
   "format": "molgap-ims-v4-run-v1",
   "mode": "serial_chain",
-  "run_id": "pcqm-demol-full-bf16-b512-20261130-r2-s42",
+  "run_id": "pcqm-demol-full-bf16-b512-20261201-r3-s42",
   "model_id": "demol-cin-droppath-bf16-b512-s42",
   "dataset_ids": [
     "ogb-train-full-minus-tail-v1"
@@ -21,10 +21,10 @@
   },
   "resources": {
     "queue": "H",
-    "ncpus": 16,
+    "ncpus": 8,
     "ompthreads": 4,
     "ngpus": 1,
-    "train_walltime": "16:00:00"
+    "train_walltime": "14:00:00"
   },
   "stages": {
     "train": {
@@ -41,7 +41,11 @@
         "--source-commit",
         "{source_commit}",
         "--cpus",
-        "16",
+        "8",
+        "--resume-from",
+        "/lustre/home/users/sm2/chou/molgap-v4-submit/runs/pcqm-demol-full-bf16-b512-20261130-r2-s42/output/training/demol-full-bf16-b512-s42/last_checkpoint.pt",
+        "--resume-from-sha256",
+        "52128b0b60c8d24858c03241e59336ac235d9a0535fc6dade8350e9780fa50e0",
         "--ogb-zip",
         "/lustre/home/users/sm2/chou/molgap-k1-gpttrans-full/inputs/ogb-1.3.6.zip",
         "--wall-s",
