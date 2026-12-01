@@ -1,0 +1,42 @@
+{
+  "device": "NVIDIA GeForce RTX 5060",
+  "torch": "2.7.1+cu128",
+  "train_rows": 100000,
+  "development_rows": 50000,
+  "gpu_resident_input_mib": 96.81298828125,
+  "gpu_peak_mib": 319.828125,
+  "finite_gradients_both_passes": true,
+  "ppgn_matmul": {
+    "parameters": 17633,
+    "permutation_max_abs_diff": 1.4901161193847656e-8,
+    "padding_max_abs_diff": 0,
+    "pass_wall_seconds": [
+      17.2053687,
+      16.6678997
+    ],
+    "train_mae_eV": [
+      1.6017021875,
+      0.4702685546875
+    ]
+  },
+  "separable_rowcol": {
+    "parameters": 17633,
+    "permutation_max_abs_diff": 1.4901161193847656e-8,
+    "padding_max_abs_diff": 7.450580596923828e-9,
+    "pass_wall_seconds": [
+      15.3282846,
+      19.1604368
+    ],
+    "train_mae_eV": [
+      1.606251875,
+      0.467634375
+    ]
+  },
+  "t4_estimate": {
+    "basis": "Slower measured pass per arm times 60 times 2.4, approximating the peak FP32 ratio. Includes dev evaluation and excludes Kaggle startup and queue time.",
+    "hours_both_arms": 1.4546322200000001
+  },
+  "infra_budget_exit": 0,
+  "src_growth_lines": 0,
+  "navigation_tests_passed": 227
+}
