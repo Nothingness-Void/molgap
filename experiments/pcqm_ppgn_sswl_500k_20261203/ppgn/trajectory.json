@@ -13,7 +13,7 @@
       "pcqm-gptrans-t-100k-v4-reference"
     ],
     "alternative_explanations": [
-      "The late-third dev-MAE fall at 100K is LR annealing to zero, not unused data or capacity.",
+      "The late-third dev-MAE fall at 100K is LR annealing to zero, not optimization left unfinished at a nonzero LR.",
       "The 100K pair effect shrinks once the control sees five times the rows."
     ],
     "related_closed_family_ids": [
@@ -26,7 +26,7 @@
     "decision_changed_if_negative": "Stop the family at 100K-500K; no scale-up."
   },
   "state_at_start": {
-    "source_commit": "8bdf012a9",
+    "source_commit": "16059ea557f666faba7c7a15b5a07f54035465e8",
     "source_config_identity": "ppgn-fullcap-500k-60pass-s42",
     "contract_refs": [
       "experiments/pcqm_ppgn_sswl_500k_20261203/protocol.md"
@@ -45,7 +45,7 @@
     {
       "action_id": "A001",
       "type": "training",
-      "source_commit": "8bdf012a9",
+      "source_commit": "16059ea557f666faba7c7a15b5a07f54035465e8",
       "run_ids": [
         "pcqm-ppgn-500k-20261203-s42"
       ],
@@ -53,7 +53,8 @@
         "v1"
       ],
       "evidence_refs": [
-        "experiments/pcqm_ppgn_sswl_500k_20261203/protocol.md"
+        "experiments/pcqm_ppgn_sswl_500k_20261203/protocol.md",
+        "experiments/pcqm_ppgn_sswl_500k_20261203/README.md"
       ],
       "cost_event_ids": [
         "cost-ppgn-500k-20261203-s42-planned"

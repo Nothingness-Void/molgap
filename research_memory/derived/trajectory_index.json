@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "5aa643c6c350b608af698b1b10b8a419e2b64dde61a2322316e2ad79245f47e9",
+  "source_digest": "f0d8e5ce6d4db938d1ac454a4b916cacc39915195ae1ce3996a75f1f5acc4d75",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3370,6 +3370,20 @@
     },
     {
       "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/protocol.md",
+      "family_id": "independent-ppgn",
+      "outcome": "ACTIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_ppgn_sswl_500k_20261203/ppgn/trajectory.json",
+      "result_evidence_ids": [],
+      "track": "B",
+      "trajectory_id": "T-pcqm-ppgn-500k-20261203-s42"
+    },
+    {
+      "completeness_status": "complete",
       "decision_ref": "experiments/pcqm_single_model_total_budget/terminal_decision.md",
       "family_id": "pcqm-single-model-total-budget-500k",
       "outcome": "CLOSED",
@@ -3399,6 +3413,20 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-single-model-total-budget-500k-s42-b_16x256"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/protocol.md",
+      "family_id": "independent-sswl",
+      "outcome": "ACTIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_ppgn_sswl_500k_20261203/sswl/trajectory.json",
+      "result_evidence_ids": [],
+      "track": "B",
+      "trajectory_id": "T-pcqm-sswl-500k-20261203-s42"
     },
     {
       "completeness_status": "complete",
