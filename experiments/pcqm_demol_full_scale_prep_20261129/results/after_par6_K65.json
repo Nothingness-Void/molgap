@@ -1,0 +1,14 @@
+{
+ "module": "D:\\molgap-worktrees\\demol-full-scale-prep-20261129\\src\\molgap\\demol_cin.py",
+ "shards": 65,
+ "rows": 3250000,
+ "load_s": 0.2,
+ "attach_s": 404.0,
+ "attach_rows_per_s": 8044,
+ "rss_after_load_GB": 0.65,
+ "rss_end_GB": 6.762,
+ "peak_wset_GB": 7.931,
+ "peak_tree_GB": 9.165,
+ "peak_private_GB": 19.396,
+ "hash": "1d3978399fcb68025e10f1a6cd21f1d7883d7a7806fe98f610c99f060cd3c960"
+}

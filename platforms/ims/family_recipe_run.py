@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 
 PAUSED = 2
+REJECTED = 3
 TAIL_START = 3_250_000  # tail_holdout_v1 begins here; AGENTS.md reserves it
 START = time.monotonic()
 
@@ -42,7 +43,52 @@ def _dataset_mount(input_root: Path, selection, out: Path) -> Path:
     return out / "dataset_mount"
 
 
+def standalone_initial_state():
+    import torch
+    return {"unused_standalone_model_builds_from_seed": torch.zeros(1)}
+
+
+def bind_train_only_recipe(record, manifest: Path, output: Path, *, passes: int) -> None:
+    """Bind a standalone recipe to verified train-only bytes and decoded target statistics."""
+    import torch
+    from molgap.common.io import publish_immutable_bytes
+    from molgap.experiment_family_workflow import tensor_digest
+    from molgap.family_training_data import DatasetSelection, load_training_data
+    from molgap.family_training_policy import mode_policy
+    from molgap.family_training_runner import INTERFACES, _recipe_configuration, build_screen_recipe
+    from molgap.v4_runtime import state_dict_sha256
+
+    dataset = record["dataset"]
+    selection = DatasetSelection(manifest.name, dataset["manifest_sha256"], False)
+    if sha256(manifest) != selection.manifest_sha256:
+        raise ValueError("Local manifest differs from the recipe pin")
+    train = json.loads(manifest.read_text(encoding="utf-8"))["roles"]["train"]
+    if dataset["development"] or train["source_idx_stop"] > TAIL_START:
+        raise ValueError("Only unprotected training rows may bind this recipe")
+    if passes < 1 or not mode_policy(record["family"], record["mode"]).standalone_model:
+        raise ValueError("Binding requires a standalone recipe and a positive pass count")
+    data = load_training_data(manifest.parent, selection)
+    steps = passes * (data.train_rows // record["batch_size"])
+    configuration = _recipe_configuration({**record, "train_rows": data.train_rows, "development_rows": 0,
+        "optimizer_steps": steps, "initialization_sha256": state_dict_sha256(standalone_initial_state()),
+        "target_mean_eV": data.target_mean_eV, "target_std_eV": data.target_std_eV})
+    role = tensor_digest(torch.arange(train["source_idx_start"], train["source_idx_stop"]), role="source_idx")
+    bound = build_screen_recipe(configuration.mode, configuration=configuration, family=INTERFACES[configuration.family],
+        train_role_identity=role, logging=record["logging"], resume_keep_count=record.get("resume_keep_count"))
+    publish_immutable_bytes(output.absolute(), (json.dumps(bound, indent=2) + "\n").encode("utf-8"))
+
+
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["bind-train-only"]:
+        bind = argparse.ArgumentParser(prog="family_recipe_run.py bind-train-only")
+        for field in ("template", "local-manifest", "output"):
+            bind.add_argument(f"--{field}", type=Path, required=True)
+        bind.add_argument("--passes", type=int, required=True)
+        args = bind.parse_args(argv[1:])
+        record = json.loads(args.template.read_text(encoding="utf-8"))
+        bind_train_only_recipe(record, args.local_manifest, args.output, passes=args.passes)
+        return 0
     ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--recipe", type=Path, required=True)
     ap.add_argument("--initial-state", type=Path, help="frozen state file; standalone models need none, they build from the recipe seed")
@@ -59,6 +105,7 @@ def main(argv=None) -> int:
     ap.add_argument("--wall-s", type=float, default=0.0, help="pause after this many seconds from process start (0 = no limit)")
     ap.add_argument("--max-steps", type=int, default=0, help="pause at this absolute optimizer step (local dry runs)")
     ap.add_argument("--training-workers", type=int, default=1, help="loader worker processes; 0 on Windows dry runs")
+    ap.add_argument("--host-memory-limit-bytes", type=int, help="maximum process peak RSS after CPU data preparation")
     ap.add_argument("--ogb-zip", type=Path, help="pure-python ogb archive, used only when ogb is not importable")
     args = ap.parse_args(argv)
     out = args.output.absolute()
@@ -92,6 +139,18 @@ def main(argv=None) -> int:
     data = load_training_data(_dataset_mount(args.input_root.absolute(), recipe.dataset, out), recipe.dataset)
     if recipe.input_sidecar is not None or policy.attach_inputs is not None:
         data = policy.attach_inputs(args.input_root, recipe.input_sidecar, data)
+    if args.host_memory_limit_bytes is not None:
+        if sys.platform == "win32":
+            import psutil
+            peak_rss = psutil.Process().memory_info().peak_wset
+        else:
+            import resource
+            peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024  # Linux KiB
+        if peak_rss > args.host_memory_limit_bytes:
+            atomic_json(out / "early_exit.json", {"status": "REJECTED", "reason": "pre-train host peak RSS",
+                "peak_rss_bytes": peak_rss, "limit_bytes": args.host_memory_limit_bytes})
+            print(f"REJECTED before training: host peak RSS {peak_rss} > {args.host_memory_limit_bytes} bytes", flush=True)
+            return REJECTED
     first, rows = data.train_source_start, data.train_rows
     if first + rows > TAIL_START or rows != recipe.train_rows:
         raise ValueError("Training rows reach tail_holdout_v1 or differ from the recipe")
@@ -109,7 +168,7 @@ def main(argv=None) -> int:
             raise ValueError("Only a standalone model may omit --initial-state")
         # The kernel still verifies a frozen state hash; this tiny fixed state carries it and is kept for scoring.
         initial = out / "initial_state_placeholder.pt"
-        atomic_torch_save(initial, {"unused_standalone_model_builds_from_seed": torch.zeros(1)})
+        atomic_torch_save(initial, standalone_initial_state())
     tuning = ExecutionTuning(independent_models=1, training_workers=args.training_workers, total_cpu_budget=args.cpus)
     torch.set_num_threads(tuning.cpu_threads)
     runtime = build_runtime_manifest(configure_fp32_determinism(recipe.seed))
@@ -123,7 +182,8 @@ def main(argv=None) -> int:
             "manifest_sha256": recipe.dataset.manifest_sha256, "train_rows": rows, "train_row_range": [first, first + rows],
             "tail_holdout_v1_read": False, "official_valid_read": False, "test_read": False,
             "initial_state_sha256": sha256(initial), "gpu": gpu, "torch": torch.__version__,
-            "runtime_fingerprint": runtime["runtime_fingerprint"], "batch_size": recipe.batch_size, "precision": "fp32",
+            "runtime_fingerprint": runtime["runtime_fingerprint"], "determinism": runtime["determinism"],
+            "batch_size": recipe.batch_size, "precision": "fp32",
             "preflight_receipt": "waived" if args.no_preflight_receipt else "accepted"})
 
     def on_selected(progress, weights, state, evaluation):

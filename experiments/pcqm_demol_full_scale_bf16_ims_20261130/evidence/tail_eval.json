@@ -1,0 +1,101 @@
+{
+  "format": "molgap-tail-holdout-eval-v1",
+  "role": "tail_holdout_v1",
+  "rows": [
+    3250000,
+    3378606
+  ],
+  "rows_scored": 128606,
+  "tail_source_idx_sha256": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+  "target_float32_sha256": "7fdf48c5c41cf9eff02d7ca22c01bb1c2e5e6d24602f2e4fdd004b4870c1eec6",
+  "checkpoint_sha256": "29773910c0156437e175f3a235726dc11304db7a476b964ecab57db1cf2cd72a",
+  "model_state_sha256": "98d19128d054ddeb94029566ede5114e3403e3763620ae0a82d2161e85c2689c",
+  "target_mean_eV": 5.69484785548952,
+  "target_std_eV": 1.1609073178422544,
+  "ema_decay": 0.996006,
+  "evaluation": {
+    "model": "DeMolCIN",
+    "drop_path": 0.1,
+    "eval_mode": true,
+    "precision": "fp32",
+    "tf32": false,
+    "batch_size": 512,
+    "geometry": "pure_2d"
+  },
+  "protected_roles_read": {
+    "official_validation": false,
+    "test_dev": false,
+    "test_challenge": false
+  },
+  "environment": {
+    "torch": "2.7.1+cu128",
+    "torch_geometric": "2.6.1",
+    "rdkit": "2025.03.5",
+    "numpy": "1.26.4",
+    "python": "3.10.6",
+    "platform": "Windows-10-10.0.26320-SP0",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5060"
+  },
+  "topology_shards": [
+    {
+      "bytes": 150642065,
+      "file": "store/topology/train/train_shard_0065.pt",
+      "role": "train",
+      "rows": 50000,
+      "sha256": "d9a2f375d724c146d16eeea25b3f38ea3918276ccda24e3506af33347bbb1a76",
+      "source_idx_max": 3299999,
+      "source_idx_min": 3250000
+    },
+    {
+      "bytes": 154350289,
+      "file": "store/topology/train/train_shard_0066.pt",
+      "role": "train",
+      "rows": 50000,
+      "sha256": "05b09bb37ad4ea923aa8292e9dcbffba80c78e0eb7254169ec4f163b74f599db",
+      "source_idx_max": 3349999,
+      "source_idx_min": 3300000
+    },
+    {
+      "bytes": 90923217,
+      "file": "store/topology/train/train_shard_0067.pt",
+      "role": "train",
+      "rows": 28606,
+      "sha256": "0d5ad6ccc501f0a3d25bf7b0b6a9e7c97e9dcf0bc1d720919df7c80d576aaa04",
+      "source_idx_max": 3378605,
+      "source_idx_min": 3350000
+    }
+  ],
+  "script_sha256": "72c8dcfc2394f7497c8492990f1c37eb160b133dc543f3b795f7875298cf6367",
+  "reference_predictions": {
+    "s42": {
+      "path": "D:/molgap-artifacts/tail_eval_full_minus_tail_20261115/preds/gptrans_minus_tail_s42_tail_holdout_v1.pt",
+      "sha256": "fb172dbdaa7cc62ceca8c7d0dd73ad15431a7b2ae6d67850050f4c986c5391b5",
+      "score_receipt_sha256": "924bc29eb6bf9723415a55222372868cd8ad38290c3fbeb4d32eacc28333d671"
+    },
+    "s43": {
+      "path": "D:/molgap-artifacts/tail_eval_full_minus_tail_20261115/preds/gptrans_minus_tail_s43_tail_holdout_v1.pt",
+      "sha256": "38add7b00b8e806834b516edb81427c1f321aa748459ab49478a0b38a0d96671",
+      "score_receipt_sha256": "e9553a15938e888543c41e731cfc802b79734bb0b5baaed22d52c94143f00f10"
+    },
+    "s44": {
+      "path": "D:/molgap-artifacts/tail_eval_full_levers_20261116/preds/gptrans_minus_tail_s44_tail_holdout_v1.pt",
+      "sha256": "697a415a2b6cb1b8194e1d028656bdd29973117afd10c55a80c9edc5d8a941bf",
+      "score_receipt_sha256": "4edea44a3f40948bcc9c7d6fde085103087c037f80167dbb9909278e42d4f23a"
+    },
+    "s45": {
+      "path": "D:/molgap-artifacts/tail_eval_full_levers_20261116/preds/gptrans_minus_tail_s45_tail_holdout_v1.pt",
+      "sha256": "42e99f42d99520963293b292f1656ff602213cbdaaa253431a9e5bd3f6ae6cf7",
+      "score_receipt_sha256": "21af1123731dd910d25ea333c2a0440d3a203e99498b91e4cf1497357fe22d04"
+    },
+    "p1": {
+      "path": "D:/molgap-artifacts/pcqm_gptrans_p1_full_20261201/predictions/gptrans_p1_full_s42_tail_holdout_v1.pt",
+      "sha256": "ac9e11016ab92e2c5c244249ac7fecf331b066976a370c1b9fc3451aa1bab88a",
+      "score_receipt_sha256": "d598497876d869bd711ca8c568164ef53700d129d2f6045af99d10311815a985"
+    }
+  },
+  "score_wall_s": 93.881,
+  "prediction_path": "D:/molgap-artifacts/tail_holdout_predictions/demol_full_bf16_b512_r3_s42_tail.npy",
+  "prediction_sha256": "9d1a9a19b586a2ebd835ca1597307ffdbc6b8bbee338d1514b93477fee446816",
+  "mae_meV": 85.94355428805406
+}

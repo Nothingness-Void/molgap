@@ -1,0 +1,32 @@
+{
+ "7d358a67": {
+  "train_rows": 3378606,
+  "shards": {
+   "topology": 68,
+   "geometry": 68
+  }
+ },
+ "100716d0": {
+  "train_rows": 3250000,
+  "shards": {
+   "topology": 65,
+   "geometry": 65
+  }
+ },
+ "3068631c": {
+  "train_rows": 3378606,
+  "shards": {
+   "topology": 68,
+   "geometry": 68
+  }
+ },
+ "topology_0000_0064_identical_in_all_three": true,
+ "topology_65_record_digest": "49159159e2b1c3581ae6ae8f9149586a21b81e9c08488353ff055db0030d7975",
+ "geometry_0000_0064_identical_in_all_three": true,
+ "geometry_65_record_digest": "0ecb82ad6017c41b032ec419595ef37d6823af2e3efb365bdeae5e79f004bc22",
+ "tail_shards_in_full_not_in_minus_tail": [
+  "store/topology/train/train_shard_0065.pt",
+  "store/topology/train/train_shard_0066.pt",
+  "store/topology/train/train_shard_0067.pt"
+ ]
+}

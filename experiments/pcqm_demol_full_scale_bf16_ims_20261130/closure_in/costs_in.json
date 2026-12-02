@@ -1,0 +1,10 @@
+{
+  "events": [
+    {"attempt_id": "pcqm-demol-full-scale-ims-20261129-s42-v1", "platform": "ims", "hardware": "NVIDIA A100 BF16 B512", "category": "training",
+     "measurement": {
+       "cpu_hours": {"status": "measurement_missing", "value": null},
+       "device_hours": {"status": "measured", "value": 12.4968},
+       "queue_hours": {"status": "measurement_missing", "value": null},
+       "wall_hours": {"status": "measured", "value": 12.4968}}}
+  ]
+}

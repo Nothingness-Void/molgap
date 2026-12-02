@@ -1,7 +1,7 @@
 # MolGap Research Memory Summary
 
 ## Evidence
-- Validated V5 evidence: 369
+- Validated V5 evidence: 370
 - Evidence without trajectory: 0
 
 ## Trajectories
@@ -11,7 +11,7 @@
 - NEGATIVE_UNDER_CONTRACT: 105
 - NO_TRAIN: 98
 - POSITIVE_BELOW_GATE: 14
-- POSITIVE_UNDER_CONTRACT: 13
+- POSITIVE_UNDER_CONTRACT: 14
 - STOP_FOR_COST: 10
 
 ## Transfer
@@ -20,8 +20,8 @@
 - Missing references: 0
 
 ## Roles
-- Explicit role events: 1377
-- Coarse historical role records: 1622
+- Explicit role events: 1380
+- Coarse historical role records: 1626
 - Repeatedly selected role identities: 53
 
 ## Cost
@@ -137,10 +137,14 @@
 - NVIDIA A100 AMP FP16 device_hours: measured=unknown (0 measured records), estimated=15.000000 (2 estimated records), measurement_missing=0, not_applicable=0
 - NVIDIA A100 AMP FP16 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
 - NVIDIA A100 AMP FP16 wall_hours: measured=unknown (0 measured records), estimated=15.000000 (2 estimated records), measurement_missing=0, not_applicable=0
-- NVIDIA A100 FP32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=20, not_applicable=0
-- NVIDIA A100 FP32 device_hours: measured=119.162750 (9 measured records), estimated=52.800000 (10 estimated records), measurement_missing=1, not_applicable=0
-- NVIDIA A100 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=20, not_applicable=0
-- NVIDIA A100 FP32 wall_hours: measured=119.162750 (9 measured records), estimated=52.800000 (10 estimated records), measurement_missing=1, not_applicable=0
+- NVIDIA A100 BF16 B512 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
+- NVIDIA A100 BF16 B512 device_hours: measured=12.496800 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
+- NVIDIA A100 BF16 B512 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
+- NVIDIA A100 BF16 B512 wall_hours: measured=12.496800 (1 measured record), estimated=unknown (0 estimated records), measurement_missing=0, not_applicable=0
+- NVIDIA A100 FP32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=21, not_applicable=0
+- NVIDIA A100 FP32 device_hours: measured=119.162750 (9 measured records), estimated=140.800000 (11 estimated records), measurement_missing=1, not_applicable=0
+- NVIDIA A100 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=21, not_applicable=0
+- NVIDIA A100 FP32 wall_hours: measured=119.162750 (9 measured records), estimated=140.800000 (11 estimated records), measurement_missing=1, not_applicable=0
 - NVIDIA A100 TF32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
 - NVIDIA A100 TF32 device_hours: measured=45.112900 (1 measured record), estimated=46.000000 (1 estimated record), measurement_missing=0, not_applicable=0
 - NVIDIA A100 TF32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
@@ -161,10 +165,10 @@
 - NVIDIA GeForce RTX 5060 device_hours: measured=0.657823 (8 measured records), estimated=1.161111 (3 estimated records), measurement_missing=9, not_applicable=0
 - NVIDIA GeForce RTX 5060 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=9, not_applicable=11
 - NVIDIA GeForce RTX 5060 wall_hours: measured=2.951206 (12 measured records), estimated=1.161111 (3 estimated records), measurement_missing=5, not_applicable=0
-- NVIDIA GeForce RTX 5060 FP32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
-- NVIDIA GeForce RTX 5060 FP32 device_hours: measured=unknown (0 measured records), estimated=1.700000 (2 estimated records), measurement_missing=0, not_applicable=0
-- NVIDIA GeForce RTX 5060 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
-- NVIDIA GeForce RTX 5060 FP32 wall_hours: measured=unknown (0 measured records), estimated=1.700000 (2 estimated records), measurement_missing=0, not_applicable=0
+- NVIDIA GeForce RTX 5060 FP32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=3, not_applicable=0
+- NVIDIA GeForce RTX 5060 FP32 device_hours: measured=unknown (0 measured records), estimated=1.700000 (2 estimated records), measurement_missing=1, not_applicable=0
+- NVIDIA GeForce RTX 5060 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=1
+- NVIDIA GeForce RTX 5060 FP32 wall_hours: measured=unknown (0 measured records), estimated=1.700000 (2 estimated records), measurement_missing=1, not_applicable=0
 - NVIDIA GeForce RTX 5060; local desktop execution cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - NVIDIA GeForce RTX 5060; local desktop execution device_hours: measured=unknown (0 measured records), estimated=0.500000 (1 estimated record), measurement_missing=0, not_applicable=0
 - NVIDIA GeForce RTX 5060; local desktop execution queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
@@ -417,8 +421,8 @@
 - unknown-before-authorized-device-query device_hours: measured=unknown (0 measured records), estimated=0.250000 (1 estimated record), measurement_missing=0, not_applicable=0
 - unknown-before-authorized-device-query queue_hours: not applicable (1 records); measurement_missing=0
 - unknown-before-authorized-device-query wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
-- Measurement-missing cost events: 853
-- Cost-event coverage: 369/380 trajectories; incomplete native measurement=329
+- Measurement-missing cost events: 856
+- Cost-event coverage: 370/381 trajectories; incomplete native measurement=330
 
 ## Screening Backtest
 - Status: available
@@ -426,9 +430,9 @@
 - Excluded traces: 63
 
 ## Memory Gaps
-- [INFO] trace_unavailable_for_backtest: 197
+- [INFO] trace_unavailable_for_backtest: 198
 - [WARN] historical_partial_record: 24
-- [WARN] incomplete_native_cost_measurement: 329
+- [WARN] incomplete_native_cost_measurement: 330
 - [WARN] missing_cost_event: 11
 - [WARN] missing_explicit_role_identity: 78
 - [WARN] trajectory_without_v5_evidence: 11

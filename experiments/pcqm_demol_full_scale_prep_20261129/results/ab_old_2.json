@@ -1,0 +1,14 @@
+{
+ "module": "C:\\Users\\17449\\AppData\\Local\\Temp\\claude\\D-----molgap\\ae838cec-819e-4e2a-ab6c-3541b4647a44\\scratchpad\\oldsrc\\molgap\\demol_cin.py",
+ "shards": 2,
+ "rows": 100000,
+ "load_s": 0.0,
+ "attach_s": 59.4,
+ "attach_rows_per_s": 1682,
+ "rss_after_load_GB": 0.648,
+ "rss_end_GB": 1.19,
+ "peak_wset_GB": 1.524,
+ "peak_tree_GB": 1.333,
+ "peak_private_GB": 2.971,
+ "hash": "e62188183fa7f4c259f358852ee3b59be94533d6852df19900fd5e999ebb97d2"
+}

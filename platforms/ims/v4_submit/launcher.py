@@ -88,14 +88,18 @@ def walltime_seconds(value: str) -> int:
     return hours * 3600 + minutes * 60 + seconds
 
 
-def maintenance_guard(train_seconds: int, now: datetime | None = None) -> None:
-    now = now or datetime.now(ZoneInfo("Asia/Tokyo"))
+def maintenance_window(now: datetime) -> tuple[datetime, datetime]:
     first = now.replace(day=1, hour=9, minute=0, second=0, microsecond=0)
     first_monday = first + timedelta(days=(7 - first.weekday()) % 7)
-    if first_monday < now:
+    if first_monday <= now:
         next_month = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
         first_monday = next_month + timedelta(days=(7 - next_month.weekday()) % 7)
-    protected_start = first_monday - timedelta(days=1)
+    return first_monday - timedelta(days=1), first_monday
+
+
+def maintenance_guard(train_seconds: int, now: datetime | None = None) -> None:
+    now = now or datetime.now(ZoneInfo("Asia/Tokyo"))
+    protected_start, first_monday = maintenance_window(now)
     projected = now + timedelta(seconds=int(train_seconds * 1.25))
     if now >= protected_start or projected >= first_monday:
         raise RuntimeError(
@@ -148,6 +152,24 @@ def stage_names(spec: dict) -> tuple[str, ...]:
     return ("train",) if is_chain(spec) else ("preflight", "train")
 
 
+def cell_environment(spec: dict, output_root: Path) -> dict[str, str]:
+    env = spec.get("environment", {})
+    if not isinstance(env, dict) or set(env) - {"MOLGAP_CELL_CACHE", "MOLGAP_CELL_WORKERS"}:
+        raise RuntimeError("Only the DeMol cell cache and worker environment keys are supported")
+    resolved = {}
+    if "MOLGAP_CELL_CACHE" in env:
+        cache = env["MOLGAP_CELL_CACHE"]
+        if not isinstance(cache, str) or not cache.startswith("{output_root}/"):
+            raise RuntimeError("MOLGAP_CELL_CACHE must be below {output_root}")
+        resolved["MOLGAP_CELL_CACHE"] = str(require_below(output_root / cache.removeprefix("{output_root}/"), output_root))
+    if "MOLGAP_CELL_WORKERS" in env:
+        workers = env["MOLGAP_CELL_WORKERS"]
+        if type(workers) is not int or not 1 <= workers <= spec["resources"]["ncpus"]:
+            raise RuntimeError("MOLGAP_CELL_WORKERS must be within the allocated CPU count")
+        resolved["MOLGAP_CELL_WORKERS"] = str(workers)
+    return resolved
+
+
 def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
     if spec.get("format") != "molgap-ims-v4-run-v1":
         raise RuntimeError("Unsupported run spec")
@@ -167,10 +189,10 @@ def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
     if not SHA256.fullmatch(str(source.get("archive_sha256", ""))):
         raise RuntimeError("Source archive SHA256 is invalid")
     contract = spec.get("contract", {})
-    if contract.get("physical_batch_per_device") != 128:
-        raise RuntimeError("V4 requires physical batch 128")
-    if contract.get("precision") != "fp32" or contract.get("tf32") is not False:
-        raise RuntimeError("V4 requires strict FP32 with TF32 disabled")
+    if contract.get("physical_batch_per_device") not in (128, 256, 512, 1024):
+        raise RuntimeError("V4 requires physical batch in {128, 256, 512, 1024}")
+    if (contract.get("precision"), contract.get("tf32")) not in (("fp32", False), ("bf16", True)):
+        raise RuntimeError("V4 requires strict (fp32, tf32=False) or accelerated (bf16, tf32=True)")
     if contract.get("tail_batch_policy") != "drop_last":
         raise RuntimeError("V4 requires drop_last")
     if not SHA256.fullmatch(str(contract.get("sha256", ""))):
@@ -211,6 +233,7 @@ def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
         raise RuntimeError("Preflight walltime exceeds one hour")
     if walltime_seconds(resources["train_walltime"]) > 24 * 3600:
         raise RuntimeError("Training walltime exceeds 24 hours")
+    cell_environment(spec, INFRA_ROOT / "output")
     if set(spec.get("stages", {})) != set(stage_names(spec)):
         raise RuntimeError("Run stages do not match the run mode")
     for stage_name in stage_names(spec):
@@ -507,18 +530,30 @@ def worker(run_root: Path, stage_name: str) -> None:
         "source_commit": spec["source"]["commit"],
     }
     if is_chain(spec):
-        context["train_wall_s"] = str(walltime_seconds(spec["resources"]["train_walltime"]) - WALL_MARGIN_S)
+        wall = walltime_seconds(spec["resources"]["train_walltime"])
+        now = datetime.now(ZoneInfo("Asia/Tokyo"))
+        protected_start, _ = maintenance_window(now)
+        if now + timedelta(seconds=wall) > protected_start:
+            atomic_json(run_root / "output" / stage_name / "stage_status.json",
+                        {"status": "paused", "stage": stage_name, "reason": "queued start overlaps IMS maintenance"})
+            sys.exit(PAUSED_EXIT)
+        context["train_wall_s"] = str(wall - WALL_MARGIN_S)
         context["mem_bytes"] = str(spec["resources"]["ncpus"] * MEM_PER_CORE_BYTES)
     runtime = runtimes["runtimes"][spec["runtime_id"]]
     pythonpath = [item.format(**context) for item in runtime["pythonpath"]]
+    scratch = require_below(run_root / "output" / "tmp", run_root)
+    scratch.mkdir(exist_ok=True)
     environment = os.environ.copy()
     environment.update(
+        TMPDIR=str(scratch),
         PYTHONNOUSERSITE="1",
         PYTHONPATH=os.pathsep.join(pythonpath),
         OMP_NUM_THREADS=str(spec["resources"]["ompthreads"]),
         MKL_NUM_THREADS=str(spec["resources"]["ompthreads"]),
         OPENBLAS_NUM_THREADS="1",
     )
+    if stage_name == "train":
+        environment.update(cell_environment(spec, require_below(run_root / "output", run_root)))
     if stage_name not in spec["stages"]:
         raise RuntimeError(f"Run has no {stage_name} stage")
     stage = spec["stages"][stage_name]
@@ -531,6 +566,9 @@ def worker(run_root: Path, stage_name: str) -> None:
         if code == PAUSED_EXIT and stage_name == "train":
             atomic_json(status_path, {"status": "paused", "stage": stage_name})
             sys.exit(PAUSED_EXIT)
+        if code == 3 and is_chain(spec):
+            atomic_json(status_path, {"status": "error", "stage": stage_name, "exit_code": code})
+            sys.exit(code)
         if code:
             raise subprocess.CalledProcessError(code, command)
         outputs = {}

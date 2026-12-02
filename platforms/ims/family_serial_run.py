@@ -20,7 +20,7 @@ A gate that cannot read its input (item not COMPLETE, no selected_eval.json, no 
 IMS access stops at the authorized directory (platforms/REMOTE_HANDOFF.md).
 
 Exit 0: every item is COMPLETE or gate-skipped. 2: something can resume (PAUSED, NOT_STARTED, SKIPPED_FOR_TIME).
-1: an item FAILED and nothing can resume. 3: the start-of-job check rejected the spec or an input (no child ran).
+1: an item FAILED and nothing can resume. 3: the spec, input or pre-training memory check was rejected.
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{1,47}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 # Flags this driver sets for every child; an item must not override them.
 DRIVER_FLAGS = {"--device", "--recipe", "--input-root", "--output", "--phase", "--no-preflight-receipt", "--source-commit", "--cpus",
-                "--training-workers", "--wall-s", "--initial-state", "--accelerator", "--ogb-zip", "--preflight"}
+                "--training-workers", "--wall-s", "--initial-state", "--accelerator", "--ogb-zip", "--preflight", "--host-memory-limit-bytes"}
 
 
 def now() -> str:
@@ -284,6 +284,7 @@ def main(argv=None) -> int:
     ap.add_argument("--training-workers", type=int, default=1, help="0 on Windows rehearsals")
     ap.add_argument("--wall-s", type=float, required=True, help="seconds this job may run (the launcher passes walltime - 120); the clock starts at driver start")
     ap.add_argument("--memory-limit-bytes", type=int, required=True, help="memory share of the job in bytes, ncpus x 1.875e9 (the launcher passes it)")
+    ap.add_argument("--guard-host-memory", action="store_true", help="reject before training when peak process RSS exceeds 85% of the memory share")
     ap.add_argument("--reserve-s", type=float, default=1800.0, help="kept free at the end for the last checkpoint")
     ap.add_argument("--max-attempts", type=int, default=2, help="a FAILED item is retried on rerun until it has this many attempts")
     ap.add_argument("--continue-after-pause", action="store_true", help="local rehearsal only: a paused item does not stop the driver")
@@ -369,6 +370,8 @@ def main(argv=None) -> int:
             command += ["--accelerator", a.accelerator]
         if a.ogb_zip:
             command += ["--ogb-zip", str(a.ogb_zip)]
+        if a.guard_host_memory:
+            command += ["--host-memory-limit-bytes", str(a.memory_limit_bytes * 85 // 100)]
         command += item.get("extra_args", [])
         task.update(status="RUNNING", reason="child started")
         write()
@@ -379,11 +382,16 @@ def main(argv=None) -> int:
         task["peak_rss_bytes"] = max(filter(None, [x.get("peak_rss_bytes") for x in task["attempts"]]), default=None)
         if is_complete(out_dir):
             task.update(status="COMPLETE", reason="completion_manifest.json written", dev_mae_eV=dev_mae(out_dir))
+        elif code == REJECTED:
+            task.update(status="REJECTED", reason="pre-training host memory limit")
+            summary["last_driver_end_utc"] = now()
+            write()
+            return reject(root, [f"{name}: pre-training host memory limit, see {name}/early_exit.json"])
         elif code == PAUSED and (out_dir / "pause_receipt.json").is_file():
             task.update(status="PAUSED", reason="wall limit, SIGTERM or step limit; rerun the same command to resume")
         else:
             task["attempts"][-1]["failed"] = True
-            task.update(status="FAILED", reason=f"child exit code {code}" + (" (rejected by its own start checks)" if code == 1 else ""))
+            task.update(status="FAILED", reason=f"child exit code {code}")
         print(f"[driver] {name} {task['status']}: {task['reason']}", flush=True)
         write()
         if task["status"] == "PAUSED" and not a.continue_after_pause:

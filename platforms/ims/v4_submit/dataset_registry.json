@@ -22,6 +22,10 @@
     "ogb-train-full": {
       "manifest": "subsets/ogb-train-full/manifest.json",
       "manifest_sha256": "3068631c27d32b7fdfc8b19366ec4eb7e47c8aadf4fcbbe3c686c685cc5f408c"
+    },
+    "ogb-train-full-minus-tail-v1": {
+      "manifest": "subsets/ogb-train-full-minus-tail-v1/manifest.json",
+      "manifest_sha256": "100716d0355e672d42fe50f693c096f5651b75c72fd5ab93667884434d570e5d"
     }
   }
 }

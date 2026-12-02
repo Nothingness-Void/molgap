@@ -1,0 +1,28 @@
+{
+  "evidence_id": "pcqm-demol-full-scale-ims-20261129-s42-full-bf16-b512-r3",
+  "scope": "Full-scale DeMol-CIN S, 3.25M training rows (OGB train minus tail_holdout_v1), seed 42, 60 passes, BF16 B512 on one IMS A100 (jobs 2245781 then 2260602, resumed from the verified pass-7 checkpoint). The tail_holdout_v1 rows 3250000..3378605 were scored once offline in pure 2D FP32, and the saved predictions were paired with saved GPT-T s42/s43 predictions under the frozen scorer. Official validation and test roles were not read. The executed contract (BF16 B512, experiments/pcqm_demol_full_scale_bf16_ims_20261130) replaced the FP32 plan registered in this trajectory; the change is recorded in that experiment's protocol.md.",
+  "legacy_contract": "pcqm-demol-full-bf16-b512-20261201-r3-s42",
+  "finalized_at": "2026-12-02T12:00:00+09:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "single_seed_s42_full_scale_complete_no_second_seed_without_authorization",
+    "comparison_status": "tail_paired_fusion_gate_passed_frozen_scorer_bf16_contract_replaced_registered_fp32_plan",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "KEEP_FUSION_DELTA_MINUS_1_417_MEV_CI_MINUS_1_613_TO_MINUS_1_222",
+    "transfer_status": "not_assessed_scope_single_seed_s42_tail_holdout_only"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_demol_full_scale_bf16_ims_20261130/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "Explicit user authority for a second seed or for an official-validation read."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "search_terms": ["demol", "full scale", "3.25m", "bf16", "fusion", "gpt-t", "tail holdout", "ensemble"],
+    "source": null
+  }
+}

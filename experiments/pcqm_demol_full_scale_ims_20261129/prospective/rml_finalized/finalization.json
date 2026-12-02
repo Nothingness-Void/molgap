@@ -1,0 +1,33 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-3f5e6684d828534a9d827e30a511a299912c7305fa3faae8a6186d8074bc419b",
+  "finalized_at": "2026-12-02T12:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_demol_full_scale_bf16_ims_20261130/decision.md": "2e51904b08222aaa46b8f1cc6ff3d9d512221421db45e907cb3bad37c0625c90",
+    "experiments/pcqm_demol_full_scale_bf16_ims_20261130/evidence/fusion_verdict.json": "1891f8bf388ad79c51d990df85a2d8ac3f858bdd5fb2f50b1d61fd754ffe323e",
+    "experiments/pcqm_demol_full_scale_bf16_ims_20261130/evidence/retrieval_verification.json": "7f226d324e8217180111a7f0678e7db2c005ae4c4da36d91c2e7cfa9d0371f5f",
+    "experiments/pcqm_demol_full_scale_bf16_ims_20261130/evidence/tail_eval.json": "096459c226883de40fac0f4577f31a3b758fe5d2ab157c7758179bb3ea971bf0",
+    "experiments/pcqm_demol_full_scale_bf16_ims_20261130/rml_closure/acceptance.json": "5c97079f5a0084a7771e60e2d206f37352c92aca6753df1bdb86bb307d88ef0e"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_demol_full_scale_ims_20261129/prospective/trajectory.json",
+  "prospective_sha256": "151c33f338d11abc10d8fa6a5a7abd13450781ab4682de27aae8189767e4b0d8",
+  "published_hashes": {
+    "costs/cost-pcqm-demol-full-scale-ims-20261129-s42-0.json": "9a2783c4a2f279aeaf948bbc39420966855205e9265fe9304faef3c489d5c028",
+    "roles/role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-labels_read.json": "0e68aeba61508def3762175415088a3003adbfb56d2d4953b9a83fd27615ded4",
+    "roles/role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-metric_computed.json": "9709a8c198ba31b70eb9ecd72b24b259909ca4c8b85cf11766e7f645b37cb17a",
+    "roles/role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-prediction_input.json": "ab2351f10ca64d20d967b0eb7b2d611fd73a2dcadb40d19c208f1fa15af46686",
+    "terminal_input.json": "a20cb5f0ef5a1f568174ad8d9956ce016d17be11afe6d24a96b6ae8d27c4f0d8",
+    "trajectory.json": "e0b0d70a0ca8752235a2ed0e1585cbad305de7c9895d6219e84f019bc912b122",
+    "v5_evidence.json": "9ff164033638954be4dc7ff85f19a22f0fca55b052ec06bee48e778b8bbace26"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_demol_full_scale_ims_20261129/prospective/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "3f5e6684d828534a9d827e30a511a299912c7305fa3faae8a6186d8074bc419b",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+}

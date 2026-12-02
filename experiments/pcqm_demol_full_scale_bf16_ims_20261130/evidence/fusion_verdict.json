@@ -1,0 +1,138 @@
+{
+  "primary": {
+    "ref_mev": 85.34934031258508,
+    "ensemble_mev": 83.93244830326032,
+    "delta_mev": -1.416892009324766,
+    "ci95_two_sided": [
+      -1.6129725364064378,
+      -1.2223836326810325
+    ],
+    "verdict": "KEEP",
+    "single_mev": 85.94355428805406,
+    "err_corr_with_s42": 0.8779983032000916,
+    "registered_ref_meV": 85.34934371709824,
+    "reference_replay_difference_meV": -3.4045131513948945e-06,
+    "upper_bound_meV": -1.2223836326810325,
+    "contrast": {
+      "candidate": [
+        "DeMol",
+        "s42"
+      ],
+      "reference": [
+        "s42",
+        "s43"
+      ]
+    },
+    "bootstrap": {
+      "paired_by_row": true,
+      "iterations": 2000,
+      "rng": "numpy.default_rng",
+      "seed": 42,
+      "upper_percentile": 97.5
+    },
+    "keep_rule": {
+      "delta_meV_at_most": -1.0,
+      "upper_bound_meV_strictly_below": 0.0
+    },
+    "scorer_sha256": "0f93ee3b709b4f95af2a0d35ab0d51b9089114055e85ed78fcf15f2b9c119eca",
+    "candidate_fusion_input_sha256": "4b422f04a2959966e939a1cbcc8cb90c9539377538435fe74cdcc8b27437e817"
+  },
+  "descriptive": {
+    "weighting": "equal",
+    "rows": 128606,
+    "residual_definition": "prediction_eV - target_eV",
+    "residual_pearson_with_demol": {
+      "s42": 0.8779983032000916,
+      "p1": 0.8846258379441796
+    },
+    "singles_mae_meV": {
+      "DeMol": 85.94355428805406,
+      "s42": 87.94092014159668,
+      "s43": 87.84585080733464,
+      "s44": 87.89138413888419,
+      "s45": 88.07512720483085,
+      "p1": 86.81920752968145
+    },
+    "ensembles": [
+      {
+        "use": "primary",
+        "members": [
+          "DeMol",
+          "s42"
+        ],
+        "mae_meV": 83.93244830326032
+      },
+      {
+        "use": "descriptive",
+        "members": [
+          "DeMol",
+          "p1"
+        ],
+        "mae_meV": 83.48963773796729
+      },
+      {
+        "use": "reference",
+        "members": [
+          "s42",
+          "s43"
+        ],
+        "mae_meV": 85.34934031258508
+      },
+      {
+        "use": "descriptive",
+        "members": [
+          "DeMol",
+          "s42",
+          "p1"
+        ],
+        "mae_meV": 83.05735198728958
+      },
+      {
+        "use": "descriptive",
+        "members": [
+          "DeMol",
+          "s42",
+          "s43"
+        ],
+        "mae_meV": 83.38827096824046
+      },
+      {
+        "use": "reference",
+        "members": [
+          "s42",
+          "s43",
+          "s44",
+          "s45"
+        ],
+        "mae_meV": 83.99220073308207
+      },
+      {
+        "use": "descriptive",
+        "members": [
+          "DeMol",
+          "s42",
+          "s43",
+          "s44",
+          "s45"
+        ],
+        "mae_meV": 83.02026862834191
+      },
+      {
+        "use": "descriptive",
+        "members": [
+          "DeMol",
+          "s42",
+          "s43",
+          "s44",
+          "s45",
+          "p1"
+        ],
+        "mae_meV": 82.74586450984779
+      }
+    ],
+    "gpt_t_4_init_deltas_meV": {
+      "add_demol": -0.9719321047401621,
+      "add_demol_and_p1": -1.2463362232342803
+    }
+  }
+}

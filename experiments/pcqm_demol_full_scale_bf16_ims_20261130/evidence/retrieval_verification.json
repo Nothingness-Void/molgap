@@ -1,0 +1,133 @@
+{
+  "retrieval": {
+    "status": "RETRIEVED",
+    "observation": {
+      "run_id": "pcqm-demol-full-bf16-b512-20261201-r3-s42",
+      "source": {
+        "archive_sha256": "98a34d8463f8daa4b8aadcd45ef7a0131520c6cf488e93df75e94756e9e3c8e0",
+        "commit": "1434428e5e94ad82a3a5e1f8b39dfdf98cb94535"
+      },
+      "contract": {
+        "path": "experiments/pcqm_demol_full_scale_bf16_ims_20261130/train_config.json",
+        "physical_batch_per_device": 512,
+        "precision": "bf16",
+        "sha256": "2408183f51dbcd029087b0b040a12ffdc7a685cf8fa714ba68f7e822f967c055",
+        "tail_batch_policy": "drop_last",
+        "tf32": true
+      },
+      "output_root": "/lustre/home/users/sm2/chou/molgap-v4-submit/runs/pcqm-demol-full-bf16-b512-20261201-r3-s42/output",
+      "required_outputs": {
+        "train": [
+          "training/serial_summary.json",
+          "training/demol-full-bf16-b512-s42/completion_manifest.json",
+          "training/demol-full-bf16-b512-s42/last_checkpoint.pt",
+          "training/demol-full-bf16-b512-s42/selected_model.pt",
+          "training/demol-full-bf16-b512-s42/selected_model_ema0.9996.pt",
+          "training/demol-full-bf16-b512-s42/run_provenance.json",
+          "training/demol-full-bf16-b512-s42/train_log.jsonl"
+        ]
+      },
+      "submission": {
+        "format": "molgap-ims-v4-submission-v1",
+        "mode": "serial_chain",
+        "run_id": "pcqm-demol-full-bf16-b512-20261201-r3-s42",
+        "status": "submitted",
+        "training_job": "2260602.ccpbs1"
+      },
+      "stages": {
+        "train": {
+          "outputs_sha256": {
+            "training/demol-full-bf16-b512-s42/completion_manifest.json": "0b93cf69b0f3f64a180fc56aa8508ce4dc4ecccdd3d5c8a78fa4f4a7ec0615eb",
+            "training/demol-full-bf16-b512-s42/last_checkpoint.pt": "f58681a8220e77b113bf7f725b5a524a5be9355fe1b0c33db2da0799d81fd418",
+            "training/demol-full-bf16-b512-s42/run_provenance.json": "9aa0ae7f26f2bdd2d9305d49edf2748470b92a01fffddd41393b203fb5057596",
+            "training/demol-full-bf16-b512-s42/selected_model.pt": "29773910c0156437e175f3a235726dc11304db7a476b964ecab57db1cf2cd72a",
+            "training/demol-full-bf16-b512-s42/selected_model_ema0.9996.pt": "61c218c3421bf7378435432103cd641aceced65465af429a7551355fc079b212",
+            "training/demol-full-bf16-b512-s42/train_log.jsonl": "fd8e63e1f36ce603fe0d8e428a8817fa3dfec99be1ab49111b01add3ce291cb4",
+            "training/serial_summary.json": "bacac377c5bbf5ab574a2f70c64e67c9523e4621c5917f43b767a282080da50f"
+          },
+          "stage": "train",
+          "status": "complete"
+        }
+      }
+    }
+  },
+  "completion": {
+    "arm": "demol_cin_droppath_bf16_b512",
+    "aux_ema_sha256": "eb736997f45309e2d56f86240186d81257b4ab481a3663be3a9bae1fa7b6d9fc",
+    "completed_passes": 60,
+    "ema_decay": 0.996006,
+    "optimizer_steps": 380820,
+    "sample_presentations": 194979840,
+    "selected_model_sha256": "98d19128d054ddeb94029566ede5114e3403e3763620ae0a82d2161e85c2689c",
+    "selection": "final-ema",
+    "status": "COMPLETE"
+  },
+  "run_provenance": {
+    "batch_size": 512,
+    "cache_shards_sha256": "cd830469c46345a74eb1ba6a1bfd3d54ab542953fa7bc344f17bcf2447766985",
+    "config_sha256": "2408183f51dbcd029087b0b040a12ffdc7a685cf8fa714ba68f7e822f967c055",
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "initial_model_sha256": "c15fc7ccfc0eb47f444205dd0e49aac9e086091220c7ff089c2a98f36abf5c4a",
+    "load_s": 93.95,
+    "peak_rss_bytes": 1908563968,
+    "peak_vram_bytes": 5504713728,
+    "precision": "bf16",
+    "source_commit": "1434428e5e94ad82a3a5e1f8b39dfdf98cb94535",
+    "tf32": true,
+    "torch_version": "2.7.1+cu126",
+    "total_wall_s": 44988.4
+  },
+  "serial_summary": {
+    "format": "molgap-ims-family-serial-summary-v1",
+    "items": {
+      "demol-full-bf16-b512-s42": {
+        "completed_passes": 60,
+        "optimizer_steps": 380820,
+        "peak_rss_bytes": 1908563968,
+        "peak_vram_bytes": 5504713728,
+        "status": "COMPLETE",
+        "total_passes": 60,
+        "wall_s": 44988.5
+      }
+    },
+    "reserve_s": 900.0,
+    "source_commit": "1434428e5e94ad82a3a5e1f8b39dfdf98cb94535",
+    "updated_utc": "2026-12-01T17:54:24Z",
+    "wall_s": 50280.0
+  },
+  "passes_verified": {
+    "predecessor_2245781": [
+      1,
+      7
+    ],
+    "job_2260602": [
+      8,
+      60
+    ]
+  },
+  "predecessor": {
+    "checkpoint_sha256": "52128b0b60c8d24858c03241e59336ac235d9a0535fc6dade8350e9780fa50e0",
+    "elapsed_at_pass_7_s": 5490.997913680971,
+    "capture_sha256": "51ad93690bab1caf1307bdb8506a29524d799f25ad771e69949acb6900c42bce",
+    "serial_summary_at_pass_7": {
+      "completed_passes": 7,
+      "optimizer_steps": 44429,
+      "peak_rss_bytes": 30062571520,
+      "peak_vram_bytes": 5501918208,
+      "status": "RUNNING",
+      "total_passes": 60,
+      "wall_s": 5491.8
+    }
+  },
+  "ims_group_points": {
+    "scope": "group",
+    "name": "ew6",
+    "limit": 2500000,
+    "total_use": 2029457,
+    "ended_job": 2015801,
+    "running_job": 13656,
+    "remaining": 470543
+  },
+  "ims_snapshot_jst": "2026-12-02 11:01:21 JST",
+  "job_2260602_trainer_wall_s": 39497.4
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "molgap-policy-v1",
+  "policy_id": "pcqm-demol-full-scale-ims-20261129",
+  "version": "1",
+  "policy_type": "research_action",
+  "status": "candidate",
+  "required_observable_fields": [
+    "local_rehearsal_passed"
+  ],
+  "observation_point": null,
+  "comparability_selector": {
+    "scientific_contract": "pcqm-demol-full-scale-ims-20261129"
+  },
+  "action_rule": {
+    "action": "RUN_DEMOL_FULL_IMS_SEGMENTS",
+    "field": "local_rehearsal_passed",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "borderline_action": "NO_TRAIN",
+  "early_stop_rule": null,
+  "promotion_rule": null,
+  "cost_model": {
+    "kind": "measured_only",
+    "assumptions": []
+  },
+  "approval": {
+    "approved_by": null,
+    "approved_at": null,
+    "authority_ref": null
+  },
+  "created_from_source_digest": "ff23e8603d287f3436bf832559c3c1ad2d3040d6fb417f41a8126017621c4431"
+}

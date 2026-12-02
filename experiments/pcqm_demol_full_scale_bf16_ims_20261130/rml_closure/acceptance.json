@@ -1,0 +1,118 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "A002",
+      "attempt_id": "pcqm-demol-full-scale-ims-20261129-s42-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-demol-full-scale-ims-20261129-s42-0",
+      "evidence_ref": "experiments/pcqm_demol_full_scale_bf16_ims_20261130/rml_closure/acceptance.json",
+      "hardware": "NVIDIA A100 BF16 B512",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 12.4968
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 12.4968
+        }
+      },
+      "platform": "ims",
+      "run_id": "pcqm-demol-full-scale-ims-20261129-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+    }
+  ],
+  "evidence_id": "pcqm-demol-full-scale-ims-20261129-s42-full-bf16-b512-r3",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "single_seed_s42_full_scale_complete_no_second_seed_without_authorization",
+    "comparison_status": "tail_paired_fusion_gate_passed_frozen_scorer_bf16_contract_replaced_registered_fp32_plan",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "KEEP_FUSION_DELTA_MINUS_1_417_MEV_CI_MINUS_1_613_TO_MINUS_1_222",
+    "transfer_status": "not_assessed_scope_single_seed_s42_tail_holdout_only"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "consumed",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A002",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_demol_full_scale_bf16_ims_20261130/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-prediction_input",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-demol-full-scale-ims-20261129-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A002",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_demol_full_scale_bf16_ims_20261130/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-labels_read",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-demol-full-scale-ims-20261129-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A002",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_demol_full_scale_bf16_ims_20261130/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-metric_computed",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-demol-full-scale-ims-20261129-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+    }
+  ],
+  "run_id": "pcqm-demol-full-scale-ims-20261129-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_demol_full_scale_bf16_ims_20261130/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "demol",
+        "full scale",
+        "3.25m",
+        "bf16",
+        "fusion",
+        "gpt-t",
+        "tail holdout",
+        "ensemble"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Explicit user authority for a second seed or for an official-validation read."
+    ]
+  }
+}
