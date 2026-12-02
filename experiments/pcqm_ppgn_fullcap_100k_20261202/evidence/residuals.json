@@ -1,0 +1,83 @@
+{
+  "cohort": {
+    "rows": 50000,
+    "source_idx_max": 549999,
+    "source_idx_min": 500000,
+    "target_ref": "experiments\\pcqm_gptrans_frozen_transfer_probe\\results\\full\\predictions.npz",
+    "target_ref_sha256": "d9cf0a5a8fe9558505a4a36aef14a2fb256a29452b4a6c8c93e88868d162260e"
+  },
+  "posthoc": true,
+  "reference_scale_note": "The canonical 100K GPTrans-T V4 decision records 156.627 meV, on development rows 100000..149999. The aligned-cohort value on rows 500000..549999 is 156.089581 meV and that is the only number used for the direct comparisons above. Neither is in the 125-130 meV range. The protocol's '134-140 meV 100K strong-backbone tier' has no verifiable local record: the nearest bounded references are the 141.374 meV frozen K1-v4 distillation reference (other cohort) and the 150.981 meV 100K GPT-T pair_update_norm checkpoint on this cohort. Unverified context only.",
+  "references": {
+    "DeMol": {
+      "reason": "No verified 100K-trained DeMol predictions on rows 500000..549999. The prior exhaustive 266-candidate search is recorded in experiments/pcqm_ppgn_100k_20261201/evidence/residuals.json and was not repeated here.",
+      "status": "unavailable"
+    },
+    "GPT-T": {
+      "path": "experiments/pcqm_gptrans_frozen_transfer_probe/results/full/predictions.npz",
+      "prediction_key": "reference_prediction_eV",
+      "results": {
+        "best": {
+          "blend50_mae_meV": 157.7515746808052,
+          "blend_minus_matmul_meV": -24.69417110681536,
+          "blend_minus_reference_meV": 1.6619932198524339,
+          "matmul_mae_meV": 182.44574578762055,
+          "signed_error_pearson_r": 0.7219057605721785
+        },
+        "pass60": {
+          "blend50_mae_meV": 157.82207135200503,
+          "blend_minus_matmul_meV": -24.775518779754606,
+          "blend_minus_reference_meV": 1.7324898910522677,
+          "matmul_mae_meV": 182.59759013175963,
+          "signed_error_pearson_r": 0.7216062589413196
+        },
+        "reference_mae_meV": 156.08958146095276
+      },
+      "train_rows": 100000
+    },
+    "GPT-T_pair_update_norm": {
+      "path": "experiments/pcqm_gptrans_frozen_transfer_probe/results/full/predictions.npz",
+      "prediction_key": "candidate_prediction_eV",
+      "results": {
+        "best": {
+          "blend50_mae_meV": 154.6181379055977,
+          "blend_minus_matmul_meV": -27.827607882022846,
+          "blend_minus_reference_meV": 3.637202227115637,
+          "matmul_mae_meV": 182.44574578762055,
+          "signed_error_pearson_r": 0.7269977832102448
+        },
+        "pass60": {
+          "blend50_mae_meV": 154.6887409067154,
+          "blend_minus_matmul_meV": -27.908849225044236,
+          "blend_minus_reference_meV": 3.707805228233326,
+          "matmul_mae_meV": 182.59759013175963,
+          "signed_error_pearson_r": 0.7273275252818493
+        },
+        "reference_mae_meV": 150.98093567848207
+      },
+      "train_rows": 100000
+    },
+    "PPGN_lightweight_100k": {
+      "path": "D:/molgap-artifacts/retrieved/pcqm-ppgn-100k-20261201-s42/independent_ppgn/ppgn_matmul/dev_preds_pass60.npy",
+      "results": {
+        "blend50_mae_meV": 189.08339229226112,
+        "blend_minus_fullcap_meV": 6.485802160501493,
+        "blend_minus_lightweight_meV": -32.318077503442765,
+        "lightweight_mae_meV": 221.4014697957039,
+        "path": "D:\\molgap-artifacts\\retrieved\\pcqm-ppgn-100k-20261201-s42\\independent_ppgn\\ppgn_matmul\\dev_preds_pass60.npy",
+        "signed_error_pearson_r": 0.7819527299701685
+      },
+      "source": "experiments/pcqm_ppgn_100k_20261201 (width 16, 17,633 parameters)"
+    }
+  },
+  "scale_context": {
+    "fullcap_best_meV": 182.44574578762055,
+    "fullcap_gain_vs_lightweight_meV": [
+      -38.803862886428846,
+      -38.91331342697143
+    ],
+    "fullcap_matmul_pass60_meV": 182.59759013175963,
+    "lightweight_ppgn_best_meV": 221.35905921459198,
+    "lightweight_ppgn_matmul_pass60_meV": 221.40145301818848
+  }
+}

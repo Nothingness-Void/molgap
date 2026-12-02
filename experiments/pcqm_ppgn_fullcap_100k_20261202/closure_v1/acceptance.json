@@ -1,0 +1,144 @@
+{
+  "comparison_class": "SAME_JOB_PAIRED",
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-ppgn-fullcap-100k-20261202-s42-0",
+      "evidence_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/retrieval.json",
+      "hardware": "Tesla T4 (1 device)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 1.710396246066
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.7220267898639
+        }
+      },
+      "platform": "kaggle1",
+      "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+    }
+  ],
+  "evidence_id": "pcqm-ppgn-fullcap-100k-20261202-s42-v1-closure",
+  "notes": "Hand-authored acceptance from the recomputed evidence in evidence/paired.json and evidence/residuals.json. The shared V5 terminal closure and RML derived-index regeneration were intentionally not executed under this mission's 'do not hand-edit research_memory/derived/' constraint, so this record is not yet reflected in research_memory/derived/.",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_100k_ppgn_scale_up",
+    "comparison_status": "same_job_pass60_bootstrap_and_walltime_matched_with_ci",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT_BELOW_CROSS_FAMILY_GATE",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "development": "selection_used",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-fullcap-100k-20261202-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-fullcap-100k-20261202-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-fullcap-100k-20261202-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+    },
+    {
+      "access_kind": "selection_used",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-fullcap-100k-20261202-s42-development-selection_used",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+    }
+  ],
+  "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md",
+    "facts": {
+      "ci_meV": [
+        -16.80034744834899,
+        -14.447375235915189
+      ],
+      "effect_meV": -15.599026122093212,
+      "failure_mode": "cross_family_accuracy_gap_persists_and_blend_degrades",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "independent ppgn",
+        "full-capacity ppgn",
+        "channel-wise matrix multiplication",
+        "separable row column",
+        "100k"
+      ],
+      "source": null,
+      "walltime_cutoff_s": 2798.902083745,
+      "walltime_matched_ci_meV": [
+        -15.82372979629042,
+        -13.512490213394166
+      ],
+      "walltime_matched_effect_meV": -14.666453189849854
+    },
+    "next_allowed_actions": [
+      "Do not re-run PPGN at 100K; the mechanism effect is already measured twice with the same sign and an amplified magnitude.",
+      "Any 500K or wider PPGN allocation now requires explicit user authority and a stated cross-family gate, because the 26.508 meV aligned GPT-T deficit and the degraded 50/50 blend are not resolved by capacity at 100K."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "An aligned 100K pure-2D baseline that the full-capacity PPGN matches or beats on this exact 50000-row cohort.",
+      "New user authority for a 500K PPGN run despite the unresolved 100K deficit."
+    ]
+  },
+  "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+}

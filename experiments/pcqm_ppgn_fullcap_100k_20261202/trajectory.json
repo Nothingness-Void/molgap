@@ -64,15 +64,24 @@
     }
   ],
   "result": {
-    "evidence_ids": [],
-    "evidence_refs": []
+    "evidence_ids": [
+      "pcqm-ppgn-fullcap-100k-20261202-s42-v1-closure"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md",
+      "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json"
+    ]
   },
   "decision": {
-    "decision_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/protocol.md",
-    "outcome": "ACTIVE",
+    "decision_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md",
+    "outcome": "POSITIVE_UNDER_CONTRACT",
     "next_allowed_actions": [
-      "Run local preflight and the single Kaggle1 paired screen."
+      "Do not re-run PPGN at 100K; the mechanism effect is already measured twice with the same sign and an amplified magnitude.",
+      "Any 500K or wider PPGN allocation now requires explicit user authority and a stated cross-family gate, because the 26.508 meV aligned GPT-T deficit and the degraded 50/50 blend are not resolved by capacity at 100K."
     ],
-    "reopen_conditions": []
+    "reopen_conditions": [
+      "An aligned 100K pure-2D baseline that the full-capacity PPGN matches or beats on this exact 50000-row cohort.",
+      "New user authority for a 500K PPGN run despite the unresolved 100K deficit."
+    ]
   }
 }
