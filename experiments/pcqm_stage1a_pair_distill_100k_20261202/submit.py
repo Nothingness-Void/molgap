@@ -171,10 +171,12 @@ def build(root, metadata, gate):
     initialization = root / "release-init.pt"
     torch.save(bare_model().state_dict(), initialization)
     arm_id = arm["arm_id"]
+    manifest_copy = root / "release-manifest.json"
+    manifest_copy.write_bytes(_payload(ROOT / "platforms/_records/kaggle/pcqm_fixed_datasets_kaggle3_v1/100k/manifest.json"))
     release = check_release_inputs(spec, source, expected_package_identity=result["package_identity"],
         recipe_files={arm_id: BASE_RECIPE}, initial_states={arm_id: initialization},
         required_modules=modules, entry_script=package / metadata["code_file"],
-        dataset_manifests={arm_id: ROOT / "platforms/_records/kaggle/pcqm_fixed_datasets_kaggle3_v1/100k/manifest.json"})
+        dataset_manifests={arm_id: manifest_copy})
     atomic_json_write(release, root / "release-report.json")
     if release["status"] != "LOCAL_RELEASE_INPUTS_VERIFIED":
         raise ValueError("Standalone backbone release checks failed. See release-report.json.")
