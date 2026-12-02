@@ -37,5 +37,8 @@ run `_scripts/refresh_vault.py` with `MOLGAP_REPO_ROOT` set to the checkout.
 | `MOLGAP_VAULT_ROOT` | Vault location (default above) |
 | `MOLGAP_VAULT_AUTOREFRESH=0` | Skip the closure refresh |
 
+Completeness gate: `validate_vault.py --strict-recent --require-model ID_OR_SHA` (repeatable) fails on any null `batch_size`, `passes`, `precision`,
+`platform`, `wall_hours`, `verdict`, `checkpoint_sha256`, `rml_trajectory_id` or a checkpoint flag that disagrees with disk.
+
 Vault links use paths relative to the repository root, so they hold in any
 checkout.
