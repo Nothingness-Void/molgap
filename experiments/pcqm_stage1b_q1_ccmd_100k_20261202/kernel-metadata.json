@@ -1,0 +1,17 @@
+{
+  "id": "nothingnessvoid/molgap-stage1b-q1-ccmd-t4x2-100k-20261202-s42",
+  "title": "MolGap Stage1B Q1 CCMD T4x2 100K 20261202 s42",
+  "code_file": "kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "nothingnessvoid/pcqm4mv2-ogb-fixed-100k-v1",
+    "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "nothingnessvoid/molgap-stage1b-ccmd-targets-100k-20261202"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
