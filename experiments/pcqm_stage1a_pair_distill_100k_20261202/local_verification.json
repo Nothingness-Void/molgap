@@ -1,0 +1,251 @@
+{
+  "smoke": {
+    "scratch": {
+      "arm": "scratch",
+      "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
+      "best_pass": 2,
+      "best_mae_eV": 0.41704413261413575,
+      "peak_reserved_bytes": 2923429888,
+      "passes": [
+        {
+          "arm": "scratch",
+          "pass_index": 1,
+          "lr": 0.00025,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.39178159599304196,
+          "pair_mse": null,
+          "total_loss": 0.39178159599304196,
+          "dev_mae_eV": 0.5253998260736465,
+          "train_seconds": 36.60899999999856,
+          "train_rows_per_second": 2731.568739927448,
+          "wall_seconds": 45.15599999999904
+        },
+        {
+          "arm": "scratch",
+          "pass_index": 2,
+          "lr": 0.0005,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.2535907367324829,
+          "pair_mse": null,
+          "total_loss": 0.2535907367324829,
+          "dev_mae_eV": 0.41704413261413575,
+          "train_seconds": 34.9380000000001,
+          "train_rows_per_second": 2862.213063140412,
+          "wall_seconds": 43.14099999999962
+        }
+      ],
+      "finite_gradients_all_updates": true
+    },
+    "teacher_2d_cos": {
+      "arm": "teacher_2d_cos",
+      "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
+      "best_pass": 2,
+      "best_mae_eV": 0.42329778832912446,
+      "peak_reserved_bytes": 2969567232,
+      "passes": [
+        {
+          "arm": "teacher_2d_cos",
+          "pass_index": 1,
+          "lr": 0.00025,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.36309499591827393,
+          "pair_mse": 0.04538189472521316,
+          "total_loss": 0.37221983280181886,
+          "dev_mae_eV": 0.537975826907158,
+          "train_seconds": 35.5,
+          "train_rows_per_second": 2816.9014084507044,
+          "wall_seconds": 44.01599999999962
+        },
+        {
+          "arm": "teacher_2d_cos",
+          "pass_index": 2,
+          "lr": 0.0005,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.2587690050125122,
+          "pair_mse": 0.02805037155966443,
+          "total_loss": 0.26443436767578127,
+          "dev_mae_eV": 0.42329778832912446,
+          "train_seconds": 35.3130000000001,
+          "train_rows_per_second": 2831.8183105371877,
+          "wall_seconds": 43.60900000000038
+        }
+      ],
+      "finite_gradients_all_updates": true
+    },
+    "shuffled_3d_cos": {
+      "arm": "shuffled_3d_cos",
+      "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
+      "best_pass": 2,
+      "best_mae_eV": 0.41457514758586883,
+      "peak_reserved_bytes": 2921332736,
+      "passes": [
+        {
+          "arm": "shuffled_3d_cos",
+          "pass_index": 1,
+          "lr": 0.00025,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.3727348163604736,
+          "pair_mse": 0.0834278019083506,
+          "total_loss": 0.38937324775695803,
+          "dev_mae_eV": 0.5243603467035294,
+          "train_seconds": 37.34399999999914,
+          "train_rows_per_second": 2677.806341045477,
+          "wall_seconds": 45.75
+        },
+        {
+          "arm": "shuffled_3d_cos",
+          "pass_index": 2,
+          "lr": 0.0005,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.2566358613586426,
+          "pair_mse": 0.07869443063042357,
+          "total_loss": 0.27230646713256834,
+          "dev_mae_eV": 0.41457514758586883,
+          "train_seconds": 35.5619999999999,
+          "train_rows_per_second": 2811.990326753284,
+          "wall_seconds": 44.09399999999914
+        }
+      ],
+      "finite_gradients_all_updates": true
+    },
+    "real_3d_cos": {
+      "arm": "real_3d_cos",
+      "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
+      "best_pass": 2,
+      "best_mae_eV": 0.42186629765033723,
+      "peak_reserved_bytes": 2988441600,
+      "passes": [
+        {
+          "arm": "real_3d_cos",
+          "pass_index": 1,
+          "lr": 0.00025,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.3730627773666382,
+          "pair_mse": 0.043873091223964496,
+          "total_loss": 0.381890389213562,
+          "dev_mae_eV": 0.5378877690267563,
+          "train_seconds": 35.8130000000001,
+          "train_rows_per_second": 2792.282132186628,
+          "wall_seconds": 44.29700000000048
+        },
+        {
+          "arm": "real_3d_cos",
+          "pass_index": 2,
+          "lr": 0.0005,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.26629088920593263,
+          "pair_mse": 0.028785002686044198,
+          "total_loss": 0.2721009732055664,
+          "dev_mae_eV": 0.42186629765033723,
+          "train_seconds": 35.70299999999952,
+          "train_rows_per_second": 2800.885079685218,
+          "wall_seconds": 44.03199999999924
+        }
+      ],
+      "finite_gradients_all_updates": true
+    }
+  },
+  "smoke_layout": "two split --arms calls (scratch,teacher_2d_cos | shuffled_3d_cos,real_3d_cos) then --finalize-only",
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "kaggle_dual_gpu": {
+    "devices": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "arches": [
+      "0: scratch,teacher_2d_cos",
+      "1: shuffled_3d_cos,real_3d_cos"
+    ],
+    "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383"
+  },
+  "inference_bitwise_equal_all_arms": true,
+  "release_gate": {
+    "t4_estimated_hours": 4.001958333333353,
+    "gpu_parallelism": 2,
+    "slowdown_factor": 2.5,
+    "local_checkpoint_allowance_per_pass": 2,
+    "startup_seconds": 300,
+    "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383"
+  },
+  "infra_budget_exit_code": 0,
+  "src_growth_lines": 0,
+  "navigation_tests": {
+    "passed": 227,
+    "seconds": 1.66
+  },
+  "pair_artifact": {
+    "format": "molgap-stage1a-paircos-v1",
+    "sha256": "c4876405f65be0e39e5b682dd08d61470595c37d199589a971d73081a50e8819",
+    "bytes": 21265962,
+    "rows": [
+      0,
+      100000
+    ],
+    "pair_counts": [
+      1434664,
+      1909414
+    ],
+    "teacher_checkpoint_sha256": "1a4ee0c38f1a1892211549826cbf9e13f8fba50009f1a95ee6f83ed48c59d068",
+    "teacher_source_commit": "cc822c1d0cf3a82377698852a181669634fae213",
+    "teacher_recipe_sha256": "7d32c6d45a71741ad56403d173eec43cea20bd5d45adf520b9eb8daf4e8aad1c",
+    "teacher_train_rows": [
+      0,
+      500000
+    ],
+    "layer": 12,
+    "topology": [
+      {
+        "file": "store/topology/train/train_shard_0000.pt",
+        "sha256": "86487c2e844de8f3b5dab5ba20bf25a351e454c81543c98d98ec7816ee74962e",
+        "bytes": 155990417
+      },
+      {
+        "file": "store/topology/train/train_shard_0001.pt",
+        "sha256": "dac3c79e37fdc9b6167407078c8adc30c77c568db07f6eb509178472ced5a1ed",
+        "bytes": 156162769
+      }
+    ],
+    "geometry": [
+      {
+        "file": "shard_0000.pt",
+        "source_idx_start": 0,
+        "source_idx_stop": 50000,
+        "rows": 50000,
+        "sha256": "168a54a1a484a44aee0c1c27c9e81dc40d205f8a1c10d8bda612a1320b778f52",
+        "bytes": 9211673
+      },
+      {
+        "file": "shard_0001.pt",
+        "source_idx_start": 50000,
+        "source_idx_stop": 100000,
+        "rows": 50000,
+        "sha256": "7b747d86f78b56e3ab2dda3abb9bffc58fd54bfbb521e7538f378890962d1de0",
+        "bytes": 9219929
+      }
+    ],
+    "gpu": "NVIDIA GeForce RTX 5060",
+    "seconds": 61.0630000000001
+  },
+  "kaggle_target_receipt": {
+    "status": "REMOTE_DATASET_BYTES_VERIFIED",
+    "dataset": "nvoid912/molgap-stage1a-p1-paircos-100k-20261202",
+    "version": 1,
+    "files": [
+      {
+        "path": "pair_manifest.json",
+        "sha256": "17969958dbb6dd4e5c67ff29f2c16d7fd948ed5411693ac342a02f55fe37ab0d",
+        "bytes": 1547
+      },
+      {
+        "path": "pairs.npz",
+        "sha256": "c4876405f65be0e39e5b682dd08d61470595c37d199589a971d73081a50e8819",
+        "bytes": 21265962
+      }
+    ]
+  },
+  "superseded_kernel": {
+    "id": "nvoid912/molgap-stage1a-pair-distill-100k-20261202-s42",
+    "kernel_id": 148985071,
+    "failure": "BOOTSTRAP built the CPU backbone without torch.manual_seed and hard-failed on the Kaggle torch digest"
+  }
+}

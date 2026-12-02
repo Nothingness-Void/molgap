@@ -1,0 +1,181 @@
+{
+  "acceptance_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_closure/acceptance.json",
+  "action_id": "A002",
+  "artifact_hashes": {
+    "experiments/pcqm_stage1a_pair_distill_100k_20261202/decision.md": "bd6f9c3f93cae7fde27e81c90b4f4603a01958355d0add9181743a54c09fb78f",
+    "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/kernel_decision.json": "66557c033847687c3c0f01effbaf3015672dabd7e7dd9094a2a02bf5e6d50fd9",
+    "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/kernel_retrieval.json": "962eb3cad6015d1cf04709076a15c275c4e695f7764b59f2ca2ba039fd7b50e8",
+    "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/verified_evidence.json": "be56b4cbd9ddd97e0996d886831f981abe8cf422949a68d5577f728e87a84c72",
+    "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_closure/acceptance.json": "07a75415ffc6ece738710f5cdb36a4267041b1be0fc66222261bbed197279c5e"
+  },
+  "costs": [
+    {
+      "action_id": "A002",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-stage1a-pair-distill-100k-20261202-t4x2-s42-0",
+      "evidence_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.4808698962205558
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "stage1a-pair-distill-100k-20261202-t4x2-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-stage1a-pair-distill-100k-20261202"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/decision.md",
+    "facts": {
+      "ci_meV": [
+        2.610557406425476,
+        4.371448491096497
+      ],
+      "effect_meV": 3.494029469490051,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "pair cosine distillation",
+        "frozen P1 teacher",
+        "2D teacher control",
+        "shuffled 3D control"
+      ],
+      "source": "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/verified_evidence.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately authorized pair-target test that includes the 2D-teacher control and a second seed."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/kernel_decision.json",
+        "name": "kernel_decision.json",
+        "sha256": "66557c033847687c3c0f01effbaf3015672dabd7e7dd9094a2a02bf5e6d50fd9"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/kernel_retrieval.json",
+        "name": "kernel_retrieval.json",
+        "sha256": "962eb3cad6015d1cf04709076a15c275c4e695f7764b59f2ca2ba039fd7b50e8"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/verified_evidence.json",
+        "name": "verified_evidence.json",
+        "sha256": "be56b4cbd9ddd97e0996d886831f981abe8cf422949a68d5577f728e87a84c72"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_stage1a_pair_distill_100k_20261202/decision.md",
+        "name": "decision.md",
+        "sha256": "bd6f9c3f93cae7fde27e81c90b4f4603a01958355d0add9181743a54c09fb78f"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "07a75415ffc6ece738710f5cdb36a4267041b1be0fc66222261bbed197279c5e"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_stage1a_pair_distill_100k_20261202/decision.md",
+        "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "stage1a-pair-distill-100k-20261202-t4x2-s42-closure",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "single-seed 100K development screen, four arms, one Kaggle3 T4x2 kernel",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-02",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "stop_scale_up",
+      "comparison_status": "same_kernel_paired_pass60_development",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+      "transfer_status": "unassessed_one_seed_100k"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "single-seed 100K development screen, four arms, one Kaggle3 T4x2 kernel",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-02T07:40:00+00:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A002",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_closure/acceptance.json",
+      "role_event_id": "role-stage1a-pair-distill-100k-20261202-t4x2-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "stage1a-pair-distill-100k-20261202-t4x2-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-stage1a-pair-distill-100k-20261202"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A002",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_closure/acceptance.json",
+      "role_event_id": "role-stage1a-pair-distill-100k-20261202-t4x2-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "stage1a-pair-distill-100k-20261202-t4x2-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-stage1a-pair-distill-100k-20261202"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A002",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_closure/acceptance.json",
+      "role_event_id": "role-stage1a-pair-distill-100k-20261202-t4x2-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "stage1a-pair-distill-100k-20261202-t4x2-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-stage1a-pair-distill-100k-20261202"
+    }
+  ],
+  "run_id": "stage1a-pair-distill-100k-20261202-t4x2-s42",
+  "trajectory_id": "T-pcqm-stage1a-pair-distill-100k-20261202"
+}

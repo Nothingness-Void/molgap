@@ -1,0 +1,69 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/kernel_decision.json",
+      "name": "kernel_decision.json",
+      "sha256": "66557c033847687c3c0f01effbaf3015672dabd7e7dd9094a2a02bf5e6d50fd9"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/kernel_retrieval.json",
+      "name": "kernel_retrieval.json",
+      "sha256": "962eb3cad6015d1cf04709076a15c275c4e695f7764b59f2ca2ba039fd7b50e8"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/verified_evidence.json",
+      "name": "verified_evidence.json",
+      "sha256": "be56b4cbd9ddd97e0996d886831f981abe8cf422949a68d5577f728e87a84c72"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_stage1a_pair_distill_100k_20261202/decision.md",
+      "name": "decision.md",
+      "sha256": "bd6f9c3f93cae7fde27e81c90b4f4603a01958355d0add9181743a54c09fb78f"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "07a75415ffc6ece738710f5cdb36a4267041b1be0fc66222261bbed197279c5e"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_stage1a_pair_distill_100k_20261202/decision.md",
+      "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "stage1a-pair-distill-100k-20261202-t4x2-s42-closure",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "single-seed 100K development screen, four arms, one Kaggle3 T4x2 kernel",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-02",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_scale_up",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "unassessed_one_seed_100k"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "single-seed 100K development screen, four arms, one Kaggle3 T4x2 kernel",
+  "track": "B"
+}

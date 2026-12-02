@@ -1,0 +1,36 @@
+{
+  "evidence_id": "stage1a-pair-distill-100k-20261202-t4x2-s42-closure",
+  "scope": "single-seed 100K development screen, four arms, one Kaggle3 T4x2 kernel",
+  "finalized_at": "2026-12-02T07:40:00+00:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_scale_up",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "unassessed_one_seed_100k"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A separately authorized pair-target test that includes the 2D-teacher control and a second seed."
+  ],
+  "facts": {
+    "format": "molgap-closure-facts-v1",
+    "failure_mode": "below_gate",
+    "effect_meV": 3.494029469490051,
+    "ci_meV": [
+      2.610557406425476,
+      4.371448491096497
+    ],
+    "search_terms": [
+      "pair cosine distillation",
+      "frozen P1 teacher",
+      "2D teacher control",
+      "shuffled 3D control"
+    ],
+    "source": "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/verified_evidence.json"
+  }
+}
