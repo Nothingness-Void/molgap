@@ -29,7 +29,7 @@ from model import SEED, backbone
 from publish_coords import connect, inventory
 from verify import gate
 
-KERNEL = OWNER + "/molgap-stage1c-coord-denoise-t4x2-100k-20261202-s42"
+KERNEL = OWNER + "/molgap-stage1c-coord-denoise-t4x2-100k-20261202s42"
 BASE = "experiments/pcqm_gptrans_bondlocal_pairnorm_100k"
 BASE_RECIPE = BASE + ("/generated/59d3a4973b44bb6b38b8870d50b1d5d63e02926265207fbb76925aa09eb5faf7"
                       "/pair_update_norm/recipe.json")
