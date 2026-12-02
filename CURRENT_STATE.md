@@ -30,7 +30,13 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 ## Open Acceptance Items (owner branch holds the evidence)
 
 - All 3 former rows (Real-tri-pair 500K, DeMol-CIN late give-back, GPT-T triplet norm 100K) closed 2026-11-30; the index carries no ACTIVE trajectory.
-- Real-tri-pair 500K decision/dev_analysis are on desktop, but snapshot `5224ba52…` is missing so its `runs/` stays archived on `codex/exp/gptrans-real-tri-pair-500k-20261118`; the active remote run `codex/exp/demol-full-scale-bf16-ims-20261130` stays on its owner branch.
+- Real-tri-pair 500K decision/dev_analysis are on desktop, but snapshot `5224ba52…` is missing so its `runs/` stays archived on `codex/exp/gptrans-real-tri-pair-500k-20261118`.
+- Full-scale DeMol (3.25M rows, IMS BF16 B512, seed 42) closed `POSITIVE_UNDER_CONTRACT` (KEEP) on 2026-12-02; its [decision](experiments/pcqm_demol_full_scale_bf16_ims_20261130/decision.md) owns the numbers. Tail holdout 85.944 meV. DeMol + GPT-T s42 scored 83.932 meV against 85.349 meV for GPT-T s42 + s43 (-1.417 meV). Descriptive tail ensembles: four GPT-T members plus DeMol 83.020 meV, six members including S1 P1 82.746 meV. One seed only; a second seed or an official-validation read needs user authority.
+- Full-scale S1 P1 (2D/3D mixed) scored 86.819 meV on the tail holdout and stays `INCONCLUSIVE`.
+- Full-capacity 100K screens: PPGN (2.25M parameters) 182.60 meV and SSWL (2.06M parameters) 189.67 meV. Each beat its same-job control, but scale-up is `STOP` for both. Evidence stays on `codex/exp/ppgn-100k-kaggle-20261201` and `codex/exp/sswl-100k-kaggle-20261201`.
+
+## Queue (Kaggle T4x2, 100K; owner branches hold the evidence)
+- Stage 1A pair-cosine distillation (`codex/exp/stage1a-pair-distill-100k-20261202`), Stage 1B Q1-gated vs uniform CCMD distillation (`codex/exp/stage1b-q1-ccmd-100k-20261202`), Stage 1C 3D-coordinate position denoising (`codex/exp/stage1c-coord-denoise-100k-20261202`). Results are not retrieved. Next action: retrieve, accept and read each against its own decision file.
 
 ## Needs Check (last record is old; confirm on the owner branch first)
 
