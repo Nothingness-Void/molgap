@@ -1,0 +1,203 @@
+{
+ "destination": "D:\\molgap-artifacts\\stage1b-q1-ccmd-100k-20261202\\output",
+ "failure_message": "",
+ "files": [
+  {
+   "path": "_kernel_log.json",
+   "sha256": "2740a6495ab515e01fbb1fdf1d5946fb7af9b251a45a4c42e58a62d36bf8fe97"
+  },
+  {
+   "bytes": 1028,
+   "path": "stage1b/decision.json",
+   "sha256": "b4e0994a40c88e3785518263c6cf4361a1d5d88b6228054048ca6e1e61979459",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23595774,
+   "path": "stage1b/q1_gated_3d_ccmd/best_model.pt",
+   "sha256": "3cb89133ce04b9fe574afcc28f7243aba44a66900440880d9cec04b61129c95e",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b/q1_gated_3d_ccmd/dev_preds_best.npy",
+   "sha256": "abc26834053cd88fd21b300101f5ede2876075dff381e4ee1336d8b040248a38",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b/q1_gated_3d_ccmd/dev_preds_pass60.npy",
+   "sha256": "1853a00c4bd763bf9178b353ef23d9fe0429e4f4c9ae0ba052c29d1afa04ab98",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23595431,
+   "path": "stage1b/q1_gated_3d_ccmd/final_ema.pt",
+   "sha256": "f4de0fa64a2a3a2bb14a6815376acbfe4a9035c5469eb288d4846b3c656f68a6",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 96065065,
+   "path": "stage1b/q1_gated_3d_ccmd/latest_training.pt",
+   "sha256": "f3ae602ac75781ddc28a189175c775e83dfd7ce9aa07c8e462a83ec00c79012a",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 32063,
+   "path": "stage1b/q1_gated_3d_ccmd/summary.json",
+   "sha256": "baabf46a57d4c5e074d07d879a0894cabab6730a0f92132f1bd2025a5dbf5eae",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 26246,
+   "path": "stage1b/q1_gated_3d_ccmd/train_log.jsonl",
+   "sha256": "eea12c3838319a383774cc432384f6a7fde1b0e7e092e9babd6e425d6d862964",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23595774,
+   "path": "stage1b/random_15pct_3d_ccmd/best_model.pt",
+   "sha256": "4ad7bbbe56d68539433caeccedcd30447a77b85661585661154a23687ac26177",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b/random_15pct_3d_ccmd/dev_preds_best.npy",
+   "sha256": "c1e179afdd1b37ecd65da6dbf3d8f1c8fabc51e87888b76a963513571a70fbae",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b/random_15pct_3d_ccmd/dev_preds_pass60.npy",
+   "sha256": "63bae5dfe5b6908f88e0c51f5390e75f7ca63ff64384261124ab9cf4a2dd25ca",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23595431,
+   "path": "stage1b/random_15pct_3d_ccmd/final_ema.pt",
+   "sha256": "2c5a70d936c11879c2e951bec2c9f276585448e6ec5f1ee061ff7256dae348dd",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 96065129,
+   "path": "stage1b/random_15pct_3d_ccmd/latest_training.pt",
+   "sha256": "75fa713ac040f79fcb65bf83520a94ae7480122c6d9b5a8208494cfd03b59e78",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 32311,
+   "path": "stage1b/random_15pct_3d_ccmd/summary.json",
+   "sha256": "b646538d988763ec6a9dba808e4f316ea22c002781f6ad46062feddd4e3baf2b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 26490,
+   "path": "stage1b/random_15pct_3d_ccmd/train_log.jsonl",
+   "sha256": "c84779320fe291d3f62f1fe7dffa83dc520e7753686a84665fcfbc94003ffa74",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 774,
+   "path": "stage1b/run_provenance.json",
+   "sha256": "b42628e3450c9bd02e30e2e027ceecb42c6a5de7a36dba831e9a55ef0c5931bd",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23595774,
+   "path": "stage1b/scratch/best_model.pt",
+   "sha256": "4a7acb548b20d5d4d39370f8f56bba9f571da7fa851b005599c1cf9a9996a78e",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b/scratch/dev_preds_best.npy",
+   "sha256": "1cc6f3fa204287f418c04565f513bad2d24a8ea9e31ce0a497ec76358f8a4b34",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b/scratch/dev_preds_pass60.npy",
+   "sha256": "d78f327c2dde2e3e69a2ccb50164644745a15e12cd9a064764589faa91842b52",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23595431,
+   "path": "stage1b/scratch/final_ema.pt",
+   "sha256": "86d0bc3fc89648de157198fbf79d340630e78820704a15ce1366c5788c5a3926",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 94489681,
+   "path": "stage1b/scratch/latest_training.pt",
+   "sha256": "6c6c94726e00515bb012f33780aab136ff2b1d31db84a4c40aebaf771e07aba1",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 28600,
+   "path": "stage1b/scratch/summary.json",
+   "sha256": "9ffe3ee76e3f90559dd134f3e2d4ad97c4c16f6ea3dfe03be77712aa19e035eb",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 22792,
+   "path": "stage1b/scratch/train_log.jsonl",
+   "sha256": "731ce4285d48243a80cb1042a791bb4697ffb9e02958a304b3c4bf9533cf27c4",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 132374,
+   "path": "stage1b/summary.json",
+   "sha256": "0de7a02d45cbe0a875b65f2a6d4869a19d9ee819dc4e292bf3049ca49fb391cf",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23595774,
+   "path": "stage1b/uniform_3d_ccmd/best_model.pt",
+   "sha256": "0f0c9cd2800199b0a15acba12d6a8eae63cde44076d7809b5a64120d0d7216a4",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b/uniform_3d_ccmd/dev_preds_best.npy",
+   "sha256": "64db2a8d02c6b83aeab0aa0e7fdfb7b14e0f3fff92338b3e025ebd71b1a03175",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b/uniform_3d_ccmd/dev_preds_pass60.npy",
+   "sha256": "65529a5cc3995dca017167e311afafb995743ea3ef92db0036f4dfed83a13ec2",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23595431,
+   "path": "stage1b/uniform_3d_ccmd/final_ema.pt",
+   "sha256": "913cbdd382978e7b30917e68e48b4de9251895692bb7a1df2bc2fc54ed616c52",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 96065065,
+   "path": "stage1b/uniform_3d_ccmd/latest_training.pt",
+   "sha256": "95eb2e15f9d4403b84b72e900b8bb282c5d10a76d7fdcf741913c2b8ac933889",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 32004,
+   "path": "stage1b/uniform_3d_ccmd/summary.json",
+   "sha256": "78c75f22d666716067d680b6d846aa1b489fabf666c133781e0c1ad9a2901813",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 26190,
+   "path": "stage1b/uniform_3d_ccmd/train_log.jsonl",
+   "sha256": "772e21e4354dc573dfc9f40785e5266dcf7c9dd91753da434c063b7418f229d8",
+   "state": "RETAINED"
+  }
+ ],
+ "kernel": "nothingnessvoid/molgap-stage1b-q1-ccmd-t4x2-100k-20261202-s42",
+ "latest_version": 1,
+ "observed_at": "2026-12-02T09:04:50.145725+00:00",
+ "scheduler_status": "COMPLETE",
+ "scientific_acceptance": false,
+ "scope": "latest",
+ "version": 1
+}

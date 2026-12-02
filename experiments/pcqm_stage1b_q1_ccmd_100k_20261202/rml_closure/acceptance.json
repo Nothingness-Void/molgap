@@ -1,0 +1,120 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "A002",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-stage1b-q1-ccmd-100k-20261202-t4x2-s42-0",
+      "evidence_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.6237433836924997
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "stage1b-q1-ccmd-100k-20261202-t4x2-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-stage1b-q1-ccmd-100k-20261202"
+    }
+  ],
+  "evidence_id": "stage1b-q1-ccmd-100k-20261202-t4x2-s42-closure",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_scale_up",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "unassessed_one_seed_100k"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A002",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/rml_closure/acceptance.json",
+      "role_event_id": "role-stage1b-q1-ccmd-100k-20261202-t4x2-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "stage1b-q1-ccmd-100k-20261202-t4x2-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-stage1b-q1-ccmd-100k-20261202"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A002",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/rml_closure/acceptance.json",
+      "role_event_id": "role-stage1b-q1-ccmd-100k-20261202-t4x2-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "stage1b-q1-ccmd-100k-20261202-t4x2-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-stage1b-q1-ccmd-100k-20261202"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A002",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/rml_closure/acceptance.json",
+      "role_event_id": "role-stage1b-q1-ccmd-100k-20261202-t4x2-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "stage1b-q1-ccmd-100k-20261202-t4x2-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-stage1b-q1-ccmd-100k-20261202"
+    }
+  ],
+  "run_id": "stage1b-q1-ccmd-100k-20261202-t4x2-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.4298359347581863,
+        1.2791764653921125
+      ],
+      "effect_meV": 0.42839721202850345,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "CCMD",
+        "Q1 gate",
+        "3D to 2D distillation",
+        "uniform control",
+        "random 15% control",
+        "frozen P1 teacher"
+      ],
+      "source": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/verified_evidence.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately authorized replication that adds a pure-2D CCMD arm from the same 500K teacher and a second seed."
+    ]
+  }
+}

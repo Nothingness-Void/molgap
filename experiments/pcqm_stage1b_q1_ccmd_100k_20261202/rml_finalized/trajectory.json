@@ -1,0 +1,118 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "local-rtx5060"
+      ],
+      "cost_event_ids": [],
+      "evidence_refs": [
+        "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/protocol.md"
+      ],
+      "run_ids": [
+        "stage1b-q1-ccmd-100k-20261202-smoke"
+      ],
+      "source_commit": "8ffc1c3db39eab3397635d00596354f8320ad581",
+      "type": "diagnostic"
+    },
+    {
+      "action_id": "A002",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-stage1b-q1-ccmd-100k-20261202-t4x2-s42-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/protocol.md"
+      ],
+      "run_ids": [
+        "stage1b-q1-ccmd-100k-20261202-t4x2-s42"
+      ],
+      "source_commit": "1314ec927fae51ec1d5ae6f2a93e07143277be35",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.4298359347581863,
+        1.2791764653921125
+      ],
+      "effect_meV": 0.42839721202850345,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "CCMD",
+        "Q1 gate",
+        "3D to 2D distillation",
+        "uniform control",
+        "random 15% control",
+        "frozen P1 teacher"
+      ],
+      "source": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/verified_evidence.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately authorized replication that adds a pure-2D CCMD arm from the same 500K teacher and a second seed."
+    ]
+  },
+  "family_id": "pcqm-stage1b-q1-ccmd-100k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Benefit from uniform transfer regardless of Q1 selection",
+      "Benefit from sparse auxiliary supervision regardless of selection"
+    ],
+    "changed_mechanism": "Q1-gated all-layer pooled molecule and inverse-square-weighted aligned final-layer atom losses.",
+    "cheapest_falsifier": "Four-arm single-seed 100K development comparison.",
+    "decision_changed_if_negative": "Do not advance the mechanism on these results.",
+    "decision_changed_if_positive": "Advance this mechanism to a separately authorized replication.",
+    "expected_native_cost_ref": "cost-pcqm-stage1b-q1-ccmd-100k-20261202-planned",
+    "hypothesis_id": "H-pcqm-stage1b-q1-ccmd-100k",
+    "observed_deficiency": "Prior P1 direct geometry input with modality dropout fell below its pure-2D gain gate.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-dft-input-p1-20261123",
+      "pcqm-gptrans-dft-distance-aux-20261121"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128",
+      "pcqm-gptrans-dft-distance-aux-20261123"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does Q1-selective frozen P1 3D representation distillation improve a pure-2D GPTrans against scratch, uniform and random 15% distillation at 100K?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "stage1b-q1-ccmd-100k-20261202-t4x2-s42-closure"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/protocol.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128",
+      "pcqm-gptrans-dft-distance-aux-20261123"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-gptrans-dft-input-p1-20261123"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/protocol.md"
+    ],
+    "source_commit": "8ffc1c3db39eab3397635d00596354f8320ad581",
+    "source_config_identity": "048aacaee8005330cd7a6a6976c8c22837bcf22b8ef5f4121f208901a251f80c"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-stage1b-q1-ccmd-100k-20261202"
+}
