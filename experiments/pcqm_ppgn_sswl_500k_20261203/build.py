@@ -38,6 +38,11 @@ def build(output, key, resume_of=None, account=None, attempt="r2"):
     output.mkdir(parents=True, exist_ok=False)
     (output / "kernel.py").write_bytes(source.encode("utf-8"))
     (output / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    receipts.mkdir(exist_ok=True)
+    receipt = dict(kernel=metadata["id"], arms=arms, source_commit=git("rev-parse", "HEAD"),
+                   kernel_py_sha256=hashlib.sha256((output / "kernel.py").read_bytes()).hexdigest(), resume_of=resume_of)
+    (receipts / f"build-{key}{suffix}.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(receipt, indent=2))
 
 
 if __name__ == "__main__":
