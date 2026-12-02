@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 381,
+      "trajectories_total": 382,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 370,
-      "with_incomplete_native_measurement": 330,
+      "with_cost_event": 371,
+      "with_incomplete_native_measurement": 331,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -461,6 +461,56 @@
           },
           "not_applicable_records": 0,
           "unknown_records": 1
+        }
+      },
+      "CPU sidecar": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 0.2037
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
         }
       },
       "CPU worker process; parent CPU unmeasured": {
@@ -1524,7 +1574,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 2
+          "unknown_records": 4
         },
         "device_hours": {
           "estimated": {
@@ -1532,11 +1582,11 @@
             "known_total": 46.0
           },
           "measured": {
-            "known_records": 1,
-            "known_total": 45.1129
+            "known_records": 2,
+            "known_total": 53.685583272
           },
           "not_applicable_records": 0,
-          "unknown_records": 0
+          "unknown_records": 1
         },
         "queue_hours": {
           "estimated": {
@@ -1548,7 +1598,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 2
+          "unknown_records": 4
         },
         "wall_hours": {
           "estimated": {
@@ -1556,11 +1606,11 @@
             "known_total": 46.0
           },
           "measured": {
-            "known_records": 1,
-            "known_total": 45.1129
+            "known_records": 2,
+            "known_total": 53.685583272
           },
           "not_applicable_records": 0,
-          "unknown_records": 0
+          "unknown_records": 1
         }
       },
       "NVIDIA A100-SXM4-40GB": {
@@ -4964,17 +5014,17 @@
         }
       }
     },
-    "unknown_events": 856
+    "unknown_events": 859
   },
   "evidence": {
-    "validated": 370,
+    "validated": 371,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 198,
+      "count": 199,
       "severity": "INFO"
     },
     {
@@ -4984,7 +5034,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 330,
+      "count": 331,
       "severity": "WARN"
     },
     {
@@ -5004,16 +5054,16 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1626,
-    "explicit_events": 1380,
+    "coarse_historical": 1630,
+    "explicit_events": 1383,
     "repeatedly_selected": 53
   },
-  "source_digest": "bd2b5f75c17fe16dbded87f2b98ff2f3c17e293048a5ec7e59951ce2325ceac2",
+  "source_digest": "5aa643c6c350b608af698b1b10b8a419e2b64dde61a2322316e2ad79245f47e9",
   "trajectories": {
-    "count": 381,
+    "count": 382,
     "outcomes": {
       "CLOSED": 90,
-      "INCONCLUSIVE": 37,
+      "INCONCLUSIVE": 38,
       "INFRASTRUCTURE_ONLY": 13,
       "NEGATIVE_UNDER_CONTRACT": 105,
       "NO_TRAIN": 98,
