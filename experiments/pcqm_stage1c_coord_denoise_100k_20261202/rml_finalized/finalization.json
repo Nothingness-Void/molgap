@@ -1,0 +1,33 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-f304836183c825b9d0a15f12909739f535087caad5df2e9d9165d6015cfe03c3",
+  "finalized_at": "2026-12-02T09:00:00+00:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_stage1c_coord_denoise_100k_20261202/decision.md": "27bbc98dee13ddf95c2345296800f07813b0a103dda9aabfa634198f4b39247a",
+    "experiments/pcqm_stage1c_coord_denoise_100k_20261202/evidence/kernel_decision.json": "0b807e530e51530d6fea97681d424fe85fa05544b83f7429fbb841c16212842f",
+    "experiments/pcqm_stage1c_coord_denoise_100k_20261202/evidence/kernel_retrieval.json": "48c90309099e0a5959bfb0e4a33883426bf93d2b143f84ef75d9ac391436c1a6",
+    "experiments/pcqm_stage1c_coord_denoise_100k_20261202/evidence/verified_evidence.json": "7ae61bd90c2e3701796d14f1f9abd19b93a3796f8f294aac83f7f68bcb71a35a",
+    "experiments/pcqm_stage1c_coord_denoise_100k_20261202/rml_closure/acceptance.json": "97570fbed43c0a0369cd79c6b85def5c7494fced3833a7ba35c93338a9c8b4ed"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_stage1c_coord_denoise_100k_20261202/trajectory.json",
+  "prospective_sha256": "b91a4b7840976ff4f2342599599f98c70d3feeb3881363f4901437ae81dfe252",
+  "published_hashes": {
+    "costs/cost-stage1c-coord-denoise-100k-20261202-t4x2-s42-0.json": "59c08711012b96200f0cc12f99a630a46c0dc26b507a6c8d2f0d02a5141efc3f",
+    "roles/role-stage1c-coord-denoise-100k-20261202-t4x2-s42-development-labels_read.json": "16c26dac1e96c1b14ef0ea36ae07e2aa6a6ef9c951bd331fa0c0a77faf768d04",
+    "roles/role-stage1c-coord-denoise-100k-20261202-t4x2-s42-development-metric_computed.json": "dc2e120cdf39d9557c824ec99631c13a2f3f5e6cb5a4f6640a481d7fd3afb560",
+    "roles/role-stage1c-coord-denoise-100k-20261202-t4x2-s42-development-prediction_input.json": "c6e2601c060b3d35453c06c315127cd4717492c2c6fa12107641238fc0b0d762",
+    "terminal_input.json": "b1133dd6680a3ab48e90fa306f8f5f187d26197392f43c17a6e6f7892358bcc6",
+    "trajectory.json": "6a018288639360cf3efb70b22d55a70a98522b49b4f57f4410c3d5cf8e8a25ae",
+    "v5_evidence.json": "c61d4a230357b5f9d85b767f028e79c7263bd992fd3800f285733157aa58adaa"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_stage1c_coord_denoise_100k_20261202/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "f304836183c825b9d0a15f12909739f535087caad5df2e9d9165d6015cfe03c3",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-stage1c-coord-denoise-100k-20261202"
+}

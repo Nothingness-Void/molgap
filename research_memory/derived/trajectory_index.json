@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "e92ecec34ec480a2d9a1823d04947a01f0207a22b3e07521b8244d4f935f6419",
+  "source_digest": "c909400881da4bc0ccff088468d753908ee837bceda38b07721a3a922ce2bf83",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3383,6 +3383,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-single-model-total-budget-500k-s42-b_16x256"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_stage1c_coord_denoise_100k_20261202/decision.md",
+      "family_id": "pcqm-stage1c-coord-denoise-100k",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_stage1c_coord_denoise_100k_20261202/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "stage1c-coord-denoise-100k-20261202-t4x2-s42-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-stage1c-coord-denoise-100k-20261202"
     },
     {
       "completeness_status": "complete",

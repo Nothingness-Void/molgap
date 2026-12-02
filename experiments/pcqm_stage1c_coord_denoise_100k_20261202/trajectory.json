@@ -26,6 +26,15 @@
       "attempt_ids": ["local-rtx5060"],
       "evidence_refs": ["experiments/pcqm_stage1c_coord_denoise_100k_20261202/protocol.md"],
       "cost_event_ids": []
+    },
+    {
+      "action_id": "A002",
+      "type": "training",
+      "source_commit": "4e09423b34c115a191cc638c08ab62627a4971db",
+      "run_ids": ["stage1c-coord-denoise-100k-20261202-t4x2-s42"],
+      "attempt_ids": ["v1"],
+      "evidence_refs": ["experiments/pcqm_stage1c_coord_denoise_100k_20261202/protocol.md"],
+      "cost_event_ids": []
     }
   ],
   "hypothesis": {
@@ -38,7 +47,7 @@
     "decision_changed_if_negative": "Do not advance this objective on this evidence.",
     "supporting_evidence_ids": ["pcqm-gptrans-dft-input-p1-20261128"],
     "related_closed_family_ids": ["pcqm-gptrans-dft-input-p1-20261123"],
-    "expected_native_cost_ref": "experiments/pcqm_stage1c_coord_denoise_100k_20261202/protocol.md"
+    "expected_native_cost_ref": "cost-pcqm-stage1c-coord-denoise-100k-20261202-planned"
   },
   "result": {"evidence_refs": [], "evidence_ids": []},
   "decision": {

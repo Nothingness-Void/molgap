@@ -1,0 +1,13 @@
+{
+  "access_kind": "metric_computed",
+  "action_id": "A002",
+  "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+  "evidence_ref": "experiments/pcqm_stage1c_coord_denoise_100k_20261202/rml_closure/acceptance.json",
+  "role_event_id": "role-stage1c-coord-denoise-100k-20261202-t4x2-s42-development-metric_computed",
+  "role_name": "development",
+  "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+  "run_id": "stage1c-coord-denoise-100k-20261202-t4x2-s42",
+  "schema": "molgap-role-event-v1",
+  "selection_used": true,
+  "trajectory_id": "T-pcqm-stage1c-coord-denoise-100k-20261202"
+}

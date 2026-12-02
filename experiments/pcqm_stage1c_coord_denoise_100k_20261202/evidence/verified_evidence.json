@@ -1,0 +1,242 @@
+{
+ "gpus": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "source_commit": "4e09423b34c115a191cc638c08ab62627a4971db",
+ "arms": {
+  "p1_joint_control": {
+   "passes": 60,
+   "pass60_mae_meV": 148.61345814704896,
+   "log_pass60_meV": 148.61345814704896,
+   "best_mae_meV": 147.9567981863022,
+   "log_best_meV": 147.9567981863022,
+   "best_pass": 47,
+   "mean_pass_wall_s": 71.117428759,
+   "mean_pass_train_s": 59.05007525253336,
+   "total_wall_s": 4267.045725540001,
+   "peak_gb": 3.395289088,
+   "device": "Tesla T4",
+   "precision": "FP32",
+   "final_gap_l1": 0.0542096435546875,
+   "final_coord_mse": null,
+   "coord_mse_curve": null,
+   "best_model_sha256": "a3cd86f8bfdacd35b1566e56fb63cc79c026c512b5c62a4f732b7936d1970fb2",
+   "final_ema_sha256": "313adb59e05616de2a44fc85f858f09e5f2a8504871597ae1d3fa7f9f328edd5",
+   "pass60_preds_sha256": "be5d2f609d55f376a36211b4cdce1d20af8eebab8604ef98a81917526a558e84"
+  },
+  "coord_pos_denoise_joint": {
+   "passes": 60,
+   "pass60_mae_meV": 149.40886909961702,
+   "log_pass60_meV": 149.40886909961702,
+   "best_mae_meV": 149.40886909961702,
+   "log_best_meV": 149.40886909961702,
+   "best_pass": 60,
+   "mean_pass_wall_s": 73.6038874618,
+   "mean_pass_train_s": 61.19577642081663,
+   "total_wall_s": 4416.233247708,
+   "peak_gb": 3.412066304,
+   "device": "Tesla T4",
+   "precision": "FP32",
+   "final_gap_l1": 0.0545941357421875,
+   "final_coord_mse": 0.907027469414506,
+   "coord_mse_curve": [
+    0.9323163016298617,
+    0.9320870684320309,
+    0.9295437794157888,
+    0.9369661416455876,
+    0.9275594811826079,
+    0.9286501759903061,
+    0.9267173324887021,
+    0.9250454563917302,
+    0.9240854518911186,
+    0.9212191339306651,
+    0.9216140998509837,
+    0.9206953530429879,
+    0.9205988353003304,
+    0.9215702778104105,
+    0.9193132894371387,
+    0.9184231776908445,
+    0.919241342553483,
+    0.9202844352215186,
+    0.9209336931215424,
+    0.9205194755654499,
+    0.9205104608842161,
+    0.9174533106920161,
+    0.9199139150112138,
+    0.918204609974338,
+    0.9172517543580193,
+    0.915377081067017,
+    0.9200673992684376,
+    0.9165447144648223,
+    0.9147737355595598,
+    0.915215977036256,
+    0.9153885604445305,
+    0.9142739976250049,
+    0.9122998007977584,
+    0.914054960156247,
+    0.9124286596593963,
+    0.9122428787451253,
+    0.9122721314294471,
+    0.9129406652158153,
+    0.9098376284664668,
+    0.905665628080116,
+    0.9106891904561009,
+    0.9083971217408391,
+    0.9081694057700589,
+    0.9083391187914059,
+    0.9082886011469448,
+    0.9069537802070432,
+    0.9066704155301578,
+    0.9061078717201166,
+    0.9056173949430225,
+    0.9062926651105575,
+    0.9059681765291793,
+    0.9057707722399276,
+    0.9031820240994448,
+    0.9036957779889537,
+    0.9056344375780714,
+    0.9072677943601254,
+    0.9054810908938126,
+    0.9060372642350133,
+    0.9078400109999163,
+    0.907027469414506
+   ],
+   "best_model_sha256": "e4d7d642762da103e6d4fa33c097fcaa050122cc41234b014d34eb6cae724664",
+   "final_ema_sha256": "1ed46ae0da2b6d1c175737bf8322d437ce9a8c4848e4cf749e1435e00153d46f",
+   "pass60_preds_sha256": "1d9991797be020dc279952fb802700a8489fadc788b9314e1946e0a66250fd06"
+  }
+ },
+ "paired": {
+  "denoise_minus_control_pass60": {
+   "delta_meV": 0.7954109525680543,
+   "lo_meV": -0.09317279827594756,
+   "hi_meV": 1.6600000863075255
+  },
+  "denoise_minus_control_best": {
+   "delta_meV": 1.4520709133148193,
+   "lo_meV": 0.582680963397026,
+   "hi_meV": 2.3060134434700013
+  },
+  "denoise_minus_scratch_pass60": {
+   "delta_meV": -0.9882630062103273,
+   "lo_meV": -1.9037995018959046,
+   "hi_meV": -0.08932088696956637
+  },
+  "control_minus_scratch_pass60": {
+   "delta_meV": -1.7836739587783812,
+   "lo_meV": -2.654326565027237,
+   "hi_meV": -0.9046913594007507
+  }
+ },
+ "slices": {
+  "gap<4": {
+   "n": 1892,
+   "control": 309.6322180352806,
+   "denoise": 306.3056654204274,
+   "scratch": 292.3404704188696,
+   "denoise_minus_control": -3.326552614853196
+  },
+  "gap4-6": {
+   "n": 32057,
+   "control": 132.84410529549132,
+   "denoise": 132.87864576414034,
+   "scratch": 137.03935147149892,
+   "denoise_minus_control": 0.034540468649033144
+  },
+  "gap>=6": {
+   "n": 16051,
+   "control": 161.12798376251519,
+   "denoise": 163.92887600425857,
+   "scratch": 160.34377578574694,
+   "denoise_minus_control": 2.8008922417433744
+  },
+  "acyclic": {
+   "n": 1165,
+   "control": 219.16302017899542,
+   "denoise": 225.43277351641348,
+   "scratch": 230.42781854392123,
+   "denoise_minus_control": 6.269753337418061
+  },
+  "rings>=1": {
+   "n": 48835,
+   "control": 146.93043900571143,
+   "denoise": 147.5952549162328,
+   "scratch": 148.48793276723043,
+   "denoise_minus_control": 0.6648159105213611
+  },
+  "rotatable==0": {
+   "n": 1843,
+   "control": 215.74813066069612,
+   "denoise": 216.0409668898104,
+   "scratch": 213.6904567205188,
+   "denoise_minus_control": 0.29283622911425305
+  },
+  "rotatable>=3": {
+   "n": 35825,
+   "control": 146.17703258450516,
+   "denoise": 147.4783207300403,
+   "scratch": 147.77004023989178,
+   "denoise_minus_control": 1.3012881455351568
+  },
+  "control_err<200": {
+   "n": 37531,
+   "control": 80.0084922275003,
+   "denoise": 96.02482421599349,
+   "scratch": 97.3915306645355,
+   "denoise_minus_control": 16.016331988493192
+  },
+  "control_err>=200": {
+   "n": 12469,
+   "control": 355.1106091556768,
+   "denoise": 310.0918900738149,
+   "scratch": 309.9410592606211,
+   "denoise_minus_control": -45.01871908186183
+  }
+ },
+ "scratch_stage1a_pass60_meV": 150.39713210582732,
+ "scratch_stage1a_best_meV": 149.80606269836426,
+ "checks": {
+  "shared_initialization": true,
+  "initialization_sha256": "1a8ffc45a3a24d22d94c35ff0593854c8a4307a451520773d6d0da8e47324966",
+  "shared_batch_membership": true,
+  "batch_membership_sha256": "15ac6d1b35ac427143955f20f6fe985fbccfe48d7af88b96b8d02207a620ceab",
+  "identical_modality_sequence": true,
+  "dev_rows": "500000..549999",
+  "dev_shard_sha256": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+  "error_corr_control_denoise": 0.8556909644693802,
+  "mean_signed_error_meV": {
+   "p1_joint_control": 4.074687786102295,
+   "coord_pos_denoise_joint": 7.548603501319885,
+   "scratch": -2.1778293085098266
+  }
+ },
+ "kernel": "kaseichou/molgap-stage1c-coord-denoise-t4x2-100k-20261202s42",
+ "kernel_version": 1,
+ "platform": "kaggle (kaseichou / Kaggle2)",
+ "hardware": "Tesla T4 x2",
+ "batch_size": 256,
+ "passes": 60,
+ "precision": "FP32",
+ "seed": 42,
+ "wall_hours": 1.2750672652316666,
+ "kernel_wall_seconds": 4590.242154834,
+ "verdict": "NEGATIVE_UNDER_CONTRACT (STOP)",
+ "protocol_supported": false,
+ "checkpoint_sha256": {
+  "p1_joint_control": {
+   "best_model": "a3cd86f8bfdacd35b1566e56fb63cc79c026c512b5c62a4f732b7936d1970fb2",
+   "final_ema": "313adb59e05616de2a44fc85f858f09e5f2a8504871597ae1d3fa7f9f328edd5"
+  },
+  "coord_pos_denoise_joint": {
+   "best_model": "e4d7d642762da103e6d4fa33c097fcaa050122cc41234b014d34eb6cae724664",
+   "final_ema": "1ed46ae0da2b6d1c175737bf8322d437ce9a8c4848e4cf749e1435e00153d46f"
+  }
+ },
+ "notes": [
+  "Kaggle initialization digest 1a8ffc45... differs from the local smoke digest b6e020fc...; both arms share the Kaggle one.",
+  "finite_gradients_all_updates/pure_2d_reload_bitwise are False in full-run summaries because they are smoke-only fields; the smoke gate passed before release.",
+  "Error-band slices split on control error and carry regression-to-the-mean bias."
+ ],
+ "protected_roles": "tail_holdout_v1, official valid and test untouched"
+}

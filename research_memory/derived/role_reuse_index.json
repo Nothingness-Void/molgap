@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1622,
+  "ambiguous_historical_role_record_count": 1627,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -11354,9 +11354,44 @@
       "role_name": "test_dev",
       "semantics": "coarse_historical",
       "state": "untouched"
+    },
+    {
+      "evidence_id": "stage1c-coord-denoise-100k-20261202-t4x2-s42-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "stage1c-coord-denoise-100k-20261202-t4x2-s42-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "stage1c-coord-denoise-100k-20261202-t4x2-s42-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "stage1c-coord-denoise-100k-20261202-t4x2-s42-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "stage1c-coord-denoise-100k-20261202-t4x2-s42-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1377,
+  "explicit_role_event_count": 1380,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -18800,6 +18835,29 @@
         "trajectory_id": "TB-k1-colab-execution-profile-20261007"
       }
     ],
+    "pcqm4mv2-ogb-fixed-500k-scnet-v1:1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1:development": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-stage1c-coord-denoise-100k-20261202-t4x2-s42-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stage1c-coord-denoise-100k-20261202"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-stage1c-coord-denoise-100k-20261202-t4x2-s42-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stage1c-coord-denoise-100k-20261202"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-stage1c-coord-denoise-100k-20261202-t4x2-s42-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stage1c-coord-denoise-100k-20261202"
+      }
+    ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:3ede8a342d5ca0205cb3d1220b1a3f4e62c91e3ec0026e1c4594c69203703e11:internal_development": [
       {
         "access_kind": "metric_computed",
@@ -21605,7 +21663,8 @@
       "pcqm-scale-transfer-reassessment-no-train-20260925",
       "pcqm-tree-view-corr-probe-20261129-closure",
       "pcqm-wave1-demol-blend-20261125",
-      "pcqm-xian-determinism-audit-20260915"
+      "pcqm-xian-determinism-audit-20260915",
+      "stage1c-coord-denoise-100k-20261202-t4x2-s42-closure"
     ],
     "test_dev": [
       "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -21964,7 +22023,8 @@
       "pcqm-scale-transfer-reassessment-no-train-20260925",
       "pcqm-tree-view-corr-probe-20261129-closure",
       "pcqm-wave1-demol-blend-20261125",
-      "pcqm-xian-determinism-audit-20260915"
+      "pcqm-xian-determinism-audit-20260915",
+      "stage1c-coord-denoise-100k-20261202-t4x2-s42-closure"
     ]
   },
   "repeatedly_selected_role_identities": {
@@ -27355,6 +27415,29 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-pairnorm-residual-2d-p0"
+      }
+    ],
+    "pcqm4mv2-ogb-fixed-500k-scnet-v1:1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1:development": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-stage1c-coord-denoise-100k-20261202-t4x2-s42-development-labels_read",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stage1c-coord-denoise-100k-20261202"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-stage1c-coord-denoise-100k-20261202-t4x2-s42-development-metric_computed",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stage1c-coord-denoise-100k-20261202"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-stage1c-coord-denoise-100k-20261202-t4x2-s42-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stage1c-coord-denoise-100k-20261202"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:3ede8a342d5ca0205cb3d1220b1a3f4e62c91e3ec0026e1c4594c69203703e11:internal_development": [
