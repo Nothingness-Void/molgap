@@ -1,7 +1,7 @@
 {
   "evidence_id": "stage1b-q1-ccmd-100k-20261202-t4x2-s42-closure",
   "scope": "single-seed 100K development screen, four arms, one Kaggle1 T4x2 kernel",
-  "finalized_at": "2026-12-02T10:30:00+00:00",
+  "finalized_at": "2026-12-02T09:30:00+00:00",
   "v5_outcome": {
     "artifact_status": "local_hash_verified",
     "budget_decision": "stop_scale_up",

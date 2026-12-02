@@ -2,7 +2,7 @@
 
 **NEGATIVE_UNDER_CONTRACT. STOP the Q1 gate: it beats scratch and random 15%, but not uniform transfer.**
 The protocol needs a negative upper bound against all three controls. Q1 minus uniform is +0.428 meV (95% CI −0.430 to +1.279), so Q1 is not supported.
-Uniform all-layer CCMD does beat scratch (−4.081 meV), but it only ties the Stage 1A pure-2D teacher arm (−0.530 meV, CI −1.407 to +0.341).
+Uniform all-layer CCMD does beat scratch (−4.081 meV), but it only ties the Stage 1A pure-2D teacher arm in absolute MAE (−0.530 meV, CI −1.407 to +0.341), and gains less than that arm did against its own scratch (4.1 vs 6.6 meV).
 This run cannot tell 3D content apart from the 500K-row teacher.
 
 ## Acceptance
@@ -52,16 +52,20 @@ Against Stage 1A on the same 50,000 dev rows (different kernel, so these are not
 **Selection.** Q1 keeps 90% of the uniform gain on 15% of the rows (−3.65 vs −4.08 meV) and is 2.06 meV better than random 15%. So the gate picks better rows than chance.
 It does not beat giving every row the loss, so there is no case for gating at this scale.
 
-**Teacher data is not ruled out.** The frozen P1 teacher saw 500K rows, including every student row. Uniform CCMD ties the Stage 1A 2D-teacher arm in absolute MAE.
+**Teacher data is not ruled out.** The frozen P1 teacher saw 500K rows, including every student row. Uniform CCMD ties the Stage 1A 2D-teacher arm in absolute MAE, but is weaker against each run's own scratch.
 Stage 1A also showed that shuffled targets gain 1.9 meV and the 2D teacher gains 6.6 meV, so a large share of any gain is teacher or regularization, not 3D.
 This run has no pure-2D CCMD arm from the same teacher, so the 3D part of the uniform and Q1 gains is unmeasured.
 Q1's selection value (vs random) is the only effect here that separates a choice from the teacher.
 
-**Scratch drift.** Stage 1B and Stage 1A scratch share the same initialization digest yet differ by 3.1 meV (CI excludes zero).
-That is as large as the CCMD gains. Within-kernel pairs are valid, but cross-kernel gaps and single-seed gains of 3–4 meV sit inside this run-to-run spread.
-Against its own scratch, the 2D teacher gained 6.6 meV in Stage 1A, versus 4.1 meV for uniform CCMD here, so the two must not be ranked by those numbers.
+**Scratch gap.** Stage 1B and Stage 1A scratch share the same initialization digest, clip norm and per-pass shuffle seed, yet differ by 3.1 meV (CI excludes zero).
+The two kernels ran different code and different hardware pairing, and the cause is not isolated. A 3.1 meV gap is as large as the CCMD gains, so cross-kernel absolute comparisons are weak.
+Within-kernel pairs are valid, but single-seed gains of 3–4 meV sit inside this unexplained spread.
+Against its own scratch, the 2D teacher gained 6.6 meV in Stage 1A, versus 4.1 meV for uniform CCMD here. On that relative view uniform CCMD is about 2.6 meV weaker than the 2D teacher, not tied.
+The absolute tie (−0.53 meV) and the relative gap point opposite ways, so the data do not show that uniform CCMD matches the 2D teacher.
 
-**Slices** (50K dev rows; slice CIs are 2,000-draw, unadjusted and post hoc; structure uses topology only, rotatable bonds are single non-ring bonds between non-terminal atoms).
+**Gate scores are in-sample.** Q1 ranks rows by the teacher's 2D minus 3D error on rows the teacher trained on. Q1 beating random 15% shows that picking rows helps, not that 3D content helps.
+
+**Slices** (50K dev rows; slice CIs are 2,000-draw, unadjusted and post hoc; structure uses topology only, rotatable bonds are single bonds between non-terminal atoms, excluding bonds with both ends in rings).
 
 | Slice (n) | scratch | uniform | Q1 | random | 2D teacher (1A) | Q1 − scratch (CI) |
 |---|---:|---:|---:|---:|---:|---|

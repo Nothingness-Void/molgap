@@ -1,11 +1,11 @@
 {
   "cost_status": "observed_records",
-  "finalization_id": "finalize-ae2b7112a6aa50fcae085026a2d3b522f28c96bc63ebf481b1193825980ea028",
-  "finalized_at": "2026-12-02T10:30:00+00:00",
+  "finalization_id": "finalize-ef8ae63df89d40a23a053482b5bd9eafef91cf267ffbaa8d6d824e976fe0fad0",
+  "finalized_at": "2026-12-02T09:30:00+00:00",
   "finalizer_version": "2",
   "format": "molgap-rml-finalization-v2",
   "input_artifact_hashes": {
-    "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/decision.md": "3373ba325d36839c28e7a22cbd0261f3443fc9d0b5bdcdbb133e87556347a2e3",
+    "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/decision.md": "27fa9f2b7457c21e14d4862fadb926be1d3742045dba3d7362f43933376e31a7",
     "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/kernel_decision.json": "b4e0994a40c88e3785518263c6cf4361a1d5d88b6228054048ca6e1e61979459",
     "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/kernel_retrieval.json": "8c930e661f23ccf60c19525d578ff128e139d0e136662423b12590a21c7b4364",
     "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/verified_evidence.json": "53ae91ca5c1e49d13d51bee90148311eb4fb44f0121e8749278693f52df8bad0",
@@ -19,15 +19,15 @@
     "roles/role-stage1b-q1-ccmd-100k-20261202-t4x2-s42-development-labels_read.json": "ead941fc6d4c471559b6f4f80636f58b0781d727477d5869134fad140489354c",
     "roles/role-stage1b-q1-ccmd-100k-20261202-t4x2-s42-development-metric_computed.json": "61ef129f4ce98d1e8100cf8521b75a4adf63b96055750bc140d08bc8c1f243a2",
     "roles/role-stage1b-q1-ccmd-100k-20261202-t4x2-s42-development-prediction_input.json": "a1d1bfedab709478563fca71c9db7dfd6ade7c71f39a02bcbfaf4fbe2c5a99ca",
-    "terminal_input.json": "e38f21edb452793f4731fbc1872a92701e0adbc27d838c836234296e2a225173",
+    "terminal_input.json": "bd801a45bf07cc4d632de63dfc13b63c3a888a07bec3983c4f6d42977738ef4a",
     "trajectory.json": "eb06f1539755010abdb521c4d5f27d888202d659bb47b409373bda1d20be5729",
-    "v5_evidence.json": "b25f8502de44caf68020b5ccb50746c345154f6f87bdee973a2ccf0bcc3bf657"
+    "v5_evidence.json": "3c90140b18a391bc1142ca6017ad599ae4f184bbea7b33d6bc345fb4cb1bdc9d"
   },
   "replacements": {
     "trajectory.json": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/trajectory.json"
   },
   "role_status": "observed_records",
-  "source_artifact_digest": "ae2b7112a6aa50fcae085026a2d3b522f28c96bc63ebf481b1193825980ea028",
+  "source_artifact_digest": "ef8ae63df89d40a23a053482b5bd9eafef91cf267ffbaa8d6d824e976fe0fad0",
   "trace_status": "unavailable",
   "trajectory_id": "T-pcqm-stage1b-q1-ccmd-100k-20261202"
 }

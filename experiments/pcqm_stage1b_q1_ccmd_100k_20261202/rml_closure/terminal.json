@@ -2,7 +2,7 @@
   "acceptance_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/rml_closure/acceptance.json",
   "action_id": "A002",
   "artifact_hashes": {
-    "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/decision.md": "3373ba325d36839c28e7a22cbd0261f3443fc9d0b5bdcdbb133e87556347a2e3",
+    "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/decision.md": "27fa9f2b7457c21e14d4862fadb926be1d3742045dba3d7362f43933376e31a7",
     "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/kernel_decision.json": "b4e0994a40c88e3785518263c6cf4361a1d5d88b6228054048ca6e1e61979459",
     "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/kernel_retrieval.json": "8c930e661f23ccf60c19525d578ff128e139d0e136662423b12590a21c7b4364",
     "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/verified_evidence.json": "53ae91ca5c1e49d13d51bee90148311eb4fb44f0121e8749278693f52df8bad0",
@@ -90,7 +90,7 @@
         "availability": "locally_retained_hash_verified",
         "locator": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/decision.md",
         "name": "decision.md",
-        "sha256": "3373ba325d36839c28e7a22cbd0261f3443fc9d0b5bdcdbb133e87556347a2e3"
+        "sha256": "27fa9f2b7457c21e14d4862fadb926be1d3742045dba3d7362f43933376e31a7"
       },
       {
         "availability": "locally_retained_hash_verified",
@@ -135,7 +135,7 @@
     "scope": "single-seed 100K development screen, four arms, one Kaggle1 T4x2 kernel",
     "track": "B"
   },
-  "finalized_at": "2026-12-02T10:30:00+00:00",
+  "finalized_at": "2026-12-02T09:30:00+00:00",
   "format": "molgap-rml-terminal-package-v1",
   "roles": [
     {
