@@ -1,0 +1,81 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_100k_20261201/evidence/canonical_trace.json",
+      "name": "canonical_trace.json",
+      "sha256": "848ea0272882a712520506981245b1307a8c1059ca0c27dd370438d85b8d033c"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_100k_20261201/evidence/cross_family_residuals.json",
+      "name": "cross_family_residuals.json",
+      "sha256": "19bd49050f6d695fef2ae8e64a849ee3137628544b1de551dbca8b15594c7289"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_100k_20261201/evidence/integrity.json",
+      "name": "integrity.json",
+      "sha256": "92405d99110ea24e4d2e00f10bfcc04b8b40c0d2c4bc4a93913c5bb8c7eb0d65"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_100k_20261201/evidence/paired_development.json",
+      "name": "paired_development.json",
+      "sha256": "0c8b498e974e7ece65f63911153a72479218ef04309c6ef48c93ddd590927452"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_100k_20261201/evidence/paired_pass_metrics.json",
+      "name": "paired_pass_metrics.json",
+      "sha256": "1e7e6dbe26ee69b1283986a9319da4f3d1f666ab2bd1c620bdaa277fbf2abb15"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_100k_20261201/decision.md",
+      "name": "decision.md",
+      "sha256": "2d3fab78dea8e43ef2bda015aba1ac123b22c075425d2b765966eb70ec77f439"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_100k_20261201/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "709d3ea75fb52417e00e8133c2447997f402a00f6b26605246eb0269acd7833f"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_sswl_100k_20261201/decision.md",
+      "experiments/pcqm_sswl_100k_20261201/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-sswl-100k-20261201-s42-closure",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "SSWL-100K-paired-20261201",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-02",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "screen_complete",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "unassessed_one_seed_100k"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Independent SSWL width-16 seed-42 paired PCQM 100K development screen, 60 passes per arm, rows 500000..549999.",
+  "track": "B"
+}

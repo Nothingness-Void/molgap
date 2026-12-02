@@ -1,0 +1,51 @@
+{
+  "units": "meV",
+  "contrast": "dual minus single",
+  "epoch": {
+    "pass60": {
+      "delta": -11.959122414588927,
+      "ci95": [
+        -13.214409868478775,
+        -10.631811405301095
+      ],
+      "probability_better": 1.0,
+      "n_bootstrap": 2000,
+      "seed": 42
+    },
+    "best": {
+      "delta": -11.930341439247131,
+      "ci95": [
+        -13.190295375943185,
+        -10.609327735543252
+      ],
+      "probability_better": 1.0,
+      "n_bootstrap": 2000,
+      "seed": 42
+    }
+  },
+  "walltime": {
+    "cutoff_s": 960.6831161120001,
+    "basis": "Sum of logged per-pass train and dev evaluation elapsed_s",
+    "rule": "Latest completed evaluation at or before cutoff",
+    "endpoints": {
+      "sswl_dual_axis": {
+        "pass_number": 52,
+        "elapsed_s": 954.251992218,
+        "logged_mae_eV": 0.19860105216503143,
+        "next_pass_elapsed_s": 972.650253139,
+        "saved_row_predictions": false
+      },
+      "sswl_single_axis": {
+        "pass_number": 60,
+        "elapsed_s": 960.6831161120001,
+        "logged_mae_eV": 0.21039794385433197,
+        "next_pass_elapsed_s": null,
+        "saved_row_predictions": true
+      }
+    },
+    "logged_delta_meV": -11.796891689300537,
+    "exact_cutoff_evaluation_available_for_both": false,
+    "ci95_meV": null,
+    "ci_unavailable_reason": "Dual pass 52 row predictions and checkpoint were not retained."
+  }
+}

@@ -365,6 +365,24 @@
       "reasons": [
         "canonical_trace_marked_ineligible",
         "closure_synthesized_manifest_not_prelaunch_calibrated",
+        "epoch_axis_not_cross_scale_comparable",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "missing_frozen_reference",
+        "missing_optimizer_step_and_presentation_exposure"
+      ],
+      "run_id": "pcqm-sswl-100k-20261201-s42",
+      "trajectory_id": "T-pcqm-sswl-100k-20261201-s42"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "closure_synthesized_manifest_not_prelaunch_calibrated",
         "missing_comparability_identity:dataset_identity",
         "missing_comparability_identity:ema_semantics",
         "missing_comparability_identity:lr_schedule_identity",
@@ -1584,5 +1602,5 @@
   "recommended_early_stop": null,
   "slow_starter_count": null,
   "status": "available",
-  "trace_count": 184
+  "trace_count": 185
 }

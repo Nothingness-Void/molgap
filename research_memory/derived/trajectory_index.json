@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "e92ecec34ec480a2d9a1823d04947a01f0207a22b3e07521b8244d4f935f6419",
+  "source_digest": "b772370f96627d3511eeb3b9fbdcb02548cb98b6e29670e6ce0c9dcf166cd3f2",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3383,6 +3383,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-single-model-total-budget-500k-s42-b_16x256"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_sswl_100k_20261201/decision.md",
+      "family_id": "independent-sswl",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_sswl_100k_20261201/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-sswl-100k-20261201-s42-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-sswl-100k-20261201-s42"
     },
     {
       "completeness_status": "complete",

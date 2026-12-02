@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
-  "estimated_event_count": 287,
-  "event_count": 916,
+  "estimated_event_count": 288,
+  "event_count": 918,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,7 +11,7 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 853,
+  "measurement_missing_event_count": 855,
   "not_applicable_event_count": 162,
   "retry_event_ids": [],
   "totals_by_category": {
@@ -4696,7 +4696,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 168
+        "unknown_records": 170
       },
       "Tesla T4:device_hours": {
         "estimated": {
@@ -4708,7 +4708,7 @@
           "known_total": 90.19769326747915
         },
         "not_applicable_records": 0,
-        "unknown_records": 135
+        "unknown_records": 137
       },
       "Tesla T4:queue_hours": {
         "estimated": {
@@ -4720,16 +4720,16 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 168
+        "unknown_records": 170
       },
       "Tesla T4:wall_hours": {
         "estimated": {
-          "known_records": 8,
-          "known_total": 55.0
+          "known_records": 9,
+          "known_total": 57.776483357747054
         },
         "measured": {
-          "known_records": 140,
-          "known_total": 650.2484934723017
+          "known_records": 141,
+          "known_total": 650.8211712806602
         },
         "not_applicable_records": 0,
         "unknown_records": 20
@@ -8632,7 +8632,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 305
+        "unknown_records": 307
       },
       "device_hours": {
         "estimated": {
@@ -8644,7 +8644,7 @@
           "known_total": 557.6200834666231
         },
         "not_applicable_records": 0,
-        "unknown_records": 146
+        "unknown_records": 148
       },
       "queue_hours": {
         "estimated": {
@@ -8656,16 +8656,16 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 305
+        "unknown_records": 307
       },
       "wall_hours": {
         "estimated": {
-          "known_records": 8,
-          "known_total": 55.0
+          "known_records": 9,
+          "known_total": 57.776483357747054
         },
         "measured": {
-          "known_records": 149,
-          "known_total": 688.2056837883868
+          "known_records": 150,
+          "known_total": 688.7783615967454
         },
         "not_applicable_records": 0,
         "unknown_records": 148
@@ -31611,6 +31611,56 @@
         },
         "not_applicable_records": 0,
         "unknown_records": 1
+      }
+    },
+    "T-pcqm-sswl-100k-20261201-s42": {
+      "Tesla T4:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "Tesla T4:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "Tesla T4:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "Tesla T4:wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 2.7764833577470505
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 0.572677808358611
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
       }
     },
     "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm": {

@@ -1,0 +1,192 @@
+{
+  "receipt": {
+    "destination": "D:\\molgap-artifacts\\retrieved\\pcqm-sswl-100k-20261201-s42",
+    "failure_message": "",
+    "files": [
+      {
+        "path": "_kernel_log.json",
+        "sha256": "3967d70b035317d8c51aa8993d0448b900794c1b36dcc1803b595f67f76592ba"
+      },
+      {
+        "bytes": 111000,
+        "path": "sswl_dual_axis/best_model.pt",
+        "sha256": "ea27f69ae8adb4a953275412731662504cd77340509128b839979337859d34ee",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 200128,
+        "path": "sswl_dual_axis/dev_preds_best.npy",
+        "sha256": "2fffe91f66bc551c66769eccf3a4e0703a1fc3200e1b24097feba37d8ecfb228",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 200128,
+        "path": "sswl_dual_axis/dev_preds_pass60.npy",
+        "sha256": "1e9a18917e2afb19b41b3f3eb9a638d3b1f692fee4e319709b4dca183310090a",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 111000,
+        "path": "sswl_dual_axis/final_ema.pt",
+        "sha256": "e04229f73a7332d932fc9e32dc9e3b97d9752cc1df39778e21a6d2b017b7a241",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 788831,
+        "path": "sswl_dual_axis/last_checkpoint.pt",
+        "sha256": "9ad88039c4a387af788a53ea1e1706986cb43234288b43638952c235279dd058",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 230,
+        "path": "sswl_dual_axis/summary.json",
+        "sha256": "ce43d85f8bc09ea91dfe16ce4e0baa1e2f1fd025a37b5ee1b734d476ea1a2c15",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 9364,
+        "path": "sswl_dual_axis/train_log.jsonl",
+        "sha256": "60a354d53c80cb5b6310e960648c937e7182d449aac5677c3246602608a292d9",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 103146,
+        "path": "sswl_single_axis/best_model.pt",
+        "sha256": "55a28c225847bfa7c701c9ae625bd18b439fa0145f7a5c5bd76f31abb70eb02d",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 200128,
+        "path": "sswl_single_axis/dev_preds_best.npy",
+        "sha256": "009ad2f3009379f331fb0753798d90db947d8048a0f455935e9e8a55d5e1f701",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 200128,
+        "path": "sswl_single_axis/dev_preds_pass60.npy",
+        "sha256": "bab066425aca93bfe73f6d37fc4fa377a148f4aa01f78267a500f80a0cc3e035",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 103146,
+        "path": "sswl_single_axis/final_ema.pt",
+        "sha256": "cbe6d344e984ac05665badd7ffb57f4171aa8645357e61d4bc5e9e97fe8197d5",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 747175,
+        "path": "sswl_single_axis/last_checkpoint.pt",
+        "sha256": "a911a455ce602cb74c985aeb6a11e4dc78e8c6f175cf32534e83c91e02e6b0c3",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 233,
+        "path": "sswl_single_axis/summary.json",
+        "sha256": "97b0229a6256362946ebf93ea1a1d8cc2aaf3f6d5af88c76edfaf4df35271d26",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 9394,
+        "path": "sswl_single_axis/train_log.jsonl",
+        "sha256": "0b885a224147619f0a85a472e5a40c3783fbbf7f30454e67c91c31be00dcdead",
+        "state": "RETAINED"
+      }
+    ],
+    "kernel": "kaseichou/molgap-sswl-100k-20261201-s42",
+    "latest_version": 1,
+    "observed_at": "2026-12-02T02:01:24.889937+00:00",
+    "scheduler_status": "COMPLETE",
+    "scientific_acceptance": false,
+    "scope": "latest",
+    "version": 1
+  },
+  "dev_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+  "dev_shard_sha256": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+  "source_rows": [
+    500000,
+    549999
+  ],
+  "finite_rows_per_endpoint": 50000,
+  "arms": {
+    "sswl_dual_axis": {
+      "summary": {
+        "arm": "sswl_dual_axis",
+        "seed": 42,
+        "parameters": 21198,
+        "passes": 60,
+        "train_rows": 100000,
+        "dev_rows": 50000,
+        "best_pass": 59,
+        "best_dev_mae_eV": 0.1984255462884903,
+        "final_dev_mae_eV": 0.19843876361846924
+      },
+      "endpoints": {
+        "best": {
+          "pass_number": 59,
+          "logged_mae_eV": 0.1984255462884903,
+          "recomputed_mae_eV": 0.1984255363368988,
+          "torch_cpu_fp32_batched_mae_eV": 0.1984255462884903,
+          "fp32_difference_ulp": 0,
+          "cuda_fp32_batched_mae_eV": 0.1984255164861679,
+          "exact_fp32_match": true
+        },
+        "pass60": {
+          "pass_number": 60,
+          "logged_mae_eV": 0.19843876361846924,
+          "recomputed_mae_eV": 0.19843880960941315,
+          "torch_cpu_fp32_batched_mae_eV": 0.19843876361846924,
+          "fp32_difference_ulp": 0,
+          "cuda_fp32_batched_mae_eV": 0.19843876361846924,
+          "exact_fp32_match": true
+        }
+      },
+      "logged_evaluated_passes": 60,
+      "sum_pass_elapsed_s": 1100.956993979
+    },
+    "sswl_single_axis": {
+      "summary": {
+        "arm": "sswl_single_axis",
+        "seed": 42,
+        "parameters": 19662,
+        "passes": 60,
+        "train_rows": 100000,
+        "dev_rows": 50000,
+        "best_pass": 57,
+        "best_dev_mae_eV": 0.21035581827163696,
+        "final_dev_mae_eV": 0.21039794385433197
+      },
+      "endpoints": {
+        "best": {
+          "pass_number": 57,
+          "logged_mae_eV": 0.21035581827163696,
+          "recomputed_mae_eV": 0.21035587777614592,
+          "torch_cpu_fp32_batched_mae_eV": 0.21035583317279816,
+          "fp32_difference_ulp": 1,
+          "cuda_fp32_batched_mae_eV": 0.21035584807395935,
+          "exact_fp32_match": false
+        },
+        "pass60": {
+          "pass_number": 60,
+          "logged_mae_eV": 0.21039794385433197,
+          "recomputed_mae_eV": 0.2103979320240021,
+          "torch_cpu_fp32_batched_mae_eV": 0.21039794385433197,
+          "fp32_difference_ulp": 0,
+          "cuda_fp32_batched_mae_eV": 0.21039794385433197,
+          "exact_fp32_match": true
+        }
+      },
+      "logged_evaluated_passes": 60,
+      "sum_pass_elapsed_s": 960.6831161120001
+    }
+  },
+  "kernel_stdout_matches_all_pass_logs_and_summaries": true,
+  "kernel_runtime": {
+    "gpu": "Tesla T4",
+    "load_elapsed_s": 6.330776901999997,
+    "resident_bytes": 101003200
+  },
+  "alignment_basis": "Pinned development shard IDs and committed runner indexed write at source_idx - 500000.",
+  "reduction_basis": "FP32 batch reductions in sorted graph-size-bucket order and sequential FP32 accumulation. FP64 row MAE is reported separately.",
+  "fp32_note": "Both pass-60 values matched exactly on CPU and local CUDA. Single best differed by one ULP on CPU and two on local CUDA.",
+  "all_14_remote_artifacts_and_kernel_log_sha256_verified": true
+}

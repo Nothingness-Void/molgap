@@ -33,7 +33,7 @@
     "cheapest_falsifier": "Paired pass-60 EMA MAE on the preregistered development split.",
     "decision_changed_if_negative": "Close the second-axis screen at this scale.",
     "decision_changed_if_positive": "Consider a separately authorized larger paired screen.",
-    "expected_native_cost_ref": "experiments/pcqm_sswl_100k_20261201/submission/local_verification.json",
+    "expected_native_cost_ref": "cost-pcqm-sswl-100k-20261201-s42-planned",
     "hypothesis_id": "H-pcqm-sswl-100k-20261201",
     "observed_deficiency": "The prior BondLocal+PairNorm screen supports bond locality but does not isolate the second ordered-pair axis.",
     "related_closed_family_ids": [
