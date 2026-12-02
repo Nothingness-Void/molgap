@@ -1,0 +1,148 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "ims-s1",
+      "attempt_id": "initial",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-gptrans-p1-full-20261201-s42-0",
+      "evidence_ref": "experiments/pcqm_gptrans_p1_full_20261201/rml_closure/acceptance.json",
+      "hardware": "NVIDIA A100 TF32",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 8.572683272
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 8.572683272
+        }
+      },
+      "platform": "ims",
+      "run_id": "pcqm-gptrans-p1-full-20261201-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "TB-pcqm-gptrans-p1-full-20261201-s42"
+    },
+    {
+      "action_id": "ims-s1",
+      "attempt_id": "initial",
+      "category": "cache_build",
+      "cost_event_id": "cost-pcqm-gptrans-p1-full-20261201-s42-1",
+      "evidence_ref": "experiments/pcqm_gptrans_p1_full_20261201/rml_closure/acceptance.json",
+      "hardware": "CPU sidecar",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.2037
+        }
+      },
+      "platform": "ims",
+      "run_id": "pcqm-gptrans-p1-full-20261201-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "TB-pcqm-gptrans-p1-full-20261201-s42"
+    }
+  ],
+  "evidence_id": "pcqm-gptrans-p1-full-20261201",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_second_init_no_closure",
+    "comparison_status": "single_init_vs_frozen_four_init_mean",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "INCONCLUSIVE_BETWEEN_GATES",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "consumed",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "ims-s1",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_gptrans_p1_full_20261201/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-gptrans-p1-full-20261201-s42-tail_holdout_v1-prediction_input",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-gptrans-p1-full-20261201-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-pcqm-gptrans-p1-full-20261201-s42"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "ims-s1",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_gptrans_p1_full_20261201/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-gptrans-p1-full-20261201-s42-tail_holdout_v1-labels_read",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-gptrans-p1-full-20261201-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-pcqm-gptrans-p1-full-20261201-s42"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "ims-s1",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_gptrans_p1_full_20261201/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-gptrans-p1-full-20261201-s42-tail_holdout_v1-metric_computed",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-gptrans-p1-full-20261201-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-pcqm-gptrans-p1-full-20261201-s42"
+    }
+  ],
+  "run_id": "pcqm-gptrans-p1-full-20261201-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_gptrans_p1_full_20261201/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "dft distance input",
+        "3d supervised",
+        "full scale",
+        "3.25m",
+        "tail holdout",
+        "pure 2d inference",
+        "single init",
+        "gptrans p1 full"
+      ],
+      "source": "experiments/pcqm_gptrans_p1_full_20261201/evidence/gate_result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "Explicit user authority for a second initialization, or for an official-valid or test read."
+    ]
+  }
+}

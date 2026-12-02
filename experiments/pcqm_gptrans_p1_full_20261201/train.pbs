@@ -1,0 +1,12 @@
+#!/bin/bash
+#PBS -N GPTP1S42
+#PBS -l select=1:ncpus=8:mpiprocs=1:ompthreads=1:ngpus=1
+#PBS -l walltime=16:00:00
+#PBS -j oe
+set -euo pipefail
+cd /lustre/home/users/sm2/chou/molgap-gptrans-p1-full-20261201
+source code/experiments/pcqm_gptrans_p1_full_20261201/ims_env.sh
+test "$(realpath -m "$root/output")" = "$root/output"
+init="$boundary/molgap-gptrans-minus-tail-b1024-20261114/inputs/gptrans_init.pt"
+"$python" -u "$experiment/run.py" train --data "$root/data" --sidecar "$root/sidecar" \
+    --initial-state "$init" --output "$root/output" --wall-seconds 55800

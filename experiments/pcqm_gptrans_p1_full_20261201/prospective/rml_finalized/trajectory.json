@@ -1,0 +1,101 @@
+{
+  "actions": [
+    {
+      "action_id": "ims-s1",
+      "attempt_ids": [
+        "initial"
+      ],
+      "cost_event_ids": [
+        "cost-TB-pcqm-gptrans-p1-full-20261201-s42-s1-planned",
+        "cost-pcqm-gptrans-p1-full-20261201-s42-0",
+        "cost-pcqm-gptrans-p1-full-20261201-s42-1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_gptrans_p1_full_20261201/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-gptrans-p1-full-20261201-s42"
+      ],
+      "source_commit": "8ffc1c3db39eab3397635d00596354f8320ad581",
+      "type": "train"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_gptrans_p1_full_20261201/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "dft distance input",
+        "3d supervised",
+        "full scale",
+        "3.25m",
+        "tail holdout",
+        "pure 2d inference",
+        "single init",
+        "gptrans p1 full"
+      ],
+      "source": "experiments/pcqm_gptrans_p1_full_20261201/evidence/gate_result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "Explicit user authority for a second initialization, or for an official-valid or test read."
+    ]
+  },
+  "family_id": "pcqm-gptrans-dft-input-p1-20261123",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The 500K improvement erodes at scale.",
+      "IMS session differences contribute to the observed delta."
+    ],
+    "changed_mechanism": "Train-only official DFT distance RBF input with modality dropout, coordinate noise and denoising.",
+    "cheapest_falsifier": "One seed-42 B1024 full minus-tail init against the frozen four-init single-run mean of 87.938 meV.",
+    "decision_changed_if_negative": "At \u0394 > \u22120.5 meV, close train-only 3D input for pure-2D students.",
+    "decision_changed_if_positive": "At \u0394 \u2264 \u22121.5 meV, fund a second initialization.",
+    "expected_native_cost_ref": "cost-TB-pcqm-gptrans-p1-full-20261201-s42-s1-planned",
+    "hypothesis_id": "H-TB-pcqm-gptrans-p1-full-20261201-s42",
+    "observed_deficiency": "The 500K DFT geometry oracle has headroom, and P1 recovered 1.13 meV on average on 500K development.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-dft-input-p1-20261123",
+      "pcqm-gptrans-dft-distance-aux-20261121"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does P1 improve full-scale deterministic pure-2D tail MAE enough to fund a second initialization?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-gptrans-p1-full-20261201"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_gptrans_p1_full_20261201/prospective/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_gptrans_p1_full_20261201/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_gptrans_p1_full_20261201/protocol.md"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-gptrans-dft-input-p1-20261123"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_gptrans_p1_full_20261201/protocol.md"
+    ],
+    "source_commit": "8ffc1c3db39eab3397635d00596354f8320ad581",
+    "source_config_identity": "3cebedd7fc8a69a75c4f0437d62cc90b13828bd29bf0edd4c7c97b7a44247ded"
+  },
+  "track": "B",
+  "trajectory_id": "TB-pcqm-gptrans-p1-full-20261201-s42"
+}

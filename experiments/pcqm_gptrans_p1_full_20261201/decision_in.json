@@ -1,0 +1,28 @@
+{
+  "evidence_id": "pcqm-gptrans-p1-full-20261201",
+  "scope": "GPT-T plus train-time DFT distance input (P1), full scale 3.25M rows, seed 42, B1024, 60 passes, tf32, IMS A100; final EMA checkpoint 1cfc3f5fb4a91edfcff473168747741e134ca3bd31a692d181c69323bd3fd3d2; one offline pure-2D tail_holdout_v1 read (128,606 rows); official valid and test not read.",
+  "legacy_contract": "pcqm-gptrans-p1-full-v1",
+  "finalized_at": "2026-12-02T12:00:00+00:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_second_init_no_closure",
+    "comparison_status": "single_init_vs_frozen_four_init_mean",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "INCONCLUSIVE_BETWEEN_GATES",
+    "transfer_status": "not_assessed"
+  },
+  "outcome": "INCONCLUSIVE",
+  "decision_ref": "experiments/pcqm_gptrans_p1_full_20261201/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "Explicit user authority for a second initialization, or for an official-valid or test read."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": "discriminator_missing",
+    "search_terms": ["dft distance input", "3d supervised", "full scale", "3.25m", "tail holdout", "pure 2d inference", "single init", "gptrans p1 full"],
+    "source": "experiments/pcqm_gptrans_p1_full_20261201/evidence/gate_result.json"
+  }
+}

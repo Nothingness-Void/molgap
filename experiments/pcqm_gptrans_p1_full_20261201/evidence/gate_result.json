@@ -1,0 +1,25 @@
+{
+  "verdict": "INCONCLUSIVE",
+  "reference_mean_mev": 87.938,
+  "reference_sd_mev": 0.1,
+  "candidate_mae_mev": 86.81920915842056,
+  "delta_mev": -1.11879084157944,
+  "tail_source_idx_sha256": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+  "report_only_ensemble": {
+    "candidate_plus_s42_mae_mev": 84.73800122737885,
+    "s42_plus_s43_mae_mev": 85.34934371709824,
+    "candidate_predictions_sha256": "ac9e11016ab92e2c5c244249ac7fecf331b066976a370c1b9fc3451aa1bab88a",
+    "reference_predictions": {
+      "s42": {
+        "predictions": "D:/molgap-artifacts/tail_eval_full_minus_tail_20261115/preds/gptrans_minus_tail_s42_tail_holdout_v1.pt",
+        "sha256": "fb172dbdaa7cc62ceca8c7d0dd73ad15431a7b2ae6d67850050f4c986c5391b5",
+        "checkpoint_sha256": "f6e8eaf4c189db6398da85fe3ef98dcd5568467c8cb6d4d23e1bff1dd7a617c1"
+      },
+      "s43": {
+        "predictions": "D:/molgap-artifacts/tail_eval_full_minus_tail_20261115/preds/gptrans_minus_tail_s43_tail_holdout_v1.pt",
+        "sha256": "38add7b00b8e806834b516edb81427c1f321aa748459ab49478a0b38a0d96671",
+        "checkpoint_sha256": "a639c9c92b4b1574ab59ecec78d21f3dd3f9865dd33d79595f67194319001246"
+      }
+    }
+  }
+}

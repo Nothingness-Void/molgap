@@ -1,0 +1,30 @@
+{
+  "action_id": "ims-s1",
+  "attempt_id": "initial",
+  "category": "cache_build",
+  "cost_event_id": "cost-pcqm-gptrans-p1-full-20261201-s42-1",
+  "evidence_ref": "experiments/pcqm_gptrans_p1_full_20261201/rml_closure/acceptance.json",
+  "hardware": "CPU sidecar",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 0.2037
+    }
+  },
+  "platform": "ims",
+  "run_id": "pcqm-gptrans-p1-full-20261201-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "TB-pcqm-gptrans-p1-full-20261201-s42"
+}

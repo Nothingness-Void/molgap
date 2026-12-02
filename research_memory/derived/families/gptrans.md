@@ -1,16 +1,16 @@
 # gptrans (GPT-T, GPTrans, GPT-T pair transformer)
 
 ## Quick answer
-Last closed (of 117, 25 are CLOSED reference arms):
+Last closed (of 118, 25 are CLOSED reference arms):
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
 Open (ACTIVE) 0: -
 Reopen: Recover the original local-001 test-runner receipt/logs from pre-existing artifacts; no rerun is aut / New user authority for another distance-head arm or for coordinates beyond row 499,999. / Explicit user authority for P2 or P6, for a 100K companion pair, or for a tail, official-valid or te
 src (src/molgap/): gptrans.py, gptrans_adapter.py, gptrans_bond_local.py, gptrans_bond_pair_norm.py, gptrans_execution_backend.py, gptrans_execution_hotpath.py, gptrans_execution_tuning.py, gptrans_memory.py, gptrans_screen_workflow.py, gptrans_variants.py, +3 more
-Experiments: pcqm_gptrans_100k_transfer_control, pcqm_gptrans_500k_frozen_readout, pcqm_gptrans_bondlocal_pairnorm_100k, pcqm_gptrans_bondlocal_pairnorm_lr_500k, pcqm_gptrans_centered_logits_100k, pcqm_gptrans_centered_logits_100k_kaggle1_pair, pcqm_gptrans_chemical_aux, pcqm_gptrans_conditional_flow_history, pcqm_gptrans_dft_distance_aux_20261121, pcqm_gptrans_dft_input_p1_20261123, +44 more
+Experiments: pcqm_gptrans_100k_transfer_control, pcqm_gptrans_500k_frozen_readout, pcqm_gptrans_bondlocal_pairnorm_100k, pcqm_gptrans_bondlocal_pairnorm_lr_500k, pcqm_gptrans_centered_logits_100k, pcqm_gptrans_centered_logits_100k_kaggle1_pair, pcqm_gptrans_chemical_aux, pcqm_gptrans_conditional_flow_history, pcqm_gptrans_dft_distance_aux_20261121, pcqm_gptrans_dft_input_p1_20261123, +45 more
 
-## Closed (117)
+## Closed (118)
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
@@ -19,6 +19,7 @@ TB-pcqm-gptrans-resistance-100k-s42-20261020-resistance-r2 | NEGATIVE_UNDER_CONT
 TB-pcqm-gptrans-resistance-100k-s42-20261020-resistance | NO_TRAIN | pcqm-gptrans-resistance-100k-s42-20261020 | only-a-zero-initialized-four-channel | null | -
 TB-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-r2 | CLOSED | pcqm-gptrans-resistance-100k-s42-20261020 | only-a-zero-initialized-four-channel | null | -
 TB-pcqm-gptrans-resistance-100k-s42-20261020-bond_local | NO_TRAIN | pcqm-gptrans-resistance-100k-s42-20261020 | only-a-zero-initialized-four-channel | null | -
+TB-pcqm-gptrans-p1-full-20261201-s42 | INCONCLUSIVE | pcqm-gptrans-dft-input-p1-20261123 | train-only-official-dft-distance-rbf | null | discriminator_missing
 TB-pcqm-gptrans-full-wd-c4 | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-full-wd-c4 | adamw-weight-decay-0-05-0 | +0.26 | below_gate
 TB-k1-muon-gptrans-fusion-500k-20261108 | NO_TRAIN | pcqm-k1-muon-gptrans-fusion-500k | fixed-float64-averaging-of-accepted-batched | null | -
 TB-k1-gptrans-pairnorm-fusion-500k-20261027 | NO_TRAIN | pcqm-k1-gptrans-pairnorm-fusion-500k | fixed-averaging-of-saved-model-predictions | null | comparator_missing
@@ -168,6 +169,7 @@ a newly authorized matched V4 contract with the same target-scale comparator
 Separately authorized prospective independent evaluation
 Separately authorized independent full-scale validation plan with frozen full reference, role authority and native-cost contract; this closure launches no training
 A different weight-decay value, a second init, or a new frozen protocol; this endpoint is scored once.
+Explicit user authority for a second initialization, or for an official-valid or test read.
 New explicit authorization; no automatic successor
 New explicitly authorized decision-relevant question
 A new question with its own frozen decision, e.g. a width or FFN test at a scale where a depth calibration shows signal.
@@ -239,6 +241,7 @@ src/molgap/pcqm_k1_gptrans_fusion.py
 - experiments/pcqm_gptrans_norm_ema_100k_20261104: scripts -
   - trace experiments/pcqm_gptrans_norm_ema_100k_20261104/runs/pcqm-gptrans-norm-ema-100k-20261104-s42/prospective/norm_no_decay_multi_ema/rml_finalized/trace.json
   - trace experiments/pcqm_gptrans_norm_ema_100k_20261104/runs/pcqm-gptrans-norm-ema-100k-20261104-s42/prospective/uniform_wd_multi_ema/rml_finalized/trace.json
+- experiments/pcqm_gptrans_p1_full_20261201: scripts p1.py, run.py, smoke.py
 - experiments/pcqm_gptrans_pair_memory_dual_100k_kaggle1: scripts run_pair.py
   - trace experiments/pcqm_gptrans_pair_memory_dual_100k_kaggle1/prospective_replay/memory-message/rml_finalized/trace.json
   - trace experiments/pcqm_gptrans_pair_memory_dual_100k_kaggle1/prospective_replay/memory-value/rml_finalized/trace.json

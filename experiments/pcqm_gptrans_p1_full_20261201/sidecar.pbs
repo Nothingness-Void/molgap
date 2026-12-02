@@ -1,0 +1,22 @@
+#!/bin/bash
+#PBS -N GPTP1DFT
+#PBS -l select=1:ncpus=8:mpiprocs=1:ompthreads=1
+#PBS -l walltime=04:00:00
+#PBS -j oe
+set -euo pipefail
+cd /lustre/home/users/sm2/chou/molgap-gptrans-p1-full-20261201
+source code/experiments/pcqm_gptrans_p1_full_20261201/ims_env.sh
+fixed="$boundary/pcqm4mv2-fixed-v1"
+parent="$boundary/molgap-gptrans-minus-tail-b1024-20261114/data/ogb-train-full/manifest.json"
+for dest in "$root/data" "$root/data/ogb-train-full" "$root/sidecar"; do
+    test "$(realpath -m "$dest")" = "$dest"
+done
+data="$root/data/ogb-train-full"
+mkdir -p "$data"
+ln -sT "$fixed/store" "$data/store"
+"$python" "$experiment/run.py" prepare-topology "$parent" "$data/manifest.json"
+"$python" code/platforms/local/pcqm_dft_geometry_sidecar.py \
+    --archive "$root/pcqm4m-v2-train.sdf.tar.gz" \
+    --expected-archive-sha256 8690db7b573405e3dbd617482fe10092e18be2b86e4d8500c3892d301dd5817c \
+    --topology-root "$fixed" --start 0 --stop 3250000 --workers 7 \
+    --output-dir "$root/sidecar" --provenance-note "S1 official train rows [0,3250000)"
