@@ -26,7 +26,7 @@
     "decision_changed_if_negative": "Stop the family at 100K-500K; no scale-up."
   },
   "state_at_start": {
-    "source_commit": "16059ea557f666faba7c7a15b5a07f54035465e8",
+    "source_commit": "ab8d1b5b8efc49c08d5054b3febf3f04c41775f3",
     "source_config_identity": "ppgn-fullcap-500k-60pass-s42",
     "contract_refs": [
       "experiments/pcqm_ppgn_sswl_500k_20261203/protocol.md"
@@ -45,7 +45,7 @@
     {
       "action_id": "A001",
       "type": "training",
-      "source_commit": "16059ea557f666faba7c7a15b5a07f54035465e8",
+      "source_commit": "ab8d1b5b8efc49c08d5054b3febf3f04c41775f3",
       "run_ids": [
         "pcqm-ppgn-500k-20261203-s42"
       ],

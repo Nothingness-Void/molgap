@@ -218,10 +218,10 @@
 - RTX5060 device_hours: measured=unknown (0 measured records), estimated=0.166667 (1 estimated record), measurement_missing=1, not_applicable=0
 - RTX5060 queue_hours: not applicable (2 records); measurement_missing=0
 - RTX5060 wall_hours: measured=0.089502 (1 measured record), estimated=0.166667 (1 estimated record), measurement_missing=0, not_applicable=0
-- Tesla T4 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=307, not_applicable=0
-- Tesla T4 device_hours: measured=557.620083 (151 measured records), estimated=71.650000 (10 estimated records), measurement_missing=146, not_applicable=0
-- Tesla T4 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=307, not_applicable=0
-- Tesla T4 wall_hours: measured=688.205684 (149 measured records), estimated=71.650000 (10 estimated records), measurement_missing=148, not_applicable=0
+- Tesla T4 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=305, not_applicable=0
+- Tesla T4 device_hours: measured=557.620083 (151 measured records), estimated=55.000000 (8 estimated records), measurement_missing=146, not_applicable=0
+- Tesla T4 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=305, not_applicable=0
+- Tesla T4 wall_hours: measured=688.205684 (149 measured records), estimated=55.000000 (8 estimated records), measurement_missing=148, not_applicable=0
 - Tesla T4 (one of T4x2, arms concurrent) cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=4, not_applicable=0
 - Tesla T4 (one of T4x2, arms concurrent) device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=4, not_applicable=0
 - Tesla T4 (one of T4x2, arms concurrent) queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=4, not_applicable=0
@@ -230,6 +230,10 @@
 - Tesla T4 FP32 device_hours: measured=unknown (0 measured records), estimated=155.200000 (10 estimated records), measurement_missing=0, not_applicable=0
 - Tesla T4 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=10, not_applicable=0
 - Tesla T4 FP32 wall_hours: measured=unknown (0 measured records), estimated=82.120000 (10 estimated records), measurement_missing=0, not_applicable=0
+- Tesla T4 x2 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
+- Tesla T4 x2 device_hours: measured=unknown (0 measured records), estimated=16.650000 (2 estimated records), measurement_missing=0, not_applicable=0
+- Tesla T4 x2 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
+- Tesla T4 x2 wall_hours: measured=unknown (0 measured records), estimated=10.060000 (2 estimated records), measurement_missing=0, not_applicable=0
 - Tesla T4 x2 allocation; candidate assigned GPU0 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
 - Tesla T4 x2 allocation; candidate assigned GPU0 device_hours: measured=unknown (0 measured records), estimated=8.000000 (1 estimated record), measurement_missing=1, not_applicable=0
 - Tesla T4 x2 allocation; candidate assigned GPU0 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0

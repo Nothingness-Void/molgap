@@ -2424,12 +2424,12 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 307
+          "unknown_records": 305
         },
         "device_hours": {
           "estimated": {
-            "known_records": 10,
-            "known_total": 71.65
+            "known_records": 8,
+            "known_total": 55.0
           },
           "measured": {
             "known_records": 151,
@@ -2448,12 +2448,12 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 307
+          "unknown_records": 305
         },
         "wall_hours": {
           "estimated": {
-            "known_records": 10,
-            "known_total": 71.65
+            "known_records": 8,
+            "known_total": 55.0
           },
           "measured": {
             "known_records": 149,
@@ -2554,6 +2554,56 @@
           "estimated": {
             "known_records": 10,
             "known_total": 82.12
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
+      "Tesla T4 x2": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 2,
+            "known_total": 16.65
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 2,
+            "known_total": 10.059999999999999
           },
           "measured": {
             "known_records": 0,
@@ -5058,7 +5108,7 @@
     "explicit_events": 1383,
     "repeatedly_selected": 53
   },
-  "source_digest": "f0d8e5ce6d4db938d1ac454a4b916cacc39915195ae1ce3996a75f1f5acc4d75",
+  "source_digest": "18967773191dda727243527adf119dd57eff3abb46d4e4b6bf65f05657a1d1d9",
   "trajectories": {
     "count": 384,
     "outcomes": {
