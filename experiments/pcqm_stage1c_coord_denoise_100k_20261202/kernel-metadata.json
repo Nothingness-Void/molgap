@@ -1,0 +1,17 @@
+{
+  "id": "kaseichou/molgap-stage1c-coord-denoise-t4x2-100k-20261202s42",
+  "title": "MolGap Stage1C Coord Denoise T4x2 100K 20261202s42",
+  "code_file": "kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "kaseichou/pcqm4mv2-ogb-fixed-100k-v1",
+    "kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "kaseichou/molgap-stage1c-dft-coords-100k-20261202"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

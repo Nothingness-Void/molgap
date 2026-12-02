@@ -1,0 +1,107 @@
+{
+ "destination": "D:\\molgap-artifacts\\stage1c-coord-denoise-100k-20261202\\output",
+ "failure_message": "",
+ "files": [
+  {
+   "path": "_kernel_log.json",
+   "sha256": "a8d9e70369d948ffa2c49727fd3408b3ad3238b7ea4c180a7775ccc8e9ea48c6"
+  },
+  {
+   "bytes": 23610814,
+   "path": "stage1c/coord_pos_denoise_joint/best_model.pt",
+   "sha256": "e4d7d642762da103e6d4fa33c097fcaa050122cc41234b014d34eb6cae724664",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1c/coord_pos_denoise_joint/dev_preds_best.npy",
+   "sha256": "1d9991797be020dc279952fb802700a8489fadc788b9314e1946e0a66250fd06",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1c/coord_pos_denoise_joint/dev_preds_pass60.npy",
+   "sha256": "1d9991797be020dc279952fb802700a8489fadc788b9314e1946e0a66250fd06",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23610471,
+   "path": "stage1c/coord_pos_denoise_joint/final_ema.pt",
+   "sha256": "1ed46ae0da2b6d1c175737bf8322d437ce9a8c4848e4cf749e1435e00153d46f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 95550429,
+   "path": "stage1c/coord_pos_denoise_joint/latest_training.pt",
+   "sha256": "7bb02801fef78be4dd538ecd8fd1eadb53f0a73741ad386e61b67fd8c7e6f00b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 34836,
+   "path": "stage1c/coord_pos_denoise_joint/summary.json",
+   "sha256": "854cd3a29b325433c9d2232782607328254448dbfb3d644b69365ef6d9b06834",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 311,
+   "path": "stage1c/decision.json",
+   "sha256": "0b807e530e51530d6fea97681d424fe85fa05544b83f7429fbb841c16212842f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23610814,
+   "path": "stage1c/p1_joint_control/best_model.pt",
+   "sha256": "a3cd86f8bfdacd35b1566e56fb63cc79c026c512b5c62a4f732b7936d1970fb2",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1c/p1_joint_control/dev_preds_best.npy",
+   "sha256": "cda2f25b71276b46ca6ebe597e0788195ea629ec622e57213e2804844d011668",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1c/p1_joint_control/dev_preds_pass60.npy",
+   "sha256": "be5d2f609d55f376a36211b4cdce1d20af8eebab8604ef98a81917526a558e84",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23610471,
+   "path": "stage1c/p1_joint_control/final_ema.pt",
+   "sha256": "313adb59e05616de2a44fc85f858f09e5f2a8504871597ae1d3fa7f9f328edd5",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 94558381,
+   "path": "stage1c/p1_joint_control/latest_training.pt",
+   "sha256": "99e3010dd4967dd3285a64986ce07dd9c24f2bc4491929ab411e6725b0bbae75",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 33594,
+   "path": "stage1c/p1_joint_control/summary.json",
+   "sha256": "2237f7b2f89beeed18e37dadf78586f767ee62a1683d563795f602d6af383f68",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 742,
+   "path": "stage1c/run_provenance.json",
+   "sha256": "438a5b7c801c9cecbdbbbcc6a414c5741f6e9720ad5e8fd08381a04f39d12482",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 72391,
+   "path": "stage1c/summary.json",
+   "sha256": "7f84ef3252b500debc3fd58ad673bad6034ee1ec062ab29729dc103de05b62f4",
+   "state": "RETAINED"
+  }
+ ],
+ "kernel": "kaseichou/molgap-stage1c-coord-denoise-t4x2-100k-20261202s42",
+ "latest_version": 1,
+ "observed_at": "2026-12-02T08:16:08.992676+00:00",
+ "scheduler_status": "COMPLETE",
+ "scientific_acceptance": false,
+ "scope": "latest",
+ "version": 1
+}

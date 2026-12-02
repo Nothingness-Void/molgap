@@ -1,0 +1,26 @@
+{
+  "evidence_id": "stage1c-coord-denoise-100k-20261202-t4x2-s42-closure",
+  "scope": "single-seed 100K development screen, two arms, one Kaggle2 T4x2 kernel",
+  "finalized_at": "2026-12-02T09:00:00+00:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_scale_up",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "unassessed_one_seed_100k"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_stage1c_coord_denoise_100k_20261202/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": ["A separately authorized denoising test with a position head that first shows a coordinate loss clearly below the zero-prediction level, plus a second seed."],
+  "facts": {
+    "format": "molgap-closure-facts-v1",
+    "failure_mode": "below_gate",
+    "effect_meV": 0.7954109525680543,
+    "ci_meV": [-0.09317279827594756, 1.6600000863075255],
+    "search_terms": ["coordinate position denoising", "Transformer-M position head", "joint 2D/3D training", "pure-2D inference"],
+    "source": "experiments/pcqm_stage1c_coord_denoise_100k_20261202/evidence/verified_evidence.json"
+  }
+}
