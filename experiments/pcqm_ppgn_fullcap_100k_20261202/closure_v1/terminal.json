@@ -1,0 +1,206 @@
+{
+  "acceptance_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json": "3f062c896ff999796faef88424e05583e7b4ca2fae23daae8b9b169176e5d11d",
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md": "52a0ff379dfa18dcef0fa1e1e598177f2c785fbc8648eb919e9895de54d6fa4a",
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/paired.json": "d98258bdffa5916fde61a6bf2e607ff24a81f61e95e9e69559d070ec3e9a0bb5",
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/residuals.json": "5ee87353a211580393c84a69a49f7d52e4acd949e020a712750371f7d1842b20",
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/retrieval.json": "43d31787b05b883e1cb52daa3c417e4607da933c46d0bec7f8dfb3f464c89a40",
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/submission_receipt.json": "08ce026b2fc26d0658fb458a6e7fc587817908ddcf9edc649c5fad426a887b9a"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-ppgn-fullcap-100k-20261202-s42-0",
+      "evidence_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.7220267898633335
+        }
+      },
+      "platform": "kaggle1",
+      "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md",
+    "facts": {
+      "ci_meV": [
+        -16.80034744834899,
+        -14.447375235915189
+      ],
+      "effect_meV": -15.599026122093212,
+      "failure_mode": "comparator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "independent ppgn",
+        "full-capacity ppgn",
+        "channel-wise matrix multiplication",
+        "separable row column",
+        "100k"
+      ],
+      "source": "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/paired.json"
+    },
+    "next_allowed_actions": [
+      "Retain the paired mechanism evidence at the two measured capacities under the seed-42 100K contract.",
+      "Stop 100K PPGN scale-up given the aligned GPT-T deficit and the degraded 50/50 blend."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "An aligned 100K pure-2D baseline that the full-capacity PPGN matches or beats on this exact 50000-row cohort.",
+      "New user authority for a 500K PPGN run despite the unresolved 100K deficit."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/paired.json",
+        "name": "paired.json",
+        "sha256": "d98258bdffa5916fde61a6bf2e607ff24a81f61e95e9e69559d070ec3e9a0bb5"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/residuals.json",
+        "name": "residuals.json",
+        "sha256": "5ee87353a211580393c84a69a49f7d52e4acd949e020a712750371f7d1842b20"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/retrieval.json",
+        "name": "retrieval.json",
+        "sha256": "43d31787b05b883e1cb52daa3c417e4607da933c46d0bec7f8dfb3f464c89a40"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/submission_receipt.json",
+        "name": "submission_receipt.json",
+        "sha256": "08ce026b2fc26d0658fb458a6e7fc587817908ddcf9edc649c5fad426a887b9a"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md",
+        "name": "decision.md",
+        "sha256": "52a0ff379dfa18dcef0fa1e1e598177f2c785fbc8648eb919e9895de54d6fa4a"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "3f062c896ff999796faef88424e05583e7b4ca2fae23daae8b9b169176e5d11d"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md",
+        "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-ppgn-fullcap-100k-20261202-s42-v1-closure",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "Full-capacity standalone Kaggle1 Tesla T4 pair, seed 42, train rows 0..99999 and development rows 500000..549999",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-02",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "stop_100k_ppgn_scale_up",
+      "comparison_status": "same_job_pass60_bootstrap_and_walltime_matched_with_ci",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "POSITIVE_UNDER_CONTRACT_BELOW_CROSS_FAMILY_GATE",
+      "transfer_status": "not_assessed"
+    },
+    "role_use": {
+      "development": "selection_used",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Full-capacity standalone Kaggle1 Tesla T4 pair, seed 42, train rows 0..99999 and development rows 500000..549999",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-02T14:01:06.2008131+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-fullcap-100k-20261202-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-fullcap-100k-20261202-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-fullcap-100k-20261202-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+    },
+    {
+      "access_kind": "selection_used",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-fullcap-100k-20261202-s42-development-selection_used",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+    }
+  ],
+  "run_id": "molgap-ppgn-fullcap-100k-20261202-s42",
+  "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+}

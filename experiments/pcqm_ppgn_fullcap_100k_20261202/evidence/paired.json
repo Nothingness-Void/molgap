@@ -74,14 +74,28 @@
   },
   "dev": {
     "contiguous_exact": true,
+    "development_shard": "train/train_shard_0010.pt",
+    "development_shard_sha256": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+    "manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+    "pinned_shard_rows_and_targets_exact": true,
     "rows": 50000,
     "source_idx_max": 549999,
     "source_idx_min": 500000,
-    "target_ref": "experiments\\pcqm_gptrans_frozen_transfer_probe\\results\\full\\predictions.npz",
+    "target_ref": "experiments/pcqm_gptrans_frozen_transfer_probe/results/full/predictions.npz",
     "target_ref_sha256": "d9cf0a5a8fe9558505a4a36aef14a2fb256a29452b4a6c8c93e88868d162260e"
   },
-  "device_count_evidence": "Kaggle accelerator SKU NvidiaTeslaT4 (single-GPU SKU; the two-GPU SKU is NvidiaTeslaT4x2), summaries report device 'Tesla T4', peak allocation 981 MiB on one device, and the two arms ran sequentially in one session (total 6199.3 s = 3358.5 s + 2798.9 s plus 29.4 s startup).",
-  "logged_vs_recomputed": "Every one of the 120 published per-pass prediction arrays is finite, has 50000 rows and reproduces its logged dev MAE to at most 6.2e-5 meV. Arrays were computed in FP32 on the T4; the recomputation here is float64 on CPU, so the residual is rounding only.",
+  "device_count_evidence": "Kaggle accelerator SKU NvidiaTeslaT4 (single-GPU SKU; the two-GPU SKU is NvidiaTeslaT4x2). The sequential arm summaries report Tesla T4 and peaks of 981.025 MiB (matmul) and 855.295 MiB (separable). The Kaggle log ends at 6199.296 s, including 41.870 s outside the arm timers and 29.378 s before data_ready.",
+  "logged_vs_recomputed": "Every one of the 120 published per-pass prediction arrays is finite, has 50000 rows and reproduces its logged dev MAE to at most 6.2e-5 meV. The CPU rescore uses float64 with the saved T4 FP32 predictions.",
+  "pass60_prediction_sha256": {
+    "ppgn_matmul_fullcap": "ac19d9a20c0d95b0a9b037509c8b4ea6dea62d7e87e2b9e613ce36c61811975a",
+    "separable_rowcol_fullcap": "b8c63cef3f4b8899ec5c2fbb50411b4b1a2877f93ba2469f3cc92a3c842c5ee8"
+  },
+  "timing": {
+    "arm_elapsed_sum_s": 6157.426485837999,
+    "before_data_ready_s": 29.377861769,
+    "kaggle_log_end_s": 6199.296443508,
+    "outside_arm_timers_s": 41.869957670000986
+  },
   "walltime_matched": {
     "arms": {
       "ppgn_matmul_fullcap": {

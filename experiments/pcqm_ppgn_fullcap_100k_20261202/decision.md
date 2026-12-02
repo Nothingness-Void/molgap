@@ -1,36 +1,37 @@
 # Full-capacity Independent PPGN 100K paired screen
 
 **POSITIVE_UNDER_CONTRACT for the mechanism, STOP for PPGN scale-up.** Channel-wise
-matrix multiplication won both frozen gates a second time, and the effect roughly
-doubled with capacity (−15.599 meV versus −8.036 meV at width 16). Full capacity
-also cut 38.804 meV of absolute error. It is still 26.508 meV behind the aligned
-100K GPT-T reference and it makes a 50/50 blend worse, so this is not a
-competitive pure-2D backbone and it does not earn a 500K or wider allocation.
+matrix multiplication improved on the separable control at pass 60 and at
+matched walltime. The pass-60 effect grew from −8.036 meV at width 16 to
+−15.599 meV, and the full-capacity PPGN improved its pass-60 MAE by 38.804 meV.
+It still trails the aligned 100K GPT-T reference by 26.508 meV and worsens the
+preregistered 50/50 blend by 1.732 meV. Stop at 100K.
 
 ## Acceptance
 
 Kaggle1 kernel `nothingnessvoid/molgap-ppgn-fullcap-100k-20261202-s42`, version 1,
-kernel id 148971834, completed on **one** Tesla T4. The accelerator SKU was
-`NvidiaTeslaT4` (the two-GPU SKU is `NvidiaTeslaT4x2`), both arm summaries report
-`Tesla T4` with peak allocation 981 MiB on a single device, and the arms ran
-sequentially inside one 6,199.3 s session (3,358.5 s + 2,798.9 s + 29.4 s startup).
-The 2×T4 preflight alternative was not used.
+kernel id 148971834, completed on one Tesla T4 (`NvidiaTeslaT4`) from source
+`31ef29639`. The sequential matmul and separable arms peaked at 981.025 and
+855.295 MiB, respectively. The Kaggle log spans 6,199.296 s (1.722027 wall-h).
+Arm timers sum to 6,157.426 s (1.710396 elapsed h), leaving 41.870 s outside the
+arm timers, including 29.378 s before `data_ready`. Allocated T4-hours are
+unmeasured. [Kaggle submission receipt](evidence/submission_receipt.json)
 
 All 136 downloaded files match the [retrieval manifest](evidence/retrieval.json).
 Both arms reached 60/60 passes and their traces agree across Kaggle stdout, the
 per-arm JSONL, the summaries and the terminal checkpoints. Every one of the 120
 published per-pass prediction arrays is finite, has 50,000 rows, carries exact
 ordered dev indices 500,000–549,999 and reproduces its logged dev MAE to at most
-6.2e-5 meV (the arrays are T4 FP32, the recomputation is CPU float64). The ordered
-targets come from the hash-verified aligned 100K GPT-T probe artifact, which the
-prior screen already proved row- and label-identical to the fixed dev shard.
+6.2e-5 meV (T4 FP32 predictions, CPU float64 rescore). The verifier checked the
+aligned GPT-T probe's NPZ SHA-256 and confirmed that its ordered indices and all
+50,000 labels exactly match the pinned fixed-500K development shard.
 
 | Arm | Parameters | Mean s/pass | Total walltime | Pass-60 dev MAE | Best dev MAE (pass) |
 |---|---:|---:|---:|---:|---:|
 | `ppgn_matmul_fullcap` | 2,252,033 | 55.9754 | 3,358.524402 s / 0.9329 h | **182.597590 meV** | **182.445746 meV (58)** |
 | `separable_rowcol_fullcap` | 2,252,033 | 46.6484 | 2,798.902084 s / 0.7775 h | 198.196616 meV | 198.194226 meV (59) |
 
-Parameter counts are identical, not merely within 5%: both arms hold 2,252,033
+Both arms hold exactly 2,252,033
 trainable parameters (`sum(p.numel())`, stored in the checkpoint and the summary).
 The saved state dicts hold 2,252,042 elements because of a 9-element non-trainable
 `atom_offsets` buffer. Matmul costs 1.199944× the separable per-pass walltime.
@@ -49,61 +50,47 @@ completed pass 50 at 2,797.975512 s. [Paired evidence and full precision](eviden
 
 ## Cross-family residuals
 
-Every comparison below uses rows 500,000–549,999 and the same targets. The
-aligned 100K GPT-T reference scores **156.089581 meV**; the local `125–130 meV`
-range in the task brief is not supported by any local record, and the canonical
-156.627 meV is on rows 100,000–149,999 rather than this cohort. The protocol's
-"134–140 meV strong-backbone tier" also has no verifiable local artifact — the
-nearest bounded references are 141.374 meV (frozen K1-v4 distillation, other
-cohort) and 150.981 meV (100K GPT-T pair_update_norm, this cohort). Both are
-treated as unverified context.
+Every comparison below uses development rows 500,000–549,999 and the same
+targets. No verified result establishes the 125–130 meV range or the protocol's
+historical 134–140 meV tier on this cohort. On development rows 100,000–149,999,
+canonical 100K GPTrans-T V4 scored 156.627 meV and the selected 100K GPT-T
+PairUpdateNorm control scored 139.440 meV, within the historical tier.
+[Historical PairUpdateNorm decision](../pcqm_gptrans_hl_gauss_100k_20261118/decision.md)
 
 | Reference | Reference MAE (meV) | Full-cap PPGN (meV) | Deficit (meV) | Signed-residual `r` | 50/50 blend (meV) | Blend vs reference (meV) |
 |---|---:|---:|---:|---:|---:|---:|
 | GPT-T (aligned) | 156.089581 | 182.597590 | +26.508009 | 0.721606 | 157.822071 | +1.732490 |
 | GPT-T pair_update_norm | 150.980936 | 182.597590 | +31.616654 | 0.727328 | 154.688741 | +3.707805 |
-| PPGN lightweight 100K | 221.401470 | 182.597590 | −38.803880 | 0.781953 | 189.083392 | +6.485802 |
+| PPGN lightweight 100K | 221.401470 | 182.597590 | −38.803880 | 0.781953 | 189.083392 | −32.318078 |
 
-Using each arm's best checkpoint moves these by under 0.1 meV (`r = 0.721906` and
-`0.726998`). DeMol stays unavailable: no verified 100K-trained DeMol predictions
-exist on rows 500,000–549,999, and the prior exhaustive 266-candidate search is
-recorded in the [width-16 residual evidence](../pcqm_ppgn_100k_20261201/evidence/residuals.json).
+The lightweight blend is 6.485802 meV worse than full-capacity PPGN alone.
+Selecting the best full-capacity PPGN checkpoint lowers its MAE by 0.151844 meV.
+With that checkpoint, the 50/50 blends remain +1.661993 meV versus GPT-T
+and +3.637202 meV versus PairUpdateNorm. The width-16 and full-capacity scale
+comparison uses CPU float64 rescoring for both models. The prior 266-candidate
+search found no verified 100K-trained DeMol predictions on these rows.
+[Width-16 residual evidence](../pcqm_ppgn_100k_20261201/evidence/residuals.json)
 [Reference provenance and residual evidence](evidence/residuals.json)
 
 ## Scientific verdict
 
 `POSITIVE_UNDER_CONTRACT` on the mechanism, `STOP` on the architecture.
 
-The mechanism result is now strong: the same sign, a wider interval-free margin at
-equal walltime, and a magnitude that grew from −8.036 meV to −15.599 meV when
-capacity went from 17,633 to 2,252,033 parameters. That is real evidence that
-aligned channel contraction beats marginal row/column pooling, and it is the
-second independent confirmation.
+Aligned channel contraction beat marginal row/column pooling at both tested
+capacities (17,633 and 2,252,033 parameters per arm). Both screens used seed 42
+and the same train and development rows. The bootstrap intervals quantify
+development-row uncertainty for the observed pair.
 
-The architecture result is not competitive. Capacity bought 38.804 meV (17.53%
-relative) but closed only 59.41% of the 65.312 meV aligned GPT-T gap. Two features
-of the remaining 26.508 meV deficit matter more than its size:
+The pass-60 architecture improvement closed 59.41% of the 65.312 meV gap to
+aligned GPT-T. The preregistered 50/50 GPT-T blend still lost 1.732 meV, down from
+14.806 meV in the width-16 screen. The result is specific to equal weighting.
+At pass 58, live training MAE was 140.550 meV and EMA development MAE was
+182.446 meV, a 41.896 meV difference between those metrics. EMA development MAE
+improved from 190.442 meV at pass 40 and ranged from 182.446 to 182.740 meV over
+passes 55–60. Those measurements describe the observed fit and leave its cause
+unresolved.
 
-- The blend is still harmful. At width 16 the GPT-T blend lost 14.806 meV; here it
-  loses 1.732 meV. The full-capacity errors are correlated enough with GPT-T
-  (`r = 0.7216`) that equal weighting cannot add information, and the blend is
-  still worse than GPT-T alone. Full capacity narrowed the damage without turning
-  the ensemble additive.
-- The deficit did not shrink with capacity the way a sample-efficiency gap does.
-  At the best epoch (pass 58) fresh-parameter train MAE is 140.550 meV against a
-  182.446 meV dev EMA — a 41.897 meV generalization lag — and the last third of the
-  schedule is flat (dev 182.740 / 182.658 / 182.486 / 182.446 / 182.478 / 182.598
-  for passes 55–60) while train MAE keeps creeping down to 139.970 meV by pass 60.
-  More parameters at 100K are spending capacity on train fit, not on transferable
-  structure.
-
-Consequently PPGN is not close enough to the 100K frontier to justify 500K or
-wider. A 500K run at this architecture would spend roughly an order of magnitude
-more T4 time to test a model that trails a 5.25M-parameter GPT-T by 26.5 meV and
-still does not help an ensemble. The honest budget decision is
-`stop_100k_ppgn_scale_up`; the useful residue is the mechanism finding, which is
-family-agnostic and already reusable.
-
-If PPGN is ever revisited, the discriminators that would matter are the
-generalization lag and the blend behaviour, not more width. Nothing here tests
-the mechanism at 500K, so the mechanism claim stays scoped to 100K.
+The aligned GPT-T deficit and the 50/50 result support
+`stop_100k_ppgn_scale_up`. The mechanism finding applies to this 100K contract.
+The historical-tier comparison carries `comparator_missing` because the tier
+has no verified score on these exact rows.

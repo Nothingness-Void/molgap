@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 381,
+      "trajectories_total": 382,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 370,
-      "with_incomplete_native_measurement": 330,
+      "with_cost_event": 371,
+      "with_incomplete_native_measurement": 331,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -2324,19 +2324,19 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 307
+          "unknown_records": 309
         },
         "device_hours": {
           "estimated": {
-            "known_records": 9,
-            "known_total": 56.45463222
+            "known_records": 10,
+            "known_total": 61.234188058333345
           },
           "measured": {
             "known_records": 151,
             "known_total": 557.6200834666231
           },
           "not_applicable_records": 0,
-          "unknown_records": 147
+          "unknown_records": 148
         },
         "queue_hours": {
           "estimated": {
@@ -2348,16 +2348,16 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 307
+          "unknown_records": 309
         },
         "wall_hours": {
           "estimated": {
-            "known_records": 9,
-            "known_total": 56.45463222
+            "known_records": 10,
+            "known_total": 61.234188058333345
           },
           "measured": {
-            "known_records": 150,
-            "known_total": 688.7445931752331
+            "known_records": 151,
+            "known_total": 690.4666199650965
           },
           "not_applicable_records": 0,
           "unknown_records": 148
@@ -4914,17 +4914,17 @@
         }
       }
     },
-    "unknown_events": 855
+    "unknown_events": 857
   },
   "evidence": {
-    "validated": 370,
+    "validated": 371,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 198,
+      "count": 199,
       "severity": "INFO"
     },
     {
@@ -4934,7 +4934,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 330,
+      "count": 331,
       "severity": "WARN"
     },
     {
@@ -4954,13 +4954,13 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1627,
-    "explicit_events": 1381,
-    "repeatedly_selected": 53
+    "coarse_historical": 1632,
+    "explicit_events": 1385,
+    "repeatedly_selected": 54
   },
-  "source_digest": "ad8d8140de584d368251511ce1338efd1db94014b8bcd02d5c246ab619c5afbe",
+  "source_digest": "f39cbd073491e2d2a2460a9b06ba003b1e6009fb9565305081bc6dc3806e9a4b",
   "trajectories": {
-    "count": 381,
+    "count": 382,
     "outcomes": {
       "CLOSED": 90,
       "INCONCLUSIVE": 37,
@@ -4968,7 +4968,7 @@
       "NEGATIVE_UNDER_CONTRACT": 105,
       "NO_TRAIN": 98,
       "POSITIVE_BELOW_GATE": 14,
-      "POSITIVE_UNDER_CONTRACT": 14,
+      "POSITIVE_UNDER_CONTRACT": 15,
       "STOP_FOR_COST": 10
     }
   },

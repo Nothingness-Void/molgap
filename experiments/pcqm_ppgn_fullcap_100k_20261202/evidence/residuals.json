@@ -1,13 +1,21 @@
 {
+  "analysis_scope": {
+    "posthoc": "Best-checkpoint sensitivity, signed residuals, PairUpdateNorm and lightweight comparisons",
+    "preregistered": "Pass-60 EMA PPGN and aligned GPT-T, fixed 50/50 blend (protocol.md)"
+  },
   "cohort": {
+    "contiguous_exact": true,
+    "development_shard": "train/train_shard_0010.pt",
+    "development_shard_sha256": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+    "manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+    "pinned_shard_rows_and_targets_exact": true,
     "rows": 50000,
     "source_idx_max": 549999,
     "source_idx_min": 500000,
-    "target_ref": "experiments\\pcqm_gptrans_frozen_transfer_probe\\results\\full\\predictions.npz",
+    "target_ref": "experiments/pcqm_gptrans_frozen_transfer_probe/results/full/predictions.npz",
     "target_ref_sha256": "d9cf0a5a8fe9558505a4a36aef14a2fb256a29452b4a6c8c93e88868d162260e"
   },
-  "posthoc": true,
-  "reference_scale_note": "The canonical 100K GPTrans-T V4 decision records 156.627 meV, on development rows 100000..149999. The aligned-cohort value on rows 500000..549999 is 156.089581 meV and that is the only number used for the direct comparisons above. Neither is in the 125-130 meV range. The protocol's '134-140 meV 100K strong-backbone tier' has no verifiable local record: the nearest bounded references are the 141.374 meV frozen K1-v4 distillation reference (other cohort) and the 150.981 meV 100K GPT-T pair_update_norm checkpoint on this cohort. Unverified context only.",
+  "reference_scale_note": "The canonical 100K GPTrans-T V4 decision records 156.627 meV on rows 100000..149999. The selected 100K GPT-T PairUpdateNorm control in experiments/pcqm_gptrans_hl_gauss_100k_20261118/decision.md records 139.440 meV on those other rows. The historical 134\u2013140 meV tier has no verified result on rows 500000..549999. The aligned GPT-T and PairUpdateNorm references score 156.089581 and 150.980936 meV on this cohort, respectively.",
   "references": {
     "DeMol": {
       "reason": "No verified 100K-trained DeMol predictions on rows 500000..549999. The prior exhaustive 266-candidate search is recorded in experiments/pcqm_ppgn_100k_20261201/evidence/residuals.json and was not repeated here.",
@@ -62,9 +70,8 @@
       "results": {
         "blend50_mae_meV": 189.08339229226112,
         "blend_minus_fullcap_meV": 6.485802160501493,
-        "blend_minus_lightweight_meV": -32.318077503442765,
-        "lightweight_mae_meV": 221.4014697957039,
-        "path": "D:\\molgap-artifacts\\retrieved\\pcqm-ppgn-100k-20261201-s42\\independent_ppgn\\ppgn_matmul\\dev_preds_pass60.npy",
+        "blend_minus_reference_meV": -32.318077503442765,
+        "reference_mae_meV": 221.4014697957039,
         "signed_error_pearson_r": 0.7819527299701685
       },
       "source": "experiments/pcqm_ppgn_100k_20261201 (width 16, 17,633 parameters)"
@@ -72,12 +79,14 @@
   },
   "scale_context": {
     "fullcap_best_meV": 182.44574578762055,
-    "fullcap_gain_vs_lightweight_meV": [
-      -38.803862886428846,
-      -38.91331342697143
-    ],
+    "fullcap_gain_vs_lightweight_meV": {
+      "best": -38.91332855939865,
+      "pass60": -38.80387966394426
+    },
     "fullcap_matmul_pass60_meV": 182.59759013175963,
-    "lightweight_ppgn_best_meV": 221.35905921459198,
-    "lightweight_ppgn_matmul_pass60_meV": 221.40145301818848
+    "lightweight_ppgn_best_meV": 221.3590743470192,
+    "lightweight_ppgn_matmul_pass60_meV": 221.4014697957039,
+    "method": "CPU float64 MAE on the same targets and ordered development rows",
+    "seed_both_runs": 42
   }
 }

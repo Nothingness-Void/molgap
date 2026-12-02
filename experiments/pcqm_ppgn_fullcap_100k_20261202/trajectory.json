@@ -48,7 +48,7 @@
     {
       "action_id": "A001",
       "type": "paired_falsification_screen",
-      "source_commit": "b2e65d112e5207da2c10589dd8be539aa9ae85e3",
+      "source_commit": "31ef296395325b92a1791ca18ab408f90ec0434a",
       "run_ids": [
         "molgap-ppgn-fullcap-100k-20261202-s42"
       ],
@@ -56,7 +56,8 @@
         "v1"
       ],
       "evidence_refs": [
-        "experiments/pcqm_ppgn_fullcap_100k_20261202/protocol.md"
+        "experiments/pcqm_ppgn_fullcap_100k_20261202/protocol.md",
+        "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/submission_receipt.json"
       ],
       "cost_event_ids": [
         "cost-TB-independent-ppgn-fullcap-100k-20261202-planned"
@@ -64,24 +65,15 @@
     }
   ],
   "result": {
-    "evidence_ids": [
-      "pcqm-ppgn-fullcap-100k-20261202-s42-v1-closure"
-    ],
-    "evidence_refs": [
-      "experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md",
-      "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json"
-    ]
+    "evidence_ids": [],
+    "evidence_refs": []
   },
   "decision": {
-    "decision_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md",
-    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "decision_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/protocol.md",
+    "outcome": "ACTIVE",
     "next_allowed_actions": [
-      "Do not re-run PPGN at 100K; the mechanism effect is already measured twice with the same sign and an amplified magnitude.",
-      "Any 500K or wider PPGN allocation now requires explicit user authority and a stated cross-family gate, because the 26.508 meV aligned GPT-T deficit and the degraded 50/50 blend are not resolved by capacity at 100K."
+      "Run local preflight and the single Kaggle1 paired screen."
     ],
-    "reopen_conditions": [
-      "An aligned 100K pure-2D baseline that the full-capacity PPGN matches or beats on this exact 50000-row cohort.",
-      "New user authority for a 500K PPGN run despite the unresolved 100K deficit."
-    ]
+    "reopen_conditions": []
   }
 }

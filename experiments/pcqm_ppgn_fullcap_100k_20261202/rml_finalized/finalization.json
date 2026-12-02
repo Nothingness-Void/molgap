@@ -1,0 +1,36 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-62edf7a96423c99fcd1d6d78e41058f7d3f887e3c29977d63f6e447d45589493",
+  "finalized_at": "2026-12-02T14:01:06.2008131+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/closure_v1/acceptance.json": "3f062c896ff999796faef88424e05583e7b4ca2fae23daae8b9b169176e5d11d",
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md": "52a0ff379dfa18dcef0fa1e1e598177f2c785fbc8648eb919e9895de54d6fa4a",
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/paired.json": "d98258bdffa5916fde61a6bf2e607ff24a81f61e95e9e69559d070ec3e9a0bb5",
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/residuals.json": "5ee87353a211580393c84a69a49f7d52e4acd949e020a712750371f7d1842b20",
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/retrieval.json": "43d31787b05b883e1cb52daa3c417e4607da933c46d0bec7f8dfb3f464c89a40",
+    "experiments/pcqm_ppgn_fullcap_100k_20261202/evidence/submission_receipt.json": "08ce026b2fc26d0658fb458a6e7fc587817908ddcf9edc649c5fad426a887b9a"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/trajectory.json",
+  "prospective_sha256": "54a4edd966f338495b56399ef57e41e66efca35b6c31d1286f36d74d10cb0454",
+  "published_hashes": {
+    "costs/cost-molgap-ppgn-fullcap-100k-20261202-s42-0.json": "22330006fea9496f3bc34a04a378a71a54205019be0dbef96d41671a82d46bb6",
+    "roles/role-molgap-ppgn-fullcap-100k-20261202-s42-development-labels_read.json": "6bd208bde775ef5b688c7c75f0042e1a5268bad23e2177935c9054e804ce0e5a",
+    "roles/role-molgap-ppgn-fullcap-100k-20261202-s42-development-metric_computed.json": "100affe41e04edb0c37151644f231cf8e66cd1dfceabf497dd3131ea1c4a1d4d",
+    "roles/role-molgap-ppgn-fullcap-100k-20261202-s42-development-prediction_input.json": "bbfc4ea4a40e19892515c6090deca869a3830a997f033593b4fb0c977e579bed",
+    "roles/role-molgap-ppgn-fullcap-100k-20261202-s42-development-selection_used.json": "f915295aa2e5538b7324c7bcbc93e5e81af28376f4d7dce095c43968205bbb04",
+    "terminal_input.json": "d131f775a7410c4fb4c101ab661fd09032344337e433635659a1eea5cc3be0d2",
+    "trajectory.json": "bc159bc7ac2769eb27b6d0522414e59d85ac4741251d7e1a3e68c0682417cf1e",
+    "v5_evidence.json": "3595997a192bd3b37a7f77080119f6559376a2eb1e1e704cdd0d06d32d3781c8"
+  },
+  "replacements": {
+    "costs/cost-molgap-ppgn-fullcap-100k-20261202-s42-0.json": "experiments/pcqm_ppgn_fullcap_100k_20261202/costs/cost-molgap-ppgn-fullcap-100k-20261202-s42-0.json",
+    "trajectory.json": "experiments/pcqm_ppgn_fullcap_100k_20261202/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "62edf7a96423c99fcd1d6d78e41058f7d3f887e3c29977d63f6e447d45589493",
+  "trace_status": "unavailable",
+  "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202"
+}
