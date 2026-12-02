@@ -32,7 +32,18 @@ The [tail evaluation](evidence/tail_eval.json) and
 exact score, and archived reference identities. Official validation and test
 roles were untouched.
 
-RML finalization remains pending. The frozen trajectory references prior
-evidence ID pcqm-gptrans-dft-input-p1-20261123, while the predecessor's
-published evidence ID is pcqm-gptrans-dft-input-p1-20261128. Finalization
-rejected the unresolved reference.
+RML closure is complete (`legacy-terminal` then `terminal-pipeline`, trajectory
+`TB-pcqm-gptrans-p1-full-20261201-s42`, evidence ID `pcqm-gptrans-p1-full-20261201`).
+The terminal binds checkpoint SHA-256 `1cfc3f5f…3fd3d2`, B1024, 60 passes, TF32,
+IMS A100, and the `INCONCLUSIVE` outcome. Measured costs are 30,861.66 s of A100
+training-loop time (8.57 h) and 733.5 s of CPU sidecar time (12.2 min); queue and
+PBS allocation times stay `measurement_missing`. The single initialization has no
+CI, so `effect_meV` is null in the closure facts; the delta is in
+`evidence/gate_result.json`.
+
+Erratum (2026-12-02): before closure, the unpublished prospective file named
+`pcqm-gptrans-dft-input-p1-20261123` (the family ID) as prior evidence in two places.
+It now names the published evidence ID `pcqm-gptrans-dft-input-p1-20261128`. The file
+also pointed `expected_native_cost_ref` at `protocol.md` instead of a cost event;
+it now names a planned cost event with all measurements missing. No hypothesis, gate,
+falsifier or decision field changed.

@@ -1,0 +1,34 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-d88a7c7833cf5e9db67fdd56f777d82197fe4118269d5cf50fb77d13b4445e71",
+  "finalized_at": "2026-12-02T12:00:00+00:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_gptrans_p1_full_20261201/decision.md": "c95b6a40bf575e03b195dbf64bbf4aed7e9f79261f61a02bc2ecdb195caeee8e",
+    "experiments/pcqm_gptrans_p1_full_20261201/evidence/gate_result.json": "62859e12a08d5d7754ace6e64e32dd92a53fdd1e6054299f42a076e3f76b3f6a",
+    "experiments/pcqm_gptrans_p1_full_20261201/evidence/retrieval_verification.json": "09b65bb6328a46ca529a6bd30b30a30c29ebdb348549c3d96744952a5f4dffa8",
+    "experiments/pcqm_gptrans_p1_full_20261201/evidence/tail_eval.json": "d598497876d869bd711ca8c568164ef53700d129d2f6045af99d10311815a985",
+    "experiments/pcqm_gptrans_p1_full_20261201/rml_closure/acceptance.json": "0e62a52369c2a18d5cc450fc83b6d3bad51322889013a41463bb8a1d46ad20e6"
+  },
+  "outcome": "INCONCLUSIVE",
+  "prospective_ref": "experiments/pcqm_gptrans_p1_full_20261201/prospective/trajectory.json",
+  "prospective_sha256": "5c735042112e813a70fe0a00dbb3eaccbaf85108ad95b12f1310569cafd0569c",
+  "published_hashes": {
+    "costs/cost-pcqm-gptrans-p1-full-20261201-s42-0.json": "ecec39e974d02702c12455c40470c7bcaeec1e2047b3f540ddd978b678a702d5",
+    "costs/cost-pcqm-gptrans-p1-full-20261201-s42-1.json": "fa786d84a22bd4913346e13c39bbe69d599095d747e7ad375caf2896dd720ccf",
+    "roles/role-pcqm-gptrans-p1-full-20261201-s42-tail_holdout_v1-labels_read.json": "27868a9f952207a39ab70b09d5304932e1b748590a055c9923ffc954d7ec54fb",
+    "roles/role-pcqm-gptrans-p1-full-20261201-s42-tail_holdout_v1-metric_computed.json": "10a8a654e77f8a79f00fed013a0760d8300f47196273c881e5e81bd7e55f7ac2",
+    "roles/role-pcqm-gptrans-p1-full-20261201-s42-tail_holdout_v1-prediction_input.json": "8caf44213908bea0b4385ff12c110198929c4773613e3240cf00d4de955ca031",
+    "terminal_input.json": "8e4262f1be2da3decb0bc95aa6e94924a81d31dcdce13d65b81e0f1a1880cfbd",
+    "trajectory.json": "a1c4c93d6b6aff4f6727779d5cfbce9df74b4349f57dd59df14b1416109e3725",
+    "v5_evidence.json": "e7128943f673c432b7b5197b0ee4ea5bb3165654b53efd7f10a9057c3fa25bd2"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_gptrans_p1_full_20261201/prospective/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "d88a7c7833cf5e9db67fdd56f777d82197fe4118269d5cf50fb77d13b4445e71",
+  "trace_status": "unavailable",
+  "trajectory_id": "TB-pcqm-gptrans-p1-full-20261201-s42"
+}

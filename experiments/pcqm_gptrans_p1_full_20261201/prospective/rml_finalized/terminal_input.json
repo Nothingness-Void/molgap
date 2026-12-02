@@ -1,0 +1,53 @@
+{
+  "acceptance_ref": "experiments/pcqm_gptrans_p1_full_20261201/rml_closure/acceptance.json",
+  "action_id": "ims-s1",
+  "artifact_hashes": {
+    "experiments/pcqm_gptrans_p1_full_20261201/decision.md": "c95b6a40bf575e03b195dbf64bbf4aed7e9f79261f61a02bc2ecdb195caeee8e",
+    "experiments/pcqm_gptrans_p1_full_20261201/evidence/gate_result.json": "62859e12a08d5d7754ace6e64e32dd92a53fdd1e6054299f42a076e3f76b3f6a",
+    "experiments/pcqm_gptrans_p1_full_20261201/evidence/retrieval_verification.json": "09b65bb6328a46ca529a6bd30b30a30c29ebdb348549c3d96744952a5f4dffa8",
+    "experiments/pcqm_gptrans_p1_full_20261201/evidence/tail_eval.json": "d598497876d869bd711ca8c568164ef53700d129d2f6045af99d10311815a985",
+    "experiments/pcqm_gptrans_p1_full_20261201/rml_closure/acceptance.json": "0e62a52369c2a18d5cc450fc83b6d3bad51322889013a41463bb8a1d46ad20e6"
+  },
+  "finalized_at": "2026-12-02T12:00:00+00:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-gptrans-p1-full-20261201-s42-0.json",
+        "sha256": "ecec39e974d02702c12455c40470c7bcaeec1e2047b3f540ddd978b678a702d5"
+      },
+      {
+        "ref": "costs/cost-pcqm-gptrans-p1-full-20261201-s42-1.json",
+        "sha256": "fa786d84a22bd4913346e13c39bbe69d599095d747e7ad375caf2896dd720ccf"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "a1c4c93d6b6aff4f6727779d5cfbce9df74b4349f57dd59df14b1416109e3725"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "e7128943f673c432b7b5197b0ee4ea5bb3165654b53efd7f10a9057c3fa25bd2"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-gptrans-p1-full-20261201-s42-tail_holdout_v1-prediction_input.json",
+        "sha256": "8caf44213908bea0b4385ff12c110198929c4773613e3240cf00d4de955ca031"
+      },
+      {
+        "ref": "roles/role-pcqm-gptrans-p1-full-20261201-s42-tail_holdout_v1-labels_read.json",
+        "sha256": "27868a9f952207a39ab70b09d5304932e1b748590a055c9923ffc954d7ec54fb"
+      },
+      {
+        "ref": "roles/role-pcqm-gptrans-p1-full-20261201-s42-tail_holdout_v1-metric_computed.json",
+        "sha256": "10a8a654e77f8a79f00fed013a0760d8300f47196273c881e5e81bd7e55f7ac2"
+      }
+    ]
+  },
+  "run_id": "pcqm-gptrans-p1-full-20261201-s42",
+  "trajectory_id": "TB-pcqm-gptrans-p1-full-20261201-s42"
+}

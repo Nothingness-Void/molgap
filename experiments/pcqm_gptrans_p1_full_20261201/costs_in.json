@@ -1,0 +1,16 @@
+{
+  "events": [
+    {"attempt_id": "initial", "platform": "ims", "hardware": "NVIDIA A100 TF32", "category": "training",
+     "measurement": {
+       "cpu_hours": {"status": "measurement_missing", "value": null},
+       "device_hours": {"status": "measured", "value": 8.572683272},
+       "queue_hours": {"status": "measurement_missing", "value": null},
+       "wall_hours": {"status": "measured", "value": 8.572683272}}},
+    {"attempt_id": "initial", "platform": "ims", "hardware": "CPU sidecar", "category": "cache_build",
+     "measurement": {
+       "cpu_hours": {"status": "measurement_missing", "value": null},
+       "device_hours": {"status": "measurement_missing", "value": null},
+       "queue_hours": {"status": "measurement_missing", "value": null},
+       "wall_hours": {"status": "measured", "value": 0.2037}}}
+  ]
+}

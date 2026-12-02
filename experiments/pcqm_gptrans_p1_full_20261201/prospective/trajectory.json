@@ -11,7 +11,7 @@
     "observed_deficiency": "The 500K DFT geometry oracle has headroom, and P1 recovered 1.13 meV on average on 500K development.",
     "changed_mechanism": "Train-only official DFT distance RBF input with modality dropout, coordinate noise and denoising.",
     "supporting_evidence_ids": [
-      "pcqm-gptrans-dft-input-p1-20261123"
+      "pcqm-gptrans-dft-input-p1-20261128"
     ],
     "alternative_explanations": [
       "The 500K improvement erodes at scale.",
@@ -22,7 +22,7 @@
       "pcqm-gptrans-dft-distance-aux-20261121"
     ],
     "cheapest_falsifier": "One seed-42 B1024 full minus-tail init against the frozen four-init single-run mean of 87.938 meV.",
-    "expected_native_cost_ref": "experiments/pcqm_gptrans_p1_full_20261201/protocol.md",
+    "expected_native_cost_ref": "cost-TB-pcqm-gptrans-p1-full-20261201-s42-s1-planned",
     "decision_changed_if_positive": "At Δ ≤ −1.5 meV, fund a second initialization.",
     "decision_changed_if_negative": "At Δ > −0.5 meV, close train-only 3D input for pure-2D students."
   },
@@ -37,7 +37,7 @@
       "T-pcqm-gptrans-dft-input-p1-20261123"
     ],
     "prior_evidence_ids": [
-      "pcqm-gptrans-dft-input-p1-20261123"
+      "pcqm-gptrans-dft-input-p1-20261128"
     ],
     "role_snapshot_refs": [
       "experiments/pcqm_gptrans_p1_full_20261201/protocol.md"
@@ -58,7 +58,9 @@
       "evidence_refs": [
         "experiments/pcqm_gptrans_p1_full_20261201/protocol.md"
       ],
-      "cost_event_ids": []
+      "cost_event_ids": [
+        "cost-TB-pcqm-gptrans-p1-full-20261201-s42-s1-planned"
+      ]
     }
   ],
   "result": {
