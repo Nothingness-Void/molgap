@@ -1,0 +1,34 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-9cb7b520fae0a0cc4ab8b7ecf6a67429325d3f975de27b1904c68ad46aba1428",
+  "finalized_at": "2026-12-02T02:01:03.187742+00:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_ppgn_100k_20261201/closure_v1/acceptance.json": "7b33a35cbf153c9cc78e71c9c0bb7fa1a4e2400256c5f036eb039154b033eb96",
+    "experiments/pcqm_ppgn_100k_20261201/decision.md": "a2e942244a7e6ecfc7ac1d7937dff100be366c0db1df900d0811db4591d8b3e9",
+    "experiments/pcqm_ppgn_100k_20261201/evidence/paired.json": "99d8d281ece751395f25c54819208b96b742972c091899c31f998977bb0a23af",
+    "experiments/pcqm_ppgn_100k_20261201/evidence/residuals.json": "d05131a5ac38342fda6e5d76cb6bc97760efc162e0bb6e7e5ab52bc9bc753ff8",
+    "experiments/pcqm_ppgn_100k_20261201/evidence/retrieval.json": "bc603859efbeeb7c5abe0d4d1fbf86ea4fb3e4754f37f3998642df769e63823c"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_ppgn_100k_20261201/trajectory.json",
+  "prospective_sha256": "8402792e4bfed8dba14384cd3e023093b663934072d9db2ab468315e479653c8",
+  "published_hashes": {
+    "costs/cost-molgap-ppgn-100k-20261201-s42-0.json": "0a410da5269c6bd3f9b7c8fe3ef7f116250024c96cd0a17deef0adec0b2a1755",
+    "roles/role-molgap-ppgn-100k-20261201-s42-development-labels_read.json": "22d41a1b0bd80ee3abb52050c36c213fcc6b456b8ef54c2b7cf1fa7171da0ea8",
+    "roles/role-molgap-ppgn-100k-20261201-s42-development-metric_computed.json": "a1ece31e5b2db6b06b556f7e506baffec592311bd2d89847b368a97c71ccbfdd",
+    "roles/role-molgap-ppgn-100k-20261201-s42-development-prediction_input.json": "c7af5f09ac4a071633a95050caf758fc93602e8db976edc6badb05dbbd197c1f",
+    "roles/role-molgap-ppgn-100k-20261201-s42-development-selection_used.json": "e4b71393bf7313bbe5666cde2c54a036fc4a76e90beab52f123b680e82a8c7f3",
+    "terminal_input.json": "0d5070d408cf844642694bca43574f0bf859ad5f9e2c4f795a140b8dc7973a9d",
+    "trajectory.json": "7c72380b430b919212cde9eca1dd72bc06d03b01633626fe05641767472434d3",
+    "v5_evidence.json": "2e42c3a0d63bd0380e345cea450f297339e921718cbb28e35c22885932f1f460"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_ppgn_100k_20261201/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "9cb7b520fae0a0cc4ab8b7ecf6a67429325d3f975de27b1904c68ad46aba1428",
+  "trace_status": "unavailable",
+  "trajectory_id": "TB-independent-ppgn-100k-20261201"
+}

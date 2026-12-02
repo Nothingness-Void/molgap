@@ -20,7 +20,7 @@
     ],
     "changed_mechanism": "Aligned channel-wise contraction over intermediate nodes.",
     "cheapest_falsifier": "One seed with matched 60-pass fixed-100K training and fixed 50K development.",
-    "expected_native_cost_ref": "experiments/pcqm_ppgn_100k_20261201/protocol.md",
+    "expected_native_cost_ref": "cost-TB-independent-ppgn-100k-20261201-planned",
     "decision_changed_if_positive": "Replicate the matched comparison.",
     "decision_changed_if_negative": "Stop this configuration at the 100K screen."
   },
@@ -63,7 +63,7 @@
   },
   "decision": {
     "decision_ref": "experiments/pcqm_ppgn_100k_20261201/protocol.md",
-    "outcome": "INCONCLUSIVE",
+    "outcome": "ACTIVE",
     "next_allowed_actions": [
       "Run local preflight and the single Kaggle1 paired screen."
     ],

@@ -1,0 +1,170 @@
+{
+  "dev": {
+    "source_idx_min": 500000,
+    "source_idx_max": 549999,
+    "rows": 50000,
+    "dataset": "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+    "shard": {
+      "role": "development",
+      "file": "train/train_shard_0010.pt",
+      "rows": 50000,
+      "source_idx_min": 500000,
+      "source_idx_max": 549999,
+      "sha256": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "bytes": 213447349
+    }
+  },
+  "arms": {
+    "ppgn_matmul": {
+      "params": 17633,
+      "passes": 60,
+      "walltime_s": 1035.62455822,
+      "device": "Tesla T4",
+      "checkpoint_keys": [
+        "arm",
+        "best",
+        "best_mae",
+        "best_pass",
+        "best_preds",
+        "ema",
+        "final",
+        "final_preds",
+        "log",
+        "model",
+        "optimizer",
+        "params",
+        "passes"
+      ],
+      "best": {
+        "pass": 57,
+        "logged_mae_eV": 0.22135905921459198,
+        "recomputed_eV": {
+          "torch_cpu_fp32": 0.22135908901691437,
+          "fp64_mean_of_fp32_residuals_rounded_to_fp32": 0.22135907411575317,
+          "torch_cuda_fp32": 0.22135905921459198
+        },
+        "exact_match_methods": [
+          "torch_cuda_fp32"
+        ],
+        "mae_float64_eV": 0.2213590743470192,
+        "prediction_file": "ppgn_matmul/dev_preds_best.npy"
+      },
+      "pass60": {
+        "pass": 60,
+        "logged_mae_eV": 0.22140145301818848,
+        "recomputed_eV": {
+          "torch_cpu_fp32": 0.22140148282051086,
+          "fp64_mean_of_fp32_residuals_rounded_to_fp32": 0.22140146791934967,
+          "torch_cuda_fp32": 0.22140145301818848
+        },
+        "exact_match_methods": [
+          "torch_cuda_fp32"
+        ],
+        "mae_float64_eV": 0.22140146979570388,
+        "prediction_file": "ppgn_matmul/dev_preds_pass60.npy"
+      }
+    },
+    "separable_rowcol": {
+      "params": 17633,
+      "passes": 60,
+      "walltime_s": 904.449234427,
+      "device": "Tesla T4",
+      "checkpoint_keys": [
+        "arm",
+        "best",
+        "best_mae",
+        "best_pass",
+        "best_preds",
+        "ema",
+        "final",
+        "final_preds",
+        "log",
+        "model",
+        "optimizer",
+        "params",
+        "passes"
+      ],
+      "best": {
+        "pass": 54,
+        "logged_mae_eV": 0.22929736971855164,
+        "recomputed_eV": {
+          "torch_cpu_fp32": 0.22929738461971283,
+          "fp64_mean_of_fp32_residuals_rounded_to_fp32": 0.22929736971855164,
+          "torch_cuda_fp32": 0.22929736971855164
+        },
+        "exact_match_methods": [
+          "fp64_mean_of_fp32_residuals_rounded_to_fp32",
+          "torch_cuda_fp32"
+        ],
+        "mae_float64_eV": 0.22929736771583556,
+        "prediction_file": "separable_rowcol/dev_preds_best.npy"
+      },
+      "pass60": {
+        "pass": 60,
+        "logged_mae_eV": 0.22943712770938873,
+        "recomputed_eV": {
+          "torch_cpu_fp32": 0.22943712770938873,
+          "fp64_mean_of_fp32_residuals_rounded_to_fp32": 0.22943712770938873,
+          "torch_cuda_fp32": 0.22943712770938873
+        },
+        "exact_match_methods": [
+          "torch_cpu_fp32",
+          "fp64_mean_of_fp32_residuals_rounded_to_fp32",
+          "torch_cuda_fp32"
+        ],
+        "mae_float64_eV": 0.22943712550640105,
+        "prediction_file": "separable_rowcol/dev_preds_pass60.npy"
+      }
+    }
+  },
+  "comparisons": {
+    "pass60": {
+      "delta": -8.035655710697174,
+      "ci95": [
+        -9.476449975907801,
+        -6.726740315139295
+      ],
+      "probability_better": 1.0,
+      "n_bootstrap": 2000,
+      "seed": 42,
+      "logged_delta_meV": -8.035674691200256
+    },
+    "best": {
+      "delta": -7.9382933688163755,
+      "ci95": [
+        -9.362693005919457,
+        -6.632635637223721
+      ],
+      "probability_better": 1.0,
+      "n_bootstrap": 2000,
+      "seed": 42,
+      "logged_delta_meV": -7.938310503959656
+    }
+  },
+  "bootstrap_method": "Percentile paired row resampling of absolute-error differences, float64, NumPy default_rng(42) reset per comparison, meV",
+  "walltime_matched": {
+    "cutoff_s": 904.449234427,
+    "arms": {
+      "ppgn_matmul": {
+        "pass_index": 52,
+        "elapsed_s": 898.1855621800001,
+        "pass_wall_s": 17.115817486000196,
+        "train_mae_eV": 0.173878125,
+        "dev_mae_eV": 0.22166499495506287,
+        "best_dev_mae_eV": 0.22166499495506287
+      },
+      "separable_rowcol": {
+        "pass_index": 60,
+        "elapsed_s": 904.449234427,
+        "pass_wall_s": 15.258640200000173,
+        "train_mae_eV": 0.18676005859375,
+        "dev_mae_eV": 0.22943712770938873,
+        "best_dev_mae_eV": 0.22929736971855164
+      }
+    },
+    "logged_delta_meV": -7.772132754325867,
+    "ci95_meV": null,
+    "reason": "Matmul pass 52 has a scalar MAE only. The checkpoint and published predictions retain best pass 57 and pass 60."
+  }
+}

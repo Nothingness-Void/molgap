@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 380,
+    "trajectories_total": 381,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 369,
-    "with_incomplete_native_measurement": 329,
+    "with_cost_event": 370,
+    "with_incomplete_native_measurement": 330,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 197,
+      "count": 198,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -135,6 +135,7 @@
         "TB-gptrans-memory-value-k1pair-reference-100k-s42",
         "TB-gptrans-pair-memory-memory-message-100k-s42",
         "TB-gptrans-pair-memory-memory-value-100k-s42",
+        "TB-independent-ppgn-100k-20261201",
         "TB-input-pipeline-local-20261013",
         "TB-k1-500k-bn-calibration-20261007",
         "TB-k1-500k-bottleneck-diagnostic-20261007",
@@ -250,7 +251,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 329,
+      "count": 330,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -517,6 +518,7 @@
         "TB-gptrans-pair-memory-replay-memory-message-100k-s42",
         "TB-gptrans-pair-memory-replay-memory-value-100k-s42",
         "TB-gptrans-reference-k1pair-100k-s42",
+        "TB-independent-ppgn-100k-20261201",
         "TB-input-pipeline-local-20261013",
         "TB-k1-dropout-consistency2-kaggle3-100k-s42-v1",
         "TB-k1-dropout-mean2-kaggle3-100k-s42-v1",

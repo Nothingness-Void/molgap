@@ -1,0 +1,119 @@
+{
+  "destination": "D:\\molgap-artifacts\\retrieved\\pcqm-ppgn-100k-20261201-s42",
+  "failure_message": "",
+  "files": [
+    {
+      "path": "_kernel_log.json",
+      "sha256": "ff83224822bfc27a465fdd3f3380f33bc74fb9eb8a5c04e407bce2e9741f0f98"
+    },
+    {
+      "bytes": 641,
+      "path": "independent_ppgn/paired_summary.json",
+      "sha256": "3ff90b3c8a0bef2a7bc729b491ee0f775d3e561162ee7483110c02189df0cb59",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 106157,
+      "path": "independent_ppgn/ppgn_matmul/best_model.pt",
+      "sha256": "fc1185e3df630c4a0914910a64d198d3a054cc976e1789ecb03f159005ff17fa",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 967701,
+      "path": "independent_ppgn/ppgn_matmul/checkpoint.pt",
+      "sha256": "1f41628598a2f2f65db81dcf7a593c6e27c08ec040b946690116e79fe75495f9",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul/dev_preds_best.npy",
+      "sha256": "8ac079194b0ed8683710c531c7dea9e798486ae6dee6f5070f8c9a930f51639f",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul/dev_preds_pass60.npy",
+      "sha256": "d8e6cc6af2abec24a2701648c34becc75bdc887f358025848c76452dd1446b87",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 400128,
+      "path": "independent_ppgn/ppgn_matmul/dev_source_idx.npy",
+      "sha256": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 106157,
+      "path": "independent_ppgn/ppgn_matmul/final_ema.pt",
+      "sha256": "24b78e4df7928c134a7782f41a5092e41e04930f307be09965b67707a3f30d76",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 14690,
+      "path": "independent_ppgn/ppgn_matmul/summary.json",
+      "sha256": "6839827924cd2e8ad649c790d16a4dad641b70fc4c61d093db94cc14e3389671",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 11436,
+      "path": "independent_ppgn/ppgn_matmul/train_log.jsonl",
+      "sha256": "629b06de881bd74f850877ef448b562a8fb50aaf3e0d092d195b9434d22fad99",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 106157,
+      "path": "independent_ppgn/separable_rowcol/best_model.pt",
+      "sha256": "2377def3c17444cc18c8de644cbd948ad85b956b292fc73da7f67aa576a531d9",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 967701,
+      "path": "independent_ppgn/separable_rowcol/checkpoint.pt",
+      "sha256": "4523600075af9daca3622c77aefae47d31e7ad7baa636ca3aaee8e424cf142a5",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol/dev_preds_best.npy",
+      "sha256": "863e426265f3e7446fd09a236592708e7298e8282aaa40583cecdacbfdf61a35",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol/dev_preds_pass60.npy",
+      "sha256": "d0ef6aaa961c7376fabcef2726600ebda7595d82fdf1d8feaf065b3581f548d8",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 400128,
+      "path": "independent_ppgn/separable_rowcol/dev_source_idx.npy",
+      "sha256": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 106157,
+      "path": "independent_ppgn/separable_rowcol/final_ema.pt",
+      "sha256": "f38b19682d5df4ff497b33af228725ce1857552e6c05bbb1caa58d0494d4a83f",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 14749,
+      "path": "independent_ppgn/separable_rowcol/summary.json",
+      "sha256": "31a5a62406e6cd9237a1a321f80f02eb1a5e58751e6f5bf2faba685359b540dd",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 11482,
+      "path": "independent_ppgn/separable_rowcol/train_log.jsonl",
+      "sha256": "b504e87b6bf402da0f5ef5bd3dcd5c2c30ce08416eb4116b06fea5d4f53c8609",
+      "state": "RETAINED"
+    }
+  ],
+  "kernel": "nothingnessvoid/molgap-ppgn-100k-20261201-s42",
+  "latest_version": 1,
+  "observed_at": "2026-12-02T02:01:03.187742+00:00",
+  "scheduler_status": "COMPLETE",
+  "scientific_acceptance": false,
+  "scope": "latest",
+  "version": 1
+}
