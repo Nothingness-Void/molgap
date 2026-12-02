@@ -9,9 +9,10 @@ and the submit and resume steps. Nothing here ran on Kaggle.
 |---|---|
 | `models.py` | The 100K PPGN and SSWL models, unchanged except renamed constants |
 | `run.py` | One loader and trainer for both families; six arms; resumable; wall-limit pause |
-| `build.py` | Writes one self-contained `kernel.py` and `kernel-metadata.json` per kernel; no network |
-| `analyze.py` | Applies protocol rules 1-3 to retrieved outputs (dev rows only, fixed endpoints) |
-| `trajectory.json`, `trajectory_sswl.json`, `costs/` | Prospective RML records (one per family) |
+| `build.py` | Writes one self-contained `kernel.py` and `kernel-metadata.json` per kernel; refuses a dirty tree; records HEAD and the `kernel.py` SHA-256 in `receipts/`; no network |
+| `analyze.py` | Checks 60 passes, summaries and identical dev rows, then prints the protocol's rule 1-4 labels (dev rows only, fixed endpoints) |
+| `ppgn/`, `sswl/` | One prospective `trajectory.json` and `costs/` per family (RML reads only that file name) |
+| `receipts/` | Build receipts and Kaggle push responses, committed after submission |
 
 ## Kernels (one T4 session each, 5x extrapolation from the accepted 100K T4 passes)
 
@@ -34,17 +35,20 @@ being an upper bound.
 
 ```powershell
 $python = 'D:/文档/molgap/.venv/Scripts/python.exe'
-& $python experiments/pcqm_ppgn_sswl_500k_20261203/build.py <empty-dir>/a a
-& $python platforms/local/run.py --profile D:/molgap-machine-profile.json --script platforms/kaggle/push_kernel_with_accelerator.py -- --package <empty-dir>/a --credentials <kaggle1 key> --accelerator NvidiaTeslaT4 --response-output <empty-dir>/a-response.json
+$e = 'experiments/pcqm_ppgn_sswl_500k_20261203'
+& $python $e/build.py <empty-dir>/a a     # needs a clean, committed tree; prints source_commit and kernel.py SHA-256
+& $python platforms/local/run.py --profile D:/molgap-machine-profile.json --script platforms/kaggle/push_kernel_with_accelerator.py -- --package <empty-dir>/a --credentials <kaggle1 key> --accelerator NvidiaTeslaT4 --response-output $e/receipts/push-a.json
 ```
 
 Repeat for `b` and `c`. This is the repository's existing direct-push command (the PPGN and SSWL 100K screens
-used it); the registered `submit_workflow.py` route covers only the K1 and GPTrans families. Commit first so
-the pushed `kernel.py` matches a commit. Retrieve with `retrieve_family_outputs.py --kernel owner/slug` (status,
+used it); the registered `submit_workflow.py` route covers only the K1 and GPTrans families. Its
+`--release-report` option takes a `check-release` report that needs a registered ExperimentSpec, so it cannot
+apply here. Provenance is instead the build receipt (HEAD and `kernel.py` SHA-256) plus the push response.
+Commit the receipts after submitting. Retrieve with `retrieve_family_outputs.py --kernel owner/slug` (status,
 then download; it never closes a run), then `python analyze.py <retrieved dirs>`.
 
-**Resume** a paused or failed kernel (`PAUSED.json` or a partial output): `build.py <dir> <k> --resume-of owner/slug`
-writes `...-r2` with the old kernel as a source; `run.py` finds `<arm>/checkpoint.pt` in the mounted output
+**Resume** a paused or failed kernel (`PAUSED.json` or a partial output): `build.py <dir> <k> --resume-of owner/slug --attempt r2`
+writes `...-r2` (any suffix) with the old kernel as a source; `run.py` finds `<arm>/checkpoint.pt` in the mounted output
 and continues. Resumed runs match uninterrupted ones exactly.
 
 ## Local rehearsal (RTX 5060, real code path, fixed 500K shards)

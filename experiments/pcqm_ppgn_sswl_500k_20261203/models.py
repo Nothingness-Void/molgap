@@ -1,5 +1,6 @@
 """Full-capacity PPGN and SSWL, copied unchanged from the accepted 100K screens
-(archive: experiments/pcqm_{ppgn,sswl}_fullcap_100k_20261202). Only two edits:
+(branch archive: experiments/pcqm_ppgn_fullcap_100k_20261202/run_ppgn.py and
+experiments/pcqm_sswl_fullcap_100k_20261202/model.py). Only two edits:
 module constants carry a family prefix so one file holds both models, and PPGN
 accepts the shared (atom, bond, distance, valid) input tuple of run.py."""
 import numpy as np

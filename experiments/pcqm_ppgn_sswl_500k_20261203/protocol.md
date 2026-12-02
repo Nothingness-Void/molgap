@@ -7,7 +7,8 @@ No result is read until the runs finish.
 
 At 100K, both mechanisms beat their same-job control but trailed GPT-T, and both dev curves still fell
 at passes 40-60 while the cosine LR went to zero. Two things could cause that fall: the LR annealing,
-or data/capacity that the model has not used up. This run decides one thing:
+or optimization that is still unfinished at a nonzero LR. The hold arms test only that narrower point; they do
+not measure data saturation as such. This run decides one thing:
 
 **Do we scale PPGN and/or SSWL further (more rows, more passes, wider), or stop?**
 
@@ -15,7 +16,7 @@ or data/capacity that the model has not used up. This run decides one thing:
 |---|---|
 | `ppgn_matmul`, `ppgn_separable` | Does the matmul effect (-15.6 meV at 100K) survive 5x rows? |
 | `sswl_dual`, `sswl_single` | Does the second-axis effect (-5.8 meV at 100K) survive 5x rows? |
-| `ppgn_matmul_hold`, `sswl_dual_hold` | Is the late-third fall LR annealing, or unfinished learning? |
+| `ppgn_matmul_hold`, `sswl_dual_hold` | Is optimization at a held LR unfinished, or is the late-third fall LR annealing? |
 
 The two hold arms are the only LR-vs-data control. Each is a branch, not a full run: it restarts from
 its base arm's pass-40 snapshot (EMA, weights, optimizer) and keeps the pass-40 LR (0.28 of peak) for
@@ -49,31 +50,51 @@ the 60-pass GPT-T 500K references; exposure is 30.0 M row presentations against 
 ## Preregistered readout (development rows, fixed endpoints, P = 60)
 
 Notation: `M(k)` is the dev MAE of the EMA after pass k. Intervals are paired row bootstrap, 2,000
-resamples, seed 42, percentile 95%. One seed: claims are about curve shape and paired effect only.
-Single-seed noise is not measured here; for scale, a K1 100K init-scatter study found 1.6 meV.
-Thresholds below are therefore not set under 3 meV.
+resamples, seed 42, percentile 95%. The bootstrap measures dev-row sampling only, not training randomness.
+One seed per arm. For training noise the nearest evidence is the 500K GPT-T init-noise study (SD 0.520 meV,
+range 1.332 meV; `experiments/pcqm_fast_engine_500k_ims_20261125/protocol.md` line 34, citing
+`experiments/pcqm_gptrans_pairnorm_init_noise_500k/decision.md`); those are other models, so no threshold
+below is set under 3 meV.
 
-1. **Pair effect retained.** `E = M_candidate(60) - M_control(60)`. Retained if the CI is wholly below 0
-   and `|E| >= 0.5 |E_100K|` (E_100K = -15.6 meV PPGN, -5.8 meV SSWL). Grown if `|E| >= |E_100K|`.
-   Shrunk if CI below 0 but `|E| < 0.5 |E_100K|`. Gone if the CI contains 0.
-2. **Late-third shape.** `L = M(40) - M(60)` per arm with CI. 100K references: PPGN matmul 7.8 meV, SSWL dual 3.3 meV.
-   Hold arm: `H = M(40) - M_hold(60)`, and `A = M_hold(60) - M_anneal(60)` (the annealing benefit).
-   - Not annealing-only (data/capacity not used up): `H >= 3 meV` with the CI of `M(40) - M_hold(60)` above 0.
-   - Annealing-driven: `H < 1 meV` and `A >= 0.5 L`.
-   - Otherwise: mixed. Report both, no scale-up claim from shape alone.
-3. **Versus GPT-T at equal passes.** Same dev rows, 60-pass single GPT-T 500K models, dev MAE (meV):
-   `fast_500k_s42` 101.97, total-budget `b_16x256` 100.01, `a_12x384` 100.72
-   (`D:/molgap-artifacts/dev_pred_backfill_20261129/headroom_plus.json` and `experiments/pcqm_fast_engine_500k_ims_20261125/protocol.md`).
-   100K ratios to GPT-T (aligned probe, 156.09 meV): PPGN 1.170, SSWL 1.215. Report `M(60)/101.97`. The
-   family "keeps pace" if its ratio is at or below its 100K ratio, "closes" if it is at or below 1.10, and
-   "falls behind" if above its 100K ratio. The 500K GPT-T models are not exposure-identical to our arms in
-   architecture or schedule, so this is context, not a paired test.
-4. **Decision.** Scale a family further only if rule 1 is retained or grown AND rule 2 is not
-   annealing-only AND rule 3 is "keeps pace" or "closes". Stop a family if rule 1 is gone, or rule 2 is
-   annealing-driven and rule 3 is "falls behind". Anything else is INCONCLUSIVE and releases nothing.
+100K references (meV) and their sources, all on branch `archive`: `E_100K` = -15.599 (PPGN) and -5.809 (SSWL) from
+`experiments/pcqm_{ppgn,sswl}_fullcap_100k_20261202/decision.md`; `L_100K` = M(40) - M(60) = 7.844 (PPGN matmul,
+190.442 to 182.598, decision.md) and 3.322 (SSWL dual, 192.995 to 189.673,
+`evidence/paired_pass_metrics.json`); 100K ratio to GPT-T 1.170 (PPGN) and 1.215 (SSWL), decision.md tables.
 
-No rule stops a run early on a partial curve. A run always trains all 60 passes. The only interruption is
-the platform wall limit, after which the same run resumes from its checkpoint (see README).
+Material threshold, used everywhere: `T(x) = max(3 meV, 0.5 |x|)`. The value 1 meV appears only as the "near zero"
+test in rule 2.
+
+1. **Pair effect** `E = M_cand(60) - M_ctrl(60)` (cand = matmul or dual). Label:
+   - `reversed`: CI wholly above 0.
+   - `gone`: CI contains 0.
+   - `shrunk`: CI wholly below 0 and `|E| < T(E_100K)` (PPGN 7.8, SSWL 3.0).
+   - `retained`: CI wholly below 0 and `T(E_100K) <= |E| < |E_100K|`.
+   - `grown`: CI wholly below 0 and `|E| >= |E_100K|`.
+2. **Is optimization at this LR unfinished?** `L = M(40) - M(60)` for the candidate arm (CI), `H = M(40) - M_hold(60)`
+   (CI), `A = M_hold(60) - M(60)` (the annealing benefit). `T_H = max(3 meV, 0.5 L_100K)` (PPGN 3.9, SSWL 3.0).
+   - `not_annealing_only`: the CI of H is wholly above 0 and `H >= T_H`.
+   - `annealing_driven`: `H < 1 meV` and `A >= 0.5 L` and `L >= 3 meV`.
+   - `mixed`: anything else.
+   SSWL's power is low: `L_100K` is 3.3 meV and `T_H` is 3.0, so a real but small effect can land in `mixed`.
+3. **Versus GPT-T at equal passes** (candidate arm). Denominator: 60-pass GPT-T 500K single model `fast_500k_s42`,
+   dev MAE 101.97 meV (`D:/molgap-artifacts/dev_pred_backfill_20261129/headroom_plus.json`). `r = M_cand(60) / 101.97`.
+   `closes`: `r <= 1.10`. `keeps_pace`: `1.10 < r <= r_100K`. `falls_behind`: `r > r_100K`. Context only, not a
+   paired test (architecture and schedule differ).
+4. **Decision** per family, by truth table. `SCALE` = one scale-up step (rows, passes or width) may be proposed.
+   `STOP` = no scale-up. `INCONCLUSIVE` = no scale-up and nothing is released.
+
+| Rule 1 | Rule 2 | Rule 3 | Decision |
+|---|---|---|---|
+| `retained` or `grown` | `not_annealing_only` | `closes` or `keeps_pace` | `SCALE` |
+| `retained` or `grown` | `not_annealing_only` | `falls_behind` | `INCONCLUSIVE` |
+| `retained` or `grown` | `annealing_driven` | `falls_behind` | `STOP` |
+| `retained` or `grown` | `annealing_driven` | `closes` or `keeps_pace` | `INCONCLUSIVE` |
+| `retained` or `grown` | `mixed` | any | `INCONCLUSIVE` |
+| `shrunk` | any | any | `INCONCLUSIVE` |
+| `gone` or `reversed` | any | any | `STOP` |
+
+`mixed` never scales. No rule stops a run early on a partial curve: every run trains all 60 passes. The only
+interruption is the platform wall limit, after which the same run resumes from its checkpoint (README).
 
 ## Cost and why this size
 
