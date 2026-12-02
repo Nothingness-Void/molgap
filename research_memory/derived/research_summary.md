@@ -5,6 +5,7 @@
 - Evidence without trajectory: 0
 
 ## Trajectories
+- ACTIVE: 1
 - CLOSED: 90
 - INCONCLUSIVE: 38
 - INFRASTRUCTURE_ONLY: 13
@@ -25,6 +26,10 @@
 - Repeatedly selected role identities: 53
 
 ## Cost
+- 2x Tesla T4 FP32 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
+- 2x Tesla T4 FP32 device_hours: measured=unknown (0 measured records), estimated=26.000000 (2 estimated records), measurement_missing=0, not_applicable=0
+- 2x Tesla T4 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
+- 2x Tesla T4 FP32 wall_hours: measured=unknown (0 measured records), estimated=13.000000 (2 estimated records), measurement_missing=0, not_applicable=0
 - A100 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
 - A100 device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
 - A100 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
@@ -425,8 +430,8 @@
 - unknown-before-authorized-device-query device_hours: measured=unknown (0 measured records), estimated=0.250000 (1 estimated record), measurement_missing=0, not_applicable=0
 - unknown-before-authorized-device-query queue_hours: not applicable (1 records); measurement_missing=0
 - unknown-before-authorized-device-query wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
-- Measurement-missing cost events: 859
-- Cost-event coverage: 371/382 trajectories; incomplete native measurement=331
+- Measurement-missing cost events: 861
+- Cost-event coverage: 372/383 trajectories; incomplete native measurement=332
 
 ## Screening Backtest
 - Status: available
@@ -434,9 +439,9 @@
 - Excluded traces: 63
 
 ## Memory Gaps
-- [INFO] trace_unavailable_for_backtest: 199
+- [INFO] trace_unavailable_for_backtest: 200
 - [WARN] historical_partial_record: 24
-- [WARN] incomplete_native_cost_measurement: 331
+- [WARN] incomplete_native_cost_measurement: 332
 - [WARN] missing_cost_event: 11
-- [WARN] missing_explicit_role_identity: 78
-- [WARN] trajectory_without_v5_evidence: 11
+- [WARN] missing_explicit_role_identity: 79
+- [WARN] trajectory_without_v5_evidence: 12
