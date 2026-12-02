@@ -8,11 +8,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = "pcqm4mv2-ogb-fixed-500k-scnet-v1"
-# kernel -> (account, arms). Hold arms need their base arm's snapshot, so they share a kernel.
+# kernel -> (account, arm chain per GPU of one T4x2 session). A hold arm follows its base arm on the same GPU.
 KERNELS = {
-    "a": ("nothingnessvoid", ["ppgn_matmul", "ppgn_matmul_hold"]),
-    "b": ("nvoid912", ["ppgn_separable"]),
-    "c": ("kaseichou", ["sswl_dual", "sswl_dual_hold", "sswl_single"]),
+    "a": ("nothingnessvoid", [["ppgn_matmul", "ppgn_matmul_hold"], ["ppgn_separable"]]),
+    "b": ("kaseichou", [["sswl_dual", "sswl_dual_hold"], ["sswl_single"]]),
 }
 
 
@@ -27,8 +26,8 @@ def build(output, key, resume_of=None, account=None, attempt="r2"):
     owner, arms = KERNELS[key]
     owner = account or owner
     source = (HERE / "models.py").read_text(encoding="utf-8") + "\n\n" + (HERE / "run.py").read_text(encoding="utf-8")
-    assert source.count("KERNEL_ARMS = None") == 1
-    source = source.replace("KERNEL_ARMS = None", f"KERNEL_ARMS = {arms!r}")
+    assert source.count("KERNEL_GPUS = None") == 1
+    source = source.replace("KERNEL_GPUS = None", f"KERNEL_GPUS = {arms!r}")
     suffix = f"-{attempt}" if resume_of else ""
     slug = f"molgap-ppgn-sswl-500k-20261203-{key}{suffix}"
     metadata = dict(id=f"{owner}/{slug}", title=f"MolGap PPGN SSWL 500K 1203 {key}{suffix}"[:50],

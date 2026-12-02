@@ -6,7 +6,10 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import shutil
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -31,7 +34,7 @@ ARMS = {
     "sswl_single": (SSWL, "single", 0.001, SSWL_ATOMS, None),
     "sswl_dual_hold": (SSWL, "dual", 0.001, SSWL_ATOMS, "sswl_dual"),
 }
-KERNEL_ARMS = None  # build.py pins this per kernel
+KERNEL_GPUS = None  # build.py pins one arm chain per GPU, e.g. [["ppgn_matmul", "ppgn_matmul_hold"], ["ppgn_separable"]]
 
 
 class PackedState:
@@ -176,6 +179,7 @@ def train_arm(name, train, dev, center, out, passes, roots, wall):
     hold = passes * 2 // 3 if base else 0
     directory = out / name
     directory.mkdir(parents=True, exist_ok=True)
+    (directory / "PAUSED.json").unlink(missing_ok=True)
     checkpoint = directory / "checkpoint.pt"
     previous = find_resume(name, roots)
     if previous and not checkpoint.exists() and previous != directory:
@@ -234,7 +238,7 @@ def train_arm(name, train, dev, center, out, passes, roots, wall):
         atomic(directory / "train_log.jsonl", lambda f: f.write("".join(json.dumps(r) + "\n" for r in state["log"]).encode()))
         print(json.dumps({"arm": name, **row}), flush=True)
         if time.perf_counter() - wall[0] > wall[1] and epoch + 1 < passes:
-            (out / "PAUSED.json").write_text(json.dumps({"arm": name, "pass": epoch + 1}))
+            (directory / "PAUSED.json").write_text(json.dumps({"arm": name, "pass": epoch + 1}))
             raise SystemExit(0)
     summary = dict(arm=name, params=sum(p.numel() for p in params), passes=passes, train_rows=train_rows,
                    final_dev_mae_eV=state["log"][-1]["dev_mae_eV"], seconds=time.perf_counter() - started,
@@ -258,9 +262,45 @@ def probe(train, arms):
         del model
 
 
+def launch(chains, args):
+    """Kaggle T4x2 convention (as stage1b launch.py and gptrans run_candidates.py): this parent checks the two
+    GPUs, starts one worker per GPU with CUDA_VISIBLE_DEVICES, and fails the pair if either worker fails."""
+    if args.local_split:  # rehearsal only: every worker shares the single local GPU
+        names = ["local"] * len(chains)
+    else:
+        names = [n.strip() for n in subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True).strip().splitlines()]
+        if names != ["Tesla T4", "Tesla T4"] or len(chains) != 2:
+            raise RuntimeError(f"Expected exactly two Tesla T4 GPUs and two arm chains, observed {names}")
+    print("GPU allocation:", names, dict(enumerate(chains)), flush=True)
+    forwarded = [x for flag, v in (("--passes", args.passes), ("--data-root", args.data_root), ("--output", args.output),
+                 ("--tiny", args.tiny), ("--wall-limit-s", args.wall_limit_s)) if v is not None for x in (flag, str(v))]
+    forwarded += ["--resume-from", *args.resume_from]
+    workers = []
+    try:
+        for gpu, chain in enumerate(chains):
+            env = os.environ | dict(CUDA_VISIBLE_DEVICES="0" if args.local_split else str(gpu), PYTHONHASHSEED="42",
+                                    OMP_NUM_THREADS="2", MKL_NUM_THREADS="2")
+            workers.append(subprocess.Popen([sys.executable, "-u", __file__, *forwarded, "--arms", *chain], env=env))
+        while True:
+            codes = [w.poll() for w in workers]
+            if any(c not in (None, 0) for c in codes):
+                raise RuntimeError(f"Dual-T4 worker failure: {codes}")
+            if all(c == 0 for c in codes):
+                return
+            time.sleep(2)
+    finally:
+        for w in workers:
+            if w.poll() is None:
+                w.terminate()
+                w.wait()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--arms", nargs="+", default=KERNEL_ARMS or list(ARMS))
+    parser.add_argument("--arms", nargs="+", help="Worker mode: train these arms in order on this process's GPU")
+    parser.add_argument("--chains", help="Arm chains per GPU, ';' between GPUs and ',' between arms (default: the pinned kernel)")
+    parser.add_argument("--local-split", action="store_true", help="Rehearsal: skip the two-T4 check, share one GPU")
     parser.add_argument("--passes", type=int, default=PASSES)
     parser.add_argument("--data-root", type=Path)
     parser.add_argument("--output", type=Path, default=Path("/kaggle/working"))
@@ -269,6 +309,10 @@ def main():
     parser.add_argument("--probe", action="store_true", help="Load all rows, probe peak memory, stop")
     parser.add_argument("--wall-limit-s", type=float, default=9.5 * 3600, help="Stop cleanly after the pass that crosses this")
     args = parser.parse_args()
+    chains = [c.split(",") for c in args.chains.split(";")] if args.chains else KERNEL_GPUS
+    if args.arms is None and chains and not args.probe:
+        return launch(chains, args)
+    args.arms = args.arms or [a for c in (chains or [list(ARMS)]) for a in c]
     torch.use_deterministic_algorithms(False)
     torch.backends.cudnn.benchmark = True
     torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False

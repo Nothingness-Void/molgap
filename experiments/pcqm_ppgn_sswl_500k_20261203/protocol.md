@@ -100,7 +100,16 @@ interruption is the platform wall limit, after which the same run resumes from i
 
 T4 pass time at 100K (accepted runs): PPGN matmul 55.98 s, separable 46.65 s, SSWL dual 34.60 s,
 single 32.37 s. Five-fold extrapolation (conservative, since dev evaluation does not grow): 280 / 233 /
-173 / 162 s per pass. Arm hours at 60 passes: 4.67 / 3.88 / 2.88 / 2.70. Hold arms (20 passes): 1.56 and
-0.96. Total 16.6 T4-hours in three kernels (README). Rejected: separate full-length LR-floor arms
-(+7.6 h for the same readout), 100K re-runs, and a second seed (not needed for a shape decision; add only
-if rule 4 lands INCONCLUSIVE and a person authorizes it).
+173 / 162 s per pass. Arm hours at 60 passes: 4.67 / 3.88 / 2.88 / 2.70. Hold arms (20 passes): 1.56 and 0.96.
+
+Two Kaggle T4x2 sessions (quota is billed as the whole session's wall time). Each session puts the candidate
+and the control on separate GPUs and runs them at the same time; a hold arm follows its base arm on the same GPU.
+
+| Session | GPU 0 | GPU 1 | Session wall |
+|---|---|---|---|
+| PPGN | `ppgn_matmul` then `ppgn_matmul_hold`: 6.22 h | `ppgn_separable`: 3.88 h | 6.22 h |
+| SSWL | `sswl_dual` then `sswl_dual_hold`: 3.84 h | `sswl_single`: 2.70 h | 3.84 h |
+
+Quota billed: 10.1 h at the 5x figures, about 8.9 h if dev evaluation is as cheap as at 100K. Rejected: separate
+full-length LR-floor arms (+7.6 h for the same readout), 100K re-runs, and a second seed (add only if rule 4
+lands `INCONCLUSIVE` and a person authorizes it). Single-GPU sessions would bill 16.6 h.
