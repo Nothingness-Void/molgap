@@ -1,0 +1,105 @@
+{
+  "acceptance_ref": "experiments/pcqm_sswl_fullcap_100k_20261202/rml_closure/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_sswl_fullcap_100k_20261202/decision.md": "4be59d056e6d200f73b6f951be8dfbe2202cb8e9a5b0d4fd72bf30d6b207bb6a",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/canonical_trace.json": "45c37eb723aa053176c2af254c4fc9b3cd7ccec8ee19562e2c413682965d2811",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/cross_family_residuals.json": "a3e634eb86a6941d020752847914f4b66bb3126bf558931d81296dfc1f356fc3",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/integrity.json": "ae29a049ec781853d443d294d9824a5e0d89a2b99c566a28a346010a3eee91d5",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/paired_development.json": "2450dca6cbbb58ede039478b9a4487c0976200d254fd940518d5f48c9de086ec",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/paired_pass_metrics.json": "d6fda8b75ec63fd41146d448a9c893d252970e97a9fff72c720f25ca245fbce6",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/rml_closure/acceptance.json": "5139e910e600dfa962c14df746b49b07ba659a6a9ae78379956ae7dacec0ed8a"
+  },
+  "finalized_at": "2026-12-02T04:52:45.5436663+00:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-sswl-fullcap-100k-20261202-s42-0.json",
+        "sha256": "0eb6be4b2078c2122c5231bc886275eb9f2fa0bb395ef312826e455dc95401b1"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "dc1c610a6a3e03b67daea5e29d8e1bfd53fd862a88ecaef334147acfdee1ee46"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "1c0510bf52cd8766eb93998f7cf23767fe28b2edc2a5ec49a5904ef7bf91db7e"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-sswl-fullcap-100k-20261202-s42-development-prediction_input.json",
+        "sha256": "64f7da37e46e30655e98ed47f13ed5248a2dbafa23101110614f787fb60d8786"
+      },
+      {
+        "ref": "roles/role-pcqm-sswl-fullcap-100k-20261202-s42-development-labels_read.json",
+        "sha256": "717cc37558d6d56bbec1cb9d1a0ceae2493b65e3a35740e692991e093a34ba63"
+      },
+      {
+        "ref": "roles/role-pcqm-sswl-fullcap-100k-20261202-s42-development-metric_computed.json",
+        "sha256": "edd792567882f7f4729fe7061e8c9c9514d2e90493e34cc835ecf1f4c015d4ea"
+      }
+    ]
+  },
+  "run_id": "pcqm-sswl-fullcap-100k-20261202-s42",
+  "trace_manifest": {
+    "backtest_eligibility": {
+      "eligible": false,
+      "exclusion_reasons": [
+        "closure_synthesized_manifest_not_prelaunch_calibrated",
+        "missing_frozen_reference"
+      ]
+    },
+    "comparability_identity": {
+      "architecture_identity": "unspecified_in_contract",
+      "dataset_identity": "unspecified_in_contract",
+      "ema_semantics": "unknown",
+      "evaluation_role_identity": "internal_development",
+      "lr_schedule_identity": "unspecified_in_contract",
+      "matched_architecture_required": false,
+      "optimizer_identity": "unspecified_in_contract",
+      "precision_identity": "unspecified_in_contract",
+      "row_split_identity": "unspecified_in_contract",
+      "scientific_contract": "experiments/pcqm_sswl_fullcap_100k_20261202/protocol.md",
+      "selection_role_identity": "best_development_metric",
+      "target_transform_identity": "unspecified_in_contract",
+      "terminal_endpoint_identity": "endpoint_60",
+      "x_axis_semantics": "epochs"
+    },
+    "comparison_role": "candidate",
+    "contract_ref": "experiments/pcqm_sswl_fullcap_100k_20261202/protocol.md",
+    "evaluation_role_identity": "internal_development",
+    "exposure": {
+      "optimizer_steps": null,
+      "sample_presentations": null
+    },
+    "metric_semantics": "Gap MAE in eV",
+    "model_identity": "unspecified_in_contract",
+    "presentation_semantics_ref": "experiments/pcqm_sswl_fullcap_100k_20261202/protocol.md",
+    "reference_id": null,
+    "run_id": "pcqm-sswl-fullcap-100k-20261202-s42",
+    "schema": "molgap-trace-manifest-v1",
+    "selection_semantics": "best_development_metric",
+    "terminal_evidence_ref": "pending",
+    "trace_artifact_ref": "pending",
+    "trace_fields": {
+      "checkpoint_identity": true,
+      "ema_dev_metric": true,
+      "epoch_or_pass": true,
+      "learning_rate": true,
+      "live_dev_metric": false,
+      "live_train_metric": true,
+      "optimizer_step": false,
+      "sample_presentations": false
+    },
+    "trajectory_id": "T-pcqm-sswl-fullcap-100k-20261202-s42",
+    "weight_semantics": "ema_and_live",
+    "x_axis": "epochs"
+  },
+  "trajectory_id": "T-pcqm-sswl-fullcap-100k-20261202-s42"
+}

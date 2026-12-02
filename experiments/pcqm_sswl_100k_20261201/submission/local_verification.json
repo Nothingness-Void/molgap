@@ -1,0 +1,72 @@
+{
+  "device": "NVIDIA GeForce RTX 5060",
+  "resident_full_split_bytes": 101003200,
+  "train_rows": 8192,
+  "dev_rows": 4096,
+  "invariance": {
+    "sswl_dual_axis": {
+      "permutation_max_abs_diff": 4.76837158203125e-07,
+      "padding_max_abs_diff": 2.384185791015625e-07
+    },
+    "sswl_single_axis": {
+      "permutation_max_abs_diff": 2.682209014892578e-07,
+      "padding_max_abs_diff": 2.384185791015625e-07
+    }
+  },
+  "padded_layer_activations_max_abs": 0,
+  "finite_gradients": true,
+  "infra_budget_exit": 0,
+  "nav_tests_passed": 227,
+  "kernel_sha256": "7411b7bfe4b4893a7c1f31131aa7a82db1d820ede840021f27bf0f5b11b020fd",
+  "metadata_sha256": "a4dbafaeab11046551bd6c04c0dd6722cec1a03dfcba589f01dc2e7c8c836c9a",
+  "t4_slowdown_assumption": 2.5,
+  "arms": {
+    "sswl_dual_axis": {
+      "parameters": 21198,
+      "passes": [
+        {
+          "pass": 1,
+          "elapsed_s": 4.113364400000137,
+          "train_mae_eV": 0.7577810287475586,
+          "dev_mae_eV": 0.8343216776847839,
+          "best_dev_mae_eV": 0.8343216776847839,
+          "train_rows_per_s": 2175.872317095477,
+          "dev_rows_per_s": 11755.332948969142
+        },
+        {
+          "pass": 2,
+          "elapsed_s": 2.815685699999449,
+          "train_mae_eV": 0.5271154642105103,
+          "dev_mae_eV": 0.8028708100318909,
+          "best_dev_mae_eV": 0.8028708100318909,
+          "train_rows_per_s": 3287.283014043716,
+          "dev_rows_per_s": 12655.329806285348
+        }
+      ]
+    },
+    "sswl_single_axis": {
+      "parameters": 19662,
+      "passes": [
+        {
+          "pass": 1,
+          "elapsed_s": 2.626222899998538,
+          "train_mae_eV": 0.8660374283790588,
+          "dev_mae_eV": 0.9133874773979187,
+          "best_dev_mae_eV": 0.9133874773979187,
+          "train_rows_per_s": 3596.2106861463426,
+          "dev_rows_per_s": 11761.003544408091
+        },
+        {
+          "pass": 2,
+          "elapsed_s": 2.643102699999872,
+          "train_mae_eV": 0.5509462952613831,
+          "dev_mae_eV": 0.8807514309883118,
+          "best_dev_mae_eV": 0.8807514309883118,
+          "train_rows_per_s": 3505.759168043829,
+          "dev_rows_per_s": 13369.180318331992
+        }
+      ]
+    }
+  },
+  "t4_estimated_wall_hours_both": 2.7764833577470505
+}

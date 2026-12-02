@@ -1,0 +1,55 @@
+{
+  "backtest_eligibility": {
+    "eligible": false,
+    "exclusion_reasons": [
+      "closure_synthesized_manifest_not_prelaunch_calibrated",
+      "missing_frozen_reference"
+    ]
+  },
+  "comparability_identity": {
+    "architecture_identity": "unspecified_in_contract",
+    "dataset_identity": "unspecified_in_contract",
+    "ema_semantics": "unknown",
+    "evaluation_role_identity": "internal_development",
+    "lr_schedule_identity": "unspecified_in_contract",
+    "matched_architecture_required": false,
+    "optimizer_identity": "unspecified_in_contract",
+    "precision_identity": "unspecified_in_contract",
+    "row_split_identity": "unspecified_in_contract",
+    "scientific_contract": "experiments/pcqm_sswl_fullcap_100k_20261202/protocol.md",
+    "selection_role_identity": "best_development_metric",
+    "target_transform_identity": "unspecified_in_contract",
+    "terminal_endpoint_identity": "endpoint_60",
+    "x_axis_semantics": "epochs"
+  },
+  "comparison_role": "candidate",
+  "contract_ref": "experiments/pcqm_sswl_fullcap_100k_20261202/protocol.md",
+  "evaluation_role_identity": "internal_development",
+  "exposure": {
+    "optimizer_steps": null,
+    "sample_presentations": null
+  },
+  "metric_semantics": "Gap MAE in eV",
+  "model_identity": "unspecified_in_contract",
+  "presentation_semantics_ref": "experiments/pcqm_sswl_fullcap_100k_20261202/protocol.md",
+  "reference_id": null,
+  "run_id": "pcqm-sswl-fullcap-100k-20261202-s42",
+  "schema": "molgap-trace-manifest-v1",
+  "selection_semantics": "best_development_metric",
+  "terminal_evidence_ref": "experiments/pcqm_sswl_fullcap_100k_20261202/rml_finalized/v5_evidence.json",
+  "trace_artifact_ref": "experiments/pcqm_sswl_fullcap_100k_20261202/rml_finalized/trace.json",
+  "trace_artifact_sha256": "45c37eb723aa053176c2af254c4fc9b3cd7ccec8ee19562e2c413682965d2811",
+  "trace_fields": {
+    "checkpoint_identity": true,
+    "ema_dev_metric": true,
+    "epoch_or_pass": true,
+    "learning_rate": true,
+    "live_dev_metric": false,
+    "live_train_metric": true,
+    "optimizer_step": false,
+    "sample_presentations": false
+  },
+  "trajectory_id": "T-pcqm-sswl-fullcap-100k-20261202-s42",
+  "weight_semantics": "ema_and_live",
+  "x_axis": "epochs"
+}

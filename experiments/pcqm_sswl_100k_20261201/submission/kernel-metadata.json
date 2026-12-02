@@ -1,0 +1,16 @@
+{
+  "id": "kaseichou/molgap-sswl-100k-20261201-s42",
+  "title": "MolGap SSWL 100K 20261201 S42",
+  "code_file": "kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "kaseichou/pcqm4mv2-ogb-fixed-100k-v1",
+    "kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

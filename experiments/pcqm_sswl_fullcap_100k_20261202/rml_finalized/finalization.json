@@ -1,0 +1,37 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-09852dc8cda7bc905317cded99606dd1904cf63b12e1f5ad95348056322960d4",
+  "finalized_at": "2026-12-02T04:52:45.5436663+00:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_sswl_fullcap_100k_20261202/decision.md": "4be59d056e6d200f73b6f951be8dfbe2202cb8e9a5b0d4fd72bf30d6b207bb6a",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/canonical_trace.json": "45c37eb723aa053176c2af254c4fc9b3cd7ccec8ee19562e2c413682965d2811",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/cross_family_residuals.json": "a3e634eb86a6941d020752847914f4b66bb3126bf558931d81296dfc1f356fc3",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/integrity.json": "ae29a049ec781853d443d294d9824a5e0d89a2b99c566a28a346010a3eee91d5",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/paired_development.json": "2450dca6cbbb58ede039478b9a4487c0976200d254fd940518d5f48c9de086ec",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/paired_pass_metrics.json": "d6fda8b75ec63fd41146d448a9c893d252970e97a9fff72c720f25ca245fbce6",
+    "experiments/pcqm_sswl_fullcap_100k_20261202/rml_closure/acceptance.json": "5139e910e600dfa962c14df746b49b07ba659a6a9ae78379956ae7dacec0ed8a"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_sswl_fullcap_100k_20261202/trajectory.json",
+  "prospective_sha256": "a52b9ce6e74a54eda5633688daddf35efed721684dddd60b351db25bf4041b60",
+  "published_hashes": {
+    "costs/cost-pcqm-sswl-fullcap-100k-20261202-s42-0.json": "0eb6be4b2078c2122c5231bc886275eb9f2fa0bb395ef312826e455dc95401b1",
+    "roles/role-pcqm-sswl-fullcap-100k-20261202-s42-development-labels_read.json": "717cc37558d6d56bbec1cb9d1a0ceae2493b65e3a35740e692991e093a34ba63",
+    "roles/role-pcqm-sswl-fullcap-100k-20261202-s42-development-metric_computed.json": "edd792567882f7f4729fe7061e8c9c9514d2e90493e34cc835ecf1f4c015d4ea",
+    "roles/role-pcqm-sswl-fullcap-100k-20261202-s42-development-prediction_input.json": "64f7da37e46e30655e98ed47f13ed5248a2dbafa23101110614f787fb60d8786",
+    "terminal_input.json": "3f286ce118e472c882b6a8ef812f8575f12fb644f376d10b34d3b090ae864e71",
+    "trace.json": "45c37eb723aa053176c2af254c4fc9b3cd7ccec8ee19562e2c413682965d2811",
+    "trace_manifest.json": "321f8cbdc166177580fd0e2fe5b64f846cbe36dcd6b50fd89d32c21e998f3425",
+    "trajectory.json": "dc1c610a6a3e03b67daea5e29d8e1bfd53fd862a88ecaef334147acfdee1ee46",
+    "v5_evidence.json": "1c0510bf52cd8766eb93998f7cf23767fe28b2edc2a5ec49a5904ef7bf91db7e"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_sswl_fullcap_100k_20261202/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "09852dc8cda7bc905317cded99606dd1904cf63b12e1f5ad95348056322960d4",
+  "trace_status": "available",
+  "trajectory_id": "T-pcqm-sswl-fullcap-100k-20261202-s42"
+}

@@ -1,0 +1,117 @@
+{
+  "arms": {
+    "sswl_dual_fullcap": {
+      "endpoints": {
+        "best": {
+          "fp32_cpu_replay_mae_eV": 0.18960654735565186,
+          "fp32_difference_ulps": 1,
+          "logged_mae_eV": 0.18960653245449066,
+          "pass_number": 56,
+          "recomputed_mae_eV": 0.18960649240970612
+        },
+        "pass60": {
+          "fp32_cpu_replay_mae_eV": 0.18967296183109283,
+          "fp32_difference_ulps": 0,
+          "logged_mae_eV": 0.18967296183109283,
+          "pass_number": 60,
+          "recomputed_mae_eV": 0.1896729164171219
+        }
+      },
+      "seconds_per_pass": 34.598119662216654,
+      "stdout_first_pass_s": 59.100693142,
+      "stdout_pass60_s": 2109.531883498,
+      "stdout_summary_s": 2109.532534151,
+      "sum_pass_elapsed_s": 2075.8871797329994,
+      "summary": {
+        "arm": "sswl_dual_fullcap",
+        "best_dev_mae_eV": 0.18960653245449066,
+        "best_pass": 56,
+        "dev_rows": 50000,
+        "final_dev_mae_eV": 0.18967296183109283,
+        "parameters": 2063022,
+        "passes": 60,
+        "seed": 42,
+        "train_rows": 100000
+      }
+    },
+    "sswl_single_fullcap": {
+      "endpoints": {
+        "best": {
+          "fp32_cpu_replay_mae_eV": 0.19464965164661407,
+          "fp32_difference_ulps": 3,
+          "logged_mae_eV": 0.1946496069431305,
+          "pass_number": 45,
+          "recomputed_mae_eV": 0.19464962415695192
+        },
+        "pass60": {
+          "fp32_cpu_replay_mae_eV": 0.19548138976097107,
+          "fp32_difference_ulps": 1,
+          "logged_mae_eV": 0.19548137485980988,
+          "pass_number": 60,
+          "recomputed_mae_eV": 0.19548144197940825
+        }
+      },
+      "seconds_per_pass": 32.368415207533324,
+      "stdout_first_pass_s": 2142.042993557,
+      "stdout_pass60_s": 4059.311921792,
+      "stdout_summary_s": 4059.312366922,
+      "sum_pass_elapsed_s": 1942.1049124519996,
+      "summary": {
+        "arm": "sswl_single_fullcap",
+        "best_dev_mae_eV": 0.1946496069431305,
+        "best_pass": 45,
+        "dev_rows": 50000,
+        "final_dev_mae_eV": 0.19548137485980988,
+        "parameters": 2063094,
+        "passes": 60,
+        "seed": 42,
+        "train_rows": 100000
+      }
+    }
+  },
+  "best": {
+    "ci95": [
+      -6.118613461136818,
+      -3.9354754590988166
+    ],
+    "delta": -5.043131747245789,
+    "dual_mae_meV": 189.6064924097061,
+    "n_bootstrap": 2000,
+    "probability_better": 1.0,
+    "seed": 42,
+    "single_mae_meV": 194.64962415695192
+  },
+  "contrast": "dual minus single",
+  "equal_walltime": {
+    "ci95": [
+      -7.002148773312569,
+      -4.717857566595078
+    ],
+    "clock": "Cumulative logged pass elapsed, training plus evaluation. Latest evaluated pass at or before cutoff.",
+    "cutoff_s": 1942.1049124519996,
+    "delta": -5.8749495697021485,
+    "dual_elapsed_s": 1937.1837875629997,
+    "dual_mae_meV": 189.6064924097061,
+    "dual_next_elapsed_s": 1971.7797111859998,
+    "dual_pass": 56,
+    "n_bootstrap": 2000,
+    "probability_better": 1.0,
+    "same_selection_by_stdout_relative_to_each_first_pass": true,
+    "seed": 42,
+    "single_mae_meV": 195.48144197940826,
+    "single_pass": 60
+  },
+  "pass60": {
+    "ci95": [
+      -6.969366833209992,
+      -4.647743492960931
+    ],
+    "delta": -5.808525562286377,
+    "dual_mae_meV": 189.67291641712188,
+    "n_bootstrap": 2000,
+    "probability_better": 1.0,
+    "seed": 42,
+    "single_mae_meV": 195.48144197940826
+  },
+  "units": "meV"
+}

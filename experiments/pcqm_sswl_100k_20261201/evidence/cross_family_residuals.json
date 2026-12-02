@@ -1,0 +1,78 @@
+{
+  "sswl_checkpoint": "best EMA, pass 59",
+  "posthoc": true,
+  "residual_definition": "prediction_eV minus target_eV",
+  "blend": "Equal prediction weights",
+  "excluded_100k_chain_candidates": {
+    "j1_demol_100k_s43_dev100.pt": {
+      "source": "D:/molgap-artifacts/retrieved/demol500k-chain-20261121/analysis/preds/j1_demol_100k_s43_dev100.pt",
+      "rows": 50000,
+      "source_range": [
+        100000,
+        149999
+      ],
+      "reason": "Different development rows"
+    },
+    "j2_gptt_100k_s43_dev100.pt": {
+      "source": "D:/molgap-artifacts/retrieved/demol500k-chain-20261121/analysis/preds/j2_gptt_100k_s43_dev100.pt",
+      "rows": 50000,
+      "source_range": [
+        100000,
+        149999
+      ],
+      "reason": "Different development rows"
+    }
+  },
+  "comparisons": {},
+  "search_roots": [
+    "D:/molgap-artifacts",
+    "D:/\u6587\u6863/molgap"
+  ],
+  "search": {
+    "family_candidate_pt_files_checked": 152,
+    "observed_row_spans": [
+      [
+        100000,
+        149999,
+        50000
+      ],
+      [
+        500000,
+        549999,
+        50000
+      ]
+    ],
+    "files_without_embedded_source_ids": 5,
+    "aligned_paths_with_training_rows": {
+      "D:/molgap-artifacts/retrieved/pcqm-gptrans-multihop-edge-20261112-e2-s47/v1/version1/mh_s47/development_predictions.pt": 500000,
+      "D:/molgap-artifacts/retrieved/pcqm-gptrans-multihop-edge-20261112-e2-s47/v1/version1/ref_s47/development_predictions.pt": 500000,
+      "D:/molgap-artifacts/retrieved/pcqm-gptrans-multihop-edge-20261112-e2-s47/v1/version2/mh_s47/development_predictions.pt": 500000,
+      "D:/molgap-artifacts/retrieved/pcqm-gptrans-multihop-edge-20261112-e2-s47/v1/version2/ref_s47/development_predictions.pt": 500000,
+      "D:/molgap-artifacts/retrieved/pcqm-gptrans-multihop-edge-20261112-e2-s48/v1/version1/mh_s48/development_predictions.pt": 500000,
+      "D:/molgap-artifacts/retrieved/pcqm-gptrans-multihop-edge-20261112-e2-s48/v1/version1/ref_s48/development_predictions.pt": 500000,
+      "D:/molgap-artifacts/retrieved/pcqm-gptrans-multihop-edge-20261112-e2-s48/v1/version2/mh_s48/development_predictions.pt": 500000
+    }
+  },
+  "availability": {
+    "GPT-T": "No verified 100K prediction bundle on rows 500000..549999",
+    "DeMol": "No verified 100K prediction bundle on rows 500000..549999"
+  },
+  "checked_paired_screen_reference_files": {
+    "GPT-T": {
+      "variant": "GPTrans-T BondLocal+PairNorm",
+      "source": "D:/molgap-artifacts/retrieved/pcqm-demol-cin-100k-20261118-r2-s42/v1/version1/pair_update_norm/development_predictions.pt",
+      "source_range": [
+        100000,
+        149999
+      ]
+    },
+    "DeMol": {
+      "variant": "DeMol-CIN",
+      "source": "D:/molgap-artifacts/retrieved/pcqm-demol-cin-100k-20261118-r2-s42/v1/version2/demol_cin/development_predictions.pt",
+      "source_range": [
+        100000,
+        149999
+      ]
+    }
+  }
+}

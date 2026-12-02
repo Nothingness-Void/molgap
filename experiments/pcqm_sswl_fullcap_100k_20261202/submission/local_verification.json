@@ -1,0 +1,109 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "load_elapsed_s": 1.9235497999998188,
+  "resident_bytes": 101003200,
+  "t4_slowdown": 3,
+  "t4_estimated_hours": 2.4984024131666622,
+  "arms": [
+    {
+      "arm": "sswl_dual_fullcap",
+      "seed": 42,
+      "parameters": 2063022,
+      "passes": 2,
+      "train_rows": 100000,
+      "dev_rows": 50000,
+      "best_pass": 2,
+      "best_dev_mae_eV": 0.466757595539093,
+      "final_dev_mae_eV": 0.466757595539093,
+      "finite_gradients": true,
+      "peak_allocated_bytes": 743180800,
+      "peak_reserved_bytes": 876609536,
+      "end_to_end_pass_s": [
+        27.690930000000208,
+        23.473212500000045
+      ],
+      "records": [
+        {
+          "pass": 1,
+          "elapsed_s": 27.592449900000247,
+          "train_mae_eV": 0.5404990315437317,
+          "dev_mae_eV": 0.7493367195129395,
+          "best_dev_mae_eV": 0.7493367195129395,
+          "train_rows_per_s": 4293.358930224739,
+          "dev_rows_per_s": 11626.113581130623
+        },
+        {
+          "pass": 2,
+          "elapsed_s": 23.352656600000046,
+          "train_mae_eV": 0.3520045876502991,
+          "dev_mae_eV": 0.466757595539093,
+          "best_dev_mae_eV": 0.466757595539093,
+          "train_rows_per_s": 5133.811777210612,
+          "dev_rows_per_s": 12906.714449733017
+        }
+      ]
+    },
+    {
+      "arm": "sswl_single_fullcap",
+      "seed": 42,
+      "parameters": 2063094,
+      "passes": 2,
+      "train_rows": 100000,
+      "dev_rows": 50000,
+      "best_pass": 2,
+      "best_dev_mae_eV": 0.42837491631507874,
+      "final_dev_mae_eV": 0.42837491631507874,
+      "finite_gradients": true,
+      "peak_allocated_bytes": 744437248,
+      "peak_reserved_bytes": 878706688,
+      "end_to_end_pass_s": [
+        22.245059099999708,
+        21.692916200000127
+      ],
+      "records": [
+        {
+          "pass": 1,
+          "elapsed_s": 22.164579799999956,
+          "train_mae_eV": 0.5615469217300415,
+          "dev_mae_eV": 0.6828482151031494,
+          "best_dev_mae_eV": 0.6828482151031494,
+          "train_rows_per_s": 5360.8656528576,
+          "dev_rows_per_s": 14241.459966117425
+        },
+        {
+          "pass": 2,
+          "elapsed_s": 21.572467699999834,
+          "train_mae_eV": 0.35847464203834534,
+          "dev_mae_eV": 0.42837491631507874,
+          "best_dev_mae_eV": 0.42837491631507874,
+          "train_rows_per_s": 5523.921499485357,
+          "dev_rows_per_s": 14411.77033494998
+        }
+      ]
+    }
+  ],
+  "invariance": {
+    "device": "cpu",
+    "dtype": "float32",
+    "sswl_dual_fullcap": {
+      "permutation_max_abs_diff": 1.6391277313232422E-07,
+      "padding_max_abs_diff": 1.4901161193847656E-07,
+      "padded_activation_max_abs": 0
+    },
+    "sswl_single_fullcap": {
+      "permutation_max_abs_diff": 1.6391277313232422E-07,
+      "padding_max_abs_diff": 1.4901161193847656E-07,
+      "padded_activation_max_abs": 0
+    }
+  },
+  "prediction_arrays_verified": 4,
+  "infra_budget_exit": 0,
+  "src_net_lines": 0,
+  "navigation_tests_passed": 227,
+  "kernel_sha256": "299fbae0f6bcb2d14a077ce085ee6a9c6473e23e4d49176307283d7e625679ce",
+  "metadata_sha256": "e6d4eace135d4a0d4b9139121f563944c8f1bc50f6f1f61df5bfb7f68c0125d3",
+  "shared_gpu_trial": {
+    "t4_estimated_hours": 8.863341639166677,
+    "disposition": "Timing gate failed while a separate PPGN workload shared the GPU. Repeated the identical entry after the GPU became idle."
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "acceptance_ref": "experiments/pcqm_sswl_100k_20261201/rml_closure/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_sswl_100k_20261201/decision.md": "2d3fab78dea8e43ef2bda015aba1ac123b22c075425d2b765966eb70ec77f439",
+    "experiments/pcqm_sswl_100k_20261201/evidence/canonical_trace.json": "848ea0272882a712520506981245b1307a8c1059ca0c27dd370438d85b8d033c",
+    "experiments/pcqm_sswl_100k_20261201/evidence/cross_family_residuals.json": "19bd49050f6d695fef2ae8e64a849ee3137628544b1de551dbca8b15594c7289",
+    "experiments/pcqm_sswl_100k_20261201/evidence/integrity.json": "92405d99110ea24e4d2e00f10bfcc04b8b40c0d2c4bc4a93913c5bb8c7eb0d65",
+    "experiments/pcqm_sswl_100k_20261201/evidence/paired_development.json": "0c8b498e974e7ece65f63911153a72479218ef04309c6ef48c93ddd590927452",
+    "experiments/pcqm_sswl_100k_20261201/evidence/paired_pass_metrics.json": "1e7e6dbe26ee69b1283986a9319da4f3d1f666ab2bd1c620bdaa277fbf2abb15",
+    "experiments/pcqm_sswl_100k_20261201/rml_closure/acceptance.json": "709d3ea75fb52417e00e8133c2447997f402a00f6b26605246eb0269acd7833f"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-sswl-100k-20261201-s42-0",
+      "evidence_ref": "experiments/pcqm_sswl_100k_20261201/rml_closure/acceptance.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.572677808358611
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-sswl-100k-20261201-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-sswl-100k-20261201-s42"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_sswl_100k_20261201/decision.md",
+    "facts": {
+      "ci_meV": [
+        -13.214409868478775,
+        -10.631811405301095
+      ],
+      "effect_meV": -11.959122414588927,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "sswl",
+        "second bond-local axis",
+        "capacity matched"
+      ],
+      "source": "experiments/pcqm_sswl_100k_20261201/evidence/paired_development.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately authorized parameter-matched, multi-seed capacity experiment."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_sswl_100k_20261201/evidence/canonical_trace.json",
+        "name": "canonical_trace.json",
+        "sha256": "848ea0272882a712520506981245b1307a8c1059ca0c27dd370438d85b8d033c"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_sswl_100k_20261201/evidence/cross_family_residuals.json",
+        "name": "cross_family_residuals.json",
+        "sha256": "19bd49050f6d695fef2ae8e64a849ee3137628544b1de551dbca8b15594c7289"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_sswl_100k_20261201/evidence/integrity.json",
+        "name": "integrity.json",
+        "sha256": "92405d99110ea24e4d2e00f10bfcc04b8b40c0d2c4bc4a93913c5bb8c7eb0d65"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_sswl_100k_20261201/evidence/paired_development.json",
+        "name": "paired_development.json",
+        "sha256": "0c8b498e974e7ece65f63911153a72479218ef04309c6ef48c93ddd590927452"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_sswl_100k_20261201/evidence/paired_pass_metrics.json",
+        "name": "paired_pass_metrics.json",
+        "sha256": "1e7e6dbe26ee69b1283986a9319da4f3d1f666ab2bd1c620bdaa277fbf2abb15"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_sswl_100k_20261201/decision.md",
+        "name": "decision.md",
+        "sha256": "2d3fab78dea8e43ef2bda015aba1ac123b22c075425d2b765966eb70ec77f439"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_sswl_100k_20261201/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "709d3ea75fb52417e00e8133c2447997f402a00f6b26605246eb0269acd7833f"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_sswl_100k_20261201/decision.md",
+        "experiments/pcqm_sswl_100k_20261201/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-sswl-100k-20261201-s42-closure",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "SSWL-100K-paired-20261201",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-02",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "screen_complete",
+      "comparison_status": "same_kernel_paired_pass60_development",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "POSITIVE_UNDER_CONTRACT",
+      "transfer_status": "unassessed_one_seed_100k"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Independent SSWL width-16 seed-42 paired PCQM 100K development screen, 60 passes per arm, rows 500000..549999.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-02T02:05:18.572948+00:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_sswl_100k_20261201/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-sswl-100k-20261201-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "pcqm-sswl-100k-20261201-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-sswl-100k-20261201-s42"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_sswl_100k_20261201/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-sswl-100k-20261201-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "pcqm-sswl-100k-20261201-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-sswl-100k-20261201-s42"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_sswl_100k_20261201/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-sswl-100k-20261201-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "pcqm-sswl-100k-20261201-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-sswl-100k-20261201-s42"
+    }
+  ],
+  "run_id": "pcqm-sswl-100k-20261201-s42",
+  "trace_manifest": {
+    "backtest_eligibility": {
+      "eligible": false,
+      "exclusion_reasons": [
+        "closure_synthesized_manifest_not_prelaunch_calibrated",
+        "missing_frozen_reference"
+      ]
+    },
+    "comparability_identity": {
+      "architecture_identity": "unspecified_in_contract",
+      "dataset_identity": "unspecified_in_contract",
+      "ema_semantics": "unknown",
+      "evaluation_role_identity": "internal_development",
+      "lr_schedule_identity": "unspecified_in_contract",
+      "matched_architecture_required": false,
+      "optimizer_identity": "unspecified_in_contract",
+      "precision_identity": "unspecified_in_contract",
+      "row_split_identity": "unspecified_in_contract",
+      "scientific_contract": "experiments/pcqm_sswl_100k_20261201/protocol.md",
+      "selection_role_identity": "best_development_metric",
+      "target_transform_identity": "unspecified_in_contract",
+      "terminal_endpoint_identity": "endpoint_60",
+      "x_axis_semantics": "epochs"
+    },
+    "comparison_role": "candidate",
+    "contract_ref": "experiments/pcqm_sswl_100k_20261201/protocol.md",
+    "evaluation_role_identity": "internal_development",
+    "exposure": {
+      "optimizer_steps": null,
+      "sample_presentations": null
+    },
+    "metric_semantics": "Gap MAE in eV",
+    "model_identity": "unspecified_in_contract",
+    "presentation_semantics_ref": "experiments/pcqm_sswl_100k_20261201/protocol.md",
+    "reference_id": null,
+    "run_id": "pcqm-sswl-100k-20261201-s42",
+    "schema": "molgap-trace-manifest-v1",
+    "selection_semantics": "best_development_metric",
+    "terminal_evidence_ref": "pending",
+    "trace_artifact_ref": "pending",
+    "trace_fields": {
+      "checkpoint_identity": true,
+      "ema_dev_metric": true,
+      "epoch_or_pass": true,
+      "learning_rate": true,
+      "live_dev_metric": false,
+      "live_train_metric": true,
+      "optimizer_step": false,
+      "sample_presentations": false
+    },
+    "trajectory_id": "T-pcqm-sswl-100k-20261201-s42",
+    "weight_semantics": "ema_and_live",
+    "x_axis": "epochs"
+  },
+  "trajectory_id": "T-pcqm-sswl-100k-20261201-s42"
+}

@@ -1,0 +1,81 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/canonical_trace.json",
+      "name": "canonical_trace.json",
+      "sha256": "45c37eb723aa053176c2af254c4fc9b3cd7ccec8ee19562e2c413682965d2811"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/cross_family_residuals.json",
+      "name": "cross_family_residuals.json",
+      "sha256": "a3e634eb86a6941d020752847914f4b66bb3126bf558931d81296dfc1f356fc3"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/integrity.json",
+      "name": "integrity.json",
+      "sha256": "ae29a049ec781853d443d294d9824a5e0d89a2b99c566a28a346010a3eee91d5"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/paired_development.json",
+      "name": "paired_development.json",
+      "sha256": "2450dca6cbbb58ede039478b9a4487c0976200d254fd940518d5f48c9de086ec"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_fullcap_100k_20261202/evidence/paired_pass_metrics.json",
+      "name": "paired_pass_metrics.json",
+      "sha256": "d6fda8b75ec63fd41146d448a9c893d252970e97a9fff72c720f25ca245fbce6"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_fullcap_100k_20261202/decision.md",
+      "name": "decision.md",
+      "sha256": "4be59d056e6d200f73b6f951be8dfbe2202cb8e9a5b0d4fd72bf30d6b207bb6a"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_fullcap_100k_20261202/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "5139e910e600dfa962c14df746b49b07ba659a6a9ae78379956ae7dacec0ed8a"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_sswl_fullcap_100k_20261202/decision.md",
+      "experiments/pcqm_sswl_fullcap_100k_20261202/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-sswl-fullcap-100k-20261202-s42-closure",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "legacy_same_kernel_paired_100k_internal_development",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-02",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_scale_up",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "unassessed_one_seed_100k"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "legacy_same_kernel_paired_100k_internal_development",
+  "track": "B"
+}
