@@ -103,13 +103,6 @@
       "shuffled_3d_cos": 143.1721915754209,
       "real_3d_cos": 142.7795149234675
     },
-    "natoms>20": {
-      "n": 0,
-      "scratch": NaN,
-      "teacher_2d_cos": NaN,
-      "shuffled_3d_cos": NaN,
-      "real_3d_cos": NaN
-    },
     "acyclic/1ring": {
       "n": 22504,
       "scratch": 151.81818211413432,

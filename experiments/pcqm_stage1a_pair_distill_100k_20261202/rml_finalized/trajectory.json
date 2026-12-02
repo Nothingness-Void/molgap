@@ -1,0 +1,116 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "local-rtx5060"
+      ],
+      "cost_event_ids": [],
+      "evidence_refs": [
+        "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md"
+      ],
+      "run_ids": [
+        "stage1a-pair-distill-100k-20261202-smoke"
+      ],
+      "source_commit": "8ffc1c3db39eab3397635d00596354f8320ad581",
+      "type": "diagnostic"
+    },
+    {
+      "action_id": "A002",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-stage1a-pair-distill-100k-20261202-t4x2-s42-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md"
+      ],
+      "run_ids": [
+        "stage1a-pair-distill-100k-20261202-t4x2-s42"
+      ],
+      "source_commit": "3fc94f4902f7b47a526a76f52b9f0ed51a9169b3",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/decision.md",
+    "facts": {
+      "ci_meV": [
+        2.610557406425476,
+        4.371448491096497
+      ],
+      "effect_meV": 3.494029469490051,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "pair cosine distillation",
+        "frozen P1 teacher",
+        "2D teacher control",
+        "shuffled 3D control"
+      ],
+      "source": "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/verified_evidence.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately authorized pair-target test that includes the 2D-teacher control and a second seed."
+    ]
+  },
+  "family_id": "pcqm-stage1a-pair-distill-100k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Transfer from the 500K teacher",
+      "Regularization from auxiliary targets"
+    ],
+    "changed_mechanism": "Training-only symmetric 1-hop and 2-hop cosine head.",
+    "cheapest_falsifier": "Four-arm single-seed 100K development comparison.",
+    "decision_changed_if_negative": "Do not advance the mechanism on these results.",
+    "decision_changed_if_positive": "Advance this mechanism to a separately authorized replication.",
+    "expected_native_cost_ref": "cost-pcqm-stage1a-pair-distill-100k-20261202-planned",
+    "hypothesis_id": "H-pcqm-stage1a-pair-distill-100k",
+    "observed_deficiency": "Prior P1 direct geometry input with modality dropout fell below its pure-2D gain gate.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-dft-input-p1-20261123",
+      "pcqm-gptrans-dft-distance-aux-20261121"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128",
+      "pcqm-gptrans-dft-distance-aux-20261123"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does frozen P1 3D pair-cosine supervision improve a pure-2D student beyond all three matched 100K controls?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "stage1a-pair-distill-100k-20261202-t4x2-s42-closure"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128",
+      "pcqm-gptrans-dft-distance-aux-20261123"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-gptrans-dft-input-p1-20261123"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md"
+    ],
+    "source_commit": "8ffc1c3db39eab3397635d00596354f8320ad581",
+    "source_config_identity": "392e94ec0fea657d9f5ebfc97e18483f866338f2ce93a25c4aec0a9521498a2f"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-stage1a-pair-distill-100k-20261202"
+}

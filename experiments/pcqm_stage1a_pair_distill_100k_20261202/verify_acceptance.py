@@ -69,7 +69,8 @@ def main():
         "scratch_err<200": err["scratch"] < .2, "scratch_err>=200": err["scratch"] >= .2,
     }
     for name, m in masks.items():
-        res["slices"][name] = dict(n=int(m.sum()), **{arm: 1000 * float(err[arm][m].mean()) for arm in ARMS})
+        if m.any():
+            res["slices"][name] = dict(n=int(m.sum()), **{arm: 1000 * float(err[arm][m].mean()) for arm in ARMS})
     # error-band contribution of the real-vs-teacher gap
     d = err["real_3d_cos"] - err["teacher_2d_cos"]
     res["real_minus_teacher_by_teacher_err_band"] = {

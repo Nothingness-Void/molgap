@@ -10,8 +10,8 @@ Kaggle3 kernel `nvoid912/molgap-stage1a-pair-distill-t4x2-100k-20261202-s42` ver
 All four arms ran 60 of 60 passes. All four share one initialization digest
 (`e8151a69c98423fc8cf9fdee32d531e5163f6273b3fa659fcb3c1408d9480330`). Each wrote 50,000 finite dev predictions.
 The dev shard hash matched the pinned value and its source rows are exactly 500,000..549,999.
-Stored predictions give the same MAE as the training logs. Our own 10,000-draw bootstrap (seed 42)
-reproduced the kernel's `decision.json` to the last digit.
+Stored predictions give the same MAE as the training logs. Our own 10,000-draw bootstrap (seed 42) recomputed the kernel's `decision.json`
+from the stored predictions and matched it to the last digit (same random stream, so a recomputation, not a new draw).
 [Verified evidence](evidence/verified_evidence.json) · [Kernel decision](evidence/kernel_decision.json) · [Retrieval hashes](evidence/kernel_retrieval.json)
 Retrieval used the unbound kernel route, so no run-keyed acceptance record exists. This is a single-seed development result.
 Tail holdout, official valid and test were not read.
@@ -26,7 +26,7 @@ Tail holdout, official valid and test were not read.
 | real_3d_cos | 147.242 | 146.873 (41) | 72.68 (60.30) | 4,361 |
 
 Each GPU ran its two arms in series, so the kernel log shows 8,932 s (2 h 29 min) end to end.
-Auxiliary loss costs no measurable time (under 0.4% per pass).
+The auxiliary loss adds under 0.5% to pass time.
 
 | Paired difference (pass 60) | Delta (meV) | 95% CI (meV) |
 |---|---:|---:|
@@ -45,8 +45,8 @@ The teacher saw 500K rows, so transfer of its topology view is the better explan
 By teacher-error band, the real-vs-teacher loss comes from the easy rows: +17.7 meV on the 38K rows with teacher error under 200 meV,
 and −41.5 meV on the 12K rows at or above 200 meV. Real 3D helps the hard tail a little but pays more on the easy bulk.
 Real 3D beats the teacher only for gap at or above 6 eV (160.5 vs 162.5 meV). It loses in every other gap, atom-count and ring slice,
-most for gap below 4 eV (297 vs 268 meV) and gap 4-6 eV (132 vs 127 meV). Its gain over scratch is largest for acyclic or one-ring molecules
-(−5.0 meV) and small for 2-3 rings (−1.4 meV). Error rows are highly shared
+most for gap below 4 eV (297 vs 268 meV) and gap 4-6 eV (132 vs 127 meV). Its gain over scratch is −5.0 meV for acyclic or one-ring molecules and −1.4 meV for 2-3 rings.
+The 181 molecules with 4 or more rings gain most (−33.7 meV), but the 2D teacher gains −41.1 meV there. Error rows are highly shared
 (real vs teacher error correlation 0.78), so the arms differ by small shifts, not different failures.
 The error bands use scratch or teacher error to split rows, so they are descriptive and carry a regression-to-mean bias.
 

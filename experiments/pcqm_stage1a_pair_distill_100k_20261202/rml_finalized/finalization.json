@@ -1,0 +1,33 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-d38916d4938596afd70b2a60d70e18cc38c1017ea008f1e235f2b12c11567a3a",
+  "finalized_at": "2026-12-02T07:40:00+00:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_stage1a_pair_distill_100k_20261202/decision.md": "bd6f9c3f93cae7fde27e81c90b4f4603a01958355d0add9181743a54c09fb78f",
+    "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/kernel_decision.json": "66557c033847687c3c0f01effbaf3015672dabd7e7dd9094a2a02bf5e6d50fd9",
+    "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/kernel_retrieval.json": "962eb3cad6015d1cf04709076a15c275c4e695f7764b59f2ca2ba039fd7b50e8",
+    "experiments/pcqm_stage1a_pair_distill_100k_20261202/evidence/verified_evidence.json": "be56b4cbd9ddd97e0996d886831f981abe8cf422949a68d5577f728e87a84c72",
+    "experiments/pcqm_stage1a_pair_distill_100k_20261202/rml_closure/acceptance.json": "07a75415ffc6ece738710f5cdb36a4267041b1be0fc66222261bbed197279c5e"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/trajectory.json",
+  "prospective_sha256": "dbcd9c28daa021e504f84e104b364642cc8ad4613f72c79666251c1708481887",
+  "published_hashes": {
+    "costs/cost-stage1a-pair-distill-100k-20261202-t4x2-s42-0.json": "ffe260a2e56cc28cc88f0c2371edc0d3ff43b34ae90cca4e372465f09e985830",
+    "roles/role-stage1a-pair-distill-100k-20261202-t4x2-s42-development-labels_read.json": "8b9c33ac85c2aa086776ce7e6450b25df67026ea4db978593c61c9bcb18cbff6",
+    "roles/role-stage1a-pair-distill-100k-20261202-t4x2-s42-development-metric_computed.json": "ea2eeb82d2e2442b1161a48c8e14ea13cc0b89ff3ed5f28a3f6da3e4d7b8cd43",
+    "roles/role-stage1a-pair-distill-100k-20261202-t4x2-s42-development-prediction_input.json": "eb472a40ab11c5c5a12d5347d64fc9e9c6a90d3fb25cdf5ba952719883e04a8b",
+    "terminal_input.json": "1a6a987be2c21ddff5fff3f7dea76e69c56181ca8aaf18140db0025f1618faa1",
+    "trajectory.json": "b5c72c0147d6b9532dff5f684e9f32e9f7dc8fce1724c2bcdb5903fb175c1546",
+    "v5_evidence.json": "2eca1e219823626ab4264db15391da5876dd10d5360580def95c84aad96ab0de"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_stage1a_pair_distill_100k_20261202/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "d38916d4938596afd70b2a60d70e18cc38c1017ea008f1e235f2b12c11567a3a",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-stage1a-pair-distill-100k-20261202"
+}

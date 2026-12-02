@@ -41,6 +41,21 @@
         "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md"
       ],
       "cost_event_ids": []
+    },
+    {
+      "action_id": "A002",
+      "type": "training",
+      "source_commit": "3fc94f4902f7b47a526a76f52b9f0ed51a9169b3",
+      "run_ids": [
+        "stage1a-pair-distill-100k-20261202-t4x2-s42"
+      ],
+      "attempt_ids": [
+        "v1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md"
+      ],
+      "cost_event_ids": []
     }
   ],
   "hypothesis": {
@@ -62,7 +77,7 @@
       "pcqm-gptrans-dft-input-p1-20261123",
       "pcqm-gptrans-dft-distance-aux-20261121"
     ],
-    "expected_native_cost_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md"
+    "expected_native_cost_ref": "cost-pcqm-stage1a-pair-distill-100k-20261202-planned"
   },
   "result": {
     "evidence_refs": [],
