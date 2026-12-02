@@ -1,0 +1,95 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "trajectory_id": "T-pcqm-stage1b-q1-ccmd-100k-20261202",
+  "family_id": "pcqm-stage1b-q1-ccmd-100k",
+  "question": "Does Q1-selective frozen P1 3D representation distillation improve a pure-2D GPTrans against scratch, uniform and random 15% distillation at 100K?",
+  "state_at_start": {
+    "source_commit": "8ffc1c3db39eab3397635d00596354f8320ad581",
+    "source_config_identity": "048aacaee8005330cd7a6a6976c8c22837bcf22b8ef5f4121f208901a251f80c",
+    "contract_refs": [
+      "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/protocol.md"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/protocol.md",
+    "role_snapshot_refs": [
+      "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/protocol.md"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-gptrans-dft-input-p1-20261123"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128",
+      "pcqm-gptrans-dft-distance-aux-20261123"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": []
+  },
+  "actions": [
+    {
+      "action_id": "A001",
+      "type": "diagnostic",
+      "source_commit": "8ffc1c3db39eab3397635d00596354f8320ad581",
+      "run_ids": [
+        "stage1b-q1-ccmd-100k-20261202-smoke"
+      ],
+      "attempt_ids": [
+        "local-rtx5060"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/protocol.md"
+      ],
+      "cost_event_ids": []
+    },
+    {
+      "action_id": "A002",
+      "type": "training",
+      "source_commit": "1314ec927fae51ec1d5ae6f2a93e07143277be35",
+      "run_ids": [
+        "stage1b-q1-ccmd-100k-20261202-t4x2-s42"
+      ],
+      "attempt_ids": [
+        "v1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/protocol.md"
+      ],
+      "cost_event_ids": []
+    }
+  ],
+  "hypothesis": {
+    "hypothesis_id": "H-pcqm-stage1b-q1-ccmd-100k",
+    "changed_mechanism": "Q1-gated all-layer pooled molecule and inverse-square-weighted aligned final-layer atom losses.",
+    "observed_deficiency": "Prior P1 direct geometry input with modality dropout fell below its pure-2D gain gate.",
+    "alternative_explanations": [
+      "Benefit from uniform transfer regardless of Q1 selection",
+      "Benefit from sparse auxiliary supervision regardless of selection"
+    ],
+    "cheapest_falsifier": "Four-arm single-seed 100K development comparison.",
+    "decision_changed_if_positive": "Advance this mechanism to a separately authorized replication.",
+    "decision_changed_if_negative": "Do not advance the mechanism on these results.",
+    "supporting_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128",
+      "pcqm-gptrans-dft-distance-aux-20261123"
+    ],
+    "related_closed_family_ids": [
+      "pcqm-gptrans-dft-input-p1-20261123",
+      "pcqm-gptrans-dft-distance-aux-20261121"
+    ],
+    "expected_native_cost_ref": "cost-pcqm-stage1b-q1-ccmd-100k-20261202-planned"
+  },
+  "result": {
+    "evidence_refs": [],
+    "evidence_ids": []
+  },
+  "decision": {
+    "decision_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/protocol.md",
+    "outcome": "ACTIVE",
+    "next_allowed_actions": [
+      "local full-cohort smoke",
+      "one Kaggle1 launch if all release gates pass"
+    ],
+    "reopen_conditions": []
+  }
+}

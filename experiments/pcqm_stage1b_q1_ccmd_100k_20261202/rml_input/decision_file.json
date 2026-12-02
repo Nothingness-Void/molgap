@@ -1,0 +1,38 @@
+{
+  "evidence_id": "stage1b-q1-ccmd-100k-20261202-t4x2-s42-closure",
+  "scope": "single-seed 100K development screen, four arms, one Kaggle1 T4x2 kernel",
+  "finalized_at": "2026-12-02T09:30:00+00:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_scale_up",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "unassessed_one_seed_100k"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/decision.md",
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A separately authorized replication that adds a pure-2D CCMD arm from the same 500K teacher and a second seed."
+  ],
+  "facts": {
+    "format": "molgap-closure-facts-v1",
+    "failure_mode": "below_gate",
+    "effect_meV": 0.42839721202850345,
+    "ci_meV": [
+      -0.4298359347581863,
+      1.2791764653921125
+    ],
+    "search_terms": [
+      "CCMD",
+      "Q1 gate",
+      "3D to 2D distillation",
+      "uniform control",
+      "random 15% control",
+      "frozen P1 teacher"
+    ],
+    "source": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/verified_evidence.json"
+  }
+}

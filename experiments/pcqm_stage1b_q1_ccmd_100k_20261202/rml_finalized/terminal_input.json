@@ -1,0 +1,49 @@
+{
+  "acceptance_ref": "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/rml_closure/acceptance.json",
+  "action_id": "A002",
+  "artifact_hashes": {
+    "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/decision.md": "27fa9f2b7457c21e14d4862fadb926be1d3742045dba3d7362f43933376e31a7",
+    "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/kernel_decision.json": "b4e0994a40c88e3785518263c6cf4361a1d5d88b6228054048ca6e1e61979459",
+    "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/kernel_retrieval.json": "8c930e661f23ccf60c19525d578ff128e139d0e136662423b12590a21c7b4364",
+    "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/evidence/verified_evidence.json": "53ae91ca5c1e49d13d51bee90148311eb4fb44f0121e8749278693f52df8bad0",
+    "experiments/pcqm_stage1b_q1_ccmd_100k_20261202/rml_closure/acceptance.json": "c9545b4a3000276e15b7067d1d1c235096163c2cbba2b7a443610cf09b600499"
+  },
+  "finalized_at": "2026-12-02T09:30:00+00:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-stage1b-q1-ccmd-100k-20261202-t4x2-s42-0.json",
+        "sha256": "787fe412fc8d1b113a2e291870e33573d25d7dca2a14144f21cd776d870a1f88"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "eb06f1539755010abdb521c4d5f27d888202d659bb47b409373bda1d20be5729"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "3c90140b18a391bc1142ca6017ad599ae4f184bbea7b33d6bc345fb4cb1bdc9d"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-stage1b-q1-ccmd-100k-20261202-t4x2-s42-development-prediction_input.json",
+        "sha256": "a1d1bfedab709478563fca71c9db7dfd6ade7c71f39a02bcbfaf4fbe2c5a99ca"
+      },
+      {
+        "ref": "roles/role-stage1b-q1-ccmd-100k-20261202-t4x2-s42-development-labels_read.json",
+        "sha256": "ead941fc6d4c471559b6f4f80636f58b0781d727477d5869134fad140489354c"
+      },
+      {
+        "ref": "roles/role-stage1b-q1-ccmd-100k-20261202-t4x2-s42-development-metric_computed.json",
+        "sha256": "61ef129f4ce98d1e8100cf8521b75a4adf63b96055750bc140d08bc8c1f243a2"
+      }
+    ]
+  },
+  "run_id": "stage1b-q1-ccmd-100k-20261202-t4x2-s42",
+  "trajectory_id": "T-pcqm-stage1b-q1-ccmd-100k-20261202"
+}
