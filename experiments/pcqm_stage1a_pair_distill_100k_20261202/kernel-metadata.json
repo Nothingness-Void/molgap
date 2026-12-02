@@ -1,6 +1,6 @@
 {
-  "id": "nvoid912/molgap-stage1a-pair-distill-100k-20261202-s42",
-  "title": "MolGap Stage1A Pair Distill 100K 20261202 S42",
+  "id": "nvoid912/molgap-stage1a-pair-distill-t4x2-100k-20261202-s42",
+  "title": "MolGap Stage1A Pair Distill T4x2 100K 20261202 s42",
   "code_file": "kernel.py",
   "language": "python",
   "kernel_type": "script",

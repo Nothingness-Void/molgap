@@ -4,7 +4,7 @@
       "arm": "scratch",
       "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
       "best_pass": 2,
-      "best_mae_eV": 0.41613143643379213,
+      "best_mae_eV": 0.41704413261413575,
       "peak_reserved_bytes": 2923429888,
       "passes": [
         {
@@ -12,26 +12,26 @@
           "pass_index": 1,
           "lr": 0.00025,
           "train_rows": 100000,
-          "normalized_gap_l1": 0.3924222027206421,
+          "normalized_gap_l1": 0.39178159599304196,
           "pair_mse": null,
-          "total_loss": 0.3924222027206421,
-          "dev_mae_eV": 0.5255095427179337,
-          "train_seconds": 35.15599999999995,
-          "train_rows_per_second": 2844.464671748781,
-          "wall_seconds": 43.21900000000005
+          "total_loss": 0.39178159599304196,
+          "dev_mae_eV": 0.5253998260736465,
+          "train_seconds": 36.60899999999856,
+          "train_rows_per_second": 2731.568739927448,
+          "wall_seconds": 45.15599999999904
         },
         {
           "arm": "scratch",
           "pass_index": 2,
           "lr": 0.0005,
           "train_rows": 100000,
-          "normalized_gap_l1": 0.2512607928466797,
+          "normalized_gap_l1": 0.2535907367324829,
           "pair_mse": null,
-          "total_loss": 0.2512607928466797,
-          "dev_mae_eV": 0.41613143643379213,
-          "train_seconds": 33.51499999999942,
-          "train_rows_per_second": 2983.738624496546,
-          "wall_seconds": 41.42199999999957
+          "total_loss": 0.2535907367324829,
+          "dev_mae_eV": 0.41704413261413575,
+          "train_seconds": 34.9380000000001,
+          "train_rows_per_second": 2862.213063140412,
+          "wall_seconds": 43.14099999999962
         }
       ],
       "finite_gradients_all_updates": true
@@ -40,7 +40,7 @@
       "arm": "teacher_2d_cos",
       "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
       "best_pass": 2,
-      "best_mae_eV": 0.4252158542537689,
+      "best_mae_eV": 0.42329778832912446,
       "peak_reserved_bytes": 2969567232,
       "passes": [
         {
@@ -48,26 +48,26 @@
           "pass_index": 1,
           "lr": 0.00025,
           "train_rows": 100000,
-          "normalized_gap_l1": 0.36573646884918215,
-          "pair_mse": 0.04563813064036158,
-          "total_loss": 0.37491565216064454,
-          "dev_mae_eV": 0.5371813846254349,
-          "train_seconds": 33.8130000000001,
-          "train_rows_per_second": 2957.442403809177,
-          "wall_seconds": 41.8130000000001
+          "normalized_gap_l1": 0.36309499591827393,
+          "pair_mse": 0.04538189472521316,
+          "total_loss": 0.37221983280181886,
+          "dev_mae_eV": 0.537975826907158,
+          "train_seconds": 35.5,
+          "train_rows_per_second": 2816.9014084507044,
+          "wall_seconds": 44.01599999999962
         },
         {
           "arm": "teacher_2d_cos",
           "pass_index": 2,
           "lr": 0.0005,
           "train_rows": 100000,
-          "normalized_gap_l1": 0.2561766994857788,
-          "pair_mse": 0.028056174870180053,
-          "total_loss": 0.2618377271652222,
-          "dev_mae_eV": 0.4252158542537689,
-          "train_seconds": 33.1869999999999,
-          "train_rows_per_second": 3013.228071232721,
-          "wall_seconds": 40.79700000000048
+          "normalized_gap_l1": 0.2587690050125122,
+          "pair_mse": 0.02805037155966443,
+          "total_loss": 0.26443436767578127,
+          "dev_mae_eV": 0.42329778832912446,
+          "train_seconds": 35.3130000000001,
+          "train_rows_per_second": 2831.8183105371877,
+          "wall_seconds": 43.60900000000038
         }
       ],
       "finite_gradients_all_updates": true
@@ -76,34 +76,34 @@
       "arm": "shuffled_3d_cos",
       "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
       "best_pass": 2,
-      "best_mae_eV": 0.4088542817735672,
-      "peak_reserved_bytes": 3066036224,
+      "best_mae_eV": 0.41457514758586883,
+      "peak_reserved_bytes": 2921332736,
       "passes": [
         {
           "arm": "shuffled_3d_cos",
           "pass_index": 1,
           "lr": 0.00025,
           "train_rows": 100000,
-          "normalized_gap_l1": 0.3760690598678589,
-          "pair_mse": 0.08336653997911336,
-          "total_loss": 0.39269479373931887,
-          "dev_mae_eV": 0.5233173873949051,
-          "train_seconds": 33.29699999999957,
-          "train_rows_per_second": 3003.273568189365,
-          "wall_seconds": 40.95399999999972
+          "normalized_gap_l1": 0.3727348163604736,
+          "pair_mse": 0.0834278019083506,
+          "total_loss": 0.38937324775695803,
+          "dev_mae_eV": 0.5243603467035294,
+          "train_seconds": 37.34399999999914,
+          "train_rows_per_second": 2677.806341045477,
+          "wall_seconds": 45.75
         },
         {
           "arm": "shuffled_3d_cos",
           "pass_index": 2,
           "lr": 0.0005,
           "train_rows": 100000,
-          "normalized_gap_l1": 0.2661999271774292,
-          "pair_mse": 0.0750601478464216,
-          "total_loss": 0.281158691444397,
-          "dev_mae_eV": 0.4088542817735672,
-          "train_seconds": 33.29600000000028,
-          "train_rows_per_second": 3003.3637674194847,
-          "wall_seconds": 41.03099999999995
+          "normalized_gap_l1": 0.2566358613586426,
+          "pair_mse": 0.07869443063042357,
+          "total_loss": 0.27230646713256834,
+          "dev_mae_eV": 0.41457514758586883,
+          "train_seconds": 35.5619999999999,
+          "train_rows_per_second": 2811.990326753284,
+          "wall_seconds": 44.09399999999914
         }
       ],
       "finite_gradients_all_updates": true
@@ -112,47 +112,66 @@
       "arm": "real_3d_cos",
       "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
       "best_pass": 2,
-      "best_mae_eV": 0.42421753681659696,
-      "peak_reserved_bytes": 3126853632,
+      "best_mae_eV": 0.42186629765033723,
+      "peak_reserved_bytes": 2988441600,
       "passes": [
         {
           "arm": "real_3d_cos",
           "pass_index": 1,
           "lr": 0.00025,
           "train_rows": 100000,
-          "normalized_gap_l1": 0.3619111744308472,
-          "pair_mse": 0.04389427360233985,
-          "total_loss": 0.37074089767456053,
-          "dev_mae_eV": 0.5419815782213211,
-          "train_seconds": 33.1869999999999,
-          "train_rows_per_second": 3013.228071232721,
-          "wall_seconds": 40.85900000000038
+          "normalized_gap_l1": 0.3730627773666382,
+          "pair_mse": 0.043873091223964496,
+          "total_loss": 0.381890389213562,
+          "dev_mae_eV": 0.5378877690267563,
+          "train_seconds": 35.8130000000001,
+          "train_rows_per_second": 2792.282132186628,
+          "wall_seconds": 44.29700000000048
         },
         {
           "arm": "real_3d_cos",
           "pass_index": 2,
           "lr": 0.0005,
           "train_rows": 100000,
-          "normalized_gap_l1": 0.25486708152771,
-          "pair_mse": 0.02813967898183514,
-          "total_loss": 0.2605352767944336,
-          "dev_mae_eV": 0.42421753681659696,
-          "train_seconds": 33.125,
-          "train_rows_per_second": 3018.867924528302,
-          "wall_seconds": 40.70299999999952
+          "normalized_gap_l1": 0.26629088920593263,
+          "pair_mse": 0.028785002686044198,
+          "total_loss": 0.2721009732055664,
+          "dev_mae_eV": 0.42186629765033723,
+          "train_seconds": 35.70299999999952,
+          "train_rows_per_second": 2800.885079685218,
+          "wall_seconds": 44.03199999999924
         }
       ],
       "finite_gradients_all_updates": true
     }
   },
+  "smoke_layout": "two split --arms calls (scratch,teacher_2d_cos | shuffled_3d_cos,real_3d_cos) then --finalize-only",
   "gpu": "NVIDIA GeForce RTX 5060",
+  "kaggle_dual_gpu": {
+    "devices": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "arches": [
+      "0: scratch,teacher_2d_cos",
+      "1: shuffled_3d_cos,real_3d_cos"
+    ],
+    "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383"
+  },
   "inference_bitwise_equal_all_arms": true,
-  "resume_single_update_check": "passed",
+  "release_gate": {
+    "t4_estimated_hours": 4.001958333333353,
+    "gpu_parallelism": 2,
+    "slowdown_factor": 2.5,
+    "local_checkpoint_allowance_per_pass": 2,
+    "startup_seconds": 300,
+    "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383"
+  },
   "infra_budget_exit_code": 0,
   "src_growth_lines": 0,
   "navigation_tests": {
     "passed": 227,
-    "seconds": 8.11
+    "seconds": 1.66
   },
   "pair_artifact": {
     "format": "molgap-stage1a-paircos-v1",
@@ -224,11 +243,9 @@
       }
     ]
   },
-  "release_gate": {
-    "t4_estimated_hours": 7.37175000000002,
-    "slowdown_factor": 2.5,
-    "local_checkpoint_allowance_per_pass": 2,
-    "startup_seconds": 300,
-    "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383"
+  "superseded_kernel": {
+    "id": "nvoid912/molgap-stage1a-pair-distill-100k-20261202-s42",
+    "kernel_id": 148985071,
+    "failure": "BOOTSTRAP built the CPU backbone without torch.manual_seed and hard-failed on the Kaggle torch digest"
   }
 }

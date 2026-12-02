@@ -274,19 +274,58 @@ def paired_decision(output, truth):
                       for d in decisions.values())), output / "decision.json")
 
 
+def dev_truth(path):
+    development = load_graphs(path, DEV, 500_000, 550_000)
+    truth = np.array([float(g.y) for g in development], dtype=np.float64)
+    del development
+    return truth
+
+
+def finalize(output, dev_path, truth=None):
+    """Merge the per-arm summaries written by independent GPU workers."""
+    results = {}
+    for arm in ARMS:
+        path = output / arm / "summary.json"
+        if not path.is_file():
+            raise ValueError(f"Missing arm summary: {path}")
+        results[arm] = json.loads(path.read_bytes())
+    if len({r["initialization_sha256"] for r in results.values()}) != 1:
+        raise ValueError("Backbone initialization differs across arms")
+    atomic_json_write(results, output / "summary.json")
+    if all((output / arm / "dev_preds_pass60.npy").is_file() for arm in ARMS):
+        paired_decision(output, truth if truth is not None else dev_truth(dev_path))
+    return results
+
+
+def selected(value):
+    arms = tuple(name for name in value.split(",") if name)
+    if not arms or len(set(arms)) != len(arms) or any(name not in ARMS for name in arms):
+        raise ValueError(f"Unknown or repeated arm selection: {value}")
+    return arms
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--train", required=True, type=Path)
+    parser.add_argument("--train", type=Path)
     parser.add_argument("--dev", required=True, type=Path)
-    parser.add_argument("--targets", required=True, type=Path)
+    parser.add_argument("--targets", type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--arms", default=",".join(ARMS), help="comma-separated subset of " + ",".join(ARMS))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--smoke", action="store_true")
     mode.add_argument("--resume", action="store_true")
+    mode.add_argument("--finalize-only", dest="finalize_only", action="store_true")
     args = parser.parse_args(argv)
-    torch.set_num_threads(4)
+    arms = selected(args.arms)
+    torch.set_num_threads(int(os.environ.get("MOLGAP_TORCH_THREADS", "4")))
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
+    print(f"Arms {list(arms)} torch_threads {torch.get_num_threads()}", flush=True)
+    if args.finalize_only:
+        print(json.dumps(finalize(args.output, args.dev)), flush=True)
+        return
+    if args.train is None or args.targets is None:
+        raise ValueError("Training requires --train and --targets")
     training = load_graphs(args.train, TRAIN, 0, 100_000)
     train_target = np.array([float(g.y) for g in training], dtype=np.float64)
     mean, std = float(train_target.mean()), float(train_target.std())
@@ -298,15 +337,12 @@ def main(argv=None):
     del development
     print(f"{torch.cuda.get_device_name()} resident batches train={len(train)} dev={len(dev)}", flush=True)
     results = {}
-    for arm in ARMS:
+    for arm in arms:
         torch.cuda.empty_cache()
         results[arm] = run_arm(arm, train, dev, truth, mean, std, args.output / arm,
                                2 if args.smoke else 60, args.smoke, resume=args.resume)
-    if len({r["initialization_sha256"] for r in results.values()}) != 1:
-        raise ValueError("Backbone initialization differs across arms")
-    atomic_json_write(results, args.output / "summary.json")
-    if not args.smoke:
-        paired_decision(args.output, truth)
+    if set(arms) == set(ARMS):
+        finalize(args.output, args.dev, truth)
 
 
 if __name__ == "__main__":

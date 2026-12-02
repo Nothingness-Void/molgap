@@ -30,7 +30,7 @@ FIXED = {
     OWNER + "/pcqm4mv2-ogb-fixed-100k-v1": (12066473, 5),
     OWNER + "/pcqm4mv2-ogb-fixed-500k-scnet-v1": (12066481, 13),
 }
-KERNEL = OWNER + "/molgap-stage1a-pair-distill-100k-20261202-s42"
+KERNEL = OWNER + "/molgap-stage1a-pair-distill-t4x2-100k-20261202-s42"
 BASE = "experiments/pcqm_gptrans_bondlocal_pairnorm_100k"
 BASE_RECIPE = BASE + ("/generated/59d3a4973b44bb6b38b8870d50b1d5d63e02926265207fbb76925aa09eb5faf7"
                       "/pair_update_norm/recipe.json")
@@ -41,6 +41,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -53,6 +54,24 @@ SOURCE_COMMIT = {commit!r}
 EXPERIMENT = {experiment!r}
 DATASETS = {datasets!r}
 INIT_SHA = {initialization!r}
+# Two GPU workers run two arms each so the whole T4x2 box is used in parallel.
+WORKERS = (("0", ("scratch", "teacher_2d_cos")), ("1", ("shuffled_3d_cos", "real_3d_cos")))
+
+
+def digest(model):
+    value = hashlib.sha256()
+    for tensor in model.state_dict().values():
+        value.update(tensor.detach().cpu().contiguous().numpy().tobytes())
+    return value.hexdigest()
+
+
+def worker_environment(source, gpu):
+    environment = os.environ.copy()
+    environment.update(dict(CUDA_VISIBLE_DEVICES=gpu, PYTHONPATH=str(source / "src"),
+                            PYTHONHASHSEED="42", CUBLAS_WORKSPACE_CONFIG=":4096:8",
+                            OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", MOLGAP_TORCH_THREADS="2"))
+    return environment
+
 
 def run():
     for module, wheel in (("torch_geometric", "torch-geometric==2.6.1"), ("ogb", "ogb==1.3.6")):
@@ -70,19 +89,26 @@ def run():
                 raise ValueError("Unexpected embedded source member")
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(bundle.extractfile(member).read())
+    entry = source / EXPERIMENT / "train.py"
     sys.path[:0] = [str(source / "src"), str(source / EXPERIMENT)]
     import train
     import torch
+    torch.manual_seed(train.SEED)
     model = train.bare_model()
-    digest = hashlib.sha256()
-    for value in model.state_dict().values():
-        digest.update(value.detach().contiguous().numpy().tobytes())
-    if digest.hexdigest() != INIT_SHA:
-        raise ValueError("Kaggle CPU backbone initialization differs from RTX smoke")
+    observed = digest(model)
     del model
     if sys.argv[1:] == ["--check-imports"]:
+        if observed != INIT_SHA:
+            raise ValueError("CPU backbone initialization differs from the RTX smoke gate")
         print("Embedded source and exact CPU backbone verified")
         return
+    names = [line.strip() for line in subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True).splitlines() if line.strip()]
+    print("GPU allocation:", names, flush=True)
+    if len(names) != 2 or not all("T4" in name for name in names):
+        raise RuntimeError("Expected Kaggle T4x2, received " + repr(names))
+    if observed != INIT_SHA:
+        print("CPU backbone digest differs from the local RTX smoke:", observed, flush=True)
 
     def mount(ref, witness):
         owner, slug = ref.split("/")
@@ -98,21 +124,42 @@ def run():
         DATASETS, ("manifest.json", "manifest.json", "pair_manifest.json"))]
     output.mkdir(parents=True, exist_ok=True)
     (output / "run_provenance.json").write_text(json.dumps(dict(
-        source_commit=SOURCE_COMMIT, source_archive_sha256=SOURCE_SHA, initialization_sha256=INIT_SHA,
-        dataset_mounts=DATASETS, device=torch.cuda.get_device_name(), torch=torch.__version__)))
-    train.main(["--train", str(roots[0]), "--dev", str(roots[1]), "--targets", str(roots[2]),
-                "--output", str(output)])
+        source_commit=SOURCE_COMMIT, source_archive_sha256=SOURCE_SHA,
+        local_init_sha256=INIT_SHA, kaggle_cpu_init_sha256=observed,
+        dataset_mounts=DATASETS, device=torch.cuda.get_device_name(), gpus=names,
+        torch=torch.__version__, gpu_workers=dict(WORKERS))))
+    shared = worker_environment(source, "0")
+    workers = []
+    for gpu, arms in WORKERS:
+        command = [sys.executable, "-u", str(entry), "--train", str(roots[0]), "--dev", str(roots[1]),
+                   "--targets", str(roots[2]), "--output", str(output), "--arms", ",".join(arms)]
+        print("Launching", ",".join(arms), "on", names[int(gpu)], flush=True)
+        workers.append((",".join(arms), subprocess.Popen(command, env=worker_environment(source, gpu))))
+    failures = []
+    for arms, worker in workers:
+        code = worker.wait()
+        if code:
+            failures.append((arms, code))
+    if failures:
+        raise RuntimeError("Dual-GPU worker failures: " + repr(failures))
+    subprocess.check_call([sys.executable, "-u", str(entry), "--dev", str(roots[1]),
+                           "--output", str(output), "--finalize-only"], env=shared)
+    print("Four arms finished on two T4 GPUs; summary.json and decision.json written", flush=True)
+
 
 if __name__ == "__main__":
     run()
 """
+
+# Kaggle arms run two at a time on the two T4 GPUs; the slower pair sets the walltime.
+GPU_GROUPS = (("scratch", "teacher_2d_cos"), ("shuffled_3d_cos", "real_3d_cos"))
 
 
 def release_gate(smoke_root):
     smoke = json.loads((smoke_root / "summary.json").read_bytes())
     if set(smoke) != set(ARMS) or len({r["initialization_sha256"] for r in smoke.values()}) != 1:
         raise ValueError("Smoke arms or backbone initialization differ")
-    wall = 0.0
+    wall = {}
     for arm in ARMS:
         result = smoke[arm]
         first, second = result["passes"]
@@ -126,11 +173,13 @@ def release_gate(smoke_root):
             raise ValueError(f"Pair MSE did not fall for {arm}")
         if arm != "scratch" and any(WEIGHT * r["pair_mse"] >= r["normalized_gap_l1"] for r in (first, second)):
             raise ValueError(f"Auxiliary term overwhelmed gap L1 in {arm}")
-        wall += max(first["wall_seconds"], second["wall_seconds"]) + 2
-    estimate = (wall * 2.5 * 60 + 300) / 3600
+        wall[arm] = max(first["wall_seconds"], second["wall_seconds"]) + 2
+    parallel = max(sum(wall[arm] for arm in group) for group in GPU_GROUPS)
+    estimate = (parallel * 2.5 * 60 + 300) / 3600
     if estimate > 8.0:
-        raise ValueError(f"Single T4 estimate {estimate:.4f} hours exceeds the eight-hour cap")
-    return dict(t4_estimated_hours=estimate, slowdown_factor=2.5, local_checkpoint_allowance_per_pass=2, startup_seconds=300,
+        raise ValueError(f"Dual T4 estimate {estimate:.4f} hours exceeds the eight-hour cap")
+    return dict(t4_estimated_hours=estimate, gpu_parallelism=2, slowdown_factor=2.5,
+                local_checkpoint_allowance_per_pass=2, startup_seconds=300,
                 initialization_sha256=smoke["scratch"]["initialization_sha256"])
 
 
