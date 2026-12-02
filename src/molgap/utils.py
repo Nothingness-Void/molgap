@@ -338,14 +338,6 @@ def build_feature_rows_parallel(
     return results
 
 
-def save_json(data: dict, path: os.PathLike | str) -> None:
-    """Write a dictionary as pretty UTF-8 JSON."""
-    path = Path(path)
-    ensure_dirs(path.parent)
-    with path.open("w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-
-
 def load_embedding_payload(path: os.PathLike | str):
     """Load an embedding tensor payload with its original source indices."""
     import torch
@@ -518,86 +510,7 @@ def regression_metrics(y_true: np.ndarray, y_pred: np.ndarray, targets: Iterable
     return metrics
 
 
-def load_model_bundle(path: os.PathLike | str) -> dict:
-    """Load a joblib model bundle saved by 04_train_baseline.py."""
-    return joblib.load(path)
-
-
-def load_split_indices_or_raise(
-    n_samples: int,
-    split_path: os.PathLike | str = DEFAULT_SPLIT_PATH,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Load saved split indices and raise a clear error if unavailable/invalid."""
-    split = load_saved_split_indices(n_samples, split_path)
-    if split is None:
-        raise FileNotFoundError(
-            f"No valid split indices found at {split_path}. "
-            "Run scripts/pipeline/04_train_baseline.py first."
-        )
-    return split
-
-
-def get_feature_target_arrays(df, feature_cols: list[str] | None = None):
-    """Return X, y, and feature columns from a feature DataFrame."""
-    if feature_cols is None:
-        required = set(METADATA_COLS + TARGET_COLS)
-        feature_cols = [c for c in df.columns if c not in required]
-    X = df[feature_cols].values.astype(np.float32)
-    y = df[TARGET_COLS].values.astype(np.float32)
-    return X, y, feature_cols
-
-
-def flatten_metrics(model_name: str, split_name: str, metrics: dict) -> dict:
-    """Flatten nested metrics into one CSV-friendly row."""
-    row = {"model": model_name, "split": split_name}
-    for target, values in metrics.items():
-        for metric_name, value in values.items():
-            row[f"{target}_{metric_name}"] = value
-    return row
-
-
 # ── PM6 geometry + Gasteiger charges for inference ────────────
-
-
-def generate_pm6_coords_mopac(smiles: str):
-    """Run PM6 geometry optimization via mopactools. Returns (atomic_numbers, coords) or None."""
-    require_rdkit()
-    from rdkit.Chem import AllChem
-
-    mol = Chem.MolFromSmiles(smiles)
-    if mol is None:
-        return None
-    mol_h = AllChem.AddHs(mol)
-    if AllChem.EmbedMolecule(mol_h, AllChem.ETKDGv3()) != 0:
-        return None
-
-    n = mol_h.GetNumAtoms()
-    conf = mol_h.GetConformer()
-    atomic_nums = [mol_h.GetAtomWithIdx(i).GetAtomicNum() for i in range(n)]
-    coords = []
-    for i in range(n):
-        p = conf.GetAtomPosition(i)
-        coords.extend([p.x, p.y, p.z])
-
-    try:
-        from mopactools.api import MopacSystem, MopacState, from_data
-
-        system = MopacSystem()
-        system.natom = n
-        system.natom_move = n
-        system.model = "PM6"
-        system.charge = 0
-        system.spin = 0
-        system.atom = [mol_h.GetAtomWithIdx(i).GetSymbol() for i in range(n)]
-        system.coord = np.array(coords, dtype=np.float64)
-
-        state = MopacState()
-        from_data(system, state, relax=True)
-
-        opt_coords = list(system.coord[:n * 3])
-        return atomic_nums, opt_coords
-    except Exception:
-        return None
 
 
 def compute_gasteiger_charges(mol) -> list[float]:

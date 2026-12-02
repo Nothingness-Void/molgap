@@ -38,24 +38,6 @@ def verify_source(root, config):
             raise ValueError(f"Frozen source changed: {item['path']}")
 
 
-def cpu_inputs(config):
-    import torch
-
-    if torch.cuda.is_initialized():
-        raise RuntimeError("Graph acceptance must precede accelerator initialization")
-    root, manifest = owner.find_fixed_cache(Path(config["input_root"]))
-    train = owner.load_roles(root, manifest, selected_roles=("train",))["train"]
-    mean, std = owner._target_stats(train)
-    model = owner.make_encoder("neural_atom_k1")
-    initial = load_frozen_initial_state(
-        model, Path(config["initial_path"]),
-        expected_file_sha256=config["initial_file_sha256"],
-        expected_state_sha256=config["initial_tensor_sha256"],
-        expected_format=config["initial_format"],
-    )
-    return train, mean, std, {k: v.clone() for k, v in model.state_dict().items()}, initial
-
-
 def summarize(rows):
     result = {}
     for arm in ARMS:

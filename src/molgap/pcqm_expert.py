@@ -450,18 +450,6 @@ def load_graph_splits(cache_dir: Path) -> tuple[list, list, list]:
     return train, dev, official
 
 
-def scan_graph_split_counts(cache_dir: Path) -> dict[str, int]:
-    counts = {"train": 0, "dev": 0, "official": 0}
-    names = {0: "train", 1: "dev", 2: "official"}
-    for path in sorted(cache_dir.glob("graph_shard_*.pt")):
-        graphs = torch.load(path, map_location="cpu", weights_only=False)
-        for graph in graphs:
-            counts[names[int(graph.split_code.item())]] += 1
-        del graphs
-        gc.collect()
-    return counts
-
-
 def scan_packed_split_counts(cache_dir: Path) -> dict[str, int]:
     counts = {"train": 0, "dev": 0, "official": 0}
     for split_name in counts:

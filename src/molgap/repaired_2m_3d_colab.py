@@ -168,40 +168,6 @@ def _build_etkdg_parallel(
             yield result
 
 
-def _build_etkdg_record_parallel(
-    work: list[tuple],
-    *,
-    workers: int,
-    progress_label: str,
-):
-    if not work:
-        return
-    if workers <= 1:
-        iterator = map(_build_etkdg_record, work)
-        for completed, result in enumerate(iterator, start=1):
-            if completed % GRAPH_BUILD_HEARTBEAT == 0 or completed == len(work):
-                print(
-                    f"{progress_label} completed={completed}/{len(work)}",
-                    flush=True,
-                )
-            yield result
-        return
-    context = mp.get_context(GRAPH_BUILD_START_METHOD)
-    with context.Pool(processes=workers) as pool:
-        iterator = pool.imap_unordered(
-            _build_etkdg_record,
-            work,
-            chunksize=GRAPH_BUILD_CHUNKSIZE,
-        )
-        for completed, result in enumerate(iterator, start=1):
-            if completed % GRAPH_BUILD_HEARTBEAT == 0 or completed == len(work):
-                print(
-                    f"{progress_label} completed={completed}/{len(work)}",
-                    flush=True,
-                )
-            yield result
-
-
 def _load_tables(repaired_csv: Path, original_csv: Path):
     columns = ["cid", "canonical_smiles", *TARGETS]
     repaired = pd.read_csv(repaired_csv, usecols=columns)
