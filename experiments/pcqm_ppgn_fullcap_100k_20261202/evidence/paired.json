@@ -1,0 +1,122 @@
+{
+  "arms": {
+    "ppgn_matmul_fullcap": {
+      "best": {
+        "logged_meV": 182.4457347393036,
+        "pass": 58,
+        "recomputed_meV": 182.44574578762055
+      },
+      "best_pass": 58,
+      "device": "Tesla T4",
+      "gpu_peak_mib": 981.025390625,
+      "max_logged_vs_recomputed_meV": 6.187915801980637e-05,
+      "mean_pass_s": 55.97540670155,
+      "median_pass_s": 55.93823086500015,
+      "params": 2252033,
+      "params_summary": 2252033,
+      "pass60": {
+        "logged_meV": 182.5975775718689,
+        "pass": 60,
+        "recomputed_meV": 182.59759013175963
+      },
+      "passes": 60,
+      "recomputed_all_60_passes": true,
+      "state_dict_elements_including_9_atom_offsets_buffer": 2252042,
+      "walltime_hours": 0.9329234450258334,
+      "walltime_s": 3358.524402093
+    },
+    "separable_rowcol_fullcap": {
+      "best": {
+        "logged_meV": 198.194220662117,
+        "pass": 59,
+        "recomputed_meV": 198.1942259931564
+      },
+      "best_pass": 59,
+      "device": "Tesla T4",
+      "gpu_peak_mib": 855.294921875,
+      "max_logged_vs_recomputed_meV": 3.9796829276461665e-05,
+      "mean_pass_s": 46.648368062416665,
+      "median_pass_s": 46.609560387500096,
+      "params": 2252033,
+      "params_summary": 2252033,
+      "pass60": {
+        "logged_meV": 198.19658994674683,
+        "pass": 60,
+        "recomputed_meV": 198.19661625385285
+      },
+      "passes": 60,
+      "recomputed_all_60_passes": true,
+      "state_dict_elements_including_9_atom_offsets_buffer": 2252042,
+      "walltime_hours": 0.7774728010402777,
+      "walltime_s": 2798.902083745
+    }
+  },
+  "bootstrap_method": "Percentile paired row resampling of absolute-error differences, float64, NumPy default_rng(42) reset per comparison, 2000 resamples, meV",
+  "comparisons": {
+    "best": {
+      "ci95_meV": [
+        -16.942091343164453,
+        -14.608292151451119
+      ],
+      "delta_meV": -15.748480205535875,
+      "matmul_pass": 58,
+      "separable_pass": 59
+    },
+    "pass60": {
+      "ci95_meV": [
+        -16.80034744834899,
+        -14.447375235915189
+      ],
+      "delta_meV": -15.599026122093212,
+      "matmul_pass": 60,
+      "separable_pass": 60
+    }
+  },
+  "dev": {
+    "contiguous_exact": true,
+    "development_shard": "train/train_shard_0010.pt",
+    "development_shard_sha256": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+    "manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+    "pinned_shard_rows_and_targets_exact": true,
+    "rows": 50000,
+    "source_idx_max": 549999,
+    "source_idx_min": 500000,
+    "target_ref": "experiments/pcqm_gptrans_frozen_transfer_probe/results/full/predictions.npz",
+    "target_ref_sha256": "d9cf0a5a8fe9558505a4a36aef14a2fb256a29452b4a6c8c93e88868d162260e"
+  },
+  "device_count_evidence": "Kaggle accelerator SKU NvidiaTeslaT4 (single-GPU SKU; the two-GPU SKU is NvidiaTeslaT4x2). The sequential arm summaries report Tesla T4 and peaks of 981.025 MiB (matmul) and 855.295 MiB (separable). The Kaggle log ends at 6199.296 s, including 41.870 s outside the arm timers and 29.378 s before data_ready.",
+  "logged_vs_recomputed": "Every one of the 120 published per-pass prediction arrays is finite, has 50000 rows and reproduces its logged dev MAE to at most 6.2e-5 meV. The CPU rescore uses float64 with the saved T4 FP32 predictions.",
+  "pass60_prediction_sha256": {
+    "ppgn_matmul_fullcap": "ac19d9a20c0d95b0a9b037509c8b4ea6dea62d7e87e2b9e613ce36c61811975a",
+    "separable_rowcol_fullcap": "b8c63cef3f4b8899ec5c2fbb50411b4b1a2877f93ba2469f3cc92a3c842c5ee8"
+  },
+  "timing": {
+    "arm_elapsed_sum_s": 6157.426485837999,
+    "before_data_ready_s": 29.377861769,
+    "kaggle_log_end_s": 6199.296443508,
+    "outside_arm_timers_s": 41.869957670000986
+  },
+  "walltime_matched": {
+    "arms": {
+      "ppgn_matmul_fullcap": {
+        "elapsed_s": 2797.975512487,
+        "logged_meV": 183.53015184402466,
+        "pass": 50,
+        "recomputed_meV": 183.530163064003
+      },
+      "separable_rowcol_fullcap": {
+        "elapsed_s": 2798.902083745,
+        "logged_meV": 198.19658994674683,
+        "pass": 60,
+        "recomputed_meV": 198.19661625385285
+      }
+    },
+    "ci95_meV": [
+      -15.82372979629042,
+      -13.512490213394166
+    ],
+    "cutoff_s": 2798.902083745,
+    "delta_meV": -14.666453189849854,
+    "note": "matmul truncated at the separable arm's pass-60 elapsed time"
+  }
+}

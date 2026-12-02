@@ -1,0 +1,193 @@
+{
+  "acceptance_ref": "experiments/pcqm_ppgn_100k_20261201/closure_v1/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_ppgn_100k_20261201/closure_v1/acceptance.json": "7b33a35cbf153c9cc78e71c9c0bb7fa1a4e2400256c5f036eb039154b033eb96",
+    "experiments/pcqm_ppgn_100k_20261201/decision.md": "a2e942244a7e6ecfc7ac1d7937dff100be366c0db1df900d0811db4591d8b3e9",
+    "experiments/pcqm_ppgn_100k_20261201/evidence/paired.json": "99d8d281ece751395f25c54819208b96b742972c091899c31f998977bb0a23af",
+    "experiments/pcqm_ppgn_100k_20261201/evidence/residuals.json": "d05131a5ac38342fda6e5d76cb6bc97760efc162e0bb6e7e5ab52bc9bc753ff8",
+    "experiments/pcqm_ppgn_100k_20261201/evidence/retrieval.json": "bc603859efbeeb7c5abe0d4d1fbf86ea4fb3e4754f37f3998642df769e63823c"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-ppgn-100k-20261201-s42-0",
+      "evidence_ref": "experiments/pcqm_ppgn_100k_20261201/closure_v1/acceptance.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.5389093868463889
+        }
+      },
+      "platform": "kaggle1",
+      "run_id": "molgap-ppgn-100k-20261201-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "TB-independent-ppgn-100k-20261201"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_ppgn_100k_20261201/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "independent ppgn",
+        "channel-wise matrix multiplication",
+        "separable row column",
+        "100k"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Replicate the width-16 100K matched comparison on an independent seed with explicit run authority."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A matched replication must win both gates before testing capacity scaling."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_ppgn_100k_20261201/evidence/paired.json",
+        "name": "paired.json",
+        "sha256": "99d8d281ece751395f25c54819208b96b742972c091899c31f998977bb0a23af"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_ppgn_100k_20261201/evidence/residuals.json",
+        "name": "residuals.json",
+        "sha256": "d05131a5ac38342fda6e5d76cb6bc97760efc162e0bb6e7e5ab52bc9bc753ff8"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_ppgn_100k_20261201/evidence/retrieval.json",
+        "name": "retrieval.json",
+        "sha256": "bc603859efbeeb7c5abe0d4d1fbf86ea4fb3e4754f37f3998642df769e63823c"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_ppgn_100k_20261201/decision.md",
+        "name": "decision.md",
+        "sha256": "a2e942244a7e6ecfc7ac1d7937dff100be366c0db1df900d0811db4591d8b3e9"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_ppgn_100k_20261201/closure_v1/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "7b33a35cbf153c9cc78e71c9c0bb7fa1a4e2400256c5f036eb039154b033eb96"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_ppgn_100k_20261201/decision.md",
+        "experiments/pcqm_ppgn_100k_20261201/closure_v1/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-ppgn-100k-20261201-s42-v1-closure",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "Standalone Kaggle1 T4 paired screen, 100K train and fixed development rows 500000..549999, seed 42",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-02",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "replication_candidate_no_capacity_scale_up",
+      "comparison_status": "same_job_pass60_bootstrap_and_logged_walltime_match",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "POSITIVE_UNDER_CONTRACT",
+      "transfer_status": "not_assessed"
+    },
+    "role_use": {
+      "development": "selection_used",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Standalone Kaggle1 T4 paired screen, 100K train and fixed development rows 500000..549999, seed 42",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-02T02:01:03.187742+00:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_100k_20261201/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-100k-20261201-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-100k-20261201-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-independent-ppgn-100k-20261201"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_100k_20261201/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-100k-20261201-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-100k-20261201-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-independent-ppgn-100k-20261201"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_100k_20261201/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-100k-20261201-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-100k-20261201-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "TB-independent-ppgn-100k-20261201"
+    },
+    {
+      "access_kind": "selection_used",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_ppgn_100k_20261201/closure_v1/acceptance.json",
+      "role_event_id": "role-molgap-ppgn-100k-20261201-s42-development-selection_used",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "molgap-ppgn-100k-20261201-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "TB-independent-ppgn-100k-20261201"
+    }
+  ],
+  "run_id": "molgap-ppgn-100k-20261201-s42",
+  "trajectory_id": "TB-independent-ppgn-100k-20261201"
+}

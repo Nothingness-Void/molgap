@@ -1,0 +1,719 @@
+{
+  "accelerator_sku": "NvidiaTeslaT4",
+  "arms_sequential_on_one_device": true,
+  "destination": "D:\\molgap-artifacts\\ppgn-fullcap-100k-20261202\\output",
+  "file_count": 136,
+  "files": [
+    {
+      "bytes": 637,
+      "path": "independent_ppgn/paired_summary.json",
+      "sha256": "d1b60ada129c4c3028e6782c996442a5e514aa6956a647d15d20d4faedac4266",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 9031956,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/best_model.pt",
+      "sha256": "3d0c2b9b783289f53e175a7ad93331e7a2a7a3694cc78c46b6b18ee3a6dcf311",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 45585029,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/checkpoint.pt",
+      "sha256": "8871e86ed509a1b3b2226c7d8fc3325f88529a4f1108290940947e30ff15e63f",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_best.npy",
+      "sha256": "8e326540866fa322b704cf3467dd9c91f5b9db72a363f589e9a7cb67723844e5",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass01.npy",
+      "sha256": "b504e03f31ea637a63e2f3b0bf163c925b50c0dfa6ae97de0d0cf5ed3a463f01"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass02.npy",
+      "sha256": "69c8fb17329781ff36f2dd04a3b5bed7383acac13fde35763e051e8af4d46db6"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass03.npy",
+      "sha256": "aac40033efa796da588ffdfe6e2fb750c332e22851dff79c9b5346baace4a573"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass04.npy",
+      "sha256": "693c9b4802e8020025a10a34bb74ab9d3924baebb243e9d4860e8e957cbb10e8"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass05.npy",
+      "sha256": "008e4c4b078f1485c1b1c5959e9f993bfa32b06ace4cb66a23f233b9f28f7ce1"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass06.npy",
+      "sha256": "172a445503853942fafb81a293d3521541c054de39bed05b0974f2c3660c4fac"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass07.npy",
+      "sha256": "20d89fd75c246a695650e06a4137e3222122ac578ee2aace9125f7f6e5634dd8"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass08.npy",
+      "sha256": "001ba593ce28811a9477379fd545c94764c70235cb97902fa9793581f3c0b617"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass09.npy",
+      "sha256": "70ee4044c7c250dc2381b3fa4bab3ab41cd987dcea01c8e6f80dad55c1a9938b"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass10.npy",
+      "sha256": "8233991ca590f2f91e972c6e9369474027a98a4e61f956f5a3d9ba7130773116"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass11.npy",
+      "sha256": "4abc4d02a21e051fdc1cb311f5c43bed002a28bedf3deb02dd291be13693fa48"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass12.npy",
+      "sha256": "eada36182e172691b434e2d5381254ad4140e9b2e455361908288cd8fca9645a"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass13.npy",
+      "sha256": "75141e74d8230d02d86eebdc722ec6c3becf2294061ffad5385f6e96291584ba"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass14.npy",
+      "sha256": "ac612055ba209fa6f618dde1170c69d0baa46e14c5bac4d9351f2ce113544b7c"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass15.npy",
+      "sha256": "cd2fca4d97ce9f9009806ae2715acc0cb7f43345cd47a35107593d310f30caaf"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass16.npy",
+      "sha256": "6acd84ca023b03424c2f7d807eba25344b00445f4bf792cb37dc0f1e73d8d209"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass17.npy",
+      "sha256": "4d95d33e6b9d137cf072436c6fc40223c36161443061e58b8225cf7de403d200"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass18.npy",
+      "sha256": "0258be74c0e1516f0788a01a8ba1a57fa05612f69b3481aed0a2ca3081fc5599"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass19.npy",
+      "sha256": "361071831b77736dd48e9219d4ed0b8752ab1ba24688b1f7e093b1e1a5a9677b"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass20.npy",
+      "sha256": "fcc743adec9d5032cba5fa713dec5c99d3f5e728e046696e7c4740219d8d5280"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass21.npy",
+      "sha256": "b2191ae5c3a123a65c01baac07490968200b0dc3939ca0a1fb4f17f2c33ab627"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass22.npy",
+      "sha256": "6ddc0839bf176b3eec2e905b5b7142ff78566e326574561e9237c098a047f9ff"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass23.npy",
+      "sha256": "a16c824aa42a2f4496cd8e602c07385a2619849192576dbe39448135928e57fe"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass24.npy",
+      "sha256": "03b91bd3a272bebef5d9b6531f19ce3a60e082951455b976381329ec77756bb4"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass25.npy",
+      "sha256": "3b81554fcba592f9dd5e31ddfd732d767dcdd56387a32abc6fc36f40d179c12d"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass26.npy",
+      "sha256": "16ad3df799d47e473c0fff74866005c3b10663a5e78b827f6795e5eaebb8d90d"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass27.npy",
+      "sha256": "36ca6dc6d0bd301bead9ad1fa75a509a707b4b0f863b413a446e9ecce92c9fa8"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass28.npy",
+      "sha256": "a81b4293a0fb28a9bd71253d0215351ae37113bcb1106a53bfd35aa14013c7da"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass29.npy",
+      "sha256": "689b85b1aad26838c49bb14076ebb05d3cbec47ae99c91824a86d4b05639bbe7"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass30.npy",
+      "sha256": "1b19fe1a188a707a241a5b1c17e777e8ad8c4153ab43f3393d4e47004977fc0d"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass31.npy",
+      "sha256": "e630baccb1318008d44ad776b9f45a032e76dc0175fed6ffb95b4ba12b158e55"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass32.npy",
+      "sha256": "9c0a88625e93b2c2d0792d3ac449e46ad5811a6ed68155e5ede01f2f89688ba1"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass33.npy",
+      "sha256": "45e5891a566d3943cd1ba4242294837e537d6164d14905e4028df93e28f9ccbe"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass34.npy",
+      "sha256": "60deb559d56113dd342ccf27bbefd7570e860b3ad7742ffcf2684b05d2e58be4"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass35.npy",
+      "sha256": "f42629fc0062de4494779d3b98652b51a724d7aefa755279f14ea98c2388a443"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass36.npy",
+      "sha256": "1d6d0edeec43fbda4879a35d34a7a116c188fae5601eb52fa2ff7aeb0a2b624b"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass37.npy",
+      "sha256": "c4770fced1421a955470a0cea05124bebc6be627e7d129bf1efe607405783db2"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass38.npy",
+      "sha256": "0368672d244a392bbaba83937d8d0db293aa5b060504d1471560facb11f2b468"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass39.npy",
+      "sha256": "7b44f8d39961f2aea873b221580360c1284f043add7893500b19faa797aa24dd"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass40.npy",
+      "sha256": "51956f93b8ae425ad8395abd4fd7e24f08d8221500165645cb02d10282a42616"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass41.npy",
+      "sha256": "0662cffe2e4f228d5a7fec12342fd8d7fadbceb90b1c583066a79f449bdbda30"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass42.npy",
+      "sha256": "1a9d57d119acabf9fd9b15b23bf9817ee9ce3f10af8b9a57c724f7e3e04e5835"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass43.npy",
+      "sha256": "aaa232dd3e214b3cfbef38ddb851f9e6b7ef4aab11c035367b21be5f81b3c03e"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass44.npy",
+      "sha256": "425851542cbc515a1af55ddf6242f7751c82f4fe762e42743f9f323bbf8571f3"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass45.npy",
+      "sha256": "63db4e4e37762e5d8a0389eacc8bd044a1fc241a135f773f4e5e2f4bb97a2cbc"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass46.npy",
+      "sha256": "d041c0ccc404c35ef0ff74f93c932de3b61fdcc950b74941a26ff736b0fe4921"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass47.npy",
+      "sha256": "5f0961b4ba859de20a152f9b095731840754fa91bc625d8fbfcc0729d177f4c4"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass48.npy",
+      "sha256": "91fc9fdd2de06313b69dfe9f9c92335066ba11a3119186977cb4f7cad77805f1"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass49.npy",
+      "sha256": "f46f11f46c77f93333ea8faa963ad5d6f6e4231392c899c9d19f21d5e0ec2d1a"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass50.npy",
+      "sha256": "2f0206741d38854da51d6701cb24850a011e2c8caecd320ff902b75d5b03c846"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass51.npy",
+      "sha256": "51ab0dbeca5b52e153563800d3a2e4298a5ee22b1142458ccfd34bf215a14f46"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass52.npy",
+      "sha256": "d46552d2315f463c55fd82a1124f9c520408e7d0ea7f4a7680b24422034f57bb"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass53.npy",
+      "sha256": "6e70075152e98d546a9eea351824e088a132d7d4cf9906f0cd1d3e13c83dce16"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass54.npy",
+      "sha256": "61f35daf81b396c8ba3e4b56f03cd821377ee6555d3766ec452775e69c484eb9"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass55.npy",
+      "sha256": "36d467f99268404701675659989acfc5ddef6ca6866234350b8e85f08d0e47b6"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass56.npy",
+      "sha256": "0270bab944946402ecb8f7c5e2862111f9a1cd83eef93566a46ddf3c8e5d998d"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass57.npy",
+      "sha256": "0699eb8fe56ac5f2995bde357b520ff1bb04d3a171ace62526f1a0b14b5e9d96"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass58.npy",
+      "sha256": "8e326540866fa322b704cf3467dd9c91f5b9db72a363f589e9a7cb67723844e5"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass59.npy",
+      "sha256": "3616f706844e4b5e7da982ed80f2e9f398b0bd4a0db2a9f6e7abfc84e548807f"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass60.npy",
+      "sha256": "ac19d9a20c0d95b0a9b037509c8b4ea6dea62d7e87e2b9e613ce36c61811975a"
+    },
+    {
+      "bytes": 400128,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/dev_source_idx.npy",
+      "sha256": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 9031956,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/final_ema.pt",
+      "sha256": "407b60a7fdb29cc68682aad9066ff201390e078bef61aa307b371cbf4c75a442",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 14741,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/summary.json",
+      "sha256": "7df69a7adb01274009e42e1d0ca6eb6fd61291837ccd67368df9da060d1b79d0",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 11403,
+      "path": "independent_ppgn/ppgn_matmul_fullcap/train_log.jsonl",
+      "sha256": "d03b70a328f10bbfb3b94c3d3af4a7a64ef8386e41f0e807a2eeb6f9006f1a4b",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 9031956,
+      "path": "independent_ppgn/separable_rowcol_fullcap/best_model.pt",
+      "sha256": "094b7ada859e2097a591dda0def25220231056a2f2a9bcf21d4f44949062c1c9",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 45585029,
+      "path": "independent_ppgn/separable_rowcol_fullcap/checkpoint.pt",
+      "sha256": "984581b00bbd60592f0761a911004a786c83d176d32788597b5ae1f8dcf46233",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_best.npy",
+      "sha256": "ace061d17e4b4a20c4f001ee1fe66da72ae04f7f9387f72d896394db75d5fbac",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass01.npy",
+      "sha256": "935b109b280c1b873fad80aa7e1dffcccf04f152daa30a80e411431b7ade4f44"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass02.npy",
+      "sha256": "e4d7a5fbf648ca0d0c54afca9d7cfb3ad87d8baee9b440b452c6fb5172967009"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass03.npy",
+      "sha256": "0bebea29764708d0acd6e92d409a740ea19c1597d38af305d443f7f7af69fc3a"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass04.npy",
+      "sha256": "0c15605ac226537bc057ea64d89870a0ad5b0384541f6d3c553faa5e9c5a5c3e"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass05.npy",
+      "sha256": "1ab3939190d0f843276e805b5c74bed1b1cfb33c6e1120170ba74b279e70c2c2"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass06.npy",
+      "sha256": "95ebfe605bf0a2e80391668c142869e6804292fc1e5a790199a90838c912f5d7"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass07.npy",
+      "sha256": "aaa7d6e0cf0af15b80ff091729803702409de17d0fde76c9e78c6f0f01baa4d9"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass08.npy",
+      "sha256": "bb3f2828120c08abe67b4a84a001e9bc2300ecbf745bba98f1c66df4396378be"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass09.npy",
+      "sha256": "e2d809c8d0a1cb8bdf9ccdeb6e605e82f457d6a9749bb3590ff994caab5ac682"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass10.npy",
+      "sha256": "ec4ec0d07107d75cf7059f5fb17d36a3276f79985efb96026c244dfcb4ad9e0c"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass11.npy",
+      "sha256": "c0ac153b08fcd30868670f67d14e488168f139e23987195186fb1b5293b1cd9d"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass12.npy",
+      "sha256": "556b32a9cb94df33a9f4e785a1abece5adeb5d869a47e9bc6a09ea7b5ce31a5a"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass13.npy",
+      "sha256": "25906fc8fc6698e51cfce0fef46732f6946af1b38d957a691e5efee1cace7fb0"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass14.npy",
+      "sha256": "8f236df60788fca96977673b9c1ab63243cc690b4e84401052c2fc26f181922b"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass15.npy",
+      "sha256": "d6d00247a37ac924aed380fc2fe2b5fe56254ef147c3cf06656fcaf15b6db6be"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass16.npy",
+      "sha256": "6dbab12cfe70806301d82ddcf593f9163576192c5fc1eaf9755ca498cd42f104"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass17.npy",
+      "sha256": "d29ef4e0f0cee6560c2f95caae918734fbfcad747ccd2c8bb66cb07a9461140c"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass18.npy",
+      "sha256": "22b46ff0c6ec708c22a2abfb744687983256805001ec284ce7863a4f953b59e8"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass19.npy",
+      "sha256": "eac3f554ec3fcd360931e5b5840ede3e569d688c38359c24c11ee3e9c19091ad"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass20.npy",
+      "sha256": "b7e612cb109baa59f0ed8b2728fdbc3e0915297bdd6ad97f5af86bc42deb36b6"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass21.npy",
+      "sha256": "30f1a2150c0a3b00636b830b008f23fda3b3f1a4857279309fc6f1d8ccbdc053"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass22.npy",
+      "sha256": "f143f9726a95e9d8a011b0c4bc0384bd2559d983788da385b1d87fdc460c1b1c"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass23.npy",
+      "sha256": "57524e884e20c70fa959cbf3e1e4e6dc6709d68378a9c90812f349ccc767a031"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass24.npy",
+      "sha256": "a3f61863b217323e34b4ca564345ff047e7cb66d7f8408bef01d225b0391b6b3"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass25.npy",
+      "sha256": "88feb16303c553bfbdc6e6262a77694dafc6fa0ec8ed793e01b7effcd7536151"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass26.npy",
+      "sha256": "e6e0f8bd0d639876225792a631090db90cc610099597f32ccfc6a45afc4b53f7"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass27.npy",
+      "sha256": "881ae24767df5a90f785b2a5001becde13e10ac09fb55e5bd560b118eb83410b"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass28.npy",
+      "sha256": "aeebdc2b50abb573239cbd8d6ec8e0479ee30aa92a059e97e95e3fddbbdc2d92"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass29.npy",
+      "sha256": "896e0b1871a5ebdf1cf6b1d1fb849cf7463783d3ac07fc98e4dad4223d3dccea"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass30.npy",
+      "sha256": "cf8dd53d2c292b1b30cdad4b078508c804c67d2d53a4f8e02e517b4bc8b7092d"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass31.npy",
+      "sha256": "d9b886d9c0d9a970784491051498b9547f97462fe57d4bfeed0b6490ed1efccf"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass32.npy",
+      "sha256": "d4254497e4335aba10af772b65cfaa2298b0fb6ef8c0474c906cff64375dca0e"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass33.npy",
+      "sha256": "9bb4eeb18cc409b1af140010ef65b45311a246a2552e89600b6d6df7ef4629e0"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass34.npy",
+      "sha256": "3383fcdf2080d460933e9289d74ea3467ed7a5317b22ad3994f5a1048a4e5139"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass35.npy",
+      "sha256": "805799989ac476ba72cc1422edcb6dba657b84f7334001258ae62ed93bed4426"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass36.npy",
+      "sha256": "62d891720ea8eb721cf67ab17029f28a6846362113dbb99650cd0897deac3887"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass37.npy",
+      "sha256": "579a5e22f7063d4e4fa5b73462d6f4a85f7efc958737ee7e81084b7b6cfad463"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass38.npy",
+      "sha256": "683a7ea0053ee7dc4d989b5651ac1c1319410da1876aeaa1fdd24664d6fb05b1"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass39.npy",
+      "sha256": "1268aceb267375045de2f119e5eae7263b2ee3e5ef32f3e76774a0d63a2cf6f3"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass40.npy",
+      "sha256": "10e436c80879d7943109938bac774a9fcdb05e8209a8a4f0940da56489c3527c"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass41.npy",
+      "sha256": "6a219cb5cc400a0411df28a7d0e6d46487c571421ff3352b78889dd9a791fd27"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass42.npy",
+      "sha256": "9292e67ad8c144135990a83038ba772b6f3f1430ce44d8178d48def4deff6afb"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass43.npy",
+      "sha256": "c3a1e85603baf545ae1ec0a3e75a7c91a5daaefbd8fa51698a4ef7d113b83ef9"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass44.npy",
+      "sha256": "f99479756ad60870f18fde4de562d9d4f614b21fe0e042f82ce64e7c24cecbab"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass45.npy",
+      "sha256": "258547805e98654e4ba3940a3793f9de8c6c1e9209d79d80c1653d1efc102a7c"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass46.npy",
+      "sha256": "6a787121a31db29caae0d8c6f654be4aeca74b818b0b2964798cbe2f8f0172f2"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass47.npy",
+      "sha256": "7beb12c9e016ea0130d4e3625be478d9c82c900394d00c24a5432a653cf8e76e"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass48.npy",
+      "sha256": "fb949aeb478da6fa658ba5f6a479b17f5961a3d61e00564fb30d536f092042ba"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass49.npy",
+      "sha256": "84c36da8080698f62ccfd8ecddec01316983c5deb01455cfbc398d0b77321990"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass50.npy",
+      "sha256": "62ad45578677fe2777658f39943dd472fcb0f111f699c4341ea57a593f743af2"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass51.npy",
+      "sha256": "94b2f151ba1752ae7750a83d6918c5d0730aee07830cf7a508f51f6b6c99a246"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass52.npy",
+      "sha256": "2fe6213ea1cb2c0f406aa2f54c3b7c0c1a3befd5b431e5b6969a04f7ef05a3ae"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass53.npy",
+      "sha256": "906f9fc679bc40f720c550e46c6016bd346dd95621a5d0144b7e701ece1f9bbf"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass54.npy",
+      "sha256": "f8b19c5660af50a81a77adf294195e779631ad616d7aeb4055da42547c88f56a"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass55.npy",
+      "sha256": "d158288ff64647194b1fa19fa45a3c23471c76baa333c294086ce1ea19bc40f0"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass56.npy",
+      "sha256": "227c933cde3e46591f4198cf00163164d04478d34783e0eddc09e8285ab6f1d6"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass57.npy",
+      "sha256": "025b553b40b81faa1444ff49c90b134f854ee7964f110a3a207f6fdc9dc858e2"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass58.npy",
+      "sha256": "9a991c640d61347b2cf5acd5ee67403f49f67990151346067942dda67144237e"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass59.npy",
+      "sha256": "ace061d17e4b4a20c4f001ee1fe66da72ae04f7f9387f72d896394db75d5fbac"
+    },
+    {
+      "bytes": 200128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_preds_pass60.npy",
+      "sha256": "b8c63cef3f4b8899ec5c2fbb50411b4b1a2877f93ba2469f3cc92a3c842c5ee8"
+    },
+    {
+      "bytes": 400128,
+      "path": "independent_ppgn/separable_rowcol_fullcap/dev_source_idx.npy",
+      "sha256": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 9031956,
+      "path": "independent_ppgn/separable_rowcol_fullcap/final_ema.pt",
+      "sha256": "5b44077667c65642cf0498e18dec69a959504920425bd8c8264f06062099fa28",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 14851,
+      "path": "independent_ppgn/separable_rowcol_fullcap/summary.json",
+      "sha256": "a565e02dd277b575e5ee9cb66b394ecf5d591f1fb738966e341eb3183564d7ab",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 11510,
+      "path": "independent_ppgn/separable_rowcol_fullcap/train_log.jsonl",
+      "sha256": "d5fbf28777314bf56aeab0c68c649c76531e93b0631a292d29ad032b28fb12dc",
+      "state": "RETAINED"
+    },
+    {
+      "bytes": 36877,
+      "path": "molgap-ppgn-fullcap-100k-20261202-s42.log",
+      "sha256": "0f079bfa3e18438cbf6b09b94d0f2606c5d58493144778626378964cc0a12957",
+      "state": "RETAINED"
+    }
+  ],
+  "gpu_count": 1,
+  "kernel": "nothingnessvoid/molgap-ppgn-fullcap-100k-20261202-s42",
+  "kernel_id": 148971834,
+  "latest_version": 1,
+  "observed_at": "2026-12-02T13:29:39.988961+09:00",
+  "per_pass_prediction_files_per_arm": {
+    "ppgn_matmul_fullcap": 60,
+    "separable_rowcol_fullcap": 60
+  },
+  "scheduler_status": "COMPLETE",
+  "scientific_acceptance": false,
+  "scope": "latest",
+  "session_seconds": 6199.296443508,
+  "total_bytes": 152603773,
+  "version": 1
+}

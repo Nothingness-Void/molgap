@@ -1,0 +1,28 @@
+{
+  "status": "submitted",
+  "requested_kernel": "nothingnessvoid/molgap-ppgn-fullcap-100k-20261202-s42",
+  "kernel": "nothingnessvoid/molgap-ppgn-fullcap-100k-20261202-s42",
+  "url": "https://www.kaggle.com/code/nothingnessvoid/molgap-ppgn-fullcap-100k-20261202-s42",
+  "version_number": 1,
+  "script_version_id": null,
+  "kernel_id": 148971834,
+  "identity_conflicts": [],
+  "accelerator": "NvidiaTeslaT4",
+  "invalid_dataset_sources": [],
+  "invalid_kernel_sources": [],
+  "invalid_model_sources": [],
+  "invalid_competition_sources": [],
+  "reconciliation_required": false,
+  "release_binding": null,
+  "platform_response": {
+    "ref": "/code/nothingnessvoid/molgap-ppgn-fullcap-100k-20261202-s42",
+    "url": "https://www.kaggle.com/code/nothingnessvoid/molgap-ppgn-fullcap-100k-20261202-s42",
+    "versionNumber": 1,
+    "kernelId": 148971834,
+    "invalidDatasetSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "invalidCompetitionSources": []
+  },
+  "source_commit": "31ef296395325b92a1791ca18ab408f90ec0434a"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "nothingnessvoid/molgap-ppgn-fullcap-100k-20261202-s42",
+  "title": "molgap-ppgn-fullcap-100k-20261202-s42",
+  "code_file": "run_ppgn.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "nothingnessvoid/pcqm4mv2-ogb-fixed-100k-v1",
+    "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

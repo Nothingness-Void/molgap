@@ -1,0 +1,106 @@
+{
+  "posthoc": true,
+  "references": {
+    "GPT-T": {
+      "path": "experiments/pcqm_gptrans_frozen_transfer_probe/results/full/predictions.npz",
+      "sha256": "d9cf0a5a8fe9558505a4a36aef14a2fb256a29452b4a6c8c93e88868d162260e",
+      "prediction_key": "reference_prediction_eV",
+      "checkpoint_sha256": "a06f1f163dc6fd7ebae45eec6bfcff75cf05da4ae077344a93926b7d498d0565",
+      "train_rows": 100000,
+      "target_and_rows_exact_match": true,
+      "results": {
+        "best": {
+          "signed_error_pearson_r": 0.6252907487243232,
+          "matmul_mae_meV": 221.3590743470192,
+          "reference_mae_meV": 156.08958146095276,
+          "equal_weight_blend_mae_meV": 170.891007386446,
+          "blend_minus_reference_meV": 14.801425925493248,
+          "blend_minus_matmul_meV": -50.468066960573196
+        },
+        "pass60": {
+          "signed_error_pearson_r": 0.625167813641104,
+          "matmul_mae_meV": 221.4014697957039,
+          "reference_mae_meV": 156.08958146095276,
+          "equal_weight_blend_mae_meV": 170.89543208241463,
+          "blend_minus_reference_meV": 14.805850621461872,
+          "blend_minus_matmul_meV": -50.50603771328926
+        }
+      }
+    },
+    "GPT-T pair_update_norm": {
+      "path": "experiments/pcqm_gptrans_frozen_transfer_probe/results/full/predictions.npz",
+      "sha256": "d9cf0a5a8fe9558505a4a36aef14a2fb256a29452b4a6c8c93e88868d162260e",
+      "prediction_key": "candidate_prediction_eV",
+      "checkpoint_sha256": "e70c922d5ddd347551b1d378fc37e2105130a3f6d2bf4153344e8698dbfd82fa",
+      "train_rows": 100000,
+      "target_and_rows_exact_match": true,
+      "results": {
+        "best": {
+          "signed_error_pearson_r": 0.639970203136044,
+          "matmul_mae_meV": 221.3590743470192,
+          "reference_mae_meV": 150.98093567848207,
+          "equal_weight_blend_mae_meV": 169.36219395279883,
+          "blend_minus_reference_meV": 18.381258274316764,
+          "blend_minus_matmul_meV": -51.99688039422037
+        },
+        "pass60": {
+          "signed_error_pearson_r": 0.6400675552587697,
+          "matmul_mae_meV": 221.4014697957039,
+          "reference_mae_meV": 150.98093567848207,
+          "equal_weight_blend_mae_meV": 169.38494710087775,
+          "blend_minus_reference_meV": 18.404011422395683,
+          "blend_minus_matmul_meV": -52.016522694826136
+        }
+      }
+    },
+    "DeMol": {
+      "status": "unavailable",
+      "reason": "No verified 100K-trained predictions on rows 500000..549999.",
+      "100k_dev_candidates": "Standard 100K DeMol-CIN and DropPath runs use rows 100000..149999.",
+      "unindexed_candidate": {
+        "path": "D:/molgap-artifacts/ims_weekend_20261120/f0/preds/demol_cin_development.pt",
+        "sha256": "5480ec2a01a7a6186277d4d58be86b185b47188fddd0d60cb8f8122b3edf15ab",
+        "has_source_idx": false,
+        "targets_match_in_saved_order": false
+      }
+    }
+  },
+  "search": {
+    "roots": [
+      "D:/molgap-artifacts",
+      "primary checkout experiments and Kaggle records"
+    ],
+    "torch_candidate_count": 266,
+    "torch_candidate_ranges": {
+      "50000 rows, 100000..149999": 154,
+      "50000 rows, 500000..549999": 111
+    },
+    "matching_row_ancestor_counts": {
+      "dev_pred_backfill_20261129/preds": 12,
+      "reconciliation/gptrans-bondlocal-pairnorm-lr-500k": 2,
+      "resume-prepared/pcqm-gptrans-multihop-edge-20261112-e2-s47": 2,
+      "resume-prepared/pcqm-gptrans-multihop-edge-20261112-e2-s48": 1,
+      "resume-validation/pcqm-gptrans-multihop-edge-20261112-e2-s47": 2,
+      "resume-validation/pcqm-gptrans-multihop-edge-20261112-e2-s48": 1,
+      "retrieved/demol500k-chain-20261121": 7,
+      "retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42": 4,
+      "retrieved/pcqm-demol-capacity-width-500k-20261130-vram-s42": 4,
+      "retrieved/pcqm-demol-droppath-500k-20261126-s42": 2,
+      "retrieved/pcqm-demol-droppath-fast-500k-20261127-s42": 12,
+      "retrieved/pcqm-demol-scale-prep-500k-20261129-s42": 8,
+      "retrieved/pcqm-gptrans-multihop-edge-20261112-e2-s47": 4,
+      "retrieved/pcqm-gptrans-multihop-edge-20261112-e2-s48": 3,
+      "retrieved/pcqm-gptrans-pairnorm-init-noise-500k-s43": 2,
+      "retrieved/pcqm-gptrans-pairnorm-init-noise-500k-s45": 2,
+      "retrieved/pcqm-gptrans-pairnorm-wd-500k-s43-20261103": 2,
+      "retrieved/pcqm-gptrans-pairnorm-wd-500k-s44-20261103": 2,
+      "retrieved/pcqm-gptrans-real-tri-pair-500k-20261118-s42": 4,
+      "retrieved/pcqm-gptrans-split-ensemble-500k-20261112-s42": 2,
+      "runs/pcqm-demol-droppath-500k-20261126-s42": 2,
+      "runs/pcqm-demol-droppath-fast-500k-20261127-s42": 25,
+      "runs/pcqm-demol-scale-prep-500k-20261129-s42": 2,
+      "runs/pcqm-gptrans-real-tri-pair-500k-20261118-s42": 4
+    },
+    "aligned_torch_artifacts_training_scale": "500K, checked via run provenance and backfill inventory"
+  }
+}
