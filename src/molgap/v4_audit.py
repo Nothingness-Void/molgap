@@ -90,8 +90,3 @@ def audit_v4_paths(paths) -> dict:
     }
 
 
-def require_v4_audit(paths) -> dict:
-    result = audit_v4_paths(paths)
-    if result["status"] != "accepted":
-        raise RuntimeError(f"V4 static audit failed: {result['findings']}")
-    return result

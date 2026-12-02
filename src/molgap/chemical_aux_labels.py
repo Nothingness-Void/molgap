@@ -136,8 +136,3 @@ def _normalized_descriptors_with_missingness(generator, molecule) -> list[float]
     return values
 
 
-def compact_head_parameter_count(input_dim: int = 288, hidden_dim: int = 32) -> int:
-    """Two biased linear layers sharing one bottleneck for 200+512 outputs."""
-    if input_dim <= 0 or hidden_dim <= 0:
-        raise ValueError("head dimensions must be positive")
-    return (input_dim + 1) * hidden_dim + (hidden_dim + 1) * 712

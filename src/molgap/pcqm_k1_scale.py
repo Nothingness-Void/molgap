@@ -53,36 +53,3 @@ def _atomic_json(path: Path, payload: dict) -> None:
     os.replace(temporary, path)
 
 
-def build_scale_split() -> dict:
-    """Return the exact accepted SCNet 500K/50K source-index roles."""
-    train = list(range(SCALE_TRAIN_ROWS))
-    validation = list(range(SCALE_TRAIN_ROWS, ROLE_ROWS_READ))
-    if index_sha256(train) != TRAIN_SHA256:
-        raise RuntimeError("K1 scale train identity changed")
-    if index_sha256(validation) != VALIDATION_SHA256:
-        raise RuntimeError("K1 scale development identity changed")
-    return {
-        "format": "molgap-pcqm-k1-scale500k-split-v2",
-        "complete": True,
-        "official_train_rows": OFFICIAL_TRAIN_ROWS,
-        "role_rows_read": ROLE_ROWS_READ,
-        "train_rows": SCALE_TRAIN_ROWS,
-        "validation_rows": VALIDATION_ROWS,
-        "train": train,
-        "validation": validation,
-        "train_sha256": TRAIN_SHA256,
-        "validation_sha256": VALIDATION_SHA256,
-        "selection": "official-train-prefix-500k-next-50k-development",
-        "scnet_reference_cache_aggregate_sha256": SCNET_REFERENCE_CACHE_SHA256,
-        "frozen_k1_source_commit": FROZEN_K1_SOURCE_COMMIT,
-        "official_validation_role_read": False,
-        "test_dev_role_read": False,
-        "molecular_records_read": False,
-        "target_labels_read": False,
-    }
-
-
-def write_scale_split(output: Path) -> dict:
-    result = build_scale_split()
-    _atomic_json(output, result)
-    return result

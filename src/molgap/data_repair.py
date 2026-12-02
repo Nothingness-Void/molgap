@@ -374,30 +374,6 @@ def build_ledger(
     return report
 
 
-def _category_masks(frame: pd.DataFrame) -> dict[str, pd.Series]:
-    donor_acceptor = (
-        frame["source_group"].isin(["conjugated_da", "hetero_dense", "topology_elements", "rare"])
-        | (frame["hetero_atoms"] >= 5)
-        | frame["has_uncommon_element"]
-    )
-    return {
-        "low_gap_aromatic": (
-            frame["gap"].between(2, 4, inclusive="left")
-            & ((frame["aromatic_rings"] >= 4) | (frame["aromatic_atom_fraction"] >= 0.5))
-        ),
-        "large_flexible": (
-            (frame["mw"] > 700)
-            | (frame["rotatable_bonds"] >= 10)
-            | frame["heavy_atoms"].between(35, 50, inclusive="both")
-        ),
-        "donor_acceptor_elements": donor_acceptor,
-        "broad_control": (
-            (frame["source_family"].isin(["general", "broad"]))
-            | (frame["gap"] >= 6)
-        ),
-    }
-
-
 def _rank_pool(frame: pd.DataFrame, seed: int) -> pd.DataFrame:
     ranked = frame.copy()
     scaffold_frequency = ranked["scaffold"].value_counts()
