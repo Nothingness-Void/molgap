@@ -36,7 +36,7 @@ does not establish module stacking, strict fusion replay or500K transfer.
 
 Closed experiments imported by `experiment_cli import-closure` (decision, protocol and small evidence only; outcomes in [families.md](../research_memory/derived/families.md)); each entry is directory (source branch under `codex/exp/`, tip at import): `pcqm_delta_gap_mmp_diag_20261124/` (`pcqm-delta-gap-mmp-diag-20261124`@23d0e957), `pcqm_gptrans_hl_gauss_100k_20261118/` (`gptrans-hl-gauss-100k-20261118`@d64ffdf9), `pcqm_gptrans_query_readout_ad_100k_20261105/` (`gptrans-query-readout-100k-20261105`@83d1542e), `pcqm_gptrans_query_readout_bc_100k_20261105/` (`gptrans-query-readout-100k-20261105`@83d1542e), `pcqm_gptrans_real_tri_late3_100k_20261118/` (`gptrans-real-tri-late3-100k-20261118`@5af2fc23), `pcqm_gptrans_real_tri_p2n_100k_20261118/` (`gptrans-real-tri-p2n-100k-20261118`@4bf066c5), `pcqm_gptrans_real_tri_pair_100k_20261118/` (`gptrans-real-tri-pair-100k-20261118`@f8434cf4), `pcqm_gptrans_real_tri_rcdrop_100k_20261118/` (`gptrans-real-tri-rcdrop-100k-20261118`@e09d470e), `pcqm_gptrans_real_tri_vread_100k_20261118/` (`gptrans-real-tri-vread-100k-20261118`@7ddb6866), `pcqm_gptrans_rrwp_pairffn_100k_20261118/` (`gptrans-rrwp-pairffn-100k-20261118`@47defc70), `pcqm_gptrans_split_ensemble_500k_20261112/` (`gptrans-split-ensemble-500k-20261112`@d78503f7), `pcqm_gptrans_tokengt_100k_20261113/` (`gptrans-tokengt-100k-20261113`@1a24a4a3), `pcqm_gptrans_tokengt_bond_100k_20261117/` (`gptrans-tokengt-bond-100k-20261117`@ecffc4d2), `pcqm_grit_spse_100k_20261118/` (`grit-spse-100k-20261118`@45744921), `pcqm_k1_degree_calibration_100k_20261107/` (`k1-degree-calibration-100k-20261107`@2b3a2807), `pcqm_k1_ec_gate_100k_20261106/` (`k1-ec-gate-100k-20261106`@bf35618f), `pcqm_k1_graph_rms_muon_500k_20261117/` (`k1-graph-rms-muon-500k-20261117`@47011774), `pcqm_k1_history_read_100k_20261106/` (`k1-history-read-100k-20261106`@2bc6463a), `pcqm_k1_line_graph_bond_500k_20261118/` (`k1-line-graph-bond-500k-20261118`@77f8336e), `pcqm_k1_message_statistics_100k_20261106/` (`k1-message-statistics-100k-20261106`@16f51395), `pcqm_k1_muon_500k_20261106/` (`k1-muon-500k-20261106`@6b824342), `pcqm_k1_muon_gptrans_fusion_500k_20261108/` (`k1-muon-gptrans-fusion-500k-20261108`@df7080b7), `pcqm_k1_muon_wd_500k_20261111/` (`k1-muon-wd-500k-20261111`@ddd7584f), `pcqm_k1_muon_wd_500k_20261111_s43/` (`k1-muon-wd-500k-20261111`@ddd7584f), `pcqm_k1_nb_topa_500k_20261118/` (`k1-nb-topa-500k-20261118`@f90414d6), `pcqm_k1_nested_subgraph_100k_20261113/` (`k1-nested-subgraph-100k-20261113`@52d51051), `pcqm_k1_read_batched_muon_500k_20261107/` (`k1-read-batched-muon-500k-20261107`@6a006272), `pcqm_k1_read_calibration_100k_20261107/` (`k1-read-calibration-100k-20261107`@3659ef15), `pcqm_k1_rrwp_mixer_500k_20261118/` (`k1-rrwp-mixer-500k-20261118`@96b7de21), `pcqm_k1_soap_100k_20261106/` (`k1-soap-100k-20261106`@c6c9ba97), `pcqm_k1_swiglu_100k_20261106/` (`k1-swiglu-100k-20261106`@864667f5), `pcqm_k1_swiglu_prenorm_100k_20261106/` (`k1-swiglu-100k-20261106`@864667f5), `pcqm_tb_eigengnn_100k_20261118/` (`tb-eigengnn-100k-20261118`@3a93d60e).
 
-Not imported: multi-hop edge E1 (831 files; conflicts with `decision_e2.md`); GPT-T full levers (its parent trajectory `pcqm_gptrans_full_minus_tail_20261110` carries implementation code); Cutlass-GT 100K (closed NEGATIVE_UNDER_CONTRACT on its branch, but its strict-qualification records point to a never-committed staging directory `pair_update_norm/terminal_staging/v1/ffd237bf7bbe3365`); four oversized directories (demol-cin-100k, k1-gptrans-package-500k, k1-selective-ffn-norm, k1-mean2-single-ema); 500K Cutlass and GRIT-SPSE (plan only, no decision); all other branches not yet judged closed.
+The closure-only import omitted multi-hop edge E1 because of a conflict with `decision_e2.md`. Cutlass-GT 100K has a strict-qualification gap because its staging directory was never committed.
 
 [Baseline presets](presets/README.md) hold hash-pinned recipe, data and target pins that scientific
 inputs reuse instead of copying.
@@ -185,9 +185,48 @@ materially new hypothesis. `_scripts/` holds entrypoints shared by more than one
 experiment; single-use runners live with their experiment, at its directory root
 (for example `pcqm_route_b/build_pcqm_route_b_1m.py`).
 
-An experiment CLI resolves paths from `molgap.constants` roots, never from
-`Path(__file__).parents[n]`; `tests/test_repository_layout.py` enforces this so a
-future move cannot silently break an entrypoint.
+Experiment CLIs resolve paths from the [stage roots](../src/molgap/constants.py).
+
+## Additional experiment records
+
+- [pcqm_bridge_forest_diag_20261129](pcqm_bridge_forest_diag_20261129/decision.md)
+- [pcqm_cutlass_gt_100k_20261118](pcqm_cutlass_gt_100k_20261118/decision.md)
+- [pcqm_cutlass_gt_500k_20261118](pcqm_cutlass_gt_500k_20261118/decision.md)
+- [pcqm_demol_cin_100k_20261118](pcqm_demol_cin_100k_20261118/decision.md)
+- [pcqm_demol_cin_500k_chain_20261121](pcqm_demol_cin_500k_chain_20261121/decision.md)
+- [pcqm_demol_cin_late_giveback_20261119](pcqm_demol_cin_late_giveback_20261119/decision.md)
+- [pcqm_demol_cin_s43_100k_ims_20261120](pcqm_demol_cin_s43_100k_ims_20261120/protocol.md)
+- [pcqm_demol_droppath_100k_20261125](pcqm_demol_droppath_100k_20261125/decision.md)
+- [pcqm_demol_droppath_500k_20261126](pcqm_demol_droppath_500k_20261126/decision.md)
+- [pcqm_demol_droppath_depth_100k_20261126](pcqm_demol_droppath_depth_100k_20261126/decision.md)
+- [pcqm_demol_droppath_fast_500k_20261127](pcqm_demol_droppath_fast_500k_20261127/decision.md)
+- [pcqm_demol_full_scale_bf16_ims_20261130](pcqm_demol_full_scale_bf16_ims_20261130/decision.md)
+- [pcqm_demol_full_scale_ims_20261129](pcqm_demol_full_scale_ims_20261129/protocol.md)
+- [pcqm_demol_full_scale_prep_20261129](pcqm_demol_full_scale_prep_20261129/decision.md)
+- [pcqm_demol_fused_position_diag_20261127](pcqm_demol_fused_position_diag_20261127/decision.md)
+- [pcqm_demol_ring_identity_100k_20261125](pcqm_demol_ring_identity_100k_20261125/decision.md)
+- [pcqm_demol_scale_prep_500k_20261129](pcqm_demol_scale_prep_500k_20261129/decision.md)
+- [pcqm_demol_shared_bond_rings_100k_20261126](pcqm_demol_shared_bond_rings_100k_20261126/decision.md)
+- [pcqm_demol_wd_endpoint_100k_20261125](pcqm_demol_wd_endpoint_100k_20261125/decision.md)
+- [pcqm_direction_screen_100k_20261114](pcqm_direction_screen_100k_20261114/decision.md)
+- [pcqm_expert_diversity_diagnostics_20261129](pcqm_expert_diversity_diagnostics_20261129/README.md)
+- [pcqm_fast_engine_200ep_ims_20261126](pcqm_fast_engine_200ep_ims_20261126/decision.md)
+- [pcqm_fast_engine_500k_ims_20261125](pcqm_fast_engine_500k_ims_20261125/decision.md)
+- [pcqm_gated_chebyshev_100k_20261126](pcqm_gated_chebyshev_100k_20261126/decision.md)
+- [pcqm_geco_2d_100k_20261128](pcqm_geco_2d_100k_20261128/decision.md)
+- [pcqm_gptrans_dft_input_p1_20261123](pcqm_gptrans_dft_input_p1_20261123/decision.md)
+- [pcqm_gptrans_full_levers_20261115](pcqm_gptrans_full_levers_20261115/decision_CD.md)
+- [pcqm_gptrans_l20_200ep_ims_20261127](pcqm_gptrans_l20_200ep_ims_20261127/decision.md)
+- [pcqm_gptrans_p1_full_20261201](pcqm_gptrans_p1_full_20261201/decision.md)
+- [pcqm_gptrans_real_tri_pair_500k_20261118](pcqm_gptrans_real_tri_pair_500k_20261118/decision.md)
+- [pcqm_gptrans_width_500k_20261117](pcqm_gptrans_width_500k_20261117/decision.md)
+- [pcqm_grit_spse_500k_20261118](pcqm_grit_spse_500k_20261118/decision.md)
+- [pcqm_ims_newroutes_100k_20261128](pcqm_ims_newroutes_100k_20261128/decision.md)
+- [pcqm_k1_devinput_speed_pair2_20261110](pcqm_k1_devinput_speed_pair2_20261110/decision.md)
+- [pcqm_scaffold_interleave_diag_20261129](pcqm_scaffold_interleave_diag_20261129/decision.md)
+- [pcqm_tree_view_corr_probe_20261129](pcqm_tree_view_corr_probe_20261129/decision.md)
+- [pcqm_unified_graph_gt_100k_20261128](pcqm_unified_graph_gt_100k_20261128/decision.md)
+- [pcqm_wave1_demol_blend_20261125](pcqm_wave1_demol_blend_20261125/decision.md)
 
 ## Evidence Contract
 
@@ -202,8 +241,7 @@ Every active experiment must satisfy this chain:
    experiment's `STATUS.md`/`results/REMOTE_LOG.md`;
 5. live state links to the decision and never copies its metrics.
 
-`tests/test_repository_layout.py` enforces index coverage, decision reachability,
-machine-evidence presence, and size limits on the two live control documents.
+`tests/test_repository_layout.py` checks that each experiment has an entry page and appears in this index.
 
 ## File roles inside an experiment
 

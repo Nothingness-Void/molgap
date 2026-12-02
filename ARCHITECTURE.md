@@ -11,7 +11,7 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 - Reusable code lives in `src/molgap/`; `production/*/scripts/`, `experiments/*/`, and `platforms/local/` wrappers stay thin.
 - Evidence lives in `experiments/` and `platforms/_records/` and never supplies runtime logic (never treat `experiments/_closed/` scripts as active CLI behavior).
 - Model assets live in `models/` (authoritative registry in `src/molgap/constants.py`); archived code lives on `archive` branch.
-- Active CLIs resolve paths from `constants.py` (`ACQUIRE_DIR`..`DATABASE_DIR`), never `Path(__file__).parents[n]` (`tests/test_repository_layout.py`).
+- Active CLIs resolve paths from the stage roots in [constants.py](src/molgap/constants.py).
 
 ## Active Core Ownership
 

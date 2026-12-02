@@ -50,15 +50,6 @@ def directed_nonbacktracking_wedges(edge_index: torch.Tensor) -> torch.Tensor:
     return torch.tensor(pairs, dtype=torch.long)
 
 
-def with_wedge_cache(graph: Data) -> WedgeData:
-    """Copy an accepted graph and attach immutable wedge edge ids."""
-    if not hasattr(graph, "edge_index"):
-        raise ValueError("graph is missing edge_index")
-    result = WedgeData(**graph.to_dict())
-    result.wedge_edge_ids = directed_nonbacktracking_wedges(graph.edge_index)
-    return result
-
-
 def wedge_count(graphs: Iterable[Data]) -> int:
     """Return the total number of cached wedges."""
     return sum(int(graph.wedge_edge_ids.shape[0]) for graph in graphs)

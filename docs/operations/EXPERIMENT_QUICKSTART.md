@@ -86,10 +86,10 @@ Submitter errors print `status`, `error_code`, `field`, `reason` and `next_actio
 
 ### Paused STOP_FOR_COST runs
 
-A run that hits `allocation_wall_limit_seconds` pauses with `STOP_FOR_COST` and keeps
-resume state. Retrieve it with `retrieve_family_outputs.py --all-arms --paused --execute`
-(`paused_root`). After explicit authorization for extra quota, run `prepare-resume
---paused-root`, then submit with `--prepared` and `--recovery-authority`
+A `STOP_FOR_COST` pause keeps resume state. Run `retrieve_family_outputs.py --all-arms --paused --execute`
+for the receipt-bound version. The adapter checks the checkpoint against the pause receipt and retains
+`data_open_provenance.json` when present. After explicit authorization for extra quota, run `prepare-resume
+--paused-root` using `paused_root`, then submit with `--prepared` and `--recovery-authority`
 ([CLI](EXPERIMENT_CLI.md#local-lifecycle-by-run-id), [adapter](KAGGLE_WORKFLOW_SUBMISSION.md#platform-operation)).
 Use the original worktree; pass the successor directory as `--resume-prepared` to
 retrieval, `draft-closure` and acceptance.

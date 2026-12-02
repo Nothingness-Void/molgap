@@ -67,6 +67,7 @@ override resolved pins with hand-built paths):
   existing qualification tips without writing new records.
 - **Output semantics:** `executed=true` means closure was attempted; check `closure_complete`, per-arm `closure`,
   `strict_validation`, and `replay_readiness` separately. Incomplete staging returns `STAGED_DRAFT` (exit `1`).
+  Successful closure refreshes RML. See [RML recovery](RML_INTERFACES.md#integrity-maintenance-replay-and-writing) if the index update fails.
 
 ## Commands
 
@@ -109,13 +110,12 @@ override resolved pins with hand-built paths):
 `draft-role-audit` (also invoked by `draft-closure`) drafts `roles_<arm>.json` and `audit_map.json` from the frozen
 Spec and digest-checked training contracts:
 
-1. **Observed `data_open_provenance.json`:** when listed in the arm's output manifest, hash-verified, containing every
-   selected train/dev shard and no protected-role file, all three protected roles (`official_validation`, `test_dev`,
-   `test_challenge`) are set to `untouched` (scoped to Python file opens inside the dataset manifest directory).
-2. **Reviewed legacy packages (pre-recorder):** if `family_training_runner.py` and `family_training_data.py` match
-   reviewed legacy blobs, the pinned dataset manifest under `data_root` has all protected-read flags false, and
-   `kernel-metadata.json` mounts only the source dataset + fixed mirror, states are set to `structural_untouched`.
-3. **Otherwise:** states stay `unknown` (blocking closure unless explicitly audited via `--protected-role-use ROLE=STATE` from observed facts). When a resumed run starts from a checkpoint without earlier invocation logs, `data_open_evidence` records `unobserved_earlier_invocation=true` (or `recorder_expected_record_missing` when a recorder package lacks its record).
+1. **Observed opens.** Roles are marked `untouched` when hash-verified `data_open_provenance.json` covers all invocations,
+   shows every selected train/dev shard in each, and shows zero protected opens in the dataset manifest directory.
+2. **Reviewed pre-recorder packages.** The runner and data blobs, protected-read flags and mount allowlist must pass structural
+   verification. The roles are marked `untouched` and `data_open_evidence.status` records `structural_untouched`.
+3. **Missing coverage.** Roles stay `unknown` and block closure unless `--protected-role-use ROLE=STATE` supplies observed facts.
+   A checkpoint-start record sets `unobserved_earlier_invocation=true`. A missing recorder artifact sets status `recorder_expected_record_missing`.
 
 ### Internal / plumbing commands
 
@@ -149,9 +149,4 @@ Kaggle submission/retrieval statuses (`PREPARED_FOR_PLATFORM`, `SUBMISSION_BOUND
 
 ## Local Verification
 
-Follow [INFRASTRUCTURE_VERIFICATION.md](INFRASTRUCTURE_VERIFICATION.md) and run affected scopes together:
-
-```powershell
-$profilePath = 'D:/molgap-machine-profile.json'
-.\.venv\Scripts\python.exe platforms/local/run.py --profile $profilePath --module molgap.local_testing -- --scope prepare --scope accept -- -q
-```
+Use the launcher and scope table in the [verification guide](INFRASTRUCTURE_VERIFICATION.md#select-an-affected-workflow) to run the affected scopes together (for example, `prepare` and `accept`).

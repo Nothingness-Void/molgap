@@ -35,16 +35,13 @@ SchNet training.
 
 ## Verified Primary Recovery Bundle
 
-`upload_primary_recovery/` contains the fail-closed replacement bundle:
+The verified replacement bundle is tracked here.
 
-- `molgap_repaired_2m_primary_stable_recovery.ipynb`
-- `molgap-0.1.0-py3-none-any.whl`
+- [Recovery notebook](molgap_repaired_2m_primary_stable_recovery.ipynb)
+- [Recovery wheel](bundle/molgap-0.1.0-py3-none-any.whl)
 
-Exact file and required-input hashes are in
-`primary_recovery_bundle_manifest.json`.
-The notebook requires wheel SHA256
-`f38a93f558dd5c13e879740e7af7eb5e6135b520a3b220b53ff5863e6ed7cce5`
-and writes only to
+The [manifest](primary_recovery_bundle_manifest.json) records the staged upload paths and exact file and input hashes.
+The notebook writes only to
 `MyDrive/MolGap/checkpoints/molgap_repaired_2m_primary_verified_recovery_v2`.
 The rejected `molgap_repaired_2m_primary_stable_recovery` directory is not a
 resume source. The incident and controls are recorded in
