@@ -1,0 +1,143 @@
+{
+  "blend_weights": [
+    0.5,
+    0.5
+  ],
+  "cohort": {
+    "development_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+    "development_shard_sha256": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+    "rows": 50000,
+    "source_ids_int64le_sha256": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+    "source_idx_max": 549999,
+    "source_idx_min": 500000,
+    "targets_eV_float32le_sha256": "5a8ef02a608f73dad257269d253d5c507b4e3aa480ce4c452b79e4384095b9a2",
+    "targets_eV_float64le_sha256": "f441f76f4f438bb04d33014259061e98b8b4d8974f46959f247119415f6c5afc"
+  },
+  "references": {
+    "GPT-T": {
+      "checkpoint": "accepted seed-42 100K best EMA",
+      "checkpoint_sha256": "a06f1f163dc6fd7ebae45eec6bfcff75cf05da4ae077344a93926b7d498d0565",
+      "comparisons": {
+        "sswl_dual_fullcap/best": {
+          "blend_mae_meV": 159.81390879869463,
+          "blend_minus_reference_meV": 3.724327337741869,
+          "signed_residual_pearson_r": 0.7066314399542449,
+          "sswl_mae_meV": 189.6064924097061
+        },
+        "sswl_dual_fullcap/pass60": {
+          "blend_mae_meV": 159.80095420598983,
+          "blend_minus_reference_meV": 3.7113727450370675,
+          "signed_residual_pearson_r": 0.7058489938940659,
+          "sswl_mae_meV": 189.67291641712188
+        },
+        "sswl_single_fullcap/best": {
+          "blend_mae_meV": 161.29016994953156,
+          "blend_minus_reference_meV": 5.200588488578802,
+          "signed_residual_pearson_r": 0.6714535085318446,
+          "sswl_mae_meV": 194.64962415695192
+        },
+        "sswl_single_fullcap/pass60": {
+          "blend_mae_meV": 161.10068267583847,
+          "blend_minus_reference_meV": 5.011101214885713,
+          "signed_residual_pearson_r": 0.6620951241809337,
+          "sswl_mae_meV": 195.48144197940826
+        }
+      },
+      "key": "reference_prediction_eV",
+      "path": "experiments/pcqm_gptrans_frozen_transfer_probe/results/full/predictions.npz",
+      "reference_mae_meV": 156.08958146095276,
+      "sha256": "d9cf0a5a8fe9558505a4a36aef14a2fb256a29452b4a6c8c93e88868d162260e",
+      "train_rows": 100000
+    },
+    "GPT-T pair_update_norm": {
+      "checkpoint": "accepted seed-42 100K best EMA",
+      "checkpoint_sha256": "e70c922d5ddd347551b1d378fc37e2105130a3f6d2bf4153344e8698dbfd82fa",
+      "comparisons": {
+        "sswl_dual_fullcap/best": {
+          "blend_mae_meV": 158.09554936647416,
+          "blend_minus_reference_meV": 7.11461368799209,
+          "signed_residual_pearson_r": 0.7212548502057474,
+          "sswl_mae_meV": 189.6064924097061
+        },
+        "sswl_dual_fullcap/pass60": {
+          "blend_mae_meV": 158.11078566789627,
+          "blend_minus_reference_meV": 7.129849989414197,
+          "signed_residual_pearson_r": 0.7207896675119589,
+          "sswl_mae_meV": 189.67291641712188
+        },
+        "sswl_single_fullcap/best": {
+          "blend_mae_meV": 159.3734943628311,
+          "blend_minus_reference_meV": 8.39255868434904,
+          "signed_residual_pearson_r": 0.6871707902625372,
+          "sswl_mae_meV": 194.64962415695192
+        },
+        "sswl_single_fullcap/pass60": {
+          "blend_mae_meV": 159.32616411924363,
+          "blend_minus_reference_meV": 8.34522844076156,
+          "signed_residual_pearson_r": 0.6790095437344543,
+          "sswl_mae_meV": 195.48144197940826
+        }
+      },
+      "key": "candidate_prediction_eV",
+      "path": "experiments/pcqm_gptrans_frozen_transfer_probe/results/full/predictions.npz",
+      "reference_mae_meV": 150.98093567848207,
+      "sha256": "d9cf0a5a8fe9558505a4a36aef14a2fb256a29452b4a6c8c93e88868d162260e",
+      "train_rows": 100000
+    },
+    "PPGN fullcap matmul": {
+      "acceptance_commit": "38f33ca4475e642d9e82ae5df5015f448fa395bb",
+      "checkpoint": "pass-60 EMA",
+      "comparisons": {
+        "sswl_dual_fullcap/best": {
+          "blend_mae_meV": 173.90682399511337,
+          "blend_minus_reference_meV": -8.69076613664626,
+          "signed_residual_pearson_r": 0.8004459361595921,
+          "sswl_mae_meV": 189.6064924097061
+        },
+        "sswl_dual_fullcap/pass60": {
+          "blend_mae_meV": 173.86514177560804,
+          "blend_minus_reference_meV": -8.732448356151593,
+          "signed_residual_pearson_r": 0.7988030179890594,
+          "sswl_mae_meV": 189.67291641712188
+        },
+        "sswl_single_fullcap/best": {
+          "blend_mae_meV": 176.27075590610505,
+          "blend_minus_reference_meV": -6.326834225654579,
+          "signed_residual_pearson_r": 0.7973997431718249,
+          "sswl_mae_meV": 194.64962415695192
+        },
+        "sswl_single_fullcap/pass60": {
+          "blend_mae_meV": 175.71009097337722,
+          "blend_minus_reference_meV": -6.887499158382411,
+          "signed_residual_pearson_r": 0.7815894032431433,
+          "sswl_mae_meV": 195.48144197940826
+        }
+      },
+      "path": "D:/molgap-artifacts/ppgn-fullcap-100k-20261202/output/independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass60.npy",
+      "reference_mae_meV": 182.59759013175963,
+      "sha256": "ac19d9a20c0d95b0a9b037509c8b4ea6dea62d7e87e2b9e613ce36c61811975a",
+      "target_basis": "Identical pinned dev manifest and ordered source IDs. Reproduces accepted pass-60 MAE against shared targets.",
+      "train_rows": 100000,
+      "verified_files": [
+        {
+          "bytes": 200128,
+          "path": "independent_ppgn/ppgn_matmul_fullcap/dev_preds_pass60.npy",
+          "sha256": "ac19d9a20c0d95b0a9b037509c8b4ea6dea62d7e87e2b9e613ce36c61811975a"
+        },
+        {
+          "bytes": 400128,
+          "path": "independent_ppgn/ppgn_matmul_fullcap/dev_source_idx.npy",
+          "sha256": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+          "state": "RETAINED"
+        },
+        {
+          "bytes": 14741,
+          "path": "independent_ppgn/ppgn_matmul_fullcap/summary.json",
+          "sha256": "7df69a7adb01274009e42e1d0ca6eb6fd61291837ccd67368df9da060d1b79d0",
+          "state": "RETAINED"
+        }
+      ]
+    }
+  },
+  "residual_definition": "predicted gap minus target gap, in eV"
+}

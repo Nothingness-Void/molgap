@@ -214261,6 +214261,24 @@
       "reasons": [
         "canonical_trace_marked_ineligible",
         "closure_synthesized_manifest_not_prelaunch_calibrated",
+        "epoch_axis_not_cross_scale_comparable",
+        "missing_comparability_identity:dataset_identity",
+        "missing_comparability_identity:ema_semantics",
+        "missing_comparability_identity:lr_schedule_identity",
+        "missing_comparability_identity:optimizer_identity",
+        "missing_comparability_identity:precision_identity",
+        "missing_comparability_identity:row_split_identity",
+        "missing_comparability_identity:target_transform_identity",
+        "missing_frozen_reference",
+        "missing_optimizer_step_and_presentation_exposure"
+      ],
+      "run_id": "pcqm-sswl-fullcap-100k-20261202-s42",
+      "trajectory_id": "T-pcqm-sswl-fullcap-100k-20261202-s42"
+    },
+    {
+      "reasons": [
+        "canonical_trace_marked_ineligible",
+        "closure_synthesized_manifest_not_prelaunch_calibrated",
         "missing_comparability_identity:dataset_identity",
         "missing_comparability_identity:ema_semantics",
         "missing_comparability_identity:lr_schedule_identity",
@@ -214697,5 +214715,5 @@
     }
   ],
   "format": "molgap-rml-replay-pool-v1",
-  "source_digest": "99b842ae29ed7aa821d0a1ce99a26a7cbad108756b43f69e412cf9e0a316a096"
+  "source_digest": "5b6d18b3839f85731384ceb95580d0b1248c3585d77c72addcf7356e004621be"
 }
