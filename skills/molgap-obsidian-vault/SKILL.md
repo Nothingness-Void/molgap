@@ -49,6 +49,9 @@ Hard boundaries:
 5. **Fast lookup entrypoints**
    - Start from `00_总览看板.md`, `MolGap_Models.base`, `MolGap_Papers.base`, `MolGap_Notes.base`, and `MolGap_Knowledge_Graph.canvas` (details in [graph_and_scales.md](references/graph_and_scales.md)). Vault is a derived view: verify final authority against remote schedulers, `CURRENT_STATE.md`, and RML records when making promotion or training decisions.
 
+   - Cards of repo experiments (`experiments/<q>/` with `train_config.json`, `evidence/tail_eval.json`, `rml_closure/terminal.json`) are filled by `_scripts/experiment_ingest.py` from measured files only, and `fusion_verdict.json` becomes ensemble cards. It adds no aliases, so card ids stay stable.
+   - Completeness gate: `validate_vault.py --strict-recent --require-model <id_or_sha>` fails on any null `batch_size`, `passes`, `precision`, `platform`, `wall_hours`, `verdict`, `checkpoint_sha256`, `rml_trajectory_id` or a `local_checkpoint_exists` that disagrees with disk. Fix the evidence files, never the card. Full closure runs `platforms/local/close_experiment_gate.py`.
+
 ## 3. Mandatory Finish Gate
 
 After **any** change to `_data/`, `_scripts/`, `notes/`, or `reading/`, run both commands and require exit code `0` before finishing:

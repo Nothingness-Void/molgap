@@ -46,6 +46,7 @@ Who: M = machine does it, H = a person (or the reviewing agent) decides.
 | Accept | `cli draft-closure` | M | retrieved files, role records | `closure_input.draft.json`, facts, role audit | the person who fills it |
 | Accept | `platforms/local/accept_run.py` (`--closure-input`) | M | filled closure input | terminal records, derived RML | `rml check` |
 | Archive | `rml check --frozen` | M | all RML records | stdout (pass or fail) | the committer |
+| Archive | `platforms/local/close_experiment_gate.py --experiment experiments/<q>` (`--help`) | M | evidence, RML, git, vault, nav tests, budget | per-gate PASS/FAIL, exit 0 only if all pass | the reporter |
 | Archive | `rml doctor` | M | derived indexes | `completeness_report.json` | the maintainer |
 | Archive | `cli import-closure` | M | experiment branch | evidence paths on the parent branch | the next planner |
 | Archive | `rml terminal-rebuild --trajectory PATH` | M | trajectory | derived RML (recovery only) | `rml check` |
