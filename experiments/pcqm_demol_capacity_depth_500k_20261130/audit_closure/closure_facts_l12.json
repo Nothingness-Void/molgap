@@ -1,0 +1,11 @@
+{
+  "ci_meV": [
+    -1.1392283817529678,
+    -0.22771179926395427
+  ],
+  "effect_meV": -0.6784586906433105,
+  "failure_mode": null,
+  "format": "molgap-closure-facts-v1",
+  "search_terms": null,
+  "source": "experiments/pcqm_demol_capacity_depth_500k_20261130/audit_closure/measured_pcqm-demol-capacity-depth-500k-20261130-vram-s42.json"
+}

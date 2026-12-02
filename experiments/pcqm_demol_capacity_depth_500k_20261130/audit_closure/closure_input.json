@@ -1,0 +1,15 @@
+{
+  "arms": {
+    "control": {
+      "decision_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md",
+      "facts_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/audit_closure/closure_facts_control.json",
+      "outcome": "CLOSED"
+    },
+    "l12": {
+      "decision_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md",
+      "facts_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/audit_closure/closure_facts_l12_reviewed.json",
+      "outcome": "POSITIVE_BELOW_GATE"
+    }
+  },
+  "role_audit": "experiments/pcqm_demol_capacity_depth_500k_20261130/audit_closure/audit_map.json"
+}

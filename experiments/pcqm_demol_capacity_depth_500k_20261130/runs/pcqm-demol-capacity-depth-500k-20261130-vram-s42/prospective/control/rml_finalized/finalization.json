@@ -1,0 +1,53 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-4667bd8f3d7b8688dc524bc5b0ba65341ac6c5495ec35ac0d223375f664ea52e",
+  "finalized_at": "2026-12-01T06:08:20.692589+00:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/audit_closure/closure_facts_control.json": "a830aacc3643af8b04454f604ff377e756b0571739b91ce053b7d0226de58ab4",
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/audit_closure/roles_control.json": "1b7fbbf5c8ce9828ee62e872b2317fdea4c1ca7d54275881eae2999fb2d66309",
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md": "7fac64926ccbf36010cd3cf785ba08fb0af9c66b127a93378dbde727a0e4ff61",
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/generated/27d4bdd78d3af0a7e1d8c971a7e31eaeefc683d3a27348d4dc56758e90bf9c16/authority.json": "72cde9923e7fea908024b3d740cc760509e15f950967ffb785b768dd5d80fdc3",
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/generated/27d4bdd78d3af0a7e1d8c971a7e31eaeefc683d3a27348d4dc56758e90bf9c16/control/recipe.json": "c81e4eee2893d68f95e27321d2506770d52351021a9440287f91ce8b6330fac5",
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/control/terminal_staging/v1/ac5adeca6bd04633/acceptance.json": "b7766e684067acf4d527836fe7ab5de8243fd724fd93e4f54a5c93175a248e9f",
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/control/terminal_staging/v1/ac5adeca6bd04633/observed.json": "d4dde283af0933dc612cf5fa57b32d0a2d2036672c3ac747b66ffa840c268af1",
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/strict_qualification/8979714e8a6ed896129f/control/reference_bundle.json": "79f071bb15535af54b26bb80fadfeec02ba300d00c99370903c70b9f7847ee40",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/_execution/allocation_ledger.json": "d1895527ec7f64083ba201cf1e3fc1e5119e8e2def9e8674b112c78c189982f0",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/_execution/control/allocation_ledger.json": "d1895527ec7f64083ba201cf1e3fc1e5119e8e2def9e8674b112c78c189982f0",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/_execution/execution_retention.json": "a03ad91c0ef70512c017d2269d913ee098a388bb543feeedb6a6a98fc996249a",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/control/canonical_trace.json": "b39b0f3ea35dc7145116cb5b4474d4e57fcc68f6f5c97d489b9dcfeb57de6295",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/control/canonical_trace.json.context.json": "d9f84eb212ac1613380bcb9a1a6b042267daea5ed6b334da26eadcb7fe6779bf",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/control/data_open_provenance.json": "a52646ee078bb128489c46f4de1501d15493843e22f58f1a4f9f08b14d04fad1",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/control/development_predictions.pt": "492fa24994795c2f1765b869acd0b2ee524eee49e7e9fe91a9916e40578211c9",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/control/last_checkpoint.pt": "de70b16dd1e5c450add81ad1b64efe119c1db4d4b527184aee0acba29e0e756c",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/control/output_manifest.json": "93aed080b57b62c96e4f07549113e8540a3febf34580ef320cc7d9b57e04ffc9",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/control/selected_model.pt": "ba34e9818cd323616f71f0199efb9c9b1157d8f4564652e38506df3bddf8efb1",
+    "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/control/training_contract.json": "c81e4eee2893d68f95e27321d2506770d52351021a9440287f91ce8b6330fac5",
+    "external:///D:/molgap-artifacts/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/reports/diagnostic_06164f9f5fc5b1ea20d9c273e644cec7371aa8214d069b33449b8121a2cd878c.json": "3f4e58973e59b900783ac1b1c6fde2119a5c705c73b8e795934cce3868a6e64d"
+  },
+  "outcome": "CLOSED",
+  "prospective_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/control/trajectory.json",
+  "prospective_sha256": "de37a818ed5ec4981d640766b43b7ed08e5287e023fa316f088370b92091f13c",
+  "published_hashes": {
+    "costs/cost-terminal-T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-0.json": "1014938d26ee13eb240938851d82d4b15743c497c2fb2c0ed06e6a2b93fa908b",
+    "costs/cost-terminal-T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-allocation-0.json": "bf4e289b7c7daf0ba5fda9db544b41e54f57c356523efee66bd13b3ed19ff503",
+    "roles/role-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-development-labels_read.json": "5ca675452804c5fae4a710bb212068c69007bc8199060671ea85f9a6b88db4ad",
+    "roles/role-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-development-metric_computed.json": "cfa9bb3ef5de18e62cab39cc2ada14670e9505af7e07be4c8311501ee5c94f1d",
+    "roles/role-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-development-prediction_input.json": "0a7752543a053baec6575ec7c461a35501542c5da80d7bf631c7fa546018ea2c",
+    "roles/role-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-development-selection_used.json": "1eb3b727d582695b0eb27b65246ef8d8d8ca983f1075b34fcddc5ad1389b3e4e",
+    "roles/role-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-train-training_membership.json": "5ace124691670fb9e69f578043a4a49cd9c4492cd3d988e585d18648282a0a22",
+    "terminal_input.json": "94c651441711c35c2b85873cc2e57ed6c09dc35b09935f0b3a6c99500f1b2808",
+    "trace.json": "b39b0f3ea35dc7145116cb5b4474d4e57fcc68f6f5c97d489b9dcfeb57de6295",
+    "trace_manifest.json": "70bd4fc7a68fe81e6e934dd7cc89a729719fbeea0ed129c81daede7bbba7a2e6",
+    "trajectory.json": "7adebfe2148bc9611fcd312a943a1a3adebe3aebfa3b97a274658edc6c863b0b",
+    "v5_evidence.json": "4e2412950ddd319a28ac14a2845b684bdab2a081fe6b8369ef5fa35dbf4d0f52"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/control/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "4667bd8f3d7b8688dc524bc5b0ba65341ac6c5495ec35ac0d223375f664ea52e",
+  "trace_status": "available",
+  "trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control"
+}

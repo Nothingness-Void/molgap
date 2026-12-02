@@ -1,0 +1,121 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "pcqm-demol-capacity-depth-500k-20261130-vram-s42-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-planned",
+        "cost-terminal-T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-0",
+        "cost-terminal-T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-allocation-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_demol_capacity_depth_500k_20261130/generated/27d4bdd78d3af0a7e1d8c971a7e31eaeefc683d3a27348d4dc56758e90bf9c16/control/recipe.json"
+      ],
+      "run_ids": [
+        "pcqm-demol-capacity-depth-500k-20261130-vram-s42:control:downstream"
+      ],
+      "source_commit": "b970801c906968d8e8ab464482b05206d9e41fbc",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": null,
+      "source": null
+    },
+    "final": true,
+    "next_allowed_actions": [],
+    "outcome": "CLOSED",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_DEMOL_CAPACITY_PAIRED_500K",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/generated/27d4bdd78d3af0a7e1d8c971a7e31eaeefc683d3a27348d4dc56758e90bf9c16/authority.json",
+    "chosen_action": "RUN_DEMOL_CAPACITY_PAIRED_500K",
+    "policy_id": "pcqm-demol-capacity-depth-500k-20261130",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/rml_decision_snapshots/f9fcbd5b1a276f63569e5bf60ed9d207165075a0717d6371543aad2d9a042fc9.json",
+    "snapshot_sha256": "f9fcbd5b1a276f63569e5bf60ed9d207165075a0717d6371543aad2d9a042fc9",
+    "state_timestamp": "2026-11-30T20:17:58+09:00"
+  },
+  "family_id": "pcqm-demol-capacity-depth-500k-20261130",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Capacity is already sufficient for this train split.",
+      "The larger model improves training fit but worsens late development give-back."
+    ],
+    "changed_mechanism": "demol_cin_block_count_8_to_12",
+    "cheapest_falsifier": "One seed-42, same-run 500K pair that changes only DeMol-CIN depth.",
+    "decision_changed_if_negative": "Retain the eight-layer control when the candidate misses the scientific gate.",
+    "decision_changed_if_positive": "Nominate for seed replication if pass-60 primary EMA MAE improves by at least 2.5 meV, the paired 95% upper bound is below zero, and candidate give-back is at most 1.0 meV.",
+    "expected_native_cost_ref": "cost-T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-planned",
+    "historical_unknowns": [],
+    "hypothesis_id": "H-T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control",
+    "observed_deficiency": "The L=8, uniform-0.10 DropPath baseline reached 98.032 meV pass-60 development MAE with 0.604 meV give-back. Capacity at this fixed recipe is unresolved.",
+    "related_closed_family_ids": [
+      "pcqm-demol-droppath-fast-500k-20261127",
+      "pcqm-demol-droppath-depth-100k-20261126"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does increasing the number of blocks from 8 to 12 improve fixed-endpoint 500K development accuracy?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "ev-terminal-T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/control/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/generated/27d4bdd78d3af0a7e1d8c971a7e31eaeefc683d3a27348d4dc56758e90bf9c16/authority.json",
+    "contract_refs": [
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/generated/27d4bdd78d3af0a7e1d8c971a7e31eaeefc683d3a27348d4dc56758e90bf9c16/control/recipe.json",
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/data_declaration.json",
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/experiment.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    ],
+    "prior_trajectory_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/protocol.md"
+    ],
+    "same_run_replay": {
+      "arm_id": "control",
+      "comparison_role": "reference",
+      "logical_run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42",
+      "reference_arm_id": "control",
+      "reference_trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control",
+      "reference_trajectory_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/control/trajectory.json",
+      "schema": "molgap-same-run-replay-binding-v1",
+      "spec_identity": "8755430c179cf3c86d45fc7aac287b2a1a21f7951d02b4ac52e7d4eb2408af22"
+    },
+    "source_commit": "b970801c906968d8e8ab464482b05206d9e41fbc",
+    "source_config_identity": "09ea0dca0fe038a6430b8a3ca4250fea1a7f42bd79d0aad54f984c5c6cd706a2"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control"
+}
