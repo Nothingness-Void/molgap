@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1541,
+  "ambiguous_historical_role_record_count": 1545,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -4945,6 +4945,34 @@
     },
     {
       "evidence_id": "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-full-scale-ims-20261129-s42-full-bf16-b512-r3",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-full-scale-ims-20261129-s42-full-bf16-b512-r3",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-full-scale-ims-20261129-s42-full-bf16-b512-r3",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-full-scale-ims-20261129-s42-full-bf16-b512-r3",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -10789,7 +10817,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1352,
+  "explicit_role_event_count": 1355,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -20207,6 +20235,27 @@
         "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
       },
       {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+      },
+      {
         "access_kind": "metric_computed",
         "role_event_id": "role-pcqm-gptrans-width-500k-20261117-F3-s43-tail_holdout_v1-metric_computed",
         "selection_used": true,
@@ -20691,6 +20740,7 @@
       "pcqm-demol-cin-500k-chain-20261128-j5",
       "pcqm-demol-cin-500k-chain-20261128-old-j1",
       "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "pcqm-demol-full-scale-ims-20261129-s42-full-bf16-b512-r3",
       "pcqm-demol-fused-position-diag-20261127",
       "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
       "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
@@ -21025,6 +21075,7 @@
       "pcqm-demol-cin-500k-chain-20261128-j5",
       "pcqm-demol-cin-500k-chain-20261128-old-j1",
       "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "pcqm-demol-full-scale-ims-20261129-s42-full-bf16-b512-r3",
       "pcqm-demol-fused-position-diag-20261127",
       "pcqm-direction-screen-100k-20261114-fpmlp_n100000-closure",
       "pcqm-direction-screen-100k-20261114-fpmlp_n12500-closure",
@@ -35971,6 +36022,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
       },
       {
         "access_kind": "metric_computed",

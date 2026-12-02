@@ -1,0 +1,49 @@
+{
+  "acceptance_ref": "experiments/pcqm_demol_full_scale_bf16_ims_20261130/rml_closure/acceptance.json",
+  "action_id": "A002",
+  "artifact_hashes": {
+    "experiments/pcqm_demol_full_scale_bf16_ims_20261130/decision.md": "2e51904b08222aaa46b8f1cc6ff3d9d512221421db45e907cb3bad37c0625c90",
+    "experiments/pcqm_demol_full_scale_bf16_ims_20261130/evidence/fusion_verdict.json": "1891f8bf388ad79c51d990df85a2d8ac3f858bdd5fb2f50b1d61fd754ffe323e",
+    "experiments/pcqm_demol_full_scale_bf16_ims_20261130/evidence/retrieval_verification.json": "7f226d324e8217180111a7f0678e7db2c005ae4c4da36d91c2e7cfa9d0371f5f",
+    "experiments/pcqm_demol_full_scale_bf16_ims_20261130/evidence/tail_eval.json": "096459c226883de40fac0f4577f31a3b758fe5d2ab157c7758179bb3ea971bf0",
+    "experiments/pcqm_demol_full_scale_bf16_ims_20261130/rml_closure/acceptance.json": "5c97079f5a0084a7771e60e2d206f37352c92aca6753df1bdb86bb307d88ef0e"
+  },
+  "finalized_at": "2026-12-02T12:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-demol-full-scale-ims-20261129-s42-0.json",
+        "sha256": "9a2783c4a2f279aeaf948bbc39420966855205e9265fe9304faef3c489d5c028"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "e0b0d70a0ca8752235a2ed0e1585cbad305de7c9895d6219e84f019bc912b122"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "9ff164033638954be4dc7ff85f19a22f0fca55b052ec06bee48e778b8bbace26"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-prediction_input.json",
+        "sha256": "ab2351f10ca64d20d967b0eb7b2d611fd73a2dcadb40d19c208f1fa15af46686"
+      },
+      {
+        "ref": "roles/role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-labels_read.json",
+        "sha256": "0e68aeba61508def3762175415088a3003adbfb56d2d4953b9a83fd27615ded4"
+      },
+      {
+        "ref": "roles/role-pcqm-demol-full-scale-ims-20261129-s42-tail_holdout_v1-metric_computed.json",
+        "sha256": "9709a8c198ba31b70eb9ecd72b24b259909ca4c8b85cf11766e7f645b37cb17a"
+      }
+    ]
+  },
+  "run_id": "pcqm-demol-full-scale-ims-20261129-s42",
+  "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
+}

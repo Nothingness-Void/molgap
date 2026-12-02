@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 368,
+      "trajectories_total": 369,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 357,
-      "with_incomplete_native_measurement": 317,
+      "with_cost_event": 358,
+      "with_incomplete_native_measurement": 318,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -1413,6 +1413,56 @@
           "unknown_records": 0
         }
       },
+      "NVIDIA A100 BF16 B512": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 12.4968
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 12.4968
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
       "NVIDIA A100 FP32": {
         "cpu_hours": {
           "estimated": {
@@ -1424,12 +1474,12 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 20
+          "unknown_records": 21
         },
         "device_hours": {
           "estimated": {
-            "known_records": 10,
-            "known_total": 52.8
+            "known_records": 11,
+            "known_total": 140.8
           },
           "measured": {
             "known_records": 9,
@@ -1448,12 +1498,12 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 20
+          "unknown_records": 21
         },
         "wall_hours": {
           "estimated": {
-            "known_records": 10,
-            "known_total": 52.8
+            "known_records": 11,
+            "known_total": 140.8
           },
           "measured": {
             "known_records": 9,
@@ -1711,6 +1761,56 @@
           },
           "not_applicable_records": 0,
           "unknown_records": 5
+        }
+      },
+      "NVIDIA GeForce RTX 5060 FP32": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 1,
+          "unknown_records": 0
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
         }
       },
       "NVIDIA GeForce RTX 5060; local desktop execution": {
@@ -4864,17 +4964,17 @@
         }
       }
     },
-    "unknown_events": 812
+    "unknown_events": 815
   },
   "evidence": {
-    "validated": 344,
+    "validated": 345,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 189,
+      "count": 190,
       "severity": "INFO"
     },
     {
@@ -4884,7 +4984,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 317,
+      "count": 318,
       "severity": "WARN"
     },
     {
@@ -4904,13 +5004,13 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1541,
-    "explicit_events": 1352,
+    "coarse_historical": 1545,
+    "explicit_events": 1355,
     "repeatedly_selected": 52
   },
-  "source_digest": "1aa49ce3240473521a6db839069245a1d9a0d85d26a7b29a3433a929e5e647e5",
+  "source_digest": "8a9e203cec319134e948c9123914ee565c251afcc5bb0f0c0501d9a70460dcd9",
   "trajectories": {
-    "count": 368,
+    "count": 369,
     "outcomes": {
       "ACTIVE": 13,
       "CLOSED": 88,
@@ -4919,7 +5019,7 @@
       "NEGATIVE_UNDER_CONTRACT": 104,
       "NO_TRAIN": 78,
       "POSITIVE_BELOW_GATE": 14,
-      "POSITIVE_UNDER_CONTRACT": 13,
+      "POSITIVE_UNDER_CONTRACT": 14,
       "STOP_FOR_COST": 10
     }
   },

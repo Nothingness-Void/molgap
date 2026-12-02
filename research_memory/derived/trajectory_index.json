@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "1aa49ce3240473521a6db839069245a1d9a0d85d26a7b29a3433a929e5e647e5",
+  "source_digest": "8a9e203cec319134e948c9123914ee565c251afcc5bb0f0c0501d9a70460dcd9",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -277,6 +277,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_full_scale_bf16_ims_20261130/decision.md",
+      "family_id": "pcqm-demol-full-scale-ims-20261129",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_full_scale_ims_20261129/prospective/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-demol-full-scale-ims-20261129-s42-full-bf16-b512-r3"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-full-scale-ims-20261129-s42"
     },
     {
       "completeness_status": "complete",
