@@ -1,0 +1,80 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "trajectory_id": "T-pcqm-stage1a-pair-distill-100k-20261202",
+  "family_id": "pcqm-stage1a-pair-distill-100k",
+  "question": "Does frozen P1 3D pair-cosine supervision improve a pure-2D student beyond all three matched 100K controls?",
+  "state_at_start": {
+    "source_commit": "8ffc1c3db39eab3397635d00596354f8320ad581",
+    "contract_refs": [
+      "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md",
+    "role_snapshot_refs": [
+      "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-gptrans-dft-input-p1-20261123"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128",
+      "pcqm-gptrans-dft-distance-aux-20261123"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": [],
+    "source_config_identity": "392e94ec0fea657d9f5ebfc97e18483f866338f2ce93a25c4aec0a9521498a2f"
+  },
+  "actions": [
+    {
+      "action_id": "A001",
+      "type": "diagnostic",
+      "source_commit": "8ffc1c3db39eab3397635d00596354f8320ad581",
+      "run_ids": [
+        "stage1a-pair-distill-100k-20261202-smoke"
+      ],
+      "attempt_ids": [
+        "local-rtx5060"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md"
+      ],
+      "cost_event_ids": []
+    }
+  ],
+  "hypothesis": {
+    "hypothesis_id": "H-pcqm-stage1a-pair-distill-100k",
+    "changed_mechanism": "Training-only symmetric 1-hop and 2-hop cosine head.",
+    "observed_deficiency": "Prior P1 direct geometry input with modality dropout fell below its pure-2D gain gate.",
+    "alternative_explanations": [
+      "Transfer from the 500K teacher",
+      "Regularization from auxiliary targets"
+    ],
+    "cheapest_falsifier": "Four-arm single-seed 100K development comparison.",
+    "decision_changed_if_positive": "Advance this mechanism to a separately authorized replication.",
+    "decision_changed_if_negative": "Do not advance the mechanism on these results.",
+    "supporting_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128",
+      "pcqm-gptrans-dft-distance-aux-20261123"
+    ],
+    "related_closed_family_ids": [
+      "pcqm-gptrans-dft-input-p1-20261123",
+      "pcqm-gptrans-dft-distance-aux-20261121"
+    ],
+    "expected_native_cost_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md"
+  },
+  "result": {
+    "evidence_refs": [],
+    "evidence_ids": []
+  },
+  "decision": {
+    "decision_ref": "experiments/pcqm_stage1a_pair_distill_100k_20261202/protocol.md",
+    "outcome": "ACTIVE",
+    "next_allowed_actions": [
+      "local full-cohort smoke",
+      "one Kaggle3 launch if all release gates pass"
+    ],
+    "reopen_conditions": []
+  }
+}

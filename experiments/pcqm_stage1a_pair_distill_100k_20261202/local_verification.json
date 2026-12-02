@@ -1,0 +1,234 @@
+{
+  "smoke": {
+    "scratch": {
+      "arm": "scratch",
+      "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
+      "best_pass": 2,
+      "best_mae_eV": 0.41613143643379213,
+      "peak_reserved_bytes": 2923429888,
+      "passes": [
+        {
+          "arm": "scratch",
+          "pass_index": 1,
+          "lr": 0.00025,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.3924222027206421,
+          "pair_mse": null,
+          "total_loss": 0.3924222027206421,
+          "dev_mae_eV": 0.5255095427179337,
+          "train_seconds": 35.15599999999995,
+          "train_rows_per_second": 2844.464671748781,
+          "wall_seconds": 43.21900000000005
+        },
+        {
+          "arm": "scratch",
+          "pass_index": 2,
+          "lr": 0.0005,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.2512607928466797,
+          "pair_mse": null,
+          "total_loss": 0.2512607928466797,
+          "dev_mae_eV": 0.41613143643379213,
+          "train_seconds": 33.51499999999942,
+          "train_rows_per_second": 2983.738624496546,
+          "wall_seconds": 41.42199999999957
+        }
+      ],
+      "finite_gradients_all_updates": true
+    },
+    "teacher_2d_cos": {
+      "arm": "teacher_2d_cos",
+      "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
+      "best_pass": 2,
+      "best_mae_eV": 0.4252158542537689,
+      "peak_reserved_bytes": 2969567232,
+      "passes": [
+        {
+          "arm": "teacher_2d_cos",
+          "pass_index": 1,
+          "lr": 0.00025,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.36573646884918215,
+          "pair_mse": 0.04563813064036158,
+          "total_loss": 0.37491565216064454,
+          "dev_mae_eV": 0.5371813846254349,
+          "train_seconds": 33.8130000000001,
+          "train_rows_per_second": 2957.442403809177,
+          "wall_seconds": 41.8130000000001
+        },
+        {
+          "arm": "teacher_2d_cos",
+          "pass_index": 2,
+          "lr": 0.0005,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.2561766994857788,
+          "pair_mse": 0.028056174870180053,
+          "total_loss": 0.2618377271652222,
+          "dev_mae_eV": 0.4252158542537689,
+          "train_seconds": 33.1869999999999,
+          "train_rows_per_second": 3013.228071232721,
+          "wall_seconds": 40.79700000000048
+        }
+      ],
+      "finite_gradients_all_updates": true
+    },
+    "shuffled_3d_cos": {
+      "arm": "shuffled_3d_cos",
+      "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
+      "best_pass": 2,
+      "best_mae_eV": 0.4088542817735672,
+      "peak_reserved_bytes": 3066036224,
+      "passes": [
+        {
+          "arm": "shuffled_3d_cos",
+          "pass_index": 1,
+          "lr": 0.00025,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.3760690598678589,
+          "pair_mse": 0.08336653997911336,
+          "total_loss": 0.39269479373931887,
+          "dev_mae_eV": 0.5233173873949051,
+          "train_seconds": 33.29699999999957,
+          "train_rows_per_second": 3003.273568189365,
+          "wall_seconds": 40.95399999999972
+        },
+        {
+          "arm": "shuffled_3d_cos",
+          "pass_index": 2,
+          "lr": 0.0005,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.2661999271774292,
+          "pair_mse": 0.0750601478464216,
+          "total_loss": 0.281158691444397,
+          "dev_mae_eV": 0.4088542817735672,
+          "train_seconds": 33.29600000000028,
+          "train_rows_per_second": 3003.3637674194847,
+          "wall_seconds": 41.03099999999995
+        }
+      ],
+      "finite_gradients_all_updates": true
+    },
+    "real_3d_cos": {
+      "arm": "real_3d_cos",
+      "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383",
+      "best_pass": 2,
+      "best_mae_eV": 0.42421753681659696,
+      "peak_reserved_bytes": 3126853632,
+      "passes": [
+        {
+          "arm": "real_3d_cos",
+          "pass_index": 1,
+          "lr": 0.00025,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.3619111744308472,
+          "pair_mse": 0.04389427360233985,
+          "total_loss": 0.37074089767456053,
+          "dev_mae_eV": 0.5419815782213211,
+          "train_seconds": 33.1869999999999,
+          "train_rows_per_second": 3013.228071232721,
+          "wall_seconds": 40.85900000000038
+        },
+        {
+          "arm": "real_3d_cos",
+          "pass_index": 2,
+          "lr": 0.0005,
+          "train_rows": 100000,
+          "normalized_gap_l1": 0.25486708152771,
+          "pair_mse": 0.02813967898183514,
+          "total_loss": 0.2605352767944336,
+          "dev_mae_eV": 0.42421753681659696,
+          "train_seconds": 33.125,
+          "train_rows_per_second": 3018.867924528302,
+          "wall_seconds": 40.70299999999952
+        }
+      ],
+      "finite_gradients_all_updates": true
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "inference_bitwise_equal_all_arms": true,
+  "resume_single_update_check": "passed",
+  "infra_budget_exit_code": 0,
+  "src_growth_lines": 0,
+  "navigation_tests": {
+    "passed": 227,
+    "seconds": 8.11
+  },
+  "pair_artifact": {
+    "format": "molgap-stage1a-paircos-v1",
+    "sha256": "c4876405f65be0e39e5b682dd08d61470595c37d199589a971d73081a50e8819",
+    "bytes": 21265962,
+    "rows": [
+      0,
+      100000
+    ],
+    "pair_counts": [
+      1434664,
+      1909414
+    ],
+    "teacher_checkpoint_sha256": "1a4ee0c38f1a1892211549826cbf9e13f8fba50009f1a95ee6f83ed48c59d068",
+    "teacher_source_commit": "cc822c1d0cf3a82377698852a181669634fae213",
+    "teacher_recipe_sha256": "7d32c6d45a71741ad56403d173eec43cea20bd5d45adf520b9eb8daf4e8aad1c",
+    "teacher_train_rows": [
+      0,
+      500000
+    ],
+    "layer": 12,
+    "topology": [
+      {
+        "file": "store/topology/train/train_shard_0000.pt",
+        "sha256": "86487c2e844de8f3b5dab5ba20bf25a351e454c81543c98d98ec7816ee74962e",
+        "bytes": 155990417
+      },
+      {
+        "file": "store/topology/train/train_shard_0001.pt",
+        "sha256": "dac3c79e37fdc9b6167407078c8adc30c77c568db07f6eb509178472ced5a1ed",
+        "bytes": 156162769
+      }
+    ],
+    "geometry": [
+      {
+        "file": "shard_0000.pt",
+        "source_idx_start": 0,
+        "source_idx_stop": 50000,
+        "rows": 50000,
+        "sha256": "168a54a1a484a44aee0c1c27c9e81dc40d205f8a1c10d8bda612a1320b778f52",
+        "bytes": 9211673
+      },
+      {
+        "file": "shard_0001.pt",
+        "source_idx_start": 50000,
+        "source_idx_stop": 100000,
+        "rows": 50000,
+        "sha256": "7b747d86f78b56e3ab2dda3abb9bffc58fd54bfbb521e7538f378890962d1de0",
+        "bytes": 9219929
+      }
+    ],
+    "gpu": "NVIDIA GeForce RTX 5060",
+    "seconds": 61.0630000000001
+  },
+  "kaggle_target_receipt": {
+    "status": "REMOTE_DATASET_BYTES_VERIFIED",
+    "dataset": "nvoid912/molgap-stage1a-p1-paircos-100k-20261202",
+    "version": 1,
+    "files": [
+      {
+        "path": "pair_manifest.json",
+        "sha256": "17969958dbb6dd4e5c67ff29f2c16d7fd948ed5411693ac342a02f55fe37ab0d",
+        "bytes": 1547
+      },
+      {
+        "path": "pairs.npz",
+        "sha256": "c4876405f65be0e39e5b682dd08d61470595c37d199589a971d73081a50e8819",
+        "bytes": 21265962
+      }
+    ]
+  },
+  "release_gate": {
+    "t4_estimated_hours": 7.37175000000002,
+    "slowdown_factor": 2.5,
+    "local_checkpoint_allowance_per_pass": 2,
+    "startup_seconds": 300,
+    "initialization_sha256": "acdab91abae71026fd36019c885598081c289c94fcd75382d8dd369208d9a383"
+  }
+}
