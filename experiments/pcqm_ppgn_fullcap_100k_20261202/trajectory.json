@@ -1,0 +1,78 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "trajectory_id": "TB-independent-ppgn-fullcap-100k-20261202",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "family_id": "independent-ppgn",
+  "question": "Does full-capacity PPGN beat matched separable mixing, approach the 100K strong-backbone tier, and improve an aligned GPT-T blend?",
+  "hypothesis": {
+    "hypothesis_id": "H-independent-ppgn-fullcap-matmul",
+    "observed_deficiency": "At width 16, matmul improved over the matched control but trailed aligned GPT-T by 65.31 meV at pass 60 and degraded the 50/50 blend.",
+    "supporting_evidence_ids": [
+      "pcqm-gptrans-t-100k-v4-reference",
+      "pcqm-ppgn-100k-20261201-s42-v1-closure"
+    ],
+    "alternative_explanations": [
+      "Degree and distance structure captured by marginal row and column pooling accounts for any gain."
+    ],
+    "related_closed_family_ids": [
+      "gptrans-t"
+    ],
+    "changed_mechanism": "Aligned channel-wise contraction over intermediate nodes.",
+    "cheapest_falsifier": "One seed, two capacity-matched 60-pass arms on the fixed 100K train and 50K development cohorts.",
+    "expected_native_cost_ref": "cost-TB-independent-ppgn-fullcap-100k-20261202-planned",
+    "decision_changed_if_positive": "Replicate at 100K and verify the aligned GPT-T blend.",
+    "decision_changed_if_negative": "Keep the smaller mechanism result and hold full-capacity scale-up."
+  },
+  "state_at_start": {
+    "source_commit": "b2e65d112e5207da2c10589dd8be539aa9ae85e3",
+    "source_config_identity": "independent-ppgn-fullcap-width160-mix64-diag1024-depth6-100k-s42",
+    "contract_refs": [
+      "experiments/pcqm_ppgn_fullcap_100k_20261202/protocol.md"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": [
+      "TB-independent-ppgn-100k-20261201"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-gptrans-t-100k-v4-reference",
+      "pcqm-ppgn-100k-20261201-s42-v1-closure"
+    ],
+    "role_snapshot_refs": [
+      "platforms/_records/kaggle/pcqm_fixed_datasets_v1/acceptance.json"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/protocol.md"
+  },
+  "actions": [
+    {
+      "action_id": "A001",
+      "type": "paired_falsification_screen",
+      "source_commit": "b2e65d112e5207da2c10589dd8be539aa9ae85e3",
+      "run_ids": [
+        "molgap-ppgn-fullcap-100k-20261202-s42"
+      ],
+      "attempt_ids": [
+        "v1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_ppgn_fullcap_100k_20261202/protocol.md"
+      ],
+      "cost_event_ids": [
+        "cost-TB-independent-ppgn-fullcap-100k-20261202-planned"
+      ]
+    }
+  ],
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "decision": {
+    "decision_ref": "experiments/pcqm_ppgn_fullcap_100k_20261202/protocol.md",
+    "outcome": "ACTIVE",
+    "next_allowed_actions": [
+      "Run local preflight and the single Kaggle1 paired screen."
+    ],
+    "reopen_conditions": []
+  }
+}
