@@ -1,11 +1,15 @@
 {
- "note": "eval-mode EMA of the retrieved sswl_dual checkpoints; train rows 0-49,999 and dev rows 500,000-549,999; planning evidence only",
+ "note": "eval-mode EMA of the retrieved sswl_dual checkpoints scored by THIS directory's models.py/run.py (config small, fp32); train rows 0-49,999 and dev rows 500,000-549,999; planning evidence only. max_abs_diff compares the rescored dev predictions with the saved dev_preds of the accepted run.",
  "pass40": {
-  "train_0_49999_mae_meV": 115.3121,
-  "dev_500000_549999_mae_meV": 121.0474
+  "train_0_49999_mae_meV": 115.3121069073677,
+  "dev_500000_549999_mae_meV": 121.04743719100952,
+  "max_abs_diff_vs_saved_dev_preds_eV": 1.9073486328125e-06,
+  "log_pass": 40
  },
  "pass60": {
-  "train_0_49999_mae_meV": 96.6402,
-  "dev_500000_549999_mae_meV": 115.3348
+  "train_0_49999_mae_meV": 96.64016962051392,
+  "dev_500000_549999_mae_meV": 115.33480137586594,
+  "max_abs_diff_vs_saved_dev_preds_eV": 1.9073486328125e-06,
+  "log_pass": 60
  }
 }

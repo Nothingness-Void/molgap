@@ -11,11 +11,11 @@
   "evidence_ref": "experiments/pcqm_sswl_scale_500k_20261203/README.md",
   "measurement": {
     "device_hours": {
-      "value": 11.2,
+      "value": 16.8,
       "status": "estimated"
     },
     "wall_hours": {
-      "value": 6.15,
+      "value": 9.5,
       "status": "estimated"
     },
     "cpu_hours": {

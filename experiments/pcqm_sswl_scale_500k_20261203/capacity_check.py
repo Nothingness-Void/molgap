@@ -31,6 +31,8 @@ for label, path in (("pass40", retrieved / "sswl_dual" / "snapshot_pass40.pt"), 
         for b in buckets:
             y[b[5] - start] = b[4]
         row[role + "_mae_meV"] = 1000 * (preds - y).abs().mean().item()
+    saved = np.load(retrieved / "sswl_dual" / f"dev_preds_pass{len(state['log']):02d}.npy").astype(np.float64)
+    row["max_abs_diff_vs_saved_dev_preds_eV"] = float(np.abs(preds.cpu().numpy().astype(np.float64) - saved).max())  # dev run is last in the loop
     row["log_pass"] = len(state["log"])
     out[label] = row
 print(json.dumps(out, indent=1))

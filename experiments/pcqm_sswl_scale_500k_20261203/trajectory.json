@@ -5,7 +5,7 @@
   "track": "B",
   "owner": "desktop",
   "family_id": "independent-sswl",
-  "question": "Is the small SSWL at 500K capacity-limited: does a GPT-T-sized (6.07M) and a 10.9M SSWL beat it, and is any gain visible without LR annealing?",
+  "question": "Is the small SSWL at 500K capacity-limited: does a GPT-T-sized (6.07M) and a 10.9M SSWL beat the accepted small run, and is any gain visible without LR annealing?",
   "hypothesis": {
     "hypothesis_id": "H-pcqm-sswl-scale-500k-20261203",
     "observed_deficiency": "At 500K the 2.06M SSWL reached 115.335 meV dev MAE against 101.972 meV for the 5.87M GPT-T, and 189.673 meV at 100K; its eval-mode train error (96.6 meV) sat 18.7 meV below dev at pass 60.",
@@ -19,8 +19,8 @@
     "related_closed_family_ids": [
       "gptrans-t"
     ],
-    "changed_mechanism": "Capacity only: node width, pair width, depth and node FFN of the dual-axis SSWL (d192/p32/L8 and d256/p48/L8); recipe and mechanism unchanged.",
-    "cheapest_falsifier": "Same-seed 60-pass runs of the two larger models with an LR-hold branch, a same-kernel small control, dev rows 500,000-549,999 only, fixed pass-40 and pass-60 EMA readouts.",
+    "changed_mechanism": "Capacity only: node width, pair width, depth and node FFN of the dual-axis SSWL (d192/p32/L8 and d256/p48/L8); recipe, precision and mechanism unchanged.",
+    "cheapest_falsifier": "Two candidate arms on the two T4s of one slot (m 6.07M and x 10.9M, each 60 passes plus an LR-hold stage from pass 40), fp32, seed 42, read against the cited accepted small SSWL (sswl_dual, sswl_dual_hold), dev rows 500,000-549,999 only, fixed pass-40 and pass-60 EMA readouts.",
     "expected_native_cost_ref": "cost-sswl-scale-500k-20261203-s42-planned",
     "decision_changed_if_positive": "Allow one further capacity or data scale-up step for SSWL.",
     "decision_changed_if_negative": "Stop SSWL capacity scale-up at 500K; treat the small model as data-limited."

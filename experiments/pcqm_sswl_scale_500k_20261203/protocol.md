@@ -14,8 +14,9 @@ model lacks parameters. This run changes **only capacity** (node width, pair wid
 data scale-up, or is the small model data-limited?**
 
 The mechanism (bond-local dual-axis pair updates, virtual node, readout), the recipe (LR, warmup, EMA, weight decay, DropPath,
-batch order, seed) and the data are the small run's. Nothing else moves, except the three engine differences listed under
-"Preregistered differences".
+batch order, seed) and the data are the small run's. Nothing else moves, except the engine differences listed under
+"Preregistered differences". **Terms:** an *arm* is one whole experiment on one T4 of the slot (a slot is a full T4x2 session = 2 arms); a *hold stage* is the
+20-pass branch inside an arm, not an arm. Both arms are candidates. There is no reference arm: the reference is the accepted small SSWL run, cited below.
 
 ## Evidence review (RML and records, before any run)
 
@@ -53,34 +54,39 @@ reading point, not a pick. The runner keeps no best-pass state.
 
 ## Arms (capacity only)
 
-| Arm | Node width d / pair p / depth / node FFN | Parameters | x small | x GPT-T |
+| Arm (one T4) | Node width d / pair p / depth / node FFN | Parameters | x small | x GPT-T |
 |---|---|---:|---:|---:|
-| small (cited; and `sswl_small` as same-kernel control) | 128 / 24 / 6 / 1152 | 2,063,022 | 1.00 | 0.35 |
-| `sswl_m` (GPT-T class) | 192 / 32 / 8 / 1728 | 6,067,774 | 2.94 | 1.03 |
-| `sswl_x` (about 5x small) | 256 / 48 / 8 / 2304 | 10,855,198 | 5.26 | 1.85 |
+| 1: `sswl_m` (GPT-T class), 60 passes, then hold stage `sswl_m_hold` | 192 / 32 / 8 / 1728 | 6,067,774 | 2.94 | 1.03 |
+| 2: `sswl_x` (about 5x small), 60 passes, then hold stage `sswl_x_hold` | 256 / 48 / 8 / 2304 | 10,855,198 | 5.26 | 1.85 |
+| Reference, cited and not rerun: accepted `sswl_dual` and `sswl_dual_hold` | 128 / 24 / 6 / 1152 | 2,063,022 | 1.00 | 0.35 |
 
 Width scaled by 1.5 (m) and 2.0 (x) on d and FFN (FFN stays 9 d); depth 6 -> 8 for both. The pair width is 24 -> 32 (m) and 24 -> 48 (x): m uses 32
-rather than the proportional 36 because 36 is not a multiple of 8 and ran about 1.5x slower locally (see "Cost"). "About 5x" is measured against
+rather than the proportional 36 because 36 is not a multiple of 8 and ran about 1.5x slower locally. "About 5x" is measured against
 the small SSWL; x is 1.85x GPT-T. Five times GPT-T (about 29M) is a different configuration and is not run.
-`sswl_m_hold` and `sswl_x_hold` branch from pass 40 and keep that pass's LR (0.283 of peak) for passes 41-60, exactly as the small hold arm did.
-`sswl_small` and `sswl_small_hold` rerun the small model in this kernel (same mode, same code) as the same-kernel control.
+A hold stage branches from its arm's pass-40 snapshot (EMA, weights, optimizer) and keeps that pass's LR (0.283 of peak) for passes 41-60, exactly as the small hold stage did.
 Recipe for every arm: batch 128, AdamW weight decay 0.05, peak LR 0.001, 4 warmup passes then cosine to zero, EMA 0.999, DropPath 0.10, 60 passes,
-target centering, seed 42. **No LR change for the larger models**; an LR that suits 2M parameters may not suit 11M. This is a known risk, not an
+target centering, seed 42, **fp32**, the reference's mode. **No LR change for the larger models**: an LR that suits 2M parameters may not suit 11M. This is a known risk, not an
 adjustment, and a non-finite loss stops the arm with an error (no retry at another LR without a person's authority).
+
+**Reference inputs of the truth table** (accepted run, fp32, seed 42, same rows, same protocol; branch `codex/exp/ppgn-sswl-500k-20261203` at `96da4a684`):
+`sswl_dual` M(40) = 121.047, M(60) = 115.335 meV; `sswl_dual_hold` M(60) = 118.702 meV. Files, SHA-256 and the reproduction check are in
+`evidence/reference_reproduction.json`; the retrieved copy is `D:/molgap-artifacts/ppgn-sswl-500k-20261203/retrieved-b/` and its 152-file hashes are in that branch's
+`experiments/pcqm_ppgn_sswl_500k_20261203/evidence/retrieval_b.json`. **Reproduction:** this directory's `models.py` (config `small`) strict-loads the accepted
+pass-40 and pass-60 EMA weights and scores 121.0474 and 115.3348 meV, the logged values, with a maximum difference of 1.9e-6 eV from the saved dev predictions
+(`evidence/capacity_check.json`). So the model code is numerically the reference's. The training path (CUDA graph) matches the accepted runner to every printed digit over 20,000 rows and 6 passes
+(`evidence/equivalence.json`); a full 60-pass reproduction was not run, so a residual run-to-run difference on the real T4s is the one thing not shown.
 
 ## Preregistered differences from the accepted small run (`experiments/pcqm_ppgn_sswl_500k_20261203/run.py`)
 
-1. **Whole-step CUDA graphs** (forward, backward, loss) per padded-size and batch-size shape, plus device-side batch gather. Optimizer and EMA stay eager.
-   Local check: identical to the eager reference to every printed digit (train and dev MAE, 6 passes) and the eager reference equals the accepted runner.
-   Local speed 1.19x on small, 1.08x on an m variant (pair width 36), 1.06x on x (GPU-bound, so graphs gain little; below the 1.5x adoption bar, kept because it is exact).
-2. **fp16 autocast** with a device-side dynamic loss scaler (start 2^12, skipped non-finite steps counted in the log), EMA and dev evaluation under
-   the same autocast. T4 has no bf16. Local speed over eager fp32: 1.88x small, 2.0x m, 2.1x x. **It does not meet the repository's
-   0.5 meV equivalence bar** (50K rows, 8 passes, same seed: dev MAE -4.0 to +2.3 meV against the fp32 reference, +1.8 meV at pass 8; a mere change of
-   the DropPath stream moves it -10.8 to +6.9 meV, -0.7 at pass 8, in the same regime). Therefore the fp16 run carries its own same-kernel small control (`sswl_small`, `sswl_small_hold`)
-   and the primary reference is that control, not the cited fp32 number. The cited fp32 115.335 is still printed, with the difference.
-3. **Dev evaluation in batches of 512** (was 128). Row-wise maths, no effect on predictions beyond kernel choice.
-4. Per-pass DropPath/batch seed `42 + pass` as in the small run; resume equivalence is re-checked locally (README).
-5. Fallback, pre-declared: `build.py ... --fp32` pins the exact fp32 graph path and runs `sswl_m` and the same-kernel small control only.
+1. **Whole-step CUDA graphs** (forward, backward, loss) per padded-size and batch-size shape, with device-side batch gather. Optimizer and EMA stay eager.
+   The fp32 graph path equals the eager path, and the eager path equals the accepted runner, to every printed digit of train and dev MAE (20,000 rows, 6 passes).
+   **Speed: only 1.06x to 1.19x locally** (small 1.19x, an m variant 1.08x, x 1.06x), below the 1.5x adoption bar. It is kept because it is exact and free, not because it is fast; the GPU is the limit.
+2. **Dev evaluation in batches of 512** (was 128). Row-wise maths, no effect on predictions beyond kernel choice (1.9e-6 eV on the reference checkpoints).
+3. Per-pass DropPath/batch seed `42 + pass`, as in the accepted run; kill-and-restart equality is re-checked locally (README).
+4. **fp16 option (off by default).** `build.py --fp16` pins fp16 autocast with a device-side loss scaler (T4 has no bf16). It is about 1.9-2.1x faster locally but does **not** meet the repository's
+   0.5 meV equivalence bar (50,000 rows, 8 passes, same seed: dev MAE -4.0 to +2.3 meV against the fp32 reference, +1.8 at pass 8; a DropPath-stream change alone moves it -10.8 to +6.9 meV).
+   **Using fp16 therefore requires the same-kernel small control** (`sswl_small` and its hold stage, a third run on T4 #0, 1.8-2.8 h more wall), which becomes the primary reference, with the
+   cited fp32 number printed beside it. Without that control an fp16 result must not be read.
 
 ## Preregistered readout (development rows, fixed endpoints, P = 60)
 
@@ -88,13 +94,13 @@ adjustment, and a non-finite loss stops the arm with an error (no retry at anoth
 row sampling, not training noise. One seed per arm. The nearest noise evidence is the 500K GPT-T init-noise study (SD 0.520 meV, range 1.332 meV;
 `experiments/pcqm_fast_engine_500k_ims_20261125/protocol.md`), so no threshold is below 3 meV. Material threshold `T(x) = max(3 meV, 0.5 |x|)`.
 
-Reference `S`: the same-kernel `sswl_small` / `sswl_small_hold` when present, else the cited accepted run (`sswl_dual` 121.047 at pass 40, 115.335 at pass 60;
-held-LR 118.702). `E_ref = 101.972 - 115.335 = -13.363` meV, the whole distance to GPT-T, so `T(E_ref) = 6.68` meV.
+Reference `S`: the cited accepted run (`sswl_dual` 121.047 at pass 40, 115.335 at pass 60; `sswl_dual_hold` 118.702 at pass 60), read from its saved dev predictions by `analyze.py`
+(which checks that they reproduce those numbers). Only in the optional fp16 kernel is `S` the same-kernel control instead. `E_ref = 101.972 - 115.335 = -13.363` meV, the whole distance to GPT-T, so `T(E_ref) = 6.68` meV.
 
 1. **Annealed capacity effect** `E = M_arm(60) - M_S(60)`.
    `reversed`: CI wholly above 0. `gone`: CI contains 0. `below_floor`: CI wholly below 0 and `|E| < 3`. `partial`: CI wholly below 0 and `3 <= |E| < 6.68`.
    `material`: CI wholly below 0 and `|E| >= 6.68`.
-2. **Capacity versus annealing** (the learning-rate-held control). `C40 = M_arm(40) - M_S(40)` (before annealing), `CH = M_arm_hold(60) - M_S_hold(60)` (LR held at 0.283 of peak,
+2. **Capacity versus annealing** (the hold stage, the learning-rate-held control). `C40 = M_arm(40) - M_S(40)` (before annealing), `CH = M_arm_hold(60) - M_S_hold(60)` (LR held at 0.283 of peak,
    no annealing). Also reported: `L = M(40) - M(60)`, `A = M_hold(60) - M(60)` for the arm, against the small values `L_S`, `A_S` (`L_S = 5.713`, `A_S = 3.368` cited).
    `capacity_visible_without_annealing`: both C40 and CH have CI wholly below 0 and size at least 3 meV. `annealing_dependent`: rule 1 is `partial` or `material` but the
    previous condition fails (the gain appears only when the LR is annealed). `none`: otherwise.
@@ -112,26 +118,30 @@ held-LR 118.702). `E_ref = 101.972 - 115.335 = -13.363` meV, the whole distance 
 | `below_floor`, `gone`, `reversed` | any | any | `STOP`: capacity is not the bottleneck; the small model is data-limited at this scale |
 
 No rule stops a run early on a partial curve: every arm trains all 60 passes. The only interruption is the platform wall limit, after which the same run resumes from its checkpoint.
-`sswl_m` is the primary question; `sswl_x` is read the same way and only changes the answer to "how much" (m `STOP` with x `material` is reported as such and is not a `SCALE`).
+Arm 1 (`sswl_m`) is the primary question; arm 2 (`sswl_x`) is read the same way and only changes the answer to "how much" (m `STOP` with x `material` is reported as such and is not a `SCALE`). Both are candidates; neither is a reference for the other.
 
-## Cost and layout
+## Cost, balance and the 9.5 h limit (fp32, default)
 
-T4 time per pass is extrapolated from local RTX 5060 timings (`evidence/local_timing.json`, 20,000 train + 20,000 dev rows per pass, scaled by 19.38 = (500,000 + 50,000/3) / (20,000 + 20,000/3), dev evaluation counted as one third of a train row). Low = the small model's T4/5060 ratio (1.52, from the accepted T4 run: 150.6 s/pass against 99.2 s predicted locally);
-high = 2.4 (compute-bound scaling, 8.1 vs 19 TFLOPS). Seconds per pass on T4 (500K rows, dev included):
+T4 time per pass is extrapolated from local RTX 5060 timings (`evidence/local_timing.json`, 20,000 train + 20,000 dev rows per pass, scaled by 19.38 = (500,000 + 50,000/3) / (20,000 + 20,000/3),
+dev evaluation counted as one third of a train row), then multiplied by a T4/5060 ratio. Low = 1.52, the accepted small run (150.6 s per pass measured on the T4 against 99.2 s predicted locally).
+High = 2.4, compute-bound scaling (8.1 against about 19 TFLOPS). The ratio comes from the small model only and the graph path was never timed on a T4, so a wider model could sit anywhere in or beyond this range.
 
-| Arm | fp16 graph, low-high | fp32 graph, low-high |
-|---|---:|---:|
-| small | 80 - 127 | 127 - 200 |
-| m | 135 - 213 | 233 - 368 |
-| x | 176 - 278 | 354 - 559 |
+| Arm | local graph s/pass | T4 s/pass, low - high | 60 passes | hold stage (20 passes) | arm total |
+|---|---:|---:|---:|---:|---:|
+| 1: `sswl_m` | 7.92 | 233 - 368 | 3.9 - 6.1 h | 1.3 - 2.0 h | 5.2 - 8.2 h |
+| 2: `sswl_x` | 12.01 | 354 - 559 | 5.9 - 9.3 h | 2.0 - 3.1 h | 7.9 - 12.4 h |
 
-One T4x2 session, one chain per GPU (a hold arm is 20 passes, so a chain is 80 pass-equivalents):
+**Balance.** The two chains are not balanced: arm 2 is about 1.5x arm 1 (7.9 - 12.4 h against 5.2 - 8.2 h), so the slot wall is arm 2's and T4 #0 idles for 2.7 - 4.2 h. The central estimate (ratio 1.95)
+puts arm 2 at about 10.1 h. **The slot will probably cross the 9.5 h PAUSED limit in arm 2's hold stage**: it fits only near the low estimate (7.9 h); at the central estimate about 0.6 h of work is left; at the high estimate 2.9 h.
+Billed quota is the slot wall (quickstart): 9.5 h plus a resume slot (start-up plus the remainder, about 1 - 3.5 h), or 7.9 h if the low estimate holds. A paused worker writes `<arm>/PAUSED.json`; the resume kernel continues from the checkpoint and was shown bit-exact locally.
 
-| GPU 0 | GPU 1 | Session wall (billed) |
-|---|---|---|
-| `sswl_m`, `sswl_m_hold`, `sswl_small`, `sswl_small_hold`: 4.8 - 7.5 h | `sswl_x`, `sswl_x_hold`: 3.9 - 6.2 h | 4.8 - 7.5 h (fp16, default) |
-| `sswl_m`, `sswl_m_hold`: 5.2 - 8.2 h | `sswl_small`, `sswl_small_hold`: 2.8 - 4.4 h | 5.2 - 8.2 h (fp32 fallback) |
+Options (none changes a rule):
 
-Quota billed is the session wall (quickstart). A worker pauses cleanly after the pass that crosses 9.5 h (`PAUSED.json`) and a resume kernel continues from the checkpoint; the high
-estimates are below that cap, and the arms are ordered so a pause drops the control last-but-one, never the primary arm. Dropping the same-kernel control saves 0.9 - 1.3 h of wall (fp16).
-Rejected: a second seed (add only if rule 4 lands `INCONCLUSIVE` and a person authorizes), a different LR for larger models, 100K re-runs, new GPT-T baselines.
+| Option | What changes | Wall | Cost of the option |
+|---|---|---|---|
+| A (default, as designed) | nothing; accept a resume slot for arm 2's hold stage if it pauses | 7.9 h (low) to 9.5 h + resume | Possible second slot; quota 9.5 h + 1 - 3.5 h at central to high |
+| B | Run `sswl_x_hold` on T4 #0 after arm 1 finishes, from `sswl_x`'s pass-40 snapshot (written to the shared `/kaggle/working` of the same container, ready at 3.9 - 6.2 h, before arm 1 ends at 5.2 - 8.2 h) | 7.2 - 11.3 h, central about 9.1 h | The hold stage then runs on the other T4 of the same model; the same-card equality shown locally does not cover a card switch, and the arm definition changes. Needs a person's decision and a small `build.py` chain change |
+| C | fp16 for both arms | 3.0 - 4.7 h (m), 3.9 - 6.2 h (x) | Not equivalent; requires the same-kernel small control (+1.8 - 2.8 h on T4 #0), slot wall 4.8 - 7.5 h |
+| D | Shorten `sswl_x` or its hold stage | - | Changes rule 2 or the cost of the reading; not offered without a decision |
+
+Rejected: a second seed (add only if rule 4 lands `INCONCLUSIVE` and a person authorizes), a different LR for larger models, 100K re-runs, new GPT-T baselines, a same-kernel small control in the default kernel.

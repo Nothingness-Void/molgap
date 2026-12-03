@@ -1,7 +1,7 @@
 {
   "batch_size": 128,
   "passes": 60,
-  "precision": "fp16 autocast with device-side loss scaler (fp32 fallback via build.py --fp32)",
+  "precision": "fp32 (optional fp16 via build.py --fp16, off by default)",
   "platform": "KAGGLE T4",
   "learning_rate": 0.001,
   "weight_decay": 0.05,
@@ -23,13 +23,8 @@
       48,
       8,
       2304
-    ],
-    "sswl_small": [
-      128,
-      24,
-      6,
-      1152
     ]
   },
-  "note": "No tail_eval.json by design: tail_holdout_v1 is not read. Verdict comes from analyze.py on development rows."
+  "note": "No tail_eval.json by design: tail_holdout_v1 is not read. Verdict comes from analyze.py on development rows.",
+  "reference": "accepted sswl_dual / sswl_dual_hold, cited (evidence/reference_reproduction.json)"
 }

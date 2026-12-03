@@ -8,8 +8,8 @@ the closure-gate layout and the submit and resume steps. Nothing here ran on Kag
 | File | Role |
 |---|---|
 | `models.py` | The accepted SSWL, unchanged except that width, pair width, depth and FFN come from a named config (`small` reproduces 2,063,022 parameters exactly) |
-| `run.py` | Loader, whole-step CUDA-graph trainer, optional fp16, hold arms, per-GPU arm chains, wall-limit pause, resumable |
-| `build.py` | Writes one self-contained `kernel.py` and `kernel-metadata.json`; refuses a dirty tree; records HEAD and the `kernel.py` SHA-256 in `receipts/`; no network |
+| `run.py` | Loader, whole-step CUDA-graph trainer, optional fp16 (off by default), hold stages, per-T4 arm chains, wall-limit pause, resumable |
+| `build.py` | Writes one self-contained `kernel.py` (default fp32, two arms) and `kernel-metadata.json`; refuses a dirty tree; records HEAD and the `kernel.py` SHA-256 in `receipts/`; no network |
 | `analyze.py` | Checks 60 passes and identical dev rows, then prints protocol rules 1-4 (dev rows only, fixed endpoints, paired bootstrap) |
 | `capacity_check.py`, `capacity_probe.py` | Planning evidence: eval-mode train-vs-dev scores of the saved small checkpoints and of short local probes (never a verdict) |
 | `trajectory.json`, `costs/` | One prospective RML record for the one family and its planned cost |
@@ -30,23 +30,27 @@ The previous pair failed here because it had two trajectories in sub-folders and
 - The gate requires `batch_size`, `passes`, `precision`, `platform`, `wall_hours` (from the closure costs) and `verdict`. Without a tail file the verdict is not read from one:
   pass `--verdict <decision>` to the gate. `checkpoint_sha256` is required only when a tail file or checkpoint exists, so it is not required here.
 
-## Kernel (one T4x2 session)
+## Kernel (one T4x2 slot = two arms, no reference arm)
 
-| Kernel | Default account | GPU 0 chain | GPU 1 chain | Session wall |
+Terms: an arm is one whole experiment on one T4; the hold stage is a branch inside an arm. The slot is the full T4x2 session.
+
+| Kernel | Default account | Arm 1 (T4 #0) | Arm 2 (T4 #1) | Slot wall (fp32, estimated) |
 |---|---|---|---|---|
-| `a` (fp16) | kaggle2 `kaseichou` | `sswl_m`, `sswl_m_hold`, `sswl_small`, `sswl_small_hold` | `sswl_x`, `sswl_x_hold` | 4.8 - 7.5 h estimated (protocol) |
-| `a --fp32` (fallback) | same | `sswl_m`, `sswl_m_hold` | `sswl_small`, `sswl_small_hold` | 5.2 - 8.2 h |
+| `a` | kaggle2 `kaseichou` | `sswl_m` 60 passes, then stage `sswl_m_hold` (5.2 - 8.2 h) | `sswl_x` 60 passes, then stage `sswl_x_hold` (7.9 - 12.4 h) | 7.9 - 12.4 h; probably crosses the 9.5 h pause (protocol, "Cost, balance") |
+| `a --fp16` (optional, not default) | same | arm 1 plus the same-kernel small control `sswl_small` and stage | arm 2 | 4.8 - 7.5 h; needs the control because fp16 is not equivalent |
 
+The reference is the accepted small SSWL (fp32), cited from `experiments/pcqm_ppgn_sswl_500k_20261203` (inputs, hashes and the reproduction check: `evidence/reference_reproduction.json`).
 Live quota was not queried (no network in this task): run `platforms/kaggle/check_quota.py --json` before submitting; `build.py --account` moves the kernel (the 500K mirror exists on all three accounts).
-Each worker pauses cleanly after the pass that crosses 9.5 h (under the 12 h cap) and writes `<arm>/PAUSED.json`; every pass writes an atomic per-arm checkpoint (about 25 to 130 MB).
+Each worker pauses cleanly after the pass that crosses 9.5 h (under the 12 h cap) and writes `<arm>/PAUSED.json`; every pass writes an atomic per-run checkpoint (about 25 to 130 MB).
 The two-GPU launcher, the `Tesla T4` check, `PYTHONHASHSEED=42` and two OMP/MKL threads follow the PPGN/SSWL 500K kernel (`experiments/pcqm_ppgn_sswl_500k_20261203/README.md`, "Precedents followed").
+Balance options for arm 2 (resume slot, hold stage on the other T4, fp16, shortening) are in the protocol; none is chosen here.
 
 ## Submit (after the Opus pre-submit review; not done)
 
 ```powershell
 $python = 'D:/文档/molgap/.venv/Scripts/python.exe'
 $e = 'experiments/pcqm_sswl_scale_500k_20261203'
-& $python $e/build.py <empty-dir>/a a          # needs a clean, committed tree; prints source_commit and kernel.py SHA-256; add --fp32 for the fallback
+& $python $e/build.py <empty-dir>/a a          # needs a clean, committed tree; prints source_commit and kernel.py SHA-256; --fp16 is the optional fp16 kernel
 & $python platforms/local/run.py --profile D:/molgap-machine-profile.json --script platforms/kaggle/push_kernel_with_accelerator.py -- --package <empty-dir>/a --credentials <kaggle2 key> --accelerator NvidiaTeslaT4 --response-output $e/receipts/push-a.json
 ```
 
@@ -63,30 +67,22 @@ Provenance is the build receipt (HEAD and `kernel.py` SHA-256) plus the push res
 - Speed, local seconds per pass at 20,000 train + 20,000 dev rows (`evidence/local_timing.json`): small eager 5.12, graph 4.31, fp16 graph 2.73 (1.88x); m (pair 32) graph 7.92, fp16 graph 4.57; x eager 12.69, graph 12.01, fp16 graph 5.98 (2.12x).
   The graph alone gains 1.06-1.19x (the GPU is the limit, not the host); fp16 is the only large lever, and `torch.compile` could not be tried because Triton is not installed on this Windows machine.
   The repository's DeMol host-bound gains (graphs 2.26x) do not carry over: SSWL pair tensors keep a 5060 busy.
-- Kill and restart (`evidence/rehearsal_kill_restart.json`): six arms, 6 passes, 2,048-row view, fp16, the real two-chain layout run as two workers sharing the one local GPU (`--local-split`). The whole process tree
-  was hard-killed after pass 4 to 5 of `sswl_m` and `sswl_x` (inside the last third of a base arm; the hold arms then branch from the saved pass-4 snapshot) and restarted with the same command: `sswl_m` resumed at pass 6 and `sswl_x` at pass 5, and every arm ended with 0.0 eV
-  difference in per-pass dev MAE and in pass-6 dev predictions against a single-process run. Each worker keeps its own arm directories and atomic checkpoints.
+- Kill and restart (`evidence/rehearsal_kill_restart.json`, rerun for the default fp32 layout): four runs (two arms, each base plus hold stage), 6 passes, 2,048-row view, the real two-chain layout run as two
+  workers sharing the one local GPU (`--local-split`). The whole process tree was hard-killed after pass 5 of `sswl_m` (inside the last third of a base run) and restarted with the same command: `sswl_m` resumed at pass 6,
+  `sswl_x` at pass 4, and every run ended with 0.0 eV difference in per-pass dev MAE and in pass-6 dev predictions against a single-process run. Each worker keeps its own run directories and atomic checkpoints.
 - Full-data load: 500,000 train and 50,000 dev rows verified by manifest and shard hashes, 346 MiB resident per GPU, 4.6 s. Peak memory for one fwd/bwd of batch 128 at the largest padded size (20 nodes):
-  small 711 MiB, m 1,026 MiB, x 1,363 MiB under fp16 (x 1,867 MiB fp32). The T4 has 16 GB; batch size and DropPath are unchanged for every arm, so no arm-internal difference was needed.
-- Not verifiable locally: two physical T4s (the parent's two-T4 check fails fast here), fp16 speed on a T4, and a wall-limit pause (the pause code is the PPGN/SSWL kernel's, unchanged).
+  x 1,867 MiB fp32 (m 1,026 MiB and x 1,363 MiB under fp16). The T4 has 16 GB; batch size and DropPath are unchanged for every arm, so no arm-internal difference was needed.
+- Reference reproduction: the new `models.py` in config `small` reloads the accepted EMA weights and reproduces dev MAE 121.0474 / 115.3348 meV (`evidence/capacity_check.json`).
+- Not verifiable locally: two physical T4s (the parent's two-T4 check fails fast here), any T4 speed, and a wall-limit pause (the pause code is the PPGN/SSWL kernel's, unchanged).
 - Planning evidence on the small model (`evidence/capacity_check.json`, `evidence/local_probe.json`): see protocol, "Evidence review".
 
 ## Open risks
 
-1. fp16 fails the repository's 0.5 meV equivalence bar in short local runs (protocol, difference 2). The same-kernel small control exists for that reason; the fp32 fallback is one flag.
+1. fp16 fails the repository's 0.5 meV equivalence bar in short local runs (protocol, difference 4), so it is off by default and needs the same-kernel control. The default path is fp32, the reference's mode; the graph is only 1.06 - 1.19x faster.
+   A full 60-pass reproduction of the reference on a T4 was not run.
 2. T4 wall time is extrapolated, not measured. The T4-to-local ratio was taken from the small model only; a wider model may be more compute-bound on a T4 (the high estimate).
-   fp16 speed on a T4 (no TF32, 65 TFLOPS tensor cores) was not measured at all.
+   The two arms are unbalanced (arm 2 about 1.5x arm 1) and arm 2 probably meets the 9.5 h pause.
 3. One seed, one LR for all sizes. A bigger model at LR 0.001 may train worse for a reason unrelated to capacity.
 4. The 500K data hold 10 shards; the loader fails loudly if an atom value exceeds the smaller embedding, and the same loader passed in the PPGN/SSWL 500K run.
 5. GPT-T references are not schedule- or precision-matched (fp16 engine, B128, single seed); they are context for rule 3 only.
 
-## Build receipts (rehearsal builds, from a clean tree; not pushed)
-
-| Kernel | `kernel.py` SHA-256 | Source commit |
-|---|---|---|
-| `a` (fp16) | `edef5450bfc4d330537217461c36703d373786d86155523ee1eb97b1050fa7ad` | `aef335dedb677fc07270c3331cdf96ce3f10c4c4` |
-| `a --fp32` | `833df6439c8cb3631766401dcf9d616588da558e73c15d20da1a503af44b73b4` | `aef335dedb677fc07270c3331cdf96ce3f10c4c4` |
-
-A dirty tree is refused ("Commit every change first"). The assembled `kernel.py` ran under `--local-split` (6 arms, 3 passes, 2,048 rows) with its pinned chains.
-These receipts are from a rehearsal; rebuild from the final reviewed commit before any push, because any later commit changes the source commit (the prospective record names `3a34c57a7`, the
-commit that added these files; this README and the receipts came after it).

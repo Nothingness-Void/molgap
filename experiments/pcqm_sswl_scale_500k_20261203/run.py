@@ -1,8 +1,8 @@
-"""SSWL capacity scale-up at 500K: train rows 0-499,999, development rows 500,000-549,999.
+"""SSWL capacity scale-up at 500K (two candidate arms, one per T4, no reference arm): train rows 0-499,999, development rows 500,000-549,999.
 
 Same loader, recipe and batch order as experiments/pcqm_ppgn_sswl_500k_20261203/run.py (branch
 codex/exp/ppgn-sswl-500k-20261203). Differences are listed in protocol.md ("Preregistered differences"):
-whole-step CUDA graphs, optional fp16 autocast with a device-side loss scaler, batched evaluation.
+whole-step CUDA graphs (bit-exact), batched evaluation, and an optional fp16 path that is off by default.
 Kaggle runs one script assembled by build.py (models.py + this file)."""
 import argparse
 import hashlib
@@ -23,18 +23,19 @@ if "SSWL" not in globals():
 
 SEED, BATCH, WARMUP, EMA = 42, 128, 4, 0.999
 EVAL_BATCH = 512
-AMP = False  # build.py may pin the adopted mode; the preregistered default is stated in protocol.md
+AMP = False  # default fp32 (the reference mode); build.py --fp16 pins True
 PASSES = 60
 MANIFEST_SHA = "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
 DATA_SLUG = "pcqm4mv2-ogb-fixed-500k-scnet-v1"
 DEV_START, DEV_ROWS = 500_000, 50_000
-# arm -> (config, peak LR, hold-from arm). A "_hold" arm resumes its base arm's pass-2P/3 snapshot and keeps that
+# run name -> (config, peak LR, hold-from run). One chain on one T4 is one arm; a "_hold" run is that arm's hold stage: it resumes its base arm's pass-2P/3 snapshot and keeps that
 # pass's LR for the last third instead of annealing to zero. Recipe constants are those of the 500K SSWL arms.
 ARMS = {
     "sswl_m": ("m", 0.001, None),
     "sswl_m_hold": ("m", 0.001, "sswl_m"),
     "sswl_x": ("x", 0.001, None),
     "sswl_x_hold": ("x", 0.001, "sswl_x"),
+    # Only for the optional fp16 path (same-kernel control); the default kernel does not run them.
     "sswl_small": ("small", 0.001, None),
     "sswl_small_hold": ("small", 0.001, "sswl_small"),
 }
