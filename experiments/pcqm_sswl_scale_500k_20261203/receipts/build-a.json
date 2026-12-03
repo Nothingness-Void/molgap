@@ -1,5 +1,5 @@
 {
-  "kernel": "kaseichou/molgap-sswl-scale-500k-1203-a",
+  "kernel": "nvoid912/molgap-sswl-scale-500k-1203-a",
   "arms": [
     [
       "sswl_m",
@@ -10,7 +10,7 @@
       "sswl_x_hold"
     ]
   ],
-  "source_commit": "24a7e809bdd9d1348ebcbf269efec12bfd9ef607",
+  "source_commit": "117b829708e5f0e0c23c4e023a705f85538395ae",
   "kernel_py_sha256": "d4df7c6059b4a203dd277eb2ead3941675010a7878510d5a1dc5a1ac302c3bde",
   "resume_of": null,
   "amp": false
