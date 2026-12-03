@@ -2629,7 +2629,7 @@
         "device_hours": {
           "estimated": {
             "known_records": 3,
-            "known_total": 18.349999999999998
+            "known_total": 20.25
           },
           "measured": {
             "known_records": 0,
@@ -2653,7 +2653,7 @@
         "wall_hours": {
           "estimated": {
             "known_records": 3,
-            "known_total": 10.91
+            "known_total": 11.86
           },
           "measured": {
             "known_records": 0,
@@ -5258,7 +5258,7 @@
     "explicit_events": 1392,
     "repeatedly_selected": 54
   },
-  "source_digest": "a6dd51055bbe9fbd309aa0356be209aecfffa2b643c2b440a9c4abdeeeebbef8",
+  "source_digest": "882e6a09d91d107514bb40158d586615fe976b845573fd75e37c6d0479d47cd8",
   "trajectories": {
     "count": 386,
     "outcomes": {
