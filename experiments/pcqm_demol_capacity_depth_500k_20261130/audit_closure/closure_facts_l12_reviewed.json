@@ -1,0 +1,9 @@
+{
+  "format": "molgap-closure-facts-v1",
+  "failure_mode": "below_gate",
+  "search_terms": ["DeMol-CIN", "depth", "500K", "fixed endpoint"],
+  "effect_meV": null,
+  "ci_meV": null,
+  "source": null
+}
+

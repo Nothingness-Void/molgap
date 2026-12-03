@@ -1,0 +1,231 @@
+{
+  "allocation_observation": {
+    "artifact_refs": [
+      "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/_execution/allocation_ledger.json",
+      "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/_execution/execution_retention.json",
+      "external:///D:/molgap-artifacts/retrieved/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/version1/_execution/l12/allocation_ledger.json"
+    ],
+    "cumulative_costs_evaluated": false,
+    "devices": [
+      {
+        "allocated_seconds": 15686.668687460999,
+        "arm_id": "l12",
+        "device": 1,
+        "hardware": "Tesla T4"
+      }
+    ],
+    "event_status": "recorded_current_window",
+    "observed_at": "2026-11-30T16:32:38.607805+00:00",
+    "prior_segments_recorded": 0,
+    "prior_unobserved_intervals": false,
+    "scope": "Python bootstrap/runtime observation window; includes idle allocated devices",
+    "started_at": "2026-11-30T12:11:11.939110+00:00",
+    "status": "complete"
+  },
+  "context": {
+    "account": "nothingnessvoid",
+    "arm_id": "l12",
+    "arm_identity": "58ab407b9ddd2964d9f925f74c4b4c09439cb35809dbb94d4827b5626f79bb50",
+    "experiment_id": "pcqm_demol_capacity_depth_500k_20261130",
+    "family_name": "gptrans_t",
+    "family_version": "2",
+    "logical_run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42",
+    "package_identity": "d529e9fb10e79e33da3472c145a7812f529202397989f4243c1d6adaae56d682",
+    "platform": "kaggle",
+    "platform_version": "1",
+    "run_reference": "nothingnessvoid/molgap-demol-capacity-depth-500k-20261130-s42",
+    "source_archive_sha256": "b6a8c2e928c6a4bb379e4cfb4eda40b5b1dd0c346b9602f601b101dc12bbf130",
+    "source_commit": "b970801c906968d8e8ab464482b05206d9e41fbc",
+    "spec_identity": "8755430c179cf3c86d45fc7aac287b2a1a21f7951d02b4ac52e7d4eb2408af22",
+    "training_recipe_sha256": "0b0850cf8a9442b6c5d1255d61e6a969105637c4fb74dd2660744c83da6cbb93"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42-v1",
+      "category": "training",
+      "cost_event_id": "cost-terminal-T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-l12-0",
+      "evidence_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/l12/terminal_staging/v1/302e328681902fc5/observed.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 4.160404405833611
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42:l12:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-l12"
+    },
+    {
+      "action_id": "A001",
+      "attempt_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42-v1",
+      "category": "other",
+      "cost_event_id": "cost-terminal-T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-l12-allocation-0",
+      "evidence_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/l12/terminal_staging/v1/302e328681902fc5/observed.json",
+      "hardware": "Tesla T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 4.3574079687391665
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42:l12:downstream",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-l12"
+    }
+  ],
+  "diagnostic_report": {
+    "locator": "external:///D:/molgap-artifacts/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/v1/reports/diagnostic_06164f9f5fc5b1ea20d9c273e644cec7371aa8214d069b33449b8121a2cd878c.json",
+    "logical_run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42",
+    "sha256": "3f4e58973e59b900783ac1b1c6fde2119a5c705c73b8e795934cce3868a6e64d",
+    "spec_identity": "8755430c179cf3c86d45fc7aac287b2a1a21f7951d02b4ac52e7d4eb2408af22"
+  },
+  "mechanical_verification": {
+    "blockers": [],
+    "context": {
+      "account": "nothingnessvoid",
+      "arm_id": "l12",
+      "arm_identity": "58ab407b9ddd2964d9f925f74c4b4c09439cb35809dbb94d4827b5626f79bb50",
+      "experiment_id": "pcqm_demol_capacity_depth_500k_20261130",
+      "family_name": "gptrans_t",
+      "family_version": "2",
+      "logical_run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42",
+      "package_identity": "d529e9fb10e79e33da3472c145a7812f529202397989f4243c1d6adaae56d682",
+      "platform": "kaggle",
+      "platform_version": "1",
+      "run_reference": "nothingnessvoid/molgap-demol-capacity-depth-500k-20261130-s42",
+      "source_archive_sha256": "b6a8c2e928c6a4bb379e4cfb4eda40b5b1dd0c346b9602f601b101dc12bbf130",
+      "source_commit": "b970801c906968d8e8ab464482b05206d9e41fbc",
+      "spec_identity": "8755430c179cf3c86d45fc7aac287b2a1a21f7951d02b4ac52e7d4eb2408af22",
+      "training_recipe_sha256": "0b0850cf8a9442b6c5d1255d61e6a969105637c4fb74dd2660744c83da6cbb93"
+    },
+    "observed": {
+      "artifacts": {
+        "contract": {
+          "path": "training_contract.json",
+          "sha256": "0b0850cf8a9442b6c5d1255d61e6a969105637c4fb74dd2660744c83da6cbb93"
+        },
+        "data_open": {
+          "path": "data_open_provenance.json",
+          "sha256": "e29c01dd3a73d67196af87066e91b5b36092f0153ac437c9516637d0f2598abb"
+        },
+        "predictions": {
+          "path": "development_predictions.pt",
+          "sha256": "cb86a826b0017e68e9d667f762fd5fc6d3124b174589b301b18a298074bbc544"
+        },
+        "resume": {
+          "path": "last_checkpoint.pt",
+          "sha256": "0cce0c5877a3e1d1240d3687794b7337942c1cbee7e19299204826c3d78c6328"
+        },
+        "selected_model": {
+          "path": "selected_model.pt",
+          "sha256": "7dbb4d74d085bed7eb7b08fd0fc1f1a3445149ffb0620600a92dac2813f23fc3"
+        },
+        "trace": {
+          "path": "canonical_trace.json",
+          "sha256": "4de4f6692aae2bb5de2fa5fbc24f6d159848c0deb989d75bf3336a960c8a0ee4"
+        },
+        "trace_context": {
+          "path": "canonical_trace.json.context.json",
+          "sha256": "95569baf48541d3c9c568824cadaf8843113ac4117b35404b203ca3fed62ab27"
+        }
+      },
+      "costs": [
+        {
+          "hardware": "Tesla T4",
+          "metric": "wall_seconds",
+          "scope": "entry through acknowledged training endpoint; excludes terminal inspection/publication",
+          "semantics": "process_wall",
+          "status": "measured",
+          "unit": "seconds",
+          "value": 14977.455861001
+        },
+        {
+          "hardware": "Tesla T4",
+          "metric": "device_seconds",
+          "reason": "requires platform allocation accounting",
+          "semantics": "allocated_device",
+          "status": "missing",
+          "unit": "seconds",
+          "value": null
+        }
+      ],
+      "development_mae_eV": 0.09745728479385377,
+      "producer_platform_version": null,
+      "progress": {
+        "completed_passes": 60,
+        "next_batch": 0,
+        "optimizer_steps": 58560,
+        "sample_presentations": 29982720,
+        "status": "complete"
+      },
+      "selected_optimizer_step": 40992,
+      "selected_weights": "ema",
+      "target_identity": {
+        "acceptance_plan_sha256": "c0bfa7aba4fb148afe39c785a6893e3ffe537783ae5b3dad50a438605cbc8e55",
+        "encoding": "little-endian-float32-contiguous-raw-bytes",
+        "manifest": {
+          "path": "experiments/pcqm_k1_initialization_forward_500k/target_manifest.json",
+          "sha256": "6c692170ac97e5c92f5323691a2428c19d8ad5b983744c2973e458043865dc80"
+        }
+      }
+    },
+    "replay_readiness": "NOT_EVALUATED",
+    "runtime_qualification": "NOT_EVALUATED",
+    "scientific_acceptance": "NOT_EVALUATED",
+    "status": "MECHANICALLY_VERIFIED"
+  },
+  "missing_evidence": [
+    "scientific_comparison_not_evaluated",
+    "runtime_qualification_not_evaluated",
+    "replay_readiness_not_evaluated"
+  ],
+  "native_costs": [
+    {
+      "hardware": "Tesla T4",
+      "metric": "wall_seconds",
+      "scope": "entry through acknowledged training endpoint; excludes terminal inspection/publication",
+      "semantics": "process_wall",
+      "status": "measured",
+      "unit": "seconds",
+      "value": 14977.455861001
+    },
+    {
+      "hardware": "Tesla T4",
+      "metric": "device_seconds",
+      "reason": "requires platform allocation accounting",
+      "semantics": "allocated_device",
+      "status": "missing",
+      "unit": "seconds",
+      "value": null
+    }
+  ],
+  "roles": []
+}

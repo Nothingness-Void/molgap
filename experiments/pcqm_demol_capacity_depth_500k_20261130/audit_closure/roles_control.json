@@ -1,0 +1,99 @@
+{
+  "context": {
+    "account": "nothingnessvoid",
+    "arm_id": "control",
+    "arm_identity": "09ea0dca0fe038a6430b8a3ca4250fea1a7f42bd79d0aad54f984c5c6cd706a2",
+    "experiment_id": "pcqm_demol_capacity_depth_500k_20261130",
+    "family_name": "gptrans_t",
+    "family_version": "2",
+    "logical_run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42",
+    "package_identity": "d529e9fb10e79e33da3472c145a7812f529202397989f4243c1d6adaae56d682",
+    "platform": "kaggle",
+    "platform_version": "1",
+    "run_reference": "nothingnessvoid/molgap-demol-capacity-depth-500k-20261130-s42",
+    "source_archive_sha256": "b6a8c2e928c6a4bb379e4cfb4eda40b5b1dd0c346b9602f601b101dc12bbf130",
+    "source_commit": "b970801c906968d8e8ab464482b05206d9e41fbc",
+    "spec_identity": "8755430c179cf3c86d45fc7aac287b2a1a21f7951d02b4ac52e7d4eb2408af22",
+    "training_recipe_sha256": "c81e4eee2893d68f95e27321d2506770d52351021a9440287f91ce8b6330fac5"
+  },
+  "protected_role_evidence": {
+    "record": {
+      "path": "data_open_provenance.json",
+      "sha256": "a52646ee078bb128489c46f4de1501d15493843e22f58f1a4f9f08b14d04fad1"
+    },
+    "status": "untouched",
+    "text": "Hash-bound record data_open_provenance.json (sha256 a52646ee078bb128489c46f4de1501d15493843e22f58f1a4f9f08b14d04fad1, listed in output_manifest.json) shows the frozen training process opened 11 dataset shard file(s): every selected development/train shard in each of 1 invocation(s), and no official_validation, test_dev or test_challenge file. This record covers only Python-level file opens in the training main process. It does not cover native code or child processes, nor network access (the Kaggle kernel has internet), nor opens of files outside the directory that holds the frozen dataset manifest. 'untouched' means that process did not open protected-role files through Python; it does not prove the data was unreachable."
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "training_membership",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/audit_closure/roles_control.json",
+      "role_event_id": "role-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-train-training_membership",
+      "role_name": "train",
+      "row_manifest_hash": "be4b3c536ea19ff1514e0cf2d086c66fd06ba637c2b0b48d7768dd8b42f57cad",
+      "run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42:control:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/audit_closure/roles_control.json",
+      "role_event_id": "role-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42:control:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/audit_closure/roles_control.json",
+      "role_event_id": "role-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42:control:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/audit_closure/roles_control.json",
+      "role_event_id": "role-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42:control:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control"
+    },
+    {
+      "access_kind": "selection_used",
+      "action_id": "A001",
+      "dataset_identity": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "evidence_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/audit_closure/roles_control.json",
+      "role_event_id": "role-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-development-selection_used",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42:control:downstream",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control"
+    }
+  ]
+}

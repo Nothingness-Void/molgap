@@ -1,0 +1,110 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "pcqm-demol-capacity-depth-500k-20261130-s42-v1"
+      ],
+      "cost_event_ids": [
+        "cost-T-pcqm-demol-capacity-depth-500k-20261130-s42-control-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_demol_capacity_depth_500k_20261130/generated/09b4f1ee586bd8617862638ca9e85798adab739151f8bddb2d28bcbfe9011aca/control/recipe.json"
+      ],
+      "run_ids": [
+        "pcqm-demol-capacity-depth-500k-20261130-s42:control:downstream"
+      ],
+      "source_commit": "620317b0e6acea2fd7ea11ded06990b4e2dc97d7",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md",
+    "next_allowed_actions": [
+      "one authorized frozen experiment"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": [
+      "terminal evidence"
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_DEMOL_CAPACITY_PAIRED_500K",
+      "DEFER"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/generated/09b4f1ee586bd8617862638ca9e85798adab739151f8bddb2d28bcbfe9011aca/authority.json",
+    "chosen_action": "RUN_DEMOL_CAPACITY_PAIRED_500K",
+    "policy_id": "pcqm-demol-capacity-depth-500k-20261130",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-s42/prospective/rml_decision_snapshots/8f9c1656b462fb8edc73a684d1bd349b1cc0345fdf33db46b64f94978a54f8d8.json",
+    "snapshot_sha256": "8f9c1656b462fb8edc73a684d1bd349b1cc0345fdf33db46b64f94978a54f8d8",
+    "state_timestamp": "2026-11-30T20:17:58+09:00"
+  },
+  "family_id": "pcqm-demol-capacity-depth-500k-20261130",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Capacity is already sufficient for this train split.",
+      "The larger model improves training fit but worsens late development give-back."
+    ],
+    "changed_mechanism": "demol_cin_block_count_8_to_12",
+    "cheapest_falsifier": "One seed-42, same-run 500K pair that changes only DeMol-CIN depth.",
+    "decision_changed_if_negative": "Retain the eight-layer control when the candidate misses the scientific gate.",
+    "decision_changed_if_positive": "Nominate for seed replication if pass-60 primary EMA MAE improves by at least 2.5 meV, the paired 95% upper bound is below zero, and candidate give-back is at most 1.0 meV.",
+    "expected_native_cost_ref": "cost-T-pcqm-demol-capacity-depth-500k-20261130-s42-control-planned",
+    "historical_unknowns": [],
+    "hypothesis_id": "H-T-pcqm-demol-capacity-depth-500k-20261130-s42-control",
+    "observed_deficiency": "The L=8, uniform-0.10 DropPath baseline reached 98.032 meV pass-60 development MAE with 0.604 meV give-back. Capacity at this fixed recipe is unresolved.",
+    "related_closed_family_ids": [
+      "pcqm-demol-droppath-fast-500k-20261127",
+      "pcqm-demol-droppath-depth-100k-20261126"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does increasing the number of blocks from 8 to 12 improve fixed-endpoint 500K development accuracy?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/generated/09b4f1ee586bd8617862638ca9e85798adab739151f8bddb2d28bcbfe9011aca/authority.json",
+    "contract_refs": [
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/generated/09b4f1ee586bd8617862638ca9e85798adab739151f8bddb2d28bcbfe9011aca/control/recipe.json",
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/data_declaration.json",
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/experiment.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    ],
+    "prior_trajectory_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/protocol.md"
+    ],
+    "same_run_replay": {
+      "arm_id": "control",
+      "comparison_role": "reference",
+      "logical_run_id": "pcqm-demol-capacity-depth-500k-20261130-s42",
+      "reference_arm_id": "control",
+      "reference_trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-s42-control",
+      "reference_trajectory_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-s42/prospective/control/trajectory.json",
+      "schema": "molgap-same-run-replay-binding-v1",
+      "spec_identity": "31ba81273cdaa70464926b2548fd5c68345b3e00a6f74076bd39b2b7748d836f"
+    },
+    "source_commit": "620317b0e6acea2fd7ea11ded06990b4e2dc97d7",
+    "source_config_identity": "ecaadf732c5283c23f885b7b378432d19c5a6c7be8fb16a03311cbddce017a42"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-s42-control"
+}

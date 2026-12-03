@@ -25,6 +25,7 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 - Matched 500K Stage 1B closed `POSITIVE_UNDER_CONTRACT` (KEEP) on 2026-12-03. Both seed-42 pass-60 development comparisons passed: uniform 3D CCMD vs 2D teacher (−0.713 meV) and Q1 15% 3D CCMD vs scratch (−1.122 meV). The [decision](experiments/pcqm_stage1b_matched_500k_20261202/decision.md) records the two Kaggle sessions and the replication scope.
 - Blueprint Rank #1 typed valence paths closed 2026-12-03 as STOP (NEGATIVE_UNDER_CONTRACT). At 100K, J missed both non-aromatic macro gates and regressed by +6.059 meV overall against B0. [Decision](experiments/pcqm_rank1_valence_paths_100k_20261203/decision.md).
 - HardMol primitive-key attention closed 2026-12-03 at 100K as NEGATIVE_UNDER_CONTRACT (LIMITED_AT_100K). The primitive arm is 25.86 meV [24.59, 27.08] worse than the same-size atom-key control; one seed, confounded change, architecture not rejected. No retry or scale-up is released. [Decision](experiments/pcqm_hardmol_backbone_100k_20261203/decision.md).
+- DeMol 500K depth screen closed `POSITIVE_BELOW_GATE`: L=12 beat L=8 by 0.98 meV at pass 60 (seed 42), under the 2.5 meV gate, so L=8 stays. [Decision](experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md). The paired width screen is still pending: W=192 was 2.10 meV worse than control, strict acceptance binding is missing, nothing is closed. Its evidence stays on `codex/exp/demol-capacity-500k-kaggle-20261130`.
 
 ## Blockers
 - Missing frozen references stay pending, never retrained. Unknown remote state is `UNKNOWN`: reconcile first.
@@ -33,7 +34,6 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 
 ## Open Acceptance Items (owner branch holds the evidence)
 
-- All 3 former rows (Real-tri-pair 500K, DeMol-CIN late give-back, GPT-T triplet norm 100K) closed 2026-11-30; the index carries no ACTIVE trajectory.
 - Real-tri-pair 500K decision/dev_analysis are on desktop, but snapshot `5224ba52…` is missing so its `runs/` stays archived on `codex/exp/gptrans-real-tri-pair-500k-20261118`.
 - Full-scale DeMol (3.25M rows, IMS BF16 B512, seed 42) closed `POSITIVE_UNDER_CONTRACT` (KEEP) on 2026-12-02; its [decision](experiments/pcqm_demol_full_scale_bf16_ims_20261130/decision.md) owns the numbers. Tail holdout 85.944 meV. DeMol + GPT-T s42 scored 83.932 meV against 85.349 meV for GPT-T s42 + s43 (-1.417 meV). Descriptive tail ensembles: four GPT-T members plus DeMol 83.020 meV, six members including S1 P1 82.746 meV. One seed only; a second seed or an official-validation read needs user authority.
 - Full-scale S1 P1 (2D/3D mixed) scored 86.819 meV on the tail holdout and stays `INCONCLUSIVE`.

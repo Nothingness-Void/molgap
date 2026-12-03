@@ -1,0 +1,109 @@
+{
+  "arms": [
+    {
+      "arm_id": "control"
+    },
+    {
+      "arm_id": "l12",
+      "model": {
+        "addons": [
+          "demol_cin_droppath_l12"
+        ],
+        "family": "gptrans_t",
+        "version": "2"
+      }
+    }
+  ],
+  "attempt_id": "v1",
+  "authority": {
+    "account": "nothingnessvoid",
+    "allocated_t4_hours_ceiling": 19,
+    "allocation_wall_limit_seconds": 34200,
+    "arms": [
+      "control",
+      "l12"
+    ],
+    "authority": "The user authorized immediate submission of the FP32 batch-512 VRAM-resident capacity screen.",
+    "cleanup_reserve_seconds": 180,
+    "development_role_label_use": true,
+    "format": "molgap-execution-authority-v1",
+    "protected_roles_authorized": [],
+    "same_run_reference_arm_id": "control",
+    "scope": "First 9.5-hour T4x2 allocation for the fixed 500K depth pair. Continuations require separate authority. Only fixed train and internal development may be opened.",
+    "seeds": [
+      42
+    ],
+    "user_authorized": true,
+    "user_notebook_wall_ceiling_seconds": 34200
+  },
+  "experiment_id": "pcqm_demol_capacity_depth_500k_20261130",
+  "format": "molgap-scientific-experiment-v1",
+  "logical_run_id": "pcqm-demol-capacity-depth-500k-20261130-vram-s42",
+  "machine_profile": "D:/molgap-machine-profile.json",
+  "monitor_paths": [
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/STATUS.md"
+  ],
+  "role_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/protocol.md",
+  "decision_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md",
+  "profile": {
+    "cheapest_falsifier": "One seed-42, same-run 500K pair that changes only DeMol-CIN depth.",
+    "estimated_device_hours": 64,
+    "estimated_wall_hours": 32,
+    "hardware": "Tesla T4x2 FP32",
+    "owner": "desktop",
+    "platform": "kaggle",
+    "track": "B"
+  },
+  "question": {
+    "action": "RUN_DEMOL_CAPACITY_PAIRED_500K",
+    "alternatives": [
+      "Capacity is already sufficient for this train split.",
+      "The larger model improves training fit but worsens late development give-back."
+    ],
+    "changed_mechanism": "demol_cin_block_count_8_to_12",
+    "closed_families": [
+      "pcqm-demol-droppath-fast-500k-20261127",
+      "pcqm-demol-droppath-depth-100k-20261126"
+    ],
+    "deficiency": "The L=8, uniform-0.10 DropPath baseline reached 98.032 meV pass-60 development MAE with 0.604 meV give-back. Capacity at this fixed recipe is unresolved.",
+    "negative_decision": "Retain the eight-layer control when the candidate misses the scientific gate.",
+    "policy_id": "pcqm-demol-capacity-depth-500k-20261130",
+    "positive_decision": "Nominate for seed replication if pass-60 primary EMA MAE improves by at least 2.5 meV, the paired 95% upper bound is below zero, and candidate give-back is at most 1.0 meV.",
+    "question": "Does increasing the number of blocks from 8 to 12 improve fixed-endpoint 500K development accuracy?",
+    "reference_ids": [],
+    "supporting_evidence": [
+      "ev-terminal-T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010"
+    ]
+  },
+  "same_run": {
+    "reference_arm_id": "control",
+    "target_manifest_ref": "experiments/pcqm_k1_initialization_forward_500k/target_manifest.json"
+  },
+  "seeds": [
+    42
+  ],
+  "shared": {
+    "data_ref": {
+      "arm_id": "gptrans_local",
+      "spec_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/data_declaration.json"
+    },
+    "initial_state_ref": "D:/molgap-artifacts/initializations/structural-bias-norm-100k/gptrans.pt",
+    "model": {
+      "addons": [
+        "demol_cin_droppath"
+      ],
+      "family": "gptrans_t",
+      "version": "2"
+    },
+    "purpose": "architecture_comparison",
+    "recipe_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/generated/fd56feb0e851dff04f7ecce5f077758b063888eff028bac015351c2df3d3166d/droppath010/recipe.json",
+    "training": {
+      "batch_size": 512,
+      "checkpoint_every": 976,
+      "learning_rate": 0.002,
+      "ema_decay": 0.996006,
+      "auxiliary_ema_decays": []
+    }
+  },
+  "timestamp": "2026-11-30T20:17:58+09:00"
+}

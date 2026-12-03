@@ -1,0 +1,43 @@
+{
+  "inputs": [
+    {
+      "path": "D:\\molgap-artifacts\\retrieved\\pcqm-demol-capacity-depth-500k-20261130-vram-s42\\v1\\version1\\control\\development_predictions.pt",
+      "sha256": "492fa24994795c2f1765b869acd0b2ee524eee49e7e9fe91a9916e40578211c9"
+    },
+    {
+      "path": "D:\\molgap-artifacts\\retrieved\\pcqm-demol-capacity-depth-500k-20261130-vram-s42\\v1\\version1\\l12\\development_predictions.pt",
+      "sha256": "cb86a826b0017e68e9d667f762fd5fc6d3124b174589b301b18a298074bbc544"
+    }
+  ],
+  "op": "summary",
+  "posthoc": true,
+  "results": {
+    "D_meV": 0.6784586906433105,
+    "ensemble_gain_meV": 2.0984039998054556,
+    "ensemble_mae_meV": 95.69811013936996,
+    "fit": null,
+    "m_meV": -0.6784586906433105,
+    "n_inits": 2,
+    "pairs": [
+      {
+        "candidate": "l12",
+        "ci95": [
+          -1.1392283817529678,
+          -0.22771179926395427
+        ],
+        "delta": -0.6784586906433105,
+        "n_bootstrap": 2000,
+        "probability_better": 0.998,
+        "reference": "control",
+        "seed": 42
+      }
+    ],
+    "singles_meV": {
+      "control": 98.13574348449707,
+      "l12": 97.45728479385376
+    }
+  },
+  "role_id": "internal_development",
+  "row_count": 50000,
+  "source_idx_sha256": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2"
+}
