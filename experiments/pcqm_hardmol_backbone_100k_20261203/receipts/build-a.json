@@ -1,0 +1,16 @@
+{
+  "kernel": "kaseichou/molgap-hardmol-backbone-100k-20261203-a",
+  "arms": [
+    [
+      "primitive",
+      "primitive_hold"
+    ],
+    [
+      "atom",
+      "atom_hold"
+    ]
+  ],
+  "source_commit": "176ecb81a8001b8f02abecd62de17a25ae54e3fa",
+  "kernel_py_sha256": "ea7c719daf2391b26fc9ed6afb5ebf9b3128b81b1b547fd15e1cb847e28bc51c",
+  "resume_of": null
+}
