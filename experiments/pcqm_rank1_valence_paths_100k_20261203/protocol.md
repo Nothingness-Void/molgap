@@ -1,6 +1,7 @@
 - Blueprint Rank #1, fixed 100K PCQM4Mv2 Gap (eV), seed 42. Train rows [0, 100000), development rows [500000, 550000).
 - Pure 2D GPTrans degree/bond-local pair-update norm, FP32 with TF32 off, size-bucketed batch 256, normalized Gap L1, AdamW 0.001/0.05, clip 1.0, four-pass warmup then cosine to 0.000001, EMA 0.999, 60 passes.
-- AVX2 seed-42 backbone initialization SHA-256 `a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b`. Width 16, 8,387 added parameters in each path arm.
+- Frozen seed-42 backbone initialization SHA-256 `a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b`. Width 16, 8,387 added parameters in each path arm.
+- Private path-asset dataset version 1 carries the compressed path cache and exact backbone state. Verify its contents by SHA-256 at startup.
 - Type each path end by its outer bond, neighboring atom (SP/SP2, lone-pair proxy, aromaticity, ring membership) and half-weighted central bond for length three. Pool independently by path length.
 - CPU gate requires reversal and relabeling errors below 1e-6, pairwise-distinct pooled arm features in at least 30 non-aromatic composition families and exact parameter parity.
 - Smoke gate requires matched initialization, finite gradients on every update, falling train loss in every arm, peak reserved VRAM below 7.0 GB and projected dual-T4 walltime at most 4.5 h.

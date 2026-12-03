@@ -15,11 +15,12 @@ import torch
 
 from molgap.training.core import normalized_gap_update
 from molgap.training_reproducibility import atomic_json, atomic_torch_save, sha256_file
+from molgap.v4_runtime import read_frozen_state_artifact
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from data import DEV_START, build_bucket, prepare
-from model import ADDON_PARAMS, ARMS, BASE_PARAMS, CHAINS, ExperimentModel
+from data import DEV_START, OWNER, PATH_ASSETS, build_bucket, prepare, resolve_mount
+from model import ADDON_PARAMS, ARMS, BASE_PARAMS, BASE_SHA, CHAINS, ExperimentModel
 from decision import decide
 
 
@@ -65,10 +66,10 @@ def batch_of(bucket, ids, device):
         paths=upload(path_values).long(), y=upload(bucket["y"][ids]), rows=bucket["rows"][ids])
 
 
-def score_cpu(cache, output):
+def score_cpu(cache, output, initial_state):
     store = tensors(cache)
     rng = np.random.default_rng(SEED)
-    models = {arm: ExperimentModel(arm).eval() for arm in ARMS}
+    models = {arm: ExperimentModel(arm, initial_state).eval() for arm in ARMS}
     counts = {arm: sum(p.numel() for p in model.parameters() if p.requires_grad)
               for arm, model in models.items()}
     if counts != {arm: BASE_PARAMS + (ADDON_PARAMS if arm != "B0_backbone" else 0) for arm in ARMS}:
@@ -175,7 +176,7 @@ def lr_at(epoch):
     return 1e-6 + 0.5 * (0.001 - 1e-6) * (1 + math.cos(math.pi * (epoch - 4) / 55))
 
 
-def train(arm, store, output, smoke, deadline):
+def train(arm, store, output, smoke, deadline, initial_state):
     folder = output / arm
     folder.mkdir(parents=True, exist_ok=True)
     checkpoint = folder / "checkpoint.pt"
@@ -186,7 +187,7 @@ def train(arm, store, output, smoke, deadline):
     passes = 2 if smoke else PASSES
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
-    model = ExperimentModel(arm).to(device="cuda", memory_format=torch.channels_last)
+    model = ExperimentModel(arm, initial_state).to(device="cuda", memory_format=torch.channels_last)
     ema = EMA(model)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.05, fused=True)
     trace = []
@@ -254,7 +255,15 @@ def launch(args, smoke):
     print(f"GPU allocation: {names}", flush=True)
     start = time.time()
     if not smoke:
-        prep_seconds = prepare(args.cache, None)
+        asset_root = resolve_mount(PATH_ASSETS, "paths.bin")
+        pins = json.loads(args.pinned_assets.read_text(encoding="utf-8"))
+        for name, expected in pins.items():
+            if sha256_file(asset_root / name) != expected:
+                raise ValueError(f"Pinned path asset differs: {name}")
+        print(f"Verified mount {OWNER}/{PATH_ASSETS} version=1 path={asset_root}", flush=True)
+        args.initialization = asset_root / "gptrans.pt"
+        with np.load(asset_root / "paths.bin") as cached_paths:
+            prep_seconds = prepare(args.cache, None, cached_paths)
         atomic_json(args.output / "allocation.json", dict(names=names, worker_chains=CHAINS,
             preprocessing_seconds=prep_seconds, started_unix=start))
 
@@ -266,6 +275,7 @@ def launch(args, smoke):
                 OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", PYTHONHASHSEED=str(SEED))
             command = [sys.executable, "-u", __file__, "worker", "--cache", str(args.cache),
                        "--output", str(destination), "--chain", str(gpu),
+                       "--initialization", str(args.initialization),
                        "--deadline", str(start + (24 * 3600 if smoke else WALL_LIMIT))]
             if smoke:
                 subprocess.run([*command, "--local-smoke"], env=env, check=True)
@@ -310,13 +320,19 @@ def main():
     parser.add_argument("mode", choices=("cpu", "smoke", "kaggle", "worker"))
     parser.add_argument("--cache", type=Path, default=Path("/tmp/rank1-topology.pt"))
     parser.add_argument("--output", type=Path, default=Path("/kaggle/working/experiment"))
+    parser.add_argument("--initialization", type=Path)
+    parser.add_argument("--pinned-assets", type=Path)
     parser.add_argument("--chain", type=int, choices=(0, 1))
     parser.add_argument("--deadline", type=float)
     parser.add_argument("--local-smoke", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
+    if args.mode != "kaggle" and args.initialization is None:
+        parser.error("--initialization is required for local checks and workers")
+    if args.mode in ("cpu", "worker"):
+        state, _ = read_frozen_state_artifact(args.initialization, expected_state_sha256=BASE_SHA)
     if args.mode == "cpu":
-        score_cpu(args.cache, args.output)
+        score_cpu(args.cache, args.output, state)
     elif args.mode == "worker":
         torch.set_float32_matmul_precision("highest")
         torch.backends.cuda.matmul.allow_tf32 = False
@@ -325,7 +341,7 @@ def main():
             raise RuntimeError("Worker requires exactly one visible CUDA device")
         store = tensors(args.cache)
         for arm in CHAINS[args.chain]:
-            train(arm, store, args.output, args.local_smoke, args.deadline)
+            train(arm, store, args.output, args.local_smoke, args.deadline, state)
     else:
         launch(args, smoke=args.mode == "smoke")
 

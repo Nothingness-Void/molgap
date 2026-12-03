@@ -87,9 +87,10 @@ def cached_inputs(model, atom, edge_index, edge_attr, layout):
 
 
 class ExperimentModel(nn.Module):
-    def __init__(self, arm):
+    def __init__(self, arm, initial_state):
         super().__init__()
         self.backbone = construct_family_model(None, None)
+        self.backbone.load_state_dict(initial_state, strict=True)
         self.init_sha = model_state_sha256(self.backbone)
         if self.init_sha != BASE_SHA:
             raise ValueError(f"Unexpected GPTrans seed-42 initialization {self.init_sha}")

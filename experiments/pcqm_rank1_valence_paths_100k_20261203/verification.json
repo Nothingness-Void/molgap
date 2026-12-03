@@ -1,15 +1,13 @@
 {
   "reports_sha256": {
-    "cpu_prechecks.json": "6a1ac319cab1300d90a55db3956097563def9e8e2491e9636e73d7b33534a5ba",
-    "smoke/proof.json": "a6888dc3381d29948a2ce0f03bad8025359243bd30c48200de32813e2b171f1a",
-    "local_contract_checks.json": "0e09c10e576d89243cb92880c8301bc627aecbd36608d0a49482ec7189dba44f",
-    "development_mirror_check.json": "6868dcb322bfe19925b8c2a96e1860d6488a2010853fbb8533ba41551591a8c9",
-    "mount_metadata.json": "448aa3a2f3a7ab22b0dd20830255b5ab6775956f609e0a68cfe1b03634c55e5b"
+    "cpu_prechecks.json": "325ec2ee30fe014fff714cbbf4c324c03e28f8c9271fc5ba2fd3503f3b5308db",
+    "smoke/proof.json": "7732a65e0339889517370c8075ff9453495d9aca23a877e3108ab4f2a2c3e7ac",
+    "cache_equivalence.json": "4bfe4d6b39f5e892624e874fb015abf20a4a16bf40afa0d264c3bff421ecf2ec"
   },
   "verified_source_sha256": {
-    "run.py": "ffd8d7abf987e098ae8e399cd8bf8976e6adba66413dfd57862f419be6b15fa9",
-    "model.py": "3e13735387d1c3d493ecad96fefea5ee484a0610d7f8a971adc1673dfd9137ab",
-    "data.py": "719b02b626022229abd265a091b9bf2cebba28d3f0438a731f95c759a25983ed",
+    "run.py": "945f6f1750ff7286ea2d41f7ebadfb047d0c8c383ca360ece85c1688102895b4",
+    "model.py": "3d432b634ebbbe96f7c5a62df99b224269f2fa29de027316b5795e3aa7facf9f",
+    "data.py": "3f2cf552f7461b9da020f7a160ccaf66e2529ff8be37197e3a4898c86d69a7c3",
     "decision.py": "154f6f2b6425783307355f68fb8470071c3cd08b1b6717640559059865a21d3d"
   },
   "CPU": {
@@ -45,23 +43,23 @@
     "finite_gradients_all_updates": true,
     "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
     "peak_reserved_GB": 2.33832448,
-    "projected_T4x2_wall_hours": 3.0990419754666654,
+    "projected_T4x2_wall_hours": 2.839215970266665,
     "arm_train_mae_eV": {
       "F_endpoint_sq": [
-        0.5165035791351054,
-        0.35484238801118867
+        0.5247929106814847,
+        0.3695127491088361
       ],
       "S_cross_perm": [
-        0.5199689854282664,
-        0.33735796259803974
+        0.5269272423389515,
+        0.34782022716555394
       ],
       "B0_backbone": [
-        0.4540461244464081,
-        0.3459397679604946
+        0.45650605238038783,
+        0.3255586713135946
       ],
       "J_endpoint_prod": [
-        0.52059736582057,
-        0.34939934669294714
+        0.5014081547632094,
+        0.3370125924616865
       ]
     }
   },
@@ -97,5 +95,38 @@
   "repository_gates": {
     "infra_caps_passed": 10,
     "documentation_navigation_tests_passed": 227
+  },
+  "path_assets_roundtrip": {
+    "status": "REMOTE_SOURCE_BYTES_VERIFIED",
+    "dataset": "nvoid912/molgap-r1-valpath-100k-assets-v1",
+    "version": 1,
+    "files": [
+      {
+        "path": "gptrans.pt",
+        "bytes": 23606979,
+        "sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320"
+      },
+      {
+        "path": "paths.bin",
+        "bytes": 17208064,
+        "sha256": "21e90211dfd0c0aa23036cabe004e5603150a424ffdf714a75e3f35f4c1fb3df"
+      }
+    ],
+    "dataset_id": 13950127,
+    "private": true
+  },
+  "path_cache_rehearsal": {
+    "exact": true,
+    "rows": 150000,
+    "seconds": 1.7873317999999472,
+    "path_archive_sha256": "21e90211dfd0c0aa23036cabe004e5603150a424ffdf714a75e3f35f4c1fb3df"
+  },
+  "frozen_init_portability_sha256": "0f288dcfa6af1f8225e49c6cc549131a56cbc3299408c1c60ebdf60308d6fba5",
+  "kaggle_v1_startup_failure": {
+    "kernel_id": 149210877,
+    "version": 1,
+    "completed_updates": 0,
+    "cause": "Seed-42 constructor produced different tensor bytes on Kaggle",
+    "terminal_log_sha256": "4ee0da897147c64b5ea8b18acd670b703e8599e0b543d8fa51f01c85fa0d640a"
   }
 }

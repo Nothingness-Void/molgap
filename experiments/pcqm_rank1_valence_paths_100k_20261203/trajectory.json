@@ -52,10 +52,12 @@
         "pcqm-r1-valpath-t4x2-100k-20261203-s42"
       ],
       "attempt_ids": [
-        "v1"
+        "v1",
+        "v2"
       ],
       "evidence_refs": [
-        "experiments/pcqm_rank1_valence_paths_100k_20261203/protocol.md"
+        "experiments/pcqm_rank1_valence_paths_100k_20261203/protocol.md",
+        "experiments/pcqm_rank1_valence_paths_100k_20261203/verification.json"
       ],
       "cost_event_ids": [
         "cost-pcqm-r1-valpath-t4x2-100k-20261203-s42-planned"

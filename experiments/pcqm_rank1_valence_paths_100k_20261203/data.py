@@ -11,6 +11,7 @@ from molgap.training_reproducibility import atomic_torch_save, sha256_file
 
 OWNER = "nvoid912"
 DATASETS = ("pcqm4mv2-ogb-fixed-100k-v1", "pcqm4mv2-ogb-fixed-500k-scnet-v1")
+PATH_ASSETS = "molgap-r1-valpath-100k-assets-v1"
 MANIFESTS = (
     "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d",
     "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
@@ -77,8 +78,7 @@ def path_rows(atom, bond):
     return result
 
 
-def build_bucket(atom, bond, valid, y, rows):
-    paths = path_rows(atom, bond)
+def build_bucket(atom, bond, valid, y, rows, *, compute_paths=True):
     saturated = ((bond == 0) | (bond <= 12)).all(axis=(1, 2))
     cyclic = (atom[:, :, 8].astype(bool) & valid).any(axis=1)
     aromatic = (atom[:, :, 7].astype(bool) & valid).any(axis=1)
@@ -90,11 +90,14 @@ def build_bucket(atom, bond, valid, y, rows):
         np.minimum(distance, distance[:, :, k, None] + distance[:, None, k, :], out=distance)
     distance = np.where((distance == 100) | ~(valid[:, :, None] & valid[:, None, :]),
                         21, np.minimum(distance, 20)).astype(np.uint8)
-    return dict(atom=atom, bond=bond, valid=valid, degree=(bond != 0).sum(-1).astype(np.uint8),
-                distance=distance, paths=paths, y=y, rows=rows, cells=cells.astype(np.int8))
+    bucket = dict(atom=atom, bond=bond, valid=valid, degree=(bond != 0).sum(-1).astype(np.uint8),
+                  distance=distance, y=y, rows=rows, cells=cells.astype(np.int8))
+    if compute_paths:
+        bucket["paths"] = path_rows(atom, bond)
+    return bucket
 
 
-def pack_shard(path, start, limit):
+def pack_shard(path, start, limit, *, compute_paths=True):
     with torch.serialization.safe_globals(PACKED_GLOBALS):
         graph, slices = torch.load(path, weights_only=True, map_location="cpu", mmap=True)
     raw = graph._store._mapping
@@ -125,23 +128,24 @@ def pack_shard(path, start, limit):
             bond[graph, u, v] = 1 + edge_attr[index] @ np.array([12, 2, 1])
             if not np.array_equal(bond, bond.transpose(0, 2, 1)) or (u == v).any():
                 raise ValueError(f"Unexpected directed bond encoding in {path}")
-            yield int(width), build_bucket(atom, bond, valid, y[ids], rows[ids])
+            yield int(width), build_bucket(atom, bond, valid, y[ids], rows[ids],
+                                           compute_paths=compute_paths)
 
 
-def resolve_mount(index):
-    root, slug = Path("/kaggle/input"), DATASETS[index]
+def resolve_mount(slug, marker):
+    root = Path("/kaggle/input")
     owner_roots = (root / "datasets" / OWNER / slug, root / OWNER / slug)
-    owner_mounts = [p for p in owner_roots if (p / "manifest.json").is_file()]
-    candidates = owner_mounts or ([root / slug] if (root / slug / "manifest.json").is_file() else [])
+    owner_mounts = [p for p in owner_roots if (p / marker).is_file()]
+    candidates = owner_mounts or ([root / slug] if (root / slug / marker).is_file() else [])
     if len(candidates) != 1:
         raise ValueError(f"Expected one mount for {OWNER}/{slug}: {candidates}")
     return candidates[0]
 
 
-def prepare(cache, local_root):
+def prepare(cache, local_root, precomputed=None):
     started = time.perf_counter()
     roots = ([local_root / "pcqm_fixed_100k_v1", local_root / "pcqm_fixed_500k_v1"]
-             if local_root else [resolve_mount(i) for i in range(2)])
+             if local_root else [resolve_mount(slug, "manifest.json") for slug in DATASETS])
     manifests = []
     for i, root in enumerate(roots):
         path = root / "manifest.json"
@@ -163,21 +167,28 @@ def prepare(cache, local_root):
             digest = "3879dc27106034c27c893bac7d182d54fbbe93906efb83108e9dac541e0894ae"
         if sha256_file(path) != digest:
             raise ValueError(f"Shard hash mismatch at {path}")
-        for width, arrays in pack_shard(path, start, SHARD_ROWS):
+        for width, arrays in pack_shard(path, start, SHARD_ROWS, compute_paths=precomputed is None):
             target.setdefault(width, []).append(arrays)
         print(f"Prepared {role} [{start}, {start + SHARD_ROWS}) SHA-256 {digest}", flush=True)
 
-    def concatenate(buckets):
+    def concatenate(buckets, role):
         result = []
-        for _, pieces in sorted(buckets.items()):
-            path_width = max(p["paths"].shape[1] for p in pieces)
-            padded = [np.pad(p["paths"], ((0, 0), (0, path_width - p["paths"].shape[1]), (0, 0)))
-                      for p in pieces]
-            result.append({key: torch.from_numpy(np.concatenate(
-                padded if key == "paths" else [p[key] for p in pieces])) for key in pieces[0]})
+        for width, pieces in sorted(buckets.items()):
+            bucket = {key: np.concatenate([p[key] for p in pieces])
+                      for key in pieces[0] if key != "paths"}
+            if precomputed is None:
+                path_width = max(p["paths"].shape[1] for p in pieces)
+                bucket["paths"] = np.concatenate([np.pad(p["paths"],
+                    ((0, 0), (0, path_width - p["paths"].shape[1]), (0, 0))) for p in pieces])
+            else:
+                key = f"{role}_{width}"
+                if not np.array_equal(bucket["rows"], precomputed[key + "_rows"]):
+                    raise ValueError(f"Path cache source rows differ for {key}")
+                bucket["paths"] = precomputed[key + "_paths"]
+            result.append({key: torch.from_numpy(value) for key, value in bucket.items()})
         return result
 
-    dataset = dict(train=concatenate(train), development=concatenate(dev))
+    dataset = dict(train=concatenate(train, "train"), development=concatenate(dev, "development"))
     atomic_torch_save(cache, dataset)
     elapsed = time.perf_counter() - started
     print(f"CPU topology/path cache: {elapsed:.2f} s, {cache.stat().st_size / 1e6:.1f} MB", flush=True)
