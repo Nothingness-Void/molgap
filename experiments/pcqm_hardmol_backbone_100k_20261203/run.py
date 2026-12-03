@@ -222,7 +222,7 @@ class AtomStepGraph:
             prediction = model(atoms, bond, distance, valid, draws=self.draws)
             residual = (prediction + center - target).abs()
             residual.mean().backward()
-            return prediction, residual
+            return prediction.detach(), residual.detach()
 
         stream.wait_stream(torch.cuda.current_stream())
         with torch.cuda.stream(stream):
@@ -233,7 +233,7 @@ class AtomStepGraph:
             self.prediction, self.residual = forward_backward()
         self.grads = tuple(p.grad for p in self.params)
 
-    def __call__(self, inputs, ctx, y):
+    def __call__(self, inputs, y):
         torch._foreach_copy_(self.inputs, (*inputs, y))
         draw_drop_paths(self.draws)
         for param, grad in zip(self.params, self.grads):
@@ -291,23 +291,34 @@ class TrainingStep:
             if model.arm == "atom":
                 self.stream = torch.cuda.Stream()
 
+    def shape(self, ctx):
+        return ctx.b, ctx.n, ctx.m if self.model.arm == "primitive" else 0
+
+    def capture(self, train, upper_bonds):
+        if not self.shapes:
+            return
+        # Record on fresh autograd leaves before an eager backward can bind them to the default stream.
+        for inputs, ctx, y, _ in batches(train, self.model.arm, 0, upper_bonds):
+            key = self.shape(ctx)
+            if key in self.shapes and key not in self.graphs:
+                self.graphs[key] = (PrimitiveStepGraph(self.model, ctx, self.pool) if self.model.arm == "primitive"
+                                    else AtomStepGraph(self.model, inputs, y, self.center, self.pool, self.stream))
+                if len(self.graphs) == len(self.shapes):
+                    return
+        raise RuntimeError(f"Missing training examples for CUDA graph shapes: {self.shapes - self.graphs.keys()}")
+
     def __call__(self, inputs, ctx, y):
-        primitive = self.model.arm == "primitive"
-        key = (ctx.b, ctx.n, ctx.m if primitive else 0)
+        graph = self.graphs.get(self.shape(ctx))
         tails = None
-        if key in self.shapes:
-            graph = self.graphs.get(key)
-            if graph is None:
-                graph = self.graphs[key] = (PrimitiveStepGraph(self.model, ctx, self.pool)
-                                            if primitive else AtomStepGraph(self.model, inputs, y, self.center, self.pool, self.stream))
+        if graph is not None:
             self.hits += 1
-            if not primitive:
-                return graph(inputs, ctx, y)
+            if self.model.arm == "atom":
+                return graph(inputs, y)
             tails = graph.prepare(ctx)
         prediction = self.model(*inputs, context=ctx, tails=tails)
         residual = (prediction + self.center - y).abs()
         residual.mean().backward()
-        return prediction, residual
+        return prediction.detach(), residual.detach()
 
 
 def train_arm(name, train, dev, center, out, passes, roots, wall, cuda_graph=True):
@@ -359,8 +370,11 @@ def train_arm(name, train, dev, center, out, passes, roots, wall, cuda_graph=Tru
     steps = sum(math.ceil(len(b[4]) / BATCH) for b in train)
     started = time.perf_counter()
     torch.cuda.reset_peak_memory_stats()
-    for epoch in range(len(state["log"]), passes):
-        began = time.perf_counter()
+    first_epoch = len(state["log"])
+    if first_epoch < passes:
+        train_step.capture(train, upper_bonds)
+    for epoch in range(first_epoch, passes):
+        began = started if epoch == first_epoch else time.perf_counter()
         torch.manual_seed(SEED + epoch)
         total = torch.zeros((), device="cuda")
         for step, (inputs, ctx, y, _) in enumerate(batches(train, kind, epoch, upper_bonds), 1):
