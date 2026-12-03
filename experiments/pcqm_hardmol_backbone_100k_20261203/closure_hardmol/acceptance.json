@@ -1,0 +1,120 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-hardmol-backbone-100k-20261203-s42-0",
+      "evidence_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/closure_hardmol/acceptance.json",
+      "hardware": "Tesla T4 x2 (one session)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.0512264536408333
+        }
+      },
+      "platform": "kaggle2",
+      "run_id": "pcqm-hardmol-backbone-100k-20261203-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-hardmol-backbone-100k-20261203-s42"
+    }
+  ],
+  "evidence_id": "pcqm-hardmol-backbone-100k-20261203-s42-closure",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_scale_up_no_repeat_released",
+    "comparison_status": "same_kernel_paired_pass60_dev_rows_single_seed",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "LIMITED_AT_100K_PRIMITIVE_WORSE_THAN_ATOM_KEY_CONTROL_CONFOUNDED_ARCHITECTURE_NOT_REJECTED",
+    "transfer_status": "not_assessed_scope_100k_seed42_only"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/closure_hardmol/acceptance.json",
+      "role_event_id": "role-pcqm-hardmol-backbone-100k-20261203-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "pcqm-hardmol-backbone-100k-20261203-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-hardmol-backbone-100k-20261203-s42"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/closure_hardmol/acceptance.json",
+      "role_event_id": "role-pcqm-hardmol-backbone-100k-20261203-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "pcqm-hardmol-backbone-100k-20261203-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-hardmol-backbone-100k-20261203-s42"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/closure_hardmol/acceptance.json",
+      "role_event_id": "role-pcqm-hardmol-backbone-100k-20261203-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+      "run_id": "pcqm-hardmol-backbone-100k-20261203-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-hardmol-backbone-100k-20261203-s42"
+    }
+  ],
+  "run_id": "pcqm-hardmol-backbone-100k-20261203-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "confounded_change",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "hard molecule backbone",
+        "primitive keys",
+        "bond group tokens",
+        "atom key control",
+        "ffn 512 to 1088",
+        "lr hold",
+        "limited at 100k"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Retain the 100K paired evidence; no seed, schedule, width or scale repeat of this backbone is released."
+    ],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "New evidence beyond this screen and a person's authorization for a new preregistered question."
+    ]
+  }
+}

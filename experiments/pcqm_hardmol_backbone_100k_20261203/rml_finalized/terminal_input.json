@@ -1,0 +1,59 @@
+{
+  "acceptance_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/closure_hardmol/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_hardmol_backbone_100k_20261203/closure_hardmol/acceptance.json": "24e3e60a071a6651585e6a8f3fa02de3fadeaa3d891b9a93c872a25ab8a12afc",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/decision.md": "1ff7c68dbf74c47bdf46b9d0f7b34e37ba786f42233ee21556d629b71a9315e6",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/acceptance_check.txt": "9f187d7310409bb7ddcb54f409510ff9dea5382843a4189084fd39ea3d18725a",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/analyze.json": "c49bca960190b35267556a23568da5045471c7b5f87d44051ec404d4a265e285",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/atom/summary.json": "6ff3c87f8e3139cb0f04653fb836b0ce8af3d8f5f69400c19b2a98fc933e47fc",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/atom/train_log.jsonl": "633b5ffc672db0ad78adb127d56b49e0d15ecf846111ab9f38699a3dc360d82f",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/atom_hold/summary.json": "054c1fd56430d9670c2d2fc5a56e8db6f58bd49632c2d396d4865b44a6c35af8",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/atom_hold/train_log.jsonl": "1069506078506a95aec85b4fa57b524956c9863a5052d464af7556f95de52b6a",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/check_acceptance.py": "9160c1906c4035e960bf9b4ffdaa19ea1366fe5408714b560d0e7318c74e669b",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/hard_points_repro.json": "e7d9b01c6e15593240730ff30da7de679ffbf2ad233628cc5a2f616d5d470443",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/primitive/summary.json": "b7b47d4d78117ee3ea61416cc617877b860b0a6db53d174458db350997aaad4a",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/primitive/train_log.jsonl": "3fba0fa4b6fb7bf75a58c0c036ba15804515ebe0d84260d357bf4e749e21f281",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/primitive_hold/summary.json": "00c934be37f6e0ed7ffbbc4a982f3e02d2a4ab455b31045bf27febed2bc16d5f",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/primitive_hold/train_log.jsonl": "3fe5a5cab33662005eb429a098bd01f91a9298867a25e38ad3949423d72b43c2",
+    "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/retrieval_a.json": "ca0e37e6341a0957c56b4ecaf15302ff445cc56b09a12bab180aba8e971dd290"
+  },
+  "finalized_at": "2026-12-03T19:21:11+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-hardmol-backbone-100k-20261203-s42-0.json",
+        "sha256": "64c5f316aff29676ddbbc77250306f2ae7680289be9f472a5ffab35031e2933f"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "3589f9d57de9a3b00719d01a2f6272e142df5ec3a6c5bc26eeeca915ddf113e1"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "63247744770442b10fd160f957a2eee1c0fb914da580de1e6b8d6ca9be886215"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-hardmol-backbone-100k-20261203-s42-development-prediction_input.json",
+        "sha256": "955081345b22d27296065a51c494ef07e3cab26107c44168341f8fbd232d3aa0"
+      },
+      {
+        "ref": "roles/role-pcqm-hardmol-backbone-100k-20261203-s42-development-labels_read.json",
+        "sha256": "3e8d896693d57ab9ecec40922a079c2cd7089d899a2b77e50dd2b43d718aecb6"
+      },
+      {
+        "ref": "roles/role-pcqm-hardmol-backbone-100k-20261203-s42-development-metric_computed.json",
+        "sha256": "5614049b93b93d7dab3dec532cae61902ea38ac1d7b735f33ad4d1ce1c119655"
+      }
+    ]
+  },
+  "run_id": "pcqm-hardmol-backbone-100k-20261203-s42",
+  "trajectory_id": "T-pcqm-hardmol-backbone-100k-20261203-s42"
+}

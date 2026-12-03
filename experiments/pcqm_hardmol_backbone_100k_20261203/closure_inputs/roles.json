@@ -1,0 +1,32 @@
+{
+ "role_use": {
+  "official_validation": "untouched",
+  "test_dev": "untouched",
+  "test_challenge": "untouched",
+  "tail_holdout_v1": "untouched",
+  "development": "consumed"
+ },
+ "events": [
+  {
+   "role_name": "development",
+   "access_kind": "prediction_input",
+   "selection_used": false,
+   "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+   "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838"
+  },
+  {
+   "role_name": "development",
+   "access_kind": "labels_read",
+   "selection_used": false,
+   "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+   "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838"
+  },
+  {
+   "role_name": "development",
+   "access_kind": "metric_computed",
+   "selection_used": false,
+   "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+   "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838"
+  }
+ ]
+}

@@ -23,8 +23,8 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 ([K1](docs/operations/K1_EXECUTION.md), [GPTrans](docs/operations/GPTRANS_EXECUTION.md)).
 
 - Matched 500K Stage 1B closed `POSITIVE_UNDER_CONTRACT` (KEEP) on 2026-12-03. Both seed-42 pass-60 development comparisons passed: uniform 3D CCMD vs 2D teacher (−0.713 meV) and Q1 15% 3D CCMD vs scratch (−1.122 meV). The [decision](experiments/pcqm_stage1b_matched_500k_20261202/decision.md) records the two Kaggle sessions and the replication scope.
-
 - Blueprint Rank #1 typed valence paths closed 2026-12-03 as STOP (NEGATIVE_UNDER_CONTRACT). At 100K, J missed both non-aromatic macro gates and regressed by +6.059 meV overall against B0. [Decision](experiments/pcqm_rank1_valence_paths_100k_20261203/decision.md).
+- HardMol primitive-key attention closed 2026-12-03 at 100K as NEGATIVE_UNDER_CONTRACT (LIMITED_AT_100K). The primitive arm is 25.86 meV [24.59, 27.08] worse than the same-size atom-key control; one seed, confounded change, architecture not rejected. No retry or scale-up is released. [Decision](experiments/pcqm_hardmol_backbone_100k_20261203/decision.md).
 
 ## Blockers
 - Missing frozen references stay pending, never retrained. Unknown remote state is `UNKNOWN`: reconcile first.

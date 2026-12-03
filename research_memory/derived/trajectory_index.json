@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "7785ee5b16a3e1ec10c4364864a3e2f785fb02ac7a9b756bdcc827c99c97d734",
+  "source_digest": "d2ac1666245d5c39e7711cfd218838d861ad8c96e9345d864ea72b9d349a5ee0",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -2231,6 +2231,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/decision.md",
+      "family_id": "independent-hardmol-pka",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_hardmol_backbone_100k_20261203/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-hardmol-backbone-100k-20261203-s42-closure"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-hardmol-backbone-100k-20261203-s42"
     },
     {
       "completeness_status": "complete",

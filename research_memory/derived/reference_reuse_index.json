@@ -6295,6 +6295,27 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "same_kernel_paired_pass60_dev_rows_single_seed",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-hardmol-backbone-100k-20261203-s42-closure",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "HardMol primitive-key vs atom-key backbone pair, 100K train rows, seed 42, 60 passes plus pass-40 LR-hold branches, one Kaggle T4x2 session; dev rows 500000..549999 only; tail_holdout_v1, official valid and test untouched. Applies to this recipe, scale and contrast only.",
+      "source_envelope": "experiments/pcqm_hardmol_backbone_100k_20261203/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed_scope_100k_seed42_only",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "matched_membership_scratch_execution",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

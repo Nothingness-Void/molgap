@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 386,
+    "trajectories_total": 387,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 375,
-    "with_incomplete_native_measurement": 335,
+    "with_cost_event": 376,
+    "with_incomplete_native_measurement": 336,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 203,
+      "count": 204,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -91,6 +91,7 @@
         "T-pcqm-grit-spse-100k-20261118-s42-grit_spse",
         "T-pcqm-grit-spse-100k-20261118-s42-pair_update_norm",
         "T-pcqm-grit-spse-500k-20261118-s42-grit_spse",
+        "T-pcqm-hardmol-backbone-100k-20261203-s42",
         "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_off",
         "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on",
         "T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_bn",
@@ -256,7 +257,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 335,
+      "count": 336,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -397,6 +398,7 @@
         "T-pcqm-grit-spse-100k-20261118-s42-grit_spse",
         "T-pcqm-grit-spse-100k-20261118-s42-pair_update_norm",
         "T-pcqm-grit-spse-500k-20261118-s42-grit_spse",
+        "T-pcqm-hardmol-backbone-100k-20261203-s42",
         "T-pcqm-k1-batch-renorm-100k-s42-brn_affine",
         "T-pcqm-k1-batch-renorm-100k-s42-brn_scale",
         "T-pcqm-k1-degree-calibration-100k-20261107-s42-r2-degree_gate",
