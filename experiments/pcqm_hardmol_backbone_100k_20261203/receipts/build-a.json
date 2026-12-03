@@ -16,8 +16,8 @@
       "atom_hold"
     ]
   ],
-  "source_commit": "0016b0bd954526945cc4058b5eb80e57aec4b75f",
+  "source_commit": "3efd4238c98f67909440153e0cb71945fc9beaec",
   "kernel_metadata_sha256": "867136578582092c8fffe42b43626ffe7a5946adc55ea78614aa563be7938394",
-  "kernel_py_sha256": "1eaba38f8da21506f91feb15cc9bf4ff8b060494161cb5f902154cc8afd6f7e1",
+  "kernel_py_sha256": "dde2626192681a1916dde2c69e62820f784343184abd4333164aad92be0c079e",
   "resume_of": null
 }

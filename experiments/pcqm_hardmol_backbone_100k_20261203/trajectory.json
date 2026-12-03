@@ -37,7 +37,7 @@
     "decision_changed_if_negative": "Record the route as limited at 100K (not rejected); no seed, schedule or scale retry without new evidence."
   },
   "state_at_start": {
-    "source_commit": "0016b0bd954526945cc4058b5eb80e57aec4b75f",
+    "source_commit": "3efd4238c98f67909440153e0cb71945fc9beaec",
     "source_config_identity": "hardmol-pka-100k-60pass-s42-design",
     "contract_refs": [
       "experiments/pcqm_hardmol_backbone_100k_20261203/protocol.md"
@@ -56,7 +56,7 @@
     {
       "action_id": "A001",
       "type": "training",
-      "source_commit": "0016b0bd954526945cc4058b5eb80e57aec4b75f",
+      "source_commit": "3efd4238c98f67909440153e0cb71945fc9beaec",
       "run_ids": [
         "pcqm-hardmol-backbone-100k-20261203-s42"
       ],
