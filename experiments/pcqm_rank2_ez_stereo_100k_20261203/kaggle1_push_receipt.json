@@ -1,0 +1,156 @@
+{
+  "account": "nothingnessvoid",
+  "approved_package": {
+    "source_commit": "e52fb5e6ff0416e1774be9b0dc27cba6bed0f2dc",
+    "kernel": "nothingnessvoid/molgap-r2-ezstereo-t4x2-100k-20261203-s42",
+    "title": "MolGap R2 EZStereo T4x2 100K 20261203 s42",
+    "requested_title": "MolGap R2 EZ Stereo T4x2 100K 20261203 s42",
+    "kernel_py_sha256": "2dbb2702ba8ab6c81718ef243a56487376f9a27206279c83364ee1d6fac79229",
+    "dataset_sources": [
+      "nothingnessvoid/pcqm4mv2-ogb-fixed-100k-v1",
+      "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "nothingnessvoid/molgap-r2-ezstereo-100k-assets-v1"
+    ],
+    "asset_sha256": {
+      "initialization.pt": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+      "ez_cache.npz": "b6e1c102595703c1437cb421aa9280fa03df616f224407b31b13ea00de1f371e",
+      "families.json": "b3a6424ced77ce79c4c6e9b230bfd7bae507e727c17b7e00e4edf48fa5857d4d"
+    },
+    "asset_bytes": 25446691,
+    "metadata_sha256": "dc3e546499dad0318f115f8e98c1d31e0411cf3bc542a1f1c820cdd297d709e1",
+    "accelerator": "NvidiaTeslaT4"
+  },
+  "dataset_upload": {
+    "dataset": "nothingnessvoid/molgap-r2-ezstereo-100k-assets-v1",
+    "version": 1,
+    "private": true,
+    "status": "ready",
+    "verified_at_utc": "2026-12-03T08:30:13.3190832Z",
+    "metadata_sha256": "87231b075d4771f0ff1686057d27896ac3acdd4da20611bb523b18e510c7c546",
+    "bytes": 25446691.0,
+    "round_trip_verified": true,
+    "files": [
+      {
+        "name": "ez_cache.npz",
+        "bytes": 1823981,
+        "sha256": "b6e1c102595703c1437cb421aa9280fa03df616f224407b31b13ea00de1f371e"
+      },
+      {
+        "name": "families.json",
+        "bytes": 15731,
+        "sha256": "b3a6424ced77ce79c4c6e9b230bfd7bae507e727c17b7e00e4edf48fa5857d4d"
+      },
+      {
+        "name": "initialization.pt",
+        "bytes": 23606979,
+        "sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320"
+      }
+    ],
+    "create_response": "Your private Dataset is being created. Please check progress at https://www.kaggle.com/datasets/nothingnessvoid/molgap-r2-ezstereo-100k-assets-v1"
+  },
+  "kernel_push": {
+    "status": "submitted",
+    "requested_kernel": "nothingnessvoid/molgap-r2-ezstereo-t4x2-100k-20261203-s42",
+    "kernel": "nothingnessvoid/molgap-r2-ezstereo-t4x2-100k-20261203-s42",
+    "url": "https://www.kaggle.com/code/nothingnessvoid/molgap-r2-ezstereo-t4x2-100k-20261203-s42",
+    "version_number": 1,
+    "script_version_id": null,
+    "kernel_id": 149292491,
+    "identity_conflicts": [],
+    "accelerator": "NvidiaTeslaT4",
+    "invalid_dataset_sources": [],
+    "invalid_kernel_sources": [],
+    "invalid_model_sources": [],
+    "invalid_competition_sources": [],
+    "reconciliation_required": false,
+    "release_binding": null,
+    "platform_response": {
+      "ref": "/code/nothingnessvoid/molgap-r2-ezstereo-t4x2-100k-20261203-s42",
+      "url": "https://www.kaggle.com/code/nothingnessvoid/molgap-r2-ezstereo-t4x2-100k-20261203-s42",
+      "versionNumber": 1,
+      "kernelId": 149292491,
+      "invalidDatasetSources": [],
+      "invalidKernelSources": [],
+      "invalidModelSources": [],
+      "invalidCompetitionSources": []
+    }
+  },
+  "launch_verification": {
+    "path": "D:\\molgap-artifacts\\rank2-ez-stereo-100k-20261203\\kaggle1_launch_verified.json",
+    "sha256": "4489ef4c278363a8feb5f8b8eb1125f398e5fdd871a98603ea0a72149e6f1b4c",
+    "observed_at": "2026-12-03T17:31:30.550946+09:00",
+    "scheduler": "RUNNING",
+    "gpu_allocation": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "mounts": [
+      {
+        "dataset": "nothingnessvoid/pcqm4mv2-ogb-fixed-100k-v1",
+        "mounted": true,
+        "sha256_verified": true,
+        "logged_shards": [
+          {
+            "role": "train",
+            "row_start": 0,
+            "row_stop_exclusive": 50000,
+            "sha256": "8cc4c6373c22c8f72ac302f514bb657c5b40a9a1c620c6228b760380ebec705e"
+          },
+          {
+            "role": "train",
+            "row_start": 50000,
+            "row_stop_exclusive": 100000,
+            "sha256": "c8cb535c1da6e0f3f851aee530c7903ba6dae9e0856b0bcb695564103b8bd8bd"
+          }
+        ],
+        "manifest_verification": "Required by pinned kernel before shard verification."
+      },
+      {
+        "dataset": "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+        "mounted": true,
+        "sha256_verified": true,
+        "logged_shards": [
+          {
+            "role": "development",
+            "row_start": 500000,
+            "row_stop_exclusive": 550000,
+            "sha256": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1"
+          }
+        ],
+        "manifest_verification": "Required by pinned kernel before shard verification."
+      },
+      {
+        "dataset": "nothingnessvoid/molgap-r2-ezstereo-100k-assets-v1",
+        "version": 1,
+        "mounted": true,
+        "sha256_verified": true,
+        "assets": {
+          "initialization.pt": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+          "ez_cache.npz": "b6e1c102595703c1437cb421aa9280fa03df616f224407b31b13ea00de1f371e",
+          "families.json": "b3a6424ced77ce79c4c6e9b230bfd7bae507e727c17b7e00e4edf48fa5857d4d"
+        },
+        "runtime_evidence": "Pinned kernel checks every asset SHA-256 before preprocessing and worker launch. The log confirms both workers performed optimizer updates."
+      }
+    ],
+    "workers": [
+      {
+        "gpu": 0,
+        "arm": "A_backbone_zero",
+        "pass_number": 1,
+        "passes_per_arm": 60,
+        "update": 100,
+        "updates_per_pass": 395,
+        "normalized_loss": 0.402663
+      },
+      {
+        "gpu": 1,
+        "arm": "C_real_ez",
+        "pass_number": 1,
+        "passes_per_arm": 60,
+        "update": 100,
+        "updates_per_pass": 395,
+        "normalized_loss": 0.414514
+      }
+    ]
+  }
+}
