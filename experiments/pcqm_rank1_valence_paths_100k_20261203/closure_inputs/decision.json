@@ -1,0 +1,39 @@
+{
+  "evidence_id": "pcqm-r1-valpath-t4x2-100k-20261203-s42-pass60-dev",
+  "scope": "Fixed PCQM4Mv2 Gap 100K, seed 42, 60 passes, four matched arms, Kaggle kernel 149210877 v2, development rows 500000–549999.",
+  "legacy_contract": "pcqm-r1-valpath-t4x2-100k-20261203-s42",
+  "finalized_at": "2026-12-03T07:09:00.9757031+00:00",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_assessed",
+    "budget_decision": "stop_at_100k",
+    "full_handoff_status": "not_applicable"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_rank1_valence_paths_100k_20261203/decision.md",
+  "next_allowed_actions": [
+    "Retain the 100K evidence and stop the typed endpoint-product branch."
+  ],
+  "reopen_conditions": [
+    "A separately authorized, preregistered question."
+  ],
+  "facts": {
+    "effect_meV": 6.05857223033905,
+    "ci_meV": [
+      5.127325759768486,
+      6.9825524238348
+    ],
+    "failure_mode": "endpoint_regression",
+    "search_terms": [
+      "typed valence paths",
+      "matched endpoint products",
+      "cross-path permutation",
+      "non-aromatic macro",
+      "GPTrans"
+    ],
+    "source": "experiments/pcqm_rank1_valence_paths_100k_20261203/evidence/verified_evidence.json"
+  }
+}

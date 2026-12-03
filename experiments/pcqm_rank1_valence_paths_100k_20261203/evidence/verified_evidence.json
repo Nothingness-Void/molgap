@@ -1,0 +1,361 @@
+{
+  "format": "molgap-verified-matched-development-v1",
+  "batch_size": 256,
+  "passes": 60,
+  "precision": "fp32",
+  "platform": "Kaggle 3 dual Tesla T4",
+  "verdict": "STOP",
+  "wall_hours": 2.0597212032425,
+  "walltime_basis": "Kaggle log timestamps from GPU allocation to paired decision",
+  "arm_walltime_basis": "Kaggle log timestamps from pass 1 start to arm summary",
+  "checkpoint_sha256": "89ff591f1bc7eb4d225b9a0ecb3f855baf95f232c0a661c0a84d134cbc85c1de",
+  "primary_checkpoint_arm": "J_endpoint_prod",
+  "seed": 42,
+  "source_commit": "3c821c964d04cd1bcbdf5e7d9322335bc7657ac5",
+  "kernel": "nvoid912/molgap-r1-valpath-t4x2-100k-20261203-s42",
+  "kernel_id": 149210877,
+  "kernel_version": 2,
+  "allocation": {
+    "names": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "worker_chains": [
+      [
+        "F_endpoint_sq",
+        "S_cross_perm"
+      ],
+      [
+        "B0_backbone",
+        "J_endpoint_prod"
+      ]
+    ],
+    "preprocessing_seconds": 6.198607749000018,
+    "started_unix": 1796259680.889031
+  },
+  "development_rows": [
+    500000,
+    550000
+  ],
+  "development_shard_sha256": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+  "development_target_float32_sha256": "5a8ef02a608f73dad257269d253d5c507b4e3aa480ce4c452b79e4384095b9a2",
+  "development_rows_int64_sha256": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+  "initialization_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 42,
+  "cell_rows": {
+    "unsaturated_acyclic": 821,
+    "unsaturated_cyclic": 7578,
+    "saturated_acyclic": 344,
+    "saturated_cyclic": 3969
+  },
+  "gate_passed": false,
+  "arms": {
+    "B0_backbone": {
+      "passes": 60,
+      "gpu": 1,
+      "device": "Tesla T4",
+      "initialization_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+      "pass60_mae_meV": 149.0405505466461,
+      "evaluated_dev_passes": [
+        60
+      ],
+      "best_observed_dev_mae_meV": 149.0405505466461,
+      "best_observed_dev_pass": 60,
+      "training_seconds_per_pass": 60.73123415360001,
+      "pass_wall_seconds": 3643.874049216001,
+      "dev_seconds": 11.966121738999846,
+      "wall_seconds": 3670.440268175,
+      "checkpoint": {
+        "path": "rank1-valence-paths-100k-20261203/output_k3/experiment/B0_backbone/checkpoint.pt",
+        "sha256": "8fa470a0b504d35569e30bb78ead2b5e115a0e1e1402af09ea356e4c9e8e966e",
+        "weights_key": "ema"
+      },
+      "prediction_sha256": "5954da94c1beb9b67db8b6186d84552c812b0a8d84e3f156830740482bfae4c6"
+    },
+    "F_endpoint_sq": {
+      "passes": 60,
+      "gpu": 0,
+      "device": "Tesla T4",
+      "initialization_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+      "pass60_mae_meV": 152.52136016845702,
+      "evaluated_dev_passes": [
+        60
+      ],
+      "best_observed_dev_mae_meV": 152.52136016845702,
+      "best_observed_dev_pass": 60,
+      "training_seconds_per_pass": 58.98913468094999,
+      "pass_wall_seconds": 3539.3480808569993,
+      "dev_seconds": 11.57155246100001,
+      "wall_seconds": 3565.545274696,
+      "checkpoint": {
+        "path": "rank1-valence-paths-100k-20261203/output_k3/experiment/F_endpoint_sq/checkpoint.pt",
+        "sha256": "f26e08d88153f98c10619e082b26eccba827ef5c6236bf51183b6b8e276dfb7f",
+        "weights_key": "ema"
+      },
+      "prediction_sha256": "562f8a26ac516c599216e552fcde791914f6c158a692d4e6658897184be60007"
+    },
+    "S_cross_perm": {
+      "passes": 60,
+      "gpu": 0,
+      "device": "Tesla T4",
+      "initialization_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+      "pass60_mae_meV": 152.21740941047668,
+      "evaluated_dev_passes": [
+        60
+      ],
+      "best_observed_dev_mae_meV": 152.21740941047668,
+      "best_observed_dev_pass": 60,
+      "training_seconds_per_pass": 58.9724351522999,
+      "pass_wall_seconds": 3538.346109137994,
+      "dev_seconds": 11.567335913000534,
+      "wall_seconds": 3563.941032081,
+      "checkpoint": {
+        "path": "rank1-valence-paths-100k-20261203/output_k3/experiment/S_cross_perm/checkpoint.pt",
+        "sha256": "4c0a271bb943d80e12aa2ff8bc22ed5d55bf9bf252105ab2d699f73ef6eb8e79",
+        "weights_key": "ema"
+      },
+      "prediction_sha256": "55c1c3ad48521df1019a92cafee812a7e39d6a7407e1a4ba293a219bb8ebe855"
+    },
+    "J_endpoint_prod": {
+      "passes": 60,
+      "gpu": 1,
+      "device": "Tesla T4",
+      "initialization_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+      "pass60_mae_meV": 155.09912277698518,
+      "evaluated_dev_passes": [
+        60
+      ],
+      "best_observed_dev_mae_meV": 155.09912277698518,
+      "best_observed_dev_pass": 60,
+      "training_seconds_per_pass": 61.20693317213332,
+      "pass_wall_seconds": 3672.415990327999,
+      "dev_seconds": 11.96501281699966,
+      "wall_seconds": 3698.4476556140003,
+      "checkpoint": {
+        "path": "rank1-valence-paths-100k-20261203/output_k3/experiment/J_endpoint_prod/checkpoint.pt",
+        "sha256": "89ff591f1bc7eb4d225b9a0ecb3f855baf95f232c0a661c0a84d134cbc85c1de",
+        "weights_key": "ema"
+      },
+      "prediction_sha256": "83fa81bdbb41fad306ca38b0a1bc6c61eed7cb23860c911dc494fc174bbbd4bf"
+    }
+  },
+  "comparisons": {
+    "J_endpoint_prod-F_endpoint_sq": {
+      "overall_delta_mae_meV": 2.577762608528137,
+      "overall_95_CI_meV": [
+        1.6298886797428132,
+        3.554598791360855
+      ],
+      "macro_delta_mae_meV": 0.5921243316723828,
+      "macro_95_CI_meV": [
+        -3.7228202335659386,
+        5.283703804166947
+      ],
+      "per_cell_delta_mae_meV": {
+        "unsaturated_acyclic": 3.761779085872525,
+        "unsaturated_cyclic": 6.606029753132526,
+        "saturated_acyclic": -9.318997693616291,
+        "saturated_cyclic": 1.3196861813007719
+      },
+      "per_cell_95_CI_meV": {
+        "unsaturated_acyclic": [
+          -4.449096768549967,
+          11.825379413460697
+        ],
+        "unsaturated_cyclic": [
+          3.587334465621864,
+          9.601930907012353
+        ],
+        "saturated_acyclic": [
+          -23.8693815677665,
+          6.941173208314318
+        ],
+        "saturated_cyclic": [
+          -2.9474563759620915,
+          5.5920502916635435
+        ]
+      }
+    },
+    "J_endpoint_prod-S_cross_perm": {
+      "overall_delta_mae_meV": 2.881713366508484,
+      "overall_95_CI_meV": [
+        1.9564483419656753,
+        3.8049593212604518
+      ],
+      "macro_delta_mae_meV": 0.6045017114019724,
+      "macro_95_CI_meV": [
+        -3.650309659708036,
+        4.867152477432185
+      ],
+      "per_cell_delta_mae_meV": {
+        "unsaturated_acyclic": 3.611788825198881,
+        "unsaturated_cyclic": 5.8943881746897695,
+        "saturated_acyclic": -11.093902033428813,
+        "saturated_cyclic": 4.005731879148053
+      },
+      "per_cell_95_CI_meV": {
+        "unsaturated_acyclic": [
+          -4.830006748691982,
+          12.031191093767742
+        ],
+        "unsaturated_cyclic": [
+          2.8492451398408516,
+          8.936984393835129
+        ],
+        "saturated_acyclic": [
+          -24.689886667007624,
+          3.2062133037766727
+        ],
+        "saturated_cyclic": [
+          -0.13731501510324087,
+          8.208716204016836
+        ]
+      }
+    },
+    "J_endpoint_prod-B0_backbone": {
+      "overall_delta_mae_meV": 6.05857223033905,
+      "overall_95_CI_meV": [
+        5.127325759768486,
+        6.9825524238348
+      ],
+      "macro_delta_mae_meV": 0.4181658571981455,
+      "macro_95_CI_meV": [
+        -3.626240569653758,
+        4.565212171336321
+      ],
+      "per_cell_delta_mae_meV": {
+        "unsaturated_acyclic": -18.06594160965096,
+        "unsaturated_cyclic": 2.8543491167202886,
+        "saturated_acyclic": 7.73979758107385,
+        "saturated_cyclic": 9.144458340649402
+      },
+      "per_cell_95_CI_meV": {
+        "unsaturated_acyclic": [
+          -28.096740043990938,
+          -8.163578254732235
+        ],
+        "unsaturated_cyclic": [
+          -0.16262747502698216,
+          5.8876538959396445
+        ],
+        "saturated_acyclic": [
+          -3.9770363028659372,
+          19.858129842336776
+        ],
+        "saturated_cyclic": [
+          4.92441364817188,
+          13.352605641173543
+        ]
+      }
+    },
+    "S_cross_perm-F_endpoint_sq": {
+      "overall_delta_mae_meV": -0.30395075798034665,
+      "overall_95_CI_meV": [
+        -1.2629956058263778,
+        0.6707675505876538
+      ],
+      "macro_delta_mae_meV": -0.012377379729589633,
+      "macro_95_CI_meV": [
+        -4.925927859811319,
+        4.900809182122823
+      ],
+      "per_cell_delta_mae_meV": {
+        "unsaturated_acyclic": 0.14999026067364377,
+        "unsaturated_cyclic": 0.7116415784427566,
+        "saturated_acyclic": 1.7749043398125226,
+        "saturated_cyclic": -2.6860456978472813
+      },
+      "per_cell_95_CI_meV": {
+        "unsaturated_acyclic": [
+          -8.21639719747016,
+          8.50283460698377
+        ],
+        "unsaturated_cyclic": [
+          -2.2467896322613816,
+          3.6377485020552687
+        ],
+        "saturated_acyclic": [
+          -15.510529938132263,
+          18.77383679844612
+        ],
+        "saturated_cyclic": [
+          -6.867360012992019,
+          1.5712801546316417
+        ]
+      }
+    },
+    "S_cross_perm-B0_backbone": {
+      "overall_delta_mae_meV": 3.1768588638305664,
+      "overall_95_CI_meV": [
+        2.25933647441864,
+        4.0881649831533435
+      ],
+      "macro_delta_mae_meV": -0.1863358542038276,
+      "macro_95_CI_meV": [
+        -4.662029592089491,
+        4.502103293980634
+      ],
+      "per_cell_delta_mae_meV": {
+        "unsaturated_acyclic": -21.677730434849842,
+        "unsaturated_cyclic": -3.0400390579694805,
+        "saturated_acyclic": 18.833699614502663,
+        "saturated_cyclic": 5.138726461501348
+      },
+      "per_cell_95_CI_meV": {
+        "unsaturated_acyclic": [
+          -31.6134885153149,
+          -11.427156200652872
+        ],
+        "unsaturated_cyclic": [
+          -6.077929569064674,
+          0.022664953266041506
+        ],
+        "saturated_acyclic": [
+          4.039068346799807,
+          33.58454326557558
+        ],
+        "saturated_cyclic": [
+          0.914383305503728,
+          9.428345874744084
+        ]
+      }
+    },
+    "F_endpoint_sq-B0_backbone": {
+      "overall_delta_mae_meV": 3.4808096218109132,
+      "overall_95_CI_meV": [
+        2.5478122824430467,
+        4.434900771260261
+      ],
+      "macro_delta_mae_meV": -0.1739584744742375,
+      "macro_95_CI_meV": [
+        -5.521230002838101,
+        5.067991726183689
+      ],
+      "per_cell_delta_mae_meV": {
+        "unsaturated_acyclic": -21.827720695523485,
+        "unsaturated_cyclic": -3.751680636412237,
+        "saturated_acyclic": 17.05879527469014,
+        "saturated_cyclic": 7.82477215934863
+      },
+      "per_cell_95_CI_meV": {
+        "unsaturated_acyclic": [
+          -33.307602881804456,
+          -9.9021762863582
+        ],
+        "unsaturated_cyclic": [
+          -6.739974152478671,
+          -0.6654041491136239
+        ],
+        "saturated_acyclic": [
+          0.011261258014413494,
+          33.61606098884759
+        ],
+        "saturated_cyclic": [
+          3.6292785029172236,
+          12.066553052891168
+        ]
+      }
+    }
+  }
+}

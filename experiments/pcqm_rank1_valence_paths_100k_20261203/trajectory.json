@@ -1,0 +1,81 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "trajectory_id": "T-pcqm-r1-valpath-t4x2-100k-20261203-s42",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "family_id": "gptrans",
+  "question": "Do typed simple bond-path endpoint products lower non-aromatic development MAE relative to matched square and cross-reweighted controls?",
+  "hypothesis": {
+    "hypothesis_id": "H-typed-valence-paths-100k",
+    "observed_deficiency": "Blueprint reports elevated errors on non-aromatic molecules.",
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "alternative_explanations": [
+      "Typed endpoint marginals or extra capacity account for the gain."
+    ],
+    "related_closed_family_ids": [
+      "pcqm-gptrans-bondlocal-pairnorm-100k"
+    ],
+    "changed_mechanism": "Reversal-symmetric cross-endpoint products over all simple 1–3 bond paths.",
+    "cheapest_falsifier": "CPU invariance, family variation and parameter parity, then one balanced 4-arm 100K session.",
+    "expected_native_cost_ref": "cost-pcqm-r1-valpath-t4x2-100k-20261203-s42-planned",
+    "decision_changed_if_positive": "Nominate for a separately authorized scale experiment.",
+    "decision_changed_if_negative": "Stop the typed endpoint-product branch at 100K."
+  },
+  "state_at_start": {
+    "source_commit": "8bdf012a9d64a48c92de34552b59682f4c652ed0",
+    "source_config_identity": "pcqm-r1-valpath-t4x2-100k-20261203-s42",
+    "contract_refs": [
+      "experiments/pcqm_rank1_valence_paths_100k_20261203/protocol.md"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": [
+      "T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "role_snapshot_refs": [
+      "platforms/_records/kaggle/pcqm_fixed_datasets_kaggle3_v1/100k/acceptance.json",
+      "platforms/_records/kaggle/pcqm_fixed_datasets_kaggle3_v1/500k/acceptance.json"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_rank1_valence_paths_100k_20261203/protocol.md"
+  },
+  "actions": [
+    {
+      "action_id": "A001",
+      "type": "training",
+      "source_commit": "8bdf012a9d64a48c92de34552b59682f4c652ed0",
+      "run_ids": [
+        "pcqm-r1-valpath-t4x2-100k-20261203-s42"
+      ],
+      "attempt_ids": [
+        "v1",
+        "v2"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_rank1_valence_paths_100k_20261203/protocol.md",
+        "experiments/pcqm_rank1_valence_paths_100k_20261203/verification.json"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-r1-valpath-t4x2-100k-20261203-s42-planned"
+      ]
+    }
+  ],
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "decision": {
+    "decision_ref": "experiments/pcqm_rank1_valence_paths_100k_20261203/protocol.md",
+    "outcome": "ACTIVE",
+    "next_allowed_actions": [
+      "Run CPU and RTX 5060 gates, then submit the authorized 100K job if both pass."
+    ],
+    "reopen_conditions": [
+      "Paired pass-60 metrics and intervals"
+    ]
+  }
+}

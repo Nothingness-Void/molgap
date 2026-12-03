@@ -1,0 +1,125 @@
+{
+ "destination": "D:\\molgap-artifacts\\rank1-valence-paths-100k-20261203\\output_k3",
+ "failure_message": "",
+ "files": [
+  {
+   "path": "_kernel_log.json",
+   "sha256": "0bc8d4e3ef58eb9e655c9fdfa24cc864d71d12960933193f844f61e2f09bb520"
+  },
+  {
+   "bytes": 94500351,
+   "path": "experiment/B0_backbone/checkpoint.pt",
+   "sha256": "8fa470a0b504d35569e30bb78ead2b5e115a0e1e1402af09ea356e4c9e8e966e",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 851000,
+   "path": "experiment/B0_backbone/ema_predictions.npz",
+   "sha256": "5954da94c1beb9b67db8b6186d84552c812b0a8d84e3f156830740482bfae4c6",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 3391,
+   "path": "experiment/B0_backbone/summary.json",
+   "sha256": "79f7617326286aab433448c67c1c39d5e7ff29ac2c28c7fde9b98dd2dd5685a0",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 10400,
+   "path": "experiment/B0_backbone/trace.json",
+   "sha256": "a9d675feb1bef2f414ff1782975f2622bedb32e2149f544760d780504fa28354",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 94642453,
+   "path": "experiment/F_endpoint_sq/checkpoint.pt",
+   "sha256": "f26e08d88153f98c10619e082b26eccba827ef5c6236bf51183b6b8e276dfb7f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 851000,
+   "path": "experiment/F_endpoint_sq/ema_predictions.npz",
+   "sha256": "562f8a26ac516c599216e552fcde791914f6c158a692d4e6658897184be60007",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 3380,
+   "path": "experiment/F_endpoint_sq/summary.json",
+   "sha256": "5a9a9253491f4bc0ee2fc8342ed8309d515779ced8b838b8d0128c1dc7be82fc",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 10388,
+   "path": "experiment/F_endpoint_sq/trace.json",
+   "sha256": "4b5cccef918920571521c25cdcd924cbb2330fab152ebbf688123ea63e9f9aaa",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 94642453,
+   "path": "experiment/J_endpoint_prod/checkpoint.pt",
+   "sha256": "89ff591f1bc7eb4d225b9a0ecb3f855baf95f232c0a661c0a84d134cbc85c1de",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 851000,
+   "path": "experiment/J_endpoint_prod/ema_predictions.npz",
+   "sha256": "83fa81bdbb41fad306ca38b0a1bc6c61eed7cb23860c911dc494fc174bbbd4bf",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 3401,
+   "path": "experiment/J_endpoint_prod/summary.json",
+   "sha256": "929255fb35ab748724dd2f1ece0aad4b21a9234575b60863b57e40cc3bc88b77",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 10408,
+   "path": "experiment/J_endpoint_prod/trace.json",
+   "sha256": "9fb8e1f347f311781f185dbbaac792cf0eafae00e4ec2f2dfc4139b152a68ac0",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 94642453,
+   "path": "experiment/S_cross_perm/checkpoint.pt",
+   "sha256": "4c0a271bb943d80e12aa2ff8bc22ed5d55bf9bf252105ab2d699f73ef6eb8e79",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 851000,
+   "path": "experiment/S_cross_perm/ema_predictions.npz",
+   "sha256": "55c1c3ad48521df1019a92cafee812a7e39d6a7407e1a4ba293a219bb8ebe855",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 3394,
+   "path": "experiment/S_cross_perm/summary.json",
+   "sha256": "edc8a190016768c2435caf9ca91e54d69471762d1581fbb974dacdcf7f68f71e",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 10403,
+   "path": "experiment/S_cross_perm/trace.json",
+   "sha256": "f75df8a3961cb7075a5098eeae3e6f7736a7f568199f0ad86f5a658429207683",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 275,
+   "path": "experiment/allocation.json",
+   "sha256": "1bea298c0dc73b365756c91cb2efcb912bbe3f3128da19fa0cdba7b60a20c860",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2174,
+   "path": "experiment/decision.json",
+   "sha256": "d09e8be6ecaa273292453ed2818a23604fd4db7265d4d2afc34e5597b1217c7e",
+   "state": "RETAINED"
+  }
+ ],
+ "kernel": "nvoid912/molgap-r1-valpath-t4x2-100k-20261203-s42",
+ "latest_version": 2,
+ "observed_at": "2026-12-03T07:04:32.213828+00:00",
+ "scheduler_status": "COMPLETE",
+ "scientific_acceptance": false,
+ "scope": "latest",
+ "version": 2
+}
