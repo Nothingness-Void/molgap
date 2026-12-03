@@ -129,10 +129,10 @@ allocation_wall_limit_seconds / 3600)` before publication and the POST.
 - Build infrastructure for a model only after it earns it. Three stages:
   - *Candidate*: any first trial of a new model or change that is not in the catalog. Build no
     infrastructure and add no shared code; keep all code in `experiments/<q>/`. Submit once by the
-    direct path: `check-release` writes the build receipt (release report), then
-    `push_kernel_with_accelerator.py --release-report ... --response-output ...` (see the
-    [Kaggle README](../../platforms/kaggle/README.md)). Record the source commit and the source
-    archive hash from the report with the run.
+    direct path: the experiment's own build step writes a receipt (source commit and `kernel.py`
+    SHA-256), then `push_kernel_with_accelerator.py --package --credentials --accelerator
+    --response-output` (no `--release-report`; see the [Kaggle README](../../platforms/kaggle/README.md)).
+    Record both values with the run.
   - *Promoted*: the candidate closed with a positive outcome against its pre-registered gate.
     Nothing new is built yet.
   - *Repeated*: a promoted model needs another run (new seed, scale or arm). Only now register
