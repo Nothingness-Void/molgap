@@ -1,0 +1,210 @@
+{
+  "acceptance_ref": "experiments/pcqm_stage1b_matched_500k_20261202/rml_closure/acceptance.json",
+  "action_id": "kaggle-pairs",
+  "artifact_hashes": {
+    "experiments/pcqm_stage1b_matched_500k_20261202/decision.md": "7d7851b2798b2848ad4ed785f085d9c0948b6543d40eeaf3a7d203fceade91c7",
+    "experiments/pcqm_stage1b_matched_500k_20261202/evidence/k1_kernel_retrieval.json": "2ea98ec5be0973d7cf5b0fb3ebf39ab8e69f08bcc577189edcff52fdd394ab83",
+    "experiments/pcqm_stage1b_matched_500k_20261202/evidence/k2_kernel_retrieval.json": "57019ac2c4aac53aaf532b213b1b557556d0b9b186c951fc2b9245833a654f26",
+    "experiments/pcqm_stage1b_matched_500k_20261202/evidence/verified_evidence.json": "373d8b2fc1403a0b5e8dad2c2e24eefe5f3f59d01102d0b4fdf0cf3aac16c452",
+    "experiments/pcqm_stage1b_matched_500k_20261202/rml_closure/acceptance.json": "12155d4fe9423a9b4c36e5f9db1e51c29f2bfcb55a563c3edbb3d711ad5e6f1a",
+    "external:///D:/molgap-artifacts/stage1b-matched-500k-20261202/output_k1/stage1b_matched_500k/teacher_2d_ccmd_500k/final_ema.pt": "ee127d4f0b69aac1a1362cae8a1ea400930a18c5b6b9f24ca9503eb6d4ab4367",
+    "external:///D:/molgap-artifacts/stage1b-matched-500k-20261202/output_k1/stage1b_matched_500k/uniform_3d_ccmd_500k/final_ema.pt": "946fa97be01a60f36e9ddd73f67896b5653b8a34fbc668a8d5e5346f0f4f7f51",
+    "external:///D:/molgap-artifacts/stage1b-matched-500k-20261202/output_k2/stage1b_matched_500k/scratch_500k/final_ema.pt": "19091b0ba156b2e17ebdd670030c500051974a249f8ff4013d6746c4c8d1aed7",
+    "external:///D:/molgap-artifacts/stage1b-matched-500k-20261202/output_k2/stage1b_matched_500k/q1_gated_15pct_3d_ccmd_500k/final_ema.pt": "3b2f0782944aaa16949ad94ae673148eef32ec4a06d23e789863e17318e14d9a"
+  },
+  "costs": [
+    {
+      "action_id": "kaggle-pairs",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-s1b-500k-2d-vs-3d-t4x2-20261202-s42-0",
+      "evidence_ref": "experiments/pcqm_stage1b_matched_500k_20261202/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2 per session (two sessions)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 22.769919808893334
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 11.384959904446667
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "molgap-s1b-500k-2d-vs-3d-t4x2-20261202-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-stage1b-matched-500k-20261202"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_stage1b_matched_500k_20261202/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "CCMD",
+        "matched-scale 500K",
+        "3D to 2D distillation",
+        "frozen P1 teacher",
+        "2D teacher control",
+        "Q1 gate"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Use both matched-scale comparisons as evidence when planning separately authorized replication."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately authorized independent seed for the two registered comparisons."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_stage1b_matched_500k_20261202/evidence/k1_kernel_retrieval.json",
+        "name": "k1_kernel_retrieval.json",
+        "sha256": "2ea98ec5be0973d7cf5b0fb3ebf39ab8e69f08bcc577189edcff52fdd394ab83"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_stage1b_matched_500k_20261202/evidence/k2_kernel_retrieval.json",
+        "name": "k2_kernel_retrieval.json",
+        "sha256": "57019ac2c4aac53aaf532b213b1b557556d0b9b186c951fc2b9245833a654f26"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_stage1b_matched_500k_20261202/evidence/verified_evidence.json",
+        "name": "verified_evidence.json",
+        "sha256": "373d8b2fc1403a0b5e8dad2c2e24eefe5f3f59d01102d0b4fdf0cf3aac16c452"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_stage1b_matched_500k_20261202/decision.md",
+        "name": "decision.md",
+        "sha256": "7d7851b2798b2848ad4ed785f085d9c0948b6543d40eeaf3a7d203fceade91c7"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_stage1b_matched_500k_20261202/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "12155d4fe9423a9b4c36e5f9db1e51c29f2bfcb55a563c3edbb3d711ad5e6f1a"
+      },
+      {
+        "name": "selected_model",
+        "locator": "external:///D:/molgap-artifacts/stage1b-matched-500k-20261202/output_k1/stage1b_matched_500k/teacher_2d_ccmd_500k/final_ema.pt",
+        "sha256": "ee127d4f0b69aac1a1362cae8a1ea400930a18c5b6b9f24ca9503eb6d4ab4367",
+        "availability": "locally_retained_hash_verified"
+      },
+      {
+        "name": "selected_model",
+        "locator": "external:///D:/molgap-artifacts/stage1b-matched-500k-20261202/output_k1/stage1b_matched_500k/uniform_3d_ccmd_500k/final_ema.pt",
+        "sha256": "946fa97be01a60f36e9ddd73f67896b5653b8a34fbc668a8d5e5346f0f4f7f51",
+        "availability": "locally_retained_hash_verified"
+      },
+      {
+        "name": "selected_model",
+        "locator": "external:///D:/molgap-artifacts/stage1b-matched-500k-20261202/output_k2/stage1b_matched_500k/scratch_500k/final_ema.pt",
+        "sha256": "19091b0ba156b2e17ebdd670030c500051974a249f8ff4013d6746c4c8d1aed7",
+        "availability": "locally_retained_hash_verified"
+      },
+      {
+        "name": "selected_model",
+        "locator": "external:///D:/molgap-artifacts/stage1b-matched-500k-20261202/output_k2/stage1b_matched_500k/q1_gated_15pct_3d_ccmd_500k/final_ema.pt",
+        "sha256": "3b2f0782944aaa16949ad94ae673148eef32ec4a06d23e789863e17318e14d9a",
+        "availability": "locally_retained_hash_verified"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_stage1b_matched_500k_20261202/decision.md",
+        "experiments/pcqm_stage1b_matched_500k_20261202/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-stage1b-matched-500k-20261202-paired-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "Matched-scale 500K teacher and 500K student, seed 42. Four pure-2D FP32 arms on two Kaggle dual-T4 sessions. Both same-session pass-60 development comparisons passed.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-03",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Hash-verified v1 outputs from both registered kernels, pinned 50K development rows, four final EMA checkpoints and paired pass-60 metrics."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "both_sessions_within_registered_budget",
+      "comparison_status": "both_registered_same_session_pass60_development_comparisons_passed",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "POSITIVE_UNDER_CONTRACT",
+      "transfer_status": "replication_pending"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Matched-scale 500K teacher and 500K student, seed 42. Four pure-2D FP32 arms on two Kaggle dual-T4 sessions. Both same-session pass-60 development comparisons passed.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-03T00:41:30+00:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-pairs",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stage1b_matched_500k_20261202/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-s1b-500k-2d-vs-3d-t4x2-20261202-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "molgap-s1b-500k-2d-vs-3d-t4x2-20261202-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-stage1b-matched-500k-20261202"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-pairs",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stage1b_matched_500k_20261202/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-s1b-500k-2d-vs-3d-t4x2-20261202-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "molgap-s1b-500k-2d-vs-3d-t4x2-20261202-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-stage1b-matched-500k-20261202"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "kaggle-pairs",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stage1b_matched_500k_20261202/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-s1b-500k-2d-vs-3d-t4x2-20261202-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+      "run_id": "molgap-s1b-500k-2d-vs-3d-t4x2-20261202-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-stage1b-matched-500k-20261202"
+    }
+  ],
+  "run_id": "molgap-s1b-500k-2d-vs-3d-t4x2-20261202-s42",
+  "trajectory_id": "T-pcqm-stage1b-matched-500k-20261202"
+}
