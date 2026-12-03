@@ -1,0 +1,38 @@
+{
+ "evidence_id": "pcqm-hardmol-backbone-100k-20261203-s42-closure",
+ "scope": "HardMol primitive-key vs atom-key backbone pair, 100K train rows, seed 42, 60 passes plus pass-40 LR-hold branches, one Kaggle T4x2 session; dev rows 500000..549999 only; tail_holdout_v1, official valid and test untouched. Applies to this recipe, scale and contrast only.",
+ "legacy_contract": "pcqm-hardmol-backbone-100k-20261203-v1",
+ "finalized_at": "2026-12-03T19:21:11+09:00",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_scale_up_no_repeat_released",
+  "comparison_status": "same_kernel_paired_pass60_dev_rows_single_seed",
+  "execution_status": "complete",
+  "full_handoff_status": "not_applicable",
+  "scientific_status": "LIMITED_AT_100K_PRIMITIVE_WORSE_THAN_ATOM_KEY_CONTROL_CONFOUNDED_ARCHITECTURE_NOT_REJECTED",
+  "transfer_status": "not_assessed_scope_100k_seed42_only"
+ },
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "decision_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/decision.md",
+ "next_allowed_actions": [
+  "Retain the 100K paired evidence; no seed, schedule, width or scale repeat of this backbone is released."
+ ],
+ "reopen_conditions": [
+  "New evidence beyond this screen and a person's authorization for a new preregistered question."
+ ],
+ "facts": {
+  "effect_meV": null,
+  "ci_meV": null,
+  "failure_mode": "confounded_change",
+  "search_terms": [
+   "hard molecule backbone",
+   "primitive keys",
+   "bond group tokens",
+   "atom key control",
+   "ffn 512 to 1088",
+   "lr hold",
+   "limited at 100k"
+  ],
+  "source": null
+ }
+}

@@ -1,0 +1,14 @@
+{
+  "arm": "atom",
+  "params": 5045505,
+  "passes": 60,
+  "train_rows": 100000,
+  "steps_per_pass": 784,
+  "cuda_graph_batches": 46920,
+  "cuda_graph_shapes": 7,
+  "final_dev_mae_eV": 0.16343598067760468,
+  "seconds": 1962.420839879,
+  "peak_allocated_mib": 895.19873046875,
+  "peak_reserved_mib": 1356.0,
+  "device": "Tesla T4"
+}
