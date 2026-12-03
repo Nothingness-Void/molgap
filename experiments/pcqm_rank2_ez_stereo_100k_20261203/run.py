@@ -173,7 +173,9 @@ def launch(args, smoke):
             raise RuntimeError(f"RTX 5060 busy before smoke: {samples}")
         with (args.output / "cpu_prechecks.json").open(encoding="utf-8") as file:
             admission = json.load(file)
-        if not admission["passed"] or admission["topology_sha256"] != sha256_file(args.cache):
+        if (admission["passed"] is not True
+                or admission["topology_sha256"] != sha256_file(args.cache)
+                or admission["stereo_cache_sha256"] != sha256_file(args.assets / "ez_cache.npz")):
             raise RuntimeError("Smoke requires the passing CPU gate for these data")
     elif names != ["Tesla T4", "Tesla T4"]:
         raise RuntimeError(f"Expected ['Tesla T4', 'Tesla T4'], observed {names}")
@@ -228,9 +230,11 @@ def launch(args, smoke):
         wall_hours = max(sum(t4_factor * (sum(r["train_seconds"]) + (PASSES - 2) * pass2[arm]
             + r["dev_seconds"]) + (r["arm_wall_seconds"] - sum(r["train_seconds"]) - r["dev_seconds"])
             * PASSES / 2 for arm in chain for r in (records[arm],)) for chain in CHAINS) / 3600
-        passed = smoke_training_passed(records) and wall_hours <= 4.5
+        passed = smoke_training_passed(records) and wall_hours * 3600 <= WALL_LIMIT
         report = dict(passed=passed, arms=records, pass2_overhead_percent=overhead,
-                      projected_T4x2_wall_hours=wall_hours, T4_to_RTX5060_pass2_factor=t4_factor)
+                      projected_T4x2_wall_hours=wall_hours, T4_to_RTX5060_pass2_factor=t4_factor,
+                      topology_sha256=admission["topology_sha256"],
+                      stereo_cache_sha256=admission["stereo_cache_sha256"])
         atomic_json(destination / "proof.json", report)
         print(json.dumps(report), flush=True)
         if not passed:

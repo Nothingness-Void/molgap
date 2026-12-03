@@ -16,7 +16,7 @@ from rdkit import Chem, rdBase
 from molgap.training_reproducibility import atomic_json, sha256_file
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from data import DEV_START, SHARD_ROWS, local_shards, pack_shard, shard_paths
+from data import DEV_START, SHARD_ROWS, control_counts, dev_distinction, local_shards, pack_shard, shard_paths
 from model import ROOT_TYPES, TYPE_IDS
 
 EZ = {Chem.BondStereo.STEREOZ: 1, Chem.BondStereo.STEREOE: -1}
@@ -185,37 +185,37 @@ def read_source(raw):
 
 
 def sparse_rows(roots, prior_roots):
-    root_terms, ligand_terms, stats = [], [], []
+    root_terms, ligand_terms, root_details, stats = [], [], [], {}
     rademacher = np.random.default_rng(42)
-    shuffle = np.random.default_rng(43)
-    for role, records in enumerate(roots):
-        if role:
+    rademacher_d = np.random.default_rng(44)
+    for role, records in zip(("train", "development"), roots):
+        if role == "development":
             # Step 0 drew one root sign over the full original train prefix before dev.
             rademacher = np.random.default_rng(42)
             rademacher.integers(0, 2, size=prior_roots)
         signs_b = rademacher.integers(0, 2, size=len(records)) * 2 - 1
-        kinds = np.array([record[1] for record in records])
+        flips_d = rademacher_d.integers(0, 2, size=len(records)) * 2 - 1
         signs = np.array([record[-1] for record in records])
-        shuffled = signs.copy()
-        for kind in np.unique(kinds, axis=0):
-            mask = (kinds == kind).all(axis=1)
-            shuffled[mask] = shuffle.permutation(signs[mask])
-        for (row, kind, (u, v), pairs, reference), placebo, replacement in zip(records, signs_b, shuffled):
+        replacements = signs * flips_d
+        kinds = Counter(str(record[1]) for record in records)
+        moved = Counter(str(record[1]) for record, flip in zip(records, flips_d) if flip == -1)
+        stats[role] = dict(root_types=dict(kinds), D_flipped_by_kind={k: moved[k] for k in kinds},
+                           **control_counts(role, signs, signs_b, flips_d == -1))
+        for (row, kind, (u, v), pairs, reference), placebo, replacement in zip(records, signs_b, replacements):
             channel = TYPE_IDS.get(kind, len(ROOT_TYPES))
             root_terms.extend((row, a, b, channel, placebo) for a, b in ((u, v), (v, u)))
+            root_details.append((reference, 2 * len(pairs)))
             for a, b, physical, _ in pairs:
                 shuffle_sign = physical * reference * replacement
                 ligand_terms.extend((row, x, y, channel, physical, shuffle_sign) for x, y in ((a, b), (b, a)))
-        stats.append(dict(root_types={str(k): v for k, v in Counter(map(tuple, kinds)).items()},
-                          flipped_root_signs=int(np.count_nonzero(signs != shuffled))))
 
     root = np.asarray(root_terms, dtype=np.int32)
     ligand = np.asarray(ligand_terms, dtype=np.int32)
     # In these pinned rows each directed cell receives at most one ligand contribution.
-    # Consequently shuffled signs preserve the exact nonzero support after accumulation.
+    # Consequently root flips preserve the exact nonzero support after accumulation.
     if len(np.unique(ligand[:, :3], axis=0)) != len(ligand):
         raise ValueError("Ligand collision changes the support verification contract")
-    return root, ligand, stats
+    return root, ligand, np.asarray(root_details, dtype=np.int32), stats
 
 
 def build_assets(args):
@@ -250,8 +250,9 @@ def build_assets(args):
                             and np.array_equal(x, bucket["atom"][i, :n])
                             and np.array_equal(bonds, bucket["bond"][i, :n, :n])):
                         raise ValueError(f"Stereo graph atom or bond mapping differs at row {row}")
-    root, ligand, controls = sparse_rows(roots, step0["results"]["train"]["counts"]["roots"])
-    np.savez_compressed(args.assets / "ez_cache.npz", root=root, ligand=ligand,
+    root, ligand, root_details, controls = sparse_rows(roots, step0["results"]["train"]["counts"]["roots"])
+    distinction = dev_distinction(ligand, families["pairs"])
+    np.savez_compressed(args.assets / "ez_cache.npz", root=root, ligand=ligand, root_details=root_details,
                         dev_rows=np.unique(ligand[ligand[:, 0] >= DEV_START, 0]))
     atomic_json(args.assets / "families.json", families["pairs"])
     atomic_json(args.assets.parent / "encoding_proof.json", dict(
@@ -261,7 +262,7 @@ def build_assets(args):
         root_directed_cells=len(root), ligand_directed_cells=len(ligand),
         matched_families=families["independent_families"],
         cache_sha256=sha256_file(args.assets / "ez_cache.npz"),
-        families_sha256=sha256_file(args.assets / "families.json")))
+        families_sha256=sha256_file(args.assets / "families.json"), **distinction))
 
 
 if __name__ == "__main__":

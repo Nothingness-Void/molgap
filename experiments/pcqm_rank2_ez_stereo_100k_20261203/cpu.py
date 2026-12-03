@@ -5,7 +5,7 @@ import json
 import numpy as np
 import torch
 
-from data import batch_of, build_bucket, DEV_START, tensors
+from data import batch_of, build_bucket, control_counts, DEV_START, dev_distinction, row_slots, tensors
 from model import ADDON_PARAMS, ARMS, BASE_PARAMS, ExperimentModel
 from molgap.gptrans_bond_local import BondLocalGPTrans
 from molgap.gptrans_bond_pair_norm import construct_family_model
@@ -36,12 +36,25 @@ def packed_baseline(model, batch):
     return BondLocalGPTrans.forward(model, batch.atom[mask], edges, batch.edge_attr, owner).view(-1)
 
 
-def separation(asset):
+def separation(asset, families, store):
     with np.load(asset / "ez_cache.npz") as cache:
-        root, ligand = cache["root"], cache["ligand"]
+        root, ligand, details = cache["root"], cache["ligand"], cache["root_details"]
     summary = {}
     for role, dev in (("train", False), ("development", True)):
         r, c = root[(root[:, 0] >= DEV_START) == dev], ligand[(ligand[:, 0] >= DEV_START) == dev]
+        reference, cells = details[(root[::2, 0] >= DEV_START) == dev].T
+        flipped = c[:, 4] != c[:, 5]
+        root_flipped = flipped[np.r_[0, cells.cumsum()[:-1]]]
+        if not (np.all(cells > 0) and np.array_equal(r[::2], r[1::2, [0, 2, 1, 3, 4]])
+                and np.array_equal(c[::2], c[1::2, [0, 2, 1, 3, 4, 5]])
+                and np.array_equal(np.repeat(r[::2, [0, 3]], cells, axis=0), c[:, [0, 3]])
+                and np.array_equal(np.repeat(root_flipped, cells), flipped)):
+            raise ValueError(f"Root-wise C/D flips or undirected symmetry differ on {role}")
+        controls = control_counts(role, reference, r[::2, 4], root_flipped)
+        for bucket in store[role]:
+            if not (np.array_equal(bucket["root"], row_slots(bucket["rows"], root))
+                    and np.array_equal(bucket["ligand"], row_slots(bucket["rows"], ligand))):
+                raise ValueError(f"Packed sparse terms differ from the {role} E/Z assets")
         left = {tuple(k[:3]): k[3:] for k in r}
         gram = np.zeros((6, 6), dtype=np.int64)
         for row, u, v, ct, cs, _ in c:
@@ -59,9 +72,9 @@ def separation(asset):
         summary[role] = dict(B_transpose_C=gram.tolist(), C_D_identical_support=True,
                              orthogonal_energy_fraction=float(residual.sum() / c_energy.sum()),
                              active_C_columns=int(np.count_nonzero(c_energy)), signed_cells=len(c),
-                             shuffled_sign_changes=int(np.count_nonzero(c[:, 4] != c[:, 5])))
+                             shuffled_sign_changes=int(np.count_nonzero(flipped)), controls=controls)
 
-    return summary
+    return summary, dev_distinction(ligand, families)
 
 
 @torch.inference_mode()
@@ -71,7 +84,9 @@ def score_cpu(cache, asset, output, initial_state, init_info):
         stereo_rows = payload["dev_rows"]
     pairs = [[np.asarray(variant)[:, 0].astype(int).tolist() for variant in f["members"]] for f in families]
     exact_members = {row for pair in pairs for variant in pair for row in variant}
-    dev = tensors(cache)["development"]
+    store = tensors(cache)
+    design, distinction = separation(asset, families, store)
+    dev = store["development"]
     rng = np.random.default_rng(42)
     no_stereo = np.setdiff1d(np.arange(DEV_START, DEV_START + 50_000), stereo_rows)
     samples = exact_members | set(rng.choice(stereo_rows, 48, replace=False)) | set(rng.choice(no_stereo, 16, replace=False))
@@ -120,7 +135,6 @@ def score_cpu(cache, asset, output, initial_state, init_info):
     discrimination = {arm: dict(families_with_different_contrast=int(np.sum(delta > 1e-6)),
                                 max_abs_contrast_diff=float(delta.max()))
                       for arm, delta in deltas.items()}
-    design = separation(asset)
     passed = (len(families) == 31 and len(stereo_rows) == 4062 and len(outputs[ARMS[0]]) == len(samples)
               and max(*zero_diff.values(), *perm_diff.values(), max_retained_diff) < 1e-6
               and all(d["families_with_different_contrast"] for d in discrimination.values()))
@@ -130,7 +144,8 @@ def score_cpu(cache, asset, output, initial_state, init_info):
                   max_abs_cached_vs_retained_baseline=max_retained_diff, permuted_graphs=len(samples),
                   matched_families=len(families), matched_member_rows=len(exact_members),
                   dev_ez_rows=len(stereo_rows), matched_contrast_probe=discrimination,
-                  design=design, topology_sha256=sha256_file(cache))
+                  design=design, topology_sha256=sha256_file(cache),
+                  stereo_cache_sha256=sha256_file(asset / "ez_cache.npz"), **distinction)
     atomic_json(output / "cpu_prechecks.json", report)
     print(json.dumps(report), flush=True)
     if not passed:

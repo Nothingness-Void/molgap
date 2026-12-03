@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from molgap.training_reproducibility import atomic_json, sha256_file
@@ -13,6 +14,9 @@ from molgap.v4_runtime import normalized_source_sha256
 
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from run import WALL_LIMIT, smoke_training_passed
+
 ROOT = HERE.parents[1]
 TITLE = "MolGap R2 EZStereo T4x2 100K 20261203 s42"
 REQUESTED_TITLE = "MolGap R2 EZ Stereo T4x2 100K 20261203 s42"
@@ -41,10 +45,15 @@ def build(package, evidence):
     for relative, expected in review["reports_sha256"].items():
         if sha256_file(evidence / relative) != expected:
             raise ValueError(f"Committed verification does not bind {relative}")
-    if not review["rtx_5060_training_passed"] or not all(
-            json.loads((evidence / path).read_text(encoding="utf-8"))["passed"]
-            for path in ("cpu_prechecks.json", "matched_timing.json")):
+    cpu, smoke, timing = (json.loads((evidence / path).read_text(encoding="utf-8"))
+                          for path in ("cpu_prechecks.json", "smoke/proof.json", "matched_timing.json"))
+    if (cpu["passed"] is not True or smoke["passed"] is not True or timing["passed"] is not True
+            or not smoke_training_passed(smoke["arms"])
+            or not 0 < smoke["projected_T4x2_wall_hours"] * 3600 <= WALL_LIMIT):
         raise ValueError("The CPU and RTX 5060 gates must pass")
+    if len({report["topology_sha256"] for report in (cpu, smoke, timing)}) != 1 or not (
+            cpu["stereo_cache_sha256"] == smoke["stereo_cache_sha256"] == review["assets_sha256"]["ez_cache.npz"]):
+        raise ValueError("CPU and RTX 5060 proofs must cover the verified cache")
     for relative, expected in review["verified_source_sha256"].items():
         if normalized_source_sha256(HERE / relative) != expected:
             raise ValueError(f"Committed verification does not bind {relative}")

@@ -21,6 +21,26 @@ MANIFESTS = (
 DEV_START, SHARD_ROWS = 500_000, 50_000
 
 
+def control_counts(role, reference, placebo, flipped_d):
+    roots = len(reference)
+    counts = {}
+    for arm, changed in (("B_root_placebo", reference != placebo), ("D_sign_shuffle_ez", flipped_d)):
+        flipped = int(np.count_nonzero(changed))
+        if not roots or not 0.45 <= flipped / roots <= 0.55:
+            raise ValueError(f"{role} {arm} must flip 45–55% of roots: {flipped}/{roots}")
+        counts[arm] = dict(roots=roots, flipped_root_signs=flipped, flip_rate=flipped / roots)
+    return counts
+
+
+def dev_distinction(ligand, families):
+    changed = set(ligand[(ligand[:, 0] >= DEV_START) & (ligand[:, 4] != ligand[:, 5]), 0])
+    distinct = {f["family"] for f in families
+                if any(row in changed for variant in f["members"] for row, _ in variant)}
+    if len(distinct) < 20:
+        raise ValueError(f"C and D differ on only {len(distinct)} dev families (minimum 20)")
+    return dict(C_D_distinct_dev_rows=len(changed), C_D_distinct_families=len(distinct))
+
+
 class PackedState:
     """State-only reader for the pinned legacy PyG representation."""
 
