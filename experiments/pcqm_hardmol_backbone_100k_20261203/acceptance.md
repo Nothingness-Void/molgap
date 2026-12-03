@@ -96,3 +96,28 @@ Reading of the three failed checks. No file was forged to make them pass.
 - `obsidian_vault`: `validate_vault.py` fails on reciprocal links of the Rank 1 valence-paths model cards
   (`rml_evidence/T-pcqm-r1-valpath-t4x2-100k-20261203-s42`). Those cards belong to another experiment and are not
   touched by this closure. The vault was not refreshed (`--refresh-vault` not used).
+
+## Gate run after archive merge
+
+The archive branch is slim: it has no `platforms/local/close_experiment_gate.py` and no `research_memory/derived/`, so the gate cannot run inside it (first attempt exit 2, then exit 1 with `--repo-root` set to the archive checkout: FileNotFoundError on `research_memory/derived/trajectory_index.json`). The gate was therefore run from the experiment worktree with `--require-archived` (exit 1). The experiment worktree was still present, which explains the `git_branch_worktree` fail; the other three fails match the first run. Raw output:
+
+```
+[FAIL] evidence_metadata
+    - train_config.json/run_spec.json/evidence/tail_eval.json (nothing to resolve)
+    fix: write the experiment evidence files
+[FAIL] rml_terminal
+    - no finalized trajectory in trajectory_index.json for None (terminal.json missing?)
+    fix: run accept_run.py --closure-input, then `rml terminal-pipeline`/`legacy-terminal` and `rml rebuild`
+[FAIL] git_branch_worktree
+    - a worktree still checks out codex/exp/hard-mol-backbone-20261203
+    fix: commit, merge to molgap-desktop (KEEP) or archive (STOP), update CURRENT_STATE.md, `git worktree remove` the experiment worktree
+[FAIL] obsidian_vault
+    - validate_vault.py: roken wikilink [[models/100k_pcqm_rank1_valence_paths_100k_20261203_J_endpoint_prod|Ä£ÐÍ¿¨]]
+  - models/100k_pcqm_rank1_valence_paths_100k_20261203_B0_backbone: missing reciprocal link with rml_evidence/T-pcqm-r1-valpath-t4x2-100k-20261203-s42
+  - models/100k_pcqm_rank1_valence_paths_100k_20261203_F_endpoint_sq: missing reciprocal link with rml_evidence/T-pcqm-r1-valpath-t4x2-100k-20261203-s42
+  - models/100k_pcqm_rank1_valence_paths_100k_20261203_J_endpoint_prod: missing reciprocal link with rml_evidence/T-pcqm-r1-valpath-t4x2-100k-20261203-s42
+  - models/100k_pcqm_rank1_valence_paths_100k_20261203_S_cross_perm: missing reciprocal link with rml_evidence/T-pcqm-r1-valpath-t4x2-100k-20261203-s42
+    fix: rerun with --refresh-vault; fix the field list that validate_vault.py printed at its source (evidence files), never in the card
+[PASS] navigation_budget
+CLOSURE GATE FAILED
+```
