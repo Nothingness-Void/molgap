@@ -12,9 +12,10 @@ the closure-gate layout and the submit and resume steps. Nothing here ran on Kag
 | `build.py` | Writes one self-contained `kernel.py` (default fp32, two arms) and `kernel-metadata.json`; refuses a dirty tree; records HEAD and the `kernel.py` SHA-256 in `receipts/`; no network |
 | `analyze.py` | Checks 60 passes and identical dev rows, then prints protocol rules 1-4 (dev rows only, fixed endpoints, paired bootstrap) |
 | `capacity_check.py`, `capacity_probe.py` | Planning evidence: eval-mode train-vs-dev scores of the saved small checkpoints and of short local probes (never a verdict) |
+| `train_fit_check.py` | After retrieval, outside the kernel: pass-60 EMA of each base arm on train rows 0-49,999; feeds only the attribution field of a `STOP` (`analyze.py --train-fit`) |
 | `trajectory.json`, `costs/` | One prospective RML record for the one family and its planned cost |
 | `train_config.json` | Recipe facts the closure gate and vault read (see "Closure gate") |
-| `evidence/` | `capacity_check.json`, `local_probe.json`, `local_timing.json`, `equivalence.json`; the gate needs at least one `evidence/*.json` |
+| `evidence/` | `capacity_check.json`, `local_probe.json`, `local_timing.json`, `equivalence.json`, `reference_reproduction.json`, `rehearsal_kill_restart.json`; the gate needs at least one `evidence/*.json` |
 | `receipts/` | Build receipts and the Kaggle push response, committed after submission |
 
 ## Closure gate (`platforms/local/close_experiment_gate.py`)
@@ -25,8 +26,8 @@ The previous pair failed here because it had two trajectories in sub-folders and
 - One trajectory per experiment, found at `experiments/<q>/rml_finalized/trajectory.json` (or `prospective/rml_finalized/`). The prospective record
   therefore sits at `experiments/<q>/trajectory.json`, so that `rml legacy-terminal` / `terminal-pipeline` finalize into `experiments/<q>/rml_finalized/`. Only one family and one trajectory exist here.
 - `decision.md` and at least one `evidence/*.json`.
-- A metadata row, made when `evidence/tail_eval.json`, `train_config.json` or `run_spec.json` exists. This experiment has **no** `tail_eval.json`: the tail
-  holdout is protected and no one may make one. `train_config.json` carries `batch_size`, `passes`, `precision`, `platform`, `learning_rate`, `seed`, `train_rows`.
+- A metadata row, made when `evidence/tail_eval.json`, `train_config.json` or `run_spec.json` exists. This experiment has **no** `tail_eval.json`: the kernel and `analyze.py` never read the
+  tail; the one offline score per final checkpoint that AGENTS.md allows comes after the verdict and enters no rule. `train_config.json` carries `batch_size`, `passes`, `precision`, `platform`, `learning_rate`, `seed`, `train_rows`.
 - The gate requires `batch_size`, `passes`, `precision`, `platform`, `wall_hours` (from the closure costs) and `verdict`. Without a tail file the verdict is not read from one:
   pass `--verdict <decision>` to the gate. `checkpoint_sha256` is required only when a tail file or checkpoint exists, so it is not required here.
 
@@ -34,13 +35,13 @@ The previous pair failed here because it had two trajectories in sub-folders and
 
 Terms: an arm is one whole experiment on one T4; the hold stage is a branch inside an arm. The slot is the full T4x2 session.
 
-| Kernel | Default account | Arm 1 (T4 #0) | Arm 2 (T4 #1) | Slot wall (fp32, estimated) |
+| Kernel | Account | Arm 1 (T4 #0) | Arm 2 (T4 #1) | Slot wall (fp32, estimated) |
 |---|---|---|---|---|
-| `a` | kaggle2 `kaseichou` | `sswl_m` 60 passes, then stage `sswl_m_hold` (5.2 - 8.2 h) | `sswl_x` 60 passes, then stage `sswl_x_hold` (7.9 - 12.4 h) | 7.9 - 12.4 h; probably crosses the 9.5 h pause (protocol, "Cost, balance") |
+| `a` | this run: `--account nvoid912` (kaggle3); `build.py` defaults to kaggle2 `kaseichou`, which is not used (balance 13.4 h, no margin) | `sswl_m` 60 passes, then stage `sswl_m_hold` (5.2 - 8.2 h) | `sswl_x` 60 passes, then stage `sswl_x_hold` (7.9 - 12.4 h) | 7.9 - 12.4 h; probably crosses the 9.5 h pause (protocol, "Cost, balance") |
 | `a --fp16` (optional, not default) | same | arm 1 plus the same-kernel small control `sswl_small` and stage | arm 2 | 4.8 - 7.5 h; needs the control because fp16 is not equivalent |
 
 The reference is the accepted small SSWL (fp32), cited from `experiments/pcqm_ppgn_sswl_500k_20261203` (inputs, hashes and the reproduction check: `evidence/reference_reproduction.json`).
-Live quota was not queried (no network in this task): run `platforms/kaggle/check_quota.py --json` before submitting; `build.py --account` moves the kernel (the 500K mirror exists on all three accounts).
+Live quota was not queried (no network in this task): run `platforms/kaggle/check_quota.py --json` before submitting; `build.py --account` moves the kernel (the 500K mirror exists on all three accounts). **This run is submitted with `--account nvoid912`** (kaggle3: its credentials and 500K dataset record are in the machine profile); the default in `build.py` is left unchanged so the reviewed bytes do not drift.
 Each worker pauses cleanly after the pass that crosses 9.5 h (under the 12 h cap) and writes `<arm>/PAUSED.json`; every pass writes an atomic per-run checkpoint (about 25 to 130 MB).
 The two-GPU launcher, the `Tesla T4` check, `PYTHONHASHSEED=42` and two OMP/MKL threads follow the PPGN/SSWL 500K kernel (`experiments/pcqm_ppgn_sswl_500k_20261203/README.md`, "Precedents followed").
 Balance options for arm 2 (resume slot, hold stage on the other T4, fp16, shortening) are in the protocol; none is chosen here.
@@ -50,20 +51,31 @@ Balance options for arm 2 (resume slot, hold stage on the other T4, fp16, shorte
 ```powershell
 $python = 'D:/文档/molgap/.venv/Scripts/python.exe'
 $e = 'experiments/pcqm_sswl_scale_500k_20261203'
-& $python $e/build.py <empty-dir>/a a          # needs a clean, committed tree; prints source_commit and kernel.py SHA-256; --fp16 is the optional fp16 kernel
-& $python platforms/local/run.py --profile D:/molgap-machine-profile.json --script platforms/kaggle/push_kernel_with_accelerator.py -- --package <empty-dir>/a --credentials <kaggle2 key> --accelerator NvidiaTeslaT4 --response-output $e/receipts/push-a.json
+& $python $e/build.py <empty-dir-outside-repo>/a a --account nvoid912   # needs a clean, committed tree; prints source_commit and kernel.py SHA-256; --fp16 is the optional fp16 kernel
+& $python platforms/local/run.py --profile D:/molgap-machine-profile.json --script platforms/kaggle/push_kernel_with_accelerator.py -- --package <empty-dir-outside-repo>/a --credentials <kaggle3 (nvoid912) key from the machine profile> --accelerator NvidiaTeslaT4 --response-output $e/receipts/push-a.json
 ```
 
 Provenance is the build receipt (HEAD and `kernel.py` SHA-256) plus the push response; `check-release` needs a registered ExperimentSpec and does not apply to a candidate. Retrieve with
 `retrieve_family_outputs.py --kernel owner/slug` (never closes a run), then
-`python analyze.py --small-root D:/molgap-artifacts/ppgn-sswl-500k-20261203/retrieved-b <retrieved dir>`.
-**Resume** a paused kernel: `build.py <dir> a --resume-of owner/slug --attempt r2`; `run.py` finds `<arm>/checkpoint.pt` in the mounted output.
+`python analyze.py --small-root D:/molgap-artifacts/ppgn-sswl-500k-20261203/retrieved-b [--train-fit <train_fit.json>] <retrieved dir>`; the optional train-fit file comes from
+`python train_fit_check.py <500K data root> <retrieved dir> <train_fit.json>` (protocol, "Attribution rule"), and its absence leaves the attribution `pending_train_fit`.
+**Resume** a paused kernel: `build.py <dir> a --account nvoid912 --resume-of owner/slug --attempt r2`; `run.py` finds `<arm>/checkpoint.pt` in the mounted output.
+
+## Kernel hash, completion and resume
+
+- **Kernel SHA-256.** `build.py` reads `models.py` and `run.py` with `read_text` (CRLF becomes LF), which gives `d4df7c6059b4a203dd277eb2ead3941675010a7878510d5a1dc5a1ac302c3bde` (fp16: `fe77ea63b81d7a096e00023f08ecaaffd85152aa3b03dba7eb8e2591936fb31a`).
+  Joining the raw Git bytes (CRLF kept) gives `45bebbbde4fba245541224d313191ae97decb05963470932ac2c886969fdf928` instead; that is the same source, not a different kernel. The `models.py` and `run.py`
+  blobs are identical at `a0c151709`, `24a7e809` and later commits, so the kernel bytes are the same. Check the `build.py` printout, not a hand-made hash.
+- **Build output** goes outside the repository (a clean empty directory). `build.py` writes its receipt into `receipts/`; do not commit a receipt made by a check build.
+- **Completion test.** All four runs (`sswl_m`, `sswl_m_hold`, `sswl_x`, `sswl_x_hold`) have a 60-line `train_log.jsonl` and a `summary.json`. Do not use Kaggle's COMPLETE: a paused kernel also exits 0.
+- **Resume guard.** The first log line written after a resume must have a `pass_index` greater than the pass at the pause. If it shows `1`, stop the kernel at once: it is silently retraining from pass 1.
+- **After a resume**, give `analyze.py` only the resumed kernel's output. A leftover `PAUSED.json` is known and does not affect `analyze.py`.
 
 ## Local rehearsal (RTX 5060, real code path, fixed 500K shards)
 
 - Equivalence of the engine (`evidence/equivalence.json`, 20,000 rows, 6 passes, small model): the eager reference path equals the accepted runner and the CUDA-graph fp32 path equals the
   eager path, to every printed digit of train and dev MAE. fp16 does not match to 0.5 meV (50,000 rows, 8 passes: -4.0 to +2.3 meV, +1.8 at pass 8; a DropPath-stream change alone: -10.8 to +6.9 meV),
-  so fp16 ships with a same-kernel control (protocol, difference 2).
+  so fp16 ships with a same-kernel control (protocol, difference 4).
 - Speed, local seconds per pass at 20,000 train + 20,000 dev rows (`evidence/local_timing.json`): small eager 5.12, graph 4.31, fp16 graph 2.73 (1.88x); m (pair 32) graph 7.92, fp16 graph 4.57; x eager 12.69, graph 12.01, fp16 graph 5.98 (2.12x).
   The graph alone gains 1.06-1.19x (the GPU is the limit, not the host); fp16 is the only large lever, and `torch.compile` could not be tried because Triton is not installed on this Windows machine.
   The repository's DeMol host-bound gains (graphs 2.26x) do not carry over: SSWL pair tensors keep a 5060 busy.

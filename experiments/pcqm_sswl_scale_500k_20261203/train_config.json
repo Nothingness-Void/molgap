@@ -1,7 +1,7 @@
 {
   "batch_size": 128,
   "passes": 60,
-  "precision": "fp32 (optional fp16 via build.py --fp16, off by default)",
+  "precision": "fp32",
   "platform": "KAGGLE T4",
   "learning_rate": 0.001,
   "weight_decay": 0.05,

@@ -39,8 +39,8 @@ batch order, seed) and the data are the small run's. Nothing else moves, except 
   (small 748 at pass 2, m 540, x 534) but the three curves meet by pass 9 and their last-four-pass slopes are the same (-24.8, -21.5, -22.7 meV). At this budget (about 2% of the real
   exposure) capacity buys speed early and no endpoint gain. The probe cannot see a gain that appears only after hundreds of thousands of rows are fitted; it is a reason for low expectation, not a verdict.
 - Reading: the small model is not memorizing (train error 96.6 meV at pass 60) yet generalizes with an 18.7 meV gap, GPT-T showed no capacity gain at this data scale,
-  and the local probe shows none either. The expected value of scale-up is **limited**; the run is a cheap check (one session) rather than a bet. If it lands `STOP`, the small SSWL is data-limited and
-  more rows, not more parameters, is the lever (100K -> 500K moved SSWL by 74 meV).
+  and the local probe shows none either. The expected value of scale-up is **limited**; the run is a cheap check (one session) rather than a bet. If it lands `STOP`, capacity is not the lever at this recipe; whether the cause is data
+  (more rows, 100K -> 500K moved SSWL by 74 meV) or the shared learning rate is read from the attribution rule below, not assumed.
 
 ## Data and roles
 
@@ -48,7 +48,9 @@ Train rows 0-499,999 and development rows 500,000-549,999 of the fixed 500K data
 mount, manifest SHA-256 `630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751`, every shard hash checked). Seed 42. Dev predictions are saved every pass.
 
 **Protected roles.** `tail_holdout_v1` (rows 3,250,000-3,378,605), official valid and test are never read, tuned on, selected on or uploaded, and
-no `tail_eval.json` exists or will be made by this experiment. Every comparison, curve reading and diagnosis uses development rows only.
+the kernel and `analyze.py` never read the tail. The one offline score per final checkpoint that AGENTS.md allows
+(`platforms/local/pcqm_tail_holdout_eval.py`) comes after the verdict and enters no rule. Every comparison, curve reading and diagnosis uses development rows only
+(the attribution rule below also reads train rows 0-49,999, which are not protected).
 No arm, pass or checkpoint is picked by any validation score. The endpoint is the fixed pass-60 EMA; pass 40 (2P/3) is a fixed
 reading point, not a pick. The runner keeps no best-pass state.
 
@@ -100,7 +102,7 @@ Reference `S`: the cited accepted run (`sswl_dual` 121.047 at pass 40, 115.335 a
 1. **Annealed capacity effect** `E = M_arm(60) - M_S(60)`.
    `reversed`: CI wholly above 0. `gone`: CI contains 0. `below_floor`: CI wholly below 0 and `|E| < 3`. `partial`: CI wholly below 0 and `3 <= |E| < 6.68`.
    `material`: CI wholly below 0 and `|E| >= 6.68`.
-2. **Capacity versus annealing** (the hold stage, the learning-rate-held control). `C40 = M_arm(40) - M_S(40)` (before annealing), `CH = M_arm_hold(60) - M_S_hold(60)` (LR held at 0.283 of peak,
+2. **Capacity versus annealing** (the hold stage, the learning-rate hold stage). `C40 = M_arm(40) - M_S(40)` (before annealing), `CH = M_arm_hold(60) - M_S_hold(60)` (LR held at 0.283 of peak,
    no annealing). Also reported: `L = M(40) - M(60)`, `A = M_hold(60) - M(60)` for the arm, against the small values `L_S`, `A_S` (`L_S = 5.713`, `A_S = 3.368` cited).
    `capacity_visible_without_annealing`: both C40 and CH have CI wholly below 0 and size at least 3 meV. `annealing_dependent`: rule 1 is `partial` or `material` but the
    previous condition fails (the gain appears only when the LR is annealed). `none`: otherwise.
@@ -115,10 +117,26 @@ Reference `S`: the cited accepted run (`sswl_dual` 121.047 at pass 40, 115.335 a
 | `material` | `capacity_visible_without_annealing` | `behind` | `INCONCLUSIVE` |
 | `material` | `annealing_dependent` | any | `INCONCLUSIVE` |
 | `partial` | any | any | `INCONCLUSIVE` |
-| `below_floor`, `gone`, `reversed` | any | any | `STOP`: capacity is not the bottleneck; the small model is data-limited at this scale |
+| `below_floor`, `gone`, `reversed` | any | any | `STOP`: no development gain from capacity at this recipe; the cause is read from the attribution rule below |
 
 No rule stops a run early on a partial curve: every arm trains all 60 passes. The only interruption is the platform wall limit, after which the same run resumes from its checkpoint.
-Arm 1 (`sswl_m`) is the primary question; arm 2 (`sswl_x`) is read the same way and only changes the answer to "how much" (m `STOP` with x `material` is reported as such and is not a `SCALE`). Both are candidates; neither is a reference for the other.
+**Experiment verdict (closure gate).** The gate accepts only `KEEP`, `STOP` and `INCONCLUSIVE` (`close_experiment_gate.py --verdict`), and does not know `SCALE`. The experiment
+verdict is therefore the **m arm's decision** under one fixed mapping, made only to fit that vocabulary: `SCALE` -> `KEEP`, `INCONCLUSIVE` -> `INCONCLUSIVE`, `STOP` -> `STOP`.
+The x arm only reports "how much": its decision, effects and intervals are printed (`x_report`) and never change the verdict. Every combination has one output:
+
+| m decision | x decision | Experiment verdict |
+|---|---|---|
+| `SCALE` | any (`SCALE`, `INCONCLUSIVE`, `STOP`) | `KEEP` |
+| `INCONCLUSIVE` | any | `INCONCLUSIVE` |
+| `STOP` | any (including x `material`) | `STOP`, with the x result reported beside it; a person decides any follow-up |
+
+**Attribution rule (only about why; never changes a decision or the verdict).** After retrieval, as a separate step outside the kernel, `train_fit_check.py` scores each base arm's pass-60 EMA
+in eval mode on train rows 0-49,999 (not protected rows). The small model's value is 96.64 meV (`evidence/capacity_check.json`). For a `STOP` arm: if its train-row MAE is **not at least 3 meV below**
+96.64 (above 93.64 meV), the attribution is `optimization_or_lr_confound` with status `insufficient_evidence`, and no text may call the result "data-limited": the larger model did not fit
+the training rows better, so the shared learning rate or the 60-pass budget may have held it back. Only a train-row MAE of 93.64 meV or less together with no development gain supports `data_limited`.
+Without the file the attribution is `pending_train_fit` (`insufficient_evidence`). `analyze.py --train-fit` prints the field per arm and in `experiment_verdict` (taken from m).
+
+Arm 1 (`sswl_m`) is the primary question and sets the verdict; arm 2 (`sswl_x`) is read the same way and only answers "how much". Both are candidates; neither is a reference for the other.
 
 ## Cost, balance and the 9.5 h limit (fp32, default)
 
