@@ -1,0 +1,10 @@
+{
+  "arm": "ppgn_separable",
+  "params": 2252033,
+  "passes": 60,
+  "train_rows": 500000,
+  "final_dev_mae_eV": 0.15448524057865143,
+  "seconds": 12297.096256125,
+  "peak_reserved_mib": 1748.0,
+  "device": "Tesla T4"
+}

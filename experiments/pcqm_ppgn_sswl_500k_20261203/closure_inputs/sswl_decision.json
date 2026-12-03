@@ -1,0 +1,38 @@
+{
+ "evidence_id": "pcqm-sswl-500k-20261203-s42-closure",
+ "scope": "SSWL 500K pair, seed 42, 60 passes, one Kaggle T4x2 session; dev rows 500000..549999 only; tail_holdout_v1, official valid and test untouched. Applies to this recipe and scale only.",
+ "legacy_contract": "pcqm-sswl-500k-20261203-v1",
+ "finalized_at": "2026-12-03T12:30:00+09:00",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_scale_up_nothing_released",
+  "comparison_status": "same_kernel_paired_pass60_dev_rows_single_seed",
+  "execution_status": "complete",
+  "full_handoff_status": "not_applicable",
+  "scientific_status": "INCONCLUSIVE_PAIR_RETAINED_LR_HOLD_MIXED_KEEPS_PACE",
+  "transfer_status": "not_assessed_scope_500k_seed42_only"
+ },
+ "outcome": "INCONCLUSIVE",
+ "decision_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/decision.md",
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A person authorizes a second seed or a new preregistered question; SSWL scale-up stays unreleased."
+ ],
+ "facts": {
+  "effect_meV": -3.3366130685806272,
+  "ci_meV": [
+   -3.9380430495738983,
+   -2.7388982458114626
+  ],
+  "failure_mode": null,
+  "search_terms": [
+   "sswl",
+   "second axis dual",
+   "500k",
+   "lr hold",
+   "annealing",
+   "mixed"
+  ],
+  "source": "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/analyze.json"
+ }
+}
