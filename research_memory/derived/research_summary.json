@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 384,
+      "trajectories_total": 386,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 373,
-      "with_incomplete_native_measurement": 333,
+      "with_cost_event": 375,
+      "with_incomplete_native_measurement": 335,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -2624,12 +2624,12 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 1
+          "unknown_records": 3
         },
         "device_hours": {
           "estimated": {
-            "known_records": 1,
-            "known_total": 16.8
+            "known_records": 3,
+            "known_total": 33.45
           },
           "measured": {
             "known_records": 0,
@@ -2648,16 +2648,66 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 1
+          "unknown_records": 3
         },
         "wall_hours": {
           "estimated": {
-            "known_records": 1,
-            "known_total": 9.5
+            "known_records": 3,
+            "known_total": 19.56
           },
           "measured": {
             "known_records": 0,
             "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
+      "Tesla T4 x2 (one session)": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 2,
+            "known_total": 9.932957529551388
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -5164,17 +5214,17 @@
         }
       }
     },
-    "unknown_events": 863
+    "unknown_events": 867
   },
   "evidence": {
-    "validated": 372,
+    "validated": 374,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 201,
+      "count": 203,
       "severity": "INFO"
     },
     {
@@ -5184,7 +5234,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 333,
+      "count": 335,
       "severity": "WARN"
     },
     {
@@ -5204,19 +5254,19 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1635,
-    "explicit_events": 1386,
+    "coarse_historical": 1645,
+    "explicit_events": 1392,
     "repeatedly_selected": 54
   },
-  "source_digest": "31881ac31046ac8ab530b62182642b947a5902bfcc51cd476f995b6e34a842b5",
+  "source_digest": "a8807a142d4ea58c740afa9416640410a3a73a12f7097dc294e70b4d859ce5e3",
   "trajectories": {
-    "count": 384,
+    "count": 386,
     "outcomes": {
       "ACTIVE": 1,
       "CLOSED": 90,
-      "INCONCLUSIVE": 38,
+      "INCONCLUSIVE": 39,
       "INFRASTRUCTURE_ONLY": 13,
-      "NEGATIVE_UNDER_CONTRACT": 105,
+      "NEGATIVE_UNDER_CONTRACT": 106,
       "NO_TRAIN": 98,
       "POSITIVE_BELOW_GATE": 14,
       "POSITIVE_UNDER_CONTRACT": 15,

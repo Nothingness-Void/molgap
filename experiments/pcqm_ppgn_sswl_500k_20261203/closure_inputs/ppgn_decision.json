@@ -1,0 +1,40 @@
+{
+ "evidence_id": "pcqm-ppgn-500k-20261203-s42-closure",
+ "scope": "PPGN 500K pair, seed 42, 60 passes, one Kaggle T4x2 session; dev rows 500000..549999 only; tail_holdout_v1, official valid and test untouched. Applies to this recipe and scale only.",
+ "legacy_contract": "pcqm-ppgn-500k-20261203-v1",
+ "finalized_at": "2026-12-03T12:30:00+09:00",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "stop_scale_up",
+  "comparison_status": "same_kernel_paired_pass60_dev_rows_single_seed",
+  "execution_status": "complete",
+  "full_handoff_status": "not_applicable",
+  "scientific_status": "STOP_PAIR_EFFECT_GONE_ANNEALING_DRIVEN_FALLS_BEHIND_GPTT",
+  "transfer_status": "not_assessed_scope_500k_seed42_only"
+ },
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "decision_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/decision.md",
+ "next_allowed_actions": [
+  "Retain the 500K paired evidence; no PPGN scale-up (rows, passes or width)."
+ ],
+ "reopen_conditions": [
+  "New user authority and a new preregistered question; a second seed only if a person authorizes it."
+ ],
+ "facts": {
+  "effect_meV": 0.15190290212631224,
+  "ci_meV": [
+   -0.5687074593901634,
+   0.8482995285987853
+  ],
+  "failure_mode": "lost_at_scale",
+  "search_terms": [
+   "independent ppgn",
+   "channel-wise matrix multiplication",
+   "500k",
+   "lr hold",
+   "annealing",
+   "scale up stop"
+  ],
+  "source": "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/analyze.json"
+ }
+}

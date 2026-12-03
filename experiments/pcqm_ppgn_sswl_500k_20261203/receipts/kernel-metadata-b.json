@@ -1,0 +1,15 @@
+{
+  "id": "kaseichou/molgap-ppgn-sswl-500k-20261203-b",
+  "title": "MolGap PPGN SSWL 500K 1203 b",
+  "code_file": "kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

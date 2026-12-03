@@ -1,0 +1,917 @@
+{
+ "kernel": "nvoid912/molgap-ppgn-sswl-500k-1203-a",
+ "files": [
+  {
+   "file": "dev_source_idx.npy",
+   "bytes": 400128,
+   "sha256": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+   "remote_size": null
+  },
+  {
+   "file": "dev_targets.npy",
+   "bytes": 200128,
+   "sha256": "fc080fdb545a12ae7335e246e4451829357e33a1952214ce232a79c08e76807b",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/checkpoint.pt",
+   "bytes": 36141651,
+   "sha256": "c7964840dc5c2b9cf2830a23eed7c2afdb0c0a948284a704187ae9f4bbe6b602",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass01.npy",
+   "bytes": 200128,
+   "sha256": "536d3a5193c7779e21e9abb991fdf846db6e32137e8b575320ec44e815736132",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass02.npy",
+   "bytes": 200128,
+   "sha256": "b2b8f067aceea9da8d95046bbf1400212bf8e1694c426ead71ea33a6edb10ff3",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass03.npy",
+   "bytes": 200128,
+   "sha256": "1000f57c0c3a8f0e250edab087c0fc39afdc8ba9e5e2b446495a918f1b0d5a11",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass04.npy",
+   "bytes": 200128,
+   "sha256": "f7520fd215a0995742bb6b8e678df4709b1bef75f3ba2d628aed449c8c469d63",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass05.npy",
+   "bytes": 200128,
+   "sha256": "be44fdd87cabc0db38012b5487970ff1cb142a3a286b01b12895b0d1f03d1f8a",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass06.npy",
+   "bytes": 200128,
+   "sha256": "c53254395b29175c7df08b41ec51e7d8e9d97b2a57f8467c89fe16d6730efc78",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass07.npy",
+   "bytes": 200128,
+   "sha256": "d9acad1315aa78190df8829cd0a7f58d861a760370b1ebcc74d563aa1c06f2e6",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass08.npy",
+   "bytes": 200128,
+   "sha256": "32f04e1fdc80ecfaf72d76c0d29f8fe14a4115ee1e402e641ef26f0e6e6802fa",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass09.npy",
+   "bytes": 200128,
+   "sha256": "2caa660d764786e14e78477110cb9ff91a69cb738992269a63cb4097c36448d5",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass10.npy",
+   "bytes": 200128,
+   "sha256": "d6925f4ffb5e742183bfae8f7e72c750f94ac4e2fdb84b97454fc5591414d045",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass11.npy",
+   "bytes": 200128,
+   "sha256": "1721e612cad54a4759c465405d32d7ff2c39c4573ba1740e81ab26a6b0d5396d",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass12.npy",
+   "bytes": 200128,
+   "sha256": "3142923d4af3c8bee1f5edfea84e03aca7438bebcc004e6a9458d6c8c65dd10e",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass13.npy",
+   "bytes": 200128,
+   "sha256": "d85ec5decb1d4b2617e324b7cddedc34b3164a9acaaf9be74c26adf32ca44034",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass14.npy",
+   "bytes": 200128,
+   "sha256": "f35689c8ed7ae64d682ac7d3215cd05823d3dcf620db56b290a3ea0ff245092c",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass15.npy",
+   "bytes": 200128,
+   "sha256": "fd70abfd2bf43614312d0ecedcea4dd4c89af85ba5351d9002c660ac8b9c48c1",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass16.npy",
+   "bytes": 200128,
+   "sha256": "d945ee0eada9e94e4cebce604827c63ada78de3f0ed424297956147931e9f101",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass17.npy",
+   "bytes": 200128,
+   "sha256": "42663116f682ccba406819eb5e6e6fb560255789947d5c4e8f901af218e55adc",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass18.npy",
+   "bytes": 200128,
+   "sha256": "440b2bb24089c72b5115bb4c0cdac0cc0ad80850246edb2b9e7a408693c98b09",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass19.npy",
+   "bytes": 200128,
+   "sha256": "5a7bb264f1908fbec7cb32b4c9a5ac5d120a61bc70f952187dd924e80332e4cd",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass20.npy",
+   "bytes": 200128,
+   "sha256": "9e325aa454ebddde565875b77ce21a381f497b04462c99ca732fab8104df782e",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass21.npy",
+   "bytes": 200128,
+   "sha256": "994239291d7a32d4871861271b081dc506c7e224239d872405ad1966e23ed45b",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass22.npy",
+   "bytes": 200128,
+   "sha256": "791f84fe24e7edc86253a4b4d5f3eeef5755c54381821ea98077d56016f5fc01",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass23.npy",
+   "bytes": 200128,
+   "sha256": "f045e19744e005da3adc56443d4c0ebeb484e5058c51be1b8ca68850e0e37c37",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass24.npy",
+   "bytes": 200128,
+   "sha256": "d62c6c23d152966e781d1d8228a870212f92a200b699a8e5fe5b7f14f89d6c25",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass25.npy",
+   "bytes": 200128,
+   "sha256": "447eed566be3b54558e6e6a45bb96715e6f7202bb4fbd57308866b1b5184859b",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass26.npy",
+   "bytes": 200128,
+   "sha256": "c357b3912e23c130ecf5cb98b701c51ed861b1853afe51f59a53c3f59678bd70",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass27.npy",
+   "bytes": 200128,
+   "sha256": "11d0f056c814d55f3a5e61a1319ee4e0db14711a612e09abd73d62ce9ca3bf89",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass28.npy",
+   "bytes": 200128,
+   "sha256": "6a429c3d805069f6e4f4f235a3c204ebfaa209dcd0c4edbc8d3b7d9529ebdb35",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass29.npy",
+   "bytes": 200128,
+   "sha256": "903b7d1dcdc55c40befe27e59c77cd9d044cab5456c81642a464fa9d6c2eda23",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass30.npy",
+   "bytes": 200128,
+   "sha256": "f7cd4b7d87686a7869d43c71af44954b3e54448d9396b9a1306624994b2093df",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass31.npy",
+   "bytes": 200128,
+   "sha256": "29058763a00bd9de34ccaa9b926101fecbf5c29e8788304ced59b9db8f22b055",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass32.npy",
+   "bytes": 200128,
+   "sha256": "3fc2699b85029753e2a96e5c91dad8e5e55eaabaf579b6741efaf077f5037205",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass33.npy",
+   "bytes": 200128,
+   "sha256": "b43dabc6bbaadbf860da7c1fbbc9185aaaa42031094cf48c9ae710dc1b968e31",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass34.npy",
+   "bytes": 200128,
+   "sha256": "13e3b7d5d17075f3a96db195dc6612bf3dce583e7afd87fc03b40635cc67ee5e",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass35.npy",
+   "bytes": 200128,
+   "sha256": "a11af7f325b43361e782d7a28ac30d2a0df81cf95037193b3faac0045b23c9c5",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass36.npy",
+   "bytes": 200128,
+   "sha256": "81c507a9943c795d335ef3c3d953a10cdebdafe50a797e5394cd559a96ccf344",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass37.npy",
+   "bytes": 200128,
+   "sha256": "0d05a1b0e6d016d6c4dc7f7cd719710786e1bc3a7772a0cbc3bdecbca2fe0619",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass38.npy",
+   "bytes": 200128,
+   "sha256": "ea847c8a0fc02d248525bb1fab92899a75a64c1bd07f262b127454b459688703",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass39.npy",
+   "bytes": 200128,
+   "sha256": "746ea3dd7fd913e4688ef91cbd305acc5f1db190489bd530ef9941107ed47323",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass40.npy",
+   "bytes": 200128,
+   "sha256": "6231c12030e85467892caf6a286f9397cd1c8cdfe9744ce2faf438cee68dbf17",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass41.npy",
+   "bytes": 200128,
+   "sha256": "50621082c078c7b4790c0bfdafa6ba4c632143284d1c915a31445140f9b88849",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass42.npy",
+   "bytes": 200128,
+   "sha256": "7d29cbc19cebbf8982484f546f34d55976a08d258404194c5204973d5b692993",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass43.npy",
+   "bytes": 200128,
+   "sha256": "fea6c6dfe96007925294d17e8e9023aa7a5130d308f283f7038b6fd6175108c4",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass44.npy",
+   "bytes": 200128,
+   "sha256": "6a62401022f42bb530f88300458d35f728f4de72a2862215294089ad3121878e",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass45.npy",
+   "bytes": 200128,
+   "sha256": "81487dcb25b1a613b1ce62ab8b5e3fb5e47ac023012f497121cf7cc1d522bdeb",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass46.npy",
+   "bytes": 200128,
+   "sha256": "6cbd70047169c549155be5de847a3669ca302f5c299a00a07c5bdb1b3226510c",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass47.npy",
+   "bytes": 200128,
+   "sha256": "6d84873d68339d9e71ece18e847136c0b2790e4abc24691ae70ce712fcd9d8b0",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass48.npy",
+   "bytes": 200128,
+   "sha256": "d8e5e8bf09917f9b55762eb9650dc61349df08d3e30d29bd915ffc916cc5a6cc",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass49.npy",
+   "bytes": 200128,
+   "sha256": "92777b93cd624f83cecfa33b868fce7314812ac9d7eae7b0176d95dba1e86d8b",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass50.npy",
+   "bytes": 200128,
+   "sha256": "ad706b843fe0115e1faa56b31e464f9a132155c12aba901741c85ad1266187a2",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass51.npy",
+   "bytes": 200128,
+   "sha256": "63fbb62097ef1099379a9d1b3faf398148cda2853761c599b0f7ea62cba7819c",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass52.npy",
+   "bytes": 200128,
+   "sha256": "72327cf4d09252a803d3381b7c5d55d4d68dccfcac9ad067eac5f4a728a510a3",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass53.npy",
+   "bytes": 200128,
+   "sha256": "2120090d39cff5080be892c9e0255245a45b515d11accff065396f5f7e46e3f2",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass54.npy",
+   "bytes": 200128,
+   "sha256": "a472d69f735f683eaae0e2caa31c3c790b32054b36c59ea7e5c2c83741e4bb70",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass55.npy",
+   "bytes": 200128,
+   "sha256": "682001bb1dbc050c9b25530aa5eb2a6e1cf4af54179ddced50f3d9b5d325ad8f",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass56.npy",
+   "bytes": 200128,
+   "sha256": "8c9ccd341d04e9046c03c319617ac51de9b3357ec973ead8fce32ae97164ebb5",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass57.npy",
+   "bytes": 200128,
+   "sha256": "940d0cf64514aabc4b6f7750718a933016993f5dc9799ff9b887c018833588ae",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass58.npy",
+   "bytes": 200128,
+   "sha256": "ff1b85dac76b9f8524334d8369250519f23bd25fcad81d2e221866a51a1f78b0",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass59.npy",
+   "bytes": 200128,
+   "sha256": "dcf667c3fb505c1769dae0ee4288d446754a6be59ad804515b06ea393859bc41",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/dev_preds_pass60.npy",
+   "bytes": 200128,
+   "sha256": "886564eb17c755284b1924ca2edc92be8a0fd04fd2fed46533f54a977e17508b",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/snapshot_pass40.pt",
+   "bytes": 36140563,
+   "sha256": "b1be991ce976fc0fdf2c7c22d8dd462e0a0bc1a1b1a5b436f309888ee0881095",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/summary.json",
+   "bytes": 214,
+   "sha256": "5de91fbd27015656733f44505652a980c6a4c355dcac409aa777e529e1fec7d3",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul/train_log.jsonl",
+   "bytes": 9266,
+   "sha256": "f684323a6add9977def9983b3e9a12769583d7f31c75ceb775d0d21889e4a237",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/checkpoint.pt",
+   "bytes": 36141779,
+   "sha256": "064c0df9869bc3cc4503f9176e5c36fc8c3067fb41f0579665d47f9d85e7e708",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass41.npy",
+   "bytes": 200128,
+   "sha256": "daac428b7ab140e8be8b7b0738e92744559bb440018431b466ae3d6d9459b41f",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass42.npy",
+   "bytes": 200128,
+   "sha256": "35bdd7ecd0837e4e0359c9735220dc2c8005c9ba198c27781029581b81a539bc",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass43.npy",
+   "bytes": 200128,
+   "sha256": "6e6b281a19a9f72c2b93834d4eb9a3fefc585dbb769de9a0a81f48f7dfebf7ca",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass44.npy",
+   "bytes": 200128,
+   "sha256": "d6b25261b055170dc0dd7d58f44ec4503c6824f2b9091bf45410c0aba9ed9ae5",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass45.npy",
+   "bytes": 200128,
+   "sha256": "4e1df6d3d8dd805c14e854592f6efce99537bb963d50fe6a117c58158031731b",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass46.npy",
+   "bytes": 200128,
+   "sha256": "caacfa343b73a2c1a660213a876ca71b0a2183bdd63753ae28725c8c1112fe62",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass47.npy",
+   "bytes": 200128,
+   "sha256": "943facc02a16c42a7b5710e779910cb8d9966a5fc7399e1712e038bbdc5be8d5",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass48.npy",
+   "bytes": 200128,
+   "sha256": "a3ed7ffae6fde550c767cc9e265b6d15efaf5b1d0df7cbf8224d4e82f5742739",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass49.npy",
+   "bytes": 200128,
+   "sha256": "9b95a61b393dc1c1c2cad963f6a97c824e8ebe9a578409ab41b2abb771fd7e0d",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass50.npy",
+   "bytes": 200128,
+   "sha256": "b691deb5d32c57c4f00e328be1931c58b06126a42de0cac6c7232c53c6f2af84",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass51.npy",
+   "bytes": 200128,
+   "sha256": "dce0afb23c8a72482d6f98379dde1286e97a4e3ee4b087b0a060ff2dbce41796",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass52.npy",
+   "bytes": 200128,
+   "sha256": "c4874b720fb58a27c652477f31f7b256525b157a65a901fe0f9c889c8bc9b61f",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass53.npy",
+   "bytes": 200128,
+   "sha256": "ca4be69dd6ed7a9b871d208daec6a52286b26fa1166fbafe772d6b66e1a9ba88",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass54.npy",
+   "bytes": 200128,
+   "sha256": "d4b2e713c208f98c677b6b62513c23a2e216ef0033f637716f0f367ac00b3cc9",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass55.npy",
+   "bytes": 200128,
+   "sha256": "23bc96d5dee27d37cfdc7165b16888727c67adc8c3f58e99f97236cd09b7894c",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass56.npy",
+   "bytes": 200128,
+   "sha256": "50cb86b896cc15b62fc04dda9301954001b54cd9f543bc35ab770058b906fe18",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass57.npy",
+   "bytes": 200128,
+   "sha256": "451e218c774c03d056b5a96f81c357bd5834fd3ef343917402fa90998cb2797b",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass58.npy",
+   "bytes": 200128,
+   "sha256": "6db75039787b6db8d603b1561809d2485926a9c156a3cf6b6bd7ef4cacec58d2",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass59.npy",
+   "bytes": 200128,
+   "sha256": "e78cf33fb8b4d933567450a4bdbaabe02968638267a1fcb9491b1cf07220aa2b",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/dev_preds_pass60.npy",
+   "bytes": 200128,
+   "sha256": "0306b9d8c88ad3ff84bed1235b3d19da2246156b5f784208b2222a5e4ba4957c",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/summary.json",
+   "bytes": 219,
+   "sha256": "5bc148e2f0bcf7a8f3fbade453cbbdb225b580b385c4500615c2339ab453517e",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_matmul_hold/train_log.jsonl",
+   "bytes": 9267,
+   "sha256": "350e0dc408562a57233379ccc471ea9c3ad73ca3e881bb492b7101a65dd13a48",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/checkpoint.pt",
+   "bytes": 36141651,
+   "sha256": "46d811dd486ef18c5005fe757e55c797a7ac253ba1f826c59cb5721aa15e493f",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass01.npy",
+   "bytes": 200128,
+   "sha256": "8ca0079f82405fd601f9f6fce5b9af2963e1fdcf6243db1e9e802d31a7d08c74",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass02.npy",
+   "bytes": 200128,
+   "sha256": "14beeff7a3725609d1beee38b74e357549179393adf355244ecaba8cd70ded88",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass03.npy",
+   "bytes": 200128,
+   "sha256": "e8a0547141ba237dbc24f226031acfa8776cabe4ae30d4a54fffd13eff816d84",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass04.npy",
+   "bytes": 200128,
+   "sha256": "418e2d3516426bb2a9803ffdf68cc24c62d1ff8e5a711495a39cfc799ae5a992",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass05.npy",
+   "bytes": 200128,
+   "sha256": "c51213ef8a7506f856352e931227328545a0b517433d99813fd9d1fa2832b299",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass06.npy",
+   "bytes": 200128,
+   "sha256": "51ee1cd6fcd7edd675983366aca3c80b5a27a3282f3b38e9092ade867f5d6f09",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass07.npy",
+   "bytes": 200128,
+   "sha256": "532718dd4e13e8ba4699fbb5b022cf103b75017de512c05c9143571021d440b6",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass08.npy",
+   "bytes": 200128,
+   "sha256": "d5c5c11e27c2cd551d2190821eb21210e543056d7d82374a85763a910f411083",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass09.npy",
+   "bytes": 200128,
+   "sha256": "36b2c2a048d84c745b95987fec92dfa72d1a288f198b714b68187a8ea1993153",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass10.npy",
+   "bytes": 200128,
+   "sha256": "fc6cb66e56584837b2607db47a51f2ff7ee19f15098dff1e83fd8f7ce7fa6f01",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass11.npy",
+   "bytes": 200128,
+   "sha256": "1913acc59cb756ad2786b7661e523a0505697d11a9b1b5c6416d041b4301db67",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass12.npy",
+   "bytes": 200128,
+   "sha256": "11ecfa2491459deb08d71969216a53c341e71b0669bf40349cf6e7ac5ee61cb9",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass13.npy",
+   "bytes": 200128,
+   "sha256": "1c322edb7f9ef26f394226ed0bcbe49a7eb2511f4c585622158fe9ba3dcf673f",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass14.npy",
+   "bytes": 200128,
+   "sha256": "5096c776224d236ae159df096a58cfb78239f359fbc25ff5518fa4be9617042a",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass15.npy",
+   "bytes": 200128,
+   "sha256": "4ee8eb481755a087fe8f8ba54cd2782054c0668c8223ceadd6e0d6b87d846d07",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass16.npy",
+   "bytes": 200128,
+   "sha256": "3435a9bee29394591d6117a062e8fb838f7f257e8e939a65e37f688d2ced801d",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass17.npy",
+   "bytes": 200128,
+   "sha256": "9a0e08effd55fa8b760699a29db80c99c29138ae688eefa4ce7acfef06669783",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass18.npy",
+   "bytes": 200128,
+   "sha256": "ff54c2eb329c4f4ca4c63b9f0c5fc10070c385f1ab99d378755f52a4d440781b",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass19.npy",
+   "bytes": 200128,
+   "sha256": "22b2170f0e09f9d40fa0ca4a95ad1d92270eb86369584669b763518a125bcecb",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass20.npy",
+   "bytes": 200128,
+   "sha256": "fbed0ebd66016b6211600a883df84ee397a9a1061bed88cbaf3c7b38d372efcc",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass21.npy",
+   "bytes": 200128,
+   "sha256": "6ebfb7dc051438a4e442c0cec43aef4025f5e72af47919dbdd36c877d815ebce",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass22.npy",
+   "bytes": 200128,
+   "sha256": "e981bf9f7264396f199302f3ac380db03bf159c06fde296ace5891f2ddea63f2",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass23.npy",
+   "bytes": 200128,
+   "sha256": "560db69fb9b7a57818d70fc896e6ca6c80ddf6e6bc76ae5ec007cefb9b2f4ea3",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass24.npy",
+   "bytes": 200128,
+   "sha256": "a1154f914acfafa2aba433aa80920471bc0173cf9092540ea1e775125dc7a785",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass25.npy",
+   "bytes": 200128,
+   "sha256": "330151ab448c8ca3484225710bcd72e755aaaf169d2e75d9e75a14bbfa036dc5",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass26.npy",
+   "bytes": 200128,
+   "sha256": "7c1dd87d9686a4e5c2fd4d206756aca85c297142c90c6dbf861ce171e4a7aa15",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass27.npy",
+   "bytes": 200128,
+   "sha256": "b39a22c1267558c53217af0df4ba409b26c6044e7f8b7fc91888e5846bd2bde9",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass28.npy",
+   "bytes": 200128,
+   "sha256": "f63b307ad3ff9b70b025117a696df998e9643faa122929a33047f868fdf425ab",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass29.npy",
+   "bytes": 200128,
+   "sha256": "21e2aa9c8d2814b4995d4f4e6f06d2c2896d3fba17f2e339ea0264c9021735b7",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass30.npy",
+   "bytes": 200128,
+   "sha256": "7b30c0a524eec947087ae7435a2ddb1a275c35def8e2dcb38225aa730348c0ad",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass31.npy",
+   "bytes": 200128,
+   "sha256": "0e09d8af043f52cac1c3519fab1e699b3ed9bc45c02dc5a9982c6e14a83680e5",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass32.npy",
+   "bytes": 200128,
+   "sha256": "f1c5c6d3ff007e732e1da6c4534321e8fe21c28a4b5109c0878611b978b372e4",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass33.npy",
+   "bytes": 200128,
+   "sha256": "1087e01940c1bcdf5d1de774ed38307a9141c87dca7c9cd46c5bc8204c9144ab",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass34.npy",
+   "bytes": 200128,
+   "sha256": "afd08a691546bd59b7c19372d81cb845a62027cc8cfd1ce70cdc2c468ba64b93",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass35.npy",
+   "bytes": 200128,
+   "sha256": "328fcee785f13eaf91b4cf89a4d408b28ef942d5b453a61e617681c763ddb959",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass36.npy",
+   "bytes": 200128,
+   "sha256": "0359742c11f8ed37b43b158ba3d60cc2bbd81f54d4d5b2ff874666ecaffda74e",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass37.npy",
+   "bytes": 200128,
+   "sha256": "15d3b377291dbcb29a905c3e4ee7cf3b164f2ed1b42c1141ae73c4126e4bab98",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass38.npy",
+   "bytes": 200128,
+   "sha256": "c4cc3b42f71a19002aadc998c1fc4439196ba9b36c60bdef57742983be3ee411",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass39.npy",
+   "bytes": 200128,
+   "sha256": "4e5089e9b25993bdf7f751681012509449390b578069822b98a0fbaaffb75631",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass40.npy",
+   "bytes": 200128,
+   "sha256": "66d54e6b7873d08d807561fe888d8b4e99127dcf9f8fc73258a2d938e84694e1",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass41.npy",
+   "bytes": 200128,
+   "sha256": "26b3b5adfdf39fdbbd429ece6f63a593e7556abe700c5a39b1a7eb0187ac942c",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass42.npy",
+   "bytes": 200128,
+   "sha256": "11c31d8692d8f973c4f2ceb58a177755c7318d379df0f168ee9122474cbbb306",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass43.npy",
+   "bytes": 200128,
+   "sha256": "b2314032600565c552cecef8f945723ce0543cb9b5bd430267f81a9142d4b669",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass44.npy",
+   "bytes": 200128,
+   "sha256": "7df0059f1ab8fec422a57e4df7b815a20724e5df84a458870ac776d266e98dce",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass45.npy",
+   "bytes": 200128,
+   "sha256": "bb4dd0257f1c1c854c4a93de72388093559472e492fabcedbe9f27e8f26184ba",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass46.npy",
+   "bytes": 200128,
+   "sha256": "0bd24ea34cf6a9e8573d54054c13f48375d2b263a77ce2b57212216c26624271",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass47.npy",
+   "bytes": 200128,
+   "sha256": "2e7713817f1245a7d4d4fc0a10b031104e4d0ed39cb4fbb681d45f6381d4463a",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass48.npy",
+   "bytes": 200128,
+   "sha256": "7ae65a2fa7f3c5efdfc892f2d85c78929ece5590c8eb5ac95851819ef3b38d8d",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass49.npy",
+   "bytes": 200128,
+   "sha256": "b499baa85c8d003f013fc24b9c9c8b682cbfc3133b28a173c0e9f55646d40986",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass50.npy",
+   "bytes": 200128,
+   "sha256": "9216bee4dd026898a57ea91c3a420f4e9081502c9799dc1b37b868f22236d39f",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass51.npy",
+   "bytes": 200128,
+   "sha256": "547f129a5b5cfc3e1e7b0fc16d73bbda567a7d3149e7070d294286dfc4c1509c",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass52.npy",
+   "bytes": 200128,
+   "sha256": "169d1f4e81932c556a7afb5ee056bb4d8d9d4fccecf293adba3d7b190c3694fd",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass53.npy",
+   "bytes": 200128,
+   "sha256": "cb2f2d35c4cc390656c0272d8556fe3e68f8e61a5f429ef39cf58e4f705eb98c",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass54.npy",
+   "bytes": 200128,
+   "sha256": "cd5c843f4041af1bf6ea596c08de2efdae1696a62beefd14fb52e71abe676906",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass55.npy",
+   "bytes": 200128,
+   "sha256": "6485317f5996a3c77a8787bcb6f10f982fb2878749acd7cc3d070e718bf3cc08",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass56.npy",
+   "bytes": 200128,
+   "sha256": "95359f14690405010bae00d7ae0d3e0e4069b52ccd95d0f6acf820610551cb41",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass57.npy",
+   "bytes": 200128,
+   "sha256": "ce4c77a627bac9eb4102e8caeeea475a99fbec2a5bb86795542550825b650edb",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass58.npy",
+   "bytes": 200128,
+   "sha256": "01cac42b99e64b475583e5bf6f0baafdfab5e8a6d137ae25b5659cf94aa1fcd7",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass59.npy",
+   "bytes": 200128,
+   "sha256": "e4fdf8dd9e937606c700114a78551e879c11d3a79a05cd5f8f81a052dd4c7969",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/dev_preds_pass60.npy",
+   "bytes": 200128,
+   "sha256": "0e6ab4039d55d335948472a9e832c3031065d5bfe5616406dfa18a07dc6c523a",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/summary.json",
+   "bytes": 218,
+   "sha256": "497b8f689dd7cde2cb6f3d29b5dc16fbb5a1e4dfa2b3f84f87d7322a23de409e",
+   "remote_size": null
+  },
+  {
+   "file": "ppgn_separable/train_log.jsonl",
+   "bytes": 9317,
+   "sha256": "e8dc14a3585e02a998bfc0e80c37a71cd23aba126ee96a79e58774d0ed577c9b",
+   "remote_size": null
+  }
+ ]
+}

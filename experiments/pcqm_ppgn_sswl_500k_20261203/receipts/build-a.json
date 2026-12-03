@@ -1,0 +1,15 @@
+{
+  "kernel": "nvoid912/molgap-ppgn-sswl-500k-20261203-a",
+  "arms": [
+    [
+      "ppgn_matmul",
+      "ppgn_matmul_hold"
+    ],
+    [
+      "ppgn_separable"
+    ]
+  ],
+  "source_commit": "2930e11ac7bad99740d033aa72b8b052bd28cb30",
+  "kernel_py_sha256": "e23bad7419a06a91e61ff2c69c444c323812f384dbe291909ef33c4fd2880634",
+  "resume_of": null
+}

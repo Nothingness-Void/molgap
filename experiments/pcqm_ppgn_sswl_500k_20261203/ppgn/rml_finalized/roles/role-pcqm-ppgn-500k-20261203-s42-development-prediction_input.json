@@ -1,0 +1,13 @@
+{
+  "access_kind": "prediction_input",
+  "action_id": "A001",
+  "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+  "evidence_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/closure_ppgn/acceptance.json",
+  "role_event_id": "role-pcqm-ppgn-500k-20261203-s42-development-prediction_input",
+  "role_name": "development",
+  "row_manifest_hash": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+  "run_id": "pcqm-ppgn-500k-20261203-s42",
+  "schema": "molgap-role-event-v1",
+  "selection_used": false,
+  "trajectory_id": "T-pcqm-ppgn-500k-20261203-s42"
+}
