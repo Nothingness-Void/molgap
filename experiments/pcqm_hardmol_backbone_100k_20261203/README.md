@@ -107,13 +107,14 @@ Reference: no retraining, existing aligned numbers (protocol). No second seed, n
 
 ## 6. Cost, risks, checks
 
-Cost: planned session wall 0.85 h (0.6-1.4 h), about 1.7 T4-hours, from a local-GPU timing ratio against two accepted T4 runs. Risks, in order:
+Cost: planned session wall 0.85 h (0.6-1.4 h), about 1.7 allocated T4-hours (ledger `device_hours`; the Kaggle quota is billed on the 0.85 h session wall), from a local-GPU timing ratio against two accepted T4 runs. Risks, in order:
 1. **Underfit**: every standalone non-pair backbone lost to GPT-T by 3-67 meV; C1 may too. `severe` ends it cheaply.
 2. **Overlap with unified-GT/TokenGT-bond**: a reviewer can call it the same family. The defence is the information-flow
    difference and the arm 2 control, not novelty alone.
 3. **Hypothesis exposure**: hard classes came from the dev rows. R4 is a consistency check only.
 4. **Hard classes may be OLED-irrelevant** (non-aromatic); the gain on arom2 hosts is reported, not gated.
 5. Single seed; 3 meV is borrowed from other models' init noise.
+6. **Arm 2 capacity sits in its FFN** (512 to 1088) to match parameters. A `gone` result could mean "the specialisation equals a 2x wider FFN". Whether this matching is acceptable is a question for the user.
 
 Tool checks: `platforms/kaggle/push_kernel_with_accelerator.py` exists; `check_logs.py` takes `<owner>/<slug>` as a
 positional target (verified from `--help`), so a direct-push kernel can be watched by slug. The candidate-stage text

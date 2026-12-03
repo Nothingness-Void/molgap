@@ -151,9 +151,10 @@ class HardMolBackbone(nn.Module):
         self.atom = nn.Embedding(sum(ATOMS), WIDTH)
         self.register_buffer("atom_offsets", torch.tensor(np.cumsum((0, *ATOMS[:-1]))))
         ffn = ffn or (FFN if arm == "primitive" else ATOM_ARM_FFN)
-        self.layers = nn.ModuleList(PKALayer(arm, ffn) for _ in range(DEPTH))
+        # Built before the layers so embedding and readout draw the same initial values in both arms.
         self.readout = nn.Sequential(nn.LayerNorm(WIDTH), nn.Linear(WIDTH, WIDTH), nn.GELU(approximate="tanh"),
                                      nn.Linear(WIDTH, 1))
+        self.layers = nn.ModuleList(PKALayer(arm, ffn) for _ in range(DEPTH))
 
     def forward(self, atoms, bond, distance, valid):
         ctx = Context(valid, bond, distance)

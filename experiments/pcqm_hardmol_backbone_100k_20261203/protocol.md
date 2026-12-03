@@ -52,8 +52,8 @@ validation, and rules R1-R3 use no slice. Rows 550,000-569,999 are not in any Ka
 Batch 128 (781 steps per pass), FP32, no TF32, AdamW (fused) weight decay 0.05, peak LR 0.001, 4 warmup passes then
 cosine to zero over 60 passes, EMA 0.999 per update, DropPath 0.10 on both residual branches, L1 loss on the gap
 centered by the train mean, 60 passes (46,860 updates, 6.0 M presentations). Batch order and DropPath use a
-per-pass seed (42 + pass), identical across arms, so a resumed run equals an uninterrupted one. Embedding and
-readout start from the same seed in both arms. No early stop, no best-pass state. The only interruption is the
+per-pass seed (42 + pass), identical across arms, so a resumed run equals an uninterrupted one. Atom embedding and
+readout are built first, so they start from the same values in both arms (checked by `check_model.py`). No early stop, no best-pass state. The only interruption is the
 platform wall limit, after which the same run resumes from its checkpoint.
 
 ## Fixed readings (development rows, EMA, never a pick)
@@ -67,12 +67,15 @@ randomness.
 range 1.332 meV, SD 0.520 meV, `experiments/pcqm_gptrans_pairnorm_init_noise_500k/decision.md`). Those are other models.
 3 meV is 1.8 times the largest 100K init gap seen. This architecture's own init noise is unmeasured.
 
-**Reference** `R = 156.090 meV`: canonical 100K GPT-T V4 weights (checkpoint SHA-256 `a06f1f163dc6...d0565`, 100,000
-train rows) evaluated frozen on rows 500,000-549,999 (`archive:experiments/pcqm_ppgn_100k_20261201/evidence/residuals.json`,
-`GPT-T.results.pass60.reference_mae_meV`; cited in `archive:experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md`).
-Context rows from the same file: GPT-T `pair_update_norm` 150.981, PPGN 182.598, SSWL 189.673. Do not use 139.440
-(`pair_update_norm` on rows 100,000-149,999). Same rows, different training recipe than arm 1: context, not a
-paired test.
+**Reference** `R = 156.090 meV`: the 100K-trained GPT-T checkpoint `best_model.pt` of the reference arm of
+`experiments/pcqm_gptrans_centered_logits_100k_kaggle1_pair` (SHA-256 `a06f1f163dc6...d0565`, 100,000 train rows),
+evaluated frozen on rows 500,000-549,999 in a post hoc probe (`archive:experiments/pcqm_ppgn_100k_20261201/evidence/residuals.json`,
+`"posthoc": true`, `GPT-T.results.pass60.reference_mae_meV`; reused in `archive:experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md`).
+It is not RML's strict reference `TB-gptrans-t-100k-v4-reference` (that one is on rows 100,000-149,999). Context rows from
+the same file: GPT-T `pair_update_norm` 150.981, PPGN 182.598, SSWL 189.673. Do not use 139.440 (`pair_update_norm` on rows
+100,000-149,999). R enters only as an absolute ratio bar (rule 2). The paired mechanism test is arm 1 against arm 2 in
+the same kernel, so no same-kernel GPT-T run is needed; one would be needed only for a paired promotion claim against
+GPT-T, which this screen does not make.
 
 ## Rules
 
@@ -89,8 +92,9 @@ paired test.
 4. **Where the gain sits** (label-free slice membership frozen in `slice_membership.json`, SHA-256
    `112d7b016e90b8145ebfbb5f2077d4a48696ae59c6db056905009f2e9ba5c440`, rows 500,000-549,999, RDKit flags only, no gap).
    `E_h`: paired difference on `hard_union` (no aromatic ring, acyclic, ring >= 7, stereo C=C; 15,786 rows). `E_r`: on
-   the other 34,214 rows. `D = E_h - E_r` with CI (same bootstrap draws). `targeted`: `E_h <= -T` and CI of D wholly
-   below 0. `general`: `E_h <= -T`, `E_r <= -T`, CI of D contains 0. `not_targeted`: `E_h > -T`. `tradeoff`: `E_r >= +T`.
+   the other 34,214 rows. `D = E_h - E_r` with CI (same bootstrap draws). Labels, checked in this order, exclusive
+   and exhaustive: `tradeoff` if `E_r >= +T`; else `not_targeted` if `E_h > -T`; else `targeted` if the CI of D is
+   wholly below 0; else `general` (`E_h <= -T`, gain not shown to differ from the rest).
    Also reported, not gated: E on imine/azo, secondary amine, 2+ aromatic rings, and on the conformation-limited
    classes (carboxylic acid, tertiary amine) where the story predicts E near 0. All slices are descriptive and post hoc.
 
