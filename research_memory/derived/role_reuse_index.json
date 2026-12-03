@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1630,
+  "ambiguous_historical_role_record_count": 1640,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -10894,6 +10894,41 @@
       "state": "consumed"
     },
     {
+      "evidence_id": "pcqm-ppgn-500k-20261203-s42-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-ppgn-500k-20261203-s42-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-ppgn-500k-20261203-s42-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-ppgn-500k-20261203-s42-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-ppgn-500k-20261203-s42-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-recurrent-graph-state-100k-seed42",
       "role_identity": null,
       "role_name": "internal_development",
@@ -11293,6 +11328,41 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-sswl-500k-20261203-s42-closure",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-sswl-500k-20261203-s42-closure",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-sswl-500k-20261203-s42-closure",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-sswl-500k-20261203-s42-closure",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-sswl-500k-20261203-s42-closure",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-tree-view-corr-probe-20261129-closure",
       "role_identity": null,
       "role_name": "dev_500k",
@@ -11412,7 +11482,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1383,
+  "explicit_role_event_count": 1389,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -18856,6 +18926,50 @@
         "trajectory_id": "TB-k1-colab-execution-profile-20261007"
       }
     ],
+    "pcqm4mv2-ogb-fixed-500k-scnet-v1:1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838:development": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-ppgn-500k-20261203-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ppgn-500k-20261203-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-ppgn-500k-20261203-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ppgn-500k-20261203-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-ppgn-500k-20261203-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ppgn-500k-20261203-s42"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-sswl-500k-20261203-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-sswl-500k-20261203-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-sswl-500k-20261203-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-sswl-500k-20261203-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-sswl-500k-20261203-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-sswl-500k-20261203-s42"
+      }
+    ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:3ede8a342d5ca0205cb3d1220b1a3f4e62c91e3ec0026e1c4594c69203703e11:internal_development": [
       {
         "access_kind": "metric_computed",
@@ -21694,6 +21808,7 @@
       "pcqm-matched-500k-v4-three-arm",
       "pcqm-pairnorm-prediction-router-500k-20261027",
       "pcqm-pairnorm-residual-2d-p0-20261122",
+      "pcqm-ppgn-500k-20261203-s42-closure",
       "pcqm-recurrent-graph-state-100k-seed42",
       "pcqm-residual-block-transfer-20261123",
       "pcqm-residual-spread-fit-20261123",
@@ -21703,6 +21818,7 @@
       "pcqm-scale-transfer-attribution-no-train",
       "pcqm-scale-transfer-diagnostic-evidence",
       "pcqm-scale-transfer-reassessment-no-train-20260925",
+      "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-tree-view-corr-probe-20261129-closure",
       "pcqm-wave1-demol-blend-20261125",
       "pcqm-xian-determinism-audit-20260915"
@@ -22055,6 +22171,7 @@
       "pcqm-matched-500k-v4-three-arm",
       "pcqm-pairnorm-prediction-router-500k-20261027",
       "pcqm-pairnorm-residual-2d-p0-20261122",
+      "pcqm-ppgn-500k-20261203-s42-closure",
       "pcqm-recurrent-graph-state-100k-seed42",
       "pcqm-residual-block-transfer-20261123",
       "pcqm-residual-spread-fit-20261123",
@@ -22064,6 +22181,7 @@
       "pcqm-scale-transfer-attribution-no-train",
       "pcqm-scale-transfer-diagnostic-evidence",
       "pcqm-scale-transfer-reassessment-no-train-20260925",
+      "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-tree-view-corr-probe-20261129-closure",
       "pcqm-wave1-demol-blend-20261125",
       "pcqm-xian-determinism-audit-20260915"
@@ -35792,6 +35910,50 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "TB-k1-local-speed-10ep-reference-20261011"
+      }
+    ],
+    "pcqm4mv2-ogb-fixed-500k-scnet-v1:1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838:development": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-ppgn-500k-20261203-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ppgn-500k-20261203-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-ppgn-500k-20261203-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ppgn-500k-20261203-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-ppgn-500k-20261203-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-ppgn-500k-20261203-s42"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-sswl-500k-20261203-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-sswl-500k-20261203-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-sswl-500k-20261203-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-sswl-500k-20261203-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-sswl-500k-20261203-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-sswl-500k-20261203-s42"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2:internal_development": [

@@ -2613,6 +2613,56 @@
           "unknown_records": 0
         }
       },
+      "Tesla T4 x2 (one session)": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 2,
+            "known_total": 9.932957529551388
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
       "Tesla T4 x2 allocation; candidate assigned GPU0": {
         "cpu_hours": {
           "estimated": {
@@ -5064,10 +5114,10 @@
         }
       }
     },
-    "unknown_events": 861
+    "unknown_events": 863
   },
   "evidence": {
-    "validated": 371,
+    "validated": 373,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
@@ -5094,29 +5144,28 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 80,
+      "count": 78,
       "severity": "WARN"
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 13,
+      "count": 11,
       "severity": "WARN"
     }
   ],
   "roles": {
-    "coarse_historical": 1630,
-    "explicit_events": 1383,
+    "coarse_historical": 1640,
+    "explicit_events": 1389,
     "repeatedly_selected": 53
   },
-  "source_digest": "18967773191dda727243527adf119dd57eff3abb46d4e4b6bf65f05657a1d1d9",
+  "source_digest": "04c0d6336cd518511b3c18e08f8e23262122b55b11d5a7784d7205697ae6609b",
   "trajectories": {
     "count": 384,
     "outcomes": {
-      "ACTIVE": 2,
       "CLOSED": 90,
-      "INCONCLUSIVE": 38,
+      "INCONCLUSIVE": 39,
       "INFRASTRUCTURE_ONLY": 13,
-      "NEGATIVE_UNDER_CONTRACT": 105,
+      "NEGATIVE_UNDER_CONTRACT": 106,
       "NO_TRAIN": 98,
       "POSITIVE_BELOW_GATE": 14,
       "POSITIVE_UNDER_CONTRACT": 14,

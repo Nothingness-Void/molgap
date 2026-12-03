@@ -1,0 +1,99 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-sswl-500k-20261203-s42-0",
+        "cost-sswl-500k-20261203-s42-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_ppgn_sswl_500k_20261203/protocol.md",
+        "experiments/pcqm_ppgn_sswl_500k_20261203/README.md"
+      ],
+      "run_ids": [
+        "pcqm-sswl-500k-20261203-s42"
+      ],
+      "source_commit": "ab8d1b5b8efc49c08d5054b3febf3f04c41775f3",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/decision.md",
+    "facts": {
+      "ci_meV": [
+        -3.9380430495738983,
+        -2.7388982458114626
+      ],
+      "effect_meV": -3.3366130685806272,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "sswl",
+        "second axis dual",
+        "500k",
+        "lr hold",
+        "annealing",
+        "mixed"
+      ],
+      "source": "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/analyze.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "A person authorizes a second seed or a new preregistered question; SSWL scale-up stays unreleased."
+    ]
+  },
+  "family_id": "independent-sswl",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The late-third dev-MAE fall at 100K is LR annealing to zero, not optimization left unfinished at a nonzero LR.",
+      "The 100K pair effect shrinks once the control sees five times the rows."
+    ],
+    "changed_mechanism": "Second bond-local axis; LR held vs annealed in the last third.",
+    "cheapest_falsifier": "Two paired 60-pass arms on fixed 500K train rows plus one pass-40 LR-hold branch, development rows only, seed 42.",
+    "decision_changed_if_negative": "Stop the family at 100K-500K; no scale-up.",
+    "decision_changed_if_positive": "Allow one scale-up step (more rows, passes or width) for this family.",
+    "expected_native_cost_ref": "cost-sswl-500k-20261203-s42-planned",
+    "hypothesis_id": "H-pcqm-sswl-500k-20261203",
+    "observed_deficiency": "At 100K dual beat single by 5.8 meV, trailed GPT-T by 33.6 meV, and its dev MAE still fell at passes 40-60 under cosine-to-zero LR.",
+    "related_closed_family_ids": [
+      "gptrans-t"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-gptrans-t-100k-v4-reference"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does the second bond-local SSWL axis survive 500K rows, and is the late-third fall LR annealing or unfinished learning?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-sswl-500k-20261203-s42-closure"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_ppgn_sswl_500k_20261203/sswl/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_ppgn_sswl_500k_20261203/protocol.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-gptrans-t-100k-v4-reference"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "platforms/_records/kaggle/pcqm_fixed_datasets_v1/acceptance.json"
+    ],
+    "source_commit": "ab8d1b5b8efc49c08d5054b3febf3f04c41775f3",
+    "source_config_identity": "sswl-fullcap-500k-60pass-s42"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-sswl-500k-20261203-s42"
+}

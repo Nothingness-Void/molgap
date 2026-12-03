@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "18967773191dda727243527adf119dd57eff3abb46d4e4b6bf65f05657a1d1d9",
+  "source_digest": "04c0d6336cd518511b3c18e08f8e23262122b55b11d5a7784d7205697ae6609b",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3370,15 +3370,17 @@
     },
     {
       "completeness_status": "complete",
-      "decision_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/protocol.md",
+      "decision_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/decision.md",
       "family_id": "independent-ppgn",
-      "outcome": "ACTIVE",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
       "ready_package_ids": [],
       "record_mode": "prospective",
-      "record_path": "experiments/pcqm_ppgn_sswl_500k_20261203/ppgn/trajectory.json",
-      "result_evidence_ids": [],
+      "record_path": "experiments/pcqm_ppgn_sswl_500k_20261203/ppgn/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-ppgn-500k-20261203-s42-closure"
+      ],
       "track": "B",
       "trajectory_id": "T-pcqm-ppgn-500k-20261203-s42"
     },
@@ -3416,15 +3418,17 @@
     },
     {
       "completeness_status": "complete",
-      "decision_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/protocol.md",
+      "decision_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/decision.md",
       "family_id": "independent-sswl",
-      "outcome": "ACTIVE",
+      "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
       "ready_package_ids": [],
       "record_mode": "prospective",
-      "record_path": "experiments/pcqm_ppgn_sswl_500k_20261203/sswl/trajectory.json",
-      "result_evidence_ids": [],
+      "record_path": "experiments/pcqm_ppgn_sswl_500k_20261203/sswl/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-sswl-500k-20261203-s42-closure"
+      ],
       "track": "B",
       "trajectory_id": "T-pcqm-sswl-500k-20261203-s42"
     },
