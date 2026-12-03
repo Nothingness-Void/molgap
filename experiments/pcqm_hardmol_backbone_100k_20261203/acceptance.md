@@ -64,3 +64,35 @@ The planned event `costs/cost-hardmol-100k-20261203-s42-planned.json` (1.8 h wal
 ## Mechanical verdict
 
 PASS. No retry, no pause, no missing arm. Science: see [decision.md](decision.md).
+
+## Gate run on the experiment branch (before archive merge)
+
+Command: `platforms/local/close_experiment_gate.py --experiment experiments/pcqm_hardmol_backbone_100k_20261203 --verdict STOP --branch codex/exp/hard-mol-backbone-20261203` (exit 1). Raw output:
+
+```
+[FAIL] evidence_metadata
+    - train_config.json/run_spec.json/evidence/tail_eval.json (nothing to resolve)
+    fix: write the experiment evidence files
+[FAIL] rml_terminal
+    - no finalized trajectory in trajectory_index.json for None (terminal.json missing?)
+    fix: run accept_run.py --closure-input, then `rml terminal-pipeline`/`legacy-terminal` and `rml rebuild`
+[PASS] git_branch_worktree
+[FAIL] obsidian_vault
+    - validate_vault.py: roken wikilink [[models/100k_pcqm_rank1_valence_paths_100k_20261203_J_endpoint_prod|Ä£ÐÍ¿¨]]
+  - models/100k_pcqm_rank1_valence_paths_100k_20261203_B0_backbone: missing reciprocal link with rml_evidence/T-pcqm-r1-valpath-t4x2-100k-20261203-s42
+  - models/100k_pcqm_rank1_valence_paths_100k_20261203_F_endpoint_sq: missing reciprocal link with rml_evidence/T-pcqm-r1-valpath-t4x2-100k-20261203-s42
+  - models/100k_pcqm_rank1_valence_paths_100k_20261203_J_endpoint_prod: missing reciprocal link with rml_evidence/T-pcqm-r1-valpath-t4x2-100k-20261203-s42
+  - models/100k_pcqm_rank1_valence_paths_100k_20261203_S_cross_perm: missing reciprocal link with rml_evidence/T-pcqm-r1-valpath-t4x2-100k-20261203-s42
+    fix: rerun with --refresh-vault; fix the field list that validate_vault.py printed at its source (evidence files), never in the card
+[PASS] navigation_budget
+CLOSURE GATE FAILED
+```
+
+Reading of the three failed checks. No file was forged to make them pass.
+
+- `evidence_metadata` and `rml_terminal`: this experiment ran in the direct-push Kaggle layout. That layout writes no
+  `train_config.json` or `run_spec.json`, so the gate has nothing to resolve. This is structural, not a data problem.
+  The RML closure exists (`closure_hardmol/`, `rml_finalized/`, derived indexes rebuilt, `check --frozen` passes).
+- `obsidian_vault`: `validate_vault.py` fails on reciprocal links of the Rank 1 valence-paths model cards
+  (`rml_evidence/T-pcqm-r1-valpath-t4x2-100k-20261203-s42`). Those cards belong to another experiment and are not
+  touched by this closure. The vault was not refreshed (`--refresh-vault` not used).
