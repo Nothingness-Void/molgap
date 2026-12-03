@@ -1,0 +1,110 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-hardmol-100k-20261203-s42-planned",
+        "cost-pcqm-hardmol-backbone-100k-20261203-s42-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_hardmol_backbone_100k_20261203/protocol.md",
+        "experiments/pcqm_hardmol_backbone_100k_20261203/README.md"
+      ],
+      "run_ids": [
+        "pcqm-hardmol-backbone-100k-20261203-s42"
+      ],
+      "source_commit": "3efd4238c98f67909440153e0cb71945fc9beaec",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "confounded_change",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "hard molecule backbone",
+        "primitive keys",
+        "bond group tokens",
+        "atom key control",
+        "ffn 512 to 1088",
+        "lr hold",
+        "limited at 100k"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Retain the 100K paired evidence; no seed, schedule, width or scale repeat of this backbone is released."
+    ],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "New evidence beyond this screen and a person's authorization for a new preregistered question."
+    ]
+  },
+  "family_id": "independent-hardmol-pka",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The hard classes are data or label difficulty shared by every model, so no architecture change helps them.",
+      "Any gain comes from a larger feed-forward or token count, not from bond and group keys; the parameter-matched atom-key arm tests this.",
+      "A pair-state-free backbone underfits at 100K as unified-GT, standalone TokenGT, GECO and GRIT did."
+    ],
+    "changed_mechanism": "Atoms are the only queries; keys and values are bond tokens (heads 0-3) and radius-1 group tokens (heads 4-7) rebuilt each layer from atom states and typed codes; no pair state; control keeps bond type as an attention bias on atom keys.",
+    "cheapest_falsifier": "One paired 60-pass 100K run on a T4x2 session (primitive-key vs atom-key arm, 5.04M vs 5.05M parameters, each with a pass-40 LR-hold branch), development rows 500,000-549,999, fixed readings at passes 20/40/60; read the paired effect, gain path, held-LR curves and hard-union slice. Ratio to GPT-T is auxiliary only.",
+    "decision_changed_if_negative": "Record the route as limited at 100K (not rejected); no seed, schedule or scale retry without new evidence.",
+    "decision_changed_if_positive": "Allow one paired 500K proposal for this backbone (separate user authority).",
+    "expected_native_cost_ref": "cost-hardmol-100k-20261203-s42-planned",
+    "hypothesis_id": "H-pcqm-hardmol-backbone-100k-20261203",
+    "observed_deficiency": "On non-protected rows 500,000-569,999 the P1 pure-2D model errs most on molecules without an aromatic ring, acyclic ones, rings of 7+ atoms and stereo C=C (matched +21 to +60 meV, reproduced); a 3D oracle does not cure them. Every closed standalone non-pair backbone lost 3-67 meV to GPT-T at 100K, but 100K endpoints misjudged PPGN and SSWL before.",
+    "related_closed_family_ids": [
+      "gptrans-t",
+      "pcqm-unified-graph-gt-100k-20261128",
+      "pcqm-gptrans-tokengt-bond-100k-20261117",
+      "pcqm-k1-line-graph-bond-500k-20261118",
+      "pcqm-gpspp-mpnn-100k-20261124",
+      "independent-ppgn",
+      "independent-sswl"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-gptrans-t-100k-v4-reference",
+      "ev-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-unified_graph_gt",
+      "ev-terminal-T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-tokengt_bond",
+      "pcqm-ppgn-500k-20261203-s42-closure",
+      "ev-terminal-T-pcqm-k1-init-noise-100k-s43-init_s43"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does atom attention whose keys and values are bond tokens and radius-1 group tokens beat the same backbone with atom-token keys, and does the gain sit on structurally hard molecules?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-hardmol-backbone-100k-20261203-s42-closure"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_hardmol_backbone_100k_20261203/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_hardmol_backbone_100k_20261203/protocol.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-gptrans-t-100k-v4-reference"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "platforms/_records/kaggle/pcqm_fixed_datasets_kaggle2_v1/acceptance.json"
+    ],
+    "source_commit": "3efd4238c98f67909440153e0cb71945fc9beaec",
+    "source_config_identity": "hardmol-pka-100k-60pass-s42-design"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-hardmol-backbone-100k-20261203-s42"
+}

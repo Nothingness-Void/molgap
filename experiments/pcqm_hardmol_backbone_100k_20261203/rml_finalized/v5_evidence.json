@@ -1,0 +1,129 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/acceptance_check.txt",
+      "name": "acceptance_check.txt",
+      "sha256": "9f187d7310409bb7ddcb54f409510ff9dea5382843a4189084fd39ea3d18725a"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/analyze.json",
+      "name": "analyze.json",
+      "sha256": "c49bca960190b35267556a23568da5045471c7b5f87d44051ec404d4a265e285"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/atom/summary.json",
+      "name": "summary.json",
+      "sha256": "6ff3c87f8e3139cb0f04653fb836b0ce8af3d8f5f69400c19b2a98fc933e47fc"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/atom/train_log.jsonl",
+      "name": "train_log.jsonl",
+      "sha256": "633b5ffc672db0ad78adb127d56b49e0d15ecf846111ab9f38699a3dc360d82f"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/atom_hold/summary.json",
+      "name": "summary.json",
+      "sha256": "054c1fd56430d9670c2d2fc5a56e8db6f58bd49632c2d396d4865b44a6c35af8"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/atom_hold/train_log.jsonl",
+      "name": "train_log.jsonl",
+      "sha256": "1069506078506a95aec85b4fa57b524956c9863a5052d464af7556f95de52b6a"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/check_acceptance.py",
+      "name": "check_acceptance.py",
+      "sha256": "9160c1906c4035e960bf9b4ffdaa19ea1366fe5408714b560d0e7318c74e669b"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/hard_points_repro.json",
+      "name": "hard_points_repro.json",
+      "sha256": "e7d9b01c6e15593240730ff30da7de679ffbf2ad233628cc5a2f616d5d470443"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/primitive/summary.json",
+      "name": "summary.json",
+      "sha256": "b7b47d4d78117ee3ea61416cc617877b860b0a6db53d174458db350997aaad4a"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/primitive/train_log.jsonl",
+      "name": "train_log.jsonl",
+      "sha256": "3fba0fa4b6fb7bf75a58c0c036ba15804515ebe0d84260d357bf4e749e21f281"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/primitive_hold/summary.json",
+      "name": "summary.json",
+      "sha256": "00c934be37f6e0ed7ffbbc4a982f3e02d2a4ab455b31045bf27febed2bc16d5f"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/primitive_hold/train_log.jsonl",
+      "name": "train_log.jsonl",
+      "sha256": "3fe5a5cab33662005eb429a098bd01f91a9298867a25e38ad3949423d72b43c2"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/evidence/retrieval_a.json",
+      "name": "retrieval_a.json",
+      "sha256": "ca0e37e6341a0957c56b4ecaf15302ff445cc56b09a12bab180aba8e971dd290"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/decision.md",
+      "name": "decision.md",
+      "sha256": "1ff7c68dbf74c47bdf46b9d0f7b34e37ba786f42233ee21556d629b71a9315e6"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_hardmol_backbone_100k_20261203/closure_hardmol/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "24e3e60a071a6651585e6a8f3fa02de3fadeaa3d891b9a93c872a25ab8a12afc"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_hardmol_backbone_100k_20261203/decision.md",
+      "experiments/pcqm_hardmol_backbone_100k_20261203/closure_hardmol/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-hardmol-backbone-100k-20261203-s42-closure",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-hardmol-backbone-100k-20261203-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-03",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_scale_up_no_repeat_released",
+    "comparison_status": "same_kernel_paired_pass60_dev_rows_single_seed",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "LIMITED_AT_100K_PRIMITIVE_WORSE_THAN_ATOM_KEY_CONTROL_CONFOUNDED_ARCHITECTURE_NOT_REJECTED",
+    "transfer_status": "not_assessed_scope_100k_seed42_only"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "HardMol primitive-key vs atom-key backbone pair, 100K train rows, seed 42, 60 passes plus pass-40 LR-hold branches, one Kaggle T4x2 session; dev rows 500000..549999 only; tail_holdout_v1, official valid and test untouched. Applies to this recipe, scale and contrast only.",
+  "track": "B"
+}

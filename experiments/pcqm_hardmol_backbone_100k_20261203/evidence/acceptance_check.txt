@@ -1,0 +1,9 @@
+dev rows 50000 idx 500000 549999 contiguous True finite True sha_idx 1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838 sha_tg fc080fdb545a12ae
+primitive params 5039169 passes 60 train_rows 100000 log lines 60 idx ok True finite True npy 60 npy finite/shape True max|npy-log| 3.50e-08 summary dev 0.18929356336593628 dev40 190.565 dev60 189.294 summary seconds 2819.9 sum pass_wall_s 2809.2 ckpt sha dca86f81ac3f8dde
+atom params 5045505 passes 60 train_rows 100000 log lines 60 idx ok True finite True npy 60 npy finite/shape True max|npy-log| 3.36e-08 summary dev 0.16343598067760468 dev40 168.399 dev60 163.436 summary seconds 1962.4 sum pass_wall_s 1953.5 ckpt sha 05bf8bed503b826e
+primitive_hold params 5039169 passes 60 train_rows 100000 log lines 60 idx ok True finite True npy 20 npy finite/shape True max|npy-log| 1.63e-08 summary dev 0.18850202858448029 dev40 190.565 dev60 188.502 summary seconds 931.1 sum pass_wall_s 2800.9 ckpt sha 5bf3f171d0a40e57
+atom_hold params 5045505 passes 60 train_rows 100000 log lines 60 idx ok True finite True npy 20 npy finite/shape True max|npy-log| 2.40e-08 summary dev 0.16399024426937103 dev40 168.399 dev60 163.990 summary seconds 654.6 sum pass_wall_s 1954.1 ckpt sha e2ff86bd1946c4f4
+primitive_hold passes1-40 identical to base True lr41-60 [0.28305813044122097] lr40 base 0.28305813044122097 base lr41 0.2581405564473801 hold npy passes [41, 42] ... base snapshot sha 0d2cabc7d3b59da4
+atom_hold passes1-40 identical to base True lr41-60 [0.28305813044122097] lr40 base 0.28305813044122097 base lr41 0.2581405564473801 hold npy passes [41, 42] ... base snapshot sha 32d98a23af8d1c85
+kernel log lines 175 last time s 3784.415233107 hours 1.0512264536408333
+retrieval entries 177 states {'none': 1, 'RETAINED': 176} local sha mismatches/missing [] version 1 status COMPLETE

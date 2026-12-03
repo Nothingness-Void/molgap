@@ -1,0 +1,27 @@
+{
+  "status": "submitted",
+  "requested_kernel": "kaseichou/molgap-hardmol-backbone-100k-20261203-a",
+  "kernel": "kaseichou/molgap-hardmol-backbone-100k-1203-a",
+  "url": "https://www.kaggle.com/code/kaseichou/molgap-hardmol-backbone-100k-1203-a",
+  "version_number": 1,
+  "script_version_id": null,
+  "kernel_id": 149290199,
+  "identity_conflicts": [],
+  "accelerator": "NvidiaTeslaT4",
+  "invalid_dataset_sources": [],
+  "invalid_kernel_sources": [],
+  "invalid_model_sources": [],
+  "invalid_competition_sources": [],
+  "reconciliation_required": false,
+  "release_binding": null,
+  "platform_response": {
+    "ref": "/code/kaseichou/molgap-hardmol-backbone-100k-1203-a",
+    "url": "https://www.kaggle.com/code/kaseichou/molgap-hardmol-backbone-100k-1203-a",
+    "versionNumber": 1,
+    "kernelId": 149290199,
+    "invalidDatasetSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "invalidCompetitionSources": []
+  }
+}
