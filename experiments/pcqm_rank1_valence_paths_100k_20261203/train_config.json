@@ -1,0 +1,11 @@
+{
+  "family": "gptrans_t",
+  "batch_size": 256,
+  "total_passes": 60,
+  "precision": "fp32",
+  "seed": 42,
+  "train_rows": 100000,
+  "learning_rate": 0.001,
+  "weight_decay": 0.05,
+  "optimizer": "AdamW"
+}

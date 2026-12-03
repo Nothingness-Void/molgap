@@ -7460,6 +7460,27 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "same_kernel_paired_pass60_development",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-r1-valpath-t4x2-100k-20261203-s42-pass60-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Fixed PCQM4Mv2 Gap 100K, seed 42, 60 passes, four matched arms, Kaggle kernel 149210877 v2, development rows 500000\u2013549999.",
+      "source_envelope": "experiments/pcqm_rank1_valence_paths_100k_20261203/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "archive_commit_pointer",
         "committed_launch_record"
       ],
