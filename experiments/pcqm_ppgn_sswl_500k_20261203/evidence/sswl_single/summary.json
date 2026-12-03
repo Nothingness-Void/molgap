@@ -1,0 +1,10 @@
+{
+  "arm": "sswl_single",
+  "params": 2063094,
+  "passes": 60,
+  "train_rows": 500000,
+  "final_dev_mae_eV": 0.11867140233516693,
+  "seconds": 8663.925968005,
+  "peak_reserved_mib": 1070.0,
+  "device": "Tesla T4"
+}

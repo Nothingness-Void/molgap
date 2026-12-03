@@ -1,0 +1,27 @@
+{
+  "status": "submitted",
+  "requested_kernel": "kaseichou/molgap-ppgn-sswl-500k-20261203-b",
+  "kernel": "kaseichou/molgap-ppgn-sswl-500k-1203-b",
+  "url": "https://www.kaggle.com/code/kaseichou/molgap-ppgn-sswl-500k-1203-b",
+  "version_number": 1,
+  "script_version_id": null,
+  "kernel_id": 149137138,
+  "identity_conflicts": [],
+  "accelerator": "NvidiaTeslaT4",
+  "invalid_dataset_sources": [],
+  "invalid_kernel_sources": [],
+  "invalid_model_sources": [],
+  "invalid_competition_sources": [],
+  "reconciliation_required": false,
+  "release_binding": null,
+  "platform_response": {
+    "ref": "/code/kaseichou/molgap-ppgn-sswl-500k-1203-b",
+    "url": "https://www.kaggle.com/code/kaseichou/molgap-ppgn-sswl-500k-1203-b",
+    "versionNumber": 1,
+    "kernelId": 149137138,
+    "invalidDatasetSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "invalidCompetitionSources": []
+  }
+}

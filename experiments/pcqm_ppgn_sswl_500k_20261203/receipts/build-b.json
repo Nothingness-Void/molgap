@@ -1,0 +1,15 @@
+{
+  "kernel": "kaseichou/molgap-ppgn-sswl-500k-20261203-b",
+  "arms": [
+    [
+      "sswl_dual",
+      "sswl_dual_hold"
+    ],
+    [
+      "sswl_single"
+    ]
+  ],
+  "source_commit": "2930e11ac7bad99740d033aa72b8b052bd28cb30",
+  "kernel_py_sha256": "32eed9a74640159f89dd0465dfe698824f1106af75b3b38a526da191d3913d2d",
+  "resume_of": null
+}

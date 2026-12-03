@@ -1,0 +1,10 @@
+{
+  "arm": "ppgn_matmul",
+  "params": 2252033,
+  "passes": 60,
+  "train_rows": 500000,
+  "final_dev_mae_eV": 0.1546371430158615,
+  "seconds": 17686.612659405,
+  "peak_reserved_mib": 1890.0,
+  "device": "Tesla T4"
+}

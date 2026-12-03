@@ -1,0 +1,64 @@
+{
+  "acceptance_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/closure_ppgn/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_ppgn_sswl_500k_20261203/closure_ppgn/acceptance.json": "56e4b2b89414fd2d409e91340cb4dc22c80ac58baa6ad6d3ccea9b7ce9838145",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/decision.md": "4de4e80b78e6d515e1a93ded06e2a312d7b44c0258945fac79f78b18e9c01088",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/acceptance_check.txt": "26a52eab7440b4b268d4635174ff210b27fd00bd95162a28cb0d34187c69f69d",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/analyze.json": "746c41c2b62b7a07fc135eaceb96ede57fa044888f764f39a4c99e25e9ffca98",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/check_acceptance.py": "1a873b5c4b5a865cdcb5784b4315d592a08f0507ef230fdc71fd0445f52538c2",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/ppgn_matmul/summary.json": "5de91fbd27015656733f44505652a980c6a4c355dcac409aa777e529e1fec7d3",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/ppgn_matmul/train_log.jsonl": "f684323a6add9977def9983b3e9a12769583d7f31c75ceb775d0d21889e4a237",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/ppgn_matmul_hold/summary.json": "5bc148e2f0bcf7a8f3fbade453cbbdb225b580b385c4500615c2339ab453517e",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/ppgn_matmul_hold/train_log.jsonl": "350e0dc408562a57233379ccc471ea9c3ad73ca3e881bb492b7101a65dd13a48",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/ppgn_separable/summary.json": "497b8f689dd7cde2cb6f3d29b5dc16fbb5a1e4dfa2b3f84f87d7322a23de409e",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/ppgn_separable/train_log.jsonl": "e8dc14a3585e02a998bfc0e80c37a71cd23aba126ee96a79e58774d0ed577c9b",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/retrieval_a.json": "c328f350dcacf4e8642e6c6ac89c9f0b685a78bf8c75160a64e1ced87fe38a9c",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/retrieval_b.json": "ece65956c0dfb7a54939cb777e81a5d40fec9b944a85b8c57780cda36a89cbe6",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/retrieve_outputs.py": "954fe5005ea24fc465d65146ffc95cb1298413114975f0342323b2a5519ef20d",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/sswl_dual/summary.json": "91d85cd489592234372bbb8e71b8bd06a161b9fd6d8baccf4f840ef3d8754b34",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/sswl_dual/train_log.jsonl": "bb1d3a1480a56cf5a124f40303d7e3b6ea2d80c65b1643f247f3cbaa1c5e8b36",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/sswl_dual_hold/summary.json": "0f64e25365ebc8d9c56c662ce8d5ba4eb278e3cc252ef9d12eb556966f0b96f8",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/sswl_dual_hold/train_log.jsonl": "2cea0d09fb05c96176a6fa20bc29c234cd61d2c7d2583012ac808a76c930ef0a",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/sswl_single/summary.json": "bc0786ba9693752e3989927b04197c0d9a68e1442ede764794626eea1060756e",
+    "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/sswl_single/train_log.jsonl": "0749416e2c943d6448e24c175cb4305bf09cf89912b1ae52ee9bd906be3d6f6a"
+  },
+  "finalized_at": "2026-12-03T12:30:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-ppgn-500k-20261203-s42-0.json",
+        "sha256": "cb0b165a153e18fe6f82a312c36fd1f4bc2e445b4031bcab1bac5a0461781e61"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "ff17cb837d195af331a0361089be58474220904f15604946bcc9cad2f58c759f"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "b2a9042c9af253aa9713178731b78bcaf06d65bd3302cfb9e405f83c04add38e"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-ppgn-500k-20261203-s42-development-prediction_input.json",
+        "sha256": "ed52c67d04e088792e41f5d9aa8ded793e8719bcd1357d1e9ca1efef875141f1"
+      },
+      {
+        "ref": "roles/role-pcqm-ppgn-500k-20261203-s42-development-labels_read.json",
+        "sha256": "c2854372ad700f09ab8abf4c6dd6887104da20ed147166a0945d246824b33941"
+      },
+      {
+        "ref": "roles/role-pcqm-ppgn-500k-20261203-s42-development-metric_computed.json",
+        "sha256": "a639d02b27f00c74cddd010516d6045c0ea5e098b8fae42d3633a3632f7cd2ae"
+      }
+    ]
+  },
+  "run_id": "pcqm-ppgn-500k-20261203-s42",
+  "trajectory_id": "T-pcqm-ppgn-500k-20261203-s42"
+}
