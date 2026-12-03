@@ -40,16 +40,9 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 ## Queue (Kaggle T4x2; owner branches hold the evidence)
 - Stage 1A pair-cosine distillation, Stage 1B Q1-gated CCMD and Stage 1C coordinate denoising at 100K all closed `NEGATIVE_UNDER_CONTRACT` (single seed, dev rows; read each `decision.md` on `archive`, `experiments/pcqm_stage1{a_pair_distill,b_q1_ccmd,c_coord_denoise}_100k_20261202`). The matched 500K Stage 1B follow-up closed `POSITIVE_UNDER_CONTRACT` (see above). No queued job is recorded here; read live state with `platforms/kaggle/check_quota.py` and `platforms/kaggle/dashboard.py`.
 
-## Needs Check (last record is old; confirm on the owner branch first)
+## Needs Check
 
-| Item | Last known state | trajectory_id | Branch |
-|---|---|---|---|
-| K1 mean2 vs single-forward EMA 500K | Kaggle1 stopped at the frozen cost cap after 29/53 passes; partial exposure is not a reference | `TB-k1-mean2-single-ema-500k-20261013-mean2` | `codex/exp/k1-mean2-single-ema-500k-20261013` |
-| K1 execution pair custody | Fused and initialized layouts ran 40 epochs; speed gates failed; initialized layout adopted for new declarations | `TB-molgap-k1-fused-layout-100k-s42-v3-fused_layout` | `codex/exp/k1-fused-layout-t4-100k` |
-| K1 bounded single/EMA 500K (T4) | Worker stopped at the cost cap; matched partial passes mechanical, science INCONCLUSIVE | `TB-k1-single-ema-500k-t4-20261010` | `codex/exp/k1-colab-500k-efficient` |
-| Native T4 cost / 100K quality | 40/40 complete; native qualification passes, single fails quality; closure blocked by allocation timing | `TB-k1-t4-cost-quality-single-100k-s42-v1` | `codex/exp/k1-t4-cost-quality-100k` |
-| Standalone K1 EMA 100K | Version 2 ERROR with empty outputs; cause unresolved | `TB-k1-weight-ema-ema999-kaggle3-100k-s42-v1` | `codex/exp/k1-ema-100k-night-20261006` |
-| Gaussian spectral 100K | 40/40 complete; fresh-pair gate fails; closure pending | `TB-k1-spectral-night-spectral-kaggle3-100k-s42-v1` | `codex/exp/k1-spectral-100k-night-20261006` |
+K1 line sealed; the six old 100K/500K check items are on `archive` and no longer tracked (see archive and each decision).
 
 ## Operating Boundaries
 - V5 stays stable: [common contract](docs/operations/MOLGAP_COMMON_DIRECTION_V5_FINAL.md), [desktop handoff](docs/operations/DESKTOP_AGENT_HANDOFF_V5_FINAL.md). No heartbeat, takeover or cross-machine live handoff.
