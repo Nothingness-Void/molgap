@@ -1,0 +1,20 @@
+{
+  "kernel": "nvoid912/molgap-sswl-scale-500k-1203-b",
+  "arms": [
+    [
+      "sswl_m",
+      "sswl_m_hold"
+    ],
+    [
+      "sswl_x",
+      "sswl_x_hold"
+    ]
+  ],
+  "source_commit": "a88dd1a41a550ac952a789553252ef982d6416e6",
+  "kernel_py_sha256": "34b6e3135eb2a3afc2344fc03ecff2168e875895fd1ca5b62b5ca0f011b5fa13",
+  "resume_of": "nvoid912/molgap-sswl-scale-500k-1203-a",
+  "amp": false,
+  "resume_version": 1,
+  "resume_dataset": "nvoid912/molgap-sswl-scale-500k-resume-v1",
+  "resume_manifest_sha256": "3109260b8d3094d8723d31fb3182c379beb02c76049c8b94acb574a67ab1baab"
+}
