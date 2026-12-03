@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 383,
+    "trajectories_total": 384,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 372,
-    "with_incomplete_native_measurement": 332,
+    "with_cost_event": 373,
+    "with_incomplete_native_measurement": 333,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 200,
+      "count": 201,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -95,6 +95,7 @@
         "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on",
         "T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_bn",
         "T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_line_graph",
+        "T-pcqm-sswl-scale-500k-20261203-s42",
         "T-pcqm-stage1b-matched-500k-20261202",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
@@ -253,7 +254,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 332,
+      "count": 333,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -467,6 +468,7 @@
         "T-pcqm-k1-wd5e2-100k-s42-wd5e2_i44",
         "T-pcqm-single-model-total-budget-500k-s42-a_12x384",
         "T-pcqm-single-model-total-budget-500k-s42-b_16x256",
+        "T-pcqm-sswl-scale-500k-20261203-s42",
         "T-pcqm-stage1b-matched-500k-20261202",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
@@ -610,7 +612,7 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 78,
+      "count": 79,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -644,6 +646,7 @@
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm",
         "T-pcqm-grit-spse-100k-20261118-s42-grit_spse",
         "T-pcqm-grit-spse-100k-20261118-s42-pair_update_norm",
+        "T-pcqm-sswl-scale-500k-20261203-s42",
         "TB-edgestate-rich-full-v1",
         "TB-family-checkpoint-efficiency-20261013",
         "TB-family-session-speed-20261014",
@@ -695,8 +698,9 @@
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 11,
+      "count": 12,
       "items": [
+        "T-pcqm-sswl-scale-500k-20261203-s42",
         "TB-gptrans-100k-transfer-control-local-20260925",
         "TB-gptrans-centered-logits-100k-s42",
         "TB-gptrans-frozen-transfer-probe-100k-to-500k",
