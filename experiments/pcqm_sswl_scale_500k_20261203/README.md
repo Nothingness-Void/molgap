@@ -1,0 +1,81 @@
+# SSWL capacity scale-up at 500K: preparation record (not submitted)
+
+[protocol.md](protocol.md) owns the question, the readout rules, the arms and the cost estimate. This page owns the files, the local checks,
+the closure-gate layout and the submit and resume steps. Nothing here ran on Kaggle. Candidate stage: only this folder was added.
+
+## Files
+
+| File | Role |
+|---|---|
+| `models.py` | The accepted SSWL, unchanged except that width, pair width, depth and FFN come from a named config (`small` reproduces 2,063,022 parameters exactly) |
+| `run.py` | Loader, whole-step CUDA-graph trainer, optional fp16, hold arms, per-GPU arm chains, wall-limit pause, resumable |
+| `build.py` | Writes one self-contained `kernel.py` and `kernel-metadata.json`; refuses a dirty tree; records HEAD and the `kernel.py` SHA-256 in `receipts/`; no network |
+| `analyze.py` | Checks 60 passes and identical dev rows, then prints protocol rules 1-4 (dev rows only, fixed endpoints, paired bootstrap) |
+| `capacity_check.py`, `capacity_probe.py` | Planning evidence: eval-mode train-vs-dev scores of the saved small checkpoints and of short local probes (never a verdict) |
+| `trajectory.json`, `costs/` | One prospective RML record for the one family and its planned cost |
+| `train_config.json` | Recipe facts the closure gate and vault read (see "Closure gate") |
+| `evidence/` | `capacity_check.json`, `local_probe.json`, `local_timing.json`, `equivalence.json`; the gate needs at least one `evidence/*.json` |
+| `receipts/` | Build receipts and the Kaggle push response, committed after submission |
+
+## Closure gate (`platforms/local/close_experiment_gate.py`)
+
+The previous pair failed here because it had two trajectories in sub-folders and no `train_config.json`. What the gate (and the vault reader
+`experiment_ingest.load_experiments`) wants, read from their code:
+
+- One trajectory per experiment, found at `experiments/<q>/rml_finalized/trajectory.json` (or `prospective/rml_finalized/`). The prospective record
+  therefore sits at `experiments/<q>/trajectory.json`, so that `rml legacy-terminal` / `terminal-pipeline` finalize into `experiments/<q>/rml_finalized/`. Only one family and one trajectory exist here.
+- `decision.md` and at least one `evidence/*.json`.
+- A metadata row, made when `evidence/tail_eval.json`, `train_config.json` or `run_spec.json` exists. This experiment has **no** `tail_eval.json`: the tail
+  holdout is protected and no one may make one. `train_config.json` carries `batch_size`, `passes`, `precision`, `platform`, `learning_rate`, `seed`, `train_rows`.
+- The gate requires `batch_size`, `passes`, `precision`, `platform`, `wall_hours` (from the closure costs) and `verdict`. Without a tail file the verdict is not read from one:
+  pass `--verdict <decision>` to the gate. `checkpoint_sha256` is required only when a tail file or checkpoint exists, so it is not required here.
+
+## Kernel (one T4x2 session)
+
+| Kernel | Default account | GPU 0 chain | GPU 1 chain | Session wall |
+|---|---|---|---|---|
+| `a` (fp16) | kaggle2 `kaseichou` | `sswl_m`, `sswl_m_hold`, `sswl_small`, `sswl_small_hold` | `sswl_x`, `sswl_x_hold` | 4.8 - 7.5 h estimated (protocol) |
+| `a --fp32` (fallback) | same | `sswl_m`, `sswl_m_hold` | `sswl_small`, `sswl_small_hold` | 5.2 - 8.2 h |
+
+Live quota was not queried (no network in this task): run `platforms/kaggle/check_quota.py --json` before submitting; `build.py --account` moves the kernel (the 500K mirror exists on all three accounts).
+Each worker pauses cleanly after the pass that crosses 9.5 h (under the 12 h cap) and writes `<arm>/PAUSED.json`; every pass writes an atomic per-arm checkpoint (about 25 to 130 MB).
+The two-GPU launcher, the `Tesla T4` check, `PYTHONHASHSEED=42` and two OMP/MKL threads follow the PPGN/SSWL 500K kernel (`experiments/pcqm_ppgn_sswl_500k_20261203/README.md`, "Precedents followed").
+
+## Submit (after the Opus pre-submit review; not done)
+
+```powershell
+$python = 'D:/文档/molgap/.venv/Scripts/python.exe'
+$e = 'experiments/pcqm_sswl_scale_500k_20261203'
+& $python $e/build.py <empty-dir>/a a          # needs a clean, committed tree; prints source_commit and kernel.py SHA-256; add --fp32 for the fallback
+& $python platforms/local/run.py --profile D:/molgap-machine-profile.json --script platforms/kaggle/push_kernel_with_accelerator.py -- --package <empty-dir>/a --credentials <kaggle2 key> --accelerator NvidiaTeslaT4 --response-output $e/receipts/push-a.json
+```
+
+Provenance is the build receipt (HEAD and `kernel.py` SHA-256) plus the push response; `check-release` needs a registered ExperimentSpec and does not apply to a candidate. Retrieve with
+`retrieve_family_outputs.py --kernel owner/slug` (never closes a run), then
+`python analyze.py --small-root D:/molgap-artifacts/ppgn-sswl-500k-20261203/retrieved-b <retrieved dir>`.
+**Resume** a paused kernel: `build.py <dir> a --resume-of owner/slug --attempt r2`; `run.py` finds `<arm>/checkpoint.pt` in the mounted output.
+
+## Local rehearsal (RTX 5060, real code path, fixed 500K shards)
+
+- Equivalence of the engine (`evidence/equivalence.json`, 20,000 rows, 6 passes, small model): the eager reference path equals the accepted runner and the CUDA-graph fp32 path equals the
+  eager path, to every printed digit of train and dev MAE. fp16 does not match to 0.5 meV (50,000 rows, 8 passes: -4.0 to +2.3 meV, +1.8 at pass 8; a DropPath-stream change alone: -10.8 to +6.9 meV),
+  so fp16 ships with a same-kernel control (protocol, difference 2).
+- Speed, local seconds per pass at 20,000 train + 20,000 dev rows (`evidence/local_timing.json`): small eager 5.12, graph 4.31, fp16 graph 2.73 (1.88x); m (pair 32) graph 7.92, fp16 graph 4.57; x eager 12.69, graph 12.01, fp16 graph 5.98 (2.12x).
+  The graph alone gains 1.06-1.19x (the GPU is the limit, not the host); fp16 is the only large lever, and `torch.compile` could not be tried because Triton is not installed on this Windows machine.
+  The repository's DeMol host-bound gains (graphs 2.26x) do not carry over: SSWL pair tensors keep a 5060 busy.
+- Kill and restart (`evidence/rehearsal_kill_restart.json`): six arms, 6 passes, 2,048-row view, fp16, the real two-chain layout run as two workers sharing the one local GPU (`--local-split`). The whole process tree
+  was hard-killed after pass 4 to 5 of `sswl_m` and `sswl_x` (inside the last third of a base arm; the hold arms then branch from the saved pass-4 snapshot) and restarted with the same command: `sswl_m` resumed at pass 6 and `sswl_x` at pass 5, and every arm ended with 0.0 eV
+  difference in per-pass dev MAE and in pass-6 dev predictions against a single-process run. Each worker keeps its own arm directories and atomic checkpoints.
+- Full-data load: 500,000 train and 50,000 dev rows verified by manifest and shard hashes, 346 MiB resident per GPU, 4.6 s. Peak memory for one fwd/bwd of batch 128 at the largest padded size (20 nodes):
+  small 711 MiB, m 1,026 MiB, x 1,363 MiB under fp16 (x 1,867 MiB fp32). The T4 has 16 GB; batch size and DropPath are unchanged for every arm, so no arm-internal difference was needed.
+- Not verifiable locally: two physical T4s (the parent's two-T4 check fails fast here), fp16 speed on a T4, and a wall-limit pause (the pause code is the PPGN/SSWL kernel's, unchanged).
+- Planning evidence on the small model (`evidence/capacity_check.json`, `evidence/local_probe.json`): see protocol, "Evidence review".
+
+## Open risks
+
+1. fp16 fails the repository's 0.5 meV equivalence bar in short local runs (protocol, difference 2). The same-kernel small control exists for that reason; the fp32 fallback is one flag.
+2. T4 wall time is extrapolated, not measured. The T4-to-local ratio was taken from the small model only; a wider model may be more compute-bound on a T4 (the high estimate).
+   fp16 speed on a T4 (no TF32, 65 TFLOPS tensor cores) was not measured at all.
+3. One seed, one LR for all sizes. A bigger model at LR 0.001 may train worse for a reason unrelated to capacity.
+4. The 500K data hold 10 shards; the loader fails loudly if an atom value exceeds the smaller embedding, and the same loader passed in the PPGN/SSWL 500K run.
+5. GPT-T references are not schedule- or precision-matched (fp16 engine, B128, single seed); they are context for rule 3 only.

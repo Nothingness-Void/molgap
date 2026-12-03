@@ -1,0 +1,35 @@
+{
+  "batch_size": 128,
+  "passes": 60,
+  "precision": "fp16 autocast with device-side loss scaler (fp32 fallback via build.py --fp32)",
+  "platform": "KAGGLE T4",
+  "learning_rate": 0.001,
+  "weight_decay": 0.05,
+  "optimizer": "adamw-fused",
+  "seed": 42,
+  "train_rows": 500000,
+  "ema_decay": 0.999,
+  "warmup_passes": 4,
+  "drop_path": 0.1,
+  "arms": {
+    "sswl_m": [
+      192,
+      32,
+      8,
+      1728
+    ],
+    "sswl_x": [
+      256,
+      48,
+      8,
+      2304
+    ],
+    "sswl_small": [
+      128,
+      24,
+      6,
+      1152
+    ]
+  },
+  "note": "No tail_eval.json by design: tail_holdout_v1 is not read. Verdict comes from analyze.py on development rows."
+}

@@ -1,0 +1,32 @@
+{
+ "sswl_m": {
+  "max_abs_pred_diff_eV": 0.0,
+  "max_abs_dev_mae_diff_eV": 0.0,
+  "passes": 6
+ },
+ "sswl_m_hold": {
+  "max_abs_pred_diff_eV": 0.0,
+  "max_abs_dev_mae_diff_eV": 0.0,
+  "passes": 6
+ },
+ "sswl_small": {
+  "max_abs_pred_diff_eV": 0.0,
+  "max_abs_dev_mae_diff_eV": 0.0,
+  "passes": 6
+ },
+ "sswl_small_hold": {
+  "max_abs_pred_diff_eV": 0.0,
+  "max_abs_dev_mae_diff_eV": 0.0,
+  "passes": 6
+ },
+ "sswl_x": {
+  "max_abs_pred_diff_eV": 0.0,
+  "max_abs_dev_mae_diff_eV": 0.0,
+  "passes": 6
+ },
+ "sswl_x_hold": {
+  "max_abs_pred_diff_eV": 0.0,
+  "max_abs_dev_mae_diff_eV": 0.0,
+  "passes": 6
+ }
+}

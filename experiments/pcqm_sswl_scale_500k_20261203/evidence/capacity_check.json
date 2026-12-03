@@ -1,0 +1,11 @@
+{
+ "note": "eval-mode EMA of the retrieved sswl_dual checkpoints; train rows 0-49,999 and dev rows 500,000-549,999; planning evidence only",
+ "pass40": {
+  "train_0_49999_mae_meV": 115.3121,
+  "dev_500000_549999_mae_meV": 121.0474
+ },
+ "pass60": {
+  "train_0_49999_mae_meV": 96.6402,
+  "dev_500000_549999_mae_meV": 115.3348
+ }
+}
