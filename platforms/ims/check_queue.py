@@ -394,8 +394,6 @@ def _jobinfo_issue(name: str, text: str) -> str | None:
             has_table = True
         elif _JOB_TIMESTAMP.fullmatch(line):
             has_table |= name == "JOBINFO_C"
-        elif line.strip("-") and not line.startswith("For the latest status, please use "):
-            return "unrecognized job table output"
     return None if has_table else "missing job table or no-job notice"
 
 
@@ -914,7 +912,7 @@ def fetch_snapshot(*, host: str, port: int, user: str, key_path: Path, remote_ro
     latency_ms = int(round((time.monotonic() - t0) * 1000))
     data = {name: "" if name in failed or name in invalid else sec[name] for name in _SECTIONS}
     jobs, ts1 = parse_jobinfo_cmw(data["JOBINFO_C"], data["JOBINFO_M"], data["JOBINFO_W"], remote_root=remote_root)
-    live_queue = "JOBINFO_C" not in failed and "JOBINFO_C" not in invalid
+    live_queue = "JOBINFO_C" not in failed and "JOBINFO_C" not in invalid and bool(data["JOBINFO_C"].strip() or not jobs)
     if live_queue:
         live_status = {_strip_job_id(row[2]): row[4] for line in data["JOBINFO_C"].splitlines()
                        if (row := _JOB_ROWS["JOBINFO_C"].match(line))}
@@ -926,8 +924,6 @@ def fetch_snapshot(*, host: str, port: int, user: str, key_path: Path, remote_ro
         invalid["SHOWLIM_C"] = "missing CPU resource totals"
     ownership_complete = all(job["workdir"] for job in jobs)
     if personal:
-        if "JOBINFO_W" not in failed and "JOBINFO_W" not in invalid and not ownership_complete:
-            failed["JOBINFO_W"] = "cached workdir missing for active jobs"
         jobs = [job for job in jobs if job["is_chou"]]
     chou_runs = []
     now_epoch = time.time()
@@ -2239,7 +2235,7 @@ function render(d) {
     ...(qs.special || []).map(r => ({...r, grp: '特殊'})),
   ];
   $('queueTbl').innerHTML = `<thead><tr><th>时段</th><th>类型</th><th>空闲核 (GPU)</th><th>排队作业</th><th>申请核 (GPU)</th></tr></thead><tbody>` +
-    qRows.map(r => `<tr${r.job_type==='gpu'?' class="chou-row"':''}><td>${esc(r.grp)}</td><td class="mono"><b>${esc(r.job_type)}</b></td><td>${fmtNum(r.free_cores)}${r.free_gpus!=null?` <b>(${r.free_gpus} GPU)</b>`:''}</td><td>${r.jobs_waiting}</td><td>${fmtNum(r.req_cores)}${r.req_gpus!=null?` <b>(${r.req_gpus} GPU)</b>`:''}</td></tr>`).join('') + `</tbody>`;
+    qRows.map(r => `<tr${r.job_type==='gpu'?' class="chou-row"':''}><td>${esc(r.grp)}</td><td class="mono"><b>${esc(r.job_type)}</b></td><td>${fmtNum(r.free_cores)}${r.free_gpus!=null?` <b>(${r.free_gpus} GPU)</b>`:''}</td><td>${r.jobs_waiting ?? '-'}</td><td>${fmtNum(r.req_cores)}${r.req_gpus!=null?` <b>(${r.req_gpus} GPU)</b>`:''}</td></tr>`).join('') + `</tbody>`;
 
   $('ugTbl').innerHTML = `<thead><tr><th>资源项</th><th>${esc(d.user_group_stat?.user||'sm2')} (Run/Q/H/Lim)</th><th>${esc(d.user_group_stat?.group||'ew6')} (Run/Q/H/Lim)</th></tr></thead><tbody>` +
     ugRows.map(r => {

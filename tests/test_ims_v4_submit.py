@@ -470,3 +470,20 @@ def test_dashboard_cached_jobinfo_refresh(tmp_path, monkeypatch, recovers, bad_s
         assert not dashboard.collect_once(path, **conn)
         assert dashboard.SnapshotState(path).get()["failure"] == "parse"
         assert "/private" not in path.read_text()
+
+
+def test_dashboard_empty_live_queue_keeps_cached_jobs(tmp_path, monkeypatch):
+    sections = {
+        "JOBINFO_C": "",
+        "JOBINFO_M": "Queue Job ID Name Status CPUs User/Grp Used.Mem/MB Lim.Mem/MB\ngpu 123 model Run 16+1 sm2/ew6 100 200",
+        "JOBINFO_W": "No jobs found.",
+        "JOBINFO_S": "User/Group Stat:\nNJob | 0/0/0/- | 0/0/0/6\nQueue Status (H):\nweek jobs\ngpu | 2 | 32(2) | 0 | 0(0)",
+        "SHOWLIM_C": "CPU resource information: Group=ew6\nTOTAL 1000 0 0 0",
+        "CHOU_RUNS": '{"runs": []}',
+    }
+    out = "\n".join(f"===__SEC_{k}__===\n{v}\n===__RC_{k}__0===" for k, v in sections.items())
+    monkeypatch.setattr(dashboard.subprocess, "run", lambda args, **kw: subprocess.CompletedProcess(args, 0, out.encode(), b""))
+    snapshot = dashboard.fetch_snapshot(host="offline", port=22, user="sm2", key_path=tmp_path / "unused",
+                                        remote_root=dashboard.REMOTE_BOUNDARY)
+    assert [job["job_id"] for job in snapshot["jobs"]] == ["123"] and not snapshot["v4_runs_current"]
+    assert dashboard._jobinfo_issue("JOBINFO_M", "<html>502 Bad Gateway</html>")
