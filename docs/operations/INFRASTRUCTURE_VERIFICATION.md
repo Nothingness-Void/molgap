@@ -113,8 +113,3 @@ and version limits; they are not a universal current-family rehearsal.
 
 Evidence changes use their existing RML validators. Do not rerun
 unaffected successful checks or append another test-count report here.
-
-Implementation provenance: fixed-node selection and this convention reuse
-`molgap-server@19e9052cd`, adapted only to desktop-supported owners.
-Desktop recovery fixes are reviewed from `e2038d8b` / `9bda0716`; frozen remote
-packages and their historical repair attestations are unchanged.

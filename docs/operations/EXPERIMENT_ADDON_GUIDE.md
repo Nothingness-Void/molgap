@@ -46,7 +46,8 @@ state, one-batch sandbox, then source closure. Do not copy a trainer or launcher
 
 ## New addon checklist
 
-For a slot addon on the shared K1/3 or GPTrans/2 recipe. Each step was run on a
+For a slot addon on the shared K1/3 or GPTrans/2 recipe, once its model is *repeated*
+([stages](EXPERIMENT_QUICKSTART.md#storage-addons-and-tests)). Each step was run on a
 throwaway K1 `post_aggregation` gain on 2026-11-01.
 
 1. **Module.** Add `src/molgap/<name>.py`. The first docstring line is the
@@ -100,10 +101,3 @@ that passes structural validation is not thereby executable, GPU-qualified,
 scientifically accepted or authorized. Platform submission and remote state
 remain with the applicable platform skill and adapter. The main
 [workflow](EXPERIMENT_WORKFLOW.md) owns the supported registry and minimal plan.
-
-## Shared Core
-
-The local CLI owns identity, preparation and mechanical acceptance; family
-trainers own execution; platform skills and adapters own submission and remote
-reconciliation. Reuse pointers do not grant scientific, resource, role or
-submission authorization.
