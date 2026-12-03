@@ -31,8 +31,9 @@ PASSES = 60
 MANIFEST_SHA = "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
 DATA_SLUG = "pcqm4mv2-ogb-fixed-500k-scnet-v1"
 RESUME_SLUG = "molgap-sswl-scale-500k-resume-v1"
-RESUME_MANIFEST_SHA = None  # build.py pins the verified v1 payload for kernel b
+RESUME_MANIFEST_SHA = None  # build.py pins the verified resume payload
 RESUME_PASSES = {"sswl_m": 33, "sswl_x": 22}
+RESUME_EXTRA_FILES = ("dev_targets.npy", "dev_source_idx.npy")
 DEV_START, DEV_ROWS = 500_000, 50_000
 # run name -> (config, peak LR, hold-from run). One chain on one T4 is one arm; a "_hold" run is that arm's hold stage: it resumes its base arm's pass-2P/3 snapshot and keeps that
 # pass's LR for the last third instead of annealing to zero. Recipe constants are those of the 500K SSWL arms.
@@ -45,7 +46,7 @@ ARMS = {
     "sswl_small": ("small", 0.001, None),
     "sswl_small_hold": ("small", 0.001, "sswl_small"),
 }
-KERNEL_GPUS = None  # build.py pins one base/hold chain per GPU
+KERNEL_GPUS = None  # build.py pins one chain per GPU
 
 
 class PackedState:
@@ -79,12 +80,12 @@ def seed_resume(root, output, manifest_sha):
     if sha256(manifest) != manifest_sha:
         raise ValueError(f"Resume manifest SHA-256 mismatch: {manifest}")
     files = json.loads(manifest.read_text(encoding="utf-8"))["files"]
-    expected = {"dev_targets.npy", "dev_source_idx.npy"}
+    expected = set(RESUME_EXTRA_FILES)
     for name, completed in RESUME_PASSES.items():
         expected.update({f"{name}/checkpoint.pt", f"{name}/train_log.jsonl"})
         expected.update(f"{name}/dev_preds_pass{p:02d}.npy" for p in range(1, completed + 1))
     if files.keys() != expected:
-        raise ValueError("Resume manifest does not cover exactly the v1 checkpoints and analysis files")
+        raise ValueError("Resume manifest does not cover exactly the pinned checkpoints and analysis files")
     for rel, digest in files.items():
         source = root / rel.replace("/", "__")
         if sha256(source) != digest:
@@ -304,7 +305,8 @@ class Stepper:
         if self.amp:
             self.skips += self.found
             torch._amp_update_scale_(self.scale, self.tracker, self.found, 2.0, 0.5, 2000)
-        torch._foreach_lerp_(self.ema_params, self.params, 1 - EMA)
+        with torch.no_grad():
+            torch._foreach_lerp_(self.ema_params, self.params, 1 - EMA)
 
     def prepare(self, shapes):
         """Warm up and capture every (bucket, batch size) shape, then put all state back exactly as it was."""
@@ -533,7 +535,7 @@ def main():
     args = parser.parse_args()
     if RESUME_MANIFEST_SHA is not None and (args.amp or args.no_graph or args.passes != PASSES or args.tiny is not None
                                             or int(os.environ.get("SSWL_DROP_OFFSET", "0"))):
-        parser.error("Kernel b requires FP32 CUDA graphs, 60 full passes, and the unshifted DropPath seed")
+        parser.error("Pinned continuation requires FP32 CUDA graphs, a 60-pass schedule, and the unshifted DropPath seed")
     chains = [c.split(",") for c in args.chains.split(";")] if args.chains else KERNEL_GPUS
     if args.arms is None and chains and not args.probe:
         return launch(chains, args)

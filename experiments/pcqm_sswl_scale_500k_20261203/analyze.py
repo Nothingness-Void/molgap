@@ -2,7 +2,8 @@
 (pass 2P/3 = 40 and pass P = 60 of the EMA), never a best-pass pick.
 
 Usage: analyze.py --small-root RETRIEVED_B [--train-fit TRAIN_FIT.json] [--passes 60] ROOT [ROOT ...]
-  ROOT         a retrieved kernel output: <arm>/ dirs plus dev_targets.npy and dev_source_idx.npy
+  ROOT         a retrieved kernel output: <arm>/ dirs plus dev_targets.npy and dev_source_idx.npy.
+               Supply predecessor before continuation when the same arm appears in both.
   --small-root the retrieved output of kernel b of experiments/pcqm_ppgn_sswl_500k_20261203 (sswl_dual, sswl_dual_hold);
                the accepted small SSWL (fp32, seed 42), cited and not retrained: the reference of every rule. Only if a ROOT
                also holds sswl_small (+ _hold), which exists only in the optional fp16 kernel, that same-kernel control
@@ -37,10 +38,11 @@ def load(roots, passes):
         ids.append(idx)
         for d in root.iterdir():
             if (d / "train_log.jsonl").is_file():
-                rows = len((d / "train_log.jsonl").read_text().splitlines())
-                assert rows == passes and (d / "summary.json").is_file(), f"{d}: {rows} passes, summary missing?"
                 arms[d.name] = (d, y)
     assert all(np.array_equal(ids[0], i) for i in ids) and np.array_equal(ids[0], np.arange(500_000, 550_000)), "dev rows differ"
+    for d, _ in arms.values():
+        rows = len((d / "train_log.jsonl").read_text().splitlines())
+        assert rows == passes and (d / "summary.json").is_file(), f"{d}: {rows} passes, summary missing?"
     return arms
 
 

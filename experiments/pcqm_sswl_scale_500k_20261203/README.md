@@ -80,15 +80,26 @@ The launcher verifies every payload SHA-256 before copying and starts workers af
 passes 41–60 of its hold stage from the pass-40 snapshot. The build receipt is adjacent
 to the build directory. The staged dataset and kernel are for Pi's cold audit.
 
+## FP32 finish from kernel B v1
+
+Build locally with `& $python platforms/local/run.py --script experiments/pcqm_sswl_scale_500k_20261203/build.py -- "$root/build-c" c`.
+The private `nvoid912/molgap-sswl-scale-500k-resume-v2` payload at `$root/resume_dataset_v2` contains the
+pass-51 checkpoint, the pass-40 snapshot, and the 51 committed base predictions and log.
+GPU 0 finishes `sswl_x` from pass 52. GPU 1 starts `sswl_x_hold` from the staged snapshot at pass 41.
+The launcher seeds both from the SHA-256-pinned payload before starting either worker and serializes their dataset loads.
+The hold stage inherits log rows 1–40 from the snapshot and writes predictions for passes 41–60.
+It holds the pass-40 LR multiplier (0.283058...) and uses the original seed of 42 plus the zero-based pass index.
+Supply both retrieved roots to `analyze.py` in B, C order so the completed X arms supersede B's partial X arm.
+
 ## Kernel hash, completion and resume
 
 - **Historical kernel A SHA-256.** The original build normalized CRLF to LF and recorded `d4df7c6059b4a203dd277eb2ead3941675010a7878510d5a1dc5a1ac302c3bde` (fp16: `fe77ea63b81d7a096e00023f08ecaaffd85152aa3b03dba7eb8e2591936fb31a`).
   Joining the raw Git bytes (CRLF kept) gives `45bebbbde4fba245541224d313191ae97decb05963470932ac2c886969fdf928` instead; that is the same source, not a different kernel. The `models.py` and `run.py`
   blobs are identical at `a0c151709`, `24a7e809` and later commits, so the kernel bytes are the same. Check the `build.py` printout, not a hand-made hash.
-- **Build output** goes outside the repository (a clean empty directory). `build.py` writes its receipt into `receipts/`; do not commit a receipt made by a check build.
+- **Build output** goes outside the repository (a clean empty directory). Builds B and C put the receipt next to the build directory. Build A writes it into `receipts/`.
 - **Completion test.** All four runs (`sswl_m`, `sswl_m_hold`, `sswl_x`, `sswl_x_hold`) have a 60-line `train_log.jsonl` and a `summary.json`. Do not use Kaggle's COMPLETE: a paused kernel also exits 0.
 - **Resume guard.** The first log line written after a resume must have a `pass_index` greater than the pass at the pause. If it shows `1`, stop the kernel at once: it is silently retraining from pass 1.
-- **After a resume**, give `analyze.py` only the resumed kernel's output. A leftover `PAUSED.json` is known and does not affect `analyze.py`.
+- **After a resume**, give `analyze.py` the resumed kernel's output and any earlier roots with completed arms that it omitted. A leftover `PAUSED.json` does not affect `analyze.py`.
 
 ## Local rehearsal (RTX 5060, real code path, fixed 500K shards)
 
