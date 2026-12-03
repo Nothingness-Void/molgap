@@ -1,0 +1,78 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "trajectory_id": "T-pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "family_id": "gptrans",
+  "question": "Does explicit ligand-relative E/Z injection improve matched Gap contrasts and E/Z slice MAE over the frozen-initialization GPTrans baseline and two matched-capacity controls?",
+  "hypothesis": {
+    "hypothesis_id": "H-ligand-relative-ez-100k",
+    "observed_deficiency": "OGB retains the root bond stereo category but drops the ligand reference indices.",
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "alternative_explanations": [
+      "Additional capacity or substituent-pair support explains the change."
+    ],
+    "related_closed_family_ids": [
+      "pcqm-gptrans-bondlocal-pairnorm-100k"
+    ],
+    "changed_mechanism": "Add an element-typed signed ligand-relative E/Z relation to the GPTrans pair input.",
+    "cheapest_falsifier": "CPU invariance, support, family, initialization and rank checks followed by one four-arm session.",
+    "expected_native_cost_ref": "cost-pcqm-r2-ezstereo-t4x2-100k-20261203-s42-planned",
+    "decision_changed_if_positive": "Nominate for a separately authorized scale check.",
+    "decision_changed_if_negative": "Stop ligand-relative E/Z injection at 100K."
+  },
+  "state_at_start": {
+    "source_commit": "ed3d5e73e041b375f06bef1eccc9d8b2a0b9aa3a",
+    "source_config_identity": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
+    "contract_refs": [
+      "experiments/pcqm_rank2_ez_stereo_100k_20261203/protocol.md"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": [
+      "T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+    ],
+    "role_snapshot_refs": [
+      "platforms/_records/kaggle/pcqm_fixed_datasets_v1/acceptance.json"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_rank2_ez_stereo_100k_20261203/protocol.md"
+  },
+  "actions": [
+    {
+      "action_id": "A001",
+      "type": "training",
+      "source_commit": "ed3d5e73e041b375f06bef1eccc9d8b2a0b9aa3a",
+      "run_ids": [
+        "pcqm-r2-ezstereo-t4x2-100k-20261203-s42"
+      ],
+      "attempt_ids": [
+        "v1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_rank2_ez_stereo_100k_20261203/protocol.md"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-r2-ezstereo-t4x2-100k-20261203-s42-planned"
+      ]
+    }
+  ],
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "decision": {
+    "decision_ref": "experiments/pcqm_rank2_ez_stereo_100k_20261203/protocol.md",
+    "outcome": "ACTIVE",
+    "next_allowed_actions": [
+      "Complete the local CPU and RTX 5060 checks, then hold the package for Pi's independent audit."
+    ],
+    "reopen_conditions": [
+      "Paired pass-60 endpoint reports."
+    ]
+  }
+}

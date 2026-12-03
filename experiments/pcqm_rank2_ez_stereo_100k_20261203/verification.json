@@ -1,0 +1,488 @@
+{
+  "schema": "molgap-rank2-ez-local-verification-v1",
+  "proof_completed_at": "2026-12-03T07:29:00.034342+00:00",
+  "rtx_5060_training_passed": true,
+  "cpu": {
+    "passed": true,
+    "trainable_parameters": {
+      "A_backbone_zero": 5871201,
+      "B_root_placebo": 5871393,
+      "C_real_ez": 5871393,
+      "D_sign_shuffle_ez": 5871393
+    },
+    "parameter_deltas": {
+      "A_backbone_zero": 0,
+      "B_root_placebo": 192,
+      "C_real_ez": 192,
+      "D_sign_shuffle_ez": 192
+    },
+    "initialization": {
+      "file_sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+      "state_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+      "tensor_count": 337,
+      "device": "cpu"
+    },
+    "max_abs_permutation": {
+      "A_backbone_zero": 4.172325134277344e-07,
+      "B_root_placebo": 4.76837158203125e-07,
+      "C_real_ez": 5.364418029785156e-07,
+      "D_sign_shuffle_ez": 5.364418029785156e-07
+    },
+    "max_abs_zero_init": {
+      "B_root_placebo": 0.0,
+      "C_real_ez": 0.0,
+      "D_sign_shuffle_ez": 0.0
+    },
+    "max_abs_cached_vs_retained_baseline": 3.5762786865234375e-07,
+    "permuted_graphs": 127,
+    "matched_families": 31,
+    "matched_member_rows": 64,
+    "dev_ez_rows": 4062,
+    "matched_contrast_probe": {
+      "B_root_placebo": {
+        "families_with_different_contrast": 31,
+        "max_abs_contrast_diff": 0.0003763735294342041
+      },
+      "D_sign_shuffle_ez": {
+        "families_with_different_contrast": 24,
+        "max_abs_contrast_diff": 0.00030381977558135986
+      }
+    },
+    "design": {
+      "train": {
+        "B_transpose_C": [
+          [
+            -244,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -98,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "C_D_identical_support": true,
+        "orthogonal_energy_fraction": 0.9999962113023604,
+        "active_C_columns": 5,
+        "signed_cells": 351524,
+        "shuffled_sign_changes": 79552
+      },
+      "development": {
+        "B_transpose_C": [
+          [
+            -8,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -4,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "C_D_identical_support": true,
+        "orthogonal_energy_fraction": 0.9999990713617782,
+        "active_C_columns": 3,
+        "signed_cells": 33170,
+        "shuffled_sign_changes": 5696
+      }
+    },
+    "topology_sha256": "d6851f3c827e9045d3bf1b6aa4c52a615f31b830f9115cf2e6fb94922a2b4713"
+  },
+  "encoding": {
+    "step0_sha256": "9c9e583c842906c345124dc6eb0272a3d53cc4cf10194d0f32631746b6c0e774",
+    "rdkit": "2025.03.5",
+    "verified_label_rows": 150000,
+    "verified_stereo_atom_and_bond_mappings": 41651,
+    "train": {
+      "stereo_rows": 37589,
+      "roots": 43947,
+      "neutral_imine_lone_pair_roots": 13104,
+      "implicit_H_roots": 31328,
+      "roots_missing_a_complement": 10
+    },
+    "development": {
+      "stereo_rows": 4062,
+      "roots": 4147,
+      "neutral_imine_lone_pair_roots": 3009,
+      "implicit_H_roots": 1100,
+      "roots_missing_a_complement": 1
+    },
+    "controls": [
+      {
+        "root_types": {
+          "(6, 6)": 30836,
+          "(6, 7)": 13104,
+          "(7, 7)": 4,
+          "(6, 14)": 2,
+          "(6, 15)": 1
+        },
+        "flipped_root_signs": 9948
+      },
+      {
+        "root_types": {
+          "(6, 7)": 3009,
+          "(6, 6)": 1137,
+          "(7, 7)": 1
+        },
+        "flipped_root_signs": 712
+      }
+    ],
+    "root_directed_cells": 96188,
+    "ligand_directed_cells": 384694,
+    "matched_families": 31,
+    "cache_sha256": "f2757f957676cafe26dc5a18281c2b8c025af2237e2f700bea953db1bc00f568",
+    "families_sha256": "b3a6424ced77ce79c4c6e9b230bfd7bae507e727c17b7e00e4edf48fa5857d4d"
+  },
+  "rtx_5060_smoke": {
+    "passed": false,
+    "arms": {
+      "A_backbone_zero": {
+        "arm": "A_backbone_zero",
+        "completed_passes": 2,
+        "smoke": true,
+        "train_rows": 100000,
+        "development_rows": 50000,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.275090206323053,
+        "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+        "initialization_file_sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+        "device": "NVIDIA GeForce RTX 5060",
+        "updates": 790,
+        "finite_gradients_all_updates": true,
+        "dev_mae_eV": 0.3981355130672455,
+        "peak_reserved_GB": 2.206203904,
+        "peak_allocated_GB": 2.00749312,
+        "dev_seconds": 8.135131799997907,
+        "arm_wall_seconds": 86.76441030000206,
+        "train_mae_eV": [
+          0.45971300386571284,
+          0.3369702305780741
+        ],
+        "train_seconds": [
+          38.72351129999879,
+          37.95657819999906
+        ]
+      },
+      "B_root_placebo": {
+        "arm": "B_root_placebo",
+        "completed_passes": 2,
+        "smoke": true,
+        "train_rows": 100000,
+        "development_rows": 50000,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.275090206323053,
+        "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+        "initialization_file_sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+        "device": "NVIDIA GeForce RTX 5060",
+        "updates": 790,
+        "finite_gradients_all_updates": true,
+        "dev_mae_eV": 0.39762160181999207,
+        "peak_reserved_GB": 2.329935872,
+        "peak_allocated_GB": 2.130486784,
+        "dev_seconds": 7.808978999997635,
+        "arm_wall_seconds": 84.12400930000149,
+        "train_mae_eV": [
+          0.47728708405899384,
+          0.31588604122209385
+        ],
+        "train_seconds": [
+          37.82805730000109,
+          38.06079650000174
+        ]
+      },
+      "C_real_ez": {
+        "arm": "C_real_ez",
+        "completed_passes": 2,
+        "smoke": true,
+        "train_rows": 100000,
+        "development_rows": 50000,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.275090206323053,
+        "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+        "initialization_file_sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+        "device": "NVIDIA GeForce RTX 5060",
+        "updates": 790,
+        "finite_gradients_all_updates": true,
+        "dev_mae_eV": 0.4023692309856415,
+        "peak_reserved_GB": 2.210398208,
+        "peak_allocated_GB": 2.007647744,
+        "dev_seconds": 7.863497999998799,
+        "arm_wall_seconds": 86.48969560000114,
+        "train_mae_eV": [
+          0.479695012220497,
+          0.33974614180380835
+        ],
+        "train_seconds": [
+          38.86394199999995,
+          37.32093789999999
+        ]
+      },
+      "D_sign_shuffle_ez": {
+        "arm": "D_sign_shuffle_ez",
+        "completed_passes": 2,
+        "smoke": true,
+        "train_rows": 100000,
+        "development_rows": 50000,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.275090206323053,
+        "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+        "initialization_file_sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+        "device": "NVIDIA GeForce RTX 5060",
+        "updates": 790,
+        "finite_gradients_all_updates": true,
+        "dev_mae_eV": 0.40074804425239563,
+        "peak_reserved_GB": 2.329935872,
+        "peak_allocated_GB": 2.130600448,
+        "dev_seconds": 8.148704900002485,
+        "arm_wall_seconds": 92.18114269999933,
+        "train_mae_eV": [
+          0.4696926766750604,
+          0.3272808649276153
+        ],
+        "train_seconds": [
+          41.75814840000021,
+          41.83243840000068
+        ]
+      }
+    },
+    "pass2_overhead_percent": {
+      "A_backbone_zero": 0.0,
+      "B_root_placebo": 0.2745724323555798,
+      "C_real_ez": -1.674651220270118,
+      "D_sign_shuffle_ez": 10.211300343195106
+    },
+    "projected_T4x2_wall_hours": 2.314272989488308,
+    "T4_to_RTX5060_pass2_factor": 1.7296906139890222
+  },
+  "gpu_idle_samples_util_percent_used_mib_total_mib": [
+    [
+      6,
+      1384,
+      8151
+    ],
+    [
+      4,
+      1384,
+      8151
+    ],
+    [
+      4,
+      1384,
+      8151
+    ],
+    [
+      4,
+      1384,
+      8151
+    ],
+    [
+      4,
+      1384,
+      8151
+    ]
+  ],
+  "matched_timing": {
+    "passed": true,
+    "cuda_device": "NVIDIA GeForce RTX 5060",
+    "pre_run_gpu_util_percent": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "topology_sha256": "d6851f3c827e9045d3bf1b6aa4c52a615f31b830f9115cf2e6fb94922a2b4713",
+    "steps_per_window": 16,
+    "measured_windows": 8,
+    "warmup_windows": 1,
+    "window_seconds": {
+      "A_backbone_zero": [
+        1.5373537999985274,
+        1.5960023000006913,
+        1.570485500000359,
+        1.416124100000161,
+        1.525955499997508,
+        1.5557449999978417,
+        1.4533905000025698,
+        1.5655418999995163
+      ],
+      "B_root_placebo": [
+        1.560380200000509,
+        1.5935037000017473,
+        1.578188899999077,
+        1.3757421000009344,
+        1.5406799999982468,
+        1.5509356999973534,
+        1.4913175000001502,
+        1.4933682000009867
+      ],
+      "C_real_ez": [
+        1.5424958000003244,
+        1.5971122999981162,
+        1.5956907999971008,
+        1.3707047999996576,
+        1.4524642000033055,
+        1.533153799999127,
+        1.479463499999838,
+        1.56806620000134
+      ],
+      "D_sign_shuffle_ez": [
+        1.4876586999998835,
+        1.5409464000003936,
+        1.615785900001356,
+        1.395789899997908,
+        1.4865352000015264,
+        1.5471125000003667,
+        1.488785599998664,
+        1.558806100001675
+      ]
+    },
+    "median_paired_overhead_percent": {
+      "A_backbone_zero": 0.0,
+      "B_root_placebo": 0.16697853892449488,
+      "C_real_ez": 0.1153950323899311,
+      "D_sign_shuffle_ez": -0.995392040589399
+    }
+  },
+  "timing_replay_reason": "A second CUDA process appeared during the first full smoke. Both full-run records retain sequential timings. Admission uses matched timing for the <5% overhead gate.",
+  "kaggle_1_read_only": {
+    "username": "nothingnessvoid",
+    "remaining_gpu_hours": 16.76,
+    "observed_at": "2026-12-03T07:05:44.345569+00:00",
+    "datasets": [
+      {
+        "ref": "nothingnessvoid/pcqm4mv2-ogb-fixed-100k-v1",
+        "private": true,
+        "status": "ready",
+        "version": 4,
+        "id": 11978218
+      },
+      {
+        "ref": "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+        "private": true,
+        "status": "ready",
+        "version": 3,
+        "id": 11978224
+      }
+    ]
+  },
+  "checks": {
+    "infra_budget": "10/10",
+    "navigation_pytest": "227 passed",
+    "decision": "synthetic win and tied-control gate cases passed",
+    "trajectory_and_cost_schema": "passed",
+    "repository_rml_validate": "blocked by a missing historical rwse16_local_edge best_model.pt"
+  },
+  "assets_sha256": {
+    "initialization.pt": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+    "ez_cache.npz": "f2757f957676cafe26dc5a18281c2b8c025af2237e2f700bea953db1bc00f568",
+    "families.json": "b3a6424ced77ce79c4c6e9b230bfd7bae507e727c17b7e00e4edf48fa5857d4d"
+  },
+  "reports_sha256": {
+    "encoding_proof.json": "3289a78d1271e9cc4dd496dbe05eba29893704e2ee2b26f2b969973a11d17cab",
+    "cpu_prechecks.json": "bb6576977955fc23c0cadbdea850a2498b298225e2c7adc464b7dd512129e85b",
+    "gpu_idle.json": "60c136e853db3eddce18d5874942267e391c8152670e9a649718fc54f68c672c",
+    "smoke/proof.json": "5fb7b8fb06093bf43ea4cba4f7b66b8901e135de44a4ba08af5e6286b91e1e44",
+    "matched_timing.json": "356a9ea3b51b17b0d9347d7e56e3fb807cb328a97daa6a10fa2d4dea977ba97b",
+    "gpu_idle_contended.json": "8d08f4ccaeadecdfb1942e3666cb9ee9482989f483dfde3b80811e74ce53973b",
+    "smoke_contended/proof.json": "10abfba8bd95ca623ced2f0d27606b12a4e6f392ad24b3f7321f63bcf6698697"
+  },
+  "verified_source_sha256": {
+    "build.py": "a3b5c5c3a4e081336a0b07e8fe5cd6b9a714ae8bffc0f938cb9a9cc3ca1dcd47",
+    "run.py": "fb9088f3f91a2c06f5bfd9e7cfca4a96e9c5e7790120d1f4163b716e2d4f13f9",
+    "model.py": "1bfe35e532cd4b34c7c8f2470dce172e5d8a1d794f31fef5db3a9bdb006cba52",
+    "data.py": "0f85e81e14d552f7c9a1ffaaacea2ed04002049d0cdb0b532f2f7da2015ed405",
+    "cpu.py": "54573141966a3298867579da1cf2d375cc6a9e0f6bf28ab9fb66143f6995120d",
+    "decision.py": "7c21db81d15a5c0d26936a08585f87cd6a1463cf7818f66b28c986a43a42454d",
+    "stereo.py": "599ed065cd7ec6f7bee24c03697fce64ce1f8ef2d037c93d4c7d064bad83bf73",
+    "kernel.py": "c6c43125e7d158f1e8cb54ac96b6674c0216494d425cc70382421256ffaa3a1a",
+    "protocol.md": "7bfacb2f7b20d2cee86c404200e95cbc221fd0f84a7c765724be252b66fd1d58",
+    "trajectory.json": "bda555c8826df0e59ee7bc8ba9ecf4a43af3313922c8c7ca65bfe90838c75961",
+    "costs/planned.json": "81d6db0402d122cae6c2c196e8f4e92454386a1d1ea57d770861c7ec1143aaae",
+    "timing.py": "2abba24404fab9139fc23f33d09ba7124771be47f6619a50bae99d25879227ef"
+  },
+  "kaggle_title_binding": {
+    "requested": "MolGap R2 EZ Stereo T4x2 100K 20261203 s42",
+    "staged": "MolGap R2 EZStereo T4x2 100K 20261203 s42",
+    "reason": "Kaggle derives the URL slug from the title."
+  },
+  "publication": "held for Pi audit, no Kaggle or Git push"
+}
