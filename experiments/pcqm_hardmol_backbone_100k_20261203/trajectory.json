@@ -37,7 +37,7 @@
     "decision_changed_if_negative": "Record the route as limited at 100K (not rejected); no seed, schedule or scale retry without new evidence."
   },
   "state_at_start": {
-    "source_commit": "873f2a514bf9e779e632c7c22f2936808ee3ad0d",
+    "source_commit": "60686a95905fabb86c89fafe1eb5a83b293cc65b",
     "source_config_identity": "hardmol-pka-100k-60pass-s42-design",
     "contract_refs": [
       "experiments/pcqm_hardmol_backbone_100k_20261203/protocol.md"
@@ -48,7 +48,7 @@
       "pcqm-gptrans-t-100k-v4-reference"
     ],
     "role_snapshot_refs": [
-      "platforms/_records/kaggle/pcqm_fixed_datasets_v1/acceptance.json"
+      "platforms/_records/kaggle/pcqm_fixed_datasets_kaggle2_v1/acceptance.json"
     ],
     "budget_snapshot_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/protocol.md"
   },
@@ -56,7 +56,7 @@
     {
       "action_id": "A001",
       "type": "training",
-      "source_commit": "873f2a514bf9e779e632c7c22f2936808ee3ad0d",
+      "source_commit": "60686a95905fabb86c89fafe1eb5a83b293cc65b",
       "run_ids": [
         "pcqm-hardmol-backbone-100k-20261203-s42"
       ],
@@ -80,7 +80,7 @@
     "decision_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/protocol.md",
     "outcome": "ACTIVE",
     "next_allowed_actions": [
-      "Opus pre-submit review and user authority, then build with --account kaseichou and submit by the direct path."
+      "Pi cold audit of the audited package. Kaggle 2 submission requires explicit user authorization."
     ],
     "reopen_conditions": [
       "Retrieved paired results"
