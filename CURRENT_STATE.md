@@ -22,6 +22,8 @@ recorded consumption; reuse needs explicit authority ([reference roles](models/R
 Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 ([K1](docs/operations/K1_EXECUTION.md), [GPTrans](docs/operations/GPTRANS_EXECUTION.md)).
 
+- Matched 500K Stage 1B closed `POSITIVE_UNDER_CONTRACT` (KEEP) on 2026-12-03. Both seed-42 pass-60 development comparisons passed: uniform 3D CCMD vs 2D teacher (−0.713 meV) and Q1 15% 3D CCMD vs scratch (−1.122 meV). The [decision](experiments/pcqm_stage1b_matched_500k_20261202/decision.md) records the two Kaggle sessions and the replication scope.
+
 ## Blockers
 - Missing frozen references stay pending, never retrained. Unknown remote state is `UNKNOWN`: reconcile first.
 - TPU request metadata did not establish TPU execution; qualification stays pending under `platforms/_records/kaggle/preflight/`.
@@ -33,7 +35,7 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 - Real-tri-pair 500K decision/dev_analysis are on desktop, but snapshot `5224ba52…` is missing so its `runs/` stays archived on `codex/exp/gptrans-real-tri-pair-500k-20261118`.
 - Full-scale DeMol (3.25M rows, IMS BF16 B512, seed 42) closed `POSITIVE_UNDER_CONTRACT` (KEEP) on 2026-12-02; its [decision](experiments/pcqm_demol_full_scale_bf16_ims_20261130/decision.md) owns the numbers. Tail holdout 85.944 meV. DeMol + GPT-T s42 scored 83.932 meV against 85.349 meV for GPT-T s42 + s43 (-1.417 meV). Descriptive tail ensembles: four GPT-T members plus DeMol 83.020 meV, six members including S1 P1 82.746 meV. One seed only; a second seed or an official-validation read needs user authority.
 - Full-scale S1 P1 (2D/3D mixed) scored 86.819 meV on the tail holdout and stays `INCONCLUSIVE`.
-- Full-capacity 100K screens: PPGN (2.25M parameters) 182.60 meV and SSWL (2.06M parameters) 189.67 meV. Each beat its same-job control, but scale-up is `STOP` for both. Evidence stays on `codex/exp/ppgn-100k-kaggle-20261201` and `codex/exp/sswl-100k-kaggle-20261201`.
+- Full-capacity 100K screens: PPGN (2.25M parameters) 182.60 meV and SSWL (2.06M parameters) 189.67 meV. Each beat its same-job control. The decision files say `STOP`, but the curves still fell in passes 40-60 and the learning rate decayed to 0, so scale-up is untested (agent interpretation, user-approved 2026-12-03; see `attribution.md` beside each decision on `archive`). A paired 500K run with a learning-rate-hold branch is prepared on `codex/exp/ppgn-sswl-500k-20261203` and not yet submitted.
 
 ## Queue (Kaggle T4x2, 100K; owner branches hold the evidence)
 - Stage 1A pair-cosine distillation (`codex/exp/stage1a-pair-distill-100k-20261202`), Stage 1B Q1-gated vs uniform CCMD distillation (`codex/exp/stage1b-q1-ccmd-100k-20261202`), Stage 1C 3D-coordinate position denoising (`codex/exp/stage1c-coord-denoise-100k-20261202`). Results are not retrieved. Next action: retrieve, accept and read each against its own decision file.
