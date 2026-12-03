@@ -61,9 +61,28 @@ Provenance is the build receipt (HEAD and `kernel.py` SHA-256) plus the push res
 `python train_fit_check.py <500K data root> <retrieved dir> <train_fit.json>` (protocol, "Attribution rule"), and its absence leaves the attribution `pending_train_fit`.
 **Resume** a paused kernel: `build.py <dir> a --account nvoid912 --resume-of owner/slug --attempt r2`; `run.py` finds `<arm>/checkpoint.pt` in the mounted output.
 
+## FP32 continuation of kernel A v1
+
+Build the successor locally from the committed worktree.
+
+```powershell
+$python = 'D:/文档/molgap/.venv/Scripts/python.exe'
+$root = 'D:/molgap-artifacts/sswl-scale-500k-20261203'
+& $python platforms/local/run.py --script experiments/pcqm_sswl_scale_500k_20261203/build.py -- "$root/build-b" b
+```
+
+`nvoid912/molgap-sswl-scale-500k-1203-b` mounts the existing fixed data and the private
+`nvoid912/molgap-sswl-scale-500k-resume-v1` dataset staged at `$root/resume_dataset_v1`.
+The dataset keeps files flat for Kaggle. The pinned manifest maps names such as
+`sswl_m__checkpoint.pt` back to `sswl_m/checkpoint.pt` under `/kaggle/working`.
+The launcher verifies every payload SHA-256 before copying and starts workers after verifying the two T4s.
+`sswl_m` starts at pass 34 and `sswl_x` at pass 23. Each finishes pass 60 and runs
+passes 41–60 of its hold stage from the pass-40 snapshot. The build receipt is adjacent
+to the build directory. The staged dataset and kernel are for Pi's cold audit.
+
 ## Kernel hash, completion and resume
 
-- **Kernel SHA-256.** `build.py` reads `models.py` and `run.py` with `read_text` (CRLF becomes LF), which gives `d4df7c6059b4a203dd277eb2ead3941675010a7878510d5a1dc5a1ac302c3bde` (fp16: `fe77ea63b81d7a096e00023f08ecaaffd85152aa3b03dba7eb8e2591936fb31a`).
+- **Historical kernel A SHA-256.** The original build normalized CRLF to LF and recorded `d4df7c6059b4a203dd277eb2ead3941675010a7878510d5a1dc5a1ac302c3bde` (fp16: `fe77ea63b81d7a096e00023f08ecaaffd85152aa3b03dba7eb8e2591936fb31a`).
   Joining the raw Git bytes (CRLF kept) gives `45bebbbde4fba245541224d313191ae97decb05963470932ac2c886969fdf928` instead; that is the same source, not a different kernel. The `models.py` and `run.py`
   blobs are identical at `a0c151709`, `24a7e809` and later commits, so the kernel bytes are the same. Check the `build.py` printout, not a hand-made hash.
 - **Build output** goes outside the repository (a clean empty directory). `build.py` writes its receipt into `receipts/`; do not commit a receipt made by a check build.

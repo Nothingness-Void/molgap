@@ -5,6 +5,7 @@ codex/exp/ppgn-sswl-500k-20261203). Differences are listed in protocol.md ("Prer
 whole-step CUDA graphs (bit-exact), batched evaluation, and an optional fp16 path that is off by default.
 Kaggle runs one script assembled by build.py (models.py + this file)."""
 import argparse
+import gc
 import hashlib
 import json
 import math
@@ -12,6 +13,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -19,6 +21,7 @@ import numpy as np
 import torch
 
 if "SSWL" not in globals():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from models import SSWL, SSWL_ATOMS, SSWL_CONFIGS
 
 SEED, BATCH, WARMUP, EMA = 42, 128, 4, 0.999
@@ -27,6 +30,9 @@ AMP = False  # default fp32 (the reference mode); build.py --fp16 pins True
 PASSES = 60
 MANIFEST_SHA = "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
 DATA_SLUG = "pcqm4mv2-ogb-fixed-500k-scnet-v1"
+RESUME_SLUG = "molgap-sswl-scale-500k-resume-v1"
+RESUME_MANIFEST_SHA = None  # build.py pins the verified v1 payload for kernel b
+RESUME_PASSES = {"sswl_m": 33, "sswl_x": 22}
 DEV_START, DEV_ROWS = 500_000, 50_000
 # run name -> (config, peak LR, hold-from run). One chain on one T4 is one arm; a "_hold" run is that arm's hold stage: it resumes its base arm's pass-2P/3 snapshot and keeps that
 # pass's LR for the last third instead of annealing to zero. Recipe constants are those of the 500K SSWL arms.
@@ -39,7 +45,7 @@ ARMS = {
     "sswl_small": ("small", 0.001, None),
     "sswl_small_hold": ("small", 0.001, "sswl_small"),
 }
-KERNEL_GPUS = None  # build.py pins one arm chain per GPU, e.g. [["ppgn_matmul", "ppgn_matmul_hold"], ["ppgn_separable"]]
+KERNEL_GPUS = None  # build.py pins one base/hold chain per GPU
 
 
 class PackedState:
@@ -59,13 +65,40 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def mount():
+def mount(slug, manifest):
     root = Path("/kaggle/input")
-    found = [p for p in (*root.glob(f"datasets/*/{DATA_SLUG}"), root / DATA_SLUG)
-             if (p / "manifest.json").is_file()]
+    nested = root.glob(f"datasets/*/{slug}") if RESUME_MANIFEST_SHA is None else [root / "datasets" / "nvoid912" / slug]
+    found = [p for p in (*nested, root / slug) if (p / manifest).is_file()]
     if len(found) != 1:
-        raise RuntimeError(f"Expected one mount for {DATA_SLUG}, got {found}")
+        raise RuntimeError(f"Expected one mount for {slug}, got {found}")
     return found[0]
+
+
+def seed_resume(root, output, manifest_sha):
+    manifest = root / "resume_manifest.json"
+    if sha256(manifest) != manifest_sha:
+        raise ValueError(f"Resume manifest SHA-256 mismatch: {manifest}")
+    files = json.loads(manifest.read_text(encoding="utf-8"))["files"]
+    expected = {"dev_targets.npy", "dev_source_idx.npy"}
+    for name, completed in RESUME_PASSES.items():
+        expected.update({f"{name}/checkpoint.pt", f"{name}/train_log.jsonl"})
+        expected.update(f"{name}/dev_preds_pass{p:02d}.npy" for p in range(1, completed + 1))
+    if files.keys() != expected:
+        raise ValueError("Resume manifest does not cover exactly the v1 checkpoints and analysis files")
+    for rel, digest in files.items():
+        source = root / rel.replace("/", "__")
+        if sha256(source) != digest:
+            raise ValueError(f"Resume file SHA-256 mismatch: {source}")
+        target = output / rel
+        if target.exists() and sha256(target) != digest:
+            raise ValueError(f"Resume would overwrite a different output: {target}")
+    for rel in files:
+        target = output / rel
+        if not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            copy_atomic(root / rel.replace("/", "__"), target)
+    print(json.dumps(dict(event="resume_verified", completed_passes=RESUME_PASSES,
+                          files=len(files), manifest_sha256=manifest_sha)), flush=True)
 
 
 def pack_shard(path, start, limit, atom_sizes):
@@ -105,13 +138,14 @@ def pack_shard(path, start, limit, atom_sizes):
             bond[owner, u, v] = 1 + edge @ np.array([12, 2, 1])
             if not np.array_equal(bond, bond.transpose(0, 2, 1)):
                 raise ValueError(f"Asymmetric chemical bonds: {path}")
-            distance = np.where(bond, 1, 100).astype(np.uint8)
+            distance = np.where(bond, np.uint8(1), np.uint8(100))
             diag = np.arange(width)
             distance[:, diag, diag] = 0
             for pivot in range(width):
                 np.minimum(distance, distance[:, :, pivot, None] + distance[:, None, pivot, :], out=distance)
-            distance = np.where(distance == 100, 9, np.minimum(distance, 8)).astype(np.uint8)
+            distance = np.where(distance == 100, np.uint8(9), np.minimum(distance, np.uint8(8)))
             yield width, (atom, bond, distance, valid, targets[selected], source[selected])
+            del atom, bond, distance, valid
 
 
 def load_role(root, manifest, shard_ids, limit, atom_sizes):
@@ -128,6 +162,7 @@ def load_role(root, manifest, shard_ids, limit, atom_sizes):
             raise ValueError(f"Shard SHA-256 mismatch: {name}")
         for width, arrays in pack_shard(root / name, start, limit, atom_sizes):
             chunks.setdefault(width, []).append([torch.as_tensor(a, device="cuda") for a in arrays])
+            del arrays
     return [[torch.cat(parts) for parts in zip(*chunks[w])] for w in sorted(chunks)]  # atom, bond, dist, valid, y, row
 
 
@@ -157,6 +192,55 @@ def atomic(path, write):
     with tmp.open("wb") as stream:
         write(stream)
     tmp.replace(path)
+
+
+def copy_atomic(source, target):
+    with source.open("rb") as stream:
+        atomic(target, lambda f: shutil.copyfileobj(stream, f))
+
+
+def host_telemetry(output):
+    if sys.platform == "linux":
+        values = {}
+        for path, fields in (("/proc/self/status", {"VmRSS": "rss_kib", "VmHWM": "peak_rss_kib"}),
+                             ("/proc/meminfo", {"MemAvailable": "host_mem_available_kib"})):
+            for line in Path(path).read_text().splitlines():
+                key, _, value = line.partition(":")
+                if key in fields:
+                    values[fields[key]] = int(value.split()[0])
+        cgroup = Path("/sys/fs/cgroup")
+        for filename, field in (("memory.current", "cgroup_mem_bytes"), ("memory.max", "cgroup_limit_bytes"),
+                                ("memory/memory.usage_in_bytes", "cgroup_mem_bytes"),
+                                ("memory/memory.limit_in_bytes", "cgroup_limit_bytes"),
+                                ("memory/memory.failcnt", "cgroup_memory_failcnt")):
+            path = cgroup / filename
+            if path.is_file():
+                value = path.read_text().strip()
+                values[field] = None if value == "max" else int(value)
+        events = cgroup / "memory.events"
+        if events.is_file():
+            values["cgroup_memory_events"] = {k: int(v) for k, v in
+                                              (line.split() for line in events.read_text().splitlines())}
+    else:  # Windows rehearsal: working set and peak working set
+        import psutil
+
+        memory = psutil.Process().memory_info()
+        values = dict(rss_kib=memory.rss // 1024, peak_rss_kib=memory.peak_wset // 1024,
+                      host_mem_available_kib=psutil.virtual_memory().available // 1024)
+    return dict(**values, working_free_gb=shutil.disk_usage(output).free / 1e9)
+
+
+def telemetry(output):
+    return dict(**host_telemetry(output), gpu_allocated_mib=torch.cuda.memory_allocated() / 2**20,
+                gpu_reserved_mib=torch.cuda.memory_reserved() / 2**20)
+
+
+def write_status(path, report):
+    atomic(path, lambda f: f.write(json.dumps(report).encode()))
+
+
+def write_log(directory, rows):
+    atomic(directory / "train_log.jsonl", lambda f: f.write("".join(json.dumps(r) + "\n" for r in rows).encode()))
 
 
 def find_resume(name, roots):
@@ -274,16 +358,19 @@ class Stepper:
         return self.total
 
 
-def train_arm(name, train, dev, center, out, passes, roots, wall, amp, graph):
+def train_arm(name, train, dev, center, out, passes, roots, wall, amp, graph, status=None):
     config, lr, base = ARMS[name]
     hold = passes * 2 // 3 if base else 0
     directory = out / name
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "PAUSED.json").unlink(missing_ok=True)
     checkpoint = directory / "checkpoint.pt"
-    previous = find_resume(name, roots)
-    if previous and not checkpoint.exists() and previous != directory:
-        shutil.copytree(previous, directory, dirs_exist_ok=True)
+    if not checkpoint.exists():
+        if RESUME_MANIFEST_SHA is not None and name in RESUME_PASSES:
+            raise FileNotFoundError(f"Missing verified resume checkpoint: {checkpoint}")
+        previous = find_resume(name, roots)
+        if previous and previous != directory:
+            shutil.copytree(previous, directory, dirs_exist_ok=True)
     if (directory / "summary.json").exists():
         return json.loads((directory / "summary.json").read_text())
     torch.manual_seed(SEED)
@@ -292,15 +379,26 @@ def train_arm(name, train, dev, center, out, passes, roots, wall, amp, graph):
     ema.load_state_dict(model.state_dict())
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.05, fused=True)
     state = {"arm": name, "passes": passes, "log": []}
+    fork_pass = passes * 2 // 3
+    snapshot = directory / f"snapshot_pass{fork_pass}.pt"
+    forks = any(v[2] == name for v in ARMS.values())
     source = checkpoint if checkpoint.exists() else (out / base / f"snapshot_pass{hold}.pt" if base else None)
     if source:
         state = torch.load(source, map_location="cuda", weights_only=True)
-        if (state["passes"], state["center"]) != (passes, center.item()) or not (
-                state["arm"] == name or source.name.startswith("snapshot")):
+        completed = len(state["log"])
+        if ((state["passes"], state["center"], state["arm"]) != (passes, center.item(), name if source == checkpoint else base)
+                or [r["pass_index"] for r in state["log"]] != list(range(1, completed + 1))
+                or not (1 <= completed <= passes) or (source != checkpoint and completed != hold)):
             raise ValueError(f"Checkpoint contract mismatch: {source}")
         state["arm"] = name
         for target, key in ((model, "model"), (ema, "ema"), (optimizer, "optimizer")):
-            target.load_state_dict(state[key])
+            target.load_state_dict(state.pop(key))
+        if forks and completed == fork_pass and not snapshot.is_file():
+            copy_atomic(checkpoint, snapshot)  # recover an interruption between checkpoint and fork copy
+        if forks and completed > fork_pass and not snapshot.is_file():
+            raise FileNotFoundError(f"Missing hold-stage snapshot: {snapshot}")
+        if source == checkpoint:
+            write_log(directory, state["log"])  # the atomic checkpoint owns the committed pass index
     state["center"] = center.item()
     params = list(model.parameters())
     dev_y = torch.empty(sum(len(b[4]) for b in dev), device="cuda")
@@ -320,16 +418,21 @@ def train_arm(name, train, dev, center, out, passes, roots, wall, amp, graph):
         dev_mae, train_mae = (preds - dev_y).abs().mean().item(), total.item() / train_rows
         if not (math.isfinite(train_mae) and math.isfinite(dev_mae)):
             raise FloatingPointError(f"{name}: non-finite MAE at pass {epoch + 1}")
-        np.save(directory / f"dev_preds_pass{epoch + 1:02d}.npy", preds.cpu().numpy())
+        atomic(directory / f"dev_preds_pass{epoch + 1:02d}.npy", lambda f: np.save(f, preds.cpu().numpy()))
+        del preds
         row = dict(pass_index=epoch + 1, pass_wall_s=time.perf_counter() - began, train_mae_eV=train_mae,
                    dev_mae_eV=dev_mae, lr_multiplier=lr_multiplier((epoch + 1) * steps, steps, passes, hold),
-                   skipped_steps=int(stepper.skips.item()), loss_scale=stepper.scale.item() if amp else None)
+                   skipped_steps=int(stepper.skips.item()), loss_scale=stepper.scale.item() if amp else None,
+                   **telemetry(out))
         state["log"].append(row)
-        state.update(model=model.state_dict(), ema=ema.state_dict(), optimizer=optimizer.state_dict())
-        atomic(checkpoint, lambda f: torch.save(state, f))
-        if epoch + 1 == passes * 2 // 3 and any(v[2] == name for v in ARMS.values()):
-            shutil.copyfile(checkpoint, directory / f"snapshot_pass{epoch + 1}.pt")
-        atomic(directory / "train_log.jsonl", lambda f: f.write("".join(json.dumps(r) + "\n" for r in state["log"]).encode()))
+        atomic(checkpoint, lambda f: torch.save(dict(**state, model=model.state_dict(), ema=ema.state_dict(),
+                                                     optimizer=optimizer.state_dict()), f))
+        if forks and epoch + 1 == fork_pass:
+            copy_atomic(checkpoint, snapshot)
+        gc.collect()
+        write_log(directory, state["log"])
+        if status:
+            write_status(status, dict(event="pass_committed", arm=name, pass_index=epoch + 1, **telemetry(out)))
         print(json.dumps({"arm": name, **row}), flush=True)
         if time.perf_counter() - wall[0] > wall[1] and epoch + 1 < passes:
             (directory / "PAUSED.json").write_text(json.dumps({"arm": name, "pass": epoch + 1}))
@@ -359,8 +462,7 @@ def probe(train, arms, amp):
 
 
 def launch(chains, args):
-    """Kaggle T4x2 convention (as stage1b launch.py and gptrans run_candidates.py): this parent checks the two
-    GPUs, starts one worker per GPU with CUDA_VISIBLE_DEVICES, and fails the pair if either worker fails."""
+    """Load one worker at a time and let every launched chain reach its own terminal state."""
     if args.local_split:  # rehearsal only: every worker shares the single local GPU
         names = ["local"] * len(chains)
     else:
@@ -369,28 +471,48 @@ def launch(chains, args):
         if names != ["Tesla T4", "Tesla T4"] or len(chains) != 2:
             raise RuntimeError(f"Expected exactly two Tesla T4 GPUs and two arm chains, observed {names}")
     print("GPU allocation:", names, dict(enumerate(chains)), flush=True)
+    args.output.mkdir(parents=True, exist_ok=True)
+    if RESUME_MANIFEST_SHA is not None:
+        seed_resume(mount(RESUME_SLUG, "resume_manifest.json"), args.output, RESUME_MANIFEST_SHA)
     forwarded = [x for flag, v in (("--passes", args.passes), ("--data-root", args.data_root), ("--output", args.output),
                  ("--tiny", args.tiny), ("--wall-limit-s", args.wall_limit_s)) if v is not None for x in (flag, str(v))]
     forwarded += (["--amp"] if args.amp else []) + (["--no-graph"] if args.no_graph else [])
     forwarded += ["--resume-from", *args.resume_from]
     workers = []
-    try:
-        for gpu, chain in enumerate(chains):
-            env = os.environ | dict(CUDA_VISIBLE_DEVICES="0" if args.local_split else str(gpu), PYTHONHASHSEED="42",
-                                    OMP_NUM_THREADS="2", MKL_NUM_THREADS="2")
-            workers.append(subprocess.Popen([sys.executable, "-u", __file__, *forwarded, "--arms", *chain], env=env))
-        while True:
-            codes = [w.poll() for w in workers]
-            if any(c not in (None, 0) for c in codes):
-                raise RuntimeError(f"Dual-T4 worker failure: {codes}")
-            if all(c == 0 for c in codes):
-                return
-            time.sleep(2)
-    finally:
-        for w in workers:
-            if w.poll() is None:
-                w.terminate()
-                w.wait()
+    codes = {}
+    with tempfile.TemporaryDirectory() as scratch:
+        status = [Path(scratch) / f"worker-{i}.json" for i in range(len(chains))]
+        try:
+            while len(codes) < len(chains):
+                for gpu, worker in enumerate(workers):
+                    code = worker.poll()
+                    if code is not None and gpu not in codes:
+                        codes[gpu] = code
+                        last = json.loads(status[gpu].read_text()) if status[gpu].is_file() else None
+                        print(json.dumps(dict(event="worker_exit", worker=gpu, arms=chains[gpu], exit_code=code,
+                                              last_worker_telemetry=last, launcher_host=host_telemetry(args.output))),
+                              flush=True)
+                gpu = len(workers)
+                if gpu < len(chains) and (gpu == 0 or gpu - 1 in codes or status[gpu - 1].with_suffix(".ready").is_file()):
+                    env = os.environ | dict(CUDA_VISIBLE_DEVICES="0" if args.local_split else str(gpu),
+                                            PYTHONHASHSEED="42", OMP_NUM_THREADS="2", MKL_NUM_THREADS="2")
+                    if sys.platform == "linux":
+                        env["MALLOC_ARENA_MAX"] = "2"
+                    worker = subprocess.Popen([sys.executable, "-u", __file__, *forwarded, "--worker-status",
+                                               str(status[gpu]), "--arms", *chains[gpu]], env=env)
+                    workers.append(worker)
+                    print(json.dumps(dict(event="worker_started", worker=gpu, pid=worker.pid, arms=chains[gpu])),
+                          flush=True)
+                if len(codes) < len(chains):
+                    time.sleep(0.25)
+        finally:
+            for worker in workers:  # cancellation or launcher error
+                if worker.poll() is None:
+                    worker.terminate()
+                    worker.wait()
+    exit_codes = [codes[i] for i in range(len(chains))]
+    print(json.dumps(dict(event="launcher_summary", worker_exit_codes=exit_codes)), flush=True)
+    return int(any(exit_codes))
 
 
 def main():
@@ -402,12 +524,16 @@ def main():
     parser.add_argument("--data-root", type=Path)
     parser.add_argument("--output", type=Path, default=Path("/kaggle/working"))
     parser.add_argument("--resume-from", nargs="*", default=["/kaggle/input"])
+    parser.add_argument("--worker-status", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--tiny", type=int, help="Rehearsal view: first N rows of train shard 0 and of the dev shard")
     parser.add_argument("--amp", action="store_true", default=AMP, help="fp16 autocast with a device-side loss scaler")
     parser.add_argument("--no-graph", action="store_true", help="Eager steps (reference path for equivalence checks)")
     parser.add_argument("--probe", action="store_true", help="Load all rows, probe peak memory, stop")
     parser.add_argument("--wall-limit-s", type=float, default=9.5 * 3600, help="Stop cleanly after the pass that crosses this")
     args = parser.parse_args()
+    if RESUME_MANIFEST_SHA is not None and (args.amp or args.no_graph or args.passes != PASSES or args.tiny is not None
+                                            or int(os.environ.get("SSWL_DROP_OFFSET", "0"))):
+        parser.error("Kernel b requires FP32 CUDA graphs, 60 full passes, and the unshifted DropPath seed")
     chains = [c.split(",") for c in args.chains.split(";")] if args.chains else KERNEL_GPUS
     if args.arms is None and chains and not args.probe:
         return launch(chains, args)
@@ -416,7 +542,10 @@ def main():
     torch.backends.cudnn.benchmark = True
     torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
     wall = (time.perf_counter(), args.wall_limit_s)
-    root = args.data_root or mount()
+    args.output.mkdir(parents=True, exist_ok=True)
+    if args.worker_status:
+        write_status(args.worker_status, dict(event="data_loading", **telemetry(args.output)))
+    root = args.data_root or mount(DATA_SLUG, "manifest.json")
     if sha256(root / "manifest.json") != MANIFEST_SHA:
         raise ValueError("Unexpected manifest")
     manifest = json.loads((root / "manifest.json").read_text())
@@ -424,20 +553,34 @@ def main():
     limit = args.tiny or 50000
     train = load_role(root, manifest, [0] if args.tiny else range(10), limit, sizes)
     dev = load_role(root, manifest, [10], limit, sizes)
+    gc.collect()  # pack_shard's mmap and NumPy staging die before the next worker loads
     center = sum(b[4].sum() for b in train) / sum(len(b[4]) for b in train)
-    print(json.dumps(dict(event="data_ready", seconds=time.perf_counter() - wall[0], train=sum(len(b[4]) for b in train),
-                          dev=sum(len(b[4]) for b in dev), resident_mib=sum(t.nbytes for b in train + dev for t in b) / 2**20,
-                          center=center.item())), flush=True)
-    args.output.mkdir(parents=True, exist_ok=True)
     order = torch.cat([b[5] for b in dev]).argsort()
-    np.save(args.output / "dev_targets.npy", torch.cat([b[4] for b in dev])[order].cpu().numpy())
-    np.save(args.output / "dev_source_idx.npy", torch.cat([b[5] for b in dev])[order].cpu().numpy())
+    for filename, field in (("dev_targets.npy", 4), ("dev_source_idx.npy", 5)):
+        path = args.output / filename
+        values = torch.cat([b[field] for b in dev])[order].cpu().numpy()
+        if path.exists():
+            if not np.array_equal(np.load(path), values):
+                raise ValueError(f"Stored development array differs from the loaded data: {path}")
+        else:
+            atomic(path, lambda f: np.save(f, values))
+        del values
+    del order
+    ready = dict(event="data_ready", seconds=time.perf_counter() - wall[0], train=sum(len(b[4]) for b in train),
+                 dev=sum(len(b[4]) for b in dev), resident_mib=sum(t.nbytes for b in train + dev for t in b) / 2**20,
+                 center=center.item(), **telemetry(args.output))
+    print(json.dumps(ready), flush=True)
+    if args.worker_status:
+        write_status(args.worker_status, ready)
+        args.worker_status.with_suffix(".ready").touch()
     if args.probe:
         return probe(train, args.arms, args.amp)
+    roots = args.resume_from if RESUME_MANIFEST_SHA is None else ()
     for name in args.arms:
         torch.cuda.empty_cache()
-        train_arm(name, train, dev, center, args.output, args.passes, args.resume_from, wall, args.amp, not args.no_graph)
+        train_arm(name, train, dev, center, args.output, args.passes, roots, wall, args.amp, not args.no_graph,
+                  args.worker_status)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
