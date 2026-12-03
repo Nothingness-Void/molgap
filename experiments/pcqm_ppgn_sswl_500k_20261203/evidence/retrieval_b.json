@@ -1,0 +1,917 @@
+{
+ "kernel": "kaseichou/molgap-ppgn-sswl-500k-1203-b",
+ "files": [
+  {
+   "file": "dev_source_idx.npy",
+   "bytes": 400128,
+   "sha256": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+   "remote_size": null
+  },
+  {
+   "file": "dev_targets.npy",
+   "bytes": 200128,
+   "sha256": "fc080fdb545a12ae7335e246e4451829357e33a1952214ce232a79c08e76807b",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/checkpoint.pt",
+   "bytes": 33255271,
+   "sha256": "feeb3ee51a113ace089c728d30feacf30f4acf1f8cab9fc1e81394a07a140391",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass01.npy",
+   "bytes": 200128,
+   "sha256": "87f495a048b17c4efb13357e6aed27c862bde624321a095bf428f815e1c1b3cb",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass02.npy",
+   "bytes": 200128,
+   "sha256": "193aeb406a660b9e823a5e56e73d928215871199b91cbcbd489a3e2c15b87a24",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass03.npy",
+   "bytes": 200128,
+   "sha256": "c62c5d79e0c031737dddff7fed029a5cc5cd1872de458debb45197917d9239ba",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass04.npy",
+   "bytes": 200128,
+   "sha256": "2bef596e0f781a917e1209b65486bc25d21240cd2b4811d1b23262a91aacdee7",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass05.npy",
+   "bytes": 200128,
+   "sha256": "a827f89675b1be5754c559cfe3a34d1e1faae63bc84fcad7ca2661e9615c39a2",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass06.npy",
+   "bytes": 200128,
+   "sha256": "de64bb485e32040c75929e5591325001cce4c75927197b350ce051cfcc9cc719",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass07.npy",
+   "bytes": 200128,
+   "sha256": "793850ee7dca3eb3b0de25e020364167684698fe9fcf750a7e4ae913fe4eabf4",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass08.npy",
+   "bytes": 200128,
+   "sha256": "17c66012e076d0e10b00f308b4f75fdb57681da39c3630ce909675ea7fe5cdff",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass09.npy",
+   "bytes": 200128,
+   "sha256": "52536c48cbfaf1d2b982440bdf80bde7ff93dc9b586b4ece53186fdeb99eed2d",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass10.npy",
+   "bytes": 200128,
+   "sha256": "05806aa8254e7eccc899b67927a251cbbc234864fd719aa20b3018a4c9244ce5",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass11.npy",
+   "bytes": 200128,
+   "sha256": "ebb0a98db438a76af1bac34d5b2346be4964c250da498efaf23332834f28ca04",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass12.npy",
+   "bytes": 200128,
+   "sha256": "461aa27355b40784e9df45e3e2fbba986202475022d0fe9c4705f9c765d080e0",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass13.npy",
+   "bytes": 200128,
+   "sha256": "25d1ec5487ef7da2e251eb0a9579f17624cabab0af86538aed9e385ff3eea0b5",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass14.npy",
+   "bytes": 200128,
+   "sha256": "c1ead1d1830a646076d5ca6380036449eaef57c69a1e51ee6bccd50d0eb119d2",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass15.npy",
+   "bytes": 200128,
+   "sha256": "b5201cc4f48e22dceed61cc27b266837a9c921d5df169c7580144518ba039488",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass16.npy",
+   "bytes": 200128,
+   "sha256": "88b1648ebb371249a97a2b20bd7a6792572c4ce5ad053d15a52d56d4fc5da3f1",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass17.npy",
+   "bytes": 200128,
+   "sha256": "716746f9742705065be567b14c6f831f226e5ea2fe3171fd335ead05e6d03d10",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass18.npy",
+   "bytes": 200128,
+   "sha256": "30ff7c87ff0da5a71bc8691461b5b39f16af61547c66cf9f0f2b2d06e50e24a0",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass19.npy",
+   "bytes": 200128,
+   "sha256": "f0ca7edd9882102d21f9a3088c758453d987732a24aea1b92c5d8f034c7beccf",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass20.npy",
+   "bytes": 200128,
+   "sha256": "4bfa6d27b2bec7808c6611a65126c79756d1bce8cb71209da534721e136fc029",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass21.npy",
+   "bytes": 200128,
+   "sha256": "0c6c53785883b816092f51ffa1f3abea0eef0ea7c5826872a27a6d7d91fb9dde",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass22.npy",
+   "bytes": 200128,
+   "sha256": "59549d39d2c7d26c89acfe64f935c2e648521169a08746e51ed84974dd470773",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass23.npy",
+   "bytes": 200128,
+   "sha256": "bc50caa53c874ffcc4c81ce6dee7d6bdefb467e3a0bbde3317d5d8971559b50f",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass24.npy",
+   "bytes": 200128,
+   "sha256": "c2f7d7901ac284f39879251b0ed257201221027d4d40cb285b4c80ccc2f0eaa0",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass25.npy",
+   "bytes": 200128,
+   "sha256": "83d3b5b7a420e0fbaf8fb57357e248bd39f432db885dc73b02bde6cf0986983a",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass26.npy",
+   "bytes": 200128,
+   "sha256": "a2ce07f84f9d7eafe7961a0e3d728457d5b9d471fa00634589cfcc6a0919d30a",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass27.npy",
+   "bytes": 200128,
+   "sha256": "eb19421d3f142859a8975a115004aecb3ea4b813397dc4acd59d7e22f7f50d0d",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass28.npy",
+   "bytes": 200128,
+   "sha256": "6856a57a689dace065be606580623a9cc1639f64e6961d1a87a5603d2e349fe1",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass29.npy",
+   "bytes": 200128,
+   "sha256": "aa33b44d4294263078f9eef7ed1bfdb10bca1e18da7d3fb4e09ca8c112cbae26",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass30.npy",
+   "bytes": 200128,
+   "sha256": "16e3cde61e6e3f8cc1c5c8cd9e28f7235e41f1a77bed0b911407c69f912b8e43",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass31.npy",
+   "bytes": 200128,
+   "sha256": "4166dc0d8e323247372ffb390eb49bcc76e9aeadf08a5451f7a0f8063f0f5e48",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass32.npy",
+   "bytes": 200128,
+   "sha256": "50486ccf1ea902d8ad25aed7e8afd43a3218d64e82a6403b0bcc67ecc62ff88e",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass33.npy",
+   "bytes": 200128,
+   "sha256": "4622251d26d466d31be58f3189b9074638c605859e1047c5e58a337677c091fa",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass34.npy",
+   "bytes": 200128,
+   "sha256": "72daa559db89ad1ce3ceb871e6e4303488fd3783e85191818c613df7f3e98bf6",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass35.npy",
+   "bytes": 200128,
+   "sha256": "6031195193bb3522c4d5e9942466089ae0c43b2cb608a7b792bdae67d5e9c836",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass36.npy",
+   "bytes": 200128,
+   "sha256": "1c3f0b4c993329bc0768bb9395e8ecd6acf04a395579e30035e7f32a382234bd",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass37.npy",
+   "bytes": 200128,
+   "sha256": "4274da5cdb948d87433ba482205f70eba60f8b6a24926b91396eae51d1411f37",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass38.npy",
+   "bytes": 200128,
+   "sha256": "6e4eddf17b58355c319c87f91603208ea50ba434e0577326ef9ff9fbeafc5308",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass39.npy",
+   "bytes": 200128,
+   "sha256": "59890bce47bf702a902016a135cd36478c10d52c4f474ab789711b06846c66fb",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass40.npy",
+   "bytes": 200128,
+   "sha256": "39b2bd0db78c33e25f919adc8db00bb91265878c91f17f3b8d6344ecb20e3df9",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass41.npy",
+   "bytes": 200128,
+   "sha256": "ec494d819d42e17c5dc84cdc956bd5489c08dca7b8e0b824368819681d790ac2",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass42.npy",
+   "bytes": 200128,
+   "sha256": "718160613a74779a46036a16fed1323e7a09bb0411448bcc4b1c9fa026212e2f",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass43.npy",
+   "bytes": 200128,
+   "sha256": "b2c7eb8de990250676a3d9cf56963b1f5f2725ec3e68978d32732280d17e38b0",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass44.npy",
+   "bytes": 200128,
+   "sha256": "54bc7789d63c11a080f869737f942a6bbb6e4dea48bd76abb673b5e9981e93a3",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass45.npy",
+   "bytes": 200128,
+   "sha256": "86978eb8ae722a94a175414e484838a6427ea165edda8cf65e66c306447b5e71",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass46.npy",
+   "bytes": 200128,
+   "sha256": "5c91db03337b0f20db351a992aba8c690dd009799744a10578af2e8e3a73c418",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass47.npy",
+   "bytes": 200128,
+   "sha256": "00a4f125a05c0f6b5a11c87ad232dea235a940d25608b3a5abde3b739c14e337",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass48.npy",
+   "bytes": 200128,
+   "sha256": "bb901e6aecd540a8def94b3be246d25ac8c27fb8f6a0166d469f75156636c741",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass49.npy",
+   "bytes": 200128,
+   "sha256": "4353fd995142fae4058ad59f983314ceb19851f67686681e0aac263c08659d30",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass50.npy",
+   "bytes": 200128,
+   "sha256": "b8e36f6116b2c23f663ac1f127aae3e9f163b13bc331065ea228615b8afefa70",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass51.npy",
+   "bytes": 200128,
+   "sha256": "ca65fc2965c031200097e4233f66ef50da1d226a560df3fa26f5a7250f5db47c",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass52.npy",
+   "bytes": 200128,
+   "sha256": "4892c54a5597b6f44467d5cdac2ab28f98a510e047e45c560edfb27c705818fa",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass53.npy",
+   "bytes": 200128,
+   "sha256": "4ad66fd68de77f54df34e0b61fb5c0915946ab84a402ffce68658995a769601f",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass54.npy",
+   "bytes": 200128,
+   "sha256": "199872afb995fc628880be60361c9631cf5a53ba1a1f9403811b5091164be64d",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass55.npy",
+   "bytes": 200128,
+   "sha256": "4a1af0d1d953e70a2a04fbdc90b0b95af4e84179caaebf58b1002f7f4c4b0fd5",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass56.npy",
+   "bytes": 200128,
+   "sha256": "9da728ee8dd3eb904f0ef4baf96aafdfa359639b1ddaa49f1d8f22fdcd7298dc",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass57.npy",
+   "bytes": 200128,
+   "sha256": "e7bbf31e6fc3cc6ab0032b3d887363ba1a20f42b30e2ee86ae930d4f92a3173f",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass58.npy",
+   "bytes": 200128,
+   "sha256": "3d1fe7c6e5f5e54fc6cc6459f05ef85098ba65cd5a3fa1940ff168edaabc573c",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass59.npy",
+   "bytes": 200128,
+   "sha256": "1b658744047e39b9d4a369ef768789941fa8a0594c8973791c59a5dda20c4c12",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/dev_preds_pass60.npy",
+   "bytes": 200128,
+   "sha256": "0acdf5f08a492d59fa83f075ff07c211dae1ed0e10b6c272d181a08c3d480cd0",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/snapshot_pass40.pt",
+   "bytes": 33254183,
+   "sha256": "0b5107bf957d46cc4f5e521454977d28f2510c68554bf71fa83349d9ab963125",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/summary.json",
+   "bytes": 211,
+   "sha256": "91d85cd489592234372bbb8e71b8bd06a161b9fd6d8baccf4f840ef3d8754b34",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual/train_log.jsonl",
+   "bytes": 9310,
+   "sha256": "bb1d3a1480a56cf5a124f40303d7e3b6ea2d80c65b1643f247f3cbaa1c5e8b36",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/checkpoint.pt",
+   "bytes": 33255399,
+   "sha256": "659a07cbb503cc22c722d203bf1f18bb24ae1b802edd7a6ca09343e6dfe9c3fa",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass41.npy",
+   "bytes": 200128,
+   "sha256": "8d4444f607e658ba209005ae922bbf0a242f0f26ec538764f8e487629d5b9c24",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass42.npy",
+   "bytes": 200128,
+   "sha256": "3b9f327af77a5e613f485dbf4ad3a8a80b6c9d14be254189265c79a56eff5370",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass43.npy",
+   "bytes": 200128,
+   "sha256": "1bf19ef745e8418ed4ee10bed0e598838abb945ed9371a630b251b4aeff0e605",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass44.npy",
+   "bytes": 200128,
+   "sha256": "70e83054710d9e7ad3321bf11f664a2dd029969605b955bda58f116bf32ea4ab",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass45.npy",
+   "bytes": 200128,
+   "sha256": "4dddcc2a3b695c507480c54594ad4ba76df3aca18969f5610c248649c16033fc",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass46.npy",
+   "bytes": 200128,
+   "sha256": "f2529e1490bfeee171cfd383899f185525624ef44bf952de2f5bd5a48d2f3718",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass47.npy",
+   "bytes": 200128,
+   "sha256": "54c860dd12f3d9c39b75205336c5217ff94455217afbdd5e46c0ef92131a9f2d",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass48.npy",
+   "bytes": 200128,
+   "sha256": "d341b080a87c7ba165246b65fe71e0651fb4d34bda24f960b0775730230801ab",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass49.npy",
+   "bytes": 200128,
+   "sha256": "2cca116801b88000cd74ed658bce5d9e089c2dd932d4425f9734a875c186cd15",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass50.npy",
+   "bytes": 200128,
+   "sha256": "bc6ca8915d5af06f14cb34f20a81a08afb8c137af7eb692ad23e8ce4172fff1a",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass51.npy",
+   "bytes": 200128,
+   "sha256": "d61885875bded771ce4bffab78f3b54a320ff9877c6034b39f42bb2efae13960",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass52.npy",
+   "bytes": 200128,
+   "sha256": "e749e79e9775306ba4ad81c5cad34ff06874f5e61ef0bcaf60e094cf9aa2d2c7",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass53.npy",
+   "bytes": 200128,
+   "sha256": "afad10bfba8a7a29fb5106385a816f3afddc12dabed5091366a8788ab3e5b8c9",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass54.npy",
+   "bytes": 200128,
+   "sha256": "dbefbbf9f213b5220954a36e15278c3ec0f6f1068dd3e855a1f001caa068a40a",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass55.npy",
+   "bytes": 200128,
+   "sha256": "6c8157a40df5679046c01eca518e91c3491d4c4217c22f458457ca6a449c3cd1",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass56.npy",
+   "bytes": 200128,
+   "sha256": "d1cf6b4eeeca38f140ce09086430bde0499eca9809717aae02053aa105bc12cb",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass57.npy",
+   "bytes": 200128,
+   "sha256": "88f9066f4407de9076a1a313960068be62997724f4193ea94eb7e79ff134a48c",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass58.npy",
+   "bytes": 200128,
+   "sha256": "cb3d297d5a7fc9600340411d9ed0e04e032bd8e879dce55f5fbd9a3c4301c56c",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass59.npy",
+   "bytes": 200128,
+   "sha256": "c570345bbaa54faa456d02b3ec398a737633ffc9c5767f81a803105d33c16d25",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/dev_preds_pass60.npy",
+   "bytes": 200128,
+   "sha256": "52f3477a9c80acc917d6d721709e32bd412da761c95277c387b3f3302de88a57",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/summary.json",
+   "bytes": 221,
+   "sha256": "0f64e25365ebc8d9c56c662ce8d5ba4eb278e3cc252ef9d12eb556966f0b96f8",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_dual_hold/train_log.jsonl",
+   "bytes": 9325,
+   "sha256": "2cea0d09fb05c96176a6fa20bc29c234cd61d2c7d2583012ac808a76c930ef0a",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/checkpoint.pt",
+   "bytes": 33245987,
+   "sha256": "24503053e941b255333a5af5fbc89746c7adc11c35af76953c356bc09ab188b4",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass01.npy",
+   "bytes": 200128,
+   "sha256": "c84ff1e38a5abe4ece0ab9d5a63d0ce03a2a45cd7a39d011f1026b18fa72daa8",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass02.npy",
+   "bytes": 200128,
+   "sha256": "2cf88ef2caa307f3770a68812ff003306bdd2bec63f8fcc4f216381ac9999d69",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass03.npy",
+   "bytes": 200128,
+   "sha256": "8643d5b7a083c8fa16a115ea42b4f459e1f174ac69430c204a0659b01c3bab3b",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass04.npy",
+   "bytes": 200128,
+   "sha256": "d572de23e1df14cd1e8f3b29902943f12623016abd897cb7b025243e7c99a614",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass05.npy",
+   "bytes": 200128,
+   "sha256": "ff2bfc7a276a23127023faab3ddee59866569388eb20fcc80697c2d5e1081bcf",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass06.npy",
+   "bytes": 200128,
+   "sha256": "c7b30bbd2469a7496fabf4e9f6e253198865285d8f41ef3a22b8ff2cc8a1f0f6",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass07.npy",
+   "bytes": 200128,
+   "sha256": "c697ea2b2efb464e8f8ee0f035f7e617d00031cf90990f3acacac74017ec957f",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass08.npy",
+   "bytes": 200128,
+   "sha256": "227d63573162c29ff9595c3dfe7cc38e3080e15856bd2be5bed0f1d41599cc1f",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass09.npy",
+   "bytes": 200128,
+   "sha256": "115db18210cafd04386014ea6e8a5206d77dbc221deddafefa1da8ff277cdd75",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass10.npy",
+   "bytes": 200128,
+   "sha256": "980724b217dde35ff7c609a5b17f9e31a3cb05db9078c62d2e1ffaaace7f67db",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass11.npy",
+   "bytes": 200128,
+   "sha256": "7706bba55676dd512437a0281fa21c2520c56f54545524091695abdecd44e92c",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass12.npy",
+   "bytes": 200128,
+   "sha256": "5ba8fccda277b4b9a217db1ea5b5f715ed7821fd7aada113ceec57c5651cea37",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass13.npy",
+   "bytes": 200128,
+   "sha256": "87d50e4cc19a3d30272bbe859afd62e763f63c1bfa3598bf980b956923864ad8",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass14.npy",
+   "bytes": 200128,
+   "sha256": "680ca8e0508a944e82d35ce9b82111d058c132279f01f9e230c20f50b4a9e684",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass15.npy",
+   "bytes": 200128,
+   "sha256": "bf010c22418f8535d6798dd8eeda94f39007d07ba6b8402fb3b4bfa15c2a9eb5",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass16.npy",
+   "bytes": 200128,
+   "sha256": "a5b2d7421b5d8e65a241fa91d8add93a08ccc6d50dd3b98baab4a710b312c6b7",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass17.npy",
+   "bytes": 200128,
+   "sha256": "1527275566565c7467a368c2997d6381616f5a6e795f5e896b0fbe7d6a7655f3",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass18.npy",
+   "bytes": 200128,
+   "sha256": "0ae411d011c468a2a29ce2dc24a52f57cab3c87658076d478860d6fa1b1c28d6",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass19.npy",
+   "bytes": 200128,
+   "sha256": "ba0c844b69a9a2b4a82c1d194acacc7e036eb9dfe8abe28cba1595003352151a",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass20.npy",
+   "bytes": 200128,
+   "sha256": "e1e4b8b6f0424abf639efddf288cc7c1bd18cacf1bc27ee3f48bbaae0cdd5c75",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass21.npy",
+   "bytes": 200128,
+   "sha256": "788fc3487dae3696fc7b96ae88816866bdbb7fcf0d6053b6bb6584baaf855905",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass22.npy",
+   "bytes": 200128,
+   "sha256": "335ef13793941423367199a347fc1f95b2a72f1aca7762ebc8c5c2d39be9faf6",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass23.npy",
+   "bytes": 200128,
+   "sha256": "4c6c1bd8277c997c0b85b8ab6d61ba88828eec10d64c44161abdb1eeeb7b9363",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass24.npy",
+   "bytes": 200128,
+   "sha256": "ed4c1790b3d1dfdd317076a25f7c6fef3bc713565146b0f62e2b1da6d2523e79",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass25.npy",
+   "bytes": 200128,
+   "sha256": "c9c0f333c6fbbd23cb6976b622aaed6f520513c64af9f02ee21452b4cb69c2be",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass26.npy",
+   "bytes": 200128,
+   "sha256": "0b888de65f320b19884f94c8cb9957d51de004a8d39819929350b76deb2d7e4d",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass27.npy",
+   "bytes": 200128,
+   "sha256": "86f97ca59596035448090b46fdec56b628667489ee5fbff16ff9eff767f848a8",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass28.npy",
+   "bytes": 200128,
+   "sha256": "88fb5561878b51a7f9e2e4e16fc37fbf44b147a1b7739ac89c1522fba26cd614",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass29.npy",
+   "bytes": 200128,
+   "sha256": "3f6ed61d7ad2da23b1b2dd19e8a149188f028fb6432b8bf2dde35f44d3482860",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass30.npy",
+   "bytes": 200128,
+   "sha256": "15d79795cea08d0d1ab5b5a1ef3a5bb62f6689ac77a443d0fb53fad335f9c9d1",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass31.npy",
+   "bytes": 200128,
+   "sha256": "d6c61e3eefbf4e6efb99ac5d6fb32b219c68886d6f5547b932827617fc034f6e",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass32.npy",
+   "bytes": 200128,
+   "sha256": "2dda1f455e2c9bf4cb98a173e604c15b5bacde7f5d4ed35a8e5e1947b4e85950",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass33.npy",
+   "bytes": 200128,
+   "sha256": "67c1df81196edb830f6acd7d70a2c87fd9fdc52c5aa7dd179c4870eb3e206a31",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass34.npy",
+   "bytes": 200128,
+   "sha256": "5713cd79e6bc46f8c96de9220bec67b0a59fa03c6f3e80a09bbaf7e01e7e8349",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass35.npy",
+   "bytes": 200128,
+   "sha256": "03c0229e22946ff683dd9c3f5749bba8e89c27b666f9cecd6900bb64797b5376",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass36.npy",
+   "bytes": 200128,
+   "sha256": "8c1bb8b2bdbef2d8eec2798b61ff932a8905309716cdac11e8d693b9bd6324c0",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass37.npy",
+   "bytes": 200128,
+   "sha256": "70cfabeac45e8d367691382793b51a0b81033fbfe82e6b07500491307aeea084",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass38.npy",
+   "bytes": 200128,
+   "sha256": "107d2a06b5f310f0873584c3f2d3ddee771e5b8c38690a50f968313f96b2a7bf",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass39.npy",
+   "bytes": 200128,
+   "sha256": "85aac0cd726653ba8d6d7b7d5a4786d99387e5de2318ff1234dfbf93061e5613",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass40.npy",
+   "bytes": 200128,
+   "sha256": "a15859c41fdd557da952db61972c8e3c92b93fb2b265218269d44bff4952b24f",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass41.npy",
+   "bytes": 200128,
+   "sha256": "589abc00b028ace605c713358939ee021fb3283dbd07f6b163d35caafe37ab67",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass42.npy",
+   "bytes": 200128,
+   "sha256": "94a71ab2121425a2b8d49e2f27384a1805cbf2e5cc8200598c2cb5bf61ee140d",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass43.npy",
+   "bytes": 200128,
+   "sha256": "b357b990419dfa30653b908efa79f525862cbcc6543de1bd7492eb024b7a27c6",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass44.npy",
+   "bytes": 200128,
+   "sha256": "db21e076ca371fcc9e1ffc55b1ed81b9107012420bfd875c58f31c918dcd6fa7",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass45.npy",
+   "bytes": 200128,
+   "sha256": "0899bcb5e5892fa61e450f02ad0eb8481590a2d3c20a9d7412a21785f4497c0f",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass46.npy",
+   "bytes": 200128,
+   "sha256": "547ab3767d5d9007749aa3995012cadbd68573712b6461f907139da813eb824b",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass47.npy",
+   "bytes": 200128,
+   "sha256": "37ab382cd99a6c66aa533007262d9b3aac7dd32208d3cb4350a275b2e85b1ec2",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass48.npy",
+   "bytes": 200128,
+   "sha256": "f1eb095d272f87120903d74bd8f387e7fcb0c4721e86efecf1e8a8fedc85c7d5",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass49.npy",
+   "bytes": 200128,
+   "sha256": "e622b8ccad673d9b9b0ce378cbf3f4c36256a6d36df8c6c20c6f51f2ce83e7bc",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass50.npy",
+   "bytes": 200128,
+   "sha256": "5b732bf61e614536206f52b4b8511bc23da764abdbc56598291ca6c3e9859f7f",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass51.npy",
+   "bytes": 200128,
+   "sha256": "3c5a80cab9e938dac562789c512d540301f3e4b73cde01a74e0b7a204351f4c3",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass52.npy",
+   "bytes": 200128,
+   "sha256": "837250385aed5653c8c21612f1b9bac2013c374f6d9070450c65195821fb7eb8",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass53.npy",
+   "bytes": 200128,
+   "sha256": "fbeed25bb3c44de3d1b5d7343e04a4804c757615841030e69d572da1355a7b08",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass54.npy",
+   "bytes": 200128,
+   "sha256": "2b63c3f6c92bf33327fb787db380f9040f755d01275d68b8cefa694f49928c46",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass55.npy",
+   "bytes": 200128,
+   "sha256": "2895dc36e55589da0881ef96deff37d54c076a35e4dfc9a284d418d305aa1eb4",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass56.npy",
+   "bytes": 200128,
+   "sha256": "08460fa49f9819d141a86387f64d8dd69036a9b05da85495ccfab1eb3b80b2f7",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass57.npy",
+   "bytes": 200128,
+   "sha256": "e203dd057150448ea095978eabeec0490c2924cf19835f2c268c4811a2265486",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass58.npy",
+   "bytes": 200128,
+   "sha256": "0b49518012c8e337c8cd9980c551a5a50714b80eff40151be5983e0e295867d8",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass59.npy",
+   "bytes": 200128,
+   "sha256": "7f0f9d3015a458f230b7d0c928e8864c16cd260224462ceaac57e2aee0abd76f",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/dev_preds_pass60.npy",
+   "bytes": 200128,
+   "sha256": "116df637d64184fbaba789a4a31792f04d4bc42f5490ee06b2f3e30df3764efe",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/summary.json",
+   "bytes": 214,
+   "sha256": "bc0786ba9693752e3989927b04197c0d9a68e1442ede764794626eea1060756e",
+   "remote_size": null
+  },
+  {
+   "file": "sswl_single/train_log.jsonl",
+   "bytes": 9286,
+   "sha256": "0749416e2c943d6448e24c175cb4305bf09cf89912b1ae52ee9bd906be3d6f6a",
+   "remote_size": null
+  }
+ ]
+}

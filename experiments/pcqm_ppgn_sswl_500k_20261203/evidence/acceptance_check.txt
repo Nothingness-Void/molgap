@@ -1,0 +1,13 @@
+a dev rows 50000 idx 500000 549999 finite True sha_idx 1e76052787e7de52 sha_tg fc080fdb545a12ae
+b dev rows 50000 idx 500000 549999 finite True sha_idx 1e76052787e7de52 sha_tg fc080fdb545a12ae
+a==b idx True targets True
+ppgn_matmul params 2252033 passes 60 train_rows 500000 log lines 60 idx ok True finite True npy 60 npy finite/shape True max|npy-log| 4.47e-08 summary dev 0.1546371430158615 dev40 167.440 dev60 154.637 ckpt sha c7964840dc5c2b9c
+ppgn_separable params 2252033 passes 60 train_rows 500000 log lines 60 idx ok True finite True npy 60 npy finite/shape True max|npy-log| 4.47e-08 summary dev 0.15448524057865143 dev40 164.773 dev60 154.485 ckpt sha 46d811dd486ef18c
+ppgn_matmul_hold params 2252033 passes 60 train_rows 500000 log lines 60 idx ok True finite True npy 20 npy finite/shape True max|npy-log| 2.98e-08 summary dev 0.16649183630943298 dev40 167.440 dev60 166.492 ckpt sha 064c0df9869bc3cc
+sswl_dual params 2063022 passes 60 train_rows 500000 log lines 60 idx ok True finite True npy 60 npy finite/shape True max|npy-log| 2.98e-08 summary dev 0.11533480137586594 dev40 121.047 dev60 115.335 ckpt sha feeb3ee51a113ace
+sswl_single params 2063094 passes 60 train_rows 500000 log lines 60 idx ok True finite True npy 60 npy finite/shape True max|npy-log| 2.98e-08 summary dev 0.11867140233516693 dev40 124.586 dev60 118.671 ckpt sha 24503053e941b255
+sswl_dual_hold params 2063022 passes 60 train_rows 500000 log lines 60 idx ok True finite True npy 20 npy finite/shape True max|npy-log| 2.24e-08 summary dev 0.11870241910219193 dev40 121.047 dev60 118.702 ckpt sha 659a07cbb503cc22
+ppgn_matmul_hold passes1-40 identical to base True lr41-60 [0.28305813044122097] lr40 base 0.28305813044122097 base lr41 0.2581405564473801
+ hold npy passes [41, 42, 43] ... 20 ; base snapshot sha b1be991ce976fc0f
+sswl_dual_hold passes1-40 identical to base True lr41-60 [0.28305813044122097] lr40 base 0.28305813044122097 base lr41 0.2581405564473801
+ hold npy passes [41, 42, 43] ... 20 ; base snapshot sha 0b5107bf957d46cc
