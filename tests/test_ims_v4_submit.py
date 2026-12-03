@@ -23,6 +23,9 @@ SUBMIT_SPEC = importlib.util.spec_from_file_location("ims_v4_submit", SUBMIT_PAT
 submit = importlib.util.module_from_spec(SUBMIT_SPEC)
 assert SUBMIT_SPEC.loader is not None
 SUBMIT_SPEC.loader.exec_module(submit)
+DASHBOARD_SPEC = importlib.util.spec_from_file_location("ims_dashboard", ROOT / "platforms/ims/check_queue.py")
+dashboard = importlib.util.module_from_spec(DASHBOARD_SPEC)
+DASHBOARD_SPEC.loader.exec_module(dashboard)
 
 
 def valid_spec():
@@ -311,9 +314,6 @@ def test_dashboard_snapshot_workflow(tmp_path, monkeypatch):
     import threading
     import time
     import urllib.request
-    spec = importlib.util.spec_from_file_location("ims_dashboard", ROOT / "platforms/ims/check_queue.py")
-    dashboard = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(dashboard)
     sections = {
         "JOBINFO_C": "Job Status at 2026-11-24 12:00:00\nH 123 model Run 16 sm2/ew6 1:00 node-secret",
         "JOBINFO_M": "gpu 123 model Run 16+1 sm2/ew6 100 200",
@@ -325,7 +325,7 @@ def test_dashboard_snapshot_workflow(tmp_path, monkeypatch):
     calls = []
     def ssh(*args, **kwargs):
         calls.append(kwargs)
-        assert kwargs["timeout"] == 45
+        assert 0 < kwargs["timeout"] <= 45
         out = "\n".join(f"===__SEC_{k}__===\n{v}\n===__RC_{k}__0===" for k,v in sections.items())
         return subprocess.CompletedProcess(args, 0, out.encode(), b"")
     monkeypatch.setattr(dashboard.subprocess, "run", ssh)
@@ -361,9 +361,14 @@ def test_dashboard_snapshot_workflow(tmp_path, monkeypatch):
     assert reader.get()["stale"] and reader.get()["failure"] == "ssh_timeout"
     assert reader.get()["jobs"] == result["jobs"]
     monkeypatch.setattr(dashboard.subprocess, "run", ssh)
+    monitor = dashboard.MonitorState(**conn, min_interval=15)
+    good = monitor.get()
     sections["CHOU_RUNS"] = "bad json"
     assert not dashboard.collect_once(path, **conn)
     assert reader.get()["failure"] == "parse"
+    monitor._last_fetch -= monitor.min_interval
+    stale = monitor.get(force=True)
+    assert stale["stale"] and stale["fetched_at_epoch"] == good["fetched_at_epoch"]
     local = dashboard.MonitorState(**conn, min_interval=15).get()
     assert local["jobs"][0]["job_id"] == "123" and "CHOU_RUNS" in local["error"]
     assert "123" in dashboard.render_terminal(local)
@@ -378,7 +383,7 @@ def test_dashboard_snapshot_workflow(tmp_path, monkeypatch):
     assert reader.get()["failure"] == "partial" and reader.get()["jobs"]
     monkeypatch.setattr(dashboard.subprocess, "run", ssh)
     for name in ("JOBINFO_C", "JOBINFO_M", "JOBINFO_W"):
-        sections[name] = "Job Status at 2026-11-24 12:00:00"
+        sections[name] = "Queue  Job ID  Name  Status\n-----\nJob Status at 2026-11-24 12:00:00"
     assert dashboard.collect_once(path, **conn)
     assert reader.get()["available"] and reader.get()["jobs"] == []
     envelope = json.loads(path.read_text()); envelope["snapshot"]["fetched_at_epoch"] = time.time() - 300
@@ -417,3 +422,51 @@ def test_dashboard_snapshot_workflow(tmp_path, monkeypatch):
     assert f'"{folder}"|"{folder}"/*'.encode() in calls[-1]["input"]
     with pytest.raises(ValueError):
         dashboard.fetch_snapshot(**{**profile, "remote_root": "/lustre/home/users/other/run"})
+
+
+@pytest.mark.parametrize(("recovers", "bad_status", "reason"), [
+    (True, None, None),
+    (False, None, "cache unavailable"),
+    (False, "", "empty output"),
+    (False, "No jobs found.", "missing usage statistics rows"),
+    (False, "User/Group Stat:\nNJob | broken/0/0/- | 0/0/0/6", "invalid statistics row"),
+])
+def test_dashboard_cached_jobinfo_refresh(tmp_path, monkeypatch, recovers, bad_status, reason):
+    cached = {
+        "JOBINFO_M": "Queue Job ID Name Status CPUs User/Grp Used.Mem/MB Lim.Mem/MB",
+        "JOBINFO_W": "No jobs found.",
+        "JOBINFO_S": "User/Group Stat:\nNJob | 0/0/0/- | 0/0/0/6\nQueue Status (H):\n"
+                     "week jobs\ngpu | 2 | 32(2) | 0 | 0(0)\nlong jobs\ngpu | 1 | 16(1) | 0 | 0(0)",
+    }
+    warning = "jobinfo: cache unavailable: /private/cache-path"
+    bad_cache = dict.fromkeys(cached, "" if bad_status == "" else warning)
+    if bad_status is not None:
+        bad_cache["JOBINFO_S"] = bad_status
+    base = {"JOBINFO_C": "", "SHOWLIM_C": "CPU resource information: Group=ew6\nTOTAL 1000 0 0 0",
+            "CHOU_RUNS": '{"runs": []}'}
+    calls = []
+
+    def ssh(args, *, input, **kwargs):
+        calls.append(input)
+        sections = {**base, **bad_cache} if b"CHOU_RUNS" in input else cached if recovers else bad_cache
+        out = "\n".join(f"===__SEC_{k}__===\n{v}\n===__RC_{k}__0===" for k, v in sections.items())
+        return subprocess.CompletedProcess(args, 0, out.encode(), b"")
+
+    monkeypatch.setattr(dashboard.subprocess, "run", ssh)
+    conn = dict(host="offline", port=22, user="sm2", key_path=tmp_path / "unused", remote_root=dashboard.REMOTE_BOUNDARY)
+    snapshot = dashboard.MonitorState(**conn, min_interval=15).get()
+    assert len(calls) == 2 and all(command in calls[1] for command in (b"jobinfo -m", b"jobinfo -w", b"jobinfo -s"))
+    assert all(command not in calls[1] for command in (b"jobinfo -c", b"showlim -c", b"CHOU_RUNS"))
+    assert snapshot["stale"] is not recovers and snapshot["points"]["group"]["limit"] == 1000
+    if recovers:
+        assert snapshot["error"] is None and snapshot["jobs"] == []
+        assert snapshot["summary"]["gpu_within_week"]["jobs_waiting"] == 0
+        assert snapshot["summary"]["gpu_over_week"]["free_gpus"] == 1
+    else:
+        assert snapshot["error"].startswith("parse:JOBINFO_M,JOBINFO_W,JOBINFO_S")
+        assert reason in snapshot["error"] and "/private" not in snapshot["error"]
+        assert snapshot["summary"]["gpu_within_week"] is None and snapshot["summary"]["sm2_total_jobs"] is None
+        path = tmp_path / "failed.json"
+        assert not dashboard.collect_once(path, **conn)
+        assert dashboard.SnapshotState(path).get()["failure"] == "parse"
+        assert "/private" not in path.read_text()

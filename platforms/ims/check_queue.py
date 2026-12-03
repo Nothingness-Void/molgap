@@ -36,22 +36,22 @@ _SECTIONS = (
     "CHOU_RUNS",
 )
 
-_REMOTE_SCRIPT = r"""set -u
+_REMOTE_PREFIX = r"""set -u
 BOUNDARY="$(realpath -e -- "__BOUNDARY__")" || exit 2
 case "$BOUNDARY" in "__AUTHORIZED__"|"__AUTHORIZED__"/*) ;; *) exit 2;; esac
 cd "$BOUNDARY" 2>/dev/null || exit 2
+"""
+_CACHED_JOBINFO = ("JOBINFO_M", "JOBINFO_W", "JOBINFO_S")
+_CACHED_SCRIPT = "".join(
+    f'echo "===__SEC_{name}__==="\njobinfo -{name[-1].lower()} 2>&1\n'
+    f'printf "\\n===__RC_{name}__%s===\\n" "$?"\n'
+    for name in _CACHED_JOBINFO
+)
+_REMOTE_SCRIPT = r"""
 echo "===__SEC_JOBINFO_C__==="
 jobinfo -c 2>&1
 printf "\n===__RC_JOBINFO_C__%s===\n" "$?"
-echo "===__SEC_JOBINFO_M__==="
-jobinfo -m 2>&1
-printf "\n===__RC_JOBINFO_M__%s===\n" "$?"
-echo "===__SEC_JOBINFO_W__==="
-jobinfo -w 2>&1
-printf "\n===__RC_JOBINFO_W__%s===\n" "$?"
-echo "===__SEC_JOBINFO_S__==="
-jobinfo -s 2>&1
-printf "\n===__RC_JOBINFO_S__%s===\n" "$?"
+""" + _CACHED_SCRIPT + r"""
 echo "===__SEC_SHOWLIM_C__==="
 showlim -c 2>&1
 printf "\n===__RC_SHOWLIM_C__%s===\n" "$?"
@@ -307,9 +307,10 @@ def _to_int(text: str | None) -> int | None:
         return None
 
 
-def _split_sections(stdout: str) -> dict[str, str]:
+def _split_sections(stdout: str) -> tuple[dict[str, str], dict[str, str]]:
     markers = {f"===__SEC_{name}__===": name for name in _SECTIONS}
     sections = {name: [] for name in _SECTIONS}
+    codes = {}
     current: str | None = None
     for line in stdout.splitlines():
         key = markers.get(line.strip())
@@ -317,8 +318,13 @@ def _split_sections(stdout: str) -> dict[str, str]:
             current = key
             continue
         if current is not None:
-            sections[current].append(line)
-    return {name: "\n".join(lines).strip() for name, lines in sections.items()}
+            rc = re.fullmatch(rf"===__RC_{current}__(\d+)===", line.strip())
+            if rc:
+                codes[current] = rc[1]
+                current = None
+            else:
+                sections[current].append(line)
+    return {name: "\n".join(lines).strip() for name, lines in sections.items()}, codes
 
 
 def _strip_job_id(job_id: str | None) -> str | None:
@@ -358,6 +364,41 @@ def _extract_owner(workdir: str | None, *, user: str | None = None, remote_root:
     return (user or "sm2").strip() or "sm2"
 
 
+_JOB_TIMESTAMP = re.compile(r"Job Status at (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})")
+_JOB_HEADER = re.compile(r"(?:Queue(?:\s+Type)?|Job\s*Type)\s+Job\s+ID(?:\s+.*)?")
+_NO_JOBS = re.compile(r"No (?:active )?jobs?(?: found| to display| in (?:the )?queue)?[.!]?", re.IGNORECASE)
+_JOB_ROWS = {
+    "JOBINFO_C": re.compile(r"^\s*(\S+)\s+(\d+(?:\.\S+)?)\s+(\S+)\s+(\S+)\s+(\d+)\s+(\S+)\s+(\S+)\s*(.*)$"),
+    "JOBINFO_M": re.compile(r"^\s*(\S+)\s+(\d+(?:\.\S+)?)\s+(\S+)\s+(\S+)\s+(\d+(?:\+\d+)?)\s+(\S+)\s+(\S+)\s+(\S+)\s*$"),
+    "JOBINFO_W": re.compile(r'^\s*(\S+)\s+(\d+(?:\.\S+)?)\s+(\S+)\s+(\S+)\s+(".*?"|\S+)\s*$'),
+}
+
+
+def _jobinfo_issue(name: str, text: str) -> str | None:
+    if not text:
+        return None if name == "JOBINFO_C" else "empty output"
+    if re.search(r"^(?:jobinfo:\s*)?cache (?:is )?(?:unavailable|updating|not ready)\b", text, re.I | re.M):
+        return "cache unavailable or updating"
+    if name == "JOBINFO_S":
+        try:
+            usage, queue, _ = parse_jobinfo_s(text)
+        except ValueError:
+            return "invalid statistics row"
+        if not usage["rows"]:
+            return "missing usage statistics rows"
+        return None if any(queue.values()) else "missing queue capacity rows"
+    has_table = False
+    for line in text.splitlines():
+        line = line.strip()
+        if _JOB_HEADER.fullmatch(line) or _NO_JOBS.fullmatch(line) or _JOB_ROWS[name].fullmatch(line):
+            has_table = True
+        elif _JOB_TIMESTAMP.fullmatch(line):
+            has_table |= name == "JOBINFO_C"
+        elif line.strip("-") and not line.startswith("For the latest status, please use "):
+            return "unrecognized job table output"
+    return None if has_table else "missing job table or no-job notice"
+
+
 def parse_jobinfo_cmw(c_text: str, m_text: str, w_text: str, *, remote_root: str = REMOTE_BOUNDARY) -> tuple[list[dict], str | None]:
     jobs: dict[str, dict] = {}
     scheduler_ts: str | None = None
@@ -370,7 +411,7 @@ def parse_jobinfo_cmw(c_text: str, m_text: str, w_text: str, *, remote_root: str
             "name": None,
             "status": None,
             "cpus": None,
-            "gpus": 0,
+            "gpus": None,
             "user": None,
             "group": None,
             "elapsed": None,
@@ -382,21 +423,11 @@ def parse_jobinfo_cmw(c_text: str, m_text: str, w_text: str, *, remote_root: str
             "is_chou": False,
         })
 
-    def is_noise(line: str) -> bool:
-        s = line.strip()
-        if not s or set(s) <= {"-"}:
-            return True
-        if s.startswith("Queue ") or s.startswith("Job Status at") or s.startswith("For the latest status"):
-            return True
-        return False
-
     for line in c_text.splitlines():
-        m_ts = re.search(r"Job Status at (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})", line)
+        m_ts = _JOB_TIMESTAMP.fullmatch(line.strip())
         if m_ts:
             scheduler_ts = m_ts.group(1)
-        if is_noise(line):
-            continue
-        m = re.match(r"^\s*(\S+)\s+(\d+(?:\.\S+)?)\s+(\S+)\s+(\S+)\s+(\d+)\s+(\S+)\s+(\S+)\s*(.*)$", line)
+        m = _JOB_ROWS["JOBINFO_C"].match(line)
         if not m:
             continue
         queue, raw_id, name, status, cpus, user_grp, elapsed, node_reason = m.groups()
@@ -415,12 +446,10 @@ def parse_jobinfo_cmw(c_text: str, m_text: str, w_text: str, *, remote_root: str
         )
 
     for line in m_text.splitlines():
-        m_ts = re.search(r"Job Status at (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})", line)
+        m_ts = _JOB_TIMESTAMP.fullmatch(line.strip())
         if m_ts:
             scheduler_ts = m_ts.group(1)
-        if is_noise(line):
-            continue
-        m = re.match(r"^\s*(\S+)\s+(\d+(?:\.\S+)?)\s+(\S+)\s+(\S+)\s+(\d+(?:\+\d+)?)\s+(\S+)\s+(\S+)\s+(\S+)\s*$", line)
+        m = _JOB_ROWS["JOBINFO_M"].match(line)
         if not m:
             continue
         qtype, raw_id, name, status, res_tok, user_grp, used_tok, lim_tok = m.groups()
@@ -442,12 +471,10 @@ def parse_jobinfo_cmw(c_text: str, m_text: str, w_text: str, *, remote_root: str
             row["name"] = name.lstrip("*")
 
     for line in w_text.splitlines():
-        m_ts = re.search(r"Job Status at (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})", line)
+        m_ts = _JOB_TIMESTAMP.fullmatch(line.strip())
         if m_ts:
             scheduler_ts = m_ts.group(1)
-        if is_noise(line):
-            continue
-        m = re.match(r'^\s*(\S+)\s+(\d+(?:\.\S+)?)\s+(\S+)\s+(\S+)\s+(".*?"|\S+)\s*$', line)
+        m = _JOB_ROWS["JOBINFO_W"].match(line)
         if not m:
             continue
         queue, raw_id, name, status, wd = m.groups()
@@ -471,23 +498,21 @@ def parse_jobinfo_cmw(c_text: str, m_text: str, w_text: str, *, remote_root: str
     return ordered, scheduler_ts
 
 
+_COUNT = r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)"
+
+
 def _parse_slash_quad(token: str) -> dict:
     parts = [p.strip() for p in token.split("/")]
-    while len(parts) < 4:
-        parts.append("-")
-    return {
-        "run": _to_int(parts[0]) or 0,
-        "queue": _to_int(parts[1]) or 0,
-        "hold": _to_int(parts[2]) or 0,
-        "limit": _to_int(parts[3]),
-    }
+    if len(parts) != 4 or any(not re.fullmatch(_COUNT, p) for p in parts[:3]) or not re.fullmatch(rf"{_COUNT}|-", parts[3]):
+        raise ValueError("invalid usage counts")
+    return dict(zip(("run", "queue", "hold", "limit"), map(_to_int, parts)))
 
 
-def _parse_cores_gpus(token: str) -> tuple[int, int | None]:
-    m = re.search(r"(\d[\d,]*)(?:\s*\((\d[\d,]*)\))?", token.strip())
+def _parse_cores_gpus(token: str) -> tuple[int | None, int | None]:
+    m = re.fullmatch(rf"({_COUNT}|-)(?:\s*\(({_COUNT}|-)\))?", token.strip())
     if not m:
-        return 0, None
-    return _to_int(m.group(1)) or 0, _to_int(m.group(2)) if m.group(2) is not None else None
+        raise ValueError("invalid CPU/GPU counts")
+    return _to_int(m[1]), _to_int(m[2])
 
 
 def parse_jobinfo_s(s_text: str) -> tuple[dict, dict, str | None]:
@@ -499,7 +524,7 @@ def parse_jobinfo_s(s_text: str) -> tuple[dict, dict, str | None]:
 
     for raw in s_text.splitlines():
         line = raw.strip()
-        m_ts = re.search(r"Job Status at (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})", line)
+        m_ts = _JOB_TIMESTAMP.fullmatch(line)
         if m_ts:
             scheduler_ts = m_ts.group(1)
             continue
@@ -524,8 +549,8 @@ def parse_jobinfo_s(s_text: str) -> tuple[dict, dict, str | None]:
                 if m_g:
                     user_group["group"] = m_g.group(1)
                 continue
-            if "|" in line and line.count("|") >= 2:
-                left, mid, right = [c.strip() for c in line.split("|", 2)]
+            if "|" in line:
+                left, mid, right = [c.strip() for c in line.split("|")]
                 metric = left.split("(", 1)[0].strip()
                 user_group["rows"].append({
                     "metric": metric,
@@ -537,24 +562,26 @@ def parse_jobinfo_s(s_text: str) -> tuple[dict, dict, str | None]:
             if low == "special types":
                 horizon = "special"
                 continue
-            if low == "jobs within a week":
+            if low in {"week jobs", "jobs within a week"}:
                 horizon = "within_week"
                 continue
-            if low == "jobs more than a week":
+            if low in {"long jobs", "jobs more than a week"}:
                 horizon = "over_week"
                 continue
             if low.startswith("job ") or low.startswith("type "):
                 continue
-            if horizon and "|" in line and line.count("|") >= 4:
+            if horizon and "|" in line:
                 parts = [c.strip() for c in line.split("|", 4)]
+                if len(parts) != 5 or not all(re.fullmatch(rf"{_COUNT}|-", parts[i]) for i in (1, 3)):
+                    raise ValueError("invalid queue counts")
                 free_cores, free_gpus = _parse_cores_gpus(parts[2])
                 req_cores, req_gpus = _parse_cores_gpus(parts[4])
                 queue_status[horizon].append({
                     "job_type": parts[0],
-                    "free_nodes": _to_int(parts[1]) or 0,
+                    "free_nodes": _to_int(parts[1]),
                     "free_cores": free_cores,
                     "free_gpus": free_gpus,
-                    "jobs_waiting": _to_int(parts[3]) or 0,
+                    "jobs_waiting": _to_int(parts[3]),
                     "req_cores": req_cores,
                     "req_gpus": req_gpus,
                 })
@@ -693,7 +720,7 @@ def _compute_best_metrics(curve: list[dict]) -> dict:
     }
 
 
-def _enrich_chou_runs(runs: list[dict], jobs: list[dict]) -> list[dict]:
+def _enrich_chou_runs(runs: list[dict], jobs: list[dict], *, live_queue: bool, now_epoch: float) -> list[dict]:
     jobs_by_id = {j["job_id"]: j for j in jobs}
     enriched = []
     for run in runs:
@@ -708,23 +735,25 @@ def _enrich_chou_runs(runs: list[dict], jobs: list[dict]) -> list[dict]:
         if run.get("preflight_job"):
             candidates.append(run["preflight_job"])
 
-        live_job = None
-        jid = None
-        for raw_cid in candidates:
-            cid = _strip_job_id(raw_cid)
-            if not cid:
-                continue
-            if jid is None:
-                jid = cid
-            if cid in jobs_by_id:
-                live_job = jobs_by_id[cid]
-                jid = cid
-                break
+        all_job_ids = list(dict.fromkeys(cid for raw_id in candidates if (cid := _strip_job_id(raw_id))))
+        live_job = next((jobs_by_id[jid] for jid in all_job_ids if jid in jobs_by_id), None)
+        jid = live_job["job_id"] if live_job else next(iter(all_job_ids), None)
+        last_mtime = max((run.get(key) or 0) for key in (
+            "mtime_utc", "submission_mtime_utc", "stage_train_mtime_utc",
+        ))
+        absent = live_queue and live_job is None and 0 < last_mtime < now_epoch - 120
+        stage_status = run.get("stage_train_status")
+        if (stage_status or "").lower() == "running":
+            stage_status = "cancelled" if absent else "running"
 
         items_out = []
         order = run.get("serial_order") or list((run.get("items") or {}).keys())
         for item_id in order:
             info = dict((run.get("items") or {}).get(item_id) or {"status": "NOT_STARTED"})
+            if (info.get("status") or "").upper() == "RUNNING":
+                info["status"] = "CANCELLED" if absent else "RUNNING"
+                if absent and not stage_status:
+                    stage_status = "cancelled"
             last_log = info.get("last_log")
             total_passes = info.get("total_passes")
             curve = info.get("curve") or []
@@ -763,16 +792,12 @@ def _enrich_chou_runs(runs: list[dict], jobs: list[dict]) -> list[dict]:
                 "log_tail": info.get("log_tail") or [],
                 "curve": curve,
             })
-        all_job_ids = []
-        for raw_cid in [run.get("training_job"), *(resume_jobs if isinstance(resume_jobs, list) else [])]:
-            cid = _strip_job_id(raw_cid)
-            if cid and cid not in all_job_ids:
-                all_job_ids.append(cid)
         enriched.append({
             **{k: v for k, v in run.items() if k != "items"},
             "job_id": jid,
             "initial_job_id": _strip_job_id(run.get("training_job")),
             "all_job_ids": all_job_ids,
+            "stage_train_status": stage_status,
             "live_job": live_job,
             "items": items_out,
         })
@@ -845,66 +870,95 @@ def _compute_queue_wait_history(chou_runs: list[dict], now_epoch: float) -> list
 
 def fetch_snapshot(*, host: str, port: int, user: str, key_path: Path, remote_root: str, personal: bool = False) -> dict:
     authorized = validate_remote_root(user, remote_root, personal=personal)
-    script = _REMOTE_SCRIPT.replace("__BOUNDARY__", remote_root).replace("__AUTHORIZED__", authorized)
+    prefix = _REMOTE_PREFIX.replace("__BOUNDARY__", remote_root).replace("__AUTHORIZED__", authorized)
     t0 = time.monotonic()
     cmd = [
         "ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
         "-o", "StrictHostKeyChecking=yes", "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=2",
         "-i", str(key_path), "-p", str(port), f"{user}@{host}", "bash -s",
     ]
-    proc = subprocess.run(cmd, input=script.encode("utf-8"), stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, timeout=45)
-    latency_ms = int(round((time.monotonic() - t0) * 1000))
-    stdout = proc.stdout.decode("utf-8", errors="replace")
-    stderr = proc.stderr.decode("utf-8", errors="replace").strip()
-    if proc.returncode != 0 and "===__SEC_JOBINFO_C__===" not in stdout:
-        raise RuntimeError(f"SSH query failed (rc={proc.returncode}): {stderr or stdout.strip()}")
+    def query(script: str, timeout: float):
+        proc = subprocess.run(cmd, input=(prefix + script).encode("utf-8"), capture_output=True, check=False, timeout=timeout)
+        sec, codes = _split_sections(proc.stdout.decode("utf-8", errors="replace"))
+        if proc.returncode and not codes:
+            stderr = proc.stderr.decode("utf-8", errors="replace").strip()
+            raise RuntimeError(f"SSH query failed (rc={proc.returncode}): {stderr or 'no section completed'}")
+        return sec, codes
 
-    codes = dict(re.findall(r"===__RC_(\w+)__(\d+)===", stdout))
-    failed = [name for name in _SECTIONS if codes.get(name) != "0"]
-    if len(failed) == len(_SECTIONS):
+    sec, codes = query(_REMOTE_SCRIPT, 45)
+    if "0" not in codes.values():
         raise RuntimeError("scheduler:all")
-    sec = _split_sections(re.sub(r"===__RC_\w+__\d+===", "", stdout))
-    for name in failed:
-        sec[name] = ""
-    jobs, ts1 = parse_jobinfo_cmw(sec["JOBINFO_C"], sec["JOBINFO_M"], sec["JOBINFO_W"], remote_root=remote_root)
-    user_group_stat, queue_status, ts2 = parse_jobinfo_s(sec["JOBINFO_S"])
-    points = parse_showlim_c(sec["SHOWLIM_C"])
-    invalid = []
-    for index, name in enumerate(("JOBINFO_C", "JOBINFO_M", "JOBINFO_W")):
-        if sec[name] and "Job Status at" not in sec[name] and not re.search(r"Queue\s+Job\s+ID", sec[name]):
-            fields = ["", "", ""]
-            fields[index] = sec[name]
-            if not parse_jobinfo_cmw(*fields, remote_root=remote_root)[0]:
-                invalid.append(name)
-    if not user_group_stat["rows"] and not any(queue_status.values()):
-        invalid.append("JOBINFO_S")
-    if not any(points.values()):
-        invalid.append("SHOWLIM_C")
+    failed = {name: f"exit {codes[name]}" if name in codes else "missing complete frame"
+              for name in _SECTIONS if codes.get(name) != "0"}
+    invalid = {name: issue for name in ("JOBINFO_C", *_CACHED_JOBINFO)
+               if name not in failed and (issue := _jobinfo_issue(name, sec[name]))}
+    cached_errors = [name for name in _CACHED_JOBINFO if name in failed or name in invalid]
+    remaining = 45 - (time.monotonic() - t0)
+    retry_note = None
+    if cached_errors and remaining > 0:
+        try:
+            retry, retry_codes = query("sleep 1\n" + _CACHED_SCRIPT, remaining)
+        except subprocess.TimeoutExpired:
+            retry_note = "cached retry timed out"
+        except RuntimeError:
+            retry_note = "cached retry SSH failed"
+        else:
+            retry_note = "cached sections retried once"
+            for name in cached_errors:
+                if retry_codes.get(name) == "0" and not _jobinfo_issue(name, retry[name]):
+                    sec[name] = retry[name]
+                    failed.pop(name, None)
+                    invalid.pop(name, None)
+    elif cached_errors:
+        retry_note = "cached retry skipped (SSH timeout budget spent)"
+    latency_ms = int(round((time.monotonic() - t0) * 1000))
+    data = {name: "" if name in failed or name in invalid else sec[name] for name in _SECTIONS}
+    jobs, ts1 = parse_jobinfo_cmw(data["JOBINFO_C"], data["JOBINFO_M"], data["JOBINFO_W"], remote_root=remote_root)
+    live_queue = "JOBINFO_C" not in failed and "JOBINFO_C" not in invalid
+    if live_queue:
+        live_status = {_strip_job_id(row[2]): row[4] for line in data["JOBINFO_C"].splitlines()
+                       if (row := _JOB_ROWS["JOBINFO_C"].match(line))}
+        jobs = [dict(job, status=live_status[job["job_id"]]) for job in jobs if job["job_id"] in live_status]
+    run_jobs = jobs
+    user_group_stat, queue_status, ts2 = parse_jobinfo_s(data["JOBINFO_S"])
+    points = parse_showlim_c(data["SHOWLIM_C"])
+    if "SHOWLIM_C" not in failed and not any(row and row.get("limit") is not None for row in points.values()):
+        invalid["SHOWLIM_C"] = "missing CPU resource totals"
+    ownership_complete = all(job["workdir"] for job in jobs)
     if personal:
-        if jobs and not any(job.get("workdir") for job in jobs):
-            invalid.append("JOBINFO_W")
+        if "JOBINFO_W" not in failed and "JOBINFO_W" not in invalid and not ownership_complete:
+            failed["JOBINFO_W"] = "cached workdir missing for active jobs"
         jobs = [job for job in jobs if job["is_chou"]]
     chou_runs = []
+    now_epoch = time.time()
     if "CHOU_RUNS" not in failed:
         try:
-            runs = json.loads(sec["CHOU_RUNS"])["runs"]
+            runs = json.loads(data["CHOU_RUNS"])["runs"]
             if not isinstance(runs, list):
                 raise ValueError("expected runs")
-            chou_runs = _enrich_chou_runs(runs, jobs)
+            chou_runs = _enrich_chou_runs(runs, run_jobs, live_queue=live_queue, now_epoch=now_epoch)
         except (ValueError, AttributeError, KeyError, TypeError):
-            invalid.append("CHOU_RUNS")
-    error = ("partial:" if failed else "parse:") + ",".join(dict.fromkeys(failed + invalid)) if failed or invalid else None
-    now_epoch = time.time()
+            invalid["CHOU_RUNS"] = "invalid training snapshot"
+    issues = failed | invalid
+    error = None
+    if issues:
+        details = [f"{name}: {reason}" for name, reason in issues.items()]
+        if retry_note and any(name in issues for name in _CACHED_JOBINFO):
+            details.append(retry_note)
+        error = ("partial:" if failed else "parse:") + ",".join(issues) + " (" + ". ".join(details) + ")"
     queue_wait_history = _compute_queue_wait_history(chou_runs, now_epoch)
 
     gpu_1w = next((r for r in queue_status["within_week"] if r["job_type"] == "gpu"), None)
     gpu_gt1w = next((r for r in queue_status["over_week"] if r["job_type"] == "gpu"), None)
+    chou_counts_known = ownership_complete and "JOBINFO_C" not in issues and "JOBINFO_W" not in issues
+    job_count_known = not any(name in issues for name in _JOB_ROWS)
 
     return {
         "fetched_at_jst": datetime.now(JST).strftime("%Y-%m-%d %H:%M:%S JST"),
         "fetched_at_epoch": now_epoch,
         "scheduler_timestamp": ts2 or ts1,
         "error": error,
+        "stale": bool(error),
         "ssh_latency_ms": latency_ms,
         "host": host,
         "user": user,
@@ -913,20 +967,20 @@ def fetch_snapshot(*, host: str, port: int, user: str, key_path: Path, remote_ro
         "summary": {
             "gpu_within_week": gpu_1w,
             "gpu_over_week": gpu_gt1w,
-            "chou_running_jobs": sum(1 for j in jobs if j["is_chou"] and j["status"] == "Run"),
-            "chou_queued_jobs": sum(1 for j in jobs if j["is_chou"] and j["status"] != "Run"),
-            "sm2_total_jobs": len(jobs),
+            "chou_running_jobs": sum(1 for j in jobs if j["is_chou"] and j["status"] == "Run") if chou_counts_known else None,
+            "chou_queued_jobs": sum(1 for j in jobs if j["is_chou"] and j["status"] != "Run") if chou_counts_known else None,
+            "sm2_total_jobs": len(jobs) if job_count_known else None,
         },
         "user_group_stat": user_group_stat,
         "queue_status": queue_status,
         "points": points,
         "jobs": jobs,
         "chou_runs": chou_runs,
+        "v4_runs_current": live_queue and "CHOU_RUNS" not in issues,
         "queue_wait_history": queue_wait_history,
         "raw": {
-            **({} if personal else {"jobinfo_c": sec["JOBINFO_C"], "jobinfo_m": sec["JOBINFO_M"], "jobinfo_w": sec["JOBINFO_W"]}),
-            "jobinfo_s": sec["JOBINFO_S"],
-            "showlim_c": sec["SHOWLIM_C"],
+            name.lower(): "" if name in failed else (data if personal else sec)[name]
+            for name in _SECTIONS if name != "CHOU_RUNS" and (not personal or name not in _JOB_ROWS)
         },
     }
 
@@ -1031,7 +1085,7 @@ def public_snapshot(snap: dict) -> dict:
         for i in r.get("items", []):
             item = numbers(i, ("total_passes", "eta_s", "s_per_epoch"))
             item["status"] = i.get("status") if i.get("status") in {
-                "RUNNING", "COMPLETE", "PENDING", "FAILED", "SKIPPED", "NOT_STARTED", "SKIPPED_FOR_TIME"
+                "RUNNING", "COMPLETE", "CANCELLED", "PENDING", "FAILED", "SKIPPED", "NOT_STARTED", "SKIPPED_FOR_TIME"
             } else "UNKNOWN"
             item["epoch"] = numbers(i.get("last_log") or i, ("epoch",)).get("epoch")
             items.append(item)
@@ -1072,12 +1126,13 @@ class SnapshotState:
             if self.full:
                 if envelope.get("full") is not True:
                     raise ValueError("expected full snapshot")
+                error = envelope.get("error") or failure
                 stamp = snap.get("fetched_at_epoch") if isinstance(snap, dict) else None
                 if type(stamp) not in (float, int) or not math.isfinite(stamp) or stamp > time.time() + 60:
-                    return {"stale": True, "error": failure or "尚无采集数据"}
+                    return {"stale": True, "error": error or "尚无采集数据"}
                 stale = bool(failure) or time.time() - stamp > self.stale_after
                 return {**snap, "available": True, "stale": stale,
-                        "error": failure or ("后台采集超时" if stale else snap.get("error"))}
+                        "error": error or ("后台采集超时" if stale else snap.get("error"))}
             if snap is None:
                 return {"public": True, "available": False, "stale": True, "failure": failure or "never_succeeded"}
             if snap.get("public") is not True or not isinstance(snap["chou_runs"], list):
@@ -1101,18 +1156,18 @@ def collect_once(path: Path, *, full: bool = False, **connection) -> bool:
     if full and last and (any(last.get(k) != connection.get(k) for k in ("host", "user", "remote_root"))
                           or bool(last.get("personal")) != bool(connection.get("personal"))):
         last = None
+    error = None
     try:
         raw = fetch_snapshot(**connection)
-        if raw["error"]:
-            raise RuntimeError(raw["error"])
-        snap = raw if full else public_snapshot(raw)
-        failure = None
+        error = raw["error"]
+        failure = error.split(":", 1)[0] if error else None
+        snap = last if failure else raw if full else public_snapshot(raw)
     except subprocess.TimeoutExpired:
         snap, failure = last, "ssh_timeout"
     except Exception as exc:
         category = str(exc).split(":", 1)[0]
         snap, failure = last, category if category in {"partial", "scheduler", "parse"} else "ssh"
-    atomic_snapshot(path, {"snapshot": snap, "failure": failure, "full": full})
+    atomic_snapshot(path, {"snapshot": snap, "failure": failure, "full": full, **({"error": error} if full else {})})
     return failure is None
 
 
@@ -1140,20 +1195,23 @@ class MonitorState:
         fresh: dict | None = None
         try:
             fresh = fetch_snapshot(**self.connection)
+            err = fresh["error"]
+        except subprocess.TimeoutExpired:
+            err = "ssh_timeout:query exceeded 45 seconds"
         except Exception as exc:
             err = str(exc)
 
         with self._cond:
             self._in_flight = False
-            if fresh is not None:
+            self._last_fetch = time.monotonic()
+            if fresh is not None and (not err or fresh["v4_runs_current"] or self._snapshot is None):
                 self._snapshot = fresh
-                self._last_fetch = time.monotonic()
                 payload = {**fresh, "cached": False, "cooldown_remaining_s": self.min_interval, "min_interval_s": self.min_interval}
             elif self._snapshot is not None:
-                self._snapshot = {**self._snapshot, "error": err, "stale": True}
+                self._snapshot = {**self._snapshot, "error": err, "stale": True, "v4_runs_current": False}
                 payload = {**self._snapshot, "cached": True, "min_interval_s": self.min_interval}
             else:
-                payload = {"error": err or "Unknown error", "cached": False, "min_interval_s": self.min_interval}
+                payload = {"error": err or "Unknown error", "stale": True, "cached": False, "min_interval_s": self.min_interval}
             self._cond.notify_all()
             return payload
 
@@ -1692,10 +1750,21 @@ let latestSnap = null;
 const selectedItemByRun = {};
 let selectedOwnerFilter = 'ALL';
 
+function runIsActive(r) {
+  return Boolean(r.live_job || r.stage_train_status === 'running' ||
+    (!r.stage_train_status && r.items?.some(i => i.status === 'RUNNING')));
+}
+
+function runStatusLabel(status) {
+  return status?.toUpperCase() === 'CANCELLED'
+    ? (document.documentElement.lang === 'en' ? 'Cancelled' : '已取消')
+    : status;
+}
+
 function renderRunsSection(d) {
   const runs = d.chou_runs || [];
-  const activeRuns = runs.filter(r => r.live_job || r.stage_train_status === 'running');
-  const pastRuns = runs.filter(r => !r.live_job && r.stage_train_status !== 'running');
+  const activeRuns = runs.filter(runIsActive);
+  const pastRuns = runs.filter(r => !runIsActive(r));
   $('chouSub').textContent = `在跑 ${activeRuns.length} 项 · 历史 ${pastRuns.length} 项 · 点击任意子任务卡片切换查看全部数据`;
   $('tabHistCnt').textContent = `(${pastRuns.length})`;
   let chartIdx = 0;
@@ -1707,7 +1776,7 @@ function renderRunsSection(d) {
     const memTxt = (live && live.used_mem_mb != null) ? ` · 内存 ${fmtNum(live.used_mem_mb)}/${fmtNum(live.lim_mem_mb)} MB` : '';
     const badge = live
       ? `<span class="pill ${live.status === 'Run' ? 'ok' : 'warn'}">${live.status === 'Run' ? '<span class="pulse"></span>' : ''}${esc(live.status)} · Job ${esc(r.job_id)} · ${esc(live.node_or_reason)} · ${esc(live.elapsed)}</span>`
-      : `<span class="pill">${r.job_id ? `Job ${esc(r.job_id)} · ` : ''}${esc(r.stage_train_status || r.submission_status || '已完成/历史')}</span>`;
+      : `<span class="pill">${r.job_id ? `Job ${esc(r.job_id)} · ` : ''}${esc(runStatusLabel(r.stage_train_status || r.submission_status) || '已完成/历史')}</span>`;
 
     const items = r.items || [];
     const chosenId = selectedItemByRun[r.run_id];
@@ -1721,13 +1790,15 @@ function renderRunsSection(d) {
     const stepsHtml = items.map(it => {
       const icon = it.status === 'COMPLETE' ? '✓' : (it.status === 'RUNNING' ? '●' : '○');
       const ll = it.last_log || {};
-      const ep = ll.epoch != null ? `Ep ${ll.epoch}${it.total_passes ? '/' + it.total_passes : ''}` : it.status;
+      const ep = ll.epoch != null ? `Ep ${ll.epoch}${it.total_passes ? '/' + it.total_passes : ''}` : runStatusLabel(it.status);
       const dVal = it.best_dev_mae_eV ?? it.dev_mae_eV ?? ll.dev_mae_eV;
       const tVal = ll.train_mae_eV;
       const maeTxt = dVal != null
         ? `Dev ${(dVal * 1000).toFixed(1)}${tVal != null ? ` / Tr ${(tVal * 1000).toFixed(1)}` : ''}`
         : (tVal != null ? `Train ${(tVal * 1000).toFixed(1)} meV` : 'MAE -');
-      const sub = it.status === 'COMPLETE' ? fmtDur(it.wall_s) : (it.status === 'RUNNING' ? `ETA ${fmtDur(it.eta_s)}` : '排队等待前置');
+      const sub = it.status === 'COMPLETE' ? fmtDur(it.wall_s)
+        : it.status === 'RUNNING' ? `ETA ${fmtDur(it.eta_s)}`
+        : it.status === 'CANCELLED' ? runStatusLabel(it.status) : '排队等待前置';
       const selCls = it.item_id === curId ? ' selected' : '';
       return `<div class="step ${esc(it.status)}${selCls}" role="button" tabindex="0" data-run="${esc(r.run_id)}" data-item="${esc(it.item_id)}" title="点击切换下方聚焦面板">
         <div style="font-weight:700;display:flex;justify-content:space-between;gap:6px"><span class="mono">${icon} ${esc(it.item_id)}</span><span class="mono" style="font-size:11px;white-space:nowrap">${esc(ep)}</span></div>
@@ -1767,15 +1838,15 @@ function renderRunsSection(d) {
           <div class="spot">
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px">
-                <span>聚焦子项：<b class="mono">${esc(cur.item_id)}</b> <span class="pill ${cur.status==='COMPLETE'?'ok':(cur.status==='RUNNING'?'info':'')}" style="font-size:11px;padding:1px 8px">${esc(cur.status)}</span></span>
+                <span>聚焦子项：<b class="mono">${esc(cur.item_id)}</b> <span class="pill ${cur.status==='COMPLETE'?'ok':(cur.status==='RUNNING'?'info':'')}" style="font-size:11px;padding:1px 8px">${esc(runStatusLabel(cur.status))}</span></span>
                 <span class="mono"><b>Ep ${epNum ?? '-'}${cur.total_passes ? '/' + cur.total_passes : ''}</b> (${pctEp.toFixed(1)}%)</span>
               </div>
               ${cur.total_passes ? `<div class="bar"><div class="bar-ok" style="width:${pctEp.toFixed(1)}%"></div></div>` : ''}
               <div class="spot-metrics">
                 <div class="mini-stat"><div class="k">Train MAE (末轮)</div><div class="v" style="color:var(--accent)">${trLatest}</div><div class="s">${trBest}</div></div>
                 <div class="mini-stat"><div class="k">Dev MAE (末轮)</div><div class="v" style="color:var(--ok)">${dvLatest}</div><div class="s">${dvBest}</div></div>
-                <div class="mini-stat"><div class="k">${cur.status === 'COMPLETE' ? '实际总耗时' : '速率 / 剩余'}</div><div class="v">${timeVal}</div><div class="s">${esc(timeSub)}</div></div>
-                <div class="mini-stat"><div class="k">${cur.status === 'COMPLETE' ? '完成时刻' : '预计完成时刻'}</div><div class="v" style="font-size:14px">${esc(finishVal)}</div><div class="s">${esc(finishSub)}</div></div>
+                ${cur.status === 'CANCELLED' ? '' : `<div class="mini-stat"><div class="k">${cur.status === 'COMPLETE' ? '实际总耗时' : '速率 / 剩余'}</div><div class="v">${timeVal}</div><div class="s">${esc(timeSub)}</div></div>
+                <div class="mini-stat"><div class="k">${cur.status === 'COMPLETE' ? '完成时刻' : '预计完成时刻'}</div><div class="v" style="font-size:14px">${esc(finishVal)}</div><div class="s">${esc(finishSub)}</div></div>`}
                 <div class="mini-stat"><div class="k">Step / 样本数</div><div class="v" style="font-size:15px">${stepVal}</div><div class="s">样本 ${sampVal}</div></div>
                 <div class="mini-stat"><div class="k">峰值内存 / 选模</div><div class="v" style="font-size:15px">${rssVal}</div><div class="s">${esc(selInfo)}</div></div>
               </div>
@@ -1787,7 +1858,7 @@ function renderRunsSection(d) {
             ${buildChartHtml(cur, cid)}
           </div>`;
       } else {
-        spotHtml = `<div class="spot" style="grid-template-columns:1fr"><div style="color:var(--muted);font-size:13px">聚焦子项：<b class="mono" style="color:var(--text)">${esc(cur.item_id)}</b> · 状态 <b>${esc(cur.status)}</b>${cur.total_passes ? ` · 计划 ${cur.total_passes} Epochs` : ''} · 尚未产生训练日志（排队或等待前置完成）。</div></div>`;
+        spotHtml = `<div class="spot" style="grid-template-columns:1fr"><div style="color:var(--muted);font-size:13px">聚焦子项：<b class="mono" style="color:var(--text)">${esc(cur.item_id)}</b> · 状态 <b>${esc(runStatusLabel(cur.status))}</b>${cur.total_passes ? ` · 计划 ${cur.total_passes} Epochs` : ''}${cur.status === 'CANCELLED' ? '' : ' · 尚未产生训练日志（排队或等待前置完成）。'}</div></div>`;
       }
     }
 
@@ -2034,8 +2105,9 @@ function renderWaitPredictor(d) {
 }
 
 function render(d) {
+  const stale = d.stale && !d.v4_runs_current;
   dashboardObserved(d.last_success_epoch ?? d.fetched_at_epoch, 240,
-    d.stale ? '数据已过期' : d.error ? '部分数据不可用' : '');
+    stale ? '数据已过期' : d.error ? '部分数据不可用' : '');
   if (d.public) {
     $('connPill').textContent = !d.available ? 'UNKNOWN / 从未成功或快照损坏' : d.stale ? 'STALE / 数据已过期' : '快照正常';
     $('connPill').className = 'pill ' + (d.stale ? 'bad' : 'ok');
@@ -2044,7 +2116,7 @@ function render(d) {
     $('errBox').textContent = '旧数据不可视为当前队列；刷新只读取快照，不连接 IMS。';
     $('heroBar').style.display = 'block';
     $('heroBar').textContent = !d.available ? '队列未知' : d.jobs.length ? `自己的作业: ${d.jobs.length}` : '最后成功采集时队列为空';
-    $('kpiGrid').innerHTML = !d.available ? '' : d.chou_runs.map(r => `<div class="card"><div class="kpi-top"><span class="kpi-title">Job ${esc(r.job_id || '-')}</span><span class="pill info">远端脱敏快照</span></div><div style="margin-top:8px;font-size:13px">${r.items.map(i => `<div><span class="pill ${i.status==='COMPLETE'?'ok':(i.status==='RUNNING'?'info':'')}" style="font-size:11px;padding:1px 7px">${esc(i.status)}</span> <span class="mono">Ep ${i.epoch ?? '-'} / ${i.total_passes ?? '-'}</span> · ETA ${fmtDur(i.eta_s)}</div>`).join('')}</div></div>`).join('');
+    $('kpiGrid').innerHTML = !d.available ? '' : d.chou_runs.map(r => `<div class="card"><div class="kpi-top"><span class="kpi-title">Job ${esc(r.job_id || '-')}</span><span class="pill info">远端脱敏快照</span></div><div style="margin-top:8px;font-size:13px">${r.items.map(i => `<div><span class="pill ${i.status==='COMPLETE'?'ok':(i.status==='RUNNING'?'info':'')}" style="font-size:11px;padding:1px 7px">${esc(runStatusLabel(i.status))}</span> <span class="mono">Ep ${i.epoch ?? '-'} / ${i.total_passes ?? '-'}</span>${i.eta_s != null ? ` · ETA ${fmtDur(i.eta_s)}` : ''}</div>`).join('')}</div></div>`).join('');
     $('tabJobsCnt').textContent = `(${(d.jobs || []).length})`;
     $('jobSearch').placeholder = 'Job ID';
     renderPublicJobs(d);
@@ -2085,7 +2157,7 @@ function render(d) {
 
   const pill = $('connPill');
   pill.className = 'pill ' + (d.error ? 'warn' : 'ok');
-  pill.innerHTML = `<span class="pulse"></span>${d.stale ? '显示旧快照' : d.error ? '部分数据' : d.cached ? '缓存命中' : '实时在线'}`;
+  pill.innerHTML = `<span class="pulse"></span>${stale ? '显示旧快照' : d.error ? '部分数据' : d.cached ? '缓存命中' : '实时在线'}`;
   $('metaLine').textContent = `本地刷新 ${d.fetched_at_jst || '-'} · 调度器 ${d.scheduler_timestamp || '-'} · SSH 耗时 ${d.ssh_latency_ms ?? '-'} ms · 边界 ${d.remote_root || '-'}`;
 
   const s = d.summary || {};
@@ -2099,7 +2171,7 @@ function render(d) {
   const gRun = gGpu.run, gLim = gGpu.limit;
   const gHeadroom = Number.isFinite(gRun) && Number.isFinite(gLim) ? Math.max(0, gLim - gRun) : null;
   const runs = d.chou_runs || [];
-  const activeRuns = runs.filter(r => r.live_job || r.stage_train_status === 'running');
+  const activeRuns = runs.filter(runIsActive);
 
   let qVerdict = free1w == null ? '暂无队列数据' : free1w > 0 ? '有空闲卡，开工仍取决于任务规模' : '一周内池暂无空闲 A100';
   if (gHeadroom === 0) qVerdict = `组 GPU 已满 (${gRun}/${gLim})`;
