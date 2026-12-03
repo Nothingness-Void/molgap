@@ -11,10 +11,10 @@ the open questions. Candidate stage: only this directory is new; no shared train
 | `check_model.py` | Shape, permutation, padding, parameter and timing check on real train rows; forward and backward only, no optimizer step |
 | `repro_hard_points.py`, `evidence/hard_points_repro.json` | Own re-derivation of the hard classes from `table_70k.csv` (rows 500,000-569,999 only) |
 | `slice_membership.json` | Frozen label-free slice flags for the 50,000 development rows (SHA-256 in protocol) |
+| `run.py`, `build.py`, `analyze.py` | Trainer (four runs), kernel builder with receipt, mechanical readout |
 | `trajectory.json`, `costs/` | One prospective record for this experiment (arm 2 is its control) |
 
-Not written: `run.py`, `build.py`, `analyze.py`. They are mechanical edits of
-`experiments/pcqm_ppgn_sswl_500k_20261203/` (see "Next steps").
+`run.py`, `build.py`, `analyze.py` are adapted from `experiments/pcqm_ppgn_sswl_500k_20261203/` (section 7).
 
 ## 1. Evidence review (RML `lookup`, `levers`, `cards`; run on this branch)
 
@@ -33,12 +33,12 @@ Every row is a closed trajectory. "Why it is not this run" is the information-fl
 | Motif-site pooling | `TC-ims-newroutes-100k-20261128-motif-site-100k-s43` (`.../pcqm_ims_newroutes_100k_20261128/decision.md`) | NEG, +26.15 dev | `confounded_change` | Coarse motif pooling plus three local GINE layers, both changed at once |
 | K1 functional-group token, conjugated hyperedge, motif hierarchy, bond-type/atom-pair local | not RML cards; `experiments/pcqm_k1_complete_local_audit/historical_evidence.md` rows `TC-k1-functional-group-token-100k-s42` (POSITIVE_BELOW_GATE, -1.54), `TC-k1-conjugated-persistent-100k-s42` (-1.27, below gate), `TC-k1-motif-hierarchy-100k-s42-v3` (NEG +0.34), `TC-k1-bond-type-local-100k-s42` (NEG +1.58) | closed | below the 3 meV gate | One sparse group branch inside K1. The group-token decision (`origin/molgap-server:experiments/pcqm_k1_functional_group_token_100k/decision.md`) closes "another parallel group-token branch" and allows chemistry roles to condition a selective relation mechanism. Ours is a standalone backbone, so it is not that branch, but it is the nearest signal (-1.54 meV, CI wholly below 0) |
 | Extremal (max/min) readout | `T-pcqm-k1-extremal-readout-100k-s42-candidate` NEG +3.33 | closed | no gain | We keep mean readout; this is why site-competition readout is not recommended (C3) |
-| PPGN / SSWL (independent backbones) | `T-pcqm-ppgn-500k-20261203-s42` NEG (E +0.152, `STOP`); `T-pcqm-sswl-500k-20261203-s42` INCONCLUSIVE (E -3.337) (`experiments/pcqm_ppgn_sswl_500k_20261203/decision.md`) | closed | PPGN `lost_at_scale` | Context: independent dense-pair backbones trailed GPT-T at 100K (r 1.170, 1.215) |
+| PPGN / SSWL (independent backbones) | `T-pcqm-ppgn-500k-20261203-s42` NEG (E +0.152, `STOP`, "lost_at_scale"); `T-pcqm-sswl-500k-20261203-s42` INCONCLUSIVE (E -3.337) (`experiments/pcqm_ppgn_sswl_500k_20261203/decision.md`) | closed | PPGN `lost_at_scale` | Context: independent dense-pair backbones trailed GPT-T at 100K (r 1.170, 1.215) |
 
 `rml levers` on families `pcqm-k1-init-noise-100k` and the GPT-T 500K init-noise family gave the noise floor (protocol).
 Result of the sweep: no closed trajectory tests atoms attending to typed bond and radius-1 group tokens as keys and
 values in a pair-state-free backbone. The 100K record shows that every standalone non-pair backbone lost 14-67 meV
-(GRIT, GECO, unified-GT, TokenGT) or 3 meV (GPS++). That is the main risk, so protocol rule 2 sets an absolute bar.
+(GRIT, GECO, unified-GT, TokenGT) or 3 meV (GPS++). That is the main risk; the protocol reads curves and a hold branch before any scale decision and does not use an absolute cut.
 
 ## 2. Hard points: what a re-derivation on non-protected rows says
 
@@ -100,30 +100,65 @@ imine and C=C neighbourhoods are distinct primitives without SMARTS or RDKit.
 
 ## 5. Two arms and verdict (full table in protocol)
 
-Arm 1 `primitive` vs arm 2 `atom` (same heads, same inputs, bond type kept as a bias). Gates: effect E >= 3 meV with
-CI below 0; absolute bar `r <= 1.10` against the aligned GPT-T 156.090 meV; the gain must not fade across passes
-20/40/60; and the gain must sit on the hard union (difference-in-differences with CI). `ADVANCE` only if all hold.
-Reference: no retraining, existing aligned numbers (protocol). No second seed, no early stop, fixed pass-60 EMA.
+Arm 1 `primitive` vs arm 2 `atom` (same heads, same inputs, bond type kept as a bias), each with an LR-hold branch from
+its pass-40 snapshot. **Preregistered principle: a 100K negative is recorded as "limited at 100K", not "architecture
+rejected".** Annealing to zero and data limits cannot be separated from a weak mechanism by an endpoint at 100K, and
+PPGN/SSWL were misjudged that way before the 500K pair. No absolute 100K number stops the route. Decisions
+(`LIMITED_AT_100K`, `INCONCLUSIVE`, `ADVANCE`) read the paired effect E (>= 3 meV, CI below 0), the gain path over
+passes 20/40/60, the same effect on the held-LR branches, whether arm 1's held-LR branch keeps falling, and the
+hard-union slice (difference-in-differences). The ratio to GPT-T is reported against four cited denominators and never
+gates, because no strict GPT-T reference exists for these development rows (protocol, "References"). `failure_mode`
+uses only enum values: `confounded_change` (gone, arm 2's wider FFN), `below_gate`, `early_gain_fades`,
+`discriminator_missing`. No second seed, no early stop, fixed readings.
+
+Closure shape. `close_experiment_gate.py` resolves one record per experiment directory (`load_experiments` in the vault's
+`experiment_ingest.py` reads one `rml_closure/terminal.json` and one verdict per directory). `EXPERIMENT_SPEC` can bind
+one trajectory per arm, but nothing requires it and the gate cannot hold two verdicts. So: one `trajectory.json`, one
+verdict = E (arm 1 minus arm 2) with the hold branches; arm 2 is the control inside the record and its numbers go in the
+decision and attribution, not in a second terminal.
 
 ## 6. Cost, risks, checks
 
-Cost: planned session wall 0.85 h (0.6-1.4 h), about 1.7 allocated T4-hours (ledger `device_hours`; the Kaggle quota is billed on the 0.85 h session wall), from a local-GPU timing ratio against two accepted T4 runs. Risks, in order:
-1. **Underfit**: every standalone non-pair backbone lost to GPT-T by 3-67 meV; C1 may too. `severe` ends it cheaply.
+Cost (protocol, "Cost"): planned session wall **1.8 h** (plausible 1.3-2.4 h), about 3.6 allocated T4-hours; the Kaggle
+quota is billed on the session wall. The hold branches add about 0.5 h. The T4 figure scales local timing by a factor
+taken from one other model. Risks, in order:
+1. **Underfit**: every standalone non-pair backbone lost to GPT-T by 3-67 meV; C1 may too. It does not stop the route;
+   the curves, hold branch and train/dev gap are read before any scale decision.
 2. **Overlap with unified-GT/TokenGT-bond**: a reviewer can call it the same family. The defence is the information-flow
    difference and the arm 2 control, not novelty alone.
-3. **Hypothesis exposure**: hard classes came from the dev rows. R4 is a consistency check only.
+3. **Hypothesis exposure**: hard classes came from the dev rows. Rule 4 is a consistency check only.
 4. **Hard classes may be OLED-irrelevant** (non-aromatic); the gain on arom2 hosts is reported, not gated.
 5. Single seed; 3 meV is borrowed from other models' init noise.
-6. **Arm 2 capacity sits in its FFN** (512 to 1088) to match parameters. A `gone` result could mean "the specialisation equals a 2x wider FFN". Whether this matching is acceptable is a question for the user.
+6. **Arm 2 capacity sits in its FFN** (512 to 1088) to match parameters (accepted). `gone` may only mean "bond/group keys
+   equal a feed-forward twice as wide"; it is therefore `confounded_change`, and no extra arm is added.
+7. **Deterministic mode** (`use_deterministic_algorithms(True)`) is on so resume equals an uninterrupted run; its speed cost
+   was not isolated.
 
 Tool checks: `platforms/kaggle/push_kernel_with_accelerator.py` exists; `check_logs.py` takes `<owner>/<slug>` as a
-positional target (verified from `--help`), so a direct-push kernel can be watched by slug. The candidate-stage text
-(three stages, direct push, build receipt) exists only on the unmerged `codex/infra/candidate-no-infra-20261203`
-(`29d1b10cb`), not in `molgap-desktop`'s quickstart. RML needs the derived index rebuilt for a new trajectory
-(`rml rebuild` writes `research_memory/derived/`; that is generated output, not a hand edit).
+positional target. The candidate-stage text is now in `molgap-desktop` (`e12ccb8db` per the coordinator); this branch
+was cut earlier and does not carry it. RML needs the derived index rebuilt for a new trajectory (`rml rebuild`; generated).
 
-## Next steps (not done)
+## 7. Implementation and local rehearsal (RTX 5060, real code path, 100K shards; nothing submitted)
 
-1. User answers the questions in the report. 2. Write `run.py` (template loader with a 100K train mount, dev from the
-500K mount, per-pass seeds, both arms on two GPUs, no hold), `build.py` (receipt), `analyze.py` (rules 1-4). 3. Local
-rehearsal. 4. Opus pre-submit review. 5. Submit by the direct path. 6. Close with arm 2 `CLOSED` and arm 1 the gate result.
+`run.py` is the PPGN/SSWL template loader and trainer with: train rows from the 100K mount (shards 0-1), dev rows from
+the 500K mount (shard 10), two manifest hashes, four runs (two arms, two hold branches), centered target, per-pass seeds,
+`use_deterministic_algorithms(True)`, dual-T4 launcher, pause/resume. `build.py` writes one kernel (`a`, account
+`kaseichou`, both datasets as sources), refuses a dirty tree, records HEAD and the `kernel.py` SHA-256 in `receipts/`.
+`analyze.py` applies protocol rules 1-4 and the truth table. Rehearsal (the 500K dev shard is not on this machine, so the
+100K mount's own dev shard, rows 100,000-149,999, stands in via `--rehearsal-dev`; the real run never uses it):
+- All four runs, 6 passes, 4,096-row view: finite; hold branches branch at pass 4.
+- Dual-process split on the one local GPU, whole process tree hard-killed in the third pass of `primitive` and the fifth
+  of `atom`, restarted: per-pass dev MAE and pass-6 predictions identical to the single-process run, max difference
+  0.0 for all four runs.
+- Pause: with a 0 s wall limit `primitive` wrote `PAUSED.json` after pass 1 and exited 0; the resumed run reproduced the
+  uninterrupted `primitive_hold` curve exactly.
+- One real full pass (100,000 train rows, 50,000 dev rows): `primitive` 45.0 s, `atom` 31.8 s, peak reserved 808 / 692 MiB.
+- `analyze.py` was run on the rehearsal output and on synthetic predictions (slice path); labels are mechanical, the
+  rehearsal numbers carry no science.
+- Not verifiable here: two physical T4s, the 500K mount, Kaggle path resolution (`/kaggle/input/datasets/*/slug`).
+
+## Next steps
+
+Opus pre-submit review, then user authority; `build.py <empty dir> a --account kaseichou`, push with
+`push_kernel_with_accelerator.py --accelerator NvidiaTeslaT4`, commit the receipts, retrieve with
+`retrieve_family_outputs.py --kernel owner/slug`, run `analyze.py`.

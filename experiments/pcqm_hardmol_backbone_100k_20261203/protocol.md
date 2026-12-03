@@ -15,9 +15,13 @@ tertiary amines (+21) are mostly cured by 3D, so they are conformation-limited, 
 **Question.** Does letting atoms attend to bond tokens and radius-1 group tokens (keys and values carry bond and
 group identity) beat the same backbone that attends to atom tokens, and does the gain sit on the hard classes?
 
-Decision it changes: `ADVANCE` allows one paired 500K proposal (needs separate user authority). Anything else ends
-this route at 100K. A positive 100K effect alone never advances: PPGN's 100K effect (-15.6 meV) was gone at 500K
-(`T-pcqm-ppgn-500k-20261203-s42`, E = +0.152 meV, `STOP`), so the absolute bar below is part of the gate.
+Decision it changes: `ADVANCE` allows one paired 500K proposal (needs separate user authority). **Preregistered
+principle: a 100K negative is recorded as "limited at 100K", never as "architecture rejected".** At 100K, learning-rate
+annealing to zero and data limits cannot be told apart from a bad mechanism by an endpoint number: PPGN's and SSWL's
+100K endpoints looked weak and the 500K pair gave a different picture (PPGN's 100K effect of -15.6 meV was gone at
+500K, `T-pcqm-ppgn-500k-20261203-s42`, E = +0.152; SSWL kept -3.3). So no absolute 100K number stops the route. The
+curves decide: whether the gain fades over passes 20/40/60, whether the held-LR branch keeps falling, and the
+train/dev gap. Scaling up always needs new evidence beyond this screen.
 
 ## Arms (one T4 each, one Kaggle T4x2 session, run at the same time)
 
@@ -26,9 +30,15 @@ this route at 100K. A positive 100K effect alone never advances: PPGN's 100K eff
 | 1 `primitive` | `HardMolBackbone("primitive")`, 5,039,169 parameters | Keys and values from bond tokens (heads 0-3) and radius-1 group tokens (heads 4-7) |
 | 2 `atom` | `HardMolBackbone("atom")`, 5,045,505 parameters (+0.13 %) | Same heads, softmaxes, distance bias, query/output maps; keys and values from atom states; bond type reachable as a bias on bonded atom pairs; FFN widened 512 to 1088 to match parameters |
 
-Arm 2 removes bonds and groups as key/value carriers and keeps bond information. It is a mechanism control, not a
-GPT-T stand-in. The LR-hold branch is not in this design (README, question 3). A branch inside an arm is not an arm.
-The reference below is cited, not retrained.
+Each arm carries an LR-hold branch (`primitive_hold`, `atom_hold`): it restarts from that arm's pass-40 snapshot
+(EMA, weights, optimizer) and keeps the pass-40 LR (0.28 of peak) for passes 41-60 instead of annealing to zero. A
+branch inside an arm is not an arm; there are exactly two arms and no others. Chains: GPU 0 `primitive` then
+`primitive_hold`, GPU 1 `atom` then `atom_hold`. Arm 2 is a mechanism control, not a GPT-T stand-in. Nothing is
+retrained for reference.
+
+**Known confound.** Arm 2's extra capacity sits in its feed-forward layer (512 to 1088). If arm 1 minus arm 2 is
+`gone`, that may only mean "bond/group keys are equivalent to a feed-forward twice as wide", not that they do
+nothing. This is why a `gone` result is `confounded_change` and not a rejection. No further arm is added.
 
 ## Data and roles
 
@@ -45,7 +55,7 @@ offline call to `platforms/local/pcqm_tail_holdout_eval.py` after the decision, 
 **Hypothesis exposure (stated, not hidden).** The hard-class evidence above was computed on rows 500,000-569,999,
 which include this screen's development rows, from P1 per-row errors (aggregate tables only; no model here has seen
 those labels). The design was shaped by it. So the slice rule (R4) is a consistency check, not independent
-validation, and rules R1-R3 use no slice. Rows 550,000-569,999 are not in any Kaggle mount.
+validation, and rules 1-3 and 5 use no slice. Rows 550,000-569,999 are not in any Kaggle mount.
 
 ## Recipe (identical for both arms; not tuned)
 
@@ -67,57 +77,67 @@ randomness.
 range 1.332 meV, SD 0.520 meV, `experiments/pcqm_gptrans_pairnorm_init_noise_500k/decision.md`). Those are other models.
 3 meV is 1.8 times the largest 100K init gap seen. This architecture's own init noise is unmeasured.
 
-**Reference** `R = 156.090 meV`: the 100K-trained GPT-T checkpoint `best_model.pt` of the reference arm of
-`experiments/pcqm_gptrans_centered_logits_100k_kaggle1_pair` (SHA-256 `a06f1f163dc6...d0565`, 100,000 train rows),
-evaluated frozen on rows 500,000-549,999 in a post hoc probe (`archive:experiments/pcqm_ppgn_100k_20261201/evidence/residuals.json`,
-`"posthoc": true`, `GPT-T.results.pass60.reference_mae_meV`; reused in `archive:experiments/pcqm_ppgn_fullcap_100k_20261202/decision.md`).
-It is not RML's strict reference `TB-gptrans-t-100k-v4-reference` (that one is on rows 100,000-149,999). Context rows from
-the same file: GPT-T `pair_update_norm` 150.981, PPGN 182.598, SSWL 189.673. Do not use 139.440 (`pair_update_norm` on rows
-100,000-149,999). R enters only as an absolute ratio bar (rule 2). The paired mechanism test is arm 1 against arm 2 in
-the same kernel, so no same-kernel GPT-T run is needed; one would be needed only for a paired promotion claim against
-GPT-T, which this screen does not make.
+**References (strict reference for these exact rows: none, so pending).** Four numbers exist, all cited, none
+retrained. Their rows differ, so they are not mixed into one denominator.
+
+| Name | meV | What it is |
+|---|---:|---|
+| `v4_strict_rows100k` | 156.627 | RML `TB-gptrans-t-100k-v4-reference`: GPT-T V4, P100, 60 epochs, 46,860 steps, seed 42, best epoch 59, dev rows 100,000-149,999 of the 100K mount (`experiments/pcqm_gptrans_t_100k_v4/decision.md`) |
+| `pun_100k_job_rows100k` | 139.440 | Same-job `pair_update_norm` control, T4, pass-60 EMA 0.999, seed 42, dev rows 100,000-149,999 (`experiments/pcqm_unified_graph_gt_100k_20261128/decision.md`, `experiments/pcqm_geco_2d_100k_20261128/decision.md`; both state 139.440192; a 139.87 figure is in neither file) |
+| `probe_a06f_rows500k` | 156.090 | 100K-trained GPT-T `best_model.pt` (SHA-256 `a06f1f163dc6...d0565`, reference arm of `experiments/pcqm_gptrans_centered_logits_100k_kaggle1_pair`), evaluated frozen on rows 500,000-549,999, post hoc (`archive:experiments/pcqm_ppgn_100k_20261201/evidence/residuals.json`, `"posthoc": true`) |
+| `probe_e70c_rows500k` | 150.981 | Same probe file, `pair_update_norm` checkpoint (SHA-256 `e70c922d5ddd...dfd82fa`) |
+
+The V4 and 139.440 numbers use dev rows 100,000-149,999; the probes use this screen's rows. The same
+`pair_update_norm` model reads 139.440 on one row set and 150.981 on the other, an 11.5 meV row effect, so rows matter.
+The absolute ratio `r_x = M_1(60) / x` is therefore **auxiliary and never gates**. It is reported against all four
+denominators with the label `near` if every `r_x <= 1.10`, `far` if every `r_x > 1.10`, else `ambiguous`. No threshold
+is tied to one denominator. The deciding test is arm 1 against arm 2 in the same kernel.
 
 ## Rules
 
 1. **Mechanism effect** `E = M_1(60) - M_2(60)` with CI. `reversed`: CI wholly above 0. `gone`: CI contains 0.
-   `small`: CI wholly below 0 and `|E| < T`. `real`: CI wholly below 0 and `|E| >= T`.
-2. **Absolute bar** `r = M_1(60) / R`. `competitive`: `r <= 1.10` (M_1 <= 171.70). `behind`: `1.10 < r <= 1.17`.
-   `severe`: `r > 1.17` (M_1 > 182.62, worse than PPGN at 100K). 1.10 is the repository's "closes" line (PPGN/SSWL 500K
-   protocol, rule 3); 1.17 is PPGN's 100K ratio, a route that then stopped. `severe` is the underfit signature of
-   unified-GT (+65.5), standalone TokenGT (+67.8), GECO (+28.3), GRIT (+14.5): the paired E is then not interpretable.
-3. **Curve shape** from fixed readings. Gain path `G(k) = M_2(k) - M_1(k)`. `fades`: `G(20) - G(60) >= T`.
-   `grows`: `G(60) - G(20) >= T`. `stable`: otherwise. Late fall `L_a = M_a(40) - M_a(60)`; `falling` if `L_1 >= T`.
-   `falling` is reported. It is not used as a gate, because no hold branch exists to separate annealing from
-   unfinished learning.
+   `small`: CI wholly below 0 and `|E| < T`. `real`: CI wholly below 0 and `|E| >= T`. `E_hold = M_1h(60) - M_2h(60)`
+   (the held-LR branches) is labelled the same way.
+2. **Auxiliary ratio** as above (reported, not gated).
+3. **Curve shape** from fixed readings (passes 20, 40, 60). Gain path `G(k) = M_2(k) - M_1(k)`. `fades`:
+   `G(20) - G(60) >= T`. `grows`: `G(60) - G(20) >= T`. `stable`: otherwise. For arm 1: `L = M_1(40) - M_1(60)`,
+   `H = M_1(40) - M_1h(60)` (CI), `A = M_1h(60) - M_1(60)` (annealing benefit). `unfinished`: CI of H wholly above 0
+   and `H >= T`. `annealing_driven`: `H < 1 meV`, `A >= 0.5 L` and `L >= T`. `mixed`: otherwise. The same L and H are
+   reported for arm 2. The train/dev gap (`M_a(60)` minus the logged train MAE) is reported for both arms, not gated.
 4. **Where the gain sits** (label-free slice membership frozen in `slice_membership.json`, SHA-256
    `112d7b016e90b8145ebfbb5f2077d4a48696ae59c6db056905009f2e9ba5c440`, rows 500,000-549,999, RDKit flags only, no gap).
    `E_h`: paired difference on `hard_union` (no aromatic ring, acyclic, ring >= 7, stereo C=C; 15,786 rows). `E_r`: on
-   the other 34,214 rows. `D = E_h - E_r` with CI (same bootstrap draws). Labels, checked in this order, exclusive
-   and exhaustive: `tradeoff` if `E_r >= +T`; else `not_targeted` if `E_h > -T`; else `targeted` if the CI of D is
-   wholly below 0; else `general` (`E_h <= -T`, gain not shown to differ from the rest).
-   Also reported, not gated: E on imine/azo, secondary amine, 2+ aromatic rings, and on the conformation-limited
-   classes (carboxylic acid, tertiary amine) where the story predicts E near 0. All slices are descriptive and post hoc.
+   the other 34,214 rows. `D = E_h - E_r` with CI (same bootstrap seed). Labels, checked in this order, exclusive and
+   exhaustive: `tradeoff` if `E_r >= +T`; else `not_targeted` if `E_h > -T`; else `targeted` if the CI of D is wholly
+   below 0; else `general`. Also reported, not gated: E on imine/azo, secondary amine, 2+ aromatic rings, and on the
+   conformation-limited classes (carboxylic acid, tertiary amine). All slices are descriptive and post hoc.
 
-## Truth table (arm 1 decision)
+## Truth table (arm 1 vs arm 2)
 
-| Rule 2 | Rule 1 | Rule 3 | Rule 4 | Decision |
-|---|---|---|---|---|
-| `severe` | any | any | any | `STOP` (outcome `NEGATIVE_UNDER_CONTRACT`) |
-| any | `gone` or `reversed` | any | any | `STOP` |
-| any | `small` | any | any | `INCONCLUSIVE` |
-| `behind` | `real` | any | any | `INCONCLUSIVE` (beats control, too far from GPT-T: no 500K) |
-| `competitive` | `real` | `fades` | any | `INCONCLUSIVE` |
-| `competitive` | `real` | `stable` or `grows` | `not_targeted` or `tradeoff` | `INCONCLUSIVE` |
-| `competitive` | `real` | `stable` or `grows` | `targeted` or `general` | `ADVANCE` |
+| Rule 1 | Rule 3 gain path | Rule 1 on hold branches | Rule 4 | Rule 3 arm-1 hold label | Decision | failure_mode |
+|---|---|---|---|---|---|---|
+| `gone` or `reversed` | any | any | any | any | `LIMITED_AT_100K` | `confounded_change` |
+| `small` | any | any | any | any | `INCONCLUSIVE` | `below_gate` |
+| `real` | `fades` | any | any | any | `INCONCLUSIVE` | `early_gain_fades` |
+| `real` | `stable`/`grows` | `small`, `gone`, `reversed` | any | any | `INCONCLUSIVE` | `discriminator_missing` |
+| `real` | `stable`/`grows` | `real` | `not_targeted`, `tradeoff` | any | `INCONCLUSIVE` | `discriminator_missing` |
+| `real` | `stable`/`grows` | `real` | `targeted`, `general` | `annealing_driven`, `mixed` | `INCONCLUSIVE` | `discriminator_missing` |
+| `real` | `stable`/`grows` | `real` | `targeted`, `general` | `unfinished` | `ADVANCE` | none |
 
-`INCONCLUSIVE` and `STOP` release nothing; no seed, schedule, width or scale repeat is allowed after either. If
-arm 2 is itself `competitive` while `E` is `gone`, the specialisation claim stops; arm 2's result is recorded as an
-observation and does not open a new run by itself. Arm 2's record is the control (`CLOSED`).
+`LIMITED_AT_100K` closes the RML record as `NEGATIVE_UNDER_CONTRACT` with the reading "limited at this scale and
+contrast, architecture not rejected"; if arm 1 is also `unfinished`, the attribution says `discriminator_missing` too
+(failure_mode takes one value). `LIMITED_AT_100K` and `INCONCLUSIVE` release nothing: no seed, schedule, width or scale
+repeat follows without new evidence and a person's authorization. `ADVANCE` only proposes one paired 500K run. The
+auxiliary ratio, the train/dev gap and the slice results go into the attribution next to the decision. If arm 2 is
+near the references while E is `gone`, that is recorded as an observation of arm 2, not a new run. `analyze.py`
+implements this table. The experiment has one trajectory and one verdict (README).
 
 ## Cost (T4 extrapolation, uncertain)
 
-Local forward+backward on the RTX 5060 (batch 128 of real train rows, no optimizer): primitive 30.5 ms, atom 26.6 ms,
-PPGN matmul 45.8 ms, SSWL dual 24.4 ms. Scaling by the accepted T4 100K pass times (PPGN 55.98 s, SSWL 34.60 s) gives
-about 37-43 s per pass for arm 1; planned 45 s with optimizer, EMA and dev evaluation. 60 passes: 0.75 h. With data
-load, planned session wall 0.85 h (plausible range 0.6-1.4 h); billed as the whole 2xT4 session. A hold branch on both
-arms would add about 0.28 h. The estimate rests on a timing ratio measured on a different GPU (RTX 5060) and could be off by 40 %.
+Measured locally (RTX 5060, this code, full 100K train rows plus 50K dev rows, one pass, deterministic mode): arm 1
+45.0 s, arm 2 31.8 s. The accepted PPGN matmul pass was 20.9 s locally at 50K train rows (template README) and 55.98 s
+on a T4 at 100K rows; taking the T4 as about 1.7 times local gives about 76 s (arm 1) and 54 s (arm 2) per pass. Arm 1
+chain: 80 passes (60 plus the 20-pass hold) about 1.7 h; arm 2 chain about 1.2 h. The session is the longer chain plus
+data load: **planned wall 1.8 h, plausible 1.3-2.4 h**, billed as the whole 2xT4 session (about 3.6 allocated
+T4-hours). The hold branches add about 0.5 h to a no-hold plan. The factor 1.7 comes from one other model, the local run
+includes `use_deterministic_algorithms(True)`, and Kaggle2 (kaseichou) has about 13.4 h left, so even the upper bound fits.

@@ -10,8 +10,8 @@
   "category": "training",
   "evidence_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/protocol.md",
   "measurement": {
-    "device_hours": {"value": 1.7, "status": "estimated"},
-    "wall_hours": {"value": 0.85, "status": "estimated"},
+    "device_hours": {"value": 3.6, "status": "estimated"},
+    "wall_hours": {"value": 1.8, "status": "estimated"},
     "cpu_hours": {"status": "measurement_missing", "value": null},
     "queue_hours": {"status": "measurement_missing", "value": null}
   }

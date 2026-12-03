@@ -8,7 +8,7 @@
   "question": "Does atom attention whose keys and values are bond tokens and radius-1 group tokens beat the same backbone with atom-token keys, and does the gain sit on structurally hard molecules?",
   "hypothesis": {
     "hypothesis_id": "H-pcqm-hardmol-backbone-100k-20261203",
-    "observed_deficiency": "On non-protected rows 500,000-569,999 the P1 pure-2D model errs most on molecules without an aromatic ring, acyclic ones, rings of 7+ atoms and stereo C=C (matched +21 to +60 meV, reproduced); a 3D oracle does not cure them. Every closed standalone non-pair backbone lost 3-67 meV to GPT-T at 100K.",
+    "observed_deficiency": "On non-protected rows 500,000-569,999 the P1 pure-2D model errs most on molecules without an aromatic ring, acyclic ones, rings of 7+ atoms and stereo C=C (matched +21 to +60 meV, reproduced); a 3D oracle does not cure them. Every closed standalone non-pair backbone lost 3-67 meV to GPT-T at 100K, but 100K endpoints misjudged PPGN and SSWL before.",
     "supporting_evidence_ids": [
       "pcqm-gptrans-t-100k-v4-reference",
       "ev-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-unified_graph_gt",
@@ -31,10 +31,10 @@
       "independent-sswl"
     ],
     "changed_mechanism": "Atoms are the only queries; keys and values are bond tokens (heads 0-3) and radius-1 group tokens (heads 4-7) rebuilt each layer from atom states and typed codes; no pair state; control keeps bond type as an attention bias on atom keys.",
-    "cheapest_falsifier": "One paired 60-pass 100K run on a T4x2 session (primitive-key vs atom-key arm, 5.04M vs 5.05M parameters), development rows 500,000-549,999, fixed pass-60 EMA, absolute bar r <= 1.10 against the aligned GPT-T 156.090 meV.",
+    "cheapest_falsifier": "One paired 60-pass 100K run on a T4x2 session (primitive-key vs atom-key arm, 5.04M vs 5.05M parameters, each with a pass-40 LR-hold branch), development rows 500,000-549,999, fixed readings at passes 20/40/60; read the paired effect, gain path, held-LR curves and hard-union slice. Ratio to GPT-T is auxiliary only.",
     "expected_native_cost_ref": "cost-hardmol-100k-20261203-s42-planned",
     "decision_changed_if_positive": "Allow one paired 500K proposal for this backbone (separate user authority).",
-    "decision_changed_if_negative": "Stop the bond/group-keyed backbone route at 100K; no seed, schedule or scale retry."
+    "decision_changed_if_negative": "Record the route as limited at 100K (not rejected); no seed, schedule or scale retry without new evidence."
   },
   "state_at_start": {
     "source_commit": "dd597bf20ece68f249dc61bb0ec6dec8345785e3",
@@ -80,7 +80,7 @@
     "decision_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/protocol.md",
     "outcome": "ACTIVE",
     "next_allowed_actions": [
-      "Write run.py, build.py and analyze.py from the PPGN/SSWL templates, rehearse locally, obtain the Opus pre-submit review and user authority, then submit by the direct path."
+      "Opus pre-submit review and user authority, then build with --account kaseichou and submit by the direct path."
     ],
     "reopen_conditions": [
       "Retrieved paired results"
