@@ -79,3 +79,14 @@ Provenance is the build receipt (HEAD and `kernel.py` SHA-256) plus the push res
 3. One seed, one LR for all sizes. A bigger model at LR 0.001 may train worse for a reason unrelated to capacity.
 4. The 500K data hold 10 shards; the loader fails loudly if an atom value exceeds the smaller embedding, and the same loader passed in the PPGN/SSWL 500K run.
 5. GPT-T references are not schedule- or precision-matched (fp16 engine, B128, single seed); they are context for rule 3 only.
+
+## Build receipts (rehearsal builds, from a clean tree; not pushed)
+
+| Kernel | `kernel.py` SHA-256 | Source commit |
+|---|---|---|
+| `a` (fp16) | `edef5450bfc4d330537217461c36703d373786d86155523ee1eb97b1050fa7ad` | `aef335dedb677fc07270c3331cdf96ce3f10c4c4` |
+| `a --fp32` | `833df6439c8cb3631766401dcf9d616588da558e73c15d20da1a503af44b73b4` | `aef335dedb677fc07270c3331cdf96ce3f10c4c4` |
+
+A dirty tree is refused ("Commit every change first"). The assembled `kernel.py` ran under `--local-split` (6 arms, 3 passes, 2,048 rows) with its pinned chains.
+These receipts are from a rehearsal; rebuild from the final reviewed commit before any push, because any later commit changes the source commit (the prospective record names `3a34c57a7`, the
+commit that added these files; this README and the receipts came after it).
