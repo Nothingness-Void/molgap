@@ -24,6 +24,8 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 
 - Matched 500K Stage 1B closed `POSITIVE_UNDER_CONTRACT` (KEEP) on 2026-12-03. Both seed-42 pass-60 development comparisons passed: uniform 3D CCMD vs 2D teacher (−0.713 meV) and Q1 15% 3D CCMD vs scratch (−1.122 meV). The [decision](experiments/pcqm_stage1b_matched_500k_20261202/decision.md) records the two Kaggle sessions and the replication scope.
 
+- Blueprint Rank #1 typed valence paths closed 2026-12-03 as STOP (NEGATIVE_UNDER_CONTRACT). At 100K, J missed both non-aromatic macro gates and regressed by +6.059 meV overall against B0. [Decision](experiments/pcqm_rank1_valence_paths_100k_20261203/decision.md).
+
 ## Blockers
 - Missing frozen references stay pending, never retrained. Unknown remote state is `UNKNOWN`: reconcile first.
 - TPU request metadata did not establish TPU execution; qualification stays pending under `platforms/_records/kaggle/preflight/`.

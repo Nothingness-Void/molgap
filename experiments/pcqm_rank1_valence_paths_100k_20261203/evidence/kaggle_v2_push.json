@@ -1,0 +1,27 @@
+{
+  "status": "submitted",
+  "requested_kernel": "nvoid912/molgap-r1-valpath-t4x2-100k-20261203-s42",
+  "kernel": "nvoid912/molgap-r1-valpath-t4x2-100k-20261203-s42",
+  "url": "https://www.kaggle.com/code/nvoid912/molgap-r1-valpath-t4x2-100k-20261203-s42",
+  "version_number": 2,
+  "script_version_id": null,
+  "kernel_id": 149210877,
+  "identity_conflicts": [],
+  "accelerator": "NvidiaTeslaT4",
+  "invalid_dataset_sources": [],
+  "invalid_kernel_sources": [],
+  "invalid_model_sources": [],
+  "invalid_competition_sources": [],
+  "reconciliation_required": false,
+  "release_binding": null,
+  "platform_response": {
+    "ref": "/code/nvoid912/molgap-r1-valpath-t4x2-100k-20261203-s42",
+    "url": "https://www.kaggle.com/code/nvoid912/molgap-r1-valpath-t4x2-100k-20261203-s42",
+    "versionNumber": 2,
+    "kernelId": 149210877,
+    "invalidDatasetSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "invalidCompetitionSources": []
+  }
+}

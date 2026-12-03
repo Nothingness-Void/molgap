@@ -1,7 +1,7 @@
 # gptrans (GPT-T, GPTrans, GPT-T pair transformer)
 
 ## Quick answer
-Last closed (of 118, 25 are CLOSED reference arms):
+Last closed (of 119, 25 are CLOSED reference arms):
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
@@ -10,7 +10,7 @@ Reopen: Recover the original local-001 test-runner receipt/logs from pre-existin
 src (src/molgap/): gptrans.py, gptrans_adapter.py, gptrans_bond_local.py, gptrans_bond_pair_norm.py, gptrans_execution_backend.py, gptrans_execution_hotpath.py, gptrans_execution_tuning.py, gptrans_memory.py, gptrans_screen_workflow.py, gptrans_variants.py, +3 more
 Experiments: pcqm_gptrans_100k_transfer_control, pcqm_gptrans_500k_frozen_readout, pcqm_gptrans_bondlocal_pairnorm_100k, pcqm_gptrans_bondlocal_pairnorm_lr_500k, pcqm_gptrans_centered_logits_100k, pcqm_gptrans_centered_logits_100k_kaggle1_pair, pcqm_gptrans_chemical_aux, pcqm_gptrans_conditional_flow_history, pcqm_gptrans_dft_distance_aux_20261121, pcqm_gptrans_dft_input_p1_20261123, +45 more
 
-## Closed (118)
+## Closed (119)
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
@@ -76,6 +76,7 @@ TB-gptrans-100k-local-joint-control-20260925 | INCONCLUSIVE | gptrans-100k-local
 TB-family-checkpoint-efficiency-20261013 | NO_TRAIN | k1-gptrans-checkpoint-execution | shared-per-device-flag-transfer-and | null | -
 TB-chemical-aux-fixed-train-cache-20260930 | NO_TRAIN | gptrans-clean-chemical-aux-cache | construct-accepted-200-normalized-descriptors-and | null | -
 TB-chemical-aux-component-cache-retry2-20260930 | NO_TRAIN | gptrans-clean-chemical-aux-cache | existing-pcqm-topology-parser-descriptor-only | null | -
+T-pcqm-r1-valpath-t4x2-100k-20261203-s42 | NEGATIVE_UNDER_CONTRACT | gptrans | reversal-symmetric-cross-endpoint-products-over | +6.06 | endpoint_regression
 T-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm | NO_TRAIN | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
 T-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-joint_norm | NO_TRAIN | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
 T-pcqm-gptrans-triplet-norm-100k-20261104-s42-separate_norm | NO_TRAIN | pcqm-gptrans-triplet-norm-100k-20261104 | triplet-return-normalization-order | null | -
@@ -134,6 +135,7 @@ T-gptrans-chemical-aux-feasibility | INCONCLUSIVE | gptrans-clean-chemical-aux |
 
 ## Levers (first 10)
 family | arm | outcome | effect_meV | failure_mode | mechanism
+gptrans | pcqm-r1-valpath-t4x2-100k-20261203-s42 | NEGATIVE_UNDER_CONTRACT | +6.06 | endpoint_regression | reversal-symmetric-cross-endpoint-products-over
 gptrans-100k-local-transfer-control-joint | gptrans-100k-local-joint-control-20260925 | INCONCLUSIVE | null | - | reuse-the-existing-joint-regularizer-with
 gptrans-100k-local-transfer-control-reference | gptrans-100k-local-reference-control-20260925 | INCONCLUSIVE | null | - | no-change-to-the-gptrans-t
 gptrans-100k-local-transfer-control-selection | gptrans-local-selection-probe-20260925 | INCONCLUSIVE | null | - | no-model-or-training-change-evaluate
@@ -143,7 +145,6 @@ gptrans-clean-chemical-aux | gptrans-chemical-aux-feasibility | INCONCLUSIVE | n
 gptrans-clean-chemical-aux-cache | chemical-aux-component-cache-retry2-20260930 | NO_TRAIN | null | - | existing-pcqm-topology-parser-descriptor-only
 gptrans-clean-chemical-aux-cache | chemical-aux-fixed-train-cache-20260930 | NO_TRAIN | null | - | construct-accepted-200-normalized-descriptors-and
 gptrans-clean-chemical-descriptor-aux | gptrans-chemical-descriptor-aux-100k-s42-v1 | NO_TRAIN | null | - | descriptor-aux-objective-1eb9e0e75c40d2b69eea82a2d4ddfadfde82ae463df395c11a978649860c722b-train-only
-gptrans-clean-chemical-descriptor-aux | gptrans-chemical-descriptor-aux-100k-s42-v2 | NO_TRAIN | null | - | descriptor-aux-objective-1eb9e0e75c40d2b69eea82a2d4ddfadfde82ae463df395c11a978649860c722b-train-only
 
 ## Reopen conditions
 Recover the original local-001 test-runner receipt/logs from pre-existing artifacts; no rerun is authorized to manufacture a receipt.
@@ -151,6 +152,7 @@ New user authority for another distance-head arm or for coordinates beyond row 4
 Explicit user authority for P2 or P6, for a 100K companion pair, or for a tail, official-valid or test read.
 A new question with its own frozen decision; any official valid or test read needs explicit user authority.
 A new frozen question plus explicit user authority.
+A separately authorized, preregistered question.
 a separate training prospective and explicit launch authorization
 explicit_prospective_input_policy_and_complete_CPU_cache_acceptance
 Separately frozen native training/platform performance contract

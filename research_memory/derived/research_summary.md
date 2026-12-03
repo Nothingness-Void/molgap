@@ -1,14 +1,14 @@
 # MolGap Research Memory Summary
 
 ## Evidence
-- Validated V5 evidence: 374
+- Validated V5 evidence: 375
 - Evidence without trajectory: 0
 
 ## Trajectories
 - CLOSED: 90
 - INCONCLUSIVE: 39
 - INFRASTRUCTURE_ONLY: 13
-- NEGATIVE_UNDER_CONTRACT: 106
+- NEGATIVE_UNDER_CONTRACT: 107
 - NO_TRAIN: 98
 - POSITIVE_BELOW_GATE: 14
 - POSITIVE_UNDER_CONTRACT: 15
@@ -20,8 +20,8 @@
 - Missing references: 0
 
 ## Roles
-- Explicit role events: 1392
-- Coarse historical role records: 1645
+- Explicit role events: 1395
+- Coarse historical role records: 1650
 - Repeatedly selected role identities: 54
 
 ## Cost
@@ -233,10 +233,10 @@
 - Tesla T4 FP32 device_hours: measured=unknown (0 measured records), estimated=155.200000 (10 estimated records), measurement_missing=0, not_applicable=0
 - Tesla T4 FP32 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=10, not_applicable=0
 - Tesla T4 FP32 wall_hours: measured=unknown (0 measured records), estimated=82.120000 (10 estimated records), measurement_missing=0, not_applicable=0
-- Tesla T4 x2 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
-- Tesla T4 x2 device_hours: measured=unknown (0 measured records), estimated=16.650000 (2 estimated records), measurement_missing=0, not_applicable=0
-- Tesla T4 x2 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
-- Tesla T4 x2 wall_hours: measured=unknown (0 measured records), estimated=10.060000 (2 estimated records), measurement_missing=0, not_applicable=0
+- Tesla T4 x2 cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=4, not_applicable=0
+- Tesla T4 x2 device_hours: measured=unknown (0 measured records), estimated=21.850000 (3 estimated records), measurement_missing=1, not_applicable=0
+- Tesla T4 x2 queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=4, not_applicable=0
+- Tesla T4 x2 wall_hours: measured=2.059721 (1 measured record), estimated=12.660000 (3 estimated records), measurement_missing=0, not_applicable=0
 - Tesla T4 x2 (one session) cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
 - Tesla T4 x2 (one session) device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
 - Tesla T4 x2 (one session) queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=2, not_applicable=0
@@ -441,8 +441,8 @@
 - unknown-before-authorized-device-query device_hours: measured=unknown (0 measured records), estimated=0.250000 (1 estimated record), measurement_missing=0, not_applicable=0
 - unknown-before-authorized-device-query queue_hours: not applicable (1 records); measurement_missing=0
 - unknown-before-authorized-device-query wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
-- Measurement-missing cost events: 866
-- Cost-event coverage: 374/385 trajectories; incomplete native measurement=334
+- Measurement-missing cost events: 868
+- Cost-event coverage: 375/386 trajectories; incomplete native measurement=335
 
 ## Screening Backtest
 - Status: available
@@ -450,9 +450,9 @@
 - Excluded traces: 63
 
 ## Memory Gaps
-- [INFO] trace_unavailable_for_backtest: 202
+- [INFO] trace_unavailable_for_backtest: 203
 - [WARN] historical_partial_record: 24
-- [WARN] incomplete_native_cost_measurement: 334
+- [WARN] incomplete_native_cost_measurement: 335
 - [WARN] missing_cost_event: 11
 - [WARN] missing_explicit_role_identity: 78
 - [WARN] trajectory_without_v5_evidence: 11

@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "e94814ad56e17379d17f8a879c8dd4d9a3458712b9f67977c5a6c31bc6759bb5",
+  "source_digest": "7785ee5b16a3e1ec10c4364864a3e2f785fb02ac7a9b756bdcc827c99c97d734",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3383,6 +3383,24 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-ppgn-500k-20261203-s42"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_rank1_valence_paths_100k_20261203/decision.md",
+      "family_id": "gptrans",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_rank1_valence_paths_100k_20261203/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-r1-valpath-t4x2-100k-20261203-s42-pass60-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-r1-valpath-t4x2-100k-20261203-s42"
     },
     {
       "completeness_status": "complete",
