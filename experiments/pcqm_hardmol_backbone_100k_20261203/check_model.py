@@ -2,8 +2,8 @@
 0-49,999; no development, tail, valid or test row). Forward and backward only: no optimizer step, nothing is trained.
 Usage: check_model.py [--rows 512] [--device cpu|cuda] [--time-steps 20]"""
 import argparse
-import importlib.util
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -62,10 +62,14 @@ def main():
     ap.add_argument("--ffn", type=int, help="override the atom-arm FFN width")
     a = ap.parse_args()
     dev = torch.device(a.device)
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.use_deterministic_algorithms(True)
+    torch.backends.cuda.matmul.allow_tf32 = False
     batch, y, sizes = pack(a.rows)
     out = {"rows": a.rows, "max_atoms": int(sizes.max()), "mean_atoms": float(sizes.mean())}
     out["bond_codes_max"] = int(batch[1].max())
     assert int(batch[1].max()) < models.CODES and int(batch[2].max()) < models.DIST
+    torch.manual_seed(42)
     prim = models.HardMolBackbone("primitive")
     out["params_primitive"] = models.parameters(prim)
     for ffn in ([a.ffn] if a.ffn else range(512, 1400, 16)):
@@ -75,7 +79,12 @@ def main():
             break
     out["atom_ffn_prev"] = ffn - 16
     out["param_gap_pct"] = 100 * (out["params_atom"] / out["params_primitive"] - 1)
+    torch.manual_seed(42)
     ctrl = models.HardMolBackbone("atom", out["atom_ffn"])
+    shared = dict(ctrl.named_parameters())
+    out["shared_init_exact"] = all(torch.equal(p, shared[name]) for name, p in prim.named_parameters()
+                                   if name.startswith(("atom.", "readout.")))
+    assert out["shared_init_exact"]
     for name, m in (("primitive", prim), ("atom", ctrl)):
         torch.manual_seed(0)
         m = m.to(dev).eval()
@@ -83,13 +92,11 @@ def main():
         with torch.no_grad():
             base = m(*sub)
             perm = torch.stack([torch.randperm(sub[0].shape[1], device=dev) for _ in range(64)])
-            p = lambda t, d=1: t
             at = torch.stack([sub[0][i, perm[i]] for i in range(64)])
             bo = torch.stack([sub[1][i][perm[i]][:, perm[i]] for i in range(64)])
             di = torch.stack([sub[2][i][perm[i]][:, perm[i]] for i in range(64)])
             va = torch.stack([sub[3][i, perm[i]] for i in range(64)])
             permuted = m(at, bo, di, va)
-            pad = lambda t, v=0: torch.nn.functional.pad(t, (0, 0, 0, 5) if t.dim() == 3 else (0, 5), value=v)
             padded_bond = torch.nn.functional.pad(sub[1], (0, 5, 0, 5))
             padded_dist = torch.nn.functional.pad(sub[2], (0, 5, 0, 5), value=9)
             padded = m(torch.nn.functional.pad(sub[0], (0, 0, 0, 5)), padded_bond, padded_dist,
@@ -105,6 +112,8 @@ def main():
         out[f"{name}_loss_finite"] = bool(torch.isfinite(loss))
         out[f"{name}_grads_finite"] = all(g is not None and bool(torch.isfinite(g).all()) for g in grads)
         out[f"{name}_params_without_grad"] = sum(g is None for g in grads)
+        assert out[f"{name}_perm_max_abs_diff"] < 1e-5 and out[f"{name}_pad_max_abs_diff"] < 1e-5
+        assert out[f"{name}_loss_finite"] and out[f"{name}_grads_finite"]
         if a.time_steps:
             if dev.type == "cuda":
                 torch.cuda.synchronize()

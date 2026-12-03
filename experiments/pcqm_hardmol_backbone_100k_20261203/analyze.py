@@ -1,8 +1,9 @@
-"""Apply protocol rules 1-5 to retrieved outputs. Development rows 500,000-549,999 only; fixed readings only
+"""Apply protocol rules 1-4 and the truth table to retrieved outputs. Development rows 500,000-549,999 only; fixed readings only
 (passes P/3, 2P/3, P of the EMA), never a best-pass pick. Usage: analyze.py [--passes 60] ROOT
 (ROOT holds primitive/, atom/, primitive_hold/, atom_hold/ plus dev_targets.npy and dev_source_idx.npy).
 Rehearsal flags: --dev-start 100000 --no-slices."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -10,9 +11,13 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 T = 3.0  # meV, protocol "Fixed readings"
-# Denominators for the auxiliary ratio (protocol "Reference"): meV, source in protocol.md.
-DENOMINATORS = {"v4_strict_rows100k": 156.627, "pun_100k_job_rows100k": 139.440,
-                "probe_a06f_rows500k": 156.090, "probe_e70c_rows500k": 150.981}
+DEV_START, DEV_ROWS = 500_000, 50_000
+SLICE_SHA = "112d7b016e90b8145ebfbb5f2077d4a48696ae59c6db056905009f2e9ba5c440"
+# Denominators for the auxiliary ratio (protocol "References"): meV, source in protocol.md. This screen reads the fixed
+# pass-60 EMA: v4 (epoch 59), the pun best (pass 42) and the two probes (best checkpoints) were picked at a best pass by
+# their sources; pun_100k_job_final_rows100k (pass 60) is the same reading.
+DENOMINATORS = {"v4_strict_rows100k_best": 156.627, "pun_100k_job_final_rows100k": 139.867,
+                "pun_100k_job_best_rows100k": 139.440, "probe_a06f_rows500k": 156.090, "probe_e70c_rows500k": 150.981}
 
 
 def ci(a, b, rng_seed=42, boot=2000, mask=None):
@@ -27,20 +32,30 @@ def main(root, passes, dev_start, slices):
     root = Path(root)
     y = np.load(root / "dev_targets.npy").astype(np.float64)
     idx = np.load(root / "dev_source_idx.npy")
-    assert np.array_equal(idx, np.arange(dev_start, dev_start + len(idx))), "dev rows differ"
+    if (idx.shape != y.shape or not np.array_equal(idx, np.arange(dev_start, dev_start + len(idx)))
+            or not np.isfinite(y).all() or (slices and (passes, dev_start, len(idx)) != (60, DEV_START, DEV_ROWS))):
+        raise ValueError("Development targets or row cohort differ from the analysis contract")
     k1, k2, k3 = passes // 3, passes * 2 // 3, passes
 
     def err(arm, k):
-        path = root / arm / f"dev_preds_pass{k:02d}.npy"
-        if not path.exists():  # a hold arm shares passes 1..2P/3 with its base arm
-            path = root / arm.removesuffix("_hold") / path.name
-        return np.abs(np.load(path).astype(np.float64) - y)
+        prefix_arm = arm.removesuffix("_hold") if k <= k2 else arm
+        path = root / prefix_arm / f"dev_preds_pass{k:02d}.npy"
+        preds = np.load(path).astype(np.float64)
+        if preds.shape != y.shape or not np.isfinite(preds).all():
+            raise ValueError(f"Invalid development predictions: {path}")
+        return np.abs(preds - y)
 
-    for arm in ("primitive", "atom", "primitive_hold", "atom_hold"):
-        rows = len((root / arm / "train_log.jsonl").read_text().splitlines())
-        assert rows == (passes if not arm.endswith("_hold") else passes) and (root / arm / "summary.json").is_file(), arm
+    arms = ("primitive", "atom", "primitive_hold", "atom_hold")
+    logs = {}
+    for arm in arms:
+        logs[arm] = [json.loads(line) for line in (root / arm / "train_log.jsonl").read_text().splitlines()]
+        if ([row["pass_index"] for row in logs[arm]] != list(range(1, passes + 1))
+                or not (root / arm / "summary.json").is_file()):
+            raise ValueError(f"Incomplete training output: {arm}")
+        if arm.endswith("_hold") and logs[arm][:k2] != logs[arm.removesuffix("_hold")][:k2]:
+            raise ValueError(f"Hold prefix differs from the base: {arm}")
     M = lambda arm, k: 1000 * float(err(arm, k).mean())
-    out = {"M_meV": {a: {k: M(a, k) for k in (k1, k2, k3)} for a in ("primitive", "atom", "primitive_hold", "atom_hold")}}
+    out = {"M_meV": {a: {k: M(a, k) for k in (k1, k2, k3)} for a in arms}}
     E = ci(err("primitive", k3), err("atom", k3))
     E_hold = ci(err("primitive_hold", k3), err("atom_hold", k3))
     rule1 = lambda e: "reversed" if e[1] > 0 else "gone" if e[2] >= 0 else "small" if abs(e[0]) < T else "real"
@@ -59,7 +74,7 @@ def main(root, passes, dev_start, slices):
     # train/dev gap at the last pass (reported only)
     gaps = {}
     for arm in ("primitive", "atom"):
-        last = json.loads((root / arm / "train_log.jsonl").read_text().splitlines()[-1])
+        last = logs[arm][-1]
         gaps[arm] = 1000 * (last["dev_mae_eV"] - last["train_mae_eV"])
     out["dev_minus_train_meV"] = gaps
     mp = out["M_meV"]["primitive"][k3]
@@ -68,7 +83,10 @@ def main(root, passes, dev_start, slices):
     out["aux_label"] = "near" if all(r <= 1.10 for r in ratios.values()) else "far" if all(r > 1.10 for r in ratios.values()) else "ambiguous"
     rule4 = "not_run"
     if slices:
-        member = json.loads((HERE / "slice_membership.json").read_text())["slices"]
+        membership_bytes = (HERE / "slice_membership.json").read_bytes()
+        if hashlib.sha256(membership_bytes).hexdigest() != SLICE_SHA:
+            raise ValueError("Development slice membership SHA-256 mismatch")
+        member = json.loads(membership_bytes)["slices"]
         n = len(y)
         hard = np.zeros(n, bool)
         hard[np.array(member["hard_union"]) - dev_start] = True
@@ -100,7 +118,7 @@ def main(root, passes, dev_start, slices):
         decision, mode = "INCONCLUSIVE", "below_gate"
     elif shape == "fades":
         decision, mode = "INCONCLUSIVE", "early_gain_fades"
-    elif rule4 in ("not_targeted", "tradeoff") or r1h in ("gone", "reversed", "small") or rule3 != "unfinished":
+    elif rule4 not in ("targeted", "general") or r1h != "real" or rule3 != "unfinished":
         decision, mode = "INCONCLUSIVE", "discriminator_missing"
     else:
         decision, mode = "ADVANCE", None
@@ -111,7 +129,7 @@ def main(root, passes, dev_start, slices):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--passes", type=int, default=60)
-    p.add_argument("--dev-start", type=int, default=500_000)
+    p.add_argument("--dev-start", type=int, default=DEV_START)
     p.add_argument("--no-slices", action="store_true")
     p.add_argument("root")
     a = p.parse_args()

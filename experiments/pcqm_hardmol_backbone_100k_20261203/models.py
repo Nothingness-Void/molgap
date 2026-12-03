@@ -40,22 +40,30 @@ def drop_path(x, training):
 class Context:
     """Per-batch structure shared by all layers: padded bond-token list and atom-to-primitive distances."""
 
-    def __init__(self, atom_valid, bond, distance):
+    def __init__(self, atom_valid, bond, distance, arm, edges=None):
         b, n = atom_valid.shape
-        upper = (bond > 0).triu(1)
-        index = upper.nonzero()                                   # [E,3] (molecule, u, v)
-        mol, u, v = index.unbind(1)
-        counts = torch.bincount(mol, minlength=b)
-        start = torch.cumsum(counts, 0) - counts
-        slot = torch.arange(len(mol), device=bond.device) - start[mol]
-        m = max(int(counts.max()), 1) if len(mol) else 1
-        self.b, self.n, self.m = b, n, m
-        self.mol, self.u, self.v, self.slot = mol, u, v, slot
-        self.code = bond[mol, u, v].long()
+        self.b, self.n = b, n
         self.valid = atom_valid
+        self.atom_dist = distance.long()
+        if arm == "atom":
+            self.pair_code = bond.long()
+            return
+        if edges is None:
+            mol, u, v = (bond > 0).triu(1).nonzero().unbind(1)
+            counts = torch.bincount(mol, minlength=b)
+            start = torch.cumsum(counts, 0) - counts
+            slot = torch.arange(len(mol), device=bond.device) - start[mol]
+            m = max(int(counts.max()), 1) if len(mol) else 1
+        else:
+            m, index = edges
+            mol, u, v, slot = index.unbind(0)
+        self.m = m
+        self.mol, self.u, self.v, self.slot = mol, u, v, slot
+        self.to_u, self.to_v = mol * n + u, mol * n + v
+        self.code = bond[mol, u, v].long()
         self.token_valid = torch.zeros(b, m, dtype=torch.bool, device=bond.device)
         self.token_valid[mol, slot] = True
-        dist = distance.long()
+        dist = self.atom_dist
         du, dv = dist[mol, :, u], dist[mol, :, v]                 # [E,n]: distance of every atom to each endpoint
         near = torch.minimum(du, dv)
         side = (du == dv).long()                                  # equidistant endpoints: closes a ring/odd path
@@ -65,8 +73,6 @@ class Context:
         self.bond_side[mol, slot] = side
         self.bond_dist = self.bond_dist.transpose(1, 2)           # [B,n,M]
         self.bond_side = self.bond_side.transpose(1, 2)
-        self.atom_dist = dist                                     # [B,n,n]
-        self.pair_code = bond.long()
 
 
 class PKALayer(nn.Module):
@@ -106,8 +112,8 @@ class PKALayer(nn.Module):
         padded[ctx.mol, ctx.slot] = bond
         gate = self.gate(ctx.code)
         message = x.new_zeros(b * n, WIDTH)
-        message.index_add_(0, ctx.mol * n + ctx.u, gate * self.neighbor(xv))
-        message.index_add_(0, ctx.mol * n + ctx.v, gate * self.neighbor(xu))
+        message.index_add_(0, ctx.to_u, gate * self.neighbor(xv))
+        message.index_add_(0, ctx.to_v, gate * self.neighbor(xu))
         group = self.env_mix(x + message.view(b, n, WIDTH))
         return self.token_norm[0](padded), self.token_norm[1](group)
 
@@ -156,8 +162,8 @@ class HardMolBackbone(nn.Module):
                                      nn.Linear(WIDTH, 1))
         self.layers = nn.ModuleList(PKALayer(arm, ffn) for _ in range(DEPTH))
 
-    def forward(self, atoms, bond, distance, valid):
-        ctx = Context(valid, bond, distance)
+    def forward(self, atoms, bond, distance, valid, *, context=None):
+        ctx = Context(valid, bond, distance, self.arm) if context is None else context
         h = self.atom(atoms.long() + self.atom_offsets).sum(-2) * valid.unsqueeze(-1)
         for layer in self.layers:
             h = layer(h, ctx)

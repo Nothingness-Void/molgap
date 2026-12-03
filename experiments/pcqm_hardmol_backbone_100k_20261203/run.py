@@ -17,13 +17,14 @@ import numpy as np
 import torch
 
 if "HardMolBackbone" not in globals():
-    from models import ATOMS, HardMolBackbone
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from models import ATOMS, Context, HardMolBackbone
 
 SEED, BATCH, WARMUP, EMA = 42, 128, 4, 0.999
 PASSES = 60
 TRAIN_SLUG, TRAIN_SHA = "pcqm4mv2-ogb-fixed-100k-v1", "1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d"
 DEV_SLUG, DEV_SHA = "pcqm4mv2-ogb-fixed-500k-scnet-v1", "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
-DEV_START, DEV_ROWS = 500_000, 50_000  # rehearsal may move DEV_START to the 100K mount's own dev shard (--rehearsal-dev)
+DEV_START, DEV_ROWS = 500_000, 50_000
 # arm -> (model arm, peak LR, hold-from arm). A "_hold" arm resumes its base arm's pass-2P/3 snapshot and keeps that
 # pass's LR for the last third instead of annealing to zero.
 RUN_ARMS = {
@@ -33,6 +34,8 @@ RUN_ARMS = {
     "atom_hold": ("atom", 0.001, "atom"),
 }
 KERNEL_GPUS = None  # build.py pins one arm chain per GPU: [["primitive", "primitive_hold"], ["atom", "atom_hold"]]
+KERNEL_RESUME_OF = None
+KAGGLE_OWNER = "kaseichou"
 
 
 class PackedState:
@@ -52,12 +55,11 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def mount(slug):
-    root = Path("/kaggle/input")
-    found = [p for p in (*root.glob(f"datasets/*/{slug}"), root / slug) if (p / "manifest.json").is_file()]
-    if len(found) != 1:
-        raise RuntimeError(f"Expected one mount for {slug}, got {found}")
-    return found[0]
+def mount(slug, *, root=Path("/kaggle/input")):
+    for candidate in (root / "datasets" / KAGGLE_OWNER / slug, root / slug):
+        if (candidate / "manifest.json").is_file():
+            return candidate
+    raise FileNotFoundError(f"Expected Kaggle dataset mount {KAGGLE_OWNER}/{slug} under {root}")
 
 
 def pack_shard(path, start, limit, atom_sizes):
@@ -90,8 +92,9 @@ def pack_shard(path, start, limit, atom_sizes):
             edge_rows = edge_offsets[selected[owner]] + rel
             u, v = edge_index[:, edge_rows]
             edge = edge_attr[edge_rows]
+            edge_sizes = sizes[selected[owner]]
             if ((u == v).any() or (edge < 0).any() or (edge >= (5, 6, 2)).any()
-                    or (u < 0).any() or (v >= sizes[selected[owner]]).any()):
+                    or (u < 0).any() or (v < 0).any() or (u >= edge_sizes).any() or (v >= edge_sizes).any()):
                 raise ValueError(f"Invalid OGB bond: {path}")
             bond = np.zeros((len(selected), width, width), dtype=np.uint8)
             bond[owner, u, v] = 1 + edge @ np.array([12, 2, 1])
@@ -123,7 +126,7 @@ def load_role(root, manifest, shard_ids, limit, atom_sizes, dev):
     return [[torch.cat(parts) for parts in zip(*chunks[w])] for w in sorted(chunks)]  # atom, bond, dist, valid, y, row
 
 
-def batches(buckets, epoch=None):
+def batches(buckets, kind, epoch=None, upper_bonds=None):
     rng = np.random.default_rng(None if epoch is None else SEED + epoch)
     plan = []
     for b, bucket in enumerate(buckets):
@@ -134,8 +137,21 @@ def batches(buckets, epoch=None):
         rng.shuffle(plan)
     for b, ids in plan:
         atom, bond, dist, valid, y, row = buckets[b]
-        i = torch.as_tensor(ids, device="cuda")
-        yield (atom[i], bond[i], dist[i], valid[i]), y[i], row[i]
+        edges = None
+        if epoch is None:
+            i = slice(ids[0], ids[-1] + 1)
+        elif upper_bonds is None:
+            i = torch.as_tensor(ids, device="cuda")
+        else:
+            # Keep the original (molecule, u, v) order and per-batch token width without a CUDA nonzero/.item sync.
+            mol, u, v = upper_bonds[b][ids].nonzero()
+            counts = np.bincount(mol, minlength=len(ids))
+            slot = np.arange(len(mol)) - (counts.cumsum() - counts)[mol]
+            packed = torch.as_tensor(np.concatenate((ids, mol, u, v, slot)), device="cuda")
+            i = packed[:len(ids)]
+            edges = (max(int(counts.max()), 1), packed[len(ids):].view(4, len(mol)))
+        inputs = atom[i], bond[i], dist[i], valid[i]
+        yield inputs, Context(inputs[3], inputs[1], inputs[2], kind, edges), y[i], row[i] if epoch is None else None
 
 
 def lr_multiplier(update, steps, passes, hold):
@@ -147,26 +163,24 @@ def lr_multiplier(update, steps, passes, hold):
 
 
 def atomic(path, write):
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp = path.with_suffix(f"{path.suffix}.{os.getpid()}.tmp")
     with tmp.open("wb") as stream:
         write(stream)
     tmp.replace(path)
 
 
 def find_resume(name, roots):
-    for root in roots:
-        for pattern in (name, f"*/{name}", f"*/*/{name}", f"*/*/*/{name}"):
-            for found in Path(root).glob(pattern):
-                if (found / "checkpoint.pt").is_file():
-                    return found
-    return None
+    found = [root / name for root in roots if (root / name / "checkpoint.pt").is_file()]
+    if len(found) > 1:
+        raise ValueError(f"Multiple checkpoints for {name}: {found}")
+    return found[0] if found else None
 
 
 @torch.inference_mode()
 def evaluate(model, dev, center):
-    preds = torch.empty(sum(len(b[4]) for b in dev), device="cuda")
-    for inputs, y, row in batches(dev):
-        preds[row - DEV_START] = model(*inputs) + center
+    preds = torch.empty(sum(len(y) for _, _, y, _ in dev), device="cuda")
+    for inputs, ctx, _, row in dev:
+        preds[row - DEV_START] = model(*inputs, context=ctx) + center
     return preds
 
 
@@ -175,45 +189,57 @@ def train_arm(name, train, dev, center, out, passes, roots, wall):
     hold = passes * 2 // 3 if base else 0
     directory = out / name
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / "PAUSED.json").unlink(missing_ok=True)
     checkpoint = directory / "checkpoint.pt"
     previous = find_resume(name, roots)
     if previous and not checkpoint.exists() and previous != directory:
-        shutil.copytree(previous, directory, dirs_exist_ok=True)
-    if (directory / "summary.json").exists():
-        return json.loads((directory / "summary.json").read_text())
+        shutil.copytree(previous, directory, dirs_exist_ok=True, ignore=shutil.ignore_patterns("checkpoint.pt", "*.tmp"))
+        with (previous / checkpoint.name).open("rb") as staged:
+            atomic(checkpoint, lambda f: shutil.copyfileobj(staged, f))
+    (directory / "PAUSED.json").unlink(missing_ok=True)
+    train_rows = sum(len(b[4]) for b in train)
+    dev_rows = sum(len(b[4]) for b in dev)
+    contract = dict(passes=passes, train_rows=train_rows, dev_rows=dev_rows, center=center.item())
+    state = {"arm": name, "log": [], **contract}
+    source = checkpoint if checkpoint.exists() else (out / base / f"snapshot_pass{hold}.pt" if base else None)
+    if roots and source is None:
+        raise FileNotFoundError(f"No checkpoint in the selected resume output for {name}")
+    if source:
+        state = torch.load(source, map_location="cuda", weights_only=True)
+        expected_arm = name if source == checkpoint else base
+        if (state["arm"] != expected_arm or any(state[key] != value for key, value in contract.items())
+                or (source != checkpoint and len(state["log"]) != hold)):
+            raise ValueError(f"Checkpoint contract mismatch: {source}")
+        state["arm"] = name
+    summary_path = directory / "summary.json"
+    if summary_path.exists():
+        if source != checkpoint or len(state["log"]) != passes:
+            raise ValueError(f"Summary without a complete checkpoint: {summary_path}")
+        return json.loads(summary_path.read_text())
     torch.manual_seed(SEED)
     model = HardMolBackbone(kind).cuda()
     ema = HardMolBackbone(kind).cuda().eval().requires_grad_(False)
     ema.load_state_dict(model.state_dict())
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.05, fused=True)
-    state = {"arm": name, "passes": passes, "log": []}
-    source = checkpoint if checkpoint.exists() else (out / base / f"snapshot_pass{hold}.pt" if base else None)
     if source:
-        state = torch.load(source, map_location="cuda", weights_only=True)
-        if (state["passes"], state["center"]) != (passes, center.item()) or not (
-                state["arm"] == name or source.name.startswith("snapshot")):
-            raise ValueError(f"Checkpoint contract mismatch: {source}")
-        state["arm"] = name
         for target, key in ((model, "model"), (ema, "ema"), (optimizer, "optimizer")):
             target.load_state_dict(state[key])
-    state["center"] = center.item()
     params, ema_params = list(model.parameters()), list(ema.parameters())
-    dev_y = torch.empty(sum(len(b[4]) for b in dev), device="cuda")
-    for _, y, row in batches(dev):
+    upper_bonds = [np.triu(b[1].cpu().numpy() > 0, k=1) for b in train] if kind == "primitive" else None
+    dev_y = torch.empty(dev_rows, device="cuda")
+    dev = list(batches(dev, kind))
+    for _, _, y, row in dev:
         dev_y[row - DEV_START] = y
     steps = sum(math.ceil(len(b[4]) / BATCH) for b in train)
-    train_rows = sum(len(b[4]) for b in train)
     started = time.perf_counter()
     torch.cuda.reset_peak_memory_stats()
     for epoch in range(len(state["log"]), passes):
         began = time.perf_counter()
         torch.manual_seed(SEED + epoch)
         total = torch.zeros((), device="cuda")
-        for step, (inputs, y, _) in enumerate(batches(train, epoch), 1):
+        for step, (inputs, ctx, y, _) in enumerate(batches(train, kind, epoch, upper_bonds), 1):
             optimizer.param_groups[0]["lr"] = lr * lr_multiplier(epoch * steps + step, steps, passes, hold)
             optimizer.zero_grad(set_to_none=True)
-            residual = (model(*inputs) + center - y).abs()
+            residual = (model(*inputs, context=ctx) + center - y).abs()
             residual.mean().backward()
             optimizer.step()
             with torch.no_grad():
@@ -223,23 +249,25 @@ def train_arm(name, train, dev, center, out, passes, roots, wall):
         dev_mae, train_mae = (preds - dev_y).abs().mean().item(), total.item() / train_rows
         if not (math.isfinite(train_mae) and math.isfinite(dev_mae)):
             raise FloatingPointError(f"{name}: non-finite MAE at pass {epoch + 1}")
-        np.save(directory / f"dev_preds_pass{epoch + 1:02d}.npy", preds.cpu().numpy())
+        atomic(directory / f"dev_preds_pass{epoch + 1:02d}.npy", lambda f: np.save(f, preds.cpu().numpy()))
         row = dict(pass_index=epoch + 1, pass_wall_s=time.perf_counter() - began, train_mae_eV=train_mae,
                    dev_mae_eV=dev_mae, lr_multiplier=lr_multiplier((epoch + 1) * steps, steps, passes, hold))
         state["log"].append(row)
         state.update(model=model.state_dict(), ema=ema.state_dict(), optimizer=optimizer.state_dict())
-        atomic(checkpoint, lambda f: torch.save(state, f))
         if epoch + 1 == passes * 2 // 3 and any(v[2] == name for v in RUN_ARMS.values()):
-            shutil.copyfile(checkpoint, directory / f"snapshot_pass{epoch + 1}.pt")
+            atomic(directory / f"snapshot_pass{epoch + 1}.pt", lambda f: torch.save(state, f))
+        atomic(checkpoint, lambda f: torch.save(state, f))
         atomic(directory / "train_log.jsonl", lambda f: f.write("".join(json.dumps(r) + "\n" for r in state["log"]).encode()))
         print(json.dumps({"arm": name, **row}), flush=True)
         if time.perf_counter() - wall[0] > wall[1] and epoch + 1 < passes:
             (directory / "PAUSED.json").write_text(json.dumps({"arm": name, "pass": epoch + 1}))
             raise SystemExit(0)
-    summary = dict(arm=name, params=sum(p.numel() for p in params), passes=passes, train_rows=train_rows,
+    atomic(directory / "train_log.jsonl", lambda f: f.write("".join(json.dumps(r) + "\n" for r in state["log"]).encode()))
+    summary = dict(arm=name, params=sum(p.numel() for p in params), passes=passes, train_rows=train_rows, steps_per_pass=steps,
                    final_dev_mae_eV=state["log"][-1]["dev_mae_eV"], seconds=time.perf_counter() - started,
+                   peak_allocated_mib=torch.cuda.max_memory_allocated() / 2**20,
                    peak_reserved_mib=torch.cuda.max_memory_reserved() / 2**20, device=torch.cuda.get_device_name())
-    atomic(directory / "summary.json", lambda f: f.write(json.dumps(summary, indent=2).encode()))
+    atomic(summary_path, lambda f: f.write(json.dumps(summary, indent=2).encode()))
     print(json.dumps(summary), flush=True)
     return summary
 
@@ -263,21 +291,27 @@ def launch(chains, args):
     GPUs, starts one worker per GPU with CUDA_VISIBLE_DEVICES, and fails the pair if either worker fails."""
     if args.local_split:  # rehearsal only: every worker shares the single local GPU
         names = ["local"] * len(chains)
+        devices = ["0"] * len(chains)
     else:
-        names = [n.strip() for n in subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True).strip().splitlines()]
-        if names != ["Tesla T4", "Tesla T4"] or len(chains) != 2:
+        devices_and_names = [line.strip().split(", ", 1) for line in subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=uuid,name", "--format=csv,noheader"], text=True).splitlines()]
+        names = [name for _, name in devices_and_names]
+        devices = [uuid for uuid, _ in devices_and_names]
+        if names != ["Tesla T4", "Tesla T4"] or len(set(devices)) != 2 or len(chains) != 2:
             raise RuntimeError(f"Expected exactly two Tesla T4 GPUs and two arm chains, observed {names}")
-    print("GPU allocation:", names, dict(enumerate(chains)), flush=True)
+    print("GPU allocation:", names, dict(zip(devices if not args.local_split else range(len(chains)), chains)), flush=True)
     forwarded = [x for flag, v in (("--passes", args.passes), ("--data-root", args.data_root), ("--output", args.output),
                  ("--tiny", args.tiny), ("--wall-limit-s", args.wall_limit_s), ("--dev-root", args.dev_root)) if v is not None for x in (flag, str(v))]
-    forwarded += ["--resume-from", *args.resume_from] + (["--rehearsal-dev"] if args.rehearsal_dev else [])
+    forwarded += ["--resume-from", *args.resume_from]
+    if args.local_split:
+        forwarded.append("--local-split")
     workers = []
     try:
-        for gpu, chain in enumerate(chains):
-            env = os.environ | dict(CUDA_VISIBLE_DEVICES="0" if args.local_split else str(gpu), PYTHONHASHSEED="42", CUBLAS_WORKSPACE_CONFIG=":4096:8",
+        for worker, (device, chain) in enumerate(zip(devices, chains)):
+            env = os.environ | dict(CUDA_VISIBLE_DEVICES=device, PYTHONHASHSEED="42", CUBLAS_WORKSPACE_CONFIG=":4096:8",
                                     OMP_NUM_THREADS="2", MKL_NUM_THREADS="2")
-            workers.append(subprocess.Popen([sys.executable, "-u", __file__, *forwarded, "--arms", *chain], env=env))
+            output_arg = ["--skip-dev-output"] if worker else []
+            workers.append(subprocess.Popen([sys.executable, "-u", __file__, *forwarded, *output_arg, "--arms", *chain], env=env))
         while True:
             codes = [w.poll() for w in workers]
             if any(c not in (None, 0) for c in codes):
@@ -297,48 +331,56 @@ def main():
     parser.add_argument("--arms", nargs="+", help="Worker mode: train these arms in order on this process's GPU")
     parser.add_argument("--chains", help="Arm chains per GPU, ';' between GPUs and ',' between arms (default: the pinned kernel)")
     parser.add_argument("--local-split", action="store_true", help="Rehearsal: skip the two-T4 check, share one GPU")
+    parser.add_argument("--skip-dev-output", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--passes", type=int, default=PASSES)
-    parser.add_argument("--data-root", type=Path, help="100K mount (or the only mount with --rehearsal-dev)")
+    parser.add_argument("--data-root", type=Path, help="Fixed 100K training mount")
     parser.add_argument("--dev-root", type=Path, help="500K mount")
-    parser.add_argument("--rehearsal-dev", action="store_true", help="Local rehearsal: dev rows from the 100K mount shard 2")
     parser.add_argument("--output", type=Path, default=Path("/kaggle/working"))
-    parser.add_argument("--resume-from", nargs="*", default=["/kaggle/input"])
+    parser.add_argument("--resume-from", nargs="*", default=[], help="Exact prior output directories")
     parser.add_argument("--tiny", type=int, help="Rehearsal view: first N rows of train shard 0 and of the dev shard")
     parser.add_argument("--probe", action="store_true", help="Load all rows, probe peak memory, stop")
     parser.add_argument("--wall-limit-s", type=float, default=9.5 * 3600, help="Stop cleanly after the pass that crosses this")
     args = parser.parse_args()
+    if args.tiny is not None and not 1 <= args.tiny <= DEV_ROWS:
+        parser.error(f"--tiny must be between 1 and {DEV_ROWS}")
+    args.resume_from = [Path(root) for root in args.resume_from]
     chains = [c.split(",") for c in args.chains.split(";")] if args.chains else KERNEL_GPUS
     if args.arms is None and chains and not args.probe:
         return launch(chains, args)
+    if KERNEL_GPUS and not args.local_split and (torch.cuda.device_count() != 1 or torch.cuda.get_device_name() != "Tesla T4"):
+        raise RuntimeError("Each packaged worker must see exactly one Tesla T4")
+    if KERNEL_RESUME_OF and not args.resume_from:
+        owner, slug = KERNEL_RESUME_OF.split("/")
+        root = Path("/kaggle/input")
+        candidates = (root / "notebooks" / owner / slug, root / slug)
+        args.resume_from = [candidate for candidate in candidates if (candidate / "dev_source_idx.npy").is_file()][:1]
+        if not args.resume_from:
+            raise FileNotFoundError(f"Expected resume output for {KERNEL_RESUME_OF} under {root}")
     args.arms = args.arms or [a for c in (chains or [list(RUN_ARMS)]) for a in c]
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     torch.use_deterministic_algorithms(True)  # scatter/gather backward must not reorder float adds (resume equals uninterrupted)
     torch.backends.cudnn.benchmark = True
     torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
     wall = (time.perf_counter(), args.wall_limit_s)
-    global DEV_START
-    if args.rehearsal_dev:  # local rehearsal only: the 100K mount's own dev shard (rows 100,000-149,999) stands in
-        DEV_START = 100_000
-        train_root = dev_root = args.data_root
-    else:
-        train_root, dev_root = args.data_root or mount(TRAIN_SLUG), args.dev_root or mount(DEV_SLUG)
+    train_root, dev_root = args.data_root or mount(TRAIN_SLUG), args.dev_root or mount(DEV_SLUG)
     manifests = []
     for root, sha in ((train_root, TRAIN_SHA), (dev_root, DEV_SHA)):
-        if sha256(root / "manifest.json") != sha and not args.rehearsal_dev:
+        if sha256(root / "manifest.json") != sha:
             raise ValueError(f"Unexpected manifest: {root}")
         manifests.append(json.loads((root / "manifest.json").read_text()))
     sizes = np.array(ATOMS)
-    limit = args.tiny or 50000
+    limit = args.tiny or DEV_ROWS
     train = load_role(train_root, manifests[0], [0] if args.tiny else [0, 1], limit, sizes, False)
-    dev = load_role(dev_root, manifests[1], [2] if args.rehearsal_dev else [10], limit, sizes, True)
+    dev = load_role(dev_root, manifests[1], [DEV_START // DEV_ROWS], limit, sizes, True)
     center = sum(b[4].sum() for b in train) / sum(len(b[4]) for b in train)
     print(json.dumps(dict(event="data_ready", seconds=time.perf_counter() - wall[0], train=sum(len(b[4]) for b in train),
                           dev=sum(len(b[4]) for b in dev), resident_mib=sum(t.nbytes for b in train + dev for t in b) / 2**20,
                           center=center.item())), flush=True)
     args.output.mkdir(parents=True, exist_ok=True)
-    order = torch.cat([b[5] for b in dev]).argsort()
-    np.save(args.output / "dev_targets.npy", torch.cat([b[4] for b in dev])[order].cpu().numpy())
-    np.save(args.output / "dev_source_idx.npy", torch.cat([b[5] for b in dev])[order].cpu().numpy())
+    if not args.skip_dev_output:
+        order = torch.cat([b[5] for b in dev]).argsort()
+        atomic(args.output / "dev_targets.npy", lambda f: np.save(f, torch.cat([b[4] for b in dev])[order].cpu().numpy()))
+        atomic(args.output / "dev_source_idx.npy", lambda f: np.save(f, torch.cat([b[5] for b in dev])[order].cpu().numpy()))
     if args.probe:
         return probe(train, args.arms)
     for name in args.arms:

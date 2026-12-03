@@ -1,8 +1,8 @@
 # Primitive-keyed atom attention at 100K (preregistration, design stage)
 
-Written before any training. Pure 2D inference. Target: gap (eV), PubChemQC B3LYP. Nothing has run, nothing is
-submitted. [README.md](README.md) owns the evidence review, the mechanism and the questions for the user; this file
-owns the rules. Code beyond `models.py` is not written yet (see README, "Next steps").
+Written before any training. Pure 2D inference. Target: gap (eV), PubChemQC B3LYP. Nothing had run when this was
+written. The code (`models.py`, `run.py`, `build.py`, `analyze.py`) is now written and was rehearsed locally (README,
+section 7). [README.md](README.md) owns the evidence review, the mechanism and the next steps; this file owns the rules.
 
 ## Question and decision
 
@@ -15,7 +15,10 @@ tertiary amines (+21) are mostly cured by 3D, so they are conformation-limited, 
 **Question.** Does letting atoms attend to bond tokens and radius-1 group tokens (keys and values carry bond and
 group identity) beat the same backbone that attends to atom tokens, and does the gain sit on the hard classes?
 
-Decision it changes: `ADVANCE` allows one paired 500K proposal (needs separate user authority). **Preregistered
+Decision it changes: `ADVANCE` allows one paired 500K proposal (needs separate user authority). The RML outcome for
+`ADVANCE` is not preset. It is chosen at closure from the decision file: `POSITIVE_UNDER_CONTRACT` only if the strict
+contract and every pre-registered gate hold, otherwise `POSITIVE_BELOW_GATE`; never `READY_FOR_DESKTOP`, which needs a
+separate promotion. **Preregistered
 principle: a 100K negative is recorded as "limited at 100K", never as "architecture rejected".** At 100K, learning-rate
 annealing to zero and data limits cannot be told apart from a bad mechanism by an endpoint number: PPGN's and SSWL's
 100K endpoints looked weak and the 500K pair gave a different picture (PPGN's 100K effect of -15.6 meV was gone at
@@ -55,15 +58,17 @@ offline call to `platforms/local/pcqm_tail_holdout_eval.py` after the decision, 
 **Hypothesis exposure (stated, not hidden).** The hard-class evidence above was computed on rows 500,000-569,999,
 which include this screen's development rows, from P1 per-row errors (aggregate tables only; no model here has seen
 those labels). The design was shaped by it. So the slice rule (R4) is a consistency check, not independent
-validation, and rules 1-3 and 5 use no slice. Rows 550,000-569,999 are not in any Kaggle mount.
+validation, and rules 1-3 use no slice. Rows 550,000-569,999 are not in any Kaggle mount.
 
 ## Recipe (identical for both arms; not tuned)
 
-Batch 128 (781 steps per pass), FP32, no TF32, AdamW (fused) weight decay 0.05, peak LR 0.001, 4 warmup passes then
+Batch size up to 128 (784 updates per full pass with the existing size buckets), FP32, no TF32, AdamW (fused)
+weight decay 0.05, peak LR 0.001, 4 warmup passes then
 cosine to zero over 60 passes, EMA 0.999 per update, DropPath 0.10 on both residual branches, L1 loss on the gap
-centered by the train mean, 60 passes (46,860 updates, 6.0 M presentations). Batch order and DropPath use a
+centered by the train mean, 60 passes (47,040 updates, 6.0 M presentations). Batch order and DropPath use a
 per-pass seed (42 + pass), identical across arms, so a resumed run equals an uninterrupted one. Atom embedding and
-readout are built first, so they start from the same values in both arms (checked by `check_model.py`). No early stop, no best-pass state. The only interruption is the
+readout are built first, so they start from the same values in both arms. `check_model.py` checks that the embedding
+and readout tensors are bit-identical. No early stop, no best-pass state. The only interruption is the
 platform wall limit, after which the same run resumes from its checkpoint.
 
 ## Fixed readings (development rows, EMA, never a pick)
@@ -77,21 +82,26 @@ randomness.
 range 1.332 meV, SD 0.520 meV, `experiments/pcqm_gptrans_pairnorm_init_noise_500k/decision.md`). Those are other models.
 3 meV is 1.8 times the largest 100K init gap seen. This architecture's own init noise is unmeasured.
 
-**References (strict reference for these exact rows: none, so pending).** Four numbers exist, all cited, none
-retrained. Their rows differ, so they are not mixed into one denominator.
+**References (strict reference for these exact rows: none, so pending).** Five numbers exist, all cited, none
+retrained. Their rows and reading rules differ, so they are not mixed into one denominator. This screen reads the
+fixed pass-60 EMA. A "best" value was picked by the source job at its best pass, so it is optimistic against a fixed
+reading; the pass-60 value is listed where the source records it.
 
 | Name | meV | What it is |
 |---|---:|---|
-| `v4_strict_rows100k` | 156.627 | RML `TB-gptrans-t-100k-v4-reference`: GPT-T V4, P100, 60 epochs, 46,860 steps, seed 42, best epoch 59, dev rows 100,000-149,999 of the 100K mount (`experiments/pcqm_gptrans_t_100k_v4/decision.md`) |
-| `pun_100k_job_rows100k` | 139.440 | Same-job `pair_update_norm` control, T4, pass-60 EMA 0.999, seed 42, dev rows 100,000-149,999 (`experiments/pcqm_unified_graph_gt_100k_20261128/decision.md`, `experiments/pcqm_geco_2d_100k_20261128/decision.md`; both state 139.440192; a 139.87 figure is in neither file) |
-| `probe_a06f_rows500k` | 156.090 | 100K-trained GPT-T `best_model.pt` (SHA-256 `a06f1f163dc6...d0565`, reference arm of `experiments/pcqm_gptrans_centered_logits_100k_kaggle1_pair`), evaluated frozen on rows 500,000-549,999, post hoc (`archive:experiments/pcqm_ppgn_100k_20261201/evidence/residuals.json`, `"posthoc": true`) |
-| `probe_e70c_rows500k` | 150.981 | Same probe file, `pair_update_norm` checkpoint (SHA-256 `e70c922d5ddd...dfd82fa`) |
+| `v4_strict_rows100k_best` | 156.627 (best, epoch 59) | RML `TB-gptrans-t-100k-v4-reference`: GPT-T V4, P100, 60 epochs, 46,860 steps, seed 42, best epoch 59 (no pass-60 value recorded), dev rows 100,000-149,999 of the 100K mount (`experiments/pcqm_gptrans_t_100k_v4/decision.md`) |
+| `pun_100k_job_final_rows100k` | 139.867 (pass 60) | Same-job `pair_update_norm` control, T4, EMA 0.999, seed 42, dev rows 100,000-149,999: the same reading as this screen (`experiments/pcqm_demol_cin_late_giveback_20261119/protocol.md`, lines 15-16 and 63) |
+| `pun_100k_job_best_rows100k` | 139.440 (best, pass 42) | Same control, best-pass EMA (`.../pcqm_demol_cin_late_giveback_20261119/protocol.md`; `experiments/pcqm_geco_2d_100k_20261128/decision.md` and `.../pcqm_unified_graph_gt_100k_20261128/decision.md` state 139.440192) |
+| `probe_a06f_rows500k` | 156.090 (best checkpoint) | 100K-trained GPT-T `best_model.pt` (SHA-256 `a06f1f163dc6...d0565`, reference arm of `experiments/pcqm_gptrans_centered_logits_100k_kaggle1_pair`), evaluated frozen on rows 500,000-549,999, post hoc (`archive:experiments/pcqm_ppgn_100k_20261201/evidence/residuals.json`, `"posthoc": true`) |
+| `probe_e70c_rows500k` | 150.981 (best checkpoint) | Same probe file, `pair_update_norm` checkpoint (SHA-256 `e70c922d5ddd...dfd82fa`) |
 
-The V4 and 139.440 numbers use dev rows 100,000-149,999; the probes use this screen's rows. The same
-`pair_update_norm` model reads 139.440 on one row set and 150.981 on the other, an 11.5 meV row effect, so rows matter.
-The absolute ratio `r_x = M_1(60) / x` is therefore **auxiliary and never gates**. It is reported against all four
-denominators with the label `near` if every `r_x <= 1.10`, `far` if every `r_x > 1.10`, else `ambiguous`. No threshold
-is tied to one denominator. The deciding test is arm 1 against arm 2 in the same kernel.
+Row effect is small. The same `e70c` checkpoint scores 151.784 on rows 100,000-149,999 and 150.981 on rows
+500,000-549,999 (`experiments/pcqm_gptrans_pair_norm_100k/acceptance.json`; `experiments/pcqm_gptrans_frozen_transfer_probe/decision.md`),
+a difference of about 0.8 meV. The gap between 139.44 and 151.78 comes from the job and recipe (different runs), not from rows.
+The absolute ratio `r_x = M_1(60) / x` is **auxiliary and never gates**. It is reported against all five
+denominators with the label `near` if every `r_x <= 1.10`, `far` if every `r_x > 1.10`, else `ambiguous`. It stays out
+of the gate because no strict reference exists for this screen's rows and the denominators come from different jobs
+and recipes. No threshold is tied to one denominator. The deciding test is arm 1 against arm 2 in the same kernel.
 
 ## Rules
 
@@ -140,4 +150,4 @@ on a T4 at 100K rows; taking the T4 as about 1.7 times local gives about 76 s (a
 chain: 80 passes (60 plus the 20-pass hold) about 1.7 h; arm 2 chain about 1.2 h. The session is the longer chain plus
 data load: **planned wall 1.8 h, plausible 1.3-2.4 h**, billed as the whole 2xT4 session (about 3.6 allocated
 T4-hours). The hold branches add about 0.5 h to a no-hold plan. The factor 1.7 comes from one other model, the local run
-includes `use_deterministic_algorithms(True)`, and Kaggle2 (kaseichou) has about 13.4 h left, so even the upper bound fits.
+includes `use_deterministic_algorithms(True)`, and Kaggle2 (kaseichou) has about 13.4 h left (a recorded value, not measured now; it is read again with `check_quota.py` before submitting), so even the upper bound fits.

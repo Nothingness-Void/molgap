@@ -1,7 +1,8 @@
-# Hard-molecule backbone, 100K: evidence review and design (nothing trained or submitted)
+# Hard-molecule backbone, 100K: evidence review and design
 
 [protocol.md](protocol.md) owns the rules, thresholds and cost. This page owns the evidence review, the mechanism and
-the open questions. Candidate stage: only this directory is new; no shared trainer, verifier, test or doc changed.
+the next steps. Candidate stage: only this directory is new; no shared trainer, verifier, test or doc changed. The code
+is written and rehearsed locally (section 7). Submission and results are recorded in `receipts/` and later commits.
 
 ## Files
 
@@ -10,7 +11,7 @@ the open questions. Candidate stage: only this directory is new; no shared train
 | `models.py` | The two arms (`primitive`, `atom`); the only model code |
 | `check_model.py` | Shape, permutation, padding, parameter and timing check on real train rows; forward and backward only, no optimizer step |
 | `repro_hard_points.py`, `evidence/hard_points_repro.json` | Own re-derivation of the hard classes from `table_70k.csv` (rows 500,000-569,999 only) |
-| `slice_membership.json` | Frozen label-free slice flags for the 50,000 development rows (SHA-256 in protocol) |
+| `slice_membership.json`, `make_slice_membership.py` | Frozen label-free slice flags for the 50,000 development rows (SHA-256 in protocol). The script regenerates the file from `table_70k.csv` (`D:/molgap-artifacts/hard_molecule_causal_20261203`, flags from its `s1_features.py`) and checks it is identical: `.venv\\Scripts\\python.exe make_slice_membership.py TABLE.csv slice_membership.json --check`. It reads RDKit flag columns and `row` only, never `gap_eV` or `e2d` |
 | `run.py`, `build.py`, `analyze.py` | Trainer (four runs), kernel builder with receipt, mechanical readout |
 | `trajectory.json`, `costs/` | One prospective record for this experiment (arm 2 is its control) |
 
@@ -46,8 +47,7 @@ Rows 500,000-569,999 only (70,000; 69,999 sanitized). Own strata (size, rings, a
 bin) and own estimator, not the earlier `s2_match.py`. Matched difference in P1 2D error, meV (earlier summary in
 brackets): no aromatic ring +59.8 (+63.2); acyclic +28.0 (+31.9); ring >= 7 +34.7 (+34.8); stereo C=C +20.9 (+20.8);
 imine/azo +11.4 (+12.1); secondary amine +11.1 (+10.1); carboxylic acid +56.4 (+56.2); tertiary amine +21.2 (+21.9).
-**Reproduced.** The no-aromatic-ring effect holds when the gap bin is refined: 59.8 (6 bins), 54.8 (24), 52.7 (60), so
-it is not only label spread. Union of the four structural classes: 36 % of rows, 49 % of absolute error (MAE 140.7 vs 83.2).
+**Reproduced** (6 gap bins in the committed `repro_hard_points.py`; finer gap bins were tried once outside it and are not cited). Union of the four structural classes: 36 % of rows, 49 % of absolute error (MAE 140.7 vs 83.2).
 **Not reproduced or heterogeneous:** bridgehead is +25 overall but -7.6 [-16.8,+13.1] in the neutral, non-radical,
 5-95 % gap cohort; radical and zwitterion are confounded (matched about 0 / +5). Inside 2+ aromatic rings (the
 OLED-like subset, 15 % of rows) the picture changes: stereo C=C +62, imine/azo +44, secondary amine +25, while tertiary
@@ -93,7 +93,8 @@ Complexity per layer: `O(n (m + n) H d + (m + n) D^2)` with m about n, tokens ab
 without gradient, for both arms. Largest padded molecule in the first 256 train rows is 18 atoms; the PPGN/SSWL 500K screens
 reported a largest padded size of 20 (memory at the true maximum is unchecked).
 
-Difference from GPT-T: no pair state, no pair-derived attention logits; the only n x n object is a fixed distance table.
+Difference from GPT-T: no pair state, no pair-derived attention logits; the n x n objects are fixed tables from the loader: the distance table (both arms) and, in arm 2 only, the fixed
+bond-code table `pair_code` that gives bond type as a bias on bonded atom pairs. Neither is updated by the network.
 Difference from the closed bond/line-graph routes: bonds are never queried or updated by attention; they are
 keys/values, rebuilt from atom states. A group token is a radius-1 typed environment, so carboxyl, amide, amine,
 imine and C=C neighbourhoods are distinct primitives without SMARTS or RDKit.
@@ -144,8 +145,8 @@ was cut earlier and does not carry it. RML needs the derived index rebuilt for a
 the 500K mount (shard 10), two manifest hashes, four runs (two arms, two hold branches), centered target, per-pass seeds,
 `use_deterministic_algorithms(True)`, dual-T4 launcher, pause/resume. `build.py` writes one kernel (`a`, account
 `kaseichou`, both datasets as sources), refuses a dirty tree, records HEAD and the `kernel.py` SHA-256 in `receipts/`.
-`analyze.py` applies protocol rules 1-4 and the truth table. Rehearsal (the 500K dev shard is not on this machine, so the
-100K mount's own dev shard, rows 100,000-149,999, stands in via `--rehearsal-dev`; the real run never uses it):
+`analyze.py` applies protocol rules 1-4 and verifies the frozen slice hash before issuing a slice-based decision.
+The initial rehearsal used the 100K mount's development shard before the pinned 500K shard was available locally:
 - All four runs, 6 passes, 4,096-row view: finite; hold branches branch at pass 4.
 - Dual-process split on the one local GPU, whole process tree hard-killed in the third pass of `primitive` and the fifth
   of `atom`, restarted: per-pass dev MAE and pass-6 predictions identical to the single-process run, max difference
@@ -155,10 +156,23 @@ the 500K mount (shard 10), two manifest hashes, four runs (two arms, two hold br
 - One real full pass (100,000 train rows, 50,000 dev rows): `primitive` 45.0 s, `atom` 31.8 s, peak reserved 808 / 692 MiB.
 - `analyze.py` was run on the rehearsal output and on synthetic predictions (slice path); labels are mechanical, the
   rehearsal numbers carry no science.
-- Not verifiable here: two physical T4s, the 500K mount, Kaggle path resolution (`/kaggle/input/datasets/*/slug`).
+- The Codex audit obtained the pinned 500K development shard from `kaseichou` and reran the checks on the designated
+  cohort. The current trainer requires both pinned manifest hashes, including in rehearsals. It accepts the owner-qualified
+  Kaggle mount or the legacy flat path. Runtime T4 allocation and the mount layout will be confirmed at first execution.
 
 ## Next steps
 
-Opus pre-submit review, then user authority; `build.py <empty dir> a --account kaseichou`, push with
-`push_kernel_with_accelerator.py --accelerator NvidiaTeslaT4`, commit the receipts, retrieve with
-`retrieve_family_outputs.py --kernel owner/slug`, run `analyze.py`.
+Pi will cold-audit the Codex commit and rebuilt package before any submission. Build with
+`build.py <empty dir outside the repo> a --account kaseichou`. After review and explicit authorization, use
+`platforms/kaggle/push_kernel_with_accelerator.py --package <dir>
+--credentials <kaseichou kaggle.json> --accelerator NvidiaTeslaT4 --response-output receipts/<file>.json` (no
+`--release-report`); commit the receipts; retrieve with `retrieve_family_outputs.py --kernel owner/slug`; run `analyze.py`.
+
+## Monitoring notes
+
+- `summary.json` marks a completed arm. `PAUSED.json` records the pass committed before a wall-limit pause.
+- A resume kernel opens the prior output named in its package, requires each base arm's checkpoint, and logs the next
+  pass for each unfinished arm. A hold branch can start from its own base's pass-40 snapshot.
+- A healthy start logs two Tesla T4 UUIDs with one arm chain per GPU, followed by a `data_ready` event and the first
+  pass recorded by each worker.
+- The 13.4 h Kaggle2 balance in `protocol.md` is a recorded value, not a measurement; read the quota before submitting.
