@@ -1,0 +1,16 @@
+{
+  "trajectory_ids": [
+    "T-pcqm-sswl-fullcap-100k-20261202-s42"
+  ],
+  "failure_mode": "discriminator_missing",
+  "secondary_modes": [
+    "confounded_change"
+  ],
+  "source": "agent_interpretation",
+  "basis": {
+    "path": "pcqm_sswl_fullcap_100k_20261202/attribution.md",
+    "sha256": "4c78ef768444a14656ba1c83820351b3f514864b24d505fbf3a39cac1b87c01f"
+  },
+  "labeled_at": "2026-12-03",
+  "note": "STOP at 100K rested on absolute MAE; curves still fell and LR decayed to 0. Scale-up untested. Decision file unchanged. Superseded 2026-12-03 by the paired 500K run (experiment pcqm_ppgn_sswl_500k_20261203): scale-up is now tested. See that decision.md."
+}

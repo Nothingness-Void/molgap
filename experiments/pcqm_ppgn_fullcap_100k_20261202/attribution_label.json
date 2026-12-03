@@ -1,0 +1,16 @@
+{
+  "trajectory_ids": [
+    "TB-independent-ppgn-fullcap-100k-20261202"
+  ],
+  "failure_mode": "discriminator_missing",
+  "secondary_modes": [
+    "confounded_change"
+  ],
+  "source": "agent_interpretation",
+  "basis": {
+    "path": "pcqm_ppgn_fullcap_100k_20261202/attribution.md",
+    "sha256": "5fbe365ad4ecfe21df2d0ef74bbc3613ee775c4b48d998104d3d727114ce47e7"
+  },
+  "labeled_at": "2026-12-03",
+  "note": "STOP at 100K rested on absolute MAE; curves still fell and LR decayed to 0. Scale-up untested. Decision file unchanged. Superseded 2026-12-03 by the paired 500K run (experiment pcqm_ppgn_sswl_500k_20261203): scale-up is now tested. See that decision.md."
+}
