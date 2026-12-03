@@ -367,6 +367,7 @@ def _extract_owner(workdir: str | None, *, user: str | None = None, remote_root:
 _JOB_TIMESTAMP = re.compile(r"Job Status at (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})")
 _JOB_HEADER = re.compile(r"(?:Queue(?:\s+Type)?|Job\s*Type)\s+Job\s+ID(?:\s+.*)?")
 _NO_JOBS = re.compile(r"No (?:active )?jobs?(?: found| to display| in (?:the )?queue)?[.!]?", re.IGNORECASE)
+_ERROR_LINE = re.compile(r"\b(?:error|fail(?:ed|ure)?|denied|exception|traceback|timed? ?out|bad gateway)\b", re.IGNORECASE)
 _JOB_ROWS = {
     "JOBINFO_C": re.compile(r"^\s*(\S+)\s+(\d+(?:\.\S+)?)\s+(\S+)\s+(\S+)\s+(\d+)\s+(\S+)\s+(\S+)\s*(.*)$"),
     "JOBINFO_M": re.compile(r"^\s*(\S+)\s+(\d+(?:\.\S+)?)\s+(\S+)\s+(\S+)\s+(\d+(?:\+\d+)?)\s+(\S+)\s+(\S+)\s+(\S+)\s*$"),
@@ -394,6 +395,8 @@ def _jobinfo_issue(name: str, text: str) -> str | None:
             has_table = True
         elif _JOB_TIMESTAMP.fullmatch(line):
             has_table |= name == "JOBINFO_C"
+        elif _ERROR_LINE.search(line):
+            return "error text in job table output"
     return None if has_table else "missing job table or no-job notice"
 
 
@@ -923,7 +926,12 @@ def fetch_snapshot(*, host: str, port: int, user: str, key_path: Path, remote_ro
     if "SHOWLIM_C" not in failed and not any(row and row.get("limit") is not None for row in points.values()):
         invalid["SHOWLIM_C"] = "missing CPU resource totals"
     ownership_complete = all(job["workdir"] for job in jobs)
+    notes = []
+    if not live_queue and "JOBINFO_C" not in failed | invalid:
+        notes.append("jobinfo -c is empty; jobs show cached status")
     if personal:
+        if not ownership_complete:
+            notes.append(f"{sum(not job['workdir'] for job in jobs)} active job(s) hidden: workdir not cached yet")
         jobs = [job for job in jobs if job["is_chou"]]
     chou_runs = []
     now_epoch = time.time()
@@ -955,6 +963,7 @@ def fetch_snapshot(*, host: str, port: int, user: str, key_path: Path, remote_ro
         "scheduler_timestamp": ts2 or ts1,
         "error": error,
         "stale": bool(error),
+        "notes": notes,
         "ssh_latency_ms": latency_ms,
         "host": host,
         "user": user,
@@ -997,6 +1006,7 @@ def render_terminal(snap: dict) -> str:
 
     if snap.get("error"):
         lines.append("Partial data: " + snap["error"])
+    lines.extend("Note: " + note for note in snap.get("notes", []))
     s = snap["summary"]
     g1 = s.get("gpu_within_week") or {}
     g2 = s.get("gpu_over_week") or {}

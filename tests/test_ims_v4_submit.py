@@ -486,4 +486,6 @@ def test_dashboard_empty_live_queue_keeps_cached_jobs(tmp_path, monkeypatch):
     snapshot = dashboard.fetch_snapshot(host="offline", port=22, user="sm2", key_path=tmp_path / "unused",
                                         remote_root=dashboard.REMOTE_BOUNDARY)
     assert [job["job_id"] for job in snapshot["jobs"]] == ["123"] and not snapshot["v4_runs_current"]
+    assert "jobinfo -c is empty" in snapshot["notes"][0]
+    assert dashboard._jobinfo_issue("JOBINFO_M", "gpu 123 model Run 16+1 sm2/ew6 100 200\nconnection failed")
     assert dashboard._jobinfo_issue("JOBINFO_M", "<html>502 Bad Gateway</html>")
