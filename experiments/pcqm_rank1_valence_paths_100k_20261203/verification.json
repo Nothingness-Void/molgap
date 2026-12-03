@@ -1,0 +1,101 @@
+{
+  "reports_sha256": {
+    "cpu_prechecks.json": "6a1ac319cab1300d90a55db3956097563def9e8e2491e9636e73d7b33534a5ba",
+    "smoke/proof.json": "a6888dc3381d29948a2ce0f03bad8025359243bd30c48200de32813e2b171f1a",
+    "local_contract_checks.json": "0e09c10e576d89243cb92880c8301bc627aecbd36608d0a49482ec7189dba44f",
+    "development_mirror_check.json": "6868dcb322bfe19925b8c2a96e1860d6488a2010853fbb8533ba41551591a8c9",
+    "mount_metadata.json": "448aa3a2f3a7ab22b0dd20830255b5ab6775956f609e0a68cfe1b03634c55e5b"
+  },
+  "verified_source_sha256": {
+    "run.py": "ffd8d7abf987e098ae8e399cd8bf8976e6adba66413dfd57862f419be6b15fa9",
+    "model.py": "3e13735387d1c3d493ecad96fefea5ee484a0610d7f8a971adc1673dfd9137ab",
+    "data.py": "719b02b626022229abd265a091b9bf2cebba28d3f0438a731f95c759a25983ed",
+    "decision.py": "154f6f2b6425783307355f68fb8470071c3cd08b1b6717640559059865a21d3d"
+  },
+  "CPU": {
+    "invariance": {
+      "F_endpoint_sq": {
+        "reversal": 1.7881393432617188e-07,
+        "relabeling": 2.384185791015625e-07,
+        "prediction_relabeling": 4.172325134277344e-07
+      },
+      "S_cross_perm": {
+        "reversal": 2.384185791015625e-07,
+        "relabeling": 2.086162567138672e-07,
+        "prediction_relabeling": 5.066394805908203e-07
+      },
+      "J_endpoint_prod": {
+        "reversal": 2.384185791015625e-07,
+        "relabeling": 2.384185791015625e-07,
+        "prediction_relabeling": 4.76837158203125e-07
+      }
+    },
+    "varying_nonaromatic_families": 64,
+    "added_parameters": {
+      "F_endpoint_sq": 8387,
+      "S_cross_perm": 8387,
+      "B0_backbone": 0,
+      "J_endpoint_prod": 8387
+    }
+  },
+  "RTX_5060": {
+    "passes": 2,
+    "arms": 4,
+    "train_rows": 100000,
+    "finite_gradients_all_updates": true,
+    "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+    "peak_reserved_GB": 2.33832448,
+    "projected_T4x2_wall_hours": 3.0990419754666654,
+    "arm_train_mae_eV": {
+      "F_endpoint_sq": [
+        0.5165035791351054,
+        0.35484238801118867
+      ],
+      "S_cross_perm": [
+        0.5199689854282664,
+        0.33735796259803974
+      ],
+      "B0_backbone": [
+        0.4540461244464081,
+        0.3459397679604946
+      ],
+      "J_endpoint_prod": [
+        0.52059736582057,
+        0.34939934669294714
+      ]
+    }
+  },
+  "local_contract_checks": {
+    "prospective_RML_schema_passed": true,
+    "paired_bootstrap_analytic_check_passed": true,
+    "eligible_dev_cell_rows": [
+      821,
+      7578,
+      344,
+      3969
+    ],
+    "baseline_max_abs_prediction_diff": 8.195638656616211e-07
+  },
+  "development_mirror_check": {
+    "equivalent": true,
+    "checked_rows": 50000,
+    "Kaggle_shard_sha256": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+    "local_shard_sha256": "3879dc27106034c27c893bac7d182d54fbbe93906efb83108e9dac541e0894ae"
+  },
+  "verified_Kaggle_mounts": [
+    {
+      "ref": "nvoid912/pcqm4mv2-ogb-fixed-100k-v1",
+      "private": true,
+      "dataset_id": 12066473
+    },
+    {
+      "ref": "nvoid912/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "private": true,
+      "dataset_id": 12066481
+    }
+  ],
+  "repository_gates": {
+    "infra_caps_passed": 10,
+    "documentation_navigation_tests_passed": 227
+  }
+}
