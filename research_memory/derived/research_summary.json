@@ -2674,7 +2674,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 2
+          "unknown_records": 3
         },
         "device_hours": {
           "estimated": {
@@ -2686,7 +2686,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 2
+          "unknown_records": 3
         },
         "queue_hours": {
           "estimated": {
@@ -2698,7 +2698,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 2
+          "unknown_records": 3
         },
         "wall_hours": {
           "estimated": {
@@ -2706,8 +2706,8 @@
             "known_total": null
           },
           "measured": {
-            "known_records": 2,
-            "known_total": 9.932957529551388
+            "known_records": 3,
+            "known_total": 10.98418398319222
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -5214,10 +5214,10 @@
         }
       }
     },
-    "unknown_events": 867
+    "unknown_events": 868
   },
   "evidence": {
-    "validated": 374,
+    "validated": 375,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
@@ -5244,29 +5244,28 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 79,
+      "count": 78,
       "severity": "WARN"
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 12,
+      "count": 11,
       "severity": "WARN"
     }
   ],
   "roles": {
-    "coarse_historical": 1645,
-    "explicit_events": 1392,
+    "coarse_historical": 1650,
+    "explicit_events": 1395,
     "repeatedly_selected": 54
   },
-  "source_digest": "9c192533615aa8ad27eeb36147a716a82c3f49fc0513163a51a9906ac6f6c684",
+  "source_digest": "cc42775e89c047543b118d4cb8abd3365652af563d057ba09cbbf175d1a9e02a",
   "trajectories": {
     "count": 386,
     "outcomes": {
-      "ACTIVE": 1,
       "CLOSED": 90,
       "INCONCLUSIVE": 39,
       "INFRASTRUCTURE_ONLY": 13,
-      "NEGATIVE_UNDER_CONTRACT": 106,
+      "NEGATIVE_UNDER_CONTRACT": 107,
       "NO_TRAIN": 98,
       "POSITIVE_BELOW_GATE": 14,
       "POSITIVE_UNDER_CONTRACT": 15,

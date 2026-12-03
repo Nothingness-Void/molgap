@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "9c192533615aa8ad27eeb36147a716a82c3f49fc0513163a51a9906ac6f6c684",
+  "source_digest": "cc42775e89c047543b118d4cb8abd3365652af563d057ba09cbbf175d1a9e02a",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -2234,15 +2234,17 @@
     },
     {
       "completeness_status": "complete",
-      "decision_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/protocol.md",
+      "decision_ref": "experiments/pcqm_hardmol_backbone_100k_20261203/decision.md",
       "family_id": "independent-hardmol-pka",
-      "outcome": "ACTIVE",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
       "ready_package_ids": [],
       "record_mode": "prospective",
-      "record_path": "experiments/pcqm_hardmol_backbone_100k_20261203/trajectory.json",
-      "result_evidence_ids": [],
+      "record_path": "experiments/pcqm_hardmol_backbone_100k_20261203/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-hardmol-backbone-100k-20261203-s42-closure"
+      ],
       "track": "B",
       "trajectory_id": "T-pcqm-hardmol-backbone-100k-20261203-s42"
     },

@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
   "estimated_event_count": 293,
-  "event_count": 930,
+  "event_count": 931,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,7 +11,7 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 867,
+  "measurement_missing_event_count": 868,
   "not_applicable_event_count": 163,
   "retry_event_ids": [],
   "totals_by_category": {
@@ -4792,7 +4792,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "Tesla T4 x2 (one session):device_hours": {
         "estimated": {
@@ -4804,7 +4804,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "Tesla T4 x2 (one session):queue_hours": {
         "estimated": {
@@ -4816,7 +4816,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "Tesla T4 x2 (one session):wall_hours": {
         "estimated": {
@@ -4824,8 +4824,8 @@
           "known_total": null
         },
         "measured": {
-          "known_records": 2,
-          "known_total": 9.932957529551388
+          "known_records": 3,
+          "known_total": 10.98418398319222
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -9270,7 +9270,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "device_hours": {
         "estimated": {
@@ -9282,7 +9282,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "queue_hours": {
         "estimated": {
@@ -9294,7 +9294,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "wall_hours": {
         "estimated": {
@@ -9302,8 +9302,8 @@
           "known_total": null
         },
         "measured": {
-          "known_records": 2,
-          "known_total": 9.932957529551388
+          "known_records": 3,
+          "known_total": 10.98418398319222
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -25242,6 +25242,54 @@
       }
     },
     "T-pcqm-hardmol-backbone-100k-20261203-s42": {
+      "Tesla T4 x2 (one session):cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "Tesla T4 x2 (one session):device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "Tesla T4 x2 (one session):queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "Tesla T4 x2 (one session):wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 1.0512264536408333
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
       "Tesla T4 x2:cpu_hours": {
         "estimated": {
           "known_records": 0,
