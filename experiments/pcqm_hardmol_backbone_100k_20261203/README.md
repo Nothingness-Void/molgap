@@ -160,6 +160,12 @@ The initial rehearsal used the 100K mount's development shard before the pinned 
   cohort. The current trainer requires both pinned manifest hashes, including in rehearsals. It accepts the owner-qualified
   Kaggle mount or the legacy flat path. Runtime T4 allocation and the mount layout will be confirmed at first execution.
 
+Training uses FP32 CUDA graphs for common shapes. `atom` captures forward and backward at the exact batch and atom
+width. `primitive` also keys on the exact bond-token width and captures the dense portion of each layer. The edge
+GEMMs and scatter use the original edge count, since even masked edge padding changed FP32 gradients on real batches.
+Both paths draw DropPath samples eagerly in the original order and update AdamW and EMA eagerly. Rare shapes use
+eager training. Pass `--no-cuda-graph` to run every batch eagerly.
+
 ## Next steps
 
 Pi will cold-audit the Codex commit and rebuilt package before any submission. Build with

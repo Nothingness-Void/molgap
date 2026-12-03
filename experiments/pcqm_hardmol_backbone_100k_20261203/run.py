@@ -3,6 +3,9 @@
 pass-40 snapshot. Adapted from experiments/pcqm_ppgn_sswl_500k_20261203/run.py (loader, resume, hold, dual-T4 launch).
 Kaggle runs one script assembled by build.py (models.py + this file)."""
 import argparse
+from collections import Counter
+from copy import copy
+from functools import partial
 import hashlib
 import json
 import math
@@ -18,7 +21,7 @@ import torch
 
 if "HardMolBackbone" not in globals():
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from models import ATOMS, Context, HardMolBackbone
+    from models import ATOMS, DEPTH, HEADS, HEAD_DIM, WIDTH, Context, HardMolBackbone
 
 SEED, BATCH, WARMUP, EMA = 42, 128, 4, 0.999
 PASSES = 60
@@ -36,6 +39,7 @@ RUN_ARMS = {
 KERNEL_GPUS = None  # build.py pins one arm chain per GPU: [["primitive", "primitive_hold"], ["atom", "atom_hold"]]
 KERNEL_RESUME_OF = None
 KAGGLE_OWNER = "kaseichou"
+GRAPH_SHAPES = {"primitive": 9, "atom": 8}
 
 
 class PackedState:
@@ -126,7 +130,7 @@ def load_role(root, manifest, shard_ids, limit, atom_sizes, dev):
     return [[torch.cat(parts) for parts in zip(*chunks[w])] for w in sorted(chunks)]  # atom, bond, dist, valid, y, row
 
 
-def batches(buckets, kind, epoch=None, upper_bonds=None):
+def batch_plan(buckets, epoch):
     rng = np.random.default_rng(None if epoch is None else SEED + epoch)
     plan = []
     for b, bucket in enumerate(buckets):
@@ -135,21 +139,35 @@ def batches(buckets, kind, epoch=None, upper_bonds=None):
         plan.extend((b, ids) for ids in np.array_split(order, math.ceil(n / BATCH)))
     if epoch is not None:
         rng.shuffle(plan)
-    for b, ids in plan:
+    return plan
+
+
+def batches(buckets, kind, epoch=None, upper_bonds=None):
+    plan = batch_plan(buckets, epoch)
+    if epoch is not None:
+        indices, widths = [], []
+        for b, ids in plan:
+            if upper_bonds is None:
+                indices.append(ids)
+                continue
+            # Keep the original (molecule, u, v) order and per-batch token width.
+            mol, u, v = upper_bonds[b][ids].nonzero()
+            counts = np.bincount(mol, minlength=len(ids))
+            slot = np.arange(len(mol)) - (counts.cumsum() - counts)[mol]
+            indices.append(np.concatenate((ids, mol, u, v, slot)))
+            widths.append(max(int(counts.max()), 1))
+        # One transfer per pass keeps the pageable host copies off the per-step CUDA stream.
+        packed_batches = torch.as_tensor(np.concatenate(indices), device="cuda").split([len(i) for i in indices])
+    for step, (b, ids) in enumerate(plan):
         atom, bond, dist, valid, y, row = buckets[b]
         edges = None
         if epoch is None:
             i = slice(ids[0], ids[-1] + 1)
-        elif upper_bonds is None:
-            i = torch.as_tensor(ids, device="cuda")
         else:
-            # Keep the original (molecule, u, v) order and per-batch token width without a CUDA nonzero/.item sync.
-            mol, u, v = upper_bonds[b][ids].nonzero()
-            counts = np.bincount(mol, minlength=len(ids))
-            slot = np.arange(len(mol)) - (counts.cumsum() - counts)[mol]
-            packed = torch.as_tensor(np.concatenate((ids, mol, u, v, slot)), device="cuda")
+            packed = packed_batches[step]
             i = packed[:len(ids)]
-            edges = (max(int(counts.max()), 1), packed[len(ids):].view(4, len(mol)))
+            if upper_bonds is not None:
+                edges = (widths[step], packed[len(ids):].view(4, -1))
         inputs = atom[i], bond[i], dist[i], valid[i]
         yield inputs, Context(inputs[3], inputs[1], inputs[2], kind, edges), y[i], row[i] if epoch is None else None
 
@@ -184,7 +202,115 @@ def evaluate(model, dev, center):
     return preds
 
 
-def train_arm(name, train, dev, center, out, passes, roots, wall):
+def draw_drop_paths(draws):
+    # Match the eager RNG calls, including each call's shape and Philox offset advance.
+    for layer_draws in draws:
+        for draw in layer_draws:
+            torch.rand(draw.shape, out=draw)
+
+
+class AtomStepGraph:
+    def __init__(self, model, inputs, y, center, pool, stream):
+        self.inputs = tuple(t.clone() for t in (*inputs, y))
+        self.draws = torch.ones((DEPTH, 2, len(y), 1, 1), device=y.device)
+        self.params = list(model.parameters())
+        atoms, bond, distance, valid, target = self.inputs
+
+        def forward_backward():
+            for param in self.params:
+                param.grad = None
+            prediction = model(atoms, bond, distance, valid, draws=self.draws)
+            residual = (prediction + center - target).abs()
+            residual.mean().backward()
+            return prediction, residual
+
+        stream.wait_stream(torch.cuda.current_stream())
+        with torch.cuda.stream(stream):
+            forward_backward()
+        torch.cuda.current_stream().wait_stream(stream)
+        self.graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(self.graph, pool=pool, stream=stream):
+            self.prediction, self.residual = forward_backward()
+        self.grads = tuple(p.grad for p in self.params)
+
+    def __call__(self, inputs, ctx, y):
+        torch._foreach_copy_(self.inputs, (*inputs, y))
+        draw_drop_paths(self.draws)
+        for param, grad in zip(self.params, self.grads):
+            param.grad = grad
+        self.graph.replay()
+        return self.prediction, self.residual
+
+
+class PrimitiveStepGraph:
+    # The number of edges varies independently of the attention width. Capture the
+    # dense attention/FFN while leaving the original edge GEMMs and scatter eager.
+    fields = ("valid", "atom_dist", "token_valid", "bond_dist", "bond_side")
+
+    def __init__(self, model, ctx, pool):
+        self.context = copy(ctx)
+        self.buffers = tuple(getattr(ctx, field).clone() for field in self.fields)
+        for field, buffer in zip(self.fields, self.buffers):
+            setattr(self.context, field, buffer)
+        b, n, m = ctx.b, ctx.n, ctx.m
+        self.draws = torch.ones((DEPTH, 2, b, 1, 1), device=ctx.valid.device)
+        functions, examples, tail_params = [], [], []
+        for layer, draws in zip(model.layers, self.draws):
+            tail = partial(layer.attention_ffn, ctx=self.context, draws=draws)
+            params = tuple(param for name, param in layer.named_parameters() if name.startswith(
+                ("out.", "key.", "value.", "dist_bias.", "side_bias.", "ffn.", "sink", "env_mix.", "token_norm.")))
+            functions.append(lambda h, q, a, c, *_, tail=tail: tail(h, q, a, c))
+            examples.append(tuple(torch.zeros(shape, device=ctx.valid.device, requires_grad=True) for shape in (
+                (b, n, WIDTH), (b, n, HEADS, HEAD_DIM), (b, m, WIDTH), (b, n, WIDTH))) + params)
+            tail_params.append(params)
+        graphs = torch.cuda.make_graphed_callables(tuple(functions), tuple(examples), num_warmup_iters=1, pool=pool)
+        self.tails = tuple(partial(self.replay, graph, params) for graph, params in zip(graphs, tail_params))
+
+    @staticmethod
+    def replay(graph, params, h, q, bonds, groups):
+        return graph(h, q, bonds, groups, *params)
+
+    def prepare(self, ctx):
+        torch._foreach_copy_(self.buffers, tuple(getattr(ctx, field) for field in self.fields))
+        draw_drop_paths(self.draws)
+        return self.tails
+
+
+class TrainingStep:
+    def __init__(self, model, center, train, upper_bonds, enabled):
+        self.model, self.center = model, center
+        self.graphs, self.shapes, self.hits = {}, set(), 0
+        if enabled:
+            counts = Counter()
+            bond_counts = [b.sum(axis=(1, 2)) for b in upper_bonds] if upper_bonds is not None else None
+            for i, ids in batch_plan(train, 0):
+                m = 0 if bond_counts is None else max(int(bond_counts[i][ids].max()), 1)
+                counts[len(ids), train[i][0].shape[1], m] += 1
+            self.shapes = {shape for shape, count in counts.most_common(GRAPH_SHAPES[model.arm]) if count > 1}
+            self.pool = torch.cuda.graph_pool_handle()
+            if model.arm == "atom":
+                self.stream = torch.cuda.Stream()
+
+    def __call__(self, inputs, ctx, y):
+        primitive = self.model.arm == "primitive"
+        key = (ctx.b, ctx.n, ctx.m if primitive else 0)
+        tails = None
+        if key in self.shapes:
+            graph = self.graphs.get(key)
+            if graph is None:
+                graph = self.graphs[key] = (PrimitiveStepGraph(self.model, ctx, self.pool)
+                                            if primitive else AtomStepGraph(self.model, inputs, y, self.center, self.pool, self.stream))
+            self.hits += 1
+            if not primitive:
+                return graph(inputs, ctx, y)
+            tails = graph.prepare(ctx)
+        prediction = self.model(*inputs, context=ctx, tails=tails)
+        residual = (prediction + self.center - y).abs()
+        residual.mean().backward()
+        return prediction, residual
+
+
+def train_arm(name, train, dev, center, out, passes, roots, wall, cuda_graph=True):
     kind, lr, base = RUN_ARMS[name]
     hold = passes * 2 // 3 if base else 0
     directory = out / name
@@ -225,6 +351,7 @@ def train_arm(name, train, dev, center, out, passes, roots, wall):
             target.load_state_dict(state[key])
     params, ema_params = list(model.parameters()), list(ema.parameters())
     upper_bonds = [np.triu(b[1].cpu().numpy() > 0, k=1) for b in train] if kind == "primitive" else None
+    train_step = TrainingStep(model, center, train, upper_bonds, cuda_graph)
     dev_y = torch.empty(dev_rows, device="cuda")
     dev = list(batches(dev, kind))
     for _, _, y, row in dev:
@@ -239,8 +366,7 @@ def train_arm(name, train, dev, center, out, passes, roots, wall):
         for step, (inputs, ctx, y, _) in enumerate(batches(train, kind, epoch, upper_bonds), 1):
             optimizer.param_groups[0]["lr"] = lr * lr_multiplier(epoch * steps + step, steps, passes, hold)
             optimizer.zero_grad(set_to_none=True)
-            residual = (model(*inputs, context=ctx) + center - y).abs()
-            residual.mean().backward()
+            _, residual = train_step(inputs, ctx, y)
             optimizer.step()
             with torch.no_grad():
                 torch._foreach_lerp_(ema_params, params, 1 - EMA)
@@ -264,6 +390,7 @@ def train_arm(name, train, dev, center, out, passes, roots, wall):
             raise SystemExit(0)
     atomic(directory / "train_log.jsonl", lambda f: f.write("".join(json.dumps(r) + "\n" for r in state["log"]).encode()))
     summary = dict(arm=name, params=sum(p.numel() for p in params), passes=passes, train_rows=train_rows, steps_per_pass=steps,
+                   cuda_graph_batches=train_step.hits, cuda_graph_shapes=len(train_step.graphs),
                    final_dev_mae_eV=state["log"][-1]["dev_mae_eV"], seconds=time.perf_counter() - started,
                    peak_allocated_mib=torch.cuda.max_memory_allocated() / 2**20,
                    peak_reserved_mib=torch.cuda.max_memory_reserved() / 2**20, device=torch.cuda.get_device_name())
@@ -305,6 +432,8 @@ def launch(chains, args):
     forwarded += ["--resume-from", *args.resume_from]
     if args.local_split:
         forwarded.append("--local-split")
+    if args.no_cuda_graph:
+        forwarded.append("--no-cuda-graph")
     workers = []
     try:
         for worker, (device, chain) in enumerate(zip(devices, chains)):
@@ -339,6 +468,7 @@ def main():
     parser.add_argument("--resume-from", nargs="*", default=[], help="Exact prior output directories")
     parser.add_argument("--tiny", type=int, help="Rehearsal view: first N rows of train shard 0 and of the dev shard")
     parser.add_argument("--probe", action="store_true", help="Load all rows, probe peak memory, stop")
+    parser.add_argument("--no-cuda-graph", action="store_true", help="Use eager FP32 training for every batch")
     parser.add_argument("--wall-limit-s", type=float, default=9.5 * 3600, help="Stop cleanly after the pass that crosses this")
     args = parser.parse_args()
     if args.tiny is not None and not 1 <= args.tiny <= DEV_ROWS:
@@ -359,6 +489,8 @@ def main():
     args.arms = args.arms or [a for c in (chains or [list(RUN_ARMS)]) for a in c]
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     torch.use_deterministic_algorithms(True)  # scatter/gather backward must not reorder float adds (resume equals uninterrupted)
+    # Every training input and scratch output is initialized before use. Skip debug fills on the graph path.
+    torch.utils.deterministic.fill_uninitialized_memory = args.no_cuda_graph
     torch.backends.cudnn.benchmark = True
     torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
     wall = (time.perf_counter(), args.wall_limit_s)
@@ -385,7 +517,7 @@ def main():
         return probe(train, args.arms)
     for name in args.arms:
         torch.cuda.empty_cache()
-        train_arm(name, train, dev, center, args.output, args.passes, args.resume_from, wall)
+        train_arm(name, train, dev, center, args.output, args.passes, args.resume_from, wall, not args.no_cuda_graph)
 
 
 if __name__ == "__main__":

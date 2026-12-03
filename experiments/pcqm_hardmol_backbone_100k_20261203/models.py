@@ -30,10 +30,12 @@ CODES, DIST = 61, 10
 ARMS = ("primitive", "atom")
 
 
-def drop_path(x, training):
+def drop_path(x, training, draw=None):
     if not training:
         return x
-    keep = torch.rand((len(x),) + (1,) * (x.dim() - 1), device=x.device) >= DROP
+    if draw is None:
+        draw = torch.rand((len(x),) + (1,) * (x.dim() - 1), device=x.device)
+    keep = draw >= DROP
     return x * (keep / (1 - DROP))
 
 
@@ -104,7 +106,7 @@ class PKALayer(nn.Module):
         self.sink = nn.Parameter(torch.zeros(2, KIND_HEADS))      # per-kind, per-head null logit (value zero)
 
     def tokens(self, x, ctx):
-        """Bond tokens [B,M,D] and group tokens [B,n,D] from normalized atom states x [B,n,D]."""
+        """Build the padded bond and summed group inputs at the actual edge count."""
         b, m, n = ctx.b, ctx.m, ctx.n
         xu, xv = x[ctx.mol, ctx.u], x[ctx.mol, ctx.v]
         bond = self.bond_type(ctx.code) + self.bond_mix(torch.cat((xu + xv, (xu - xv).abs()), -1))
@@ -114,8 +116,7 @@ class PKALayer(nn.Module):
         message = x.new_zeros(b * n, WIDTH)
         message.index_add_(0, ctx.to_u, gate * self.neighbor(xv))
         message.index_add_(0, ctx.to_v, gate * self.neighbor(xu))
-        group = self.env_mix(x + message.view(b, n, WIDTH))
-        return self.token_norm[0](padded), self.token_norm[1](group)
+        return padded, x + message.view(b, n, WIDTH)
 
     def attend(self, kind, q, k, v, bias, mask):
         b, n = q.shape[:2]
@@ -127,26 +128,34 @@ class PKALayer(nn.Module):
         weights = torch.softmax(torch.cat((logits, sink), dim=2), dim=2)[:, :, :-1]
         return torch.einsum("bijh,bjhd->bihd", weights, v).reshape(b, n, KV)
 
-    def forward(self, h, ctx):
+    def forward(self, h, ctx, draws=(None, None), tail=None):
         x = self.norm(h)
         q = self.query(x).view(ctx.b, ctx.n, HEADS, HEAD_DIM)
+        if self.arm == "primitive":
+            src_a, src_b = self.tokens(x, ctx)
+            if tail is not None:
+                return tail(h, q, src_a, src_b)
+        else:
+            src_a = src_b = x
+        return self.attention_ffn(h, q, src_a, src_b, ctx, draws)
+
+    def attention_ffn(self, h, q, src_a, src_b, ctx, draws):
         qa, qb = q[:, :, :KIND_HEADS], q[:, :, KIND_HEADS:]
         if self.arm == "primitive":
-            bonds, groups = self.tokens(x, ctx)
+            src_a = self.token_norm[0](src_a)
+            src_b = self.token_norm[1](self.env_mix(src_b))
             bias_a = self.dist_bias[0](ctx.bond_dist) + self.side_bias(ctx.bond_side)
             bias_b = self.dist_bias[1](ctx.atom_dist)
             mask_a, mask_b = ctx.token_valid, ctx.valid
-            src_a, src_b = bonds, groups
         else:
             bias_a = self.dist_bias[0](ctx.atom_dist) + self.pair_bias[0](ctx.pair_code)
             bias_b = self.dist_bias[1](ctx.atom_dist) + self.pair_bias[1](ctx.pair_code)
             mask_a = mask_b = ctx.valid
-            src_a = src_b = x
         a = self.attend(0, qa, self.key[0](src_a), self.value[0](src_a), bias_a, mask_a)
         c = self.attend(1, qb, self.key[1](src_b), self.value[1](src_b), bias_b, mask_b)
         mask = ctx.valid.unsqueeze(-1)
-        h = (h + drop_path(self.out(torch.cat((a, c), -1)), self.training)) * mask
-        return (h + drop_path(self.ffn(h), self.training)) * mask
+        h = (h + drop_path(self.out(torch.cat((a, c), -1)), self.training, draws[0])) * mask
+        return (h + drop_path(self.ffn(h), self.training, draws[1])) * mask
 
 
 class HardMolBackbone(nn.Module):
@@ -162,11 +171,11 @@ class HardMolBackbone(nn.Module):
                                      nn.Linear(WIDTH, 1))
         self.layers = nn.ModuleList(PKALayer(arm, ffn) for _ in range(DEPTH))
 
-    def forward(self, atoms, bond, distance, valid, *, context=None):
+    def forward(self, atoms, bond, distance, valid, *, context=None, draws=None, tails=None):
         ctx = Context(valid, bond, distance, self.arm) if context is None else context
         h = self.atom(atoms.long() + self.atom_offsets).sum(-2) * valid.unsqueeze(-1)
-        for layer in self.layers:
-            h = layer(h, ctx)
+        for i, layer in enumerate(self.layers):
+            h = layer(h, ctx, (None, None) if draws is None else draws[i], None if tails is None else tails[i])
         count = valid.sum(1, keepdim=True).clamp_min(1)
         return self.readout(h.sum(1) / count).squeeze(-1)
 
