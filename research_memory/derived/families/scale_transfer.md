@@ -70,4 +70,4 @@ src/molgap/substrate_scale_addon.py
 - experiments/pcqm_single_model_total_budget: scripts prepare_inputs.py, profile_local.py
   - trace experiments/pcqm_single_model_total_budget/runs/pcqm-single-model-total-budget-500k-s42/prospective/a_12x384/rml_finalized/trace.json
   - trace experiments/pcqm_single_model_total_budget/runs/pcqm-single-model-total-budget-500k-s42/prospective/b_16x256/rml_finalized/trace.json
-- experiments/pcqm_sswl_scale_500k_20261203: scripts analyze.py, build.py, capacity_check.py, capacity_probe.py, models.py, run.py
+- experiments/pcqm_sswl_scale_500k_20261203: scripts analyze.py, build.py, capacity_check.py, capacity_probe.py, models.py, run.py, train_fit_check.py
