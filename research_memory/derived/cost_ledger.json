@@ -4893,7 +4893,7 @@
       "Tesla T4 x2:device_hours": {
         "estimated": {
           "known_records": 1,
-          "known_total": 11.2
+          "known_total": 16.8
         },
         "measured": {
           "known_records": 0,
@@ -4917,7 +4917,7 @@
       "Tesla T4 x2:wall_hours": {
         "estimated": {
           "known_records": 1,
-          "known_total": 6.15
+          "known_total": 9.5
         },
         "measured": {
           "known_records": 0,
@@ -9177,7 +9177,7 @@
       "device_hours": {
         "estimated": {
           "known_records": 1,
-          "known_total": 11.2
+          "known_total": 16.8
         },
         "measured": {
           "known_records": 0,
@@ -9201,7 +9201,7 @@
       "wall_hours": {
         "estimated": {
           "known_records": 1,
-          "known_total": 6.15
+          "known_total": 9.5
         },
         "measured": {
           "known_records": 0,
@@ -32265,7 +32265,7 @@
       "Tesla T4 x2:device_hours": {
         "estimated": {
           "known_records": 1,
-          "known_total": 11.2
+          "known_total": 16.8
         },
         "measured": {
           "known_records": 0,
@@ -32289,7 +32289,7 @@
       "Tesla T4 x2:wall_hours": {
         "estimated": {
           "known_records": 1,
-          "known_total": 6.15
+          "known_total": 9.5
         },
         "measured": {
           "known_records": 0,

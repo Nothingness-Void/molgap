@@ -26,7 +26,7 @@
     "decision_changed_if_negative": "Stop SSWL capacity scale-up at 500K; treat the small model as data-limited."
   },
   "state_at_start": {
-    "source_commit": "3a34c57a7e6b53d68da10a4e36136824d3127c3d",
+    "source_commit": "a0c151709c0dacf1be9f127b7d85a158ad4429a3",
     "source_config_identity": "sswl-scale-500k-60pass-s42",
     "contract_refs": [
       "experiments/pcqm_sswl_scale_500k_20261203/protocol.md"
@@ -45,7 +45,7 @@
     {
       "action_id": "A001",
       "type": "training",
-      "source_commit": "3a34c57a7e6b53d68da10a4e36136824d3127c3d",
+      "source_commit": "a0c151709c0dacf1be9f127b7d85a158ad4429a3",
       "run_ids": [
         "pcqm-sswl-scale-500k-20261203-s42"
       ],
