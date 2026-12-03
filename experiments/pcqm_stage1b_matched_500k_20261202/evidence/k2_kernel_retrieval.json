@@ -1,0 +1,119 @@
+{
+ "destination": "D:\\molgap-artifacts\\stage1b-matched-500k-20261202\\output_k2",
+ "failure_message": "",
+ "files": [
+  {
+   "path": "_kernel_log.json",
+   "sha256": "0ccf1bfad50452270fd4cd00c509289075c945f8c1ba53a474f74df5cd7a01af"
+  },
+  {
+   "bytes": 307,
+   "path": "stage1b_matched_500k/paired_pass60.json",
+   "sha256": "648965ec99356f9b2681d65f90ac07967703e49a9cd96ad041ce2e96322e80d6",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23591038,
+   "path": "stage1b_matched_500k/q1_gated_15pct_3d_ccmd_500k/best_model.pt",
+   "sha256": "40736ef92ed54b45b4f62142a15a7c26ecb4a6b9e883087058727609146c2822",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 400128,
+   "path": "stage1b_matched_500k/q1_gated_15pct_3d_ccmd_500k/dev_labels.npy",
+   "sha256": "cc567a5f37086d00072b125abdfc3c3953a8b8b2b48b03184aa7576ac0990cac",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b_matched_500k/q1_gated_15pct_3d_ccmd_500k/dev_preds_best.npy",
+   "sha256": "7f67b77d840b4e46901425b7c7421772035316094eba4d7e9d6e297f4eea655b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b_matched_500k/q1_gated_15pct_3d_ccmd_500k/dev_preds_pass60.npy",
+   "sha256": "a244b2c5457c82595ce21a889c44cd3b9b81e3f83dfa8e54790a836ee6fa7837",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23595431,
+   "path": "stage1b_matched_500k/q1_gated_15pct_3d_ccmd_500k/final_ema.pt",
+   "sha256": "3b2f0782944aaa16949ad94ae673148eef32ec4a06d23e789863e17318e14d9a",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 120047546,
+   "path": "stage1b_matched_500k/q1_gated_15pct_3d_ccmd_500k/latest_training.pt",
+   "sha256": "9263e5a34f253a10910144e7e34acf2e72b046438a6e6c979685528dea37fe02",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 32596,
+   "path": "stage1b_matched_500k/q1_gated_15pct_3d_ccmd_500k/summary.json",
+   "sha256": "5387b5cc27842a702622997aef373b70947b7f49c41279410d1e933112920089",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 667,
+   "path": "stage1b_matched_500k/run_provenance.json",
+   "sha256": "52d66e1d6edfe5d0645d5fbb032982d49f8aa5bc838393b3890b73930641f08e",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23591038,
+   "path": "stage1b_matched_500k/scratch_500k/best_model.pt",
+   "sha256": "92453f383a3eb5737210f5da225b0e8d06d03bac1b5a58f304c59db779e03494",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 400128,
+   "path": "stage1b_matched_500k/scratch_500k/dev_labels.npy",
+   "sha256": "cc567a5f37086d00072b125abdfc3c3953a8b8b2b48b03184aa7576ac0990cac",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b_matched_500k/scratch_500k/dev_preds_best.npy",
+   "sha256": "f287da383f6cc630c0060d42b4e0a23227e576e3d19c466aefcf35f285bab9d0",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "stage1b_matched_500k/scratch_500k/dev_preds_pass60.npy",
+   "sha256": "61708b2d3d990422dfd7ed6fc9e20969db61c0d1ed6e8e52b8fd1c4157dc5f42",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 23595431,
+   "path": "stage1b_matched_500k/scratch_500k/final_ema.pt",
+   "sha256": "19091b0ba156b2e17ebdd670030c500051974a249f8ff4013d6746c4c8d1aed7",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 118472162,
+   "path": "stage1b_matched_500k/scratch_500k/latest_training.pt",
+   "sha256": "36719b3cab89a9de966607c03e72e76d157cc0fbe8f1ea68206c29cf38cff784",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 28689,
+   "path": "stage1b_matched_500k/scratch_500k/summary.json",
+   "sha256": "dd7ab5731669e1e16ad7fd7be78496b5def4277ac58f1d140c102dc1c311636c",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 64990,
+   "path": "stage1b_matched_500k/summary.json",
+   "sha256": "c9a74890c0838818383fe27b0e78a6e7196d384dcbaf94414e75d8585600a32b",
+   "state": "RETAINED"
+  }
+ ],
+ "kernel": "kaseichou/molgap-s1b-500k-scr-vs-q1-t4x2-20261202-s42",
+ "latest_version": 1,
+ "observed_at": "2026-12-03T00:36:49.931673+00:00",
+ "scheduler_status": "COMPLETE",
+ "scientific_acceptance": false,
+ "scope": "latest",
+ "version": 1
+}

@@ -1,0 +1,36 @@
+{
+  "evidence_id": "pcqm-stage1b-matched-500k-20261202-paired-dev",
+  "scope": "Matched-scale 500K teacher and 500K student, seed 42. Four pure-2D FP32 arms on two Kaggle dual-T4 sessions. Both same-session pass-60 development comparisons passed.",
+  "finalized_at": "2026-12-03T00:41:30+00:00",
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_stage1b_matched_500k_20261202/decision.md",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "both_registered_same_session_pass60_development_comparisons_passed",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "replication_pending",
+    "budget_decision": "both_sessions_within_registered_budget",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [
+    "Use both matched-scale comparisons as evidence when planning separately authorized replication."
+  ],
+  "reopen_conditions": [
+    "A separately authorized independent seed for the two registered comparisons."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "source": null,
+    "search_terms": [
+      "CCMD",
+      "matched-scale 500K",
+      "3D to 2D distillation",
+      "frozen P1 teacher",
+      "2D teacher control",
+      "Q1 gate"
+    ]
+  }
+}
