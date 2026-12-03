@@ -1,5 +1,11 @@
 {
   "kernel": "kaseichou/molgap-hardmol-backbone-100k-20261203-a",
+  "title": "MolGap hardmol backbone 100K 1203 a",
+  "machineShape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "kaseichou/pcqm4mv2-ogb-fixed-100k-v1",
+    "kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1"
+  ],
   "arms": [
     [
       "primitive",
@@ -10,7 +16,8 @@
       "atom_hold"
     ]
   ],
-  "source_commit": "176ecb81a8001b8f02abecd62de17a25ae54e3fa",
-  "kernel_py_sha256": "ea7c719daf2391b26fc9ed6afb5ebf9b3128b81b1b547fd15e1cb847e28bc51c",
+  "source_commit": "ec62c4c1fe43d182affcbfde215af3df5f689556",
+  "kernel_metadata_sha256": "867136578582092c8fffe42b43626ffe7a5946adc55ea78614aa563be7938394",
+  "kernel_py_sha256": "e7cc260b67139cb55510cbd3e4f0ca4b7010f2488f6e5a0833a758db2c4d0b7d",
   "resume_of": null
 }
