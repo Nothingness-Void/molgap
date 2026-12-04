@@ -60,7 +60,7 @@ def run():
         experiment = source / RELEASE["experiment"]
         sys.path[:0] = [str(source / "src"), str(experiment)]
         if check:
-            import engine, eval_gates, models, noise, sidecar, stage1_train, stage2_train, stage3_train  # noqa: E401,F401
+            import engine, eval_gates, models, molgap.pcqm_wedge, noise, sidecar, stage1_train, stage2_train, stage3_train  # noqa: E401,F401
             models.TGTNet("m1")
             outside = [n for n, m in sys.modules.items() if n.split(".")[0] == "molgap"
                        and getattr(m, "__file__", None) and not Path(m.__file__).resolve().is_relative_to(source)]

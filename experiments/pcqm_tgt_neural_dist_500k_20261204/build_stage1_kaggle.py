@@ -21,9 +21,10 @@ EXPERIMENT = HERE.relative_to(ROOT).as_posix()
 OWNER = "kaseichou"
 FIXED_REF = f"{OWNER}/pcqm4mv2-ogb-fixed-500k-scnet-v1"
 DATASET = f"{OWNER}/molgap-tgt-dft-sidecar-500k-v1"
-KERNEL = f"{OWNER}/molgap-tgt-m1-dist-t4x2-500k-20261204"
+KERNEL = f"{OWNER}/molgap-tgt-m1-dist-t4x2-500k-s42"
 FILES = ("sidecar.py", "noise.py", "models.py", "engine.py", "eval_gates.py", "stage1_train.py", "stage2_train.py",
          "stage3_train.py", "kernel_stage1.py", "train_config.json", "protocol.md", "trajectory.json")
+EXTRA_SOURCE_ROOTS = ("src/molgap/pcqm_wedge.py",)
 
 
 def git(*args):
@@ -52,7 +53,7 @@ def build_dataset(directory):
 
 
 def build_archive():
-    roots = [f"{EXPERIMENT}/{name}" for name in FILES]
+    roots = [f"{EXPERIMENT}/{name}" for name in FILES] + list(EXTRA_SOURCE_ROOTS)
     closure = discover_source_dependencies(ROOT, roots).source_files
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:gz", compresslevel=9) as bundle:
