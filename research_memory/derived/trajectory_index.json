@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "7a5aacd6937a366b4d929a843c362281ca0efb40f2a8aa7b070c64c11b5b025a",
+  "source_digest": "eb211f779e0a43273a280628f5d982d7b6d16a86a8e9a965b89ec902fc164034",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3434,17 +3434,19 @@
     },
     {
       "completeness_status": "complete",
-      "decision_ref": "experiments/pcqm_sswl_scale_500k_20261203/protocol.md",
+      "decision_ref": "experiments/pcqm_sswl_scale_500k_20261203/decision.md",
       "family_id": "independent-sswl",
-      "outcome": "ACTIVE",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [
         "T-pcqm-sswl-500k-20261203-s42"
       ],
       "ready_package_ids": [],
       "record_mode": "prospective",
-      "record_path": "experiments/pcqm_sswl_scale_500k_20261203/trajectory.json",
-      "result_evidence_ids": [],
+      "record_path": "experiments/pcqm_sswl_scale_500k_20261203/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-sswl-scale-500k-20261203-s42-pass60-dev"
+      ],
       "track": "B",
       "trajectory_id": "T-pcqm-sswl-scale-500k-20261203-s42"
     },

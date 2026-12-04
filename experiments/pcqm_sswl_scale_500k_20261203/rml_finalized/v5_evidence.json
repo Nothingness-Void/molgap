@@ -1,0 +1,123 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/capacity_check.json",
+      "name": "capacity_check.json",
+      "sha256": "d18f41f2caa2e0fd58c84c79d292954e00f69aa1dd0cb9543ebc19e73d84e5bc"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/equivalence.json",
+      "name": "equivalence.json",
+      "sha256": "a09c65d3cfec3581360d9816c9ac23a0463263b64647e1ebae3ea63f0cb6024e"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/inspection_summary.json",
+      "name": "inspection_summary.json",
+      "sha256": "9175cc5b542a2ba931e7aa2a26c4d14d9221a44566624f1d8d846b0015340a18"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/kaggle_a_retrieval.json",
+      "name": "kaggle_a_retrieval.json",
+      "sha256": "334ed9f9ccde19e1f280ba21f86374b529ef8aa6762936393443f83f9d3c5ed0"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/kaggle_b_retrieval.json",
+      "name": "kaggle_b_retrieval.json",
+      "sha256": "fef44ac54c36d209863ac560e5c88b2cf5f51248bd814f9f906a77fe1aa8c399"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/kaggle_c_retrieval.json",
+      "name": "kaggle_c_retrieval.json",
+      "sha256": "7e589419911ac0e3e61c6fd346b05a97b3be46fa37cdf79242d8ff117bb5d1d8"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/local_probe.json",
+      "name": "local_probe.json",
+      "sha256": "a330085b63006fc3faf8f211276a8b5e483ad1fa99907daf7979d731aac80548"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/local_timing.json",
+      "name": "local_timing.json",
+      "sha256": "662833f5b67ec9a4f50c221d8bae7643cf615f968fe48921eab246e6026441e7"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/reference_reproduction.json",
+      "name": "reference_reproduction.json",
+      "sha256": "ef4d90a929357c907e16b84c8251749f3b0fe68b56c12514258ab5ed83dd7f4b"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/rehearsal_kill_restart.json",
+      "name": "rehearsal_kill_restart.json",
+      "sha256": "3343cda8dd7a2459ead8869b08e5cdbbf7b386cb6ab60fed9e0dca58cc338df7"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/session_timing.json",
+      "name": "session_timing.json",
+      "sha256": "ef42de1d69b3ff146f523c9d59ed8e59d42719c54eda562655afe3e18a061df2"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/evidence/verified_evidence.json",
+      "name": "verified_evidence.json",
+      "sha256": "d3163492e7251490c71344cb72cb3a1b65c03d9996abc50ffb595db4eb266585"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/decision.md",
+      "name": "decision.md",
+      "sha256": "f4061263a226fdcdd24bdd55504abb4a67532dea9ae0d1ffaf6d465833b0ba1d"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_scale_500k_20261203/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "159ff6b3b3bddaa7a021ee8b70147e67aab55314343bc9957c9a971a6530565c"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_sswl_scale_500k_20261203/decision.md",
+      "experiments/pcqm_sswl_scale_500k_20261203/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-sswl-scale-500k-20261203-s42",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-04",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_at_500k",
+    "comparison_status": "paired_pass60_development_with_cited_control",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "PCQM4Mv2 Gap, 500K train and development rows 500000 through 549999, seed 42, pass-60 EMA across three dual-T4 sessions. Primary sswl_m STOP with supported data_limited attribution. Secondary sswl_x INCONCLUSIVE.",
+  "track": "B"
+}

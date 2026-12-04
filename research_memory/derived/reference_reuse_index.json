@@ -7710,6 +7710,27 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "paired_pass60_development_with_cited_control",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "PCQM4Mv2 Gap, 500K train and development rows 500000 through 549999, seed 42, pass-60 EMA across three dual-T4 sessions. Primary sswl_m STOP with supported data_limited attribution. Secondary sswl_x INCONCLUSIVE.",
+      "source_envelope": "experiments/pcqm_sswl_scale_500k_20261203/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "both_registered_same_session_pass60_development_comparisons_passed",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

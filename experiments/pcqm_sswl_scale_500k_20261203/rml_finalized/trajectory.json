@@ -1,0 +1,105 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-sswl-scale-500k-20261203-s42-0",
+        "cost-pcqm-sswl-scale-500k-20261203-s42-1",
+        "cost-pcqm-sswl-scale-500k-20261203-s42-2",
+        "cost-sswl-scale-500k-20261203-s42-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_sswl_scale_500k_20261203/protocol.md",
+        "experiments/pcqm_sswl_scale_500k_20261203/README.md"
+      ],
+      "run_ids": [
+        "pcqm-sswl-scale-500k-20261203-s42"
+      ],
+      "source_commit": "a0c151709c0dacf1be9f127b7d85a158ad4429a3",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_sswl_scale_500k_20261203/decision.md",
+    "facts": {
+      "ci_meV": [
+        -3.047660453677177,
+        -1.9174063291549683
+      ],
+      "effect_meV": -2.4963113403320314,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "SSWL capacity",
+        "500K",
+        "held learning rate",
+        "data_limited",
+        "training fit",
+        "sswl_x INCONCLUSIVE"
+      ],
+      "source": "experiments/pcqm_sswl_scale_500k_20261203/evidence/inspection_summary.json"
+    },
+    "next_allowed_actions": [
+      "Retain the evidence."
+    ],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately authorized question supported by new evidence."
+    ]
+  },
+  "family_id": "independent-sswl",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The small SSWL is data-limited at 500K rows: GPT-T did not improve with 1.6x more parameters at 500K (width 320 and 20 layers, 0 to -0.6 meV on dev), so extra capacity buys nothing.",
+      "Any gain of the larger SSWL comes only from LR annealing, not from capacity (pass-40 and held-LR readouts decide)."
+    ],
+    "changed_mechanism": "Capacity only: node width, pair width, depth and node FFN of the dual-axis SSWL (d192/p32/L8 and d256/p48/L8); recipe, precision and mechanism unchanged.",
+    "cheapest_falsifier": "Two candidate arms on the two T4s of one slot (m 6.07M and x 10.9M, each 60 passes plus an LR-hold stage from pass 40), fp32, seed 42, read against the cited accepted small SSWL (sswl_dual, sswl_dual_hold), dev rows 500,000-549,999 only, fixed pass-40 and pass-60 EMA readouts.",
+    "decision_changed_if_negative": "Stop SSWL capacity scale-up at 500K at this recipe; the cause (data limit or learning-rate confound) is read from the preregistered train-row attribution rule.",
+    "decision_changed_if_positive": "Allow one further capacity or data scale-up step for SSWL.",
+    "expected_native_cost_ref": "cost-sswl-scale-500k-20261203-s42-planned",
+    "hypothesis_id": "H-pcqm-sswl-scale-500k-20261203",
+    "observed_deficiency": "At 500K the 2.06M SSWL reached 115.335 meV dev MAE against 101.972 meV for the 5.87M GPT-T, and 189.673 meV at 100K; its eval-mode train error (96.6 meV) sat 18.7 meV below dev at pass 60.",
+    "related_closed_family_ids": [
+      "gptrans-t"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-gptrans-t-100k-v4-reference"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Is the small SSWL at 500K capacity-limited: does a GPT-T-sized (6.07M) and a 10.9M SSWL beat the accepted small run, and is any gain visible without LR annealing?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-sswl-scale-500k-20261203-s42-pass60-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_sswl_scale_500k_20261203/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_sswl_scale_500k_20261203/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_sswl_scale_500k_20261203/protocol.md"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-sswl-500k-20261203-s42"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-gptrans-t-100k-v4-reference"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "platforms/_records/kaggle/pcqm_fixed_datasets_v1/acceptance.json"
+    ],
+    "source_commit": "a0c151709c0dacf1be9f127b7d85a158ad4429a3",
+    "source_config_identity": "sswl-scale-500k-60pass-s42"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-sswl-scale-500k-20261203-s42"
+}

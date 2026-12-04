@@ -1,0 +1,551 @@
+{
+ "destination": "D:\\molgap-artifacts\\sswl-scale-500k-20261203\\retrieved_v3_c",
+ "failure_message": "",
+ "files": [
+  {
+   "path": "_kernel_log.json",
+   "sha256": "628afc1476b26d6dc0754727e3108b44669b38f0c4f502cb8c4ea2806a23fce1"
+  },
+  {
+   "bytes": 400128,
+   "path": "dev_source_idx.npy",
+   "sha256": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "dev_targets.npy",
+   "sha256": "fc080fdb545a12ae7335e246e4451829357e33a1952214ce232a79c08e76807b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 174033841,
+   "path": "sswl_x/checkpoint.pt",
+   "sha256": "cbadcc6ba7ede31fb1402f119cc07d5904d31e56747639c26d75f5dc5b633330",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass01.npy",
+   "sha256": "f835a12596ee40f3d6c3c43bc8eb4304dc64bcdcf086c04b8c18cd2834a047b3",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass02.npy",
+   "sha256": "82bce773c2ecc14327a146397c6cf57c5c5b388ceaaaee2f2ac9fbd40389717f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass03.npy",
+   "sha256": "3c4d29e2d6ecd605e04dd0799679a93d2a283d27149c3bb29c285cf4cb53b4f5",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass04.npy",
+   "sha256": "aaec1ce3633f8d364a3d901905f407934e64b5e5d595ec098201feef84c0f861",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass05.npy",
+   "sha256": "ae63721f4c1eec9a1e42450fe6804cd32bd17467f918a26429776167e2f90e10",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass06.npy",
+   "sha256": "d41dd18363edd09591a4f2beddf52df623cbf5d170abfae71e3061a912862629",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass07.npy",
+   "sha256": "1a921c21967757b63bb24b0c023cb7579936d43a162fe5dff846800c0677fd83",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass08.npy",
+   "sha256": "808046c120f982c7bd3d993bf74933dc9c3e32563e3fa4502cc1101b2b0f4250",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass09.npy",
+   "sha256": "93cb8451c076644e7d5d5e2ab9799331fa37dfc2cb2cce99c4319c0ec3fe5375",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass10.npy",
+   "sha256": "4e32f0c5a61d5cea2454c7e05446193c7ae8ebca3cfc6db702b3ca0bdb6f3d5d",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass11.npy",
+   "sha256": "9001f4c3f2c6518f22ff0a342dbb47917ed077d41fc8394aedd5e483617ed94a",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass12.npy",
+   "sha256": "d47611d6a1ec310d2d75120f83eac94ac9ce6d07f8658cc71433173adcc72d17",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass13.npy",
+   "sha256": "e5acda509091ecedca9fd9eaf1f76c30645a9b9377cf6e4f8f06366f383a3648",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass14.npy",
+   "sha256": "a4a953aa09c2bc8220980c171a2b1f6251c1e1c1d314e69fa8d432d5336e7752",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass15.npy",
+   "sha256": "b539f79027b87d61f9c47de5d06540e88703626641ab53793a1aacfc4c399bb6",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass16.npy",
+   "sha256": "095ba66c9f586a760d5b279ec00101d8d9b129f8974c959d28c1481ff2d2fbec",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass17.npy",
+   "sha256": "b1a8a65154a599413ba411f4f41abb6f075572d0c4a6e0916aa654a4c0f24885",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass18.npy",
+   "sha256": "d8391ec84d94df9360178240a74cb47f125fa58496d6f5711cd673cdb5d774d7",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass19.npy",
+   "sha256": "0e43dd99073175d20a9e447b0e837446e44e9f3ea9f5d9ca332f0d2cb8410baf",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass20.npy",
+   "sha256": "49ad712e9462f2e0ba7f9535532a6816213fc4783f38cd91cb6675047392a1a0",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass21.npy",
+   "sha256": "b3f2ab78583e4fe3337205fbc8bbb45633ea8e63cbf5dc3b248ddc8e5c534cce",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass22.npy",
+   "sha256": "252d54dfc8de94bbf8b098351591c807a8b3d052264dd784d66da5cc523b1c68",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass23.npy",
+   "sha256": "a7efaacf93d43f3a2896b26d6f8273995775c2a392a3c45cd4d7fadabe1329ed",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass24.npy",
+   "sha256": "5a9c9a9fd125868045ed940569c6104850139ae3bdeeb8189ef55483088b64a4",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass25.npy",
+   "sha256": "7ff52662433cbeaf076d671d0bfcbfb8dbbd2a22c0ebce507eb612cee0b1eb7a",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass26.npy",
+   "sha256": "5f23bbdc9b5531c42243053bfe48594b62f01c4afcdfc78906e3eb1115ab2a41",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass27.npy",
+   "sha256": "4610d819ee1779c946c150b09d261264d2cb9582d77b134dc6c0708c48e436b6",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass28.npy",
+   "sha256": "6ef9f5d1bf4f34d602f8b69150f481e08b12354843cb10464df1f2a1de1e5161",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass29.npy",
+   "sha256": "b24b6a1857ac4c7ce705adb3e33cdd088b9e69ec0e18c674a6008b855e3f7fe8",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass30.npy",
+   "sha256": "412190b5ba40e619aef5f0a0df2735230c2e4ce249bc432f81d818b307fdad29",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass31.npy",
+   "sha256": "2ad334eef87448285a64694f2d46adc4c252f53438c2989da3ed3b226d065d78",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass32.npy",
+   "sha256": "80cb5bc97bf38448618641be52f7c8d12b6f04040c6defdb4d0926241d83fa42",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass33.npy",
+   "sha256": "18da98dbb17316cc6c40ba1bf8458e4c76458ec1e03a06c214c95b7b9a3c1056",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass34.npy",
+   "sha256": "0a0fe12b564128a0d95d54bed21f0b136ae8f01899d3f907b27d8dc46c20765e",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass35.npy",
+   "sha256": "328a064a009544f585be555957479b099388c13e6bc1fdf5abc9497f9955db2d",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass36.npy",
+   "sha256": "c8b1822b7c94bfc51566c4bbf8fb6b8beb0395e388fc9fc336c2b2e29418a907",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass37.npy",
+   "sha256": "0337340f94daad5ea05a032033de4bcb413f3567b9b3221db9f10da66805523a",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass38.npy",
+   "sha256": "0083ef90d6ea9c052a820c64b022dcd6845ef01601eea435347ec2e71eb3f02a",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass39.npy",
+   "sha256": "8af236358c085ad0a5d56f1b9e1db6b6646476b602647e1f9024ae828e623a62",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass40.npy",
+   "sha256": "2e55fd8a0c831f81d9ee5f3f32216954e4d81d9cfa36a5b4ee37f55c7d549586",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass41.npy",
+   "sha256": "5999e67116e7de1f5ff0396079471964a5b14ece0390b6e133e945050a9fde95",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass42.npy",
+   "sha256": "6df3f2f9da2b147303d4eac4f6052956ff15b886d55d4125ea7247a8a7c41759",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass43.npy",
+   "sha256": "f8e0155126d4f30d5145cf4835ebeb5d08ae1ea3e930acd7b0192924db31e924",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass44.npy",
+   "sha256": "bceb877be5e74511e7abe0caf0927a9c8241c47a9e49e392808d93eacb03252a",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass45.npy",
+   "sha256": "0ecf9c417d27abe639c6b080f8c166149408b5fcca48044e1945ee29045372bf",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass46.npy",
+   "sha256": "43d38db4fd5d0b390a8d1ffd717a24fc6b582c87ab8d5fb480b190cc95536307",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass47.npy",
+   "sha256": "9e26e9f4d2705018dc6c3a6dc6ac637030cf9b1b2729d6bc79af6a6588cd076b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass48.npy",
+   "sha256": "20695b1eb7f7a0611eaebb6729614add827f3cc3bb8ffe89dab39304016a9e9c",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass49.npy",
+   "sha256": "29c2f5a58998af06b46b1b323cf24b667acf0fc9592ae600a43047af42a15d8d",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass50.npy",
+   "sha256": "05a2731864784485f04a54c4e56e74c574675b1a108c09f6d0f20a6c677fc5d9",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass51.npy",
+   "sha256": "a373d94b840becff51fa882010c38d5cadd05373c78cf460415d81ee3a3b409c",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass52.npy",
+   "sha256": "c38cce0a020cb3e030a9354f2a0538561e4a0185c1981175277ac14793619e22",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass53.npy",
+   "sha256": "e4881ba2d8100cbcaecf416be78619f91c0ca9a09f888c2b84683796e8e851ff",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass54.npy",
+   "sha256": "2a1c714f3110bf70653faca358a2f96e36c9a86e8850862c94a6760778b86c93",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass55.npy",
+   "sha256": "3a32bec2a4028f40e402f20b450ff77ba6af98fe2036968438ca2ae604fb25ce",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass56.npy",
+   "sha256": "818c0469eb29f3a93a8ab385b963c985dc742b7a3f6e91adc1412ddbf35da1e5",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass57.npy",
+   "sha256": "d00d429565a49cac67fe5cbbe925c3312540defac612123110e37b51b4359fc1",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass58.npy",
+   "sha256": "b5478f603ea1a6a1c758e31472f13f3151aa81117d3638ef9e064e151418cc0d",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass59.npy",
+   "sha256": "76615d2c005ae181333d3a23fe08bc8d6ca9e78fac45422ddb8eb7f11c6af997",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x/dev_preds_pass60.npy",
+   "sha256": "b45a182f9194ac84b5eee8bb080c7da8d2aff296e8652dacc9c7430a4f191ae9",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 174015345,
+   "path": "sswl_x/snapshot_pass40.pt",
+   "sha256": "3c8ae0a5170b3bfa3090cc8ae0e6f51b8302ff881e3f31b7977a62fdfac75881",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 265,
+   "path": "sswl_x/summary.json",
+   "sha256": "323a6a6529a0ea88e7f53a9d9791e4743e3963ef70cd1a98aa69fe773a6fba62",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 25032,
+   "path": "sswl_x/train_log.jsonl",
+   "sha256": "4b355c9116886225d3966412c837290d8c405d4d90a99a8f22afab4333133773",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 174033457,
+   "path": "sswl_x_hold/checkpoint.pt",
+   "sha256": "b2038b2b65b727c21f98298a3c3b76a6cb1cc70349c13013ce1b021e5093007b",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass41.npy",
+   "sha256": "05a5a4c4b2d3fcb8f67b99f3654ff7b7b03cfa04df0db79393c5743f5f30a228",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass42.npy",
+   "sha256": "b87726b9383b44509492a2721ab916e6a24e0250b2dc6ec89e4efb6abaffc532",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass43.npy",
+   "sha256": "751f1db16ece4063ab48f904ec85539f75c55502853bae6c05d127233e2601fc",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass44.npy",
+   "sha256": "c72d73e29af8e7c95057e31c6327d8bef901256caa505881098a50201f3cb369",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass45.npy",
+   "sha256": "41683e88e25125496359a7ae2a1a4fa37a171c820312b39c8a3799094b5ceb5a",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass46.npy",
+   "sha256": "a7af6ee6f98f799b8604221078b8fc8f8d9c09a648ccaf7a8c2bfbe88db97fec",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass47.npy",
+   "sha256": "81149c31c7ec461da634c2ca608b74e92ce146d9e628573d3b0ef4074fa575ef",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass48.npy",
+   "sha256": "e7c3eba4289a394130aa95ebe4718af29eb4fcf901385a5e23924437bd1018b9",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass49.npy",
+   "sha256": "a871dba455a3ddb0f01e4f0293ed34edab40fb5bc1a2158318a9ae88c799f9ef",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass50.npy",
+   "sha256": "d33afaf2f5a2477e71b544bfd5c26b2f3560aa32979e2b744b271700e35c0827",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass51.npy",
+   "sha256": "dff40c89b92882d7fc8fdd4f441dad1399dc1ed36f406e6631479ff6389faf31",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass52.npy",
+   "sha256": "8b2778fd6967a78ec26e88a63fbf615423e9d329cd1e522cc389f81d90d71e37",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass53.npy",
+   "sha256": "9ea1a42e703277e3ae7834d07cd52f12e55a4aca3fbbbb3ca1ffc8ea5cd43653",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass54.npy",
+   "sha256": "31be7b4f7a4eca0f1404096fd89a7a2591937c05257c276dcd7a990d4ae6e1ad",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass55.npy",
+   "sha256": "86864465f3c004b153dea08c420ef2b8e9ff6e90a4ca4944607a3c842afefc62",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass56.npy",
+   "sha256": "3d7246558469a4bee2b6ca73d17755ad657c5a3da8a44d57356107cfa231732e",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass57.npy",
+   "sha256": "cc5447d8ad6f17a12f0973a03a940de2c85482de9fff3a054cdaed7a25de3452",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass58.npy",
+   "sha256": "cf84ba6ab1ca1e9daf7f1eedaf9d6eed30c4f8ce2a313e503dc26653e046b2e5",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass59.npy",
+   "sha256": "9468ed5f04e21f41f26aa47bd53f3dd81676f95dd23e07ff8fb7bdc2f98eb38f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 200128,
+   "path": "sswl_x_hold/dev_preds_pass60.npy",
+   "sha256": "97fe9b1a6850f75c0064f1f672eedef745f67f6122de1dd23049920a8f5b06bf",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 274,
+   "path": "sswl_x_hold/summary.json",
+   "sha256": "3821e04f8e95413a23e7655326e1d9989123d845335c3f44f0d2a65b1b57fd32",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 25020,
+   "path": "sswl_x_hold/train_log.jsonl",
+   "sha256": "057abcb26162079830ebb057260a493311ffc1566d0cb7530451f60c9b055e4a",
+   "state": "RETAINED"
+  }
+ ],
+ "kernel": "nvoid912/molgap-sswl-scale-500k-1203-c",
+ "latest_version": 1,
+ "observed_at": "2026-12-04T03:24:07.755314+00:00",
+ "scheduler_status": "COMPLETE",
+ "scientific_acceptance": false,
+ "scope": "latest",
+ "version": 1
+}
