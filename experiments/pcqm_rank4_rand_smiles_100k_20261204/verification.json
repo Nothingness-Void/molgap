@@ -1,0 +1,472 @@
+{
+  "schema": "molgap-rank4-local-verification-v1",
+  "completed_at": "2026-12-04T06:56:32.926042+00:00",
+  "asset_sha256": {
+    "dataset.json": "97fdc5543dabced269b381d65c47373618390fc1fa5a329d996d37f85b39bee8",
+    "rows.npy": "fea697e2b1185372cbee0155c282c8e747cbbb3bada8154625c6737e51e75c01",
+    "targets.npy": "d4f7794ef576f52c6158bfdecd1325a7c047aab99ee9ba3ab8102aed98383441",
+    "offsets.npy": "c56a4934d7feb9874bb07ffeca246dfdf7e611cc01fcfadb12b063bdc4be4f86",
+    "tokens.npy": "f7703a4e4fedebe41ca848c77ef115fb2bf1361b3e6b6f82d39643945759c1e4"
+  },
+  "asset_identity": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+  "cpu": {
+    "schema": "molgap-rank4-smiles-assets-v1",
+    "source_archive_sha256": "628ae612a3de752160929d93d1584a75257ae156e7b13d91b133d8db62e6d701",
+    "source_member": "pcqm4m-v2/raw/data.csv.gz",
+    "train_bounds": [
+      0,
+      100000
+    ],
+    "dev_bounds": [
+      500000,
+      550000
+    ],
+    "seed": 42,
+    "rdkit_version": "2025.03.5",
+    "train_rows": 100000,
+    "dev_rows": 50000,
+    "unk_tokens": 0,
+    "truncations": 0,
+    "raw_roundtrip_rows": 150000,
+    "canonical_roundtrip_rows": 150000,
+    "randomized_roundtrip_views": 399987,
+    "randomized_pool_histogram": {
+      "0": 2,
+      "1": 1,
+      "3": 2,
+      "4": 99995
+    },
+    "pool_draws": 24,
+    "rejected_stereochemical_or_parse_mismatches": 306,
+    "relaxed_valence_source_rows": [
+      51128,
+      505556
+    ],
+    "assignment_replay_passes": 60,
+    "assignment_sha256": "11f4ce43d17fc576203b6b4032b919bde9728239aa344af847a9541362843f00",
+    "effective_randomized_rows_range": [
+      79998,
+      80000
+    ],
+    "max_lengths": {
+      "train_canonical": 41,
+      "development_canonical": 38,
+      "train_randomized": 43
+    },
+    "mean_eV": 5.338300266634226,
+    "std_eV": 1.2750838308560828,
+    "vocab_size": 70,
+    "passed": true,
+    "stored_randomized_pool_histogram": [
+      2,
+      1,
+      0,
+      2,
+      99995
+    ],
+    "canonical_train_rows_matching_dev_string": 24,
+    "randomized_views_matching_dev_string": 0,
+    "aligned_baseline_dev_mae_meV": {
+      "GPT-T": 101.27888037204742,
+      "DeMol": 97.42831333637238
+    }
+  },
+  "gpu": {
+    "idle_samples": [
+      {
+        "name": "NVIDIA GeForce RTX 5060",
+        "utilization_percent": 1,
+        "used_MiB": 958,
+        "total_MiB": 8151
+      },
+      {
+        "name": "NVIDIA GeForce RTX 5060",
+        "utilization_percent": 0,
+        "used_MiB": 958,
+        "total_MiB": 8151
+      },
+      {
+        "name": "NVIDIA GeForce RTX 5060",
+        "utilization_percent": 1,
+        "used_MiB": 953,
+        "total_MiB": 8151
+      }
+    ],
+    "arms": {
+      "A_canon_rope": {
+        "summary": {
+          "runtime": {
+            "arm": "A_canon_rope",
+            "asset_identity": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+            "limit": 2,
+            "gpu": "NVIDIA GeForce RTX 5060",
+            "torch": "2.7.1+cu128",
+            "torch_cuda": "12.8",
+            "numpy": "1.26.4",
+            "code": {
+              "run.py": "9d4a56be32390a2e1fa2a112cca05496367c56f2ba2b03bcd1e7904706a5dc1a",
+              "data.py": "c6ee616f2b721db977697196ae616af628f954350c7ce46f32cdfe41bd73a96a",
+              "model.py": "bebb5d2eff046d2b6e1faa196c362eec8c569d10050caeb0d06c98f8dedb94ee",
+              "tokenizer.py": "aa77399a6c117923d985c7d717485c1acbe49bd3a2ae8832b0703e2c53fb96cf",
+              "train_config.json": "6f3db49012ddedc2376e0322a27b4e0ded78eef77382a5fb86c580bea35c7607"
+            }
+          },
+          "completed_passes": 2,
+          "dev_bounds": [
+            500000,
+            550000
+          ],
+          "dev_rows": 50000,
+          "dev_view": "single_canonical_isomeric",
+          "dev_prediction_sha256": "6246da9371fe747ae7dc02c33e908336e73f224060daf0bb88e5666989bd3bfc",
+          "dev_mae_eV": 0.4742662344813347,
+          "params": 28351489,
+          "dev_seconds": 5.323724399990169,
+          "wall_seconds": 88.72583399999712,
+          "rss_bytes": 1736441856,
+          "peak_rss_bytes": 1747349504,
+          "cgroup": null,
+          "vram_peak_allocated_bytes": 4199740416,
+          "vram_peak_reserved_bytes": 4729077760,
+          "vram_free_bytes": 2546991104,
+          "vram_total_bytes": 8518369280,
+          "disk_free_bytes": 12344164352
+        },
+        "trace": [
+          {
+            "pass_index": 1,
+            "examples": 100000,
+            "batches": 393,
+            "lr": 7.5e-05,
+            "train_normalized_l1": 0.469808359375,
+            "train_mae_eV": 0.5990450426400863,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_batches": 0,
+            "grad_norm_max": 37.43354034423828,
+            "grad_scale": 256.0,
+            "train_seconds": 40.12198710000666,
+            "rss_bytes": 1731829760,
+            "peak_rss_bytes": 1742434304,
+            "cgroup": null,
+            "vram_peak_allocated_bytes": 4200395776,
+            "vram_peak_reserved_bytes": 4703911936,
+            "vram_free_bytes": 2572156928,
+            "vram_total_bytes": 8518369280,
+            "disk_free_bytes": 12798177280
+          },
+          {
+            "pass_index": 2,
+            "examples": 100000,
+            "batches": 393,
+            "lr": 0.00015,
+            "train_normalized_l1": 0.3639778515625,
+            "train_mae_eV": 0.46410227331707915,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_batches": 0,
+            "grad_norm_max": 17.324207305908203,
+            "grad_scale": 256.0,
+            "train_seconds": 38.81119339998986,
+            "rss_bytes": 1633787904,
+            "peak_rss_bytes": 1742434304,
+            "cgroup": null,
+            "vram_peak_allocated_bytes": 4199740416,
+            "vram_peak_reserved_bytes": 4729077760,
+            "vram_free_bytes": 2546991104,
+            "vram_total_bytes": 8518369280,
+            "disk_free_bytes": 12344373248
+          }
+        ],
+        "rss_growth_bytes": -98041856
+      },
+      "D_canon_sin": {
+        "summary": {
+          "runtime": {
+            "arm": "D_canon_sin",
+            "asset_identity": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+            "limit": 2,
+            "gpu": "NVIDIA GeForce RTX 5060",
+            "torch": "2.7.1+cu128",
+            "torch_cuda": "12.8",
+            "numpy": "1.26.4",
+            "code": {
+              "run.py": "9d4a56be32390a2e1fa2a112cca05496367c56f2ba2b03bcd1e7904706a5dc1a",
+              "data.py": "c6ee616f2b721db977697196ae616af628f954350c7ce46f32cdfe41bd73a96a",
+              "model.py": "bebb5d2eff046d2b6e1faa196c362eec8c569d10050caeb0d06c98f8dedb94ee",
+              "tokenizer.py": "aa77399a6c117923d985c7d717485c1acbe49bd3a2ae8832b0703e2c53fb96cf",
+              "train_config.json": "6f3db49012ddedc2376e0322a27b4e0ded78eef77382a5fb86c580bea35c7607"
+            }
+          },
+          "completed_passes": 2,
+          "dev_bounds": [
+            500000,
+            550000
+          ],
+          "dev_rows": 50000,
+          "dev_view": "single_canonical_isomeric",
+          "dev_prediction_sha256": "85d7d2c74875a2279de0545d024a15415290c92a9ebc7bb4e8a195d998c1d229",
+          "dev_mae_eV": 0.7703643797969818,
+          "params": 28351489,
+          "dev_seconds": 4.505478499995661,
+          "wall_seconds": 80.7622343999974,
+          "rss_bytes": 1737043968,
+          "peak_rss_bytes": 1747861504,
+          "cgroup": null,
+          "vram_peak_allocated_bytes": 3957784576,
+          "vram_peak_reserved_bytes": 4391436288,
+          "vram_free_bytes": 2884632576,
+          "vram_total_bytes": 8518369280,
+          "disk_free_bytes": 11890147328
+        },
+        "trace": [
+          {
+            "pass_index": 1,
+            "examples": 100000,
+            "batches": 393,
+            "lr": 7.5e-05,
+            "train_normalized_l1": 0.786736328125,
+            "train_mae_eV": 1.0031547711392732,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_batches": 0,
+            "grad_norm_max": 60.08802795410156,
+            "grad_scale": 256.0,
+            "train_seconds": 36.502932099989266,
+            "rss_bytes": 1732055040,
+            "peak_rss_bytes": 1743147008,
+            "cgroup": null,
+            "vram_peak_allocated_bytes": 3958374400,
+            "vram_peak_reserved_bytes": 4391436288,
+            "vram_free_bytes": 2884632576,
+            "vram_total_bytes": 8518369280,
+            "disk_free_bytes": 12344156160
+          },
+          {
+            "pass_index": 2,
+            "examples": 100000,
+            "batches": 393,
+            "lr": 0.00015,
+            "train_normalized_l1": 0.68879875,
+            "train_mae_eV": 0.8782761488388812,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_batches": 0,
+            "grad_norm_max": 74.8960952758789,
+            "grad_scale": 256.0,
+            "train_seconds": 35.25306560000172,
+            "rss_bytes": 1634123776,
+            "peak_rss_bytes": 1743147008,
+            "cgroup": null,
+            "vram_peak_allocated_bytes": 3957784576,
+            "vram_peak_reserved_bytes": 4391436288,
+            "vram_free_bytes": 2884632576,
+            "vram_total_bytes": 8518369280,
+            "disk_free_bytes": 11890352128
+          }
+        ],
+        "rss_growth_bytes": -97931264
+      },
+      "B_rand_rope": {
+        "summary": {
+          "runtime": {
+            "arm": "B_rand_rope",
+            "asset_identity": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+            "limit": 2,
+            "gpu": "NVIDIA GeForce RTX 5060",
+            "torch": "2.7.1+cu128",
+            "torch_cuda": "12.8",
+            "numpy": "1.26.4",
+            "code": {
+              "run.py": "9d4a56be32390a2e1fa2a112cca05496367c56f2ba2b03bcd1e7904706a5dc1a",
+              "data.py": "c6ee616f2b721db977697196ae616af628f954350c7ce46f32cdfe41bd73a96a",
+              "model.py": "bebb5d2eff046d2b6e1faa196c362eec8c569d10050caeb0d06c98f8dedb94ee",
+              "tokenizer.py": "aa77399a6c117923d985c7d717485c1acbe49bd3a2ae8832b0703e2c53fb96cf",
+              "train_config.json": "6f3db49012ddedc2376e0322a27b4e0ded78eef77382a5fb86c580bea35c7607"
+            }
+          },
+          "completed_passes": 2,
+          "dev_bounds": [
+            500000,
+            550000
+          ],
+          "dev_rows": 50000,
+          "dev_view": "single_canonical_isomeric",
+          "dev_prediction_sha256": "5a85f7f9e4f43c3f3ddfad74cf61fa4b5afff780177a0d385f3a260dd6187c61",
+          "dev_mae_eV": 0.4859613630509377,
+          "params": 28351489,
+          "dev_seconds": 5.362050399999134,
+          "wall_seconds": 92.4526579999947,
+          "rss_bytes": 1759645696,
+          "peak_rss_bytes": 1770545152,
+          "cgroup": null,
+          "vram_peak_allocated_bytes": 4200854528,
+          "vram_peak_reserved_bytes": 4750049280,
+          "vram_free_bytes": 2523922432,
+          "vram_total_bytes": 8518369280,
+          "disk_free_bytes": 11436130304
+        },
+        "trace": [
+          {
+            "pass_index": 1,
+            "examples": 100000,
+            "batches": 395,
+            "lr": 7.5e-05,
+            "train_normalized_l1": 0.49448421875,
+            "train_mae_eV": 0.6305088319416272,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_batches": 0,
+            "grad_norm_max": 40.47291564941406,
+            "grad_scale": 256.0,
+            "train_seconds": 41.93987319999724,
+            "rss_bytes": 1754288128,
+            "peak_rss_bytes": 1764544512,
+            "cgroup": null,
+            "vram_peak_allocated_bytes": 4200203776,
+            "vram_peak_reserved_bytes": 4739563520,
+            "vram_free_bytes": 2536505344,
+            "vram_total_bytes": 8518369280,
+            "disk_free_bytes": 11890139136
+          },
+          {
+            "pass_index": 2,
+            "examples": 100000,
+            "batches": 395,
+            "lr": 0.00015,
+            "train_normalized_l1": 0.404083828125,
+            "train_mae_eV": 0.515240755552616,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_batches": 0,
+            "grad_norm_max": 18.839778900146484,
+            "grad_scale": 256.0,
+            "train_seconds": 40.73840700001165,
+            "rss_bytes": 1656762368,
+            "peak_rss_bytes": 1764544512,
+            "cgroup": null,
+            "vram_peak_allocated_bytes": 4200854528,
+            "vram_peak_reserved_bytes": 4750049280,
+            "vram_free_bytes": 2526019584,
+            "vram_total_bytes": 8518369280,
+            "disk_free_bytes": 11436335104
+          }
+        ],
+        "rss_growth_bytes": -97525760
+      },
+      "C_rand_sin": {
+        "summary": {
+          "runtime": {
+            "arm": "C_rand_sin",
+            "asset_identity": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+            "limit": 2,
+            "gpu": "NVIDIA GeForce RTX 5060",
+            "torch": "2.7.1+cu128",
+            "torch_cuda": "12.8",
+            "numpy": "1.26.4",
+            "code": {
+              "run.py": "9d4a56be32390a2e1fa2a112cca05496367c56f2ba2b03bcd1e7904706a5dc1a",
+              "data.py": "c6ee616f2b721db977697196ae616af628f954350c7ce46f32cdfe41bd73a96a",
+              "model.py": "bebb5d2eff046d2b6e1faa196c362eec8c569d10050caeb0d06c98f8dedb94ee",
+              "tokenizer.py": "aa77399a6c117923d985c7d717485c1acbe49bd3a2ae8832b0703e2c53fb96cf",
+              "train_config.json": "6f3db49012ddedc2376e0322a27b4e0ded78eef77382a5fb86c580bea35c7607"
+            }
+          },
+          "completed_passes": 2,
+          "dev_bounds": [
+            500000,
+            550000
+          ],
+          "dev_rows": 50000,
+          "dev_view": "single_canonical_isomeric",
+          "dev_prediction_sha256": "e9c4b6f14a5279fad70750874431091e0a71fefbf19d1113c01e5d96095e1171",
+          "dev_mae_eV": 0.7569733540439606,
+          "params": 28351489,
+          "dev_seconds": 4.627241900001536,
+          "wall_seconds": 85.91114929999458,
+          "rss_bytes": 1753518080,
+          "peak_rss_bytes": 1764614144,
+          "cgroup": null,
+          "vram_peak_allocated_bytes": 3957527040,
+          "vram_peak_reserved_bytes": 4445962240,
+          "vram_free_bytes": 2828009472,
+          "vram_total_bytes": 8518369280,
+          "disk_free_bytes": 10982109184
+        },
+        "trace": [
+          {
+            "pass_index": 1,
+            "examples": 100000,
+            "batches": 395,
+            "lr": 7.5e-05,
+            "train_normalized_l1": 0.797190234375,
+            "train_mae_eV": 1.0164843779679336,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_batches": 0,
+            "grad_norm_max": 37.2159309387207,
+            "grad_scale": 256.0,
+            "train_seconds": 38.985301000007894,
+            "rss_bytes": 1748787200,
+            "peak_rss_bytes": 1759162368,
+            "cgroup": null,
+            "vram_peak_allocated_bytes": 3957330432,
+            "vram_peak_reserved_bytes": 4443865088,
+            "vram_free_bytes": 2832203776,
+            "vram_total_bytes": 8518369280,
+            "disk_free_bytes": 11436122112
+          },
+          {
+            "pass_index": 2,
+            "examples": 100000,
+            "batches": 395,
+            "lr": 0.00015,
+            "train_normalized_l1": 0.6292054296875,
+            "train_mae_eV": 0.8022896696813852,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_batches": 0,
+            "grad_norm_max": 58.48634719848633,
+            "grad_scale": 256.0,
+            "train_seconds": 37.862440400000196,
+            "rss_bytes": 1651224576,
+            "peak_rss_bytes": 1759162368,
+            "cgroup": null,
+            "vram_peak_allocated_bytes": 3957527040,
+            "vram_peak_reserved_bytes": 4445962240,
+            "vram_free_bytes": 2830106624,
+            "vram_total_bytes": 8518369280,
+            "disk_free_bytes": 10982318080
+          }
+        ],
+        "rss_growth_bytes": -97562624
+      }
+    },
+    "passed": true
+  },
+  "resume": {
+    "arm": "B_rand_rope",
+    "interrupted_pass": 2,
+    "interrupted_after_update": 1,
+    "kill_exitcode": 1,
+    "preserved_pass1_sha256": "1169edc617f4192fd4dae3178bcc14cc27d313a74e3b4c3f5270d3612a926a4c",
+    "fields_bit_exact": {
+      "runtime": true,
+      "model": true,
+      "ema": true,
+      "optimizer": true,
+      "scaler": true,
+      "rng": true,
+      "pass_metrics": true,
+      "predictions": true
+    },
+    "passed": true
+  },
+  "projection": {
+    "ratio": 1.7296906139890222,
+    "ratio_basis": "Rank 1 matched T4/RTX 5060 Graph FP32 pass-2 ratio",
+    "startup_margin_seconds": 60,
+    "arm_seconds": {
+      "A_canon_rope": 4307.193739214649,
+      "D_canon_sin": 3931.1425720590955,
+      "B_rand_rope": 4494.224811803712,
+      "C_rand_sin": 4187.039230277667
+    },
+    "wall_hours": 2.4281289005781614,
+    "limit_hours": 6.0,
+    "passed": true
+  },
+  "passed": true
+}
