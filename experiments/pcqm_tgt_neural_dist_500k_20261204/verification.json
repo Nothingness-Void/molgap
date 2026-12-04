@@ -523,5 +523,21 @@
   "finite": true,
   "wall_s": 52.36763150000479,
   "note": "smoke weights are barely trained: only wiring, finiteness and invariances are checked, not accuracy"
- }
+ },
+ "staging": {
+  "path": "D:/molgap-artifacts/tgt-neural-dist-500k-20261204/kaggle",
+  "status": "HELD_FOR_PI",
+  "pushed": false,
+  "source_commit": "1ea7f58d307820872a8d4348fa9cb917da815967",
+  "dataset_bytes": 101698909,
+  "kernel_py_bytes": 708000,
+  "total_bytes": 102415162,
+  "import_check": "Embedded source imports verified",
+  "embedded_file_count": 153,
+  "not_run": [
+   "shared check_release_inputs probe (needs an ExperimentSpec data declaration)",
+   "Kaggle quota / dataset upload / push"
+  ]
+ },
+ "stage2_grad_ratio_flag": "aux/main grad ratio 0.03 at lambda=0.2 (0.03-0.13 across two smoke runs): below the 0.1-0.5 target; Pi to decide lambda"
 }
