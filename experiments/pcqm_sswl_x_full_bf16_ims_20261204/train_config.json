@@ -1,0 +1,22 @@
+{
+  "item_id": "sswl-x-full-bf16-b512-s42",
+  "mode": "sswl_x",
+  "train_rows": 3250000,
+  "batch_size": 512,
+  "total_passes": 60,
+  "warmup_passes": 4,
+  "learning_rate": 0.002,
+  "minimum_lr": 1e-06,
+  "weight_decay": 0.05,
+  "gradient_clip": 1.0,
+  "drop_path": 0.1,
+  "precision": "bf16",
+  "tf32": true,
+  "ema_decay": 0.996006,
+  "aux_ema_decay": 0.9996,
+  "seed": 42,
+  "target_mean_eV": 5.69484785548952,
+  "target_std_eV": 1.1609073178422544,
+  "max_total_wall_s": 180000,
+  "cache_shards_sha256": "cd830469c46345a74eb1ba6a1bfd3d54ab542953fa7bc344f17bcf2447766985"
+}

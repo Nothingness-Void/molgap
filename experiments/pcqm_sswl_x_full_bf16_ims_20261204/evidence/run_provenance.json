@@ -1,0 +1,26 @@
+{
+  "format": "molgap-sswl-x-final-ema-v1",
+  "mode": "sswl_x",
+  "completed_passes": 60,
+  "optimizer_steps": 380820,
+  "train_rows": 3250000,
+  "target_mean_eV": 5.69484785548952,
+  "target_std_eV": 1.1609073178422544,
+  "config_sha256": "d3241fb1949c1d103868ef0a7c0befc9a386d27e9781004ef6c84b931e8a9791",
+  "source_commit": "607887711aea96d0e28d224723a39bd13f3bc4f1",
+  "cache_sha256": "cd830469c46345a74eb1ba6a1bfd3d54ab542953fa7bc344f17bcf2447766985",
+  "torch_version": "2.7.1+cu126",
+  "gpu_name": "NVIDIA A100-SXM4-80GB",
+  "batch_size": 512,
+  "precision": "bf16",
+  "execution": "eager",
+  "tf32": true,
+  "resident_tensor_bytes": 1418467972,
+  "total_wall_s": 24332.702721800655,
+  "host_memory_limit_bytes": 15000000000,
+  "protected_roles_read": {
+    "tail_holdout_v1": false,
+    "official_valid": false,
+    "test": false
+  }
+}

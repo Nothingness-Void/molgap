@@ -1,0 +1,69 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/decision.md",
+      "name": "decision.md",
+      "sha256": "a75c46918820ae7937af3fd6b28987a53c6765d5817a599f774f3085ec301794"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/attribution.md",
+      "name": "attribution.md",
+      "sha256": "ba49b40dc7612e7874c42be48a9a5c7697ca696d414b2b915fb84101bcc01c25"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/evidence/tail_eval.json",
+      "name": "tail_eval.json",
+      "sha256": "bc84bb4bf821dc1f20fdd2d5964c06e6cd55518f3ba7b840e8017ee69b752a31"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/evidence/run_provenance.json",
+      "name": "run_provenance.json",
+      "sha256": "63d6c198b1f0d801f1a03400d69471ddf81375f4ee9ada728811b02cbfa186dd"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "84ae996f0901c70ce25bb42ee5bd1e57637cfc4f336c8fccc05fbcbf0e389dcd"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_sswl_x_full_bf16_ims_20261204/decision.md",
+      "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-sswl-x-full-bf16-ims-20261204-s42",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-04",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Retrieved IMS A100 pass-60 EMA, scored once offline on tail_holdout_v1."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_at_full",
+    "comparison_status": "once_only_tail_holdout_paired_bootstrap",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_transferred"
+  },
+  "role_use": {
+    "development": "untouched",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "consumed",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "PCQM4Mv2 Gap, 3.25M train [0, 3250000) and tail_holdout_v1 [3250000, 3378606), seed 42, SSWL-x 10.86M BF16 B512 pass-60 primary EMA. Standalone 92.562 meV (gate <= 88.50); 7-member delta -0.015 meV [-0.067, +0.037] (gate <= -0.50).",
+  "track": "B"
+}
