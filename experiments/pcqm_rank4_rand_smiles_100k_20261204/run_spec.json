@@ -1,5 +1,9 @@
 {
-  "precision": "fp16_amp",
+  "contract": {
+    "precision": "fp16",
+    "physical_batch_per_device": 256
+  },
+  "precision": "fp16",
   "batch_size": 256,
   "passes": 60,
   "seed": 42,
