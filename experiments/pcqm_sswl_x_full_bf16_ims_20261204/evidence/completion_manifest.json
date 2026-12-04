@@ -1,0 +1,19 @@
+{
+  "format": "molgap-sswl-x-final-ema-v1",
+  "mode": "sswl_x",
+  "completed_passes": 60,
+  "optimizer_steps": 380820,
+  "train_rows": 3250000,
+  "target_mean_eV": 5.69484785548952,
+  "target_std_eV": 1.1609073178422544,
+  "config_sha256": "d3241fb1949c1d103868ef0a7c0befc9a386d27e9781004ef6c84b931e8a9791",
+  "source_commit": "607887711aea96d0e28d224723a39bd13f3bc4f1",
+  "cache_sha256": "cd830469c46345a74eb1ba6a1bfd3d54ab542953fa7bc344f17bcf2447766985",
+  "status": "COMPLETE",
+  "selection": "final-ema",
+  "sample_presentations": 194979840,
+  "state_dict_sha256": {
+    "selected_model.pt": "b9f6d0e85b0055b6951d1b3b23793cc244e61854c5912853585ab00d2b016105",
+    "selected_model_ema0.9996.pt": "ad6fb606fe9834f329475dfc99b8f016d72239ea0ad53359aeacdcad91a86196"
+  }
+}

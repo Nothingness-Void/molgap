@@ -1,0 +1,26 @@
+{
+  "gpt_t_s42": {
+    "path": "D:/molgap-artifacts/tail_eval_full_minus_tail_20261115/preds/gptrans_minus_tail_s42_tail_holdout_v1.pt",
+    "sha256": "fb172dbdaa7cc62ceca8c7d0dd73ad15431a7b2ae6d67850050f4c986c5391b5"
+  },
+  "gpt_t_s43": {
+    "path": "D:/molgap-artifacts/tail_eval_full_minus_tail_20261115/preds/gptrans_minus_tail_s43_tail_holdout_v1.pt",
+    "sha256": "38add7b00b8e806834b516edb81427c1f321aa748459ab49478a0b38a0d96671"
+  },
+  "gpt_t_s44": {
+    "path": "D:/molgap-artifacts/tail_eval_full_levers_20261116/preds/gptrans_minus_tail_s44_tail_holdout_v1.pt",
+    "sha256": "697a415a2b6cb1b8194e1d028656bdd29973117afd10c55a80c9edc5d8a941bf"
+  },
+  "gpt_t_s45": {
+    "path": "D:/molgap-artifacts/tail_eval_full_levers_20261116/preds/gptrans_minus_tail_s45_tail_holdout_v1.pt",
+    "sha256": "42e99f42d99520963293b292f1656ff602213cbdaaa253431a9e5bd3f6ae6cf7"
+  },
+  "demol_s42": {
+    "path": "D:/molgap-artifacts/retrieved/pcqm-demol-full-bf16-b512-20261201-r3-s42-tail-analysis/candidate_for_fusion.pt",
+    "sha256": "4b422f04a2959966e939a1cbcc8cb90c9539377538435fe74cdcc8b27437e817"
+  },
+  "s1_p1_s42": {
+    "path": "D:/molgap-artifacts/pcqm_gptrans_p1_full_20261201/predictions/gptrans_p1_full_s42_tail_holdout_v1.pt",
+    "sha256": "ac9e11016ab92e2c5c244249ac7fecf331b066976a370c1b9fc3451aa1bab88a"
+  }
+}

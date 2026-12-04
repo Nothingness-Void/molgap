@@ -1,0 +1,13 @@
+{
+  "access_kind": "prediction_input",
+  "action_id": "A001",
+  "dataset_identity": "ogb-train-full-minus-tail-v1",
+  "evidence_ref": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_closure/acceptance.json",
+  "role_event_id": "role-pcqm-sswl-x-full-bf16-ims-20261204-s42-tail_holdout_v1-prediction_input",
+  "role_name": "tail_holdout_v1",
+  "row_manifest_hash": "7d358a679d299bd5de6c5822e42dcef34b0e0b9fa9598c684709509c0b94021d",
+  "run_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42",
+  "schema": "molgap-role-event-v1",
+  "selection_used": false,
+  "trajectory_id": "T-pcqm-sswl-x-full-bf16-ims-20261204-s42"
+}

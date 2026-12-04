@@ -1,0 +1,52 @@
+{
+  "status": "RETRIEVED",
+  "observation": {
+    "run_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42",
+    "source": {
+      "archive_sha256": "7efdaa7a21b1d19deb74cb0949bf97d557c697adc26ea066efac33cc2246256f",
+      "commit": "607887711aea96d0e28d224723a39bd13f3bc4f1"
+    },
+    "contract": {
+      "path": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/train_config.json",
+      "physical_batch_per_device": 512,
+      "precision": "bf16",
+      "sha256": "d3241fb1949c1d103868ef0a7c0befc9a386d27e9781004ef6c84b931e8a9791",
+      "tail_batch_policy": "drop_last",
+      "tf32": true
+    },
+    "output_root": "/lustre/home/users/sm2/chou/molgap-v4-submit/runs/pcqm-sswl-x-full-bf16-ims-20261204-s42/output",
+    "required_outputs": {
+      "train": [
+        "training/serial_summary.json",
+        "training/sswl-x-full-bf16-b512-s42/completion_manifest.json",
+        "training/sswl-x-full-bf16-b512-s42/last_checkpoint.pt",
+        "training/sswl-x-full-bf16-b512-s42/selected_model.pt",
+        "training/sswl-x-full-bf16-b512-s42/selected_model_ema0.9996.pt",
+        "training/sswl-x-full-bf16-b512-s42/run_provenance.json",
+        "training/sswl-x-full-bf16-b512-s42/train_log.jsonl"
+      ]
+    },
+    "submission": {
+      "format": "molgap-ims-v4-submission-v1",
+      "mode": "serial_chain",
+      "run_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42",
+      "status": "submitted",
+      "training_job": "2317342.ccpbs1"
+    },
+    "stages": {
+      "train": {
+        "outputs_sha256": {
+          "training/serial_summary.json": "3f2dd67a57bba37b79fb51f2b37f4bb8a997a7600f88ccd5c092b00538faf98a",
+          "training/sswl-x-full-bf16-b512-s42/completion_manifest.json": "71b07f9de6eb39ff582d702c1fba95c24c685fe8b2cfb8f8800a3d2721799568",
+          "training/sswl-x-full-bf16-b512-s42/last_checkpoint.pt": "d3564becb7b1ca819f36fb6fc5a38ebe10112ae50a64279b3352cf4898a02257",
+          "training/sswl-x-full-bf16-b512-s42/run_provenance.json": "63d6c198b1f0d801f1a03400d69471ddf81375f4ee9ada728811b02cbfa186dd",
+          "training/sswl-x-full-bf16-b512-s42/selected_model.pt": "d5b796865118ba8017e5670915229d83d4dc3ca42a00bff392fe3bf661c4c2ef",
+          "training/sswl-x-full-bf16-b512-s42/selected_model_ema0.9996.pt": "8b345ca9b9f8170720f564e3ca3e6064fc70a2017afce5a93e82f31aad64a86e",
+          "training/sswl-x-full-bf16-b512-s42/train_log.jsonl": "ae313b60d57d5fd685c0e40b3a12926e42dfead1fb7cacda8193b477f03e4018"
+        },
+        "stage": "train",
+        "status": "complete"
+      }
+    }
+  }
+}

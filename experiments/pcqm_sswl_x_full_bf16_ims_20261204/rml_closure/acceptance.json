@@ -1,0 +1,122 @@
+{
+  "comparison_class": "PAIRED_BOOTSTRAP",
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-sswl-x-full-bf16-ims-20261204-s42-0",
+      "evidence_ref": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_closure/acceptance.json",
+      "hardware": "NVIDIA A100-SXM4-80GB",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 6.759084089389071
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 6.759084089389071
+        }
+      },
+      "platform": "ims",
+      "run_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-sswl-x-full-bf16-ims-20261204-s42"
+    }
+  ],
+  "evidence_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_at_full",
+    "comparison_status": "once_only_tail_holdout_paired_bootstrap",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_transferred"
+  },
+  "role_use": {
+    "development": "untouched",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "consumed",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "ogb-train-full-minus-tail-v1",
+      "evidence_ref": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-sswl-x-full-bf16-ims-20261204-s42-tail_holdout_v1-prediction_input",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "7d358a679d299bd5de6c5822e42dcef34b0e0b9fa9598c684709509c0b94021d",
+      "run_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-sswl-x-full-bf16-ims-20261204-s42"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "ogb-train-full-minus-tail-v1",
+      "evidence_ref": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-sswl-x-full-bf16-ims-20261204-s42-tail_holdout_v1-labels_read",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "7d358a679d299bd5de6c5822e42dcef34b0e0b9fa9598c684709509c0b94021d",
+      "run_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-sswl-x-full-bf16-ims-20261204-s42"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "ogb-train-full-minus-tail-v1",
+      "evidence_ref": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-sswl-x-full-bf16-ims-20261204-s42-tail_holdout_v1-metric_computed",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "7d358a679d299bd5de6c5822e42dcef34b0e0b9fa9598c684709509c0b94021d",
+      "run_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-sswl-x-full-bf16-ims-20261204-s42"
+    }
+  ],
+  "run_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.066775,
+        0.036921
+      ],
+      "effect_meV": -0.014847,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "SSWL",
+        "SSWL-x",
+        "full-scale",
+        "3.25M",
+        "tail_holdout_v1",
+        "decorrelation"
+      ],
+      "source": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/evidence/tail_eval.json"
+    },
+    "next_allowed_actions": [
+      "Retain the evidence. Permanently close full-scale pure-2D SSWL for PCQM4Mv2 Gap."
+    ],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately authorized question introducing a materially new architecture beyond dual-axis bond-local SSWL."
+    ]
+  }
+}

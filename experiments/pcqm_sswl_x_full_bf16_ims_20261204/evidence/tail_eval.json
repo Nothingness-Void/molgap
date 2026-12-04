@@ -1,0 +1,38 @@
+{
+  "role": "tail_holdout_v1",
+  "row_range": [
+    3250000,
+    3378606
+  ],
+  "checkpoint_sha256": "d5b796865118ba8017e5670915229d83d4dc3ca42a00bff392fe3bf661c4c2ef",
+  "reference_manifest_sha256": "cc7950cd53060b5e9c4c033e5970ea4282440bbfe7ff373b7def7a4b7b0de64a",
+  "topology_manifest_sha256": "7d358a679d299bd5de6c5822e42dcef34b0e0b9fa9598c684709509c0b94021d",
+  "predictions_sha256": "a84c2d068e345228fb74c93bca8ca08af27d1a83f3cba24ba81deb61eb6a4a4a",
+  "torch": "2.7.1+cu128",
+  "device": "cuda",
+  "decision": "STOP / NULL",
+  "standalone_mae_meV": 92.56217430364994,
+  "six_member_mae_meV": 82.74586450984779,
+  "seven_member_mae_meV": 82.73101764971014,
+  "seven_minus_six_meV": -0.014846860137648089,
+  "seven_minus_six_ci95_meV": [
+    -0.0667753502924961,
+    0.03692110038862113
+  ],
+  "two_family_mae_meV": 83.93244830326032,
+  "three_family_mae_meV": 84.02804949475528,
+  "three_minus_two_meV": 0.09560119149496657,
+  "three_minus_two_ci95_meV": [
+    -0.034709576259572494,
+    0.22044553373017595
+  ],
+  "signed_residual_pearson": {
+    "gpt_t_s42": 0.8701008307313649,
+    "demol_s42": 0.8666769001941698
+  },
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 42,
+    "method": "paired row percentile"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "actions": [
+    {
+      "action_id": "A001",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-sswl-x-full-bf16-ims-20261204-s42-0",
+        "cost-pcqm-sswl-x-full-bf16-ims-20261204-s42-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_sswl_x_full_bf16_ims_20261204/protocol.md",
+        "experiments/pcqm_sswl_x_full_bf16_ims_20261204/run_spec.json"
+      ],
+      "run_ids": [
+        "pcqm-sswl-x-full-bf16-ims-20261204-s42"
+      ],
+      "source_commit": "57f85b3dff0b558b38dcb77ca213d7034adbd569",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.066775,
+        0.036921
+      ],
+      "effect_meV": -0.014847,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "SSWL",
+        "SSWL-x",
+        "full-scale",
+        "3.25M",
+        "tail_holdout_v1",
+        "decorrelation"
+      ],
+      "source": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/evidence/tail_eval.json"
+    },
+    "next_allowed_actions": [
+      "Retain the evidence. Permanently close full-scale pure-2D SSWL for PCQM4Mv2 Gap."
+    ],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately authorized question introducing a materially new architecture beyond dual-axis bond-local SSWL."
+    ]
+  },
+  "family_id": "independent-sswl",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The 500K residual diversity does not transfer to full scale.",
+      "Residual diversity transfers but standalone accuracy is insufficient to improve the ensemble."
+    ],
+    "changed_mechanism": "Scale the exact dual-axis SSWL-x to 3.25M training rows using the full-scale DeMol BF16 B512 optimizer contract.",
+    "cheapest_falsifier": "One seed-42 60-pass A100 run, with fixed pass-60 primary EMA and one offline paired tail bootstrap.",
+    "decision_changed_if_negative": "Stop this full-scale SSWL-x recipe.",
+    "decision_changed_if_positive": "Keep SSWL-x as a candidate for the full-scale ensemble.",
+    "expected_native_cost_ref": "cost-pcqm-sswl-x-full-bf16-ims-20261204-s42-planned",
+    "hypothesis_id": "H-pcqm-sswl-x-full-bf16-ims-20261204",
+    "observed_deficiency": "At 500K SSWL-x has a 28.678 meV development\u2013train MAE gap while its residuals are less correlated with DeMol and GPT-T than their residuals are with each other.",
+    "related_closed_family_ids": [
+      "gptrans-t"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-gptrans-t-100k-v4-reference"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does full-scale SSWL-x meet the standalone and seven-member tail ensemble gates at 3.25M training rows?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/costs/planned.json",
+    "contract_refs": [
+      "experiments/pcqm_sswl_x_full_bf16_ims_20261204/protocol.md"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-sswl-scale-500k-20261203-s42"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-gptrans-t-100k-v4-reference"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "platforms/ims/v4_submit/dataset_registry.json"
+    ],
+    "source_commit": "57f85b3dff0b558b38dcb77ca213d7034adbd569",
+    "source_config_identity": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-sswl-x-full-bf16-ims-20261204-s42"
+}
