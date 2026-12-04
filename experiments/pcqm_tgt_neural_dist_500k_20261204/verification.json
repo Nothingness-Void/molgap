@@ -1,0 +1,527 @@
+{
+ "alignment": {
+  "train": {
+   "shards": 10,
+   "rows": 500000,
+   "atoms": 6961327,
+   "source_idx_mismatch": 0,
+   "atom_offset_mismatch": 0,
+   "nan_on_valid": 0,
+   "invalid_rows": 1,
+   "sha_mismatch": 0
+  },
+  "dev": {
+   "shards": 1,
+   "rows": 50000,
+   "atoms": 731067,
+   "source_idx_mismatch": 0,
+   "atom_offset_mismatch": 0,
+   "nan_on_valid": 0,
+   "invalid_rows": 0,
+   "sha_mismatch": 0
+  },
+  "per_shard": [
+   {
+    "shard": 0,
+    "atoms": 696600,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 1,
+    "atoms": 697285,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 2,
+    "atoms": 696890,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 3,
+    "atoms": 708703,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 4,
+    "atoms": 696727,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 5,
+    "atoms": 700942,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 6,
+    "atoms": 692417,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 7,
+    "atoms": 685761,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 8,
+    "atoms": 691125,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 9,
+    "atoms": 694877,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 10,
+    "atoms": 731067,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   }
+  ],
+  "all_topology_identical": true,
+  "fixed_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+  "data_dir_note": "D:/molgap-data/pcqm_fixed_500k_v1 contains only manifest.json; shards read from the same-manifest copy under D:/molgap-artifacts/stage1b-matched-500k-20261202/fixed",
+  "pass": true,
+  "max_heavy_atoms": 20
+ },
+ "invariants": {
+  "backbone_params": 5871201,
+  "expected": 5871201,
+  "zero_batchnorm": true,
+  "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+  "gptt_500k_recipe_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+  "init_matches_gptt_500k": true,
+  "m1_total_params": 5883745,
+  "m2_total_params": 5886881,
+  "seeded_backbone_equals_fresh_seed42": true
+ },
+ "noise_audit": {
+  "molecules": 1000,
+  "strata": {
+   "<=12": 182,
+   "13-16": 421,
+   "17-20": 397
+  },
+  "note": "PCQM4Mv2 graphs are heavy-atom only with <= 20 atoms; no 40-50 atom molecule exists (that count includes H).",
+  "results": {
+   "<=12": {
+    "molecules": 182,
+    "mean_atoms": 10.719780219780219,
+    "noise": {
+     "raw_sigma0.10": {
+      "per_axis_rms": 0.10699212145148504,
+      "max_displacement": 0.4516555964946747,
+      "nonbonded_mae": 0.11155869652768188,
+      "mae_ge4": 0.11429999629803596
+     },
+     "raw_sigma0.15": {
+      "per_axis_rms": 0.1636832108872145,
+      "max_displacement": 0.63667893409729,
+      "nonbonded_mae": 0.1690376664497092,
+      "mae_ge4": 0.17956378619625127
+     },
+     "raw_sigma0.20": {
+      "per_axis_rms": 0.2130552741770514,
+      "max_displacement": 0.8577651381492615,
+      "nonbonded_mae": 0.22217731361795717,
+      "mae_ge4": 0.23481766923193736
+     },
+     "normalized_sigma0.10": {
+      "per_axis_rms": 0.09956017371000135,
+      "max_displacement": 0.49379396438598633,
+      "nonbonded_mae": 0.10365127630905575,
+      "mae_ge4": 0.10994427198514678
+     },
+     "normalized_sigma0.15": {
+      "per_axis_rms": 0.14981797131231156,
+      "max_displacement": 0.6471640467643738,
+      "nonbonded_mae": 0.15620854305607454,
+      "mae_ge4": 0.16289149194163371
+     },
+     "normalized_sigma0.20": {
+      "per_axis_rms": 0.20405654005446897,
+      "max_displacement": 0.8796353936195374,
+      "nonbonded_mae": 0.21497502238960553,
+      "mae_ge4": 0.22591144121363282
+     }
+    }
+   },
+   "13-16": {
+    "molecules": 421,
+    "mean_atoms": 14.56769596199525,
+    "noise": {
+     "raw_sigma0.10": {
+      "per_axis_rms": 0.10673441003331895,
+      "max_displacement": 0.511077880859375,
+      "nonbonded_mae": 0.11442189931909828,
+      "mae_ge4": 0.11984343490641233
+     },
+     "raw_sigma0.15": {
+      "per_axis_rms": 0.16211575945384907,
+      "max_displacement": 0.7573162913322449,
+      "nonbonded_mae": 0.17152757718306502,
+      "mae_ge4": 0.17727563092857201
+     },
+     "raw_sigma0.20": {
+      "per_axis_rms": 0.21509545357099355,
+      "max_displacement": 0.9679790139198303,
+      "nonbonded_mae": 0.22865103675330045,
+      "mae_ge4": 0.2358210226799747
+     },
+     "normalized_sigma0.10": {
+      "per_axis_rms": 0.09989761011188221,
+      "max_displacement": 0.4128734767436981,
+      "nonbonded_mae": 0.10629832268137561,
+      "mae_ge4": 0.11099470379381784
+     },
+     "normalized_sigma0.15": {
+      "per_axis_rms": 0.14904805933018575,
+      "max_displacement": 0.6718863844871521,
+      "nonbonded_mae": 0.15827807361885138,
+      "mae_ge4": 0.16296818387209894
+     },
+     "normalized_sigma0.20": {
+      "per_axis_rms": 0.1996337176719183,
+      "max_displacement": 0.8664688467979431,
+      "nonbonded_mae": 0.2148656210170079,
+      "mae_ge4": 0.22365285134658447
+     }
+    }
+   },
+   "17-20": {
+    "molecules": 397,
+    "mean_atoms": 17.15869017632242,
+    "noise": {
+     "raw_sigma0.10": {
+      "per_axis_rms": 0.10747115176675948,
+      "max_displacement": 0.5266019701957703,
+      "nonbonded_mae": 0.11532407535290619,
+      "mae_ge4": 0.1194887127633777
+     },
+     "raw_sigma0.15": {
+      "per_axis_rms": 0.16208151084169423,
+      "max_displacement": 0.8250249624252319,
+      "nonbonded_mae": 0.17386278357068033,
+      "mae_ge4": 0.17895978800917325
+     },
+     "raw_sigma0.20": {
+      "per_axis_rms": 0.2137555876546197,
+      "max_displacement": 0.9645043015480042,
+      "nonbonded_mae": 0.23222881788365513,
+      "mae_ge4": 0.23835416772052745
+     },
+     "normalized_sigma0.10": {
+      "per_axis_rms": 0.10089603560298095,
+      "max_displacement": 0.454955130815506,
+      "nonbonded_mae": 0.10746043476449846,
+      "mae_ge4": 0.11142397271412996
+     },
+     "normalized_sigma0.15": {
+      "per_axis_rms": 0.14902108458770447,
+      "max_displacement": 0.7194398045539856,
+      "nonbonded_mae": 0.16196790905133907,
+      "mae_ge4": 0.16834638971671403
+     },
+     "normalized_sigma0.20": {
+      "per_axis_rms": 0.2002603385057787,
+      "max_displacement": 0.9429925680160522,
+      "nonbonded_mae": 0.21560565245113902,
+      "mae_ge4": 0.22310411348788625
+     }
+    }
+   }
+  },
+  "rms_over_sigma": {
+   "<=12": {
+    "raw_sigma0.10": 1.0699212145148502,
+    "raw_sigma0.15": 1.0912214059147634,
+    "raw_sigma0.20": 1.0652763708852568,
+    "normalized_sigma0.10": 0.9956017371000134,
+    "normalized_sigma0.15": 0.9987864754154104,
+    "normalized_sigma0.20": 1.0202827002723447
+   },
+   "13-16": {
+    "raw_sigma0.10": 1.0673441003331894,
+    "raw_sigma0.15": 1.0807717296923272,
+    "raw_sigma0.20": 1.0754772678549678,
+    "normalized_sigma0.10": 0.9989761011188221,
+    "normalized_sigma0.15": 0.993653728867905,
+    "normalized_sigma0.20": 0.9981685883595914
+   },
+   "17-20": {
+    "raw_sigma0.10": 1.0747115176675948,
+    "raw_sigma0.15": 1.0805434056112948,
+    "raw_sigma0.20": 1.0687779382730984,
+    "normalized_sigma0.10": 1.0089603560298095,
+    "normalized_sigma0.15": 0.9934738972513631,
+    "normalized_sigma0.20": 1.0013016925288936
+   }
+  },
+  "worst_rms_over_sigma": 1.0912214059147634,
+  "explosion": false,
+  "locked_default": {
+   "normalize": true,
+   "sigma": 0.2,
+   "nu": 1.0,
+   "rule": "row-L2 normalization gives per-axis std exactly sigma at any density; sigma at the top of the preregistered [0.10, 0.20] range keeps non-bonded noise MAE (~0.21 A) below the topological lookup baseline (>=4 bond MAE ~0.49 A); re-tune only inside that range after Gate 1"
+  }
+ },
+ "stage1_smoke": {
+  "M1_molmean": {
+   "wall_s": 48.48109800000384,
+   "passes": [
+    {
+     "train_seconds": 18.06561019999208,
+     "eval_seconds": 0.7924692000087816,
+     "rss_gb": 2.690752512,
+     "vram_peak_gb": 2.091556352,
+     "train_ce_molmean": 2.116153564453125,
+     "train_ce_pairmean": 2.11609375,
+     "dev_mae_ge4": 2.5937243604229154,
+     "dev_lookup_mae_ge4": 0.4951264738729146,
+     "dev_lookup_mae_all": 0.3151077988859134,
+     "dev_lookup_ce_pair": 2.18592623997389,
+     "dev_ce_pair": 3.7045722869658433
+    },
+    {
+     "train_seconds": 17.269104699997115,
+     "eval_seconds": 0.7570849000039743,
+     "rss_gb": 2.696593408,
+     "vram_peak_gb": 2.11510784,
+     "train_ce_molmean": 1.4437789916992188,
+     "train_ce_pairmean": 1.4437635803222657,
+     "dev_mae_ge4": 1.2347689721635156,
+     "dev_lookup_mae_ge4": 0.4951264738729146,
+     "dev_lookup_mae_all": 0.3151077988859134,
+     "dev_lookup_ce_pair": 2.18592623997389,
+     "dev_ce_pair": 3.072824844331098
+    }
+   ],
+   "gate1_after_2_passes": "STOP",
+   "lookup_baseline": {
+    "mae_all": 0.3151077988859134,
+    "mae_ge4": 0.4951264738729146,
+    "ce_pair": 2.18592623997389,
+    "by_spd": {
+     "1": {
+      "mae": 0.06949507190735696,
+      "lookup_mae": 0.08240452788948234,
+      "pairs": 73738
+     },
+     "2": {
+      "mae": 0.09352279934273679,
+      "lookup_mae": 0.09529566881622961,
+      "pairs": 98804
+     },
+     "3": {
+      "mae": 0.3618657938485307,
+      "lookup_mae": 0.36411920220669247,
+      "pairs": 92468
+     },
+     "4": {
+      "mae": 0.6651428212849567,
+      "lookup_mae": 0.3712487952817672,
+      "pairs": 74686
+     },
+     "5": {
+      "mae": 1.6011976041082645,
+      "lookup_mae": 0.5748144167095612,
+      "pairs": 116102
+     }
+    }
+   },
+   "rss_flat": true
+  },
+  "M1_pairmean": {
+   "wall_s": 49.98119599999336,
+   "passes": [
+    {
+     "train_seconds": 18.819539200005238,
+     "eval_seconds": 0.8287352000043029,
+     "rss_gb": 2.697641984,
+     "vram_peak_gb": 2.091556352,
+     "train_ce_molmean": 2.115895080566406,
+     "train_ce_pairmean": 2.1158328247070313,
+     "dev_mae_ge4": 2.5926682616808727,
+     "dev_lookup_mae_ge4": 0.4951264738729146,
+     "dev_lookup_mae_all": 0.3151077988859134,
+     "dev_lookup_ce_pair": 2.18592623997389,
+     "dev_ce_pair": 3.704294839322046
+    },
+    {
+     "train_seconds": 18.025808800011873,
+     "eval_seconds": 0.7110612999967998,
+     "rss_gb": 2.703683584,
+     "vram_peak_gb": 2.11510784,
+     "train_ce_molmean": 1.4441952514648437,
+     "train_ce_pairmean": 1.4441915893554687,
+     "dev_mae_ge4": 1.2348221298343498,
+     "dev_lookup_mae_ge4": 0.4951264738729146,
+     "dev_lookup_mae_all": 0.3151077988859134,
+     "dev_lookup_ce_pair": 2.18592623997389,
+     "dev_ce_pair": 3.071231073615719
+    }
+   ],
+   "gate1_after_2_passes": "STOP",
+   "lookup_baseline": {
+    "mae_all": 0.3151077988859134,
+    "mae_ge4": 0.4951264738729146,
+    "ce_pair": 2.18592623997389,
+    "by_spd": {
+     "1": {
+      "mae": 0.06928510763410498,
+      "lookup_mae": 0.08240452788948234,
+      "pairs": 73738
+     },
+     "2": {
+      "mae": 0.09357420795190953,
+      "lookup_mae": 0.09529566881622961,
+      "pairs": 98804
+     },
+     "3": {
+      "mae": 0.3618587390430845,
+      "lookup_mae": 0.36411920220669247,
+      "pairs": 92468
+     },
+     "4": {
+      "mae": 0.6597491917790085,
+      "lookup_mae": 0.3712487952817672,
+      "pairs": 74686
+     },
+     "5": {
+      "mae": 1.6047545943288368,
+      "lookup_mae": 0.5748144167095612,
+      "pairs": 116102
+     }
+    }
+   },
+   "rss_flat": true
+  },
+  "gap_only_pass2_s": 16.93573520000791,
+  "head_overhead_ratio": 1.0196843831137044,
+  "lookup_sane": true
+ },
+ "etkdg_smoke": {
+  "molecules": 200,
+  "requested": 200,
+  "mae_ge4": {
+   "etkdg": 0.5117430686950684,
+   "m1": 1.2425215244293213,
+   "lookup": 0.5291858315467834
+  },
+  "contact_auc": {
+   "m1": 0.7377155094076334,
+   "etkdg": 0.8605078871988275
+  },
+  "contact_recall": {
+   "m1": 0.01384083044982699,
+   "etkdg": 0.36678200692041524
+  },
+  "contact_rate": 0.03570105003088326,
+  "seconds_for_200": 6.978636600004393,
+  "note": "smoke-trained M1: numbers are wiring checks only; ETKDG here is unoptimized (no MMFF)"
+ },
+ "projection": {
+  "t4_gptt_train_s_per_pass": 318.4232855713638,
+  "t4_gptt_eval_s": 12.998664799436384,
+  "head_overhead_ratio": 1.0196843831137044,
+  "t4_pass_seconds": 339.8329495169545,
+  "stage1_hours_60_passes": 5.7472158252825745,
+  "cross_check_5060_x2_hours": 5.873814986198302,
+  "budget_cap_hours": 8.5,
+  "within_cap": true,
+  "basis": "T4 stage1b scratch_500k passes 6-60 (FP32 B256) x head ratio measured on RTX 5060"
+ },
+ "precision": {
+  "fp32": {
+   "pass2_train_s": 7.320794500003103,
+   "dev_ce_pair": 3.8089625529659887,
+   "vram_peak_gb": 2.108825088,
+   "finite": true
+  },
+  "fp16": {
+   "runs": false,
+   "error": "index_add_(): self (Float) and source (Half) must have the same scalar type",
+   "where": "molgap/gptrans_bond_local.py update.index_add_ (fp32 buffer, fp16 message); fixing it needs a src/molgap edit"
+  },
+  "choice": "fp32 (T4 has no bf16; fp16 autocast fails in the stock backbone; baselines 101.97 / 100.27 meV are also fp32); engine rejects any other precision"
+ },
+ "kill_resume": {
+  "completed_passes_at_kill": 1,
+  "bit_exact": true,
+  "max_abs_diff": 0.0,
+  "tensors": 343,
+  "train_ce_identical": true,
+  "deterministic_mode": "torch.use_deterministic_algorithms(True, warn_only=True) + CUBLAS_WORKSPACE_CONFIG; seeds derived per (seed, pass, step), so no RNG state is needed to resume"
+ },
+ "full_500k_host_memory": {
+  "load_s": 3.8533447999943746,
+  "rss_after_load_gb": 1.206771712,
+  "rss_after_batches_gb": 2.399391744,
+  "batches": 1954
+ },
+ "stage2_smoke": {
+  "steps": 100,
+  "grad_ratio_aux_over_main_init": 0.03413352556526661,
+  "grad_ratio_aux_over_main_after_100": 0.032008152920752764,
+  "grad_norm_main_aux_after": [
+   3.438390016555786,
+   0.08408254757523537
+  ],
+  "ratio_in_0p1_to_0p5": false,
+  "lambda_denoise": 0.2,
+  "finite": true,
+  "ema_requires_grad_false": true,
+  "train_gap_l1": 0.6136494827270508,
+  "train_denoise_ce": 2.7586181640625,
+  "dev_clean_dft_mae_meV": 914.6531820297241,
+  "pass_seconds": 9.256702799990308,
+  "noise": {
+   "normalize": true,
+   "sigma": 0.2
+  }
+ },
+ "stage3_smoke": {
+  "steps": 20,
+  "m1_sha256_before_after_equal": true,
+  "m1_sha256": "df21a0136ea0781ea5d347d0ce328628573162a9faf5f670677a11ea7c696733",
+  "m1_sha256_recomputed": "df21a0136ea0781ea5d347d0ce328628573162a9faf5f670677a11ea7c696733",
+  "k8_distance_std_angstrom": 0.04375674948096275,
+  "k8_variance_positive": true,
+  "k1_deterministic_repeatable": true,
+  "distances_symmetric": true,
+  "k1_mae_meV": 881.0936362715438,
+  "k8_mean_mae_meV": 900.262559694238,
+  "k8_m1_dropout_only_mae_meV": 881.0941739589907,
+  "latency": {
+   "k1_ms_per_mol": 0.30334453128944006,
+   "k8_ms_per_mol": 2.991626953132709,
+   "gpu": "NVIDIA GeForce RTX 5060",
+   "batch_molecules": 256
+  },
+  "finite": true,
+  "wall_s": 52.36763150000479,
+  "note": "smoke weights are barely trained: only wiring, finiteness and invariances are checked, not accuracy"
+ }
+}

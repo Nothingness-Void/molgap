@@ -1,0 +1,318 @@
+"""The three preregistered gates. Everything runs on the 50K dev rows [500000, 550000); no protected role is read."""
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from sidecar import (BIN_CENTERS, NBINS, TopologyLookup, centers_to_distance, dense_positions, distance_bins,
+                     pair_index, shortest_paths, to_device, true_bins)
+
+BASELINES_MEV = {"gptt_500k": 101.97, "demol_500k": 97.43, "demol_gptt_oof_500k": 95.62, "stage1b_500k": 100.27}
+GATE3_PASS_MEV, GATE3_STOP_MEV, GATE3_CI_UPPER_MEV = 97.97, 99.5, -3.0
+GATE2_MEV, GATE1_PASS, GATE1_STOP = 85.0, 0.20, 0.15
+BASELINE_PREDICTIONS = {
+    "gptt": "D:/molgap-artifacts/dev_pred_backfill_20261129/preds/fast_500k_s42/development_predictions.pt",
+    "demol": "D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/droppath010/"
+             "development_predictions.pt",
+}
+RAW_CSV = "D:/molgap-data/ogb_pcqm4mv2_raw/extracted/pcqm4m-v2/raw/data.csv.gz"
+SPD_BUCKETS = (1, 2, 3, 4, 5)  # 5 = five or more bonds
+
+
+# ------------------------------------------------------------------ Gate 1
+@torch.no_grad()
+def fit_lookup(cohort, rows=100_000, device="cuda"):
+    """Per-SPD lookup fitted on the first `rows` TRAIN molecules (never dev)."""
+    lookup, step = TopologyLookup(), 256
+    for start in range(0, min(rows, cohort.num_rows), step):
+        batch = to_device(cohort.make_batch(np.arange(start, min(start + step, rows, cohort.num_rows))), device)
+        g, i, j = pair_index(batch)
+        _, bins = true_bins(batch, g, i, j)
+        lookup.accumulate(batch, bins, shortest_paths(batch)[g, i, j])
+    return lookup.finalize()
+
+
+@torch.no_grad()
+def m1_metrics(model, dev_batches, lookup, device="cuda"):
+    """Mode-distance MAE (d < 8 A, i < j) and CE of M1 vs the topological lookup, overall and for SPD >= 4."""
+    model.eval()
+    acc = {k: 0.0 for k in ("n", "n4", "np", "m", "l", "m4", "l4", "ce", "lce", "mol_ce", "mol_lce", "mols")}
+    bucket = {b: [0.0, 0.0, 0] for b in SPD_BUCKETS}
+    for cpu, _ in dev_batches:
+        batch = to_device(cpu, device)
+        _, pair = model(batch)
+        g, i, j = pair_index(batch)
+        d, bins = true_bins(batch, g, i, j)
+        spd = shortest_paths(batch)[g, i, j]
+        logits = model.logits(pair, g, i, j)
+        mode = centers_to_distance(logits.argmax(-1))
+        base = lookup.predict_distance(spd)
+        ce, lce = F.cross_entropy(logits, bins, reduction="none"), lookup.cross_entropy(spd, bins)
+        near = d < 8.0
+        far = near & (spd >= 4)
+        em, el = (mode - d).abs(), (base - d).abs()
+        acc["n"] += float(near.sum()); acc["n4"] += float(far.sum())
+        acc["m"] += float(em[near].sum()); acc["l"] += float(el[near].sum())
+        acc["m4"] += float(em[far].sum()); acc["l4"] += float(el[far].sum())
+        acc["ce"] += float(ce.sum()); acc["lce"] += float(lce.sum()); acc["np"] += len(ce)
+        count = torch.bincount(g, minlength=batch.num_graphs).clamp_min(1)
+        for key, value in (("mol_ce", ce), ("mol_lce", lce)):
+            acc[key] += float((torch.zeros(batch.num_graphs, device=g.device).index_add_(0, g, value) / count).sum())
+        acc["mols"] += float(batch.num_graphs)
+        for b in SPD_BUCKETS:
+            sel = near & ((spd == b) if b < 5 else (spd >= 5))
+            bucket[b][0] += float(em[sel].sum()); bucket[b][1] += float(el[sel].sum()); bucket[b][2] += int(sel.sum())
+    pairs = max(acc["n"], 1)
+    result = dict(
+        mae_all=acc["m"] / pairs, lookup_mae_all=acc["l"] / pairs,
+        mae_ge4=acc["m4"] / max(acc["n4"], 1), lookup_mae_ge4=acc["l4"] / max(acc["n4"], 1),
+        ce_pair=acc["ce"] / acc["np"], lookup_ce_pair=acc["lce"] / acc["np"],
+        pairs=int(acc["n"]), pairs_ge4=int(acc["n4"]))
+    result["by_spd"] = {str(b): dict(mae=v[0] / max(v[2], 1), lookup_mae=v[1] / max(v[2], 1), pairs=v[2])
+                        for b, v in bucket.items()}
+    result["reduction_ge4"] = 1.0 - result["mae_ge4"] / result["lookup_mae_ge4"]
+    result["reduction_all"] = 1.0 - result["mae_all"] / result["lookup_mae_all"]
+    result["ce_molmean"], result["lookup_ce_molmean"] = acc["mol_ce"] / acc["mols"], acc["mol_lce"] / acc["mols"]
+    return result
+
+
+def gate1_verdict(m):
+    if m["reduction_ge4"] < GATE1_STOP:
+        return "STOP"
+    ok = (m["mae_all"] < m["lookup_mae_all"] and m["ce_pair"] < m["lookup_ce_pair"]
+          and m["reduction_ge4"] >= GATE1_PASS)
+    return "PASS" if ok else "FAIL"
+
+
+def _embed(job):
+    """ETKDG (unoptimized) heavy-atom coordinates for one SMILES; None when the atom order cannot be matched."""
+    smiles, atomic_numbers = job
+    from rdkit import Chem
+    from rdkit.Chem import AllChem
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is None or mol.GetNumAtoms() != len(atomic_numbers):
+        return None
+    if [a.GetAtomicNum() for a in mol.GetAtoms()] != list(atomic_numbers):
+        return None
+    mol = Chem.AddHs(mol)
+    params = AllChem.ETKDGv3()
+    params.randomSeed = 42
+    if AllChem.EmbedMolecule(mol, params) != 0:
+        return None
+    return mol.GetConformer().GetPositions()[: len(atomic_numbers)].astype(np.float32)
+
+
+def read_smiles(count_rows=550_000):
+    import pandas as pd
+    frame = pd.read_csv(RAW_CSV, nrows=count_rows, usecols=["smiles"])
+    return frame["smiles"].tolist()
+
+
+@torch.no_grad()
+def etkdg_compare(model, dev_cohort, lookup, rows, workers=8, device="cuda"):
+    """Diagnostic only: M1 vs unoptimized RDKit ETKDG on non-bonded distances and 2.4-3.5 A contacts."""
+    from multiprocessing import Pool
+    from sklearn.metrics import roc_auc_score
+    smiles = read_smiles()
+    jobs = [(smiles[dev_cohort.start + r], dev_cohort.x[dev_cohort.xptr[r]:dev_cohort.xptr[r + 1], 0] + 1) for r in rows]
+    with Pool(workers) as pool:
+        coords = pool.map(_embed, jobs, chunksize=16)
+    keep = np.array([c is not None for c in coords])
+    model.eval()
+    rec = dict(mae_etkdg=[], mae_m1=[], mae_lookup=[], truth_contact=[], m1_score=[], m1_hit=[], etk_score=[], etk_hit=[])
+    for start in range(0, int(keep.sum()), 128):
+        sel = [r for r, k in zip(rows, keep) if k][start:start + 128]
+        batch = to_device(dev_cohort.make_batch(np.array(sel)), device)
+        pos_etk = torch.zeros_like(dense_positions(batch))
+        for b, r in enumerate(sel):
+            c = coords[list(rows).index(r)]
+            pos_etk[b, : len(c)] = torch.from_numpy(c).to(device)
+        _, pair = model(batch)
+        g, i, j = pair_index(batch)
+        d, _ = true_bins(batch, g, i, j)
+        spd = shortest_paths(batch)[g, i, j]
+        logits = model.logits(pair, g, i, j)
+        mode = centers_to_distance(logits.argmax(-1))
+        dist_etk = (pos_etk[g, i] - pos_etk[g, j]).norm(dim=-1)
+        probs = logits.softmax(-1)
+        inside = (BIN_CENTERS.to(device) >= 2.4) & (BIN_CENTERS.to(device) <= 3.5)
+        far = (spd >= 4) & (d < 8.0)
+        contact = (spd >= 4) & (d >= 2.4) & (d <= 3.5)
+        rec["mae_etkdg"].append((dist_etk - d).abs()[far].cpu()); rec["mae_m1"].append((mode - d).abs()[far].cpu())
+        rec["mae_lookup"].append((lookup.predict_distance(spd) - d).abs()[far].cpu())
+        scope = spd >= 4
+        rec["truth_contact"].append(contact[scope].cpu())
+        rec["m1_score"].append(probs[:, inside].sum(-1)[scope].cpu())
+        rec["m1_hit"].append(((mode >= 2.4) & (mode <= 3.5))[scope].cpu())
+        rec["etk_score"].append((-(dist_etk - 2.95).abs())[scope].cpu())
+        rec["etk_hit"].append(((dist_etk >= 2.4) & (dist_etk <= 3.5))[scope].cpu())
+    cat = {k: torch.cat(v).numpy() for k, v in rec.items()}
+    truth = cat["truth_contact"]
+    return dict(molecules=int(keep.sum()), requested=len(rows),
+                mae_ge4=dict(etkdg=float(cat["mae_etkdg"].mean()), m1=float(cat["mae_m1"].mean()),
+                             lookup=float(cat["mae_lookup"].mean())),
+                contact_auc=dict(m1=float(roc_auc_score(truth, cat["m1_score"])),
+                                 etkdg=float(roc_auc_score(truth, cat["etk_score"]))),
+                contact_recall=dict(m1=float(cat["m1_hit"][truth].mean()), etkdg=float(cat["etk_hit"][truth].mean())),
+                contact_rate=float(truth.mean()))
+
+
+# ------------------------------------------------------------------ Gate 2
+@torch.no_grad()
+def gap_mae_mev(m2, dev_batches, norm, distance_fn, device="cuda"):
+    """Dev gap MAE (meV) when `distance_fn(batch_on_device) -> (B, L, L)` supplies the M2 distance input."""
+    m2.eval()
+    errors = []
+    mean, std = norm
+    for cpu, _ in dev_batches:
+        batch = to_device(cpu, device)
+        mask = batch.execution_layout["mask"]
+        gap, _ = m2(batch, delta=m2.dist_in(distance_fn(batch), mask))
+        errors.append((gap.float() * std + mean - batch.y).abs().cpu())
+    return float(torch.cat(errors).mean()) * 1000.0
+
+
+def clean_distance(batch):
+    dense = dense_positions(batch)
+    return torch.cdist(dense, dense)
+
+
+def gate2(m2, dev_batches, norm, sampler=None):
+    out = dict(clean_dft_mae_meV=gap_mae_mev(m2, dev_batches, norm, clean_distance))
+    out["pass"] = out["clean_dft_mae_meV"] <= GATE2_MEV
+    if sampler is not None:
+        out["zero_shot_m1_to_m2_mae_meV"] = gap_mae_mev(
+            m2, dev_batches, norm, lambda b: sampler.distances(b, stochastic=False))
+    return out
+
+
+# ------------------------------------------------------------------ Gate 3
+@torch.no_grad()
+def pure2d_predictions(sampler, m2, dev_batches, norm, draws, m2_dropout=True, device="cuda"):
+    """Dev predictions (eV) for K draws: returns (mean, median, K=draws raw) arrays ordered by dev row."""
+    from sidecar import replicate, to_device_pure2d
+    mean, std = norm
+    size = sum(len(r) for _, r in dev_batches)
+    raw = torch.zeros(draws, size)
+    for cpu, rows in dev_batches:
+        stochastic = draws > 1
+        on_device = to_device_pure2d(replicate(cpu, draws), device)
+        m2.train(stochastic and m2_dropout)
+        D = sampler.distances(on_device, stochastic=stochastic)
+        gap, _ = m2(on_device, delta=m2.dist_in(D, on_device.execution_layout["mask"]))
+        raw[:, torch.from_numpy(rows)] = (gap.float().view(draws, len(rows)) * std + mean).cpu()
+    return raw
+
+
+def paired_bootstrap(candidate_error, baseline_error, draws=10_000, seed=0):
+    """Bootstrap of mean(|cand| - |base|) in meV."""
+    diff = torch.from_numpy((np.abs(candidate_error) - np.abs(baseline_error)) * 1000.0).float()
+    generator = torch.Generator().manual_seed(seed)
+    means = torch.empty(draws)
+    for start in range(0, draws, 250):
+        pick = torch.randint(0, len(diff), (min(250, draws - start), len(diff)), generator=generator)
+        means[start:start + 250] = diff[pick].mean(1)
+    low, high = np.percentile(means.numpy(), [2.5, 97.5])
+    return dict(delta_mean_meV=float(diff.mean()), ci95=[float(low), float(high)], draws=draws)
+
+
+def load_baselines(truth):
+    out = {}
+    for name, path in BASELINE_PREDICTIONS.items():
+        saved = torch.load(path, map_location="cpu", weights_only=False)
+        n = len(truth)  # smoke runs score the first n dev rows
+        if not np.array_equal(np.asarray(saved["source_idx"])[:n], np.arange(500_000, 500_000 + n)):
+            raise ValueError(f"Baseline rows differ: {path}")
+        out[name] = np.asarray(saved["prediction_eV"], dtype=np.float64)[:n]
+        if not np.allclose(np.asarray(saved["target_eV"], dtype=np.float64)[:n], truth, atol=1e-6):
+            raise ValueError(f"Baseline targets differ: {path}")
+    return out
+
+
+def oof_blend(columns, truth, folds=5, seed=0):
+    """5-fold out-of-fold linear stack (with intercept); returns MAE in meV."""
+    x = np.column_stack(columns + [np.ones(len(truth))])
+    fold = np.random.default_rng(seed).permutation(len(truth)) % folds
+    pred = np.empty(len(truth))
+    for k in range(folds):
+        train = fold != k
+        weights, *_ = np.linalg.lstsq(x[train], truth[train], rcond=None)
+        pred[~train] = x[~train] @ weights
+    return float(np.abs(pred - truth).mean() * 1000)
+
+
+def hard_slices(baseline_error):
+    """Boolean masks over the 50K dev rows. Chemistry slices follow RDKit SMARTS; hard10 = top-10% GPT-T |error|."""
+    from rdkit import Chem
+    smiles = read_smiles()[500_000:500_000 + len(baseline_error)]
+    patterns = dict(cooh=Chem.MolFromSmarts("[CX3](=O)[OX2H1]"),
+                    tertiary_amine=Chem.MolFromSmarts("[NX3;H0;!$(N-C=[O,S,N]);!$(N-a);!$(N-[S,P]=O)]([#6])([#6])[#6]"))
+    masks = {k: np.zeros(len(smiles), dtype=bool) for k in ("non_aromatic", "cooh", "tertiary_amine", "ring_ge7")}
+    for r, s in enumerate(smiles):
+        mol = Chem.MolFromSmiles(s)
+        masks["non_aromatic"][r] = not any(a.GetIsAromatic() for a in mol.GetAtoms())
+        masks["cooh"][r] = mol.HasSubstructMatch(patterns["cooh"])
+        masks["tertiary_amine"][r] = mol.HasSubstructMatch(patterns["tertiary_amine"])
+        masks["ring_ge7"][r] = any(len(ring) >= 7 for ring in mol.GetRingInfo().AtomRings())
+    masks["hard10"] = np.abs(baseline_error) >= np.quantile(np.abs(baseline_error), 0.9)
+    return masks
+
+
+def gate3(sampler, m2, dev_batches, truth, norm, device="cuda", bootstrap=10_000):
+    base = load_baselines(truth)
+    out = dict(references_meV=BASELINES_MEV)
+    preds = {}
+    for label, draws, m2_dropout in (("k1", 1, False), ("k8_m1_m2_dropout", 8, True), ("k8_m1_dropout", 8, False)):
+        raw = pure2d_predictions(sampler, m2, dev_batches, norm, draws, m2_dropout, device).numpy().astype(np.float64)
+        stats = dict(mean=raw.mean(0), median=np.median(raw, 0)) if draws > 1 else dict(single=raw[0])
+        for kind, p in stats.items():
+            preds[f"{label}_{kind}"] = p
+            out[f"mae_{label}_{kind}_meV"] = float(np.abs(p - truth).mean() * 1000)
+        out[f"draw_spread_{label}_meV"] = float(raw.std(0).mean() * 1000) if draws > 1 else 0.0
+    # The headline is fixed in advance as the K=8 mean; median and the M1-only variant are reported, never selected on.
+    headline = "k8_m1_m2_dropout_mean"
+    cand = preds[headline]
+    out["headline"] = headline
+    out["headline_mae_meV"] = out[f"mae_{headline}_meV"]
+    out["k8_minus_k1_meV"] = out["headline_mae_meV"] - out["mae_k1_single_meV"]
+    err_c, err_g, err_d = cand - truth, base["gptt"] - truth, base["demol"] - truth
+    out["gptt_mae_meV"], out["demol_mae_meV"] = float(np.abs(err_g).mean() * 1000), float(np.abs(err_d).mean() * 1000)
+    out["bootstrap_vs_gptt"] = paired_bootstrap(err_c, err_g, bootstrap)
+    out["residual_corr"] = dict(gptt=float(np.corrcoef(err_c, err_g)[0, 1]), demol=float(np.corrcoef(err_c, err_d)[0, 1]))
+    out["oof_blend_meV"] = dict(demol_gptt=oof_blend([base["demol"], base["gptt"]], truth),
+                                demol_gptt_new=oof_blend([base["demol"], base["gptt"], cand], truth))
+    out["oof_blend_delta_vs_two_model_meV"] = out["oof_blend_meV"]["demol_gptt_new"] - out["oof_blend_meV"]["demol_gptt"]
+    out["oof_blend_delta_vs_95.62_meV"] = out["oof_blend_meV"]["demol_gptt_new"] - BASELINES_MEV["demol_gptt_oof_500k"]
+    out["slices"] = {name: dict(rows=int(mask.sum()), candidate_meV=float(np.abs(err_c[mask]).mean() * 1000),
+                                gptt_meV=float(np.abs(err_g[mask]).mean() * 1000),
+                                demol_meV=float(np.abs(err_d[mask]).mean() * 1000))
+                     for name, mask in hard_slices(err_g).items()}
+    out["latency"] = latency(sampler, m2, dev_batches, device)
+    out["pass"] = bool(out["headline_mae_meV"] <= GATE3_PASS_MEV and out["bootstrap_vs_gptt"]["ci95"][1] < GATE3_CI_UPPER_MEV)
+    out["stop"] = bool(out["headline_mae_meV"] > GATE3_STOP_MEV)
+    return out, preds
+
+
+@torch.no_grad()
+def latency(sampler, m2, dev_batches, device="cuda", repeats=5):
+    """End-to-end pure-2D ms per molecule (CPU batch -> prediction) for K=1 and K=8."""
+    cpu = dev_batches[len(dev_batches) // 2][0]
+    from sidecar import replicate, to_device_pure2d
+    out = {}
+    for draws in (1, 8):
+        times = []
+        for _ in range(repeats + 1):
+            torch.cuda.synchronize()
+            t = time.perf_counter()
+            on_device = to_device_pure2d(replicate(cpu, draws), device)
+            m2.train(draws > 1)
+            D = sampler.distances(on_device, stochastic=draws > 1)
+            m2(on_device, delta=m2.dist_in(D, on_device.execution_layout["mask"]))
+            torch.cuda.synchronize()
+            times.append(time.perf_counter() - t)
+        out[f"k{draws}_ms_per_mol"] = 1000 * float(np.median(times[1:])) / cpu.num_graphs
+    out["gpu"], out["batch_molecules"] = torch.cuda.get_device_name(), cpu.num_graphs
+    return out
