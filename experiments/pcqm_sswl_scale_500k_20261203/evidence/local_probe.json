@@ -1,0 +1,65 @@
+{
+ "setup": "RTX 5060, fp16 graph path, first 50,000 train rows and first 50,000 dev rows, 12 passes with the full recipe (warmup 4, cosine), seed 42; planning evidence only, no verdict, no selection. EMA eval-mode scores on the run's own train view and dev view (meV).",
+ "arms": [
+  {
+   "arm": "sswl_small",
+   "params": 2063022,
+   "dev_by_pass_meV": [
+    827.47,
+    748.35,
+    575.98,
+    410.98,
+    344.29,
+    327.16,
+    316.53,
+    308.02,
+    298.83,
+    292.45,
+    287.38,
+    283.25
+   ],
+   "train_eval_mae_meV": 226.33,
+   "dev_eval_mae_meV": 283.25
+  },
+  {
+   "arm": "sswl_m",
+   "params": 6067774,
+   "dev_by_pass_meV": [
+    741.6,
+    539.57,
+    409.77,
+    359.48,
+    345.68,
+    333.8,
+    325.85,
+    314.99,
+    304.61,
+    296.03,
+    289.07,
+    283.49
+   ],
+   "train_eval_mae_meV": 221.43,
+   "dev_eval_mae_meV": 283.49
+  },
+  {
+   "arm": "sswl_x",
+   "params": 10855198,
+   "dev_by_pass_meV": [
+    831.48,
+    534.14,
+    388.7,
+    367.31,
+    368.0,
+    347.08,
+    326.82,
+    314.8,
+    304.92,
+    295.81,
+    288.14,
+    282.09
+   ],
+   "train_eval_mae_meV": 219.07,
+   "dev_eval_mae_meV": 282.09
+  }
+ ]
+}

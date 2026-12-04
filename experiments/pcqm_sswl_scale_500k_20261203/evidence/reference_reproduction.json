@@ -1,0 +1,28 @@
+{
+ "purpose": "Reference inputs of the truth table: the accepted small SSWL, cited and not retrained",
+ "source_branch": "codex/exp/ppgn-sswl-500k-20261203",
+ "source_commit": "96da4a684",
+ "decision": "experiments/pcqm_ppgn_sswl_500k_20261203/decision.md",
+ "retrieval_hashes": "experiments/pcqm_ppgn_sswl_500k_20261203/evidence/retrieval_b.json (all 152 files)",
+ "local_copy": "D:/molgap-artifacts/ppgn-sswl-500k-20261203/retrieved-b/",
+ "mode": "fp32, seed 42, batch 128, rows 0-499,999, dev rows 500,000-549,999, Kaggle T4x2 kernel kaseichou/molgap-ppgn-sswl-500k-1203-b",
+ "values_meV": {
+  "sswl_dual_M40": 121.0474,
+  "sswl_dual_M60": 115.3348,
+  "sswl_dual_hold_M60": 118.702,
+  "sswl_single_M60": 118.671
+ },
+ "sha256": {
+  "sswl_dual/dev_preds_pass40.npy": "39b2bd0db78c33e25f919adc8db00bb91265878c91f17f3b8d6344ecb20e3df9",
+  "sswl_dual/dev_preds_pass60.npy": "0acdf5f08a492d59fa83f075ff07c211dae1ed0e10b6c272d181a08c3d480cd0",
+  "sswl_dual_hold/dev_preds_pass60.npy": "52f3477a9c80acc917d6d721709e32bd412da761c95277c387b3f3302de88a57",
+  "sswl_dual/summary.json": "91d85cd489592234372bbb8e71b8bd06a161b9fd6d8baccf4f840ef3d8754b34",
+  "sswl_dual/train_log.jsonl": "bb1d3a1480a56cf5a124f40303d7e3b6ea2d80c65b1643f247f3cbaa1c5e8b36",
+  "sswl_dual/checkpoint.pt": "feeb3ee51a113ace089c728d30feacf30f4acf1f8cab9fc1e81394a07a140391",
+  "sswl_dual/snapshot_pass40.pt": "0b5107bf957d46cc4f5e521454977d28f2510c68554bf71fa83349d9ab963125",
+  "dev_source_idx.npy": "1e76052787e7de525c993ca40675c067e790079ea3df5cfc2312e77988998838",
+  "dev_targets.npy": "fc080fdb545a12ae7335e246e4451829357e33a1952214ce232a79c08e76807b"
+ },
+ "reproduction": "This directory's models.py (config small, 2,063,022 parameters) strict-loads the accepted EMA at pass 40 and pass 60 and, in fp32 eval, reproduces dev MAE 121.0474 and 115.3348 meV exactly; max abs difference to the saved dev predictions 1.9e-6 eV (batch 512 versus 128 kernel choice). See evidence/capacity_check.json.",
+ "training_path_equivalence": "fp32 CUDA-graph path equals the eager path, and the eager path equals the accepted runner, to every printed digit of train and dev MAE (20,000 rows, 6 passes; evidence/equivalence.json). A full 60-pass reproduction was not run."
+}

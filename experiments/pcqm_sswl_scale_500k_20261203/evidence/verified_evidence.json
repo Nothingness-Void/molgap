@@ -1,0 +1,6 @@
+{
+  "verdict": "STOP",
+  "attribution": "data_limited",
+  "x_report": "INCONCLUSIVE",
+  "inspection_ref": "experiments/pcqm_sswl_scale_500k_20261203/evidence/inspection_summary.json"
+}

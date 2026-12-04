@@ -1,0 +1,44 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-16d7c94a73bcd5968ef7a881e1bbfa3a1f168746b5e39ad861704e6afbab08ff",
+  "finalized_at": "2026-12-04T13:53:54.4618349+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_sswl_scale_500k_20261203/decision.md": "f4061263a226fdcdd24bdd55504abb4a67532dea9ae0d1ffaf6d465833b0ba1d",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/capacity_check.json": "d18f41f2caa2e0fd58c84c79d292954e00f69aa1dd0cb9543ebc19e73d84e5bc",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/equivalence.json": "a09c65d3cfec3581360d9816c9ac23a0463263b64647e1ebae3ea63f0cb6024e",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/inspection_summary.json": "9175cc5b542a2ba931e7aa2a26c4d14d9221a44566624f1d8d846b0015340a18",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/kaggle_a_retrieval.json": "334ed9f9ccde19e1f280ba21f86374b529ef8aa6762936393443f83f9d3c5ed0",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/kaggle_b_retrieval.json": "fef44ac54c36d209863ac560e5c88b2cf5f51248bd814f9f906a77fe1aa8c399",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/kaggle_c_retrieval.json": "7e589419911ac0e3e61c6fd346b05a97b3be46fa37cdf79242d8ff117bb5d1d8",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/local_probe.json": "a330085b63006fc3faf8f211276a8b5e483ad1fa99907daf7979d731aac80548",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/local_timing.json": "662833f5b67ec9a4f50c221d8bae7643cf615f968fe48921eab246e6026441e7",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/reference_reproduction.json": "ef4d90a929357c907e16b84c8251749f3b0fe68b56c12514258ab5ed83dd7f4b",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/rehearsal_kill_restart.json": "3343cda8dd7a2459ead8869b08e5cdbbf7b386cb6ab60fed9e0dca58cc338df7",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/session_timing.json": "ef42de1d69b3ff146f523c9d59ed8e59d42719c54eda562655afe3e18a061df2",
+    "experiments/pcqm_sswl_scale_500k_20261203/evidence/verified_evidence.json": "d3163492e7251490c71344cb72cb3a1b65c03d9996abc50ffb595db4eb266585",
+    "experiments/pcqm_sswl_scale_500k_20261203/rml_closure/acceptance.json": "159ff6b3b3bddaa7a021ee8b70147e67aab55314343bc9957c9a971a6530565c"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_sswl_scale_500k_20261203/trajectory.json",
+  "prospective_sha256": "52432befbf8c034edc0afae373f0f06c144f1b9ae365a9ab5c95a9ff99dc28db",
+  "published_hashes": {
+    "costs/cost-pcqm-sswl-scale-500k-20261203-s42-0.json": "50099c54c7d07741afebcde1083ac55e5a6bf8048a3cbf62ff1df5075ed754db",
+    "costs/cost-pcqm-sswl-scale-500k-20261203-s42-1.json": "b1fa4e5c31add8fc133397db68bf7ed94ce3d8c072baaad7e2e0fbde00f26bfe",
+    "costs/cost-pcqm-sswl-scale-500k-20261203-s42-2.json": "876043ad9684fbcdaa902327726916475035031ad37e2e0fdbbcc9295a485d3a",
+    "roles/role-pcqm-sswl-scale-500k-20261203-s42-development-labels_read.json": "241082ed99cfd1593ea32804da34956ac7b947a6f63453205effb9c9bcc91d74",
+    "roles/role-pcqm-sswl-scale-500k-20261203-s42-development-metric_computed.json": "b7dc8810815aa3271d302d2cf19e607200bf10955004ac56092290dab934d1ba",
+    "roles/role-pcqm-sswl-scale-500k-20261203-s42-development-prediction_input.json": "c6dee4682bfc3f4aae0b329f1ed78857570b6f4c6bf0c255aa7451099baa1c82",
+    "terminal_input.json": "7ae1c06f088d1aa9e2d64e79bb9f3063909a1f791ba776af06602b21377c9259",
+    "trajectory.json": "99f87b1590430190ba2768b288452a5e1c002ff2221b15c94031390b4d82969b",
+    "v5_evidence.json": "fb9c5a4bcfc41e1bb30dcd540d6d64624185c19569a96f82b5dbdcb871261a43"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_sswl_scale_500k_20261203/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "16d7c94a73bcd5968ef7a881e1bbfa3a1f168746b5e39ad861704e6afbab08ff",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-sswl-scale-500k-20261203-s42"
+}

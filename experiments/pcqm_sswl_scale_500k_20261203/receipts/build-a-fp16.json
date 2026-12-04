@@ -1,0 +1,19 @@
+{
+  "kernel": "kaseichou/molgap-sswl-scale-500k-1203-a-fp16",
+  "arms": [
+    [
+      "sswl_m",
+      "sswl_m_hold",
+      "sswl_small",
+      "sswl_small_hold"
+    ],
+    [
+      "sswl_x",
+      "sswl_x_hold"
+    ]
+  ],
+  "source_commit": "24a7e809bdd9d1348ebcbf269efec12bfd9ef607",
+  "kernel_py_sha256": "fe77ea63b81d7a096e00023f08ecaaffd85152aa3b03dba7eb8e2591936fb31a",
+  "resume_of": null,
+  "amp": true
+}

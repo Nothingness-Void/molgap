@@ -1,0 +1,37 @@
+{
+ "setup": "sswl_small, first 50,000 train rows and first 50,000 dev rows, 8 passes, seed 42; ref = --no-graph fp32 (equals the accepted runner); amp = fp16 graph; offset = ref with DropPath stream seed +1000 (noise yardstick, scratch hook not committed)",
+ "dev_mae_meV": {
+  "eq_ref": [
+   827.16,
+   749.25,
+   579.98,
+   408.87,
+   342.33,
+   325.05,
+   313.73,
+   305.02
+  ],
+  "eq_amp": [
+   827.47,
+   748.35,
+   575.98,
+   410.98,
+   344.63,
+   327.03,
+   315.52,
+   306.85
+  ],
+  "eq_off": [
+   827.61,
+   742.79,
+   569.17,
+   409.5,
+   349.26,
+   325.05,
+   313.24,
+   304.29
+  ]
+ },
+ "graph_fp32_vs_eager_20k_6pass": "identical in every printed digit (train and dev MAE)",
+ "eager_vs_accepted_runner_20k_6pass": "identical in every printed digit"
+}
