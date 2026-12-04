@@ -325,6 +325,8 @@ def hard_slices(baseline_error):
     masks = {k: np.zeros(len(smiles), dtype=bool) for k in ("non_aromatic", "cooh", "tertiary_amine", "ring_ge7")}
     for r, s in enumerate(smiles):
         mol = Chem.MolFromSmiles(s)
+        if mol is None:
+            continue
         masks["non_aromatic"][r] = not any(a.GetIsAromatic() for a in mol.GetAtoms())
         masks["cooh"][r] = mol.HasSubstructMatch(patterns["cooh"])
         masks["tertiary_amine"][r] = mol.HasSubstructMatch(patterns["tertiary_amine"])
