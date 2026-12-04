@@ -1,0 +1,518 @@
+{
+  "kernel": "nothingnessvoid/molgap-r4-rand-smiles-t4x2-100k-20261204",
+  "kernel_version": 2,
+  "source_commit": "c89974065",
+  "scheduler_status": "COMPLETE",
+  "download": {
+    "kaggle_output_files": 26,
+    "kaggle_output_bytes": 1816439487,
+    "sha256_and_size_checks_passed": true,
+    "files": [
+      {
+        "path": "molgap-r4-rand-smiles-t4x2-100k-20261204.log",
+        "bytes": 182044,
+        "sha256": "35052871ba67050a8a2d9b040e6c786d1a550a2298f5e5616dd46c05d9cfd1f4",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/A_canon_rope/.ready",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/A_canon_rope/checkpoint.pt",
+        "bytes": 453819191,
+        "sha256": "2052c5f2040fbcf41b9c79c30e4c84a5e7000d49b72366cdca37c38084248b07",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/A_canon_rope/dev_preds_pass60.npy",
+        "bytes": 200128,
+        "sha256": "12df9e74e4eb6dff1e33e67f383bab8d193488ff7bc26b43cfa4716e1dba8975",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/A_canon_rope/sdpa_preflight.json",
+        "bytes": 155,
+        "sha256": "503152328ee050a2f6d7b205167059cf7cb81850488d5cf2d930c6a0757120fd",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/A_canon_rope/summary.json",
+        "bytes": 1414,
+        "sha256": "8f649f91b0e112c101f98ecf93114bcd8cf856407ed3ecc643bdc7b74fa5022e",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/A_canon_rope/trace.json",
+        "bytes": 43297,
+        "sha256": "fad39cf6600f42f14b5bdfde1991311c5404cfff9411c1574af2b0957b7e810e",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/B_rand_rope/.ready",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/B_rand_rope/checkpoint.pt",
+        "bytes": 453819191,
+        "sha256": "797b3de84a908bc1073e0715765a0af6da644154727216e93e3ad579f2973784",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/B_rand_rope/dev_preds_pass60.npy",
+        "bytes": 200128,
+        "sha256": "2813bb65f1e23a42f5f13547d87b454a22d46587671ee733c86e1f3a0a14e5b6",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/B_rand_rope/sdpa_preflight.json",
+        "bytes": 155,
+        "sha256": "308d4c4495bc4b14e508707b9b5317315c89d50c3df747dde3e9e606bfaaaee3",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/B_rand_rope/summary.json",
+        "bytes": 1414,
+        "sha256": "f9639a9741a789010bbc2d1c325e462d93480fc7aeb833bc2bbd7d7a9d859cba",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/B_rand_rope/trace.json",
+        "bytes": 43236,
+        "sha256": "ac4ff09d014e11d81ac4a0267825e8dd06653725f1b0fa3da2251991f55a262d",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/C_rand_sin/.ready",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/C_rand_sin/checkpoint.pt",
+        "bytes": 453819255,
+        "sha256": "69d248bed2c7271dd3071d6e449e08d64c1daf7c58cbfbfb1c0c92543e5b23c7",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/C_rand_sin/dev_preds_pass60.npy",
+        "bytes": 200128,
+        "sha256": "f564e67e6614bf3cb38225c308736cb9fb90d980151095bb89b365bd20b45af4",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/C_rand_sin/sdpa_preflight.json",
+        "bytes": 154,
+        "sha256": "e2e4aa661a400aceb7994fad8f0228cc5d2d23e9f8c71b5ffbb808d7c6f21802",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/C_rand_sin/summary.json",
+        "bytes": 1416,
+        "sha256": "b1a1ce07280933c3f7a918d0e772dc7293695bb1fdd551d172e8214b9e8fe59a",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/C_rand_sin/trace.json",
+        "bytes": 43251,
+        "sha256": "3063c8e79171c20e03a242d892a8718b22f549d27a3431047d87dbd44476854b",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/D_canon_sin/.ready",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/D_canon_sin/checkpoint.pt",
+        "bytes": 453819255,
+        "sha256": "fce17d7410432bf9c6a37bb020856631cc0141639a9326fc101247aab061dd85",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/D_canon_sin/dev_preds_pass60.npy",
+        "bytes": 200128,
+        "sha256": "d35fbbf3306899edbd96f6f16df4f37a14a2d96188124bfc9a8f972f334bb678",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/D_canon_sin/sdpa_preflight.json",
+        "bytes": 155,
+        "sha256": "63f957b4f8d9de6f22011f2a7b2aef77805ee587f6a0255276973a3c03e55067",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/D_canon_sin/summary.json",
+        "bytes": 1418,
+        "sha256": "781b09d62d7b3acaa66189d7b5b51b5f5dbe5187aed728cc301d56f2d66cbf85",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/D_canon_sin/trace.json",
+        "bytes": 43276,
+        "sha256": "0206a87eb78e68eb594ade19cd84c0f7f4ab9fd278adf6aa7def9418d3c353da",
+        "state": "RETAINED"
+      },
+      {
+        "path": "rank4/execution.json",
+        "bytes": 698,
+        "sha256": "e5a806cf5a8f2e75883bb8a6f36e768b7bf2f8e36ae985ecf3a9d98f6c479b7a",
+        "state": "RETAINED"
+      }
+    ]
+  },
+  "arm_summaries": {
+    "A_canon_rope": {
+      "runtime": {
+        "arm": "A_canon_rope",
+        "asset_identity": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+        "limit": 60,
+        "gpu": "Tesla T4",
+        "torch": "2.11.0+cu130",
+        "torch_cuda": "13.0",
+        "numpy": "2.1.3",
+        "code": {
+          "run.py": "adcb7610103daa4e41ffeeb43cad650806929ba2485c676db367889a763d48fb",
+          "data.py": "c6ee616f2b721db977697196ae616af628f954350c7ce46f32cdfe41bd73a96a",
+          "model.py": "aa651515edd0a93342d4a2479522f6140920eec7832850eae3913cbb537e6fb1",
+          "tokenizer.py": "aa77399a6c117923d985c7d717485c1acbe49bd3a2ae8832b0703e2c53fb96cf",
+          "train_config.json": "6f3db49012ddedc2376e0322a27b4e0ded78eef77382a5fb86c580bea35c7607"
+        }
+      },
+      "completed_passes": 60,
+      "dev_bounds": [
+        500000,
+        550000
+      ],
+      "dev_rows": 50000,
+      "dev_view": "single_canonical_isomeric",
+      "dev_prediction_sha256": "12df9e74e4eb6dff1e33e67f383bab8d193488ff7bc26b43cfa4716e1dba8975",
+      "dev_mae_eV": 0.2956142894887924,
+      "params": 28351489,
+      "dev_seconds": 8.796960193999894,
+      "wall_seconds": 3303.978652889,
+      "rss_bytes": 1568464896,
+      "peak_rss_bytes": 1568464896,
+      "cgroup": {
+        "version": 2,
+        "current": "24229793792",
+        "max": "32212254720"
+      },
+      "vram_peak_allocated_bytes": 3380301312,
+      "vram_peak_reserved_bytes": 3743416320,
+      "vram_free_bytes": 11692474368,
+      "vram_total_bytes": 15636037632,
+      "disk_free_bytes": 20032507904
+    },
+    "B_rand_rope": {
+      "runtime": {
+        "arm": "B_rand_rope",
+        "asset_identity": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+        "limit": 60,
+        "gpu": "Tesla T4",
+        "torch": "2.11.0+cu130",
+        "torch_cuda": "13.0",
+        "numpy": "2.1.3",
+        "code": {
+          "run.py": "adcb7610103daa4e41ffeeb43cad650806929ba2485c676db367889a763d48fb",
+          "data.py": "c6ee616f2b721db977697196ae616af628f954350c7ce46f32cdfe41bd73a96a",
+          "model.py": "aa651515edd0a93342d4a2479522f6140920eec7832850eae3913cbb537e6fb1",
+          "tokenizer.py": "aa77399a6c117923d985c7d717485c1acbe49bd3a2ae8832b0703e2c53fb96cf",
+          "train_config.json": "6f3db49012ddedc2376e0322a27b4e0ded78eef77382a5fb86c580bea35c7607"
+        }
+      },
+      "completed_passes": 60,
+      "dev_bounds": [
+        500000,
+        550000
+      ],
+      "dev_rows": 50000,
+      "dev_view": "single_canonical_isomeric",
+      "dev_prediction_sha256": "2813bb65f1e23a42f5f13547d87b454a22d46587671ee733c86e1f3a0a14e5b6",
+      "dev_mae_eV": 0.2652591709804535,
+      "params": 28351489,
+      "dev_seconds": 10.316246872999727,
+      "wall_seconds": 4191.477518654,
+      "rss_bytes": 1593511936,
+      "peak_rss_bytes": 1593511936,
+      "cgroup": {
+        "version": 2,
+        "current": "24878559232",
+        "max": "32212254720"
+      },
+      "vram_peak_allocated_bytes": 3381354496,
+      "vram_peak_reserved_bytes": 3787456512,
+      "vram_free_bytes": 11648434176,
+      "vram_total_bytes": 15636037632,
+      "disk_free_bytes": 19578462208
+    },
+    "C_rand_sin": {
+      "runtime": {
+        "arm": "C_rand_sin",
+        "asset_identity": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+        "limit": 60,
+        "gpu": "Tesla T4",
+        "torch": "2.11.0+cu130",
+        "torch_cuda": "13.0",
+        "numpy": "2.1.3",
+        "code": {
+          "run.py": "adcb7610103daa4e41ffeeb43cad650806929ba2485c676db367889a763d48fb",
+          "data.py": "c6ee616f2b721db977697196ae616af628f954350c7ce46f32cdfe41bd73a96a",
+          "model.py": "aa651515edd0a93342d4a2479522f6140920eec7832850eae3913cbb537e6fb1",
+          "tokenizer.py": "aa77399a6c117923d985c7d717485c1acbe49bd3a2ae8832b0703e2c53fb96cf",
+          "train_config.json": "6f3db49012ddedc2376e0322a27b4e0ded78eef77382a5fb86c580bea35c7607"
+        }
+      },
+      "completed_passes": 60,
+      "dev_bounds": [
+        500000,
+        550000
+      ],
+      "dev_rows": 50000,
+      "dev_view": "single_canonical_isomeric",
+      "dev_prediction_sha256": "f564e67e6614bf3cb38225c308736cb9fb90d980151095bb89b365bd20b45af4",
+      "dev_mae_eV": 0.3002929742527008,
+      "params": 28351489,
+      "dev_seconds": 8.280508222000208,
+      "wall_seconds": 3620.5596087920003,
+      "rss_bytes": 1593442304,
+      "peak_rss_bytes": 1593442304,
+      "cgroup": {
+        "version": 2,
+        "current": "24290181120",
+        "max": "32212254720"
+      },
+      "vram_peak_allocated_bytes": 3128711680,
+      "vram_peak_reserved_bytes": 3519021056,
+      "vram_free_bytes": 11916869632,
+      "vram_total_bytes": 15636037632,
+      "disk_free_bytes": 19124133888
+    },
+    "D_canon_sin": {
+      "runtime": {
+        "arm": "D_canon_sin",
+        "asset_identity": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+        "limit": 60,
+        "gpu": "Tesla T4",
+        "torch": "2.11.0+cu130",
+        "torch_cuda": "13.0",
+        "numpy": "2.1.3",
+        "code": {
+          "run.py": "adcb7610103daa4e41ffeeb43cad650806929ba2485c676db367889a763d48fb",
+          "data.py": "c6ee616f2b721db977697196ae616af628f954350c7ce46f32cdfe41bd73a96a",
+          "model.py": "aa651515edd0a93342d4a2479522f6140920eec7832850eae3913cbb537e6fb1",
+          "tokenizer.py": "aa77399a6c117923d985c7d717485c1acbe49bd3a2ae8832b0703e2c53fb96cf",
+          "train_config.json": "6f3db49012ddedc2376e0322a27b4e0ded78eef77382a5fb86c580bea35c7607"
+        }
+      },
+      "completed_passes": 60,
+      "dev_bounds": [
+        500000,
+        550000
+      ],
+      "dev_rows": 50000,
+      "dev_view": "single_canonical_isomeric",
+      "dev_prediction_sha256": "d35fbbf3306899edbd96f6f16df4f37a14a2d96188124bfc9a8f972f334bb678",
+      "dev_mae_eV": 0.3055823469614983,
+      "params": 28351489,
+      "dev_seconds": 6.9235914999999295,
+      "wall_seconds": 2839.0911529960003,
+      "rss_bytes": 1592954880,
+      "peak_rss_bytes": 1592954880,
+      "cgroup": {
+        "version": 2,
+        "current": "25353109504",
+        "max": "32212254720"
+      },
+      "vram_peak_allocated_bytes": 3127073280,
+      "vram_peak_reserved_bytes": 3485466624,
+      "vram_free_bytes": 11950424064,
+      "vram_total_bytes": 15636037632,
+      "disk_free_bytes": 19124363264
+    }
+  },
+  "analysis": {
+    "dev_bounds": [
+      500000,
+      550000
+    ],
+    "asset_identity": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+    "predictions_sha256": {
+      "A_canon_rope": "12df9e74e4eb6dff1e33e67f383bab8d193488ff7bc26b43cfa4716e1dba8975",
+      "B_rand_rope": "2813bb65f1e23a42f5f13547d87b454a22d46587671ee733c86e1f3a0a14e5b6",
+      "C_rand_sin": "f564e67e6614bf3cb38225c308736cb9fb90d980151095bb89b365bd20b45af4",
+      "D_canon_sin": "d35fbbf3306899edbd96f6f16df4f37a14a2d96188124bfc9a8f972f334bb678"
+    },
+    "references": {
+      "GPT-T": {
+        "path": "retrieved/pcqm-gptrans-real-tri-pair-500k-20261118-s42/v1/version2/pair_update_norm/development_predictions.pt",
+        "sha256": "3243e225bf62e8a1695d332cdc31341bb488e4d8ce241d92cf95d046a3ec0e52"
+      },
+      "DeMol": {
+        "path": "retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/droppath010/development_predictions.pt",
+        "sha256": "da13eb3aca4d16468576df69eb83e24aa80cea2a7a3e618b1a3c076b2bd85aba"
+      }
+    },
+    "arms": {
+      "A_canon_rope": {
+        "mae_meV": 295.6142894887924,
+        "ci95_meV": [
+          293.344120721221,
+          298.0928642001152
+        ],
+        "signed_residual_rho": {
+          "GPT-T": 0.32110063726624466,
+          "DeMol": 0.3022858884091986
+        },
+        "gates": {
+          "rho": true,
+          "mae": false,
+          "mae_ci_upper": false
+        },
+        "gate_pass": false
+      },
+      "B_rand_rope": {
+        "mae_meV": 265.2591709804535,
+        "ci95_meV": [
+          263.05749247902634,
+          267.6345555984378
+        ],
+        "signed_residual_rho": {
+          "GPT-T": 0.3664434262229079,
+          "DeMol": 0.35058885177167876
+        },
+        "gates": {
+          "rho": true,
+          "mae": false,
+          "mae_ci_upper": false
+        },
+        "gate_pass": false
+      },
+      "C_rand_sin": {
+        "mae_meV": 300.29297425746915,
+        "ci95_meV": [
+          297.8568525514603,
+          302.92627796709536
+        ],
+        "signed_residual_rho": {
+          "GPT-T": 0.3111706870623063,
+          "DeMol": 0.2935037306182221
+        },
+        "gates": {
+          "rho": true,
+          "mae": false,
+          "mae_ci_upper": false
+        },
+        "gate_pass": false
+      },
+      "D_canon_sin": {
+        "mae_meV": 305.58234696388246,
+        "ci95_meV": [
+          303.11516462963823,
+          308.06646935170886
+        ],
+        "signed_residual_rho": {
+          "GPT-T": 0.3068386341913436,
+          "DeMol": 0.2939226530354409
+        },
+        "gates": {
+          "rho": true,
+          "mae": false,
+          "mae_ci_upper": false
+        },
+        "gate_pass": false
+      }
+    },
+    "winner": "B_rand_rope",
+    "bootstrap_draws": 2000,
+    "bootstrap_seed": 42,
+    "contrasts": {
+      "augmentation_RoPE_B_minus_A": {
+        "delta_mae_meV": -30.355118508338876,
+        "ci95_meV": [
+          -32.26518697881697,
+          -28.57095911812781
+        ]
+      },
+      "augmentation_sin_C_minus_D": {
+        "delta_mae_meV": -5.289372706413303,
+        "ci95_meV": [
+          -7.284784893870361,
+          -3.2451222051382036
+        ]
+      },
+      "position_randomized_B_minus_C": {
+        "delta_mae_meV": -35.033803277015636,
+        "ci95_meV": [
+          -36.94293590557573,
+          -33.23379871976373
+        ]
+      },
+      "position_canonical_A_minus_D": {
+        "delta_mae_meV": -9.968057475090063,
+        "ci95_meV": [
+          -12.003485895276087,
+          -7.717880887508412
+        ]
+      },
+      "augmentation_main_effect": {
+        "delta_mae_meV": -17.82224560737609,
+        "ci95_meV": [
+          -19.30070558619499,
+          -16.439736757755266
+        ]
+      },
+      "position_main_effect": {
+        "delta_mae_meV": -22.500930376052878,
+        "ci95_meV": [
+          -24.073244414150714,
+          -20.90463566064835
+        ]
+      },
+      "interaction": {
+        "delta_mae_meV": -25.065745801925573,
+        "ci95_meV": [
+          -27.796798208832698,
+          -22.439463858366054
+        ]
+      }
+    },
+    "decision": "STOP",
+    "permanent_stop": true
+  },
+  "rtx5060_replay": {
+    "A_canon_rope": {
+      "mae_meV": 295.6138,
+      "max_abs_diff_meV": 2.491,
+      "mean_abs_diff_meV": 0.1098
+    },
+    "B_rand_rope": {
+      "mae_meV": 265.259,
+      "max_abs_diff_meV": 3.2687,
+      "mean_abs_diff_meV": 0.0874
+    },
+    "C_rand_sin": {
+      "mae_meV": 300.2947,
+      "max_abs_diff_meV": 2.491,
+      "mean_abs_diff_meV": 0.0857
+    },
+    "D_canon_sin": {
+      "mae_meV": 305.584,
+      "max_abs_diff_meV": 2.491,
+      "mean_abs_diff_meV": 0.094
+    }
+  },
+  "oof_3way_blend_check_500k": {
+    "two_way_demol_gptt_meV": 95.5518,
+    "three_way_plus_B_rand_rope_meV": 95.5531,
+    "delta_meV": 0.0014,
+    "weight_B_rand_rope": 0.000266
+  },
+  "wall_hours_measured": 2.1700103131794446,
+  "device_hours_measured": 3.8764185925919445
+}

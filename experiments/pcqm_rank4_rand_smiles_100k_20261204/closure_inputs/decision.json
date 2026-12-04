@@ -1,0 +1,39 @@
+{
+  "evidence_id": "pcqm-rank4-rand-smiles-100k-20261204-s42-pass60-dev",
+  "scope": "PCQM4Mv2 Gap, 100K train [0, 100000) and 50K dev [500000, 550000), seed 42, 16-layer 28.35M pure-SMILES Transformer 2x2 factorial, pass-60 EMA. Winning arm B_rand_rope scored 265.259 meV (permanent_stop > 165 meV).",
+  "legacy_contract": "pcqm-rank4-rand-smiles-100k-20261204-s42",
+  "finalized_at": "2026-12-04T20:00:17.638871+09:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_at_100k",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_assessed"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_rank4_rand_smiles_100k_20261204/decision.md",
+  "next_allowed_actions": [
+    "Retain the evidence. Permanently close pure-sequence SMILES Transformers for PCQM4Mv2 Gap."
+  ],
+  "reopen_conditions": [
+    "A separately authorized question supported by fundamentally new sequence-to-topology evidence."
+  ],
+  "facts": {
+    "effect_meV": -30.355,
+    "ci_meV": [
+      -32.265,
+      -28.571
+    ],
+    "failure_mode": "below_gate",
+    "search_terms": [
+      "randomized SMILES",
+      "pure sequence Transformer",
+      "RoPE",
+      "sinusoidal PE",
+      "decorrelation"
+    ],
+    "source": "experiments/pcqm_rank4_rand_smiles_100k_20261204/evidence/inspection_summary.json"
+  }
+}

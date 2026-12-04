@@ -1,0 +1,48 @@
+{
+  "acceptance_ref": "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_closure/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_rank4_rand_smiles_100k_20261204/decision.md": "3fe867c319226668342a4878d35f95c91d71ae15ad4128d49632e42f6c1a507c",
+    "experiments/pcqm_rank4_rand_smiles_100k_20261204/evidence/inspection_summary.json": "0913158ca6764611c86881aba6080507822218cec9d8e9899598e9ea79c0c58a",
+    "experiments/pcqm_rank4_rand_smiles_100k_20261204/evidence/verified_evidence.json": "929e00a7ff3dd0aa92ae3febbf2a5589233683cc48ad63ed7995ba06008414c4",
+    "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_closure/acceptance.json": "ca410cef59d359beeb1580c7d49e8aaf4ef67609f3b0636d927528eddf0c08ad"
+  },
+  "finalized_at": "2026-12-04T20:00:17.638871+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-rank4-rand-smiles-100k-20261204-s42-0.json",
+        "sha256": "e171364cb32989feea3cf8973ad181592ac5aab708fac4882643925c6637bbae"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "4231cd3c49498445decbc6faf670bf70b4b550b0ef36512632e0abc657c48866"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "4925777e9f843405813f53d15e6e2c2dd137bc8b85e1eb25aa20e05bbce61967"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-rank4-rand-smiles-100k-20261204-s42-development-prediction_input.json",
+        "sha256": "533110e036744700dc30ef2c785e1895ecf773be75223578b668533e620febc1"
+      },
+      {
+        "ref": "roles/role-pcqm-rank4-rand-smiles-100k-20261204-s42-development-labels_read.json",
+        "sha256": "67b71f794dea1523d9f313d6bfd5964250433861acfd7db79cd1299be9bf623c"
+      },
+      {
+        "ref": "roles/role-pcqm-rank4-rand-smiles-100k-20261204-s42-development-metric_computed.json",
+        "sha256": "42930b217b4fa5f160da31014203f296862f811544035930724067191bc9261f"
+      }
+    ]
+  },
+  "run_id": "pcqm-rank4-rand-smiles-100k-20261204-s42",
+  "trajectory_id": "T-pcqm-rank4-rand-smiles-100k-20261204-s42"
+}

@@ -1,0 +1,13 @@
+{
+  "access_kind": "labels_read",
+  "action_id": "A001",
+  "dataset_identity": "molgap-r4-rand-smiles-100k-assets-v1",
+  "evidence_ref": "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_closure/acceptance.json",
+  "role_event_id": "role-pcqm-rank4-rand-smiles-100k-20261204-s42-development-labels_read",
+  "role_name": "development",
+  "row_manifest_hash": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+  "run_id": "pcqm-rank4-rand-smiles-100k-20261204-s42",
+  "schema": "molgap-role-event-v1",
+  "selection_used": false,
+  "trajectory_id": "T-pcqm-rank4-rand-smiles-100k-20261204-s42"
+}
