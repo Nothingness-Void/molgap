@@ -1,0 +1,40 @@
+{
+  "evidence_id": "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
+  "scope": "PCQM4Mv2 Gap, 500K train and development rows 500000 through 549999, seed 42, pass-60 EMA across three dual-T4 sessions. Primary sswl_m STOP with supported data_limited attribution. Secondary sswl_x INCONCLUSIVE.",
+  "legacy_contract": "pcqm-sswl-scale-500k-20261203-s42",
+  "finalized_at": "2026-12-04T13:53:54.4618349+09:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_at_500k",
+    "comparison_status": "paired_pass60_development_with_cited_control",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_assessed"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_sswl_scale_500k_20261203/decision.md",
+  "next_allowed_actions": [
+    "Retain the evidence."
+  ],
+  "reopen_conditions": [
+    "A separately authorized question supported by new evidence."
+  ],
+  "facts": {
+    "effect_meV": -2.4963113403320314,
+    "ci_meV": [
+      -3.047660453677177,
+      -1.9174063291549683
+    ],
+    "failure_mode": "below_gate",
+    "search_terms": [
+      "SSWL capacity",
+      "500K",
+      "held learning rate",
+      "data_limited",
+      "training fit",
+      "sswl_x INCONCLUSIVE"
+    ],
+    "source": "experiments/pcqm_sswl_scale_500k_20261203/evidence/inspection_summary.json"
+  }
+}

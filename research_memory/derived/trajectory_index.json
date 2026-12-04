@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "21fb30393db5edefe16cebd1460aa5a1ebfa0c82fff4ff10f5533ecb51bb205c",
+  "source_digest": "61f94d033c142567b629d1e82690912624d305c2310e298d45c8564610b54f62",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3543,6 +3543,24 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-sswl-500k-20261203-s42"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_sswl_scale_500k_20261203/decision.md",
+      "family_id": "independent-sswl",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-sswl-500k-20261203-s42"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_sswl_scale_500k_20261203/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-sswl-scale-500k-20261203-s42-pass60-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-sswl-scale-500k-20261203-s42"
     },
     {
       "completeness_status": "complete",

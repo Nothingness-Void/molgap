@@ -8,7 +8,7 @@ TB-pcqm-scale-transfer-attribution | NO_TRAIN | pcqm-scale-transfer-attribution 
 Open (ACTIVE) 0: -
 Reopen: Explicit user authority for a second seed or for an official-validation read. / A new frozen question plus explicit user authority. / new_decision_relevant_matched_factorial_contract
 src (src/molgap/): pcqm_500k_v4_ablation.py, pcqm_500k_v4_evidence.py, pcqm_distance_angle_scale.py, pcqm_k1_scale.py, pcqm_k1_scale_runner.py, scale_transfer_diagnostic.py, substrate_scale_addon.py
-Experiments: pcqm_500k_v4_evidence, pcqm_demol_full_scale_bf16_ims_20261130, pcqm_demol_full_scale_ims_20261129, pcqm_demol_full_scale_prep_20261129, pcqm_demol_scale_prep_500k_20261129, pcqm_k1_scale_attribution_20261025, pcqm_scale_fit_retained, pcqm_scale_transfer_attribution, pcqm_scale_transfer_diagnostic, pcqm_scale_transfer_reassessment, +1 more
+Experiments: pcqm_500k_v4_evidence, pcqm_demol_full_scale_bf16_ims_20261130, pcqm_demol_full_scale_ims_20261129, pcqm_demol_full_scale_prep_20261129, pcqm_demol_scale_prep_500k_20261129, pcqm_k1_scale_attribution_20261025, pcqm_scale_fit_retained, pcqm_scale_transfer_attribution, pcqm_scale_transfer_diagnostic, pcqm_scale_transfer_reassessment, +2 more
 
 ## Closed (11)
 TB-pcqm-scale-transfer-reassessment-20260925 | NO_TRAIN | pcqm-scale-transfer-postmortem | no-model-change-backtest-earlier-rml | null | -
@@ -70,3 +70,4 @@ src/molgap/substrate_scale_addon.py
 - experiments/pcqm_single_model_total_budget: scripts prepare_inputs.py, profile_local.py
   - trace experiments/pcqm_single_model_total_budget/runs/pcqm-single-model-total-budget-500k-s42/prospective/a_12x384/rml_finalized/trace.json
   - trace experiments/pcqm_single_model_total_budget/runs/pcqm-single-model-total-budget-500k-s42/prospective/b_16x256/rml_finalized/trace.json
+- experiments/pcqm_sswl_scale_500k_20261203: scripts analyze.py, build.py, capacity_check.py, capacity_probe.py, models.py, run.py, train_fit_check.py

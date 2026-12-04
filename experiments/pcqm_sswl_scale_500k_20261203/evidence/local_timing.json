@@ -1,0 +1,60 @@
+{
+ "setup": "RTX 5060, 20,000 train + 20,000 dev rows, seconds per pass (config m here = pair width 36 variant; m32 = 7.92 graph / 4.57 amp)",
+ "seconds_per_pass": {
+  "sswl_small --no-graph": [
+   5.09,
+   5.02,
+   5.12,
+   5.43
+  ],
+  "sswl_small": [
+   4.31,
+   4.31,
+   4.31,
+   4.32
+  ],
+  "sswl_small --amp": [
+   2.74,
+   2.74,
+   2.73,
+   2.73
+  ],
+  "sswl_m --no-graph": [
+   10.07,
+   10.04,
+   10.05,
+   10.04
+  ],
+  "sswl_m": [
+   9.3,
+   9.28,
+   9.28,
+   9.28
+  ],
+  "sswl_m --amp": [
+   5.06,
+   5.04,
+   5.04,
+   5.04
+  ],
+  "sswl_x --no-graph": [
+   12.72,
+   12.7,
+   12.69,
+   12.69
+  ],
+  "sswl_x": [
+   12.02,
+   12.0,
+   12.01,
+   12.02
+  ],
+  "sswl_x --amp": [
+   6.0,
+   5.98,
+   5.99,
+   5.98
+  ]
+ },
+ "t4_small_eager_measured_s_per_pass_500k": 150.6
+}
