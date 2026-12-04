@@ -1,6 +1,6 @@
 """The three preregistered gates. Everything runs on the 50K dev rows [500000, 550000); no protected role is read.
 
-Post-retrieval desktop Gate 1: `eval_gates.py --gate1-local --ckpt final_ema.pt --out gate1_full.json --n-etkdg 5000`."""
+Post-retrieval desktop gates: use --gate1-local or --gate3-local."""
 import argparse
 import json
 import time
@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from sidecar import (BIN_CENTERS, NBINS, TopologyLookup, centers_to_distance, dense_positions, distance_bins,
+from sidecar import (BIN_CENTERS, DEV_START, DEV_STOP, NBINS, TopologyLookup, centers_to_distance, dense_positions, distance_bins,
                      pair_index, shortest_paths, to_device, true_bins)
 
 BASELINES_MEV = {"gptt_500k": 101.97, "demol_500k": 97.43, "demol_gptt_oof_500k": 95.62, "stage1b_500k": 100.27}
@@ -229,6 +229,20 @@ def gate2(m2, dev_batches, norm, sampler=None, controls=True):
 # ------------------------------------------------------------------ Gate 3
 K_CONFIGS = (("k1", 1, "argmax", False), ("k8_sample_m1_m2_dropout", 8, "sample", True),
              ("k8_sample_m1_only_dropout", 8, "sample", False), ("k8_argmax_m1_m2_dropout", 8, "argmax", True))
+GATE3_HEADLINE = "k8_sample_m1_m2_dropout_mean"
+
+
+def dev_truth(dev_batches):
+    rows = np.concatenate([rows for _, rows in dev_batches])
+    return np.concatenate([batch.y.numpy() for batch, _ in dev_batches])[np.argsort(rows)]
+
+
+def load_ema(role, path):
+    from models import TGTNet
+
+    model = TGTNet(role).cuda()
+    model.load_state_dict(torch.load(path, map_location="cpu", weights_only=False)["model"], strict=True)
+    return model
 
 
 @torch.no_grad()
@@ -301,7 +315,8 @@ def oof_blend(columns, truth, folds=5, seed=0):
 def hard_slices(baseline_error):
     """Boolean masks over the 50K dev rows. Chemistry slices follow RDKit SMARTS; hard10 = top-10% GPT-T |error|."""
     from rdkit import Chem
-    smiles = read_smiles()[500_000:500_000 + len(baseline_error)]
+    stop = DEV_START + len(baseline_error)
+    smiles = read_smiles(stop)[DEV_START:stop]
     patterns = dict(cooh=Chem.MolFromSmarts("[CX3](=O)[OX2H1]"),
                     tertiary_amine=Chem.MolFromSmarts("[NX3;H0;!$(N-C=[O,S,N]);!$(N-a);!$(N-[S,P]=O)]([#6])([#6])[#6]"))
     masks = {k: np.zeros(len(smiles), dtype=bool) for k in ("non_aromatic", "cooh", "tertiary_amine", "ring_ge7")}
@@ -315,27 +330,45 @@ def hard_slices(baseline_error):
     return masks
 
 
-def gate3(sampler, m2, dev_batches, truth, norm, device="cuda", bootstrap=10_000):
-    base = load_baselines(truth)
-    out = dict(references_meV=BASELINES_MEV)
-    preds = {}
+def gate3_inference(sampler, m2, dev_batches, norm, device="cuda"):
+    arrays = {}
     for index, (label, draws, mode, m2_dropout) in enumerate(K_CONFIGS):
         torch.manual_seed(GATE3_SEED + index)  # the preregistered headline must be reproducible
-        raw = pure2d_predictions(sampler, m2, dev_batches, norm, draws, m2_dropout, mode, device).numpy().astype(np.float64)
+        arrays[label] = pure2d_predictions(sampler, m2, dev_batches, norm, draws, m2_dropout, mode, device).numpy()
+    torch.manual_seed(GATE3_SEED)
+    spread = distance_spread(sampler, [b[0] for b in dev_batches[::10]], 8, "sample", device)
+    return arrays, dict(k8_sample_distance_std_angstrom=spread, latency=latency(sampler, m2, dev_batches, device),
+                        inference_dev_rows=sum(len(rows) for _, rows in dev_batches))
+
+
+def gate3_metrics(truth, inference):
+    arrays, measurements = inference
+    out, preds = dict(measurements), {}
+    if truth.ndim != 1 or not np.isfinite(truth).all():
+        raise ValueError("Expected a finite one-dimensional dev target vector")
+    for label, draws, _, _ in K_CONFIGS:
+        raw = arrays[label].astype(np.float64)
+        if raw.shape != (draws, len(truth)) or not np.isfinite(raw).all():
+            raise ValueError(f"Invalid {label} predictions: expected {draws} draws over {len(truth)} rows")
         stats = dict(mean=raw.mean(0), median=np.median(raw, 0)) if draws > 1 else dict(single=raw[0])
         for kind, p in stats.items():
             preds[f"{label}_{kind}"] = p
             out[f"mae_{label}_{kind}_meV"] = float(np.abs(p - truth).mean() * 1000)
         out[f"draw_spread_{label}_meV"] = float(raw.std(0).mean() * 1000) if draws > 1 else 0.0
-    # The headline is fixed in advance as the K=8 sampled mean; median and the ablations are reported, never selected on.
-    torch.manual_seed(GATE3_SEED)
-    out["k8_sample_distance_std_angstrom"] = distance_spread(sampler, [b[0] for b in dev_batches[::10]], 8, "sample", device)
     out["draw_spread_ok"] = bool(out["k8_sample_distance_std_angstrom"] >= GATE3_SPREAD_MIN_A)
-    headline = "k8_sample_m1_m2_dropout_mean"
-    cand = preds[headline]
-    out["headline"] = headline
-    out["headline_mae_meV"] = out[f"mae_{headline}_meV"]
+    out["headline"] = GATE3_HEADLINE
+    out["headline_mae_meV"] = out[f"mae_{GATE3_HEADLINE}_meV"]
     out["k8_minus_k1_meV"] = out["headline_mae_meV"] - out["mae_k1_single_meV"]
+    return out, preds
+
+
+def gate3(sampler, m2, dev_batches, truth, norm, device="cuda", bootstrap=10_000, *, inference=None):
+    base = load_baselines(truth)
+    if inference is None:
+        inference = gate3_inference(sampler, m2, dev_batches, norm, device)
+    out, preds = gate3_metrics(truth, inference)
+    out["references_meV"] = BASELINES_MEV
+    cand = preds[GATE3_HEADLINE]
     err_c, err_g, err_d = cand - truth, base["gptt"] - truth, base["demol"] - truth
     out["gptt_mae_meV"], out["demol_mae_meV"] = float(np.abs(err_g).mean() * 1000), float(np.abs(err_d).mean() * 1000)
     out["bootstrap_vs_gptt"] = paired_bootstrap(err_c, err_g, bootstrap)
@@ -344,11 +377,11 @@ def gate3(sampler, m2, dev_batches, truth, norm, device="cuda", bootstrap=10_000
                                 demol_gptt_new=oof_blend([base["demol"], base["gptt"], cand], truth))
     out["oof_blend_delta_vs_two_model_meV"] = out["oof_blend_meV"]["demol_gptt_new"] - out["oof_blend_meV"]["demol_gptt"]
     out["oof_blend_delta_vs_95.62_meV"] = out["oof_blend_meV"]["demol_gptt_new"] - BASELINES_MEV["demol_gptt_oof_500k"]
-    out["slices"] = {name: dict(rows=int(mask.sum()), candidate_meV=float(np.abs(err_c[mask]).mean() * 1000),
-                                gptt_meV=float(np.abs(err_g[mask]).mean() * 1000),
-                                demol_meV=float(np.abs(err_d[mask]).mean() * 1000))
-                     for name, mask in hard_slices(err_g).items()}
-    out["latency"] = latency(sampler, m2, dev_batches, device)
+    out["slices"] = {}
+    for name, mask in hard_slices(err_g).items():
+        out["slices"][name] = dict(rows=int(mask.sum()), **{
+            f"{key}_meV": float(np.abs(error[mask]).mean() * 1000) if mask.any() else None
+            for key, error in (("candidate", err_c), ("gptt", err_g), ("demol", err_d))})
     out["pass"] = bool(out["headline_mae_meV"] <= GATE3_PASS_MEV and out["bootstrap_vs_gptt"]["ci95"][1] < GATE3_CI_UPPER_MEV
                        and out["draw_spread_ok"])
     out["stop"] = bool(out["headline_mae_meV"] > GATE3_STOP_MEV)
@@ -403,16 +436,90 @@ def gate1_local(ckpt, out, n_etkdg, workers=4, lookup_rows=None, dev_rows=None):
     return record
 
 
+def gate3_local(m1, m3, out, preds=None, dev_rows=None, bootstrap=10_000):
+    from engine import LOCAL, atomic_json_write, atomic_torch_save
+    from sidecar import sha256_file
+
+    checkpoint_hashes = dict(m1_checkpoint_sha256=sha256_file(m1), m3_checkpoint_sha256=sha256_file(m3))
+    if preds is not None:
+        with np.load(preds, allow_pickle=False) as archive:
+            metadata = json.loads(archive["metadata_json"].item())
+            if any(metadata[key] != digest for key, digest in checkpoint_hashes.items()):
+                raise ValueError("Saved predictions were produced by different M1 or M3 checkpoints")
+            source_idx, truth = archive["source_idx"], archive["truth_eV"]
+            available = len(source_idx)
+            if not 5 <= available <= DEV_STOP - DEV_START or not np.array_equal(
+                    source_idx, np.arange(DEV_START, DEV_START + available)):
+                raise ValueError("Saved predictions must cover a contiguous prefix of the development cohort")
+            if truth.shape != (available,) or metadata["inference_dev_rows"] != available:
+                raise ValueError("Saved targets or inference measurements cover different development rows")
+            if dev_rows is not None and dev_rows > available:
+                raise ValueError(f"Requested {dev_rows} dev rows, but predictions contain {available}")
+            arrays = {}
+            for label, draws, _, _ in K_CONFIGS:
+                raw = archive[f"{label}_draws_eV"]
+                if raw.shape != (draws, available):
+                    raise ValueError(f"Saved {label} draws cover different development rows")
+                arrays[label] = raw[:, :dev_rows]
+        truth, source_idx = truth[:dev_rows], source_idx[:dev_rows]
+        inference = arrays, {key: metadata[key] for key in (
+            "k8_sample_distance_std_angstrom", "latency", "inference_dev_rows")}
+        record, predictions = gate3(None, None, None, truth, None, bootstrap=bootstrap, inference=inference)
+    else:
+        from models import FrozenSampler, TGTNet, weight_hash
+        from sidecar import Cohort, sidecar_shards
+
+        saved = torch.load(m3, map_location="cpu", weights_only=False)
+        sampler = FrozenSampler(load_ema("m1", m1))
+        metadata = saved["identity"]["task"]
+        if metadata["stage"] != "stage3" or sampler.sha != metadata["m1_sha256"]:
+            raise ValueError("M3 does not identify the supplied frozen M1 weights")
+        model = TGTNet("m2").cuda()
+        model.load_state_dict(saved["model"], strict=True)
+        metadata = dict(metadata, m3_weight_sha256=weight_hash(model))
+        shards = sidecar_shards(LOCAL["sidecar_dir"], LOCAL["train_manifest"], LOCAL["dev_manifest"], LOCAL["dev_dir"])
+        dev = Cohort(LOCAL["fixed"], shards, "development", rows=dev_rows)
+        batches = dev.batches(saved["identity"]["batch_size"])
+        truth = dev_truth(batches)
+        source_idx = np.arange(dev.start, dev.start + len(truth))
+        record, predictions = gate3(sampler, model, batches, truth, metadata["norm"], bootstrap=bootstrap)
+        sampler.assert_unchanged()
+    record.update({key: metadata[key] for key in ("arm", "m1_sha256", "m2_init_sha256", "m3_weight_sha256", "train_dist_mode")})
+    record.update(checkpoint_hashes, dev_rows=len(truth), inference_source="saved" if preds is not None else "desktop")
+    atomic_torch_save(dict(source_idx=torch.from_numpy(source_idx), target_eV=torch.from_numpy(truth),
+                           prediction_eV=torch.from_numpy(predictions[GATE3_HEADLINE])), out / "development_predictions.pt")
+    atomic_json_write(record, out / "gate3_full.json")
+    return record
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gate1-local", action="store_true", required=True)
-    parser.add_argument("--ckpt", required=True, type=Path, help="Stage 1 final_ema.pt")
-    parser.add_argument("--out", required=True, type=Path)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--gate1-local", action="store_true")
+    modes.add_argument("--gate3-local", action="store_true")
+    parser.add_argument("--ckpt", type=Path, help="Gate 1 Stage 1 final_ema.pt")
+    parser.add_argument("--m1", type=Path, help="Gate 3 Stage 1 final_ema.pt")
+    parser.add_argument("--m3", type=Path, help="Gate 3 Stage 3 final_ema.pt")
+    parser.add_argument("--preds", type=Path, help="Gate 3 cloud dev_predictions.npz")
+    parser.add_argument("--out", required=True, type=Path, help="Gate 1 JSON file or Gate 3 output directory")
     parser.add_argument("--n-etkdg", type=int, default=5000)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--lookup-rows", type=int, default=None, help="default: train_config stage1.lookup_rows")
     parser.add_argument("--dev-rows", type=int, default=None, help="default: all 50K dev rows")
+    parser.add_argument("--bootstrap", type=int, default=10_000, help="Gate 3 paired bootstrap draws")
     args = parser.parse_args(argv)
+    if args.gate3_local:
+        if args.m1 is None or args.m3 is None:
+            parser.error("--gate3-local requires --m1 and --m3")
+        if args.dev_rows is not None and not 5 <= args.dev_rows <= DEV_STOP - DEV_START:
+            parser.error("--dev-rows must be between 5 and 50000 for Gate 3")
+        if args.bootstrap < 1:
+            parser.error("--bootstrap must be positive")
+        record = gate3_local(args.m1, args.m3, args.out, args.preds, args.dev_rows, args.bootstrap)
+        print("GATE3_LOCAL " + json.dumps(record), flush=True)
+        return
+    if args.ckpt is None:
+        parser.error("--gate1-local requires --ckpt")
     record = gate1_local(args.ckpt, args.out, args.n_etkdg, args.workers, args.lookup_rows, args.dev_rows)
     print("GATE1_LOCAL " + json.dumps(dict(verdict=record["verdict"], reduction_ge4=record["metrics"]["reduction_ge4"],
                                            overflow_rate=record["metrics"]["overflow_rate"],
