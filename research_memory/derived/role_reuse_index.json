@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1671,
+  "ambiguous_historical_role_record_count": 1676,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -11076,6 +11076,41 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-rank4-rand-smiles-100k-20261204-s42-pass60-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-rank4-rand-smiles-100k-20261204-s42-pass60-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-rank4-rand-smiles-100k-20261204-s42-pass60-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-rank4-rand-smiles-100k-20261204-s42-pass60-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-rank4-rand-smiles-100k-20261204-s42-pass60-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-recurrent-graph-state-100k-seed42",
       "role_identity": null,
       "role_name": "internal_development",
@@ -11699,7 +11734,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1414,
+  "explicit_role_event_count": 1417,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -18063,6 +18098,29 @@
         "trajectory_id": "TB-pcqm-h1-heldout-budget-94k"
       }
     ],
+    "molgap-r4-rand-smiles-100k-assets-v1:d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98:development": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-rank4-rand-smiles-100k-20261204-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-rank4-rand-smiles-100k-20261204-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-rank4-rand-smiles-100k-20261204-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-rank4-rand-smiles-100k-20261204-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-rank4-rand-smiles-100k-20261204-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-rank4-rand-smiles-100k-20261204-s42"
+      }
+    ],
     "nothingnessvoid/pcqm4mv2-ogb-fixed-100k-v1:1b0e8fd579ab1cb86c02e833e7ad284b4af7582b059f912a77853fdccf3ede6d:internal_development_50k": [
       {
         "access_kind": "metric_computed",
@@ -22210,6 +22268,7 @@
       "pcqm-ppgn-500k-20261203-s42-closure",
       "pcqm-r1-valpath-t4x2-100k-20261203-s42-pass60-dev",
       "pcqm-r2-ezstereo-t4x2-100k-20261203-s42-pass60-dev",
+      "pcqm-rank4-rand-smiles-100k-20261204-s42-pass60-dev",
       "pcqm-recurrent-graph-state-100k-seed42",
       "pcqm-residual-block-transfer-20261123",
       "pcqm-residual-spread-fit-20261123",
@@ -22580,6 +22639,7 @@
       "pcqm-ppgn-500k-20261203-s42-closure",
       "pcqm-r1-valpath-t4x2-100k-20261203-s42-pass60-dev",
       "pcqm-r2-ezstereo-t4x2-100k-20261203-s42-pass60-dev",
+      "pcqm-rank4-rand-smiles-100k-20261204-s42-pass60-dev",
       "pcqm-recurrent-graph-state-100k-seed42",
       "pcqm-residual-block-transfer-20261123",
       "pcqm-residual-spread-fit-20261123",

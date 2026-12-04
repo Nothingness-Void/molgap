@@ -1,0 +1,27 @@
+{
+  "status": "submitted",
+  "requested_kernel": "nothingnessvoid/molgap-r4-rand-smiles-t4x2-100k-20261204",
+  "kernel": "nothingnessvoid/molgap-r4-rand-smiles-t4x2-100k-20261204",
+  "url": "https://www.kaggle.com/code/nothingnessvoid/molgap-r4-rand-smiles-t4x2-100k-20261204",
+  "version_number": 2,
+  "script_version_id": null,
+  "kernel_id": 149519199,
+  "identity_conflicts": [],
+  "accelerator": "NvidiaTeslaT4",
+  "invalid_dataset_sources": [],
+  "invalid_kernel_sources": [],
+  "invalid_model_sources": [],
+  "invalid_competition_sources": [],
+  "reconciliation_required": false,
+  "release_binding": null,
+  "platform_response": {
+    "ref": "/code/nothingnessvoid/molgap-r4-rand-smiles-t4x2-100k-20261204",
+    "url": "https://www.kaggle.com/code/nothingnessvoid/molgap-r4-rand-smiles-t4x2-100k-20261204",
+    "versionNumber": 2,
+    "kernelId": 149519199,
+    "invalidDatasetSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "invalidCompetitionSources": []
+  }
+}

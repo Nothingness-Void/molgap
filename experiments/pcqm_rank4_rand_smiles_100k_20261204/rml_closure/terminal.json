@@ -1,0 +1,177 @@
+{
+  "acceptance_ref": "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_closure/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_rank4_rand_smiles_100k_20261204/decision.md": "3fe867c319226668342a4878d35f95c91d71ae15ad4128d49632e42f6c1a507c",
+    "experiments/pcqm_rank4_rand_smiles_100k_20261204/evidence/inspection_summary.json": "0913158ca6764611c86881aba6080507822218cec9d8e9899598e9ea79c0c58a",
+    "experiments/pcqm_rank4_rand_smiles_100k_20261204/evidence/verified_evidence.json": "929e00a7ff3dd0aa92ae3febbf2a5589233683cc48ad63ed7995ba06008414c4",
+    "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_closure/acceptance.json": "ca410cef59d359beeb1580c7d49e8aaf4ef67609f3b0636d927528eddf0c08ad"
+  },
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "v2",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-rank4-rand-smiles-100k-20261204-s42-0",
+      "evidence_ref": "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 3.8764185925919445
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.1700103131794446
+        }
+      },
+      "platform": "kaggle1",
+      "run_id": "pcqm-rank4-rand-smiles-100k-20261204-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-rank4-rand-smiles-100k-20261204-s42"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_rank4_rand_smiles_100k_20261204/decision.md",
+    "facts": {
+      "ci_meV": [
+        -32.265,
+        -28.571
+      ],
+      "effect_meV": -30.355,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "randomized SMILES",
+        "pure sequence Transformer",
+        "RoPE",
+        "sinusoidal PE",
+        "decorrelation"
+      ],
+      "source": "experiments/pcqm_rank4_rand_smiles_100k_20261204/evidence/inspection_summary.json"
+    },
+    "next_allowed_actions": [
+      "Retain the evidence. Permanently close pure-sequence SMILES Transformers for PCQM4Mv2 Gap."
+    ],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately authorized question supported by fundamentally new sequence-to-topology evidence."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_rank4_rand_smiles_100k_20261204/evidence/inspection_summary.json",
+        "name": "inspection_summary.json",
+        "sha256": "0913158ca6764611c86881aba6080507822218cec9d8e9899598e9ea79c0c58a"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_rank4_rand_smiles_100k_20261204/evidence/verified_evidence.json",
+        "name": "verified_evidence.json",
+        "sha256": "929e00a7ff3dd0aa92ae3febbf2a5589233683cc48ad63ed7995ba06008414c4"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_rank4_rand_smiles_100k_20261204/decision.md",
+        "name": "decision.md",
+        "sha256": "3fe867c319226668342a4878d35f95c91d71ae15ad4128d49632e42f6c1a507c"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "ca410cef59d359beeb1580c7d49e8aaf4ef67609f3b0636d927528eddf0c08ad"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_rank4_rand_smiles_100k_20261204/decision.md",
+        "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-rank4-rand-smiles-100k-20261204-s42-pass60-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-rank4-rand-smiles-100k-20261204-s42",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-04",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "stop_at_100k",
+      "comparison_status": "same_kernel_paired_pass60_development",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+      "transfer_status": "not_assessed"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "PCQM4Mv2 Gap, 100K train [0, 100000) and 50K dev [500000, 550000), seed 42, 16-layer 28.35M pure-SMILES Transformer 2x2 factorial, pass-60 EMA. Winning arm B_rand_rope scored 265.259 meV (permanent_stop > 165 meV).",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-04T20:00:17.638871+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "molgap-r4-rand-smiles-100k-assets-v1",
+      "evidence_ref": "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-rank4-rand-smiles-100k-20261204-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+      "run_id": "pcqm-rank4-rand-smiles-100k-20261204-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-rank4-rand-smiles-100k-20261204-s42"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "molgap-r4-rand-smiles-100k-assets-v1",
+      "evidence_ref": "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-rank4-rand-smiles-100k-20261204-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+      "run_id": "pcqm-rank4-rand-smiles-100k-20261204-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-rank4-rand-smiles-100k-20261204-s42"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "molgap-r4-rand-smiles-100k-assets-v1",
+      "evidence_ref": "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-rank4-rand-smiles-100k-20261204-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "d1ad38e8d7f86eac299843decf259a2bb33de4a385d8338e138abaef411c5c98",
+      "run_id": "pcqm-rank4-rand-smiles-100k-20261204-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-rank4-rand-smiles-100k-20261204-s42"
+    }
+  ],
+  "run_id": "pcqm-rank4-rand-smiles-100k-20261204-s42",
+  "trajectory_id": "T-pcqm-rank4-rand-smiles-100k-20261204-s42"
+}
