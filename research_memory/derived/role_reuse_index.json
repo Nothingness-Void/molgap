@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1676,
+  "ambiguous_historical_role_record_count": 1681,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -11580,6 +11580,41 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-stage1b-matched-500k-20261202-paired-dev",
       "role_identity": null,
       "role_name": "development",
@@ -11734,7 +11769,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1417,
+  "explicit_role_event_count": 1420,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -18182,6 +18217,29 @@
         "trajectory_id": "TB-gptrans-500k-frozen-readout-attribution"
       }
     ],
+    "ogb-train-full-minus-tail-v1:7d358a679d299bd5de6c5822e42dcef34b0e0b9fa9598c684709509c0b94021d:tail_holdout_v1": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-sswl-x-full-bf16-ims-20261204-s42-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-sswl-x-full-bf16-ims-20261204-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-sswl-x-full-bf16-ims-20261204-s42-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-sswl-x-full-bf16-ims-20261204-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-sswl-x-full-bf16-ims-20261204-s42-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-sswl-x-full-bf16-ims-20261204-s42"
+      }
+    ],
     "pcqm-fixed100k-v4:0635ba2d1b9a7fca5167dd4cc9864f26768dbbac7cfec55c616e630ed39ff6a1:fixed50k_development": [
       {
         "access_kind": "labels_read",
@@ -22280,6 +22338,7 @@
       "pcqm-scale-transfer-reassessment-no-train-20260925",
       "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
+      "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
       "pcqm-tree-view-corr-probe-20261129-closure",
       "pcqm-wave1-demol-blend-20261125",
@@ -22651,6 +22710,7 @@
       "pcqm-scale-transfer-reassessment-no-train-20260925",
       "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
+      "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
       "pcqm-tree-view-corr-probe-20261129-closure",
       "pcqm-wave1-demol-blend-20261125",

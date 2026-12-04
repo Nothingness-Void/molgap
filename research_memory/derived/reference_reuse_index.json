@@ -7853,6 +7853,27 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "once_only_tail_holdout_paired_bootstrap",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "role_use": {
+        "development": "untouched",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "PCQM4Mv2 Gap, 3.25M train [0, 3250000) and tail_holdout_v1 [3250000, 3378606), seed 42, SSWL-x 10.86M BF16 B512 pass-60 primary EMA. Standalone 92.562 meV (gate <= 88.50); 7-member delta -0.015 meV [-0.067, +0.037] (gate <= -0.50).",
+      "source_envelope": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_transferred",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "both_registered_same_session_pass60_development_comparisons_passed",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
