@@ -1,6 +1,6 @@
 {
   "cost_status": "observed_records",
-  "finalization_id": "finalize-46890d7d8db50da6def8fd811a6ffa7fa1a8635cbc9068531ce79407f7c8140e",
+  "finalization_id": "finalize-f6e8ae48163ee3bbd576d5c187f8d2dc7baee3a6b9fb0280a1f28a6c656820a0",
   "finalized_at": "2026-12-04T23:41:50.899364+09:00",
   "finalizer_version": "2",
   "format": "molgap-rml-finalization-v2",
@@ -8,7 +8,7 @@
     "experiments/pcqm_sswl_x_full_bf16_ims_20261204/attribution.md": "ba49b40dc7612e7874c42be48a9a5c7697ca696d414b2b915fb84101bcc01c25",
     "experiments/pcqm_sswl_x_full_bf16_ims_20261204/decision.md": "a75c46918820ae7937af3fd6b28987a53c6765d5817a599f774f3085ec301794",
     "experiments/pcqm_sswl_x_full_bf16_ims_20261204/evidence/run_provenance.json": "63d6c198b1f0d801f1a03400d69471ddf81375f4ee9ada728811b02cbfa186dd",
-    "experiments/pcqm_sswl_x_full_bf16_ims_20261204/evidence/tail_eval.json": "bc84bb4bf821dc1f20fdd2d5964c06e6cd55518f3ba7b840e8017ee69b752a31",
+    "experiments/pcqm_sswl_x_full_bf16_ims_20261204/evidence/tail_eval.json": "d0e38d07481061e23aa1b19b12357bc97ddb76cf156beb0b768e06495294e97b",
     "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_closure/acceptance.json": "84ae996f0901c70ce25bb42ee5bd1e57637cfc4f336c8fccc05fbcbf0e389dcd"
   },
   "outcome": "NEGATIVE_UNDER_CONTRACT",
@@ -19,15 +19,15 @@
     "roles/role-pcqm-sswl-x-full-bf16-ims-20261204-s42-tail_holdout_v1-labels_read.json": "7a52b5bee93dac8a14e9760e1eea1e330fc5a8ab25ac7b6b0b839528b19ffb52",
     "roles/role-pcqm-sswl-x-full-bf16-ims-20261204-s42-tail_holdout_v1-metric_computed.json": "4bd213ae7cece60c93e10bdbe4cf6b9d19d43e6dc53e0ced2f2b4b4a92f43e51",
     "roles/role-pcqm-sswl-x-full-bf16-ims-20261204-s42-tail_holdout_v1-prediction_input.json": "ba8f3a70568cb2ad67e2a6eea881dc476db995724321038ed420ff5f2adf3521",
-    "terminal_input.json": "04e71d4ce4d47c5cd97eaadffaa5f0da4b7463f2f07befacf8a6184257ff721b",
+    "terminal_input.json": "b593292412813e589770209f18a3f960b7fc07103d3006452350ce05579f0346",
     "trajectory.json": "130fdc719e6de077f7fe8a97d9a3dd516f2351bc006b22ae3c9bca90b299153b",
-    "v5_evidence.json": "9d23e5d37d0b645529a310afa30299d7faf7ecaf02bd71cd64d11d7d4cad4d51"
+    "v5_evidence.json": "78b3d6ab55ee22aae7d78331a6b1e660cf44c7cff87549c015691ae1b151c5d9"
   },
   "replacements": {
     "trajectory.json": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/trajectory.json"
   },
   "role_status": "observed_records",
-  "source_artifact_digest": "46890d7d8db50da6def8fd811a6ffa7fa1a8635cbc9068531ce79407f7c8140e",
+  "source_artifact_digest": "f6e8ae48163ee3bbd576d5c187f8d2dc7baee3a6b9fb0280a1f28a6c656820a0",
   "trace_status": "unavailable",
   "trajectory_id": "T-pcqm-sswl-x-full-bf16-ims-20261204-s42"
 }
