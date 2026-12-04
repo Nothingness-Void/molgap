@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "passes": 60,
+  "batch_size": 256,
+  "model": {"layers": 16, "width": 384, "heads": 6, "hidden": 1024, "dropout": 0.10},
+  "peak_lr": 0.0003,
+  "minimum_lr": 0.000001,
+  "warmup_passes": 4,
+  "weight_decay": 0.05,
+  "gradient_clip": 1.0,
+  "ema_decay": 0.999,
+  "wall_limit_seconds": 21600,
+  "assignments": [
+    ["A_canon_rope", "D_canon_sin"],
+    ["B_rand_rope", "C_rand_sin"]
+  ]
+}
