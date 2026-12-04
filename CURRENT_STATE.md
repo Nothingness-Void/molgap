@@ -26,6 +26,7 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 - Blueprint Rank #1 typed valence paths closed 2026-12-03 as STOP (NEGATIVE_UNDER_CONTRACT). At 100K, J missed both non-aromatic macro gates and regressed by +6.059 meV overall against B0. [Decision](experiments/pcqm_rank1_valence_paths_100k_20261203/decision.md).
 - HardMol primitive-key attention closed 2026-12-03 at 100K as NEGATIVE_UNDER_CONTRACT (LIMITED_AT_100K). The primitive arm is 25.86 meV [24.59, 27.08] worse than the same-size atom-key control; one seed, confounded change, architecture not rejected. No retry or scale-up is released. [Decision](experiments/pcqm_hardmol_backbone_100k_20261203/decision.md).
 - DeMol 500K depth screen closed `POSITIVE_BELOW_GATE`: L=12 beat L=8 by 0.98 meV at pass 60 (seed 42), under the 2.5 meV gate, so L=8 stays. [Decision](experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md). The paired width screen is still pending: W=192 was 2.10 meV worse than control, strict acceptance binding is missing, nothing is closed. Its evidence stays on `codex/exp/demol-capacity-500k-kaggle-20261130`.
+- Rank 2 ligand-relative E/Z stereo at 100K closed as STOP (NEGATIVE_UNDER_CONTRACT). The candidate improved overall development MAE against all three controls and missed all six E/Z slice and stereoisomer contrast gates. [Decision](experiments/pcqm_rank2_ez_stereo_100k_20261203/decision.md).
 
 ## Blockers
 - Missing frozen references stay pending, never retrained. Unknown remote state is `UNKNOWN`: reconcile first.

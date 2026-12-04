@@ -1,0 +1,35 @@
+{
+  "evidence_id": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42-pass60-dev",
+  "scope": "PCQM4Mv2 Gap, 100K train and development rows 500000 through 549999, seed 42, four matched arms, pass-60 EMA. Three of nine scientific gates passed.",
+  "legacy_contract": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
+  "finalized_at": "2026-12-04T13:46:38.2212315+09:00",
+  "v5_outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_at_100k",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_assessed"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_rank2_ez_stereo_100k_20261203/decision.md",
+  "next_allowed_actions": [
+    "Retain the evidence."
+  ],
+  "reopen_conditions": [
+    "A separately authorized question supported by new evidence."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": "below_gate",
+    "search_terms": [
+      "ligand-relative E/Z stereo",
+      "E/Z slice",
+      "matched stereoisomer contrast",
+      "sign-shuffle control"
+    ],
+    "source": "experiments/pcqm_rank2_ez_stereo_100k_20261203/evidence/inspection_summary.json"
+  }
+}

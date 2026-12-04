@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "59b05a4f1a684b0529a941375cfff65050828afdbdfbdd23cf2ecbaa731e95af",
+  "source_digest": "21fb30393db5edefe16cebd1460aa5a1ebfa0c82fff4ff10f5533ecb51bb205c",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3477,6 +3477,24 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-r1-valpath-t4x2-100k-20261203-s42"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_rank2_ez_stereo_100k_20261203/decision.md",
+      "family_id": "gptrans",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_rank2_ez_stereo_100k_20261203/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-r2-ezstereo-t4x2-100k-20261203-s42-pass60-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-r2-ezstereo-t4x2-100k-20261203-s42"
     },
     {
       "completeness_status": "complete",

@@ -1,0 +1,7 @@
+{
+  "batch_size": 256,
+  "passes": 60,
+  "precision": "fp32",
+  "seed": 42,
+  "train_rows": 100000
+}

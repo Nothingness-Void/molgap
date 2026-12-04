@@ -1,0 +1,49 @@
+{
+  "acceptance_ref": "experiments/pcqm_rank2_ez_stereo_100k_20261203/rml_closure/acceptance.json",
+  "action_id": "A001",
+  "artifact_hashes": {
+    "experiments/pcqm_rank2_ez_stereo_100k_20261203/decision.md": "1026887cbb2bb86e96aac3cbbe40a2c3bc8545810685fbdff0cee80f341824a5",
+    "experiments/pcqm_rank2_ez_stereo_100k_20261203/evidence/inspection_summary.json": "7a6fb56b9546ad27175688d1a55243e0c322868fbc7f93c7ff353eb224462587",
+    "experiments/pcqm_rank2_ez_stereo_100k_20261203/evidence/kaggle_v1_retrieval.json": "8618dcd35b5c619b9396cd9149d2c61b405cf90bad8bd3a484067cab39a62ded",
+    "experiments/pcqm_rank2_ez_stereo_100k_20261203/evidence/verified_evidence.json": "7dad14ad7dc88c6f788415b83a902fc1de69990a45aa4337e66548e05873a995",
+    "experiments/pcqm_rank2_ez_stereo_100k_20261203/rml_closure/acceptance.json": "3f2e8091b9f9b7ec9feae6845336e897d703f1e87ded1a1f2d9cbef004cb4b18"
+  },
+  "finalized_at": "2026-12-04T13:46:38.2212315+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-r2-ezstereo-t4x2-100k-20261203-s42-0.json",
+        "sha256": "ad4ded8617095dc042df5361d4d6a332882f3936538d48e2124900028bd9200a"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "5b3500a2ba73cf79c1c7972affe1c9c97f88f2572249643b69653c15ad6830cd"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "f26be64333025791644be355c019fbe78ec83b5c8dc5253dcfbf46c31ec6ddac"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-r2-ezstereo-t4x2-100k-20261203-s42-development-prediction_input.json",
+        "sha256": "61230d438e908d6c507d507394968ea8820924c135ce9193df7cc9e9b8241a57"
+      },
+      {
+        "ref": "roles/role-pcqm-r2-ezstereo-t4x2-100k-20261203-s42-development-labels_read.json",
+        "sha256": "ccd9144325b2b57c5548fc6b72df21371dcfc51b6457dc10f4881e6966a005b9"
+      },
+      {
+        "ref": "roles/role-pcqm-r2-ezstereo-t4x2-100k-20261203-s42-development-metric_computed.json",
+        "sha256": "ef5787cd2acaf4776d7c73d3d55c3b2134990391d438d151339de930e1962a10"
+      }
+    ]
+  },
+  "run_id": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
+  "trajectory_id": "T-pcqm-r2-ezstereo-t4x2-100k-20261203-s42"
+}

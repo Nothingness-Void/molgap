@@ -1,0 +1,125 @@
+{
+ "destination": "D:\\molgap-artifacts\\rank2-ez-stereo-100k-20261203\\output_k1",
+ "failure_message": "",
+ "files": [
+  {
+   "path": "_kernel_log.json",
+   "sha256": "1b91e386e45bcc9b277cedec6de73669d4f2b585cc40a3e9926f7de655c7093e"
+  },
+  {
+   "bytes": 94500351,
+   "path": "experiment/A_backbone_zero/checkpoint.pt",
+   "sha256": "6efbd624de36f81549e8dd24e70a7fa5276b05222a0c30e7f9df32d4a31fe413",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 800758,
+   "path": "experiment/A_backbone_zero/ema_predictions.npz",
+   "sha256": "f8bcf59d0e44ef0a189764547eae2d1b0781fe2052f7e6e273f8012c6888cba3",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 3576,
+   "path": "experiment/A_backbone_zero/summary.json",
+   "sha256": "5758c8383c11c251db655ad6e87d3e803295a077440a34f4b3c6245c0e616882",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 10389,
+   "path": "experiment/A_backbone_zero/trace.json",
+   "sha256": "7e5cc54d0e6bc0f2f186598a5573c371a6aeae242cd041f141c1039c501c5c18",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 94504925,
+   "path": "experiment/B_root_placebo/checkpoint.pt",
+   "sha256": "c670b3c060853fa86713cf4e08d180e0f57f0afae5526b315c93ee84220614ff",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 800758,
+   "path": "experiment/B_root_placebo/ema_predictions.npz",
+   "sha256": "682d0cebb088ffc0bdf1eae876c78dea987f2786f1b64c5ec01572063f20635f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 3596,
+   "path": "experiment/B_root_placebo/summary.json",
+   "sha256": "746b581201af04247fc664dcc2b729c4ae0213ddc49ede53ac2f92687c8d1e94",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 10410,
+   "path": "experiment/B_root_placebo/trace.json",
+   "sha256": "e0463fcbc419e56a5358c1a99cb19c1c77f123279655853d050f17c101bd537c",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 94504925,
+   "path": "experiment/C_real_ez/checkpoint.pt",
+   "sha256": "370aa1f10f61c080e9860f94a43b4cc4c6c4f54fed6e4ae3abbab479e24f7760",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 800758,
+   "path": "experiment/C_real_ez/ema_predictions.npz",
+   "sha256": "99561eee93732df05546ac6ca2134bb3781fa1f0dd58bcba78625c1c2366a5ed",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 3574,
+   "path": "experiment/C_real_ez/summary.json",
+   "sha256": "0b13b2c1eb7c22258fe80645e1b94cb57774221e207d4a14053dadfc31f0b20f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 10394,
+   "path": "experiment/C_real_ez/trace.json",
+   "sha256": "7962421476015e68119c564a5492405e09d6a35e512851e4501c4c5c0cc1867f",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 94504925,
+   "path": "experiment/D_sign_shuffle_ez/checkpoint.pt",
+   "sha256": "48dd5cf3a05b0323fb1c2fae869409e1db35c05bb2ac409421205b602d16c346",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 800758,
+   "path": "experiment/D_sign_shuffle_ez/ema_predictions.npz",
+   "sha256": "47319fd4a34c14f2d29db075e969a3bcae9c2ca412287af0570f36d27146e78a",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 3595,
+   "path": "experiment/D_sign_shuffle_ez/summary.json",
+   "sha256": "18de81b28896ab9d513536014345bc046ebcf684f9576f14871c49028250614e",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 10402,
+   "path": "experiment/D_sign_shuffle_ez/trace.json",
+   "sha256": "0bdad840a6c66272cbbb43db02e29677f6a51b002229cda5bcb9c55308b105d7",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 574,
+   "path": "experiment/allocation.json",
+   "sha256": "f1b418914ed6427cce284d8728060584f353d845e835a42f6b4bee254cd08dc2",
+   "state": "RETAINED"
+  },
+  {
+   "bytes": 2052,
+   "path": "experiment/decision.json",
+   "sha256": "16d11740bfca47aa707f02e00a94b683708bcf2c8cb7dc0ec80a6a47da628761",
+   "state": "RETAINED"
+  }
+ ],
+ "kernel": "nothingnessvoid/molgap-r2-ezstereo-t4x2-100k-20261203-s42",
+ "latest_version": 1,
+ "observed_at": "2026-12-04T03:24:22.272627+00:00",
+ "scheduler_status": "COMPLETE",
+ "scientific_acceptance": false,
+ "scope": "latest",
+ "version": 1
+}
