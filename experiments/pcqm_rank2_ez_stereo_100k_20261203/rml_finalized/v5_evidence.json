@@ -1,0 +1,69 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_rank2_ez_stereo_100k_20261203/evidence/inspection_summary.json",
+      "name": "inspection_summary.json",
+      "sha256": "7a6fb56b9546ad27175688d1a55243e0c322868fbc7f93c7ff353eb224462587"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_rank2_ez_stereo_100k_20261203/evidence/kaggle_v1_retrieval.json",
+      "name": "kaggle_v1_retrieval.json",
+      "sha256": "8618dcd35b5c619b9396cd9149d2c61b405cf90bad8bd3a484067cab39a62ded"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_rank2_ez_stereo_100k_20261203/evidence/verified_evidence.json",
+      "name": "verified_evidence.json",
+      "sha256": "7dad14ad7dc88c6f788415b83a902fc1de69990a45aa4337e66548e05873a995"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_rank2_ez_stereo_100k_20261203/decision.md",
+      "name": "decision.md",
+      "sha256": "1026887cbb2bb86e96aac3cbbe40a2c3bc8545810685fbdff0cee80f341824a5"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_rank2_ez_stereo_100k_20261203/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "3f2e8091b9f9b7ec9feae6845336e897d703f1e87ded1a1f2d9cbef004cb4b18"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_rank2_ez_stereo_100k_20261203/decision.md",
+      "experiments/pcqm_rank2_ez_stereo_100k_20261203/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42-pass60-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-04",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_at_100k",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "PCQM4Mv2 Gap, 100K train and development rows 500000 through 549999, seed 42, four matched arms, pass-60 EMA. Three of nine scientific gates passed.",
+  "track": "B"
+}
