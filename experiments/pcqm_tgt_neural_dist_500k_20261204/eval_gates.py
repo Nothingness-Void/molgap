@@ -260,18 +260,21 @@ def distance_spread(sampler, cpu_batches, draws=8, mode="sample", device="cuda")
 
 @torch.no_grad()
 def pure2d_predictions(sampler, m2, dev_batches, norm, draws, m2_dropout=True, mode="argmax", device="cuda"):
-    """Dev predictions (eV) for K draws: returns (mean, median, K=draws raw) arrays ordered by dev row."""
-    from sidecar import replicate, to_device_pure2d
+    """Dev predictions (eV) for K draws, looped at physical batch size to keep T4/5060 VRAM bounded."""
+    from sidecar import to_device_pure2d
     mean, std = norm
     size = sum(len(r) for _, r in dev_batches)
     raw = torch.zeros(draws, size)
+    stochastic = draws > 1
     for cpu, rows in dev_batches:
-        stochastic = draws > 1
-        on_device = to_device_pure2d(replicate(cpu, draws), device)
+        on_device = to_device_pure2d(cpu, device)
+        mask = on_device.execution_layout["mask"]
         m2.train(stochastic and m2_dropout)
-        D = sampler.distances(on_device, stochastic=stochastic, mode=mode)
-        gap, _ = m2(on_device, delta=m2.dist_in(D, on_device.execution_layout["mask"]))
-        raw[:, torch.from_numpy(rows)] = (gap.float().view(draws, len(rows)) * std + mean).cpu()
+        row_idx = torch.from_numpy(rows)
+        for draw in range(draws):
+            D = sampler.distances(on_device, stochastic=stochastic, mode=mode)
+            gap, _ = m2(on_device, delta=m2.dist_in(D, mask))
+            raw[draw, row_idx] = (gap.float() * std + mean).cpu()
     return raw
 
 
@@ -392,17 +395,19 @@ def gate3(sampler, m2, dev_batches, truth, norm, device="cuda", bootstrap=10_000
 def latency(sampler, m2, dev_batches, device="cuda", repeats=5):
     """End-to-end pure-2D ms per molecule (CPU batch -> prediction) for K=1 and K=8."""
     cpu = dev_batches[len(dev_batches) // 2][0]
-    from sidecar import replicate, to_device_pure2d
+    from sidecar import to_device_pure2d
     out = {}
     for draws in (1, 8):
         times = []
         for _ in range(repeats + 1):
             torch.cuda.synchronize()
             t = time.perf_counter()
-            on_device = to_device_pure2d(replicate(cpu, draws), device)
+            on_device = to_device_pure2d(cpu, device)
+            mask = on_device.execution_layout["mask"]
             m2.train(draws > 1)
-            D = sampler.distances(on_device, stochastic=draws > 1, mode="sample" if draws > 1 else "argmax")
-            m2(on_device, delta=m2.dist_in(D, on_device.execution_layout["mask"]))
+            for _ in range(draws):
+                D = sampler.distances(on_device, stochastic=draws > 1, mode="sample" if draws > 1 else "argmax")
+                m2(on_device, delta=m2.dist_in(D, mask))
             torch.cuda.synchronize()
             times.append(time.perf_counter() - t)
         out[f"k{draws}_ms_per_mol"] = 1000 * float(np.median(times[1:])) / cpu.num_graphs

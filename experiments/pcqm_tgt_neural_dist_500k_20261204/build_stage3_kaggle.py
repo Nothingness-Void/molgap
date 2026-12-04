@@ -43,10 +43,23 @@ def build_archive():
     return buffer.getvalue(), names
 
 
+def validate_checkpoint(role, path):
+    import torch
+    saved = torch.load(path, map_location="cpu", weights_only=False)
+    if saved.get("weights") != "ema" or not isinstance(saved.get("model"), dict):
+        raise ValueError(f"{role} checkpoint must be an EMA final_ema.pt: {path}")
+    has_dist_in = any(k.startswith("dist_in.") for k in saved["model"])
+    if role == "m1" and has_dist_in:
+        raise ValueError(f"Expected Stage 1 M1 checkpoint without dist_in, got M2-like weights: {path}")
+    if role == "m2" and not has_dist_in:
+        raise ValueError(f"Expected Stage 2 M2 checkpoint with dist_in, got M1-like weights: {path}")
+
+
 def build_dataset(directory, dataset, checkpoints):
     directory.mkdir()
     digests = {}
     for name, source in checkpoints.items():
+        validate_checkpoint("m1" if name == "m1.pt" else "m2", source)
         dest = directory / name
         shutil.copyfile(source, dest)
         digests[name] = sha256_file(dest)
@@ -134,17 +147,19 @@ def main():
         probe = subprocess.run([sys.executable, "-I", str(kernel_path), "--check-imports"], capture_output=True, text=True)
         if probe.returncode:
             raise RuntimeError(f"Embedded source failed its import check:\n{probe.stdout}\n{probe.stderr}")
-        shard = fixed / "train" / "train_shard_0000.pt"
-        unpickle = subprocess.run([sys.executable, "-I", "-c", SHARD_PROBE, str(kernel_path), str(shard)],
-                                  capture_output=True, text=True)
-        if unpickle.returncode:
-            raise RuntimeError(f"Embedded source failed isolated shard unpickling:\n{unpickle.stdout}\n{unpickle.stderr}")
+        unpickle_checks = []
+        for shard in (fixed / "train" / "train_shard_0000.pt", fixed / "train" / "train_shard_0010.pt"):
+            unpickle = subprocess.run([sys.executable, "-I", "-c", SHARD_PROBE, str(kernel_path), str(shard)],
+                                      capture_output=True, text=True)
+            if unpickle.returncode:
+                raise RuntimeError(f"Embedded source failed isolated shard unpickling ({shard.name}):\n{unpickle.stdout}\n{unpickle.stderr}")
+            unpickle_checks.append(unpickle.stdout.strip())
         record = {k: v for k, v in release.items() if k != "payload"}
         record.update(status="HELD_FOR_PI", pushed=False, kernel=kernel_ref, dataset=dataset, dataset_private=True,
                       checkpoint_sha256=digests, dataset_files=sorted(p.name for p in dataset_dir.iterdir()),
                       dataset_bytes=sum(p.stat().st_size for p in dataset_dir.iterdir()), kernel_py_bytes=len(kernel),
                       kernel_py_sha256=hashlib.sha256(kernel).hexdigest(), embedded_files=names,
-                      import_check=probe.stdout.strip(), unpickling_check=unpickle.stdout.strip())
+                      import_check=probe.stdout.strip(), unpickling_check="; ".join(unpickle_checks))
         atomic_json_write(record, root / "HELD_FOR_PI.json")
         root.rename(output)
     print(json.dumps(record, indent=1))

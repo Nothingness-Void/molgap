@@ -41,10 +41,32 @@
     "tensors_compared": 347,
     "bit_exact": true
   },
-  "gate3_local_ckpt_headline_meV": 1204.1192310862243,
-  "gate3_local_preds_headline_meV": 1204.1192289907485,
-  "gate3_ckpt_vs_preds_diff_meV": 2.0954757928848267e-06,
+  "gate3_local_ckpt_headline_meV": 1204.5185826718807,
+  "gate3_local_preds_headline_meV": 1204.5185845345259,
+  "gate3_ckpt_vs_preds_diff_meV": 1.862645149230957e-06,
   "gate1_local_compat_etkdg_mols": 16,
-  "build_stage3_dirty_rc": 0,
-  "build_stage3_dirty_msg": "g/session.py\",\n  \"src/molgap/training/state.py\",\n  \"src/molgap/training_logging.py\",\n  \"src/molgap/training_reproducibility.py\",\n  \"src/molgap/utils.py\",\n  \"src/molgap/v4_bundle.py\",\n  \"src/molgap/v4_runtime.py\",\n  \"src/molgap/v5_common.py\"\n ],\n \"import_check\": \"Embedded source imports verified\",\n \"unpickling_check\": \"Isolated unpickling verified for train_shard_0000.pt (WedgeData, 50,000 rows)\"\n}"
+  "build_stage3_rc": 0,
+  "worst_case_50k_gate3_inference_profile": {
+    "profiled_widest_batches": 25,
+    "profiled_rows": 6224,
+    "total_50k_batches": 196,
+    "batch_size": 256,
+    "gpu": "NVIDIA GeForce RTX 5060",
+    "widest_25_batches_seconds": 58.2,
+    "peak_vram_allocated_gb": 0.231,
+    "upper_bound_50k_rtx5060_seconds": 456.3,
+    "upper_bound_50k_t4_seconds_2p5x": 1140.7,
+    "slack_s_configured": 1800,
+    "load_slack_s_configured": 600,
+    "fits_slack_with_margin": true,
+    "k8_distance_std_A": 0.2593,
+    "latency": {
+      "k1_ms_per_mol": 0.3161246092986403,
+      "k8_ms_per_mol": 2.612298437497884,
+      "gpu": "NVIDIA GeForce RTX 5060",
+      "batch_molecules": 256
+    }
+  },
+  "build_stage3_import_check": "Embedded source imports verified",
+  "build_stage3_unpickling_check": "Isolated unpickling verified for train_shard_0000.pt (WedgeData, 50,000 rows); Isolated unpickling verified for train_shard_0010.pt (WedgeData, 50,000 rows)"
 }

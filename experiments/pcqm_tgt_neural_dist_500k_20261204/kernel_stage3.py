@@ -16,6 +16,7 @@ from pathlib import Path
 
 WALL_CAP_S = 9 * 3600
 SLACK_S = 1800  # Reserve time for all four final inference configurations and upload.
+LOAD_SLACK_S = 600  # Margin for worker shard SHA verification + 500K batch build before Engine.run starts timing.
 
 
 def unpack(source):
@@ -118,7 +119,7 @@ def run():
         try:
             for gpu, arm in enumerate(RELEASE["arms"]):
                 name = arm["name"]
-                wall = deadline - time.monotonic()
+                wall = deadline - time.monotonic() - LOAD_SLACK_S
                 if wall <= 0:
                     raise RuntimeError(f"Training budget expired before starting {name}")
                 ready = output / f"{name}.ready"
@@ -147,7 +148,11 @@ def run():
                 if proc.poll() is None:
                     proc.terminate()
             for proc in procs.values():
-                proc.wait()
+                try:
+                    proc.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=10)
             for arm in RELEASE["arms"]:
                 name = arm["name"]
                 code = procs[name].returncode if name in procs else None
