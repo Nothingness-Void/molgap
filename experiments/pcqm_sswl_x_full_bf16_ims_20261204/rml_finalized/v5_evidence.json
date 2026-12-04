@@ -16,7 +16,7 @@
       "availability": "locally_retained_hash_verified",
       "locator": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/evidence/tail_eval.json",
       "name": "tail_eval.json",
-      "sha256": "bc84bb4bf821dc1f20fdd2d5964c06e6cd55518f3ba7b840e8017ee69b752a31"
+      "sha256": "d0e38d07481061e23aa1b19b12357bc97ddb76cf156beb0b768e06495294e97b"
     },
     {
       "availability": "locally_retained_hash_verified",
