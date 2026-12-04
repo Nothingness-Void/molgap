@@ -1,0 +1,550 @@
+{
+  "schema": "molgap-rank2-ez-local-verification-v1",
+  "proof_completed_at": "2026-12-03T08:21:00.911659+00:00",
+  "cpu": {
+    "passed": true,
+    "trainable_parameters": {
+      "A_backbone_zero": 5871201,
+      "B_root_placebo": 5871393,
+      "C_real_ez": 5871393,
+      "D_sign_shuffle_ez": 5871393
+    },
+    "parameter_deltas": {
+      "A_backbone_zero": 0,
+      "B_root_placebo": 192,
+      "C_real_ez": 192,
+      "D_sign_shuffle_ez": 192
+    },
+    "initialization": {
+      "file_sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+      "state_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+      "tensor_count": 337,
+      "device": "cpu"
+    },
+    "max_abs_permutation": {
+      "A_backbone_zero": 4.172325134277344e-07,
+      "B_root_placebo": 4.76837158203125e-07,
+      "C_real_ez": 5.364418029785156e-07,
+      "D_sign_shuffle_ez": 5.066394805908203e-07
+    },
+    "max_abs_zero_init": {
+      "B_root_placebo": 0.0,
+      "C_real_ez": 0.0,
+      "D_sign_shuffle_ez": 0.0
+    },
+    "max_abs_cached_vs_retained_baseline": 3.5762786865234375e-07,
+    "permuted_graphs": 127,
+    "matched_families": 31,
+    "matched_member_rows": 64,
+    "dev_ez_rows": 4062,
+    "matched_contrast_probe": {
+      "B_root_placebo": {
+        "families_with_different_contrast": 31,
+        "max_abs_contrast_diff": 0.0003763735294342041
+      },
+      "D_sign_shuffle_ez": {
+        "families_with_different_contrast": 23,
+        "max_abs_contrast_diff": 0.0006084144115447998
+      }
+    },
+    "design": {
+      "train": {
+        "B_transpose_C": [
+          [
+            -244,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -98,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "C_D_identical_support": true,
+        "orthogonal_energy_fraction": 0.9999962113023604,
+        "active_C_columns": 5,
+        "signed_cells": 351524,
+        "shuffled_sign_changes": 176712,
+        "controls": {
+          "B_root_placebo": {
+            "roots": 43947,
+            "flipped_root_signs": 21995,
+            "flip_rate": 0.5004892256581792
+          },
+          "D_sign_shuffle_ez": {
+            "roots": 43947,
+            "flipped_root_signs": 22093,
+            "flip_rate": 0.5027191844722052
+          }
+        }
+      },
+      "development": {
+        "B_transpose_C": [
+          [
+            -8,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -4,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "C_D_identical_support": true,
+        "orthogonal_energy_fraction": 0.9999990713617782,
+        "active_C_columns": 3,
+        "signed_cells": 33170,
+        "shuffled_sign_changes": 16042,
+        "controls": {
+          "B_root_placebo": {
+            "roots": 4147,
+            "flipped_root_signs": 2077,
+            "flip_rate": 0.5008439836026043
+          },
+          "D_sign_shuffle_ez": {
+            "roots": 4147,
+            "flipped_root_signs": 2006,
+            "flip_rate": 0.4837231733783458
+          }
+        }
+      }
+    },
+    "topology_sha256": "f529f1edbe7800a818182adc76f5a9d132011d47a9e68310137cbe630f641065",
+    "stereo_cache_sha256": "b6e1c102595703c1437cb421aa9280fa03df616f224407b31b13ea00de1f371e",
+    "C_D_distinct_dev_rows": 1983,
+    "C_D_distinct_families": 23
+  },
+  "encoding": {
+    "step0_sha256": "9c9e583c842906c345124dc6eb0272a3d53cc4cf10194d0f32631746b6c0e774",
+    "rdkit": "2025.03.5",
+    "verified_label_rows": 150000,
+    "verified_stereo_atom_and_bond_mappings": 41651,
+    "train": {
+      "stereo_rows": 37589,
+      "roots": 43947,
+      "neutral_imine_lone_pair_roots": 13104,
+      "implicit_H_roots": 31328,
+      "roots_missing_a_complement": 10
+    },
+    "development": {
+      "stereo_rows": 4062,
+      "roots": 4147,
+      "neutral_imine_lone_pair_roots": 3009,
+      "implicit_H_roots": 1100,
+      "roots_missing_a_complement": 1
+    },
+    "controls": {
+      "train": {
+        "root_types": {
+          "(6, 6)": 30836,
+          "(6, 7)": 13104,
+          "(7, 7)": 4,
+          "(6, 14)": 2,
+          "(6, 15)": 1
+        },
+        "D_flipped_by_kind": {
+          "(6, 6)": 15559,
+          "(6, 7)": 6530,
+          "(7, 7)": 3,
+          "(6, 14)": 1,
+          "(6, 15)": 0
+        },
+        "B_root_placebo": {
+          "roots": 43947,
+          "flipped_root_signs": 21995,
+          "flip_rate": 0.5004892256581792
+        },
+        "D_sign_shuffle_ez": {
+          "roots": 43947,
+          "flipped_root_signs": 22093,
+          "flip_rate": 0.5027191844722052
+        }
+      },
+      "development": {
+        "root_types": {
+          "(6, 7)": 3009,
+          "(6, 6)": 1137,
+          "(7, 7)": 1
+        },
+        "D_flipped_by_kind": {
+          "(6, 7)": 1442,
+          "(6, 6)": 563,
+          "(7, 7)": 1
+        },
+        "B_root_placebo": {
+          "roots": 4147,
+          "flipped_root_signs": 2077,
+          "flip_rate": 0.5008439836026043
+        },
+        "D_sign_shuffle_ez": {
+          "roots": 4147,
+          "flipped_root_signs": 2006,
+          "flip_rate": 0.4837231733783458
+        }
+      }
+    },
+    "root_directed_cells": 96188,
+    "ligand_directed_cells": 384694,
+    "matched_families": 31,
+    "cache_sha256": "b6e1c102595703c1437cb421aa9280fa03df616f224407b31b13ea00de1f371e",
+    "families_sha256": "b3a6424ced77ce79c4c6e9b230bfd7bae507e727c17b7e00e4edf48fa5857d4d",
+    "C_D_distinct_dev_rows": 1983,
+    "C_D_distinct_families": 23
+  },
+  "rtx_5060_smoke": {
+    "passed": true,
+    "arms": {
+      "A_backbone_zero": {
+        "arm": "A_backbone_zero",
+        "completed_passes": 2,
+        "smoke": true,
+        "train_rows": 100000,
+        "development_rows": 50000,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.275090206323053,
+        "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+        "initialization_file_sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+        "device": "NVIDIA GeForce RTX 5060",
+        "updates": 790,
+        "finite_gradients_all_updates": true,
+        "dev_mae_eV": 0.4014740288257599,
+        "peak_reserved_GB": 2.206203904,
+        "peak_allocated_GB": 2.00749312,
+        "dev_seconds": 7.843011799999658,
+        "arm_wall_seconds": 86.3118828000006,
+        "train_mae_eV": [
+          0.4576953728470513,
+          0.314201054341828
+        ],
+        "train_seconds": [
+          38.89356809999663,
+          37.28810440000234
+        ]
+      },
+      "B_root_placebo": {
+        "arm": "B_root_placebo",
+        "completed_passes": 2,
+        "smoke": true,
+        "train_rows": 100000,
+        "development_rows": 50000,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.275090206323053,
+        "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+        "initialization_file_sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+        "device": "NVIDIA GeForce RTX 5060",
+        "updates": 790,
+        "finite_gradients_all_updates": true,
+        "dev_mae_eV": 0.4012548327445984,
+        "peak_reserved_GB": 2.329935872,
+        "peak_allocated_GB": 2.130486784,
+        "dev_seconds": 7.83021490000101,
+        "arm_wall_seconds": 82.91116179999881,
+        "train_mae_eV": [
+          0.46674109188847845,
+          0.3309787261423745
+        ],
+        "train_seconds": [
+          37.355733899999905,
+          37.32079840000006
+        ]
+      },
+      "C_real_ez": {
+        "arm": "C_real_ez",
+        "completed_passes": 2,
+        "smoke": true,
+        "train_rows": 100000,
+        "development_rows": 50000,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.275090206323053,
+        "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+        "initialization_file_sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+        "device": "NVIDIA GeForce RTX 5060",
+        "updates": 790,
+        "finite_gradients_all_updates": true,
+        "dev_mae_eV": 0.40307027101516724,
+        "peak_reserved_GB": 2.210398208,
+        "peak_allocated_GB": 2.007647744,
+        "dev_seconds": 7.923332599999412,
+        "arm_wall_seconds": 85.78654939999979,
+        "train_mae_eV": [
+          0.47899505742872134,
+          0.3222132280970713
+        ],
+        "train_seconds": [
+          38.86042780000207,
+          37.24133559999973
+        ]
+      },
+      "D_sign_shuffle_ez": {
+        "arm": "D_sign_shuffle_ez",
+        "completed_passes": 2,
+        "smoke": true,
+        "train_rows": 100000,
+        "development_rows": 50000,
+        "target_mean_eV": 5.338300266634226,
+        "target_std_eV": 1.275090206323053,
+        "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+        "initialization_file_sha256": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+        "device": "NVIDIA GeForce RTX 5060",
+        "updates": 790,
+        "finite_gradients_all_updates": true,
+        "dev_mae_eV": 0.40358784794807434,
+        "peak_reserved_GB": 2.329935872,
+        "peak_allocated_GB": 2.130600448,
+        "dev_seconds": 7.716909200000373,
+        "arm_wall_seconds": 82.71222859999762,
+        "train_mae_eV": [
+          0.4589368425108248,
+          0.34020970682530244
+        ],
+        "train_seconds": [
+          37.310409300000174,
+          37.26495900000009
+        ]
+      }
+    },
+    "pass2_overhead_percent": {
+      "A_backbone_zero": 0.0,
+      "B_root_placebo": 0.08767943697807201,
+      "C_real_ez": -0.1254255231129653,
+      "D_sign_shuffle_ez": -0.06207180647737065
+    },
+    "projected_T4x2_wall_hours": 2.1815874285567607,
+    "T4_to_RTX5060_pass2_factor": 1.7296906139890222,
+    "topology_sha256": "f529f1edbe7800a818182adc76f5a9d132011d47a9e68310137cbe630f641065",
+    "stereo_cache_sha256": "b6e1c102595703c1437cb421aa9280fa03df616f224407b31b13ea00de1f371e"
+  },
+  "gpu_idle_samples_util_percent_used_mib_total_mib": [
+    [
+      4,
+      1443,
+      8151
+    ],
+    [
+      4,
+      1443,
+      8151
+    ],
+    [
+      4,
+      1443,
+      8151
+    ],
+    [
+      4,
+      1443,
+      8151
+    ],
+    [
+      3,
+      1443,
+      8151
+    ]
+  ],
+  "matched_timing": {
+    "passed": true,
+    "cuda_device": "NVIDIA GeForce RTX 5060",
+    "pre_run_gpu_util_percent": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "topology_sha256": "f529f1edbe7800a818182adc76f5a9d132011d47a9e68310137cbe630f641065",
+    "steps_per_window": 16,
+    "measured_windows": 8,
+    "warmup_windows": 1,
+    "window_seconds": {
+      "A_backbone_zero": [
+        1.5089825000031851,
+        1.576893099998415,
+        1.5822487999976147,
+        1.4181300999989617,
+        1.4306267000029038,
+        1.5648987000022316,
+        1.4782102999997733,
+        1.5453338000006624
+      ],
+      "B_root_placebo": [
+        1.5314072000001033,
+        1.5777152000009664,
+        1.5815268000005744,
+        1.396994700000505,
+        1.5359394999977667,
+        1.5124584999975923,
+        1.4745619999994233,
+        1.5425609999983863
+      ],
+      "C_real_ez": [
+        1.5342411999990873,
+        1.5645549000000756,
+        1.528896600000735,
+        1.3693229000018619,
+        1.5039467999995395,
+        1.5363289999986591,
+        1.474570300000778,
+        1.4848079000003054
+      ],
+      "D_sign_shuffle_ez": [
+        1.515984199999366,
+        1.5816463000010117,
+        1.5751313000000664,
+        1.324956700002076,
+        1.521826799998962,
+        1.5579271999995399,
+        1.5031252000007953,
+        1.5504753000022902
+      ]
+    },
+    "median_paired_overhead_percent": {
+      "A_backbone_zero": 0.0,
+      "B_root_placebo": -0.11253087265820083,
+      "C_real_ez": -1.3040477105907777,
+      "D_sign_shuffle_ez": 0.3170697290127311
+    }
+  },
+  "timing_admission": "The idle RTX 5060 smoke establishes training admission. Paired rotating windows in matched_timing.json establish the <5% overhead gate.",
+  "gpu_contention_check": "On Windows WDDM, the NVIDIA PID query includes desktop GPU contexts. The guard used process identity and Windows compute-engine counters at the boundaries, with no competing compute process observed during the smoke or matched timing.",
+  "missing_complement": "Eleven of 48,094 roots lack a defined complement and contribute only the available ligand pairs.",
+  "baseline_scope": "A_backbone_zero is the in-run baseline. The input path and batch schedule differ from retained Rank 1, so direct comparison of absolute MAE is invalid.",
+  "kaggle_1_read_only": {
+    "username": "nothingnessvoid",
+    "remaining_gpu_hours": 16.76,
+    "observed_at": "2026-12-03T07:05:44.345569+00:00",
+    "datasets": [
+      {
+        "ref": "nothingnessvoid/pcqm4mv2-ogb-fixed-100k-v1",
+        "private": true,
+        "status": "ready",
+        "version": 4,
+        "id": 11978218
+      },
+      {
+        "ref": "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+        "private": true,
+        "status": "ready",
+        "version": 3,
+        "id": 11978224
+      }
+    ]
+  },
+  "checks": {
+    "infra_budget": "10/10",
+    "navigation_pytest": "227 passed",
+    "decision": "synthetic win and tied-control gate cases passed",
+    "trajectory_and_cost_schema": "passed",
+    "repository_rml_validate": "blocked by a missing historical rwse16_local_edge best_model.pt"
+  },
+  "assets_sha256": {
+    "initialization.pt": "27590c1a928cafa8b633998e2291916b8f171d345ed5cb3b0234f0e9a37c3320",
+    "ez_cache.npz": "b6e1c102595703c1437cb421aa9280fa03df616f224407b31b13ea00de1f371e",
+    "families.json": "b3a6424ced77ce79c4c6e9b230bfd7bae507e727c17b7e00e4edf48fa5857d4d"
+  },
+  "reports_sha256": {
+    "encoding_proof.json": "0c262fa55792b811cdd495220a1664c30e5ac5fab63a00e65e63623e47357cdf",
+    "cpu_prechecks.json": "fc51edba2021b409a92de029780cbfd7898d64ad4fe5f2316e5f021b379d7a36",
+    "gpu_idle.json": "6c4f58f56d5b874c52d30156842279e0dd15ef5958eba65acba69f631058fce6",
+    "gpu_contention.json": "619e9b7de27d7bab568f8d366289bfe4e56428aa0e0792ad194141b6da6422f5",
+    "smoke/proof.json": "4f950b5fb093427872653d7725539d602a663e254bf851efc327b084671c61ec",
+    "matched_timing.json": "1984dbdca81db7ea077b8c58ed94b854a0070692a03f7acddea6da64b28d381c"
+  },
+  "verified_source_sha256": {
+    "build.py": "cb2df6e3edd401c66d8e9e3ac4aeec217cbae3e254eeb5d8808d4a28b6f96329",
+    "run.py": "77529266f1e005a6daceb16745abbdd953108d8afe9d4ba797626f2faa4ef588",
+    "model.py": "1bfe35e532cd4b34c7c8f2470dce172e5d8a1d794f31fef5db3a9bdb006cba52",
+    "data.py": "b048a42e425f273061ec503df39ce4f23e222e5cf7583b46727301eede712c23",
+    "cpu.py": "7cc3cbf961d8324db67fae4f881e99a7de66bcb24a48bced7471557a56b87440",
+    "decision.py": "7c21db81d15a5c0d26936a08585f87cd6a1463cf7818f66b28c986a43a42454d",
+    "stereo.py": "3fab04edb1a0f7939ac1d8a642b4cda68df7c95a5aee24dfdf7fd33acdeceede",
+    "kernel.py": "c6c43125e7d158f1e8cb54ac96b6674c0216494d425cc70382421256ffaa3a1a",
+    "protocol.md": "138ea23f0a9818a5bfdc1ede4edc47124557b7ef51c9d3e75f794e65179d6e54",
+    "trajectory.json": "bda555c8826df0e59ee7bc8ba9ecf4a43af3313922c8c7ca65bfe90838c75961",
+    "costs/planned.json": "81d6db0402d122cae6c2c196e8f4e92454386a1d1ea57d770861c7ec1143aaae",
+    "timing.py": "2abba24404fab9139fc23f33d09ba7124771be47f6619a50bae99d25879227ef"
+  },
+  "kaggle_title_binding": {
+    "requested": "MolGap R2 EZ Stereo T4x2 100K 20261203 s42",
+    "staged": "MolGap R2 EZStereo T4x2 100K 20261203 s42",
+    "reason": "Kaggle derives the URL slug from the title."
+  },
+  "publication": "Local Kaggle 1 package held for Pi re-verification. No dataset upload, kernel push or Git push."
+}

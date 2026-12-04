@@ -1,0 +1,13 @@
+{
+  "access_kind": "labels_read",
+  "action_id": "A001",
+  "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+  "evidence_ref": "experiments/pcqm_rank2_ez_stereo_100k_20261203/rml_closure/acceptance.json",
+  "role_event_id": "role-pcqm-r2-ezstereo-t4x2-100k-20261203-s42-development-labels_read",
+  "role_name": "development",
+  "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+  "run_id": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
+  "schema": "molgap-role-event-v1",
+  "selection_used": false,
+  "trajectory_id": "T-pcqm-r2-ezstereo-t4x2-100k-20261203-s42"
+}

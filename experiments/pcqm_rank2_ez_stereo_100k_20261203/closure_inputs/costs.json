@@ -1,0 +1,28 @@
+{
+  "events": [
+    {
+      "attempt_id": "v1",
+      "platform": "kaggle1",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "value": 2.0475092804547224,
+          "status": "measured"
+        },
+        "device_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "cpu_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "queue_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        }
+      }
+    }
+  ]
+}

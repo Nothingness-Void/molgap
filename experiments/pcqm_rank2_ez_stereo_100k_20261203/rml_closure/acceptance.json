@@ -1,0 +1,117 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "A001",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-r2-ezstereo-t4x2-100k-20261203-s42-0",
+      "evidence_ref": "experiments/pcqm_rank2_ez_stereo_100k_20261203/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.0475092804547224
+        }
+      },
+      "platform": "kaggle1",
+      "run_id": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-r2-ezstereo-t4x2-100k-20261203-s42"
+    }
+  ],
+  "evidence_id": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42-pass60-dev",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "stop_at_100k",
+    "comparison_status": "same_kernel_paired_pass60_development",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_assessed"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_rank2_ez_stereo_100k_20261203/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-r2-ezstereo-t4x2-100k-20261203-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-r2-ezstereo-t4x2-100k-20261203-s42"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_rank2_ez_stereo_100k_20261203/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-r2-ezstereo-t4x2-100k-20261203-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-r2-ezstereo-t4x2-100k-20261203-s42"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "A001",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_rank2_ez_stereo_100k_20261203/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-r2-ezstereo-t4x2-100k-20261203-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-r2-ezstereo-t4x2-100k-20261203-s42"
+    }
+  ],
+  "run_id": "pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_rank2_ez_stereo_100k_20261203/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "ligand-relative E/Z stereo",
+        "E/Z slice",
+        "matched stereoisomer contrast",
+        "sign-shuffle control"
+      ],
+      "source": "experiments/pcqm_rank2_ez_stereo_100k_20261203/evidence/inspection_summary.json"
+    },
+    "next_allowed_actions": [
+      "Retain the evidence."
+    ],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately authorized question supported by new evidence."
+    ]
+  }
+}
