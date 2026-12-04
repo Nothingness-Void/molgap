@@ -17,7 +17,7 @@ This 100K screen tests one primary question:
 
 ## Architecture and 2x2 Factorial Dual-T4 Arms
 
-- Model: 16-layer bidirectional Pre-RMSNorm Transformer, `d_model=384`, `n_heads=6`, SwiGLU FFN `1024`, dropout `0.10`, mean-pool (masked non-pad) scalar gap readout (~28.8M params), independent random initialization (seed 42).
+- Model: 16-layer bidirectional Pre-RMSNorm Transformer, `d_model=384`, `n_heads=6`, SwiGLU FFN `1024`, dropout `0.10`, mean-pool (masked non-pad) scalar gap readout (exactly `28,351,489` params; fixed sinusoidal PE scaled by `0.02` to match the embedding init std `0.02`), independent random initialization (seed 42).
 - Optimization: FP16 autocast with GradScaler on Tesla T4 (FP32 master weights, optimizer, EMA, loss), batch size `256` (length-bucketed padding), `60` passes, AdamW `wd=0.05`, peak LR tuned/fixed in `train_config.json` (4-pass warmup + cosine to `1e-6`), gradient clip `1.0`, EMA `0.999`, normalized gap L1 loss.
 - **2x2 factorial balanced across 2 Tesla T4 GPUs (100% dual-T4 saturation)**:
   - T4 #0: `A_canon_rope` (100% canonical SMILES + RoPE) -> `D_canon_sin` (100% canonical SMILES + fixed sinusoidal PE)

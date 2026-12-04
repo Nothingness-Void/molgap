@@ -55,7 +55,7 @@ class SequenceTransformer(nn.Module):
         self.register_buffer("sin", angle.sin(), persistent=False)
         self.register_buffer("cos", angle.cos(), persistent=False)
         if position == "sin":
-            self.register_buffer("sinusoid", torch.stack((self.sin, self.cos), dim=-1).flatten(1), persistent=False)
+            self.register_buffer("sinusoid", torch.stack((self.sin, self.cos), dim=-1).flatten(1) * 0.02, persistent=False)
         with torch.no_grad():
             self.embed.weight.normal_(std=0.02)
             self.embed.weight[0].zero_()

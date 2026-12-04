@@ -81,6 +81,40 @@ def learning_rate(cfg, exposure):
     return low + (peak - low) * (1 + math.cos(math.pi * fraction)) / 2
 
 
+def sdpa_preflight(torch, F, SDPBackend, sdpa_kernel, output, enforce):
+    """Time MATH against EFFICIENT_ATTENTION on a representative shape, so a silent MATH fallback fails fast."""
+    cfg = CONFIG["model"]
+    b, n, h = CONFIG["batch_size"], 32, cfg["heads"]
+    gen = torch.Generator("cuda").manual_seed(0)  # Leaves the global RNG stream untouched.
+    q, k, v = (torch.randn(b, h, n, cfg["width"] // h, device="cuda", dtype=torch.float16, generator=gen,
+                           requires_grad=True) for _ in range(3))
+    mask = torch.zeros(b, 1, 1, n, device="cuda", dtype=torch.float16)
+    mask[:, :, :, n - 3:] = -torch.inf
+
+    def milliseconds(backend):
+        with sdpa_kernel(backend):
+            for step in range(4):  # Step 0 is warm-up; steps 1-3 are timed.
+                if step == 1:
+                    torch.cuda.synchronize()
+                    started = time.perf_counter()
+                F.scaled_dot_product_attention(q, k, v, attn_mask=mask).float().sum().backward()
+            torch.cuda.synchronize()
+        return (time.perf_counter() - started) * 1000 / 3
+
+    math_ms = milliseconds(SDPBackend.MATH)
+    try:
+        efficient_ms = milliseconds(SDPBackend.EFFICIENT_ATTENTION)
+    except RuntimeError as error:
+        raise RuntimeError(f"EFFICIENT_ATTENTION is unavailable on this device: {error}") from error
+    result = dict(shape=[b, h, n, cfg["width"] // h], math_ms=math_ms, efficient_ms=efficient_ms,
+                  speedup=math_ms / efficient_ms)
+    print(json.dumps(dict(sdpa_preflight=result)), flush=True)
+    output.mkdir(parents=True, exist_ok=True)
+    atomic_json(output / "sdpa_preflight.json", result)
+    if enforce and result["speedup"] < 1.5:
+        raise RuntimeError(f"EFFICIENT_ATTENTION is only {result['speedup']:.2f}x faster than MATH (< 1.5x)")
+
+
 def train(args):
     started = time.perf_counter()
     os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
@@ -92,6 +126,7 @@ def train(args):
     torch.set_num_threads(2)
     torch.use_deterministic_algorithms(True)
     torch.utils.deterministic.fill_uninitialized_memory = False  # All allocated tensors are initialized before use.
+    sdpa_preflight(torch, F, SDPBackend, sdpa_kernel, args.output, enforce=True)
     torch.manual_seed(CONFIG["seed"])
     random.seed(CONFIG["seed"])
     np.random.seed(CONFIG["seed"])
@@ -113,7 +148,7 @@ def train(args):
     parameters = list(model.parameters())
     ema_parameters = list(ema.parameters())
     opt = torch.optim.AdamW(parameters, lr=CONFIG["peak_lr"], weight_decay=CONFIG["weight_decay"], fused=True)
-    scaler = torch.amp.GradScaler("cuda", init_scale=256.0, growth_interval=2000)
+    scaler = torch.amp.GradScaler("cuda", init_scale=4096.0, growth_interval=500)
     train_rows = np.arange(TRAIN[1])
     dev_rows = np.arange(TRAIN[1], len(asset.rows))
     limit = args.smoke or CONFIG["passes"]

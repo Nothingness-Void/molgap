@@ -48,8 +48,8 @@ def gpu_samples():
         name, util, used, total = (value.strip() for value in reading)
         samples.append(dict(name=name, utilization_percent=int(util), used_MiB=int(used), total_MiB=int(total)))
         time.sleep(1)
-    if any(sample["name"] != "NVIDIA GeForce RTX 5060" or sample["utilization_percent"] > 10
-           or sample["used_MiB"] > 1024 for sample in samples):
+    if any(sample["name"] != "NVIDIA GeForce RTX 5060" or sample["utilization_percent"] > 5
+           or sample["used_MiB"] > 2048 for sample in samples):
         raise RuntimeError(f"RTX 5060 failed the idle check: {samples}")
     return samples
 
