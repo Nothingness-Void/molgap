@@ -162,16 +162,21 @@ def baseline_timing(train, norm, rows):
 def stage1_smoke(train, norm):
     rows, dev = 51_200, 5_120
     out, args = {}, ["--rows", rows, "--dev-rows", dev, "--passes", 2]
-    for arm in ("M1_molmean", "M1_pairmean"):
+    for arm in ("M1_molmean", "M1_softbin"):
         _, secs = run("stage1_train.py", "--arm", arm, *args, "--out", WORK / "s1")
         log = read_log(WORK / "s1" / arm)
         gate = json.loads((WORK / "s1" / arm / "gate1.json").read_text())
         out[arm] = dict(wall_s=secs, passes=[{k: r[k] for k in ("train_seconds", "eval_seconds", "rss_gb", "vram_peak_gb",
                         "train_ce_molmean", "train_ce_pairmean", "dev_mae_ge4", "dev_lookup_mae_ge4", "dev_lookup_mae_all",
-                        "dev_lookup_ce_pair", "dev_ce_pair")} for r in log], gate1_after_2_passes=gate["verdict"],
+                        "dev_lookup_ce_pair", "dev_ce_pair", "dev_overflow_rate", "live_dev_mae_ge4", "live_dev_ce_pair",
+                        "live_dev_overflow_rate")} for r in log],
                         lookup_baseline=dict(mae_all=gate["metrics"]["lookup_mae_all"], mae_ge4=gate["metrics"]["lookup_mae_ge4"],
                                              ce_pair=gate["metrics"]["lookup_ce_pair"], by_spd=gate["metrics"]["by_spd"]))
         out[arm]["rss_flat"] = bool(abs(log[1]["rss_gb"] - log[0]["rss_gb"]) < 0.15)
+        # Wiring check only (2 passes, 51K rows): with EMA warmup both weight views should already beat the lookup on >= 4 bonds.
+        last = log[-1]
+        out[arm]["ema_beats_lookup_ge4"] = bool(last["dev_mae_ge4"] < last["dev_lookup_mae_ge4"])
+        out[arm]["live_beats_lookup_ge4"] = bool(last["live_dev_mae_ge4"] < last["dev_lookup_mae_ge4"])
     gap = baseline_timing(train, norm, rows)
     ratio = out["M1_molmean"]["passes"][1]["train_seconds"] / gap[1]["train_seconds"]
     out["gap_only_pass2_s"], out["head_overhead_ratio"] = gap[1]["train_seconds"], ratio
@@ -187,7 +192,7 @@ def projection(memory=None):
     s1 = json.loads(RESULT.read_text())["stage1_smoke"]
     ratio = s1["head_overhead_ratio"]
     # Dev pass: forward plus SPD and pair metrics; 5K-row eval time scaled to 50K and the stage1b T4/5060 factor (2.0).
-    dev_eval_t4 = s1["M1_molmean"]["passes"][1]["eval_seconds"] * 10 * 2.0
+    dev_eval_t4 = s1["M1_molmean"]["passes"][1]["eval_seconds"] * 10 * 2.0  # eval_seconds already covers the live + EMA dev passes
     per_pass = t4_train * ratio + max(dev_eval_t4, t4_eval)
     hours = (60 * per_pass + 300) / 3600
     cross = (s1["M1_molmean"]["passes"][1]["train_seconds"] * (500_000 / 51_200) * 2.0 + dev_eval_t4) * 60 / 3600
@@ -221,18 +226,17 @@ def precision_benchmark():
     save("precision", out)
 
 
-def etkdg_smoke():
-    """Wiring check of the Gate 1 RDKit comparison on 200 dev molecules (the full 5K run happens after M1 training)."""
-    from eval_gates import etkdg_compare, fit_lookup
-    from models import TGTNet
-    train, dev, _ = _cohorts_small()
-    model = TGTNet("m1").cuda()
-    model.load_state_dict(torch.load(WORK / "s1" / "M1_molmean" / "final_ema.pt", weights_only=False)["model"])
-    t = time.perf_counter()
-    result = etkdg_compare(model, dev, fit_lookup(train, rows=2048), np.arange(200), workers=4)
-    result["seconds_for_200"] = time.perf_counter() - t
-    result["note"] = "smoke-trained M1: numbers are wiring checks only; ETKDG here is unoptimized (no MMFF)"
-    save("etkdg_smoke", result)
+def gate1_local_cli():
+    """The desktop post-retrieval Gate 1 entrypoint on the smoke M1 (200 ETKDG molecules; the real run uses 5000)."""
+    out = WORK / "gate1_full.json"
+    _, secs = run("eval_gates.py", "--gate1-local", "--ckpt", WORK / "s1" / "M1_molmean" / "final_ema.pt", "--out", out,
+                  "--n-etkdg", 200, "--lookup-rows", 20_480, "--dev-rows", 5_120)
+    record = json.loads(out.read_text())
+    save("gate1_local_cli", dict(
+        command="eval_gates.py --gate1-local --ckpt final_ema.pt --out gate1_full.json --n-etkdg 5000 (verify: 200, dev 5,120 rows)",
+        wall_s=secs, keys=sorted(record), verdict=record["verdict"], overflow_rate=record["metrics"]["overflow_rate"],
+        reduction_ge4=record["metrics"]["reduction_ge4"], etkdg=record["etkdg"],
+        note="smoke-trained M1: numbers are wiring checks only; ETKDG here is unoptimized (no MMFF)"))
 
 
 def _cohorts_small():
@@ -309,7 +313,13 @@ def stage2_smoke(norm):
                               ema_requires_grad_false=ema_ok, train_gap_l1=log["train_gap_l1"], train_denoise_ce=log["train_denoise_ce"],
                               dev_clean_dft_mae_meV=log["dev_clean_dft_mae_meV"], pass_seconds=log["train_seconds"],
                               noise=dict(normalize=cfg["noise_normalize"], sigma=cfg["noise_sigma"])))
-    torch.save(eng.ema.state_dict(), WORK / "s2_ema.pt")
+    from eval_gates import gate2
+    task.model.load_state_dict(torch.load(WORK / "s2" / "final_ema.pt", weights_only=False)["model"])
+    controls = gate2(task.model, task.dev, norm, controls=True)
+    controls["note"] = "1 smoke pass: wiring check of the zero / shuffled 3D-channel controls only"
+    out = json.loads(RESULT.read_text())["stage2_smoke"]
+    out["gate2_controls"] = controls
+    save("stage2_smoke", out)
     return eng
 
 
@@ -327,19 +337,34 @@ def stage3_smoke(norm):
     _, dev, _ = _cohorts_small()
     cpu = dev.batches(64)[3][0]
     base = sampler.distances(to_device_pure2d(cpu), stochastic=False)
-    stack = torch.stack([sampler.distances(to_device_pure2d(cpu), stochastic=True) for _ in range(8)])
-    spread = float(stack.std(0).mean())
+    from eval_gates import distance_spread
+    torch.manual_seed(0)
+    spread = distance_spread(sampler, [cpu], 8, "sample")
+    argmax_spread = distance_spread(sampler, [cpu], 8, "argmax")
+    stack = torch.stack([sampler.distances(to_device_pure2d(cpu), stochastic=True, mode="sample") for _ in range(2)])
     det_equal = bool(torch.equal(sampler.distances(to_device_pure2d(cpu), False), base))
     symmetric = bool(torch.equal(stack[0], stack[0].transpose(1, 2)))
     sampler.assert_unchanged()
     save("stage3_smoke", dict(
         steps=5_120 // 256, m1_sha256_before_after_equal=bool(log["m1_unchanged"]),
-        m1_sha256=gate["m1_sha256"], m1_sha256_recomputed=weight_hash(m1), k8_distance_std_angstrom=spread,
-        k8_variance_positive=bool(spread > 0), k1_deterministic_repeatable=det_equal, distances_symmetric=symmetric,
-        k1_mae_meV=gate["mae_k1_single_meV"], k8_mean_mae_meV=gate["mae_k8_m1_m2_dropout_mean_meV"],
-        k8_m1_dropout_only_mae_meV=gate["mae_k8_m1_dropout_mean_meV"], latency=gate["latency"],
+        m1_sha256=gate["m1_sha256"], m1_sha256_recomputed=weight_hash(m1), k8_sample_distance_std_angstrom=spread,
+        k8_argmax_distance_std_angstrom=argmax_spread, k8_sample_spread_ok=bool(spread >= 0.15),
+        m1_sha256_invariant=bool(gate["m1_sha256"] == weight_hash(m1) == log_sha(s1)),
+        gate3_k8_sample_distance_std_angstrom=gate["k8_sample_distance_std_angstrom"], k1_deterministic_repeatable=det_equal, distances_symmetric=symmetric,
+        k1_mae_meV=gate["mae_k1_single_meV"], headline=gate["headline"], k8_sample_m1_m2_dropout_mean_mae_meV=gate["mae_k8_sample_m1_m2_dropout_mean_meV"],
+        k8_sample_m1_m2_dropout_median_mae_meV=gate["mae_k8_sample_m1_m2_dropout_median_meV"],
+        k8_sample_m1_only_dropout_mean_mae_meV=gate["mae_k8_sample_m1_only_dropout_mean_meV"],
+        k8_argmax_m1_m2_dropout_mean_mae_meV=gate["mae_k8_argmax_m1_m2_dropout_mean_meV"], latency=gate["latency"],
         finite=bool(np.isfinite(log["train_gap_l1"]) and np.isfinite(log["grad_norm"])), wall_s=secs,
         note="smoke weights are barely trained: only wiring, finiteness and invariances are checked, not accuracy"))
+
+
+def log_sha(path):
+    """M1 weight hash straight from the Stage 1 checkpoint tensors (independent of the Stage 3 process)."""
+    from models import TGTNet, weight_hash
+    m1 = TGTNet("m1")
+    m1.load_state_dict(torch.load(path, weights_only=False, map_location="cpu")["model"])
+    return weight_hash(m1)
 
 
 SECTIONS = ("alignment", "invariants", "noise", "stage1", "etkdg", "projection", "precision", "kill_resume", "memory", "stage2", "stage3")
@@ -354,6 +379,11 @@ def main():
         return memprobe(args)
     WORK.mkdir(parents=True, exist_ok=True)
     want = args.only.split(",")
+    if RESULT.is_file():  # drop records of removed or superseded checks so a stale failure cannot contradict the protocol
+        record = json.loads(RESULT.read_text(encoding="utf-8"))
+        for key in ("stage2_grad_ratio_flag", "etkdg_smoke", "staging"):
+            record.pop(key, None)
+        RESULT.write_text(json.dumps(record, indent=1, default=float), encoding="utf-8")
     torch.manual_seed(42)
     train = dev = None
     if "alignment" in want or "noise" in want or "stage1" in want:
@@ -369,7 +399,7 @@ def main():
     if "stage1" in want:
         stage1_smoke(small_train, norm)
     if "etkdg" in want:
-        etkdg_smoke()
+        gate1_local_cli()
     if "projection" in want:
         projection()
     if "precision" in want:

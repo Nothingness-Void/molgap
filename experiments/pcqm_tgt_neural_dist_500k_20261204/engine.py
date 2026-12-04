@@ -76,8 +76,8 @@ class Engine:
         self.schedule = ScheduleSpec("warmup_cosine_epoch", cfg["passes"], warmup_units=cfg["warmup"])             if cfg["warmup"] else None
         if cfg["precision"] != "fp32":  # stock backbone fails under fp16 autocast (index_add_ dtype); see verification.json
             raise ValueError("Only fp32 is supported by the unmodified GPTrans-T backbone")
-        self.identity = dict(cfg, source_sha256=source_sha(), torch_version=torch.__version__.split("+")[0],
-                             task=task.identity())
+        self.identity = dict(cfg, source_sha256=source_sha(), task=task.identity())
+        self.torch_version = torch.__version__.split("+")[0]  # logged only: a Kaggle image bump must not kill a resume
         self.last = self.out / "last_checkpoint.pt"
         self.completed = 0
         self.logs = []
@@ -87,8 +87,7 @@ class Engine:
     def state(self):
         return dict(identity=self.identity, completed=self.completed, model=self.model.state_dict(),
                     ema=self.ema.state_dict(), optimizer=self.optimizer.state_dict(),
-                    logs=self.logs, rng_cpu=torch.get_rng_state(), rng_cuda=torch.cuda.get_rng_state(),
-                    task=self.task.extra_state())
+                    logs=self.logs, torch_version=self.torch_version, task=self.task.extra_state())
 
     def resume(self):
         saved = torch.load(self.last, map_location="cpu", weights_only=False)
@@ -99,6 +98,8 @@ class Engine:
         self.ema.load_state_dict(saved["ema"])
         self.task.load_extra_state(saved["task"])
         self.completed, self.logs = saved["completed"], saved["logs"]
+        if saved.get("torch_version") != self.torch_version:
+            print(f"WARNING resuming a torch {saved.get('torch_version')} checkpoint under torch {self.torch_version}", flush=True)
         del saved
 
     def lr_at(self, epoch):
@@ -123,13 +124,14 @@ class Engine:
         torch.manual_seed(seed)
         torch.cuda.manual_seed(seed)
 
-    def step(self, batch, rows, epoch, index):
+    def step(self, batch, rows, epoch, index, global_step):
         self.optimizer.zero_grad(set_to_none=True)
         loss, metrics = self.task.loss(batch, rows, epoch * 1_000_000 + index)
         loss.backward()
         norm = torch.nn.utils.clip_grad_norm_(self.params, self.cfg["clip"])
         self.optimizer.step()
         with torch.no_grad():
+            self.ema.decay = min(self.cfg["ema"], (1.0 + global_step) / (10.0 + global_step))  # EMA warmup: converges to cfg decay
             self.ema.update(self.model)
         return loss.detach(), norm, metrics
 
@@ -152,7 +154,7 @@ class Engine:
             for index, b in enumerate(order):
                 cpu, rows = batches[b]
                 batch = to_device(cpu)
-                loss, norm, metrics = self.step(batch, rows, epoch, index)
+                loss, norm, metrics = self.step(batch, rows, epoch, index, epoch * len(batches) + index)
                 if index < 5 or index % 100 == 0:
                     self.guard()
                     if not (torch.isfinite(loss) and torch.isfinite(norm)):
@@ -167,6 +169,9 @@ class Engine:
             record = dict(epoch=epoch + 1, lr=lr, train_seconds=train_seconds, graphs=graphs, grad_norm=float(grad_norm),
                           **{f"train_{k}": float(v) / graphs for k, v in totals.items()})
             eval_start = time.perf_counter()
+            if getattr(self.task, "log_live", False):  # live-weight dev metrics next to the EMA ones
+                with torch.no_grad():
+                    record.update({"live_" + k: v for k, v in self.task.evaluate().items()})
             with self.view.use(self.model, self.ema, "ema"), torch.no_grad():
                 record.update(self.task.evaluate())
             record.update(eval_seconds=time.perf_counter() - eval_start, **telemetry(self.out))

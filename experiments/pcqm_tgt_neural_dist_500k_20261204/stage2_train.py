@@ -47,7 +47,8 @@ class Stage2Task:
         mask = batch.execution_layout["mask"]
         gap, pair = self.model(batch, delta=self.model.dist_in(self.distances(batch, step), mask))
         mean, std = self.norm
-        gap_l1 = F.l1_loss(gap.float(), (batch.y - mean) / std)
+        valid = batch.valid_mol.float()  # DFT-invalid molecules train neither loss
+        gap_l1 = (F.l1_loss(gap.float(), (batch.y - mean) / std, reduction="none") * valid).sum() / valid.sum().clamp_min(1.0)
         g, i, j = pair_index(batch)
         _, bins = true_bins(batch, g, i, j)
         denoise, _ = molecule_mean_ce(self.model.logits(pair, g, i, j), bins, g, batch.num_graphs)
@@ -68,7 +69,7 @@ class Stage2Task:
         return float(norm(aux) / norm(main)), float(norm(main)), float(norm(aux))
 
     def evaluate(self):
-        out = gate2(self.model, self.dev, self.norm, self.sampler if self.sampler is not None else None)
+        out = gate2(self.model, self.dev, self.norm, self.sampler, controls=False)  # 3D-usage controls run once, at the end
         return {f"dev_{k}": v for k, v in out.items()}
 
 
@@ -91,7 +92,7 @@ def main(argv=None):
     code = finish(eng, task, train.batches(cfg["batch_size"], cfg["seed"]), args, install_stop())
     if code == 0:
         task.model.load_state_dict(torch.load(eng.out / "final_ema.pt", weights_only=False)["model"], strict=True)
-        (eng.out / "gate2.json").write_text(json.dumps(gate2(task.model, task.dev, norm), indent=1), encoding="utf-8")
+        (eng.out / "gate2.json").write_text(json.dumps(gate2(task.model, task.dev, norm, controls=True), indent=1), encoding="utf-8")
     return code
 
 

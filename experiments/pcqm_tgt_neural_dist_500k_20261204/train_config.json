@@ -8,20 +8,16 @@
   "clip": 1.0,
   "warmup": 4,
   "min_lr": 1e-06,
-  "dropout": 0.1,
-  "drop_path": 0.1,
-  "train_rows": 500000,
-  "dev_range": [500000, 550000],
   "stage1": {
     "passes": 60,
     "precision": "fp32",
     "lookup_rows": 100000,
-    "arms": {"M1_molmean": "per-molecule mean CE", "M1_pairmean": "per-pair mean CE"}
+    "arms": {"M1_molmean": "hard one-hot 64-bin CE, per-molecule mean", "M1_softbin": "Gaussian soft-label 64-bin CE (sigma = 1 bin), per-molecule mean"}
   },
   "stage2": {
     "passes": 50,
     "precision": "fp32",
-    "lambda_denoise": 0.2,
+    "lambda_denoise": 1.0,
     "noise_nu": 1.0,
     "noise_sigma": 0.2,
     "noise_normalize": true
@@ -29,9 +25,8 @@
   "stage3": {
     "passes": 20,
     "precision": "fp32",
-    "lambda_denoise": 0.1,
+    "lambda_denoise": 0.5,
     "lr_multiplier": 0.275,
-    "warmup": 0,
-    "draws": 8
+    "warmup": 0
   }
 }

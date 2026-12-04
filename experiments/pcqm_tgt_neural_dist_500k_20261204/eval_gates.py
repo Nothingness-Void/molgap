@@ -1,4 +1,7 @@
-"""The three preregistered gates. Everything runs on the 50K dev rows [500000, 550000); no protected role is read."""
+"""The three preregistered gates. Everything runs on the 50K dev rows [500000, 550000); no protected role is read.
+
+Post-retrieval desktop Gate 1: `eval_gates.py --gate1-local --ckpt final_ema.pt --out gate1_full.json --n-etkdg 5000`."""
+import argparse
 import json
 import time
 from pathlib import Path
@@ -12,7 +15,8 @@ from sidecar import (BIN_CENTERS, NBINS, TopologyLookup, centers_to_distance, de
 
 BASELINES_MEV = {"gptt_500k": 101.97, "demol_500k": 97.43, "demol_gptt_oof_500k": 95.62, "stage1b_500k": 100.27}
 GATE3_PASS_MEV, GATE3_STOP_MEV, GATE3_CI_UPPER_MEV = 97.97, 99.5, -3.0
-GATE2_MEV, GATE1_PASS, GATE1_STOP = 85.0, 0.20, 0.15
+GATE2_MEV, GATE2_USAGE_MARGIN_MEV, GATE1_PASS, GATE1_STOP = 85.0, 5.0, 0.20, 0.15
+GATE3_SPREAD_MIN_A, GATE3_SEED = 0.15, 0
 BASELINE_PREDICTIONS = {
     "gptt": "D:/molgap-artifacts/dev_pred_backfill_20261129/preds/fast_500k_s42/development_predictions.pt",
     "demol": "D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/droppath010/"
@@ -39,7 +43,7 @@ def fit_lookup(cohort, rows=100_000, device="cuda"):
 def m1_metrics(model, dev_batches, lookup, device="cuda"):
     """Mode-distance MAE (d < 8 A, i < j) and CE of M1 vs the topological lookup, overall and for SPD >= 4."""
     model.eval()
-    acc = {k: 0.0 for k in ("n", "n4", "np", "m", "l", "m4", "l4", "ce", "lce", "mol_ce", "mol_lce", "mols")}
+    acc = {k: 0.0 for k in ("n", "n4", "np", "m", "l", "m4", "l4", "ce", "lce", "mol_ce", "mol_lce", "mols", "ov_true", "ov_pred")}
     bucket = {b: [0.0, 0.0, 0] for b in SPD_BUCKETS}
     for cpu, _ in dev_batches:
         batch = to_device(cpu, device)
@@ -49,6 +53,7 @@ def m1_metrics(model, dev_batches, lookup, device="cuda"):
         spd = shortest_paths(batch)[g, i, j]
         logits = model.logits(pair, g, i, j)
         mode = centers_to_distance(logits.argmax(-1))
+        acc["ov_true"] += float((d >= 8.0).sum()); acc["ov_pred"] += float((logits.argmax(-1) == NBINS - 1).sum())
         base = lookup.predict_distance(spd)
         ce, lce = F.cross_entropy(logits, bins, reduction="none"), lookup.cross_entropy(spd, bins)
         near = d < 8.0
@@ -70,7 +75,8 @@ def m1_metrics(model, dev_batches, lookup, device="cuda"):
         mae_all=acc["m"] / pairs, lookup_mae_all=acc["l"] / pairs,
         mae_ge4=acc["m4"] / max(acc["n4"], 1), lookup_mae_ge4=acc["l4"] / max(acc["n4"], 1),
         ce_pair=acc["ce"] / acc["np"], lookup_ce_pair=acc["lce"] / acc["np"],
-        pairs=int(acc["n"]), pairs_ge4=int(acc["n4"]))
+        pairs=int(acc["n"]), pairs_ge4=int(acc["n4"]),
+        overflow_rate=dict(pred=acc["ov_pred"] / acc["np"], true=acc["ov_true"] / acc["np"]))  # bin 63 (d >= 8 A), all valid pairs
     result["by_spd"] = {str(b): dict(mae=v[0] / max(v[2], 1), lookup_mae=v[1] / max(v[2], 1), pairs=v[2])
                         for b, v in bucket.items()}
     result["reduction_ge4"] = 1.0 - result["mae_ge4"] / result["lookup_mae_ge4"]
@@ -180,9 +186,40 @@ def clean_distance(batch):
     return torch.cdist(dense, dense)
 
 
-def gate2(m2, dev_batches, norm, sampler=None):
+def zero_distance(batch):
+    mask = batch.execution_layout["mask"]
+    return mask.new_zeros(mask.shape + (mask.shape[1],), dtype=torch.float32)
+
+
+def shuffled_distance(batch, generator):
+    """Clean distances with each molecule's real i < j pairs randomly permuted among themselves (geometry destroyed)."""
+    dense = clean_distance(batch)
+    graph, i, j = pair_index(batch, only_valid=False)
+    value = dense[graph, i, j]
+    order = torch.argsort(graph.double() + torch.rand(len(graph), dtype=torch.float64, device=graph.device, generator=generator))
+    out = torch.zeros_like(dense)
+    out[graph, i, j] = value[order]
+    out[graph, j, i] = value[order]
+    return out
+
+
+def gate2_verdict(m):
+    """Clean MAE <= 85 meV AND the 3D channel is used: min(zero, shuffled) - clean >= 5 meV (when controls were run)."""
+    out = dict(clean_pass=bool(m["clean_dft_mae_meV"] <= GATE2_MEV))
+    if "zero_distance_mae_meV" in m:
+        out["usage_margin_meV"] = min(m["zero_distance_mae_meV"], m["shuffled_distance_mae_meV"]) - m["clean_dft_mae_meV"]
+        out["usage_pass"] = bool(out["usage_margin_meV"] >= GATE2_USAGE_MARGIN_MEV)
+        out["pass"] = out["clean_pass"] and out["usage_pass"]
+    return out
+
+
+def gate2(m2, dev_batches, norm, sampler=None, controls=True):
     out = dict(clean_dft_mae_meV=gap_mae_mev(m2, dev_batches, norm, clean_distance))
-    out["pass"] = out["clean_dft_mae_meV"] <= GATE2_MEV
+    if controls:
+        generator = torch.Generator(device="cuda").manual_seed(GATE3_SEED)
+        out["zero_distance_mae_meV"] = gap_mae_mev(m2, dev_batches, norm, zero_distance)
+        out["shuffled_distance_mae_meV"] = gap_mae_mev(m2, dev_batches, norm, lambda b: shuffled_distance(b, generator))
+    out.update(gate2_verdict(out))
     if sampler is not None:
         out["zero_shot_m1_to_m2_mae_meV"] = gap_mae_mev(
             m2, dev_batches, norm, lambda b: sampler.distances(b, stochastic=False))
@@ -190,8 +227,25 @@ def gate2(m2, dev_batches, norm, sampler=None):
 
 
 # ------------------------------------------------------------------ Gate 3
+K_CONFIGS = (("k1", 1, "argmax", False), ("k8_sample_m1_m2_dropout", 8, "sample", True),
+             ("k8_sample_m1_only_dropout", 8, "sample", False), ("k8_argmax_m1_m2_dropout", 8, "argmax", True))
+
+
 @torch.no_grad()
-def pure2d_predictions(sampler, m2, dev_batches, norm, draws, m2_dropout=True, device="cuda"):
+def distance_spread(sampler, cpu_batches, draws=8, mode="sample", device="cuda"):
+    """Mean over real i < j pairs of the std (Angstrom) across `draws` stochastic M1 distance draws."""
+    from sidecar import to_device_pure2d
+    spread = []
+    for cpu in cpu_batches:
+        batch = to_device_pure2d(cpu, device)
+        stack = torch.stack([sampler.distances(batch, True, mode) for _ in range(draws)])
+        g, i, j = pair_index(batch, only_valid=False)
+        spread.append(stack[:, g, i, j].std(0))
+    return float(torch.cat(spread).mean())
+
+
+@torch.no_grad()
+def pure2d_predictions(sampler, m2, dev_batches, norm, draws, m2_dropout=True, mode="argmax", device="cuda"):
     """Dev predictions (eV) for K draws: returns (mean, median, K=draws raw) arrays ordered by dev row."""
     from sidecar import replicate, to_device_pure2d
     mean, std = norm
@@ -201,7 +255,7 @@ def pure2d_predictions(sampler, m2, dev_batches, norm, draws, m2_dropout=True, d
         stochastic = draws > 1
         on_device = to_device_pure2d(replicate(cpu, draws), device)
         m2.train(stochastic and m2_dropout)
-        D = sampler.distances(on_device, stochastic=stochastic)
+        D = sampler.distances(on_device, stochastic=stochastic, mode=mode)
         gap, _ = m2(on_device, delta=m2.dist_in(D, on_device.execution_layout["mask"]))
         raw[:, torch.from_numpy(rows)] = (gap.float().view(draws, len(rows)) * std + mean).cpu()
     return raw
@@ -265,15 +319,19 @@ def gate3(sampler, m2, dev_batches, truth, norm, device="cuda", bootstrap=10_000
     base = load_baselines(truth)
     out = dict(references_meV=BASELINES_MEV)
     preds = {}
-    for label, draws, m2_dropout in (("k1", 1, False), ("k8_m1_m2_dropout", 8, True), ("k8_m1_dropout", 8, False)):
-        raw = pure2d_predictions(sampler, m2, dev_batches, norm, draws, m2_dropout, device).numpy().astype(np.float64)
+    for index, (label, draws, mode, m2_dropout) in enumerate(K_CONFIGS):
+        torch.manual_seed(GATE3_SEED + index)  # the preregistered headline must be reproducible
+        raw = pure2d_predictions(sampler, m2, dev_batches, norm, draws, m2_dropout, mode, device).numpy().astype(np.float64)
         stats = dict(mean=raw.mean(0), median=np.median(raw, 0)) if draws > 1 else dict(single=raw[0])
         for kind, p in stats.items():
             preds[f"{label}_{kind}"] = p
             out[f"mae_{label}_{kind}_meV"] = float(np.abs(p - truth).mean() * 1000)
         out[f"draw_spread_{label}_meV"] = float(raw.std(0).mean() * 1000) if draws > 1 else 0.0
-    # The headline is fixed in advance as the K=8 mean; median and the M1-only variant are reported, never selected on.
-    headline = "k8_m1_m2_dropout_mean"
+    # The headline is fixed in advance as the K=8 sampled mean; median and the ablations are reported, never selected on.
+    torch.manual_seed(GATE3_SEED)
+    out["k8_sample_distance_std_angstrom"] = distance_spread(sampler, [b[0] for b in dev_batches[::10]], 8, "sample", device)
+    out["draw_spread_ok"] = bool(out["k8_sample_distance_std_angstrom"] >= GATE3_SPREAD_MIN_A)
+    headline = "k8_sample_m1_m2_dropout_mean"
     cand = preds[headline]
     out["headline"] = headline
     out["headline_mae_meV"] = out[f"mae_{headline}_meV"]
@@ -291,7 +349,8 @@ def gate3(sampler, m2, dev_batches, truth, norm, device="cuda", bootstrap=10_000
                                 demol_meV=float(np.abs(err_d[mask]).mean() * 1000))
                      for name, mask in hard_slices(err_g).items()}
     out["latency"] = latency(sampler, m2, dev_batches, device)
-    out["pass"] = bool(out["headline_mae_meV"] <= GATE3_PASS_MEV and out["bootstrap_vs_gptt"]["ci95"][1] < GATE3_CI_UPPER_MEV)
+    out["pass"] = bool(out["headline_mae_meV"] <= GATE3_PASS_MEV and out["bootstrap_vs_gptt"]["ci95"][1] < GATE3_CI_UPPER_MEV
+                       and out["draw_spread_ok"])
     out["stop"] = bool(out["headline_mae_meV"] > GATE3_STOP_MEV)
     return out, preds
 
@@ -309,10 +368,56 @@ def latency(sampler, m2, dev_batches, device="cuda", repeats=5):
             t = time.perf_counter()
             on_device = to_device_pure2d(replicate(cpu, draws), device)
             m2.train(draws > 1)
-            D = sampler.distances(on_device, stochastic=draws > 1)
+            D = sampler.distances(on_device, stochastic=draws > 1, mode="sample" if draws > 1 else "argmax")
             m2(on_device, delta=m2.dist_in(D, on_device.execution_layout["mask"]))
             torch.cuda.synchronize()
             times.append(time.perf_counter() - t)
         out[f"k{draws}_ms_per_mol"] = 1000 * float(np.median(times[1:])) / cpu.num_graphs
     out["gpu"], out["batch_molecules"] = torch.cuda.get_device_name(), cpu.num_graphs
     return out
+
+
+# ------------------------------------------------------------------ post-retrieval desktop Gate 1
+def gate1_local(ckpt, out, n_etkdg, workers=4, lookup_rows=None, dev_rows=None):
+    """Full dev m1_metrics + verdict + the ETKDG comparison on the first `n_etkdg` dev molecules -> gate1_full.json."""
+    from engine import LOCAL, load_config
+    from models import TGTNet, weight_hash
+    from sidecar import Cohort, sha256_file, sidecar_shards
+    cfg = load_config("stage1")
+    lookup_rows = lookup_rows or cfg["lookup_rows"]
+    shards = sidecar_shards(LOCAL["sidecar_dir"], LOCAL["train_manifest"], LOCAL["dev_manifest"], LOCAL["dev_dir"])
+    train = Cohort(LOCAL["fixed"], shards, "train", rows=lookup_rows)
+    dev = Cohort(LOCAL["fixed"], shards, "development", rows=dev_rows)
+    saved = torch.load(ckpt, map_location="cpu", weights_only=False)
+    model = TGTNet("m1").cuda()
+    model.load_state_dict(saved["model"], strict=True)
+    lookup = fit_lookup(train, rows=lookup_rows)
+    metrics = m1_metrics(model, dev.batches(cfg["batch_size"]), lookup)
+    started = time.perf_counter()
+    etkdg = etkdg_compare(model, dev, lookup, np.arange(min(n_etkdg, dev.num_rows)), workers=workers)
+    record = dict(ckpt=str(ckpt), ckpt_sha256=sha256_file(ckpt), weights=saved.get("weights"), passes=saved.get("passes"),
+                  m1_weight_sha256=weight_hash(model), lookup_rows=lookup_rows, dev_molecules=dev.num_rows,
+                  metrics=metrics, verdict=gate1_verdict(metrics), n_etkdg=n_etkdg, etkdg=etkdg,
+                  etkdg_seconds=time.perf_counter() - started)
+    Path(out).write_text(json.dumps(record, indent=1), encoding="utf-8")
+    return record
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gate1-local", action="store_true", required=True)
+    parser.add_argument("--ckpt", required=True, type=Path, help="Stage 1 final_ema.pt")
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--n-etkdg", type=int, default=5000)
+    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--lookup-rows", type=int, default=None, help="default: train_config stage1.lookup_rows")
+    parser.add_argument("--dev-rows", type=int, default=None, help="default: all 50K dev rows")
+    args = parser.parse_args(argv)
+    record = gate1_local(args.ckpt, args.out, args.n_etkdg, args.workers, args.lookup_rows, args.dev_rows)
+    print("GATE1_LOCAL " + json.dumps(dict(verdict=record["verdict"], reduction_ge4=record["metrics"]["reduction_ge4"],
+                                           overflow_rate=record["metrics"]["overflow_rate"],
+                                           etkdg_molecules=record["etkdg"]["molecules"])), flush=True)
+
+
+if __name__ == "__main__":
+    main()

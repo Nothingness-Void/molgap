@@ -7,7 +7,7 @@ from molgap.gptrans_bond_pair_norm import construct_family_model
 from molgap.gptrans_execution_backend import bind_model_layout, prepared_forward
 from molgap.v4_runtime import state_dict_sha256
 
-from sidecar import BIN_CENTERS, NBINS, centers_to_distance, pair_index
+from sidecar import BIN_CENTERS, DELTA, NBINS, centers_to_distance, pair_index
 
 PARAMS = 5_871_201
 RBF_CENTERS = 64
@@ -109,15 +109,20 @@ class FrozenSampler:
         self.sha = weight_hash(m1)
 
     @torch.no_grad()
-    def distances(self, batch, stochastic=True):
+    def distances(self, batch, stochastic=True, mode="argmax"):
+        """Dense symmetric (B, L, L) distances. "argmax" = bin center of the mode (Stage 3 training, K=1);
+        "sample" = one Categorical draw per pair i < j, mirrored to j > i so d_ji = d_ij."""
+        assert mode in ("argmax", "sample")
         self.m1.train(stochastic)
         _, pair = self.m1(batch)
         mask = batch.execution_layout["mask"]
         graph, i, j = pair_index(batch, only_valid=False)
-        mode = centers_to_distance(self.m1.logits(pair, graph, i, j).argmax(-1))
+        logits = self.m1.logits(pair, graph, i, j)
+        bins = logits.argmax(-1) if mode == "argmax" else torch.distributions.Categorical(logits=logits).sample()
+        value = centers_to_distance(bins)
         dense = mask.new_zeros(mask.shape + (mask.shape[1],), dtype=torch.float32)
-        dense[graph, i, j] = mode
-        dense[graph, j, i] = mode
+        dense[graph, i, j] = value
+        dense[graph, j, i] = value
         return dense
 
     def assert_unchanged(self):
@@ -125,22 +130,24 @@ class FrozenSampler:
         return True
 
 
-@torch.no_grad()
-def predict_pure2d(sampler, m2, batch, draws):
-    """Normalized gap predictions (draws, B) from the pure-2D batch; draws=1 is deterministic (eval mode)."""
-    from sidecar import replicate, to_device_pure2d
-    base = batch.num_graphs
-    on_device = to_device_pure2d(replicate(batch, draws))
-    stochastic = draws > 1
-    m2.train(stochastic)
-    D = sampler.distances(on_device, stochastic=stochastic)
-    gap, _ = m2(on_device, delta=m2.dist_in(D, on_device.execution_layout["mask"]))
-    return gap.view(draws, base).float()
+def soft_bin_targets(distance):
+    """(P, 64) targets: d < 8 A -> Gaussian (sigma = one bin) over bins 0..62 normalized to 1; d >= 8 A -> one-hot bin 63."""
+    centers = BIN_CENTERS.to(distance.device)
+    weight = torch.exp(-0.5 * ((distance[:, None] - centers[None, :NBINS - 1]) / DELTA).square())
+    target = torch.zeros(len(distance), NBINS, device=distance.device)
+    target[:, :NBINS - 1] = weight / weight.sum(-1, keepdim=True).clamp_min(1e-30)
+    overflow = distance >= 8.0
+    target[overflow] = 0.0
+    target[overflow, NBINS - 1] = 1.0
+    return target
 
 
-def molecule_mean_ce(logits, bins, graph, size):
-    """Per-molecule mean CE averaged over molecules that have at least one valid pair."""
-    ce = F.cross_entropy(logits, bins, reduction="none")
+def molecule_mean_ce(logits, bins, graph, size, soft=None):
+    """Per-molecule mean CE averaged over molecules that have at least one valid pair; `soft` (P, 64) replaces the one-hot target."""
+    if soft is None:
+        ce = F.cross_entropy(logits, bins, reduction="none")
+    else:
+        ce = -(soft * F.log_softmax(logits, -1)).sum(-1)
     count = torch.bincount(graph, minlength=size)
     per_molecule = torch.zeros(size, device=ce.device).index_add_(0, graph, ce) / count.clamp_min(1)
     return per_molecule.sum() / (count > 0).sum().clamp_min(1), ce.mean()

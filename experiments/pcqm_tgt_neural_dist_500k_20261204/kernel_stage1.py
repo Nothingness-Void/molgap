@@ -14,7 +14,7 @@ import tarfile
 import tempfile
 import time
 
-ARMS = ("M1_molmean", "M1_pairmean")  # GPU 0 = primary, GPU 1 = per-pair mean CE ablation
+ARMS = ("M1_molmean", "M1_softbin")  # GPU 0 = primary hard one-hot CE, GPU 1 = Gaussian soft-label ablation
 WALL_CAP_S = 9.0 * 3600
 SLACK_S = 900  # startup + Gate 1 evaluation + upload
 
@@ -72,6 +72,8 @@ def run():
         side = mount(RELEASE["datasets"][1], "sidecar_manifest.json")
         if hashlib.sha256((side / "sidecar_manifest.json").read_bytes()).hexdigest() != RELEASE["sidecar_manifest_sha256"]:
             raise ValueError("Sidecar manifest differs from the staged dataset")
+        if hashlib.sha256((fixed / "manifest.json").read_bytes()).hexdigest() != RELEASE["fixed_manifest_sha256"]:
+            raise ValueError("Fixed dataset manifest differs from the release")
         output = Path("/kaggle/working/tgt_m1_500k")
         output.mkdir(parents=True, exist_ok=True)
         for arm in ARMS:  # clean resume: a previous version's output mounted as an input dataset
@@ -98,8 +100,12 @@ def run():
                 procs[arm] = subprocess.Popen(command, env=env)
                 deadline = time.time() + 900
                 while not ready.exists():  # serialized startup: one data load / cohort build at a time
-                    if procs[arm].poll() is not None or time.time() > deadline:
-                        status[arm] = dict(failed_at_startup=procs[arm].poll())
+                    code = procs[arm].poll()
+                    if code is not None:
+                        status[arm] = dict(failed_at_startup=code)
+                        break
+                    if time.time() > deadline:  # still loading and healthy: do not mislabel it as failed
+                        status[arm] = dict(slow_startup_s=900)
                         break
                     time.sleep(2)
             while any(p.poll() is None for p in procs.values()):
@@ -110,12 +116,15 @@ def run():
                     p.terminate()
                     p.wait()
         status = {arm: dict(status.get(arm, {}), exit_code=p.returncode) for arm, p in procs.items()}
-        summary = {}
+        record = dict(status=status, paused=any(s["exit_code"] == 2 for s in status.values()), gate1={},
+                      elapsed_s=time.time() - started)
+        (output / "status.json").write_text(json.dumps(record, indent=2))  # first: a bad gate1.json must not lose it
         for arm in ARMS:
             gate = output / arm / "gate1.json"
-            summary[arm] = json.loads(gate.read_text()) if gate.is_file() else None
-        (output / "status.json").write_text(json.dumps(dict(
-            status=status, paused=any(s["exit_code"] == 2 for s in status.values()),
-            gate1={a: (g and g["verdict"]) for a, g in summary.items()}, elapsed_s=time.time() - started), indent=2))
+            try:
+                record["gate1"][arm] = json.loads(gate.read_text())["verdict"] if gate.is_file() else None
+            except (OSError, ValueError, KeyError) as error:
+                record["gate1"][arm] = f"UNREADABLE: {type(error).__name__}"
+        (output / "status.json").write_text(json.dumps(record, indent=2))
         if status[ARMS[0]]["exit_code"] not in (0, 2):
             raise RuntimeError(f"Primary arm failed: {status}")

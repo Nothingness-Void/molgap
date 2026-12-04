@@ -86,7 +86,7 @@ def main():
     release = dict(owner=OWNER, datasets=metadata["dataset_sources"], experiment=EXPERIMENT,
                    payload=base64.b85encode(archive).decode("ascii"), archive_sha256=hashlib.sha256(archive).hexdigest(),
                    source_commit=commit, sidecar_manifest_sha256=sha256_file(root / "dataset/sidecar_manifest.json"),
-                   fixed_manifest_sha256=FIXED_SHA, arms=["M1_molmean", "M1_pairmean"], passes=60, seed=42)
+                   fixed_manifest_sha256=FIXED_SHA, arms=["M1_molmean", "M1_softbin"], passes=60, seed=42)
     kernel = (HERE / "kernel_stage1.py").read_bytes().replace(b"\r\n", b"\n") + \
         f"\n\nRELEASE = {release!r}\n\nif __name__ == '__main__':\n    run()\n".encode()
     compile(kernel, "kernel.py", "exec")

@@ -10,13 +10,15 @@ import torch
 
 from engine import Engine, add_data_args, finish, install_stop, load_config, load_data, merge_args, preflight
 from eval_gates import fit_lookup, gate1_verdict, m1_metrics
-from models import TGTNet, molecule_mean_ce, weight_hash
+from models import TGTNet, molecule_mean_ce, soft_bin_targets, weight_hash
 from sidecar import dense_positions, pair_index, true_bins
 
-ARMS = {"M1_molmean": "molmean", "M1_pairmean": "pairmean"}
+ARMS = {"M1_molmean": "molmean", "M1_softbin": "softbin"}
 
 
 class Stage1Task:
+    log_live = True  # the engine logs live-weight dev metrics next to the EMA ones
+
     def __init__(self, arm, dev_batches, lookup):
         self.arm, self.weighting, self.dev, self.lookup = arm, ARMS[arm], dev_batches, lookup
         self.model = TGTNet("m1").cuda()
@@ -33,10 +35,12 @@ class Stage1Task:
     def loss(self, batch, rows, step):
         _, pair = self.model(batch)
         g, i, j = pair_index(batch)
-        _, bins = true_bins(batch, g, i, j)
-        molmean, pairmean = molecule_mean_ce(self.model.logits(pair, g, i, j), bins, g, batch.num_graphs)
-        return (molmean if self.weighting == "molmean" else pairmean), dict(ce_molmean=molmean.detach(),
-                                                                          ce_pairmean=pairmean.detach())
+        distance, bins = true_bins(batch, g, i, j)
+        logits = self.model.logits(pair, g, i, j)
+        # Dev metrics always score hard one-hot CE; "softbin" only changes the training target.
+        soft = soft_bin_targets(distance) if self.weighting == "softbin" else None
+        molmean, pairmean = molecule_mean_ce(logits, bins, g, batch.num_graphs, soft)
+        return molmean, dict(ce_molmean=molmean.detach(), ce_pairmean=pairmean.detach())
 
     def evaluate(self):
         m = m1_metrics(self.model, self.dev, self.lookup)
