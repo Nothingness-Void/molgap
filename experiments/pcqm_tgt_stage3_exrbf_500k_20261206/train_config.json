@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "batch_size": 256,
+  "passes": 20,
+  "precision": "fp32",
+  "lr": 0.000275,
+  "min_lr": 0.000001,
+  "m1_lr_ratio": 0.02,
+  "weight_decay": 0.05,
+  "clip": 1.0,
+  "ema": 0.999,
+  "lambda_denoise": 0.5,
+  "beta_kl": 1.0
+}
