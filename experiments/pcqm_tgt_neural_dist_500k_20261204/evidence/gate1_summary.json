@@ -1,0 +1,193 @@
+{
+  "stage": "stage1_m1_distance",
+  "provenance": {
+    "owner": "kaseichou",
+    "datasets": [
+      "kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "kaseichou/molgap-tgt-dft-sidecar-500k-v1"
+    ],
+    "experiment": "experiments/pcqm_tgt_neural_dist_500k_20261204",
+    "archive_sha256": "d32ddb983edfbf1418a9802aa22f941bdbb339a27d12a7b98b6b4020b8b8b62b",
+    "source_commit": "38e6ecc4157e7dd95278b62ae73b2fb8b9d8b6fe",
+    "sidecar_manifest_sha256": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f",
+    "fixed_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+    "arms": {
+      "0": "M1_molmean",
+      "1": "M1_softbin"
+    },
+    "passes": 60,
+    "seed": 42,
+    "gpus": [
+      "Tesla T4",
+      "Tesla T4"
+    ]
+  },
+  "status": {
+    "status": {
+      "M1_molmean": {
+        "exit_code": 0
+      },
+      "M1_softbin": {
+        "exit_code": 0
+      }
+    },
+    "paused": false,
+    "gate1": {
+      "M1_molmean": "PASS",
+      "M1_softbin": "PASS"
+    },
+    "elapsed_s": 21615.433208942413
+  },
+  "arms": {
+    "M1_molmean": {
+      "ckpt": "D:\\molgap-artifacts\\tgt-neural-dist-500k-20261204\\retrieved_stage1_v2\\tgt_m1_500k\\M1_molmean\\final_ema.pt",
+      "ckpt_sha256": "cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f",
+      "weights": "ema",
+      "passes": 60,
+      "m1_weight_sha256": "39c5563bb4ea14b9c3f380e04ba595b3a5de2eade5af4fda55c46c4be8f95732",
+      "lookup_rows": 100000,
+      "dev_molecules": 50000,
+      "metrics": {
+        "mae_all": 0.21356255570196153,
+        "lookup_mae_all": 0.33624679412927205,
+        "mae_ge4": 0.3848029136649922,
+        "lookup_mae_ge4": 0.5269782694595843,
+        "ce_pair": 1.0848307964635082,
+        "lookup_ce_pair": 2.2264547218006108,
+        "pairs": 4884534,
+        "pairs_ge4": 2202798,
+        "overflow_rate": {
+          "pred": 0.06268976518672108,
+          "true": 0.03946683258502267
+        },
+        "by_spd": {
+          "1": {
+            "mae": 0.038569421147045264,
+            "lookup_mae": 0.07766109289360602,
+            "pairs": 762349
+          },
+          "2": {
+            "mae": 0.03780087485498119,
+            "lookup_mae": 0.096498341352583,
+            "pairs": 1000877
+          },
+          "3": {
+            "mae": 0.1396534517974742,
+            "lookup_mae": 0.35469879201225013,
+            "pairs": 918510
+          },
+          "4": {
+            "mae": 0.22593749146793596,
+            "lookup_mae": 0.36382042779132723,
+            "pairs": 766439
+          },
+          "5": {
+            "mae": 0.4695732623369428,
+            "lookup_mae": 0.6140390483777172,
+            "pairs": 1436359
+          }
+        },
+        "reduction_ge4": 0.26979358359575767,
+        "reduction_all": 0.36486366731021935,
+        "ce_molmean": 1.047665192565918,
+        "lookup_ce_molmean": 2.219870825500488
+      },
+      "verdict": "PASS",
+      "n_etkdg": 5000,
+      "etkdg": {
+        "molecules": 4980,
+        "requested": 5000,
+        "mae_ge4": {
+          "etkdg": 0.4728572964668274,
+          "m1": 0.3057379126548767,
+          "lookup": 0.4955829083919525
+        },
+        "contact_auc": {
+          "m1": 0.975142365816088,
+          "etkdg": 0.863917755474839
+        },
+        "contact_recall": {
+          "m1": 0.5927015891701001,
+          "etkdg": 0.34137728075338436
+        },
+        "contact_rate": 0.034281505843897074
+      },
+      "etkdg_seconds": 22.300654199993005
+    },
+    "M1_softbin": {
+      "ckpt": "D:\\molgap-artifacts\\tgt-neural-dist-500k-20261204\\retrieved_stage1_v2\\tgt_m1_500k\\M1_softbin\\final_ema.pt",
+      "ckpt_sha256": "4af65eecac2570c75d5fd15058914b03873d06af10f088841cdaa81403d02995",
+      "weights": "ema",
+      "passes": 60,
+      "m1_weight_sha256": "4662f3cadc8a996871edb46acd94585b30e01554c36d707465566b42c279bde2",
+      "lookup_rows": 100000,
+      "dev_molecules": 50000,
+      "metrics": {
+        "mae_all": 0.2102060277776874,
+        "lookup_mae_all": 0.33624679412927205,
+        "mae_ge4": 0.37802566873340493,
+        "lookup_mae_ge4": 0.5269782694595843,
+        "ce_pair": 1.6201752212798501,
+        "lookup_ce_pair": 2.2264547218006108,
+        "pairs": 4884534,
+        "pairs_ge4": 2202798,
+        "overflow_rate": {
+          "pred": 0.05957781277235729,
+          "true": 0.03946683258502267
+        },
+        "by_spd": {
+          "1": {
+            "mae": 0.03905986921398546,
+            "lookup_mae": 0.07766109289360602,
+            "pairs": 762349
+          },
+          "2": {
+            "mae": 0.03866958261802397,
+            "lookup_mae": 0.096498341352583,
+            "pairs": 1000877
+          },
+          "3": {
+            "mae": 0.13670352471844155,
+            "lookup_mae": 0.35469879201225013,
+            "pairs": 918510
+          },
+          "4": {
+            "mae": 0.22285623229599097,
+            "lookup_mae": 0.36382042779132723,
+            "pairs": 766439
+          },
+          "5": {
+            "mae": 0.4608238471844918,
+            "lookup_mae": 0.6140390483777172,
+            "pairs": 1436359
+          }
+        },
+        "reduction_ge4": 0.2826541612027572,
+        "reduction_all": 0.37484600166366955,
+        "ce_molmean": 1.5942386575317382,
+        "lookup_ce_molmean": 2.2198708267211913
+      },
+      "verdict": "PASS",
+      "n_etkdg": 5000,
+      "etkdg": {
+        "molecules": 4980,
+        "requested": 5000,
+        "mae_ge4": {
+          "etkdg": 0.4728572964668274,
+          "m1": 0.3001730144023895,
+          "lookup": 0.4955829083919525
+        },
+        "contact_auc": {
+          "m1": 0.9730752197619261,
+          "etkdg": 0.863917755474839
+        },
+        "contact_recall": {
+          "m1": 0.6005002942907592,
+          "etkdg": 0.34137728075338436
+        },
+        "contact_rate": 0.034281505843897074
+      },
+      "etkdg_seconds": 19.72155390001717
+    }
+  }
+}

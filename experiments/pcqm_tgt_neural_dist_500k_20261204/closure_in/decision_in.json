@@ -1,0 +1,39 @@
+{
+  "evidence_id": "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+  "scope": "500K pure-2D two-stage neural distance distribution (M1) -> noisy-DFT gap predictor (M2) -> frozen stochastic M1 finetune (M3), seed 42, 4 dual-T4 FP32 Kaggle sessions. All 3 serial gates and all 4 Stage 3 arms passed.",
+  "finalized_at": "2026-12-05T10:00:00+00:00",
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/decision.md",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "all_three_serial_gates_passed_four_of_four_stage3_arms_passed",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "ready_for_scale_planning",
+    "budget_decision": "all_four_sessions_within_registered_budget",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [
+    "Run local 100K probe testing direct hydrogen geometry feed (T1-T4) from Stage 1 into Stage 2 before locking the 3.25M architecture.",
+    "Plan separately authorized 3.25M full-scale A100 promotion of the winning two-stage pure-2D architecture."
+  ],
+  "reopen_conditions": [
+    "Full-scale 3.25M transfer validation on tail_holdout_v1 under a separate full-scale protocol."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "source": null,
+    "search_terms": [
+      "TGT",
+      "neural-distance",
+      "two-stage",
+      "pure-2D",
+      "conformer-marginalization",
+      "500K",
+      "GPTrans-T",
+      "noisy-DFT"
+    ]
+  }
+}
