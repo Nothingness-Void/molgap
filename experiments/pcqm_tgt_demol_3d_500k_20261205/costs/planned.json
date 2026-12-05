@@ -1,0 +1,47 @@
+{
+  "schema": "molgap-cost-event-v1",
+  "cost_event_id": "cost-tgt-demol3d-s2-kaggle-planned",
+  "trajectory_id": "T-pcqm-tgt-demol-3d-500k-20261205",
+  "action_id": "stage2-demol3d-dual-t4",
+  "run_id": "molgap-tgt-demol3d-s2-t4x2-500k-20261205",
+  "attempt_id": "v1",
+  "category": "training",
+  "platform": "kaggle",
+  "hardware": "2x Tesla T4 FP32",
+  "evidence_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/verification.json",
+  "measurement": {
+    "device_hours": {
+      "status": "estimated",
+      "value": 37.718823266993496
+    },
+    "wall_hours": {
+      "status": "estimated",
+      "value": 19.774122127172745
+    },
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "projection": {
+    "basis": "RTX 5060 B=256 arm-to-DeMolCIN step time ratios applied to measured historical T4 B=128 DeMolCIN timing",
+    "scope": "Training-step estimate for 50 passes per arm",
+    "wall_hours_range": [
+      13.795899158492613,
+      19.774122127172745
+    ],
+    "training_device_hours_range": [
+      26.31545809325127,
+      37.718823266993496
+    ],
+    "sessions_range": [
+      2,
+      3
+    ],
+    "planning_value": "Upper end of the training-step estimate"
+  }
+}
