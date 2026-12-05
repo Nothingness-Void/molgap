@@ -1,0 +1,339 @@
+{
+  "status": "local_rehearsal_complete",
+  "hardware": "NVIDIA GeForce RTX 5060",
+  "torch_version": "2.7.1+cu128",
+  "cuda_version": "12.8",
+  "run_artifacts_directory": "D:/molgap-artifacts/tgt-m1-full-hreg-ims-20261205/rehearsal_h/m1-958lys4s",
+  "authorized_train_interval": [
+    0,
+    100000
+  ],
+  "full_scale_training_submitted": false,
+  "h_sidecar": {
+    "row_range": [
+      0,
+      100000
+    ],
+    "workers": 1,
+    "bitwise_reference_equality": {
+      "source_idx": true,
+      "valid": true,
+      "heavy_offsets": true,
+      "h_offsets": true,
+      "h_pos": true,
+      "h_parent": true,
+      "h_polar": true,
+      "pyr_dist": true,
+      "pyr_valid": true
+    },
+    "reference_sha256": "1454b10d2fc12ac53fa815ce6883295f2bb89c2b55bd6ada53329303ce8c8967",
+    "manifest_sha256": "07240b85ba116f394773996f7090719221d203d3f72b5d1e6f620d68b3828103",
+    "builder_sha256": "ec27ea8fdbfed6db8adcedd3609f5093fd386cfadedc1ee37096062aaf0616a6",
+    "source_archive_sha256": "8690db7b573405e3dbd617482fe10092e18be2b86e4d8500c3892d301dd5817c",
+    "archive_sha256_verified": false,
+    "valid_rows": 100000,
+    "hydrogen_count": 1421432,
+    "max_heavy_coord_discrepancy_A": 0.0,
+    "shard_results": [
+      {
+        "file": "h_shard_0000.pt",
+        "sha256": "b4e7040ea82e41ab9c2d9cb95c5768c6e135824b67b292f2b31d278bee788198",
+        "rows": 50000,
+        "valid_rows": 50000,
+        "hydrogen_count": 688723,
+        "max_diff": 0.0,
+        "rss_bytes": 868573184
+      },
+      {
+        "file": "h_shard_0001.pt",
+        "sha256": "d8e158907cab40f6d59a136dc93a531eda21b2a436f3a28d15896a35ba0fbe18",
+        "rows": 50000,
+        "valid_rows": 50000,
+        "hydrogen_count": 732709,
+        "max_diff": 0.0,
+        "rss_bytes": 991543296
+      }
+    ],
+    "skipped_on_resume": 2,
+    "seconds": 24.914403599999787,
+    "sampled_peak_rss_bytes": 991543296,
+    "resume_seconds": 0.8536750000021129,
+    "two_worker_windows_smoke": {
+      "rows": 50001,
+      "workers": 2,
+      "partial_shard_validated": true,
+      "elapsed_seconds": 23.54844900000171,
+      "sampled_memory_bytes": 2137219072
+    }
+  },
+  "nonfinite_loss_rejected": true,
+  "finite_loss_nonfinite_gradient_rejected": true,
+  "cohort_vs_m1store": {
+    "rows": 64,
+    "seed": 20261205,
+    "precision": "fp32",
+    "max_abs_logit_diff": 0.0,
+    "limit": 1e-05,
+    "layout_exact": true,
+    "shortest_paths_exact": true,
+    "pairs": 5920,
+    "hydrogen_targets": {
+      "T1": {
+        "exact": true,
+        "entries": 7027
+      },
+      "T2": {
+        "exact": true,
+        "entries": 2110
+      },
+      "T3": {
+        "exact": true,
+        "entries": 115
+      },
+      "T4": {
+        "exact": true,
+        "entries": 390
+      }
+    }
+  },
+  "h_aux_overhead": {
+    "timing_scope": "Includes batch assembly, forward, backward, optimizer, EMA and memory guard",
+    "order": [
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    "warmup_steps_per_block": 5,
+    "steps_per_arm": 20,
+    "h0_total_seconds": 1.7280568999995012,
+    "h1_total_seconds": 1.929425700000138,
+    "h0_ms_per_step": 86.40284499997506,
+    "h1_ms_per_step": 96.4712850000069,
+    "overhead_percent": 11.652903327471154,
+    "blocks": {
+      "0.0": [
+        {
+          "wall_seconds": 0.9458288999994693,
+          "steps": 10,
+          "peak_vram_reserved_bytes": 2103443456,
+          "peak_host_rss_bytes": 1903517696,
+          "vram_allocated_bytes": 183466496
+        },
+        {
+          "wall_seconds": 0.7822280000000319,
+          "steps": 10,
+          "peak_vram_reserved_bytes": 2143289344,
+          "peak_host_rss_bytes": 1962160128,
+          "vram_allocated_bytes": 321471488
+        }
+      ],
+      "1.0": [
+        {
+          "wall_seconds": 1.0407634000002872,
+          "steps": 10,
+          "peak_vram_reserved_bytes": 2143289344,
+          "peak_host_rss_bytes": 1960026112,
+          "vram_allocated_bytes": 229512192
+        },
+        {
+          "wall_seconds": 0.8886622999998508,
+          "steps": 10,
+          "peak_vram_reserved_bytes": 2143289344,
+          "peak_host_rss_bytes": 1958273024,
+          "vram_allocated_bytes": 275518976
+        }
+      ]
+    }
+  },
+  "static_checks": {
+    "pbs_sources_have_lf": true,
+    "python_syntax": true,
+    "planned_cost_events_validated": 2,
+    "ims_input_manifest_shards": 65,
+    "ims_input_manifest_source_idx_stop": 3250000,
+    "v4_submit": {
+      "status": "incompatible_with_requested_fp32_tf32_contract",
+      "message": "V4 requires strict (fp32, tf32=False) or accelerated (bf16, tf32=True)"
+    },
+    "pbs_shas": {
+      "h_sidecar.pbs": "e44ae2b76ba5ab12c9af5f2be328f60b8ba2d9232ad1c76a8d55ef84b4f9caba",
+      "train_m1.pbs": "d71a0edce451420a19f4874cff4d7d1aedb17ee10df4991e00317c52721af14b",
+      "ims_env.sh": "4833bbf9a3921d4159c5f4b23561a33c3492c1785cf8228bc6e8d4405c7678fc"
+    },
+    "pbs_bash_syntax_validated": true
+  },
+  "training": {
+    "configuration": {
+      "rows": 100000,
+      "batch_size": 256,
+      "passes": 2,
+      "lr": 0.002,
+      "warmup_passes": 2,
+      "min_lr": 1e-06,
+      "weight_decay": 0.05,
+      "clip": 1.0,
+      "ema_decay": 0.996,
+      "seed": 42,
+      "tf32": false,
+      "h_weight": 1.0
+    },
+    "identity": {
+      "sidecar_sha256": "67e6db221d063d2cf95520425287352dc21e00a92fd9f107660df9c8103f0ea4",
+      "topology_sha256": "4088795bd32c5fa0bda8d73d10091c4c50c15e4d0a2715c5480442b41624bbc7",
+      "config": {
+        "rows": 100000,
+        "batch_size": 256,
+        "passes": 2,
+        "lr": 0.002,
+        "warmup_passes": 2,
+        "min_lr": 1e-06,
+        "weight_decay": 0.05,
+        "clip": 1.0,
+        "ema_decay": 0.996,
+        "seed": 42,
+        "tf32": false,
+        "h_weight": 1.0
+      },
+      "h_manifest_sha256": "07240b85ba116f394773996f7090719221d203d3f72b5d1e6f620d68b3828103",
+      "torch_version": "2.7.1+cu128",
+      "cuda_version": "12.8",
+      "device": "NVIDIA GeForce RTX 5060",
+      "source_sha256": {
+        "experiments/pcqm_gptrans_p1_full_20261201/run.py": "82e4a85df0ffb55a757e1a990c378239fe01cf5cf87908c0a398f0b01670717f",
+        "experiments/pcqm_tgt_neural_dist_500k_20261204/models.py": "518587eed7cce80cc191291cd5d06c5aa979457856e19f9b342c3dd86cc64310",
+        "experiments/pcqm_tgt_neural_dist_500k_20261204/sidecar.py": "364db4f2948705026b93cb10909effff79a8a473177d2f2b59ee9691308f1cc0",
+        "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/train_m1_full_ims.py": "254eabfbf6de106a9da5a0860db16a396b3c1b8036bc34334909b706f436638f"
+      }
+    },
+    "exits": {
+      "pass2_exit": 0,
+      "pass1_exit": 2
+    },
+    "resume_record": {
+      "status": "resumed",
+      "completed_passes": 1,
+      "rng_sha256": {
+        "cpu": "6fbe65b171e40efff838f11ce3150a40fde52e75e5705c9532bbb8f72f6b400a",
+        "cuda": "02d083de751eec317dff60948fbb5483696f89d2a85f1e817f3dc5a2f0af2c47"
+      },
+      "previous_pass_loss": 3.1312170016479497
+    },
+    "passes": [
+      {
+        "completed_passes": 1,
+        "optimizer_steps": 391,
+        "rows": 100000,
+        "lr": 0.001,
+        "train_loss": 3.1312170016479497,
+        "heavy_ce": 1.85763326171875,
+        "grad_norm": 0.7706791159057618,
+        "rng_sha256": {
+          "cpu": "6fbe65b171e40efff838f11ce3150a40fde52e75e5705c9532bbb8f72f6b400a",
+          "cuda": "02d083de751eec317dff60948fbb5483696f89d2a85f1e817f3dc5a2f0af2c47"
+        },
+        "pass_wall_seconds": 37.604661399996985,
+        "peak_vram_reserved_bytes": 2363490304,
+        "peak_host_rss_bytes": 1941245952,
+        "vram_allocated_bytes": 183348736
+      },
+      {
+        "completed_passes": 2,
+        "optimizer_steps": 782,
+        "rows": 100000,
+        "lr": 0.002,
+        "train_loss": 2.297400242004395,
+        "heavy_ce": 1.341048108520508,
+        "grad_norm": 0.6574071003723145,
+        "rng_sha256": {
+          "cpu": "6fbe65b171e40efff838f11ce3150a40fde52e75e5705c9532bbb8f72f6b400a",
+          "cuda": "eae6d351f31bb66db4c612760de5f2ccf8241ae6f7783029068b6d33b4fecf37"
+        },
+        "pass_wall_seconds": 38.560408900000766,
+        "peak_vram_reserved_bytes": 2394947584,
+        "peak_host_rss_bytes": 2025222144,
+        "vram_allocated_bytes": 183217664
+      }
+    ],
+    "resume_cpu_rng_identical": true,
+    "resume_cuda_rng_identical": true,
+    "final_rng_matches_uninterrupted": true,
+    "peak_vram_reserved_bytes": 2394947584,
+    "peak_host_rss_bytes": 2025222144,
+    "uninterrupted_reference": {
+      "completed_passes": 2,
+      "pass_losses": [
+        3.1312098321533206,
+        2.2970067730712893
+      ],
+      "loss_delta_reference_minus_resumed": [
+        -7.169494629089002e-06,
+        -0.0003934689331055452
+      ],
+      "signal_test": {
+        "method": "Python signal.raise_signal on Windows during a real training pass",
+        "signal": "SIGTERM",
+        "received_pass_step": [
+          2,
+          3
+        ],
+        "final_complete_pass": 2,
+        "exit": 2
+      }
+    }
+  },
+  "export": {
+    "strict_tgtnet_load": true,
+    "selected_model_matches_final_ema": true,
+    "strict_full_m1_with_h_load": true,
+    "hydrogen_head_keys": [
+      "h_heads.0.0.bias",
+      "h_heads.0.0.weight",
+      "h_heads.0.1.bias",
+      "h_heads.0.1.weight",
+      "h_heads.1.0.bias",
+      "h_heads.1.0.weight",
+      "h_heads.1.1.bias",
+      "h_heads.1.1.weight",
+      "h_heads.2.0.bias",
+      "h_heads.2.0.weight",
+      "h_heads.2.1.bias",
+      "h_heads.2.1.weight",
+      "h_heads.3.0.bias",
+      "h_heads.3.0.weight",
+      "h_heads.3.1.bias",
+      "h_heads.3.1.weight"
+    ],
+    "hydrogen_head_count": 16,
+    "artifact_sha256s": {
+      "final_ema.pt": "8efa62ba3b273b00a0879bea78c16fa0d2ab86aae0fb3b4535598009bbe5b303",
+      "selected_model.pt": "c79aa818188b4f37bcb402293f9870900c102ee1e9cedd804a1e7e9d9699564c",
+      "final_ema_with_h.pt": "16354f85aec47215debe56be869eb925a18bfc68dbc45d24bd6f4fc725afcf04",
+      "run_provenance.json": "1c5a40a082551a535baab416d2a135d7b77c09539eb57049c23ba41e06ef4ebe",
+      "in_sample_train_sanity_only.json": "c78b58f3b9d5b132cc154606334929d1e0a8ec6e19f7e65eb82ed9c2b9e2cfb6"
+    },
+    "last_checkpoint_sha256": "b72a0f775254d3bf8b79aef43ff61d332b336a09388729496990fb05a8b063e2"
+  },
+  "memory_and_wall_guards": {
+    "wall_exit": 2,
+    "rss_exit": 1,
+    "vram_exit": 1,
+    "memory_errors": {
+      "vram": "MemoryError: M1 memory guard: peak reserved VRAM 0.067 GB, peak host RSS 0.723 GB (limits 0.001, 10 GB)",
+      "rss": "MemoryError: M1 memory guard: peak reserved VRAM 0.067 GB, peak host RSS 0.723 GB (limits 35, 0.001 GB)"
+    },
+    "wall_pause_completed_passes": 0,
+    "h_disabled_without_sidecar": true
+  },
+  "in_sample_train_sanity_only": {
+    "scope": "in_sample_train_sanity_only",
+    "rows": 50000,
+    "seed": 20261205,
+    "mae_ge4": 0.44682719403248344,
+    "ce_pair": 1.3348467312959589,
+    "k8_spread": 0.2817486677436532,
+    "pairs_ge4": 1921074,
+    "pairs": 4663211,
+    "spread_pairs": 4663211
+  }
+}

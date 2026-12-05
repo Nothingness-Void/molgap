@@ -1,0 +1,14 @@
+#!/bin/bash
+#PBS -N TGTM1H
+#PBS -l select=1:ncpus=8:mpiprocs=1:ompthreads=1
+#PBS -l walltime=02:00:00
+#PBS -j oe
+set -euo pipefail
+cd /lustre/home/users/sm2/chou/molgap-tgt-m1-full-hreg-20261205
+source code/experiments/pcqm_tgt_m1_full_hreg_ims_20261205/ims_env.sh
+archive="$p1/pcqm4m-v2-train.sdf.tar.gz"
+check_input "$archive"
+test "$(realpath -m "$root/h_sidecar")" = "$root/h_sidecar"
+exec "$python" "$experiment/build_h_sidecar_full.py" --archive "$archive" \
+    --topology "$p1/data/ogb-train-full" --sidecar "$p1/sidecar" \
+    --output "$root/h_sidecar" --workers 2
