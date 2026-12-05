@@ -1,0 +1,75 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate1_summary.json",
+      "name": "gate1_summary.json",
+      "sha256": "17d968967ae805c7fee8f6714fdd43532d7287e4a62269a96536f6c4df786f34"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate2_summary.json",
+      "name": "gate2_summary.json",
+      "sha256": "f346dce76b20ca7d59d1e8d15be3cf2c71ad863a25eecd77ec434ffd6ae8a3d7"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate3_summary.json",
+      "name": "gate3_summary.json",
+      "sha256": "d9e2942e67196d5d92245bfaa98df94e75612d498cc8e6549e0b9655798d3f13"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/verified_evidence.json",
+      "name": "verified_evidence.json",
+      "sha256": "c225844abdd874d8fde78fb45c6f062e9bf22be285a048a10051568e75886f90"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/decision.md",
+      "name": "decision.md",
+      "sha256": "c902a9acad06ba357a5dc5467e7bfecaa774cb429b72f5db0ed78e9eac6189f2"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "7429966a6ad41658d7b6841d2105073ed9fe0acffffd5f5c192008be19d552de"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_tgt_neural_dist_500k_20261204/decision.md",
+      "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "500K pure-2D two-stage neural distance distribution (M1) -> noisy-DFT gap predictor (M2) -> frozen stochastic M1 finetune (M3), seed 42, 4 dual-T4 FP32 Kaggle sessions. All 3 serial gates and all 4 Stage 3 arms passed.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-05",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "all_four_sessions_within_registered_budget",
+    "comparison_status": "all_three_serial_gates_passed_four_of_four_stage3_arms_passed",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "ready_for_scale_planning"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "500K pure-2D two-stage neural distance distribution (M1) -> noisy-DFT gap predictor (M2) -> frozen stochastic M1 finetune (M3), seed 42, 4 dual-T4 FP32 Kaggle sessions. All 3 serial gates and all 4 Stage 3 arms passed.",
+  "track": "B"
+}

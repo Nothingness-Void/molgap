@@ -1,0 +1,30 @@
+{
+  "action_id": "stage1-m1-dual-t4",
+  "attempt_id": "stage3-molmean-v1",
+  "category": "training",
+  "cost_event_id": "cost-molgap-tgt-m1-dist-t4x2-500k-20261204-2",
+  "evidence_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json",
+  "hardware": "Tesla T4 x2",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measured",
+      "value": 5.577125768814445
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 2.7885628844072223
+    }
+  },
+  "platform": "kaggle",
+  "run_id": "molgap-tgt-m1-dist-t4x2-500k-20261204",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
+}

@@ -1,0 +1,124 @@
+{
+  "actions": [
+    {
+      "action_id": "rtx-verify",
+      "attempt_ids": [
+        "local-rtx5060"
+      ],
+      "cost_event_ids": [],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_neural_dist_500k_20261204/verification.json"
+      ],
+      "run_ids": [
+        "tgt-neural-dist-500k-20261204-local-verify"
+      ],
+      "source_commit": "57f85b3dff0b558b38dcb77ca213d7034adbd569",
+      "type": "diagnostic"
+    },
+    {
+      "action_id": "stage1-m1-dual-t4",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-molgap-tgt-m1-dist-t4x2-500k-20261204-0",
+        "cost-molgap-tgt-m1-dist-t4x2-500k-20261204-1",
+        "cost-molgap-tgt-m1-dist-t4x2-500k-20261204-2",
+        "cost-molgap-tgt-m1-dist-t4x2-500k-20261204-3",
+        "cost-tgt-m1-dist-kaggle2-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_neural_dist_500k_20261204/protocol.md"
+      ],
+      "run_ids": [
+        "molgap-tgt-m1-dist-t4x2-500k-20261204"
+      ],
+      "source_commit": "57f85b3dff0b558b38dcb77ca213d7034adbd569",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "TGT",
+        "neural-distance",
+        "two-stage",
+        "pure-2D",
+        "conformer-marginalization",
+        "500K",
+        "GPTrans-T",
+        "noisy-DFT"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Run local 100K probe testing direct hydrogen geometry feed (T1-T4) from Stage 1 into Stage 2 before locking the 3.25M architecture.",
+      "Plan separately authorized 3.25M full-scale A100 promotion of the winning two-stage pure-2D architecture."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Full-scale 3.25M transfer validation on tail_holdout_v1 under a separate full-scale protocol."
+    ]
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Extra parameters and passes (two 5.87M models, more training)",
+      "Noise-scale mismatch between pretraining and M1 predictions",
+      "Distance auxiliary supervision acting as plain multitask regularization"
+    ],
+    "changed_mechanism": "Decouple conformer inference (M1: 64-bin distance distribution from the 2D graph) from gap prediction (M2: pretrained on locally smoothed noisy DFT distances with a clean-distance denoising head, finetuned on frozen stochastic M1 samples).",
+    "cheapest_falsifier": "Gate 1 on 50K dev: M1 must cut >= 4-bond non-bonded distance MAE by >= 20% against the topological lookup; stop below 15%.",
+    "decision_changed_if_negative": "Close the explicit two-stage distance route at 500K.",
+    "decision_changed_if_positive": "Run Stage 2 and Stage 3 at 500K, then consider the 3.25M scale-up.",
+    "expected_native_cost_ref": "cost-tgt-m1-dist-kaggle2-planned",
+    "hypothesis_id": "H-pcqm-tgt-neural-dist-500k",
+    "observed_deficiency": "Single-backbone implicit 3D-to-2D compression routes (Stage 1A/1B/1C, P1) gained at most about 1.2 meV at 500K.",
+    "related_closed_family_ids": [
+      "pcqm-stage1b-matched-500k",
+      "pcqm-gptrans-dft-input-p1-20261123"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does an explicit pure-neural two-stage pipeline (2D 64-bin distance distribution M1 -> noisy-DFT-3D pretrained gap predictor M2 -> frozen stochastic M1 finetune with K=8 pure-2D inference) beat the single-backbone 500K GPTrans-T pure-2D baseline by >= 4 meV?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_tgt_neural_dist_500k_20261204/protocol.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-gptrans-dft-input-p1-20261128"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-stage1b-matched-500k-20261202",
+      "T-pcqm-gptrans-dft-input-p1-20261123"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_tgt_neural_dist_500k_20261204/protocol.md"
+    ],
+    "source_commit": "57f85b3dff0b558b38dcb77ca213d7034adbd569",
+    "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
+}

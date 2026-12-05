@@ -7895,6 +7895,27 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "all_three_serial_gates_passed_four_of_four_stage3_arms_passed",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "500K pure-2D two-stage neural distance distribution (M1) -> noisy-DFT gap predictor (M2) -> frozen stochastic M1 finetune (M3), seed 42, 4 dual-T4 FP32 Kaggle sessions. All 3 serial gates and all 4 Stage 3 arms passed.",
+      "source_envelope": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "ready_for_scale_planning",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "descriptive_dev_only_no_frozen_reference",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

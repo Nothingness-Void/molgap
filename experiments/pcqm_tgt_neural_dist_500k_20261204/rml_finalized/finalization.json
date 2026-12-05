@@ -1,0 +1,37 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-98194661d3ac18713579648b82d88a576233a16b2b4f79f95f52333cd4f853fd",
+  "finalized_at": "2026-12-05T10:00:00+00:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/decision.md": "c902a9acad06ba357a5dc5467e7bfecaa774cb429b72f5db0ed78e9eac6189f2",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate1_summary.json": "17d968967ae805c7fee8f6714fdd43532d7287e4a62269a96536f6c4df786f34",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate2_summary.json": "f346dce76b20ca7d59d1e8d15be3cf2c71ad863a25eecd77ec434ffd6ae8a3d7",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate3_summary.json": "d9e2942e67196d5d92245bfaa98df94e75612d498cc8e6549e0b9655798d3f13",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/verified_evidence.json": "c225844abdd874d8fde78fb45c6f062e9bf22be285a048a10051568e75886f90",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json": "7429966a6ad41658d7b6841d2105073ed9fe0acffffd5f5c192008be19d552de"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/trajectory.json",
+  "prospective_sha256": "fe93418181380a23d46fc827f80ef4fffee610f7aa3d5e503e8f4898ab96011c",
+  "published_hashes": {
+    "costs/cost-molgap-tgt-m1-dist-t4x2-500k-20261204-0.json": "3a960d75ed903f752f8f3ddfc173767ae891cfdf98810b8e58aca4b5601fbe85",
+    "costs/cost-molgap-tgt-m1-dist-t4x2-500k-20261204-1.json": "ab57fbbc37a8c6f53780ec011c8427728f128c3872adc22d14fd29f0e35aaa14",
+    "costs/cost-molgap-tgt-m1-dist-t4x2-500k-20261204-2.json": "d5f6ec6e8970c7e8767b52219641af959e660ebc008f0f492d4b664314a1085b",
+    "costs/cost-molgap-tgt-m1-dist-t4x2-500k-20261204-3.json": "656ba32b13d730e960caf3bba095c47caea3dd906ce211f07e44cf7615c9f038",
+    "roles/role-molgap-tgt-m1-dist-t4x2-500k-20261204-development-labels_read.json": "5c9bd68e1aafdcd09efd9d010c6296cfd42d99df800d9350e2c07527f155f3d8",
+    "roles/role-molgap-tgt-m1-dist-t4x2-500k-20261204-development-metric_computed.json": "82e2806ae1d2576b630358100b501017458f6cd6c345a9ef8f9f84c88147b1aa",
+    "roles/role-molgap-tgt-m1-dist-t4x2-500k-20261204-development-prediction_input.json": "683009012d630fe57161994c60448adce3d3705b13ac6c241e72cb5ad696b4da",
+    "terminal_input.json": "c6f674328ec686d3c0b697f9ad66d5f3054f1c8ed96187b3d6033ebf95941461",
+    "trajectory.json": "5c099527594aea47411e586efc9971c84504e7392eb561648e1701ab90c6b519",
+    "v5_evidence.json": "e85aefc7dfac1a55fcc2a6ed0cb37b921f4a11fc4be8ace45ed9dfd6267d6756"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_tgt_neural_dist_500k_20261204/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "98194661d3ac18713579648b82d88a576233a16b2b4f79f95f52333cd4f853fd",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
+}

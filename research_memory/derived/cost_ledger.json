@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
-  "estimated_event_count": 301,
-  "event_count": 951,
+  "estimated_event_count": 302,
+  "event_count": 956,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,7 +11,7 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 888,
+  "measurement_missing_event_count": 893,
   "not_applicable_event_count": 163,
   "retry_event_ids": [],
   "totals_by_category": {
@@ -3688,12 +3688,12 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "2x Tesla T4 FP32:device_hours": {
         "estimated": {
-          "known_records": 2,
-          "known_total": 26.0
+          "known_records": 3,
+          "known_total": 37.8
         },
         "measured": {
           "known_records": 0,
@@ -3712,12 +3712,12 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "2x Tesla T4 FP32:wall_hours": {
         "estimated": {
-          "known_records": 2,
-          "known_total": 13.0
+          "known_records": 3,
+          "known_total": 18.9
         },
         "measured": {
           "known_records": 0,
@@ -5032,7 +5032,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 13
+        "unknown_records": 17
       },
       "Tesla T4 x2:device_hours": {
         "estimated": {
@@ -5040,8 +5040,8 @@
           "known_total": 59.25
         },
         "measured": {
-          "known_records": 1,
-          "known_total": 3.8764185925919445
+          "known_records": 5,
+          "known_total": 36.75552783800352
         },
         "not_applicable_records": 0,
         "unknown_records": 5
@@ -5056,7 +5056,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 13
+        "unknown_records": 17
       },
       "Tesla T4 x2:wall_hours": {
         "estimated": {
@@ -5064,8 +5064,8 @@
           "known_total": 32.46
         },
         "measured": {
-          "known_records": 6,
-          "known_total": 15.2523658521575
+          "known_records": 10,
+          "known_total": 31.691920474863284
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -6716,12 +6716,12 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "device_hours": {
         "estimated": {
-          "known_records": 2,
-          "known_total": 26.0
+          "known_records": 3,
+          "known_total": 37.8
         },
         "measured": {
           "known_records": 0,
@@ -6740,12 +6740,12 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "wall_hours": {
         "estimated": {
-          "known_records": 2,
-          "known_total": 13.0
+          "known_records": 3,
+          "known_total": 18.9
         },
         "measured": {
           "known_records": 0,
@@ -9416,7 +9416,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 13
+        "unknown_records": 17
       },
       "device_hours": {
         "estimated": {
@@ -9424,8 +9424,8 @@
           "known_total": 59.25
         },
         "measured": {
-          "known_records": 1,
-          "known_total": 3.8764185925919445
+          "known_records": 5,
+          "known_total": 36.75552783800352
         },
         "not_applicable_records": 0,
         "unknown_records": 5
@@ -9440,7 +9440,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 13
+        "unknown_records": 17
       },
       "wall_hours": {
         "estimated": {
@@ -9448,8 +9448,8 @@
           "known_total": 32.46
         },
         "measured": {
-          "known_records": 6,
-          "known_total": 15.2523658521575
+          "known_records": 10,
+          "known_total": 31.691920474863284
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -33720,6 +33720,104 @@
         "measured": {
           "known_records": 0,
           "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      }
+    },
+    "T-pcqm-tgt-neural-dist-500k-20261204": {
+      "2x Tesla T4 FP32:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "2x Tesla T4 FP32:device_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 11.8
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "2x Tesla T4 FP32:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "2x Tesla T4 FP32:wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 5.9
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "Tesla T4 x2:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 4
+      },
+      "Tesla T4 x2:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 4,
+          "known_total": 32.87910924541158
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "Tesla T4 x2:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 4
+      },
+      "Tesla T4 x2:wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 4,
+          "known_total": 16.43955462270579
         },
         "not_applicable_records": 0,
         "unknown_records": 0

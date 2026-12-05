@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "656407d356d04474b20177f267d9a4bcbfd1e30ac8bb05f28c6d6395325ac574",
+  "source_digest": "215d1e66d7bc0072d6acbf00afedb22e427c96b8ba475e2157be779db7d961f7",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3645,6 +3645,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
     },
     {
       "completeness_status": "complete",

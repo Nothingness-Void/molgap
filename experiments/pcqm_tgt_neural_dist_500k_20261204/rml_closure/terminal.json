@@ -1,0 +1,282 @@
+{
+  "acceptance_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json",
+  "action_id": "stage1-m1-dual-t4",
+  "artifact_hashes": {
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/decision.md": "c902a9acad06ba357a5dc5467e7bfecaa774cb429b72f5db0ed78e9eac6189f2",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate1_summary.json": "17d968967ae805c7fee8f6714fdd43532d7287e4a62269a96536f6c4df786f34",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate2_summary.json": "f346dce76b20ca7d59d1e8d15be3cf2c71ad863a25eecd77ec434ffd6ae8a3d7",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate3_summary.json": "d9e2942e67196d5d92245bfaa98df94e75612d498cc8e6549e0b9655798d3f13",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/verified_evidence.json": "c225844abdd874d8fde78fb45c6f062e9bf22be285a048a10051568e75886f90",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json": "7429966a6ad41658d7b6841d2105073ed9fe0acffffd5f5c192008be19d552de"
+  },
+  "costs": [
+    {
+      "action_id": "stage1-m1-dual-t4",
+      "attempt_id": "stage1-v2",
+      "category": "training",
+      "cost_event_id": "cost-molgap-tgt-m1-dist-t4x2-500k-20261204-0",
+      "evidence_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 12.008574004968008
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 6.004287002484004
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "molgap-tgt-m1-dist-t4x2-500k-20261204",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
+    },
+    {
+      "action_id": "stage1-m1-dual-t4",
+      "attempt_id": "stage2-v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-tgt-m1-dist-t4x2-500k-20261204-1",
+      "evidence_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 9.572312936253018
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 4.786156468126509
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "molgap-tgt-m1-dist-t4x2-500k-20261204",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
+    },
+    {
+      "action_id": "stage1-m1-dual-t4",
+      "attempt_id": "stage3-molmean-v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-tgt-m1-dist-t4x2-500k-20261204-2",
+      "evidence_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 5.577125768814445
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.7885628844072223
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "molgap-tgt-m1-dist-t4x2-500k-20261204",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
+    },
+    {
+      "action_id": "stage1-m1-dual-t4",
+      "attempt_id": "stage3-softbin-v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-tgt-m1-dist-t4x2-500k-20261204-3",
+      "evidence_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 5.721096535376112
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.860548267688056
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "molgap-tgt-m1-dist-t4x2-500k-20261204",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "TGT",
+        "neural-distance",
+        "two-stage",
+        "pure-2D",
+        "conformer-marginalization",
+        "500K",
+        "GPTrans-T",
+        "noisy-DFT"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Run local 100K probe testing direct hydrogen geometry feed (T1-T4) from Stage 1 into Stage 2 before locking the 3.25M architecture.",
+      "Plan separately authorized 3.25M full-scale A100 promotion of the winning two-stage pure-2D architecture."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Full-scale 3.25M transfer validation on tail_holdout_v1 under a separate full-scale protocol."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate1_summary.json",
+        "name": "gate1_summary.json",
+        "sha256": "17d968967ae805c7fee8f6714fdd43532d7287e4a62269a96536f6c4df786f34"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate2_summary.json",
+        "name": "gate2_summary.json",
+        "sha256": "f346dce76b20ca7d59d1e8d15be3cf2c71ad863a25eecd77ec434ffd6ae8a3d7"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate3_summary.json",
+        "name": "gate3_summary.json",
+        "sha256": "d9e2942e67196d5d92245bfaa98df94e75612d498cc8e6549e0b9655798d3f13"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/verified_evidence.json",
+        "name": "verified_evidence.json",
+        "sha256": "c225844abdd874d8fde78fb45c6f062e9bf22be285a048a10051568e75886f90"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/decision.md",
+        "name": "decision.md",
+        "sha256": "c902a9acad06ba357a5dc5467e7bfecaa774cb429b72f5db0ed78e9eac6189f2"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "7429966a6ad41658d7b6841d2105073ed9fe0acffffd5f5c192008be19d552de"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_tgt_neural_dist_500k_20261204/decision.md",
+        "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "500K pure-2D two-stage neural distance distribution (M1) -> noisy-DFT gap predictor (M2) -> frozen stochastic M1 finetune (M3), seed 42, 4 dual-T4 FP32 Kaggle sessions. All 3 serial gates and all 4 Stage 3 arms passed.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-05",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "all_four_sessions_within_registered_budget",
+      "comparison_status": "all_three_serial_gates_passed_four_of_four_stage3_arms_passed",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "POSITIVE_UNDER_CONTRACT",
+      "transfer_status": "ready_for_scale_planning"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "500K pure-2D two-stage neural distance distribution (M1) -> noisy-DFT gap predictor (M2) -> frozen stochastic M1 finetune (M3), seed 42, 4 dual-T4 FP32 Kaggle sessions. All 3 serial gates and all 4 Stage 3 arms passed.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-05T10:00:00+00:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "stage1-m1-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-m1-dist-t4x2-500k-20261204-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-m1-dist-t4x2-500k-20261204",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "stage1-m1-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-m1-dist-t4x2-500k-20261204-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-m1-dist-t4x2-500k-20261204",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "stage1-m1-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-m1-dist-t4x2-500k-20261204-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-m1-dist-t4x2-500k-20261204",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
+    }
+  ],
+  "run_id": "molgap-tgt-m1-dist-t4x2-500k-20261204",
+  "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204"
+}
