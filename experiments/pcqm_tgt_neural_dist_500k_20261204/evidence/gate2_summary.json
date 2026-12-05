@@ -1,0 +1,102 @@
+{
+  "stage": "stage2_m2_noisy_dft",
+  "provenance": {
+    "owner": "nothingnessvoid",
+    "datasets": [
+      "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "nothingnessvoid/molgap-tgt-dft-sidecar-500k-v1"
+    ],
+    "experiment": "experiments/pcqm_tgt_neural_dist_500k_20261204",
+    "archive_sha256": "6c63c0f1482984e38cfe52b0b1bb4e1d4dabd6f8d688182ff041f5670d280bc6",
+    "source_commit": "8ea3d9815ef5e66433110aea6df47f65466d20fe",
+    "sidecar_manifest_sha256": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f",
+    "fixed_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+    "arms": {
+      "0": "M2_sigma020",
+      "1": "M2_sigma015"
+    },
+    "passes": 50,
+    "seed": 42,
+    "gpus": [
+      "Tesla T4",
+      "Tesla T4"
+    ]
+  },
+  "status": {
+    "status": {
+      "M2_sigma020": {
+        "exit_code": 0
+      },
+      "M2_sigma015": {
+        "exit_code": 0
+      }
+    },
+    "paused": false,
+    "gate2": {
+      "M2_sigma020": true,
+      "M2_sigma015": true
+    },
+    "elapsed_s": 17230.163285255432
+  },
+  "arms": {
+    "M2_sigma015": {
+      "arm": "M2_sigma015",
+      "passes": 50,
+      "sigma": 0.15,
+      "m2_weight_sha256": "460698c245a77c92afc214797ffb52c89f9276df45105e35cb97ca3e772ba7bc",
+      "norm": [
+        5.413434769952119,
+        1.1767274705819928
+      ],
+      "clean_dft_mae_meV": 56.93109333515167,
+      "zero_distance_mae_meV": 291.12759232521057,
+      "shuffled_distance_mae_meV": 715.2692079544067,
+      "clean_pass": true,
+      "usage_margin_meV": 234.1964989900589,
+      "usage_pass": true,
+      "pass": true
+    },
+    "M2_sigma020": {
+      "arm": "M2_sigma020",
+      "passes": 50,
+      "sigma": 0.2,
+      "m2_weight_sha256": "bf9d0d1996d0c452bd7f7b77331191c344948d9855066b29af8be584fff99ae4",
+      "norm": [
+        5.413434769952119,
+        1.1767274705819928
+      ],
+      "clean_dft_mae_meV": 59.72819775342941,
+      "zero_distance_mae_meV": 361.22795939445496,
+      "shuffled_distance_mae_meV": 622.4297881126404,
+      "clean_pass": true,
+      "usage_margin_meV": 301.49976164102554,
+      "usage_pass": true,
+      "pass": true
+    }
+  },
+  "zeroshot_m1_to_m2": {
+    "elapsed_s": 112.83,
+    "results": {
+      "M1_softbin": {
+        "M2_sigma020": {
+          "zeroshot_argmax_meV": 116.081,
+          "zeroshot_expected_meV": 130.341
+        },
+        "M2_sigma015": {
+          "zeroshot_argmax_meV": 114.732,
+          "zeroshot_expected_meV": 136.196
+        }
+      },
+      "M1_molmean": {
+        "M2_sigma020": {
+          "zeroshot_argmax_meV": 113.965,
+          "zeroshot_expected_meV": 132.513
+        },
+        "M2_sigma015": {
+          "zeroshot_argmax_meV": 112.773,
+          "zeroshot_expected_meV": 140.15
+        }
+      }
+    }
+  }
+}

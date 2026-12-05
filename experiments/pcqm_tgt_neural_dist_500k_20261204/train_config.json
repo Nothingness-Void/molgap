@@ -1,0 +1,32 @@
+{
+  "seed": 42,
+  "batch_size": 256,
+  "optimizer": "AdamW",
+  "lr": 0.001,
+  "weight_decay": 0.05,
+  "ema": 0.999,
+  "clip": 1.0,
+  "warmup": 4,
+  "min_lr": 1e-06,
+  "stage1": {
+    "passes": 60,
+    "precision": "fp32",
+    "lookup_rows": 100000,
+    "arms": {"M1_molmean": "hard one-hot 64-bin CE, per-molecule mean", "M1_softbin": "Gaussian soft-label 64-bin CE (sigma = 1 bin), per-molecule mean"}
+  },
+  "stage2": {
+    "passes": 50,
+    "precision": "fp32",
+    "lambda_denoise": 1.0,
+    "noise_nu": 1.0,
+    "noise_sigma": 0.2,
+    "noise_normalize": true
+  },
+  "stage3": {
+    "passes": 20,
+    "precision": "fp32",
+    "lambda_denoise": 0.5,
+    "lr_multiplier": 0.275,
+    "warmup": 0
+  }
+}

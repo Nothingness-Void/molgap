@@ -1,0 +1,608 @@
+{
+ "alignment": {
+  "train": {
+   "shards": 10,
+   "rows": 500000,
+   "atoms": 6961327,
+   "source_idx_mismatch": 0,
+   "atom_offset_mismatch": 0,
+   "nan_on_valid": 0,
+   "invalid_rows": 1,
+   "sha_mismatch": 0
+  },
+  "dev": {
+   "shards": 1,
+   "rows": 50000,
+   "atoms": 731067,
+   "source_idx_mismatch": 0,
+   "atom_offset_mismatch": 0,
+   "nan_on_valid": 0,
+   "invalid_rows": 0,
+   "sha_mismatch": 0
+  },
+  "per_shard": [
+   {
+    "shard": 0,
+    "atoms": 696600,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 1,
+    "atoms": 697285,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 2,
+    "atoms": 696890,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 3,
+    "atoms": 708703,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 4,
+    "atoms": 696727,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 5,
+    "atoms": 700942,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 6,
+    "atoms": 692417,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 7,
+    "atoms": 685761,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 8,
+    "atoms": 691125,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 9,
+    "atoms": 694877,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   },
+   {
+    "shard": 10,
+    "atoms": 731067,
+    "x_equal": true,
+    "edges_equal": true,
+    "bound_topology_sha": true
+   }
+  ],
+  "all_topology_identical": true,
+  "fixed_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+  "data_dir_note": "D:/molgap-data/pcqm_fixed_500k_v1 contains only manifest.json; shards read from the same-manifest copy under D:/molgap-artifacts/stage1b-matched-500k-20261202/fixed",
+  "pass": true,
+  "max_heavy_atoms": 20
+ },
+ "invariants": {
+  "backbone_params": 5871201,
+  "expected": 5871201,
+  "zero_batchnorm": true,
+  "backbone_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+  "gptt_500k_recipe_init_sha256": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+  "init_matches_gptt_500k": true,
+  "m1_total_params": 5883745,
+  "m2_total_params": 5886881,
+  "seeded_backbone_equals_fresh_seed42": true
+ },
+ "noise_audit": {
+  "molecules": 1000,
+  "strata": {
+   "<=12": 182,
+   "13-16": 421,
+   "17-20": 397
+  },
+  "note": "PCQM4Mv2 graphs are heavy-atom only with <= 20 atoms; no 40-50 atom molecule exists (that count includes H).",
+  "results": {
+   "<=12": {
+    "molecules": 182,
+    "mean_atoms": 10.719780219780219,
+    "noise": {
+     "raw_sigma0.10": {
+      "per_axis_rms": 0.10699212145148504,
+      "max_displacement": 0.4516555964946747,
+      "nonbonded_mae": 0.11155869652768188,
+      "mae_ge4": 0.11429999629803596
+     },
+     "raw_sigma0.15": {
+      "per_axis_rms": 0.1636832108872145,
+      "max_displacement": 0.63667893409729,
+      "nonbonded_mae": 0.1690376664497092,
+      "mae_ge4": 0.17956378619625127
+     },
+     "raw_sigma0.20": {
+      "per_axis_rms": 0.2130552741770514,
+      "max_displacement": 0.8577651381492615,
+      "nonbonded_mae": 0.22217731361795717,
+      "mae_ge4": 0.23481766923193736
+     },
+     "normalized_sigma0.10": {
+      "per_axis_rms": 0.09956017371000135,
+      "max_displacement": 0.49379396438598633,
+      "nonbonded_mae": 0.10365127630905575,
+      "mae_ge4": 0.10994427198514678
+     },
+     "normalized_sigma0.15": {
+      "per_axis_rms": 0.14981797131231156,
+      "max_displacement": 0.6471640467643738,
+      "nonbonded_mae": 0.15620854305607454,
+      "mae_ge4": 0.16289149194163371
+     },
+     "normalized_sigma0.20": {
+      "per_axis_rms": 0.20405654005446897,
+      "max_displacement": 0.8796353936195374,
+      "nonbonded_mae": 0.21497502238960553,
+      "mae_ge4": 0.22591144121363282
+     }
+    }
+   },
+   "13-16": {
+    "molecules": 421,
+    "mean_atoms": 14.56769596199525,
+    "noise": {
+     "raw_sigma0.10": {
+      "per_axis_rms": 0.10673441003331895,
+      "max_displacement": 0.511077880859375,
+      "nonbonded_mae": 0.11442189931909828,
+      "mae_ge4": 0.11984343490641233
+     },
+     "raw_sigma0.15": {
+      "per_axis_rms": 0.16211575945384907,
+      "max_displacement": 0.7573162913322449,
+      "nonbonded_mae": 0.17152757718306502,
+      "mae_ge4": 0.17727563092857201
+     },
+     "raw_sigma0.20": {
+      "per_axis_rms": 0.21509545357099355,
+      "max_displacement": 0.9679790139198303,
+      "nonbonded_mae": 0.22865103675330045,
+      "mae_ge4": 0.2358210226799747
+     },
+     "normalized_sigma0.10": {
+      "per_axis_rms": 0.09989761011188221,
+      "max_displacement": 0.4128734767436981,
+      "nonbonded_mae": 0.10629832268137561,
+      "mae_ge4": 0.11099470379381784
+     },
+     "normalized_sigma0.15": {
+      "per_axis_rms": 0.14904805933018575,
+      "max_displacement": 0.6718863844871521,
+      "nonbonded_mae": 0.15827807361885138,
+      "mae_ge4": 0.16296818387209894
+     },
+     "normalized_sigma0.20": {
+      "per_axis_rms": 0.1996337176719183,
+      "max_displacement": 0.8664688467979431,
+      "nonbonded_mae": 0.2148656210170079,
+      "mae_ge4": 0.22365285134658447
+     }
+    }
+   },
+   "17-20": {
+    "molecules": 397,
+    "mean_atoms": 17.15869017632242,
+    "noise": {
+     "raw_sigma0.10": {
+      "per_axis_rms": 0.10747115176675948,
+      "max_displacement": 0.5266019701957703,
+      "nonbonded_mae": 0.11532407535290619,
+      "mae_ge4": 0.1194887127633777
+     },
+     "raw_sigma0.15": {
+      "per_axis_rms": 0.16208151084169423,
+      "max_displacement": 0.8250249624252319,
+      "nonbonded_mae": 0.17386278357068033,
+      "mae_ge4": 0.17895978800917325
+     },
+     "raw_sigma0.20": {
+      "per_axis_rms": 0.2137555876546197,
+      "max_displacement": 0.9645043015480042,
+      "nonbonded_mae": 0.23222881788365513,
+      "mae_ge4": 0.23835416772052745
+     },
+     "normalized_sigma0.10": {
+      "per_axis_rms": 0.10089603560298095,
+      "max_displacement": 0.454955130815506,
+      "nonbonded_mae": 0.10746043476449846,
+      "mae_ge4": 0.11142397271412996
+     },
+     "normalized_sigma0.15": {
+      "per_axis_rms": 0.14902108458770447,
+      "max_displacement": 0.7194398045539856,
+      "nonbonded_mae": 0.16196790905133907,
+      "mae_ge4": 0.16834638971671403
+     },
+     "normalized_sigma0.20": {
+      "per_axis_rms": 0.2002603385057787,
+      "max_displacement": 0.9429925680160522,
+      "nonbonded_mae": 0.21560565245113902,
+      "mae_ge4": 0.22310411348788625
+     }
+    }
+   }
+  },
+  "rms_over_sigma": {
+   "<=12": {
+    "raw_sigma0.10": 1.0699212145148502,
+    "raw_sigma0.15": 1.0912214059147634,
+    "raw_sigma0.20": 1.0652763708852568,
+    "normalized_sigma0.10": 0.9956017371000134,
+    "normalized_sigma0.15": 0.9987864754154104,
+    "normalized_sigma0.20": 1.0202827002723447
+   },
+   "13-16": {
+    "raw_sigma0.10": 1.0673441003331894,
+    "raw_sigma0.15": 1.0807717296923272,
+    "raw_sigma0.20": 1.0754772678549678,
+    "normalized_sigma0.10": 0.9989761011188221,
+    "normalized_sigma0.15": 0.993653728867905,
+    "normalized_sigma0.20": 0.9981685883595914
+   },
+   "17-20": {
+    "raw_sigma0.10": 1.0747115176675948,
+    "raw_sigma0.15": 1.0805434056112948,
+    "raw_sigma0.20": 1.0687779382730984,
+    "normalized_sigma0.10": 1.0089603560298095,
+    "normalized_sigma0.15": 0.9934738972513631,
+    "normalized_sigma0.20": 1.0013016925288936
+   }
+  },
+  "worst_rms_over_sigma": 1.0912214059147634,
+  "explosion": false,
+  "locked_default": {
+   "normalize": true,
+   "sigma": 0.2,
+   "nu": 1.0,
+   "rule": "row-L2 normalization gives per-axis std exactly sigma at any density; sigma at the top of the preregistered [0.10, 0.20] range keeps non-bonded noise MAE (~0.21 A) below the topological lookup baseline (>=4 bond MAE ~0.49 A); re-tune only inside that range after Gate 1"
+  }
+ },
+ "stage1_smoke": {
+  "M1_molmean": {
+   "wall_s": 47.74085329999798,
+   "passes": [
+    {
+     "train_seconds": 17.42055709999113,
+     "eval_seconds": 1.4453160999983083,
+     "rss_gb": 2.712817664,
+     "vram_peak_gb": 2.143821312,
+     "train_ce_molmean": 2.116304473876953,
+     "train_ce_pairmean": 2.116244201660156,
+     "dev_mae_ge4": 0.5181966269318932,
+     "dev_lookup_mae_ge4": 0.4951264738729146,
+     "dev_lookup_mae_all": 0.3151077988859134,
+     "dev_lookup_ce_pair": 2.18592623997389,
+     "dev_ce_pair": 1.616378315928412,
+     "dev_overflow_rate": {
+      "pred": 0.06931225741990854,
+      "true": 0.026908510211314213
+     },
+     "live_dev_mae_ge4": 0.515347778351024,
+     "live_dev_ce_pair": 1.594289975878092,
+     "live_dev_overflow_rate": {
+      "pred": 0.07189764347718412,
+      "true": 0.026908510211314213
+     }
+    },
+    {
+     "train_seconds": 16.365377500012983,
+     "eval_seconds": 1.4136353000067174,
+     "rss_gb": 2.719023104,
+     "vram_peak_gb": 2.1673728,
+     "train_ce_molmean": 1.4443257141113282,
+     "train_ce_pairmean": 1.4443194580078125,
+     "dev_mae_ge4": 0.4294068161155662,
+     "dev_lookup_mae_ge4": 0.4951264738729146,
+     "dev_lookup_mae_all": 0.3151077988859134,
+     "dev_lookup_ce_pair": 2.18592623997389,
+     "dev_ce_pair": 1.333636002826832,
+     "dev_overflow_rate": {
+      "pred": 0.05672264422440553,
+      "true": 0.026908510211314213
+     },
+     "live_dev_mae_ge4": 0.4304375344083342,
+     "live_dev_ce_pair": 1.3634854171987283,
+     "live_dev_overflow_rate": {
+      "pred": 0.052369545817481565,
+      "true": 0.026908510211314213
+     }
+    }
+   ],
+   "lookup_baseline": {
+    "mae_all": 0.3151077988859134,
+    "mae_ge4": 0.4951264738729146,
+    "ce_pair": 2.18592623997389,
+    "by_spd": {
+     "1": {
+      "mae": 0.04037677531369246,
+      "lookup_mae": 0.08240452788948234,
+      "pairs": 73738
+     },
+     "2": {
+      "mae": 0.04431148065902372,
+      "lookup_mae": 0.09529566881622961,
+      "pairs": 98804
+     },
+     "3": {
+      "mae": 0.17680595389038303,
+      "lookup_mae": 0.36411920220669247,
+      "pairs": 92468
+     },
+     "4": {
+      "mae": 0.2823676397972637,
+      "lookup_mae": 0.3712487952817672,
+      "pairs": 74686
+     },
+     "5": {
+      "mae": 0.5239896825383741,
+      "lookup_mae": 0.5748144167095612,
+      "pairs": 116102
+     }
+    }
+   },
+   "rss_flat": true,
+   "ema_beats_lookup_ge4": true,
+   "live_beats_lookup_ge4": true
+  },
+  "M1_softbin": {
+   "wall_s": 47.78654990000359,
+   "passes": [
+    {
+     "train_seconds": 17.501842599987867,
+     "eval_seconds": 1.425713699994958,
+     "rss_gb": 2.743140352,
+     "vram_peak_gb": 2.161746944,
+     "train_ce_molmean": 2.4689872741699217,
+     "train_ce_pairmean": 2.468939208984375,
+     "dev_mae_ge4": 0.5056561818474665,
+     "dev_lookup_mae_ge4": 0.4951264738729146,
+     "dev_lookup_mae_all": 0.3151077988859134,
+     "dev_lookup_ce_pair": 2.18592623997389,
+     "dev_ce_pair": 1.9049810704466996,
+     "dev_overflow_rate": {
+      "pred": 0.07011498669945901,
+      "true": 0.026908510211314213
+     },
+     "live_dev_mae_ge4": 0.4836123222339717,
+     "live_dev_ce_pair": 1.8953213615788362,
+     "live_dev_overflow_rate": {
+      "pred": 0.059457474562448494,
+      "true": 0.026908510211314213
+     }
+    },
+    {
+     "train_seconds": 16.415973600000143,
+     "eval_seconds": 1.4079605999868363,
+     "rss_gb": 2.749161472,
+     "vram_peak_gb": 2.185298432,
+     "train_ce_molmean": 2.0337515258789063,
+     "train_ce_pairmean": 2.0337586975097657,
+     "dev_mae_ge4": 0.420272349041633,
+     "dev_lookup_mae_ge4": 0.4951264738729146,
+     "dev_lookup_mae_all": 0.3151077988859134,
+     "dev_lookup_ce_pair": 2.18592623997389,
+     "dev_ce_pair": 1.70486834842854,
+     "dev_overflow_rate": {
+      "pred": 0.055565518507606715,
+      "true": 0.026908510211314213
+     },
+     "live_dev_mae_ge4": 0.4094549896837188,
+     "live_dev_ce_pair": 1.7275009988248609,
+     "live_dev_overflow_rate": {
+      "pred": 0.04156258939970367,
+      "true": 0.026908510211314213
+     }
+    }
+   ],
+   "lookup_baseline": {
+    "mae_all": 0.3151077988859134,
+    "mae_ge4": 0.4951264738729146,
+    "ce_pair": 2.18592623997389,
+    "by_spd": {
+     "1": {
+      "mae": 0.043593097028618744,
+      "lookup_mae": 0.08240452788948234,
+      "pairs": 73738
+     },
+     "2": {
+      "mae": 0.04927168405566117,
+      "lookup_mae": 0.09529566881622961,
+      "pairs": 98804
+     },
+     "3": {
+      "mae": 0.17475666426176656,
+      "lookup_mae": 0.36411920220669247,
+      "pairs": 92468
+     },
+     "4": {
+      "mae": 0.2750978563063191,
+      "lookup_mae": 0.3712487952817672,
+      "pairs": 74686
+     },
+     "5": {
+      "mae": 0.51365697027183,
+      "lookup_mae": 0.5748144167095612,
+      "pairs": 116102
+     }
+    }
+   },
+   "rss_flat": true,
+   "ema_beats_lookup_ge4": true,
+   "live_beats_lookup_ge4": true
+  },
+  "gap_only_pass2_s": 16.16089360001206,
+  "head_overhead_ratio": 1.0126530070095117,
+  "lookup_sane": true
+ },
+ "projection": {
+  "t4_gptt_train_s_per_pass": 318.4232855713638,
+  "t4_gptt_eval_s": 12.998664799436384,
+  "head_overhead_ratio": 1.0126530070095117,
+  "t4_pass_seconds": 350.72500363582435,
+  "stage1_hours_60_passes": 5.928750060597072,
+  "cross_check_5060_x2_hours": 5.798483088287715,
+  "budget_cap_hours": 8.5,
+  "within_cap": true,
+  "basis": "T4 stage1b scratch_500k passes 6-60 (FP32 B256) x head ratio measured on RTX 5060"
+ },
+ "precision": {
+  "fp32": {
+   "pass2_train_s": 6.56067809999513,
+   "dev_ce_pair": 1.6939473656909556,
+   "vram_peak_gb": 2.160175616,
+   "finite": true
+  },
+  "fp16": {
+   "runs": false,
+   "error": "index_add_(): self (Float) and source (Half) must have the same scalar type",
+   "where": "molgap/gptrans_bond_local.py update.index_add_ (fp32 buffer, fp16 message); fixing it needs a src/molgap edit"
+  },
+  "choice": "fp32 (T4 has no bf16; fp16 autocast fails in the stock backbone; baselines 101.97 / 100.27 meV are also fp32); engine rejects any other precision"
+ },
+ "kill_resume": {
+  "completed_passes_at_kill": 1,
+  "bit_exact": true,
+  "max_abs_diff": 0.0,
+  "tensors": 343,
+  "train_ce_identical": true,
+  "deterministic_mode": "torch.use_deterministic_algorithms(True, warn_only=True) + CUBLAS_WORKSPACE_CONFIG; seeds derived per (seed, pass, step), so no RNG state is needed to resume"
+ },
+ "full_500k_host_memory": {
+  "load_s": 3.6500488000019686,
+  "rss_after_load_gb": 1.207103488,
+  "rss_after_batches_gb": 2.405900288,
+  "batches": 1954
+ },
+ "stage2_smoke": {
+  "steps": 100,
+  "grad_ratio_aux_over_main_init": 0.17066723946481943,
+  "grad_ratio_aux_over_main_after_100": 0.4912347048521042,
+  "grad_norm_main_aux_after": [
+   2.864357888698578,
+   0.850422129034996
+  ],
+  "ratio_in_0p1_to_0p5": true,
+  "lambda_denoise": 1.0,
+  "finite": true,
+  "ema_requires_grad_false": true,
+  "train_gap_l1": 0.5970232009887695,
+  "train_denoise_ce": 2.6046243286132813,
+  "dev_clean_dft_mae_meV": 484.8214089870453,
+  "pass_seconds": 8.648499899994931,
+  "noise": {
+   "normalize": true,
+   "sigma": 0.2
+  },
+  "gate2_controls": {
+   "clean_dft_mae_meV": 484.8214089870453,
+   "zero_distance_mae_meV": 486.0410690307617,
+   "shuffled_distance_mae_meV": 485.71890592575073,
+   "clean_pass": false,
+   "usage_margin_meV": 0.8974969387054443,
+   "usage_pass": false,
+   "pass": false,
+   "note": "1 smoke pass: wiring check of the zero / shuffled 3D-channel controls only"
+  }
+ },
+ "stage3_smoke": {
+  "steps": 20,
+  "m1_sha256_before_after_equal": true,
+  "m1_sha256": "4cd3bda2dcf650aeef77c2e35ca006830c8ffa5ab604b4cf8667dfec1f9f38e9",
+  "m1_sha256_recomputed": "4cd3bda2dcf650aeef77c2e35ca006830c8ffa5ab604b4cf8667dfec1f9f38e9",
+  "k8_sample_distance_std_angstrom": 0.1638583391904831,
+  "k8_argmax_distance_std_angstrom": 0.043926071375608444,
+  "k8_sample_spread_ok": true,
+  "m1_sha256_invariant": true,
+  "gate3_k8_sample_distance_std_angstrom": 0.23524010181427002,
+  "k1_deterministic_repeatable": true,
+  "distances_symmetric": true,
+  "k1_mae_meV": 478.49271029699594,
+  "headline": "k8_sample_m1_m2_dropout_mean",
+  "k8_sample_m1_m2_dropout_mean_mae_meV": 475.14167532208376,
+  "k8_sample_m1_m2_dropout_median_mae_meV": 475.5070138024166,
+  "k8_sample_m1_only_dropout_mean_mae_meV": 478.61928463098593,
+  "k8_argmax_m1_m2_dropout_mean_mae_meV": 475.17169638886116,
+  "latency": {
+   "k1_ms_per_mol": 0.26390507809992414,
+   "k8_ms_per_mol": 2.697268750011972,
+   "gpu": "NVIDIA GeForce RTX 5060",
+   "batch_molecules": 256
+  },
+  "finite": true,
+  "wall_s": 60.58075649999955,
+  "note": "smoke weights are barely trained: only wiring, finiteness and invariances are checked, not accuracy"
+ },
+ "gate1_local_cli": {
+  "command": "eval_gates.py --gate1-local --ckpt final_ema.pt --out gate1_full.json --n-etkdg 5000 (verify: 200, dev 5,120 rows)",
+  "wall_s": 17.63054340000963,
+  "keys": [
+   "ckpt",
+   "ckpt_sha256",
+   "dev_molecules",
+   "etkdg",
+   "etkdg_seconds",
+   "lookup_rows",
+   "m1_weight_sha256",
+   "metrics",
+   "n_etkdg",
+   "passes",
+   "verdict",
+   "weights"
+  ],
+  "verdict": "STOP",
+  "overflow_rate": {
+   "pred": 0.05672264422440553,
+   "true": 0.026908510211314213
+  },
+  "reduction_ge4": 0.12124718808501267,
+  "etkdg": {
+   "molecules": 200,
+   "requested": 200,
+   "mae_ge4": {
+    "etkdg": 0.5117430686950684,
+    "m1": 0.46082988381385803,
+    "lookup": 0.5291858315467834
+   },
+   "contact_auc": {
+    "m1": 0.9576184409650282,
+    "etkdg": 0.8605078871988275
+   },
+   "contact_recall": {
+    "m1": 0.3771626297577855,
+    "etkdg": 0.36678200692041524
+   },
+   "contact_rate": 0.03570105003088326
+  },
+  "note": "smoke-trained M1: numbers are wiring checks only; ETKDG here is unoptimized (no MMFF)"
+ }
+}

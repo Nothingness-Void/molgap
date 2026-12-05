@@ -1,0 +1,18 @@
+{
+  "schema": "molgap-cost-event-v1",
+  "cost_event_id": "cost-tgt-m1-dist-kaggle2-planned",
+  "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204",
+  "action_id": "stage1-m1-dual-t4",
+  "run_id": "molgap-tgt-m1-dist-t4x2-500k-20261204",
+  "attempt_id": "v1",
+  "category": "training",
+  "platform": "kaggle",
+  "hardware": "2x Tesla T4 FP32",
+  "evidence_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/verification.json",
+  "measurement": {
+    "device_hours": {"status": "estimated", "value": 11.8},
+    "wall_hours": {"status": "estimated", "value": 5.9},
+    "cpu_hours": {"status": "measurement_missing", "value": null},
+    "queue_hours": {"status": "measurement_missing", "value": null}
+  }
+}

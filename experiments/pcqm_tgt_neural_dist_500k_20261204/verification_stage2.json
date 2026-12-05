@@ -1,0 +1,191 @@
+{
+  "verification": "PASS",
+  "scope": {
+    "train_rows": 51200,
+    "dev_rows": 5120,
+    "passes": 2,
+    "batch_size": 256,
+    "precision": "fp32",
+    "deterministic": true,
+    "artifacts": "D:/molgap-artifacts/tgt-neural-dist-500k-20261204/verify_stage2_smoke",
+    "finite_check": "Engine samples loss and gradient norm at steps 0-4 and every 100 steps. Both pass summaries and every final EMA tensor were also checked."
+  },
+  "stage2_smoke": {
+    "M2_sigma020": {
+      "preflight": {
+        "torch": "2.7.1+cu128",
+        "gpu": "NVIDIA GeForce RTX 5060",
+        "capability": [
+          12,
+          0
+        ],
+        "flash": true,
+        "mem_efficient": true,
+        "sdpa_ms": 0.37489499954972416
+      },
+      "passes": [
+        {
+          "epoch": 1,
+          "lr": 0.001,
+          "train_seconds": 23.880359200004023,
+          "graphs": 51200,
+          "grad_norm": 5.372168064117432,
+          "train_gap_l1": 0.49619159698486326,
+          "train_denoise_ce": 2.113253631591797,
+          "dev_clean_dft_mae_meV": 398.1083631515503,
+          "dev_clean_pass": false,
+          "eval_seconds": 0.8032672999979695,
+          "rss_gb": 2.710622208,
+          "vram_peak_gb": 2.193445888,
+          "vram_used_gb": 3.704356864,
+          "disk_free_gb": 6.39086592,
+          "pass_seconds": 24.83619539999927
+        },
+        {
+          "epoch": 2,
+          "lr": 0.001,
+          "train_seconds": 21.11177350000071,
+          "graphs": 51200,
+          "grad_norm": 3.2988169193267822,
+          "train_gap_l1": 0.3214463806152344,
+          "train_denoise_ce": 1.3544302368164063,
+          "dev_clean_dft_mae_meV": 323.4671354293823,
+          "dev_clean_pass": false,
+          "eval_seconds": 0.788273999991361,
+          "rss_gb": 2.716459008,
+          "vram_peak_gb": 2.214001664,
+          "vram_used_gb": 3.733716992,
+          "disk_free_gb": 6.296109056,
+          "pass_seconds": 22.048662600005628
+        }
+      ],
+      "gate2_json": {
+        "arm": "M2_sigma020",
+        "passes": 2,
+        "sigma": 0.2,
+        "m2_weight_sha256": "69a375896a8da736776fc8617f120fc5f754e0756374bdb52aae988f60deaa5d",
+        "norm": [
+          5.413434769952119,
+          1.1767274705819928
+        ],
+        "clean_dft_mae_meV": 323.4671354293823,
+        "zero_distance_mae_meV": 328.5107612609863,
+        "shuffled_distance_mae_meV": 331.3511610031128,
+        "clean_pass": false,
+        "usage_margin_meV": 5.043625831604004,
+        "usage_pass": true,
+        "pass": false
+      },
+      "gate2_json_verified": true,
+      "finite_loss_and_grads": true,
+      "ema_tensors_finite": true,
+      "ready_file_verified": true,
+      "rss_flat": true,
+      "rss_delta_gb": 0.005836799999999975,
+      "vram_peak_gb": 2.214001664
+    },
+    "M2_sigma015": {
+      "preflight": {
+        "torch": "2.7.1+cu128",
+        "gpu": "NVIDIA GeForce RTX 5060",
+        "capability": [
+          12,
+          0
+        ],
+        "flash": true,
+        "mem_efficient": true,
+        "sdpa_ms": 0.2616350000607781
+      },
+      "passes": [
+        {
+          "epoch": 1,
+          "lr": 0.001,
+          "train_seconds": 22.791857899996103,
+          "graphs": 51200,
+          "grad_norm": 5.529067039489746,
+          "train_gap_l1": 0.49710544586181643,
+          "train_denoise_ce": 2.085546112060547,
+          "dev_clean_dft_mae_meV": 390.5865550041199,
+          "dev_clean_pass": false,
+          "eval_seconds": 0.7802880000090227,
+          "rss_gb": 2.722418688,
+          "vram_peak_gb": 2.193445888,
+          "vram_used_gb": 3.704356864,
+          "disk_free_gb": 6.272421888,
+          "pass_seconds": 23.705915200000163
+        },
+        {
+          "epoch": 2,
+          "lr": 0.001,
+          "train_seconds": 20.938804900011746,
+          "graphs": 51200,
+          "grad_norm": 0.9017338752746582,
+          "train_gap_l1": 0.3219775772094727,
+          "train_denoise_ce": 1.2401007843017577,
+          "dev_clean_dft_mae_meV": 329.3437063694,
+          "dev_clean_pass": false,
+          "eval_seconds": 0.7574659999954747,
+          "rss_gb": 2.728476672,
+          "vram_peak_gb": 2.214001664,
+          "vram_used_gb": 3.733716992,
+          "disk_free_gb": 6.177640448,
+          "pass_seconds": 21.868998500009184
+        }
+      ],
+      "gate2_json": {
+        "arm": "M2_sigma015",
+        "passes": 2,
+        "sigma": 0.15,
+        "m2_weight_sha256": "3b4f14f2e0e5f5226a80f70bf7ff38225554b1bfd3d5f96d5432705e955a4e1f",
+        "norm": [
+          5.413434769952119,
+          1.1767274705819928
+        ],
+        "clean_dft_mae_meV": 329.3437063694,
+        "zero_distance_mae_meV": 334.8858952522278,
+        "shuffled_distance_mae_meV": 340.75433015823364,
+        "clean_pass": false,
+        "usage_margin_meV": 5.542188882827759,
+        "usage_pass": true,
+        "pass": false
+      },
+      "gate2_json_verified": true,
+      "finite_loss_and_grads": true,
+      "ema_tensors_finite": true,
+      "ready_file_verified": true,
+      "rss_flat": true,
+      "rss_delta_gb": 0.006057984000000349,
+      "vram_peak_gb": 2.214001664
+    }
+  },
+  "kill_resume": {
+    "arm": "M2_sigma020",
+    "completed_passes_at_kill": 1,
+    "completed_passes_after_resume": 2,
+    "exit_code_at_kill": 1,
+    "tensors": 347,
+    "bit_exact": true,
+    "max_abs_diff": 0.0,
+    "ema_sha256": "69a375896a8da736776fc8617f120fc5f754e0756374bdb52aae988f60deaa5d"
+  },
+  "projection": {
+    "basis": "Matched RTX 5060 pass 2 time (training, regular dev eval, checkpoint) ratio times the supplied Stage 1 T4 rate. Arm projections run concurrently. Startup, final controls, and upload are covered by the allocation slack.",
+    "stage1_t4_seconds_per_pass": 355,
+    "stage1_rtx5060_pass2_seconds": 21.950109599987627,
+    "stage2_rtx5060_pass2_seconds": {
+      "M2_sigma020": 22.048662600005628,
+      "M2_sigma015": 21.868998500009184
+    },
+    "stage2_over_stage1_ratio": {
+      "M2_sigma020": 1.0044898636869701,
+      "M2_sigma015": 0.9963047519371617
+    },
+    "stage2_50_pass_wall_hours_by_arm": {
+      "M2_sigma020": 4.952693077901033,
+      "M2_sigma015": 4.9123359296901725
+    },
+    "dual_t4_50_pass_wall_hours": 4.952693077901033,
+    "with_900s_slack_wall_hours": 5.202693077901033,
+    "wall_cap_hours": 9.0
+  }
+}

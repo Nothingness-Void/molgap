@@ -1,0 +1,100 @@
+{
+  "events": [
+    {
+      "attempt_id": "stage1-v2",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 6.004287002484004
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 12.008574004968008
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "stage2-v1",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 4.786156468126509
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 9.572312936253018
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "stage3-molmean-v1",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.7885628844072223
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 5.577125768814445
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "stage3-softbin-v1",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.860548267688056
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 5.721096535376112
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    }
+  ]
+}

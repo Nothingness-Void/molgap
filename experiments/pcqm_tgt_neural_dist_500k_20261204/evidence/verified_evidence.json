@@ -1,0 +1,47 @@
+{
+  "experiment": "pcqm_tgt_neural_dist_500k_20261204",
+  "trajectory_id": "T-pcqm-tgt-neural-dist-500k-20261204",
+  "verdict": "KEEP",
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "primary_winner_arm": "M3_molmean_s015_sample",
+  "batch_size": 256,
+  "passes": 130,
+  "stage_passes": {
+    "stage1": 60,
+    "stage2": 50,
+    "stage3": 20
+  },
+  "precision": "fp32",
+  "platform": "KAGGLE T4",
+  "seed": 42,
+  "wall_hours": 16.439555,
+  "device_hours": 32.879109,
+  "headline_mae_meV": 91.85473179280758,
+  "k8_m1_only_mae_meV": 91.15902433216571,
+  "bootstrap_vs_gptt": {
+    "delta_mean_meV": -10.117654800415039,
+    "ci95": [
+      -10.740862727165222,
+      -9.508873987197877
+    ],
+    "draws": 10000
+  },
+  "oof_blend_meV": {
+    "demol_gptt": 95.85180010427926,
+    "demol_gptt_new": 90.35144325666228
+  },
+  "winner_checkpoints": {
+    "M1_molmean": {
+      "path": "tgt-neural-dist-500k-20261204/retrieved_stage1_v2/tgt_m1_500k/M1_molmean/final_ema.pt",
+      "sha256": "cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f"
+    },
+    "M2_sigma015": {
+      "path": "tgt-neural-dist-500k-20261204/retrieved_stage2_v1/tgt_m2_500k/M2_sigma015/final_ema.pt",
+      "sha256": "00165a4ebf9dfad9b41bc61e38769d4bd91c3b24867e9035ab50093829616e68"
+    },
+    "M3_molmean_s015_sample": {
+      "path": "tgt-neural-dist-500k-20261204/retrieved_stage3_molmean_v1/tgt_m3_500k/M3_molmean_s015_sample/final_ema.pt",
+      "sha256": "02fd7b77748bc2a1fcd2a2bd2592f115977dd7e60b04c0c6e1830bd7cf1d913c"
+    }
+  }
+}
