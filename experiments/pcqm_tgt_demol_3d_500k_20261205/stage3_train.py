@@ -59,6 +59,7 @@ def main(argv=None):
     parser.add_argument("--arm", choices=tuple(ARMS), required=True)
     parser.add_argument("--smoke", action="store_true", help="Allow a failed Gate 2 on a reduced train/dev cohort")
     parser.add_argument("--cloud-eval", action="store_true", help="Write raw pure-2D dev draws (default)")
+    parser.add_argument("--ready-file", type=Path)
     args = parser.parse_args(argv)
     stop = install_stop()
     cfg = merge_args(load_config("stage3"), args)
@@ -92,6 +93,8 @@ def main(argv=None):
     eng.session_started = started
     eng.guard()
     atomic_json_write(report, eng.out / "alignment.json")
+    if args.ready_file:
+        args.ready_file.write_text("ready", encoding="utf-8")
     code = finish(eng, batches, args, stop)
     if code == 0:
         final = eng.out / "final_ema.pt"
