@@ -238,3 +238,45 @@ def test_representative_cli_help(relative: str, cli_help_results) -> None:
         pytest.fail(str(result))
     assert result.returncode == 0, f"{relative}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
     assert "usage:" in result.stdout.lower()
+
+
+def test_src_molgap_ast_never_imports_platforms_or_experiments() -> None:
+    import ast
+    violations: list[str] = []
+    for path in sorted((REPO_ROOT / "src/molgap").rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="ignore"), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.split(".", 1)[0] in {"platforms", "experiments"}:
+                        violations.append(f"{path.relative_to(REPO_ROOT)}:{node.lineno}: import {alias.name}")
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                if node.module.split(".", 1)[0] in {"platforms", "experiments"}:
+                    violations.append(f"{path.relative_to(REPO_ROOT)}:{node.lineno}: from {node.module}")
+    assert not violations, "src/molgap must not import platforms/ or experiments/:\n" + "\n".join(violations)
+
+
+def test_src_molgap_family_ratchet_and_zero_orchestration_literals() -> None:
+    family_re = re.compile(r"\b(gptrans|demol|tgt|sswl|ppgn|grit|cutlass|k1)\b")
+    task_re = re.compile(r"\b(pcqm|homo|lumo|gap)\b|pcqm4mv2")
+    total_lines = 0
+    for path in sorted((REPO_ROOT / "src/molgap").rglob("*.py")):
+        rel = path.relative_to(REPO_ROOT).as_posix()
+        lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+        fam_hits = sum(1 for ln in lines if family_re.search(ln))
+        total_lines += fam_hits
+        if rel in {
+            "src/molgap/experiment_cli.py",
+            "src/molgap/experiment_spec.py",
+            "src/molgap/research_memory/roles.py",
+            "src/molgap/common/spec.py",
+        }:
+            assert fam_hits == 0, f"{rel} must have 0 family-name hits (got {fam_hits})"
+        if rel in {
+            "src/molgap/experiment_cli.py",
+            "src/molgap/experiment_spec.py",
+            "src/molgap/research_memory/roles.py",
+        }:
+            task_hits = sum(1 for ln in lines if task_re.search(ln))
+            assert task_hits == 0, f"{rel} must have 0 task-literal hits (got {task_hits})"
+    assert total_lines <= 40, f"family-name ratchet exceeded: {total_lines} > 40"

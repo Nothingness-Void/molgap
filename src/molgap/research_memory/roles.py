@@ -5,6 +5,9 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
+TERMINAL_AUDIT_ROLES = ("official_validation", "test_dev", "test_challenge")
+PROTECTED_ROLES = (*TERMINAL_AUDIT_ROLES, "tail_holdout_v1")
+
 
 def validate_observed_role_truth(declarations: list[dict[str, str]], role_events: list[dict[str, Any]]) -> None:
     """Check new terminal claims against source-verified events, never role plans."""
@@ -54,8 +57,7 @@ def build_role_reuse_index(role_events: list[dict[str, Any]], evidence: list[dic
             row = {"evidence_id": envelope["evidence_id"], "role_name": role, "state": state,
                 "semantics": "coarse_historical", "role_identity": None}
             coarse.append(row)
-            if (role in {"official_validation", "test_dev",
-                    "test_challenge"} and state == "untouched" and role not in explicitly_consumed_role_names):
+            if role in TERMINAL_AUDIT_ROLES and state == "untouched" and role not in explicitly_consumed_role_names:
                 protected_untouched[role].append(envelope["evidence_id"])
 
     reused = {identity: rows for identity,

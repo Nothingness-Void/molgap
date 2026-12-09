@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import redirect_stdout
+import json
 from pathlib import Path
 import re
 import shutil
@@ -280,14 +281,21 @@ def _parser() -> argparse.ArgumentParser:
         elif name == "terminal":
             command.add_argument("--descriptor", required=True, type=_local)
             command.add_argument("--execute", action="store_true")
-    sandbox = commands.add_parser("sandbox", description="Run synthetic CPU sandbox check on a frozen spec or family.")
-    selected = sandbox.add_mutually_exclusive_group(required=True)
-    selected.add_argument("--spec", type=_local)
-    selected.add_argument("--family", choices=("neural_atom_k1", "gptrans_t"))
-    sandbox.add_argument("--arm")
-    sandbox.add_argument("--plan", type=_local,
-        help="Frozen workflow_plan.json: check the arm on its real frozen initial state against the reference arm")
-    sandbox.add_argument("--repo-root", type=_local, default=Path.cwd())
+    who = commands.add_parser("whoami", description="One-line environment, disk, GPU, and adapter summary.")
+    who.add_argument("--repo-root", type=_local, default=Path.cwd())
+    who.add_argument("--profile", type=_local, default=Path("D:/molgap-machine-profile.json"))
+    who.add_argument("--verbose", action="store_true")
+    sub = commands.add_parser("submit", description="Validate spec and submit via platform adapter (dry-run by default).")
+    sub.add_argument("--experiment", required=True)
+    sub.add_argument("--repo-root", type=_local, default=Path.cwd())
+    sub.add_argument("--execute", action="store_true")
+    sub.add_argument("--allow-idle-gpu", action="store_true")
+    sub.add_argument("--verbose", action="store_true")
+    st = commands.add_parser("status", description="Query arm statuses via platform adapter and fold job state.")
+    st.add_argument("--experiment", required=True)
+    st.add_argument("--repo-root", type=_local, default=Path.cwd())
+    st.add_argument("--remote", action="store_true")
+    st.add_argument("--verbose", action="store_true")
     for name in ("prepare-workflow", "prepare-family-training", "prepare-release", "accept-workflow"):
         commands.choices[name].add_argument("--verbose", action="store_true",
             help="Print the full owner report rather than its summary")
@@ -425,8 +433,12 @@ def _dispatch(args) -> tuple[dict, int]:
     if args.command == "freeze-input":
         from .experiment_input import freeze_experiment_input
         return freeze_experiment_input(args.experiment,args.repo_root),0
-    if args.command == "sandbox":
-        return {"status": "RETIRED", "message": "Fast sandbox " + "archived at git tag pre-infra-slim-20261209; use platforms/kaggle/experiment_ops.py stage --check-imports"}, 1
+    if args.command == "whoami":
+        return _cmd_whoami(args.repo_root, args.profile)
+    if args.command == "submit":
+        return _cmd_submit(args)
+    if args.command == "status":
+        return _cmd_status(args)
     if args.command in {"inspect-output", "accept-workflow", "build-resume", "prepare-resume", "build-terminal"}:
         frozen = (args.package, args.expected_package_identity, args.receipt)
         if args.command in {"build-resume", "prepare-resume"}:
@@ -765,6 +777,140 @@ def _acceptance_summary(result):
                 ("required_evidence", "blockers") if key in row}
                 for arm, row in comparison.get("arms", {}).items()}
     return summary
+
+
+def fold_job_state(arms: dict[str, dict | str]) -> str:
+    """Fold per-arm states into one job state: UNKNOWN > RUNNING > PAUSED > TERMINAL."""
+    states = [v.get("state") if isinstance(v, dict) else v for v in arms.values()]
+    if not states or "UNKNOWN" in states:
+        return "UNKNOWN"
+    for target in ("RUNNING", "PAUSED"):
+        if target in states:
+            return target
+    return "TERMINAL" if all(s in {"COMPLETE", "FAILED"} for s in states) else "UNKNOWN"
+
+
+def _local_gpu_preflight(probe=None, device_count: int = 1) -> tuple[bool, dict]:
+    import subprocess
+    need = max(1, int(device_count))
+    try:
+        if probe is not None:
+            raw = probe()
+            readings = [raw] if (isinstance(raw, tuple) and len(raw) == 2 and not isinstance(raw[0], (tuple, list))) else list(raw)
+        else:
+            proc = subprocess.run(["nvidia-smi", "--query-gpu=utilization.gpu,memory.free", "--format=csv,noheader,nounits"],
+                                  capture_output=True, text=True, encoding="utf-8", errors="strict", check=False, timeout=10)
+            if proc.returncode != 0 or not proc.stdout.strip():
+                return False, {"available": False, "error": f"nvidia_smi_rc_{proc.returncode}"}
+            readings = [tuple(float(p.strip()) for p in ln.split(",")) for ln in proc.stdout.strip().splitlines() if ln.strip()]
+        if any(len(r) != 2 for r in readings):
+            raise ValueError("malformed_gpu_row")
+        checked = [(float(u), float(m)) for u, m in readings[:need]]
+    except (FileNotFoundError, OSError, subprocess.TimeoutExpired, ValueError, TypeError) as exc:
+        return False, {"available": False, "error": type(exc).__name__}
+    if len(checked) < need:
+        return False, {"available": True, "devices": len(readings), "required": need}
+    ok = all(util < 50.0 and free_mib >= 4608.0 for util, free_mib in checked)
+    return ok, {"available": True, "util_pct": checked[0][0], "free_mib": checked[0][1], "devices": len(readings)}
+
+
+def _cmd_whoami(repo_root: Path, profile: Path) -> tuple[dict, int]:
+    import ctypes, shutil
+    from .local_storage import TIER1_LOW_DISK_WARN_GB
+    free = {d: round(shutil.disk_usage(d + ":/").free / (1 << 30), 2) for d in ("C", "D", "G") if Path(d + ":/").exists()}
+    g_fs = None
+    if sys.platform == "win32" and Path("G:\\").exists():
+        buf = ctypes.create_unicode_buffer(64)
+        g_fs = buf.value if ctypes.windll.kernel32.GetVolumeInformationW("G:\\", None, 0, None, None, None, buf, 64) else None
+    _, gpu = _local_gpu_preflight()
+    plat_dir = repo_root / "platforms"
+    adapters = sorted(p.parent.name for p in plat_dir.glob("*/adapter.py")) if plat_dir.is_dir() else []
+    low = free.get("D", TIER1_LOW_DISK_WARN_GB) < TIER1_LOW_DISK_WARN_GB
+    return {"ok": not low, "state": "LOW_DISK" if low else "OK", "next": "reclaim_storage" if low else "",
+            "profile": str(profile) if profile.is_file() else None, "free_gb": free, "g_fs": g_fs,
+            "gpu": gpu, "g7_watermark_gb": 60.0, "low_disk_threshold_gb": TIER1_LOW_DISK_WARN_GB, "adapters": adapters}, (1 if low else 0)
+
+
+def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, Path]:
+    from .common.spec import _identifier, _repo_path
+    from .experiment_spec import ExperimentSpec
+    exp_rel = experiment.replace("\\", "/").rstrip("/")
+    _repo_path(exp_rel, "experiment", output=True)
+    if len(exp_rel.split("/")) != 2:
+        raise ValueError("experiment: expected exact relative path experiments/<q>")
+    exp_root = (repo_root / "experiments").resolve()
+    exp_dir = repo_root / exp_rel
+    _safe_local(exp_dir)
+    if not exp_dir.resolve().is_relative_to(exp_root):
+        raise ValueError("experiment: path escapes experiments/")
+    spec_path = exp_dir / "experiment.json"
+    if not spec_path.is_file():
+        raise ValueError(f"Missing experiment.json under {exp_rel}")
+    _safe_local(spec_path)
+    text = spec_path.read_text(encoding="utf-8")
+    raw = json.loads(text)
+    if isinstance(raw, dict) and "schema_version" not in raw and "contract" not in raw and isinstance(raw.get("format"), str) and isinstance(raw.get("profile"), dict) and isinstance(raw.get("arms"), list) and raw["arms"]:
+        pname = raw["profile"].get("platform"); _identifier(pname, "profile.platform")
+        for arm in raw["arms"]:
+            if not isinstance(arm, dict):
+                raise ValueError("arms: expected object entries")
+            _identifier(arm.get("arm_id"), "arm.arm_id")
+        plat_info = {"name": pname, "accelerator": str(raw["profile"].get("hardware", "")), "device_count": 1}
+    else:
+        spec = ExperimentSpec.from_json(text).to_dict()
+        if "contract" in spec:
+            for aid, cfg in spec["contract"]["arms"].items():
+                for key in ("entry", "config"):
+                    if not cfg[key].startswith(exp_rel + "/"):
+                        raise ValueError(f"contract.arms.{aid}.{key}: must live under {exp_rel}/")
+        plat_info = spec["platform"]
+    adapter = repo_root / "platforms" / plat_info["name"] / "adapter.py"
+    if not adapter.is_file():
+        raise ValueError(f"No adapter found for platform {plat_info['name']!r}")
+    return plat_info, exp_rel, adapter
+
+
+def _run_adapter(adapter: Path, verb: str, repo_root: Path, exp_rel: str, extra: list[str]) -> tuple[dict, int]:
+    import os, subprocess
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    proc = subprocess.run([sys.executable, str(adapter), verb, "--experiment", exp_rel, "--repo-root", str(repo_root), *extra],
+                          capture_output=True, env=env, check=False)
+    try:
+        stdout = proc.stdout.decode("utf-8", errors="strict")
+    except UnicodeDecodeError as exc:
+        raise RuntimeError(f"Adapter {adapter.parent.name} emitted non-UTF-8 stdout") from exc
+    lines = stdout.splitlines()
+    if len(lines) != 1 or not lines[0].strip():
+        raise RuntimeError(f"Adapter {adapter.parent.name} emitted {len(lines)} stdout lines (rc={proc.returncode})")
+    data = json.loads(lines[0])
+    if (not isinstance(data, dict) or not isinstance(data.get("ok"), bool)
+            or not isinstance(data.get("state"), str) or not isinstance(data.get("next"), str)
+            or ((proc.returncode == 0) is not data["ok"])):
+        raise RuntimeError(f"Adapter {adapter.parent.name} violated response contract")
+    return data, proc.returncode
+
+
+def _cmd_submit(args) -> tuple[dict, int]:
+    import shutil
+    from .local_storage import TIER1_LOW_DISK_WARN_GB
+    plat, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
+    if args.execute and Path("D:/").exists() and shutil.disk_usage("D:/").free / (1 << 30) < TIER1_LOW_DISK_WARN_GB:
+        return {"ok": False, "state": "BLOCKED", "reason": "low_disk", "next": "reclaim_storage"}, 1
+    if plat["name"] == "local" and str(plat.get("accelerator", "")).lower() != "cpu":
+        ok_gpu, gpu = _local_gpu_preflight(device_count=int(plat.get("device_count", 1)))
+        if not ok_gpu:
+            reason = "gpu_busy" if gpu.get("available") else "gpu_probe_failed"
+            return {"ok": False, "state": "BLOCKED", "reason": reason, "gpu": gpu, "next": ""}, 1
+    extra = (["--execute"] if args.execute else []) + (["--allow-idle-gpu"] if args.allow_idle_gpu else [])
+    return _run_adapter(adapter, "submit", args.repo_root, exp_rel, extra)
+
+
+def _cmd_status(args) -> tuple[dict, int]:
+    _, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
+    data, code = _run_adapter(adapter, "status", args.repo_root, exp_rel, ["--remote"] if args.remote else [])
+    if isinstance(data.get("arms"), dict):
+        data["state"] = fold_job_state(data["arms"])
+    return data, code
 
 
 if __name__ == "__main__":

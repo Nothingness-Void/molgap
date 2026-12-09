@@ -1,5 +1,4 @@
 """Zero-training post-hoc analysis of saved development predictions.
-
 Output is exploratory evidence only (`posthoc` is always true); it is never a
 gate decision and never touches RML records.
 """
@@ -14,8 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from .paths import file_digest
-
-PROTECTED_ROLES = frozenset({"official_validation", "test_dev", "test_challenge"})
+from .roles import PROTECTED_ROLES
 OPS = ("paired", "ensemble-curve", "residual-corr", "summary", "floor")
 _MEV = 1000.0
 

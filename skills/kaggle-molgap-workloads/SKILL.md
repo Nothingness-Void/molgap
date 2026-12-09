@@ -100,7 +100,14 @@ original owning worktree.
 
 ### Unified Dual-T4 path for any model script
 
-`platforms/kaggle/experiment_ops.py` runs any repo script as an arm (old families, front-half distance
+Prefer the unified CLI verbs (`cli whoami`, `cli submit`, `cli status`, which validate `experiment.json` and dispatch to `platforms/kaggle/adapter.py`):
+
+```powershell
+& $python platforms/local/run.py -- submit --experiment experiments/<q> --repo-root . [--execute]
+& $python platforms/local/run.py -- status --experiment experiments/<q> --repo-root . [--remote]
+```
+
+Underlying low-level fallback (`platforms/kaggle/experiment_ops.py`) runs any repo script as an arm (old families, front-half distance
 models, new architectures, probes); there is no formal/informal split and no registry whitelist.
 Run `--help` on each subcommand for flags:
 

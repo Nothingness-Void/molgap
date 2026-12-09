@@ -15,14 +15,13 @@ import sys
 from .common.io import publish_immutable_bytes
 from .experiment_family_workflow import _artifact_path, _check_context, _json, _runtime, inspect_terminal_output, terminal_attempt_id
 from .research_memory.paths import artifact_locator, bound_artifact_path, repo_local_path, verify_bound_artifact
-from .research_memory.roles import validate_observed_role_truth
+from .research_memory.roles import TERMINAL_AUDIT_ROLES as PROTECTED_ROLES, validate_observed_role_truth
 from .research_memory.schemas import (CLOSURE_FACTS_FORMAT, TRAJECTORY_OUTCOMES, validate_closure_facts,
     validate_cost_event, validate_role_event, validate_trajectory)
 from .research_memory.trace import file_digest, json_bytes, load_canonical_trace
 from .screen_policy import canonical_fingerprint
 
 
-PROTECTED_ROLES = ("official_validation", "test_dev", "test_challenge")
 DATA_OPEN_BOUNDARY = (
     "This record covers only Python-level file opens in the training main process. It does not "
     "cover native code or child processes, nor network access (the Kaggle kernel has internet), "

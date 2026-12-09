@@ -14,10 +14,11 @@ $profilePath = 'D:/molgap-machine-profile.json'
 ```
 
 `<command> --help` is the authoritative source for flags and valid schema choices (emitted as canonical JSON).
-This CLI stages local identity, evidence, diagnosis and closure inputs; it never submits to a remote platform
-(`SUBMIT_UNIMPLEMENTED`). Platform submission, reconciliation and retrieval stay in the platform skills
+This CLI stages local identity, evidence, diagnosis and closure inputs, and dispatches `whoami`, `submit` (dry-run by
+default; `--execute` delegates to `platforms/<name>/adapter.py`) and `status` via thin subprocess platform adapters.
+Platform reconciliation, retrieval details and low-level workflows stay in the platform skills
 (`kaggle-molgap-workloads`, `ims-molgap-workloads`, `scnet-bw-dcu-molgap`) and adapters.
-For four-layer runtime details (`sandbox`, `source-dependencies`, `--auto-dependencies`), see
+For modular runtime details (`contract` block, `whoami`/`submit`/`status`, `source-dependencies`, `--auto-dependencies`), see
 [MODULAR_EXPERIMENT_RUNTIME.md](MODULAR_EXPERIMENT_RUNTIME.md); for shared K1/GPTrans staging, see
 [FAMILY_TRAINING_CORE.md](FAMILY_TRAINING_CORE.md) and [EXPERIMENT_WORKFLOW.md](EXPERIMENT_WORKFLOW.md);
 for training log cadences, see [TRAINING_LOGGING.md](TRAINING_LOGGING.md).
@@ -135,7 +136,9 @@ These commands are hidden from top-level `--help` (called by workflow/platform s
 | `check-acceptance` | Verify mechanical acceptance prerequisites for a workflow plan |
 | `preflight` | Local shard-manifest loader check (`loader-only-v1`, or `gptrans-model-smoke-v1` CPU smoke; see [EXPERIMENT_PREFLIGHT.md](EXPERIMENT_PREFLIGHT.md)) |
 | `run-diagnostic` | `adapter_probe` or random-init `construct` check only (no forward pass, training, or checkpoint loading) |
-| `sandbox` | Synthetic CPU sandbox check on a frozen spec or family |
+| `whoami` | One-line JSON environment, disk, GPU preflight, and adapter summary |
+| `submit` | Validate `experiment.json` (including optional `contract`), run local GPU preflight, and dispatch to `platforms/<name>/adapter.py` (dry-run by default) |
+| `status` | Query `platforms/<name>/adapter.py status` and fold per-arm states into one job state |
 | `workflow-info` | Report registered training/profiler capabilities for a spec |
 | `launch-receipt` | Build or locally reconcile an immutable launch receipt without contacting a platform |
 | `accept-terminal` | Verify and optionally execute a terminal descriptor against retrieved outputs |

@@ -45,7 +45,7 @@ only on git revision `REV` (e.g. `origin/molgap-server`) without validating or c
 ### Saved-prediction analysis (`analyze`)
 
 `analyze` runs post-hoc calculations over >=2 torch files with matching `source_idx`, `target_eV`, and `prediction_eV` (bare paths or `ARM=PATH`); no training or RML writes.
-Refuses missing `--role-id` or protected roles (`official_validation`, `test_dev`, `test_challenge`) and refuses `--out` under `research_memory/` or `experiments/` (exit `1`). Output carries `posthoc: true` and is never a gate decision.
+Refuses missing `--role-id` or protected roles (`official_validation`, `test_dev`, `test_challenge`, `tail_holdout_v1`) and refuses `--out` under `research_memory/` or `experiments/` (exit `1`). Output carries `posthoc: true` and is never a gate decision.
 
 | `--op` | `results` summary |
 |---|---|

@@ -17,6 +17,10 @@ TERMINAL_PROTOCOL = "molgap-experiment-terminal-descriptor-v1"
 EDGE_STATE_BASE_LAYERS = 9
 EDGE_STATE_MIN_LAYERS = 1
 EDGE_STATE_MAX_LAYERS = 16
+FINAL_WEIGHT_TOKENS = ("selected_model", "best_model", "ema")
+FINAL_WEIGHT_EXTS = (".pt", ".pth", ".ckpt", ".safetensors")
+DEFAULT_CONTRACT_OUTPUTS = {"final_weight": "selected_model.pt", "predictions": "development_predictions.pt",
+                            "metrics": "train_log.jsonl", "resume_checkpoint": "last_checkpoint.pt"}
 
 
 @dataclass(frozen=True)
@@ -238,21 +242,83 @@ def _arm(arm: dict, *, families, addons, _frozen=False) -> None:
                               family_version=family["version"], initialization_seed=init["seed"])
 
 
+def _thin_arm(arm: dict) -> None:
+    if type(arm) is not dict or not ({"arm_id", "scientific_role"} <= set(arm) <= {"arm_id", "scientific_role", "data", "notes"}):
+        raise ValueError("arm: contract mode allows arm_id, scientific_role, and optional data/notes")
+    _identifier(arm["arm_id"], "arm.arm_id")
+    _choice(arm["scientific_role"], ("reference", "candidate", "ablation"), "arm.scientific_role")
+    if "notes" in arm:
+        _text(arm["notes"], "arm.notes")
+    if "data" in arm:
+        if type(arm["data"]) is not dict:
+            raise ValueError("arm.data: expected an object")
+        if "target" in arm["data"]:
+            raise ValueError("arm.data.target: forbidden when contract block owns targets")
+
+
+def _validate_contract(contract: dict, arm_ids: list[str]) -> None:
+    from ..research_memory.roles import PROTECTED_ROLES
+    if type(contract) is not dict or "arms" not in contract or not set(contract) <= {"arms", "task", "submit"}:
+        raise ValueError("contract: expected arms and optional task/submit")
+    if "submit" in contract and type(contract["submit"]) is not dict:
+        raise ValueError("contract.submit: expected an object")
+    if "task" in contract:
+        task = _object(contract["task"], "task_id targets metric selection_split comparability_key scale_bucket", "contract.task")
+        _identifier(task["task_id"], "contract.task.task_id")
+        _list(task["targets"], "contract.task.targets")
+        for item in task["targets"]:
+            _text(item, "contract.task.targets")
+        for field in ("metric", "selection_split", "scale_bucket"):
+            _text(task[field], "contract.task." + field)
+        if "_".join(task["selection_split"].lower().replace("-", " ").split()) in PROTECTED_ROLES:
+            raise ValueError(f"contract.task.selection_split: protected role {task['selection_split']!r}")
+        if type(task["comparability_key"]) is not dict:
+            raise ValueError("contract.task.comparability_key: expected an object")
+    arms = contract["arms"]
+    if type(arms) is not dict or set(arms) != set(arm_ids):
+        raise ValueError("contract.arms: keys must match spec arms exactly")
+    exp_dirs = set()
+    for arm_id, cfg in arms.items():
+        _object(cfg, "entry config outputs", f"contract.arms.{arm_id}")
+        for key in ("entry", "config"):
+            _repo_path(cfg[key], f"contract.arms.{arm_id}.{key}", output=True)
+            parts = cfg[key].split("/")
+            if len(parts) < 3:
+                raise ValueError(f"contract.arms.{arm_id}.{key}: expected path below experiments/<q>/")
+            exp_dirs.add(parts[1])
+        outputs = _object(cfg["outputs"], "final_weight predictions metrics resume_checkpoint", f"contract.arms.{arm_id}.outputs")
+        for key, name in outputs.items():
+            _text(name, f"contract.arms.{arm_id}.outputs.{key}")
+            if "/" in name or "\\" in name:
+                raise ValueError(f"contract.arms.{arm_id}.outputs.{key}: expected basename")
+        fw = outputs["final_weight"].lower()
+        if not any(t in fw for t in FINAL_WEIGHT_TOKENS) or not fw.endswith(FINAL_WEIGHT_EXTS) or "prediction" in fw or "oof" in fw:
+            raise ValueError(f"contract.arms.{arm_id}.outputs.final_weight: unsafe weight filename {outputs['final_weight']!r}")
+    if len(exp_dirs) > 1:
+        raise ValueError("contract.arms: entry and config paths must stay within one experiments/<q>/ directory")
+
+
 def validate_experiment_spec(payload: dict, *, families, addons, _frozen=False) -> dict:
     """Return a detached strict JSON declaration; never certify runtime/evidence."""
-    spec = _object(payload, "schema_version experiment_id logical_run_id arms platform prospective evidence terminal_protocol", "spec")
+    required_top = {"schema_version", "experiment_id", "logical_run_id", "arms", "platform", "prospective", "evidence", "terminal_protocol"}
+    if type(payload) is not dict or not (required_top <= set(payload) <= (required_top | {"contract"})):
+        raise ValueError("spec: expected exactly fields [schema_version experiment_id logical_run_id arms platform prospective evidence terminal_protocol] and optional contract")
+    spec = payload
     _choice(spec["schema_version"], (SCHEMA_VERSION, SCHEMA_VERSION_V2), "schema_version")
     _identifier(spec["experiment_id"], "experiment_id")
     _identifier(spec["logical_run_id"], "logical_run_id")
     _choice(spec["terminal_protocol"], (TERMINAL_PROTOCOL,), "terminal_protocol")
     _list(spec["arms"], "arms")
+    has_contract = "contract" in spec
     for arm in spec["arms"]:
-        _arm(arm, families=families, addons=addons, _frozen=_frozen)
+        _thin_arm(arm) if has_contract else _arm(arm, families=families, addons=addons, _frozen=_frozen)
     ids = [arm["arm_id"] for arm in spec["arms"]]
     if len(ids) != len(set(ids)):
         raise ValueError("Duplicate arm_id")
+    if has_contract:
+        _validate_contract(spec["contract"], ids)
     platform = _object(spec["platform"], "name accelerator device_count cpu_cores memory_gib atomic_checkpoints retrievable_chunks", "platform")
-    _choice(platform["name"], ("local", "kaggle", "scnet", "ims", "colab"), "platform.name")
+    _identifier(platform["name"], "platform.name")
     _text(platform["accelerator"], "platform.accelerator")
     for field in ("device_count", "cpu_cores", "memory_gib"):
         _integer(platform[field], "platform." + field)

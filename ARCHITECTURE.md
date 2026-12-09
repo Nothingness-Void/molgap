@@ -25,6 +25,7 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 | `platforms/local/agent_infra_bench.py` | Full 12-task agent infra A/B benchmark & `IMPROVED` gate (`--base` vs `--candidate`) |
 | `src/molgap/experiment_cli.py`, `src/molgap/experiment_input.py`, `src/molgap/experiment_run.py`, `src/molgap/local_runtime.py` | Unified local CLI ([EXPERIMENT_CLI.md](docs/operations/EXPERIMENT_CLI.md)), human-input freeze/compile, frozen-run lifecycle |
 | `src/molgap/experiment_workflow.py`, `src/molgap/kaggle_workflow.py`, `src/molgap/kaggle_submission.py` | Platform-neutral preparation, Kaggle release binding, journaled submission state machine (`PHASE_NEXT`, `SUBMIT_UNKNOWN`) |
+| `platforms/kaggle/adapter.py`, `platforms/ims/adapter.py`, `platforms/local/adapter.py` | Subprocess 1-line JSON platform adapters (`submit`/`status`/`retrieve`) invoked by `experiment_cli.py` |
 | `platforms/kaggle/submit_workflow.py`, `platforms/kaggle/retrieve_family_outputs.py` | Kaggle submission & exact-version selective retrieval (`--all-arms`, `--strict`, `--paused`, role-history retention) |
 | `platforms/ims/check_queue.py`, `platforms/ims/dashboard/en.json`, `platforms/kaggle/dashboard.py` | IMS SSH snapshot collector / stale-snapshot HTTP dashboard (`failure_code`, `stale`) & Kaggle read-only quota dashboard |
 | `platforms/scnet/check_dcu_environment.py` | SCNet DTK/DCU & PyG/GPS/SchNet smoke checker (`--skip-schnet`, `--allow-cpu` exit & evidence semantics) |

@@ -383,66 +383,6 @@ def oracle_router_analysis(
     return result, arrays
 
 
-def route_policy_metrics(
-    y_true: np.ndarray,
-    base_pred: np.ndarray,
-    expert_pred: np.ndarray,
-    route_mask: np.ndarray,
-    *,
-    target_names: Sequence[str],
-    weights: Sequence[float],
-    reference_route: np.ndarray | None = None,
-    n_bootstrap: int = 0,
-    seed: int = 42,
-) -> dict[str, object]:
-    """Evaluate an arbitrary learned route against base and an optional control."""
-    y_true = np.asarray(y_true, dtype=np.float64)
-    base_pred = np.asarray(base_pred, dtype=np.float64)
-    expert_pred = np.asarray(expert_pred, dtype=np.float64)
-    route_mask = np.asarray(route_mask, dtype=bool)
-    if y_true.ndim == 1:
-        y_true = y_true[:, None]
-        base_pred = base_pred[:, None]
-        expert_pred = expert_pred[:, None]
-    routed_pred = base_pred.copy()
-    routed_pred[route_mask] = expert_pred[route_mask]
-    base_loss = per_molecule_loss(y_true, base_pred, weights)
-    expert_loss = per_molecule_loss(y_true, expert_pred, weights)
-    routed_loss = per_molecule_loss(y_true, routed_pred, weights)
-    gain = base_loss - expert_loss
-    result = {
-        "n": int(len(y_true)),
-        "metrics": _prediction_metrics(y_true, routed_pred, target_names, weights),
-        "route": _route_diagnostics(route_mask, gain, 0.0),
-        "safety": _downside_summary(route_mask, gain),
-        "weighted_delta_vs_base": float((routed_loss - base_loss).mean()),
-    }
-    if reference_route is not None:
-        reference_route = np.asarray(reference_route, dtype=bool)
-        reference_pred = base_pred.copy()
-        reference_pred[reference_route] = expert_pred[reference_route]
-        reference_loss = per_molecule_loss(y_true, reference_pred, weights)
-        errors = np.abs(routed_pred - y_true)
-        reference_errors = np.abs(reference_pred - y_true)
-        result["weighted_delta_vs_reference"] = float(
-            (routed_loss - reference_loss).mean()
-        )
-        result["bootstrap_weighted_vs_reference"] = paired_bootstrap_mean(
-            routed_loss - reference_loss, n_bootstrap=n_bootstrap, seed=seed
-        )
-        if "gap" in target_names:
-            gap_index = list(target_names).index("gap")
-            result["bootstrap_gap_vs_reference"] = paired_bootstrap_mean(
-                errors[:, gap_index] - reference_errors[:, gap_index],
-                n_bootstrap=n_bootstrap,
-                seed=seed + 1,
-            )
-        result["route_overlap_fraction"] = float(
-            np.mean(route_mask == reference_route)
-        )
-    return result
-
-
 def select_top_budget(score: np.ndarray, n_routes: int) -> np.ndarray:
     """Select the highest-scoring rows under an exact route budget."""
     score = np.asarray(score, dtype=np.float64).reshape(-1)

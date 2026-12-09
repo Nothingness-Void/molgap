@@ -8,7 +8,7 @@ owns scientific comparison. These local tools grant no compute or role authority
 |---|---|---|
 | Substrate and addon | [model_substrate.py](../../src/molgap/model_substrate.py), existing Spec/execution registries | Model hooks and parameter ownership; no training loop |
 | Training and state | [shared core](FAMILY_TRAINING_CORE.md), [family_training_state.py](../../src/molgap/family_training_state.py) | Optimizer/EMA order and explicit Live/Raw/Clean actions; no platform submission |
-| Fast local sandbox | Archived at git tag `pre-infra-slim-20261209` | Use `platforms/kaggle/experiment_ops.py stage --check-imports` |
+| Contract & platform adapters | [spec.py](../../src/molgap/common/spec.py), `platforms/*/adapter.py` | Optional `contract` block in `experiment.json` + subprocess 1-line JSON adapters (`submit`/`status`/`retrieve`); zero `src/` imports of `platforms/` |
 | Source and platform bridge | [source_dependencies.py](../../src/molgap/source_dependencies.py), existing packager and [platforms](../../platforms/README.md) | Reviewed import closure and prepared inputs; platform skills own POST/reconciliation |
 
 ## 1. Attach a small addon
@@ -80,30 +80,12 @@ optimizer/scheduler/RNG/cursor IO. A new calibrated training contract must bind
 its policy and selection/checkpoint adapter before remote release. Existing
 recipes do not enable calibration implicitly.
 
-## 3. Check one batch locally
+## 3. Experiment contract and platform adapters
 
-```powershell
-$python = '.\.venv\Scripts\python.exe'
-& $python -m molgap.experiment_cli sandbox --family neural_atom_k1
-& $python -m molgap.experiment_cli sandbox --family gptrans_t
-& $python -m molgap.experiment_cli sandbox --spec $spec --arm $arm
-```
-
-Family presets use retained random baseline constructors and registered ordered
-slots, including K1's declared accelerated provider. Spec mode supports the
-shared K1/GPTrans recipe and the reviewed generic graph factory/forward ABI. Other owners use
-`run_sandbox(factory, forward=..., addon_parameters=...)` directly; unsupported
-Spec forwards fail rather than silently becoming baseline checks.
-
-The sandbox verifies finite output, L1 backward, backbone gradients, each addon's
-owned trainable gradients, and exact `BytesIO` state/eval reconstruction.
-Missing/nonfinite addon gradients fail. Zero-start upstream zero tensors are
-reported and allowed if another owned parameter receives a nonzero gradient.
-Parameter-free or initialization-only hooks report `NOT_APPLICABLE`.
-Special hooks reusing base parameters must supply explicit parameter ownership.
-
-Reports contain locally measured timing and loaded dependency flags. Two synthetic graphs cannot qualify physical BS128 VRAM,
-real-data loaders, native runtime speed or scientific acceptance.
+New model architectures, compute platforms, and task types extend without editing `src/molgap/`:
+- **Optional `contract` block** in `experiment.json`: declares `arms.<arm_id>.{entry,config,outputs}` (`entry`/`config` under `experiments/<q>/`; `outputs.final_weight` must contain `selected_model`, `best_model`, or `ema` with a weight extension and never `prediction`/`oof`), optional `task` (`selection_split` must not be in `PROTECTED_ROLES`), and opaque `submit` passed to the platform adapter.
+- **Subprocess JSON adapters** (`platforms/<name>/adapter.py`): implement `submit`, `status`, and `retrieve`, emit exactly one compact UTF-8 JSON line (`ok`, `state`, `next`), dry-run by default without network or repo edits, and pass the parametrized contract test in `tests/test_modular_experiment_cli.py`.
+- **Entry verbs:** `cli whoami`, `cli submit`, `cli status` dispatch via file-existence check only (`src/molgap/` never imports `platforms/` or `experiments/`). Legacy `sandbox` is archived at `pre-infra-slim-20261209`.
 
 ## 4. Discover, package and hand off
 

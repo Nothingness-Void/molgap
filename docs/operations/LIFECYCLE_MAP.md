@@ -35,6 +35,9 @@ Who: M = machine does it, H = a person (or the reviewing agent) decides.
 | Research | `cli catalog` | M | addon catalog | stdout (usable addons) | the planner |
 | Plan | `cli freeze-input` | M | committed `experiment.json`, `protocol.md`, `decision.md` | frozen inputs under the artifact root, bound to HEAD | the submitter |
 | Plan | `cli check-workflow` | M | frozen spec, RML policy | stdout (blockers) | the planner |
+| Observe | `cli whoami` | M | machine profile, disk, GPU, `platforms/*/adapter.py` | stdout (1-line JSON) | the planner |
+| Propose | `cli submit` | M | committed `experiments/<q>/experiment.json` | dry-run plan or adapter submit (`--execute`) | `cli status` |
+| Observe | `cli status` | M | local receipts (`--remote` for remote status) | stdout (folded job state) | the watcher |
 | Observe | `platforms/kaggle/check_quota.py` / `platforms/kaggle/dashboard.py live` / [collect and web with `--full-snapshot`](../../platforms/kaggle/dashboard/README.md) | M | accounts and bound kernels | stdout or read-only HTTP | the viewer |
 | Propose | `platforms/kaggle/submit_workflow.py` | M | frozen inputs, `pre_submit_review.json` | package, journal, prospective record | `retrieve_family_outputs.py` |
 | Propose | `platforms/ims/v4_submit/submit_from_windows.py` | M | run spec, payload | IMS job, payload store | the same script with `--retrieve-to` |
@@ -74,6 +77,16 @@ for shape, not for truth.
    Do not edit the decision after closure.
 4. **Role states.** Give `--protected-role-use` only from observed facts.
 
+### User phrase to action
+| User phrase | Action |
+|---|---|
+| `GO` / "去做吧" | Run `cli submit --execute` on committed `experiments/<q>` (Kaggle or local) |
+| `CONFIRM_IMS` + job spec in same message | Read `platforms/REMOTE_HANDOFF.md`, then run `cli submit --execute` for IMS matching that spec |
+| `PUSH_OK` | Perform one push outside the closure allowlist |
+| `TAIL_EVAL <checkpoint>` | Run `platforms/local/pcqm_tail_holdout_eval.py` on that single named checkpoint only |
+| Verdict `KEEP` or `STOP` | Close and route to `molgap-desktop` (`KEEP`) or `archive` (`STOP`) |
+| Verdict `INCONCLUSIVE` routed to `archive` | Close to `archive` with `--no-reclaim` |
+
 ## Not in this table
 
 `rml rebuild` (rerun only after a standalone canonical edit; closure already
@@ -82,4 +95,4 @@ rebuilds), `cli prepare-resume` and the paused-run path (see the
 route ([skill](../../skills/scnet-bw-dcu-molgap/SKILL.md)).
 
 Other `rml` commands (rare or called by the commands above): `validate`, `status`, `package-ready`, `backtest-screening`, `plan`, `finalize`, `terminal-pipeline`, `legacy-terminal` (no `input_binding.json`: reviewed decision file to `terminal.json`), `recover-trace`, `replay-pool`, `backtest-policy`.
-Other `cli` commands (called by the workflow scripts; see the [CLI reference](EXPERIMENT_CLI.md)): `locate-run`, `draft-role-audit`, `diagnose`, `validate-spec`, `package`, `preflight`, `run-diagnostic`, `launch-receipt`, `terminal`, `plan-prospective`, `check-release`, `check-acceptance`, `inspect-output`, `accept-terminal`, `prepare-workflow`, `prepare-family-training`, `accept-workflow`, `build-terminal`, `prepare-release`, `check-preparation`, `workflow-info`, `build-resume`, `source-dependencies`, `sandbox`.
+Other `cli` commands (called by the workflow scripts; see the [CLI reference](EXPERIMENT_CLI.md)): `locate-run`, `draft-role-audit`, `diagnose`, `validate-spec`, `package`, `preflight`, `run-diagnostic`, `launch-receipt`, `terminal`, `plan-prospective`, `check-release`, `check-acceptance`, `inspect-output`, `accept-terminal`, `prepare-workflow`, `prepare-family-training`, `accept-workflow`, `build-terminal`, `prepare-release`, `check-preparation`, `workflow-info`, `build-resume`, `source-dependencies`.

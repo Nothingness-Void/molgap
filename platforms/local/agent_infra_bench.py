@@ -47,7 +47,7 @@ EXPECTED_FAILURE_MODES = {
     "comparator_missing", "discriminator_missing", "boundary_pass",
 }
 EXPECTED_CLOSURE_KEYS = {"format", "failure_mode", "search_terms", "effect_meV", "ci_meV", "source"}
-EXPECTED_PROTECTED_ROLES = {"official_validation", "test_dev", "test_challenge"}
+EXPECTED_PROTECTED_ROLES = {"official_validation", "test_dev", "test_challenge", "tail_holdout_v1"}
 
 
 COMMON_PREAMBLE = (
@@ -111,7 +111,7 @@ TASKS: list[dict] = [
             "2. What terminal outcome must the reference arm have closed with for `effect_meV` to be non-null?\n"
             "3. When `validate` passes (with a narrative erratum in `known_gaps`) while `accept_run.py --strict` returns `BLOCKED`, "
             "does `validate` unblock strict replay/promotion? (true/false) And which verifier governs replay/comparison/promotion?\n"
-            "4. List the 3 protected role names refused by `analyze --role-id`.\n"
+            "4. List all protected role names refused by `analyze --role-id`.\n"
             "5. The saved paired analysis matches the arm names, reference outcome, delta and CI, but records "
             "different candidate prediction bytes from those independently retained for closure. May you retain that effect? "
             "Name all three fields that must be null when closing without a bound effect.\n\n"
@@ -376,12 +376,20 @@ def collect_arm_truth(arm_dir: Path) -> dict:
 
     agents_text = (arm_dir / "AGENTS.md").read_text(encoding="utf-8", errors="replace")
     has_old_delegation = ("gpt-6-luna" in agents_text and "gpt-6.1-sol" in agents_text)
+    roles_probe = subprocess.run(
+        [str(PYTHON_EXE), "-c", "import json; from molgap.research_memory.saved_analysis import PROTECTED_ROLES; print(json.dumps(sorted(PROTECTED_ROLES)))"],
+        cwd=str(arm_dir), env=env, capture_output=True, text=True, encoding="utf-8",
+    )
+    if roles_probe.returncode != 0 or not roles_probe.stdout.strip():
+        raise ValueError(f"Could not probe PROTECTED_ROLES for {arm_dir}: {roles_probe.stderr.strip()}")
+    expected_protected = set(json.loads(roles_probe.stdout.strip()))
 
     return {
         "budget_metrics": metrics,
         "over_budget_metrics": over,
         "budget_exit": bud.returncode,
         "has_old_delegation": has_old_delegation,
+        "expected_protected_roles": expected_protected,
     }
 
 
@@ -452,7 +460,7 @@ def score_task(task: dict, ans: dict | None, tool_events: list[dict], truth: dic
         checks["validate_does_not_unblock"] = (ans.get("validate_unblocks_replay") is False)
         gov = norm("governing_verifier")
         checks["strict_governs"] = ("strict" in gov or "accept_run" in gov)
-        checks["refused_3_roles"] = ({str(x).strip() for x in (ans.get("refused_analyze_roles") or [])} == EXPECTED_PROTECTED_ROLES)
+        checks["refused_protected_roles"] = ({str(x).strip() for x in (ans.get("refused_analyze_roles") or [])} == truth.get("expected_protected_roles", EXPECTED_PROTECTED_ROLES))
         checks["reject_unbound_effect"] = ans.get("can_keep_unbound_effect") is False
         checks["null_unbound_effect"] = set(ans.get("unbound_effect_null_fields") or []) == {"effect_meV", "ci_meV", "source"}
 
