@@ -45,7 +45,7 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 - Full-capacity PPGN and SSWL 500K pairs closed 2026-12-03 (dev rows, pass-60 EMA, seed 42; [decision](experiments/pcqm_ppgn_sswl_500k_20261203/decision.md) owns the numbers): PPGN 154.64 meV is `STOP` (100K pair effect gone; the learning-rate-hold control is 11.9 meV worse, so the gain came from annealing); SSWL 115.33 meV is `INCONCLUSIVE` (dual beats single by about 3.3 meV, learning-rate test mixed, no scale-up). The 100K notes on `archive` are marked superseded; a second SSWL seed needs user authority.
 
 ## Queue (Kaggle T4x2; owner branches hold the evidence)
-- Stage 1A pair-cosine distillation, Stage 1B Q1-gated CCMD and Stage 1C coordinate denoising at 100K all closed `NEGATIVE_UNDER_CONTRACT` (single seed, dev rows; read each `decision.md` on `archive`, `experiments/pcqm_stage1{a_pair_distill,b_q1_ccmd,c_coord_denoise}_100k_20261202`). The matched 500K Stage 1B follow-up closed `POSITIVE_UNDER_CONTRACT` (see above). No queued job is recorded here; read live state with `platforms/kaggle/check_quota.py` and `platforms/kaggle/dashboard.py`.
+- Stage 1A pair-cosine distillation, Stage 1B Q1-gated CCMD and Stage 1C coordinate denoising at 100K all closed `NEGATIVE_UNDER_CONTRACT` (single seed, dev rows; read each `decision.md` on `archive` for pcqm_stage1a_pair_distill / stage1b_q1_ccmd / stage1c_coord_denoise 100k 20261202). The matched 500K Stage 1B follow-up closed `POSITIVE_UNDER_CONTRACT` (see above). No queued job is recorded here; read live state with `platforms/kaggle/check_quota.py` and `platforms/kaggle/dashboard.py`.
 
 ## Needs Check
 

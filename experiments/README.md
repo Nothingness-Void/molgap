@@ -227,6 +227,16 @@ Experiment CLIs resolve paths from the [stage roots](../src/molgap/constants.py)
 - [pcqm_tree_view_corr_probe_20261129](pcqm_tree_view_corr_probe_20261129/decision.md)
 - [pcqm_unified_graph_gt_100k_20261128](pcqm_unified_graph_gt_100k_20261128/decision.md)
 - [pcqm_wave1_demol_blend_20261125](pcqm_wave1_demol_blend_20261125/decision.md)
+- [pcqm_demol_capacity_depth_500k_20261130](pcqm_demol_capacity_depth_500k_20261130/decision.md)
+- [pcqm_hardmol_backbone_100k_20261203](pcqm_hardmol_backbone_100k_20261203/decision.md)
+- [pcqm_ppgn_sswl_500k_20261203](pcqm_ppgn_sswl_500k_20261203/decision.md)
+- [pcqm_rank1_valence_paths_100k_20261203](pcqm_rank1_valence_paths_100k_20261203/decision.md)
+- [pcqm_rank2_ez_stereo_100k_20261203](pcqm_rank2_ez_stereo_100k_20261203/decision.md)
+- [pcqm_rank4_rand_smiles_100k_20261204](pcqm_rank4_rand_smiles_100k_20261204/decision.md)
+- [pcqm_sswl_scale_500k_20261203](pcqm_sswl_scale_500k_20261203/decision.md)
+- [pcqm_sswl_x_full_bf16_ims_20261204](pcqm_sswl_x_full_bf16_ims_20261204/decision.md)
+- [pcqm_stage1b_matched_500k_20261202](pcqm_stage1b_matched_500k_20261202/decision.md)
+- [pcqm_tgt_neural_dist_500k_20261204](pcqm_tgt_neural_dist_500k_20261204/decision.md)
 
 ## Evidence Contract
 

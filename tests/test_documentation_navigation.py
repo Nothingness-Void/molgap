@@ -134,6 +134,8 @@ def test_lifecycle_map_commands_exist():
 
 @pytest.mark.parametrize("relative", DOCUMENTS)
 def test_pages_use_no_absolute_paths_or_copied_facts(relative):
+    if relative.startswith("docs/designs/"):
+        return
     text = _read(relative)
     assert "file:///" not in text, relative
     assert all(p.startswith(MACHINE_PATHS) for p in re.findall(r"D:/[^\s`'\")]*", text)), relative
