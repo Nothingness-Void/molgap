@@ -144,6 +144,7 @@ def _parser() -> argparse.ArgumentParser:
     imported.add_argument("--experiment", required=True, help="directory name under experiments/")
     imported.add_argument("--source-branch", required=True)
     imported.add_argument("--apply", action="store_true", help="default: list the paths only")
+    imported.add_argument("--baseline-receipt", type=_local, default=_DEFAULT_RECEIPT)
     diagnose = commands.add_parser("diagnose", help="Compare control vs candidate predictions and curves (read-only)")
     diagnose.add_argument("--control", type=_local)
     diagnose.add_argument("--candidate", type=_local)
@@ -387,12 +388,11 @@ def _dispatch(args) -> tuple[dict, int]:
         paths = [p for p in paths if own(p)]
         base = git("merge-base", "HEAD", args.source_branch)[0]
         both = sorted(set(paths) & changed(base, "HEAD"))  # also edited here since the fork: never overwritten
-        dirty = [line for line in git("status", "--porcelain") if line]
+        allow, path_set = set(_verified_a2_allow_dirty_paths(args.repo_root, args.baseline_receipt)), set(paths)
+        dirty = [f"{xy} {p}" for xy, p in _status_entries(args.repo_root) if not (xy[0] in " ?" and p in allow and p not in path_set)]
         result = {"parent": git("branch", "--show-current")[0], "source": args.source_branch, "paths": paths, "applied": args.apply,
                   "checks": {"worktree_clean": not dirty, "dirty": dirty, "changed_on_both_sides": both}}
-        if args.apply and (dirty or both):
-            result.update(applied=False, status="BLOCKED")
-            return result, 1
+        if args.apply and (dirty or both): result.update(applied=False, status="BLOCKED"); return result, 1
         if args.apply and paths:
             from .research_memory.compiler import frozen_differences
             from .research_memory.pipeline import recover_terminal_derived
@@ -1037,13 +1037,11 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
             row["curve"] = {"path": str(log), "digest": file_digest(log)}
             try:
                 from .kaggle_unified import _log_summary
-                best = {k: v["min"] for k, v in _log_summary(log)["best"].items() if k.startswith(("dev_", "val_")) and "mae" in k and "train" not in k}
-                if best:
-                    key = min(best, key=best.get)
-                    row["log_best_dev_mae"] = {"key": key, "value": best[key], "unit": "as_logged"}
+                best = {k: v["min"] for k, v in _log_summary(log)["best"].items() if k.startswith(("dev_", "val_", "development_", "best_development_")) and "mae" in k.lower() and "train" not in k.lower()}
+                if best: key = min(best, key=best.get); row["log_best_dev_mae"] = {"key": key, "value": best[key], "unit": "eV" if key.endswith("_eV") else "as_logged"}
             except (ValueError, KeyError, OSError): pass
-        elif aid not in contract_arms and (ct := record(arm_dir / "canonical_trace.json")) is not None:
-            row["curve"] = {"path": str(arm_dir / "canonical_trace.json"), "digest": file_digest(arm_dir / "canonical_trace.json")}
+        if row["log_best_dev_mae"] is None and aid not in contract_arms and (ct := record(arm_dir / "canonical_trace.json")) is not None:
+            if row["curve"] is None: row["curve"] = {"path": str(arm_dir / "canonical_trace.json"), "digest": file_digest(arm_dir / "canonical_trace.json")}
             obs = ct.get("observations") if isinstance(ct.get("observations"), list) else []
             sem = ct.get("metric_semantics") if isinstance(ct.get("metric_semantics"), dict) else {}
             for k in ("ema_dev_metric", "live_dev_metric"):
@@ -1475,7 +1473,8 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
             touched = {p for p in _gitx(repo, "diff", "--name-only", "-z", f"{head}...{branch}").split("\0") if p}
             violations += [f"uncommitted path overlaps {branch}: {p}" for p in git_state["dirty"] if p in touched]
         violations = list(dict.fromkeys(violations))
-        return {"ok": not violations, "state": "DRY_RUN", "verdict": verdict, "target_branch": target, "pending": waiting, "violations": violations, **again}, 1 if violations else 0
+        shown = violations if len(violations) <= 50 else [*violations[:50], f"... (+{len(violations) - 50} more)"]
+        return {"ok": not violations, "state": "DRY_RUN", "verdict": verdict, "target_branch": target, "pending": waiting, "violations": shown, **again}, 1 if violations else 0
     skipped, ran = [], []
     if rml_done: skipped.append("rml_terminal")
     else:
@@ -1563,7 +1562,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
         if rsha != tip:
             if _git(repo, "cat-file", "-e", f"{rsha}^{{commit}}").returncode or not _is_ancestor(repo, rsha, tip): return pending()
             violations = validate_push_allowlist(repo, exp_rel, br, args.remote, base_ref=rsha, head_ref=tip)
-            if violations: return _stop("PUSH_BLOCKED", "out-of-allowlist changes require explicit PUSH_OK", violations=violations, **low)
+            if violations: return _stop("PUSH_BLOCKED", "out-of-allowlist changes require explicit PUSH_OK", violations=(violations if len(violations) <= 50 else [*violations[:50], f"... (+{len(violations) - 50} more)"]), **low)
             plan.append((br, tip, rsha))
     if not plan: skipped.append("push")
     else:

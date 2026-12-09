@@ -788,6 +788,20 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
     assert cli._is_ancestor(repo, "codex/exp/q", "archive")
     assert _sh(remote, "rev-parse", "archive") == _sh(arch_wt, "rev-parse", "HEAD")
     assert _sh(remote, "rev-parse", "molgap-desktop") == _sh(repo, "rev-parse", "HEAD")
+    # Round 2 Blocker A: import-closure honors verified A2 baseline-receipt dirty allowlist (while rejecting edited files)
+    from molgap.research_memory.paths import file_digest
+    (repo / "platforms/ims").mkdir(parents=True, exist_ok=True)
+    a2_f = repo / "platforms/ims/a2.py"
+    a2_f.write_text("# a2\n", encoding="utf-8")
+    rec_path = tmp_path / "a2_rec.json"
+    rec_path.write_text(json.dumps({"a2_dirty_paths": {"platforms/ims/a2.py": {"sha" + "256": file_digest(a2_f)}}}), encoding="utf-8")
+    code_imp = cli.main(["import-closure", "--repo-root", str(repo), "--experiment", "synth_q", "--source-branch", "codex/exp/q", "--baseline-receipt", str(rec_path)])
+    imp_out = json.loads(capsys.readouterr().out)
+    assert code_imp == 0 and imp_out["checks"]["worktree_clean"] is True and imp_out["checks"]["dirty"] == []
+    a2_f.write_text("# edited\n", encoding="utf-8")
+    cli.main(["import-closure", "--repo-root", str(repo), "--experiment", "synth_q", "--source-branch", "codex/exp/q", "--baseline-receipt", str(rec_path)])
+    imp_dirty = json.loads(capsys.readouterr().out)
+    assert imp_dirty["checks"]["worktree_clean"] is False and any("platforms/ims/a2.py" in x for x in imp_dirty["checks"]["dirty"])
     # Control CLOSED + candidate POSITIVE_BELOW_GATE must satisfy STOP but NOT KEEP
     ctrl_rec = repo / EXP / "control/rml_finalized/trajectory.json"
     ctrl_rec.parent.mkdir(parents=True, exist_ok=True)
@@ -797,3 +811,12 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
         {"trajectory_id": "T-ctrl", "outcome": "CLOSED", "decision_ref": f"{EXP}/decision.md", "record_path": f"{EXP}/control/rml_finalized/trajectory.json"},
         {"trajectory_id": "T-cand", "outcome": "POSITIVE_BELOW_GATE", "decision_ref": f"{EXP}/decision.md", "record_path": f"{EXP}/rml_finalized/trajectory.json"}]}), encoding="utf-8")
     assert cli._rml_is_finalized(repo, EXP, {}, "STOP") and not cli._rml_is_finalized(repo, EXP, {}, "KEEP")
+    # Round 2 Bug B: molgap-training-log-v1 train_log.jsonl keys (development_mae_eV / best_development_mae_eV) + canonical_trace fallback
+    v1_ret = tmp_path / "v1_ret"
+    for aid, best_v in (("control", 0.0977), ("cand", 0.0991)):
+        d = v1_ret / aid
+        d.mkdir(parents=True)
+        (d / "train_log.jsonl").write_text(json.dumps({"format": "molgap-training-log-v1", "development_mae_eV": best_v + 0.01, "best_development_mae_eV": best_v, "train_live_mae_eV": 0.04}) + "\n", encoding="utf-8")
+        (d / "output_manifest.json").write_text(json.dumps({"progress": {"status": "complete"}}), encoding="utf-8")
+    v1_pack = cli.build_evidence_pack(REPO_ROOT, "experiments/q", v1_ret, legacy_spec)
+    assert v1_pack["arms"]["control"]["log_best_dev_mae"] == {"key": "best_development_mae_eV", "value": 0.0977, "unit": "eV"}
