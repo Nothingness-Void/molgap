@@ -117,19 +117,12 @@ def build_cards(repo_root, ref=None, *, source=None, index=None) -> list[dict]:
         record = json.loads((tree / row["record_path"]).read_text(encoding="utf-8"))
         hyp = record.get("hypothesis") or {}
         mechanism = hyp.get("changed_mechanism")
-        cards.append({
-            "trajectory_id": row["trajectory_id"],
-            "family_id": row["family_id"],
-            "outcome": row["outcome"],
-            "mechanism": mechanism,
-            "deficiency": hyp.get("observed_deficiency"),
-            "falsifier": hyp.get("cheapest_falsifier"),
-            "related_families": hyp.get("related_closed_family_ids") or [],
-            "keywords": _keywords(mechanism, row["family_id"]),
-            "decision_ref": row.get("decision_ref"),
+        cards.append({"trajectory_id": row["trajectory_id"], "family_id": row["family_id"], "outcome": row["outcome"],
+            "mechanism": mechanism, "deficiency": hyp.get("observed_deficiency"),
+            "falsifier": hyp.get("cheapest_falsifier"), "related_families": hyp.get("related_closed_family_ids") or [],
+            "keywords": _keywords(mechanism, row["family_id"]), "decision_ref": row.get("decision_ref"),
             "reopen_conditions": (record.get("decision") or {}).get("reopen_conditions"),
-            **_evidence(tree, row, record, outcomes),
-        })
+            **_evidence(tree, row, record, outcomes)})
         cards[-1]["search_terms"] = _search_terms(cards[-1])
         if source:
             cards[-1]["source"] = {"ref": source, "record_path": row["record_path"],
@@ -164,9 +157,8 @@ def _all_substrings(text: str, mechanism) -> bool:
 
 def select(cards, *, outcome=None, term=None) -> list[dict]:
     """--term: one or more whole words (letters/digits), case-insensitive, all anywhere in the card."""
-    return [c for c in cards
-            if (outcome is None or c["outcome"] == outcome)
-            and _all_words(json.dumps(c, ensure_ascii=False).lower(), term)]
+    return [c for c in cards if (outcome is None or c["outcome"] == outcome) and _all_words(json.dumps(c,
+        ensure_ascii=False).lower(), term)]
 
 
 def lookup(cards, *, mechanism=None, failure_mode=None, family=None, term=None) -> dict:
@@ -189,8 +181,7 @@ def lookup(cards, *, mechanism=None, failure_mode=None, family=None, term=None) 
     closing = [t for c in hit for t in c["search_terms"]]
     frequent = [w for w, _ in Counter(w for c in hit for w in c["keywords"]).most_common(12)]
     return {"query": {"mechanism": mechanism, "failure_mode": failure_mode, "family": family, "term": term},
-            "matches": hit, "unfalsified": unfalsified,
-            "search_terms": list(dict.fromkeys(closing + frequent))}
+        "matches": hit, "unfalsified": unfalsified, "search_terms": list(dict.fromkeys(closing + frequent))}
 
 
 def _slug(text) -> str:
@@ -210,8 +201,7 @@ def _effect(card: dict, *, see_decision=False) -> str:
 def compact_line(card: dict) -> str:
     """One line: id | outcome | family | mechanism slug | effect_meV | failure_mode [| source ref]."""
     return " | ".join([card["trajectory_id"], card["outcome"], card["family_id"], _slug(card["mechanism"]),
-                       _effect(card, see_decision=True), card["failure_mode"] or "-",
-                       *[s["ref"] for s in [card.get("source")] if s]])
+        _effect(card, see_decision=True), card["failure_mode"] or "-", *[s["ref"] for s in [card.get("source")] if s]])
 
 
 def levers(cards, family: str) -> list[str]:

@@ -69,7 +69,7 @@ def test_discovery_matches_original_selectors_with_one_recursive_inventory(tmp_p
 
     monkeypatch.setattr(Path, "glob", counted)
     assert discover_records(tmp_path) == expected
-    assert calls == [(tmp_path, "experiments/**/*")]
+    assert calls == []
 
 
 def test_discovery_without_experiments_is_empty(tmp_path):

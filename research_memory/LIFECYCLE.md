@@ -215,7 +215,7 @@ ownership; finalization preserves that ownership and the prospective snapshot.
 Neither operation grants permission to execute a declared action.
 
 Desktop retains its existing prelaunch/reference validation and
-`src/molgap/v5_desktop.py` as the authority for full-scale admission and protected
+`src/molgap/v5_desktop.py` (archived at git tag `pre-infra-slim-20261209`) as the authority for full-scale admission and protected
 role access. Terminal ingestion consumes already accepted metadata; it does not
 perform official validation/test evaluation. READY_FOR_DESKTOP remains a
 server-owned evidence package requiring a separate Desktop decision. Neither

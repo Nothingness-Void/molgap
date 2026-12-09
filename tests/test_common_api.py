@@ -123,22 +123,11 @@ def test_common_identity_cannot_rewrite_away_a_mismatch(defect):
 
 
 def test_compatibility_paths_use_common_objects():
-    from molgap import execution_comparison, kaggle_output_retrieval, kaggle_submission
-    assert execution_comparison.ExecutionQuestion is ExecutionQuestion
+    from molgap import kaggle_output_retrieval, kaggle_submission
     assert kaggle_output_retrieval._download_selected is transport.download_pinned_files
     assert kaggle_submission._dataset_status is kaggle.dataset_status
     assert kaggle_submission._dataset_details is kaggle.dataset_details
     assert kaggle_submission._kernel_source is kaggle.kernel_source
-
-
-def test_runtime_aliases_do_not_relocate_checkpoint_types():
-    from molgap.common import runtime
-    from molgap import model_substrate, family_training_state, fast_sandbox, source_dependencies
-    assert runtime.ModelSubstrate is model_substrate.ModelSubstrate
-    assert runtime.FamilyTrainingState is family_training_state.FamilyTrainingState
-    assert runtime.run_sandbox is fast_sandbox.run_sandbox
-    assert runtime.discover_source_dependencies is source_dependencies.discover_source_dependencies
-    assert runtime.FamilyTrainingState.__module__ == "molgap.family_training_state"
 
 
 @pytest.mark.parametrize("value", ["ready", "READY", "processing"])

@@ -59,24 +59,11 @@ def build_graph(smiles, label, pe):
 
 
 def load_model(path, device):
-    from molgap.qm9_neural_atom import make_encoder
-    payload = torch.load(path, map_location="cpu", weights_only=True)
-    model = make_encoder("neural_atom_k1")
-    model.load_state_dict(payload["model"], strict=True)
-    return model.to(device).eval()
+    raise RuntimeError("Sealed K1 encoder archived at git tag pre-infra-slim-20261209")
 
 
 def predict_ev(model, graphs, mean, std, device, batch_size=1024):
-    from torch_geometric.loader import DataLoader
-    from molgap.k1_execution_layout import cpu_layout_context
-    from molgap.family_model_ops import k1_batch_to_device, k1_forward
-    out = []
-    with torch.no_grad():
-        for batch in DataLoader(graphs, batch_size=batch_size, shuffle=False):
-            batch = copy.copy(batch)
-            with cpu_layout_context(model, batch, device):
-                out.append(k1_forward(model, k1_batch_to_device(batch, device, training=False)).double().cpu())
-    return torch.cat(out) * std + mean
+    raise RuntimeError("Sealed K1 encoder archived at git tag pre-infra-slim-20261209")
 
 
 def train_statistics(raw_csv):

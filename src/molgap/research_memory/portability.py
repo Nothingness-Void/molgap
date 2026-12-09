@@ -42,9 +42,8 @@ def require_byte_preserving_git_paths(root: Path, paths: Iterable[str | Path]) -
     for source in (empty_tree, "HEAD", None):
         options = ["-c", "core.attributesFile=" + os.devnull] if source else []
         env = {**os.environ, "GIT_ATTR_NOSYSTEM": "1"} if source else None
-        result = subprocess.run(["git", *options, "check-attr",
-            *(["--source=" + source] if source else []), "-z", "--stdin", *attributes],
-            cwd=root, input=request, capture_output=True, env=env)
+        result = subprocess.run(["git", *options, "check-attr", *(["--source=" + source] if source else []), "-z",
+            "--stdin", *attributes], cwd=root, input=request, capture_output=True, env=env)
         if result.returncode:
             raise ValueError("Cannot qualify Git byte preservation; commit repository attributes first")
         fields = result.stdout.split(b"\0")
@@ -65,19 +64,13 @@ def require_byte_preserving_git_paths(root: Path, paths: Iterable[str | Path]) -
 
 
 # These identifiers and auxiliary logs are not repository file pointers.
-_NON_FILE_REFERENCE_FIELDS = {
-    "expected_native_cost_ref",
-    "kernel_ref",
-    "raw_log_ref",
-}
+_NON_FILE_REFERENCE_FIELDS = {"expected_native_cost_ref", "kernel_ref", "raw_log_ref"}
 
 
 def _pointer_values(value: Any, parent_key: str | None = None) -> Iterable[str]:
     if isinstance(value, dict):
         for key, child in value.items():
-            is_record_pointer = (
-                key.endswith("_ref") and key not in _NON_FILE_REFERENCE_FIELDS
-            )
+            is_record_pointer = (key.endswith("_ref") and key not in _NON_FILE_REFERENCE_FIELDS)
             is_authority_pointer = parent_key == "authority" and key == "pointers"
             if is_record_pointer or is_authority_pointer:
                 if isinstance(child, str):
@@ -93,24 +86,15 @@ def _pointer_values(value: Any, parent_key: str | None = None) -> Iterable[str]:
 
 
 def _git_head_paths(root: Path) -> set[str]:
-    result = subprocess.run(
-        ["git", "-C", str(root), "ls-tree", "-r", "--name-only", "-z", "HEAD"],
-        check=False,
-        capture_output=True,
-    )
+    result = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "--name-only", "-z", "HEAD"], check=False,
+        capture_output=True)
     if result.returncode:
         message = result.stderr.decode(errors="replace").strip()
         raise ValueError(f"cannot inspect committed Git tree at {root}: {message}")
-    return {
-        os.fsdecode(item).replace("\\", "/")
-        for item in result.stdout.split(b"\0")
-        if item
-    }
+    return {os.fsdecode(item).replace("\\", "/") for item in result.stdout.split(b"\0") if item}
 
 
-def _evidence_closure_paths(
-    root: Path, records: dict[str, list[tuple[Path, dict[str, Any]]]]
-) -> set[Path]:
+def _evidence_closure_paths(root: Path, records: dict[str, list[tuple[Path, dict[str, Any]]]]) -> set[Path]:
     """Collect canonical records, their direct file refs, and replay sidecars."""
     required: set[Path] = set()
     pointer_documents: list[dict[str, Any]] = []
@@ -154,44 +138,22 @@ def _relative(root: Path, path: Path) -> str:
 
 
 def _git_changed_paths(root: Path) -> set[str]:
-    result = subprocess.run(
-        ["git", "-C", str(root), "diff", "--name-only", "-z", "HEAD", "--"],
-        check=False,
-        capture_output=True,
-    )
+    result = subprocess.run(["git", "-C", str(root), "diff", "--name-only", "-z", "HEAD", "--"], check=False,
+        capture_output=True)
     if result.returncode:
         message = result.stderr.decode(errors="replace").strip()
         raise ValueError(f"cannot inspect working-tree changes at {root}: {message}")
-    return {
-        os.fsdecode(item).replace("\\", "/")
-        for item in result.stdout.split(b"\0")
-        if item
-    }
+    return {os.fsdecode(item).replace("\\", "/") for item in result.stdout.split(b"\0") if item}
 
 
 def _runtime_paths(root: Path, head_paths: set[str]) -> set[Path]:
-    required = {
-        root / relative
-        for relative in (
-            "pyproject.toml",
-            "src/molgap/__init__.py",
-            "src/molgap/constants.py",
-            "src/molgap/comparison_readiness.py",
-            "src/molgap/evidence_pointers.py",
-            "src/molgap/v5_common.py",
-        )
-    }
-    runtime_prefixes = (
-        ("src/molgap/research_memory/", ".py"),
-        ("research_memory/schemas/", ".json"),
-        ("research_memory/policies/", ".json"),
-    )
+    required = {root / relative for relative in ("pyproject.toml", "src/molgap/__init__.py", "src/molgap/constants.py",
+        "src/molgap/comparison_readiness.py", "src/molgap/evidence_pointers.py", "src/molgap/v5_common.py")}
+    runtime_prefixes = (("src/molgap/research_memory/", ".py"), ("research_memory/schemas/", ".json"),
+        ("research_memory/policies/", ".json"))
     candidates = set(head_paths)
-    for directory, suffix in (
-        (root / "src/molgap/research_memory", ".py"),
-        (root / "research_memory/schemas", ".json"),
-        (root / "research_memory/policies", ".json"),
-    ):
+    for directory, suffix in ((root / "src/molgap/research_memory", ".py"), (root / "research_memory/schemas", ".json"),
+            (root / "research_memory/policies", ".json")):
         if directory.exists():
             candidates.update(
                 path.relative_to(root).as_posix()
@@ -199,10 +161,7 @@ def _runtime_paths(root: Path, head_paths: set[str]) -> set[Path]:
                 if path.is_file()
             )
     for relative in candidates:
-        if any(
-            relative.startswith(prefix) and relative.endswith(suffix)
-            for prefix, suffix in runtime_prefixes
-        ):
+        if any(relative.startswith(prefix) and relative.endswith(suffix) for prefix, suffix in runtime_prefixes):
             required.add(root / relative)
 
     from .compiler import DERIVED_FILENAMES
@@ -211,9 +170,8 @@ def _runtime_paths(root: Path, head_paths: set[str]) -> set[Path]:
     return required
 
 
-def committed_head_differences(
-    repo_root: str | Path, records: dict[str, list[tuple[Path, dict[str, Any]]]]
-) -> dict[str, list[str]]:
+def committed_head_differences(repo_root: str | Path,
+        records: dict[str, list[tuple[Path, dict[str, Any]]]]) -> dict[str, list[str]]:
     """Report missing or modified RML inputs/runtime/outputs relative to HEAD."""
     root = Path(repo_root).resolve()
     evidence_paths = _evidence_closure_paths(root, records)
@@ -225,9 +183,8 @@ def committed_head_differences(
     return {"missing_from_head": missing, "changed_from_head": changed}
 
 
-def missing_locally_claimed_artifacts(
-    repo_root: str | Path, records: dict[str, list[tuple[Path, dict[str, Any]]]]
-) -> list[str]:
+def missing_locally_claimed_artifacts(repo_root: str | Path,
+        records: dict[str, list[tuple[Path, dict[str, Any]]]]) -> list[str]:
     """Find local files that V5 evidence explicitly claims are locally retained."""
     root = Path(repo_root).resolve()
     missing = []

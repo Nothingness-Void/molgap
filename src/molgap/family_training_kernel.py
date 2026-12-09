@@ -31,12 +31,7 @@ def load_family_model(recipe, initial_state):
             raise ValueError("Frozen initialization tensor keys/shape/dtype differ from the base model")
         model.load_state_dict(state, strict=True)
     if recipe.family == "neural_atom_k1":
-        from .qm9_neural_atom import make_encoder
-        model = make_encoder("neural_atom_k1")
-        exact_load(model)
-        if recipe.mode == "ssma":
-            from .k1_joint_aggregation import attach_k1_joint_aggregation
-            attach_k1_joint_aggregation(model, mode="ssma", layer=6, seed=recipe.seed)
+        raise RuntimeError("Sealed K1 encoder archived at git tag pre-infra-slim-20261209")
     elif policy.standalone_model:
         with torch.random.fork_rng(devices=[]):
             torch.random.default_generator.manual_seed(recipe.seed)
@@ -54,10 +49,8 @@ def load_family_model(recipe, initial_state):
     if policy.mount is not None:
         model = policy.mount(recipe, model)
     if recipe.addons:
-        from .experiment_execution import TRAINING_ADAPTERS
-        from .shared_model_adapter import apply_reviewed_addons
-        interface = (recipe.family, "3" if recipe.family == "neural_atom_k1" else "2")
-        model = apply_reviewed_addons(TRAINING_ADAPTERS[interface],
+        from .experiment_execution import TRAINING_ADAPTERS, apply_reviewed_addons
+        model = apply_reviewed_addons(TRAINING_ADAPTERS[(recipe.family, "2")],
             {"addons": list(recipe.addons)}, model)
     if recipe.addons or policy.mount is not None:
         substrate = getattr(model, "_molgap_substrate", None)
@@ -73,11 +66,7 @@ def load_family_model(recipe, initial_state):
 
 def parameter_groups_for_recipe(recipe, model):
     if recipe.optimizer != "adamw":
-        from .k1_muon import parameter_groups
-        groups = parameter_groups(model, recipe.weight_decay)
-        if recipe.optimizer == "k1-soap-adamw-fp32-v1":
-            groups[0]["algorithm"] = "soap"
-        return groups
+        raise RuntimeError("K1 Muon/SOAP optimizers archived at git tag pre-infra-slim-20261209")
     if not recipe.no_decay_modules:
         return model.parameters()
     import torch.nn as nn
@@ -104,18 +93,8 @@ def make_family_optimizer(recipe, parameters):
     """One optimizer owner; explicit constants equal the existing native defaults."""
     import torch
     from .v4_runtime import make_adamw_compat
-    if recipe.optimizer == "k1-soap-adamw-fp32-v1":
-        from .k1_soap import SOAPAdamW
-        return SOAPAdamW(parameters, lr=recipe.learning_rate, weight_decay=recipe.weight_decay)
-    if recipe.optimizer == "k1-muon-adamw-fp32-v1":
-        from .k1_muon import MuonAdamW
-        return MuonAdamW(parameters, lr=recipe.learning_rate, weight_decay=recipe.weight_decay)
-    if recipe.optimizer == "k1-muon-batched-adamw-fp32-v1":
-        from .k1_muon import BatchedMuonAdamW
-        return BatchedMuonAdamW(parameters, lr=recipe.learning_rate, weight_decay=recipe.weight_decay)
-    if recipe.family == "neural_atom_k1":
-        return torch.optim.AdamW(parameters, lr=recipe.learning_rate, weight_decay=recipe.weight_decay,
-            betas=ADAMW_BETAS, eps=ADAMW_EPSILON)
+    if recipe.optimizer != "adamw" or recipe.family == "neural_atom_k1":
+        raise RuntimeError("Sealed K1 optimizers archived at git tag pre-infra-slim-20261209")
     return make_adamw_compat(parameters, lr=recipe.learning_rate, weight_decay=recipe.weight_decay,
         betas=ADAMW_BETAS, eps=ADAMW_EPSILON, fused=False, foreach=True)
 
@@ -195,48 +174,31 @@ class FamilyKernel:
     def step(self, cpu_batch, *, check_finite, observer=None):
         observer = observer if observer is not None else getattr(self, "update_observer", None)
         mean, std = self.recipe.target_mean_eV, self.recipe.target_std_eV
-        if self.recipe.family == "neural_atom_k1":
-            from .k1_execution_layout import cpu_layout_context
-            from .k1_execution_backend import execution_context
-            from .family_model_ops import k1_batch_to_device, k1_optimizer_step
-            from .family_training_core import observed_context, update_scope
-            from .training_reproducibility import deterministic_memory_fill_context
-            borrowed = copy(cpu_batch)
-            with deterministic_memory_fill_context(enabled=False), observed_context(cpu_layout_context(
-                    self.model, borrowed, self.device), observer, "layout"), observed_context(execution_context(
-                    self.model, borrowed, self.device, self.recipe.k1_execution), observer, "execution_provider"):
-                with update_scope(observer, "transfer"):
-                    batch = k1_batch_to_device(borrowed, self.device, training=True)
-                loss, absolute, rows = k1_optimizer_step(self.model, self.optimizer,
-                    batch, mean, std, self.recipe.mode,
+        from .family_training_core import normalized_gap_update
+        from .gptrans_execution_backend import prepared_forward
+        from .training_reproducibility import deterministic_memory_fill_context
+        with deterministic_memory_fill_context(enabled=self._qualification_memory_fill):
+            if self._qualification_execution_observer is not None:
+                self._qualification_execution_observer("before_update")
+            batch = self._gptrans_batch(cpu_batch, training=True)
+            objective = mode_policy(self.recipe.family, self.recipe.mode).objective
+            if objective is not None:
+                from .family_training_core import optimizer_update
+                loss, (absolute, rows) = optimizer_update(self.model, self.optimizer,
+                    lambda: objective(self.model, batch, prepared_forward, self.recipe),
                     clip_norm=self.recipe.gradient_clip, check_finite=check_finite,
                     clip_parameters=self._clip_parameters, observer=observer)
-        else:
-            from .family_training_core import normalized_gap_update
-            from .gptrans_execution_backend import prepared_forward
-            from .training_reproducibility import deterministic_memory_fill_context
-            with deterministic_memory_fill_context(enabled=self._qualification_memory_fill):
-                if self._qualification_execution_observer is not None:
-                    self._qualification_execution_observer("before_update")
-                batch = self._gptrans_batch(cpu_batch, training=True)
-                objective = mode_policy(self.recipe.family, self.recipe.mode).objective
-                if objective is not None:
-                    from .family_training_core import optimizer_update
-                    loss, (absolute, rows) = optimizer_update(self.model, self.optimizer,
-                        lambda: objective(self.model, batch, prepared_forward, self.recipe),
-                        clip_norm=self.recipe.gradient_clip, check_finite=check_finite,
-                        clip_parameters=self._clip_parameters, observer=observer)
-                else:
-                    loss = normalized_gap_update(self.model, self.optimizer, batch, mean, std,
-                        forward=prepared_forward, clip_norm=self.recipe.gradient_clip,
-                        check_finite=check_finite, cast_target_float=True,
-                        clip_parameters=self._clip_parameters, observer=observer)
-                    absolute, rows = loss * int(batch.num_graphs), int(batch.num_graphs)
-                after_update = mode_policy(self.recipe.family, self.recipe.mode).after_update
-                if after_update is not None:
-                    after_update(self.model)
-                if self._qualification_execution_observer is not None:
-                    self._qualification_execution_observer("after_update")
+            else:
+                loss = normalized_gap_update(self.model, self.optimizer, batch, mean, std,
+                    forward=prepared_forward, clip_norm=self.recipe.gradient_clip,
+                    check_finite=check_finite, cast_target_float=True,
+                    clip_parameters=self._clip_parameters, observer=observer)
+                absolute, rows = loss * int(batch.num_graphs), int(batch.num_graphs)
+            after_update = mode_policy(self.recipe.family, self.recipe.mode).after_update
+            if after_update is not None:
+                after_update(self.model)
+            if self._qualification_execution_observer is not None:
+                self._qualification_execution_observer("after_update")
         if self.ema is not None:
             from .family_training_core import update_scope
             with update_scope(observer, "ema"):
@@ -246,20 +208,6 @@ class FamilyKernel:
     def forward(self, cpu_batch, *, model=None):
         """One owning forward for Live/Raw views or an independent Clean model."""
         model = self.model if model is None else model
-        if self.recipe.family == "neural_atom_k1":
-            from contextlib import nullcontext
-            from .k1_execution_layout import cpu_layout_context
-            from .k1_execution_backend import execution_context
-            from .training_reproducibility import deterministic_memory_fill_context
-            from .family_model_ops import k1_batch_to_device, k1_forward
-            borrowed = copy(cpu_batch)
-            config = getattr(self.recipe, "k1_execution", None)
-            fill = (nullcontext() if config is None else
-                deterministic_memory_fill_context(enabled=config.evaluation_memory_fill))
-            with fill, cpu_layout_context(model, borrowed, self.device), execution_context(
-                    model, borrowed, self.device, config):
-                batch = k1_batch_to_device(borrowed, self.device, training=False)
-                return k1_forward(model, batch)
         from .gptrans_execution_backend import prepared_forward
         return prepared_forward(model, self._gptrans_batch(cpu_batch, training=False))
 

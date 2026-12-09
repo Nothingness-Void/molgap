@@ -16,7 +16,7 @@ repository/document audit. Read more only for a missing input or actual failure.
 
 ## Check live quota, status & training logs first (read-only)
 
-Do **not** hand-run `kaggle.exe kernels list/status/output` loops or scratch scripts. Use the local read-only monitors (`--help` owns flags; not pre-submit prerequisites):
+Do **not** hand-run `kaggle.exe kernels list/status/output` loops or scratch scripts, and run deterministic one-line monitor, retrieve, upload and push commands directly rather than delegating them to a cold-start LLM agent. Use the local read-only monitors (`--help` owns flags; not pre-submit prerequisites):
 
 ```powershell
 & $python platforms/kaggle/check_quota.py --json    # account GPU quotas & reset times
@@ -62,8 +62,10 @@ For a bound run, optional status (no downloads or submission):
 Use the run/attempt from the experiment input or original receipt. No separate
 status call is required before retrieval; it checks unfinished remote work itself.
 A kernel pushed without a run (no run-id) uses the same script with
-`-- --kernel owner/slug --credentials FILE [--destination NEWDIR]`: status only, or, unless QUEUED or
-RUNNING, download of the latest version (ERROR logs too) plus sha256 list in `NEWDIR/_kernel_retrieval.json`.
+`-- --kernel owner/slug [--credentials FILE] [--destination NEWDIR]`: credentials auto-resolve by owner
+when omitted; status only, or, unless QUEUED or RUNNING, download of the latest version (ERROR logs too)
+plus sha256/byte manifest in `NEWDIR/_kernel_retrieval.json`. Repeat `--kernel` with
+`--destination-root DIR` to download multiple kernels (even across accounts) in parallel into `DIR/<slug>/`.
 It never closes a run.
 Kaggle status is latest-only: the result labels its scope and observed latest
 version separately from the receipt version. Artifact downloads pin the receipt version.
@@ -95,6 +97,31 @@ The authority controls any extra allocation. If the prior wall cap is too large,
 set --allocation-wall-limit-seconds when preparing. After the submission owner
 exists, repeat with the same $resume and omit --recovery-authority. Use the
 original owning worktree.
+
+### Unified Dual-T4 path for any model script
+
+`platforms/kaggle/experiment_ops.py` runs any repo script as an arm (old families, front-half distance
+models, new architectures, probes); there is no formal/informal split and no registry whitelist.
+Run `--help` on each subcommand for flags:
+
+```powershell
+& $python platforms/kaggle/experiment_ops.py stage --manifest arms.json --output $stage   # no Kaggle call
+& $python platforms/kaggle/experiment_ops.py submit --stage-dir $stage --min-quota-hours 11 --execute
+& $python platforms/kaggle/experiment_ops.py retrieve --kernel owner/slug --destination $out   # writes _summary.json
+```
+
+- **Two arms by default:** a manifest pairs any two arms (fresh+fresh, resume+fresh, resume+resume), one per T4.
+  A single arm is blocked unless `--allow-idle-gpu` is explicitly authorized.
+- **Arm fields:** `entry`, `args` with `{out}` `{arm_out}` `{wall_seconds}` `{ready_file}` `{dataset:<alias>}`;
+  `data_preset` mounts the fixed read-only datasets and checks their manifest digests on Kaggle.
+- **Resume:** `resume.kernel` (same account, zero upload) or `resume.dataset` (cross account; `local_dir` is
+  uploaded by `submit`). A missing `last_checkpoint.pt`/`train_log.jsonl` stops the kernel before any GPU worker.
+- **Pause:** exit 0 is complete; exit 2 or a `PAUSED.json`/`pause_receipt.json` is a normal pause.
+- **Private datasets:** `experiment_ops.py upload-dataset` is always private, adds `_dataset_layout.json` against
+  Kaggle zip flattening and verifies every nested path and size (exit 1 on mismatch). Without `--execute` it plans only;
+  an existing dataset needs `--update`.
+
+Exit codes: 0 ok, 1 verification/layout/push failure, 2 blocked or invalid input.
 
 ## Diagnose and close
 

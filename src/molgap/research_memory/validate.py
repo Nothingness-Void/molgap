@@ -3,33 +3,21 @@
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-from molgap.evidence_pointers import (
-    load_json_object as load_json,
-)
+from molgap.evidence_pointers import (load_json_object as load_json)
+from molgap.common.io import read_memo
 from .paths import file_digest, resolve_repo_pointer, verify_bound_artifact
 from .paired import pair_binding, reference_trajectory
-from molgap.v5_common import (
-    reference_bundle_digest,
-    validate_comparison_prelaunch,
-    validate_comparison_readiness,
-    validate_reference_bundle,
-    validate_target_transform_asset,
-    validate_v5_evidence_envelope,
-)
+from molgap.v5_common import (reference_bundle_digest, validate_comparison_prelaunch, validate_comparison_readiness,
+    validate_reference_bundle, validate_target_transform_asset, validate_v5_evidence_envelope)
 
-from .discovery import DiscoveredRecords, discover_records
-from .schemas import (
-    validate_id,
-    validate_cost_event,
-    validate_ready_package,
-    validate_role_event,
-    validate_trace_manifest,
-    validate_trajectory,
-)
+from .discovery import DiscoveredRecords, discover_records, walk_experiments
+from .schemas import (validate_id, validate_cost_event, validate_ready_package, validate_role_event,
+    validate_trace_manifest, validate_trajectory)
 
 
 def _validate_pointers(root: Path, pointers: Iterable[str]) -> None:
@@ -71,8 +59,10 @@ def _trajectory_pointers(record: Mapping[str, Any]) -> list[str]:
 
 def _load_errata(root: Path) -> dict[tuple[str, str], dict[str, Any]]:
     """Known narrative gaps: (locator, recorded digest) -> erratum, for a .md file in the erratum's experiment."""
-    found = {}
-    for path in sorted(root.glob("experiments/**/errata/*.json")):
+    found, paths = {}, []  # the entries of glob("experiments/**/errata/*.json")
+    walk_experiments(root, lambda entry, name, _parent, is_dir, _direct: is_dir and name == "errata" and paths.extend(
+        Path(entry.path, child) for child in os.listdir(entry.path) if os.path.normcase(child).endswith(".json")))
+    for path in sorted(paths):
         record = json.loads(path.read_text(encoding="utf-8"))
         target = Path(str(record.get("target_locator", "")))
         if ("\\" in str(record.get("target_locator", ""))
@@ -84,7 +74,9 @@ def _load_errata(root: Path) -> dict[tuple[str, str], dict[str, Any]]:
     return found
 
 
-def validate_repository_records(repo_root: str | Path, *, verify_comparison_artifacts: bool = True) -> dict[str, Any]:
+@read_memo()
+def validate_repository_records(repo_root: str | Path, *, verify_comparison_artifacts: bool = True,
+                                discovered: DiscoveredRecords | None = None) -> dict[str, Any]:
     """Validate the catalog; metadata transactions need no unrelated model payloads.
 
     The default also verifies comparison artifact bytes. Turning that off keeps
@@ -92,29 +84,12 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
     it grants no runtime or comparison qualification to a new run.
     """
     root = Path(repo_root).resolve()
-    discovered = discover_records(root)
-    records: dict[str, list[tuple[Path, dict[str, Any]]]] = {
-        "evidence": [],
-        "trajectories": [],
-        "costs": [],
-        "roles": [],
-        "traces": [],
-        "ready": [],
-        "comparison_prelaunch": [],
-        "comparison_readiness": [],
-        "reference_bundles": [],
-        "target_transform_assets": [],
-    }
-    ids: dict[str, dict[str, Path]] = {
-        "evidence_id": {},
-        "trajectory_id": {},
-        "hypothesis_id": {},
-        "cost_event_id": {},
-        "role_event_id": {},
-        "package_id": {},
-        "reference_bundle_id": {},
-        "target_transform_asset_id": {},
-    }
+    discovered = discover_records(root) if discovered is None else discovered
+    records: dict[str, list[tuple[Path, dict[str, Any]]]] = {"evidence": [], "trajectories": [], "costs": [],
+        "roles": [], "traces": [], "ready": [], "comparison_prelaunch": [], "comparison_readiness": [],
+        "reference_bundles": [], "target_transform_assets": []}
+    ids: dict[str, dict[str, Path]] = {"evidence_id": {}, "trajectory_id": {}, "hypothesis_id": {}, "cost_event_id": {},
+        "role_event_id": {}, "package_id": {}, "reference_bundle_id": {}, "target_transform_asset_id": {}}
 
     def unique(kind: str, value: str, path: Path) -> None:
         prior = ids[kind].get(value)
@@ -147,15 +122,8 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
         records["roles"].append((path, record))
     for path in discovered.traces:
         record = validate_trace_manifest(load_json(path))
-        _validate_pointers(
-            root,
-            [
-                record["contract_ref"],
-                record["presentation_semantics_ref"],
-                record["trace_artifact_ref"],
-                record["terminal_evidence_ref"],
-            ],
-        )
+        _validate_pointers(root, [record["contract_ref"], record["presentation_semantics_ref"],
+            record["trace_artifact_ref"], record["terminal_evidence_ref"]])
         records["traces"].append((path, record))
         if "trace_artifact_sha256" in record:
             from .trace import load_canonical_trace, validate_manifest_trace
@@ -164,16 +132,8 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
     for path in discovered.ready:
         record = validate_ready_package(load_json(path))
         unique("package_id", record["package_id"], path)
-        _validate_pointers(
-            root,
-            [
-                *record["contract_refs"],
-                *record["comparison_refs"],
-                *record["role_history_refs"],
-                record["cost_summary_ref"],
-                *record["artifact_refs"],
-            ],
-        )
+        _validate_pointers(root, [*record["contract_refs"], *record["comparison_refs"], *record["role_history_refs"],
+            record["cost_summary_ref"], *record["artifact_refs"]])
         records["ready"].append((path, record))
     for path in discovered.comparison_prelaunch:
         record = validate_comparison_prelaunch(load_json(path))
@@ -195,11 +155,9 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
             known_gaps.append(pointer)
 
     for path in discovered.comparison_readiness:
-        record = validate_comparison_readiness(
-            load_json(path),
+        record = validate_comparison_readiness(load_json(path),
             evidence_verifier=verify_with_errata if verify_comparison_artifacts else None,
-            metadata_only=not verify_comparison_artifacts,
-        )
+            metadata_only=not verify_comparison_artifacts)
         records["comparison_readiness"].append((path, record))
     for path in discovered.target_transform_assets:
         record = validate_target_transform_asset(load_json(path))
@@ -212,26 +170,13 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
     for path in discovered.reference_bundles:
         record = validate_reference_bundle(load_json(path))
         unique("reference_bundle_id", record["reference_bundle_id"], path)
-        _validate_pointers(
-            root,
-            [
-                record["contract_ref"],
-                record["runtime_certificate_ref"],
-                record["row_manifest_ref"],
-                record["target_manifest_ref"],
-                record["trace_manifest_ref"],
-                record["role_history_ref"],
-                record["target_transform_asset_ref"],
-                record["cost_records_ref"],
-                record["acceptance_ref"],
-                record["decision_ref"],
-            ],
-        )
+        _validate_pointers(root, [record["contract_ref"], record["runtime_certificate_ref"], record["row_manifest_ref"],
+            record["target_manifest_ref"], record["trace_manifest_ref"], record["role_history_ref"],
+            record["target_transform_asset_ref"], record["cost_records_ref"], record["acceptance_ref"],
+            record["decision_ref"]])
         records["reference_bundles"].append((path, record))
 
-    target_transform_by_path = {
-        path.resolve(): record for path, record in records["target_transform_assets"]
-    }
+    target_transform_by_path = {path.resolve(): record for path, record in records["target_transform_assets"]}
     for path, record in records["reference_bundles"]:
         transform_path = resolve_repo_pointer(root, record["target_transform_asset_ref"])
         if transform_path is None or transform_path not in target_transform_by_path:
@@ -248,31 +193,22 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
         if identity["target_identity"] != transform["target_identity"]:
             raise ValueError(f"{path}:target identity does not match transform asset")
 
-    trajectory_by_id = {
-        record["trajectory_id"]: record for _, record in records["trajectories"]
-    }
+    trajectory_by_id = {record["trajectory_id"]: record for _, record in records["trajectories"]}
     evidence_ids = {record["evidence_id"] for _, record in records["evidence"]}
-    action_ids = {
-        record["trajectory_id"]: {action["action_id"] for action in record["actions"]}
-        for _, record in records["trajectories"]
-    }
+    action_ids = {record["trajectory_id"]: {action["action_id"] for action in record["actions"]} for _,
+        record in records["trajectories"]}
     def require_ids(path: Path, field: str, values: Iterable[str], known: set[str]) -> None:
         missing = sorted(set(values) - known)
         if missing:
             raise ValueError(f"{path}:{field} contains missing IDs: {missing}")
 
     cost_ids = {record["cost_event_id"] for _, record in records["costs"]}
-    reference_bundles_by_id = {
-        record["reference_bundle_id"]: record
-        for _, record in records["reference_bundles"]
-    }
+    reference_bundles_by_id = {record["reference_bundle_id"]: record for _, record in records["reference_bundles"]}
     reference_bundle_ids = set(reference_bundles_by_id)
     for path, record in records["comparison_prelaunch"]:
         bundle_id = record.get("reference_bundle_id")
         if bundle_id is not None and bundle_id not in reference_bundle_ids:
-            raise ValueError(
-                f"{path}:reference_bundle_id references missing ID: {bundle_id}"
-            )
+            raise ValueError(f"{path}:reference_bundle_id references missing ID: {bundle_id}")
         if record["prelaunch_ready"]:
             if bundle_id is None:
                 raise ValueError(f"{path}:ready prelaunch has no reference bundle")
@@ -286,130 +222,51 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
             continue
         bundle_id = record.get("reference_bundle_id")
         if bundle_id not in reference_bundles_by_id:
-            raise ValueError(
-                f"{path}:strict readiness references missing bundle ID: {bundle_id}"
-            )
+            raise ValueError(f"{path}:strict readiness references missing bundle ID: {bundle_id}")
         bundle = reference_bundles_by_id[bundle_id]
         if record.get("reference_id") != bundle["reference_id"]:
             raise ValueError(f"{path}:strict readiness reference identity differs from bundle")
         if record.get("reference_bundle_sha256") != reference_bundle_digest(bundle):
             raise ValueError(f"{path}:strict readiness reference bundle SHA differs")
-        bundle_binding_refs = {
-            "runtime_certificate": "runtime_certificate_ref",
-            "row_manifest": "row_manifest_ref",
-            "target_manifest": "target_manifest_ref",
-            "trace_manifest": "trace_manifest_ref",
-            "role_history": "role_history_ref",
-            "target_transform_asset": "target_transform_asset_ref",
-            "cost_records": "cost_records_ref",
-            "acceptance": "acceptance_ref",
-            "decision": "decision_ref",
-        }
+        bundle_binding_refs = {"runtime_certificate": "runtime_certificate_ref", "row_manifest": "row_manifest_ref",
+            "target_manifest": "target_manifest_ref", "trace_manifest": "trace_manifest_ref",
+            "role_history": "role_history_ref", "target_transform_asset": "target_transform_asset_ref",
+            "cost_records": "cost_records_ref", "acceptance": "acceptance_ref", "decision": "decision_ref"}
         for artifact, bundle_field in bundle_binding_refs.items():
-            if record["reference_artifact_bindings"][artifact]["ref"] != bundle[
-                bundle_field
-            ]:
-                raise ValueError(
-                    f"{path}:strict readiness {artifact} binding differs from bundle"
-                )
+            if record["reference_artifact_bindings"][artifact]["ref"] != bundle[bundle_field]:
+                raise ValueError(f"{path}:strict readiness {artifact} binding differs from bundle")
     for path, record in records["trajectories"]:
         if pair_binding(record) is not None:
             reference_trajectory(root, record)
         reference_bundle_id = record.get("reference_bundle_id")
-        if (
-            reference_bundle_id is not None
-            and reference_bundle_id not in reference_bundle_ids
-        ):
-            raise ValueError(
-                f"{path}:reference_bundle_id references missing ID: "
-                f"{reference_bundle_id}"
-            )
-        missing_parents = sorted(
-            set(record["state_at_start"]["parent_trajectory_ids"]) - set(trajectory_by_id)
-        )
+        if (reference_bundle_id is not None and reference_bundle_id not in reference_bundle_ids):
+            raise ValueError(f"{path}:reference_bundle_id references missing ID: " f"{reference_bundle_id}")
+        missing_parents = sorted(set(record["state_at_start"]["parent_trajectory_ids"]) - set(trajectory_by_id))
         if missing_parents:
-            raise ValueError(
-                f"{path}:state_at_start.parent_trajectory_ids contains missing IDs: "
-                f"{missing_parents}"
-            )
-        require_ids(
-            path,
-            "state_at_start.prior_trajectory_ids",
-            record["state_at_start"].get("prior_trajectory_ids", []),
-            set(trajectory_by_id),
-        )
-        require_ids(
-            path,
-            "hypothesis.supporting_evidence_ids",
-            record["hypothesis"]["supporting_evidence_ids"],
-            evidence_ids,
-        )
-        require_ids(
-            path,
-            "state_at_start.prior_evidence_ids",
-            record["state_at_start"]["prior_evidence_ids"],
-            evidence_ids,
-        )
-        require_ids(
-            path,
-            "state_at_start.reference_ids",
-            record["state_at_start"]["reference_ids"],
-            evidence_ids,
-        )
-        require_ids(
-            path,
-            "result.evidence_ids",
-            record["result"]["evidence_ids"],
-            evidence_ids,
-        )
+            raise ValueError(f"{path}:state_at_start.parent_trajectory_ids contains missing IDs: " f"{missing_parents}")
+        require_ids(path, "state_at_start.prior_trajectory_ids",
+            record["state_at_start"].get("prior_trajectory_ids", []), set(trajectory_by_id))
+        require_ids(path, "hypothesis.supporting_evidence_ids", record["hypothesis"]["supporting_evidence_ids"],
+            evidence_ids)
+        require_ids(path, "state_at_start.prior_evidence_ids", record["state_at_start"]["prior_evidence_ids"],
+            evidence_ids)
+        require_ids(path, "state_at_start.reference_ids", record["state_at_start"]["reference_ids"], evidence_ids)
+        require_ids(path, "result.evidence_ids", record["result"]["evidence_ids"], evidence_ids)
         for action in record["actions"]:
-            require_ids(
-                path,
-                f"actions.{action['action_id']}.cost_event_ids",
-                action["cost_event_ids"],
-                cost_ids,
-            )
+            require_ids(path, f"actions.{action['action_id']}.cost_event_ids", action["cost_event_ids"], cost_ids)
         readiness = record.get("readiness")
         if isinstance(readiness, Mapping):
-            require_ids(
-                path,
-                "readiness.candidate_evidence_id",
-                [readiness["candidate_evidence_id"]],
-                evidence_ids,
-            )
-            require_ids(
-                path,
-                "readiness.compatible_reference_id",
-                [readiness["compatible_reference_id"]],
-                evidence_ids,
-            )
-            require_ids(
-                path,
-                "readiness.qualification_100k_evidence_ids",
-                readiness["qualification_100k_evidence_ids"],
-                evidence_ids,
-            )
-            require_ids(
-                path,
-                "readiness.qualification_500k_evidence_ids",
-                readiness["qualification_500k_evidence_ids"],
-                evidence_ids,
-            )
-            require_ids(
-                path,
-                "readiness.native_cost_event_ids",
-                readiness["native_cost_event_ids"],
-                cost_ids,
-            )
+            require_ids(path, "readiness.candidate_evidence_id", [readiness["candidate_evidence_id"]], evidence_ids)
+            require_ids(path, "readiness.compatible_reference_id", [readiness["compatible_reference_id"]], evidence_ids)
+            require_ids(path, "readiness.qualification_100k_evidence_ids", readiness["qualification_100k_evidence_ids"],
+                evidence_ids)
+            require_ids(path, "readiness.qualification_500k_evidence_ids", readiness["qualification_500k_evidence_ids"],
+                evidence_ids)
+            require_ids(path, "readiness.native_cost_event_ids", readiness["native_cost_event_ids"], cost_ids)
         if record["record_mode"] == "prospective":
             expected_cost = record["hypothesis"]["expected_native_cost_ref"]
             validate_id(expected_cost, f"{path}:hypothesis.expected_native_cost_ref")
-            require_ids(
-                path,
-                "hypothesis.expected_native_cost_ref",
-                [expected_cost],
-                cost_ids,
-            )
+            require_ids(path, "hypothesis.expected_native_cost_ref", [expected_cost], cost_ids)
     for kind in ("costs", "roles"):
         for path, record in records[kind]:
             trajectory_id = record["trajectory_id"]
@@ -422,23 +279,17 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
                 )
     for path, record in records["traces"]:
         if record["trajectory_id"] not in trajectory_by_id:
-            raise ValueError(
-                f"{path}:trajectory_id references missing ID: {record['trajectory_id']}"
-            )
+            raise ValueError(f"{path}:trajectory_id references missing ID: {record['trajectory_id']}")
         if record["reference_id"] is None:
             trajectory = trajectory_by_id[record["trajectory_id"]]
             if trajectory["state_at_start"]["reference_ids"] or pair_binding(trajectory) is not None:
                 raise ValueError(f"{path}:unreferenced trace cannot discard a frozen reference or same-run binding")
         elif record["reference_id"] not in evidence_ids:
-            raise ValueError(
-                f"{path}:reference_id references missing ID: {record['reference_id']}"
-            )
+            raise ValueError(f"{path}:reference_id references missing ID: {record['reference_id']}")
     for path, record in records["ready"]:
         trajectory_id = record["trajectory_id"]
         if trajectory_id not in trajectory_by_id:
-            raise ValueError(
-                f"{path}:trajectory_id references missing ID: {trajectory_id}"
-            )
+            raise ValueError(f"{path}:trajectory_id references missing ID: {trajectory_id}")
         trajectory = trajectory_by_id[trajectory_id]
         if trajectory["record_mode"] != "prospective":
             raise ValueError(f"{path}:trajectory_id must reference a prospective trajectory")
@@ -454,45 +305,21 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
                 f"{record['candidate_evidence_id']}"
             )
         require_ids(path, "reference_ids", record["reference_ids"], evidence_ids)
-        require_ids(
-            path,
-            "qualification_100k_evidence_ids",
-            record["qualification_100k_evidence_ids"],
-            evidence_ids,
-        )
-        require_ids(
-            path,
-            "qualification_500k_evidence_ids",
-            record["qualification_500k_evidence_ids"],
-            evidence_ids,
-        )
-        require_ids(
-            path,
-            "native_cost_event_ids",
-            record["native_cost_event_ids"],
-            cost_ids,
-        )
+        require_ids(path, "qualification_100k_evidence_ids", record["qualification_100k_evidence_ids"], evidence_ids)
+        require_ids(path, "qualification_500k_evidence_ids", record["qualification_500k_evidence_ids"], evidence_ids)
+        require_ids(path, "native_cost_event_ids", record["native_cost_event_ids"], cost_ids)
         readiness = trajectory.get("readiness")
         if not isinstance(readiness, Mapping):
             raise ValueError(f"{path}:trajectory has no readiness block")
-        exact_fields = {
-            "candidate_evidence_id": "candidate_evidence_id",
+        exact_fields = {"candidate_evidence_id": "candidate_evidence_id",
             "candidate_contract_identity": "candidate_contract_identity",
             "reference_contract_identity": "reference_contract_identity",
-            "source_config_identity": "source_config_identity",
-            "funnel_requires_500k": "funnel_requires_500k",
-        }
+            "source_config_identity": "source_config_identity", "funnel_requires_500k": "funnel_requires_500k"}
         for package_field, readiness_field in exact_fields.items():
             if record[package_field] != readiness.get(readiness_field):
-                raise ValueError(
-                    f"{path}:{package_field} does not match trajectory readiness"
-                )
-        list_fields = (
-            "qualification_100k_evidence_ids",
-            "qualification_500k_evidence_ids",
-            "role_history_refs",
-            "native_cost_event_ids",
-        )
+                raise ValueError(f"{path}:{package_field} does not match trajectory readiness")
+        list_fields = ("qualification_100k_evidence_ids", "qualification_500k_evidence_ids", "role_history_refs",
+            "native_cost_event_ids")
         for field in list_fields:
             if sorted(record[field]) != sorted(readiness.get(field, [])):
                 raise ValueError(f"{path}:{field} does not match trajectory readiness")
@@ -500,26 +327,19 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
             raise ValueError(f"{path}:reference_ids do not match trajectory readiness")
         if record["comparison_refs"] != [readiness.get("paired_comparison_ref")]:
             raise ValueError(f"{path}:comparison_refs do not match trajectory readiness")
-        candidate = next(
-            value for _, value in records["evidence"]
-            if value["evidence_id"] == record["candidate_evidence_id"]
-        )
-        reference = next(
-            value for _, value in records["evidence"]
-            if value["evidence_id"] == record["reference_ids"][0]
-        )
+        candidate = next(value for _,
+            value in records["evidence"] if value["evidence_id"] == record["candidate_evidence_id"])
+        reference = next(value for _,
+            value in records["evidence"] if value["evidence_id"] == record["reference_ids"][0])
         if candidate.get("legacy_contract") != record["candidate_contract_identity"]:
             raise ValueError(f"{path}:candidate contract identity mismatch")
         if reference.get("legacy_contract") != record["reference_contract_identity"]:
             raise ValueError(f"{path}:reference contract identity mismatch")
-        cost_by_id = {
-            value["cost_event_id"]: value for _, value in records["costs"]
-        }
+        cost_by_id = {value["cost_event_id"]: value for _, value in records["costs"]}
         if not any(
             cost_by_id[cost_id]["measurement"][unit]["status"] == "measured"
             for cost_id in record["native_cost_event_ids"]
             for unit in ("device_hours", "cpu_hours")
         ):
             raise ValueError(f"{path}:native cost has no measured device or CPU hours")
-    return {"root": root, "discovered": discovered, "records": records,
-            "known_gaps": sorted(set(known_gaps))}
+    return {"root": root, "discovered": discovered, "records": records, "known_gaps": sorted(set(known_gaps))}

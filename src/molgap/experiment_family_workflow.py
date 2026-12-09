@@ -1157,34 +1157,6 @@ def _inspect_selected_state(state, *, rows, trace, profile, observed):
     observed.update(selected_epoch=epoch, selected_optimizer_step=step, selected_weights=state["weights"])
 
 
-def validate_retained_selection(output_dir: Path, *, context: RunContext, adapter: str,
-                                contract: dict, trace: dict, target_identity=None) -> dict:
-    """Check existing selection before resume; not terminal or replay acceptance."""
-    import torch
-    from .training_reproducibility import assert_finite_state_dict
-    root = Path(output_dir).absolute()
-    _safe_local(root)
-    trace = validate_canonical_trace(trace)
-    _validate_development_semantics(contract, trace["metric_semantics"])
-    if trace["run_id"] != context.logical_run_id + ":" + context.arm_id + ":downstream":
-        raise ValueError("Trace arm/stage identity mismatch")
-    rows = [row for row in trace["observations"] if row["event"] == "observation"]
-    if not rows or [row["epoch_or_pass"] for row in rows] != list(range(1, len(rows) + 1)):
-        raise ValueError("Selection requires contiguous acknowledged epochs")
-    observed = _inspect_predictions(_artifact_path(root, "development_predictions.pt"),
-        context=context, expected=contract["acceptance_requirements"], target_identity=target_identity)
-    state = torch.load(_artifact_path(root, "selected_model.pt"), map_location="cpu", weights_only=True)
-    if type(state) is not dict:
-        raise ValueError("selected_model context identity mismatch")
-    _check_context(state.get("context"), context)
-    if not isinstance(state.get("model"), dict) or not state["model"] or not all(isinstance(t, torch.Tensor) for t in state["model"].values()):
-        raise ValueError("selected_model: missing tensor model state")
-    assert_finite_state_dict(state["model"], label="selected_model")
-    _inspect_selected_state(state, rows=rows, trace=trace,
-        profile=artifact_adapter(adapter, (context.family_name, context.family_version)), observed=observed)
-    return observed
-
-
 def inspect_terminal_output(item: dict) -> dict:
     """Carry an explicit encoding binding through every closure reinspection."""
     kwargs = {"context": item["context"], "expected": item["expected"]}

@@ -27,9 +27,8 @@ def recover_trace(sources: list[str | Path], spec: dict[str, Any], output: str |
     if target.exists():
         raise ValueError("recovery never overwrites a retained artifact")
     result = {"trajectory_id": spec["trajectory_id"], "run_id": spec["run_id"],
-              "metric_semantics": spec["metric_semantics"],
-              "device_time_semantics": spec.get("device_time_semantics"),
-              "observations": [], "provenance": []}
+        "metric_semantics": spec["metric_semantics"], "device_time_semantics": spec.get("device_time_semantics"),
+        "observations": [], "provenance": []}
     for source in sources:
         path = Path(source)
         raw = path.read_bytes()
@@ -62,10 +61,9 @@ def recover_trace(sources: list[str | Path], spec: dict[str, Any], output: str |
             result["observations"].append(observation)
         if file_digest(path) != digest:
             raise ValueError("recovery source changed while reading")
-        result["provenance"].append({"source": str(path.resolve()), "sha256": digest,
-                                     "field_mapping": mapping, "first_sequence": offset,
-                                     "row_count": len(rows), "recovered_fields": sorted(recovered),
-                                     "missing_fields": sorted(set(FIELDS) - recovered)})
+        result["provenance"].append({"source": str(path.resolve()), "sha256": digest, "field_mapping": mapping,
+            "first_sequence": offset, "row_count": len(rows), "recovered_fields": sorted(recovered),
+            "missing_fields": sorted(set(FIELDS) - recovered)})
     result = canonicalize_trace(result)
     atomic_write(target, json_bytes(result))
     return result

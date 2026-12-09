@@ -98,11 +98,33 @@ def discover_source_dependencies(repo_root, roots, *, require_static=False) -> D
         if module is not None:
             pending.extend(_package_paths(root, module))
     parsed, import_aliases = {}, {}
+    # Per-call memos: each file is validated once, not once per import edge.
+    allowed, sources, module_paths, package_dirs = set(), {}, {}, {}
+
+    def allow(relative):
+        if relative not in allowed:
+            _allowlist([relative])
+            allowed.add(relative)
+
+    def source(relative):
+        if relative not in sources:
+            sources[relative] = _source(root, relative)
+        return sources[relative]
+
+    def module_path(name):
+        if name not in module_paths:
+            module_paths[name] = _module_path(root, name)
+        return module_paths[name]
+
+    def package_paths(name):
+        if name not in package_dirs:
+            package_dirs[name] = tuple(_package_paths(root, name))
+        return package_dirs[name]
 
     def tree_for(relative):
         if relative not in parsed:
-            _allowlist([relative])
-            parsed[relative] = ast.parse(_source(root, relative).read_bytes(), filename=relative)
+            allow(relative)
+            parsed[relative] = ast.parse(source(relative).read_bytes(), filename=relative)
         return parsed[relative]
 
     def import_functions_for(relative):
@@ -119,7 +141,7 @@ def discover_source_dependencies(repo_root, roots, *, require_static=False) -> D
         dynamic.add(f"{importer}:{node.lineno}: {callee}(...) requires registry binding")
 
     def export_nodes(module, symbol):
-        path = _module_path(root, module)
+        path = module_path(module)
         if path is None or not path.endswith("/__init__.py"):
             return ()
         tree = tree_for(path)
@@ -141,21 +163,21 @@ def discover_source_dependencies(repo_root, roots, *, require_static=False) -> D
         if name != "molgap" and not name.startswith("molgap."):
             external.add(name.split(".", 1)[0])
             return
-        relative = _module_path(root, name)
+        relative = module_path(name)
         if relative is None:
             if required:
                 missing.add(f"{name!r} imported by {importer}")
             return
-        _allowlist([relative])
-        _source(root, relative)
+        allow(relative)
+        source(relative)
         edges.add((importer, relative))
-        pending.extend((*_package_paths(root, name), relative))
+        pending.extend((*package_paths(name), relative))
 
     while pending:
         relative = pending.pop()
         if relative in seen:
             continue
-        path = _source(root, relative)
+        path = source(relative)
         seen.add(relative)
         if path.suffix != ".py":
             continue
@@ -187,7 +209,7 @@ def discover_source_dependencies(repo_root, roots, *, require_static=False) -> D
                         # A from-import may refer to a module or to a symbol;
                         # only actual module files add an edge.
                         include(importer, name + "." + alias.name, required=False)
-                        if _module_path(root, name + "." + alias.name) is None:
+                        if module_path(name + "." + alias.name) is None:
                             nodes.extend(export_nodes(name, alias.name))
             elif isinstance(node, ast.Call):
                 function = node.func
@@ -235,7 +257,7 @@ def discover_source_dependencies(repo_root, roots, *, require_static=False) -> D
                         for item in fromlist.elts:
                             if isinstance(item, ast.Constant) and isinstance(item.value, str) and item.value != "*":
                                 include(importer, resolved + "." + item.value, required=False)
-                                if _module_path(root, resolved + "." + item.value) is None:
+                                if module_path(resolved + "." + item.value) is None:
                                     nodes.extend(export_nodes(resolved, item.value))
                             else:
                                 unresolved(importer, node)

@@ -271,15 +271,3 @@ def test_sampler_resume_and_tail_are_scale_independent(algorithm):
         assert min(flat) >= 0 and max(flat) < rows
 
 
-def test_sampler_matches_existing_k1_and_gptrans_order_without_global_rng(monkeypatch):
-    from molgap import k1_screen_training, pcqm_gptrans_v4
-    monkeypatch.setattr(k1_screen_training, "TRAIN_ROWS", 300)
-    monkeypatch.setattr(pcqm_gptrans_v4, "TRAIN_ROWS", 300)
-    monkeypatch.setattr(pcqm_gptrans_v4, "BATCHES_PER_EPOCH", 2)
-    expected_k1 = k1_screen_training.epoch_order(3)[:256]
-    actual_k1 = list(PassBatchSampler(300, 128, 42, algorithm="python-epoch-shuffle", pass_index=3))
-    assert [i for batch in actual_k1 for i in batch] == expected_k1
-    rng = torch.get_rng_state()
-    actual_gp = list(PassBatchSampler(300, 128, 42, algorithm="torch-pass-randperm", pass_index=3))
-    assert actual_gp == list(pcqm_gptrans_v4.DeterministicEpochBatchSampler(300, 3))
-    assert torch.equal(rng, torch.get_rng_state())

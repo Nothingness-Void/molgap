@@ -10,7 +10,6 @@ from molgap import pcqm_gptrans_v4 as native
 from molgap.experiment_execution import build_family_recipe
 from molgap.gptrans_execution_backend import bind_model_layout, prepare_layout, prepared_forward
 from molgap.gptrans_execution_tuning import execution_policy
-from molgap.gptrans_screen_workflow import _validate_recipe_fields
 
 
 @pytest.mark.parametrize("phase", ["run_preflight", "run_training"])
@@ -54,27 +53,6 @@ def test_unwrapped_native_body_cannot_select_uncached_training(tmp_path, phase):
         getattr(native, phase).__wrapped__(**kwargs)
     with pytest.raises(RuntimeError, match="registered accelerated entrypoint"):
         native._make_training_state(tmp_path / "unused.pt")
-
-
-@pytest.mark.parametrize("addon", [None, "pair_prenorm", "centered_logits", "memory_value", "memory_message"])
-def test_all_gptrans_scientific_recipes_bind_default_execution(addon):
-    recipe = build_family_recipe(("gptrans_t", "1"), addon=addon,
-        source_idx_sha256="a" * 64, target_sha256="b" * 64)
-    assert recipe["execution_policy"] == execution_policy()
-    _validate_recipe_fields(recipe)
-    del recipe["execution_policy"]
-    with pytest.raises(ValueError, match="execution_policy"):
-        _validate_recipe_fields(recipe)
-
-
-@pytest.mark.parametrize("key,value", [("adamw_foreach", 1), ("adamw_foreach", False),
-    ("cpu_layout", 1), ("ema", "per-step-state-dict")])
-def test_gptrans_policy_drift_or_bool_alias_fails_static_validation(key, value):
-    recipe = build_family_recipe(("gptrans_t", "1"),
-        source_idx_sha256="a" * 64, target_sha256="b" * 64)
-    recipe["execution_policy"][key] = value
-    with pytest.raises(ValueError, match="execution_policy"):
-        _validate_recipe_fields(recipe)
 
 
 def synthetic_batch():
@@ -137,12 +115,6 @@ def test_fast_input_assembly_preserves_outputs_gradients_and_rng(monkeypatch):
 def test_unprepared_batch_fails_before_model_execution():
     with pytest.raises(ValueError, match="CPU-prepared"):
         prepared_forward(None, object())
-
-
-def test_retired_k1_speed_runner_fails_before_reading_config():
-    from molgap.k1_local_speed import run
-    with pytest.raises(ValueError, match="Retired"):
-        run(Path("does-not-exist"), None, None)
 
 
 def test_cpu_smoke_works_when_bootstrap_has_no_package_context(tmp_path, monkeypatch):

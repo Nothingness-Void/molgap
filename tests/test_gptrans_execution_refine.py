@@ -46,101 +46,6 @@ def _synthetic_padding_batch():
     return Batch.from_data_list(graphs)
 
 
-@pytest.mark.parametrize("device", _DEVICES)
-@pytest.mark.parametrize("mode", ["reference", "pair_prenorm", "centered_logits",
-                                  "memory_value", "memory_message", "degree_bond_local_ema999"])
-def test_gptrans_safety_fill_preserves_optimizer_gradients_ema_and_rng(initial_states, tmp_path, mode, device, monkeypatch):
-    from molgap.experiment_family_workflow import tensor_safe_rng_state
-    path, digest = initial_states["gptrans_t"]
-    if mode == "degree_bond_local_ema999":
-        from molgap.gptrans_bond_local import make_bond_local_model
-        from molgap.training_reproducibility import atomic_torch_save
-        from molgap.v4_runtime import state_dict_sha256
-        with torch.random.fork_rng(devices=[]):
-            state = make_bond_local_model().state_dict()
-            digest = state_dict_sha256(state)
-            path = tmp_path / "synthetic-local-initial.pt"
-            atomic_torch_save(path, {"model_state": state, "state_sha256": digest})
-        from dataclasses import replace
-        from molgap import gptrans_bond_local
-        from molgap.family_training_policy import mode_policy
-        from molgap.model_substrate import ModelSubstrate
-        original_policy = gptrans_bond_local.policy
-        def mount(recipe, model):
-            assert_equal(state, model.state_dict())
-            projection = torch.nn.Linear(1, 1, bias=False)
-            torch.nn.init.ones_(projection.weight)
-            ModelSubstrate(model, "gptrans_t").replace_submodule(
-                "readout_projection", "readout", torch.nn.Sequential(model.readout, projection))
-            return model
-        monkeypatch.setattr(gptrans_bond_local, "policy",
-                            lambda mode: replace(original_policy(mode), mount=mount))
-        mode_policy.cache_clear()
-    recipe = FamilyRecipe("gptrans_t", mode, 42, digest,
-        DatasetSelection("synthetic.json", "2" * 64, False), 128, 0, 2,
-        .001, .01, ScheduleSpec("cosine_epoch", 2), "final-ema", "torch-pass-randperm", 1,
-        target_mean_eV=0., target_std_eV=1., ema_decay=.999,
-        torch_version=str(torch.__version__).split("+", 1)[0])
-    if mode == "degree_bond_local_ema999":
-        from molgap.fast_sandbox import run_frozen_arm_sandbox
-        sandbox = run_frozen_arm_sandbox(recipe, recipe, path)
-        assert sandbox["status"] == "PASSED", sandbox
-        assert sandbox["checks"]["addon_taps_fire"] == {"status": "PASSED", "attached": 1, "silent": []}
-        assert sandbox["step0_reference"] == "same_recipe"
-        assert sandbox["checks"]["save_fresh_load_bitwise"]["moved_parameters_change_output"] is True
-    rng, threads = capture_rng_state(), torch.get_num_threads()
-    deterministic = torch.are_deterministic_algorithms_enabled()
-    fill = torch.utils.deterministic.fill_uninitialized_memory
-    records = []
-    try:
-        torch.set_num_threads(1)
-        for reference in (True, False):
-            configure_fp32_determinism(42)
-            torch.utils.deterministic.fill_uninitialized_memory = True
-            kernel = FamilyKernel(recipe, path, device=device)
-            if mode == "degree_bond_local_ema999":
-                assert kernel.model._molgap_substrate.sealed
-            kernel._qualification_memory_fill = reference
-            observations = []
-            kernel._qualification_execution_observer = lambda boundary: observations.append((
-                boundary, torch.utils.deterministic.fill_uninitialized_memory))
-            losses = []
-            for _ in range(2):
-                losses.append(kernel.step(_synthetic_padding_batch(), check_finite=True))
-                if mode == "degree_bond_local_ema999" and not reference and _ == 0:
-                    checkpoint = tmp_path / "mounted-state.pt"
-                    torch.save({"model": kernel.model.state_dict(), "optimizer": kernel.optimizer.state_dict(),
-                                "ema": kernel.ema.state_dict()}, checkpoint)
-                    saved_rng = capture_rng_state()
-                    kernel.close()
-                    kernel = FamilyKernel(recipe, path, device=device)
-                    retained = torch.load(checkpoint, weights_only=True, map_location=device)
-                    kernel.model.load_state_dict(retained["model"], strict=True)
-                    kernel.optimizer.load_state_dict(retained["optimizer"])
-                    kernel.ema.load_state_dict(retained["ema"])
-                    restore_rng_state(saved_rng)
-                    kernel._qualification_memory_fill = reference
-                    kernel._qualification_execution_observer = lambda boundary: observations.append((
-                        boundary, torch.utils.deterministic.fill_uninitialized_memory))
-                assert torch.utils.deterministic.fill_uninitialized_memory is True
-                assert torch.are_deterministic_algorithms_enabled()
-            assert observations == [(boundary, reference) for boundary in (
-                "before_update", "after_update", "before_update", "after_update")]
-            records.append(deepcopy({"losses": losses, "model": kernel.model.state_dict(),
-                "optimizer": kernel.optimizer.state_dict(), "ema": kernel.ema.state_dict(),
-                "gradients": {name: value.grad for name, value in kernel.model.named_parameters()},
-                "rng": tensor_safe_rng_state(capture_rng_state())}))
-            kernel.close()
-        assert_equal(*records)
-    finally:
-        if mode == "degree_bond_local_ema999":
-            mode_policy.cache_clear()
-        torch.use_deterministic_algorithms(deterministic)
-        torch.utils.deterministic.fill_uninitialized_memory = fill
-        torch.set_num_threads(threads)
-        restore_rng_state(rng)
-
-
 class _EchoBlock(torch.nn.Module):
     def forward(self, node, pair, padding):
         return node, pair
@@ -274,20 +179,6 @@ def test_selection_borrows_one_ema_view_without_changing_state_or_metrics():
         counts.append(len(swaps))
     assert_equal(*results)
     assert counts == [4, 2]
-
-
-def test_profiler_still_observes_lazy_checkpoint_state_and_publication(tmp_path):
-    from molgap.family_execution_profile import FamilyExecutionProfiler, ProfileConfig
-    session = make_session("gptrans_t", development=False, schedule_kind="cosine_step", events=events())
-    sink = _output_sink(tmp_path, session)
-    session.checkpoint_builder = sink.checkpoint_from_builder
-    with FamilyExecutionProfiler(session, tmp_path / "profile", ProfileConfig(warmup_steps=0, active_steps=2)) as profile:
-        session.run()
-    phases = {row["name"]: row for row in profile.report["phases_by_host_self_time"]}
-    assert phases["checkpoint_state"]["calls"] >= 1
-    assert phases["checkpoint_publish"]["calls"] >= 1
-    assert phases["finite_validation"]["calls"] >= 1
-    assert profile.report["status"] == "COMPLETE"
 
 
 def test_evaluation_observer_failure_restores_live_weights_and_view():

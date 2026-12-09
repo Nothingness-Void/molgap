@@ -11,7 +11,6 @@ _PLATFORM_ROUNDTRIP = "tests/test_reform_daily_platform.py::test_offline_daily_r
 SCOPES = {
     "runtime": (
         "tests/test_reform_runtime.py::test_two_workspaces_select_their_own_sources_not_inherited_editable",
-        "tests/test_fast_sandbox.py::test_baseline_presets_reuse_factory_and_owning_forward",
     ),
     "package": (
         "tests/test_experiment_package.py::test_binding_and_reproducibility",

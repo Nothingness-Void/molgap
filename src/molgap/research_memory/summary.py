@@ -20,10 +20,7 @@ def _cost_bucket_text(bucket: dict[str, Any]) -> str:
         and bucket["unknown_records"] == 0
         and bucket["not_applicable_records"] > 0
     ):
-        return (
-            f"not applicable ({bucket['not_applicable_records']} records); "
-            "measurement_missing=0"
-        )
+        return (f"not applicable ({bucket['not_applicable_records']} records); " "measurement_missing=0")
     return (
         f"{_basis_text('measured', bucket['measured'])}, "
         f"{_basis_text('estimated', bucket['estimated'])}, "
@@ -34,40 +31,22 @@ def _cost_bucket_text(bucket: dict[str, Any]) -> str:
 
 def render_summary_markdown(summary: dict[str, Any]) -> str:
     outcomes = summary["trajectories"]["outcomes"]
-    lines = [
-        "# MolGap Research Memory Summary",
-        "",
-        "## Evidence",
+    lines = ["# MolGap Research Memory Summary", "", "## Evidence",
         f"- Validated V5 evidence: {summary['evidence']['validated']}",
-        f"- Evidence without trajectory: {summary['evidence']['without_trajectory']}",
-        "",
-        "## Trajectories",
-    ]
+        f"- Evidence without trajectory: {summary['evidence']['without_trajectory']}", "", "## Trajectories"]
     for key in sorted(outcomes):
         lines.append(f"- {key}: {outcomes[key]}")
-    lines.extend(
-        [
-            "",
-            "## Transfer",
-            f"- READY_FOR_DESKTOP valid: {summary['transfer']['ready_valid']}",
-            f"- READY blocked/invalid: {summary['transfer']['ready_blocked']}",
-            f"- Missing references: {summary['transfer']['missing_references']}",
-            "",
-            "## Roles",
-            f"- Explicit role events: {summary['roles']['explicit_events']}",
-            f"- Coarse historical role records: {summary['roles']['coarse_historical']}",
-            f"- Repeatedly selected role identities: {summary['roles']['repeatedly_selected']}",
-            "",
-            "## Cost",
-        ]
-    )
+    lines.extend(["", "## Transfer", f"- READY_FOR_DESKTOP valid: {summary['transfer']['ready_valid']}",
+        f"- READY blocked/invalid: {summary['transfer']['ready_blocked']}",
+        f"- Missing references: {summary['transfer']['missing_references']}", "", "## Roles",
+        f"- Explicit role events: {summary['roles']['explicit_events']}",
+        f"- Coarse historical role records: {summary['roles']['coarse_historical']}",
+        f"- Repeatedly selected role identities: {summary['roles']['repeatedly_selected']}", "", "## Cost"])
     totals = summary["cost"]["totals_by_hardware"]
     if totals:
         for hardware, units in sorted(totals.items()):
             for unit, bucket in sorted(units.items()):
-                lines.append(
-                    f"- {hardware} {unit}: {_cost_bucket_text(bucket)}"
-                )
+                lines.append(f"- {hardware} {unit}: {_cost_bucket_text(bucket)}")
     else:
         lines.append("- No native-cost events recorded")
     lines.extend(

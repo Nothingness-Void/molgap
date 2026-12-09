@@ -56,23 +56,16 @@ def _generated_metadata_refs(trajectory: Mapping[str, Any]) -> list[str]:
     return result
 
 
-def _restore_frozen_generated_metadata(root: Path, trajectory: Mapping[str, Any],
-                                      package_dir: str | Path | None, *,
-                                      _verification=None) -> dict[str, str]:
+def _restore_frozen_generated_metadata(root: Path, trajectory: Mapping[str, Any], package_dir: str | Path | None, *,
+        _verification=None) -> dict[str, str]:
     """Restore missing generated JSON pins without replacing existing bytes."""
     if package_dir is None:
         return {}
-    from molgap.experiment_package import (
-        _PackageVerification,
-        read_packaged_text,
-        verify_experiment_source_package,
-    )
+    from molgap.experiment_package import (_PackageVerification, read_packaged_text, verify_experiment_source_package)
 
     package = Path(package_dir).absolute()
     verification = _verification or _PackageVerification()
-    manifest = verify_experiment_source_package(
-        package, _verification=verification
-    )
+    manifest = verify_experiment_source_package(package, _verification=verification)
     source_commit = trajectory.get("state_at_start", {}).get("source_commit")
     if manifest.get("source_commit") != source_commit:
         raise ValueError("Frozen source package differs from trajectory source commit")
@@ -92,9 +85,7 @@ def _restore_frozen_generated_metadata(root: Path, trajectory: Mapping[str, Any]
         expected = pins.get(relative)
         if not isinstance(expected, str):
             raise ValueError("Generated metadata is not pinned by the frozen package: " + relative)
-        raw = read_packaged_text(
-            package, relative, _verification=verification
-        ).encode("utf-8")
+        raw = read_packaged_text(package, relative, _verification=verification).encode("utf-8")
         if hashlib.sha256(raw).hexdigest() != expected:
             raise ValueError("Frozen generated metadata hash mismatch: " + relative)
         target = repo_local_path(root, relative)
@@ -126,9 +117,7 @@ def is_trace_artifact(artifact: Mapping[str, Any]) -> bool:
         val = str(artifact.get(key, "")).lower()
         if val in {"training_trace", "train_trace", "training_log", "training_history"}:
             return True
-        if any(
-            non in val for non in ("inference", "analysis", "debug", "profile", "eval", "test")
-        ):
+        if any(non in val for non in ("inference", "analysis", "debug", "profile", "eval", "test")):
             return False
 
     # 2. Explicit exclusion of non-training traces by name or locator
@@ -143,25 +132,15 @@ def is_trace_artifact(artifact: Mapping[str, Any]) -> bool:
         return True
     if name.endswith("_trace"):
         return True
-    for ext in (
-        "/trace.json",
-        "\\trace.json",
-        "trace.json",
-        "/trace.csv",
-        "\\trace.csv",
-        "trace.csv",
-        "train_log.csv",
-    ):
+    for ext in ("/trace.json", "\\trace.json", "trace.json", "/trace.csv", "\\trace.csv", "trace.csv", "train_log.csv"):
         if locator.endswith(ext):
             return True
 
     return False
 
 
-def inspect_trace_retention_evidence(
-    evidence: Mapping[str, Any],
-    arm_identifier: str | None = None,
-) -> tuple[bool, dict[str, Any] | None]:
+def inspect_trace_retention_evidence(evidence: Mapping[str, Any],
+        arm_identifier: str | None = None) -> tuple[bool, dict[str, Any] | None]:
     """Inspect V5 evidence artifacts to determine whether retained training trace is declared.
 
     Returns:
@@ -182,12 +161,8 @@ def inspect_trace_retention_evidence(
             loc_clean = str(trace_artifacts[0].get("locator", "")).lower().replace("-", "_")
             name_clean = str(trace_artifacts[0].get("name", "")).lower().replace("-", "_")
             if arm_clean not in loc_clean and arm_clean not in name_clean:
-                sibling_arm_artifacts = [
-                    a
-                    for a in artifacts
-                    if arm_clean in str(a.get("name", "")).lower().replace("-", "_")
-                    or arm_clean in str(a.get("locator", "")).lower().replace("-", "_")
-                ]
+                sibling_arm_artifacts = [a for a in artifacts if arm_clean in str(a.get("name",
+                    "")).lower().replace("-", "_") or arm_clean in str(a.get("locator", "")).lower().replace("-", "_")]
                 if sibling_arm_artifacts:
                     raise ValueError(
                         f"FAIL CLOSED: arm identifier '{arm_identifier}' does not match "
@@ -198,26 +173,15 @@ def inspect_trace_retention_evidence(
     # Multiple trace artifacts declared (e.g. multi-arm joint experiment).
     if arm_identifier:
         arm_clean = arm_identifier.lower().replace("-", "_")
-        matched = [
-            a
-            for a in trace_artifacts
-            if arm_clean in str(a.get("locator", "")).lower().replace("-", "_")
-            or arm_clean in str(a.get("name", "")).lower().replace("-", "_")
-        ]
+        matched = [a for a in trace_artifacts if arm_clean in str(a.get("locator", "")).lower().replace("-",
+            "_") or arm_clean in str(a.get("name", "")).lower().replace("-", "_")]
         if len(matched) == 1:
             candidate = matched[0]
             # Sibling provenance compatibility check:
             # If evidence has other artifacts for this arm (e.g. best_model, predictions),
             # verify that the candidate trace aligns with the arm identifier
-            sibling_arm_artifacts = [
-                a
-                for a in artifacts
-                if (
-                    arm_clean in str(a.get("name", "")).lower().replace("-", "_")
-                    or arm_clean in str(a.get("locator", "")).lower().replace("-", "_")
-                )
-                and not is_trace_artifact(a)
-            ]
+            sibling_arm_artifacts = [a for a in artifacts if (arm_clean in str(a.get("name", "")).lower().replace("-",
+                "_") or arm_clean in str(a.get("locator", "")).lower().replace("-", "_")) and not is_trace_artifact(a)]
             if sibling_arm_artifacts:
                 cand_parent = Path(candidate["locator"]).parent.as_posix().lower()
                 if arm_clean not in cand_parent and arm_clean not in str(candidate.get("name", "")).lower():
@@ -245,14 +209,9 @@ def inspect_trace_retention_evidence(
     )
 
 
-def resolve_metric_semantics(
-    repo_root: str | Path,
-    trajectory_obj: Mapping[str, Any],
-    terminal_obj: Mapping[str, Any],
-    raw_data: Mapping[str, Any],
-    recovery_spec: Mapping[str, Any] | None = None,
-    has_ema_metric: bool = False,
-) -> dict[str, Any]:
+def resolve_metric_semantics(repo_root: str | Path, trajectory_obj: Mapping[str, Any], terminal_obj: Mapping[str, Any],
+        raw_data: Mapping[str, Any], recovery_spec: Mapping[str, Any] | None = None,
+        has_ema_metric: bool = False) -> dict[str, Any]:
     """Resolve authoritative metric semantics without guessing scientific defaults.
 
     Sources checked in order:
@@ -308,27 +267,10 @@ def resolve_metric_semantics(
         direction = contract_obj.get("direction", "minimize")
         train_role = contract_obj.get("train_role", "internal_train")
         dev_role = contract_obj.get("development_role", "internal_development")
-        return {
-            "live_train_metric": {
-                "metric": str(metric),
-                "unit": str(unit),
-                "target": str(target),
-                "role_identity": str(train_role),
-                "weights": "live",
-                "direction": str(direction),
-            },
-            "live_dev_metric": None,
-            "ema_dev_metric": {
-                "metric": str(metric),
-                "unit": str(unit),
-                "target": str(target),
-                "role_identity": str(dev_role),
-                "weights": "ema",
-                "direction": str(direction),
-            }
-            if has_ema_metric
-            else None,
-        }
+        return {"live_train_metric": {"metric": str(metric), "unit": str(unit), "target": str(target),
+            "role_identity": str(train_role), "weights": "live", "direction": str(direction)}, "live_dev_metric": None,
+            "ema_dev_metric": {"metric": str(metric), "unit": str(unit), "target": str(target),
+            "role_identity": str(dev_role), "weights": "ema", "direction": str(direction)} if has_ema_metric else None}
 
     # Authoritative determination failed
     raise ValueError(
@@ -338,17 +280,11 @@ def resolve_metric_semantics(
     )
 
 
-def resolve_trace_for_terminal_arm(
-    repo_root: str | Path,
-    trajectory: str | Path | Mapping[str, Any],
-    terminal: str | Path | Mapping[str, Any],
-    *,
-    arm_identifier: str | None = None,
-    trace_source: str | Path | None = None,
-    canonical_trace: str | Path | None = None,
-    canonical_trace_output: str | Path | None = None,
-    recovery_spec: dict[str, Any] | None = None,
-) -> tuple[bool, Path | None]:
+def resolve_trace_for_terminal_arm(repo_root: str | Path, trajectory: str | Path | Mapping[str, Any],
+        terminal: str | Path | Mapping[str, Any], *, arm_identifier: str | None = None,
+        trace_source: str | Path | None = None, canonical_trace: str | Path | None = None,
+        canonical_trace_output: str | Path | None = None,
+        recovery_spec: dict[str, Any] | None = None) -> tuple[bool, Path | None]:
     """Resolve and validate the canonical trace for an arm based on retention evidence.
 
     Returns:
@@ -371,9 +307,7 @@ def resolve_trace_for_terminal_arm(
     run_id = term_data["run_id"]
     evidence = term_data.get("evidence", {})
 
-    trace_declared, declared_artifact = inspect_trace_retention_evidence(
-        evidence, arm_identifier=arm_identifier
-    )
+    trace_declared, declared_artifact = inspect_trace_retention_evidence(evidence, arm_identifier=arm_identifier)
     trace_required = trace_declared or (trace_source is not None) or (canonical_trace is not None)
 
     if not trace_required:
@@ -383,9 +317,7 @@ def resolve_trace_for_terminal_arm(
     if canonical_trace is not None:
         c_path = bound_artifact_path(root, canonical_trace)
         if not c_path.is_file():
-            raise FileNotFoundError(
-                f"FAIL CLOSED: declared canonical trace file does not exist: {c_path}"
-            )
+            raise FileNotFoundError(f"FAIL CLOSED: declared canonical trace file does not exist: {c_path}")
         trace_record = load_canonical_trace(c_path)
         if trace_record.get("trajectory_id") != trajectory_id:
             raise ValueError(
@@ -421,9 +353,7 @@ def resolve_trace_for_terminal_arm(
                 # Situation B: declared artifact is raw trace (or another artifact).
                 # The passed canonical trace must prove in its provenance that it binds to declared_artifact!
                 provenance_list = trace_record.get("provenance", [])
-                if not isinstance(provenance_list, Sequence) or isinstance(
-                    provenance_list, (str, bytes)
-                ):
+                if not isinstance(provenance_list, Sequence) or isinstance(provenance_list, (str, bytes)):
                     raise ValueError(
                         f"FAIL CLOSED: explicit canonical trace missing valid provenance array "
                         f"to bind against declared trace artifact '{decl_loc}'"
@@ -435,11 +365,7 @@ def resolve_trace_for_terminal_arm(
                         continue
                     p_src = str(prov.get("source", "")).replace("\\", "/")
                     p_sha = str(prov.get("sha256", ""))
-                    src_matches = (
-                        (p_src == decl_loc)
-                        or p_src.endswith(decl_loc)
-                        or decl_loc.endswith(p_src)
-                    )
+                    src_matches = ((p_src == decl_loc) or p_src.endswith(decl_loc) or decl_loc.endswith(p_src))
                     sha_matches = (not decl_sha) or (p_sha.lower() == decl_sha.lower())
                     if src_matches and sha_matches:
                         matched_provenance = True
@@ -465,9 +391,7 @@ def resolve_trace_for_terminal_arm(
         )
 
     if not source_path.is_file():
-        raise FileNotFoundError(
-            f"FAIL CLOSED: declared retained trace file missing: {source_path}"
-        )
+        raise FileNotFoundError(f"FAIL CLOSED: declared retained trace file missing: {source_path}")
 
     # Verify digest against declared evidence if present
     if declared_artifact and declared_artifact.get("sha256"):
@@ -518,77 +442,42 @@ def resolve_trace_for_terminal_arm(
         raw_data = json.loads(source_path.read_text(encoding="utf-8"))
         rows = raw_data.get("rows") if isinstance(raw_data, dict) else raw_data
         if not isinstance(rows, list):
-            raise ValueError(
-                f"FAIL CLOSED: raw trace {source_path} has unknown structure (no rows array)"
-            )
+            raise ValueError(f"FAIL CLOSED: raw trace {source_path} has unknown structure (no rows array)")
 
         observations = []
         for idx, r in enumerate(rows):
-            obs = {
-                "sequence": idx,
-                "event": "observation",
-                "epoch_or_pass": r.get("epoch", r.get("epoch_or_pass", idx)),
-                "optimizer_step": r.get("optimizer_step", r.get("step")),
-                "sample_presentations": r.get("sample_presentations"),
-                "learning_rate": r.get("learning_rate", r.get("lr")),
-                "live_train_metric": r.get(
-                    "train_mae_eV", r.get("train_loss", r.get("live_train_metric"))
-                ),
-                "live_dev_metric": r.get("live_dev_metric"),
-                "ema_dev_metric": r.get(
-                    "development_mae_eV", r.get("dev_mae_eV", r.get("ema_dev_metric"))
-                ),
-                "wall_time_seconds": r.get("elapsed_seconds", r.get("wall_time_seconds")),
-            }
+            obs = {"sequence": idx, "event": "observation", "epoch_or_pass": r.get("epoch", r.get("epoch_or_pass",
+                idx)), "optimizer_step": r.get("optimizer_step", r.get("step")),
+                "sample_presentations": r.get("sample_presentations"), "learning_rate": r.get("learning_rate",
+                r.get("lr")), "live_train_metric": r.get("train_mae_eV", r.get("train_loss",
+                r.get("live_train_metric"))), "live_dev_metric": r.get("live_dev_metric"),
+                "ema_dev_metric": r.get("development_mae_eV", r.get("dev_mae_eV", r.get("ema_dev_metric"))),
+                "wall_time_seconds": r.get("elapsed_seconds", r.get("wall_time_seconds"))}
             observations.append(obs)
 
         has_ema = any(o.get("ema_dev_metric") is not None for o in observations)
 
-        metric_semantics = resolve_metric_semantics(
-            repo_root=root,
-            trajectory_obj=traj_data,
-            terminal_obj=term_data,
-            raw_data=raw_data if isinstance(raw_data, dict) else {},
-            recovery_spec=recovery_spec,
-            has_ema_metric=has_ema,
-        )
+        metric_semantics = resolve_metric_semantics(repo_root=root, trajectory_obj=traj_data, terminal_obj=term_data,
+            raw_data=raw_data if isinstance(raw_data, dict) else {}, recovery_spec=recovery_spec,
+            has_ema_metric=has_ema)
 
-        trace_record = canonicalize_trace(
-            {
-                "trajectory_id": trajectory_id,
-                "run_id": run_id,
-                "metric_semantics": metric_semantics,
-                "observations": observations,
-                "provenance": [
-                    {
-                        "source": artifact_locator(root, source_path),
-                        "sha256": file_digest(source_path),
-                        "recovered_at_terminal_closure": True,
-                    }
-                ],
-            }
-        )
+        trace_record = canonicalize_trace({"trajectory_id": trajectory_id, "run_id": run_id,
+            "metric_semantics": metric_semantics, "observations": observations,
+            "provenance": [{"source": artifact_locator(root, source_path), "sha256": file_digest(source_path),
+            "recovered_at_terminal_closure": True}]})
         atomic_write(output_path, json_bytes(trace_record))
 
     validated = load_canonical_trace(output_path)
     if validated.get("trajectory_id") != trajectory_id:
-        raise ValueError(
-            f"FAIL CLOSED: canonicalized trace trajectory_id mismatch for {output_path}"
-        )
+        raise ValueError(f"FAIL CLOSED: canonicalized trace trajectory_id mismatch for {output_path}")
     if validated.get("run_id") != run_id:
-        raise ValueError(
-            f"FAIL CLOSED: canonicalized trace run_id mismatch for {output_path}"
-        )
+        raise ValueError(f"FAIL CLOSED: canonicalized trace run_id mismatch for {output_path}")
 
     return True, output_path
 
 
-def build_default_trace_manifest(
-    repo_root: str | Path,
-    trajectory: Mapping[str, Any],
-    terminal: Mapping[str, Any],
-    trace_record: Mapping[str, Any],
-) -> dict[str, Any]:
+def build_default_trace_manifest(repo_root: str | Path, trajectory: Mapping[str, Any], terminal: Mapping[str, Any],
+        trace_record: Mapping[str, Any]) -> dict[str, Any]:
     """Build a default trace manifest when terminal package omitted one.
 
     Derives facts strictly from frozen contract, prospective trajectory, terminal package,
@@ -623,11 +512,7 @@ def build_default_trace_manifest(
         or contract_obj.get("row_split_identity")
         or "unspecified_in_contract"
     )
-    model_identity = (
-        contract_obj.get("model_id")
-        or contract_obj.get("model_identity")
-        or "unspecified_in_contract"
-    )
+    model_identity = (contract_obj.get("model_id") or contract_obj.get("model_identity") or "unspecified_in_contract")
     scientific_contract = (
         contract_obj.get("benchmark_id")
         or contract_obj.get("format")
@@ -647,10 +532,8 @@ def build_default_trace_manifest(
     has_live_dev = any(o.get("live_dev_metric") is not None for o in observations)
     has_checkpoint = any(o.get("checkpoint_identity") is not None for o in observations)
 
-    max_steps = max(
-        (o.get("optimizer_step") for o in observations if o.get("optimizer_step") is not None),
-        default=None,
-    )
+    max_steps = max((o.get("optimizer_step") for o in observations if o.get("optimizer_step") is not None),
+        default=None)
     max_samples = max(
         (
             o.get("sample_presentations")
@@ -718,33 +601,18 @@ def build_default_trace_manifest(
     }
 
 
-def close_terminal_arm(
-    repo_root: str | Path,
-    trajectory: str | Path,
-    terminal: str | Path,
-    *,
-    trace: str | Path | None = None,
-    arm_identifier: str | None = None,
-    trace_source: str | Path | None = None,
-    canonical_trace_output: str | Path | None = None,
-    recovery_spec: dict[str, Any] | None = None,
-    _defer_derived: bool = False,
-) -> dict[str, Any]:
+def close_terminal_arm(repo_root: str | Path, trajectory: str | Path, terminal: str | Path, *,
+        trace: str | Path | None = None, arm_identifier: str | None = None, trace_source: str | Path | None = None,
+        canonical_trace_output: str | Path | None = None, recovery_spec: dict[str, Any] | None = None,
+        _defer_derived: bool = False) -> dict[str, Any]:
     """Execute terminal trace closure and invoke terminal-pipeline with strict fail-closed guard."""
     root = Path(repo_root).resolve()
     term_obj = load_json_object(repo_local_path(root, terminal))
     evidence = term_obj.get("evidence", {})
 
-    trace_required, auto_trace = resolve_trace_for_terminal_arm(
-        root,
-        trajectory,
-        terminal,
-        arm_identifier=arm_identifier,
-        trace_source=trace_source,
-        canonical_trace=trace,
-        canonical_trace_output=canonical_trace_output,
-        recovery_spec=recovery_spec,
-    )
+    trace_required, auto_trace = resolve_trace_for_terminal_arm(root, trajectory, terminal,
+        arm_identifier=arm_identifier, trace_source=trace_source, canonical_trace=trace,
+        canonical_trace_output=canonical_trace_output, recovery_spec=recovery_spec)
 
     terminal_to_use = terminal
     if trace_required:
@@ -774,9 +642,7 @@ def close_terminal_arm(
             term_obj_copy = copy.deepcopy(term_obj)
             term_obj_copy["trace_manifest"] = manifest
             term_path = repo_local_path(root, terminal)
-            target_term_path = (
-                term_path.parent / f"terminal_with_manifest_{traj_obj['trajectory_id']}.json"
-            )
+            target_term_path = (term_path.parent / f"terminal_with_manifest_{traj_obj['trajectory_id']}.json")
             atomic_write(target_term_path, json_bytes(term_obj_copy))
             terminal_to_use = target_term_path
     else:
@@ -791,9 +657,7 @@ def close_terminal_arm(
 
     if trace_required:
         if not _defer_derived and result.get("pipeline_status") != "COMPLETE":
-            raise RuntimeError(
-                f"FAIL CLOSED: terminal-pipeline failed for required trace: {result.get('error')}"
-            )
+            raise RuntimeError(f"FAIL CLOSED: terminal-pipeline failed for required trace: {result.get('error')}")
         # Verify durable receipt has trace_status = available
         traj_path = repo_local_path(root, trajectory)
         from .finalize import current_finalized_directory
@@ -809,10 +673,7 @@ def close_terminal_arm(
     return result
 
 
-def close_terminal_multi_arm(
-    repo_root: str | Path,
-    arms: Sequence[Mapping[str, Any]],
-) -> list[dict[str, Any]]:
+def close_terminal_multi_arm(repo_root: str | Path, arms: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     """Execute terminal closure independently across multiple arms of an experiment.
 
     Each arm maintains its own 1 trajectory : 0/1 trace finalization transaction.
@@ -821,14 +682,11 @@ def close_terminal_multi_arm(
     results = []
     for arm in arms:
         try:
-            result = close_terminal_arm(
-                repo_root=root, trajectory=arm["trajectory"], terminal=arm["terminal"],
-                trace=arm.get("trace"),
-                arm_identifier=arm.get("arm_identifier") or arm.get("arm"),
+            result = close_terminal_arm(repo_root=root, trajectory=arm["trajectory"], terminal=arm["terminal"],
+                trace=arm.get("trace"), arm_identifier=arm.get("arm_identifier") or arm.get("arm"),
                 trace_source=arm.get("trace_source") or arm.get("raw_trace_path"),
-                canonical_trace_output=arm.get("canonical_trace_output"),
-                recovery_spec=arm.get("recovery_spec"), _defer_derived=True,
-            )
+                canonical_trace_output=arm.get("canonical_trace_output"), recovery_spec=arm.get("recovery_spec"),
+                _defer_derived=True)
         except (ValueError, OSError, RuntimeError, KeyError, TypeError) as exc:
             # One invalid arm cannot erase another arm's durable terminal result.
             trajectory = arm.get("trajectory") if isinstance(arm, Mapping) else None

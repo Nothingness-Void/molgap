@@ -27,9 +27,7 @@ def _terminal_label(trajectory: dict[str, Any], evidence: dict[str, Any]) -> dic
     return None
 
 
-def _reference_binding_is_valid(
-    root: Path, manifest: dict[str, Any], trajectory: dict[str, Any]
-) -> bool:
+def _reference_binding_is_valid(root: Path, manifest: dict[str, Any], trajectory: dict[str, Any]) -> bool:
     """Bind candidates prospectively and references to their own accepted identity.
 
     A candidate must name the reference in its state-at-start snapshot.  A
@@ -69,9 +67,8 @@ def _canonical_reference_manifest(root: Path, path: Path, manifest: dict[str, An
     verify_bound_artifact(root, binding["canonical_manifest_ref"], binding["canonical_manifest_sha256"])
     migrated = validate_trace_manifest(load_json_object(resolve_repo_pointer(root, binding["canonical_manifest_ref"])))
     mutable = {"trace_artifact_ref", "trace_artifact_sha256", "trace_fields"}
-    if {k: v for k, v in manifest.items() if k not in mutable} != {
-        k: v for k, v in migrated.items() if k not in mutable
-    }:
+    if {k: v for k, v in manifest.items() if k not in mutable} != {k: v for k,
+            v in migrated.items() if k not in mutable}:
         raise ValueError("canonical migration changed frozen reference semantics")
     evidence = load_json_object(resolve_repo_pointer(root, manifest["terminal_evidence_ref"]))
     if evidence["evidence_id"] != manifest["reference_id"] or not any(
@@ -123,8 +120,8 @@ def replay_manifests(root: Path, records: dict[str, list]) -> list[dict[str, Any
                 or comparison["reference_id"] != manifest["reference_id"]):
             raise ValueError("Replay comparison differs from accepted evidence identity")
         for side in ("candidate", "reference"):
-            identity = {**comparison["matched_fields"], **{
-                key: values[side] for key, values in comparison["mismatched_fields"].items()}}
+            identity = {**comparison["matched_fields"],
+                **{key: values[side] for key, values in comparison["mismatched_fields"].items()}}
             eid = comparison[side + "_id"]
             if eid in identities and identities[eid] != identity:
                 raise ValueError("Conflicting strict replay identities for accepted evidence")
@@ -179,16 +176,14 @@ def replay_manifests(root: Path, records: dict[str, list]) -> list[dict[str, Any
             def fields(*names):
                 return json.dumps({name: strict[name] for name in names}, sort_keys=True, separators=(",", ":"))
 
-            identity = {**manifest["comparability_identity"],
-                "dataset_identity": strict["dataset_identity"],
+            identity = {**manifest["comparability_identity"], "dataset_identity": strict["dataset_identity"],
                 "row_split_identity": fields("data_role_identity", "row_membership_identity", "row_order_identity"),
                 "architecture_identity": strict["architecture_config_identity"],
-                "optimizer_identity": strict["optimizer_identity"],
-                "lr_schedule_identity": strict["schedule_identity"],
+                "optimizer_identity": strict["optimizer_identity"], "lr_schedule_identity": strict["schedule_identity"],
                 "target_transform_identity": fields("target_transform_identity", "target_transform_asset_sha256"),
                 "precision_identity": fields("precision", "tf32_enabled", "deterministic_algorithms"),
-                "ema_semantics": fields("ema_enabled", "ema_decay", "ema_update_frequency", "weight_semantics", "evaluation_weight_source"),
-                "evaluation_role_identity": strict["evaluation_role_identity"],
+                "ema_semantics": fields("ema_enabled", "ema_decay", "ema_update_frequency", "weight_semantics",
+                "evaluation_weight_source"), "evaluation_role_identity": strict["evaluation_role_identity"],
                 "selection_role_identity": fields("selection_role_identity", "checkpoint_selection_identity"),
                 "terminal_endpoint_identity": fields("optimizer_steps", "sample_presentations"),
                 "strict_identity": strict}
@@ -321,15 +316,11 @@ def build_replay_pool(root: Path, records: dict[str, list], *, manifests=None) -
         inputs = action["inputs"]
         if trajectory["decision"]["outcome"] in {"ACTIVE", "INFRASTRUCTURE_ONLY", "NO_TRAIN", "STOP_FOR_COST", "INCONCLUSIVE"}:
             continue
-        action_entries.append({
-            "trajectory_id": trajectory["trajectory_id"], "run_id": inputs["run_id"],
+        action_entries.append({"trajectory_id": trajectory["trajectory_id"], "run_id": inputs["run_id"],
             "family_id": trajectory["family_id"], "comparison_role": "candidate",
-            "reference_id": inputs["reference_id"],
-            "comparability_identity": inputs["comparability_identity"],
-            "comparability_key": _comparison_key(inputs),
-            "decision_state": trajectory["decision_state"], "action_replay": action,
-            "native_cost": {"hardware": inputs.get("hardware", []), "device_hours": None},
-        })
+            "reference_id": inputs["reference_id"], "comparability_identity": inputs["comparability_identity"],
+            "comparability_key": _comparison_key(inputs), "decision_state": trajectory["decision_state"],
+            "action_replay": action, "native_cost": {"hardware": inputs.get("hardware", []), "device_hours": None}})
     return {"format": "molgap-rml-replay-pool-v1", "entries": entries, "action_entries": action_entries,
             "comparable_group_count": len(valid_keys),
             "exclusions": sorted(excluded, key=lambda x: (x["trajectory_id"], x["run_id"])),

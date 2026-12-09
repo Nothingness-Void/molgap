@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
+import math
 from pathlib import PureWindowsPath
 from types import MappingProxyType
 
@@ -369,3 +370,66 @@ class ExperimentSpec:
                 family = arm["family"]
                 return families[(family["name"], family["version"])]
         raise ValueError(f"Unknown arm: {arm_id}")
+
+
+# Training schedule spec: torch-free here, re-exported by family_training_recipe.
+def _recipe_integer(value, name, minimum=1):
+    if type(value) is not int or value < minimum:
+        raise ValueError("Invalid integer: " + name)
+
+
+def _recipe_number(value, name, minimum=0):
+    if type(value) not in (int, float) or not math.isfinite(value) or value < minimum:
+        raise ValueError("Invalid finite number: " + name)
+
+
+@dataclass(frozen=True)
+class ScheduleSpec:
+    kind: str
+    total_units: int
+    minimum_lr: float = 1e-6
+    warmup_units: int = 0
+    reference_epochs: int = 60
+
+    def __post_init__(self):
+        if self.kind not in {"cosine_epoch", "cosine_step", "warmup_cosine_epoch",
+                             "four_stage_warmup_cosine_step"}:
+            raise ValueError("Unsupported frozen schedule")
+        _recipe_integer(self.total_units, "schedule.total_units")
+        _recipe_number(self.minimum_lr, "schedule.minimum_lr")
+        _recipe_integer(self.warmup_units, "schedule.warmup_units", 0)
+        _recipe_integer(self.reference_epochs, "schedule.reference_epochs")
+        if self.kind.startswith("cosine_") and self.warmup_units != 0:
+            raise ValueError("Cosine schedule has no warmup")
+        if self.kind == "warmup_cosine_epoch" and not 0 < self.warmup_units < self.total_units:
+            raise ValueError("Epoch warmup must leave a cosine tail")
+        if self.kind == "four_stage_warmup_cosine_step" and (
+                self.warmup_units != 4 or self.reference_epochs <= 4 or
+                math.ceil(self.total_units * 4 / self.reference_epochs) >= self.total_units):
+            raise ValueError("Four-stage warmup requires four stages and a positive prefix")
+
+    @property
+    def epoch_based(self):
+        return self.kind.endswith("epoch")
+
+    def pre_update_lr(self, unit, peak_lr):
+        """Exact existing GPTrans warmup/cosine policies, parameterized by budget."""
+        if type(unit) is not int:
+            raise ValueError("Schedule unit must be an exact integer")
+        if self.kind == "warmup_cosine_epoch":
+            if not 0 <= unit < self.total_units:
+                raise ValueError("Epoch is outside the frozen schedule")
+            if unit < self.warmup_units:
+                return peak_lr * float(unit + 1) / self.warmup_units
+            progress = float(unit - self.warmup_units) / max(1, self.total_units - self.warmup_units - 1)
+        elif self.kind == "four_stage_warmup_cosine_step":
+            if not 1 <= unit <= self.total_units:
+                raise ValueError("Step is outside the frozen schedule")
+            warmup_steps = math.ceil(self.total_units * 4 / self.reference_epochs)
+            if unit <= warmup_steps:
+                stage = min(4, math.ceil(unit * self.reference_epochs / self.total_units))
+                return peak_lr * stage / 4
+            progress = (unit - warmup_steps) / (self.total_units - warmup_steps)
+        else:
+            raise ValueError("Post-update cosine is owned by the native Torch scheduler")
+        return self.minimum_lr + (peak_lr - self.minimum_lr) * .5 * (1 + math.cos(math.pi * progress))

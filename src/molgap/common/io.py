@@ -1,9 +1,73 @@
 """Local path safety and immutable publication, without launch/controller imports."""
 import os
 import hashlib
+import json
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 import stat
 import tempfile
+
+_READ_MEMO: ContextVar = ContextVar("molgap_read_memo", default=None)
+
+
+@contextmanager
+def read_memo():
+    """Scope one read-only verification pass; nested scopes share the outermost memo."""
+    if _READ_MEMO.get() is not None:
+        yield
+        return
+    token = _READ_MEMO.set({})
+    try:
+        yield
+    finally:
+        _READ_MEMO.reset(token)
+
+
+def memoized(key, compute):
+    """Reuse ``compute()`` for ``key`` inside ``read_memo``; outside it always recomputes."""
+    memo = _READ_MEMO.get()
+    if memo is None:
+        return compute()
+    if key not in memo:
+        memo[key] = compute()
+    return memo[key]
+
+
+def memoized_read(kind: str, path: str | Path, compute):
+    """``memoized`` keyed by an unchanged file (same path, inode, size, mtime)."""
+    if _READ_MEMO.get() is None:
+        return compute()
+    try:
+        info = os.stat(path)
+    except OSError:
+        return compute()
+    return memoized((kind, os.fspath(path), info.st_ino, info.st_size, info.st_mtime_ns), compute)
+
+
+def file_digest(path: str | Path, *, chunk_size: int = 1 << 20) -> str:
+    def compute() -> str:
+        digest = hashlib.sha256()
+        with Path(path).open("rb") as stream:
+            while chunk := stream.read(chunk_size):
+                digest.update(chunk)
+        return digest.hexdigest()
+    return memoized_read("sha256", path, compute)
+
+
+def atomic_json_write(value: dict, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp")
+    temporary.write_text(json.dumps(value, indent=2), encoding="utf-8")
+    os.replace(temporary, path)
+
+
+def atomic_torch_save(value: object, path: Path) -> None:
+    import torch
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp")
+    torch.save(value, temporary)
+    os.replace(temporary, path)
 
 
 def _safe_local(path):
@@ -77,7 +141,6 @@ def publish_immutable_bytes(path: Path, payload: bytes) -> Path:
 def copy_immutable_file(source: Path, destination: Path, *, expected_sha256: str) -> dict:
     """Copy then stream-verify; never delete the source or clobber another copy."""
     from .spec import _digest
-    from ..research_memory.trace import file_digest
     _digest(expected_sha256, "retained artifact SHA256")
     source, destination = Path(source).absolute(), Path(destination).absolute()
     _safe_local(source)
@@ -115,3 +178,38 @@ def copy_immutable_file(source: Path, destination: Path, *, expected_sha256: str
         raise ValueError("Retained artifact changed during relocation")
     return {"path": str(destination), "sha256": expected_sha256,
             "bytes": destination.stat().st_size, "original_retained": True}
+
+
+ARCHIVED_SOURCE_COMMIT = "ea538bc65e74e88b42fc60a7d935a850d5965406"
+_ARCHIVED_INDEX: dict[str, frozenset[str]] = {}
+
+
+def is_archived_source(repo_root: Path, rel_posix: str) -> bool:
+    """True when a retired src/molgap or platforms .py file exists at the pinned immutable commit."""
+    if not (rel_posix.endswith(".py") and rel_posix.startswith(("src/molgap/", "platforms/"))):
+        return False
+    key = str(Path(repo_root).resolve())
+    index = _ARCHIVED_INDEX.get(key)
+    if index is None:
+        import subprocess
+        if not (Path(key) / ".git").exists():
+            index = frozenset()
+        else:
+            out = subprocess.run(
+                ["git", "ls-tree", "-r", "--name-only", ARCHIVED_SOURCE_COMMIT, "--", "src/molgap", "platforms"],
+                cwd=key, capture_output=True, text=True, check=False,
+            )
+            index = frozenset(out.stdout.splitlines()) if out.returncode == 0 else frozenset()
+        _ARCHIVED_INDEX[key] = index
+    return rel_posix in index
+
+
+def read_archived_source(repo_root: Path, rel_posix: str) -> bytes | None:
+    if not is_archived_source(repo_root, rel_posix):
+        return None
+    import subprocess
+    out = subprocess.run(
+        ["git", "cat-file", "blob", f"{ARCHIVED_SOURCE_COMMIT}:{rel_posix}"],
+        cwd=str(Path(repo_root).resolve()), capture_output=True, check=False,
+    )
+    return out.stdout if out.returncode == 0 else None

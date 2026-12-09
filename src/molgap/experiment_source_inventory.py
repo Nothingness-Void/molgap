@@ -8,18 +8,7 @@ COMMON_SOURCE_FILES = (
     'src/molgap/family_training_state.py',
     'src/molgap/gptrans_bond_local.py',
     'src/molgap/model_substrate.py',
-    'src/molgap/pcqm_conjugated_state.py',
-    'src/molgap/pcqm_directed_spectral.py',
-    'src/molgap/pcqm_gap_architecture.py',
     'src/molgap/pcqm_gptrans_v4.py',
-    'src/molgap/pcqm_hop_path.py',
-    'src/molgap/pcqm_local_statistics.py',
-    'src/molgap/pcqm_relative_value.py',
-    'src/molgap/qm9_data.py',
-    'src/molgap/qm9_gape.py',
-    'src/molgap/qm9_local_hierarchy.py',
-    'src/molgap/qm9_neural_atom.py',
-    'src/molgap/shared_model_adapter.py',
     'src/molgap/source_dependencies.py',
     "src/molgap/training/__init__.py",
     "src/molgap/training/core.py",
@@ -38,7 +27,6 @@ COMMON_SOURCE_FILES = (
     "src/molgap/common/spec.py",
     "src/molgap/common/wire.py",
     "src/molgap/experiment_catalog.py",
-    "src/molgap/fast_sandbox.py",
     "src/molgap/family_training_policy.py",
     "src/molgap/family_model_ops.py",
     "src/molgap/substrate_scale_addon.py",
@@ -51,7 +39,6 @@ COMMON_SOURCE_FILES = (
     'src/molgap/constants.py',
     'src/molgap/evidence_pointers.py',
     'src/molgap/experiment_execution.py',
-    'src/molgap/execution_comparison.py',
     'src/molgap/experiment_launch_config.py',
     'src/molgap/experiment_allocation.py',
     'src/molgap/experiment_resume.py',
@@ -71,7 +58,6 @@ COMMON_SOURCE_FILES = (
     'src/molgap/experiment_workflow.py',
     'src/molgap/experiment_workflow_resume.py',
     'src/molgap/family_training_core.py',
-    'src/molgap/family_execution_profile.py',
     'src/molgap/family_training_data.py',
     'src/molgap/family_training_kernel.py',
     'src/molgap/family_training_loaders.py',
@@ -87,15 +73,7 @@ COMMON_SOURCE_FILES = (
     'src/molgap/gptrans_execution_tuning.py',
     'src/molgap/foreach_ema.py',
     'src/molgap/gptrans_memory.py',
-    'src/molgap/gptrans_screen_workflow.py',
     'src/molgap/gptrans_variants.py',
-    'src/molgap/k1_joint_aggregation.py',
-    'src/molgap/k1_clean_second.py',
-    'src/molgap/k1_screen_training.py',
-    'src/molgap/k1_execution_layout.py',
-    'src/molgap/k1_execution_backend.py',
-    'src/molgap/k1_execution_aggregation.py',
-    'src/molgap/k1_execution_qualification.py',
     'src/molgap/packed_graph_dataset.py',
     'src/molgap/pcqm_fixed_records.py',
     'src/molgap/pcqm_wedge.py',
@@ -134,13 +112,8 @@ COMMON_SOURCE_FILES = (
 # generic graph family has its own reviewed model/input owner and must not
 # inherit a legacy model/trainer merely because both use the lifecycle.
 _FAMILY_SOURCE_FILES = frozenset(path for path in COMMON_SOURCE_FILES if path.startswith((
-    "src/molgap/family_", "src/molgap/gptrans_", "src/molgap/k1_")) or path in {
+    "src/molgap/family_", "src/molgap/gptrans_")) or path in {
     "src/molgap/gps.py", "src/molgap/gptrans.py", "src/molgap/pcqm_gptrans_v4.py",
-    "src/molgap/pcqm_gap_architecture.py", "src/molgap/qm9_gape.py",
-    "src/molgap/qm9_local_hierarchy.py", "src/molgap/qm9_neural_atom.py",
-    "src/molgap/pcqm_conjugated_state.py", "src/molgap/pcqm_directed_spectral.py",
-    "src/molgap/pcqm_hop_path.py", "src/molgap/pcqm_local_statistics.py",
-    "src/molgap/pcqm_relative_value.py", "src/molgap/qm9_data.py",
 })
 
 

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import subprocess
 from functools import lru_cache
 from pathlib import Path, PureWindowsPath
 from urllib.parse import quote, unquote, urlparse
 
+from molgap.common.io import file_digest, memoized  # noqa: F401  shared owner
 from molgap.evidence_pointers import ALLOWED_REMOTE_SCHEMES
 
 
@@ -24,7 +26,8 @@ def repo_local_path(repo_root: str | Path, value: str | Path) -> Path:
         raise ValueError("a local filesystem path is required, not a metadata URI")
     if ".." in Path(raw).parts or ".." in PureWindowsPath(raw).parts:
         raise ValueError(f"repository path traversal is forbidden: {value}")
-    path = (root / value).resolve()
+    spelling = os.path.normcase(os.path.normpath(os.path.join(root, raw)))  # one key per lexical path
+    path = memoized(("resolve", spelling), lambda: (root / value).resolve())
     try:
         path.relative_to(root)
     except ValueError as exc:
@@ -42,8 +45,11 @@ def resolve_repo_pointer(repo_root: str | Path, pointer: str) -> Path | None:
     elif parsed.scheme and not PureWindowsPath(pointer).drive:
         raise ValueError(f"unsupported pointer scheme: {pointer}")
     path = repo_local_path(repo_root, pointer)
-    if not path.is_file():
-        raise ValueError(f"required repository pointer is missing: {pointer}")
+    if not memoized(("is_file", path), path.is_file):
+        from molgap.common.io import is_archived_source
+        rel = path.relative_to(_resolved_root(str(repo_root))).as_posix()
+        if not is_archived_source(_resolved_root(str(repo_root)), rel):
+            raise ValueError(f"required repository pointer is missing: {pointer}")
     return path
 
 
@@ -84,19 +90,22 @@ def artifact_locator(root: str | Path, path: str | Path) -> str:
         return locator
 
 
-def file_digest(path: str | Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def verify_bound_artifact(root: Path, pointer: str, expected_sha256: str) -> None:
     external = pointer.startswith("external://")
     path = bound_artifact_path(root, pointer) if external else resolve_repo_pointer(root, pointer)
     if path is None:
         raise ValueError(f"bound artifact must be repository-local: {pointer}")
+    if not external and not path.is_file():
+        from molgap.common.io import read_archived_source
+        rel = path.relative_to(_resolved_root(str(root))).as_posix()
+        raw = memoized(("arch_blob", str(root), rel), lambda: read_archived_source(root, rel))
+        if raw is None:
+            raise ValueError(f"required repository pointer is missing: {pointer}")
+        lf = b"\0" if b"\0" in raw else raw.replace(b"\r\n", b"\n")
+        digests = {hashlib.sha256(raw).hexdigest()} | (set() if b"\0" in lf else {hashlib.sha256(f).hexdigest() for f in (lf, lf.replace(b"\n", b"\r\n"))})
+        if expected_sha256 not in digests:
+            raise ValueError(f"bound artifact SHA mismatch: {pointer}")
+        return
     if file_digest(path) == expected_sha256:
         return
     # autocrlf: any NUL-free HEAD file matches its uniform LF/CRLF form (attributes ignored); external, mixed-ending bytes stay exact.

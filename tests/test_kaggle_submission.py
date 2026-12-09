@@ -1265,8 +1265,6 @@ def test_concurrent_other_journal_is_blocked_before_first_publication(release, m
 
 
 def test_phase_machine_is_closed_and_matches_the_timing_phases():
-    from molgap import experiment_timings
-    assert tuple(experiment_timings._PHASES) == tuple(owner.PHASE_NEXT)
     known = set(owner.PHASE_NEXT)
     assert all(set(nxt) <= known for nxt in owner.PHASE_NEXT.values())
     text = Path(owner.__file__).read_text(encoding="utf-8")

@@ -2,7 +2,7 @@
 
 These are construction/preparation examples, not execution authority. Supply the
 accepted manifest, frozen initialization, train-only normalization, role and
-budget bindings from the owning protocol. No real graphs are needed for the sandbox.
+budget bindings from the owning protocol.
 
 ## K1: config and a small addon
 
@@ -10,19 +10,15 @@ budget bindings from the owning protocol. No real graphs are needed for the sand
 from molgap.experiment_execution import build_addon_declaration, build_family_recipe
 from molgap.family_training_data import DatasetSelection
 from molgap.family_training_recipe import FamilyRecipe, ScheduleSpec
-from molgap.fast_sandbox import run_family_sandbox
-from molgap.k1_execution_backend import K1ExecutionConfig
 
 family = ("neural_atom_k1", "3")
 addon = build_addon_declaration(family, "k1_node_scale", repo_root=repo)
-assert run_family_sandbox(family[0], addons=(addon,),
-    k1_execution=K1ExecutionConfig())["status"] == "PASSED"
 recipe = FamilyRecipe(family[0], "composed", 42, initial_state_sha256,
     DatasetSelection(manifest_path, manifest_sha256, False), train_rows, 0,
     optimizer_steps, learning_rate, weight_decay,
     ScheduleSpec("cosine_step", optimizer_steps), "final-live",
     "python-epoch-shuffle", checkpoint_every, target_mean_eV, target_std_eV,
-    addons=(addon,), k1_execution=K1ExecutionConfig(), torch_version="2.7.1")
+    addons=(addon,), torch_version="2.7.1")
 contract = build_family_recipe(family, addon="k1_node_scale",
     configuration=recipe, train_role_identity=train_role_identity)
 ```
@@ -39,7 +35,6 @@ examples can be composed in Spec order; frozen replacement modes stay exclusive.
 ```python
 family = ("gptrans_t", "2")
 addon = build_addon_declaration(family, "gptrans_readout_scale", repo_root=repo)
-assert run_family_sandbox(family[0], addons=(addon,))["status"] == "PASSED"
 recipe = FamilyRecipe(family[0], "composed", 42, initial_state_sha256,
     DatasetSelection(manifest_path, manifest_sha256, False), train_rows, 0,
     optimizer_steps, learning_rate, weight_decay,

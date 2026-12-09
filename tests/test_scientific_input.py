@@ -27,7 +27,7 @@ from test_v5_common import _envelope
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.fixture(scope="module", params=[("neural_atom_k1", "3"), ("gptrans_t", "2")])
+@pytest.fixture(scope="module", params=[("gptrans_t", "2")])
 def scientific(tmp_path_factory, request):
     tmp_path = tmp_path_factory.mktemp("scientific")
     family, version = request.param
@@ -45,12 +45,8 @@ def scientific(tmp_path_factory, request):
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes((ROOT / name).read_bytes().replace(b"\r\n", b"\n"))
     torch.manual_seed(42)
-    if family == "neural_atom_k1":
-        from molgap.qm9_neural_atom import make_encoder
-        model = make_encoder(family)
-    else:
-        from molgap.family_model_ops import make_gptrans_backbone
-        model = make_gptrans_backbone()
+    from molgap.family_model_ops import make_gptrans_backbone
+    model = make_gptrans_backbone()
     initial = tmp_path / "initial.pt"
     torch.save(model.state_dict(), initial)
     state_sha = state_dict_sha256(model.state_dict())

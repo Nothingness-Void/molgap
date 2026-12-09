@@ -42,11 +42,11 @@ def test_seed43_is_bounded_to_explicit_k1_screen_replication(payload):
         ExperimentSpec(value)
 
 
-def arm(family="gptrans_t"):
-    contract = FAMILIES[(family, "1")]
+def arm(family="gptrans_t", version="2", arm_id=None):
+    contract = FAMILIES[(family, version)]
     return {
-        "arm_id": family, "scientific_role": "reference",
-        "family": {"name": family, "version": "1"}, "base": ref("synthetic-base"),
+        "arm_id": arm_id or family, "scientific_role": "reference",
+        "family": {"name": family, "version": version}, "base": ref("synthetic-base"),
         "initialization": {"kind": "frozen_state", "seed": 42, "state_sha256": "c" * 64},
         "data": {
             "dataset": ref("pcqm4mv2"), "split": ref("synthetic-split"),
@@ -71,7 +71,7 @@ def arm(family="gptrans_t"):
 def payload():
     return {
         "schema_version": SCHEMA_VERSION, "experiment_id": "synthetic-question",
-        "logical_run_id": "synthetic-run", "arms": [arm(), arm("neural_atom_k1")],
+        "logical_run_id": "synthetic-run", "arms": [arm("gptrans_t", "2", "gptrans_t"), arm("gptrans_t", "2", "gptrans_b")],
         "platform": {
             "name": "local", "accelerator": "synthetic-device", "device_count": 1,
             "cpu_cores": 4, "memory_gib": 32, "atomic_checkpoints": True,

@@ -81,23 +81,6 @@ def _hook_source(hook: str) -> str:
     return "src/" + hook.split(":", 1)[0].replace(".", "/") + ".py"
 
 
-def graph_training_adapter(family, *, model_factory, addons=(), source_files=(),
-                           serialization_modules=(), cpu_synthetic_only=False) -> TrainingAdapter:
-    """Bind a small model to the shared pure-2D normalized-Gap training owner."""
-    sources = {"src/molgap/graph_screen_training.py", "src/molgap/pcqm_graph_inputs.py",
-               "src/molgap/shared_model_adapter.py", "src/molgap/pcqm_topology.py",
-               "src/molgap/ogb_features.py",
-               _hook_source(model_factory), *source_files}
-    if cpu_synthetic_only:
-        sources.add("src/molgap/family_training_runner.py")
-        return TrainingAdapter(tuple(family), "molgap.family_training_runner", "modern2d-cpu-v1",
-            tuple(addons), tuple(serialization_modules), tuple(sorted(sources)), model_factory,
-            cpu_synthetic_only=True)
-    return TrainingAdapter(tuple(family), "molgap.graph_screen_training", "graph-screen-v1",
-        tuple(addons), tuple(serialization_modules), tuple(sorted(sources)), model_factory)
-
-
-
 def catalog_addons(family):
     """Read-only execution projection of the single human-maintained catalog."""
     result=[]
@@ -120,21 +103,86 @@ def _catalog_training_adapters():
         if entry is None:
             continue
         if entry.model_factory is not None:
-            adapter=graph_training_adapter(key, model_factory=entry.model_factory,
-                addons=catalog_addons(key), source_files=entry.source_files,
-                serialization_modules=entry.serialization_modules,
-                cpu_synthetic_only=entry.cpu_synthetic_only)
-            if (adapter.module,adapter.artifact_adapter) != (entry.module,entry.artifact_adapter):
-                raise ValueError("Catalog graph family execution boundary differs from its owner")
-        else:
-            adapter=TrainingAdapter(key,entry.module,entry.artifact_adapter,catalog_addons(key),
-                entry.serialization_modules,entry.source_files,entry.model_factory,
-                entry.target_identity_in_completion,entry.profile_adapter,entry.cpu_synthetic_only)
+            raise ValueError("Graph-screen model factories are archived at git tag pre-infra-slim-20261209")
+        adapter=TrainingAdapter(key,entry.module,entry.artifact_adapter,catalog_addons(key),
+            entry.serialization_modules,entry.source_files,entry.model_factory,
+            entry.target_identity_in_completion,entry.profile_adapter,entry.cpu_synthetic_only)
         result[key]=adapter
     return result
 
 
 TRAINING_ADAPTERS = MappingProxyType(_catalog_training_adapters())
+
+
+ADDON_HOOK_NAME = "apply_addon"
+
+
+def _addon_function(adapter, addon: dict):
+    """Resolve a reviewed apply_addon hook after binding its frozen source digest."""
+    from .v4_runtime import normalized_source_sha256
+    hook = adapter.addon(addon["name"], addon["version"]).apply_hook
+    if hook is None:
+        raise ValueError("Shared graph addon has no reviewed apply hook")
+    _hook_source(hook)
+    module_name, function_name = hook.split(":", 1)
+    if function_name != ADDON_HOOK_NAME:
+        raise ValueError("addon.apply_hook must use :" + ADDON_HOOK_NAME)
+    module = import_module(module_name)
+    function = getattr(module, function_name, None)
+    if not callable(function):
+        raise ValueError("addon.apply_hook is not callable")
+    path = Path(getattr(module, "__file__", "") or "").resolve()
+    if path.suffix != ".py" or not path.is_file():
+        raise ValueError("Reviewed hook source must be a regular Python file")
+    if normalized_source_sha256(path) != addon["source_sha256"]:
+        raise ValueError("Addon source differs from its frozen Spec digest")
+    return function
+
+
+def _fp32_module(value):
+    import torch
+    if not isinstance(value, torch.nn.Module):
+        raise TypeError("Model factory/addon must return torch.nn.Module")
+    for name, tensor in (*value.named_parameters(), *value.named_buffers()):
+        if tensor.is_floating_point() and tensor.dtype is not torch.float32:
+            raise TypeError(f"Model tensor {name} is not FP32")
+    return value
+
+
+def apply_reviewed_addons(adapter, arm: dict, model, *, addon_observer=None):
+    """Apply ordered, bounded addon deltas from the reviewed registry."""
+    from copy import deepcopy
+    if addon_observer is not None and not callable(addon_observer):
+        raise TypeError("addon_observer must be callable")
+    model = _fp32_module(model)
+    for addon in arm.get("addons", ()):
+        function = _addon_function(adapter, addon)
+        before = {id(p) for p in model.parameters()} if addon_observer is not None else None
+        result = function(model, deepcopy(addon["config"]))
+        model = _fp32_module(model if result is None else result)
+        if addon_observer is not None:
+            addon_observer(deepcopy(addon), tuple(p for p in model.parameters() if id(p) not in before))
+    return model
+
+
+def validate_family_addons(family, addons):
+    """Reuse static Spec/execution registrations for accelerated slot composition."""
+    from .experiment_spec import _digest
+    adapter = TRAINING_ADAPTERS[(family, "2")]
+    names, groups = set(), set()
+    for addon in addons:
+        if type(addon) is not dict or set(addon) != {"name", "version", "config", "source_sha256"}:
+            raise ValueError("Invalid reviewed slot declaration")
+        entry = adapter.addon(addon["name"], addon["version"])
+        contract = ADDONS[(addon["name"], addon["version"])]
+        if (entry.apply_hook is None or addon["name"] in names or
+                contract.exclusive_group in groups or contract.single_addon):
+            raise ValueError("Unsupported ordered slot composition")
+        validate_addon_config(contract, addon["config"], name=addon["name"])
+        _digest(addon["source_sha256"], "addon source")
+        names.add(addon["name"])
+        groups.add(contract.exclusive_group)
+    return adapter
 
 
 def shared_training_adapters():
@@ -160,21 +208,7 @@ def validate_training_registry() -> None:
         if "src/" + adapter.module.replace(".", "/") + ".py" not in adapter.source_files:
             raise ValueError("Training registration omits its owning source module")
         if adapter.model_factory is not None:
-            if (adapter.module != "molgap.graph_screen_training" or adapter.artifact_adapter != "graph-screen-v1"
-                    or _hook_source(adapter.model_factory) not in adapter.source_files
-                    or not adapter.model_factory.endswith(":make_model")):
-                raise ValueError("Shared graph model registration differs from its reviewed owner/source")
-            contract = FAMILIES[family]
-            if _hook_source(adapter.model_factory) != "src/" + contract.source_module.replace(".", "/") + ".py":
-                raise ValueError("Shared graph factory differs from its declared model source")
-            if (contract.feature_schema != "ogb-atom9-bond3-rwse16-v1"
-                    or contract.roles != ("train", "development")
-                    or contract.recipe != "graph_gap_screen_v1"
-                    or contract.sampler != "seed42-epoch-global-randperm-v1"
-                    or contract.transform != "train-mean-unbiased-std"):
-                raise ValueError("Shared graph training requires its explicit feature/role/recipe contract")
-        elif adapter.module == "molgap.graph_screen_training":
-            raise ValueError("Shared graph training requires a reviewed model factory")
+            raise ValueError("Graph-screen model factories are archived at git tag pre-infra-slim-20261209")
         for module in adapter.serialization_modules:
             _hook_source(module + ":deserialize")
         if len({(a.name, a.version) for a in adapter.addons}) != len(adapter.addons):
@@ -342,13 +376,7 @@ def check_family_recipes(spec, repo_root, recipes):
             raise ValueError("Family recipe/Spec hash mismatch")
         record = _json(recipe_path)
         if "profiling" in record:
-            if adapter.profile_adapter is None:
-                raise ValueError("Family has no registered execution profiler: " + arm["arm_id"])
-            from .family_execution_profile import ProfileConfig
-            ProfileConfig.from_dict(record["profiling"])
-            profile = import_module(adapter.profile_adapter)
-            if not Path(profile.__file__).resolve().is_relative_to(Path(repo_root).resolve()):
-                raise ValueError("Profile adapter was imported from another checkout")
+            raise RuntimeError("Family execution profiling is archived at git tag pre-infra-slim-20261209")
         results[arm["arm_id"]] = owner.validate_screen_recipe(spec, arm["arm_id"], record)
     return results
 

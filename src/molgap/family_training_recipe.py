@@ -6,13 +6,12 @@ resource/role release. Platform names and mount paths do not select algorithms.
 from __future__ import annotations
 
 from dataclasses import InitVar, asdict, dataclass, fields
-import math
 
 from .family_training_core import LoopPlan
 from .family_training_data import DatasetSelection
 from .screen_policy import canonical_fingerprint
-from .k1_execution_backend import K1ExecutionConfig
 from .family_training_state import CalibrationPolicy
+from .common.spec import ScheduleSpec, _recipe_integer as _integer, _recipe_number as _number  # noqa: F401
 
 
 RECIPE_FORMAT = "molgap-family-training-recipe-v1"
@@ -52,68 +51,6 @@ MODES = {family: tuple(dict.fromkeys(("reference", *(entry.mode for entry in ada
     for family, adapter in shared_training_adapters().items()}
 
 
-def _integer(value, name, minimum=1):
-    if type(value) is not int or value < minimum:
-        raise ValueError("Invalid integer: " + name)
-
-
-def _number(value, name, minimum=0):
-    if type(value) not in (int, float) or not math.isfinite(value) or value < minimum:
-        raise ValueError("Invalid finite number: " + name)
-
-
-@dataclass(frozen=True)
-class ScheduleSpec:
-    kind: str
-    total_units: int
-    minimum_lr: float = 1e-6
-    warmup_units: int = 0
-    reference_epochs: int = 60
-
-    def __post_init__(self):
-        if self.kind not in {"cosine_epoch", "cosine_step", "warmup_cosine_epoch",
-                             "four_stage_warmup_cosine_step"}:
-            raise ValueError("Unsupported frozen schedule")
-        _integer(self.total_units, "schedule.total_units")
-        _number(self.minimum_lr, "schedule.minimum_lr")
-        _integer(self.warmup_units, "schedule.warmup_units", 0)
-        _integer(self.reference_epochs, "schedule.reference_epochs")
-        if self.kind.startswith("cosine_") and self.warmup_units != 0:
-            raise ValueError("Cosine schedule has no warmup")
-        if self.kind == "warmup_cosine_epoch" and not 0 < self.warmup_units < self.total_units:
-            raise ValueError("Epoch warmup must leave a cosine tail")
-        if self.kind == "four_stage_warmup_cosine_step" and (
-                self.warmup_units != 4 or self.reference_epochs <= 4 or
-                math.ceil(self.total_units * 4 / self.reference_epochs) >= self.total_units):
-            raise ValueError("Four-stage warmup requires four stages and a positive prefix")
-
-    @property
-    def epoch_based(self):
-        return self.kind.endswith("epoch")
-
-    def pre_update_lr(self, unit, peak_lr):
-        """Exact existing GPTrans warmup/cosine policies, parameterized by budget."""
-        if type(unit) is not int:
-            raise ValueError("Schedule unit must be an exact integer")
-        if self.kind == "warmup_cosine_epoch":
-            if not 0 <= unit < self.total_units:
-                raise ValueError("Epoch is outside the frozen schedule")
-            if unit < self.warmup_units:
-                return peak_lr * float(unit + 1) / self.warmup_units
-            progress = float(unit - self.warmup_units) / max(1, self.total_units - self.warmup_units - 1)
-        elif self.kind == "four_stage_warmup_cosine_step":
-            if not 1 <= unit <= self.total_units:
-                raise ValueError("Step is outside the frozen schedule")
-            warmup_steps = math.ceil(self.total_units * 4 / self.reference_epochs)
-            if unit <= warmup_steps:
-                stage = min(4, math.ceil(unit * self.reference_epochs / self.total_units))
-                return peak_lr * stage / 4
-            progress = (unit - warmup_steps) / (self.total_units - warmup_steps)
-        else:
-            raise ValueError("Post-update cosine is owned by the native Torch scheduler")
-        return self.minimum_lr + (peak_lr - self.minimum_lr) * .5 * (1 + math.cos(math.pi * progress))
-
-
 @dataclass(frozen=True)
 class FamilyRecipe:
     family: str
@@ -139,7 +76,7 @@ class FamilyRecipe:
     drop_last: bool = True
     torch_version: str = "2.11.0"
     input_sidecar: DatasetSelection | None = None
-    k1_execution: K1ExecutionConfig | None = None
+    k1_execution: dict | None = None  # sealed K1 only; archived at pre-infra-slim-20261209
     addons: tuple[dict, ...] = ()
     clean_bn: CalibrationPolicy | None = None
     resume_chunks: bool = False
@@ -156,11 +93,8 @@ class FamilyRecipe:
         object.__setattr__(self, "_frozen_read", _frozen_read)
         if self.family not in MODES or (not _frozen_read and self.mode not in MODES[self.family]):
             raise ValueError("Unknown executable family/addon mode")
-        if self.optimizer not in {"adamw", "k1-muon-adamw-fp32-v1", "k1-muon-batched-adamw-fp32-v1", "k1-soap-adamw-fp32-v1"}:
-            raise ValueError("Unsupported frozen optimizer")
-        if self.optimizer != "adamw" and (self.family != "neural_atom_k1" or
-                self.mode not in {"reference", "composed"} or self.no_decay_modules):
-            raise ValueError("K1 hybrid optimizers require reference/composed mode and uniform weight decay")
+        if self.optimizer != "adamw" and not _frozen_read:
+            raise ValueError("Unsupported optimizer; K1 Muon/SOAP archived at git tag pre-infra-slim-20261209")
         from .common.spec import _text, _addon_declaration
         _text(self.mode, "mode")
         if type(self.resume_chunks) is not bool:
@@ -172,11 +106,10 @@ class FamilyRecipe:
                 for addon in self.addons:
                     _addon_declaration(addon)
             else:
-                from .shared_model_adapter import validate_family_addons
+                from .experiment_execution import validate_family_addons
                 validate_family_addons(self.family, self.addons)
-        if self.k1_execution is not None and (self.family != "neural_atom_k1" or
-                type(self.k1_execution) is not K1ExecutionConfig):
-            raise ValueError("K1 execution options require the typed K1 family")
+        if self.k1_execution is not None and not _frozen_read:
+            raise ValueError("K1 execution options archived at git tag pre-infra-slim-20261209")
         _integer(self.seed, "seed", 0)
         if self.seed > 2**32 - 1:
             raise ValueError("Seed exceeds the supported RNG range")
@@ -266,15 +199,7 @@ class FamilyRecipe:
             "ema": "bound-foreach" if self.ema_decay is not None else None,
             "torch_version": self.torch_version}
         if self.k1_execution is not None:
-            policy["k1_execution"] = self.k1_execution.to_dict()
-        if self.optimizer in {"k1-muon-adamw-fp32-v1", "k1-muon-batched-adamw-fp32-v1"}:
-            from .k1_muon import MUON_POLICY
-            policy.update(optimizer=self.optimizer, muon=dict(MUON_POLICY))
-            if self.optimizer == "k1-muon-batched-adamw-fp32-v1":
-                policy["muon"]["execution"] = "shape-batched-bmm-v1"
-        elif self.optimizer == "k1-soap-adamw-fp32-v1":
-            from .k1_soap import SOAP_POLICY
-            policy.update(optimizer=self.optimizer, soap=dict(SOAP_POLICY))
+            policy["k1_execution"] = dict(self.k1_execution)
         if self.no_decay_modules:
             policy["weight_decay_exempt"] = list(self.no_decay_modules)
         if self.auxiliary_ema_decays:
@@ -323,8 +248,8 @@ class FamilyRecipe:
                     values[name] = tuple(values[name])
             if "input_sidecar" in values:
                 values["input_sidecar"] = DatasetSelection(**values["input_sidecar"])
-            if "k1_execution" in values:
-                values["k1_execution"] = K1ExecutionConfig.from_dict(values["k1_execution"])
+            if "k1_execution" in values and type(values["k1_execution"]) is not dict:
+                raise ValueError("Expected a K1 execution object")
             if "addons" in values:
                 if type(values["addons"]) is not list:
                     raise ValueError("Ordered addons must be a list")

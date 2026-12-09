@@ -19,9 +19,8 @@ from .schemas import validate_id
 TRACE_FORMAT = "molgap-trace-v1"
 METRICS = ("live_train_metric", "live_dev_metric", "ema_dev_metric")
 AUX_METRICS = ("ema_0p999_dev_metric", "ema_0p9999_dev_metric")
-NUMBERS = ("optimizer_step", "sample_presentations", "epoch_or_pass", "learning_rate",
-           *METRICS, "wall_time_seconds", "cumulative_wall_time_seconds",
-           "device_time_seconds", "cumulative_device_time_seconds")
+NUMBERS = ("optimizer_step", "sample_presentations", "epoch_or_pass", "learning_rate", *METRICS, "wall_time_seconds",
+    "cumulative_wall_time_seconds", "device_time_seconds", "cumulative_device_time_seconds")
 FIELDS = (*NUMBERS, "checkpoint_identity")
 
 
@@ -57,10 +56,8 @@ def sync_directory(path: Path) -> None:
 
 
 def validate_canonical_trace(record: dict[str, Any]) -> dict[str, Any]:
-    if not isinstance(record, dict) or set(record) - {
-        "schema", "trajectory_id", "run_id", "metric_semantics",
-        "device_time_semantics", "observations", "provenance",
-    }:
+    if not isinstance(record, dict) or set(record) - {"schema", "trajectory_id", "run_id", "metric_semantics",
+            "device_time_semantics", "observations", "provenance"}:
         raise ValueError("unknown canonical trace top-level fields")
     if record.get("schema") != TRACE_FORMAT:
         raise ValueError("unsupported canonical trace schema")
@@ -184,8 +181,7 @@ class RMLTraceRecorder:
                  metric_semantics: dict[str, Any], device_time_semantics: str | None = None):
         self.path = Path(path)
         self.record = canonicalize_trace({"trajectory_id": trajectory_id, "run_id": run_id,
-                                         "metric_semantics": metric_semantics,
-                                         "device_time_semantics": device_time_semantics})
+            "metric_semantics": metric_semantics, "device_time_semantics": device_time_semantics})
         if self.path.exists():
             existing = load_canonical_trace(self.path)
             for key in ("trajectory_id", "run_id", "metric_semantics", "device_time_semantics"):
@@ -203,8 +199,7 @@ class RMLTraceRecorder:
         if set(fields) - set(FIELDS) - set(aux):
             raise ValueError("unknown observation fields")
         candidate = copy.deepcopy(self.record)
-        candidate["observations"].append({"sequence": len(candidate["observations"]),
-                                           "event": event, **fields})
+        candidate["observations"].append({"sequence": len(candidate["observations"]), "event": event, **fields})
         candidate = canonicalize_trace(candidate)
         atomic_write(self.path, json_bytes(candidate))
         self.record = candidate

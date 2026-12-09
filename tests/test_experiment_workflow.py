@@ -309,31 +309,6 @@ def test_family_recipe_builder_and_validator_are_metadata_only(family, version, 
     assert result["mode"] == mode
 
 
-def test_check_family_recipes_rejects_legacy_gptrans_contract_and_hash_tampering():
-    recipe_path = ROOT / "experiments" / "pcqm_gptrans_t_100k_v4" / "training_contract.json"
-    recipe_bytes = recipe_path.read_bytes()
-    recipe = json.loads(recipe_bytes)
-    from molgap import gptrans_screen_workflow as gptrans
-
-    arm = _arm(
-        "gptrans_t", "1", "frozen_gptrans",
-        recipe_sha256=normalized_source_sha256(recipe_path),
-        state_sha256=gptrans.owner.EXPECTED_INITIAL_MODEL_SHA256,
-        sampler_sha256=recipe["row_order_fingerprint"],
-    )
-    spec = ExperimentSpec(_spec_payload([arm]))
-    relative_recipe = recipe_path.resolve().relative_to(ROOT.resolve()).as_posix()
-
-    with pytest.raises(ValueError, match="frozen recipe changed: execution_policy"):
-        check_family_recipes(spec, ROOT, {"frozen_gptrans": relative_recipe})
-
-    changed = spec.to_dict()
-    changed["arms"][0]["training"]["recipe"]["sha256"] = "0" * 64
-    with pytest.raises(ValueError, match="recipe/Spec hash mismatch"):
-        check_family_recipes(ExperimentSpec(changed), ROOT,
-                             {"frozen_gptrans": relative_recipe})
-
-
 @pytest.fixture
 def workflow_case(tmp_path, monkeypatch):
     # These orchestration fixtures deliberately omit scientific policy/hypothesis.
@@ -550,24 +525,6 @@ def test_unknown_dataset_manifest_arm_fails_before_staging(workflow_case, tmp_pa
     with pytest.raises(ValueError, match="known workflow arms"):
         workflow.prepare_workflow(case["spec"], case["repo"], plan, output)
     assert not output.exists()
-
-
-def test_unregistered_profiler_fails_before_legacy_owner_recipe_validation(tmp_path, monkeypatch):
-    from molgap import experiment_family_workflow as family_owner
-    from molgap import k1_screen_training as legacy
-    record = build_family_recipe(("neural_atom_k1", "2"), source_idx_sha256=SOURCE_IDX_SHA256,
-                                 target_sha256=TARGET_SHA256)
-    record["profiling"] = {"active_steps": 2}
-    spec = _process_spec("neural_atom_k1", "2", "reference", legacy, record)
-    path = tmp_path / "recipe.json"
-    path.write_text(json.dumps(record))
-    # The owner/hash checks still run; only the artifact's temporary locator differs.
-    monkeypatch.setattr(family_owner, "_artifact_path", lambda *args: path)
-    declaration = spec.to_dict()
-    declaration["arms"][0]["training"]["recipe"]["sha256"] = normalized_source_sha256(path)
-    spec = ExperimentSpec(declaration)
-    with pytest.raises(ValueError, match="no registered execution profiler"):
-        check_family_recipes(spec, ROOT, {declaration["arms"][0]["arm_id"]: "recipe.json"})
 
 
 def _git(root: Path, *args: str) -> str:

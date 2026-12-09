@@ -7,7 +7,9 @@ import json
 from pathlib import Path
 import subprocess, sys
 
+from molgap.common.io import read_memo
 from molgap.constants import REPO_ROOT
+from .discovery import discover_records
 
 from .backtest import build_screening_backtest
 from .compiler import frozen_differences, rebuild_research_memory
@@ -138,14 +140,8 @@ def main(argv: list[str] | None = None) -> None:
             result = finalize(root, args.trajectory, args.terminal, args.trace)
         else:
             from .terminal_wiring import close_terminal_arm
-            result = close_terminal_arm(
-                repo_root=root,
-                trajectory=args.trajectory,
-                terminal=args.terminal,
-                trace=args.trace,
-                arm_identifier=args.arm,
-                trace_source=args.trace_source,
-            )
+            result = close_terminal_arm(repo_root=root, trajectory=args.trajectory, terminal=args.terminal,
+                trace=args.trace, arm_identifier=args.arm, trace_source=args.trace_source)
         print(json.dumps(result, indent=2, sort_keys=True))
         if args.command == "terminal-pipeline" and result.get("pipeline_status") != "COMPLETE":
             raise SystemExit(1)
@@ -170,11 +166,13 @@ def main(argv: list[str] | None = None) -> None:
         print(json.dumps({"status": "rebuilt", "files": sorted(payloads)}, indent=2))
         return
     if args.command == "check":
-        differences = frozen_differences(root)
-        if differences:
-            raise SystemExit("stale derived outputs: " + ", ".join(differences))
+        with read_memo():  # one discovery and one verification of each unchanged file
+            discovered = discover_records(root)
+            differences = frozen_differences(root, discovered=discovered)
+            if differences:
+                raise SystemExit("stale derived outputs: " + ", ".join(differences))
+            records = validate_repository_records(root, discovered=discovered)["records"] if args.portable else None
         if args.portable:
-            records = validate_repository_records(root)["records"]
             try:
                 head_differences = committed_head_differences(root, records)
                 missing_artifacts = missing_locally_claimed_artifacts(root, records)
@@ -270,19 +268,14 @@ def main(argv: list[str] | None = None) -> None:
         result = build_screening_backtest(replay_manifests(root, records))
         print(json.dumps(result, indent=2, sort_keys=True))
         return
-    trajectories = {
-        record["trajectory_id"]: (path, record) for path, record in records["trajectories"]
-    }
+    trajectories = {record["trajectory_id"]: (path, record) for path, record in records["trajectories"]}
     evidence = {record["evidence_id"]: record for _, record in records["evidence"]}
     trajectory_entry = trajectories.get(args.trajectory)
     if trajectory_entry is None:
         raise SystemExit(f"unknown trajectory: {args.trajectory}")
     trajectory_path, trajectory = trajectory_entry
-    costs = {
-        record["cost_event_id"]: record
-        for _, record in records["costs"]
-        if record["trajectory_id"] == args.trajectory
-    }
+    costs = {record["cost_event_id"]: record for _,
+        record in records["costs"] if record["trajectory_id"] == args.trajectory}
     package = build_ready_package(trajectory, evidence, costs)
     output = trajectory_path.parent / "handoff" / "READY_FOR_DESKTOP.json"
     output.parent.mkdir(parents=True, exist_ok=True)

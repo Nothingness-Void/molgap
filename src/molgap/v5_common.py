@@ -116,11 +116,13 @@ def validate_v5_evidence_envelope(
         for pointer in pointers:
             path = (root / pointer).resolve()
             try:
-                path.relative_to(root)
+                rel = path.relative_to(root).as_posix()
             except ValueError as exc:
                 raise ValueError(f"authority pointer escapes repository: {pointer}") from exc
             if not path.is_file():
-                raise ValueError(f"authority pointer is missing: {pointer}")
+                from .common.io import is_archived_source
+                if not is_archived_source(root, rel):
+                    raise ValueError(f"authority pointer is missing: {pointer}")
 
     role_use = evidence.get("role_use")
     if not isinstance(role_use, Mapping):

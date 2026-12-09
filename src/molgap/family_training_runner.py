@@ -47,8 +47,7 @@ def _recipe_configuration(record, *, _frozen_read=False):
             raise ValueError("Explicit logging configuration must be an object")
         TrainingLogPolicy.from_dict(record["logging"])
     if "profiling" in record:
-        from .family_execution_profile import ProfileConfig
-        ProfileConfig.from_dict(record["profiling"])
+        raise RuntimeError("Family execution profiling archived at git tag pre-infra-slim-20261209")
     return FamilyRecipe.from_dict({key: value for key, value in record.items()
         if key not in METADATA | OPTIONAL_METADATA}, _frozen_read=_frozen_read)
 
@@ -70,7 +69,9 @@ def comparison_objective_identity(arm, recipe):
 
 def family_arm_bindings(recipe):
     """Static source/sampler/transform/objective bindings for a new Spec arm."""
-    base_files = ("gps.py", "qm9_neural_atom.py") if recipe.family == "neural_atom_k1" else ("gptrans.py", "pcqm_gptrans_v4.py")
+    if recipe.family == "neural_atom_k1":
+        raise RuntimeError("Sealed K1 encoder archived at git tag pre-infra-slim-20261209")
+    base_files = ("gptrans.py", "pcqm_gptrans_v4.py")
     base = canonical_fingerprint({name: normalized_source_sha256(Path(__file__).with_name(name)) for name in base_files})
     return {"base": {"name": recipe.family, "version": "1", "sha256": base},
         "sampler": {"name": "frozen-family-pass-order", "version": "1", "sha256": canonical_fingerprint({
@@ -157,11 +158,11 @@ def validate_screen_recipe(spec, arm_id, record):
     if any(record.get(role + "_role_identity") != value["usage_sha256"] for role, value in roles.items()):
         raise ValueError("Contract role usage identity differs from Spec")
     if recipe.mode == "composed":
-        from .shared_model_adapter import _addon_hook
+        from .experiment_execution import _addon_function
         if list(recipe.addons) != arm["addons"]:
             raise ValueError("Recipe addon order/configuration differs from Spec")
         for addon in recipe.addons:
-            _addon_hook(adapter, arm, addon)
+            _addon_function(adapter, addon)
     elif recipe.mode != "reference":
         from .experiment_spec import ADDONS
         addon = arm["addons"][0]
@@ -398,10 +399,6 @@ def _state_fingerprint(value):
 def run_screen_preflight(**options):
     """Scratch repeat/resume plus a GPTrans safety-fill reference; never dev."""
     import torch
-    from .k1_execution_qualification import (
-        _execution_state_fingerprint, _run_execution_evaluation,
-        _native_probe, _run_execution_shadow, _verify_execution_proof,
-        _write_execution_proof)
     from .family_training_kernel import FamilyKernel
     from .family_training_loaders import FamilyLoaders
     from .family_training_session import FamilyTrainingSession
@@ -452,14 +449,7 @@ def run_screen_preflight(**options):
                 checkpoint=checkpoint, selected=lambda *args: None, pass_finished=lambda *args: None)
             session.load_state_dict(retained)
         if label == "repeat-a" and "profiling" in record:
-            from .family_execution_profile import FamilyExecutionProfiler, ProfileConfig
-            profile_config = replace(ProfileConfig.from_dict(record["profiling"]), warmup_steps=0, active_steps=2)
-            with FamilyExecutionProfiler(session, output / "profile_qualification", profile_config) as observed:
-                session.run()
-            if observed.report["status"] != "COMPLETE" or not observed.report["device_events_observed"]:
-                raise ValueError("Native profiler did not capture the requested CUDA events")
-            profile_proof = {"report": "profile_qualification/profile.json",
-                "sha256": normalized_file_sha(output / "profile_qualification/profile.json")}
+            raise RuntimeError("Family execution profiling archived at git tag pre-infra-slim-20261209")
         else:
             session.run()
         retained = torch.load(output / (label + ".pt"), map_location="cpu", weights_only=True)
@@ -476,34 +466,7 @@ def run_screen_preflight(**options):
         _verify_memory_fill_proof(output, probe, memory_fill_proof, proofs[0]["state_fingerprint"], provenance)
     execution_proof = None
     if recipe.k1_execution is not None:
-        # Keep the candidate recipe identity in the candidate state, but run a
-        # shadow with the historical backend under the same data/init/RNG.  The
-        # comparison removes only the recipe identity inside the cursor.
-        native_probe = _native_probe(recipe)
-        native_state, native_path = _run_execution_shadow(
-            recipe=native_probe, data=data, tuning=tuning, options=options, output=output)
-        candidate_path = output / "repeat-b.pt"
-        candidate_state = torch.load(candidate_path, map_location="cpu", weights_only=True)
-        if _execution_state_fingerprint(candidate_state) != _execution_state_fingerprint(native_state):
-            raise ValueError("K1 execution candidate/native optimizer state differs")
-        candidate_eval, candidate_source = _run_execution_evaluation(
-            recipe=probe, data=data, tuning=tuning, options=options,
-            retained_state=candidate_state)
-        native_eval, native_source = _run_execution_evaluation(
-            recipe=native_probe, data=data, tuning=tuning, options=options,
-            retained_state=native_state)
-        if not torch.equal(candidate_source, native_source):
-            raise ValueError("K1 execution evaluation fixtures differ")
-        execution_proof = _write_execution_proof(
-            output=output, probe=probe, candidate_state=candidate_state,
-            candidate_path=candidate_path, native_state=native_state,
-            native_path=native_path, candidate_eval=candidate_eval,
-            candidate_eval_path=output / "execution-candidate-evaluation.pt",
-            native_eval=native_eval,
-            native_eval_path=output / "execution-native-evaluation.pt",
-            source_idx=candidate_source,
-            source_idx_path=output / "execution-evaluation-source-idx.pt")
-        _verify_execution_proof(output, probe, execution_proof, required=True)
+        raise RuntimeError("K1 execution qualification archived at git tag pre-infra-slim-20261209")
     resource = None
     if mode_policy(recipe.family, recipe.mode).qualify_resources is not None:
         resource = mode_policy(recipe.family, recipe.mode).qualify_resources(recipe, data, tuning, Path(options["initial_state_path"]))
@@ -721,7 +684,6 @@ def _verify_memory_fill_proof(root, probe, proof, expected_fingerprint, provenan
 
 def _verify_preflight(directory, recipe, provenance, *, profiling_required=False):
     from .family_training_session import validate_session_resume
-    from .k1_execution_qualification import _verify_execution_proof
     root = Path(directory).absolute()
     saved = _json(_artifact_path(root, "runtime_provenance.json"))
     certificate = _json(_artifact_path(root, "runtime_certificate.json"))
@@ -766,9 +728,8 @@ def _verify_preflight(directory, recipe, provenance, *, profiling_required=False
         raise ValueError("Native repeat/resume proof differs")
     if recipe.family == "gptrans_t":
         _verify_memory_fill_proof(root, probe, certificate.get("memory_fill_proof"), fingerprints[0], provenance)
-    _verify_execution_proof(root, probe, certificate.get("execution_proof"),
-        required=recipe.k1_execution is not None,
-        expected_candidate_sha256=proofs[1]["sha256"] if proofs else None)
+    if recipe.k1_execution is not None or certificate.get("execution_proof") is not None:
+        raise RuntimeError("K1 execution proofs archived at git tag pre-infra-slim-20261209")
     _verify_profile_proof(root, probe, certificate.get("profile_proof"), required=profiling_required)
     return certificate
 
@@ -1074,14 +1035,7 @@ def run_screen_arm(*, output, preflight_dir=None, target_identity=None, pause_af
             return pause[0] or (pause_after_step is not None and acknowledged_step[0] >= pause_after_step) or (
                 bounded and session.progress.pass_index >= stop_pass and session.progress.next_batch == 0)
         if "profiling" in record:
-            from .family_execution_profile import FamilyExecutionProfiler, ProfileConfig
-            profile_root = root / "profiles" / f"step_{session.progress.optimizer_step}_{time.time_ns()}"
-            with FamilyExecutionProfiler(session, profile_root, ProfileConfig.from_dict(record["profiling"])) as observed:
-                progress = session.run(should_pause=should_pause)
-            atomic_json(root / "execution_profile_receipt.json", {"context": context.to_dict(),
-                "report_path": (profile_root / "profile.json").relative_to(root).as_posix(),
-                "report_sha256": normalized_file_sha(profile_root / "profile.json"),
-                "trace_sha256": observed.report["trace_sha256"], "capture_status": observed.report["status"]})
+            raise RuntimeError("Family execution profiling archived at git tag pre-infra-slim-20261209")
         else:
             progress = session.run(should_pause=should_pause)
     finally:

@@ -1,16 +1,16 @@
 {
-  "measured": "2026-11-26",
+  "measured": "2026-12-09",
   "note": "Limits equal the current measurement. Lower a limit whenever infrastructure shrinks; raising needs user approval (bug fixes <= 20 net lines preapproved). Detailed adjustment history lives in git log.",
   "limits": {
-    "src_py_files": 279,
-    "src_py_lines": 97149,
-    "research_memory_lines": 7023,
-    "src_hashlib_files": 86,
+    "src_py_files": 146,
+    "src_py_lines": 43289,
+    "research_memory_lines": 6054,
+    "src_hashlib_files": 50,
     "gitattributes_text_rules": 42,
-    "test_files": 208,
-    "test_files_mentioning_hash": 114,
-    "format_version_strings": 250,
+    "test_files": 125,
+    "test_files_mentioning_hash": 73,
+    "format_version_strings": 93,
     "docs_operations_files": 31,
-    "docs_operations_lines": 5486
+    "docs_operations_lines": 5473
   }
 }

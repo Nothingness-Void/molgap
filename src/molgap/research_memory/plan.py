@@ -163,9 +163,8 @@ def _prepare_plan(repo_root: str | Path, spec: dict[str, Any], output: str | Pat
     state["source_commit"] = commit
     decision_state = copy.deepcopy(spec["decision_state"])
     decision_state.update(known_trajectory_ids=known_trajectories, known_evidence_ids=known_evidence,
-                          active_reference_ids=state["reference_ids"],
-                          budget_snapshot_ref=state["budget_snapshot_ref"],
-                          role_snapshot_refs=state["role_snapshot_refs"], source_commit=commit)
+        active_reference_ids=state["reference_ids"], budget_snapshot_ref=state["budget_snapshot_ref"],
+        role_snapshot_refs=state["role_snapshot_refs"], source_commit=commit)
     validate_decision_state(decision_state)
     for field in ("parent_trajectory_ids", "prior_trajectory_ids"):
         if not set(state.get(field, [])) <= set(known_trajectories):
@@ -290,8 +289,7 @@ def plan(repo_root: str | Path, spec: dict[str, Any], output: str | Path,
     return _publish_plan(repo_root, prepared)
 
 
-def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *,
-              validate_only: bool = False) -> dict[str, Any]:
+def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *, validate_only: bool = False) -> dict[str, Any]:
     """Publish independent prospective plans against one pre-publication snapshot."""
     from .policy import load_policy_registry
 
@@ -358,10 +356,8 @@ def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *,
     cost_ids = set(existing_costs)
     policy_key = None
     for index, (spec, _, trajectory) in enumerate(prepared):
-        for label, value, seen in (
-            ("trajectory_id", trajectory["trajectory_id"], trajectory_ids),
-            ("hypothesis_id", trajectory["hypothesis"]["hypothesis_id"], hypothesis_ids),
-        ):
+        for label, value, seen in (("trajectory_id", trajectory["trajectory_id"], trajectory_ids),
+                ("hypothesis_id", trajectory["hypothesis"]["hypothesis_id"], hypothesis_ids)):
             validate_id(value, f"batch item {index + 1} {label}")
             if value in seen:
                 raise ValueError(f"batch item {index + 1} duplicate {label}: {value}")
@@ -394,24 +390,16 @@ def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *,
         if path is None:
             raise ValueError("planning state requires locally frozen bindings")
         bindings[pointer] = file_digest(path)
-    shared_bytes = json_bytes({"schema": "molgap-decision-knowledge-v1",
-        "known_trajectory_ids": known_trajectories, "known_evidence_ids": known_evidence,
-        "source_commit": commit, "source_hashes": bindings,
+    shared_bytes = json_bytes({"schema": "molgap-decision-knowledge-v1", "known_trajectory_ids": known_trajectories,
+        "known_evidence_ids": known_evidence, "source_commit": commit, "source_hashes": bindings,
         "policy_sha256": hashlib.sha256(json_bytes(policy)).hexdigest(), "policy_snapshot": policy})
     common_parent = Path(os.path.commonpath([str(destination.parent) for _, destination, _ in prepared]))
     shared_ref = (common_parent / "rml_decision_snapshots" /
                   (hashlib.sha256(shared_bytes).hexdigest() + ".json")).as_posix()
     shared_path = repo_local_path(root, shared_ref)
-    snapshot = _PlanningSnapshot(
-        discovered=discovered,
-        commit=commit,
-        known_trajectories=known_trajectories,
-        known_evidence=known_evidence,
-        existing_hypothesis_ids=existing_hypotheses,
-        existing_cost_ids=existing_costs,
-        policies=policies,
-        source_hashes=bindings, shared_ref=shared_ref, shared_bytes=shared_bytes,
-    )
+    snapshot = _PlanningSnapshot(discovered=discovered, commit=commit, known_trajectories=known_trajectories,
+        known_evidence=known_evidence, existing_hypothesis_ids=existing_hypotheses, existing_cost_ids=existing_costs,
+        policies=policies, source_hashes=bindings, shared_ref=shared_ref, shared_bytes=shared_bytes)
     # Deep schema/evidence/action/cost checks for every arm precede all writes.
     # Partial publication now means an actual publish failure, not a bad plan.
     validated = []
@@ -423,8 +411,8 @@ def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *,
                 raise PlanBatchError(index, len(prepared), [], exc) from exc
             raise
     from .portability import require_byte_preserving_git_paths
-    require_byte_preserving_git_paths(root, [*bindings, shared_path,
-        *(item["destination"] / name for item in validated for name in item["files"])])
+    require_byte_preserving_git_paths(root,
+        [*bindings, shared_path, *(item["destination"] / name for item in validated for name in item["files"])])
     results = []
     if validate_only:
         # Each arm carries the same union from this snapshot. Recheck it once
@@ -451,13 +439,6 @@ def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *,
                 results.append(_publish_plan(root, item))
         except Exception as exc:
             raise PlanBatchError(index, len(prepared), [] if validate_only else results, exc) from exc
-    return {
-        "status": "VALIDATED" if validate_only else "PLANNED",
-        "results": results,
-        "batch": {
-            "size": len(results),
-            "source_commit": commit,
-            "policy_sha256": hashlib.sha256(json_bytes(policy)).hexdigest(),
-            "source_hashes_sha256": hashlib.sha256(json_bytes(bindings)).hexdigest(),
-        },
-    }
+    return {"status": "VALIDATED" if validate_only else "PLANNED", "results": results, "batch": {"size": len(results),
+        "source_commit": commit, "policy_sha256": hashlib.sha256(json_bytes(policy)).hexdigest(),
+        "source_hashes_sha256": hashlib.sha256(json_bytes(bindings)).hexdigest()}}

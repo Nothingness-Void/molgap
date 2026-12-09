@@ -17,11 +17,11 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from molgap.common.io import memoized_read
 from molgap.evidence_pointers import load_json_object
 from .paths import artifact_locator, bound_artifact_path, repo_local_path, resolve_repo_pointer, verify_bound_artifact
-from .paired import (accepted_reference_evidence, pair_binding, reference_trajectory,
-                     terminal_reference_evidence, validate_pair_observation,
-                     validate_terminal_continuation)
+from .paired import (accepted_reference_evidence, pair_binding, reference_trajectory, terminal_reference_evidence,
+    validate_pair_observation, validate_terminal_continuation)
 from .roles import validate_observed_role_truth
 from molgap.v5_common import validate_v5_evidence_envelope
 from .schemas import validate_cost_event, validate_role_event, validate_trace_manifest, validate_trajectory
@@ -85,6 +85,11 @@ def load_terminal_input(directory: Path) -> dict[str, Any]:
 
 
 def verified_receipt(directory: Path) -> dict[str, Any]:
+    return copy.deepcopy(memoized_read("receipt", Path(directory) / "finalization.json",  # once per read_memo pass
+                                       lambda: _verified_receipt(directory)))
+
+
+def _verified_receipt(directory: Path) -> dict[str, Any]:
     receipt = load_json_object(repo_local_path(directory, "finalization.json"))
     if receipt.get("format") not in {"molgap-rml-finalization-v1", "molgap-rml-finalization-v2"}:
         raise ValueError("unsupported finalization receipt")
@@ -102,11 +107,10 @@ def verified_receipt(directory: Path) -> dict[str, Any]:
         required.add("prospective_snapshot.json")
     if not required <= set(receipt["published_hashes"]):
         raise ValueError("incomplete finalization publication")
-    source_digest = hashlib.sha256(json_bytes({
-        "trajectory_sha256": hashlib.sha256(prospective_bytes(directory, receipt)).hexdigest(),
-        "terminal": load_terminal_input(directory),
+    source_digest = hashlib.sha256(json_bytes({"trajectory_sha256": hashlib.sha256(prospective_bytes(directory,
+        receipt)).hexdigest(), "terminal": load_terminal_input(directory),
         "trace_sha256": file_digest(directory / "trace.json") if "trace.json" in receipt["published_hashes"] else None,
-    })).hexdigest()
+        })).hexdigest()
     if source_digest != receipt["source_artifact_digest"]:
         raise ValueError("finalization source digest mismatch")
     return receipt
@@ -119,19 +123,16 @@ def _qualification_amendment(root: Path, previous: Path, frozen_bytes: bytes,
     old = load_terminal_input(previous)
     if prospective_bytes(previous, receipt) != frozen_bytes:
         raise ValueError("qualification revision changed the original prospective bytes")
-    for field in ("trajectory_id", "run_id", "action_id", "decision",
-                  "acceptance_ref", "roles", "costs", "role_use"):
+    for field in ("trajectory_id", "run_id", "action_id", "decision", "acceptance_ref", "roles", "costs", "role_use"):
         if package.get(field) != old.get(field):
             raise ValueError("qualification revision changed accepted " + field)
     for field in (old["evidence"].keys() | package["evidence"].keys()) - {"artifacts"}:
         if package["evidence"].get(field) != old["evidence"].get(field):
             raise ValueError("qualification revision changed accepted evidence " + field)
     for field in ("artifacts",):
-        if any(item not in package["evidence"].get(field, [])
-               for item in old["evidence"].get(field, [])):
+        if any(item not in package["evidence"].get(field, []) for item in old["evidence"].get(field, [])):
             raise ValueError("qualification revision removed accepted evidence artifacts")
-    if any(package["artifact_hashes"].get(pointer) != digest
-           for pointer, digest in old["artifact_hashes"].items()):
+    if any(package["artifact_hashes"].get(pointer) != digest for pointer, digest in old["artifact_hashes"].items()):
         raise ValueError("qualification revision changed accepted artifact bindings")
     old_manifest, new_manifest = old.get("trace_manifest"), package.get("trace_manifest")
     if old_manifest is not None or new_manifest is not None:
@@ -177,8 +178,7 @@ def current_finalized_directory(repo_root: str | Path, trajectory_or_directory: 
         if parent.name != "finalization.json" or parent.parent not in directories:
             raise ValueError("qualification revision parent is outside its prospective chain")
         verify_bound_artifact(root, pointer, package["artifact_hashes"][pointer])
-        if (receipt["trajectory_id"] != initial["trajectory_id"]
-                or prospective_bytes(directory, receipt) != frozen):
+        if (receipt["trajectory_id"] != initial["trajectory_id"] or prospective_bytes(directory, receipt) != frozen):
             raise ValueError("qualification revision changed its prospective identity")
         _qualification_amendment(root, parent.parent, frozen, package,
             (directory / "trace.json").read_bytes() if receipt["trace_status"] == "available" else None)
@@ -318,16 +318,12 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
         trace_path = bound_artifact_path(root, trace)
         canonical = load_canonical_trace(trace_path)
         trace_bytes = trace_path.read_bytes()
-        if (canonical["trajectory_id"], canonical["run_id"]) != (
-            frozen["trajectory_id"], package.get("run_id")
-        ):
+        if (canonical["trajectory_id"], canonical["run_id"]) != (frozen["trajectory_id"], package.get("run_id")):
             raise ValueError("trace run identity mismatch")
     _bindings(root, package.get("artifact_hashes"))
-    digest = hashlib.sha256(json_bytes({
-        "trajectory_sha256": hashlib.sha256(frozen_bytes).hexdigest(),
+    digest = hashlib.sha256(json_bytes({"trajectory_sha256": hashlib.sha256(frozen_bytes).hexdigest(),
         "terminal": package,
-        "trace_sha256": hashlib.sha256(trace_bytes).hexdigest() if trace_bytes is not None else None,
-    })).hexdigest()
+        "trace_sha256": hashlib.sha256(trace_bytes).hexdigest() if trace_bytes is not None else None})).hexdigest()
     original_destination = repo_local_path(root, trajectory_path.parent / "rml_finalized")
     supersedes = package.get("supersedes_finalization_ref")
     previous = None
@@ -398,10 +394,8 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
         from molgap.v5_common import validate_comparison_readiness
         if comparison_ref not in package["artifact_hashes"]:
             raise ValueError("terminal comparison metadata must be hash bound")
-        comparison = validate_comparison_readiness(
-            load_json_object(_local(root, comparison_ref)),
-            evidence_verifier=lambda pointer, sha: verify_bound_artifact(root, pointer, sha),
-        )
+        comparison = validate_comparison_readiness(load_json_object(_local(root, comparison_ref)),
+            evidence_verifier=lambda pointer, sha: verify_bound_artifact(root, pointer, sha))
         if comparison.get("reference_id") not in frozen["state_at_start"]["reference_ids"]:
             if paired is None or paired["comparison_role"] != "candidate" or (
                 comparison.get("reference_id") != accepted_reference_evidence(root, frozen)[0]
@@ -409,12 +403,9 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
                 raise ValueError("terminal comparison does not use a frozen reference")
         if frozen.get("reference_bundle_id") is not None and comparison["reference_bundle_id"] != frozen["reference_bundle_id"]:
             raise ValueError("terminal comparison changed the frozen reference bundle")
-        updated.update(comparison_class=comparison["comparison_class"],
-                       comparison_readiness_ref=comparison_ref,
-                       comparison_blockers=comparison["blocker_codes"],
-                       reference_bundle_id=comparison["reference_bundle_id"])
-    updated["result"] = {"evidence_ids": [evidence["evidence_id"]],
-                         "evidence_refs": [prefix + "/v5_evidence.json"]}
+        updated.update(comparison_class=comparison["comparison_class"], comparison_readiness_ref=comparison_ref,
+            comparison_blockers=comparison["blocker_codes"], reference_bundle_id=comparison["reference_bundle_id"])
+    updated["result"] = {"evidence_ids": [evidence["evidence_id"]], "evidence_refs": [prefix + "/v5_evidence.json"]}
     if package.get("action_replay") is not None:
         updated["action_replay"] = copy.deepcopy(package["action_replay"])
         from .replay import _action_replay
@@ -433,9 +424,8 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
             raise ValueError(f"{kind} must be an array of observed events")
         for event in events:
             validator(event)
-            if (event["trajectory_id"], event["action_id"], event["run_id"]) != (
-                frozen["trajectory_id"], action_id, run_id
-            ):
+            if (event["trajectory_id"], event["action_id"], event["run_id"]) != (frozen["trajectory_id"], action_id,
+                    run_id):
                 raise ValueError(f"{kind} event identity mismatch")
             pointer = event["evidence_ref"]
             if pointer not in package["artifact_hashes"]:
@@ -455,19 +445,14 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
                 for action in updated["actions"]:
                     if action["action_id"] == action_id:
                         action["cost_event_ids"] = sorted(set(action["cost_event_ids"]) | {event[id_field]})
-    validate_observed_role_truth(
-        [evidence.get("role_use", {}), package.get("role_use", {}), acceptance.get("role_use", {})],
-        package.get("roles", []),
-    )
+    validate_observed_role_truth([evidence.get("role_use", {}), package.get("role_use", {}),
+        acceptance.get("role_use", {})], package.get("roles", []))
     if not package.get("costs"):
-        missing_cost = {
-            "schema": "molgap-cost-event-v1", "cost_event_id": "cost-finalize-" + digest[:24],
-            "trajectory_id": frozen["trajectory_id"], "action_id": action_id, "run_id": run_id,
-            "attempt_id": "unknown", "platform": "unknown", "hardware": "unknown",
-            "category": "other", "evidence_ref": prefix + "/v5_evidence.json",
-            "measurement": {unit: {"status": "measurement_missing", "value": None}
-                            for unit in ("device_hours", "cpu_hours", "wall_hours", "queue_hours")},
-        }
+        missing_cost = {"schema": "molgap-cost-event-v1", "cost_event_id": "cost-finalize-" + digest[:24],
+            "trajectory_id": frozen["trajectory_id"], "action_id": action_id, "run_id": run_id, "attempt_id": "unknown",
+            "platform": "unknown", "hardware": "unknown", "category": "other",
+            "evidence_ref": prefix + "/v5_evidence.json", "measurement": {unit: {"status": "measurement_missing",
+            "value": None} for unit in ("device_hours", "cpu_hours", "wall_hours", "queue_hours")}}
         validate_cost_event(missing_cost)
         files["costs/measurement_missing.json"] = json_bytes(missing_cost)
         for action in updated["actions"]:
@@ -560,19 +545,16 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
         for name in files:
             if name in old_receipt["published_hashes"]:
                 replacements[name] = (previous / name).relative_to(root).as_posix()
-    receipt = {
-        "format": "molgap-rml-finalization-v2", "finalization_id": "finalize-" + digest,
+    receipt = {"format": "molgap-rml-finalization-v2", "finalization_id": "finalize-" + digest,
         "prospective_ref": trajectory_path.relative_to(root).as_posix(),
-        "prospective_sha256": hashlib.sha256(frozen_bytes).hexdigest(),
-        "finalizer_version": FINALIZER_VERSION, "source_artifact_digest": digest,
-        "finalized_at": package["finalized_at"], "trajectory_id": frozen["trajectory_id"],
-        "outcome": updated["decision"]["outcome"], "replacements": replacements,
-        "published_hashes": {name: hashlib.sha256(data).hexdigest() for name, data in files.items()},
-        "input_artifact_hashes": package["artifact_hashes"],
+        "prospective_sha256": hashlib.sha256(frozen_bytes).hexdigest(), "finalizer_version": FINALIZER_VERSION,
+        "source_artifact_digest": digest, "finalized_at": package["finalized_at"],
+        "trajectory_id": frozen["trajectory_id"], "outcome": updated["decision"]["outcome"],
+        "replacements": replacements, "published_hashes": {name: hashlib.sha256(data).hexdigest() for name,
+        data in files.items()}, "input_artifact_hashes": package["artifact_hashes"],
         "trace_status": "available" if trace_bytes is not None else "unavailable",
         "cost_status": "observed_records" if package.get("costs") else "measurement_missing",
-        "role_status": "observed_records" if package.get("roles") else "unavailable",
-    }
+        "role_status": "observed_records" if package.get("roles") else "unavailable"}
     from .portability import require_byte_preserving_git_paths
     require_byte_preserving_git_paths(root, [*package["artifact_hashes"], trajectory_path,
         *([frozen_raw["decision_state"]["snapshot_ref"]]
@@ -657,16 +639,14 @@ def legacy_terminal(root: str | Path, trajectory: str, action_id: str, run_id: s
     atomic_write(out_dir / "acceptance.json", json_bytes(acceptance))
     hashes = {pointer(p): file_digest(p) for p in [*files, *refs, out_dir / "acceptance.json"]}
     terminal = {"format": "molgap-rml-terminal-package-v1", "trajectory_id": traj["trajectory_id"], "run_id": run_id,
-                "action_id": action_id, "finalized_at": dec["finalized_at"], "acceptance_ref": acceptance_ref,
-                "artifact_hashes": hashes, "decision": decision, "costs": costs, "roles": roles,
-                "evidence": {"format": "molgap-v5-evidence-envelope-v1", "contract": "MOLGAP-COMMON-V5-FINAL",
-                             "evidence_id": dec["evidence_id"], "track": traj["track"], "scope": dec["scope"],
-                             "legacy_contract": dec.get("legacy_contract", dec["scope"]), "outcome": dec["v5_outcome"],
-                             "role_use": role_use, "authority": {"pointers": [dec["decision_ref"], acceptance_ref]},
-                             "artifacts": [{"name": Path(k).name, "locator": k, "sha256": v,
-                                            "availability": "locally_retained_hash_verified"} for k, v in hashes.items()],
-                             "migration": {"migrated_at": dec["finalized_at"][:10], "training_executed": False,
-                                           "inference_executed": False, "scientific_reinterpretation": False,
-                                           "verification_scope": "Legacy retrieval closure; metadata only."}}}
+        "action_id": action_id, "finalized_at": dec["finalized_at"], "acceptance_ref": acceptance_ref,
+        "artifact_hashes": hashes, "decision": decision, "costs": costs, "roles": roles,
+        "evidence": {"format": "molgap-v5-evidence-envelope-v1", "contract": "MOLGAP-COMMON-V5-FINAL",
+        "evidence_id": dec["evidence_id"], "track": traj["track"], "scope": dec["scope"],
+        "legacy_contract": dec.get("legacy_contract", dec["scope"]), "outcome": dec["v5_outcome"], "role_use": role_use,
+        "authority": {"pointers": [dec["decision_ref"], acceptance_ref]}, "artifacts": [{"name": Path(k).name,
+        "locator": k, "sha256": v, "availability": "locally_retained_hash_verified"} for k, v in hashes.items()],
+        "migration": {"migrated_at": dec["finalized_at"][:10], "training_executed": False, "inference_executed": False,
+        "scientific_reinterpretation": False, "verification_scope": "Legacy retrieval closure; metadata only."}}}
     atomic_write(out_dir / "terminal.json", json_bytes(terminal))
     return {"acceptance": acceptance_ref, "terminal": pointer(out_dir / "terminal.json")}

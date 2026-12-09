@@ -12,10 +12,9 @@ from .paths import repo_local_path
 
 def terminal_handoff(result: dict[str, Any]) -> dict[str, Any]:
     return {"trajectory_id": result["trajectory_id"], "finalization_status": result["status"],
-            "finalization_id": result["finalization_id"], "outcome": result["outcome"],
-            "validation_status": "NOT_RUN", "replay_pool_delta": None,
-            "candidate_policy_deltas": None, "next_decision": "SOL_REQUIRED",
-            "pipeline_status": "CANONICAL_FINALIZED"}
+        "finalization_id": result["finalization_id"], "outcome": result["outcome"], "validation_status": "NOT_RUN",
+        "replay_pool_delta": None, "candidate_policy_deltas": None, "next_decision": "SOL_REQUIRED",
+        "pipeline_status": "CANONICAL_FINALIZED"}
 
 
 def refresh_vault(root: Path) -> str:
@@ -47,20 +46,17 @@ def rebuild_terminal_handoffs(repo_root: str | Path, handoffs: list[dict[str, An
         pool = json.loads(payloads["replay_pool.json"])
         reports = json.loads(payloads["policy_backtest.json"])
         ids = lambda p: {(e["trajectory_id"], e["run_id"]) for e in p["entries"]}
-        delta = {"added": sorted(ids(pool) - ids(previous_pool)),
-                 "removed": sorted(ids(previous_pool) - ids(pool))}
+        delta = {"added": sorted(ids(pool) - ids(previous_pool)), "removed": sorted(ids(previous_pool) - ids(pool))}
         old = {(p["policy_id"], p["policy_version"]): p for p in previous_reports["reports"]}
         candidates = [p for p in reports["reports"] if p["policy_status"] == "candidate"
                       and old.get((p["policy_id"], p["policy_version"])) != p]
         for item in completed:
-            item.update(validation_status="VALID", replay_pool_delta=delta,
-                        candidate_policy_deltas=candidates, pipeline_status="COMPLETE",
-                        vault_refresh=vault, tier1_cleanup=tier1)
+            item.update(validation_status="VALID", replay_pool_delta=delta, candidate_policy_deltas=candidates,
+                pipeline_status="COMPLETE", vault_refresh=vault, tier1_cleanup=tier1)
     except (ValueError, OSError) as exc:
         for item in completed:
-            item.update(pipeline_status="DERIVED_UPDATE_FAILED", validation_status="FAILED",
-                        error=str(exc), recovery_action="terminal-rebuild",
-                        canonical_finalization_preserved=True)
+            item.update(pipeline_status="DERIVED_UPDATE_FAILED", validation_status="FAILED", error=str(exc),
+                recovery_action="terminal-rebuild", canonical_finalization_preserved=True)
     return handoffs
 
 

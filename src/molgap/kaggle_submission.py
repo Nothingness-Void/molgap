@@ -11,7 +11,6 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 from time import perf_counter, sleep
@@ -25,6 +24,7 @@ from .experiment_spec import ExperimentSpec
 from .common.kaggle import (
     dataset_status as _dataset_status, dataset_details as _dataset_details,
     kernel_source as _kernel_source, platform_error_details,
+    _credentials, connect_kaggle, quota_seconds, _quota,
 )
 from .kaggle_accelerator_push import (ReleaseRecheckError, _verify_release_report,
                                      push_kernel_with_accelerator)
@@ -34,50 +34,6 @@ from .training_reproducibility import atomic_json, sha256_file
 
 class SourceVerificationError(ValueError):
     """Safe source-upload mismatch facts, excluding SDK text and URLs."""
-
-
-def _credentials(path):
-    path = Path(path).absolute()
-    _safe_local(path)
-    if any((parent / ".git").exists() for parent in path.parents):
-        raise ValueError("Keep Kaggle credentials outside Git checkouts")
-    value = _json(path)
-    if not all(type(value.get(key)) is str and value[key] for key in ("username", "key")):
-        raise ValueError("Kaggle credential file is incomplete")
-    return value
-
-
-def connect_kaggle(credentials):
-    """Authenticate the exact requested account without global SDK login state."""
-    from .kaggle_credentials import api_for_credentials
-    _credentials(credentials)
-    return api_for_credentials(credentials)
-
-
-def quota_seconds(item):
-    """Kaggle quota duration: "69126.4s" string or {seconds, nanos}; ValueError on anything else."""
-    if isinstance(item, str) and item.endswith("s"):
-        value = float(item[:-1])
-    elif isinstance(item, dict):
-        value = float(item.get("seconds", 0)) + float(item.get("nanos", 0)) / 1e9
-    else:
-        raise ValueError("Malformed Kaggle quota")
-    if not math.isfinite(value) or value < 0:
-        raise ValueError("Malformed Kaggle quota")
-    return value
-
-
-def _quota(http, budget):
-    response = http.get("https://www.kaggle.com/api/v1/kernels/quota", headers={"User-Agent": "kaggle-api/molgap"}, timeout=(10, 30))
-    response.raise_for_status()
-    raw = response.json()
-    quota = raw["gpuQuota"]
-    remaining = (quota_seconds(quota["totalTimeAllowed"]) - quota_seconds(quota["timeUsed"])
-                 - quota_seconds(quota["timeReserved"]))
-    if remaining < budget * 3600:
-        raise ValueError("Available Kaggle GPU quota is below the frozen allocation ceiling")
-    return {"observed_at": datetime.now(timezone.utc).isoformat(), "quota": raw,
-            "available_gpu_hours": remaining / 3600, "checked_quota_hours": budget}
 
 
 @contextmanager

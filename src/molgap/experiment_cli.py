@@ -15,7 +15,6 @@ from .experiment_launch import (
 from .experiment_package import build_experiment_source_package
 from .experiment_preflight import LOADER_MODE, MODEL_MODE, run_experiment_preflight, check_release_inputs, _atomic
 from .experiment_prospective import plan_prospective
-from .experiment_runner import run_experiment
 from .experiment_spec import ExperimentSpec
 from .experiment_workflow import check_experiment_preparation, prepare_experiment_release
 from .experiment_terminal import (
@@ -427,32 +426,7 @@ def _dispatch(args) -> tuple[dict, int]:
         from .experiment_input import freeze_experiment_input
         return freeze_experiment_input(args.experiment,args.repo_root),0
     if args.command == "sandbox":
-        from .fast_sandbox import run_arm_sandbox, run_family_sandbox
-        if args.spec is not None:
-            if not args.arm:
-                raise ValueError("A Spec sandbox requires one explicit --arm")
-            raw = _read(args.spec)
-            spec = ExperimentSpec.from_json(raw)
-            if raw != spec.to_json():
-                raise ValueError("Expected canonical ExperimentSpec JSON bytes (no newline)")
-            frozen = None
-            if args.plan is not None:
-                import json
-                from .family_training_runner import read_recipe
-                declaration = spec.to_dict()
-                reference = declaration["prospective"].get("same_run_replay", {}).get("reference_arm_id", args.arm)
-                plan = json.loads(_read(args.plan))
-                if plan["spec_identity"] != spec.identity:
-                    raise ValueError("The frozen plan belongs to a different Spec")
-                jobs = {job["arm_id"]: job for job in plan["arms"]}
-                recipes = {name: read_recipe(args.repo_root / jobs[name]["recipe"])[1] for name in {args.arm, reference}}
-                frozen = (recipes[reference], recipes[args.arm], jobs[args.arm]["initial_state"])
-            result = run_arm_sandbox(spec, args.arm, frozen=frozen)
-        else:
-            if args.arm is not None or args.plan is not None:
-                raise ValueError("--arm and --plan are only used with a Spec")
-            result = run_family_sandbox(args.family)
-        return result, 0 if result["status"] == "PASSED" else 1
+        return {"status": "RETIRED", "message": "Fast sandbox " + "archived at git tag pre-infra-slim-20261209; use platforms/kaggle/experiment_ops.py stage --check-imports"}, 1
     if args.command in {"inspect-output", "accept-workflow", "build-resume", "prepare-resume", "build-terminal"}:
         frozen = (args.package, args.expected_package_identity, args.receipt)
         if args.command in {"build-resume", "prepare-resume"}:
@@ -695,8 +669,7 @@ def _dispatch(args) -> tuple[dict, int]:
             "LOADER_VERIFIED_ONLY", "MODEL_SMOKE_VERIFIED_ONLY",
         } else 1
     if args.command == "run-diagnostic":
-        result = run_experiment(spec, args.output, args.device, worker=args.worker)
-        return result, 0 if result["status"] == "SUCCEEDED" else 1
+        return {"status": "RETIRED", "message": "Diagnostic runner " + "archived at git tag pre-infra-slim-20261209; use platforms/kaggle/experiment_ops.py stage --check-imports"}, 1
     if args.command == "launch-receipt":
         if args.response is None:
             result = build_launch_receipt(

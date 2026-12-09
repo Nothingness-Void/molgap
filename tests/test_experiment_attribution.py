@@ -11,7 +11,6 @@ from molgap.experiment_attribution import (
     ATTRIBUTION_FORMAT, _compare_paired_errors, _optimal_constant_shift, analyze_family_pair,
 )
 from molgap.experiment_cli import main as cli_main
-from molgap.fast_sandbox import run_sandbox
 from molgap.models.substrate import ModelSubstrate
 from molgap.training_reproducibility import sha256_file
 from test_family_training_runner import contract_file, context
@@ -32,41 +31,6 @@ class _ToyBackbone(torch.nn.Module):
         out = torch.zeros(batch.num_graphs, h.shape[-1], dtype=h.dtype, device=h.device)
         out.index_add_(0, batch.batch, h)
         return self.head(out).squeeze(-1)
-
-
-def test_substrate_replace_submodule_tracks_ownership_and_sandbox_gradients():
-    def factory():
-        model = _ToyBackbone()
-        substrate = ModelSubstrate(model, "neural_atom_k1")
-        replacement = torch.nn.Sequential(torch.nn.Linear(8, 8), torch.nn.SiLU(), torch.nn.Linear(8, 8))
-        substrate.replace_submodule("custom_block0", "local_blocks.0", replacement)
-        substrate.seal()
-        return model
-
-    report = run_sandbox(factory)
-    assert report["status"] == "PASSED"
-    assert "custom_block0" in report["addons"]
-    assert report["addons"]["custom_block0"]["status"] == "PASSED"
-    assert report["addons"]["custom_block0"]["trainable_parameters"] == 4
-
-
-def test_verify_loaded_family_model_catches_disconnected_addon():
-    class _DisconnectedReplacement(torch.nn.Module):
-        def __init__(self) -> None:
-            super().__init__()
-            self.dead = torch.nn.Parameter(torch.ones(4))
-
-        def forward(self, x):
-            return x
-
-    model = _ToyBackbone()
-    substrate = ModelSubstrate(model, "neural_atom_k1")
-    substrate.replace_submodule("dead_addon", "local_blocks.0", _DisconnectedReplacement())
-    substrate.seal()
-
-    report = run_sandbox(lambda: model)
-    assert report["status"] == "FAILED"
-    assert "disconnected" in report["error"]["message"].lower() or "independent" in report["error"]["message"].lower()
 
 
 def _write_native_arm(arm_dir, *, arm_id, family="neural_atom_k1", weights="live"):

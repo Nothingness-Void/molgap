@@ -9,6 +9,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from molgap.common.io import read_memo
 from .cards import families_pages
 from .backtest import build_screening_backtest
 from .backtest import build_policy_backtests
@@ -23,19 +24,9 @@ from .validate import validate_repository_records
 from .paths import repo_local_path
 
 
-DERIVED_FILENAMES = (
-    "trajectory_index.json",
-    "cost_ledger.json",
-    "role_reuse_index.json",
-    "reference_reuse_index.json",
-    "screening_backtest.json",
-    "replay_pool.json",
-    "policy_backtest.json",
-    "completeness_report.json",
-    "research_summary.json",
-    "research_summary.md",
-    "families.md",
-)
+DERIVED_FILENAMES = ("trajectory_index.json", "cost_ledger.json", "role_reuse_index.json", "reference_reuse_index.json",
+    "screening_backtest.json", "replay_pool.json", "policy_backtest.json", "completeness_report.json",
+    "research_summary.json", "research_summary.md", "families.md")
 
 
 def stable_json(value: Any) -> bytes:
@@ -59,9 +50,11 @@ def _source_digest(records: dict[str, list[tuple[Path, dict[str, Any]]]], root: 
     return digest.hexdigest()
 
 
-def compile_research_memory(repo_root: str | Path, *, verify_comparison_artifacts: bool = True) -> dict[str, bytes]:
+@read_memo()
+def compile_research_memory(repo_root: str | Path, *, verify_comparison_artifacts: bool = True,
+                            discovered=None) -> dict[str, bytes]:
     validated = validate_repository_records(repo_root,
-        verify_comparison_artifacts=verify_comparison_artifacts)
+        verify_comparison_artifacts=verify_comparison_artifacts, discovered=discovered)
     root: Path = validated["root"]
     records = validated["records"]
 
@@ -84,29 +77,14 @@ def compile_research_memory(repo_root: str | Path, *, verify_comparison_artifact
     for package in ready:
         ready_by_trajectory.setdefault(package["trajectory_id"], []).append(package["package_id"])
 
-    trajectory_index = {
-        "format": "molgap-rml-trajectory-index-v1",
-        "source_digest": _source_digest(records, root),
-        "trajectories": [
-            {
-                "trajectory_id": item["trajectory_id"],
-                "track": item["track"],
-                "owner": item["owner"],
-                "family_id": item["family_id"],
-                "record_mode": item["record_mode"],
-                "outcome": item["decision"]["outcome"],
-                "parent_trajectory_ids": item["state_at_start"]["parent_trajectory_ids"],
-                "result_evidence_ids": item["result"]["evidence_ids"],
-                "decision_ref": item["decision"]["decision_ref"],
-                "ready_package_ids": sorted(ready_by_trajectory.get(item["trajectory_id"], [])),
-                "completeness_status": (
-                    "partial" if item["record_mode"] == "retrospective_partial" else "complete"
-                ),
-                "record_path": item["_path"],
-            }
-            for item in sorted(trajectories, key=lambda row: row["trajectory_id"])
-        ],
-    }
+    trajectory_index = {"format": "molgap-rml-trajectory-index-v1", "source_digest": _source_digest(records, root),
+        "trajectories": [{"trajectory_id": item["trajectory_id"], "track": item["track"], "owner": item["owner"],
+        "family_id": item["family_id"], "record_mode": item["record_mode"], "outcome": item["decision"]["outcome"],
+        "parent_trajectory_ids": item["state_at_start"]["parent_trajectory_ids"],
+        "result_evidence_ids": item["result"]["evidence_ids"], "decision_ref": item["decision"]["decision_ref"],
+        "ready_package_ids": sorted(ready_by_trajectory.get(item["trajectory_id"], [])),
+        "completeness_status": ("partial" if item["record_mode"] == "retrospective_partial" else "complete"),
+        "record_path": item["_path"]} for item in sorted(trajectories, key=lambda row: row["trajectory_id"])]}
 
     cost_ledger = build_cost_ledger(costs)
     role_index = build_role_reuse_index(roles, evidence)
@@ -115,11 +93,7 @@ def compile_research_memory(repo_root: str | Path, *, verify_comparison_artifact
     replay_pool = build_replay_pool(root, records, manifests=traces)
     policy_backtest = build_policy_backtests(load_policy_registry(root), replay_pool)
 
-    trajectory_evidence_ids = {
-        evidence_id
-        for item in trajectories
-        for evidence_id in item["result"]["evidence_ids"]
-    }
+    trajectory_evidence_ids = {evidence_id for item in trajectories for evidence_id in item["result"]["evidence_ids"]}
     issues = []
 
     def issue(severity: str, code: str, items: list[str]) -> None:
@@ -136,11 +110,8 @@ def compile_research_memory(repo_root: str | Path, *, verify_comparison_artifact
             if not set(item["result"]["evidence_ids"]) & evidence_ids
         ),
     )
-    issue(
-        "WARN",
-        "historical_partial_record",
-        sorted(item["trajectory_id"] for item in trajectories if item["record_mode"] == "retrospective_partial"),
-    )
+    issue("WARN", "historical_partial_record",
+        sorted(item["trajectory_id"] for item in trajectories if item["record_mode"] == "retrospective_partial"))
     cost_trajectory_ids = {event["trajectory_id"] for event in costs}
     complete_native_cost_trajectory_ids = {
         event["trajectory_id"]
@@ -156,19 +127,10 @@ def compile_research_memory(repo_root: str | Path, *, verify_comparison_artifact
             )
         )
     }
-    incomplete_native_cost_trajectory_ids = (
-        cost_trajectory_ids - complete_native_cost_trajectory_ids
-    )
-    issue(
-        "WARN",
-        "missing_cost_event",
-        sorted(item["trajectory_id"] for item in trajectories if item["trajectory_id"] not in cost_trajectory_ids),
-    )
-    issue(
-        "WARN",
-        "incomplete_native_cost_measurement",
-        sorted(incomplete_native_cost_trajectory_ids),
-    )
+    incomplete_native_cost_trajectory_ids = (cost_trajectory_ids - complete_native_cost_trajectory_ids)
+    issue("WARN", "missing_cost_event",
+        sorted(item["trajectory_id"] for item in trajectories if item["trajectory_id"] not in cost_trajectory_ids))
+    issue("WARN", "incomplete_native_cost_measurement", sorted(incomplete_native_cost_trajectory_ids))
     explicit_role_trajectory_ids = {event["trajectory_id"] for event in roles}
     issue(
         "WARN",
@@ -176,84 +138,39 @@ def compile_research_memory(repo_root: str | Path, *, verify_comparison_artifact
         sorted(item["trajectory_id"] for item in trajectories if item["trajectory_id"] not in explicit_role_trajectory_ids),
     )
     trace_trajectory_ids = {trace["trajectory_id"] for trace in traces}
-    issue(
-        "INFO",
-        "trace_unavailable_for_backtest",
-        sorted(item["trajectory_id"] for item in trajectories if item["trajectory_id"] not in trace_trajectory_ids),
-    )
+    issue("INFO", "trace_unavailable_for_backtest",
+        sorted(item["trajectory_id"] for item in trajectories if item["trajectory_id"] not in trace_trajectory_ids))
     issue("WARN", "missing_strict_reference", reference_index["missing_reference_ids"])
-    cost_completeness = {
-        "trajectories_total": len(trajectories),
-        "with_cost_event": len(cost_trajectory_ids),
+    cost_completeness = {"trajectories_total": len(trajectories), "with_cost_event": len(cost_trajectory_ids),
         "without_cost_event": len(trajectories) - len(cost_trajectory_ids),
         "with_complete_native_measurement": len(complete_native_cost_trajectory_ids),
-        "with_incomplete_native_measurement": len(incomplete_native_cost_trajectory_ids),
-    }
-    completeness = {
-        "format": "molgap-rml-completeness-report-v1",
+        "with_incomplete_native_measurement": len(incomplete_native_cost_trajectory_ids)}
+    completeness = {"format": "molgap-rml-completeness-report-v1",
         "issues": sorted(issues, key=lambda row: (row["severity"], row["code"])),
         "counts_by_severity": dict(sorted(Counter(row["severity"] for row in issues).items())),
-        "broken_required_pointers": [],
-        "ready_prerequisites_missing": [],
-        "cost_completeness": cost_completeness,
-    }
+        "broken_required_pointers": [], "ready_prerequisites_missing": [], "cost_completeness": cost_completeness}
 
     outcomes = Counter(item["decision"]["outcome"] for item in trajectories)
-    summary = {
-        "format": "molgap-rml-research-summary-v1",
-        "source_digest": trajectory_index["source_digest"],
-        "evidence": {
-            "validated": len(evidence),
-            "without_trajectory": len(evidence_ids - trajectory_evidence_ids),
-        },
-        "trajectories": {
-            "count": len(trajectories),
-            "outcomes": dict(sorted(outcomes.items())),
-        },
-        "transfer": {
-            "ready_valid": len(ready),
-            "ready_blocked": 0,
-            "missing_references": len(reference_index["missing_reference_ids"]),
-        },
-        "roles": {
-            "explicit_events": len(roles),
-            "coarse_historical": role_index["ambiguous_historical_role_record_count"],
-            "repeatedly_selected": len(role_index["repeatedly_selected_role_identities"]),
-        },
-        "cost": {
-            "totals_by_hardware": cost_ledger["totals_by_hardware"],
-            "unknown_events": cost_ledger["measurement_missing_event_count"],
-            "completeness": cost_completeness,
-        },
-        "backtest": {
-            "status": backtest["status"],
-            "eligible": len(backtest["included_trajectory_ids"]),
-            "excluded": len(backtest["excluded_traces"]),
-        },
-        "memory_gaps": [
-            {"severity": row["severity"], "code": row["code"], "count": row["count"]}
-            for row in completeness["issues"]
-        ],
-    }
+    summary = {"format": "molgap-rml-research-summary-v1", "source_digest": trajectory_index["source_digest"],
+        "evidence": {"validated": len(evidence), "without_trajectory": len(evidence_ids - trajectory_evidence_ids)},
+        "trajectories": {"count": len(trajectories), "outcomes": dict(sorted(outcomes.items()))},
+        "transfer": {"ready_valid": len(ready), "ready_blocked": 0,
+        "missing_references": len(reference_index["missing_reference_ids"])}, "roles": {"explicit_events": len(roles),
+        "coarse_historical": role_index["ambiguous_historical_role_record_count"],
+        "repeatedly_selected": len(role_index["repeatedly_selected_role_identities"])},
+        "cost": {"totals_by_hardware": cost_ledger["totals_by_hardware"],
+        "unknown_events": cost_ledger["measurement_missing_event_count"], "completeness": cost_completeness},
+        "backtest": {"status": backtest["status"], "eligible": len(backtest["included_trajectory_ids"]),
+        "excluded": len(backtest["excluded_traces"])}, "memory_gaps": [{"severity": row["severity"],
+        "code": row["code"], "count": row["count"]} for row in completeness["issues"]]}
 
-    derived_objects = {
-        "trajectory_index.json": trajectory_index,
-        "cost_ledger.json": cost_ledger,
-        "role_reuse_index.json": role_index,
-        "reference_reuse_index.json": reference_index,
-        "screening_backtest.json": backtest,
-        "replay_pool.json": replay_pool,
-        "policy_backtest.json": policy_backtest,
-        "completeness_report.json": completeness,
-        "research_summary.json": summary,
-    }
+    derived_objects = {"trajectory_index.json": trajectory_index, "cost_ledger.json": cost_ledger,
+        "role_reuse_index.json": role_index, "reference_reuse_index.json": reference_index,
+        "screening_backtest.json": backtest, "replay_pool.json": replay_pool, "policy_backtest.json": policy_backtest,
+        "completeness_report.json": completeness, "research_summary.json": summary}
     validate_derived_outputs(derived_objects)
-    payloads = {
-        name: stable_json(value) for name, value in derived_objects.items()
-    }
-    payloads.update({
-        "research_summary.md": render_summary_markdown(summary).encode("utf-8"),
-    })
+    payloads = {name: stable_json(value) for name, value in derived_objects.items()}
+    payloads.update({"research_summary.md": render_summary_markdown(summary).encode("utf-8")})
     payloads.update(families_pages(root, trajectory_index) if (root / "research_memory/families.json").is_file() else {})  # optional
     return payloads
 
@@ -275,11 +192,11 @@ def rebuild_research_memory(repo_root: str | Path) -> dict[str, bytes]:
     return payloads
 
 
-def frozen_differences(repo_root: str | Path) -> list[str]:
+def frozen_differences(repo_root: str | Path, *, discovered=None) -> list[str]:
     root = Path(repo_root).resolve()
     # Compare the same metadata projection that rebuild publishes. Historical
     # payload custody is checked by acceptance/validate, not index freshness.
-    payloads = compile_research_memory(root, verify_comparison_artifacts=False)
+    payloads = compile_research_memory(root, verify_comparison_artifacts=False, discovered=discovered)
     output_root = root / "research_memory" / "derived"
     differences = []
     stray = {f"families/{p.name}" for p in (output_root / "families").glob("*.md")} - set(payloads)

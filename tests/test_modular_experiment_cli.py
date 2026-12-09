@@ -55,16 +55,3 @@ def test_auto_and_manual_package_inputs_are_exclusive(capsys, spec_file, tmp_pat
         "--output", str(tmp_path / "out"), "--auto-dependencies", "--allowlist", "README.md"])
     assert code == 2
     assert json.loads(capsys.readouterr().out)["status"] == "ERROR"
-
-
-def test_sandbox_cli_delegates_without_dataset_or_platform_inputs(capsys, monkeypatch):
-    import molgap.fast_sandbox as sandbox
-    run = Mock(return_value={"status": "PASSED", "device": "cpu"})
-    monkeypatch.setattr(sandbox, "run_family_sandbox", run)
-    assert _invoke(capsys, ["sandbox", "--family", "gptrans_t"])["status"] == "PASSED"
-    run.assert_called_once_with("gptrans_t")
-
-
-def test_spec_sandbox_requires_arm(capsys, spec_file):
-    assert cli.main(["sandbox", "--spec", str(spec_file)]) == 2
-    assert "explicit --arm" in json.loads(capsys.readouterr().out)["error"]["message"]

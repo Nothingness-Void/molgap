@@ -1,8 +1,13 @@
 from __future__ import annotations
 
 import ast
+import functools
 import importlib.util
+import os
 import re
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -89,10 +94,10 @@ def has_main_guard(source: str) -> bool:
 def active_python_files() -> list[Path]:
     files: list[Path] = []
     for root in ACTIVE_ROOTS:
-        for path in (REPO_ROOT / root).rglob("*.py"):
-            if EXCLUDED_PARTS.intersection(path.relative_to(REPO_ROOT).parts):
-                continue
-            files.append(path)
+        # Prune excluded directories instead of listing their thousands of files.
+        for directory, dirnames, filenames in os.walk(REPO_ROOT / root):
+            dirnames[:] = [name for name in dirnames if name not in EXCLUDED_PARTS]
+            files.extend(Path(directory, name) for name in filenames if name.endswith(".py"))
     return sorted(files)
 
 
@@ -104,17 +109,22 @@ def argparse_clis() -> list[Path]:
     ]
 
 
+def _has_active_file(path: Path) -> bool:
+    for _, dirnames, filenames in os.walk(path):
+        dirnames[:] = [name for name in dirnames if name not in EXCLUDED_PARTS]
+        if any(name not in EXCLUDED_PARTS for name in filenames):
+            return True
+    return False
+
+
+@functools.cache
 def active_experiment_dirs() -> list[Path]:
     return sorted(
         path
         for path in (REPO_ROOT / "experiments").iterdir()
         if path.is_dir() and not path.name.startswith("_")
         # Import caches can remain after a tracked experiment is moved.
-        and any(
-            item.is_file()
-            and not EXCLUDED_PARTS.intersection(item.relative_to(path).parts)
-            for item in path.rglob("*")
-        )
+        and _has_active_file(path)
     )
 
 
@@ -193,9 +203,7 @@ def test_experiment_index_accepts_markdown_links_without_prefix_collisions():
     assert not experiment_is_indexed("[entry](pcqm_k1_slot_readout_diagnostic/../other/README.md)", experiment)
 
 
-@pytest.mark.parametrize(
-    "relative",
-    [
+CLI_HELP_SCRIPTS = (
         "production/03_train/scripts/training/train_encoder.py",
         "production/04_evaluate/scripts/evaluation/build_model_report_table.py",
         "production/04_evaluate/scripts/evaluation/benchmark_routed_v4_latency.py",
@@ -206,23 +214,27 @@ def test_experiment_index_accepts_markdown_links_without_prefix_collisions():
         "production/04_evaluate/scripts/evaluation/benchmark_experimental_values.py",
         "production/04_evaluate/scripts/evaluation/build_presentation_evidence.py",
         "production/07_database/scripts/build_database.py",
-        "experiments/pcqm_route_b/build_pcqm_route_b_1m.py",
-        "experiments/pcqm_gine_expert/continue_pcqm_gine_local.py",
-        "experiments/_scripts/run_conformer_ab.py",
         "platforms/kaggle/organize_account.py",
-    ],
 )
-def test_representative_cli_help(relative: str) -> None:
-    import subprocess
-    import sys
 
-    result = subprocess.run(
-        [sys.executable, str(REPO_ROOT / relative), "--help"],
-        cwd=REPO_ROOT,
-        text=True,
-        capture_output=True,
-        timeout=30,
-        check=False,
-    )
+
+@pytest.fixture(scope="module")
+def cli_help_results():
+    """Start every --help process in parallel once; each parametrized test reads its own result."""
+    def run(relative):
+        try:
+            return subprocess.run([sys.executable, str(REPO_ROOT / relative), "--help"], cwd=REPO_ROOT,
+                                  text=True, capture_output=True, timeout=30, check=False)
+        except subprocess.TimeoutExpired as exc:  # fails only this script's test
+            return exc
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return dict(zip(CLI_HELP_SCRIPTS, pool.map(run, CLI_HELP_SCRIPTS)))
+
+
+@pytest.mark.parametrize("relative", CLI_HELP_SCRIPTS)
+def test_representative_cli_help(relative: str, cli_help_results) -> None:
+    result = cli_help_results[relative]
+    if isinstance(result, subprocess.TimeoutExpired):
+        pytest.fail(str(result))
     assert result.returncode == 0, f"{relative}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
     assert "usage:" in result.stdout.lower()

@@ -46,8 +46,7 @@ def main(argv=None):
         target_identity=target_identity,
         pause_after_step=config.get("pause_after_step") if args.phase == "train" else None,
         device_resident_train=args.arm in config.get("device_resident_train", []) and args.phase == "train", **recovery)
-    paused_session = (args.phase == "train" and job.get("module") == "molgap.family_training_runner"
-                      and result.get("status") == "PAUSED")
+    paused_session = args.phase == "train" and result.get("status") == "PAUSED" and not result.get("blockers")
     passed = (result.get("status") == "MECHANICALLY_VERIFIED" or paused_session if args.phase == "train" else
               result.get("status") == "accepted" or result.get("accepted") is True)
     if not passed:

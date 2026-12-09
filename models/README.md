@@ -41,7 +41,7 @@ change the production registry or represent live workload state.
 
 Historical evidence enters V5 through a pointer-only `v5_evidence.json` in the
 owning experiment directory. Validate it with
-`molgap.v5_desktop.validate_v5_evidence_envelope`; keep the original decision
+`validate_v5_evidence_envelope` (module `v5_desktop`, archived at git tag `pre-infra-slim-20261209`); keep the original decision
 and acceptance records authoritative, and never upgrade scientific status as
 part of format migration. `REFERENCE_INDEX.md` records completed and blocked
 migrations.

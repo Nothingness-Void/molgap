@@ -10,30 +10,16 @@ from typing import Any
 from molgap.comparison_readiness import INTERVENTION_FIELDS_BY_PURPOSE
 
 
-BASE_COMPARABILITY_FIELDS = (
-    "scientific_contract",
-    "dataset_identity",
-    "row_split_identity",
-    "optimizer_identity",
-    "lr_schedule_identity",
-    "target_transform_identity",
-    "precision_identity",
-    "ema_semantics",
-    "evaluation_role_identity",
-    "selection_role_identity",
-    "x_axis_semantics",
-    "terminal_endpoint_identity",
-)
+BASE_COMPARABILITY_FIELDS = ("scientific_contract", "dataset_identity", "row_split_identity", "optimizer_identity",
+    "lr_schedule_identity", "target_transform_identity", "precision_identity", "ema_semantics",
+    "evaluation_role_identity", "selection_role_identity", "x_axis_semantics", "terminal_endpoint_identity")
 
 
 # Keep supported projections separate from
 # the broader comparison-purpose registry: replay supports one physical pair.
-BOUND_REPLAY_INTERVENTIONS = {
-    "optimizer_comparison": ("optimizer_identity", "bound_optimizer_intervention",
-                             "molgap-bound-replay-optimizer-intervention-v1"),
-    "initialization_comparison": ("initialization_identity", "bound_initialization_intervention",
-                                  "molgap-bound-replay-initialization-intervention-v1"),
-}
+BOUND_REPLAY_INTERVENTIONS = {"optimizer_comparison": ("optimizer_identity", "bound_optimizer_intervention",
+    "molgap-bound-replay-optimizer-intervention-v1"), "initialization_comparison": ("initialization_identity",
+    "bound_initialization_intervention", "molgap-bound-replay-initialization-intervention-v1")}
 
 
 def _comparison_key(trace: dict[str, Any]) -> str:
@@ -69,15 +55,12 @@ def _comparison_key(trace: dict[str, Any]) -> str:
                 or identity.get(intervention_field) != expected_fields[intervention_field][side]):
             raise ValueError("Replay intervention variant differs from its bound comparison")
         intervention_fields = set(declared)
-        intervention_key = json.dumps({key: value for key, value in scope.items()
-                                   if key != "evidence_id"}, sort_keys=True, separators=(",", ":"))
+        intervention_key = json.dumps({key: value for key, value in scope.items() if key != "evidence_id"},
+            sort_keys=True, separators=(",", ":"))
     fields = list(BASE_COMPARABILITY_FIELDS)
     if identity["matched_architecture_required"]:
         fields.append("architecture_identity")
-    key = {
-        "reference_id": trace["reference_id"],
-        "identity": {field: identity[field] for field in fields},
-    }
+    key = {"reference_id": trace["reference_id"], "identity": {field: identity[field] for field in fields}}
     if intervention_key is not None:
         key["identity"][intervention_field] = intervention_key
     if "strict_identity" in identity:
@@ -91,10 +74,9 @@ def _comparison_key(trace: dict[str, Any]) -> str:
 
 
 def _missing_comparability(identity: dict[str, Any]) -> list[str]:
-    fields = (*BASE_COMPARABILITY_FIELDS, *(
-        ("architecture_identity",) if identity.get("matched_architecture_required") else ()))
-    return [field for field in fields if identity.get(field) in
-            (None, "", "unknown", "unspecified_in_contract")]
+    fields = (*BASE_COMPARABILITY_FIELDS,
+        *(("architecture_identity",) if identity.get("matched_architecture_required") else ()))
+    return [field for field in fields if identity.get(field) in (None, "", "unknown", "unspecified_in_contract")]
 
 
 def build_screening_backtest(traces: list[dict[str, Any]]) -> dict[str, Any]:
@@ -114,13 +96,8 @@ def build_screening_backtest(traces: list[dict[str, Any]]) -> dict[str, Any]:
         if exposure.get("optimizer_steps") is None and exposure.get("sample_presentations") is None:
             reasons.append("missing_optimizer_step_and_presentation_exposure")
         if reasons:
-            excluded.append(
-                {
-                    "trajectory_id": trace["trajectory_id"],
-                    "run_id": trace["run_id"],
-                    "reasons": sorted(set(reasons)),
-                }
-            )
+            excluded.append({"trajectory_id": trace["trajectory_id"], "run_id": trace["run_id"],
+                "reasons": sorted(set(reasons))})
         else:
             candidates.append(trace)
 
@@ -132,21 +109,12 @@ def build_screening_backtest(traces: list[dict[str, Any]]) -> dict[str, Any]:
         roles = {row["comparison_role"] for row in rows}
         if roles != {"candidate", "reference"}:
             for trace in rows:
-                excluded.append(
-                    {
-                        "trajectory_id": trace["trajectory_id"],
-                        "run_id": trace["run_id"],
-                        "reasons": ["no_compatible_candidate_reference_trace_pair"],
-                    }
-                )
+                excluded.append({"trajectory_id": trace["trajectory_id"], "run_id": trace["run_id"],
+                    "reasons": ["no_compatible_candidate_reference_trace_pair"]})
             continue
-        included_groups.append(
-            {
-                "comparability_key": key,
-                "trajectory_ids": sorted({row["trajectory_id"] for row in rows}),
-                "run_ids": sorted(row["run_id"] for row in rows),
-            }
-        )
+        included_groups.append({"comparability_key": key,
+            "trajectory_ids": sorted({row["trajectory_id"] for row in rows}),
+            "run_ids": sorted(row["run_id"] for row in rows)})
 
     status = "available" if included_groups else "insufficient_evidence"
     return {
@@ -253,12 +221,11 @@ def replay_policy(policy: dict[str, Any], pool: dict[str, Any]) -> dict[str, Any
         false_promote = action in {"PROMOTE", "SCALE"} and not label["promotion_passed"]
         saved, added = _replay_cost(kind, entry, prefix_row, action)
         decisions.append({**identity, **decision, "family_id": entry["family_id"],
-                          "comparability_key": entry["comparability_key"],
-                          "revealed_observation_count": revealed, "terminal_label": label,
-                          "action_correct": action in correct_actions if correct_actions is not None and action is not None else None,
-                          "false_stop": false_stop, "false_promote": false_promote,
-                          "native_device_hours_saved": saved, "native_device_hours_added": added,
-                          "hardware": entry["native_cost"]["hardware"]})
+            "comparability_key": entry["comparability_key"], "revealed_observation_count": revealed,
+            "terminal_label": label,
+            "action_correct": action in correct_actions if correct_actions is not None and action is not None else None,
+            "false_stop": false_stop, "false_promote": false_promote, "native_device_hours_saved": saved,
+            "native_device_hours_added": added, "hardware": entry["native_cost"]["hardware"]})
     evaluated = [d for d in decisions if d["action"] not in {None, "DEFER"}]
     stops = [d for d in evaluated if d["action"] == "STOP"]
     promotions = [d for d in evaluated if d["action"] in {"PROMOTE", "SCALE"}]
@@ -290,19 +257,15 @@ def replay_policy(policy: dict[str, Any], pool: dict[str, Any]) -> dict[str, Any
         reasons["winner_retention_rate"] = "no_labeled_winners"
     if total is None:
         reasons["native_device_hours"] = "missing_measurements_or_multiple_hardware_units_or_no_decisions"
-    report = {
-        "policy_id": policy["policy_id"], "policy_version": policy["version"],
-        "policy_type": kind, "policy_status": policy["status"],
-        "policy_sha256": hashlib.sha256(json_bytes(policy)).hexdigest(),
+    report = {"policy_id": policy["policy_id"], "policy_version": policy["version"], "policy_type": kind,
+        "policy_status": policy["status"], "policy_sha256": hashlib.sha256(json_bytes(policy)).hexdigest(),
         "source_digest": pool["source_digest"], "policy_activated": False,
         "candidate_prefix_rule": policy.get("observation_point"),
         "trajectory_count": len({d["trajectory_id"] for d in decisions}),
         "comparable_group_count": len({d["comparability_key"] for d in decisions}),
-        "evaluated_decisions": len(evaluated),
-        "could_not_decide_count": sum(d["action"] is None for d in decisions),
-        "deferred_decision_count": sum(d["action"] == "DEFER" for d in decisions),
-        "false_stop_count": false_stops, "false_stop_rate": false_stops / len(stops) if stops else None,
-        "false_promote_count": false_promotes,
+        "evaluated_decisions": len(evaluated), "could_not_decide_count": sum(d["action"] is None for d in decisions),
+        "deferred_decision_count": sum(d["action"] == "DEFER" for d in decisions), "false_stop_count": false_stops,
+        "false_stop_rate": false_stops / len(stops) if stops else None, "false_promote_count": false_promotes,
         "false_promote_rate": false_promotes / len(promotions) if promotions else None,
         "slow_starter_count": false_stops if kind in {"early_stop", "screening"} else None,
         "winner_retained_count": len(retained),
@@ -311,10 +274,8 @@ def replay_policy(policy: dict[str, Any], pool: dict[str, Any]) -> dict[str, Any
         "native_device_hours_added": total["added"] if total else None,
         "net_native_device_hours": total["net"] if total else None,
         "native_cost_by_hardware": dict(sorted(buckets.items())), "unknown_cost_count": unknown,
-        "family_coverage": sorted({d["family_id"] for d in decisions}),
-        "decisions": decisions, "exclusions": exclusions, "unavailable_reasons": reasons,
-        "recommended_early_stop": None,
-    }
+        "family_coverage": sorted({d["family_id"] for d in decisions}), "decisions": decisions,
+        "exclusions": exclusions, "unavailable_reasons": reasons, "recommended_early_stop": None}
     if kind == "research_action":
         for field in ("false_stop_count", "false_stop_rate", "false_promote_count", "false_promote_rate",
                       "slow_starter_count", "winner_retained_count", "winner_retention_rate"):

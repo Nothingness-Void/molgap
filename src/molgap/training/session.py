@@ -36,11 +36,7 @@ def validate_optimizer_schedule(recipe, optimizer, scheduler, *, step, pass_inde
             "foreach": None if recipe.family == "neural_atom_k1" else True,
             "fused": None if recipe.family == "neural_atom_k1" else False}
         if soap:
-            from ..k1_soap import SOAP_POLICY
-            frozen = {name: SOAP_POLICY[name] for name in ("betas", "shampoo_beta", "eps",
-                "precondition_frequency", "max_precond_dim", "merge_dims", "precondition_1d",
-                "normalize_grads", "correct_bias")}
-            frozen.update(betas=tuple(frozen["betas"]), weight_decay=wd)
+            raise RuntimeError("K1 SOAP optimizer archived at git tag pre-infra-slim-20261209")
         for name, value in frozen.items():
             if name not in g or type(g[name]) is not type(value) or g[name] != value:
                 raise ValueError("Resume changed frozen AdamW field: " + name)

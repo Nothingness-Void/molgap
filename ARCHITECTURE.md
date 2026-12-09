@@ -34,16 +34,15 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 |---|---|
 | `src/molgap/experiment_catalog.py`, `src/molgap/experiment_execution.py` | Single family/addon declarations, compiler runnable status, worker dispatch |
 | `src/molgap/gptrans.py`, `src/molgap/gptrans_bond_local.py`, `src/molgap/pcqm_gptrans_v4.py`, `src/molgap/gptrans_execution_*.py` | GPTrans-T node/pair core, true-bond residual addon, V4 100K reference, accelerated backend |
-| `src/molgap/categorical_gps.py`, `src/molgap/pair_gps_2d.py`, `src/molgap/pcqm_gap_architecture.py`, `src/molgap/edge_state_*.py` | K1 categorical GPS, PairGPS, OGB EdgeState models, adapters & training core |
 | `src/molgap/family_training_*.py`, `src/molgap/training/`, `src/molgap/data/`, `src/molgap/models/` | Shared K1/GPTrans training loop/state/loaders/policy, packed fixed records, model substrate |
-| `src/molgap/training_logging.py`, `src/molgap/model_substrate.py`, `src/molgap/fast_sandbox.py`, `src/molgap/source_dependencies.py` | Frozen training log cadence ([TRAINING_LOGGING.md](docs/operations/TRAINING_LOGGING.md)), addon slots, CPU sandbox, AST source closure |
+| `src/molgap/training_logging.py`, `src/molgap/model_substrate.py`, `src/molgap/source_dependencies.py` | Frozen training log cadence ([TRAINING_LOGGING.md](docs/operations/TRAINING_LOGGING.md)), addon slots, AST source closure |
 
 ### Research Memory (RML), Acceptance & V5 Governance
 | Path | Owns |
 |---|---|
 | `src/molgap/research_memory/` | RML compiler & CLI ([RML_INTERFACES.md](docs/operations/RML_INTERFACES.md)): `cli.py`, `schemas.py` (`TRAJECTORY_OUTCOMES`, `FAILURE_MODES`, closure facts), `cards.py`, `saved_analysis.py`, `validate.py` |
 | `src/molgap/experiment_terminal_staging.py`, `src/molgap/experiment_run_acceptance.py`, `src/molgap/experiment_attribution.py` | `draft-closure`, `data_open_evidence` / role-audit drafting (`unobserved_earlier_invocation`), strict acceptance & `INCONCLUSIVE`-only runtime-drift closure, attribution |
-| `src/molgap/v5_common.py`, `src/molgap/v5_desktop.py`, `src/molgap/comparison_readiness.py`, `src/molgap/screen_policy.py`, `src/molgap/evidence_pointers.py` | V5 evidence envelopes, desktop reconciliation gates, strict comparison / replay-pool eligibility under drift, SHA pointers |
+| `src/molgap/v5_common.py`, `src/molgap/comparison_readiness.py`, `src/molgap/screen_policy.py`, `src/molgap/evidence_pointers.py` | V5 evidence envelopes, strict comparison / replay-pool eligibility under drift, SHA pointers |
 | `src/molgap/common/`, `src/molgap/compat/` | Cross-host identity/IO/path/spec/transport helpers and lazy legacy import aliases |
 
 ### Public Inference & Production (Track A)
@@ -51,7 +50,7 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 |---|---|
 | `src/molgap/inference.py`, `src/molgap/__init__.py` | Public lazy inference API (`load_repaired_2m_2d`, `load_hybrid`, `load_routed_dual_gps_hybrid`, batch predictors) |
 | `src/molgap/constants.py` | Repository paths, stage roots, hyperparameters, authoritative model registry |
-| `src/molgap/graphs.py`, `src/molgap/gps.py`, `src/molgap/schnet.py`, `src/molgap/gine.py`, `src/molgap/egnn.py`, `src/molgap/fusion.py`, `src/molgap/multi2d.py` | SMILES-to-2D/3D PyG graphs (ETKDG), core encoders, `FusionHead`, multi-2D ensembles |
+| `src/molgap/graphs.py`, `src/molgap/gps.py`, `src/molgap/schnet.py`, `src/molgap/fusion.py` | SMILES-to-2D/3D PyG graphs (ETKDG), core encoders, `FusionHead` |
 
 > Note: Recommended registry keys live only in `CURRENT_STATE.md`; `artifact_retained: False` entries are provenance-only and cannot be loaded.
 

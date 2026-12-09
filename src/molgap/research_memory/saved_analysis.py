@@ -99,17 +99,14 @@ def run(op, paths, *, role_id, n_bootstrap=2000, seed=42, pairs=None):
         from molgap.router import paired_bootstrap_mean
 
         # first file is the reference; delta < 0 means the candidate is better
-        results = {"reference": names[0], "reference_mae_meV": singles[names[0]], "candidates": {
-            n: {"mae_meV": singles[n], **paired_bootstrap_mean(
-                (np.abs(e) - np.abs(errors[0])) * _MEV, n_bootstrap=n_bootstrap, seed=seed)}
-            for n, e in zip(names[1:], errors[1:])}}
+        results = {"reference": names[0], "reference_mae_meV": singles[names[0]],
+            "candidates": {n: {"mae_meV": singles[n], **paired_bootstrap_mean((np.abs(e) - np.abs(errors[0])) * _MEV,
+            n_bootstrap=n_bootstrap, seed=seed)} for n, e in zip(names[1:], errors[1:])}}
     elif op == "ensemble-curve":
-        curve = {str(k): float(np.mean([_mae(errors[list(c)].mean(0)) for c in
-                                        itertools.combinations(range(len(names)), k)]))
-                 for k in range(1, len(names) + 1)}
+        curve = {str(k): float(np.mean([_mae(errors[list(c)].mean(0)) for c in itertools.combinations(range(len(names)),
+            k)])) for k in range(1, len(names) + 1)}
         results = {"mean_single_mae_meV": float(np.mean(list(singles.values()))), "singles_meV": singles,
-                   "mae_by_n_members_meV": curve, "gain_all_members_meV":
-                   curve["1"] - curve[str(len(names))]}
+            "mae_by_n_members_meV": curve, "gain_all_members_meV": curve["1"] - curve[str(len(names))]}
     elif op == "summary":
         results = _summary(names, errors, singles, pairs, n_bootstrap, seed)
     elif op == "floor":

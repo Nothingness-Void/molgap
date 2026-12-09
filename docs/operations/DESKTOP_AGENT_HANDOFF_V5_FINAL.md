@@ -299,7 +299,7 @@ Desktop may import reviewed commits later. The shared V5 implementation is
 split by ownership: `v5_common.py` owns envelope and comparability exports,
 `comparison_readiness.py` owns machine-neutral prelaunch/post-run semantics,
 and `evidence_pointers.py` owns repository-local pointer and SHA verification.
-`v5_desktop.py` is the Desktop adapter and must not become the shared validator;
+`v5_desktop.py` (archived at git tag `pre-infra-slim-20261209`) was the Desktop adapter and must not become the shared validator;
 Desktop must not import `server_control.py`, `server_acceptance.py`, or a Server
 release/orchestration helper.
 

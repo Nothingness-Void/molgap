@@ -19,10 +19,8 @@ _COMMIT = re.compile(r"[0-9a-f]{40}\Z")
 
 
 def validate_pair_binding(value: Any) -> dict[str, str]:
-    if not isinstance(value, Mapping) or set(value) != {
-        "schema", "spec_identity", "logical_run_id", "arm_id", "comparison_role",
-        "reference_arm_id", "reference_trajectory_id", "reference_trajectory_ref",
-    }:
+    if not isinstance(value, Mapping) or set(value) != {"schema", "spec_identity", "logical_run_id", "arm_id",
+            "comparison_role", "reference_arm_id", "reference_trajectory_id", "reference_trajectory_ref"}:
         raise ValueError("same-run replay binding fields are incomplete or unknown")
     binding = dict(value)
     if binding["schema"] != PAIR_SCHEMA or not isinstance(binding["spec_identity"], str) or not _SHA256.fullmatch(binding["spec_identity"]):
@@ -32,9 +30,7 @@ def validate_pair_binding(value: Any) -> dict[str, str]:
             raise ValueError(f"missing same-run replay binding {field}")
     if binding["comparison_role"] not in {"candidate", "reference"}:
         raise ValueError("same-run replay binding role must be candidate or reference")
-    if binding["comparison_role"] == "reference" and (
-        binding["arm_id"] != binding["reference_arm_id"]
-    ):
+    if binding["comparison_role"] == "reference" and (binding["arm_id"] != binding["reference_arm_id"]):
         raise ValueError("same-run reference arm identity mismatch")
     pointer = binding["reference_trajectory_ref"]
     parts = pointer.split("/")
@@ -50,10 +46,8 @@ def pair_binding(trajectory: Mapping[str, Any]) -> dict[str, str] | None:
 
 
 def validate_pair_observation(value: Any) -> dict[str, str]:
-    required = {
-        "schema", "spec_identity", "logical_run_id", "platform_name", "platform_run_reference",
-        "attempt_id", "source_commit", "source_package_sha256",
-    }
+    required = {"schema", "spec_identity", "logical_run_id", "platform_name", "platform_run_reference", "attempt_id",
+        "source_commit", "source_package_sha256"}
     if not isinstance(value, Mapping) or set(value) != required:
         raise ValueError("same-run observation fields are incomplete or unknown")
     observation = dict(value)
@@ -125,11 +119,9 @@ def validate_terminal_continuation(root: Path, terminal: Mapping[str, Any], *,
     if ({k: v for k, v in context.items() if k != "platform_version"}
             != {k: v for k, v in manifest["context"].items() if k != "platform_version"}):
         raise ValueError("continuation output context changed")
-    for field, observed_field in (("spec_identity", "spec_identity"),
-                                  ("logical_run_id", "logical_run_id"),
-                                  ("source_commit", "source_commit"),
-                                  ("source_archive_sha256", "source_package_sha256"),
-                                  ("platform", "platform_name")):
+    for field, observed_field in (("spec_identity", "spec_identity"), ("logical_run_id", "logical_run_id"),
+            ("source_commit", "source_commit"), ("source_archive_sha256", "source_package_sha256"),
+            ("platform", "platform_name")):
         if context[field] != origin[observed_field]:
             raise ValueError("continuation observation/output identity mismatch")
     for observation in (origin, continued):
@@ -151,10 +143,9 @@ def validate_terminal_continuation(root: Path, terminal: Mapping[str, Any], *,
             raise ValueError("continuation bundle is not the retained source endpoint")
     else:
         resume = load_json_object(retained[resume_key])
-        if (resume["spec_identity"], resume["package_identity"], resume["arm_id"],
-            resume["start_epoch"], resume["end_epoch"]) != (
-            context["spec_identity"], context["package_identity"], context["arm_id"],
-            before[-1]["epoch_or_pass"], after[-1]["epoch_or_pass"]):
+        if (resume["spec_identity"], resume["package_identity"], resume["arm_id"], resume["start_epoch"],
+                resume["end_epoch"]) != (context["spec_identity"], context["package_identity"], context["arm_id"],
+                before[-1]["epoch_or_pass"], after[-1]["epoch_or_pass"]):
             raise ValueError("continuation resume identity/progress mismatch")
         if (resume["files"].get(retained["checkpoint"].name) != record["checkpoint"]["sha256"]
             or resume["files"].get(retained["source_trace"].name) != record["source_trace"]["sha256"]):
@@ -207,14 +198,12 @@ def validate_terminal_continuation(root: Path, terminal: Mapping[str, Any], *,
         original_provenance = [path for path in checked["sidecars"]["provenance"]
                                if path.name == "runtime_provenance.json"]
         provenance = load_json_object(native_root / "runtime_provenance.json")
-        if (len(original_provenance) != 1
-                or load_json_object(original_provenance[0]) != provenance):
+        if (len(original_provenance) != 1 or load_json_object(original_provenance[0]) != provenance):
             raise ValueError("strict continuation changed the original runtime/data/initialization identity")
         checkpoint_sha = bundle["artifacts"]["checkpoint"]["sha256"]
         if _native_verification is None:
-            native = inspect_retained_native_qualification(native_root, recipe_path=recipe_path,
-                provenance=provenance, context=RunContext(**context),
-                resume_checkpoint_sha256=checkpoint_sha,
+            native = inspect_retained_native_qualification(native_root, recipe_path=recipe_path, provenance=provenance,
+                context=RunContext(**context), resume_checkpoint_sha256=checkpoint_sha,
                 resume_directory=retained["actual_resume_certificate"].parent)
         else:
             # Same acceptance call only: retain the completed tensor comparison,
@@ -262,12 +251,9 @@ def validate_ineligible_continuation(root: Path, terminal: Mapping[str, Any]) ->
     return validate_terminal_continuation(root, terminal)
 
 
-def build_terminal_continuation(root: Path, *, package_dir: Path, origin_receipt: Path,
-                                continued_receipt: Path, resume_bundle: Path,
-                                continued_output: Path, authority: Path, output: Path,
-                                native_root: Path, actual_resume_root: Path,
-                                recovery_repair: Path | None = None,
-                                repair_source_root: Path | None = None) -> dict:
+def build_terminal_continuation(root: Path, *, package_dir: Path, origin_receipt: Path, continued_receipt: Path,
+        resume_bundle: Path, continued_output: Path, authority: Path, output: Path, native_root: Path,
+        actual_resume_root: Path, recovery_repair: Path | None = None, repair_source_root: Path | None = None) -> dict:
     """Stage existing continuation evidence without changing a prospective plan."""
     from molgap.experiment_family_workflow import RunContext, terminal_attempt_id
     from molgap.experiment_launch import publish_immutable_bytes
@@ -297,23 +283,19 @@ def build_terminal_continuation(root: Path, *, package_dir: Path, origin_receipt
             "logical_run_id": context.logical_run_id, "platform_name": context.platform,
             "platform_run_reference": context.run_reference,
             "attempt_id": terminal_attempt_id(spec, arm_id, context.platform_version),
-            "source_commit": context.source_commit,
-            "source_package_sha256": context.source_archive_sha256}
+            "source_commit": context.source_commit, "source_package_sha256": context.source_archive_sha256}
 
-    context_entries = [path for path in checked["sidecars"]["context"]
-                       if "context" in load_json_object(path)]
+    context_entries = [path for path in checked["sidecars"]["context"] if "context" in load_json_object(path)]
     if len(context_entries) != 1:
         raise ValueError("Continuation requires a unique retained source context")
-    record = {"format": "molgap-terminal-continuation-v1",
-        "origin": observation(origin_receipt), "continued": observation(continued_receipt),
-        "source_trace": pin(checked["artifacts"]["trace"]),
+    record = {"format": "molgap-terminal-continuation-v1", "origin": observation(origin_receipt),
+        "continued": observation(continued_receipt), "source_trace": pin(checked["artifacts"]["trace"]),
         "continued_trace": pin(repo_local_path(continued_output, manifest["artifacts"]["trace"]["path"])),
-        "source_context": pin(context_entries[0]),
-        "resume_bundle": pin(checked["manifest_path"]),
+        "source_context": pin(context_entries[0]), "resume_bundle": pin(checked["manifest_path"]),
         "continued_manifest": pin(continued_output / "output_manifest.json"),
         "checkpoint": pin(checked["artifacts"]["checkpoint"]), "authority": pin(authority),
-        "source_package": pin(package_dir / "package_manifest.json"),
-        "origin_receipt": pin(origin_receipt), "continued_receipt": pin(continued_receipt),
+        "source_package": pin(package_dir / "package_manifest.json"), "origin_receipt": pin(origin_receipt),
+        "continued_receipt": pin(continued_receipt),
         "native_certificate": pin(native_root / "runtime_certificate.json"),
         "actual_resume_certificate": pin(actual_resume_root / "actual_resume_certificate.json")}
     if recovery_repair is not None:
@@ -361,8 +343,7 @@ def terminal_reference_evidence(root: Path, trajectory: Mapping[str, Any]) -> tu
     reference = reference_trajectory(root, trajectory)
     reference_path = resolve_repo_pointer(root, binding["reference_trajectory_ref"])
     assert reference_path is not None
-    from .finalize import (current_finalized_directory, verified_receipt,
-                           prospective_bytes, load_terminal_input)
+    from .finalize import (current_finalized_directory, verified_receipt, prospective_bytes, load_terminal_input)
     destination = current_finalized_directory(root, reference_path)
 
     if not (destination / "finalization.json").is_file():

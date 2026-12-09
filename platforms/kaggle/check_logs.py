@@ -12,7 +12,7 @@ import requests
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "src")]
 from check_quota import DEFAULT_ACCOUNTS, DEFAULT_KEY_DIR  # noqa: E402
-from molgap.kaggle_submission import connect_kaggle  # noqa: E402
+from molgap.common.kaggle import connect_kaggle  # noqa: E402
 
 ARTIFACTS_RUNS_DIR = Path(os.environ.get("MOLGAP_ARTIFACT_ROOT", "D:/molgap-artifacts")) / "runs"
 STREAM_URL = "https://www.kaggle.com/api/v1/kernels/logs/stream/"

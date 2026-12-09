@@ -7,6 +7,8 @@ Do not hand-poll `kaggle.exe` or write scratch status scripts; run `--help` on t
 - **Account GPU quota:** `.venv\Scripts\python.exe platforms/kaggle/check_quota.py --json`
 - **Live SSE logs & training progress:** `.venv\Scripts\python.exe platforms/kaggle/check_logs.py --json`
 - **Local live dashboard UI:** `.venv\Scripts\python.exe platforms/kaggle/dashboard.py live --open` (or [open_kaggle_dashboard.bat](open_kaggle_dashboard.bat))
+- **Any model on Dual T4 (stage / upload-dataset / submit / retrieve):** `.venv\Scripts\python.exe platforms/kaggle/experiment_ops.py --help`
+- **Parallel kernel retrieval + `_summary.json`:** `.venv\Scripts\python.exe platforms/kaggle/experiment_ops.py retrieve --kernel owner/a --kernel owner/b --destination-root DIR`
 
 For registered multi-arm training, start with the
 [modular workflow](../../docs/operations/EXPERIMENT_WORKFLOW.md). Its local

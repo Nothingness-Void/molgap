@@ -12,53 +12,18 @@ COST_SCHEMA = "molgap-cost-event-v1"
 ROLE_SCHEMA = "molgap-role-event-v1"
 TRACE_SCHEMA = "molgap-trace-manifest-v1"
 READY_SCHEMA = "molgap-ready-for-desktop-v1"
-COMPARISON_CLASSES = frozenset(
-    {"STRICT_CAUSAL", "PAIRED_ENDPOINT", "MATCHED_PREFIX", "CONTEXT_ONLY", "NO_COMPARISON"}
-)
+COMPARISON_CLASSES = frozenset({"STRICT_CAUSAL", "PAIRED_ENDPOINT", "MATCHED_PREFIX", "CONTEXT_ONLY", "NO_COMPARISON"})
 
-TRAJECTORY_OUTCOMES = frozenset(
-    {
-        "ACTIVE",
-        "NO_TRAIN",
-        "POSITIVE_UNDER_CONTRACT",
-        "POSITIVE_BELOW_GATE",
-        "NEGATIVE_UNDER_CONTRACT",
-        "INCONCLUSIVE",
-        "STOP_FOR_COST",
-        "DUPLICATE_EVIDENCE",
-        "INFRASTRUCTURE_ONLY",
-        "READY_FOR_DESKTOP",
-        "CLOSED",
-    }
-)
-COST_CATEGORIES = frozenset(
-    {
-        "preflight",
-        "cache_build",
-        "training",
-        "inference",
-        "acceptance",
-        "audit",
-        "infrastructure_failure",
-        "retry",
-        "other",
-    }
-)
-ROLE_ACCESS_KINDS = frozenset(
-    {
-        "training_membership",
-        "prediction_input",
-        "labels_read",
-        "metric_computed",
-        "selection_used",
-        "external_submission",
-    }
-)
+TRAJECTORY_OUTCOMES = frozenset({"ACTIVE", "NO_TRAIN", "POSITIVE_UNDER_CONTRACT", "POSITIVE_BELOW_GATE",
+    "NEGATIVE_UNDER_CONTRACT", "INCONCLUSIVE", "STOP_FOR_COST", "DUPLICATE_EVIDENCE", "INFRASTRUCTURE_ONLY",
+    "READY_FOR_DESKTOP", "CLOSED"})
+COST_CATEGORIES = frozenset({"preflight", "cache_build", "training", "inference", "acceptance", "audit",
+    "infrastructure_failure", "retry", "other"})
+ROLE_ACCESS_KINDS = frozenset({"training_membership", "prediction_input", "labels_read", "metric_computed",
+    "selection_used", "external_submission"})
 ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
 SHA256_PATTERN = re.compile(r"^[0-9a-fA-F]{64}$")
-MEASUREMENT_STATUSES = frozenset(
-    {"measured", "estimated", "measurement_missing", "not_applicable"}
-)
+MEASUREMENT_STATUSES = frozenset({"measured", "estimated", "measurement_missing", "not_applicable"})
 CLOSURE_FACTS_FORMAT = "molgap-closure-facts-v1"
 FAILURE_MODES = frozenset({"infra_failure", "gate_or_cost_stop", "lost_at_scale", "early_gain_fades", "endpoint_regression",
     "below_gate", "confounded_change", "comparator_missing", "discriminator_missing", "boundary_pass"})
@@ -98,9 +63,7 @@ def _text(record: Mapping[str, Any], field: str, label: str) -> str:
 
 def validate_id(value: Any, label: str) -> str:
     if not isinstance(value, str) or not ID_PATTERN.fullmatch(value):
-        raise ValueError(
-            f"{label} must match {ID_PATTERN.pattern!r}; received {value!r}"
-        )
+        raise ValueError(f"{label} must match {ID_PATTERN.pattern!r}; received {value!r}")
     return value
 
 
@@ -283,10 +246,9 @@ def validate_role_event(record: Mapping[str, Any]) -> dict[str, Any]:
     return dict(record)
 
 
-TRACE_MANIFEST_PLAN_FIELDS = frozenset({
-    "model_identity", "presentation_semantics_ref", "weight_semantics", "metric_semantics",
-    "evaluation_role_identity", "selection_semantics", "x_axis", "comparability_identity", "trace_fields",
-})
+TRACE_MANIFEST_PLAN_FIELDS = frozenset({"model_identity", "presentation_semantics_ref", "weight_semantics",
+    "metric_semantics", "evaluation_role_identity", "selection_semantics", "x_axis", "comparability_identity",
+    "trace_fields"})
 
 
 def validate_trace_manifest_plan(record: Mapping[str, Any]) -> dict[str, Any]:
@@ -336,16 +298,11 @@ def validate_trace_manifest(record: Mapping[str, Any]) -> dict[str, Any]:
                   "terminal_endpoint_identity"):
         _text(identity, field, "trace manifest.comparability_identity")
     if not isinstance(identity.get("matched_architecture_required"), bool):
-        raise ValueError(
-            "trace manifest.comparability_identity.matched_architecture_required "
-            "must be boolean"
-        )
+        raise ValueError("trace manifest.comparability_identity.matched_architecture_required " "must be boolean")
     exposure = _mapping(record.get("exposure"), "trace manifest.exposure")
     for field in ("optimizer_steps", "sample_presentations"):
         value = exposure.get(field)
-        if value is not None and (
-            not isinstance(value, int) or isinstance(value, bool) or value <= 0
-        ):
+        if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value <= 0):
             raise ValueError(f"trace manifest.exposure.{field} must be null or positive integer")
     if record["x_axis"] != identity["x_axis_semantics"]:
         raise ValueError("trace manifest x-axis identity is inconsistent")
@@ -357,16 +314,8 @@ def validate_trace_manifest(record: Mapping[str, Any]) -> dict[str, Any]:
         _text(record, "checkpoint_identity", "trace manifest")
     if "trace_fields" in record:
         fields = _mapping(record["trace_fields"], "trace manifest.trace_fields")
-        expected = {
-            "optimizer_step",
-            "sample_presentations",
-            "epoch_or_pass",
-            "learning_rate",
-            "live_train_metric",
-            "live_dev_metric",
-            "ema_dev_metric",
-            "checkpoint_identity",
-        }
+        expected = {"optimizer_step", "sample_presentations", "epoch_or_pass", "learning_rate", "live_train_metric",
+            "live_dev_metric", "ema_dev_metric", "checkpoint_identity"}
         if set(fields) != expected or any(not isinstance(value, bool) for value in fields.values()):
             raise ValueError("trace manifest.trace_fields must explicitly mark every future trace field")
     return dict(record)
@@ -378,47 +327,21 @@ def validate_ready_package(record: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("unsupported READY package schema")
     for field in ("package_id", "trajectory_id", "candidate_evidence_id"):
         _id(record, field, "READY package")
-    for field in (
-        "source_commit",
-        "cost_summary_ref",
-        "transfer_status",
-        "desktop_question",
-        "candidate_contract_identity",
-        "reference_contract_identity",
-        "source_config_identity",
-    ):
+    for field in ("source_commit", "cost_summary_ref", "transfer_status", "desktop_question",
+            "candidate_contract_identity", "reference_contract_identity", "source_config_identity"):
         _text(record, field, "READY package")
-    for field in (
-        "contract_refs",
-        "reference_ids",
-        "comparison_refs",
-        "role_history_refs",
-        "artifact_refs",
-        "known_limitations",
-        "qualification_100k_evidence_ids",
-        "qualification_500k_evidence_ids",
-        "native_cost_event_ids",
-    ):
+    for field in ("contract_refs", "reference_ids", "comparison_refs", "role_history_refs", "artifact_refs",
+            "known_limitations", "qualification_100k_evidence_ids", "qualification_500k_evidence_ids",
+            "native_cost_event_ids"):
         _texts(record, field, "READY package")
     if record.get("transfer_status") != "qualified":
         raise ValueError("READY package transfer_status must be qualified")
-    for field in (
-        "reference_ids",
-        "qualification_100k_evidence_ids",
-        "qualification_500k_evidence_ids",
-        "native_cost_event_ids",
-    ):
+    for field in ("reference_ids", "qualification_100k_evidence_ids", "qualification_500k_evidence_ids",
+            "native_cost_event_ids"):
         for value in record[field]:
             validate_id(value, f"READY package.{field}")
-    for field in (
-        "contract_refs",
-        "reference_ids",
-        "comparison_refs",
-        "role_history_refs",
-        "artifact_refs",
-        "qualification_100k_evidence_ids",
-        "native_cost_event_ids",
-    ):
+    for field in ("contract_refs", "reference_ids", "comparison_refs", "role_history_refs", "artifact_refs",
+            "qualification_100k_evidence_ids", "native_cost_event_ids"):
         if not record[field]:
             raise ValueError(f"READY package.{field} must not be empty")
     requires_500k = record.get("funnel_requires_500k")

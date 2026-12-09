@@ -11,9 +11,8 @@ from .schemas import SHA256_PATTERN, validate_id
 from .paths import repo_local_path
 
 POLICY_TYPES = {"screening", "early_stop", "scale_up", "research_action"}
-ACTIONS = {"screening": {"PROMOTE", "STOP", "DEFER"},
-           "early_stop": {"CONTINUE", "STOP", "DEFER"},
-           "scale_up": {"SCALE", "ATTRIBUTION", "STOP", "DEFER"}}
+ACTIONS = {"screening": {"PROMOTE", "STOP", "DEFER"}, "early_stop": {"CONTINUE", "STOP", "DEFER"},
+    "scale_up": {"SCALE", "ATTRIBUTION", "STOP", "DEFER"}}
 
 
 def validate_policy(policy: dict[str, Any]) -> dict[str, Any]:
@@ -32,9 +31,8 @@ def validate_policy(policy: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("unknown comparability selector field")
     if any(not isinstance(v, str) or not v for v in selector.values()):
         raise ValueError("invalid selector value")
-    if not isinstance(policy.get("required_observable_fields"), list) or any(
-        not isinstance(v, str) or not v for v in policy["required_observable_fields"]
-    ):
+    if not isinstance(policy.get("required_observable_fields"),
+            list) or any(not isinstance(v, str) or not v for v in policy["required_observable_fields"]):
         raise ValueError("required_observable_fields must be explicit")
     if len(set(policy["required_observable_fields"])) != len(policy["required_observable_fields"]):
         raise ValueError("duplicate required observable fields")
@@ -78,9 +76,8 @@ def validate_policy(policy: dict[str, Any]) -> dict[str, Any]:
         if rule["operator"] not in {"lt", "le", "gt", "ge", "eq"}:
             raise ValueError("unsupported deterministic operator")
         threshold = rule["threshold"]
-        if not isinstance(threshold, (str, int, float, bool)) or (
-            isinstance(threshold, float) and not math.isfinite(threshold)
-        ):
+        if not isinstance(threshold,
+                (str, int, float, bool)) or (isinstance(threshold, float) and not math.isfinite(threshold)):
             raise ValueError("rule threshold must be a finite literal")
         if rule["operator"] != "eq" and (isinstance(threshold, bool) or not isinstance(threshold, (int, float))):
             raise ValueError("ordered threshold must be numeric")

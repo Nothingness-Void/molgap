@@ -9,7 +9,6 @@ import torch
 
 from molgap import family_training_outputs as output_owner
 from molgap.experiment_family_workflow import _json
-from molgap.family_execution_profile import FamilyExecutionProfiler, ProfileConfig
 from molgap.family_training_runner import PROFILES
 from molgap.training_reproducibility import sha256_file
 from test_family_training_runner import contract_file, context
@@ -95,28 +94,6 @@ def test_pass_curve_binds_actual_update_lr_and_checkpoint_once(tmp_path, monkeyp
     # One hash of the old durable generation when building the second journal;
     # no extra full checkpoint rehash during synchronous commit finalization.
     assert len([path for path in digests if path == outputs.root / "last_checkpoint.pt"]) == 1
-
-
-def test_profile_removes_capture_hooks_before_remaining_updates(tmp_path, monkeypatch):
-    log = events()
-    session = make_session("neural_atom_k1", development=False, schedule_kind="cosine_step", events=log)
-    original_forward = session.kernel.model.forward
-    original_loader = session.loaders.train
-    original_step = session.kernel.step
-    seen = []
-    def step(*args, **kwargs):
-        if profile._finished:
-            assert session.kernel.model.forward == original_forward
-            assert session.loaders.train == original_loader
-            assert getattr(session.kernel, "update_observer", None) is None
-            seen.append(True)
-        return original_step(*args, **kwargs)
-    session.kernel.step = step
-    with FamilyExecutionProfiler(session, tmp_path / "capture", ProfileConfig(0, 1)) as profile:
-        session.run()
-    assert len(seen) == 4
-    assert profile.report["capture_off_training_spans"] == []
-    assert not (tmp_path / "capture/training_spans.json").exists()
 
 
 def test_resume_payload_publication_does_not_read_whole_checkpoint(bundle_case, tmp_path, monkeypatch):
