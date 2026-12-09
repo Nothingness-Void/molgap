@@ -721,3 +721,79 @@ def test_stage3_close_inconclusive_archive_conflict_and_inprogress_guard(capsys,
     assert (code, out["state"]) == (1, "MERGE_CONFLICT") and not merge_head.exists() and wt.exists() and not lock.exists()
     subprocess.run(["git", "-C", str(other), "merge", "--no-edit", "codex/exp/q"], capture_output=True, check=False)
     assert "in-progress" in _blocked(capsys, other, "KEEP", "--branch", "codex/exp/q")["next"] and merge_head.exists()
+
+
+def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(capsys, tmp_path, payload, monkeypatch):
+    import importlib.util
+    load_mod = lambda rel, name: (spec := importlib.util.spec_from_file_location(name, REPO_ROOT / rel)) and (mod := importlib.util.module_from_spec(spec)) and (spec.loader.exec_module(mod) or mod)
+    k_mod, i_mod = load_mod("platforms/kaggle/adapter.py", "k_adp"), load_mod("platforms/ims/adapter.py", "i_adp")
+    # Bug 1: legacy kernel lookup via receipt + scheduler_status mapping
+    art = tmp_path / "arts"
+    rec = art / "runs/lrid-vram/v1/operations/launch_receipt.json"
+    rec.parent.mkdir(parents=True)
+    rec.write_text(json.dumps({"canonical_platform_reference": {"value": "acct1/real-slug"}}), encoding="utf-8")
+    prof = tmp_path / "profile.json"
+    prof.write_text(json.dumps({"artifact_root": str(art)}), encoding="utf-8")
+    assert k_mod._resolve_kaggle_kernel({"logical_run_id": "lrid-vram", "attempt_id": "v1", "machine_profile": str(prof)}, tmp_path, ["c"]) == ("acct1", "real-slug")
+    # Bug 2: IMS inspect_run stages + paused-with-unstarted-downstream + NOT_STAGED
+    assert i_mod._parse_ims_remote_status({"status": "NOT_STAGED"}, ["a"], "r1")[0] == "UNKNOWN"
+    assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"prep": {"status": "completed"}, "train": {"status": "paused"}, "eval": None}}, ["a"], "r1")[0] == "PAUSED"
+    assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"prep": {"status": "completed"}, "train": None}}, ["a"], "r1")[0] == "RUNNING"
+    assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"train": {"status": "completed"}}}, ["a"], "r1")[0] == "COMPLETE"
+    # Bugs 4 & 5: output_manifest.json + PAUSED.json + nested experiment/<arm>/ + canonical_trace.json + _count_arm_files
+    ret = tmp_path / "ret"
+    for aid, status in (("control", "complete"), ("cand", "complete")):
+        d = ret / "experiment" / aid
+        d.mkdir(parents=True)
+        (d / "output_manifest.json").write_text(json.dumps({"progress": {"status": status}, "costs": [{"metric": "wall_seconds", "value": 123.5}]}), encoding="utf-8")
+        (d / "canonical_trace.json").write_text(json.dumps({"metric_semantics": {"ema_dev_metric": {"unit": "eV"}}, "observations": [{"ema_dev_metric": 0.11}, {"ema_dev_metric": 0.095}]}), encoding="utf-8")
+        (d / "selected_model.pt").write_bytes(b"w" * 7)
+    counts = k_mod._count_arm_files(ret, ["control", "cand"])
+    assert counts["control"]["files"] == 3 and counts["control"]["bytes"] > 7
+    legacy_spec = {"format": "legacy-exp", "profile": {"platform": "kaggle", "hardware": "T4x2"}, "arms": [{"arm_id": "control"}, {"arm_id": "cand"}]}
+    pack = cli.build_evidence_pack(REPO_ROOT, "experiments/q", ret, legacy_spec)
+    assert pack["arms"]["control"]["state"] == "COMPLETE" and pack["arms"]["control"]["wall_seconds"] == 123.5
+    assert pack["arms"]["control"]["log_best_dev_mae"] == {"key": "ema_dev_metric", "value": 0.095, "unit": "eV"}
+    (ret / "experiment/cand/output_manifest.json").unlink()
+    (ret / "experiment/cand/PAUSED.json").write_text(json.dumps({"reason": "timeout"}), encoding="utf-8")
+    assert k_mod._read_arm_state(ret / "experiment/cand", tmp_path)["state"] == "PAUSED"
+    # Bug 3: legacy git checkout without platforms/kaggle/adapter.py falls back to main checkout adapter
+    leg_wt = tmp_path / "legacy_wt"
+    (leg_wt / ".git").mkdir(parents=True)
+    (leg_wt / "experiments/leg").mkdir(parents=True)
+    (leg_wt / "experiments/leg/experiment.json").write_text(json.dumps(legacy_spec), encoding="utf-8")
+    assert cli._load_validated_spec(leg_wt, "experiments/leg")[2].resolve() == (REPO_ROOT / "platforms/kaggle/adapter.py").resolve()
+    # Real-world Bug 6: slimmed archive branch STOP closure runs from molgap-desktop & replay_pool.json > 2MB allowed
+    repo = tmp_path / "slim_repo"
+    repo.mkdir()
+    remote, wt = _close_repo(repo, payload, shim=monkeypatch, branch="codex/exp/q", outcome="NEGATIVE_UNDER_CONTRACT")
+    arch_wt = tmp_path / "arch_wt"
+    _sh(repo, "worktree", "add", "-q", "-b", "archive", str(arch_wt))
+    (arch_wt / "ARCHIVE_INDEX.md").write_text("# slim\n", encoding="utf-8")
+    (arch_wt / "README.md").write_text("slimmed archive\n", encoding="utf-8")
+    _sh(arch_wt, "add", "-A")
+    _sh(arch_wt, "commit", "-q", "-m", "slim archive")
+    _sh(arch_wt, "push", "-q", "-u", "origin", "archive")
+    # Running STOP from slimmed archive worktree must redirect to molgap-desktop
+    assert "molgap-desktop" in _blocked(capsys, arch_wt, "STOP", "--branch", "codex/exp/q")["next"]
+    # Running STOP from molgap-desktop before import must ask for import-closure
+    assert "import-closure" in _blocked(capsys, repo, "STOP", "--branch", "codex/exp/q")["next"]
+    # Import experiment files onto molgap-desktop and have terminal-pipeline emit >2MB replay_pool.json, then close STOP end-to-end
+    _sh(repo, "checkout", "codex/exp/q", "--", EXP)
+    shim_py = repo.parent / f"{repo.name}_shim/molgap/research_memory/__main__.py"
+    shim_py.write_text(shim_py.read_text(encoding="utf-8") + '\n(repo / "research_memory/derived/replay_pool.json").write_bytes(b" " * (2 * 1024 * 1024 + 10))\n', encoding="utf-8")
+    (repo / "gate_out.json").write_text(json.dumps({"ok": True, "gates": [], "reclaim": {"status": "CLEAN"}}), encoding="utf-8")
+    code, out = _close(capsys, repo, "STOP", "--branch", "codex/exp/q")
+    assert code == 0 and out["state"] == "CLOSED" and out["target_branch"] == "archive" and not wt.exists()
+    assert cli._is_ancestor(repo, "codex/exp/q", "archive")
+    assert _sh(remote, "rev-parse", "archive") == _sh(arch_wt, "rev-parse", "HEAD")
+    assert _sh(remote, "rev-parse", "molgap-desktop") == _sh(repo, "rev-parse", "HEAD")
+    # Control CLOSED + candidate POSITIVE_BELOW_GATE must satisfy STOP but NOT KEEP
+    ctrl_rec = repo / EXP / "control/rml_finalized/trajectory.json"
+    ctrl_rec.parent.mkdir(parents=True, exist_ok=True)
+    ctrl_rec.write_text(json.dumps({"trajectory_id": "T-ctrl", "decision": {"decision_ref": f"{EXP}/decision.md", "outcome": "CLOSED"}}), encoding="utf-8")
+    (repo / EXP / "rml_finalized/trajectory.json").write_text(json.dumps({"trajectory_id": "T-cand", "decision": {"decision_ref": f"{EXP}/decision.md", "outcome": "POSITIVE_BELOW_GATE"}}), encoding="utf-8")
+    (repo / "research_memory/derived/trajectory_index.json").write_text(json.dumps({"trajectories": [
+        {"trajectory_id": "T-ctrl", "outcome": "CLOSED", "decision_ref": f"{EXP}/decision.md", "record_path": f"{EXP}/control/rml_finalized/trajectory.json"},
+        {"trajectory_id": "T-cand", "outcome": "POSITIVE_BELOW_GATE", "decision_ref": f"{EXP}/decision.md", "record_path": f"{EXP}/rml_finalized/trajectory.json"}]}), encoding="utf-8")
+    assert cli._rml_is_finalized(repo, EXP, {}, "STOP") and not cli._rml_is_finalized(repo, EXP, {}, "KEEP")

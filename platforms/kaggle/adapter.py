@@ -72,11 +72,69 @@ def _has_protected_path(path: Path) -> bool:
 
 def _validate_strict_if_contract(repo_root: Path, text: str, spec: dict) -> None:
     if "schema_version" in spec or "contract" in spec:
-        src = str(repo_root / "src")
-        if src not in sys.path:
-            sys.path.insert(0, src)
+        adapter_src = str(Path(__file__).resolve().parents[2] / "src")
+        if adapter_src not in sys.path:
+            sys.path.insert(0, adapter_src)
         from molgap.experiment_spec import ExperimentSpec
         ExperimentSpec.from_json(text)
+
+
+def _find_arm_dir(root: Path, aid: str, arm_count: int) -> Path:
+    for cand in (root / aid, root / "experiment" / aid):
+        if cand.is_dir() and _no_reparse_between(root, cand):
+            return cand
+    return root if arm_count == 1 else root / aid
+
+
+def _resolve_kaggle_kernel(spec: dict, exp_dir: Path, arm_ids: list[str]) -> tuple[str | None, str | None]:
+    submit_cfg = (spec.get("contract") or {}).get("submit") or {}
+    exp_owner, exp_slug = submit_cfg.get("owner"), submit_cfg.get("slug")
+    if exp_owner and exp_slug:
+        return str(exp_owner), str(exp_slug)
+    lrid = spec.get("logical_run_id")
+    attempt = spec.get("attempt_id") or "v1"
+    if isinstance(lrid, str) and SAFE_ID.fullmatch(lrid) and isinstance(attempt, str) and SAFE_ID.fullmatch(attempt):
+        art_root = Path("D:/molgap-artifacts")
+        mp = spec.get("machine_profile")
+        if isinstance(mp, str) and Path(mp).is_file() and not _is_reparse(Path(mp)) and not _has_protected_path(Path(mp)):
+            try:
+                cand_art = Path(json.loads(Path(mp).read_text(encoding="utf-8")).get("artifact_root") or art_root)
+                if not _is_reparse(cand_art):
+                    art_root = cand_art
+            except (OSError, ValueError):
+                pass
+        run_dir = art_root / "runs" / lrid / attempt
+        probes = (
+            (run_dir / "operations/launch_receipt.json", lambda d: (d.get("canonical_platform_reference") or {}).get("value")),
+            (run_dir / "operations/submission_state.json", lambda d: d.get("kernel") or (d.get("submission") or {}).get("kernel")),
+            (run_dir / "inputs/workflow_plan.json", lambda d: d.get("kernel")),
+            (run_dir / "prepared/kernel/kernel-metadata.json", lambda d: d.get("id")),
+            (exp_dir / "audit_closure" / f"roles_{arm_ids[0]}.json", lambda d: d.get("run_reference") or ((d.get("context") or {}).get("run_reference"))),
+        )
+        for p, getter in probes:
+            if p.is_file() and not _is_reparse(p):
+                try:
+                    raw = getter(json.loads(p.read_text(encoding="utf-8")))
+                except (OSError, ValueError, AttributeError):
+                    raw = None
+                if isinstance(raw, str) and "/" in raw:
+                    o, s = raw.split("/", 1)
+                    if (SAFE_ID.fullmatch(o) and SAFE_ID.fullmatch(s)
+                            and (not exp_owner or o == str(exp_owner))
+                            and (not exp_slug or s == str(exp_slug))):
+                        return o, s
+    owner = exp_owner or (spec.get("authority") or {}).get("account")
+    slug = exp_slug or lrid
+    return (str(owner) if owner else None), (str(slug) if slug else None)
+
+
+def _count_arm_files(root: Path, arm_ids: list[str]) -> dict[str, dict[str, int]]:
+    out = {}
+    for aid in arm_ids:
+        d = _find_arm_dir(root, aid, len(arm_ids))
+        files = [f for f in d.rglob("*") if f.is_file() and _no_reparse_between(d, f)] if d.is_dir() and _no_reparse_between(root, d) else []
+        out[aid] = {"files": len(files), "bytes": sum(f.stat().st_size for f in files)}
+    return out
 
 
 def _safe_experiment(repo_root: Path, experiment: str) -> tuple[str, Path, dict, list[str]]:
@@ -131,7 +189,7 @@ def _read_arm_state(arm_dir: Path, repo_root: Path) -> dict:
             mtime = m.stat().st_mtime
             try:
                 data = json.loads(m.read_text(encoding="utf-8"))
-                st = str(data.get("status", "")).upper() if isinstance(data, dict) else ""
+                st = str(data.get("status") or ((data.get("progress") or {}).get("status") if isinstance(data.get("progress"), dict) else "") or "").upper() if isinstance(data, dict) else ""
                 if st in TERMINAL_OK_STATUSES:
                     events.append((mtime, 2, "COMPLETE", rel(m), None))
                 elif st in TERMINAL_FAIL_STATUSES:
@@ -182,10 +240,9 @@ def _git_clean_head(repo_root: Path) -> str | None:
     return hd.stdout.strip() if hd.returncode == 0 and hd.stdout.strip() else None
 
 
-def _cmd_submit(args, exp_rel: str, spec: dict, arm_ids: list[str]) -> int:
+def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     submit_cfg = (spec.get("contract") or {}).get("submit") or {}
-    owner = submit_cfg.get("owner") or (spec.get("authority") or {}).get("account")
-    slug = submit_cfg.get("slug") or spec.get("logical_run_id")
+    owner, slug = _resolve_kaggle_kernel(spec, exp_dir, arm_ids)
     job = f"{owner}/{slug}" if owner and slug else None
     if len(arm_ids) != 2 and not (len(arm_ids) == 1 and args.allow_idle_gpu):
         return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
@@ -254,9 +311,7 @@ def _cmd_submit(args, exp_rel: str, spec: dict, arm_ids: list[str]) -> int:
 
 def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     if args.remote:
-        submit_cfg = (spec.get("contract") or {}).get("submit") or {}
-        owner = submit_cfg.get("owner") or (spec.get("authority") or {}).get("account")
-        slug = submit_cfg.get("slug") or spec.get("logical_run_id")
+        owner, slug = _resolve_kaggle_kernel(spec, exp_dir, arm_ids)
         unknown_arms = {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids}
         if not (owner and slug):
             return _emit({"ok": False, "state": "UNKNOWN", "arms": unknown_arms,
@@ -269,20 +324,26 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
             payload = json.loads(proc.stdout) if proc.returncode == 0 else None
         except ValueError:
             payload = None
-        raw_st = str((payload or {}).get("status", "")).upper() if isinstance(payload, dict) else ""
-        mapped = {"RUNNING": "RUNNING", "QUEUED": "RUNNING", "COMPLETE": "COMPLETE", "ERROR": "FAILED", "CANCEL_ACKNOWLEDGED": "PAUSED"}.get(raw_st)
+        smap = {"RUNNING": "RUNNING", "QUEUED": "RUNNING", "COMPLETE": "COMPLETE", "COMPLETED": "COMPLETE",
+                "ERROR": "FAILED", "FAILED": "FAILED", "CANCEL_ACKNOWLEDGED": "PAUSED", "CANCELLED": "PAUSED"}
+        mapped = (smap.get(str(payload.get("scheduler_status") or "").upper())
+                  or smap.get(str(payload.get("status") or "").upper())) if isinstance(payload, dict) else None
         if not mapped:
             return _emit({"ok": False, "state": "UNKNOWN", "arms": unknown_arms,
                           "next": "could not parse structured Kaggle remote status"}, 1)
         arms = {a: {"state": mapped, "marker": f"kaggle:{owner}/{slug}", "reason": None} for a in arm_ids}
         return _emit({"ok": True, "state": mapped, "arms": arms, "next": ""}, 0)
-    arms = {aid: _read_arm_state(exp_dir / aid, args.repo_root) for aid in arm_ids}
+    base = args.retrieved_root if args.retrieved_root else exp_dir
+    if (args.retrieved_root and _has_protected_path(base)) or _is_reparse(base):
+        return _emit({"ok": False, "state": "UNKNOWN", "arms": {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids},
+                      "next": "retrieved_root must not contain symlinks/junctions or protected markers"}, 1)
+    arms = {aid: _read_arm_state(_find_arm_dir(base, aid, len(arm_ids)), args.repo_root) for aid in arm_ids}
     state = _fold(arms)
     nxt = f"retrieve --experiment {exp_rel}" if state in {"COMPLETE", "PAUSED"} else ""
     return _emit({"ok": True, "state": state, "arms": arms, "next": nxt}, 0)
 
 
-def _cmd_retrieve(args, exp_rel: str, spec: dict, arm_ids: list[str]) -> int:
+def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     dest = Path(args.destination)
     if _has_protected_path(dest):
         return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": {}, "next": ""}, 2)
@@ -293,9 +354,7 @@ def _cmd_retrieve(args, exp_rel: str, spec: dict, arm_ids: list[str]) -> int:
     if dest.exists() and any(dest.iterdir()):
         return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms,
                       "next": "destination must be new or empty"}, 1)
-    submit_cfg = (spec.get("contract") or {}).get("submit") or {}
-    owner = submit_cfg.get("owner") or (spec.get("authority") or {}).get("account")
-    slug = submit_cfg.get("slug") or spec.get("logical_run_id")
+    owner, slug = _resolve_kaggle_kernel(spec, exp_dir, arm_ids)
     if not (owner and slug):
         return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms, "next": ""}, 1)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -310,6 +369,7 @@ def _cmd_retrieve(args, exp_rel: str, spec: dict, arm_ids: list[str]) -> int:
             if _is_reparse(f) or (f.is_file() and _has_protected_path(f)):
                 return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms,
                               "next": "protected or symlinked file blocked before commit to destination"}, 1)
+        arms = _count_arm_files(staged, arm_ids)
         if dest.exists():
             dest.rmdir()
         try:
@@ -334,6 +394,7 @@ def main(argv=None) -> int:
             p.add_argument("--allow-idle-gpu", action="store_true")
         elif name == "status":
             p.add_argument("--remote", action="store_true")
+            p.add_argument("--retrieved-root", type=Path)
         else:
             p.add_argument("--destination", type=Path, required=True)
             p.add_argument("--execute", action="store_true")
@@ -342,10 +403,10 @@ def main(argv=None) -> int:
         args.repo_root = args.repo_root.resolve()
         exp_rel, exp_dir, spec, arm_ids = _safe_experiment(args.repo_root, args.experiment)
         if args.verb == "submit":
-            return _cmd_submit(args, exp_rel, spec, arm_ids)
+            return _cmd_submit(args, exp_rel, exp_dir, spec, arm_ids)
         if args.verb == "status":
             return _cmd_status(args, exp_rel, exp_dir, spec, arm_ids)
-        return _cmd_retrieve(args, exp_rel, spec, arm_ids)
+        return _cmd_retrieve(args, exp_rel, exp_dir, spec, arm_ids)
     except SystemExit as exc:
         if exc.code == 0:
             raise

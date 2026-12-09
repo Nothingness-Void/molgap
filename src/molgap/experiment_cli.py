@@ -307,6 +307,7 @@ def _parser() -> argparse.ArgumentParser:
     st = commands.add_parser("status", description="Query arm statuses via platform adapter and fold job state.")
     st.add_argument("--experiment", required=True)
     st.add_argument("--repo-root", type=_local, default=Path.cwd())
+    st.add_argument("--retrieved-root", type=_local)
     st.add_argument("--remote", action="store_true")
     st.add_argument("--verbose", action="store_true")
     ret = commands.add_parser("retrieve", description="Retrieve arm outputs via platform adapter and build evidence_pack.json (dry-run by default).")
@@ -905,6 +906,8 @@ def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, P
                         raise ValueError(f"contract.arms.{aid}.{key}: must live under {exp_rel}/")
         plat_info = spec["platform"]
     adapter = repo_root / "platforms" / plat_info["name"] / "adapter.py"
+    if not adapter.is_file() and (repo_root / ".git").exists():
+        adapter = Path(__file__).resolve().parents[2] / "platforms" / plat_info["name"] / "adapter.py"
     if not adapter.is_file():
         raise ValueError(f"No adapter found for platform {plat_info['name']!r}")
     return plat_info, exp_rel, adapter
@@ -939,17 +942,15 @@ def _cmd_submit(args) -> tuple[dict, int]:
     if plat["name"] == "local" and str(plat.get("accelerator", "")).lower() != "cpu":
         ok_gpu, gpu = _local_gpu_preflight(device_count=int(plat.get("device_count", 1)))
         if not ok_gpu:
-            reason = "gpu_busy" if gpu.get("available") else "gpu_probe_failed"
-            return {"ok": False, "state": "BLOCKED", "reason": reason, "gpu": gpu, "next": ""}, 1
-    extra = (["--execute"] if args.execute else []) + (["--allow-idle-gpu"] if args.allow_idle_gpu else [])
-    return _run_adapter(adapter, "submit", args.repo_root, exp_rel, extra)
+            return {"ok": False, "state": "BLOCKED", "reason": "gpu_busy" if gpu.get("available") else "gpu_probe_failed", "gpu": gpu, "next": ""}, 1
+    return _run_adapter(adapter, "submit", args.repo_root, exp_rel, (["--execute"] if args.execute else []) + (["--allow-idle-gpu"] if args.allow_idle_gpu else []))
 
 
 def _cmd_status(args) -> tuple[dict, int]:
     _, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
-    data, code = _run_adapter(adapter, "status", args.repo_root, exp_rel, ["--remote"] if args.remote else [])
-    if isinstance(data.get("arms"), dict):
-        data["state"] = fold_job_state(data["arms"])
+    extra = (["--remote"] if args.remote else []) + (["--retrieved-root", str(args.retrieved_root)] if args.retrieved_root else [])
+    data, code = _run_adapter(adapter, "status", args.repo_root, exp_rel, extra)
+    if isinstance(data.get("arms"), dict): data["state"] = fold_job_state(data["arms"])
     return data, code
 
 
@@ -1011,20 +1012,26 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
         aid = entry["arm_id"]
         row = arms[aid] = {"state": "UNKNOWN", "reason": None, "wall_seconds": None, "saved_pred_mae_meV": None,
                            "log_best_dev_mae": None, "curve": None, "final_weight": None}
-        arm_dir = guarded(root / aid)
-        if not arm_dir.is_dir():
-            if len(spec_arms) != 1:
-                missing.append(aid)
-                continue
+        arm_dir = next((d for d in (guarded(root / aid), guarded(root / "experiment" / aid)) if d.is_dir()), None)
+        if arm_dir is None:
+            if len(spec_arms) != 1: missing.append(aid); continue
             arm_dir = root
         outputs = {"predictions": "development_predictions.pt", "metrics": "train_log.jsonl",
                    "final_weight": "selected_model.pt", **(contract_arms.get(aid, {}).get("outputs") or {})}
-        done, pause = record(arm_dir / "completion.json"), record(arm_dir / "pause_receipt.json")
-        if done is not None:
-            row["state"] = "COMPLETE" if str(done.get("status", "")).upper() in {"COMPLETE", "COMPLETED", "OK"} else "FAILED"
-            row["wall_seconds"] = done.get("wall_seconds")
-        elif pause is not None:
-            row["state"], row["reason"] = "PAUSED", pause.get("reason")
+        events = []
+        for name in ("completion.json", "output_manifest.json"):
+            if (rec := record(arm_dir / name)) is not None:
+                st_raw = str(rec.get("status") or ((rec.get("progress") or {}).get("status") if isinstance(rec.get("progress"), dict) else "") or "").upper()
+                st = "COMPLETE" if st_raw in {"COMPLETE", "COMPLETED", "OK"} else ("FAILED" if st_raw in {"FAILED", "ERROR"} else None)
+                wall = rec.get("wall_seconds")
+                if wall is None and isinstance(rec.get("costs"), list):
+                    wall = next((c.get("value") for c in rec["costs"] if isinstance(c, dict) and c.get("metric") == "wall_seconds"), None)
+                if st: events.append(((arm_dir / name).stat().st_mtime, 2, st, None, wall))
+        for name in ("pause_receipt.json", "PAUSED.json"):
+            if (rec := record(arm_dir / name)) is not None:
+                events.append(((arm_dir / name).stat().st_mtime, 1, "PAUSED", rec.get("reason"), None))
+        if events:
+            _, _, row["state"], row["reason"], row["wall_seconds"] = max(events, key=lambda item: (item[0], item[1]))
         log = guarded(arm_dir / outputs["metrics"])
         if log.is_file():
             row["curve"] = {"path": str(log), "digest": file_digest(log)}
@@ -1034,43 +1041,39 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
                 if best:
                     key = min(best, key=best.get)
                     row["log_best_dev_mae"] = {"key": key, "value": best[key], "unit": "as_logged"}
-            except (ValueError, KeyError, OSError):
-                pass
-        weight = guarded(arm_dir / outputs["final_weight"])
-        if weight.is_file():
+            except (ValueError, KeyError, OSError): pass
+        elif aid not in contract_arms and (ct := record(arm_dir / "canonical_trace.json")) is not None:
+            row["curve"] = {"path": str(arm_dir / "canonical_trace.json"), "digest": file_digest(arm_dir / "canonical_trace.json")}
+            obs = ct.get("observations") if isinstance(ct.get("observations"), list) else []
+            sem = ct.get("metric_semantics") if isinstance(ct.get("metric_semantics"), dict) else {}
+            for k in ("ema_dev_metric", "live_dev_metric"):
+                vals = [float(o[k]) for o in obs if isinstance(o, dict) and isinstance(o.get(k), (int, float))]
+                if vals:
+                    ent = sem.get(k) if isinstance(sem.get(k), dict) else {}
+                    row["log_best_dev_mae"] = {"key": k, "value": min(vals), "unit": str(ent.get("unit") or "as_logged")}; break
+        if (weight := guarded(arm_dir / outputs["final_weight"])).is_file():
             row["final_weight"] = {"path": str(weight), "digest": file_digest(weight)}
-        if (pred := guarded(arm_dir / outputs["predictions"])).is_file():
-            predictions[aid] = pred
+        if (pred := guarded(arm_dir / outputs["predictions"])).is_file(): predictions[aid] = pred
     ids = [a["arm_id"] for a in spec_arms]
-    refs = [a["arm_id"] for a in spec_arms if a.get("scientific_role") == "reference"]
-    cands = [a["arm_id"] for a in spec_arms if a.get("scientific_role") == "candidate"]
-    if not refs or not cands:
-        refs, cands = ids[:1], ids[1:2]
-    pairs = [(c, refs[0]) for c in cands if c in predictions and refs[0] in predictions]
-    pairs_out, note = None, None
-    if missing:
-        note = "arm directories missing under the retrieved root: " + ",".join(missing)
-    elif len({os.path.normcase(str(p.resolve())) for p in predictions.values()}) != len(predictions):
-        note = "arm prediction paths collide on this filesystem"
-    elif len(predictions) < 2 or not pairs:
-        note = "fewer than two arms with readable predictions or no reference/candidate pair"
+    refs, cands = [a["arm_id"] for a in spec_arms if a.get("scientific_role") == "reference"], [a["arm_id"] for a in spec_arms if a.get("scientific_role") == "candidate"]
+    if not refs or not cands: refs, cands = ids[:1], ids[1:2]
+    pairs, pairs_out, note = [(c, refs[0]) for c in cands if c in predictions and refs[0] in predictions], None, None
+    if missing: note = "arm directories missing under the retrieved root: " + ",".join(missing)
+    elif len({os.path.normcase(str(p.resolve())) for p in predictions.values()}) != len(predictions): note = "arm prediction paths collide on this filesystem"
+    elif len(predictions) < 2 or not pairs: note = "fewer than two arms with readable predictions or no reference/candidate pair"
     else:
         try:
             result = saved_analysis.run("summary", predictions, role_id="internal_development", pairs=pairs)["results"]
             pairs_out = result["pairs"]
-            for aid, mae in result["singles_meV"].items():
-                arms[aid]["saved_pred_mae_meV"] = mae
-        except Exception as exc:
-            note = f"{type(exc).__name__}: {exc}"
+            for aid, mae in result["singles_meV"].items(): arms[aid]["saved_pred_mae_meV"] = mae
+        except Exception as exc: note = f"{type(exc).__name__}: {exc}"
     for aid, pred in [(a, p) for a, p in predictions.items() if arms[a]["saved_pred_mae_meV"] is None]:  # not scored above
         try:
             import torch
             raw_p = torch.load(pred, map_location="cpu", weights_only=True)
             diff = raw_p["prediction_eV"].reshape(-1).double() - raw_p["target_eV"].reshape(-1).double()
-            if torch.isfinite(diff).all() and len(diff) == len(raw_p["source_idx"].reshape(-1)):
-                arms[aid]["saved_pred_mae_meV"] = float(diff.abs().mean().item() * 1000.0)
-        except Exception:
-            pass
+            if torch.isfinite(diff).all() and len(diff) == len(raw_p["source_idx"].reshape(-1)): arms[aid]["saved_pred_mae_meV"] = float(diff.abs().mean().item() * 1000.0)
+        except Exception: pass
     return {"pack": 1, "experiment": exp_rel, "retrieved_root": str(root), "arms": arms,
             "pairs": pairs_out, "pairs_note": note,
             "rml_baselines": [{"line": ln, "comparable": "unchecked"} for ln in _rml_baseline_lines(Path(repo_root))],
@@ -1121,15 +1124,13 @@ def _git(repo: Path, *args: str, input: str | None = None):
 
 def _gitx(repo: Path, *args: str) -> str:
     proc = _git(repo, *args)
-    if proc.returncode:
-        raise RuntimeError(f"git {' '.join(args[:3])} failed: {proc.stderr.strip()[-200:]}")
+    if proc.returncode: raise RuntimeError(f"git {' '.join(args[:3])} failed: {proc.stderr.strip()[-200:]}")
     return proc.stdout
 
 
 def _is_ancestor(repo: Path, ancestor: str, descendant: str) -> bool:
     code = _git(repo, "merge-base", "--is-ancestor", ancestor, descendant).returncode
-    if code > 1:
-        raise RuntimeError(f"git merge-base --is-ancestor {ancestor} {descendant} failed")
+    if code > 1: raise RuntimeError(f"git merge-base --is-ancestor {ancestor} {descendant} failed")
     return code == 0
 
 
@@ -1143,18 +1144,13 @@ def _stop(state: str, next_: str, **extra) -> tuple[dict, int]:
 
 
 def _is_safe(path: Path) -> bool:
-    try:
-        _safe_local(path)
-    except ValueError:
-        return False
-    return True
+    try: _safe_local(path); return True
+    except ValueError: return False
 
 
 def _confined_file(root: Path, rel: str) -> Path | None:
-    p = Path(rel)
-    path = root / p
-    if p.anchor or ".." in p.parts or not _is_safe(path):
-        return None
+    p, path = Path(rel), root / Path(rel)
+    if p.anchor or ".." in p.parts or not _is_safe(path): return None
     return path if path.is_file() and path.resolve().is_relative_to(root.resolve()) else None
 
 
@@ -1162,17 +1158,14 @@ def _disposable(path: Path) -> bool:
     import tempfile
     resolved, temp = path.resolve(), Path(tempfile.gettempdir()).resolve()
     low = [p.lower() for p in resolved.parts]
-    if any((a, b) in {("source-packages", "runtime-cache"), (".cache", "codex-runtimes")} for a, b in zip(low, low[1:])):
-        return True
+    if any((a, b) in {("source-packages", "runtime-cache"), (".cache", "codex-runtimes")} for a, b in zip(low, low[1:])): return True
     own = resolved.parts[len(temp.parts) if resolved.is_relative_to(temp) else 1:]
     return any(p.lower().startswith(_EPHEMERAL_PREFIXES) or p.lower().endswith(_EPHEMERAL_SUFFIXES) for p in own)
 
 
 def _mentions_state(root: Path, keys) -> bool:
-    try:
-        text = (root / "CURRENT_STATE.md").read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return False
+    try: text = (root / "CURRENT_STATE.md").read_text(encoding="utf-8", errors="replace")
+    except OSError: return False
     return any(k and re.search(rf"(?<![A-Za-z0-9_-]){re.escape(k)}(?![A-Za-z0-9_-])", text) for k in keys)
 
 
@@ -1192,37 +1185,29 @@ def _rml_is_finalized(repo_root: Path, exp_rel: str, spec: dict, verdict: str) -
             raise ValueError("trajectories")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise RuntimeError("malformed research_memory/derived/trajectory_index.json") from exc
-    tid, root = spec.get("trajectory_id"), repo_root.resolve()
+    tid, root, found = spec.get("trajectory_id"), repo_root.resolve(), []
     for row in rows:
         rec = str(row.get("record_path", "")).replace("\\", "/")
         p = Path(rec)
-        if not rec or p.anchor or ".." in p.parts or "rml_finalized" not in p.parts or not _is_safe(repo_root / p):
-            continue
-        try:
-            data = json.loads((repo_root / p).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if not isinstance(data, dict) or not (repo_root / p).resolve().is_relative_to(root):
-            continue
+        if not rec or p.anchor or ".." in p.parts or "rml_finalized" not in p.parts or not _is_safe(repo_root / p): continue
+        try: data = json.loads((repo_root / p).read_text(encoding="utf-8"))
+        except (OSError, ValueError): continue
+        if not isinstance(data, dict) or not (repo_root / p).resolve().is_relative_to(root): continue
         rec_tid, decision = data.get("trajectory_id"), data.get("decision") if isinstance(data.get("decision"), dict) else {}
-        if not isinstance(rec_tid, str) or not rec_tid or row.get("trajectory_id") not in (None, rec_tid) or (tid and tid != rec_tid):
-            continue
+        if not isinstance(rec_tid, str) or not rec_tid or row.get("trajectory_id") not in (None, rec_tid) or (tid and tid != rec_tid): continue
         ref, outcome, row_out = decision.get("decision_ref") or data.get("decision_ref"), decision.get("outcome"), row.get("outcome")
         ref_ok = _is_exp_ref(ref, exp_rel) if ref is not None else bool(rec.startswith(exp_rel + "/") and tid and rec_tid == tid)
-        if ref_ok and isinstance(outcome, str) and outcome in _VERDICT_OUTCOMES[verdict] and (row_out is None or row_out == outcome):
-            return True
-    return False
+        if ref_ok and isinstance(outcome, str) and (row_out is None or row_out == outcome): found.append(outcome)
+    specific = [o for o in found if o != "CLOSED"]
+    return any(o in _VERDICT_OUTCOMES[verdict] for o in (specific or found))
 
 
 def _verified_a2_allow_dirty_paths(repo_root: Path, baseline_receipt: Path) -> list[str]:
     """Receipt paths whose live file still matches the recorded digest; edited files are not excused."""
     from .research_memory.paths import file_digest
-    try:
-        data = json.loads(Path(baseline_receipt).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-    recorded = data.get("a2_dirty_paths") if isinstance(data, dict) else None
-    root, kept = repo_root.resolve(), []
+    try: data = json.loads(Path(baseline_receipt).read_text(encoding="utf-8"))
+    except (OSError, ValueError): return []
+    recorded, root, kept = (data.get("a2_dirty_paths") if isinstance(data, dict) else None), repo_root.resolve(), []
     for rel, meta in (recorded.items() if isinstance(recorded, dict) else ()):
         path = root / rel if isinstance(rel, str) and not Path(rel).anchor and ".." not in Path(rel).parts else None
         if (path and isinstance(meta, dict) and _is_safe(path) and path.is_file() and path.resolve().is_relative_to(root)
@@ -1244,7 +1229,7 @@ def _raw_entries(text: str) -> list[tuple[str, str, str, str]]:
 
 
 def validate_push_allowlist(repo_root: Path, exp_rel: str, target_branch: str, remote: str = "origin",
-                            max_bytes: int = 2 * 1024 * 1024, *, base_ref: str | None = None, head_ref: str = "HEAD",
+                            max_bytes: int | None = None, *, base_ref: str | None = None, head_ref: str = "HEAD",
                             endpoint_end: str | None = None) -> list[str]:
     """Violations in the endpoint diff and in every outgoing commit; anything unreadable fails closed."""
     base = base_ref or f"{remote}/{target_branch}"
@@ -1279,22 +1264,20 @@ def validate_push_allowlist(repo_root: Path, exp_rel: str, target_branch: str, r
             return [f"cannot diff {span}: object inspection failed"]
         for (oid, path), line in zip(objects.items(), lines):
             kind = line.split()
+            limit = (32 * 1024 * 1024 if path == "research_memory/derived/replay_pool.json" else 2 * 1024 * 1024) if max_bytes is None else max_bytes
             if len(kind) != 3 or kind[0] != oid or kind[1] != "blob" or not kind[2].isdigit():
                 violations.append(f"unreadable object: {path}")
-            elif int(kind[2]) > max_bytes:
-                violations.append(f"over {max_bytes} bytes: {path}")
+            elif int(kind[2]) > limit:
+                violations.append(f"over {limit} bytes: {path}")
     return list(dict.fromkeys(violations))
 
 
 def _rml_inputs_blocker(args, exp_rel: str, spec: dict, verdict: str) -> str | None:
     name, loaded = exp_rel.split("/")[1], []
     for path in (args.trajectory, args.terminal):
-        try:
-            data = json.loads(path.read_text(encoding="utf-8")) if path and _is_safe(path) else None
-        except (OSError, ValueError):
-            data = None
-        if not isinstance(data, dict):
-            return "RML is not finalized: pass --trajectory and --terminal (existing JSON object files) for terminal-pipeline"
+        try: data = json.loads(path.read_text(encoding="utf-8")) if path and _is_safe(path) else None
+        except (OSError, ValueError): data = None
+        if not isinstance(data, dict): return "RML is not finalized: pass --trajectory and --terminal (existing JSON object files) for terminal-pipeline"
         loaded.append(data)
     traj, term = loaded
     sub = lambda d: d["decision"] if isinstance(d.get("decision"), dict) else {}
@@ -1319,39 +1302,36 @@ def _arms_and_weights(args, exp_rel: str, adapter: Path, spec: dict, root: Path)
     ids = [a.get("arm_id") if isinstance(a, dict) else None for a in raw] if isinstance(raw, list) else []
     if not ids or not all(isinstance(i, str) and i for i in ids) or len(set(ids)) != len(ids):
         return _stop("BLOCKED", "experiment.json arms must be a non-empty list of unique arm_id strings")
-    status, code = _run_adapter(adapter, "status", root, exp_rel, [])
-    if code != 0 or status.get("ok") is not True:
-        return _stop("BLOCKED", "adapter status failed; resolve status before close", detail=status)
-    reported = status.get("arms") if isinstance(status.get("arms"), dict) else {}
+    status, code = _run_adapter(adapter, "status", root, exp_rel, ["--retrieved-root", str(args.retrieved_root)] if args.retrieved_root else [])
+    if code != 0 or status.get("ok") is not True: return _stop("BLOCKED", "adapter status failed; resolve status before close", detail=status)
+    reported = dict(status.get("arms") if isinstance(status.get("arms"), dict) else {})
+    missing_m = lambda i: isinstance(reported.get(i), dict) and reported[i].get("state") == "UNKNOWN" and reported[i].get("marker") is None
+    if args.retrieved_root and any(missing_m(i) for i in ids):
+        fb, fb_code = _run_adapter(adapter, "status", root, exp_rel, [])
+        if fb_code == 0 and fb.get("ok") is True and isinstance(fb.get("arms"), dict):
+            for i in ids:
+                if missing_m(i) and i in fb["arms"]: reported[i] = fb["arms"][i]
     states = {a: (s.get("state") if isinstance(s, dict) else s) for a, s in ((i, reported.get(i, "UNKNOWN")) for i in ids)}
-    if fold_job_state(states) != "TERMINAL":
-        return _stop("BLOCKED", "every arm must be COMPLETE or FAILED: resume or wait, then rerun close", arms=states)
+    if fold_job_state(states) != "TERMINAL": return _stop("BLOCKED", "every arm must be COMPLETE or FAILED: resume or wait, then rerun close", arms=states)
     contract, unprotected, unexplained = (spec.get("contract") or {}).get("arms") or {}, [], []
     for aid in ids:
-        out = root / exp_rel / aid
-        if args.retrieved_root:
-            out = args.retrieved_root / aid
-            out = args.retrieved_root if len(ids) == 1 and not out.is_dir() else out
+        base = args.retrieved_root or (root / exp_rel)
+        out = next((d for d in (base / aid, base / "experiment" / aid) if _is_safe(d) and d.is_dir()), base if (args.retrieved_root and len(ids) == 1) else base / aid)
         declared = {**DEFAULT_CONTRACT_OUTPUTS, **(contract.get(aid, {}).get("outputs") or {})}
         usable = _is_safe(out) and out.is_dir()
         weight = _confined_file(out, declared["final_weight"]) if usable else None
         names = {p.name.lower() for p in out.iterdir() if p.is_file() and not p.is_symlink()} if usable else set()
         named = any(any(t in n for t in FINAL_WEIGHT_TOKENS) and n.endswith(FINAL_WEIGHT_EXTS) and "prediction" not in n and "oof" not in n for n in names)
-        if not usable or _disposable(out / Path(declared["final_weight"]).parent) or not (weight if aid in contract else named):
-            unprotected.append(aid)
-        if states[aid] == "FAILED" and not (usable and any(_confined_file(out, n) for n in ("completion.json", declared["metrics"]))):
-            unexplained.append(aid)
-    if unprotected:
-        return _stop("BLOCKED", "retrieve the final weight (selected_model/best_model/ema) outside cleanup scopes before close: cleanup could delete the run's only weights", arms=unprotected)
-    if unexplained:
-        return _stop("BLOCKED", "FAILED arms need retrieved failure evidence (completion.json or the metrics log)", arms=unexplained)
+        if not usable or _disposable(out / Path(declared["final_weight"]).parent) or not (weight if aid in contract else named): unprotected.append(aid)
+        if states[aid] == "FAILED" and not (usable and any(_confined_file(out, n) for n in ("completion.json", declared["metrics"]))): unexplained.append(aid)
+    if unprotected: return _stop("BLOCKED", "retrieve the final weight (selected_model/best_model/ema) outside cleanup scopes before close: cleanup could delete the run's only weights", arms=unprotected)
+    if unexplained: return _stop("BLOCKED", "FAILED arms need retrieved failure evidence (completion.json or the metrics log)", arms=unexplained)
     return None
 
 
 def _close_preconditions(args, exp_rel: str, adapter: Path, spec: dict, spec_root: Path):
     blocked = _arms_and_weights(args, exp_rel, adapter, spec, spec_root)
-    if blocked:
-        return blocked
+    if blocked: return blocked
     name = exp_rel.split("/")[1]
     if args.verdict == "KEEP" and not _mentions_state(spec_root if (spec_root / "CURRENT_STATE.md").is_file() else args.repo_root, (name, spec.get("trajectory_id"))):
         return _stop("BLOCKED", f"CURRENT_STATE.md must mention {name} or its trajectory id")
@@ -1363,8 +1343,7 @@ def _branch_worktree(repo: Path, branch: str | None) -> str | None:
     for block in _gitx(repo, "worktree", "list", "--porcelain", "-z").split("\0\0"):
         lines = [l for l in block.split("\0") if l]
         if branch and lines and f"branch refs/heads/{branch}" in lines:
-            if Path(lines[0][len("worktree "):]).resolve() == repo.resolve():
-                raise RuntimeError("--branch is checked out in --repo-root itself")
+            if Path(lines[0][len("worktree "):]).resolve() == repo.resolve(): raise RuntimeError("--branch is checked out in --repo-root itself")
             return lines[0][len("worktree "):]
     return None
 
@@ -1374,8 +1353,7 @@ def _status_entries(repo: Path, *paths: str) -> list[tuple[str, str]]:
     while i < len(tokens) and tokens[i]:
         xy, path = tokens[i][:2], tokens[i][3:]
         out.append((xy, path))
-        if "R" in xy or "C" in xy:
-            out.append((xy, tokens[i + 1]))
+        if "R" in xy or "C" in xy: out.append((xy, tokens[i + 1]))
         i += 2 if "R" in xy or "C" in xy else 1
     return out
 
@@ -1383,11 +1361,9 @@ def _status_entries(repo: Path, *paths: str) -> list[tuple[str, str]]:
 def _repo_guards_blocker(repo: Path, exp_rel: str, branch: str | None, allow_derived: bool):
     allowed = (f"{exp_rel}/", "research_memory/derived/") if allow_derived else (f"{exp_rel}/",)
     unrelated = [p for p in _gitx(repo, "diff", "--cached", "-z", "--name-only", "--no-renames").split("\0") if p and p != "CURRENT_STATE.md" and not p.startswith(allowed)]
-    if unrelated:
-        return _stop("BLOCKED", "unstage unrelated files before running close", staged=unrelated)
+    if unrelated: return _stop("BLOCKED", "unstage unrelated files before running close", staged=unrelated)
     rml_dirty = [p for _, p in _status_entries(repo, "research_memory") if not (allow_derived and p.startswith("research_memory/derived/"))]
-    if rml_dirty:
-        return _stop("BLOCKED", "clear unrelated uncommitted research_memory changes before running close", files=rml_dirty)
+    if rml_dirty: return _stop("BLOCKED", "clear unrelated uncommitted research_memory changes before running close", files=rml_dirty)
     wt = _branch_worktree(repo, branch)
     leftovers = [l for l in _gitx(Path(wt), "status", "--ignored", "--porcelain", "-z").split("\0") if l] if wt else []
     return _stop("BLOCKED", "inspect and clear files in worktree before retrying close", worktree=wt, files=leftovers) if leftovers else None
@@ -1408,37 +1384,48 @@ def _quote(value) -> str:
 
 
 def _cmd_close(args) -> tuple[dict, int]:
-    lock = None
+    locks: list[Path] = []
     try:
         if args.execute:
             lock = _git_path(args.repo_root, "molgap_close.lock")
-            try:
-                os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
-            except FileExistsError:
-                lock = None
-                return _stop("BLOCKED", "another close is already running (or left molgap_close.lock inside the git dir)")
-        return _close_run(args)
+            try: os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)); locks.append(lock)
+            except FileExistsError: return _stop("BLOCKED", "another close is already running (or left molgap_close.lock inside the git dir)")
+        return _close_run(args, locks)
     except (RuntimeError, ValueError) as exc:
         return _stop("BLOCKED", "git, adapter, spec or RML inspection failed; fix the repository state and rerun close", detail=str(exc))
     finally:
-        if lock:
-            lock.unlink(missing_ok=True)
+        for lock in reversed(locks): lock.unlink(missing_ok=True)
 
 
-def _close_run(args) -> tuple[dict, int]:
+def _in_git_op(repo: Path) -> bool:
+    return any(_git_path(repo, f).exists() for f in ("MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG", "rebase-merge", "rebase-apply", "sequencer")) or bool(_gitx(repo, "ls-files", "-u").strip())
+
+
+def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     import subprocess
-    repo, verdict = args.repo_root, args.verdict
+    repo, verdict, locks = args.repo_root, args.verdict, ([] if locks is None else locks)
     target = "molgap-desktop" if verdict == "KEEP" else "archive"
     if (verdict == "INCONCLUSIVE" and args.route != "archive") or (verdict == "KEEP" and args.route):
         return _stop("BLOCKED", "INCONCLUSIVE closes only with an explicit --route archive; KEEP takes no --route")
-    if (any(_git_path(repo, f).exists() for f in ("MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG",
-                                                  "rebase-merge", "rebase-apply", "sequencer")) or _gitx(repo, "ls-files", "-u").strip()):
+    if _in_git_op(repo):
         return _stop("BLOCKED", "finish or abort the in-progress git operation before running close")
-    if _gitx(repo, "branch", "--show-current").strip() != target:
-        return _stop("BLOCKED", f"git switch {target} in --repo-root, then rerun close")
+    slim_arch = target == "archive" and _git(repo, "cat-file", "-e", "archive:ARCHIVE_INDEX.md").returncode == 0 and _git(repo, "cat-file", "-e", "archive:research_memory/derived/trajectory_index.json").returncode != 0
+    work_branch = "molgap-desktop" if slim_arch else target
+    if _gitx(repo, "branch", "--show-current").strip() != work_branch:
+        return _stop("BLOCKED", f"git switch {work_branch} in --repo-root, then rerun close")
+    arch_wt = None
+    if slim_arch:
+        aw = _branch_worktree(repo, "archive")
+        if not aw or not Path(aw).is_dir(): return _stop("BLOCKED", "checkout archive in a separate worktree before closing STOP/INCONCLUSIVE")
+        arch_wt = Path(aw)
+        if args.execute:
+            alock = _git_path(arch_wt, "molgap_close.lock")
+            try: os.close(os.open(alock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)); locks.append(alock)
+            except FileExistsError: return _stop("BLOCKED", "another close is already running in the archive worktree")
+        if _in_git_op(arch_wt) or _status_entries(arch_wt): return _stop("BLOCKED", "clean the archive worktree before running close", worktree=aw)
     exp_rel, spec_root, branch = _exp_rel(args.experiment), repo, args.branch
     if branch:
-        if branch == target or _git(repo, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode:
+        if branch == target or branch == work_branch or _git(repo, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode:
             return _stop("BLOCKED", f"--branch must be an existing branch other than {target}")
         if _git(repo, "cat-file", "-e", f"{branch}:{exp_rel}/experiment.json").returncode:
             return _stop("BLOCKED", f"branch {branch} does not hold {exp_rel}/experiment.json")
@@ -1446,37 +1433,41 @@ def _close_run(args) -> tuple[dict, int]:
             if not _gitx(repo, "diff", "--name-only", f"{target}...{branch}", "--", exp_rel).strip():
                 return _stop("BLOCKED", f"branch {branch} changes nothing under {exp_rel}")
             wt = _branch_worktree(repo, branch)
-            if wt:
-                spec_root = Path(wt)
+            if wt: spec_root = Path(wt)
             elif not (repo / exp_rel / "experiment.json").is_file() or _git(repo, "diff", "--quiet", target, branch, "--", f"{exp_rel}/experiment.json").returncode:
                 return _stop("BLOCKED", f"checkout {branch} in a worktree (or update {target}) so close can validate the branch spec")
+    if slim_arch and not (repo / exp_rel / "experiment.json").is_file():
+        return _stop("BLOCKED", f"import {exp_rel} into molgap-desktop first (import-closure --apply) before closing STOP/INCONCLUSIVE")
     _, exp_rel, adapter = _load_validated_spec(spec_root, args.experiment)
     spec = json.loads((spec_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
     blocked = _close_preconditions(args, exp_rel, adapter, spec, spec_root)
     rml_done = False if blocked else _rml_is_finalized(repo, exp_rel, spec, verdict)
     allow_derived = rml_done and any("rml_finalized" in Path(p).parts for _, p in _status_entries(repo, exp_rel))
     blocked = blocked or _repo_guards_blocker(repo, exp_rel, branch, allow_derived)
-    if blocked:
-        return blocked
+    if blocked: return blocked
     head, allow, marker_path = _gitx(repo, "rev-parse", "--verify", "HEAD").strip(), _verified_a2_allow_dirty_paths(repo, args.baseline_receipt), _git_path(repo, "molgap_close_gate.json")
     opts = (("--experiment", exp_rel), ("--verdict", verdict), ("--route", args.route), ("--branch", branch), ("--retrieved-root", args.retrieved_root),
             ("--trajectory", args.trajectory), ("--terminal", args.terminal), ("--remote", None if args.remote == "origin" else args.remote),
             ("--baseline-receipt", None if args.baseline_receipt == _DEFAULT_RECEIPT else args.baseline_receipt), ("--repo-root", None if repo == Path.cwd() else repo))
     argv = ["close", *[str(x) for flag, value in opts if value for x in (flag, value)], "--execute"]
     again = {"next": " ".join(_quote(x) for x in argv), "next_argv": argv}
-    try:
-        store = json.loads(marker_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        store = {}
+    try: store = json.loads(marker_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError): store = {}
     store = store if isinstance(store, dict) else {}
     git_state, marker = _close_git_state(repo, exp_rel, target, branch), store.get(exp_rel) if isinstance(store.get(exp_rel), dict) else {}
     clean = all(xy[0] in " ?" and p in set(allow) for xy, p in _status_entries(repo))
     cached = rml_done and git_state["done"] and clean and marker.get("commit") == head and marker.get("verdict") == verdict and marker.get("reclaim_ok") is True
     if not args.execute:
-        ahead = _git(repo, "rev-list", "--count", f"{args.remote}/{target}..{head}").stdout.strip()
-        waiting = [n for n, done in (("rml_terminal", rml_done), ("git", git_state["done"]), ("gate", cached), ("push", rml_done and git_state["done"] and ahead == "0")) if not done]
-        violations = [] if ahead == "0" else validate_push_allowlist(repo, exp_rel, target, args.remote, head_ref=head)
-        if branch and not _is_ancestor(repo, branch, target):
+        ahead = _git(repo, "rev-list", "--count", f"{args.remote}/{work_branch}..{head}").stdout.strip()
+        arch_ahead = _git(repo, "rev-list", "--count", f"{args.remote}/archive..archive").stdout.strip() if arch_wt else "0"
+        waiting = [n for n, done in (("rml_terminal", rml_done), ("git", git_state["done"]), ("gate", cached), ("push", rml_done and git_state["done"] and ahead == "0" and arch_ahead == "0")) if not done]
+        violations = [] if ahead == "0" else validate_push_allowlist(repo, exp_rel, work_branch, args.remote, head_ref=head)
+        if arch_wt:
+            if arch_ahead != "0": violations += validate_push_allowlist(repo, exp_rel, "archive", args.remote, head_ref="archive")
+            for ref in [r for r in (branch, _gitx(repo, "log", "-1", "--format=%H", "--", exp_rel).strip()) if r and not _is_ancestor(repo, r, "archive")]:
+                violations += [f"forbidden suffix: {p}" for p in _gitx(repo, "ls-tree", "-r", "--name-only", "-z", ref, "--", exp_rel).split("\0") if p and p.lower().endswith(CLOSURE_FORBIDDEN_SUFFIXES)]
+            violations += [f"forbidden suffix: {p}" for p in git_state["dirty"] if p.lower().endswith(CLOSURE_FORBIDDEN_SUFFIXES)]
+        elif branch and not _is_ancestor(repo, branch, target):
             preview = _git(repo, "merge-tree", "--write-tree", head, branch)
             violations += (validate_push_allowlist(repo, exp_rel, target, args.remote, base_ref=head, head_ref=branch, endpoint_end=preview.stdout.splitlines()[0].strip())
                            if preview.returncode == 0 and preview.stdout.splitlines() else
@@ -1486,63 +1477,66 @@ def _close_run(args) -> tuple[dict, int]:
         violations = list(dict.fromkeys(violations))
         return {"ok": not violations, "state": "DRY_RUN", "verdict": verdict, "target_branch": target, "pending": waiting, "violations": violations, **again}, 1 if violations else 0
     skipped, ran = [], []
-    if rml_done:
-        skipped.append("rml_terminal")
+    if rml_done: skipped.append("rml_terminal")
     else:
         env = _rml_env(repo, **({"MOLGAP_CLOSURE_CLEAN_TIER1": "0"} if verdict == "INCONCLUSIVE" else {}))
         proc = subprocess.run([sys.executable, "-m", "molgap.research_memory", "--repo-root", str(repo), "terminal-pipeline", "--trajectory", str(args.trajectory), "--terminal", str(args.terminal)],
                               capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, check=False)
         if proc.returncode or not _rml_is_finalized(repo, exp_rel, spec, verdict):
             return _stop("RML_FAILED", "fix the terminal-pipeline error, then rerun close", detail=(proc.stdout + proc.stderr)[-400:])
-        ran.append("rml_terminal")
-        git_state = _close_git_state(repo, exp_rel, target, branch)
-    if git_state["done"]:
-        skipped.append("git")
+        ran.append("rml_terminal"); git_state = _close_git_state(repo, exp_rel, target, branch)
+    if git_state["done"]: skipped.append("git")
     else:
         blocked = _repo_guards_blocker(repo, exp_rel, branch, allow_derived or ("rml_terminal" in ran))
-        if blocked:
-            return blocked
+        if blocked: return blocked
         wt = git_state["worktree"]
         if git_state["dirty"]:
             scope = (exp_rel, "research_memory/derived", "CURRENT_STATE.md")
             paths = [p for p in scope if (repo / p).exists() or any(d == p or d.startswith(p + "/") for d in git_state["dirty"])]
             for step in (("add", "--", *paths), ("commit", "-m", f"Close {exp_rel} ({verdict})", "--", *paths)):
                 done = _git(repo, *step)
-                if done.returncode:
-                    return _stop("BLOCKED", "commit the closure files by hand, then rerun close", detail=(done.stdout + done.stderr)[-400:])
-        if branch and not _is_ancestor(repo, branch, target) and _git(repo, "merge", "--no-edit", branch).returncode:
-            if not _git_path(repo, "MERGE_HEAD").exists():
-                return _stop("BLOCKED", "git merge failed without starting a merge; inspect the repository")
-            _git(repo, "merge", "--abort")  # the lock and the clean start make this merge ours
+                if done.returncode: return _stop("BLOCKED", "commit the closure files by hand, then rerun close", detail=(done.stdout + done.stderr)[-400:])
+        if slim_arch:
+            for ref in [r for r in (branch, _gitx(repo, "log", "-1", "--format=%H", "--", exp_rel).strip()) if r]:
+                if _is_ancestor(repo, ref, "archive"): continue
+                if _in_git_op(arch_wt) or _status_entries(arch_wt): return _stop("BLOCKED", "archive worktree changed unexpectedly; clean it before retrying close")
+                if any(p.lower().endswith(CLOSURE_FORBIDDEN_SUFFIXES) for p in _gitx(arch_wt, "ls-tree", "-r", "--name-only", "-z", ref, "--", exp_rel).split("\0") if p):
+                    return _stop("BLOCKED", f"forbidden weight/array suffix under {exp_rel} on {ref}")
+                if _git(arch_wt, "merge", "--no-commit", "-s", "ours", ref).returncode or not _git_path(arch_wt, "MERGE_HEAD").exists():
+                    if _git_path(arch_wt, "MERGE_HEAD").exists(): _git(arch_wt, "merge", "--abort")
+                    return _stop("BLOCKED", f"archive merge failed for {ref}; inspect archive worktree")
+                if _git(arch_wt, "cat-file", "-e", f"{ref}:{exp_rel}").returncode == 0 and _git(arch_wt, "checkout", ref, "--", exp_rel).returncode:
+                    _git(arch_wt, "merge", "--abort"); return _stop("BLOCKED", f"archive checkout failed for {exp_rel}")
+                if _git(arch_wt, "commit", "--no-edit", "-m", f"archive: record {exp_rel} ({verdict})").returncode:
+                    _git(arch_wt, "merge", "--abort"); return _stop("BLOCKED", "archive commit failed; inspect archive worktree")
+        elif branch and not _is_ancestor(repo, branch, target) and _git(repo, "merge", "--no-edit", branch).returncode:
+            if not _git_path(repo, "MERGE_HEAD").exists(): return _stop("BLOCKED", "git merge failed without starting a merge; inspect the repository")
+            _git(repo, "merge", "--abort")
             return _stop("MERGE_CONFLICT", "resolve merge conflict manually")
         if wt:
             removed = _git(repo, "worktree", "remove", wt)
-            if removed.returncode:
-                return _stop("BLOCKED", "git worktree remove failed; inspect the worktree", detail=removed.stderr.strip())
+            if removed.returncode: return _stop("BLOCKED", "git worktree remove failed; inspect the worktree", detail=removed.stderr.strip())
         if not _close_git_state(repo, exp_rel, target, branch)["done"]:
             return _stop("BLOCKED", "git state is still not closed after the commit and merge step; inspect it and rerun close")
-        ran.append("git")
-        head = _gitx(repo, "rev-parse", "--verify", "HEAD").strip()
-    _, _, adapter = _load_validated_spec(repo, args.experiment)  # re-validate and reload merged spec on target
+        ran.append("git"); head = _gitx(repo, "rev-parse", "--verify", "HEAD").strip()
+    _, _, adapter = _load_validated_spec(repo, args.experiment)
     spec = json.loads((repo / exp_rel / "experiment.json").read_text(encoding="utf-8"))
     if verdict == "KEEP" and not _mentions_state(repo, (exp_rel.split("/")[1], spec.get("trajectory_id"))):
         return _stop("BLOCKED", f"CURRENT_STATE.md on {target} must mention {exp_rel.split('/')[1]} or its trajectory id")
-    blocked = _arms_and_weights(args, exp_rel, adapter, spec, repo)  # re-verify merged spec arms & weights before reclaim
-    if blocked:
-        return blocked
+    blocked = _arms_and_weights(args, exp_rel, adapter, spec, repo)
+    if blocked: return blocked
     reclaim, low = None, {}
     if cached:
-        skipped.append("gate")
-        low = {"low_disk_warning": True} if marker.get("low_disk_warning") else {}
+        skipped.append("gate"); low = {"low_disk_warning": True} if marker.get("low_disk_warning") else {}
     else:
-        gate = subprocess.run([sys.executable, str(repo / "platforms/local/close_experiment_gate.py"), "--experiment", exp_rel, "--verdict", verdict,
+        gate_py = repo / "platforms/local/close_experiment_gate.py"
+        if not gate_py.is_file() and (repo / ".git").exists(): gate_py = Path(__file__).resolve().parents[2] / "platforms/local/close_experiment_gate.py"
+        gate = subprocess.run([sys.executable, str(gate_py), "--experiment", exp_rel, "--verdict", verdict,
                                "--require-merged" if verdict == "KEEP" else "--require-archived", *(["--branch", branch] if branch else []),
                                *(["--no-reclaim"] if verdict == "INCONCLUSIVE" else []), *(["--allow-dirty-paths", *allow] if allow else []),
                                "--repo-root", str(repo), "--json"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
-        try:
-            data = json.loads(gate.stdout)
-        except ValueError:
-            data = None
+        try: data = json.loads(gate.stdout)
+        except ValueError: data = None
         passed, reclaim = isinstance(data, dict) and data.get("ok") is True, data.get("reclaim") if isinstance(data, dict) else None
         low = {"low_disk_warning": True} if isinstance(reclaim, dict) and reclaim.get("low_disk_warning") else {}
         reclaim_ok = isinstance(reclaim, dict) and str(reclaim.get("status", "")).upper() in _RECLAIM_OK
@@ -1551,7 +1545,7 @@ def _close_run(args) -> tuple[dict, int]:
             return _stop("CLOSED_RECLAIM_FAILED", "platforms/local/reclaim_storage.py --auto-closed --include-host-caches --execute", reclaim=reclaim, steps_run=[*ran, "gate"], steps_skipped=skipped, **low)
         if gate.returncode or not passed:
             return _stop("GATE_FAILED", "fix failing closure gates and rerun close", reclaim=reclaim, gates=data.get("gates") if isinstance(data, dict) else gate.stderr[-400:], **low)
-        if reclaim_ok or (verdict == "INCONCLUSIVE" and reclaim is None):  # a skipped reclaim must not be cached away
+        if reclaim_ok or (verdict == "INCONCLUSIVE" and reclaim is None):
             store[exp_rel] = {"commit": head, "verdict": verdict, "reclaim_ok": True, "low_disk_warning": bool(low)}
             marker_path.write_text(json.dumps(store), encoding="utf-8")
         ran.append("gate")
@@ -1560,21 +1554,23 @@ def _close_run(args) -> tuple[dict, int]:
     if push_urls.returncode or len(urls) != 1 or _git(repo, "ls-remote", "--get-url", urls[0]).stdout.strip() != urls[0]:
         return _stop("PUSH_BLOCKED", f"{args.remote} must resolve to one unrewritten push URL", steps_skipped=skipped, steps_run=ran, **low)
     pending = lambda: _stop("PUSH_PENDING", again["next"], next_argv=argv, steps_skipped=skipped, steps_run=ran, **low)
-    listed = _git(repo, "ls-remote", "--heads", urls[0], f"refs/heads/{target}")
-    if listed.returncode:
-        return pending()
-    remote_sha = listed.stdout.split()[0] if listed.stdout.strip() else ""
-    if not remote_sha:
-        return _stop("PUSH_BLOCKED", f"remote branch {target} does not exist on {args.remote}", steps_skipped=skipped, steps_run=ran, **low)
-    if remote_sha == head:
-        skipped.append("push")
+    plan, targets = [], [(work_branch, head), *(([( "archive", _gitx(arch_wt, "rev-parse", "--verify", "HEAD").strip())] if arch_wt else []))]
+    for br, tip in targets:
+        listed = _git(repo, "ls-remote", "--heads", urls[0], f"refs/heads/{br}")
+        if listed.returncode: return pending()
+        rsha = listed.stdout.split()[0] if listed.stdout.strip() else ""
+        if not rsha: return _stop("PUSH_BLOCKED", f"remote branch {br} does not exist on {args.remote}", steps_skipped=skipped, steps_run=ran, **low)
+        if rsha != tip:
+            if _git(repo, "cat-file", "-e", f"{rsha}^{{commit}}").returncode or not _is_ancestor(repo, rsha, tip): return pending()
+            violations = validate_push_allowlist(repo, exp_rel, br, args.remote, base_ref=rsha, head_ref=tip)
+            if violations: return _stop("PUSH_BLOCKED", "out-of-allowlist changes require explicit PUSH_OK", violations=violations, **low)
+            plan.append((br, tip, rsha))
+    if not plan: skipped.append("push")
     else:
-        if _git(repo, "cat-file", "-e", f"{remote_sha}^{{commit}}").returncode or not _is_ancestor(repo, remote_sha, head):
-            return pending()
-        violations = validate_push_allowlist(repo, exp_rel, target, args.remote, base_ref=remote_sha, head_ref=head)
-        if violations:
-            return _stop("PUSH_BLOCKED", "out-of-allowlist changes require explicit PUSH_OK", violations=violations, **low)
-        if _git(repo, "-c", "push.followTags=false", "push", "--no-follow-tags", f"--force-with-lease=refs/heads/{target}:{remote_sha}", args.remote, f"{head}:refs/heads/{target}").returncode:
+        leases = [f"--force-with-lease=refs/heads/{br}:{rsha}" for br, _, rsha in plan]
+        specs = [f"{tip}:refs/heads/{br}" for br, tip, _ in plan]
+        atomic = ["--atomic"] if len(plan) > 1 else []
+        if _git(repo, "-c", "push.followTags=false", "push", "--no-follow-tags", *atomic, *leases, args.remote, *specs).returncode:
             return pending()
         ran.append("push")
     return {"ok": True, "state": "CLOSED", "verdict": verdict, "target_branch": target, "steps_skipped": skipped, "steps_run": ran, "reclaim": reclaim, "next": "", **low}, 0

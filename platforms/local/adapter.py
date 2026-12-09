@@ -71,11 +71,18 @@ def _has_protected_path(path: Path) -> bool:
 
 def _validate_strict_if_contract(repo_root: Path, text: str, spec: dict) -> None:
     if "schema_version" in spec or "contract" in spec:
-        src = str(repo_root / "src")
-        if src not in sys.path:
-            sys.path.insert(0, src)
+        adapter_src = str(Path(__file__).resolve().parents[2] / "src")
+        if adapter_src not in sys.path:
+            sys.path.insert(0, adapter_src)
         from molgap.experiment_spec import ExperimentSpec
         ExperimentSpec.from_json(text)
+
+
+def _find_arm_dir(root: Path, aid: str, arm_count: int) -> Path:
+    for cand in (root / aid, root / "experiment" / aid):
+        if cand.is_dir() and _no_reparse_between(root, cand):
+            return cand
+    return root if arm_count == 1 else root / aid
 
 
 def _safe_experiment(repo_root: Path, experiment: str) -> tuple[str, Path, dict, list[str]]:
@@ -130,7 +137,7 @@ def _read_arm_state(arm_dir: Path, repo_root: Path) -> dict:
             mtime = m.stat().st_mtime
             try:
                 data = json.loads(m.read_text(encoding="utf-8"))
-                st = str(data.get("status", "")).upper() if isinstance(data, dict) else ""
+                st = str(data.get("status") or ((data.get("progress") or {}).get("status") if isinstance(data.get("progress"), dict) else "") or "").upper() if isinstance(data, dict) else ""
                 if st in TERMINAL_OK_STATUSES:
                     events.append((mtime, 2, "COMPLETE", rel(m), None))
                 elif st in TERMINAL_FAIL_STATUSES:
@@ -139,18 +146,19 @@ def _read_arm_state(arm_dir: Path, repo_root: Path) -> dict:
                     corrupt_newest = max(corrupt_newest, (mtime, rel(m))) if corrupt_newest else (mtime, rel(m))
             except (OSError, ValueError):
                 corrupt_newest = max(corrupt_newest, (mtime, rel(m))) if corrupt_newest else (mtime, rel(m))
-    m = arm_dir / "pause_receipt.json"
-    if m.is_file() and not _is_reparse(m):
-        mtime = m.stat().st_mtime
-        try:
-            data = json.loads(m.read_text(encoding="utf-8"))
-            if not isinstance(data, dict):
-                raise ValueError("non-object")
-            raw = data.get("reason")
-            events.append((mtime, 1, "PAUSED", rel(m), raw if raw in PAUSE_REASONS else None))
-        except (OSError, ValueError):
-            if not any(e[2] in {"COMPLETE", "FAILED"} for e in events):
-                corrupt_newest = max(corrupt_newest, (mtime, rel(m))) if corrupt_newest else (mtime, rel(m))
+    for name in ("pause_receipt.json", "PAUSED.json"):
+        m = arm_dir / name
+        if m.is_file() and not _is_reparse(m):
+            mtime = m.stat().st_mtime
+            try:
+                data = json.loads(m.read_text(encoding="utf-8"))
+                if not isinstance(data, dict):
+                    raise ValueError("non-object")
+                raw = data.get("reason")
+                events.append((mtime, 1, "PAUSED", rel(m), raw if raw in PAUSE_REASONS else None))
+            except (OSError, ValueError):
+                if not any(e[2] in {"COMPLETE", "FAILED"} for e in events):
+                    corrupt_newest = max(corrupt_newest, (mtime, rel(m))) if corrupt_newest else (mtime, rel(m))
     if events:
         events.sort(key=lambda item: (item[0], item[1]))
         best = events[-1]
@@ -203,7 +211,11 @@ def _cmd_status(args, exp_dir: Path, arm_ids: list[str]) -> int:
     if args.remote:
         return _emit({"ok": False, "state": "UNKNOWN", "arms": {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids},
                       "next": "local platform has no remote state; omit --remote"}, 1)
-    arms = {aid: _read_arm_state(exp_dir / aid, args.repo_root) for aid in arm_ids}
+    base = args.retrieved_root if args.retrieved_root else exp_dir
+    if (args.retrieved_root and _has_protected_path(base)) or _is_reparse(base):
+        return _emit({"ok": False, "state": "UNKNOWN", "arms": {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids},
+                      "next": "retrieved_root must not contain symlinks/junctions or protected markers"}, 1)
+    arms = {aid: _read_arm_state(_find_arm_dir(base, aid, len(arm_ids)), args.repo_root) for aid in arm_ids}
     states = [v["state"] for v in arms.values()]
     state = "UNKNOWN" if (not states or "UNKNOWN" in states) else ("PAUSED" if "PAUSED" in states else ("FAILED" if "FAILED" in states else "COMPLETE"))
     return _emit({"ok": True, "state": state, "arms": arms, "next": ""}, 0)
@@ -269,6 +281,7 @@ def main(argv=None) -> int:
             p.add_argument("--allow-idle-gpu", action="store_true")
         elif name == "status":
             p.add_argument("--remote", action="store_true")
+            p.add_argument("--retrieved-root", type=Path)
         else:
             p.add_argument("--destination", type=Path, required=True)
             p.add_argument("--execute", action="store_true")

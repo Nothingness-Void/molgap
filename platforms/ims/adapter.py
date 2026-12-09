@@ -71,11 +71,32 @@ def _has_protected_path(path: Path) -> bool:
 
 def _validate_strict_if_contract(repo_root: Path, text: str, spec: dict) -> None:
     if "schema_version" in spec or "contract" in spec:
-        src = str(repo_root / "src")
-        if src not in sys.path:
-            sys.path.insert(0, src)
+        adapter_src = str(Path(__file__).resolve().parents[2] / "src")
+        if adapter_src not in sys.path:
+            sys.path.insert(0, adapter_src)
         from molgap.experiment_spec import ExperimentSpec
         ExperimentSpec.from_json(text)
+
+
+def _find_arm_dir(root: Path, aid: str, arm_count: int) -> Path:
+    for cand in (root / aid, root / "experiment" / aid):
+        if cand.is_dir() and _no_reparse_between(root, cand):
+            return cand
+    return root if arm_count == 1 else root / aid
+
+
+def _count_arm_files(root: Path, arm_ids: list[str]) -> dict[str, dict[str, int]]:
+    out = {}
+    for aid in arm_ids:
+        d = _find_arm_dir(root, aid, len(arm_ids))
+        files = [f for f in d.rglob("*") if f.is_file() and _no_reparse_between(d, f)] if d.is_dir() and _no_reparse_between(root, d) else []
+        out[aid] = {"files": len(files), "bytes": sum(f.stat().st_size for f in files)}
+    return out
+
+
+def _ims_submit_script(repo_root: Path) -> Path:
+    local = repo_root / "platforms/ims/v4_submit/submit_from_windows.py"
+    return local if local.is_file() else Path(__file__).resolve().parent / "v4_submit/submit_from_windows.py"
 
 
 def _safe_experiment(repo_root: Path, experiment: str) -> tuple[str, Path, dict, list[str]]:
@@ -155,7 +176,7 @@ def _read_arm_state(arm_dir: Path, repo_root: Path) -> dict:
             mtime = m.stat().st_mtime
             try:
                 data = json.loads(m.read_text(encoding="utf-8"))
-                st = str(data.get("status", "")).upper() if isinstance(data, dict) else ""
+                st = str(data.get("status") or ((data.get("progress") or {}).get("status") if isinstance(data.get("progress"), dict) else "") or "").upper() if isinstance(data, dict) else ""
                 if st in TERMINAL_OK_STATUSES:
                     events.append((mtime, 2, "COMPLETE", rel(m), None))
                 elif st in TERMINAL_FAIL_STATUSES:
@@ -164,18 +185,19 @@ def _read_arm_state(arm_dir: Path, repo_root: Path) -> dict:
                     corrupt_newest = max(corrupt_newest, (mtime, rel(m))) if corrupt_newest else (mtime, rel(m))
             except (OSError, ValueError):
                 corrupt_newest = max(corrupt_newest, (mtime, rel(m))) if corrupt_newest else (mtime, rel(m))
-    m = arm_dir / "pause_receipt.json"
-    if m.is_file() and not _is_reparse(m):
-        mtime = m.stat().st_mtime
-        try:
-            data = json.loads(m.read_text(encoding="utf-8"))
-            if not isinstance(data, dict):
-                raise ValueError("non-object")
-            raw = data.get("reason")
-            events.append((mtime, 1, "PAUSED", rel(m), raw if raw in PAUSE_REASONS else None))
-        except (OSError, ValueError):
-            if not any(e[2] in {"COMPLETE", "FAILED"} for e in events):
-                corrupt_newest = max(corrupt_newest, (mtime, rel(m))) if corrupt_newest else (mtime, rel(m))
+    for name in ("pause_receipt.json", "PAUSED.json"):
+        m = arm_dir / name
+        if m.is_file() and not _is_reparse(m):
+            mtime = m.stat().st_mtime
+            try:
+                data = json.loads(m.read_text(encoding="utf-8"))
+                if not isinstance(data, dict):
+                    raise ValueError("non-object")
+                raw = data.get("reason")
+                events.append((mtime, 1, "PAUSED", rel(m), raw if raw in PAUSE_REASONS else None))
+            except (OSError, ValueError):
+                if not any(e[2] in {"COMPLETE", "FAILED"} for e in events):
+                    corrupt_newest = max(corrupt_newest, (mtime, rel(m))) if corrupt_newest else (mtime, rel(m))
     if events:
         events.sort(key=lambda item: (item[0], item[1]))
         best = events[-1]
@@ -200,7 +222,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     if st.returncode != 0 or st.stdout.strip() or not tracked_spec:
         return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
                       "next": "commit experiment.json and run --execute from a clean git worktree"}, 1)
-    script = args.repo_root / "platforms/ims/v4_submit/submit_from_windows.py"
+    script = _ims_submit_script(args.repo_root)
     bound = _bound_ims_spec(args.repo_root, exp_rel, exp_dir, ims_spec_rel, job, require_tracked=True)
     if not script.is_file() or bound is None:
         return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
@@ -214,12 +236,54 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
                   "next": "reconcile IMS scheduler status before retry"}, 1)
 
 
+def _parse_ims_remote_status(payload: object, arm_ids: list[str], job: str | None) -> tuple[str | None, dict[str, dict]]:
+    status_map = {"RUNNING": "RUNNING", "QUEUED": "RUNNING", "RESUME_QUEUED": "RUNNING", "PAUSED": "PAUSED",
+                  "COMPLETE": "COMPLETE", "COMPLETED": "COMPLETE", "FAILED": "FAILED", "ERROR": "FAILED"}
+    if not isinstance(payload, dict):
+        return None, {}
+    top = str(payload.get("status", "")).upper()
+    if top == "NOT_STAGED":
+        return "UNKNOWN", {a: {"state": "UNKNOWN", "marker": f"ims:{job}", "reason": None} for a in arm_ids}
+    if top in status_map:
+        mapped = status_map[top]
+        return mapped, {a: {"state": mapped, "marker": f"ims:{job}", "reason": None} for a in arm_ids}
+    stages = payload.get("stages")
+    if not isinstance(stages, dict) or not stages:
+        return None, {}
+    sub_st = str((payload.get("submission") or {}).get("status", "")).lower() if isinstance(payload.get("submission"), dict) else ""
+    submitted = sub_st in {"submitted", "submitting", "resume_submitting"}
+    req = payload.get("required_outputs")
+    expected_stages = (set(req) | set(stages)) if isinstance(req, dict) else set(stages)
+    known = {}
+    for sname, srec in stages.items():
+        raw = str((srec or {}).get("status", "")).upper() if isinstance(srec, dict) else ""
+        if raw:
+            known[sname] = status_map.get(raw, "UNKNOWN")
+    vals = list(known.values())
+    if "FAILED" in vals:
+        folded = "FAILED"
+    elif "PAUSED" in vals:
+        folded = "PAUSED"
+    elif "RUNNING" in vals:
+        folded = "RUNNING"
+    elif "UNKNOWN" in vals:
+        folded = "UNKNOWN"
+    elif len(known) == len(expected_stages) and vals and all(v == "COMPLETE" for v in vals):
+        folded = "COMPLETE"
+    elif submitted:
+        folded = "RUNNING"
+    else:
+        folded = "UNKNOWN"
+    arms = {a: {"state": known.get(a, folded), "marker": f"ims:{job}", "reason": None} for a in arm_ids}
+    return folded, arms
+
+
 def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     if args.remote:
         submit_cfg = (spec.get("contract") or {}).get("submit") or {}
         job = submit_cfg.get("run_id") or spec.get("logical_run_id")
         unknown_arms = {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids}
-        script = args.repo_root / "platforms/ims/v4_submit/submit_from_windows.py"
+        script = _ims_submit_script(args.repo_root)
         bound = _bound_ims_spec(args.repo_root, exp_rel, exp_dir, submit_cfg.get("ims_spec"), job)
         if not script.is_file() or bound is None:
             return _emit({"ok": False, "state": "UNKNOWN", "arms": unknown_arms,
@@ -230,14 +294,16 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
             payload = json.loads(proc.stdout) if proc.returncode == 0 else None
         except ValueError:
             payload = None
-        raw_st = str((payload or {}).get("status", "")).upper() if isinstance(payload, dict) else ""
-        mapped = {"RUNNING": "RUNNING", "QUEUED": "RUNNING", "PAUSED": "PAUSED", "COMPLETE": "COMPLETE", "COMPLETED": "COMPLETE", "FAILED": "FAILED"}.get(raw_st)
-        if not mapped:
-            return _emit({"ok": False, "state": "UNKNOWN", "arms": unknown_arms,
-                          "next": "could not parse structured IMS remote status"}, 1)
-        arms = {a: {"state": mapped, "marker": f"ims:{job}", "reason": None} for a in arm_ids}
+        mapped, arms = _parse_ims_remote_status(payload, arm_ids, job)
+        if not mapped or mapped == "UNKNOWN":
+            nxt = "IMS run is NOT_STAGED" if isinstance(payload, dict) and str(payload.get("status", "")).upper() == "NOT_STAGED" else "could not parse structured IMS remote status"
+            return _emit({"ok": False, "state": "UNKNOWN", "arms": arms or unknown_arms, "next": nxt}, 1)
         return _emit({"ok": True, "state": mapped, "arms": arms, "next": ""}, 0)
-    arms = {aid: _read_arm_state(exp_dir / aid, args.repo_root) for aid in arm_ids}
+    base = args.retrieved_root if args.retrieved_root else exp_dir
+    if (args.retrieved_root and _has_protected_path(base)) or _is_reparse(base):
+        return _emit({"ok": False, "state": "UNKNOWN", "arms": {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids},
+                      "next": "retrieved_root must not contain symlinks/junctions or protected markers"}, 1)
+    arms = {aid: _read_arm_state(_find_arm_dir(base, aid, len(arm_ids)), args.repo_root) for aid in arm_ids}
     states = [v["state"] for v in arms.values()]
     state = "UNKNOWN" if (not states or "UNKNOWN" in states) else ("PAUSED" if "PAUSED" in states else ("FAILED" if "FAILED" in states else "COMPLETE"))
     return _emit({"ok": True, "state": state, "arms": arms, "next": ""}, 0)
@@ -256,7 +322,7 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
                       "next": "destination must be new or empty"}, 1)
     submit_cfg = (spec.get("contract") or {}).get("submit") or {}
     job = submit_cfg.get("run_id") or spec.get("logical_run_id")
-    script = args.repo_root / "platforms/ims/v4_submit/submit_from_windows.py"
+    script = _ims_submit_script(args.repo_root)
     bound = _bound_ims_spec(args.repo_root, exp_rel, exp_dir, submit_cfg.get("ims_spec"), job)
     if not script.is_file() or bound is None:
         return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms, "next": ""}, 1)
@@ -271,6 +337,7 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
             if _is_reparse(f) or (f.is_file() and _has_protected_path(f)):
                 return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms,
                               "next": "protected or symlinked file blocked before commit to destination"}, 1)
+        arms = _count_arm_files(staged, arm_ids)
         if dest.exists():
             dest.rmdir()
         try:
@@ -295,6 +362,7 @@ def main(argv=None) -> int:
             p.add_argument("--allow-idle-gpu", action="store_true")
         elif name == "status":
             p.add_argument("--remote", action="store_true")
+            p.add_argument("--retrieved-root", type=Path)
         else:
             p.add_argument("--destination", type=Path, required=True)
             p.add_argument("--execute", action="store_true")
