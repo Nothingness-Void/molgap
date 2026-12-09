@@ -145,19 +145,12 @@ For strict replay, archive the union of output-manifest files, native certificat
 dependencies, execution retention and terminal bindings. Preserve original paths
 and byte SHA256 in the custody index. Restore bound files at their exact paths.
 
-The 2026-10-25 hop-fusion follow-up classified the portable failure: 103 entries
-cover 93 paths, 53 match the availability overlay and one more the custody journal;
-38 entries have exact-SHA cold copies (29 files, 31605413 bytes), with overlap, and
-15 entries remain unresolved in the four checked cold roots. The global check was
-not rerun or declared passing; the evidence is in
-[the local audit](D:/molgap-artifacts/reconciliation/k1-hop-fusion-qualification/custody_gap_audit.json).
+The 2026-10-25 hop-fusion follow-up classified the portable failure: 103 entries cover 93 paths, 53 match the availability overlay and one more the custody journal; 38 entries have exact-SHA cold copies (29 files, 31605413 bytes), with overlap, and 15 entries remain unresolved in the four checked cold roots. The global check was not rerun or declared passing; see [the local audit](D:/molgap-artifacts/reconciliation/k1-hop-fusion-qualification/custody_gap_audit.json).
 
-That audit also resolves `pcqm-k1-v4-100k-reference-s42`: the external locator
-ending in `pcqm_k1_v4_reference_s42_v2/best_development_payload.pt` has an exact
-local keeper at `platforms/_records/scnet/k1_v4_reference_payload/neural_atom_k1_v4.pt`
-(801959 bytes, SHA256 `966ed31ba25e024aa82d8032e7ab6e2797402e5845a01888c8f3cfd4c084da91`).
-The retirement journal records that same-byte alias; rehashing without loading
-tensors did not change the completed diagnostic. The historical K1/PairToken
-matrix SHA `c52e944def35d8d9ccb41011c9cf820182702c1a9006189b6fc488397169edbb`
-remains unresolved in the inspected receipts and local paths; neither finding
-establishes a new strict comparison.
+That audit also resolves `pcqm-k1-v4-100k-reference-s42`: the external locator ending in `pcqm_k1_v4_reference_s42_v2/best_development_payload.pt` has an exact local keeper at `platforms/_records/scnet/k1_v4_reference_payload/neural_atom_k1_v4.pt` (801959 bytes, SHA256 `966ed31ba25e024aa82d8032e7ab6e2797402e5845a01888c8f3cfd4c084da91`). The retirement journal records that same-byte alias; rehashing without loading tensors did not change the completed diagnostic. The historical K1/PairToken matrix SHA `c52e944def35d8d9ccb41011c9cf820182702c1a9006189b6fc488397169edbb` remains unresolved in the inspected receipts and local paths; neither finding establishes a new strict comparison.
+
+## Stage 0B measured steady-state ceiling
+
+Conservative Stage 0B reclamation freed 4.139 GB (49 verified auto-closed files = 4.024 GB, 35 staging entries = 0.115 GB; zero protected weights or predictions removed; `ppgn-sswl-500k-20261203` held fail-closed; `tgt-sub20m-500k-20261208` and legacy cleanup-retained untouched), bringing G7 dynamic usage from 94.842 GB to 90.657 GB and auto-closed regenerable redundancy to 0 GB. See [0b_bytes_20261209.json](D:/molgap-artifacts/retirement/0b_bytes_20261209.json).
+
+Measured irreducible floor is 26.958 GB (protected weights 18.359 GB + predictions 0.884 GB + legacy cleanup-retained 7.715 GB), exceeding the 20 GB default steady-state target; the remaining gap to the 60 GB G7 threshold comes from unmerged Dec 4-8 worktrees/artifacts, worktree-guarded `stage1b-matched-500k-20261202` (10.343 GB), and repo-ignored historical records (11.2 GB). Steady-state ceiling is therefore recorded at the measured 27.0 GB floor until Stage 4 remote-verified cold archiving is triggered after Stage 3 closure.
