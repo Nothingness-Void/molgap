@@ -12,20 +12,6 @@ ALLOWED_REMOTE_SCHEMES = frozenset(
     {"external", "git", "https", "http", "ims", "kaggle", "scnet"}
 )
 
-REFERENCE_BUNDLE_POINTER_FIELDS = (
-    "contract_ref",
-    "runtime_certificate_ref",
-    "row_manifest_ref",
-    "target_manifest_ref",
-    "trace_manifest_ref",
-    "role_history_ref",
-    "target_transform_asset_ref",
-    "cost_records_ref",
-    "acceptance_ref",
-    "decision_ref",
-)
-
-
 def load_json_object(path: Path) -> dict[str, Any]:
     """Load one JSON object without accepting arrays or scalar payloads."""
 

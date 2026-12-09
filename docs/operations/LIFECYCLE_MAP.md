@@ -36,9 +36,9 @@ Who: M = machine does it, H = a person (or the reviewing agent) decides.
 | Plan | `cli freeze-input` | M | committed `experiment.json`, `protocol.md`, `decision.md` | frozen inputs under the artifact root, bound to HEAD | the submitter |
 | Plan | `cli check-workflow` | M | frozen spec, RML policy | stdout (blockers) | the planner |
 | Observe | `cli whoami` | M | machine profile, disk, GPU, `platforms/*/adapter.py` | stdout (1-line JSON) | the planner |
-| Propose | `cli submit` | M | committed `experiments/<q>/experiment.json` | dry-run plan or adapter submit (`--execute`) (contract/unified path; `SUBMIT_UNKNOWN` reconciliation stays in `submit_workflow.py`, `--paused` retrieval in `retrieve_family_outputs.py`) | `cli status` |
-| Observe | `cli status` | M | local receipts (`--remote` for remote status) | stdout (folded job state) (contract/unified path; `SUBMIT_UNKNOWN` reconciliation stays in `submit_workflow.py`, `--paused` retrieval in `retrieve_family_outputs.py`) | the watcher |
-| Retrieve | `cli retrieve --destination <dir>` | M | adapter outputs (`--execute` to copy) | `experiments/<q>/evidence_pack.json` (read-only pack, refuses protected-role paths) (contract/unified path; `SUBMIT_UNKNOWN` reconciliation stays in `submit_workflow.py`, `--paused` retrieval in `retrieve_family_outputs.py`) | verdict `KEEP` or `STOP` |
+| Propose | `cli submit` | M | committed `experiments/<q>/experiment.json` | dry-run plan or adapter submit (`--execute`; `SUBMIT_UNKNOWN` stays in `submit_workflow.py`) | `cli status` |
+| Observe | `cli status` | M | local receipts (`--remote` for remote status) | stdout (folded job state) | the watcher |
+| Retrieve | `cli retrieve --destination <dir>` | M | adapter outputs (`--execute` to copy) | `experiments/<q>/evidence_pack.json` (read-only pack, refuses protected roles; `--paused` stays in `retrieve_family_outputs.py`) | verdict `KEEP` or `STOP` |
 | Observe | `platforms/kaggle/check_quota.py` / `platforms/kaggle/dashboard.py live` / [collect and web with `--full-snapshot`](../../platforms/kaggle/dashboard/README.md) | M | accounts and bound kernels | stdout or read-only HTTP | the viewer |
 | Propose | `platforms/kaggle/submit_workflow.py` | M | frozen inputs, `pre_submit_review.json` | package, journal, prospective record | `retrieve_family_outputs.py` |
 | Propose | `platforms/ims/v4_submit/submit_from_windows.py` | M | run spec, payload | IMS job, payload store | the same script with `--retrieve-to` |
@@ -50,6 +50,7 @@ Who: M = machine does it, H = a person (or the reviewing agent) decides.
 | Accept | `cli draft-closure` | M | retrieved files, role records | `closure_input.draft.json`, facts, role audit | the person who fills it |
 | Accept | `platforms/local/accept_run.py` (`--closure-input`) | M | filled closure input | terminal records, derived RML | `rml check` |
 | Archive | `rml check --frozen` | M | all RML records | stdout (pass or fail) | the committer |
+| Archive | `cli close --experiment experiments/<q> --verdict KEEP\|STOP\|INCONCLUSIVE` (`--execute`; INCONCLUSIVE needs `--route archive`) | M | terminal arms, retained final weight, RML inputs | RML terminal, commit/merge, worktree removal, closure gate, allowlist-only push; reruns resume from real git/RML state; `PUSH_PENDING` or `CLOSED_RECLAIM_FAILED` exit 1 | the reporter |
 | Archive | `platforms/local/close_experiment_gate.py --experiment experiments/<q>` (`--help`, `--no-reclaim`; auto-runs `platforms/local/reclaim_storage.py`) | M | evidence, RML, git, vault, nav tests, budget | per-gate PASS/FAIL + post-closure reclaim, exit 0 only if all pass | the reporter |
 | Archive | `rml doctor` | M | derived indexes | `completeness_report.json` | the maintainer |
 | Archive | `cli import-closure` | M | experiment branch | evidence paths on the parent branch | the next planner |
@@ -85,8 +86,8 @@ for shape, not for truth.
 | `CONFIRM_IMS` + job spec in same message | Read `platforms/REMOTE_HANDOFF.md`, then run `cli submit --execute` for IMS matching that spec |
 | `PUSH_OK` | Perform one push outside the closure allowlist |
 | `TAIL_EVAL <checkpoint>` | Run `platforms/local/pcqm_tail_holdout_eval.py` on that single named checkpoint only |
-| Verdict `KEEP` or `STOP` | Close and route to `molgap-desktop` (`KEEP`) or `archive` (`STOP`) |
-| Verdict `INCONCLUSIVE` routed to `archive` | Close to `archive` with `--no-reclaim` |
+| Verdict `KEEP` or `STOP` | `cli close --verdict KEEP` (to `molgap-desktop`) or `STOP` (to `archive`) |
+| Verdict `INCONCLUSIVE` routed to `archive` | `cli close --verdict INCONCLUSIVE --route archive` (keeps resume files) |
 
 ## Not in this table
 

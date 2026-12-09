@@ -8,14 +8,11 @@ metric reporting logic.
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 from typing import Iterable
 
-import joblib
 import numpy as np
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import train_test_split
 
 try:
@@ -91,17 +88,6 @@ def murcko_scaffold_smiles(smiles: object) -> str | None:
         return Chem.MolToSmiles(scaffold, canonical=True, isomericSmiles=True)
     except Exception:
         return None
-
-
-def scaffold_split_key(smiles: object) -> str:
-    """Return a scaffold grouping key without collapsing all acyclic molecules."""
-    scaffold = murcko_scaffold_smiles(smiles)
-    if scaffold is None:
-        return "INVALID"
-    if scaffold == "NO_SCAFFOLD":
-        canonical = canonicalize_smiles(smiles)
-        return f"ACYCLIC::{canonical}" if canonical else "INVALID"
-    return scaffold
 
 
 def calc_morgan_bits(mol, radius: int = 2, n_bits: int = 2048) -> np.ndarray:
@@ -220,54 +206,6 @@ def calc_gasteiger_descriptors(mol) -> dict[str, float]:
         f"{prefix}most_pos": float(pos.max()) if len(pos) > 0 else 0.0,
         f"{prefix}most_neg": float(neg.min()) if len(neg) > 0 else 0.0,
     }
-
-
-FUSION_CONTEXT_FEATURES = [
-    "mw", "heavy_atoms", "fragments", "hetero_atoms", "rotatable_bonds",
-    "ring_count", "aromatic_rings", "conjugated_bonds", "frac_csp3", "tpsa",
-    "formal_charge", "has_cl", "has_f", "has_s", "has_salt", "is_charged",
-]
-
-
-def calc_fusion_context_features(smiles: object) -> np.ndarray:
-    """Return fixed lightweight context features for descriptor-aware fusion."""
-    require_rdkit()
-    from rdkit.Chem import Descriptors, rdMolDescriptors
-
-    mol = safe_mol(smiles)
-    if mol is None:
-        return np.zeros(len(FUSION_CONTEXT_FEATURES), dtype=np.float32)
-    try:
-        Chem.RemoveStereochemistry(mol)
-    except Exception:
-        pass
-
-    atoms = list(mol.GetAtoms())
-    bonds = list(mol.GetBonds())
-    elements = {atom.GetSymbol() for atom in atoms}
-    fragments = len(Chem.GetMolFrags(mol))
-    formal_charge = sum(atom.GetFormalCharge() for atom in atoms)
-    values = {
-        "mw": float(Descriptors.MolWt(mol)),
-        "heavy_atoms": float(mol.GetNumHeavyAtoms()),
-        "fragments": float(fragments),
-        "hetero_atoms": float(sum(1 for atom in atoms if atom.GetSymbol() not in {"C", "H"})),
-        "rotatable_bonds": float(rdMolDescriptors.CalcNumRotatableBonds(mol)),
-        "ring_count": float(rdMolDescriptors.CalcNumRings(mol)),
-        "aromatic_rings": float(rdMolDescriptors.CalcNumAromaticRings(mol)),
-        "conjugated_bonds": float(sum(1 for bond in bonds if bond.GetIsConjugated())),
-        "frac_csp3": float(rdMolDescriptors.CalcFractionCSP3(mol)),
-        "tpsa": float(rdMolDescriptors.CalcTPSA(mol)),
-        "formal_charge": float(formal_charge),
-        "has_cl": float("Cl" in elements),
-        "has_f": float("F" in elements),
-        "has_s": float("S" in elements),
-        "has_salt": float(fragments > 1),
-        "is_charged": float(formal_charge != 0),
-    }
-    arr = np.array([values[name] for name in FUSION_CONTEXT_FEATURES], dtype=np.float32)
-    arr[~np.isfinite(arr)] = 0.0
-    return arr
 
 
 def build_feature_row_from_smiles(
@@ -482,32 +420,6 @@ def load_or_create_split_indices(
         random_state=np.array([random_state], dtype=int),
     )
     return train_idx, valid_idx, test_idx, f"created new split: {split_path}"
-
-
-def regression_metrics(y_true: np.ndarray, y_pred: np.ndarray, targets: Iterable[str] = TARGET_COLS) -> dict:
-    """Return MAE/RMSE/R2 for each target and average MAE/RMSE/R2."""
-    y_true = np.asarray(y_true)
-    y_pred = np.asarray(y_pred)
-    metrics: dict[str, dict[str, float]] = {}
-
-    maes = []
-    rmses = []
-    r2s = []
-    for i, target in enumerate(targets):
-        mae = float(mean_absolute_error(y_true[:, i], y_pred[:, i]))
-        rmse = float(np.sqrt(mean_squared_error(y_true[:, i], y_pred[:, i])))
-        r2 = float(r2_score(y_true[:, i], y_pred[:, i]))
-        metrics[target] = {"mae": mae, "rmse": rmse, "r2": r2}
-        maes.append(mae)
-        rmses.append(rmse)
-        r2s.append(r2)
-
-    metrics["average"] = {
-        "mae": float(np.mean(maes)),
-        "rmse": float(np.mean(rmses)),
-        "r2": float(np.mean(r2s)),
-    }
-    return metrics
 
 
 # ── PM6 geometry + Gasteiger charges for inference ────────────

@@ -85,7 +85,7 @@ recipes do not enable calibration implicitly.
 New model architectures, compute platforms, and task types extend without editing `src/molgap/`:
 - **Optional `contract` block** in `experiment.json`: declares `arms.<arm_id>.{entry,config,outputs}` (`entry`/`config` under `experiments/<q>/`; `outputs.final_weight` must contain `selected_model`, `best_model`, or `ema` with a weight extension and never `prediction`/`oof`), optional `task` (`selection_split` must not be in `PROTECTED_ROLES`), and opaque `submit` passed to the platform adapter.
 - **Subprocess JSON adapters** (`platforms/<name>/adapter.py`): implement `submit`, `status`, and `retrieve`, emit exactly one compact UTF-8 JSON line (`ok`, `state`, `next`), dry-run by default without network or repo edits, and pass the parametrized contract test in `tests/test_modular_experiment_cli.py`.
-- **Entry verbs:** `cli whoami`, `submit`, `status`, `retrieve` dispatch by file existence only (no `platforms/`/`experiments/` imports). `retrieve --execute` writes read-only `evidence_pack.json` (`pack: 1`; per-arm state, curve pointers, paired deltas on `internal_development`, RML lines marked `comparable: unchecked`) and refuses protected-role paths. A `local` run checks external VRAM and pauses with `reason: gpu_busy`. Legacy `sandbox` is archived at `pre-infra-slim-20261209`.
+- **Entry verbs:** `cli whoami`, `submit`, `status`, `retrieve`, `close` dispatch by file existence only (no `platforms/`/`experiments/` imports). `retrieve --execute` writes read-only `evidence_pack.json` (`pack: 1`; per-arm state, curve pointers, paired deltas on `internal_development`, RML lines marked `comparable: unchecked`) and refuses protected-role paths. A `local` run checks external VRAM and pauses with `reason: gpu_busy`. `close` refuses unless every arm is terminal and a protected final weight exists, then runs RML terminal, git merge, closure gate and allowlist-only push (no `.pt`/array suffixes, 2 MB cap), skipping steps whose real git/RML postcondition already holds. Legacy `sandbox` is archived at `pre-infra-slim-20261209`.
 
 ## 4. Discover, package and hand off
 
@@ -106,8 +106,7 @@ third-party packages are reported, never copied. Dynamic or wildcard imports rem
 reported review obligations; `source-dependencies --strict-dynamic` rejects
 detected unresolved calls. AST cannot prove closure for arbitrary dynamic Python.
 Existing source confinement, credential/link rejection, committed-byte
-verification and actual isolated release/bootstrap imports remain mandatory.
-Explicit historical inventories keep their original path when the flag is absent.
+verification and actual isolated release/bootstrap imports remain mandatory. Explicit historical inventories keep their original path when the flag is absent.
 
 Prepared jobs reuse the existing worker/preflight, receipts and platform skills.
 The CLI does not submit. Accepted fixed graphs precede GPU work; continuation

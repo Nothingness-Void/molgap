@@ -412,3 +412,312 @@ def test_stage2_pause_reason_precedence_and_receipt_payload():
         assert [receipt.pop(key) for key in sorted(receipt) if key.startswith("checkpoint")] == ["digest"]
         assert receipt == {"context": {"arm": "a"}, "status": "PAUSED", "reason": reason, "optimizer_steps": 7, "sample_presentations": 9}
     assert _pause_receipt(context, progress, "digest", None)["reason"] == "user_pause"
+
+
+# --- Stage 3: close verb ---
+EXP, TID = "experiments/synth_q", "T-synth"
+SHIM = """import json, os, pathlib, sys
+a = sys.argv
+repo = pathlib.Path(a[a.index("--repo-root") + 1])
+outcome = json.loads(pathlib.Path(a[a.index("--terminal") + 1]).read_text())["decision"]["outcome"]
+(repo / "clean_env.txt").write_text(os.environ.get("MOLGAP_CLOSURE_CLEAN_TIER1", "unset"))
+if not (repo / "shim_noop").exists():
+    record = repo / "experiments/synth_q/rml_finalized/trajectory.json"
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text(json.dumps({"trajectory_id": "T-synth", "decision": {"decision_ref": "experiments/synth_q/decision.md", "outcome": outcome}}))
+    index = repo / "research_memory/derived/trajectory_index.json"
+    index.parent.mkdir(parents=True, exist_ok=True)
+    index.write_text(json.dumps({"trajectories": [{"trajectory_id": "T-synth", "outcome": outcome, "decision_ref": "experiments/synth_q/decision.md",
+                                                   "record_path": "experiments/synth_q/rml_finalized/trajectory.json"}]}))
+"""
+GATE_STUB = ("import json, pathlib, sys\nroot = pathlib.Path(__file__).parents[2]\n"
+             "root.joinpath('gate_argv.json').write_text(json.dumps(sys.argv[1:]))\n"
+             "print(root.joinpath('gate_out.json').read_text())\n")
+
+
+def _sh(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def _git_repo(tmp_path, branch="molgap-desktop"):
+    """Repo with a tracked adapter and stub gate, pushed to a local bare remote; scratch files are excluded."""
+    remote = tmp_path.parent / f"{tmp_path.name}_remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", branch, str(remote)], check=True)
+    _sh(tmp_path, "init", "-q", "-b", branch)
+    for key, value in (("user.name", "t"), ("user.email", "t@example.org")):
+        _sh(tmp_path, "config", key, value)
+    (tmp_path / "platforms/local").mkdir(parents=True)
+    shutil.copy(REPO_ROOT / "platforms/local/adapter.py", tmp_path / "platforms/local/adapter.py")
+    (tmp_path / "platforms/local/close_experiment_gate.py").write_text(GATE_STUB, encoding="utf-8")
+    (tmp_path / "README.md").write_text("base\n", encoding="utf-8")
+    (tmp_path / ".git/info/exclude").write_text("src/\n__pycache__/\n*.tmp\ngate_*.json\nclean_env.txt\nshim_noop\n", encoding="utf-8")
+    _sh(tmp_path, "add", "-A")
+    _sh(tmp_path, "commit", "-q", "-m", "base")
+    _sh(tmp_path, "remote", "add", "origin", str(remote))
+    _sh(tmp_path, "push", "-q", "-u", "origin", branch)
+    return remote
+
+
+def _retrieved(tmp_path):
+    root = tmp_path.parent / f"{tmp_path.name}_retrieved"
+    for aid in () if root.exists() else ("ref", "cand"):
+        (root / aid).mkdir(parents=True)
+        (root / aid / "selected_model.pt").write_bytes(b"w")
+    return root
+
+
+def _trajectory(outcome):
+    return {"trajectory_id": TID, "decision": {"decision_ref": f"{EXP}/decision.md", "outcome": outcome}}
+
+
+def _close_repo(tmp_path, payload, *, shim=None, branch=None, target="molgap-desktop", outcome="POSITIVE_UNDER_CONTRACT"):
+    """Terminal two-arm experiment; with branch it is committed only on that branch's worktree."""
+    import os
+    remote, root = _git_repo(tmp_path, target), tmp_path
+    if branch:
+        root = tmp_path.parent / f"{tmp_path.name}_wt"
+        _sh(tmp_path, "worktree", "add", "-q", "-b", branch, str(root))
+    _write_contract_exp(root, payload, platform_name="local")
+    for aid in ("ref", "cand"):
+        (root / EXP / aid).mkdir()
+        (root / EXP / aid / "completion.json").write_text(json.dumps({"status": "COMPLETE"}), encoding="utf-8")
+    (root / "CURRENT_STATE.md").write_text("synth_q: closed\n", encoding="utf-8")
+    if branch:
+        _sh(root, "add", "-A")
+        _sh(root, "commit", "-q", "-m", "experiment")
+    _retrieved(tmp_path)
+    (tmp_path / "gate_out.json").write_text(json.dumps({"ok": True, "gates": [], "reclaim": None}), encoding="utf-8")
+    if shim:  # shim is the monkeypatch: a fake molgap.research_memory, visible to terminal-pipeline only
+        package = tmp_path.parent / f"{tmp_path.name}_shim/molgap/research_memory"
+        package.mkdir(parents=True)
+        for init in (package, package.parent):
+            (init / "__init__.py").write_text("", encoding="utf-8")
+        (package / "__main__.py").write_text(SHIM, encoding="utf-8")
+        shim.setattr(cli, "_rml_env", lambda repo, **extra: {**os.environ, **extra, "PYTHONPATH": str(package.parents[1])})
+        inputs = tmp_path.parent / f"{tmp_path.name}_inputs"
+        inputs.mkdir()
+        (inputs / "trajectory.json").write_text(json.dumps(_trajectory("ACTIVE")), encoding="utf-8")
+        (inputs / "terminal.json").write_text(json.dumps(_trajectory(outcome)), encoding="utf-8")
+    else:
+        record = tmp_path / EXP / "rml_finalized/trajectory.json"
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text(json.dumps(_trajectory(outcome)), encoding="utf-8")
+        (tmp_path / "research_memory/derived").mkdir(parents=True)
+        (tmp_path / "research_memory/derived/trajectory_index.json").write_text(json.dumps({"trajectories": [
+            {"trajectory_id": TID, "outcome": outcome, "decision_ref": f"{EXP}/decision.md", "record_path": f"{EXP}/rml_finalized/trajectory.json"}]}), encoding="utf-8")
+    return remote, root
+
+
+def _close(capsys, repo, verdict="KEEP", *extra, execute=True):
+    inputs = repo.parent / f"{repo.name}_inputs"
+    given = ["--trajectory", str(inputs / "trajectory.json"), "--terminal", str(inputs / "terminal.json")] if inputs.is_dir() else []
+    code = cli.main(["close", "--experiment", EXP, "--verdict", verdict, "--repo-root", str(repo), *given,
+                     "--retrieved-root", str(_retrieved(repo)), "--baseline-receipt", str(repo / "none.json"),
+                     *extra, *(["--execute"] if execute else [])])
+    return code, json.loads(capsys.readouterr().out)
+
+
+def _blocked(capsys, repo, verdict="KEEP", *extra):
+    code, out = _close(capsys, repo, verdict, *extra)
+    assert code == 1 and out["state"] == "BLOCKED"
+    return out
+
+
+def test_stage3_close_preconditions_refuse_before_any_step(capsys, tmp_path, payload, monkeypatch):
+    _close_repo(tmp_path, payload)
+    exp, head, retrieved = tmp_path / EXP, _sh(tmp_path, "rev-parse", "HEAD"), _retrieved(tmp_path)
+    refused = lambda verdict="KEEP", *extra: _blocked(capsys, tmp_path, verdict, *extra)
+    assert "--route archive" in refused("INCONCLUSIVE")["next"]
+    with monkeypatch.context() as patched:
+        patched.setattr(cli, "_run_adapter", lambda *a: ({"ok": False, "state": "UNKNOWN", "next": "", "arms": {}}, 1))
+        assert "adapter status failed" in refused()["next"]
+    (exp / "cand/completion.json").rename(exp / "cand/pause_receipt.json")
+    assert "PAUSED" in json.dumps(refused())
+    (exp / "cand/pause_receipt.json").rename(exp / "cand/completion.json")
+    weight = retrieved / "ref/selected_model.pt"
+    weight.rename(weight.with_name("last.pt"))
+    assert refused()["arms"] == ["ref"]
+    weight.with_name("last.pt").rename(weight)
+    weight.unlink()
+    try:
+        weight.symlink_to(retrieved / "cand/selected_model.pt")
+        assert refused()["arms"] == ["ref"]  # a link is not a retained weight
+    except OSError:
+        pass
+    weight.unlink(missing_ok=True)
+    weight.write_bytes(b"w")
+    for scope in (".cache/codex-runtimes", "scratch-run"):  # any ancestor directory in a cleanup scope
+        moved = tmp_path.parent / f"{tmp_path.name}_{scope.replace('/', '_')}" / scope
+        shutil.copytree(retrieved, moved)
+        assert refused("KEEP", "--retrieved-root", str(moved))["arms"] == ["ref", "cand"]
+    (tmp_path / "CURRENT_STATE.md").write_text("synth_q10 only\n", encoding="utf-8")
+    assert "CURRENT_STATE.md" in refused()["next"]  # q must not match q10
+    (tmp_path / "CURRENT_STATE.md").write_text("synth_q: closed\n", encoding="utf-8")
+    record, index = tmp_path / EXP / "rml_finalized/trajectory.json", tmp_path / "research_memory/derived/trajectory_index.json"
+    record.write_text(json.dumps(_trajectory("NEGATIVE_UNDER_CONTRACT")), encoding="utf-8")  # a STOP outcome cannot close a KEEP
+    assert "RML is not finalized" in refused()["next"]
+    record.write_text("{}", encoding="utf-8")  # no identity inside the record
+    assert "RML is not finalized" in refused()["next"]
+    record.write_text(json.dumps({**_trajectory("POSITIVE_UNDER_CONTRACT"), "decision": {"decision_ref": f"{EXP}/../other/decision.md", "outcome": ["bad"]}}), encoding="utf-8")
+    assert "RML is not finalized" in refused()["next"]  # traversal ref & non-string outcome rejected without TypeError
+    record.write_text(json.dumps(_trajectory("POSITIVE_UNDER_CONTRACT")), encoding="utf-8")
+    good = index.read_text(encoding="utf-8")
+    index.write_text('{"trajectories": "x"}', encoding="utf-8")
+    assert "malformed" in refused()["detail"]
+    index.write_text(good, encoding="utf-8")
+    (tmp_path / "research_memory/policies").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "research_memory/policies/other.json").write_text("{}", encoding="utf-8")
+    assert "research_memory/policies/other.json" in refused()["files"]  # unrelated RML draft never committed
+    (tmp_path / "research_memory/policies/other.json").unlink()
+    (tmp_path / "stray.txt").write_text("x", encoding="utf-8")
+    _sh(tmp_path, "add", "stray.txt")
+    assert refused()["staged"] == ["stray.txt"] and _sh(tmp_path, "rev-parse", "HEAD") == head
+
+
+def test_stage3_push_allowlist_and_a2_receipt_paths(tmp_path):
+    from molgap.research_memory.paths import file_digest
+    _git_repo(tmp_path)
+    check = lambda: cli.validate_push_allowlist(tmp_path, "experiments/q", "molgap-desktop")
+
+    def commit(files, message):
+        for rel, data in files.items():
+            (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / rel).write_bytes(data)
+        _sh(tmp_path, "add", "-A")
+        _sh(tmp_path, "commit", "-q", "-m", message)
+    commit({"experiments/q/note.md": b"x", "research_memory/x.json": b"x", "CURRENT_STATE.md": b"x"}, "allowed")
+    assert check() == []
+    big = b"x" * (2 * 1024 * 1024 + 1)
+    commit({"tools/x.py": b"x", "experiments/q/w.PT": b"x", "research_memory/gone.json": big}, "bad")
+    for rel in ("experiments/q/w.PT", "research_memory/gone.json"):
+        (tmp_path / rel).unlink()
+    commit({}, "removed again")  # the endpoint diff is clean of them; the history is not
+    assert set(check()) == {"outside allowlist: tools/x.py", "forbidden suffix: experiments/q/w.PT", "over 2097152 bytes: research_memory/gone.json"}
+    assert cli.validate_push_allowlist(tmp_path, "experiments/q", "molgap-desktop", remote="nowhere")[0].startswith("cannot diff")
+    for text in (":100644 100644 a b M\0path", ":100644 100644 a b M\0\0", ":100644 100644 a b M\0"):  # truncated or pathless records fail closed
+        with pytest.raises(ValueError):
+            cli._raw_entries(text)
+    assert cli._raw_entries("") == []
+    good = {rel: {"sha" + "256": file_digest(tmp_path / rel)} for rel in ("tools/x.py", "CURRENT_STATE.md")}
+    receipt = tmp_path / "receipt.json"
+    for entries, kept in ((good, ["tools/x.py", "CURRENT_STATE.md"]), ({**good, "../x": {}, "C:/x": {}, "/x": {}}, ["tools/x.py", "CURRENT_STATE.md"]), ([], [])):
+        receipt.write_text(json.dumps({"a2_dirty_paths": entries}), encoding="utf-8")
+        assert cli._verified_a2_allow_dirty_paths(tmp_path, receipt) == kept
+    (tmp_path / "CURRENT_STATE.md").write_bytes(b"edited")
+    receipt.write_text(json.dumps({"a2_dirty_paths": good}), encoding="utf-8")
+    assert cli._verified_a2_allow_dirty_paths(tmp_path, receipt) == ["tools/x.py"]
+
+
+def test_stage3_close_merges_branch_and_resumes_from_real_postconditions(capsys, tmp_path, payload, monkeypatch):
+    from molgap.research_memory.paths import file_digest
+    remote, wt = _close_repo(tmp_path, payload, shim=monkeypatch, branch="codex/exp/q")
+    branch, head, gate = ("--branch", "codex/exp/q"), _sh(tmp_path, "rev-parse", "HEAD"), tmp_path / "gate_out.json"
+    put = lambda **reclaim: gate.write_text(json.dumps({"ok": True, "gates": [], "reclaim": reclaim or None}), encoding="utf-8")
+    # Target-only README edit after fork must not trigger a false dry-run violation on branch.
+    (tmp_path / "README.md").write_text("target moved\n", encoding="utf-8")
+    _sh(tmp_path, "add", "README.md")
+    _sh(tmp_path, "commit", "-q", "-m", "target readme")
+    _sh(tmp_path, "push", "-q", "origin", "molgap-desktop")
+    head = _sh(tmp_path, "rev-parse", "HEAD")
+    code, out = _close(capsys, tmp_path, "KEEP", *branch, execute=False)
+    assert code == 0 and out["pending"] == ["rml_terminal", "git", "gate", "push"] and out["next_argv"][:1] == ["close"] and out["next_argv"][-1] == "--execute"
+    assert "--branch codex/exp/q" in out["next"]
+    (wt / "junk.txt").write_text("x", encoding="utf-8")  # leftovers in the worktree are never forced away
+    code, out = _close(capsys, tmp_path, "KEEP", *branch)
+    assert code == 1 and out["state"] == "BLOCKED" and "junk.txt" in str(out["files"]) and wt.exists() and _sh(tmp_path, "rev-parse", "HEAD") == head
+    assert not (tmp_path / "clean_env.txt").exists()  # refused before the terminal pipeline ran
+    (wt / "junk.txt").unlink()
+    put(status="PARTIAL")  # an unrecognized reclaim status is a failure
+    code, out = _close(capsys, tmp_path, "KEEP", *branch)
+    assert code == 1 and out["state"] == "CLOSED_RECLAIM_FAILED" and "reclaim_storage.py" in out["next"] and not wt.exists()
+    assert out["steps_skipped"] == [] and out["steps_run"] == ["rml_terminal", "git", "gate"]
+    assert (tmp_path / "clean_env.txt").read_text(encoding="utf-8") == "unset" and (tmp_path / EXP / "experiment.json").is_file()
+    put(status="CLEAN", low_disk_warning=True)
+    _sh(tmp_path, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
+    code, out = _close(capsys, tmp_path, "KEEP", *branch)
+    assert (code, out["state"], out["steps_skipped"], out["steps_run"]) == (1, "PUSH_PENDING", ["rml_terminal", "git"], ["gate"]) and out["low_disk_warning"]
+    assert out["next_argv"][-1] == "--execute"
+    _sh(tmp_path, "remote", "set-url", "origin", str(remote))
+    gate.write_text(json.dumps({"ok": False, "gates": []}), encoding="utf-8")  # a cached gate is not asked again
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools/x.py").write_text("x", encoding="utf-8")
+    receipt = tmp_path.parent / f"{tmp_path.name}_receipt.json"  # outside the checkout: it must not dirty the tree
+    receipt.write_text(json.dumps({"a2_dirty_paths": {"tools/x.py": {"sha" + "256": file_digest(tmp_path / "tools/x.py")}}}), encoding="utf-8")
+    (tmp_path / "tools/x.py.bak").write_text("x", encoding="utf-8")  # a prefix match would have excused this
+    code, out = _close(capsys, tmp_path, "KEEP", *branch, "--baseline-receipt", str(receipt))
+    assert out["state"] == "GATE_FAILED"
+    (tmp_path / "tools/x.py.bak").unlink()
+    code, out = _close(capsys, tmp_path, "KEEP", *branch, "--baseline-receipt", str(receipt))
+    assert (code, out["state"], out["steps_skipped"], out["steps_run"]) == (0, "CLOSED", ["rml_terminal", "git", "gate"], ["push"]) and out["low_disk_warning"]
+    assert _sh(remote, "rev-parse", "molgap-desktop") == _sh(tmp_path, "rev-parse", "HEAD")
+    put(status="CLEAN")
+    _sh(tmp_path, "commit", "-q", "--allow-empty", "-m", "later")
+    other_tip = _sh(remote, "-c", "user.name=t", "-c", "user.email=t@example.org", "commit-tree", "-m", "elsewhere", "4b825dc642cb6eb9a060e54bf8d69288fbee4904")
+    _sh(remote, "update-ref", "refs/heads/molgap-desktop", other_tip)  # the live remote moved to a commit we never saw
+    assert _close(capsys, tmp_path, "KEEP", *branch)[1]["state"] == "PUSH_PENDING"
+    assert _sh(remote, "rev-parse", "molgap-desktop") == other_tip
+    for url in (str(remote), str(tmp_path / "second.git")):  # two push URLs: nothing says where the push would go
+        _sh(tmp_path, "remote", "set-url", "--add", "--push", "origin", url)
+    assert _close(capsys, tmp_path, "KEEP", *branch)[1]["state"] == "PUSH_BLOCKED"
+    # Two bare remotes at the same tip with custom pushurl + pushInsteadOf: probe and push hit the same endpoint.
+    push_a, push_b = tmp_path.parent / f"{tmp_path.name}_push_a.git", tmp_path.parent / f"{tmp_path.name}_push_b.git"
+    for dest in (push_a, push_b):
+        shutil.copytree(remote, dest)
+        _sh(tmp_path, "push", "-q", "-f", str(dest), "HEAD^:refs/heads/molgap-desktop")
+    _sh(tmp_path, "config", "--unset-all", "remote.origin.pushurl")
+    _sh(tmp_path, "config", "remote.origin.pushurl", str(push_a))
+    _sh(tmp_path, "config", f"url.{push_b.as_posix()}.pushInsteadOf", str(push_a))
+    code, out = _close(capsys, tmp_path, "KEEP", *branch)  # explicit pushurl beats pushInsteadOf -> push_a only
+    assert code == 0 and out["state"] == "CLOSED" and _sh(push_a, "rev-parse", "molgap-desktop") == _sh(tmp_path, "rev-parse", "HEAD")
+    assert _sh(push_b, "rev-parse", "molgap-desktop") != _sh(tmp_path, "rev-parse", "HEAD")
+    _sh(tmp_path, "config", "--unset-all", "remote.origin.pushurl")
+    _sh(tmp_path, "remote", "set-url", "origin", str(push_a))  # no pushurl: pushInsteadOf rewrites origin -> push_b
+    _sh(tmp_path, "commit", "-q", "--allow-empty", "-m", "rewrite_check")
+    code, out = _close(capsys, tmp_path, "KEEP", *branch)
+    assert code == 0 and out["state"] == "CLOSED" and _sh(push_b, "rev-parse", "molgap-desktop") == _sh(tmp_path, "rev-parse", "HEAD")
+    assert _sh(push_a, "rev-parse", "molgap-desktop") != _sh(tmp_path, "rev-parse", "HEAD")
+
+
+def test_stage3_close_inconclusive_archive_conflict_and_inprogress_guard(capsys, tmp_path, payload, monkeypatch):
+    remote, _ = _close_repo(tmp_path, payload, shim=monkeypatch, target="archive", outcome="INCONCLUSIVE")
+    route, noop, inputs = ("--route", "archive"), tmp_path / "shim_noop", tmp_path.parent / f"{tmp_path.name}_inputs"
+    traj, term = inputs / "trajectory.json", inputs / "terminal.json"
+    saved = traj.read_text(encoding="utf-8"), term.read_text(encoding="utf-8")
+    traj.write_text("{}", encoding="utf-8")  # no identity: never enough
+    assert "trajectory_id" in _blocked(capsys, tmp_path, "INCONCLUSIVE", *route)["next"]
+    traj.write_text(saved[0], encoding="utf-8")
+    term.write_text(json.dumps(_trajectory("NEGATIVE_UNDER_CONTRACT")), encoding="utf-8")  # another verdict's outcome
+    assert "verdict" in _blocked(capsys, tmp_path, "INCONCLUSIVE", *route)["next"]
+    term.write_text(json.dumps({**_trajectory("INCONCLUSIVE"), "trajectory_id": "T-other"}), encoding="utf-8")
+    assert "trajectory_id" in _blocked(capsys, tmp_path, "INCONCLUSIVE", *route)["next"]
+    term.write_text(saved[1], encoding="utf-8")
+    noop.write_text("x", encoding="utf-8")
+    code, out = _close(capsys, tmp_path, "INCONCLUSIVE", *route)
+    assert code == 1 and out["state"] == "RML_FAILED"  # exit 0 without a finalized record is not success
+    noop.unlink()
+    _sh(tmp_path, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
+    code, out = _close(capsys, tmp_path, "INCONCLUSIVE", *route)
+    assert out["state"] == "PUSH_PENDING" and "--route archive" in out["next"] and out["steps_run"] == ["rml_terminal", "git", "gate"]
+    argv = json.loads((tmp_path / "gate_argv.json").read_text(encoding="utf-8"))
+    assert {"--no-reclaim", "--require-archived"} <= set(argv) and (tmp_path / "clean_env.txt").read_text(encoding="utf-8") == "0"
+    _sh(tmp_path, "remote", "set-url", "origin", str(remote))
+    assert _close(capsys, tmp_path, "INCONCLUSIVE", *route)[1]["state"] == "CLOSED"
+    # A conflicting merge stops cleanly; a merge in progress and a held lock are never touched.
+    other = tmp_path.parent / f"{tmp_path.name}_other"
+    other.mkdir()
+    _, wt = _close_repo(other, payload, branch="codex/exp/q")
+    (wt / "outside.py").write_text("x", encoding="utf-8")
+    _sh(wt, "add", "outside.py")
+    _sh(wt, "commit", "-q", "-m", "outside")
+    code, out = _close(capsys, other, "KEEP", "--branch", "codex/exp/q", execute=False)
+    assert code == 1 and "outside allowlist: outside.py" in out["violations"]  # seen before anything changes
+    (other / "CURRENT_STATE.md").write_text("synth_q on target\n", encoding="utf-8")
+    lock = other / _sh(other, "rev-parse", "--git-path", "molgap_close.lock")
+    lock.write_text("x", encoding="utf-8")
+    assert "another close" in _blocked(capsys, other, "KEEP", "--branch", "codex/exp/q")["next"] and lock.exists()
+    lock.unlink()
+    code, out = _close(capsys, other, "KEEP", "--branch", "codex/exp/q")
+    merge_head = other / _sh(other, "rev-parse", "--git-path", "MERGE_HEAD")
+    assert (code, out["state"]) == (1, "MERGE_CONFLICT") and not merge_head.exists() and wt.exists() and not lock.exists()
+    subprocess.run(["git", "-C", str(other), "merge", "--no-edit", "codex/exp/q"], capture_output=True, check=False)
+    assert "in-progress" in _blocked(capsys, other, "KEEP", "--branch", "codex/exp/q")["next"] and merge_head.exists()
