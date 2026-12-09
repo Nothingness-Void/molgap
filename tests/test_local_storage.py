@@ -609,3 +609,69 @@ def test_tier1_cli_dry_run_execute_and_argument_conflicts(tmp_path, capsys):
     assert main([*argv, "--execute"]) == 0
     done = json.loads(capsys.readouterr().out)
     assert done["status"] == "REMOVED" and not stale.exists()
+
+
+
+def test_reclaim_storage_prunes_closed_and_protects_open_and_weights(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "reclaim_storage", Path(__file__).resolve().parents[1] / "platforms/local/reclaim_storage.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    repo = tmp_path / "repo"
+    (repo / "research_memory/derived").mkdir(parents=True)
+    (repo / "research_memory/derived/trajectory_index.json").write_text(json.dumps({"trajectories": [
+        {"trajectory_id": "T-closed-demo-20261201", "family_id": "closed-demo-20261201",
+         "outcome": "NEGATIVE_UNDER_CONTRACT", "record_path": "experiments/pcqm_closed_demo_20261201/rml_finalized/trajectory.json",
+         "decision_ref": "experiments/pcqm_closed_demo_20261201/decision.md"},
+        {"trajectory_id": "T-open-pending-20261201", "family_id": "open-pending-20261201",
+         "outcome": "POSITIVE_UNDER_CONTRACT", "record_path": "experiments/pcqm_open_pending_20261201/rml_finalized/trajectory.json",
+         "decision_ref": "experiments/pcqm_open_pending_20261201/decision.md"},
+    ]}), encoding="utf-8")
+    (repo / "CURRENT_STATE.md").write_text(
+        "## Open Acceptance Items\n- open-pending-20261201 width screen is still pending.\n", encoding="utf-8"
+    )
+
+    art = tmp_path / "artifacts"
+    closed = art / "closed-demo-20261201"
+    (closed / "snapshots").mkdir(parents=True)
+    (closed / "verify_work_old").mkdir(parents=True)
+    (closed / "profile_qualification").mkdir(parents=True)
+    disposable = [
+        closed / "native_proofs.zip",
+        closed / "repeat-a.pt",
+        closed / "last_checkpoint.pt",
+        closed / "arm__checkpoint.pt",
+        closed / "snapshot_pass40.pt",
+        closed / "train_shard_0001.pt",
+        closed / "snapshots/pass_12.pt",
+        closed / "verify_work_old/tmp_tensor.pt",
+    ]
+    protected = [
+        closed / "selected_model.pt",
+        closed / "best_model.pt",
+        closed / "ema_weights.pt",
+        closed / "predictions.pt",
+        closed / "metrics.json",
+        closed / "source.tar.gz",
+    ]
+    for p in disposable + protected:
+        p.write_bytes(b"x" * 64)
+
+    guarded = art / "open-pending-20261201"
+    guarded.mkdir(parents=True)
+    guarded_ckpt = guarded / "last_checkpoint.pt"
+    guarded_ckpt.write_bytes(b"y" * 64)
+
+    dry = mod.run_reclamation(repo, profile=None, artifact_root=art, auto_closed=True, min_age_hours=0.0, execute=False)
+    assert dry["status"] == "DRY_RUN" and dry["planned_files"] == len(disposable)
+    assert all(p.exists() for p in disposable)
+
+    done = mod.run_reclamation(repo, profile=None, artifact_root=art, auto_closed=True, min_age_hours=0.0, execute=True)
+    assert done["status"] == "REMOVED" and done["removed_files"] == len(disposable)
+    assert Path(done["receipt"]).is_file()
+    assert not any(p.exists() for p in disposable)
+    assert all(p.exists() for p in protected)
+    assert guarded_ckpt.exists()

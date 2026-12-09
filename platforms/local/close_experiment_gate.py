@@ -134,6 +134,7 @@ def main(argv=None):
     ap.add_argument("--branch", help="experiment branch whose worktree must be gone")
     ap.add_argument("--allow-dirty-paths", nargs="*", default=[], help="path prefixes ignored by the clean-tree check")
     ap.add_argument("--report-budget-only", action="store_true", help="report infra_budget.py but do not fail on it")
+    ap.add_argument("--no-reclaim", action="store_true", help="skip automatic post-closure storage reclamation")
     ap.add_argument("--json", action="store_true", help="print the structured result only")
     a = ap.parse_args(argv)
     repo = Path(a.repo_root).resolve()
@@ -147,8 +148,18 @@ def main(argv=None):
         miss, hint = fn(a, repo, exp, meta) if exp.is_dir() else (["experiment directory not found"], "pass an existing experiments/<q>")
         results.append({"gate": name, "ok": not miss, "failures": miss, "fix": None if not miss else hint})
     ok = all(r["ok"] for r in results)
+    reclaim = None
+    if ok and not a.no_reclaim and os.environ.get("MOLGAP_CLOSURE_RECLAIM") != "0":
+        script = repo / "platforms/local/reclaim_storage.py"
+        if script.is_file():
+            try:
+                rc, out = run([sys.executable, str(script), "--repo-root", str(repo),
+                               "--experiment", exp.name, "--execute", "--reason", "closure-gate", "--json"], repo, timeout=180)
+                reclaim = json.loads(out) if rc == 0 and out.strip().startswith("{") else {"status": "FAILED", "detail": out[-200:]}
+            except Exception as exc:
+                reclaim = {"status": "FAILED", "detail": str(exc)[:200]}
     if a.json:
-        print(json.dumps({"experiment": exp.name, "ok": ok, "gates": results}, ensure_ascii=False, indent=1))
+        print(json.dumps({"experiment": exp.name, "ok": ok, "gates": results, "reclaim": reclaim}, ensure_ascii=False, indent=1))
     else:
         for r in results:
             print(f"[{'PASS' if r['ok'] else 'FAIL'}] {r['gate']}")
@@ -156,6 +167,11 @@ def main(argv=None):
                 print(f"    - {f}")
             if r["fix"]:
                 print(f"    fix: {r['fix']}")
+        if reclaim:
+            gib = (reclaim.get("removed_bytes") or 0) / (1 << 30)
+            print(f"[RECLAIM:{reclaim.get('status')}] {gib:.2f} GiB freed; free={reclaim.get('free_gb_after')} GiB")
+            if reclaim.get("low_disk_warning"):
+                print("[WARN] low_disk: run `platforms/local/reclaim_storage.py --auto-closed --include-host-caches --execute`")
         print("CLOSURE GATE " + ("PASSED" if ok else "FAILED"))
     return 0 if ok else 1
 

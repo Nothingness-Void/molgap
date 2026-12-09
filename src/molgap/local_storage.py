@@ -522,18 +522,12 @@ def clean_tier1_storage(profile, repo_root, *, execute=False, reason="manual"):
 
 
 def _tier1_closure_summary(report):
-    """Compact closure record; the full candidate plan remains in the receipt."""
     candidates = report.get("candidates") or []
-    return {
-        "status": report.get("status"),
-        "executed": report.get("executed") is True,
-        "removed_count": sum(item.get("removed") is True for item in candidates),
-        "skipped_count": len(report.get("skipped") or []),
-        "free_gb": report.get("free_gb"),
-        "low_disk_warning": report.get("low_disk_warning"),
-        "receipt": report.get("receipt"),
-        "unmanaged_count": len(report.get("unmanaged_artifact_top_level") or []),
-    }
+    return {"status": report.get("status"), "executed": report.get("executed") is True,
+            "removed_count": sum(item.get("removed") is True for item in candidates),
+            "skipped_count": len(report.get("skipped") or []), "free_gb": report.get("free_gb"),
+            "low_disk_warning": report.get("low_disk_warning"), "receipt": report.get("receipt"),
+            "unmanaged_count": len(report.get("unmanaged_artifact_top_level") or [])}
 
 
 def cleanup_tier1_on_closure(repo_root, *, profile=None):
@@ -542,15 +536,20 @@ def cleanup_tier1_on_closure(repo_root, *, profile=None):
         if os.environ.get("MOLGAP_CLOSURE_CLEAN_TIER1") == "0":
             return _tier1_closure_summary({"status": "SKIPPED"})
         if profile is None:
-            import sys, tempfile
+            import subprocess, sys, tempfile
             temporary = Path(tempfile.gettempdir()).resolve()
             if ("PYTEST_CURRENT_TEST" in os.environ or "pytest" in sys.modules
                     or Path(repo_root).resolve().is_relative_to(temporary)):
                 return _tier1_closure_summary({"status": "SKIPPED"})
+            script = Path(repo_root).resolve() / "platforms/local/reclaim_storage.py"
+            if os.environ.get("MOLGAP_CLOSURE_RECLAIM") != "0" and script.is_file():
+                subprocess.run([sys.executable, str(script), "--repo-root", str(repo_root),
+                                "--auto-closed", "--execute", "--quiet", "--reason", "rml-closure"],
+                               capture_output=True, timeout=120, check=False)
         return _tier1_closure_summary(clean_tier1_storage(
             profile if profile is not None else TIER1_DEFAULT_PROFILE,
             repo_root, execute=True, reason="closure"))
-    except Exception as exc:  # Cleanup must not invalidate a closed run.
+    except Exception:
         return _tier1_closure_summary({"status": "FAILED"})
 
 
