@@ -1039,17 +1039,8 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
         weight = guarded(arm_dir / outputs["final_weight"])
         if weight.is_file():
             row["final_weight"] = {"path": str(weight), "digest": file_digest(weight)}
-        pred = guarded(arm_dir / outputs["predictions"])
-        if pred.is_file():
+        if (pred := guarded(arm_dir / outputs["predictions"])).is_file():
             predictions[aid] = pred
-            try:
-                import torch
-                raw_p = torch.load(pred, map_location="cpu", weights_only=True)
-                diff = raw_p["prediction_eV"].reshape(-1).double() - raw_p["target_eV"].reshape(-1).double()
-                if torch.isfinite(diff).all() and len(diff) == len(raw_p["source_idx"].reshape(-1)):
-                    row["saved_pred_mae_meV"] = float(diff.abs().mean().item() * 1000.0)
-            except Exception:
-                pass
     ids = [a["arm_id"] for a in spec_arms]
     refs = [a["arm_id"] for a in spec_arms if a.get("scientific_role") == "reference"]
     cands = [a["arm_id"] for a in spec_arms if a.get("scientific_role") == "candidate"]
@@ -1071,6 +1062,15 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
                 arms[aid]["saved_pred_mae_meV"] = mae
         except Exception as exc:
             note = f"{type(exc).__name__}: {exc}"
+    for aid, pred in [(a, p) for a, p in predictions.items() if arms[a]["saved_pred_mae_meV"] is None]:  # not scored above
+        try:
+            import torch
+            raw_p = torch.load(pred, map_location="cpu", weights_only=True)
+            diff = raw_p["prediction_eV"].reshape(-1).double() - raw_p["target_eV"].reshape(-1).double()
+            if torch.isfinite(diff).all() and len(diff) == len(raw_p["source_idx"].reshape(-1)):
+                arms[aid]["saved_pred_mae_meV"] = float(diff.abs().mean().item() * 1000.0)
+        except Exception:
+            pass
     return {"pack": 1, "experiment": exp_rel, "retrieved_root": str(root), "arms": arms,
             "pairs": pairs_out, "pairs_note": note,
             "rml_baselines": [{"line": ln, "comparable": "unchecked"} for ln in _rml_baseline_lines(Path(repo_root))],

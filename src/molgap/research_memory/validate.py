@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from molgap.evidence_pointers import (load_json_object as load_json)
-from molgap.common.io import read_memo
+from molgap.common.io import prefetch, read_memo
 from .paths import file_digest, resolve_repo_pointer, verify_bound_artifact
 from .paired import pair_binding, reference_trajectory
 from molgap.v5_common import (reference_bundle_digest, validate_comparison_prelaunch, validate_comparison_readiness,
@@ -154,26 +154,20 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
                 raise
             known_gaps.append(pointer)
 
+    if verify_comparison_artifacts:  # warm the digest memo on threads; the serial pass below still decides
+        prefetch(lambda p: validate_comparison_readiness(load_json(p), evidence_verifier=lambda ptr, d: verify_bound_artifact(root, ptr, d)), discovered.comparison_readiness)
     for path in discovered.comparison_readiness:
-        record = validate_comparison_readiness(load_json(path),
-            evidence_verifier=verify_with_errata if verify_comparison_artifacts else None,
-            metadata_only=not verify_comparison_artifacts)
-        records["comparison_readiness"].append((path, record))
+        records["comparison_readiness"].append((path, validate_comparison_readiness(load_json(path), evidence_verifier=verify_with_errata if verify_comparison_artifacts else None, metadata_only=not verify_comparison_artifacts)))
     for path in discovered.target_transform_assets:
         record = validate_target_transform_asset(load_json(path))
         prior = ids["target_transform_asset_id"].get(record["asset_id"])
-        # Frozen experiments may retain the same shared transform at distinct
-        # custody paths. An ID still cannot stand for different content.
-        if prior is None or load_json(prior) != record:
+        if prior is None or load_json(prior) != record:  # frozen runs may share transform content at distinct paths
             unique("target_transform_asset_id", record["asset_id"], path)
         records["target_transform_assets"].append((path, record))
     for path in discovered.reference_bundles:
         record = validate_reference_bundle(load_json(path))
         unique("reference_bundle_id", record["reference_bundle_id"], path)
-        _validate_pointers(root, [record["contract_ref"], record["runtime_certificate_ref"], record["row_manifest_ref"],
-            record["target_manifest_ref"], record["trace_manifest_ref"], record["role_history_ref"],
-            record["target_transform_asset_ref"], record["cost_records_ref"], record["acceptance_ref"],
-            record["decision_ref"]])
+        _validate_pointers(root, [record[k] for k in ("contract_ref", "runtime_certificate_ref", "row_manifest_ref", "target_manifest_ref", "trace_manifest_ref", "role_history_ref", "target_transform_asset_ref", "cost_records_ref", "acceptance_ref", "decision_ref")])
         records["reference_bundles"].append((path, record))
 
     target_transform_by_path = {path.resolve(): record for path, record in records["target_transform_assets"]}

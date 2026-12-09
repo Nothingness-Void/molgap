@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
 import os
@@ -143,27 +144,39 @@ def _active_worktree_guards(repo_root: Path, top_dir_names: set[str]) -> set[str
                 guards.add(_norm_slug(cur_path.name))
                 guards.add(_norm_slug(cur_branch.split("/")[-1]))
             cur_path, cur_branch = None, ""
-    # Scan only files changed on active worktrees vs molgap-desktop for artifact dir refs.
-    for wt_path, _ in wt_paths:
-        if not wt_path.is_dir():
-            continue
+    # Scan only .py files a worktree added or modified since it left molgap-desktop (committed, uncommitted or untracked).
+    def git_lines(wt_path: Path, *args: str) -> list[str] | None:
         try:
-            diff_out = subprocess.check_output(
-                ["git", "-C", str(wt_path), "diff", "--name-only", "molgap-desktop"],
+            out = subprocess.check_output(
+                ["git", "-C", str(wt_path), *args],
                 text=True, encoding="utf-8", errors="replace", stderr=subprocess.DEVNULL, timeout=10,
             )
-            for rel in diff_out.splitlines():
-                rel = rel.strip()
-                if not rel.endswith(".py"):
-                    continue
-                fp = wt_path / rel
+        except Exception:
+            return None
+        return [ln for ln in out.split("\0") if ln]
+
+    def scan(wt_path: Path) -> set[str]:
+        found: set[str] = set()
+        if not wt_path.is_dir():
+            return found
+        # Exact superset of original scan: every .py differing from molgap-desktop (A/M/T) plus untracked .py.
+        changed = git_lines(wt_path, "diff", "-z", "--name-only", "--no-renames", "--diff-filter=AMT", "molgap-desktop", "--", "*.py") or []
+        changed += git_lines(wt_path, "ls-files", "-z", "--others", "--exclude-standard", "--", "*.py") or []
+        for rel in dict.fromkeys(changed):
+            if not rel.endswith(".py"):
+                continue
+            fp = wt_path / rel
+            try:
                 if fp.is_file() and fp.stat().st_size < 500_000:
                     text = fp.read_text(encoding="utf-8", errors="ignore").lower()
-                    for dname in top_dir_names:
-                        if len(dname) >= 8 and dname.lower() in text:
-                            guards.add(_norm_slug(dname))
-        except Exception:
-            continue
+                    found.update(_norm_slug(d) for d in top_dir_names if len(d) >= 8 and d.lower() in text)
+            except OSError:
+                continue
+        return found
+
+    with ThreadPoolExecutor(max_workers=len(wt_paths) or 1) as pool:
+        for found in pool.map(scan, [wt for wt, _ in wt_paths]):
+            guards |= found
     return {g for g in guards if len(g) >= 5}
 
 
@@ -221,20 +234,38 @@ def _slug_matches(dir_name: str, slugs: set[str]) -> bool:
     return False
 
 
+def _walk_entries(root):
+    """Like ``os.walk(root, followlinks=False)`` minus reparse dirs, yielding (dir, [(name, lstat)]).
+
+    scandir hands over each entry's lstat data without another syscall per file.
+    """
+    try:
+        with os.scandir(root) as scan:
+            entries = list(scan)
+    except OSError:
+        return
+    files, dirs = [], []
+    for entry in entries:
+        try:
+            st = entry.stat(follow_symlinks=False)
+            is_dir = entry.is_dir(follow_symlinks=False)
+        except OSError:
+            st, is_dir = None, False
+        (dirs if is_dir else files).append((entry, st))
+    yield os.fspath(root), [(entry.name, st) for entry, st in files]
+    for entry, st in dirs:
+        if st is None or entry.is_symlink() or (getattr(st, "st_file_attributes", 0) & REPARSE_FLAG):
+            continue
+        yield from _walk_entries(entry.path)
+
+
 def _dir_newest_mtime(root: Path) -> float:
-    newest = 0.0
     try:
         newest = os.lstat(root).st_mtime
     except OSError:
-        return newest
-    for dp, dns, fns in os.walk(root, topdown=True, followlinks=False):
-        dns[:] = [d for d in dns if not _is_reparse(Path(dp) / d)]
-        for fn in fns:
-            p = Path(dp) / fn
-            try:
-                newest = max(newest, os.lstat(p).st_mtime)
-            except OSError:
-                pass
+        return 0.0
+    for _, files in _walk_entries(root):
+        newest = max([newest, *(st.st_mtime for _, st in files if st is not None)])
     return newest
 
 
@@ -247,21 +278,16 @@ def _collect_disposable_in_dir(
     items: list[tuple[str, Path, int]] = []
     if not root.is_dir() or _is_reparse(root):
         return items
-    for dp, dns, fns in os.walk(root, topdown=True, followlinks=False):
-        dns[:] = [d for d in dns if not _is_reparse(Path(dp) / d)]
+    for dp, files in _walk_entries(root):
         rel_parts = [p.lower() for p in Path(dp).relative_to(root).parts]
         in_ephemeral = any(_is_ephemeral_part(part) for part in rel_parts)
         in_snapshots = "snapshots" in rel_parts
         in_profiler = "profiles" in rel_parts or "profile_qualification" in rel_parts
-        for fn in fns:
+        for fn, st in files:
+            if st is None or getattr(st, "st_file_attributes", 0) & REPARSE_FLAG or stat.S_ISLNK(st.st_mode):
+                continue
             p = Path(dp) / fn
-            if _is_reparse(p):
-                continue
             if tracked is not None and os.path.normcase(os.path.normpath(str(p))) in tracked:
-                continue
-            try:
-                st = os.lstat(p)
-            except OSError:
                 continue
             if not stat.S_ISREG(st.st_mode):
                 continue

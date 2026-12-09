@@ -6,7 +6,7 @@ import os
 import stat
 from dataclasses import dataclass, fields
 from pathlib import Path
-from molgap.common.io import read_memo
+from molgap.common.io import prefetch, read_memo
 from .paths import repo_local_path
 
 
@@ -98,6 +98,7 @@ def discover_records(repo_root: str | Path) -> DiscoveredRecords:
     walk_experiments(root, visit)
     from .finalize import current_finalized_directory, verified_receipt
 
+    prefetch(verified_receipt, sorted(finalized))
     inventory = {kind: set(candidates) for kind, candidates in paths.items()}
     checked_owners = set()
     for directory in sorted(finalized):

@@ -3,7 +3,8 @@ import os
 import hashlib
 import json
 from contextlib import contextmanager
-from contextvars import ContextVar
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import ContextVar, copy_context
 from pathlib import Path
 import stat
 import tempfile
@@ -15,34 +16,35 @@ _READ_MEMO: ContextVar = ContextVar("molgap_read_memo", default=None)
 def read_memo():
     """Scope one read-only verification pass; nested scopes share the outermost memo."""
     if _READ_MEMO.get() is not None:
-        yield
-        return
+        yield; return
     token = _READ_MEMO.set({})
-    try:
-        yield
-    finally:
-        _READ_MEMO.reset(token)
+    try: yield
+    finally: _READ_MEMO.reset(token)
 
 
 def memoized(key, compute):
     """Reuse ``compute()`` for ``key`` inside ``read_memo``; outside it always recomputes."""
     memo = _READ_MEMO.get()
-    if memo is None:
-        return compute()
-    if key not in memo:
-        memo[key] = compute()
+    if memo is None: return compute()
+    if key not in memo: memo[key] = compute()
     return memo[key]
 
 
 def memoized_read(kind: str, path: str | Path, compute):
     """``memoized`` keyed by an unchanged file (same path, inode, size, mtime)."""
-    if _READ_MEMO.get() is None:
-        return compute()
-    try:
-        info = os.stat(path)
-    except OSError:
-        return compute()
+    if _READ_MEMO.get() is None: return compute()
+    try: info = os.stat(path)
+    except OSError: return compute()
     return memoized((kind, os.fspath(path), info.st_ino, info.st_size, info.st_mtime_ns), compute)
+
+
+def prefetch(function, items) -> None:
+    """Run ``function`` over ``items`` on threads sharing the current ``read_memo``; errors resurface serially."""
+    def warm(ctx, item):
+        try: ctx.run(function, item)
+        except Exception: pass
+    with ThreadPoolExecutor(16) as pool:
+        list(pool.map(warm, [copy_context() for _ in items], items))
 
 
 def file_digest(path: str | Path, *, chunk_size: int = 1 << 20) -> str:
@@ -111,12 +113,10 @@ def publish_immutable_bytes(path: Path, payload: bytes) -> Path:
         raise TypeError("Immutable publication requires exact bytes")
     output_dir = path.parent
     output_dir.mkdir(parents=True, exist_ok=True)
-
     def identical():
         _safe_local(path)
         if not stat.S_ISREG(path.stat().st_mode) or path.read_bytes() != payload:
             raise ValueError("Receipt retry conflict; refusing overwrite")
-
     if path.exists():
         identical()
         return path
@@ -124,17 +124,12 @@ def publish_immutable_bytes(path: Path, payload: bytes) -> Path:
     try:
         with tempfile.NamedTemporaryFile(dir=output_dir, prefix=".launch-", delete=False) as handle:
             temporary = Path(handle.name)
-            handle.write(payload)
-            handle.flush()
-            os.fsync(handle.fileno())
+            handle.write(payload); handle.flush(); os.fsync(handle.fileno())
         _safe_local(output_dir)
-        try:
-            os.link(temporary, path)
-        except FileExistsError:
-            identical()
+        try: os.link(temporary, path)
+        except FileExistsError: identical()
     finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
+        if temporary is not None: temporary.unlink(missing_ok=True)
     return path
 
 
@@ -143,8 +138,7 @@ def copy_immutable_file(source: Path, destination: Path, *, expected_sha256: str
     from .spec import _digest
     _digest(expected_sha256, "retained artifact SHA256")
     source, destination = Path(source).absolute(), Path(destination).absolute()
-    _safe_local(source)
-    _safe_local(destination)
+    _safe_local(source); _safe_local(destination)
     if not stat.S_ISREG(source.stat().st_mode):
         raise ValueError("Retained source identity mismatch")
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -155,29 +149,22 @@ def copy_immutable_file(source: Path, destination: Path, *, expected_sha256: str
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(dir=destination.parent, prefix=".copy-", delete=False) as handle:
-                temporary = Path(handle.name)
-                copied_digest = hashlib.sha256()
+                temporary, copied_digest = Path(handle.name), hashlib.sha256()
                 with source.open("rb") as reader:
                     while block := reader.read(1024 * 1024):
-                        handle.write(block)
-                        copied_digest.update(block)
-                handle.flush()
-                os.fsync(handle.fileno())
+                        handle.write(block); copied_digest.update(block)
+                handle.flush(); os.fsync(handle.fileno())
             if copied_digest.hexdigest() != expected_sha256:
                 raise ValueError("Copied artifact checksum mismatch; original retained")
             _safe_local(destination)
-            try:
-                os.link(temporary, destination)
+            try: os.link(temporary, destination)
             except FileExistsError:
-                if file_digest(destination) != expected_sha256:
-                    raise ValueError("Concurrent retained artifact conflict")
+                if file_digest(destination) != expected_sha256: raise ValueError("Concurrent retained artifact conflict")
         finally:
-            if temporary is not None:
-                temporary.unlink(missing_ok=True)
+            if temporary is not None: temporary.unlink(missing_ok=True)
     if file_digest(source) != expected_sha256 or file_digest(destination) != expected_sha256:
         raise ValueError("Retained artifact changed during relocation")
-    return {"path": str(destination), "sha256": expected_sha256,
-            "bytes": destination.stat().st_size, "original_retained": True}
+    return {"path": str(destination), "sha256": expected_sha256, "bytes": destination.stat().st_size, "original_retained": True}
 
 
 ARCHIVED_SOURCE_COMMIT = "ea538bc65e74e88b42fc60a7d935a850d5965406"
@@ -186,30 +173,21 @@ _ARCHIVED_INDEX: dict[str, frozenset[str]] = {}
 
 def is_archived_source(repo_root: Path, rel_posix: str) -> bool:
     """True when a retired src/molgap or platforms .py file exists at the pinned immutable commit."""
-    if not (rel_posix.endswith(".py") and rel_posix.startswith(("src/molgap/", "platforms/"))):
-        return False
+    if not (rel_posix.endswith(".py") and rel_posix.startswith(("src/molgap/", "platforms/"))): return False
     key = str(Path(repo_root).resolve())
     index = _ARCHIVED_INDEX.get(key)
     if index is None:
         import subprocess
-        if not (Path(key) / ".git").exists():
-            index = frozenset()
+        if not (Path(key) / ".git").exists(): index = frozenset()
         else:
-            out = subprocess.run(
-                ["git", "ls-tree", "-r", "--name-only", ARCHIVED_SOURCE_COMMIT, "--", "src/molgap", "platforms"],
-                cwd=key, capture_output=True, text=True, check=False,
-            )
+            out = subprocess.run(["git", "ls-tree", "-r", "--name-only", ARCHIVED_SOURCE_COMMIT, "--", "src/molgap", "platforms"], cwd=key, capture_output=True, text=True, check=False)
             index = frozenset(out.stdout.splitlines()) if out.returncode == 0 else frozenset()
         _ARCHIVED_INDEX[key] = index
     return rel_posix in index
 
 
 def read_archived_source(repo_root: Path, rel_posix: str) -> bytes | None:
-    if not is_archived_source(repo_root, rel_posix):
-        return None
+    if not is_archived_source(repo_root, rel_posix): return None
     import subprocess
-    out = subprocess.run(
-        ["git", "cat-file", "blob", f"{ARCHIVED_SOURCE_COMMIT}:{rel_posix}"],
-        cwd=str(Path(repo_root).resolve()), capture_output=True, check=False,
-    )
+    out = subprocess.run(["git", "cat-file", "blob", f"{ARCHIVED_SOURCE_COMMIT}:{rel_posix}"], cwd=str(Path(repo_root).resolve()), capture_output=True, check=False)
     return out.stdout if out.returncode == 0 else None
