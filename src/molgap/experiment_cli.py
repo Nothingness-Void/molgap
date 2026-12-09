@@ -296,6 +296,12 @@ def _parser() -> argparse.ArgumentParser:
     st.add_argument("--repo-root", type=_local, default=Path.cwd())
     st.add_argument("--remote", action="store_true")
     st.add_argument("--verbose", action="store_true")
+    ret = commands.add_parser("retrieve", description="Retrieve arm outputs via platform adapter and build evidence_pack.json (dry-run by default).")
+    ret.add_argument("--experiment", required=True)
+    ret.add_argument("--destination", required=True, type=_local)
+    ret.add_argument("--repo-root", type=_local, default=Path.cwd())
+    ret.add_argument("--execute", action="store_true")
+    ret.add_argument("--verbose", action="store_true")
     for name in ("prepare-workflow", "prepare-family-training", "prepare-release", "accept-workflow"):
         commands.choices[name].add_argument("--verbose", action="store_true",
             help="Print the full owner report rather than its summary")
@@ -439,6 +445,8 @@ def _dispatch(args) -> tuple[dict, int]:
         return _cmd_submit(args)
     if args.command == "status":
         return _cmd_status(args)
+    if args.command == "retrieve":
+        return _cmd_retrieve(args)
     if args.command in {"inspect-output", "accept-workflow", "build-resume", "prepare-resume", "build-terminal"}:
         frozen = (args.package, args.expected_package_identity, args.receipt)
         if args.command in {"build-resume", "prepare-resume"}:
@@ -911,6 +919,160 @@ def _cmd_status(args) -> tuple[dict, int]:
     if isinstance(data.get("arms"), dict):
         data["state"] = fold_job_state(data["arms"])
     return data, code
+
+
+def _rml_baseline_lines(repo_root: Path) -> list[str]:
+    import os, subprocess
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    if (repo_root / "src").is_dir():
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(repo_root / "src"), env.get("PYTHONPATH")]))
+    proc = subprocess.run([sys.executable, "-m", "molgap.research_memory", "--repo-root", str(repo_root), "lookup", "--compact"],
+                          capture_output=True, env=env, check=False)
+    if proc.returncode != 0:
+        return []
+    return [ln for ln in proc.stdout.decode("utf-8", errors="replace").splitlines() if ln.strip()][:5]
+
+
+def _refuse_protected(path: Path) -> Path:
+    """Name check (lexical and resolved) before any read; also rejects links and traversal."""
+    from .research_memory.roles import PROTECTED_ROLES
+    path = Path(path).absolute()
+    _safe_local(path)
+    prefixes = (*PROTECTED_ROLES, "tail_holdout", "official_valid")
+    if any(part.lower().startswith(prefixes) for candidate in (path, path.resolve()) for part in candidate.parts):
+        raise ValueError(f"Refusing protected-role path: {path}")
+    return path
+
+
+def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spec: dict) -> dict:
+    """Read-only summary of retrieved arms; every pointer stays inside retrieved_root and is name-checked first."""
+    import os
+    from .research_memory import saved_analysis
+    from .research_memory.paths import file_digest
+    checked, root = 0, _refuse_protected(retrieved_root).resolve()
+
+    def guarded(path: Path) -> Path:
+        nonlocal checked
+        checked += 1
+        path = _refuse_protected(path)
+        if not path.resolve().is_relative_to(root):
+            raise ValueError(f"Refusing path outside the retrieved root: {path}")
+        return path
+
+    def record(path: Path):
+        path = guarded(path)
+        try:
+            data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+        except ValueError:
+            return None
+        return data if isinstance(data, dict) else None
+
+    contract_arms = (spec.get("contract") or {}).get("arms") or {}
+    spec_arms = [a for a in spec.get("arms", []) if isinstance(a, dict) and isinstance(a.get("arm_id"), str)]
+    arms, predictions, missing = {}, {}, []
+    for entry in spec_arms:
+        aid = entry["arm_id"]
+        row = arms[aid] = {"state": "UNKNOWN", "reason": None, "wall_seconds": None, "saved_pred_mae_meV": None,
+                           "log_best_dev_mae": None, "curve": None, "final_weight": None}
+        arm_dir = guarded(root / aid)
+        if not arm_dir.is_dir():
+            if len(spec_arms) != 1:
+                missing.append(aid)
+                continue
+            arm_dir = root
+        outputs = {"predictions": "development_predictions.pt", "metrics": "train_log.jsonl",
+                   "final_weight": "selected_model.pt", **(contract_arms.get(aid, {}).get("outputs") or {})}
+        done, pause = record(arm_dir / "completion.json"), record(arm_dir / "pause_receipt.json")
+        if done is not None:
+            row["state"] = "COMPLETE" if str(done.get("status", "")).upper() in {"COMPLETE", "COMPLETED", "OK"} else "FAILED"
+            row["wall_seconds"] = done.get("wall_seconds")
+        elif pause is not None:
+            row["state"], row["reason"] = "PAUSED", pause.get("reason")
+        log = guarded(arm_dir / outputs["metrics"])
+        if log.is_file():
+            row["curve"] = {"path": str(log), "digest": file_digest(log)}
+            try:
+                from .kaggle_unified import _log_summary
+                best = {k: v["min"] for k, v in _log_summary(log)["best"].items() if k.startswith(("dev_", "val_")) and "mae" in k and "train" not in k}
+                if best:
+                    key = min(best, key=best.get)
+                    row["log_best_dev_mae"] = {"key": key, "value": best[key], "unit": "as_logged"}
+            except (ValueError, KeyError, OSError):
+                pass
+        weight = guarded(arm_dir / outputs["final_weight"])
+        if weight.is_file():
+            row["final_weight"] = {"path": str(weight), "digest": file_digest(weight)}
+        pred = guarded(arm_dir / outputs["predictions"])
+        if pred.is_file():
+            predictions[aid] = pred
+            try:
+                import torch
+                raw_p = torch.load(pred, map_location="cpu", weights_only=True)
+                diff = raw_p["prediction_eV"].reshape(-1).double() - raw_p["target_eV"].reshape(-1).double()
+                if torch.isfinite(diff).all() and len(diff) == len(raw_p["source_idx"].reshape(-1)):
+                    row["saved_pred_mae_meV"] = float(diff.abs().mean().item() * 1000.0)
+            except Exception:
+                pass
+    ids = [a["arm_id"] for a in spec_arms]
+    refs = [a["arm_id"] for a in spec_arms if a.get("scientific_role") == "reference"]
+    cands = [a["arm_id"] for a in spec_arms if a.get("scientific_role") == "candidate"]
+    if not refs or not cands:
+        refs, cands = ids[:1], ids[1:2]
+    pairs = [(c, refs[0]) for c in cands if c in predictions and refs[0] in predictions]
+    pairs_out, note = None, None
+    if missing:
+        note = "arm directories missing under the retrieved root: " + ",".join(missing)
+    elif len({os.path.normcase(str(p.resolve())) for p in predictions.values()}) != len(predictions):
+        note = "arm prediction paths collide on this filesystem"
+    elif len(predictions) < 2 or not pairs:
+        note = "fewer than two arms with readable predictions or no reference/candidate pair"
+    else:
+        try:
+            result = saved_analysis.run("summary", predictions, role_id="internal_development", pairs=pairs)["results"]
+            pairs_out = result["pairs"]
+            for aid, mae in result["singles_meV"].items():
+                arms[aid]["saved_pred_mae_meV"] = mae
+        except Exception as exc:
+            note = f"{type(exc).__name__}: {exc}"
+    return {"pack": 1, "experiment": exp_rel, "retrieved_root": str(root), "arms": arms,
+            "pairs": pairs_out, "pairs_note": note,
+            "rml_baselines": [{"line": ln, "comparable": "unchecked"} for ln in _rml_baseline_lines(Path(repo_root))],
+            "protected_paths_checked": checked}
+
+
+def _cmd_retrieve(args) -> tuple[dict, int]:
+    import shutil
+    from .local_storage import TIER1_LOW_DISK_WARN_GB
+    from .experiment_launch import publish_immutable_bytes
+    from .research_memory.paths import repo_local_path
+    _, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
+    destination = _refuse_protected(args.destination)
+    if args.execute:
+        volume = destination.resolve()
+        while not volume.exists():
+            volume = volume.parent
+        if shutil.disk_usage(volume).free / (1 << 30) < TIER1_LOW_DISK_WARN_GB:
+            return {"ok": False, "state": "BLOCKED", "reason": "low_disk", "next": "reclaim_storage"}, 1
+    data, code = _run_adapter(adapter, "retrieve", args.repo_root, exp_rel,
+                              ["--destination", str(destination), *(["--execute"] if args.execute else [])])
+    if not args.execute or not data["ok"] or data["state"] != "RETRIEVED":
+        return data, code
+    if not Path(str(data.get("root"))).resolve().is_relative_to(destination.resolve()):
+        return {"ok": False, "state": "BLOCKED", "reason": "root_outside_destination", "next": ""}, 1
+    spec = json.loads((args.repo_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
+    pack = build_evidence_pack(args.repo_root, exp_rel, Path(data["root"]), spec)
+    pending = sorted(a for a, row in pack["arms"].items() if row["state"] not in {"COMPLETE", "FAILED"})
+    # Only a terminal run may lock the canonical pack; a paused snapshot stays replaceable.
+    name = "evidence_pack_paused.json" if pending else "evidence_pack.json"
+    target = repo_local_path(args.repo_root, args.repo_root / exp_rel / name)
+    if pending:
+        _atomic(target, pack)
+    else:
+        publish_immutable_bytes(target, canonical_json(pack).encode("utf-8"))
+    return {"ok": True, "state": "RETRIEVED", "root": data["root"], "arms": data["arms"],
+            "evidence_pack": f"{exp_rel}/{name}",
+            "next": (f"arms not terminal ({','.join(pending)}): resume or wait, then rerun retrieve --execute" if pending else
+                     "review evidence_pack.json and give verdict KEEP or STOP")}, 0
 
 
 if __name__ == "__main__":

@@ -36,8 +36,9 @@ Who: M = machine does it, H = a person (or the reviewing agent) decides.
 | Plan | `cli freeze-input` | M | committed `experiment.json`, `protocol.md`, `decision.md` | frozen inputs under the artifact root, bound to HEAD | the submitter |
 | Plan | `cli check-workflow` | M | frozen spec, RML policy | stdout (blockers) | the planner |
 | Observe | `cli whoami` | M | machine profile, disk, GPU, `platforms/*/adapter.py` | stdout (1-line JSON) | the planner |
-| Propose | `cli submit` | M | committed `experiments/<q>/experiment.json` | dry-run plan or adapter submit (`--execute`) | `cli status` |
-| Observe | `cli status` | M | local receipts (`--remote` for remote status) | stdout (folded job state) | the watcher |
+| Propose | `cli submit` | M | committed `experiments/<q>/experiment.json` | dry-run plan or adapter submit (`--execute`) (contract/unified path; `SUBMIT_UNKNOWN` reconciliation stays in `submit_workflow.py`, `--paused` retrieval in `retrieve_family_outputs.py`) | `cli status` |
+| Observe | `cli status` | M | local receipts (`--remote` for remote status) | stdout (folded job state) (contract/unified path; `SUBMIT_UNKNOWN` reconciliation stays in `submit_workflow.py`, `--paused` retrieval in `retrieve_family_outputs.py`) | the watcher |
+| Retrieve | `cli retrieve --destination <dir>` | M | adapter outputs (`--execute` to copy) | `experiments/<q>/evidence_pack.json` (read-only pack, refuses protected-role paths) (contract/unified path; `SUBMIT_UNKNOWN` reconciliation stays in `submit_workflow.py`, `--paused` retrieval in `retrieve_family_outputs.py`) | verdict `KEEP` or `STOP` |
 | Observe | `platforms/kaggle/check_quota.py` / `platforms/kaggle/dashboard.py live` / [collect and web with `--full-snapshot`](../../platforms/kaggle/dashboard/README.md) | M | accounts and bound kernels | stdout or read-only HTTP | the viewer |
 | Propose | `platforms/kaggle/submit_workflow.py` | M | frozen inputs, `pre_submit_review.json` | package, journal, prospective record | `retrieve_family_outputs.py` |
 | Propose | `platforms/ims/v4_submit/submit_from_windows.py` | M | run spec, payload | IMS job, payload store | the same script with `--retrieve-to` |

@@ -85,7 +85,7 @@ recipes do not enable calibration implicitly.
 New model architectures, compute platforms, and task types extend without editing `src/molgap/`:
 - **Optional `contract` block** in `experiment.json`: declares `arms.<arm_id>.{entry,config,outputs}` (`entry`/`config` under `experiments/<q>/`; `outputs.final_weight` must contain `selected_model`, `best_model`, or `ema` with a weight extension and never `prediction`/`oof`), optional `task` (`selection_split` must not be in `PROTECTED_ROLES`), and opaque `submit` passed to the platform adapter.
 - **Subprocess JSON adapters** (`platforms/<name>/adapter.py`): implement `submit`, `status`, and `retrieve`, emit exactly one compact UTF-8 JSON line (`ok`, `state`, `next`), dry-run by default without network or repo edits, and pass the parametrized contract test in `tests/test_modular_experiment_cli.py`.
-- **Entry verbs:** `cli whoami`, `cli submit`, `cli status` dispatch via file-existence check only (`src/molgap/` never imports `platforms/` or `experiments/`). Legacy `sandbox` is archived at `pre-infra-slim-20261209`.
+- **Entry verbs:** `cli whoami`, `submit`, `status`, `retrieve` dispatch by file existence only (no `platforms/`/`experiments/` imports). `retrieve --execute` writes read-only `evidence_pack.json` (`pack: 1`; per-arm state, curve pointers, paired deltas on `internal_development`, RML lines marked `comparable: unchecked`) and refuses protected-role paths. A `local` run checks external VRAM and pauses with `reason: gpu_busy`. Legacy `sandbox` is archived at `pre-infra-slim-20261209`.
 
 ## 4. Discover, package and hand off
 

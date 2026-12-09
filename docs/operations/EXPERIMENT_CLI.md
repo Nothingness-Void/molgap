@@ -15,13 +15,11 @@ $profilePath = 'D:/molgap-machine-profile.json'
 
 `<command> --help` is the authoritative source for flags and valid schema choices (emitted as canonical JSON).
 This CLI stages local identity, evidence, diagnosis and closure inputs, and dispatches `whoami`, `submit` (dry-run by
-default; `--execute` delegates to `platforms/<name>/adapter.py`) and `status` via thin subprocess platform adapters.
-Platform reconciliation, retrieval details and low-level workflows stay in the platform skills
-(`kaggle-molgap-workloads`, `ims-molgap-workloads`, `scnet-bw-dcu-molgap`) and adapters.
-For modular runtime details (`contract` block, `whoami`/`submit`/`status`, `source-dependencies`, `--auto-dependencies`), see
+default; `--execute` delegates to `platforms/<name>/adapter.py`), `status` and `retrieve` via thin subprocess platform adapters.
+Platform reconciliation, retrieval details and low-level workflows stay in the platform skills (`kaggle-molgap-workloads`, `ims-molgap-workloads`, `scnet-bw-dcu-molgap`) and adapters.
+For modular runtime details (`contract` block, `whoami`/`submit`/`status`/`retrieve`, `source-dependencies`, `--auto-dependencies`), see
 [MODULAR_EXPERIMENT_RUNTIME.md](MODULAR_EXPERIMENT_RUNTIME.md); for shared K1/GPTrans staging, see
-[FAMILY_TRAINING_CORE.md](FAMILY_TRAINING_CORE.md) and [EXPERIMENT_WORKFLOW.md](EXPERIMENT_WORKFLOW.md);
-for training log cadences, see [TRAINING_LOGGING.md](TRAINING_LOGGING.md).
+[FAMILY_TRAINING_CORE.md](FAMILY_TRAINING_CORE.md) and [EXPERIMENT_WORKFLOW.md](EXPERIMENT_WORKFLOW.md); for training log cadences, see [TRAINING_LOGGING.md](TRAINING_LOGGING.md).
 
 ## Input and Output Contract
 
@@ -139,6 +137,7 @@ These commands are hidden from top-level `--help` (called by workflow/platform s
 | `whoami` | One-line JSON environment, disk, GPU preflight, and adapter summary |
 | `submit` | Validate `experiment.json` (including optional `contract`), run local GPU preflight, and dispatch to `platforms/<name>/adapter.py` (dry-run by default) |
 | `status` | Query `platforms/<name>/adapter.py status` and fold per-arm states into one job state |
+| `retrieve` | Adapter `retrieve` (dry-run by default); `--execute` also writes `experiments/<q>/evidence_pack.json` |
 | `workflow-info` | Report registered training/profiler capabilities for a spec |
 | `launch-receipt` | Build or locally reconcile an immutable launch receipt without contacting a platform |
 | `accept-terminal` | Verify and optionally execute a terminal descriptor against retrieved outputs |

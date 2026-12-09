@@ -240,3 +240,175 @@ def test_stage1_hardening_confinement_precedence_remote_and_local_exec(tmp_path:
     (arm_ref / "pause_receipt.json").write_text("{corrupt", encoding="utf-8")
     rc_mask, _, d_mask = _run_adapter(local, ["status", "--experiment", exp_rel, "--repo-root", str(tmp_path)])
     assert rc_mask == 0 and d_mask["arms"]["ref"]["state"] == "COMPLETE"
+
+
+# --- Stage 2: retrieve + evidence pack, local VRAM watchdog ---
+import shutil
+from types import SimpleNamespace
+
+
+def _retrieved_exp(tmp_path, payload, monkeypatch, shift=0, pause_cand=False):
+    import torch
+    exp_rel = _write_contract_exp(tmp_path, payload, platform_name="local")
+    (tmp_path / "platforms/local").mkdir(parents=True)
+    shutil.copy(REPO_ROOT / "platforms/local/adapter.py", tmp_path / "platforms/local/adapter.py")
+    gen = torch.Generator().manual_seed(0)
+    truth = torch.randn(64, generator=gen)
+    for i, aid in enumerate(("ref", "cand")):
+        arm = tmp_path / exp_rel / aid
+        arm.mkdir()
+        torch.save({"source_idx": torch.arange(64) + (shift if i else 0), "target_eV": truth,
+                    "prediction_eV": truth + 0.02 / (i + 1) * torch.randn(64, generator=gen)}, arm / "development_predictions.pt")
+        (arm / "train_log.jsonl").write_text(json.dumps({"epoch": 1, "train_mae": 0.001, "dev_mae": 0.02}) + "\n", encoding="utf-8")
+        if pause_cand and i:
+            (arm / "pause_receipt.json").write_text(json.dumps({"reason": "gpu_busy"}), encoding="utf-8")
+        else:
+            (arm / "completion.json").write_text(json.dumps({"status": "COMPLETE", "wall_seconds": 12.5}), encoding="utf-8")
+    monkeypatch.setattr(cli, "_rml_baseline_lines", lambda root: ["T-x | CLOSED | f | m | null | -"])
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: SimpleNamespace(free=1 << 40))
+    return exp_rel
+
+
+def _retrieve_args(tmp_path, exp_rel, dest="got"):
+    return ["retrieve", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--destination", str(tmp_path / dest)]
+
+
+def test_stage2_retrieve_dry_run_then_execute_builds_evidence_pack(capsys, tmp_path, payload, monkeypatch):
+    exp_rel = _retrieved_exp(tmp_path, payload, monkeypatch)
+    args = _retrieve_args(tmp_path, exp_rel)
+    pack_path = tmp_path / exp_rel / "evidence_pack.json"
+    assert cli.main(args) == 0 and json.loads(capsys.readouterr().out)["state"] == "DRY_RUN" and not pack_path.exists()
+    probed = []
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: probed.append(Path(path)) or SimpleNamespace(free=0))
+    assert cli.main([*args, "--execute"]) == 1 and json.loads(capsys.readouterr().out)["reason"] == "low_disk"
+    assert probed == [tmp_path.resolve()] and not (tmp_path / "got").exists()  # nearest existing ancestor of a new destination
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: SimpleNamespace(free=1 << 40))
+    assert cli.main([*args, "--execute"]) == 0
+    out = capsys.readouterr().out
+    assert len(out.splitlines()) == 1 and json.loads(out)["evidence_pack"] == f"{exp_rel}/evidence_pack.json"
+    assert "KEEP or STOP" in json.loads(out)["next"]
+    pack = json.loads(pack_path.read_text(encoding="utf-8"))
+    assert pack["pack"] == 1 and pack["pairs_note"] is None and pack["protected_paths_checked"] > 0
+    assert pack["pairs"][0]["candidate"] == "cand" and {"delta", "ci95"} <= set(pack["pairs"][0])
+    assert pack["arms"]["ref"]["state"] == "COMPLETE" and pack["arms"]["ref"]["wall_seconds"] == 12.5
+    assert pack["arms"]["ref"]["curve"]["digest"] and pack["arms"]["cand"]["saved_pred_mae_meV"] > 0
+    assert pack["arms"]["cand"]["log_best_dev_mae"] == {"key": "dev_mae", "value": 0.02, "unit": "as_logged"}  # never train_mae
+    assert pack["rml_baselines"] == [{"line": "T-x | CLOSED | f | m | null | -", "comparable": "unchecked"}]
+
+
+def test_stage2_paused_retrieve_leaves_canonical_pack_for_the_terminal_run(capsys, tmp_path, payload, monkeypatch):
+    exp_rel = _retrieved_exp(tmp_path, payload, monkeypatch, pause_cand=True)
+    exp_dir = tmp_path / exp_rel
+    assert cli.main([*_retrieve_args(tmp_path, exp_rel, "got1"), "--execute"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["evidence_pack"].endswith("evidence_pack_paused.json") and "cand" in out["next"] and "resume" in out["next"]
+    assert (exp_dir / "evidence_pack_paused.json").is_file() and not (exp_dir / "evidence_pack.json").exists()
+    (exp_dir / "cand" / "completion.json").write_text(json.dumps({"status": "COMPLETE"}), encoding="utf-8")
+    assert cli.main([*_retrieve_args(tmp_path, exp_rel, "got2"), "--execute"]) == 0
+    assert json.loads(capsys.readouterr().out)["evidence_pack"].endswith("/evidence_pack.json")
+    assert json.loads((exp_dir / "evidence_pack.json").read_text(encoding="utf-8"))["arms"]["cand"]["state"] == "COMPLETE"
+
+
+def test_stage2_retrieve_rejects_protected_destination_and_foreign_root(capsys, tmp_path, payload, monkeypatch):
+    exp_rel = _retrieved_exp(tmp_path, payload, monkeypatch)
+    adapter = Mock(return_value=({"ok": True, "state": "RETRIEVED", "root": str(tmp_path / "elsewhere"), "arms": {}, "next": ""}, 0))
+    monkeypatch.setattr(cli, "_run_adapter", adapter)
+    assert cli.main([*_retrieve_args(tmp_path, exp_rel, "official_validation"), "--execute"]) == 2
+    assert json.loads(capsys.readouterr().out)["status"] == "ERROR" and adapter.call_count == 0
+    assert cli.main([*_retrieve_args(tmp_path, exp_rel), "--execute"]) == 1
+    assert json.loads(capsys.readouterr().out)["reason"] == "root_outside_destination"
+    assert not (tmp_path / exp_rel / "evidence_pack.json").exists()
+
+
+def test_stage2_evidence_pack_degrades_and_refuses_protected_paths(tmp_path, payload, monkeypatch):
+    exp_rel = _retrieved_exp(tmp_path, payload, monkeypatch, shift=1)
+    spec = json.loads((tmp_path / exp_rel / "experiment.json").read_text(encoding="utf-8"))
+    root = tmp_path / exp_rel
+    mismatched = cli.build_evidence_pack(tmp_path, exp_rel, root, spec)
+    assert mismatched["pairs"] is None and "source_idx" in mismatched["pairs_note"] and mismatched["arms"]["ref"]["curve"]
+    assert mismatched["arms"]["ref"]["saved_pred_mae_meV"] > 0 and mismatched["arms"]["cand"]["saved_pred_mae_meV"] > 0
+    # Case-colliding arm IDs on case-insensitive FS must never form a false zero-delta pair.
+    colliding = json.loads(json.dumps(spec))
+    colliding["arms"] = [{"arm_id": "ref", "scientific_role": "reference"}, {"arm_id": "REF", "scientific_role": "candidate"}]
+    colliding["contract"]["arms"] = {"ref": spec["contract"]["arms"]["ref"], "REF": spec["contract"]["arms"]["ref"]}
+    col_pack = cli.build_evidence_pack(tmp_path, exp_rel, root, colliding)
+    assert col_pack["pairs"] is None and ("collide" in col_pack["pairs_note"] or "missing" in col_pack["pairs_note"])
+    # Two arms must never alias one root-level predictions file into a false zero-delta pair.
+    flat = tmp_path / "flat"
+    flat.mkdir()
+    shutil.copy(root / "ref" / "development_predictions.pt", flat)
+    unpaired = cli.build_evidence_pack(tmp_path, exp_rel, flat, spec)
+    assert unpaired["pairs"] is None and "missing" in unpaired["pairs_note"]
+    assert {row["state"] for row in unpaired["arms"].values()} == {"UNKNOWN"}
+    escaping = json.loads(json.dumps(spec))
+    escaping["contract"]["arms"]["ref"]["outputs"]["final_weight"] = "../outside/selected_model.pt"
+    with pytest.raises(ValueError):
+        cli.build_evidence_pack(tmp_path, exp_rel, root, escaping)
+    spec["arms"] = spec["arms"][:1]
+    assert cli.build_evidence_pack(tmp_path, exp_rel, root, spec)["pairs"] is None
+    monkeypatch.setattr(saved_analysis, "run", Mock(side_effect=AssertionError("read before refusal")))
+    for bad in ("official_validation", "Tail_Holdout_v1", "test_dev", "official_valid_dump"):
+        shutil.copytree(root, tmp_path / bad)
+        with pytest.raises(ValueError, match="protected"):
+            cli.build_evidence_pack(tmp_path, exp_rel, tmp_path / bad, spec)
+
+
+def test_stage2_rml_baseline_lines_filter_blanks_keep_order_and_cap(monkeypatch, tmp_path):
+    out = "\n".join(["l1", "", "l2", "   ", "l3", "l4", "l5", "l6", "l7"])
+    run = Mock(return_value=SimpleNamespace(returncode=0, stdout=out.encode()))
+    monkeypatch.setattr(subprocess, "run", run)
+    assert cli._rml_baseline_lines(tmp_path) == ["l1", "l2", "l3", "l4", "l5"]
+    run.return_value = SimpleNamespace(returncode=1, stdout=b"l1")
+    assert cli._rml_baseline_lines(tmp_path) == []
+
+
+def test_stage2_vram_watchdog_uses_torch_order_baseline_interval_and_debounce(monkeypatch):
+    import torch
+    from molgap.family_training_runner import make_local_vram_watchdog
+    mib, used, reserved = 1 << 20, [1641.0], [0]
+    probe = lambda: (int((8192 - used[0]) * mib), 8192 * mib)  # torch.cuda.mem_get_info() is (free, total)
+    dog = make_local_vram_watchdog(probe, lambda: reserved[0], check_interval_steps=1)
+    used[0] = 6000.0  # desktop or game already busy at start: baseline, never a breach
+    assert dog() is False
+    used[0] = 7200.0
+    assert [dog()] == [False]
+    used[0] = 6100.0
+    assert [dog(), dog()] == [False, False]
+    used[0] = 7200.0
+    assert [dog(), dog()] == [False, True]
+    own = make_local_vram_watchdog(probe, lambda: reserved[0], check_interval_steps=1)
+    reserved[0], used[0] = 0, 1641.0
+    assert own() is False
+    reserved[0], used[0] = 2048 * mib, 1641.0 + 2048  # our own allocator growth is not external use
+    assert [own(), own(), own()] == [False] * 3
+    gated = make_local_vram_watchdog(probe, lambda: 0, check_interval_steps=100, consecutive_breaches=1)
+    used[0], reserved[0] = 1641.0, 0
+    assert gated() is False
+    used[0] = 7000.0
+    assert not any(gated() for _ in range(98)) and gated() is True
+    failing = make_local_vram_watchdog(Mock(side_effect=RuntimeError("probe")), lambda: 0, check_interval_steps=1)
+    assert failing() is False and failing() is False
+    # Default probes: the real torch.cuda calls, patched, in torch's (free, total) order.
+    state = {"free": 6000 * mib}
+    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda: (state["free"], 8192 * mib))
+    monkeypatch.setattr(torch.cuda, "memory_reserved", lambda: 0)
+    default = make_local_vram_watchdog(check_interval_steps=1, consecutive_breaches=1)
+    assert default() is False
+    state["free"] = 4000 * mib  # 2000 MiB of new external use
+    assert default() is True
+
+
+def test_stage2_pause_reason_precedence_and_receipt_payload():
+    from molgap.family_training_runner import _pause_receipt, _resolve_pause_reason
+    assert _resolve_pause_reason(False, False, False, False, False) is None
+    assert _resolve_pause_reason(True, False, True, True, True) == "user_pause"
+    assert _resolve_pause_reason(False, True, False, False, True) == "user_pause"
+    assert _resolve_pause_reason(False, False, True, True, True) == "timeout"
+    assert _resolve_pause_reason(False, False, True, True, False) == "quota"
+    assert _resolve_pause_reason(False, False, False, True, False) == "gpu_busy"
+    context, progress = SimpleNamespace(to_dict=lambda: {"arm": "a"}), SimpleNamespace(optimizer_step=7, sample_presentations=9)
+    for reason in ("user_pause", "quota", "timeout", "gpu_busy"):
+        receipt = _pause_receipt(context, progress, "digest", reason)
+        assert [receipt.pop(key) for key in sorted(receipt) if key.startswith("checkpoint")] == ["digest"]
+        assert receipt == {"context": {"arm": "a"}, "status": "PAUSED", "reason": reason, "optimizer_steps": 7, "sample_presentations": 9}
+    assert _pause_receipt(context, progress, "digest", None)["reason"] == "user_pause"

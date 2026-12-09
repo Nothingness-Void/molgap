@@ -30,6 +30,40 @@ METADATA = {"acceptance_requirements", "train_role_identity", "development_role_
 OPTIONAL_METADATA = {"profiling", "logging", "resume_keep_count", "trace_manifest_plan", "initial_development_check"}
 
 
+def make_local_vram_watchdog(mem_probe=None, reserved_probe=None, *, check_interval_steps=100,
+                             margin_mib=1024.0, consecutive_breaches=2):
+    """Return a no-argument check: True after repeated external VRAM growth past the idle baseline."""
+    state = {"calls": 0, "base": None, "streak": 0}
+    def check():
+        state["calls"] += 1
+        if state["base"] is not None and state["calls"] % check_interval_steps:
+            return False
+        try:
+            import torch
+            free, total = (mem_probe or torch.cuda.mem_get_info)()  # torch order: (free, total)
+            external = ((total - free) - (reserved_probe or torch.cuda.memory_reserved)()) / (1024.0 * 1024.0)
+        except (RuntimeError, OSError):
+            return False  # a transient probe failure never stops training
+        if state["base"] is None:
+            state["base"] = external  # CUDA context + desktop idle use, never a breach
+            return False
+        state["streak"] = state["streak"] + 1 if external - state["base"] > margin_mib else 0
+        return state["streak"] >= consecutive_breaches
+    return check
+
+
+def _resolve_pause_reason(sigterm, pause_after_step, bounded_stop, gpu_busy, timed_out):
+    """First active trigger by precedence: user, wall timeout, quota segment, GPU contention."""
+    hits = (("user_pause", sigterm or pause_after_step), ("timeout", timed_out), ("quota", bounded_stop), ("gpu_busy", gpu_busy))
+    return next((reason for reason, hit in hits if hit), None)
+
+
+def _pause_receipt(context, progress, checkpoint_sha256, reason):
+    return {"context": context.to_dict(), "status": "PAUSED", "reason": reason or "user_pause",
+            "optimizer_steps": progress.optimizer_step, "sample_presentations": progress.sample_presentations,
+            "checkpoint_sha256": checkpoint_sha256}
+
+
 def _recipe_configuration(record, *, _frozen_read=False):
     if "initial_development_check" in record:
         check = record["initial_development_check"]
@@ -925,7 +959,7 @@ def _resume_trajectory(recipe, context, options):
 
 
 def run_screen_arm(*, output, preflight_dir=None, target_identity=None, pause_after_step=None,
-        device_resident_train=False, **options):
+        device_resident_train=False, wall_limit_seconds=None, **options):
     """Same callable for every scale/platform; same-budget resume only."""
     import torch
     if pause_after_step is not None and (type(pause_after_step) is not int or pause_after_step < 1):
@@ -1028,12 +1062,18 @@ def run_screen_arm(*, output, preflight_dir=None, target_identity=None, pause_af
         bounded = segment is not None
         stop_pass = ((session.progress.pass_index // segment + 1) * segment) if bounded else None
         acknowledged_step = [session.progress.optimizer_step]
+        pause_reason = [None]
+        watchdog = make_local_vram_watchdog() if context.platform == "local" else None
         def should_pause():
             # The loop calls this after every acknowledged update, before its
             # checkpoint callback refreshes session.progress.
             acknowledged_step[0] += 1
-            return pause[0] or (pause_after_step is not None and acknowledged_step[0] >= pause_after_step) or (
-                bounded and session.progress.pass_index >= stop_pass and session.progress.next_batch == 0)
+            pause_reason[0] = _resolve_pause_reason(
+                pause[0], pause_after_step is not None and acknowledged_step[0] >= pause_after_step,
+                bounded and session.progress.pass_index >= stop_pass and session.progress.next_batch == 0,
+                watchdog is not None and watchdog(),
+                wall_limit_seconds is not None and time.perf_counter() - began >= wall_limit_seconds)
+            return pause_reason[0] is not None
         if "profiling" in record:
             raise RuntimeError("Family execution profiling archived at git tag pre-infra-slim-20261209")
         else:
@@ -1049,9 +1089,8 @@ def run_screen_arm(*, output, preflight_dir=None, target_identity=None, pause_af
     elapsed = time.perf_counter() - began
     total = _finish_cost_interval(root, context, prior_cost, elapsed)
     if progress.status != "complete":
-        atomic_json(root / "pause_receipt.json", {"context": context.to_dict(), "status": "PAUSED",
-            "optimizer_steps": progress.optimizer_step, "sample_presentations": progress.sample_presentations,
-            "checkpoint_sha256": normalized_file_sha(root / "last_checkpoint.pt")})
+        atomic_json(root / "pause_receipt.json", _pause_receipt(
+            context, progress, normalized_file_sha(root / "last_checkpoint.pt"), pause_reason[0]))
         return {"status": "PAUSED", "scientific_acceptance": "NOT_EVALUATED", "replay_readiness": "NOT_EVALUATED"}
     hardware = provenance["accelerator"]
     costs = [{"metric": "wall_seconds", "unit": "seconds", "value": total,
