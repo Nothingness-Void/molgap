@@ -1,0 +1,80 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "ims-m1-a100-train",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-tgt-m1-full-hreg-20261205-s42-0",
+      "evidence_ref": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_closure/acceptance.json",
+      "hardware": "NVIDIA A100-SXM4-80GB",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 6.872462
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 6.872462
+        }
+      },
+      "platform": "ims",
+      "run_id": "molgap-tgt-m1-full-hreg-20261205-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+    }
+  ],
+  "evidence_id": "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "within_registered_budget",
+    "comparison_status": "delivered_universal_stage1_backbone",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "ready_for_downstream_325m_stage2_stage3"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [],
+  "run_id": "molgap-tgt-m1-full-hreg-20261205-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "tgt",
+        "stage1",
+        "m1",
+        "h-reg",
+        "3.25m",
+        "ims",
+        "a100",
+        "pure-2d"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Use exported final_ema.pt (SHA e8fbc0b7...) as frozen Stage 1 backbone for 3.25M Stage 2/3 runs."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Separate Stage 1 architecture redesign under a new contract."
+    ]
+  }
+}

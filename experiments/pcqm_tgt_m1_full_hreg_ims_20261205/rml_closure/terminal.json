@@ -1,0 +1,129 @@
+{
+  "acceptance_ref": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_closure/acceptance.json",
+  "action_id": "ims-m1-a100-train",
+  "artifact_hashes": {
+    "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/decision.md": "af2ae48178c278e89971c6731a8a61aa1c80f464e22c365da22595eae367e95a",
+    "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/evidence/verified_evidence.json": "f6b311e86111384cef20530a2d9e3c0fa56efa3feb254ba401885381acdd7a79",
+    "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_closure/acceptance.json": "da739321afbb4dfbfe4c3c01f95189c6b915cb12e1ce588d94520139dbeb9352"
+  },
+  "costs": [
+    {
+      "action_id": "ims-m1-a100-train",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-tgt-m1-full-hreg-20261205-s42-0",
+      "evidence_ref": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_closure/acceptance.json",
+      "hardware": "NVIDIA A100-SXM4-80GB",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 6.872462
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 6.872462
+        }
+      },
+      "platform": "ims",
+      "run_id": "molgap-tgt-m1-full-hreg-20261205-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "tgt",
+        "stage1",
+        "m1",
+        "h-reg",
+        "3.25m",
+        "ims",
+        "a100",
+        "pure-2d"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Use exported final_ema.pt (SHA e8fbc0b7...) as frozen Stage 1 backbone for 3.25M Stage 2/3 runs."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Separate Stage 1 architecture redesign under a new contract."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/evidence/verified_evidence.json",
+        "name": "verified_evidence.json",
+        "sha256": "f6b311e86111384cef20530a2d9e3c0fa56efa3feb254ba401885381acdd7a79"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/decision.md",
+        "name": "decision.md",
+        "sha256": "af2ae48178c278e89971c6731a8a61aa1c80f464e22c365da22595eae367e95a"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "da739321afbb4dfbfe4c3c01f95189c6b915cb12e1ce588d94520139dbeb9352"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/decision.md",
+        "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "Full-scale 3.25M universal pure-2D Stage 1 neural distance predictor (M1+H-reg, 5.88M params), 60 passes B1024 TF32 on IMS A100 (6.8725 wall-h). Cleanly converged and exported strict-loadable final_ema.pt for downstream 3.25M Stage 2/3.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-10",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "within_registered_budget",
+      "comparison_status": "delivered_universal_stage1_backbone",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "POSITIVE_UNDER_CONTRACT",
+      "transfer_status": "ready_for_downstream_325m_stage2_stage3"
+    },
+    "role_use": {
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Full-scale 3.25M universal pure-2D Stage 1 neural distance predictor (M1+H-reg, 5.88M params), 60 passes B1024 TF32 on IMS A100 (6.8725 wall-h). Cleanly converged and exported strict-loadable final_ema.pt for downstream 3.25M Stage 2/3.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-10T15:35:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [],
+  "run_id": "molgap-tgt-m1-full-hreg-20261205-s42",
+  "trajectory_id": "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+}

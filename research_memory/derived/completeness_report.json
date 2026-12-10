@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 396,
+    "trajectories_total": 402,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 385,
-    "with_incomplete_native_measurement": 345,
+    "with_cost_event": 391,
+    "with_incomplete_native_measurement": 351,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 211,
+      "count": 217,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -108,7 +108,13 @@
         "T-pcqm-stage1b-matched-500k-20261202",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
+        "T-pcqm-tgt-demol-3d-500k-20261205",
+        "T-pcqm-tgt-m1-full-hreg-ims-20261205",
         "T-pcqm-tgt-neural-dist-500k-20261204",
+        "T-pcqm-tgt-stage3-distill-500k-20261206",
+        "T-pcqm-tgt-stage3-expbias-500k-20261206",
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+        "T-pcqm-tgt-stage3-pairbridge-500k-20261206",
         "TB-chemical-aux-component-cache-retry2-20260930",
         "TB-chemical-aux-fixed-train-cache-20260930",
         "TB-distance-angle-triangle-500k-20260911",
@@ -264,7 +270,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 345,
+      "count": 351,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -493,7 +499,13 @@
         "T-pcqm-stage1b-matched-500k-20261202",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
+        "T-pcqm-tgt-demol-3d-500k-20261205",
+        "T-pcqm-tgt-m1-full-hreg-ims-20261205",
         "T-pcqm-tgt-neural-dist-500k-20261204",
+        "T-pcqm-tgt-stage3-distill-500k-20261206",
+        "T-pcqm-tgt-stage3-expbias-500k-20261206",
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+        "T-pcqm-tgt-stage3-pairbridge-500k-20261206",
         "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm",
         "T-pcqm-unified-graph-gt-100k-20261128-s42-unified_graph_gt",
         "TB-chemical-aux-component-cache-retry2-20260930",
@@ -634,7 +646,7 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 80,
+      "count": 81,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -670,6 +682,7 @@
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm",
         "T-pcqm-grit-spse-100k-20261118-s42-grit_spse",
         "T-pcqm-grit-spse-100k-20261118-s42-pair_update_norm",
+        "T-pcqm-tgt-m1-full-hreg-ims-20261205",
         "TB-edgestate-rich-full-v1",
         "TB-family-checkpoint-efficiency-20261013",
         "TB-family-session-speed-20261014",

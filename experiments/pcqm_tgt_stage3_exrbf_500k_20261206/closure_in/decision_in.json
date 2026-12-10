@@ -1,0 +1,37 @@
+{
+  "evidence_id": "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+  "scope": "500K Stage 3 differentiable Expected-RBF (C1 frozen M1, C2 KL-anchored unfrozen M1), seed 42, 20 passes FP32 B256 on Kaggle Dual-T4. C1 cut single-pass K=1 MAE by -1.895 meV (93.571->91.676), tied K=8 (+0.049 meV), and improved M3+C1 blend by -0.608 meV; C2 rejected (zero gain at 1.65x cost).",
+  "finalized_at": "2026-12-10T15:35:00+09:00",
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/decision.md",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "c1_passed_k1_and_blend_neutral_k8_c2_rejected",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "adopted_as_fast_k1_stage3_head",
+    "budget_decision": "within_registered_budget",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [
+    "Keep M1 frozen in 3.25M Stage 3; retain C1 Expected-RBF as fast K=1 pure-2D head and complementary blend partner."
+  ],
+  "reopen_conditions": [
+    "End-to-end 3.25M K=1 Expected-RBF evaluation under a full-scale contract."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "source": null,
+    "search_terms": [
+      "tgt",
+      "stage3",
+      "expected-rbf",
+      "k1-inference",
+      "frozen-m1",
+      "500k",
+      "pure-2d"
+    ]
+  }
+}

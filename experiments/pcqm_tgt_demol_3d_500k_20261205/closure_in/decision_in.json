@@ -1,0 +1,37 @@
+{
+  "evidence_id": "pcqm-tgt-demol-3d-500k-20261205-dev",
+  "scope": "500K two-stage M1_molmean -> DeMol3D (D3_full vs D3_local Stage 2 + Stage 3 seeds 42 & 43), FP32 B256 on Kaggle Dual-T4. Both seeds passed standalone Gate 3 (-4.744/-4.470 meV vs pure-2D DeMol) and E1 cross-family blend (-1.761 meV); retained as secondary 3.25M cross-family candidate.",
+  "finalized_at": "2026-12-10T15:35:00+09:00",
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/decision.md",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "standalone_gate3_and_e1_passed_e2_below_strict_auto_gate",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "secondary_325m_candidate",
+    "budget_decision": "within_registered_budget",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [
+    "Prioritize 3D-GPTrans-T at 3.25M; retain D3_full DeMol3D as secondary cross-family 3.25M ensemble candidate."
+  ],
+  "reopen_conditions": [
+    "3.25M DeMol3D scale-up under a dedicated full-scale contract."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "source": null,
+    "search_terms": [
+      "tgt",
+      "demol3d",
+      "cellular-complex",
+      "through-space-3d",
+      "cross-family",
+      "500k",
+      "pure-2d"
+    ]
+  }
+}

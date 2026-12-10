@@ -1,0 +1,52 @@
+{
+  "events": [
+    {
+      "attempt_id": "stage2-v1",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 6.316041
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 12.632083
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "stage3-v1",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 3.050868
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 6.101736
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-e3701d4723994382bb46b9e84817b7df8b58c870d0ea1b5270c42ab9bcfb1ca3",
+  "finalized_at": "2026-12-10T15:35:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/decision.md": "af2ae48178c278e89971c6731a8a61aa1c80f464e22c365da22595eae367e95a",
+    "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/evidence/verified_evidence.json": "f6b311e86111384cef20530a2d9e3c0fa56efa3feb254ba401885381acdd7a79",
+    "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_closure/acceptance.json": "da739321afbb4dfbfe4c3c01f95189c6b915cb12e1ce588d94520139dbeb9352"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/trajectory.json",
+  "prospective_sha256": "61d86f3eea943da226d76078e3dbf4b921ddd5a9f21d0ee1644b204981c38518",
+  "published_hashes": {
+    "costs/cost-molgap-tgt-m1-full-hreg-20261205-s42-0.json": "9148cc73377c03c4af6e2901f35a7ea8d234b5a7a3f9b5fa52558f91a4eea8cc",
+    "terminal_input.json": "5cb98f98ff967186aab103999c478a6a5c20b10e820bebb268067f52c434c982",
+    "trajectory.json": "930f048b56e572eaff723468b48a96a9ab88d285338d10e265cb2ad2eb52e3a9",
+    "v5_evidence.json": "76e8bd63dcef078ab9e22240ed306e1a69099f74e6fe6cb3e03451a37697eb35"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "e3701d4723994382bb46b9e84817b7df8b58c870d0ea1b5270c42ab9bcfb1ca3",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+}

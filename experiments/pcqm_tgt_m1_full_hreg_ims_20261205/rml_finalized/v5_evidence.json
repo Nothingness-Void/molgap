@@ -1,0 +1,56 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/evidence/verified_evidence.json",
+      "name": "verified_evidence.json",
+      "sha256": "f6b311e86111384cef20530a2d9e3c0fa56efa3feb254ba401885381acdd7a79"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/decision.md",
+      "name": "decision.md",
+      "sha256": "af2ae48178c278e89971c6731a8a61aa1c80f464e22c365da22595eae367e95a"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "da739321afbb4dfbfe4c3c01f95189c6b915cb12e1ce588d94520139dbeb9352"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/decision.md",
+      "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "Full-scale 3.25M universal pure-2D Stage 1 neural distance predictor (M1+H-reg, 5.88M params), 60 passes B1024 TF32 on IMS A100 (6.8725 wall-h). Cleanly converged and exported strict-loadable final_ema.pt for downstream 3.25M Stage 2/3.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-10",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "within_registered_budget",
+    "comparison_status": "delivered_universal_stage1_backbone",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "ready_for_downstream_325m_stage2_stage3"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Full-scale 3.25M universal pure-2D Stage 1 neural distance predictor (M1+H-reg, 5.88M params), 60 passes B1024 TF32 on IMS A100 (6.8725 wall-h). Cleanly converged and exported strict-loadable final_ema.pt for downstream 3.25M Stage 2/3.",
+  "track": "B"
+}

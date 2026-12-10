@@ -1,0 +1,51 @@
+{
+  "acceptance_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_closure/acceptance.json",
+  "action_id": "stage2-demol3d-dual-t4",
+  "artifact_hashes": {
+    "experiments/pcqm_tgt_demol_3d_500k_20261205/decision.md": "fdb4b60a6b341bb8edf9358b8ac1fca6cf5c1d15530a4bb118b18a433afe3148",
+    "experiments/pcqm_tgt_demol_3d_500k_20261205/evidence/verified_evidence.json": "f1595c421788e798cef2e87371421b92c12965353ac17ff5df79bcd36e72f776",
+    "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_closure/acceptance.json": "4289d7c73d8f089377f9050f703edcca1bf835b47c209f24be1c423afc091104"
+  },
+  "finalized_at": "2026-12-10T15:35:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-molgap-tgt-demol3d-s2-t4x2-500k-20261205-0.json",
+        "sha256": "882cc17711bb5de8c1edbf9666d43c0be5f83eec99bea1d4a8a2d0bab94a39fb"
+      },
+      {
+        "ref": "costs/cost-molgap-tgt-demol3d-s2-t4x2-500k-20261205-1.json",
+        "sha256": "6f08c5cf00cf10b1569d8c639b668ed1612e67c32aa4ec678b1e6708e1b4eb8a"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "e21579578fc8a988e5b16e356b249a4d8eb6e04723df34057c0bfadf4c299217"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "1098a54e3ea8cb8d968defc5d9c0c64b397c50570a239a4bacc657373e5939c8"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-molgap-tgt-demol3d-s2-t4x2-500k-20261205-development-prediction_input.json",
+        "sha256": "0b870c2a736afeb160f714834fc999addd4c1af55ce51eceb7f7e98c2cff4edb"
+      },
+      {
+        "ref": "roles/role-molgap-tgt-demol3d-s2-t4x2-500k-20261205-development-labels_read.json",
+        "sha256": "831633888e6063cbde5f802d1334c8c1fa27d66d9937600d6d7cfbe883849d87"
+      },
+      {
+        "ref": "roles/role-molgap-tgt-demol3d-s2-t4x2-500k-20261205-development-metric_computed.json",
+        "sha256": "f474f1649750799263159d9724511194deb47367044b3e764fe6ac8329507870"
+      }
+    ]
+  },
+  "run_id": "molgap-tgt-demol3d-s2-t4x2-500k-20261205",
+  "trajectory_id": "T-pcqm-tgt-demol-3d-500k-20261205"
+}

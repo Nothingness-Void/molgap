@@ -1,0 +1,119 @@
+{
+  "actions": [
+    {
+      "action_id": "rtx-verify-demol3d",
+      "attempt_ids": [
+        "local-rtx5060"
+      ],
+      "cost_event_ids": [],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_demol_3d_500k_20261205/verification.json"
+      ],
+      "run_ids": [
+        "tgt-demol-3d-500k-20261205-local-verify"
+      ],
+      "source_commit": "ea538bc65",
+      "type": "diagnostic"
+    },
+    {
+      "action_id": "stage2-demol3d-dual-t4",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-molgap-tgt-demol3d-s2-t4x2-500k-20261205-0",
+        "cost-molgap-tgt-demol3d-s2-t4x2-500k-20261205-1",
+        "cost-tgt-demol3d-s2-kaggle-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_demol_3d_500k_20261205/protocol.md"
+      ],
+      "run_ids": [
+        "molgap-tgt-demol3d-s2-t4x2-500k-20261205"
+      ],
+      "source_commit": "ea538bc65",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "tgt",
+        "demol3d",
+        "cellular-complex",
+        "through-space-3d",
+        "cross-family",
+        "500k",
+        "pure-2d"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Prioritize 3D-GPTrans-T at 3.25M; retain D3_full DeMol3D as secondary cross-family 3.25M ensemble candidate."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "3.25M DeMol3D scale-up under a dedicated full-scale contract."
+    ]
+  },
+  "family_id": "tgt-demol-3d-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "DeMol's cellular message passing may already extract most geometric information locally (tested by D3_full vs D3_local)",
+      "B=256 size-sorted engine differs from the B=128 pure-2D DeMol baseline"
+    ],
+    "changed_mechanism": "Augment pure-2D DeMolCIN with zero-initialized 1-bond length RBF, 2-bond angle-distance RBF, and through-space 4-head distance-biased SDPA attention plus clean-distance denoising, fed by frozen stochastic M1_molmean in Stage 3.",
+    "cheapest_falsifier": "Gate 2 on 50K dev (clean DFT MAE <= 80.0 meV, 3D usage margin >= 5.0 meV) followed by Gate 3 (<= 93.43 meV standalone and 3.25M promotion gate vs 91.159 meV / OOF blend).",
+    "decision_changed_if_negative": "Close 3D-DeMol at 500K and run only 3D-GPTrans-T at 3.25M.",
+    "decision_changed_if_positive": "Promote winning 3D-DeMol variant (D3_full or D3_local) to 3.25M full-scale A100 training sharing the universal 3.25M Stage 1 M1.",
+    "expected_native_cost_ref": "cost-tgt-demol3d-s2-kaggle-planned",
+    "hypothesis_id": "H-pcqm-tgt-demol-3d-500k-20261205",
+    "observed_deficiency": "Pure-2D DeMolCIN outperforms pure-2D GPTrans-T by 4.54 meV at 500K (97.43 vs 101.97 meV) but lacks any all-pairs 3D distance channel, whereas 3D-GPTrans-T dropped to 91.159 meV.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does plugging our accepted 500K Stage 1 neural distance predictor (M1_molmean) into a 3D-distance-augmented cellular complex backbone (DeMol3D, comparing D3_full vs D3_local) beat pure-2D DeMol by >= 4 meV and qualify for 3.25M promotion via standalone victory over 3D-GPTrans-T (91.159 meV) or >= 1.5 meV OOF cross-family ensemble gain?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-tgt-demol-3d-500k-20261205-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_tgt_demol_3d_500k_20261205/protocol.md"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_tgt_demol_3d_500k_20261205/protocol.md"
+    ],
+    "source_commit": "ea538bc65",
+    "source_config_identity": "experiments/pcqm_tgt_demol_3d_500k_20261205/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-tgt-demol-3d-500k-20261205"
+}

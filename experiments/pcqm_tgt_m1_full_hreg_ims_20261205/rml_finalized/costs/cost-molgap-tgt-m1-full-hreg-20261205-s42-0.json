@@ -1,0 +1,30 @@
+{
+  "action_id": "ims-m1-a100-train",
+  "attempt_id": "v1",
+  "category": "training",
+  "cost_event_id": "cost-molgap-tgt-m1-full-hreg-20261205-s42-0",
+  "evidence_ref": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_closure/acceptance.json",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measured",
+      "value": 6.872462
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 6.872462
+    }
+  },
+  "platform": "ims",
+  "run_id": "molgap-tgt-m1-full-hreg-20261205-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+}

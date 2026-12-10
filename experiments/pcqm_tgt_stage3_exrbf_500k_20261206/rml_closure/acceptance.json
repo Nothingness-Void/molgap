@@ -1,0 +1,120 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "stage3-exrbf-dual-t4",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-tgt-s3-exrbf-t4x2-500k-0",
+      "evidence_ref": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 8.714434
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 4.357217
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "molgap-tgt-s3-exrbf-t4x2-500k",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    }
+  ],
+  "evidence_id": "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "within_registered_budget",
+    "comparison_status": "c1_passed_k1_and_blend_neutral_k8_c2_rejected",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "adopted_as_fast_k1_stage3_head"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "stage3-exrbf-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-s3-exrbf-t4x2-500k-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-s3-exrbf-t4x2-500k",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "stage3-exrbf-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-s3-exrbf-t4x2-500k-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-s3-exrbf-t4x2-500k",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "stage3-exrbf-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-s3-exrbf-t4x2-500k-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-s3-exrbf-t4x2-500k",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    }
+  ],
+  "run_id": "molgap-tgt-s3-exrbf-t4x2-500k",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "tgt",
+        "stage3",
+        "expected-rbf",
+        "k1-inference",
+        "frozen-m1",
+        "500k",
+        "pure-2d"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Keep M1 frozen in 3.25M Stage 3; retain C1 Expected-RBF as fast K=1 pure-2D head and complementary blend partner."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "End-to-end 3.25M K=1 Expected-RBF evaluation under a full-scale contract."
+    ]
+  }
+}

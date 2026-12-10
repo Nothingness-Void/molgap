@@ -1,0 +1,199 @@
+{
+  "acceptance_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_closure/acceptance.json",
+  "action_id": "stage2-demol3d-dual-t4",
+  "artifact_hashes": {
+    "experiments/pcqm_tgt_demol_3d_500k_20261205/decision.md": "fdb4b60a6b341bb8edf9358b8ac1fca6cf5c1d15530a4bb118b18a433afe3148",
+    "experiments/pcqm_tgt_demol_3d_500k_20261205/evidence/verified_evidence.json": "f1595c421788e798cef2e87371421b92c12965353ac17ff5df79bcd36e72f776",
+    "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_closure/acceptance.json": "4289d7c73d8f089377f9050f703edcca1bf835b47c209f24be1c423afc091104"
+  },
+  "costs": [
+    {
+      "action_id": "stage2-demol3d-dual-t4",
+      "attempt_id": "stage2-v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-tgt-demol3d-s2-t4x2-500k-20261205-0",
+      "evidence_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 12.632083
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 6.316041
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "molgap-tgt-demol3d-s2-t4x2-500k-20261205",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-demol-3d-500k-20261205"
+    },
+    {
+      "action_id": "stage2-demol3d-dual-t4",
+      "attempt_id": "stage3-v1",
+      "category": "training",
+      "cost_event_id": "cost-molgap-tgt-demol3d-s2-t4x2-500k-20261205-1",
+      "evidence_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_closure/acceptance.json",
+      "hardware": "Tesla T4 x2",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 6.101736
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 3.050868
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "molgap-tgt-demol3d-s2-t4x2-500k-20261205",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-demol-3d-500k-20261205"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "tgt",
+        "demol3d",
+        "cellular-complex",
+        "through-space-3d",
+        "cross-family",
+        "500k",
+        "pure-2d"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Prioritize 3D-GPTrans-T at 3.25M; retain D3_full DeMol3D as secondary cross-family 3.25M ensemble candidate."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "3.25M DeMol3D scale-up under a dedicated full-scale contract."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_demol_3d_500k_20261205/evidence/verified_evidence.json",
+        "name": "verified_evidence.json",
+        "sha256": "f1595c421788e798cef2e87371421b92c12965353ac17ff5df79bcd36e72f776"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_demol_3d_500k_20261205/decision.md",
+        "name": "decision.md",
+        "sha256": "fdb4b60a6b341bb8edf9358b8ac1fca6cf5c1d15530a4bb118b18a433afe3148"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "4289d7c73d8f089377f9050f703edcca1bf835b47c209f24be1c423afc091104"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_tgt_demol_3d_500k_20261205/decision.md",
+        "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-tgt-demol-3d-500k-20261205-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "500K two-stage M1_molmean -> DeMol3D (D3_full vs D3_local Stage 2 + Stage 3 seeds 42 & 43), FP32 B256 on Kaggle Dual-T4. Both seeds passed standalone Gate 3 (-4.744/-4.470 meV vs pure-2D DeMol) and E1 cross-family blend (-1.761 meV); retained as secondary 3.25M cross-family candidate.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-10",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "within_registered_budget",
+      "comparison_status": "standalone_gate3_and_e1_passed_e2_below_strict_auto_gate",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "POSITIVE_UNDER_CONTRACT",
+      "transfer_status": "secondary_325m_candidate"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "500K two-stage M1_molmean -> DeMol3D (D3_full vs D3_local Stage 2 + Stage 3 seeds 42 & 43), FP32 B256 on Kaggle Dual-T4. Both seeds passed standalone Gate 3 (-4.744/-4.470 meV vs pure-2D DeMol) and E1 cross-family blend (-1.761 meV); retained as secondary 3.25M cross-family candidate.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-10T15:35:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "stage2-demol3d-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-demol3d-s2-t4x2-500k-20261205-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-demol3d-s2-t4x2-500k-20261205",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-demol-3d-500k-20261205"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "stage2-demol3d-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-demol3d-s2-t4x2-500k-20261205-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-demol3d-s2-t4x2-500k-20261205",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-demol-3d-500k-20261205"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "stage2-demol3d-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-demol3d-s2-t4x2-500k-20261205-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-demol3d-s2-t4x2-500k-20261205",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-demol-3d-500k-20261205"
+    }
+  ],
+  "run_id": "molgap-tgt-demol3d-s2-t4x2-500k-20261205",
+  "trajectory_id": "T-pcqm-tgt-demol-3d-500k-20261205"
+}

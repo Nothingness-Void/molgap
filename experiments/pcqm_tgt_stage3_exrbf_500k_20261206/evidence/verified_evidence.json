@@ -1,0 +1,35 @@
+{
+  "experiment": "pcqm_tgt_stage3_exrbf_500k_20261206",
+  "trajectory_id": "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+  "verdict": "KEEP",
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "batch_size": 256,
+  "passes": 20,
+  "precision": "fp32",
+  "platform": "KAGGLE T4",
+  "seed": 42,
+  "wall_hours": 4.3572,
+  "device_hours": 8.7144,
+  "arms": {
+    "C1_exrbf_frozen": {
+      "k1_meV": 91.676,
+      "delta_k1_meV": -1.895,
+      "ci95_k1_meV": [
+        -2.274,
+        -1.497
+      ],
+      "k8_m1_only_meV": 91.208,
+      "delta_k8_meV": 0.049,
+      "oof_m3_c1_meV": 90.551,
+      "final_ema_sha256": "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    },
+    "C2_exrbf_unfrozen": {
+      "k1_meV": 91.682,
+      "delta_k1_meV": -1.889,
+      "k8_m1_only_meV": 91.175,
+      "delta_k8_meV": 0.016,
+      "rejected_for_cost": true,
+      "final_ema_sha256": "d38d7de800d76f667a407d20289783823f3a10e976d3fc491d784d0a1a5bc4dd"
+    }
+  }
+}

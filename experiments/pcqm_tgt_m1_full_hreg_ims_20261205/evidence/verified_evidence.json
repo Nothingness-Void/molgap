@@ -1,0 +1,36 @@
+{
+  "experiment": "pcqm_tgt_m1_full_hreg_ims_20261205",
+  "trajectory_id": "T-pcqm-tgt-m1-full-hreg-ims-20261205",
+  "verdict": "KEEP",
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "batch_size": 1024,
+  "passes": 60,
+  "precision": "tf32",
+  "platform": "IMS A100",
+  "seed": 42,
+  "wall_hours": 6.8725,
+  "device_hours": 6.8725,
+  "params": 5883745,
+  "in_sample_train_sanity_only": {
+    "rows": 50000,
+    "seed": 20261205,
+    "mae_ge4_A": 0.343,
+    "ce_pair": 0.8746,
+    "k8_spread_A": 0.1935
+  },
+  "checkpoints": {
+    "final_ema.pt": {
+      "sha256": "e8fbc0b7f22d5aa1be2e288ca099b71062e015bedbd4617200fa678bd5bdfb70",
+      "bytes": 23651711,
+      "strict_load_tgtnet_m1": true
+    },
+    "selected_model.pt": {
+      "sha256": "13ee060c89287bd840a5045248a8cfb6829b583dc62f769fa1324835fbbadf9e",
+      "bytes": 23653456
+    },
+    "final_ema_with_h.pt": {
+      "sha256": "ab5fd877208c861f9636b5e2803c95ff6d6a745410413759e2c01ca6291ecafc",
+      "bytes": 23668986
+    }
+  }
+}

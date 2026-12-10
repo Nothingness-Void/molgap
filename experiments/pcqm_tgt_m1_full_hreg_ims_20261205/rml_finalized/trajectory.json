@@ -1,0 +1,123 @@
+{
+  "actions": [
+    {
+      "action_id": "ims-h-sidecar-cpu",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-tgt-m1-full-hreg-ims-cpu-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/protocol.md"
+      ],
+      "run_ids": [
+        "molgap-tgt-m1-full-hreg-20261205-hsidecar"
+      ],
+      "source_commit": "ea538bc65",
+      "type": "data_preparation"
+    },
+    {
+      "action_id": "ims-m1-a100-train",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-molgap-tgt-m1-full-hreg-20261205-s42-0",
+        "cost-tgt-m1-full-hreg-ims-a100-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/protocol.md"
+      ],
+      "run_ids": [
+        "molgap-tgt-m1-full-hreg-20261205-s42"
+      ],
+      "source_commit": "ea538bc65",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "tgt",
+        "stage1",
+        "m1",
+        "h-reg",
+        "3.25m",
+        "ims",
+        "a100",
+        "pure-2d"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Use exported final_ema.pt (SHA e8fbc0b7...) as frozen Stage 1 backbone for 3.25M Stage 2/3 runs."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Separate Stage 1 architecture redesign under a new contract."
+    ]
+  },
+  "family_id": "tgt-neural-dist-full",
+  "hypothesis": {
+    "alternative_explanations": [
+      "B1024 LR=2e-3 + TF32 extrapolation may behave differently from 500K B256 FP32",
+      "Hydrogen auxiliary regularization gain measured at 100K may attenuate at 3.25M"
+    ],
+    "changed_mechanism": "Scale Stage 1 M1 pure-2D 64-bin heavy-atom distance distribution predictor from 500K to 3.25M rows on IMS A100 (B1024, TF32, 60 passes, EMA 0.996) with training-only heavy-anchored hydrogen auxiliary regularization (T1-T4, stripped at export).",
+    "cheapest_falsifier": "Local 100K RTX 5060 rehearsal (exact H-sidecar match, <1e-5 M1Store layout equivalence, kill/resume, strict TGTNet load) followed by IMS A100 finite-loss/convergence and in-sample spread sanity check.",
+    "decision_changed_if_negative": "Diagnose B1024/TF32 or H-aux instability before launching downstream 3.25M Stage 2/3 training.",
+    "decision_changed_if_positive": "Use the exported 3.25M Stage 1 M1 checkpoint to train 3.25M downstream 3D-DeMol and/or 3D-GPT-T models on IMS A100.",
+    "expected_native_cost_ref": "cost-tgt-m1-full-hreg-ims-a100-planned",
+    "hypothesis_id": "H-pcqm-tgt-m1-full-hreg-ims-20261205",
+    "observed_deficiency": "The 500K Stage 1 M1 only saw 15.4% of available non-tail PCQM4Mv2 DFT geometries; full-scale downstream 3D-DeMol and 3D-GPT-T require a 3.25M Stage 1 predictor trained on all [0, 3,250,000) geometries.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does a universal 3.25M pure-2D Stage 1 64-bin heavy-atom distance predictor trained on [0, 3,250,000) with heavy-anchored hydrogen auxiliary regularization (T1-T4 stripped at export, zero inference overhead) converge cleanly on IMS A100 to serve both 3.25M 3D-DeMol and 3.25M 3D-GPT-T downstream?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-tgt-m1-full-hreg-ims-20261205-delivered"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/protocol.md"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-gptrans-p1-full-20261201"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204",
+      "TB-pcqm-gptrans-p1-full-20261201-s42"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/protocol.md"
+    ],
+    "source_commit": "ea538bc65",
+    "source_config_identity": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+}

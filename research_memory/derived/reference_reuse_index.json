@@ -7935,6 +7935,47 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "standalone_gate3_and_e1_passed_e2_below_strict_auto_gate",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-tgt-demol-3d-500k-20261205-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "500K two-stage M1_molmean -> DeMol3D (D3_full vs D3_local Stage 2 + Stage 3 seeds 42 & 43), FP32 B256 on Kaggle Dual-T4. Both seeds passed standalone Gate 3 (-4.744/-4.470 meV vs pure-2D DeMol) and E1 cross-family blend (-1.761 meV); retained as secondary 3.25M cross-family candidate.",
+      "source_envelope": "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "secondary_325m_candidate",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "delivered_universal_stage1_backbone",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Full-scale 3.25M universal pure-2D Stage 1 neural distance predictor (M1+H-reg, 5.88M params), 60 passes B1024 TF32 on IMS A100 (6.8725 wall-h). Cleanly converged and exported strict-loadable final_ema.pt for downstream 3.25M Stage 2/3.",
+      "source_envelope": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "ready_for_downstream_325m_stage2_stage3",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "all_three_serial_gates_passed_four_of_four_stage3_arms_passed",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
@@ -7950,6 +7991,90 @@
       "source_envelope": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "ready_for_scale_planning",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "both_arms_failed_preregistered_gate",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-tgt-stage3-distill-500k-20261206-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "500K Stage 3 clean-DFT M2 feature distillation (lambda_feat 0.5 and 2.0), seed 42, 20 passes FP32 B256 on Kaggle Dual-T4. Both arms regressed monotonically (+0.545 and +0.809 meV vs 91.159 meV).",
+      "source_envelope": "experiments/pcqm_tgt_stage3_distill_500k_20261206/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "both_arms_failed_preregistered_gate",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-tgt-stage3-expbias-500k-20261206-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "500K Stage 3 exposure-bias calibration (D1 SPD>=3 temperature 2.15 on Colab L4; D2 M1 dropout 0.40 on local RTX 5060), seed 42, 20 passes FP32 B256. Both arms caused 3D channel discounting (+1.156 and +1.458 meV vs 91.159 meV).",
+      "source_envelope": "experiments/pcqm_tgt_stage3_expbias_500k_20261206/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "c1_passed_k1_and_blend_neutral_k8_c2_rejected",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "500K Stage 3 differentiable Expected-RBF (C1 frozen M1, C2 KL-anchored unfrozen M1), seed 42, 20 passes FP32 B256 on Kaggle Dual-T4. C1 cut single-pass K=1 MAE by -1.895 meV (93.571->91.676), tied K=8 (+0.049 meV), and improved M3+C1 blend by -0.608 meV; C2 rejected (zero gain at 1.65x cost).",
+      "source_envelope": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "adopted_as_fast_k1_stage3_head",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "failed_k8_and_blend_stop_rule",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-tgt-stage3-pairbridge-500k-20261206-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "500K Stage 3 frozen-M1 32-dim pair-feature residual bridge (E1 drop=0.3, E2 drop=0.0), seed 42, 20 passes FP32 B256 on local RTX 5060. Confirmed continuous-feature exposure bias (+0.344 and +0.816 meV at K=8; zero 6-model blend gain).",
+      "source_envelope": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
       "used_by_trajectory_ids": []
     },
     {

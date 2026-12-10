@@ -1,0 +1,45 @@
+{
+  "experiment": "pcqm_tgt_demol_3d_500k_20261205",
+  "trajectory_id": "T-pcqm-tgt-demol-3d-500k-20261205",
+  "verdict": "KEEP",
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "batch_size": 256,
+  "passes": 70,
+  "precision": "fp32",
+  "platform": "KAGGLE T4",
+  "seed": 42,
+  "wall_hours": 9.3669,
+  "device_hours": 18.7338,
+  "stage2": {
+    "D3_full_clean_dft_meV": 62.54,
+    "D3_local_clean_dft_meV": 93.547,
+    "wall_hours": 6.316
+  },
+  "stage3": {
+    "wall_hours": 3.0509,
+    "seed42": {
+      "k1_meV": 95.245,
+      "k8_m1_only_meV": 92.684,
+      "k8_m1_m2_meV": 92.548,
+      "delta_vs_demol_meV": -4.744,
+      "ci95_meV": [
+        -5.294,
+        -4.176
+      ],
+      "oof_m3_d3_meV": 89.541,
+      "final_ema_sha256": "7127d5b406065a4db76c63fed006b8440df5b026ea047a6b3189cd6482122077"
+    },
+    "seed43": {
+      "k1_meV": 95.212,
+      "k8_m1_only_meV": 92.958,
+      "k8_m1_m2_meV": 92.801,
+      "delta_vs_demol_meV": -4.47,
+      "ci95_meV": [
+        -5.029,
+        -3.91
+      ],
+      "oof_m3_d3_meV": 89.652,
+      "final_ema_sha256": "6b9ce494bb00907d44f59d7e05a3cb0721c7a8cffc0194c2cae81d3b5e6231d3"
+    }
+  }
+}

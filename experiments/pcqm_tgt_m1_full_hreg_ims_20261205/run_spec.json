@@ -1,0 +1,11 @@
+{
+  "experiment": "pcqm_tgt_m1_full_hreg_ims_20261205",
+  "family": "tgt-neural-dist-full",
+  "backbone": "tgtnet_m1_5.88m",
+  "contract": {
+    "physical_batch_per_device": 1024,
+    "precision": "tf32",
+    "train_rows": 3250000,
+    "pure_2d_inference": true
+  }
+}

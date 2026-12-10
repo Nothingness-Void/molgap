@@ -1,0 +1,38 @@
+{
+  "evidence_id": "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
+  "scope": "Full-scale 3.25M universal pure-2D Stage 1 neural distance predictor (M1+H-reg, 5.88M params), 60 passes B1024 TF32 on IMS A100 (6.8725 wall-h). Cleanly converged and exported strict-loadable final_ema.pt for downstream 3.25M Stage 2/3.",
+  "finalized_at": "2026-12-10T15:35:00+09:00",
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/decision.md",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "delivered_universal_stage1_backbone",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "ready_for_downstream_325m_stage2_stage3",
+    "budget_decision": "within_registered_budget",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [
+    "Use exported final_ema.pt (SHA e8fbc0b7...) as frozen Stage 1 backbone for 3.25M Stage 2/3 runs."
+  ],
+  "reopen_conditions": [
+    "Separate Stage 1 architecture redesign under a new contract."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "source": null,
+    "search_terms": [
+      "tgt",
+      "stage1",
+      "m1",
+      "h-reg",
+      "3.25m",
+      "ims",
+      "a100",
+      "pure-2d"
+    ]
+  }
+}

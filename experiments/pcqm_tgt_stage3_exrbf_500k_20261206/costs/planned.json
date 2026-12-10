@@ -1,0 +1,30 @@
+{
+  "schema": "molgap-cost-event-v1",
+  "cost_event_id": "cost-tgt-stage3-exrbf-kaggle3-planned",
+  "trajectory_id": "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+  "action_id": "stage3-exrbf-dual-t4",
+  "run_id": "molgap-tgt-s3-exrbf-t4x2-500k",
+  "attempt_id": "v1",
+  "category": "training",
+  "platform": "kaggle",
+  "hardware": "2x Tesla T4 FP32",
+  "evidence_ref": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/stage3_exrbf_push_receipt.json",
+  "measurement": {
+    "device_hours": {
+      "status": "estimated",
+      "value": 9.0
+    },
+    "wall_hours": {
+      "status": "estimated",
+      "value": 4.5
+    },
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  }
+}

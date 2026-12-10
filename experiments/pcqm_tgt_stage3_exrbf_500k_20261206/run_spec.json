@@ -1,0 +1,12 @@
+{
+  "experiment": "pcqm_tgt_stage3_exrbf_500k_20261206",
+  "family": "pcqm-tgt-neural-dist-500k",
+  "backbone": "gptrans_t_pairnorm_5.87m",
+  "contract": {
+    "physical_batch_per_device": 256,
+    "precision": "fp32",
+    "train_rows": 500000,
+    "dev_rows": 50000,
+    "pure_2d_inference": true
+  }
+}

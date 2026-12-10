@@ -6,30 +6,30 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 396,
+      "trajectories_total": 402,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 385,
-      "with_incomplete_native_measurement": 345,
+      "with_cost_event": 391,
+      "with_incomplete_native_measurement": 351,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
-      "2x Tesla T4 FP32": {
+      "1x NVIDIA A100-SXM4-80GB, TF32": {
         "cpu_hours": {
           "estimated": {
-            "known_records": 0,
-            "known_total": null
+            "known_records": 1,
+            "known_total": 88.0
           },
           "measured": {
             "known_records": 0,
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 3
+          "unknown_records": 0
         },
         "device_hours": {
           "estimated": {
-            "known_records": 3,
-            "known_total": 37.8
+            "known_records": 1,
+            "known_total": 11.0
           },
           "measured": {
             "known_records": 0,
@@ -48,12 +48,62 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 3
+          "unknown_records": 1
         },
         "wall_hours": {
           "estimated": {
-            "known_records": 3,
-            "known_total": 18.9
+            "known_records": 1,
+            "known_total": 11.0
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
+      "2x Tesla T4 FP32": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 7
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 7,
+            "known_total": 96.11882326699349
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 7
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 7,
+            "known_total": 48.97412212717274
           },
           "measured": {
             "known_records": 0,
@@ -211,6 +261,56 @@
           },
           "not_applicable_records": 0,
           "unknown_records": 3
+        }
+      },
+      "CPU (8 allocated cores)": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 1.6
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 1,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 0.2
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
         }
       },
       "CPU and RTX5060": {
@@ -1774,7 +1874,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 1
+          "unknown_records": 2
         },
         "device_hours": {
           "estimated": {
@@ -1782,8 +1882,8 @@
             "known_total": null
           },
           "measured": {
-            "known_records": 1,
-            "known_total": 6.759084089389071
+            "known_records": 2,
+            "known_total": 13.63154608938907
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -1798,7 +1898,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 1
+          "unknown_records": 2
         },
         "wall_hours": {
           "estimated": {
@@ -1806,8 +1906,8 @@
             "known_total": null
           },
           "measured": {
-            "known_records": 1,
-            "known_total": 6.759084089389071
+            "known_records": 2,
+            "known_total": 13.63154608938907
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -2113,6 +2213,106 @@
           "unknown_records": 0
         }
       },
+      "NVIDIA L4": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 1.453769
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 1.453769
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
+      "NVIDIA L4 + Local RTX 5060 FP32": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 3.0
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 3.0
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
       "NVIDIA_GeForce_RTX_5060": {
         "cpu_hours": {
           "estimated": {
@@ -2361,6 +2561,56 @@
           },
           "not_applicable_records": 0,
           "unknown_records": 23
+        }
+      },
+      "RTX 5060": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 3
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 3,
+            "known_total": 4.220684
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 3
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 3,
+            "known_total": 4.220684
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
         }
       },
       "RTX 5060 FP32 and CPU graph loading": {
@@ -2724,7 +2974,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 17
+          "unknown_records": 21
         },
         "device_hours": {
           "estimated": {
@@ -2732,8 +2982,8 @@
             "known_total": 59.25
           },
           "measured": {
-            "known_records": 5,
-            "known_total": 36.75552783800352
+            "known_records": 9,
+            "known_total": 70.69224083800353
           },
           "not_applicable_records": 0,
           "unknown_records": 5
@@ -2748,7 +2998,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 17
+          "unknown_records": 21
         },
         "wall_hours": {
           "estimated": {
@@ -2756,8 +3006,8 @@
             "known_total": 32.46
           },
           "measured": {
-            "known_records": 10,
-            "known_total": 31.691920474863284
+            "known_records": 14,
+            "known_total": 48.66027647486328
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -5314,17 +5564,17 @@
         }
       }
     },
-    "unknown_events": 895
+    "unknown_events": 911
   },
   "evidence": {
-    "validated": 385,
+    "validated": 391,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 211,
+      "count": 217,
       "severity": "INFO"
     },
     {
@@ -5334,7 +5584,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 345,
+      "count": 351,
       "severity": "WARN"
     },
     {
@@ -5344,7 +5594,7 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 80,
+      "count": 81,
       "severity": "WARN"
     },
     {
@@ -5354,21 +5604,21 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1694,
-    "explicit_events": 1423,
+    "coarse_historical": 1723,
+    "explicit_events": 1438,
     "repeatedly_selected": 55
   },
-  "source_digest": "cbae13e5441efcb04fcb52a0265fd5dde639496237808b9b4d4b9f3f9c32234e",
+  "source_digest": "4cd1f4e55a0d02105161a630aa73a4863c8d2e4501600262f5e093fb696645a4",
   "trajectories": {
-    "count": 396,
+    "count": 402,
     "outcomes": {
       "CLOSED": 91,
       "INCONCLUSIVE": 39,
       "INFRASTRUCTURE_ONLY": 13,
-      "NEGATIVE_UNDER_CONTRACT": 112,
+      "NEGATIVE_UNDER_CONTRACT": 115,
       "NO_TRAIN": 100,
       "POSITIVE_BELOW_GATE": 15,
-      "POSITIVE_UNDER_CONTRACT": 16,
+      "POSITIVE_UNDER_CONTRACT": 19,
       "STOP_FOR_COST": 10
     }
   },
