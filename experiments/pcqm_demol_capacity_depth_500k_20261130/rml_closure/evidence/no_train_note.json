@@ -1,0 +1,4 @@
+{
+  "note": "Pre-VRAM prospective plan (source_commit 620317b0e) for pcqm-demol-capacity-depth-500k-20261130-s42 was never trained and was superseded by pcqm-demol-capacity-depth-500k-20261130-vram-s42, which closed POSITIVE_BELOW_GATE. Closed NO_TRAIN so derived RML no longer reports these superseded arms as ACTIVE.",
+  "superseded_by_run": "pcqm-demol-capacity-depth-500k-20261130-vram-s42"
+}

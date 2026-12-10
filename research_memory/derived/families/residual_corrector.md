@@ -7,7 +7,7 @@ TB-pcqm-residual-block-transfer | NEGATIVE_UNDER_CONTRACT | pcqm-residual-block-
 TB-pcqm-pairnorm-residual-2d-p0 | NO_TRAIN | pcqm-pairnorm-residual-2d-p0 | single-fixed-2d-chemistry-residual-corrector | null | -
 Open (ACTIVE) 0: -
 Reopen: A new frozen question plus user authority. / New prospective independent holdout design and explicit authority; no automatic H1 or protected-role / New prospective record and explicit authority for fit rows spread over the index range; no automatic
-src (src/molgap/): residual_attribution.py
+src (src/molgap/): -
 Experiments: pcqm_k1_consistency_residual_screen, pcqm_k1_initial_residual_100k, pcqm_k1_residual_reconciliation, pcqm_pairnorm_residual_2d_p0, pcqm_residual_block_transfer, pcqm_residual_spread_fit
 
 ## Closed (4)
@@ -32,7 +32,6 @@ New prospective record and explicit authority for fit rows spread over the index
 Closed for post-hoc 2D descriptor residual trees on these backbones; only a genuinely different mechanism under a new protocol reopens residual work.
 
 ## src
-src/molgap/residual_attribution.py
 
 ## Experiments
 - experiments/pcqm_k1_consistency_residual_screen: scripts finalize_rml.py, prepare_rml.py, run_analysis.py

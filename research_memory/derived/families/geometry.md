@@ -7,7 +7,7 @@ TB-pcqm-geometry-component-attribution-20260928 | NO_TRAIN | pcqm-geometry-compo
 TB-geometry-transfer-500k-context | INCONCLUSIVE | distance-angle-transfer | distance-angle-geometry-features | null | -
 Open (ACTIVE) 0: -
 Reopen: separate V5 transfer qualification and budget decision / explicitly authorized matched V4 or V5 bridge / A separately frozen strict component contract with a qualified 2D comparator, accepted executable ca
-src (src/molgap/): geometry_features.py, pcqm_distance_angle_scale.py, pcqm_geometry_transfer.py, pcqm_geometry_transfer_runner.py
+src (src/molgap/): -
 Experiments: pcqm_distance_angle_500k, pcqm_geometry_component_attribution, pcqm_geometry_reliability_gate, pcqm_geometry_transfer_500k, pcqm_gptrans_geometry_channels_100k_kaggle1
 
 ## Closed (4)
@@ -32,10 +32,6 @@ A separately frozen strict component contract with a qualified 2D comparator, ac
 A separately frozen geometry-capable matched training contract and strict reference qualification.
 
 ## src
-src/molgap/geometry_features.py
-src/molgap/pcqm_distance_angle_scale.py
-src/molgap/pcqm_geometry_transfer.py
-src/molgap/pcqm_geometry_transfer_runner.py
 
 ## Experiments
 - experiments/pcqm_distance_angle_500k: scripts accept_terminal.py

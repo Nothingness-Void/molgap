@@ -1,0 +1,34 @@
+{
+  "evidence_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-l12",
+  "scope": "Pre-VRAM prospective plan for pcqm-demol-capacity-depth-500k-20261130-s42 l12 arm that never executed training and was superseded by the closed -vram-s42 run. Metadata-only NO_TRAIN closure.",
+  "finalized_at": "2026-12-10T15:25:00+09:00",
+  "outcome": "NO_TRAIN",
+  "decision_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md",
+  "v5_outcome": {
+    "execution_status": "not_executed_terminal_metadata_only",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "not_applicable",
+    "scientific_status": "NO_TRAIN",
+    "transfer_status": "not_applicable",
+    "budget_decision": "no_cost_incurred_metadata_closure",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A new frozen question plus explicit user authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": null,
+    "source": null,
+    "search_terms": [
+      "demol capacity depth",
+      "500k",
+      "l12",
+      "superseded",
+      "no train",
+      "pre-vram"
+    ]
+  }
+}

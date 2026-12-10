@@ -5224,7 +5224,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 38
+          "unknown_records": 40
         },
         "device_hours": {
           "estimated": {
@@ -5236,7 +5236,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 38
+          "unknown_records": 40
         },
         "queue_hours": {
           "estimated": {
@@ -5248,7 +5248,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 38
+          "unknown_records": 40
         },
         "wall_hours": {
           "estimated": {
@@ -5260,7 +5260,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 38
+          "unknown_records": 40
         }
       },
       "unknown-before-authorized-device-query": {
@@ -5314,10 +5314,10 @@
         }
       }
     },
-    "unknown_events": 893
+    "unknown_events": 895
   },
   "evidence": {
-    "validated": 383,
+    "validated": 385,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
@@ -5349,25 +5349,24 @@
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 13,
+      "count": 11,
       "severity": "WARN"
     }
   ],
   "roles": {
-    "coarse_historical": 1686,
+    "coarse_historical": 1694,
     "explicit_events": 1423,
     "repeatedly_selected": 55
   },
-  "source_digest": "215d1e66d7bc0072d6acbf00afedb22e427c96b8ba475e2157be779db7d961f7",
+  "source_digest": "cbae13e5441efcb04fcb52a0265fd5dde639496237808b9b4d4b9f3f9c32234e",
   "trajectories": {
     "count": 396,
     "outcomes": {
-      "ACTIVE": 2,
       "CLOSED": 91,
       "INCONCLUSIVE": 39,
       "INFRASTRUCTURE_ONLY": 13,
       "NEGATIVE_UNDER_CONTRACT": 112,
-      "NO_TRAIN": 98,
+      "NO_TRAIN": 100,
       "POSITIVE_BELOW_GATE": 15,
       "POSITIVE_UNDER_CONTRACT": 16,
       "STOP_FOR_COST": 10

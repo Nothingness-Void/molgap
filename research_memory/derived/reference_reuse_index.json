@@ -3371,6 +3371,46 @@
       "comparison_status": "not_applicable",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
+      "reference_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-control",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Pre-VRAM prospective plan for pcqm-demol-capacity-depth-500k-20261130-s42 control arm that never executed training and was superseded by the closed -vram-s42 run. Metadata-only NO_TRAIN closure.",
+      "source_envelope": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-s42/prospective/control/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-l12",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Pre-VRAM prospective plan for pcqm-demol-capacity-depth-500k-20261130-s42 l12 arm that never executed training and was superseded by the closed -vram-s42 run. Metadata-only NO_TRAIN closure.",
+      "source_envelope": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-s42/prospective/l12/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
       "reference_id": "ev-terminal-pcqm-demol-cin-100k-20261118-s42-demol_cin",
       "role_use": {
         "official_validation": "untouched",

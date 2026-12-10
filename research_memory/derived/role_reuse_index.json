@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1686,
+  "ambiguous_historical_role_record_count": 1694,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -4140,6 +4140,62 @@
     },
     {
       "evidence_id": "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-control",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-control",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-control",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-control",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-l12",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-l12",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-l12",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-l12",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -22201,6 +22257,8 @@
       "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
       "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
       "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-control",
+      "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-l12",
       "ev-terminal-pcqm-demol-cin-100k-20261118-s42-demol_cin",
       "ev-terminal-pcqm-demol-cin-100k-20261118-s42-pair_update_norm",
       "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
@@ -22574,6 +22632,8 @@
       "ev-terminal-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
       "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
       "ev-terminal-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
+      "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-control",
+      "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-l12",
       "ev-terminal-pcqm-demol-cin-100k-20261118-s42-demol_cin",
       "ev-terminal-pcqm-demol-cin-100k-20261118-s42-pair_update_norm",
       "ev-terminal-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",

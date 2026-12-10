@@ -1,0 +1,56 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_capacity_depth_500k_20261130/rml_closure/evidence/no_train_note.json",
+      "name": "no_train_note.json",
+      "sha256": "70917b02177f5f10baaeddec53a9411535fb57a82dfa660e3030a4ceed56120f"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md",
+      "name": "decision.md",
+      "sha256": "7fac64926ccbf36010cd3cf785ba08fb0af9c66b127a93378dbde727a0e4ff61"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_capacity_depth_500k_20261130/rml_closure/planning/pcqm-demol-capacity-depth-500k-20261130-s42-l12/A001/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "87e9fe8a7439ec89cc8612a48fdd9bd8c5ab128aab984c54019b8d9b829922b7"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md",
+      "experiments/pcqm_demol_capacity_depth_500k_20261130/rml_closure/planning/pcqm-demol-capacity-depth-500k-20261130-s42-l12/A001/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "ev-terminal-pcqm-demol-capacity-depth-500k-20261130-s42-l12",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "Pre-VRAM prospective plan for pcqm-demol-capacity-depth-500k-20261130-s42 l12 arm that never executed training and was superseded by the closed -vram-s42 run. Metadata-only NO_TRAIN closure.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-10",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_cost_incurred_metadata_closure",
+    "comparison_status": "not_applicable",
+    "execution_status": "not_executed_terminal_metadata_only",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NO_TRAIN",
+    "transfer_status": "not_applicable"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Pre-VRAM prospective plan for pcqm-demol-capacity-depth-500k-20261130-s42 l12 arm that never executed training and was superseded by the closed -vram-s42 run. Metadata-only NO_TRAIN closure.",
+  "track": "B"
+}

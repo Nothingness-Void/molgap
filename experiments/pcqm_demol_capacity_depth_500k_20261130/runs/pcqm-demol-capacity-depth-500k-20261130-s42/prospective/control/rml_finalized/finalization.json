@@ -1,0 +1,28 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-b5e1321741488df86ff23812c39790614a8d76fba057ee5975588b0a9bb484d2",
+  "finalized_at": "2026-12-10T15:25:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/decision.md": "7fac64926ccbf36010cd3cf785ba08fb0af9c66b127a93378dbde727a0e4ff61",
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/rml_closure/evidence/no_train_note.json": "70917b02177f5f10baaeddec53a9411535fb57a82dfa660e3030a4ceed56120f",
+    "experiments/pcqm_demol_capacity_depth_500k_20261130/rml_closure/planning/pcqm-demol-capacity-depth-500k-20261130-s42-control/A001/acceptance.json": "0756e4451a4ccbaaef6cdefcc83d0558775a1ddb6d7849b32481573b7897adcb"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-s42/prospective/control/trajectory.json",
+  "prospective_sha256": "58c5d12e06ecc2a12030a97713fc2e3dbb51c54b905124a726b3e7548a233dce",
+  "published_hashes": {
+    "costs/measurement_missing.json": "c713dd1fd3c384de57cc050ef9704b74e9f9c97e7629de1cc055a71114e129ec",
+    "terminal_input.json": "d26577b3ab167fa2920005f8bac209a02ad12e53e108eb1201151a7fa317f567",
+    "trajectory.json": "0a11b87c4d562c1cff2d92c46933d7e0e9339c6c72154a021218aaf6a744010b",
+    "v5_evidence.json": "d2c232461c2d46850f32d50439376c177e151d6f8bb81ca8ee8f5d5188ebcff8"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-s42/prospective/control/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "b5e1321741488df86ff23812c39790614a8d76fba057ee5975588b0a9bb484d2",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-demol-capacity-depth-500k-20261130-s42-control"
+}

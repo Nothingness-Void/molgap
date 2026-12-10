@@ -7,7 +7,7 @@ TB-pcqm-pairnorm-prediction-router-500k-20261027 | NO_TRAIN | pcqm-pairnorm-pred
 TB-pcqm-expert-oracle-feasibility-20260930 | NO_TRAIN | pcqm-prediction-disagreement-expert-routing | saved-prediction-only-postdispatch-hard-soft | null | -
 Open (ACTIVE) 0: -
 Reopen: new_accepted_pretraining_artifacts_and_independently_qualified_role / New input features or independent role with separately prospective authorization
-src (src/molgap/): conservative_fusion_payload.py, conservative_fusion_runner.py, fusion.py, hierarchical_fusion.py, multi2d.py, multi2d_router_fusion.py, pcqm_expert.py, pcqm_k1_gptrans_fusion.py, pcqm_route_b_fusion.py, qm9_fusion.py, +3 more
+src (src/molgap/): fusion.py, multi2d_router_fusion.py, router.py
 Experiments: multi2d_experts, pcqm_expert_diversity_diagnostics_20261129, pcqm_expert_oracle_feasibility, pcqm_full_minus_tail_fusion_20261113, pcqm_gine_expert, pcqm_k1_consistency_fusion_transfer, pcqm_k1_fusion_distillation, pcqm_k1_gptrans_full_fusion, pcqm_k1_gptrans_pairnorm_fusion_500k, pcqm_k1_hop_fusion_qualification, +2 more
 
 ## Closed (3)
@@ -28,19 +28,9 @@ new_accepted_pretraining_artifacts_and_independently_qualified_role
 New input features or independent role with separately prospective authorization
 
 ## src
-src/molgap/conservative_fusion_payload.py
-src/molgap/conservative_fusion_runner.py
 src/molgap/fusion.py
-src/molgap/hierarchical_fusion.py
-src/molgap/multi2d.py
 src/molgap/multi2d_router_fusion.py
-src/molgap/pcqm_expert.py
-src/molgap/pcqm_k1_gptrans_fusion.py
-src/molgap/pcqm_route_b_fusion.py
-src/molgap/qm9_fusion.py
-src/molgap/route_b_fusion.py
 src/molgap/router.py
-src/molgap/router_sampling.py
 
 ## Experiments
 - experiments/multi2d_experts: scripts -

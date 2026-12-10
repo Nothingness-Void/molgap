@@ -7,7 +7,7 @@ TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
 Open (ACTIVE) 0: -
 Reopen: Recover the original local-001 test-runner receipt/logs from pre-existing artifacts; no rerun is aut / New user authority for another distance-head arm or for coordinates beyond row 499,999. / Explicit user authority for P2 or P6, for a 100K companion pair, or for a tail, official-valid or te
-src (src/molgap/): gptrans.py, gptrans_adapter.py, gptrans_bond_local.py, gptrans_bond_pair_norm.py, gptrans_execution_backend.py, gptrans_execution_hotpath.py, gptrans_execution_tuning.py, gptrans_memory.py, gptrans_screen_workflow.py, gptrans_variants.py, +3 more
+src (src/molgap/): gptrans.py, gptrans_adapter.py, gptrans_bond_local.py, gptrans_bond_pair_norm.py, gptrans_execution_backend.py, gptrans_execution_hotpath.py, gptrans_execution_tuning.py, gptrans_memory.py, gptrans_variants.py, models/gptrans.py, +1 more
 Experiments: pcqm_gptrans_100k_transfer_control, pcqm_gptrans_500k_frozen_readout, pcqm_gptrans_bondlocal_pairnorm_100k, pcqm_gptrans_bondlocal_pairnorm_lr_500k, pcqm_gptrans_centered_logits_100k, pcqm_gptrans_centered_logits_100k_kaggle1_pair, pcqm_gptrans_chemical_aux, pcqm_gptrans_conditional_flow_history, pcqm_gptrans_dft_distance_aux_20261121, pcqm_gptrans_dft_input_p1_20261123, +45 more
 
 ## Closed (120)
@@ -188,11 +188,9 @@ src/molgap/gptrans_execution_backend.py
 src/molgap/gptrans_execution_hotpath.py
 src/molgap/gptrans_execution_tuning.py
 src/molgap/gptrans_memory.py
-src/molgap/gptrans_screen_workflow.py
 src/molgap/gptrans_variants.py
 src/molgap/models/gptrans.py
 src/molgap/pcqm_gptrans_v4.py
-src/molgap/pcqm_k1_gptrans_fusion.py
 
 ## Experiments
 - experiments/pcqm_gptrans_100k_transfer_control: scripts analyze_pair.py, benchmark.py, run_local.py, selection_probe.py

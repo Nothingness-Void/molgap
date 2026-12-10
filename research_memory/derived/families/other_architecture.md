@@ -7,7 +7,7 @@ TB-recurrent-graph-state-100k-seed42 | NEGATIVE_UNDER_CONTRACT | recurrent-graph
 TB-pcqm-h1-heldout-budget | NEGATIVE_UNDER_CONTRACT | pcqm-h1-heldout-budget | reserve-six-percent-of-a-fixed | +5.83 | endpoint_regression
 Open (ACTIVE) 0: -
 Reopen: New preregistered design with explicit authority, for example a randomly drawn fit block; no automat / materially new pure-2D information-flow question / new runtime or bounded diagnostic contract
-src (src/molgap/): gine.py, pcqm_gap_architecture.py
+src (src/molgap/): -
 Experiments: pcqm_gap_architecture, pcqm_gine_expert, pcqm_h1_heldout_budget, pcqm_xian_determinism
 
 ## Closed (5)
@@ -32,8 +32,6 @@ materially new pure-2D information-flow question
 new runtime or bounded diagnostic contract
 
 ## src
-src/molgap/gine.py
-src/molgap/pcqm_gap_architecture.py
 
 ## Experiments
 - experiments/pcqm_gap_architecture: scripts accept_pcqm100k_cache.py, accept_pcqm100k_local_operator_search.py, accept_pcqm100k_novel_seed42.py, accept_pcqm100k_recurrent_graph_state.py, accept_pcqm100k_seed42.py

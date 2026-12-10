@@ -1,16 +1,15 @@
 # MolGap Research Memory Summary
 
 ## Evidence
-- Validated V5 evidence: 383
+- Validated V5 evidence: 385
 - Evidence without trajectory: 0
 
 ## Trajectories
-- ACTIVE: 2
 - CLOSED: 91
 - INCONCLUSIVE: 39
 - INFRASTRUCTURE_ONLY: 13
 - NEGATIVE_UNDER_CONTRACT: 112
-- NO_TRAIN: 98
+- NO_TRAIN: 100
 - POSITIVE_BELOW_GATE: 15
 - POSITIVE_UNDER_CONTRACT: 16
 - STOP_FOR_COST: 10
@@ -22,7 +21,7 @@
 
 ## Roles
 - Explicit role events: 1423
-- Coarse historical role records: 1686
+- Coarse historical role records: 1694
 - Repeatedly selected role identities: 55
 
 ## Cost
@@ -442,15 +441,15 @@
 - not_applicable device_hours: not applicable (13 records); measurement_missing=0
 - not_applicable queue_hours: not applicable (13 records); measurement_missing=0
 - not_applicable wall_hours: not applicable (13 records); measurement_missing=0
-- unknown cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=38, not_applicable=0
-- unknown device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=38, not_applicable=0
-- unknown queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=38, not_applicable=0
-- unknown wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=38, not_applicable=0
+- unknown cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=40, not_applicable=0
+- unknown device_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=40, not_applicable=0
+- unknown queue_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=40, not_applicable=0
+- unknown wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=40, not_applicable=0
 - unknown-before-authorized-device-query cpu_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
 - unknown-before-authorized-device-query device_hours: measured=unknown (0 measured records), estimated=0.250000 (1 estimated record), measurement_missing=0, not_applicable=0
 - unknown-before-authorized-device-query queue_hours: not applicable (1 records); measurement_missing=0
 - unknown-before-authorized-device-query wall_hours: measured=unknown (0 measured records), estimated=unknown (0 estimated records), measurement_missing=1, not_applicable=0
-- Measurement-missing cost events: 893
+- Measurement-missing cost events: 895
 - Cost-event coverage: 385/396 trajectories; incomplete native measurement=345
 
 ## Screening Backtest
@@ -464,4 +463,4 @@
 - [WARN] incomplete_native_cost_measurement: 345
 - [WARN] missing_cost_event: 11
 - [WARN] missing_explicit_role_identity: 80
-- [WARN] trajectory_without_v5_evidence: 13
+- [WARN] trajectory_without_v5_evidence: 11

@@ -721,10 +721,8 @@
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 13,
+      "count": 11,
       "items": [
-        "T-pcqm-demol-capacity-depth-500k-20261130-s42-control",
-        "T-pcqm-demol-capacity-depth-500k-20261130-s42-l12",
         "TB-gptrans-100k-transfer-control-local-20260925",
         "TB-gptrans-centered-logits-100k-s42",
         "TB-gptrans-frozen-transfer-probe-100k-to-500k",

@@ -7,7 +7,7 @@ TB-pcqm-scale-transfer-diagnostic | POSITIVE_UNDER_CONTRACT | pcqm-scale-transfe
 TB-pcqm-scale-transfer-attribution | NO_TRAIN | pcqm-scale-transfer-attribution | no-model-change-evidence-only-decomposition | null | -
 Open (ACTIVE) 0: -
 Reopen: Explicit user authority for a second seed or for an official-validation read. / A new frozen question plus explicit user authority. / new_decision_relevant_matched_factorial_contract
-src (src/molgap/): pcqm_500k_v4_ablation.py, pcqm_500k_v4_evidence.py, pcqm_distance_angle_scale.py, pcqm_k1_scale.py, pcqm_k1_scale_runner.py, scale_transfer_diagnostic.py, substrate_scale_addon.py
+src (src/molgap/): substrate_scale_addon.py
 Experiments: pcqm_500k_v4_evidence, pcqm_demol_full_scale_bf16_ims_20261130, pcqm_demol_full_scale_ims_20261129, pcqm_demol_full_scale_prep_20261129, pcqm_demol_scale_prep_500k_20261129, pcqm_k1_scale_attribution_20261025, pcqm_scale_fit_retained, pcqm_scale_transfer_attribution, pcqm_scale_transfer_diagnostic, pcqm_scale_transfer_reassessment, +2 more
 
 ## Closed (11)
@@ -44,12 +44,6 @@ new_decision_relevant_matched_factorial_contract
 A new matched, budget-bounded causal comparison is frozen and separately authorized.
 
 ## src
-src/molgap/pcqm_500k_v4_ablation.py
-src/molgap/pcqm_500k_v4_evidence.py
-src/molgap/pcqm_distance_angle_scale.py
-src/molgap/pcqm_k1_scale.py
-src/molgap/pcqm_k1_scale_runner.py
-src/molgap/scale_transfer_diagnostic.py
 src/molgap/substrate_scale_addon.py
 
 ## Experiments
