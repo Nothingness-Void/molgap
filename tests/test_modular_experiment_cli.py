@@ -820,3 +820,86 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
         (d / "output_manifest.json").write_text(json.dumps({"progress": {"status": "complete"}}), encoding="utf-8")
     v1_pack = cli.build_evidence_pack(REPO_ROOT, "experiments/q", v1_ret, legacy_spec)
     assert v1_pack["arms"]["control"]["log_best_dev_mae"] == {"key": "best_development_mae_eV", "value": 0.0977, "unit": "eV"}
+
+
+def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, payload, monkeypatch, capsys):
+    spec_mod = importlib.util.spec_from_file_location("colab_adapter", REPO_ROOT / "platforms/colab/adapter.py")
+    colab = importlib.util.module_from_spec(spec_mod)
+    spec_mod.loader.exec_module(colab)
+    repo = tmp_path / "repo"
+    exp_rel = _write_contract_exp(repo, payload, platform_name="colab", arms=("ref",))
+    exp = repo / exp_rel
+    (exp / "train_ref.py").write_text("print(1)", encoding="utf-8")
+    (exp / "cfg_ref.json").write_text("{}", encoding="utf-8")
+    (repo / ".gitignore").write_text("ignored.txt" + chr(10), encoding="utf-8")
+    (exp / "ignored.txt").write_text("secret", encoding="utf-8")
+    spec = json.loads((exp / "experiment.json").read_text(encoding="utf-8"))
+    spec["contract"]["submit"] = {"accelerator": "l4", "local_output_root": str(tmp_path / "got")}
+    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
+    for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
+        subprocess.run(["git", "-C", str(repo), *cmd], check=True)
+    monkeypatch.setenv("MOLGAP_ARTIFACT_ROOT", str(tmp_path / "art"))
+    calls, mode = [], {"submit": "ok", "stop": True}
+
+    def fake_bridge(op, body):
+        calls.append((op, body))
+        if op == "submit":
+            assert sorted(q.name for q in Path(body["local_dir"]).iterdir()) == ["cfg_ref.json", "experiment.json", "train_ref.py"]
+            if mode["submit"] == "timeout":
+                return {"ok": False, "error": "bridge timed out"}
+            Path(body["staging"]).mkdir(parents=True)
+            (Path(body["staging"]) / "ref").mkdir()
+            (Path(body["staging"]) / "ref" / "completion.json").write_text('{"status":"COMPLETE"}', encoding="utf-8")
+            return {"ok": True, "results": [{"arm": "ref", "ok": True}], "downloaded": True, "stopped": mode["submit"] == "ok"}
+        if op == "retrieve":
+            Path(body["staging"]).mkdir(parents=True)
+            (Path(body["staging"]) / ("official_valid_dump.txt" if body["session"] == "bad" else "w.pt")).write_bytes(b"abc")
+            return {"ok": True}
+        if op == "status":
+            return {"ok": True, "active": True, "markers": {}, "marker_errors": ["."], "ccu": {"balance": 1.0, "rate_hourly": 0.0}}
+        return {"ok": True, "stopped": mode["stop"]}
+
+    monkeypatch.setattr(colab, "_bridge", fake_bridge)
+
+    def run(*argv):
+        rc = colab.main(list(argv))
+        lines = capsys.readouterr().out.splitlines()
+        assert len(lines) == 1
+        data = json.loads(lines[0])
+        assert (rc == 0) is data["ok"]
+        return rc, data
+
+    base = ["--experiment", exp_rel, "--repo-root", str(repo)]
+    assert run("submit", *base, "--allow-idle-gpu")[1]["state"] == "DRY_RUN" and not calls
+    rc, data = run("submit", *base, "--execute", "--allow-idle-gpu")
+    assert data["state"] == "COMPLETE" and calls[0][1]["accelerator"] == "L4" and calls[0][1]["auto_stop"] is True
+    assert calls[0][1]["remote_root"] == "/content/molgap_runs/synth_q"
+    assert (tmp_path / "got" / "ref" / "completion.json").is_file()
+    # bridge dies before its finally: parent-side stop runs; unconfirmed stop is never ok
+    (tmp_path / "got" / "ref" / "completion.json").unlink()
+    (tmp_path / "got" / "ref").rmdir()
+    mode["submit"] = "timeout"
+    calls.clear()
+    rc, data = run("submit", *base, "--execute")
+    assert [c[0] for c in calls] == ["submit", "stop"] and data["state"] == "RECONCILE"
+    mode["stop"] = False
+    rc, data = run("submit", *base, "--execute")
+    assert rc == 1 and "STOP RUNTIME molgap-synth_q NOW" in data["next"]
+    mode["submit"] = "nostop"
+    rc, data = run("submit", *base, "--execute")
+    assert rc == 1 and data["state"] == "RECONCILE"
+    mode["stop"] = True
+    # retrieve: good download commits and stops; protected file is rejected with a runtime warning
+    dest = tmp_path / "ret"
+    assert run("retrieve", *base[:2], "--repo-root", str(repo), "--destination", str(dest), "--execute")[0] == 0
+    assert (dest / "w.pt").read_bytes() == b"abc" and calls[-1][0] == "stop"
+    spec["contract"]["submit"]["session"] = "bad"
+    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
+    bad_dest = tmp_path / "bad_ret"
+    rc, data = run("retrieve", *base, "--destination", str(bad_dest), "--execute")
+    assert rc == 1 and not bad_dest.exists() and "may still be running" in data["next"]
+    # remote status: unlistable files on an active runtime are UNKNOWN, not RUNNING
+    assert run("status", *base, "--remote")[1]["state"] == "UNKNOWN"
+    spec["contract"]["submit"]["remote_root"] = "/tmp/x"
+    with pytest.raises(ValueError, match="remote_root"):
+        colab._colab_cfg(spec, exp_rel, "synth_q")
