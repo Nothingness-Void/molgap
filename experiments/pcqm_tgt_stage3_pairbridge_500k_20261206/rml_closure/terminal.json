@@ -1,0 +1,197 @@
+{
+  "acceptance_ref": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_closure/acceptance.json",
+  "action_id": "stage3-pairbridge-dual-t4",
+  "artifact_hashes": {
+    "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/decision.md": "df9281a21e012513d9c90f58aede5cce3610d3fe8e3cb2f41668b1bb8e1c4eef",
+    "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/evidence/verified_evidence.json": "2ae9be6eb1366ffa24d8eb24a80066302f8f6fd61e2452ea14aac665a9d9ba8a",
+    "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_closure/acceptance.json": "4f394d14be8658a2de451506d5fe603d06afd961f80b58d6faa3e2f80abf384f"
+  },
+  "costs": [
+    {
+      "action_id": "stage3-pairbridge-dual-t4",
+      "attempt_id": "e1-local-rtx5060",
+      "category": "training",
+      "cost_event_id": "cost-molgap-tgt-s3-pairbridge-t4x2-500k-0",
+      "evidence_ref": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 1.430572
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.430572
+        }
+      },
+      "platform": "local",
+      "run_id": "molgap-tgt-s3-pairbridge-t4x2-500k",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-stage3-pairbridge-500k-20261206"
+    },
+    {
+      "action_id": "stage3-pairbridge-dual-t4",
+      "attempt_id": "e2-local-rtx5060",
+      "category": "training",
+      "cost_event_id": "cost-molgap-tgt-s3-pairbridge-t4x2-500k-1",
+      "evidence_ref": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 1.416381
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.416381
+        }
+      },
+      "platform": "local",
+      "run_id": "molgap-tgt-s3-pairbridge-t4x2-500k",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-stage3-pairbridge-500k-20261206"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "endpoint_regression",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "tgt",
+        "stage3",
+        "pair-bridge",
+        "exposure-bias",
+        "frozen-m1",
+        "500k",
+        "pure-2d"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Out-of-fold M1 features eliminating train exposure plus explicit user authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/evidence/verified_evidence.json",
+        "name": "verified_evidence.json",
+        "sha256": "2ae9be6eb1366ffa24d8eb24a80066302f8f6fd61e2452ea14aac665a9d9ba8a"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/decision.md",
+        "name": "decision.md",
+        "sha256": "df9281a21e012513d9c90f58aede5cce3610d3fe8e3cb2f41668b1bb8e1c4eef"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "4f394d14be8658a2de451506d5fe603d06afd961f80b58d6faa3e2f80abf384f"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/decision.md",
+        "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-tgt-stage3-pairbridge-500k-20261206-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "500K Stage 3 frozen-M1 32-dim pair-feature residual bridge (E1 drop=0.3, E2 drop=0.0), seed 42, 20 passes FP32 B256 on local RTX 5060. Confirmed continuous-feature exposure bias (+0.344 and +0.816 meV at K=8; zero 6-model blend gain).",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-10",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "within_registered_budget",
+      "comparison_status": "failed_k8_and_blend_stop_rule",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+      "transfer_status": "not_applicable"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "500K Stage 3 frozen-M1 32-dim pair-feature residual bridge (E1 drop=0.3, E2 drop=0.0), seed 42, 20 passes FP32 B256 on local RTX 5060. Confirmed continuous-feature exposure bias (+0.344 and +0.816 meV at K=8; zero 6-model blend gain).",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-10T15:30:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "stage3-pairbridge-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-s3-pairbridge-t4x2-500k-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-s3-pairbridge-t4x2-500k",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-stage3-pairbridge-500k-20261206"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "stage3-pairbridge-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-s3-pairbridge-t4x2-500k-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-s3-pairbridge-t4x2-500k",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-stage3-pairbridge-500k-20261206"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "stage3-pairbridge-dual-t4",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-tgt-s3-pairbridge-t4x2-500k-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-tgt-s3-pairbridge-t4x2-500k",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-tgt-stage3-pairbridge-500k-20261206"
+    }
+  ],
+  "run_id": "molgap-tgt-s3-pairbridge-t4x2-500k",
+  "trajectory_id": "T-pcqm-tgt-stage3-pairbridge-500k-20261206"
+}

@@ -1,0 +1,35 @@
+{
+  "experiment": "pcqm_tgt_stage3_distill_500k_20261206",
+  "trajectory_id": "T-pcqm-tgt-stage3-distill-500k-20261206",
+  "verdict": "STOP",
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "batch_size": 256,
+  "passes": 20,
+  "precision": "fp32",
+  "platform": "KAGGLE T4",
+  "seed": 42,
+  "wall_hours": 3.2442,
+  "device_hours": 6.4885,
+  "arms": {
+    "M3_distill_l05": {
+      "k1_meV": 94.063,
+      "k8_m1_only_meV": 91.704,
+      "delta_k8_meV": 0.545,
+      "ci95_meV": [
+        0.347,
+        0.751
+      ],
+      "final_ema_sha256": "aab5edd47ad6f11fb1562a4bf06a96cee17f4ba4f803ed75d1e5580516d64201"
+    },
+    "M3_distill_l20": {
+      "k1_meV": 94.278,
+      "k8_m1_only_meV": 91.968,
+      "delta_k8_meV": 0.809,
+      "ci95_meV": [
+        0.585,
+        1.036
+      ],
+      "final_ema_sha256": "3dcb73ea8de298d3735356355fbf4430396c7dee2ee068df84011a8d49673b6c"
+    }
+  }
+}

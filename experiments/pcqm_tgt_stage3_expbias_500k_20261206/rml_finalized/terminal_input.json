@@ -1,0 +1,51 @@
+{
+  "acceptance_ref": "experiments/pcqm_tgt_stage3_expbias_500k_20261206/rml_closure/acceptance.json",
+  "action_id": "stage3-expbias-train",
+  "artifact_hashes": {
+    "experiments/pcqm_tgt_stage3_expbias_500k_20261206/decision.md": "859e154979e182b44aeb327b489c5c65e6a94c09bcf2265e64a14bb52293c3bf",
+    "experiments/pcqm_tgt_stage3_expbias_500k_20261206/evidence/verified_evidence.json": "d5646fb0089f2e08d49b8d709c5a341c48fc11c6ed260f5639045d237a7dc538",
+    "experiments/pcqm_tgt_stage3_expbias_500k_20261206/rml_closure/acceptance.json": "2a1ab81f95eb86e1578f4331282664c358ad0a759bc621d9a3aa8e9aad81a928"
+  },
+  "finalized_at": "2026-12-10T15:30:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-molgap-tgt-s3-expbias-500k-0.json",
+        "sha256": "36d63a9c8c73171be7fe3993bbecf6854d40e685f60b30af12d3b913bad7bc39"
+      },
+      {
+        "ref": "costs/cost-molgap-tgt-s3-expbias-500k-1.json",
+        "sha256": "cacf036a90dbd8d9233e380792aea6397e7ab23731bc5064f5de1c50bf24dc45"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "9e7d81868a78db5b58a9fab0bf273627d1819d51a36564453fd1a2ad5364376c"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "9f7e7fe4207d47ff465fb08bdb56ca771baa64063f1d5d3c467f00a41c789c45"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-molgap-tgt-s3-expbias-500k-development-prediction_input.json",
+        "sha256": "a800877159db727b5fba852a42eba9fb6ceca2ac9d7c93e29249b85ec6e176ce"
+      },
+      {
+        "ref": "roles/role-molgap-tgt-s3-expbias-500k-development-labels_read.json",
+        "sha256": "b38b52d4a5355c96ff07eeb03ea3834e1ba54479bed106bfa569b4fe50ff9f13"
+      },
+      {
+        "ref": "roles/role-molgap-tgt-s3-expbias-500k-development-metric_computed.json",
+        "sha256": "2a2c27e806d4573932c3d163be0be79b25de69553b9e0b9874b6e93a0f949f50"
+      }
+    ]
+  },
+  "run_id": "molgap-tgt-s3-expbias-500k",
+  "trajectory_id": "T-pcqm-tgt-stage3-expbias-500k-20261206"
+}

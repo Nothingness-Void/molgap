@@ -1,0 +1,18 @@
+{
+  "schema": "molgap-cost-event-v1",
+  "cost_event_id": "cost-tgt-stage3-pairbridge-kaggle3-planned",
+  "trajectory_id": "T-pcqm-tgt-stage3-pairbridge-500k-20261206",
+  "action_id": "stage3-pairbridge-dual-t4",
+  "run_id": "molgap-tgt-s3-pairbridge-t4x2-500k",
+  "attempt_id": "v1",
+  "category": "training",
+  "platform": "kaggle",
+  "hardware": "2x Tesla T4 FP32",
+  "evidence_ref": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/trajectory.json",
+  "measurement": {
+    "device_hours": {"status": "estimated", "value": 5.6},
+    "wall_hours": {"status": "estimated", "value": 2.8},
+    "cpu_hours": {"status": "measurement_missing", "value": null},
+    "queue_hours": {"status": "measurement_missing", "value": null}
+  }
+}

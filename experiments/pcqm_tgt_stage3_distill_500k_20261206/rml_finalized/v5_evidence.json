@@ -1,0 +1,57 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_stage3_distill_500k_20261206/evidence/verified_evidence.json",
+      "name": "verified_evidence.json",
+      "sha256": "946fd1f05248fa40f8d65cfa1f7aa511f6fed35a8ffbd23d94ace50985d49519"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_stage3_distill_500k_20261206/decision.md",
+      "name": "decision.md",
+      "sha256": "78e2932eff6fdec4d9f622fac5ac6929587071f6a70286db79d5adc52cf2f0cb"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_stage3_distill_500k_20261206/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "9b6f16d4368106f6c38a7a517038abd23bf25e96a732adc1e5d5e9a361ce3e3e"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_tgt_stage3_distill_500k_20261206/decision.md",
+      "experiments/pcqm_tgt_stage3_distill_500k_20261206/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-tgt-stage3-distill-500k-20261206-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "500K Stage 3 clean-DFT M2 feature distillation (lambda_feat 0.5 and 2.0), seed 42, 20 passes FP32 B256 on Kaggle Dual-T4. Both arms regressed monotonically (+0.545 and +0.809 meV vs 91.159 meV).",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-10",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "within_registered_budget",
+    "comparison_status": "both_arms_failed_preregistered_gate",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_applicable"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "500K Stage 3 clean-DFT M2 feature distillation (lambda_feat 0.5 and 2.0), seed 42, 20 passes FP32 B256 on Kaggle Dual-T4. Both arms regressed monotonically (+0.545 and +0.809 meV vs 91.159 meV).",
+  "track": "B"
+}

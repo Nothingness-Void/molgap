@@ -1,0 +1,35 @@
+{
+  "evidence_id": "pcqm-tgt-stage3-pairbridge-500k-20261206-dev",
+  "scope": "500K Stage 3 frozen-M1 32-dim pair-feature residual bridge (E1 drop=0.3, E2 drop=0.0), seed 42, 20 passes FP32 B256 on local RTX 5060. Confirmed continuous-feature exposure bias (+0.344 and +0.816 meV at K=8; zero 6-model blend gain).",
+  "finalized_at": "2026-12-10T15:30:00+09:00",
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/decision.md",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "failed_k8_and_blend_stop_rule",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_applicable",
+    "budget_decision": "within_registered_budget",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "Out-of-fold M1 features eliminating train exposure plus explicit user authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": "endpoint_regression",
+    "source": null,
+    "search_terms": [
+      "tgt",
+      "stage3",
+      "pair-bridge",
+      "exposure-bias",
+      "frozen-m1",
+      "500k",
+      "pure-2d"
+    ]
+  }
+}

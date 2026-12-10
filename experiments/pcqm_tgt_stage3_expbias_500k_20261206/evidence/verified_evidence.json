@@ -1,0 +1,38 @@
+{
+  "experiment": "pcqm_tgt_stage3_expbias_500k_20261206",
+  "trajectory_id": "T-pcqm-tgt-stage3-expbias-500k-20261206",
+  "verdict": "STOP",
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "batch_size": 256,
+  "passes": 20,
+  "precision": "fp32",
+  "platform": "COLAB L4 / LOCAL RTX 5060",
+  "seed": 42,
+  "wall_hours": 2.8275,
+  "arms": {
+    "D1_temp_ge3_215": {
+      "platform": "colab_l4",
+      "wall_hours": 1.4538,
+      "k1_meV": 94.957,
+      "k8_m1_only_meV": 92.315,
+      "delta_k8_meV": 1.156,
+      "ci95_meV": [
+        0.878,
+        1.438
+      ],
+      "final_ema_sha256": "215e4b9b366bd083afd7fe2ec1493cedc899acb117261ec9a5f59ec65aa2178f"
+    },
+    "D2_drop_p040": {
+      "platform": "local_rtx5060",
+      "wall_hours": 1.3737,
+      "k1_meV": 93.133,
+      "k8_m1_only_meV": 92.617,
+      "delta_k8_meV": 1.458,
+      "ci95_meV": [
+        1.14,
+        1.787
+      ],
+      "final_ema_sha256": "69512ddcda827c22c5033a3853bbc6245ffcd52afa7d8b61ef8246d360b867d5"
+    }
+  }
+}

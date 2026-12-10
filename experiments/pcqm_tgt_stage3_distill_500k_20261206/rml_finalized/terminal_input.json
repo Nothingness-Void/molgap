@@ -1,0 +1,47 @@
+{
+  "acceptance_ref": "experiments/pcqm_tgt_stage3_distill_500k_20261206/rml_closure/acceptance.json",
+  "action_id": "stage3-distill-dual-t4",
+  "artifact_hashes": {
+    "experiments/pcqm_tgt_stage3_distill_500k_20261206/decision.md": "78e2932eff6fdec4d9f622fac5ac6929587071f6a70286db79d5adc52cf2f0cb",
+    "experiments/pcqm_tgt_stage3_distill_500k_20261206/evidence/verified_evidence.json": "946fd1f05248fa40f8d65cfa1f7aa511f6fed35a8ffbd23d94ace50985d49519",
+    "experiments/pcqm_tgt_stage3_distill_500k_20261206/rml_closure/acceptance.json": "9b6f16d4368106f6c38a7a517038abd23bf25e96a732adc1e5d5e9a361ce3e3e"
+  },
+  "finalized_at": "2026-12-10T15:30:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-molgap-tgt-s3-distill-t4x2-500k-0.json",
+        "sha256": "d44caa8de5bcf4e8d5bd7384c030c4f617c9e07949f9383e402d76e455a3ba7f"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "cd9cdf265278b381e80e0a84be4cbad3503ea493acab4d75e6971674cceb4a23"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "24e681255efc3e17a104e757f44978eb26a1dbd6e2c49c414babb291118bea12"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-molgap-tgt-s3-distill-t4x2-500k-development-prediction_input.json",
+        "sha256": "1d7b9f2581ff435c7ff794ef8cee0ae2b092da2ab1b88550b8ab0c45224bddcb"
+      },
+      {
+        "ref": "roles/role-molgap-tgt-s3-distill-t4x2-500k-development-labels_read.json",
+        "sha256": "130ef6043ec5dc308e9e58d15de037c767666838f1d87b45bbab10a7a1810fb4"
+      },
+      {
+        "ref": "roles/role-molgap-tgt-s3-distill-t4x2-500k-development-metric_computed.json",
+        "sha256": "2f22ab274a0f97c7cc8c9fa5e9c5afe535004c483860d6e23b273df787c6e35e"
+      }
+    ]
+  },
+  "run_id": "molgap-tgt-s3-distill-t4x2-500k",
+  "trajectory_id": "T-pcqm-tgt-stage3-distill-500k-20261206"
+}

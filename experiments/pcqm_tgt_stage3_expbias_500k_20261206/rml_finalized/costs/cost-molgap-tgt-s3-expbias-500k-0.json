@@ -1,0 +1,30 @@
+{
+  "action_id": "stage3-expbias-train",
+  "attempt_id": "d1-colab-l4",
+  "category": "training",
+  "cost_event_id": "cost-molgap-tgt-s3-expbias-500k-0",
+  "evidence_ref": "experiments/pcqm_tgt_stage3_expbias_500k_20261206/rml_closure/acceptance.json",
+  "hardware": "NVIDIA L4",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measured",
+      "value": 1.453769
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 1.453769
+    }
+  },
+  "platform": "colab",
+  "run_id": "molgap-tgt-s3-expbias-500k",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-tgt-stage3-expbias-500k-20261206"
+}

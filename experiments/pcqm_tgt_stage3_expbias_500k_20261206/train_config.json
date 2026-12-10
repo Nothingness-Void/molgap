@@ -1,0 +1,18 @@
+{
+  "batch_size": 256,
+  "passes": 20,
+  "precision": "fp32",
+  "seed": 42,
+  "lr": 0.000275,
+  "min_lr": 0.000001,
+  "warmup": 0,
+  "weight_decay": 0.05,
+  "ema": 0.999,
+  "clip": 1.0,
+  "lambda_denoise": 0.5,
+  "train_dist_mode": "sample",
+  "arms": {
+    "D1_temp_ge3_215": {"temp_ge3": 2.15, "m1_drop_scale": 1.0},
+    "D2_drop_p040": {"temp_ge3": 1.0, "m1_drop_scale": 4.0}
+  }
+}

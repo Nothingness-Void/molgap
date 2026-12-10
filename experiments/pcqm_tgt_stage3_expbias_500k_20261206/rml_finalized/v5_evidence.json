@@ -1,0 +1,57 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_stage3_expbias_500k_20261206/evidence/verified_evidence.json",
+      "name": "verified_evidence.json",
+      "sha256": "d5646fb0089f2e08d49b8d709c5a341c48fc11c6ed260f5639045d237a7dc538"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_stage3_expbias_500k_20261206/decision.md",
+      "name": "decision.md",
+      "sha256": "859e154979e182b44aeb327b489c5c65e6a94c09bcf2265e64a14bb52293c3bf"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_tgt_stage3_expbias_500k_20261206/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "2a1ab81f95eb86e1578f4331282664c358ad0a759bc621d9a3aa8e9aad81a928"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_tgt_stage3_expbias_500k_20261206/decision.md",
+      "experiments/pcqm_tgt_stage3_expbias_500k_20261206/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-tgt-stage3-expbias-500k-20261206-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "500K Stage 3 exposure-bias calibration (D1 SPD>=3 temperature 2.15 on Colab L4; D2 M1 dropout 0.40 on local RTX 5060), seed 42, 20 passes FP32 B256. Both arms caused 3D channel discounting (+1.156 and +1.458 meV vs 91.159 meV).",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-10",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "within_registered_budget",
+    "comparison_status": "both_arms_failed_preregistered_gate",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_applicable"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "500K Stage 3 exposure-bias calibration (D1 SPD>=3 temperature 2.15 on Colab L4; D2 M1 dropout 0.40 on local RTX 5060), seed 42, 20 passes FP32 B256. Both arms caused 3D channel discounting (+1.156 and +1.458 meV vs 91.159 meV).",
+  "track": "B"
+}

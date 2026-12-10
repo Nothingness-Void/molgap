@@ -1,0 +1,35 @@
+{
+  "evidence_id": "pcqm-tgt-stage3-expbias-500k-20261206-dev",
+  "scope": "500K Stage 3 exposure-bias calibration (D1 SPD>=3 temperature 2.15 on Colab L4; D2 M1 dropout 0.40 on local RTX 5060), seed 42, 20 passes FP32 B256. Both arms caused 3D channel discounting (+1.156 and +1.458 meV vs 91.159 meV).",
+  "finalized_at": "2026-12-10T15:30:00+09:00",
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_tgt_stage3_expbias_500k_20261206/decision.md",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "both_arms_failed_preregistered_gate",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_applicable",
+    "budget_decision": "within_registered_budget",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A non-degrading exposure-bias mechanism plus explicit user authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": "endpoint_regression",
+    "source": null,
+    "search_terms": [
+      "tgt",
+      "stage3",
+      "exposure-bias",
+      "temperature",
+      "m1-dropout",
+      "3d-discounting",
+      "500k"
+    ]
+  }
+}

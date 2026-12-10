@@ -1,0 +1,32 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-264c1f678b09820ad9c7f772744d9aa5a86e500c59ff42437daecdc8687370dd",
+  "finalized_at": "2026-12-10T15:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/decision.md": "df9281a21e012513d9c90f58aede5cce3610d3fe8e3cb2f41668b1bb8e1c4eef",
+    "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/evidence/verified_evidence.json": "2ae9be6eb1366ffa24d8eb24a80066302f8f6fd61e2452ea14aac665a9d9ba8a",
+    "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_closure/acceptance.json": "4f394d14be8658a2de451506d5fe603d06afd961f80b58d6faa3e2f80abf384f"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/trajectory.json",
+  "prospective_sha256": "9a8e0751137c3206818f79a65731986bb07a8bf70b1eb0bdfc1f99595fabc175",
+  "published_hashes": {
+    "costs/cost-molgap-tgt-s3-pairbridge-t4x2-500k-0.json": "5a12c2b5a392f0bb6ddd016cdb0f00984adb015393bc6e8aa2d08711ab8fdee1",
+    "costs/cost-molgap-tgt-s3-pairbridge-t4x2-500k-1.json": "3827cb046acd3847e9e39b8760d60eaf26639e703b0a6e3e279e99b6e7760aaa",
+    "roles/role-molgap-tgt-s3-pairbridge-t4x2-500k-development-labels_read.json": "c495b60238858e86d52df250f1316046a78e5f6935420628a924d36304f8d8b2",
+    "roles/role-molgap-tgt-s3-pairbridge-t4x2-500k-development-metric_computed.json": "3a4cd3c6f86fd923fe51fe080d848f3d24b3cd42d87a4864b083243443f990b6",
+    "roles/role-molgap-tgt-s3-pairbridge-t4x2-500k-development-prediction_input.json": "bfc23c4ddf9a17d355f5b0a45906f0b174f7f899e2f7582686c01f8fdec2994a",
+    "terminal_input.json": "b495a7b703dbe650b867085078cb1dd20890d37354c5151ebb91ade9dfb2aae7",
+    "trajectory.json": "81350358beb3014be40aaac7d73ecc7b630f72ccb4b5d6878a3643e76b4eaa44",
+    "v5_evidence.json": "3b311b91a88ed8472552fa11d4a431388853e4ebca6b78273af34b3bd8b2566f"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "264c1f678b09820ad9c7f772744d9aa5a86e500c59ff42437daecdc8687370dd",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-tgt-stage3-pairbridge-500k-20261206"
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "trajectory_id": "T-pcqm-tgt-stage3-distill-500k-20261206",
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "question": "Does distilling frozen clean-DFT M2 final pair features into Stage 3 M3 improve pure-2D K=8 development MAE at 500K?",
+  "state_at_start": {
+    "source_commit": "ea538bc65",
+    "source_config_identity": "experiments/pcqm_tgt_stage3_distill_500k_20261206/train_config.json",
+    "contract_refs": [
+      "experiments/pcqm_tgt_stage3_distill_500k_20261206/run_spec.json"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_tgt_stage3_distill_500k_20261206/run_spec.json",
+    "role_snapshot_refs": [
+      "experiments/pcqm_tgt_stage3_distill_500k_20261206/run_spec.json"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ]
+  },
+  "actions": [
+    {
+      "action_id": "stage3-distill-dual-t4",
+      "type": "training",
+      "source_commit": "ea538bc65",
+      "run_ids": [
+        "molgap-tgt-s3-distill-t4x2-500k"
+      ],
+      "attempt_ids": [
+        "v1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_stage3_distill_500k_20261206/stage3_distill_push_receipt.json"
+      ],
+      "cost_event_ids": [
+        "cost-tgt-stage3-distill-kaggle1-planned"
+      ]
+    }
+  ],
+  "hypothesis": {
+    "hypothesis_id": "H-pcqm-tgt-stage3-distill-500k",
+    "observed_deficiency": "Stage 3 receives noisy M1 distance draws compared to clean DFT geometries seen in Stage 2 M2.",
+    "changed_mechanism": "Add pair-feature MSE distillation from frozen clean-DFT M2 teacher (lambda_feat=0.5, 2.0) during Stage 3 training.",
+    "alternative_explanations": [
+      "Matching clean-DFT teacher representations from noisy M1 inputs may overfit train features."
+    ],
+    "cheapest_falsifier": "Compare both 20-pass arms on the 50K dev split against M3_molmean_s015_sample (91.159 meV).",
+    "decision_changed_if_positive": "Include clean-DFT M2 feature distillation in 3.25M Stage 3.",
+    "decision_changed_if_negative": "Reject feature distillation and keep standard Stage 3 objective.",
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "expected_native_cost_ref": "cost-tgt-stage3-distill-kaggle1-planned"
+  },
+  "result": {
+    "evidence_refs": [],
+    "evidence_ids": []
+  },
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_stage3_distill_500k_20261206/decision.md",
+    "outcome": "ACTIVE",
+    "next_allowed_actions": [],
+    "reopen_conditions": []
+  }
+}

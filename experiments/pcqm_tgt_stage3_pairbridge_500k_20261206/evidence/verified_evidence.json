@@ -1,0 +1,36 @@
+{
+  "experiment": "pcqm_tgt_stage3_pairbridge_500k_20261206",
+  "trajectory_id": "T-pcqm-tgt-stage3-pairbridge-500k-20261206",
+  "verdict": "STOP",
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "batch_size": 256,
+  "passes": 20,
+  "precision": "fp32",
+  "platform": "LOCAL RTX 5060",
+  "seed": 42,
+  "wall_hours": 2.847,
+  "arms": {
+    "E1_bridge_drop03": {
+      "wall_hours": 1.4306,
+      "k1_meV": 92.61,
+      "k8_m1_only_meV": 91.503,
+      "delta_k8_meV": 0.344,
+      "ci95_meV": [
+        0.111,
+        0.593
+      ],
+      "final_ema_sha256": "eff2ee89e61ec5a97fdfe0cddfc3823ce1173e28dff07f5b59609d8592feba72"
+    },
+    "E2_bridge_drop00": {
+      "wall_hours": 1.4164,
+      "k1_meV": 92.571,
+      "k8_m1_only_meV": 91.975,
+      "delta_k8_meV": 0.816,
+      "ci95_meV": [
+        0.508,
+        1.135
+      ],
+      "final_ema_sha256": "78055e0f7d2015bd63c769c0700d92258b73dacfa42dcdb6b88b81ea9ecf58f5"
+    }
+  }
+}

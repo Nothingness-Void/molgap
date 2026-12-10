@@ -1,0 +1,190 @@
+{
+  "actions": [
+    {
+      "action_id": "rtx5060-local-verification",
+      "attempt_ids": [],
+      "cost_event_ids": [],
+      "evidence_refs": [],
+      "run_ids": [
+        "pcqm-tgt-stage3-expbias-500k-20261206-local"
+      ],
+      "source_commit": "ea538bc65e74e88b42fc60a7d935a850d5965406",
+      "type": "diagnostic"
+    },
+    {
+      "action_id": "stage3-expbias-train",
+      "attempt_ids": [
+        "d1-colab-l4",
+        "d2-local-rtx5060"
+      ],
+      "cost_event_ids": [
+        "cost-molgap-tgt-s3-expbias-500k-0",
+        "cost-molgap-tgt-s3-expbias-500k-1",
+        "cost-tgt-stage3-expbias-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_stage3_expbias_500k_20261206/decision.md"
+      ],
+      "run_ids": [
+        "molgap-tgt-s3-expbias-500k"
+      ],
+      "source_commit": "ea538bc65e74e88b42fc60a7d935a850d5965406",
+      "type": "training"
+    }
+  ],
+  "arms": {
+    "D1_temp_ge3_215": "Train only. Divide logits for SPD >= 3 by 2.15. Keep other logits unchanged and M1 rates at 0.10.",
+    "D2_drop_p040": "Train only. Scale all 49 frozen M1 Dropout rates by 4.0 from 0.10 to 0.40. Use T = 1.0 and preserve the 12 depth-scheduled DropPath probabilities."
+  },
+  "baseline": {
+    "arm": "M3_molmean_s015_sample",
+    "evidence_ref": "experiments/pcqm_tgt_neural_dist_500k_20261204/evidence/gate3_summary.json",
+    "hard10_k8_m1_only_meV": 320.41,
+    "k1_meV": 93.571,
+    "k8_m1_only_meV": 91.159
+  },
+  "boundaries": {
+    "dev_source_idx": [
+      500000,
+      550000
+    ],
+    "inference": "Every dev pass and Gate 3 mode receives topology only. T = 1.0, all 49 Dropout rates are restored to exactly 0.10, all 12 DropPath probabilities retain the original schedule, and M1 weights stay frozen. DFT positions supervise the train denoising loss only.",
+    "pass_metrics": "Train gap L1 is normalized. The train-dev gap is dev K=1 MAE minus train gap L1 converted to meV with the training target standard deviation.",
+    "protected_role_reads": {
+      "official_valid": 0,
+      "tail_holdout_v1": 0,
+      "test_challenge": 0,
+      "test_dev": 0
+    },
+    "row_intervals": "Half-open.",
+    "train_source_idx": [
+      0,
+      500000
+    ]
+  },
+  "calibration_probe": {
+    "columns": [
+      "sample_mae_ge4_A",
+      "mode_mae_ge4_A",
+      "ce_pair",
+      "ece_15",
+      "sample_mae_spd_1_2_A"
+    ],
+    "rows": {
+      "D1_temp_ge3_215": [
+        0.4214,
+        null,
+        null,
+        null,
+        0.0397
+      ],
+      "D2_drop_p040": [
+        0.4096,
+        0.3694,
+        1.0898,
+        0.0372,
+        0.0414
+      ],
+      "dev_t1_p010": [
+        0.4209,
+        0.3898,
+        1.1062,
+        0.0358,
+        0.0397
+      ],
+      "train_t1_p010": [
+        0.327,
+        null,
+        0.7942,
+        null,
+        0.0397
+      ]
+    },
+    "short_range_relative_veto": 0.2,
+    "short_range_veto_A": 0.046,
+    "source": "Supplied 60-second RTX 5060 probe on 4,000 strided train and 4,000 strided dev molecules."
+  },
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_stage3_expbias_500k_20261206/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "endpoint_regression",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "tgt",
+        "stage3",
+        "exposure-bias",
+        "temperature",
+        "m1-dropout",
+        "3d-discounting",
+        "500k"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A non-degrading exposure-bias mechanism plus explicit user authority."
+    ]
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "gates": {
+    "FAIL": "Delta > +0.36 or hard10 delta > +3.0.",
+    "INCONCLUSIVE": "All other outcomes.",
+    "NEUTRAL": "Delta in [-0.40, +0.36] when neither PASS nor FAIL applies.",
+    "PASS": "Delta <= -0.40 and CI95 upper < 0 and hard10 delta <= +2.0.",
+    "ci95": "Paired bootstrap over dev rows. Use the fixed Stage 3 hard10 membership from the top 10% of GPTrans-T baseline dev errors.",
+    "metric": "Candidate minus reference MAE in meV on row-aligned dev predictions, K=8 with M1 dropout only."
+  },
+  "hypothesis": {
+    "alternative_explanations": [
+      "M3 may already absorb the shift, or extra distance noise may reduce useful information."
+    ],
+    "changed_mechanism": "Apply topology-selective logit temperature or increase frozen M1 dropout during Stage 3 train sampling.",
+    "cheapest_falsifier": "Run the two calibrated arms on the same 50K dev rows and compare paired errors with the Stage 3 winner.",
+    "decision_changed_if_negative": "Retain the uncalibrated Stage 3 winner.",
+    "decision_changed_if_positive": "Retain the passing training calibration for the next Stage 3 comparison.",
+    "expected_native_cost_ref": "cost-tgt-stage3-expbias-planned",
+    "hypothesis_id": "H-pcqm-tgt-stage3-expbias-500k",
+    "observed_deficiency": "Frozen M1 has lower distance error on exposed train rows. The probe localized the difference to SPD >= 3.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does matching the frozen M1 distance distribution on exposed training rows to its dev distribution improve pure-2D Stage 3 gap prediction?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-tgt-stage3-expbias-500k-20261206-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_tgt_stage3_expbias_500k_20261206/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_tgt_stage3_expbias_500k_20261206/trajectory.json",
+    "contract_refs": [
+      "experiments/pcqm_tgt_stage3_expbias_500k_20261206/trajectory.json"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_tgt_stage3_expbias_500k_20261206/trajectory.json"
+    ],
+    "source_commit": "ea538bc65e74e88b42fc60a7d935a850d5965406",
+    "source_config_identity": "experiments/pcqm_tgt_stage3_expbias_500k_20261206/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-tgt-stage3-expbias-500k-20261206"
+}

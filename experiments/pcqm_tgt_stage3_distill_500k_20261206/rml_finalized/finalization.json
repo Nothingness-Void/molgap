@@ -1,0 +1,31 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-ba69663176d5f50dd63c3881315599c30c07d0166ab68282ed17673f7d8b5558",
+  "finalized_at": "2026-12-10T15:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_tgt_stage3_distill_500k_20261206/decision.md": "78e2932eff6fdec4d9f622fac5ac6929587071f6a70286db79d5adc52cf2f0cb",
+    "experiments/pcqm_tgt_stage3_distill_500k_20261206/evidence/verified_evidence.json": "946fd1f05248fa40f8d65cfa1f7aa511f6fed35a8ffbd23d94ace50985d49519",
+    "experiments/pcqm_tgt_stage3_distill_500k_20261206/rml_closure/acceptance.json": "9b6f16d4368106f6c38a7a517038abd23bf25e96a732adc1e5d5e9a361ce3e3e"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_tgt_stage3_distill_500k_20261206/trajectory.json",
+  "prospective_sha256": "402cc620dca9191c26fad57883674c921db1f9419b0ae1810834aa44dbe94237",
+  "published_hashes": {
+    "costs/cost-molgap-tgt-s3-distill-t4x2-500k-0.json": "d44caa8de5bcf4e8d5bd7384c030c4f617c9e07949f9383e402d76e455a3ba7f",
+    "roles/role-molgap-tgt-s3-distill-t4x2-500k-development-labels_read.json": "130ef6043ec5dc308e9e58d15de037c767666838f1d87b45bbab10a7a1810fb4",
+    "roles/role-molgap-tgt-s3-distill-t4x2-500k-development-metric_computed.json": "2f22ab274a0f97c7cc8c9fa5e9c5afe535004c483860d6e23b273df787c6e35e",
+    "roles/role-molgap-tgt-s3-distill-t4x2-500k-development-prediction_input.json": "1d7b9f2581ff435c7ff794ef8cee0ae2b092da2ab1b88550b8ab0c45224bddcb",
+    "terminal_input.json": "2e535e162e819fe2ed1439b9947b6cbee9db7cb13ff23b2e6700c1830f4c953e",
+    "trajectory.json": "cd9cdf265278b381e80e0a84be4cbad3503ea493acab4d75e6971674cceb4a23",
+    "v5_evidence.json": "24e681255efc3e17a104e757f44978eb26a1dbd6e2c49c414babb291118bea12"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_tgt_stage3_distill_500k_20261206/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "ba69663176d5f50dd63c3881315599c30c07d0166ab68282ed17673f7d8b5558",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-tgt-stage3-distill-500k-20261206"
+}

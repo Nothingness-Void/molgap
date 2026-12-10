@@ -1,0 +1,52 @@
+{
+  "events": [
+    {
+      "attempt_id": "e1-local-rtx5060",
+      "platform": "local",
+      "hardware": "RTX 5060",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.430572
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 1.430572
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "e2-local-rtx5060",
+      "platform": "local",
+      "hardware": "RTX 5060",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.416381
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 1.416381
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    }
+  ]
+}

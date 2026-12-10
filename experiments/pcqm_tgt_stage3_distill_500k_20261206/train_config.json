@@ -1,0 +1,7 @@
+{
+  "train_dist_mode": "sample",
+  "arms": {
+    "M3_distill_l05": 0.5,
+    "M3_distill_l20": 2.0
+  }
+}

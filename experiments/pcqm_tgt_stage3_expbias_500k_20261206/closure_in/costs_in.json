@@ -1,0 +1,52 @@
+{
+  "events": [
+    {
+      "attempt_id": "d1-colab-l4",
+      "platform": "colab",
+      "hardware": "NVIDIA L4",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.453769
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 1.453769
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "d2-local-rtx5060",
+      "platform": "local",
+      "hardware": "RTX 5060",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.373731
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 1.373731
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    }
+  ]
+}

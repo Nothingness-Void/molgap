@@ -1,0 +1,35 @@
+{
+  "evidence_id": "pcqm-tgt-stage3-distill-500k-20261206-dev",
+  "scope": "500K Stage 3 clean-DFT M2 feature distillation (lambda_feat 0.5 and 2.0), seed 42, 20 passes FP32 B256 on Kaggle Dual-T4. Both arms regressed monotonically (+0.545 and +0.809 meV vs 91.159 meV).",
+  "finalized_at": "2026-12-10T15:30:00+09:00",
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_tgt_stage3_distill_500k_20261206/decision.md",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "both_arms_failed_preregistered_gate",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_applicable",
+    "budget_decision": "within_registered_budget",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A new mechanism addressing noisy-to-clean representation mismatch plus explicit user authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": "endpoint_regression",
+    "source": null,
+    "search_terms": [
+      "tgt",
+      "stage3",
+      "feature-distillation",
+      "m2-teacher",
+      "representation-mismatch",
+      "500k",
+      "pure-2d"
+    ]
+  }
+}
