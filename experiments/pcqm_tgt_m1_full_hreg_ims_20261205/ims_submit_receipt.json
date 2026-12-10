@@ -1,0 +1,12 @@
+{
+  "experiment": "pcqm_tgt_m1_full_hreg_ims_20261205",
+  "source_commit": "76943c07e83210a6f4ffcd66993d713b8aa49426",
+  "archive_sha256": "2feef022c6f2ce08033425ec4c88b6c78e48b704d57382fa5b0f6c6f8c737aa4",
+  "remote_root": "/lustre/home/users/sm2/chou/molgap-tgt-m1-full-hreg-20261205",
+  "h_sidecar_job_id": "2330628",
+  "train_m1_job_id": "2330629",
+  "dependency": "afterok:2330628",
+  "h_sidecar_workers": 2,
+  "audit_verdict": "PASS",
+  "submit_stdout": "ENV_OK\nH_SUBMIT: 2330628.ccpbs1\nTRAIN_SUBMIT: 2330629.ccpbs1\nJOB_IDS 2330628 2330629"
+}

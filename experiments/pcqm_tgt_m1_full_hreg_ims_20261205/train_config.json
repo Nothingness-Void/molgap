@@ -1,0 +1,14 @@
+{
+  "rows": 3250000,
+  "batch_size": 1024,
+  "passes": 60,
+  "lr": 0.002,
+  "warmup_passes": 2,
+  "min_lr": 0.000001,
+  "weight_decay": 0.05,
+  "clip": 1.0,
+  "ema_decay": 0.996,
+  "seed": 42,
+  "tf32": true,
+  "h_weight": 1.0
+}

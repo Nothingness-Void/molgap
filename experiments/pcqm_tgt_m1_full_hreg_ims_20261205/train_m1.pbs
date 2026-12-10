@@ -1,0 +1,12 @@
+#!/bin/bash
+#PBS -N TGTM1F42
+#PBS -l select=1:ncpus=8:mpiprocs=1:ompthreads=1:ngpus=1
+#PBS -l walltime=16:00:00
+#PBS -j oe
+set -euo pipefail
+cd /lustre/home/users/sm2/chou/molgap-tgt-m1-full-hreg-20261205
+source code/experiments/pcqm_tgt_m1_full_hreg_ims_20261205/ims_env.sh
+test "$(realpath -e "$root/h_sidecar")" = "$root/h_sidecar"
+test "$(realpath -m "$root/output")" = "$root/output"
+exec "$python" "$experiment/train_m1_full_ims.py" --data "$p1/data" --sidecar "$p1/sidecar" \
+    --h-sidecar "$root/h_sidecar" --output "$root/output" --wall-seconds 55800
