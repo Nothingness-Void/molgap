@@ -1,0 +1,27 @@
+{
+  "status": "submitted",
+  "requested_kernel": "nothingnessvoid/molgap-tgt-s3-expbias-t4x2-500k",
+  "kernel": "nothingnessvoid/molgap-tgt-stage-3-expbias-t4x2-500k",
+  "url": "https://www.kaggle.com/code/nothingnessvoid/molgap-tgt-stage-3-expbias-t4x2-500k",
+  "version_number": 1,
+  "script_version_id": null,
+  "kernel_id": 149975365,
+  "identity_conflicts": [],
+  "accelerator": "NvidiaTeslaT4",
+  "invalid_dataset_sources": [],
+  "invalid_kernel_sources": [],
+  "invalid_model_sources": [],
+  "invalid_competition_sources": [],
+  "reconciliation_required": false,
+  "release_binding": null,
+  "platform_response": {
+    "ref": "/code/nothingnessvoid/molgap-tgt-stage-3-expbias-t4x2-500k",
+    "url": "https://www.kaggle.com/code/nothingnessvoid/molgap-tgt-stage-3-expbias-t4x2-500k",
+    "versionNumber": 1,
+    "kernelId": 149975365,
+    "invalidDatasetSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "invalidCompetitionSources": []
+  }
+}
