@@ -1,0 +1,27 @@
+{
+  "seed": 42,
+  "batch_size": 256,
+  "optimizer": "AdamW",
+  "lr": 0.001,
+  "weight_decay": 0.05,
+  "ema": 0.999,
+  "clip": 1,
+  "warmup": 4,
+  "min_lr": 0.000001,
+  "stage2": {
+    "passes": 50,
+    "precision": "fp32",
+    "lambda_denoise": 0.25,
+    "noise_nu": 1,
+    "noise_sigma": 0.15,
+    "noise_normalize": true
+  },
+  "stage3": {
+    "passes": 20,
+    "precision": "fp32",
+    "lambda_denoise": 0.125,
+    "lr": 0.000275,
+    "warmup": 0,
+    "train_dist_mode": "sample"
+  }
+}
