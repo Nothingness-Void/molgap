@@ -75,10 +75,13 @@ def main(argv=None):
     parser.add_argument("--arm", choices=arms.ARCHS, required=True)
     parser.add_argument("--teacher", type=Path, default=None)
     parser.add_argument("--ready-file", type=Path, default=None)
+    parser.add_argument("--seed", type=int, default=None)
     add_data_args(parser)
     args = parser.parse_args(argv)
     cfg = merge_args(load_config("stage1"), args)
     cfg["arm"] = args.arm
+    if args.seed is not None:
+        cfg["seed"] = args.seed
     print("PREFLIGHT " + json.dumps(preflight()), flush=True)
     train, dev, _ = load_data(args)
     teacher = None
