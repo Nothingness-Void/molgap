@@ -295,29 +295,19 @@ def _parser() -> argparse.ArgumentParser:
         elif name == "terminal":
             command.add_argument("--descriptor", required=True, type=_local)
             command.add_argument("--execute", action="store_true")
-    who = commands.add_parser("whoami", description="One-line environment, disk, GPU, and adapter summary.")
-    who.add_argument("--repo-root", type=_local, default=Path.cwd())
+    who = commands.add_parser("whoami", help="read-only: environment, disk, GPU, adapters", description="One-line environment, disk, GPU, and adapter summary.")
     who.add_argument("--profile", type=_local, default=Path("D:/molgap-machine-profile.json"))
-    who.add_argument("--verbose", action="store_true")
-    sub = commands.add_parser("submit", description="Validate spec and submit via platform adapter (dry-run by default).")
+    sub = commands.add_parser("submit", help="validate and submit; dry-run unless --execute; refuses finished experiments", description="Validate spec and submit via platform adapter (dry-run by default).")
     sub.add_argument("--experiment", required=True)
-    sub.add_argument("--repo-root", type=_local, default=Path.cwd())
-    sub.add_argument("--execute", action="store_true")
     sub.add_argument("--allow-idle-gpu", action="store_true")
-    sub.add_argument("--verbose", action="store_true")
-    st = commands.add_parser("status", description="Query arm statuses via platform adapter and fold job state.")
+    st = commands.add_parser("status", help="read-only: arm states (local unless --remote)", description="Query arm statuses via platform adapter and fold job state.")
     st.add_argument("--experiment", required=True)
-    st.add_argument("--repo-root", type=_local, default=Path.cwd())
     st.add_argument("--retrieved-root", type=_local)
     st.add_argument("--remote", action="store_true")
-    st.add_argument("--verbose", action="store_true")
-    ret = commands.add_parser("retrieve", description="Retrieve arm outputs via platform adapter and build evidence_pack.json (dry-run by default).")
+    ret = commands.add_parser("retrieve", help="fetch arm outputs and build evidence pack; dry-run unless --execute", description="Retrieve arm outputs via platform adapter and build evidence_pack.json (dry-run by default).")
     ret.add_argument("--experiment", required=True)
     ret.add_argument("--destination", required=True, type=_local)
-    ret.add_argument("--repo-root", type=_local, default=Path.cwd())
-    ret.add_argument("--execute", action="store_true")
-    ret.add_argument("--verbose", action="store_true")
-    close = commands.add_parser("close", description="Close one experiment: RML terminal, git merge, closure gate, allowlist push (dry-run by default).")
+    close = commands.add_parser("close", help="close one experiment (RML, merge, gate); dry-run unless --execute", description="Close one experiment: RML terminal, git merge, closure gate, allowlist push (dry-run by default).")
     close.add_argument("--experiment", required=True)
     close.add_argument("--verdict", required=True, choices=("KEEP", "STOP", "INCONCLUSIVE"))
     close.add_argument("--route", choices=("archive",), help="INCONCLUSIVE closes only with --route archive")
@@ -326,9 +316,10 @@ def _parser() -> argparse.ArgumentParser:
         close.add_argument(flag, type=_local)
     close.add_argument("--baseline-receipt", type=_local, default=_DEFAULT_RECEIPT)
     close.add_argument("--remote", default="origin")
-    close.add_argument("--repo-root", type=_local, default=Path.cwd())
-    close.add_argument("--execute", action="store_true")
-    close.add_argument("--verbose", action="store_true")
+    for command, executes in ((who, 0), (sub, 1), (st, 0), (ret, 1), (close, 1)):
+        command.add_argument("--repo-root", type=_local, default=Path.cwd())
+        command.add_argument("--verbose", action="store_true")
+        if executes: command.add_argument("--execute", action="store_true")
     for name in ("prepare-workflow", "prepare-family-training", "prepare-release", "accept-workflow"):
         commands.choices[name].add_argument("--verbose", action="store_true",
             help="Print the full owner report rather than its summary")
@@ -870,8 +861,7 @@ def _exp_rel(experiment: str) -> str:
     from .common.spec import _repo_path
     exp_rel = experiment.replace("\\", "/").rstrip("/")
     _repo_path(exp_rel, "experiment", output=True)
-    if len(exp_rel.split("/")) != 2:
-        raise ValueError("experiment: expected exact relative path experiments/<q>")
+    if len(exp_rel.split("/")) != 2: raise ValueError("experiment: expected exact relative path experiments/<q>")
     return exp_rel
 
 
@@ -882,11 +872,9 @@ def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, P
     exp_root = (repo_root / "experiments").resolve()
     exp_dir = repo_root / exp_rel
     _safe_local(exp_dir)
-    if not exp_dir.resolve().is_relative_to(exp_root):
-        raise ValueError("experiment: path escapes experiments/")
+    if not exp_dir.resolve().is_relative_to(exp_root): raise ValueError("experiment: path escapes experiments/")
     spec_path = exp_dir / "experiment.json"
-    if not spec_path.is_file():
-        raise ValueError(f"Missing experiment.json under {exp_rel}")
+    if not spec_path.is_file(): raise ValueError(f"Missing experiment.json under {exp_rel}")
     _safe_local(spec_path)
     text = spec_path.read_text(encoding="utf-8")
     raw = json.loads(text)
@@ -908,8 +896,7 @@ def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, P
     adapter = repo_root / "platforms" / plat_info["name"] / "adapter.py"
     if not adapter.is_file() and (repo_root / ".git").exists():
         adapter = Path(__file__).resolve().parents[2] / "platforms" / plat_info["name"] / "adapter.py"
-    if not adapter.is_file():
-        raise ValueError(f"No adapter found for platform {plat_info['name']!r}")
+    if not adapter.is_file(): raise ValueError(f"No adapter found for platform {plat_info['name']!r}")
     return plat_info, exp_rel, adapter
 
 
@@ -933,10 +920,21 @@ def _run_adapter(adapter: Path, verb: str, repo_root: Path, exp_rel: str, extra:
     return data, proc.returncode
 
 
+def _terminal_reason(repo_root: Path, exp_rel: str, adapter: Path) -> str | None:
+    try: spec = json.loads((repo_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
+    except (ValueError, OSError): return None
+    try: arms = _run_adapter(adapter, "status", repo_root, exp_rel, [])[0].get("arms")
+    except (RuntimeError, ValueError, OSError): arms = None
+    want = [a["arm_id"] for a in spec.get("arms", []) if isinstance(a, dict) and a.get("arm_id")]
+    if isinstance(arms, dict) and arms and (not want or set(want) <= set(arms)) and all((arms[k].get("state") if isinstance(arms[k], dict) else arms[k]) == "COMPLETE" for k in (want or arms)): return "every arm is COMPLETE"
+    return "RML already finalized this experiment" if any(_rml_is_finalized(repo_root, exp_rel, spec, v) for v in _VERDICT_OUTCOMES) else None
+
+
 def _cmd_submit(args) -> tuple[dict, int]:
     import shutil
     from .local_storage import TIER1_LOW_DISK_WARN_GB
     plat, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
+    if reason := _terminal_reason(args.repo_root, exp_rel, adapter): return {"ok": False, "state": "TERMINAL", "reason": reason, "next": "none: experiment is finished; use status or retrieve, or open a new experiments/<q> to rerun"}, 1
     if args.execute and Path("D:/").exists() and shutil.disk_usage("D:/").free / (1 << 30) < TIER1_LOW_DISK_WARN_GB:
         return {"ok": False, "state": "BLOCKED", "reason": "low_disk", "next": "reclaim_storage"}, 1
     if plat["name"] == "local" and str(plat.get("accelerator", "")).lower() != "cpu":
@@ -1329,6 +1327,8 @@ def _arms_and_weights(args, exp_rel: str, adapter: Path, spec: dict, root: Path)
 
 def _close_preconditions(args, exp_rel: str, adapter: Path, spec: dict, spec_root: Path):
     blocked = _arms_and_weights(args, exp_rel, adapter, spec, spec_root)
+    if blocked and "retrieve the final weight" in blocked[0]["next"] and _rml_is_finalized(args.repo_root, exp_rel, spec, args.verdict):
+        blocked[0]["next"] = "RML already finalized this experiment (not an open run); weights are absent here. Remaining gaps: run close_experiment_gate.py --no-reclaim (verdict/costs metadata), do not retrieve again"
     if blocked: return blocked
     name = exp_rel.split("/")[1]
     if args.verdict == "KEEP" and not _mentions_state(spec_root if (spec_root / "CURRENT_STATE.md").is_file() else args.repo_root, (name, spec.get("trajectory_id"))):

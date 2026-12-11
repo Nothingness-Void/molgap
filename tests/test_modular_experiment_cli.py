@@ -523,6 +523,14 @@ def _blocked(capsys, repo, verdict="KEEP", *extra):
     return out
 
 
+def test_submit_refuses_finished_experiment_in_dry_run_and_execute(capsys, tmp_path, payload):
+    _close_repo(tmp_path, payload)  # both arms COMPLETE and RML finalized
+    for extra in ([], ["--execute"]):
+        code = cli.main(["submit", "--experiment", EXP, "--repo-root", str(tmp_path), *extra])
+        out = json.loads(capsys.readouterr().out)
+        assert code == 1 and out["ok"] is False and out["state"] == "TERMINAL" and "DRY_RUN" not in json.dumps(out) and "--execute" not in out["next"]
+
+
 def test_stage3_close_preconditions_refuse_before_any_step(capsys, tmp_path, payload, monkeypatch):
     _close_repo(tmp_path, payload)
     exp, head, retrieved = tmp_path / EXP, _sh(tmp_path, "rev-parse", "HEAD"), _retrieved(tmp_path)
@@ -536,7 +544,7 @@ def test_stage3_close_preconditions_refuse_before_any_step(capsys, tmp_path, pay
     (exp / "cand/pause_receipt.json").rename(exp / "cand/completion.json")
     weight = retrieved / "ref/selected_model.pt"
     weight.rename(weight.with_name("last.pt"))
-    assert refused()["arms"] == ["ref"]
+    assert refused()["arms"] == ["ref"] and "RML already finalized" in refused()["next"]  # not "retrieve again" for a closed run
     weight.with_name("last.pt").rename(weight)
     weight.unlink()
     try:

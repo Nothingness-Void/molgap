@@ -33,3 +33,10 @@ A Colab training notebook must fail before epoch 0 unless all of these pass:
 File size, cell completion, and the presence of `model.pt` are never acceptance
 evidence. A failed run directory is quarantined and must not be reused by a
 replacement run.
+
+## Read-Only Checks
+
+These never start a runtime or spend compute: `cli whoami`, `cli status` (without `--remote` reads local receipts only; with
+`--remote` syncs local session state and reads markers and compute-unit balance without starting a runtime), and `cli submit`
+without `--execute` (dry run; finished experiments are refused). `rml doctor` only reads `completeness_report.json`; it writes
+nothing unless `--clean-staging --apply` is given.

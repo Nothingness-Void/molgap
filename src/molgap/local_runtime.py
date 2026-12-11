@@ -10,11 +10,11 @@ from .common.io import _safe_local
 
 
 _BOOTSTRAP = """
-import json, runpy, sys
+import json, os, runpy, sys
 source, entry, package_identity, kind = sys.argv[1:5]
 sys.path.insert(0, source)
 import molgap
-print(json.dumps({'interpreter': sys.executable, 'molgap_module': molgap.__file__,
+os.environ.get('MOLGAP_LAUNCH_BANNER') and print(json.dumps({'interpreter': sys.executable, 'molgap_module': molgap.__file__,
                   'source_root': source, 'package_identity': package_identity or None}), file=sys.stderr)
 sys.argv = [entry, *sys.argv[5:]]
 if kind == 'script':

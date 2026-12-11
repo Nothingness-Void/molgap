@@ -38,7 +38,7 @@ def test_two_workspaces_select_their_own_sources_not_inherited_editable(tmp_path
         (package/"__init__.py").write_text(f"MARKER={name!r}\n")
         (package/"probe.py").write_text("from molgap import MARKER\nprint(MARKER)\n")
         roots.append(root)
-    monkeypatch.setenv("PYTHONPATH",str(roots[1]/"src"))
+    monkeypatch.setenv("PYTHONPATH",str(roots[1]/"src"));monkeypatch.setenv("MOLGAP_LAUNCH_BANNER","1")
     for name,root in zip(("a","b"),roots):
         assert launch_local(root,"molgap.probe")==0
         output,logs=capfd.readouterr();assert output.strip()==name

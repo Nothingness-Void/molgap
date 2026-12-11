@@ -1104,6 +1104,17 @@ def public_snapshot(snap: dict) -> dict:
                        ("limit", "remaining", "total_use", "running_job")) for scope in ("user", "group")}}
 
 
+def compact_snapshot(snap: dict) -> dict:
+    """Agent view (--json): summary, queue, quota, own jobs/runs (incl. last_log metrics); drops raw text, others' jobs, wait history."""
+    flat = lambda d: {k: v for k, v in d.items() if not isinstance(v, (list, dict)) and not (isinstance(v, str) and len(v) > 120)}
+    item = lambda i: {**flat(i), **({"last_log": flat(i["last_log"])} if isinstance(i.get("last_log"), dict) else {})}
+    out = {k: v for k, v in snap.items() if k not in {"raw", "jobs", "chou_runs", "queue_wait_history"}}
+    out["jobs"] = [j for j in snap.get("jobs", []) if j.get("is_chou")]
+    out["chou_runs"] = [{**flat(r), "items": [item(i) for i in r.get("items", [])]} for r in snap.get("chou_runs", [])]
+    out["compact"] = True
+    return out
+
+
 def atomic_snapshot(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -2423,7 +2434,7 @@ def main(argv: list[str] | None = None) -> int:
                         help=f"Authorized read-only IMS root (default: {REMOTE_BOUNDARY})")
     parser.add_argument("--min-interval", type=float, default=DEFAULT_MIN_INTERVAL,
                         help="Minimum cooldown seconds between live SSH queries in web/watch mode")
-    parser.add_argument("--json", action="store_true", help="Print structured snapshot JSON")
+    parser.add_argument("--json", action="store_true", help="Print compact snapshot JSON (add --full-snapshot for full output)")
     parser.add_argument("--raw", action="store_true", help="Include raw scheduler output in terminal view")
     parser.add_argument("--watch", type=float, metavar="SECONDS", help="Poll periodically in terminal (clamped >= min-interval)")
     parser.add_argument("--web", action="store_true", help="Start local 127.0.0.1 web dashboard")
@@ -2431,7 +2442,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--open", action="store_true", help="Open browser automatically with --web")
     parser.add_argument("--snapshot", type=Path, help="Serve a snapshot; never SSH")
     parser.add_argument("--collect", type=Path, help="Collect snapshots independently of HTTP")
-    parser.add_argument("--full-snapshot", action="store_true", help="Use the full dashboard data in collect/snapshot mode")
+    parser.add_argument("--full-snapshot", action="store_true", help="Use full snapshot data in --json, --collect, or --snapshot mode")
     parser.add_argument("--interval", type=float, default=90, help="Collector interval 60..120 seconds; failure backoff up to 900")
     args = parser.parse_args(argv)
 
@@ -2479,7 +2490,7 @@ def main(argv: list[str] | None = None) -> int:
 
     snap = fetch_snapshot(**connection)
     if args.json:
-        print(json.dumps(snap, indent=2, ensure_ascii=False))
+        print(json.dumps(snap if args.full_snapshot else compact_snapshot(snap), indent=2, ensure_ascii=False))
     else:
         print(render_terminal(snap))
         if args.raw:

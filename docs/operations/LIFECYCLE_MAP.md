@@ -36,8 +36,8 @@ Who: M = machine does it, H = a person (or the reviewing agent) decides.
 | Plan | `cli freeze-input` | M | committed `experiment.json`, `protocol.md`, `decision.md` | frozen inputs under the artifact root, bound to HEAD | the submitter |
 | Plan | `cli check-workflow` | M | frozen spec, RML policy | stdout (blockers) | the planner |
 | Observe | `cli whoami` | M | machine profile, disk, GPU, `platforms/*/adapter.py` | stdout (1-line JSON) | the planner |
-| Propose | `cli submit` | M | committed `experiments/<q>/experiment.json` | dry-run plan or adapter submit (`--execute`; `SUBMIT_UNKNOWN` stays in `submit_workflow.py`) | `cli status` |
-| Observe | `cli status` | M | local receipts (`--remote` for remote status) | stdout (folded job state) | the watcher |
+| Propose | `cli submit` | M | committed `experiments/<q>/experiment.json` | dry-run plan or adapter submit (`--execute`; refuses finished experiments with `TERMINAL`; `SUBMIT_UNKNOWN` stays in `submit_workflow.py`) | `cli status` |
+| Observe | `cli status` | M | local receipts (`--remote` for remote status; Colab status never starts a runtime) | stdout (folded job state) | the watcher |
 | Retrieve | `cli retrieve --destination <dir>` | M | adapter outputs (`--execute` to copy) | `experiments/<q>/evidence_pack.json` (read-only pack, refuses protected roles; `--paused` stays in `retrieve_family_outputs.py`) | verdict `KEEP` or `STOP` |
 | Observe | `platforms/kaggle/check_quota.py` / `platforms/kaggle/dashboard.py live` / [collect and web with `--full-snapshot`](../../platforms/kaggle/dashboard/README.md) | M | accounts and bound kernels | stdout or read-only HTTP | the viewer |
 | Propose | `platforms/kaggle/submit_workflow.py` | M | frozen inputs, `pre_submit_review.json` | package, journal, prospective record | `retrieve_family_outputs.py` |
@@ -52,7 +52,7 @@ Who: M = machine does it, H = a person (or the reviewing agent) decides.
 | Archive | `rml check --frozen` | M | all RML records | stdout (pass or fail) | the committer |
 | Archive | `cli close --experiment experiments/<q> --verdict KEEP\|STOP\|INCONCLUSIVE` (`--execute`; INCONCLUSIVE needs `--route archive`) | M | terminal arms, retained final weight, RML inputs | RML terminal, commit/merge, worktree removal, closure gate, allowlist-only push; reruns resume from real git/RML state; `PUSH_PENDING` or `CLOSED_RECLAIM_FAILED` exit 1 | the reporter |
 | Archive | `platforms/local/close_experiment_gate.py --experiment experiments/<q>` (`--help`, `--no-reclaim`; auto-runs `platforms/local/reclaim_storage.py`) | M | evidence, RML, git, vault, nav tests, budget | per-gate PASS/FAIL + post-closure reclaim, exit 0 only if all pass | the reporter |
-| Archive | `rml doctor` | M | derived indexes | `completeness_report.json` | the maintainer |
+| Archive | `rml doctor` (read-only; only `--clean-staging --apply` deletes) | M | derived indexes | stdout (reads `completeness_report.json`) | the maintainer |
 | Archive | `cli import-closure` | M | experiment branch | evidence paths on the parent branch | the next planner |
 | Archive | `rml terminal-rebuild --trajectory PATH` | M | trajectory | derived RML (recovery only) | `rml check` |
 

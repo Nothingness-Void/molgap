@@ -420,6 +420,10 @@ def test_dashboard_snapshot_workflow(tmp_path, monkeypatch):
     assert [job["job_id"] for job in personal["jobs"]] == ["123"]
     assert "jobinfo_w" not in personal["raw"] and personal["points"]["group"]
     assert f'"{folder}"|"{folder}"/*'.encode() in calls[-1]["input"]
+    slim = dashboard.compact_snapshot({**result, "chou_runs": [{"job_id": "123", "items": [{"status": "RUNNING", "last_log": {"epoch": 5, "val_mae": 0.082}}]}]})  # --json default; --full-snapshot prints full
+    assert slim["compact"] and "raw" not in slim and slim["summary"] == result["summary"] and len(json.dumps(slim)) < 8192
+    assert slim["jobs"] == [j for j in result["jobs"] if j["is_chou"]] and "queue_wait_history" not in slim
+    assert slim["chou_runs"][0]["items"][0]["last_log"] == {"epoch": 5, "val_mae": 0.082}
     with pytest.raises(ValueError):
         dashboard.fetch_snapshot(**{**profile, "remote_root": "/lustre/home/users/other/run"})
 
