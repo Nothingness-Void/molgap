@@ -32,5 +32,73 @@
   "when_disagree_generator_right": 0.3947681331747919,
   "when_disagree_m1_right": 0.5533888228299644,
   "when_agree_right": 0.7650304632716404
+ },
+ "ob232_inchi3d.npz": {
+  "pairs": 3951,
+  "molecules": 558,
+  "m1_argmax": 0.7038724373576309,
+  "m1_fit": 0.7061503416856492,
+  "m1_plus_generator": 0.7193115666919767,
+  "generator": 0.6284484940521387,
+  "gain_over_m1": 0.013161225006327512,
+  "gain_ci95": [
+   -0.0010053093284281985,
+   0.027564020316078408
+  ],
+  "disagree_share": 0.39610225259427995,
+  "when_disagree_generator_right": 0.3738019169329074,
+  "when_disagree_m1_right": 0.5642172523961662,
+  "when_agree_right": 0.7954735959765298
+ },
+ "ob232xtb_inchi3d_xtb.npz": {
+  "pairs": 3928,
+  "molecules": 557,
+  "m1_argmax": 0.7039205702647657,
+  "m1_fit": 0.7090122199592668,
+  "m1_plus_generator": 0.7329429735234216,
+  "generator": 0.695264765784114,
+  "gain_over_m1": 0.023930753564154784,
+  "gain_ci95": [
+   0.007469701937591251,
+   0.040249197735436455
+  ],
+  "disagree_share": 0.32942973523421587,
+  "when_disagree_generator_right": 0.46367851622874806,
+  "when_disagree_m1_right": 0.4899536321483771,
+  "when_agree_right": 0.8090356871678056
+ },
+ "ob241_inchi3d.npz": {
+  "pairs": 7493,
+  "molecules": 998,
+  "m1_argmax": 0.6943814226611504,
+  "m1_fit": 0.6954490858134259,
+  "m1_plus_generator": 0.6965167489657014,
+  "generator": 0.6189777125316962,
+  "gain_over_m1": 0.0010676631522754572,
+  "gain_ci95": [
+   -0.006778343200064877,
+   0.008901698413925418
+  ],
+  "disagree_share": 0.3433871613505939,
+  "when_disagree_generator_right": 0.37077341624562765,
+  "when_disagree_m1_right": 0.5903614457831325,
+  "when_agree_right": 0.748780487804878
+ },
+ "ob241xtb_inchi3d_xtb.npz": {
+  "pairs": 7503,
+  "molecules": 999,
+  "m1_argmax": 0.6942556310809009,
+  "m1_fit": 0.6953218712514994,
+  "m1_plus_generator": 0.703718512594962,
+  "generator": 0.6376116220178595,
+  "gain_over_m1": 0.008396641343462616,
+  "gain_ci95": [
+   0.00013313098894660445,
+   0.016705761515392714
+  ],
+  "disagree_share": 0.3270691723310676,
+  "when_disagree_generator_right": 0.3859005704971475,
+  "when_disagree_m1_right": 0.5590872045639772,
+  "when_agree_right": 0.7599524658348188
  }
 }

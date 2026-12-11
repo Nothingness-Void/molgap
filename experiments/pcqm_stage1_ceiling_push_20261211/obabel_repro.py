@@ -86,12 +86,50 @@ def run_obabel(text, fmt, env):
         return None
     if p.returncode or b"Cannot open" in p.stderr:
         return None
-    return p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+    text = p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+    # 2.3.2 writes optimiser warnings to stdout, ahead of the molecule block
+    return "".join(line for line in text.splitlines(True) if not line.startswith("WARNING"))
 
 
-def run_xtb(block):
+def run_pm3(mol):
+    """MOPAC PM3 local optimisation (first optimiser of the original chain); updates the conformer in place."""
+    charge = sum(a.GetFormalCharge() for a in mol.GetAtoms())
+    conf = mol.GetConformer()
+    lines = [f"PM3 XYZ CHARGE={charge} GNORM=0.1 T=120", "g", ""]
+    for atom in mol.GetAtoms():
+        p = conf.GetAtomPosition(atom.GetIdx())
+        lines.append(f"{atom.GetSymbol()} {p.x:.5f} 1 {p.y:.5f} 1 {p.z:.5f} 1")
+    with tempfile.TemporaryDirectory(prefix="pm3_") as tmp:
+        Path(tmp, "in.mop").write_text("\n".join(lines) + "\n")
+        env = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
+                   PATH=f"{ART / 'mopac' / 'Library' / 'bin'};" + os.environ["PATH"])
+        try:
+            subprocess.run([str(ART / "mopac" / "Library" / "bin" / "mopac.exe"), "in.mop"], cwd=tmp, env=env,
+                           capture_output=True, timeout=180)
+        except subprocess.TimeoutExpired:
+            return None
+        arc = Path(tmp, "in.arc")
+        if not arc.is_file():
+            return None
+        text = arc.read_text(errors="replace")
+        body = text[text.rfind("FINAL GEOMETRY OBTAINED"):].splitlines()
+    out = []
+    for line in body:
+        t = line.split()
+        if len(t) >= 7 and t[0].isalpha() and len(t[0]) <= 2:
+            try:
+                out.append([float(t[1]), float(t[3]), float(t[5])])
+            except ValueError:
+                pass
+    if len(out) != mol.GetNumAtoms():
+        return None
+    for k, p in enumerate(out):
+        conf.SetAtomPosition(k, p)
+    return np.array(out)
+
+
+def run_xtb(mol):
     """GFN2 local optimisation of the generated structure, all atoms free."""
-    mol = Chem.MolFromMolBlock(block, sanitize=False, removeHs=False)
     charge = sum(a.GetFormalCharge() for a in mol.GetAtoms())
     with tempfile.TemporaryDirectory(prefix="xtbr_") as tmp:
         Chem.MolToXYZFile(mol, os.path.join(tmp, "in.xyz"))
@@ -108,7 +146,7 @@ def run_xtb(block):
         return np.array([[float(v) for v in line.split()[1:4]] for line in lines])
 
 
-def generate(smiles, pos, arm, env, xtb):
+def generate(smiles, pos, arm, env, xtb, pm3=False):
     """Heavy-atom coordinates in PCQM atom order: one mapping per graph automorphism (first is the reported one)."""
     ref = Chem.MolFromSmiles(smiles)
     if arm == "smi":
@@ -128,8 +166,12 @@ def generate(smiles, pos, arm, env, xtb):
     xyz = mol.GetConformer().GetPositions()
     if np.abs(xyz).max() == 0:
         return "zero coordinates"
+    if pm3:
+        xyz = run_pm3(mol)
+        if xyz is None:
+            return "pm3 failed"
     if xtb:
-        xyz = run_xtb(block)
+        xyz = run_xtb(mol)
         if xyz is None:
             return "xtb failed"
     query, _ = skeleton(ref)
@@ -169,6 +211,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arms", nargs="+", default=["smi", "inchi", "inchi3d"], choices=["smi", "inchi", "inchi3d"])
     parser.add_argument("--xtb", action="store_true")
+    parser.add_argument("--pm3", action="store_true")
     parser.add_argument("--random", type=int, default=1500, help="extra random dev molecules beside the 300 T3 ones")
     parser.add_argument("--tag", default="main")
     parser.add_argument("--ob", choices=list(VERSIONS), default="3.1.1")
@@ -190,12 +233,12 @@ def main():
     rows = np.r_[t3, np.sort(extra)].astype(int)
     first = np.searchsorted(t["row"], np.arange(dev.num_rows + 1))
     positions = {r: dev.pos[dev.xptr[r]:dev.xptr[r + 1]].astype(np.float64) for r in rows}
-    report = dict(molecules=len(rows), t3_molecules=len(t3), xtb=args.xtb, openbabel=args.ob,
+    report = dict(molecules=len(rows), t3_molecules=len(t3), xtb=args.xtb, pm3=args.pm3, openbabel=args.ob,
                   smiles_with_stereo_mark=float(np.mean([("@" in smiles[r]) or ("/" in smiles[r]) for r in rows])))
     for arm in args.arms:
-        name = arm + ("_xtb" if args.xtb else "")
+        name = arm + ("_pm3" if args.pm3 else "") + ("_xtb" if args.xtb else "")
         with ThreadPoolExecutor(8) as pool:
-            made = list(pool.map(lambda r: generate(smiles[r], positions[r], arm, env, args.xtb), rows.tolist()))
+            made = list(pool.map(lambda r: generate(smiles[r], positions[r], arm, env, args.xtb, args.pm3), rows.tolist()))
         failures = {}
         recs = []  # per molecule: row, in_t3, pairs and per-pair hits
         for r, out in zip(rows.tolist(), made):
