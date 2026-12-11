@@ -42,7 +42,7 @@ dev [500000,550000)，DFT 有效分子，按原子对合并。`lt8` = 真值 < 8
 | nvoid912/molgap-s1-ceiling-w1-kaggle3 | l1head、reg |
 
 取回后：`score.py run --name <臂> --arch <臂> --ckpt <final_ema.pt>`，再
-`score.py diff --base m1_500k --cand <臂>`（`--base base` 同样要过）。
+`score.py diff --base m1_500k --cand <臂>`（`--base base` 同样要过）。l1head 要加 `--cand-readout value`。过线判读另见 `protocol_addendum_3.md`。
 
 附带：private 数据集 `kaseichou/molgap-m1-full-teacher-v1` 已上传但未使用（distill 臂在提交前撤掉，
 因为老师见过 dev 行）。
@@ -65,7 +65,7 @@ B3LYP/6-31G*。dev 约 1800 个分子，可旋转 SPD3 原子对的选谷命中�
 | 2.3.2 | + PM3 + xtb | 62.7 | 67.5 | -4.8 [-6.3,-3.3] | 80 |
 | 2.3.2 | + xtb | 63.7 | 67.6 | -4.0 [-5.4,-2.5] | 121 |
 
-**结论（按预注册门槛）：最好的臂也低于 M1 → 天花板维持。** 门槛要求高出 M1 至少 10 pp。
+**结论（按预注册门槛）：最好的臂也低于 M1。生成器当老师这条路关闭；天花板本身尚未定量（见 addendum 3）。** 门槛要求高出 M1 至少 10 pp。
 不做“新监督/蒸馏老师”这一支，也不再扫更多版本或设置。
 
 - 勘误：2.3.2 的第一次运行显示“+xtb 超过 M1 1.2 pp”。那是 bug：程序把版本的告警行当成输出损坏，
