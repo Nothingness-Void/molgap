@@ -1,17 +1,24 @@
 {
- "owner": "kaseichou",
- "slug": "molgap-s1-ceiling-w2-c1-a",
- "title": "molgap s1 ceiling w2 c1 a",
+ "owner": "nvoid912",
+ "slug": "molgap-s1-ceiling-w2-c1fine",
+ "title": "molgap s1 ceiling w2 c1fine",
  "data_preset": "pcqm500k-dft",
  "datasets": {
   "ckpt": {
    "ref": "molgap-c1-ckpts-500k-v1",
    "witness": "m1.pt"
+  },
+  "fine": {
+   "ref": "molgap-s1-fine-front-v1",
+   "witness": "final_ema.pt"
   }
  },
  "extra_source_files": [
-  "experiments/pcqm_stage1_ceiling_push_20261211/c1_seed.py",
+  "experiments/pcqm_stage1_ceiling_push_20261211/arms.py",
+  "experiments/pcqm_stage1_ceiling_push_20261211/c1_fine.py",
+  "experiments/pcqm_stage1_ceiling_push_20261211/c1_fine_chain.py",
   "experiments/pcqm_stage1_ceiling_push_20261211/protocol.md",
+  "experiments/pcqm_stage1_ceiling_push_20261211/score.py",
   "experiments/pcqm_stage1_ceiling_push_20261211/trajectory.json",
   "experiments/pcqm_tgt_neural_dist_500k_20261204/engine.py",
   "experiments/pcqm_tgt_neural_dist_500k_20261204/eval_gates.py",
@@ -35,19 +42,22 @@
    "spec": "ogb==1.3.6"
   }
  ],
- "wall_cap_hours": 6.5,
+ "wall_cap_hours": 8.5,
  "slack_seconds": 900,
  "arms": [
   {
-   "arm_id": "c1_s43",
-   "entry": "experiments/pcqm_stage1_ceiling_push_20261211/c1_seed.py",
+   "arm_id": "c1fine_a",
+   "entry": "experiments/pcqm_stage1_ceiling_push_20261211/c1_fine_chain.py",
    "args": [
-    "--seed",
+    "--seeds",
+    "42",
     "43",
     "--arm",
     "C1_exrbf_frozen",
     "--precision",
     "fp32",
+    "--fine-ckpt",
+    "{dataset:fine}/final_ema.pt",
     "--m1",
     "{dataset:ckpt}/m1.pt",
     "--m2",
@@ -68,20 +78,24 @@
     "{wall_seconds}"
    ],
    "pythonpath": [
+    "experiments/pcqm_stage1_ceiling_push_20261211",
     "experiments/pcqm_tgt_stage3_exrbf_500k_20261206",
     "experiments/pcqm_tgt_neural_dist_500k_20261204"
    ]
   },
   {
-   "arm_id": "c1_s44",
-   "entry": "experiments/pcqm_stage1_ceiling_push_20261211/c1_seed.py",
+   "arm_id": "c1fine_b",
+   "entry": "experiments/pcqm_stage1_ceiling_push_20261211/c1_fine_chain.py",
    "args": [
-    "--seed",
+    "--seeds",
     "44",
+    "45",
     "--arm",
     "C1_exrbf_frozen",
     "--precision",
     "fp32",
+    "--fine-ckpt",
+    "{dataset:fine}/final_ema.pt",
     "--m1",
     "{dataset:ckpt}/m1.pt",
     "--m2",
@@ -102,6 +116,7 @@
     "{wall_seconds}"
    ],
    "pythonpath": [
+    "experiments/pcqm_stage1_ceiling_push_20261211",
     "experiments/pcqm_tgt_stage3_exrbf_500k_20261206",
     "experiments/pcqm_tgt_neural_dist_500k_20261204"
    ]
