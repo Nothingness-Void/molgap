@@ -42,7 +42,18 @@ def readouts(probs):
     mass = probs.gather(1, k[:, None])[:, 0].clamp_min(1e-12)
     frac = ((0.5 * cdf[:, -1] - before) / mass).clamp(0, 1)
     median = edges[k] + frac * (edges[k + 1] - edges[k])
-    return dict(mode=centers[probs.argmax(-1)], median=median, mean=(probs * centers).sum(-1) / cdf[:, -1])
+    # window: the x whose [x - 0.1, x + 0.1] holds the most mass (the Bayes readout for the "within 0.1 A" share)
+    grid = torch.arange(0.7, 8.4, 0.02, device=probs.device)
+    total = torch.cat((torch.zeros_like(cdf[:, :1]), cdf), 1)  # CDF at the 65 edges
+
+    def cdf_at(x):
+        i = (torch.searchsorted(edges, x, right=True) - 1).clamp(0, 63)
+        f = ((x - edges[i]) / (edges[i + 1] - edges[i])).clamp(0, 1)
+        return total[:, i] + f * (total[:, i + 1] - total[:, i])
+
+    window = grid[(cdf_at(grid + 0.1) - cdf_at(grid - 0.1)).argmax(-1)]
+    return dict(mode=centers[probs.argmax(-1)], median=median, mean=(probs * centers).sum(-1) / cdf[:, -1],
+                window=window)
 
 
 def dev_cohort():
@@ -186,7 +197,7 @@ def main():
     torch.manual_seed(0)
     predict = load_predictor(args.arch, args.ckpt, dropout=args.draws > 1)
     report = score(predict, args.name, args.draws)
-    for readout in ("mode", "median", "mean", "value"):
+    for readout in ("mode", "median", "mean", "window", "value"):
         if readout in report:
             a, c = report[readout]["all"], report[readout]["lt8"]
             print(f"{args.name} {readout:6s} all mae={a['mae']:.4f} rmse={a['rmse']:.4f} w0.1={a['within01']:.4f} | "

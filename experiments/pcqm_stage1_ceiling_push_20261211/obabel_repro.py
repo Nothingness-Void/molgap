@@ -79,8 +79,11 @@ def inchi_with_3d_stereo(smiles, pos):
 
 
 def run_obabel(text, fmt, env):
-    p = subprocess.run([env["OBABEL"], f"-i{fmt}", "-osdf", "--gen3d", "-h"], env=env,
-                       input=(text + "\n").encode(), capture_output=True, timeout=300)
+    try:
+        p = subprocess.run([env["OBABEL"], f"-i{fmt}", "-osdf", "--gen3d", "-h"], env=env,
+                           input=(text + "\n").encode(), capture_output=True, timeout=45)
+    except subprocess.TimeoutExpired:
+        return None
     if p.returncode or b"Cannot open" in p.stderr:
         return None
     return p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
