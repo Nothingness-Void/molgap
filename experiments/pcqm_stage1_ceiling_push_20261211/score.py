@@ -195,7 +195,7 @@ def main():
     diff.add_argument("--readout", default="median")
     diff.add_argument("--cand-readout", default=None)
     args = parser.parse_args()
-    torch.cuda.set_per_process_memory_fraction(0.8)
+    torch.cuda.set_per_process_memory_fraction(0.25)
     if args.cmd == "diff":
         print(json.dumps(compare(args.base, args.cand, args.readout, args.cand_readout), indent=1))
         return

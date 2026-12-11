@@ -31,7 +31,7 @@ def main():
     parser.add_argument("--ckpt", required=True, nargs="+", help="several checkpoints: average their distributions")
     parser.add_argument("--base", default=None)
     args = parser.parse_args()
-    torch.cuda.set_per_process_memory_fraction(0.8)
+    torch.cuda.set_per_process_memory_fraction(0.25)
     fronts = [arms.load_predictor(a, c) for a, c in zip(args.arch.split(","), args.ckpt)]
     saved = torch.load(C1, map_location="cpu", weights_only=False)
     c1 = TGTNet("m2").cuda()

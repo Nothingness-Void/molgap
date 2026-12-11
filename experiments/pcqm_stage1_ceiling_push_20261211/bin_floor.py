@@ -38,5 +38,5 @@ def main(ckpt):
 
 if __name__ == "__main__":
     import sys
-    torch.cuda.set_per_process_memory_fraction(0.8)
+    torch.cuda.set_per_process_memory_fraction(0.25)
     main(sys.argv[1])
