@@ -1,0 +1,3142 @@
+{
+ "format": "molgap-d0prime-report-v1",
+ "estimator_sha256": "d059fe1827e68fd67b51ff7481e3854e182757739c2a73a61c3fcddbf0510ce7",
+ "estimator_path": "d0_prime_estimator.json",
+ "rows": {
+  "first": 500000,
+  "last": 549999,
+  "n": 50000
+ },
+ "prediction_files": {
+  "demol_candidates": [
+   {
+    "path": "D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/droppath010/development_predictions.pt",
+    "mae_meV": 97.42831333637238
+   },
+   {
+    "path": "D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/droppath010/development_predictions_ema0.9999.pt",
+    "mae_meV": 97.35755026817323
+   }
+  ],
+  "demol_chosen": "D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/droppath010/development_predictions.pt"
+ },
+ "identity_check": {
+  "gptt": {
+   "observed": 101.97238714933395,
+   "expected": 101.972,
+   "ok": true
+  },
+  "demol_pass60": {
+   "observed": 97.42831333637238,
+   "expected": 98.032,
+   "ok": false
+  },
+  "tgt_k1": {
+   "observed": 93.57071720600128,
+   "expected": 93.571,
+   "ok": true
+  },
+  "tgt_k8_full": {
+   "observed": 91.85473179280758,
+   "expected": 91.208,
+   "ok": false
+  }
+ },
+ "mae_meV": {
+  "tgt_k1": 93.57071720600128,
+  "tgt_k8_full": 91.85473179280758,
+  "tgt_k8_argmax_dropout": 92.64299233675003,
+  "tgt_k8_sample_m1_dropout": 91.15902433216571,
+  "sec_k1": 91.67569797515868,
+  "sec_k8_full": 91.20806290388107,
+  "demol": 97.42831333637238,
+  "gptt": 101.97238714933395
+ },
+ "row_alignment": {
+  "rdkit_atoms_equal_graph_atoms": true,
+  "n": 50000
+ },
+ "covariate_summary": {
+  "atom_count": {
+   "mean": 14.62134,
+   "sd": 2.060833958474093,
+   "min": 5.0,
+   "max": 19.0
+  },
+  "rotatable_bonds": {
+   "mean": 3.28056,
+   "sd": 1.8460244002721091,
+   "min": 0.0,
+   "max": 13.0
+  },
+  "spd_ge3_pairs": {
+   "mean": 66.44012,
+   "sd": 21.88753011158637,
+   "min": 0.0,
+   "max": 118.0
+  },
+  "ring_fraction": {
+   "mean": 0.564122262693275,
+   "sd": 0.20007916650252336,
+   "min": 0.0,
+   "max": 1.0
+  },
+  "acyclic_flag": {
+   "mean": 0.0233,
+   "sd": 0.15085459886924232,
+   "min": 0.0,
+   "max": 1.0
+  }
+ },
+ "vif": {
+  "log_atom_count": 97.22026859789204,
+  "rotatable_bonds": 2.1515826350455667,
+  "log1p_spd_ge3_pairs": 100.2123875482377,
+  "ring_fraction": 2.2275213142177375,
+  "acyclic_flag": 1.241874834287393
+ },
+ "contrasts": {
+  "C_k8_minus_k1": {
+   "a": "tgt_k8_full",
+   "b": "tgt_k1",
+   "overall_mean_delta_meV": -1.7159854131937027,
+   "ols": {
+    "all5": {
+     "r2": 0.00030430933149716566,
+     "intercept": -1.7159854131777588,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -2.926789047215281,
+       "ci95": [
+        -6.473744717034442,
+        0.6244150757816137
+       ],
+       "excludes_zero": false
+      },
+      "rotatable_bonds": {
+       "value": -0.42360699460251644,
+       "ci95": [
+        -1.0448727031884717,
+        0.20013311951544166
+       ],
+       "excludes_zero": false
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 2.5021429273067666,
+       "ci95": [
+        -0.9838849810537149,
+        6.026952675017268
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": -0.10027258732992368,
+       "ci95": [
+        -0.6860998785381381,
+        0.46599350317960697
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.3139921602719264,
+       "ci95": [
+        -0.4589329784308082,
+        1.0925441546592418
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_spd_ge3_pairs": {
+     "r2": 0.00027410484676315683,
+     "intercept": -1.7159854131906236,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -0.479025991271907,
+       "ci95": [
+        -0.9042640702535196,
+        -0.05547438143711979
+       ],
+       "excludes_zero": true
+      },
+      "rotatable_bonds": {
+       "value": -0.32083604157232715,
+       "ci95": [
+        -0.9319734874925343,
+        0.2889819870799465
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": -0.22953382868539818,
+       "ci95": [
+        -0.7944726653522188,
+        0.29857142691567307
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.31405019540841583,
+       "ci95": [
+        -0.46188014919692233,
+        1.0924070690912946
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_atom_count": {
+     "r2": 0.0002617107989424383,
+     "intercept": -1.7159854131931898,
+     "coef_per_sd": {
+      "rotatable_bonds": {
+       "value": -0.32595906690228227,
+       "ci95": [
+        -0.943442685973654,
+        0.28533432034557665
+       ],
+       "excludes_zero": false
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": -0.44915651439271864,
+       "ci95": [
+        -0.8636689848551967,
+        -0.02678428745665396
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": -0.26704155970140353,
+       "ci95": [
+        -0.8172635848674829,
+        0.2546215308147881
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.316155528782814,
+       "ci95": [
+        -0.4580303870733808,
+        1.0921249231007157
+       ],
+       "excludes_zero": false
+      }
+     }
+    }
+   },
+   "buckets": {
+    "atom_count": {
+     "0-14": {
+      "share_of_molecules": 0.41066,
+      "mean_delta_meV": -0.8675456845347558,
+      "share_of_total_mean_delta": 0.20761616507449124,
+      "n": 20533,
+      "ci95_meV": [
+       -1.4575365603454162,
+       -0.2389625045925799
+      ],
+      "excludes_zero": true
+     },
+     "15-19": {
+      "share_of_molecules": 0.58934,
+      "mean_delta_meV": -2.3071895720342415,
+      "share_of_total_mean_delta": 0.7923838349255088,
+      "n": 29467,
+      "ci95_meV": [
+       -2.8301558662061534,
+       -1.761838603128838
+      ],
+      "excludes_zero": true
+     }
+    },
+    "rotatable_bonds": {
+     "0-0": {
+      "share_of_molecules": 0.04802,
+      "mean_delta_meV": 0.3523843355945427,
+      "share_of_total_mean_delta": -0.009861095359637431,
+      "n": 2401,
+      "ci95_meV": [
+       -0.7921964581377092,
+       1.5225065715334742
+      ],
+      "excludes_zero": false
+     },
+     "1-2": {
+      "share_of_molecules": 0.31536,
+      "mean_delta_meV": -1.709147321957129,
+      "share_of_total_mean_delta": 0.3141033107322559,
+      "n": 15768,
+      "ci95_meV": [
+       -2.3159218670324595,
+       -1.1233281876281054
+      ],
+      "excludes_zero": true
+     },
+     "3-4": {
+      "share_of_molecules": 0.39484,
+      "mean_delta_meV": -2.3317284502406794,
+      "share_of_total_mean_delta": 0.5365195148014377,
+      "n": 19742,
+      "ci95_meV": [
+       -2.9853076882865603,
+       -1.6859383509478312
+      ],
+      "excludes_zero": true
+     },
+     "5-99": {
+      "share_of_molecules": 0.24178,
+      "mean_delta_meV": -1.1301619167984227,
+      "share_of_total_mean_delta": 0.15923826982594388,
+      "n": 12089,
+      "ci95_meV": [
+       -2.083321105802595,
+       -0.1489657654917519
+      ],
+      "excludes_zero": true
+     }
+    },
+    "acyclic": {
+     "cyclic": {
+      "share_of_molecules": 0.9767,
+      "mean_delta_meV": -1.7757418224752237,
+      "share_of_total_mean_delta": 1.0107119936314828,
+      "n": 48835,
+      "ci95_meV": [
+       -2.169136011466222,
+       -1.3739249680273569
+      ],
+      "excludes_zero": true
+     },
+     "acyclic": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": 0.788910936388335,
+      "share_of_total_mean_delta": -0.01071199363148273,
+      "n": 1165,
+      "ci95_meV": [
+       -4.124805131020313,
+       5.769979558369831
+      ],
+      "excludes_zero": false
+     }
+    },
+    "ring_fraction": {
+     "0": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": 0.788910936388335,
+      "share_of_total_mean_delta": -0.01071199363148273,
+      "n": 1165,
+      "ci95_meV": [
+       -4.124805131020313,
+       5.769979558369831
+      ],
+      "excludes_zero": false
+     },
+     "(0,0.5]": {
+      "share_of_molecules": 0.41272,
+      "mean_delta_meV": -1.580327307329919,
+      "share_of_total_mean_delta": 0.3800922089817201,
+      "n": 20636,
+      "ci95_meV": [
+       -2.234608354456484,
+       -0.8741915020463658
+      ],
+      "excludes_zero": true
+     },
+     "(0.5,0.75]": {
+      "share_of_molecules": 0.39376,
+      "mean_delta_meV": -2.356824183163726,
+      "share_of_total_mean_delta": 0.5408105938589306,
+      "n": 19688,
+      "ci95_meV": [
+       -2.916951031764019,
+       -1.8009680920683717
+      ],
+      "excludes_zero": true
+     },
+     "(0.75,1]": {
+      "share_of_molecules": 0.17022,
+      "mean_delta_meV": -0.9053651825155554,
+      "share_of_total_mean_delta": 0.08980919079083195,
+      "n": 8511,
+      "ci95_meV": [
+       -1.7263229891493186,
+       -0.1029626972683236
+      ],
+      "excludes_zero": true
+     }
+    },
+    "spd_ge3_pairs_quartile": {
+     "Q1(<= 51)": {
+      "share_of_molecules": 0.25036,
+      "mean_delta_meV": -0.8591336004268173,
+      "share_of_total_mean_delta": 0.1253464548993681,
+      "n": 12518,
+      "ci95_meV": [
+       -1.5797152781546466,
+       -0.15766894552079136
+      ],
+      "excludes_zero": true
+     },
+     "Q2(<= 69)": {
+      "share_of_molecules": 0.27884,
+      "mean_delta_meV": -1.585684176959261,
+      "share_of_total_mean_delta": 0.2576666284595098,
+      "n": 13942,
+      "ci95_meV": [
+       -2.3459646207183824,
+       -0.8343389900647205
+      ],
+      "excludes_zero": true
+     },
+     "Q3(<= 82)": {
+      "share_of_molecules": 0.23332,
+      "mean_delta_meV": -1.8699988710028055,
+      "share_of_total_mean_delta": 0.2542609821900179,
+      "n": 11666,
+      "ci95_meV": [
+       -2.6984812907700557,
+       -1.0252626380578038
+      ],
+      "excludes_zero": true
+     },
+     "Q4": {
+      "share_of_molecules": 0.23748,
+      "mean_delta_meV": -2.6209887674968413,
+      "share_of_total_mean_delta": 0.3627259344511042,
+      "n": 11874,
+      "ci95_meV": [
+       -3.479580575893753,
+       -1.7680780570037797
+      ],
+      "excludes_zero": true
+     }
+    }
+   },
+   "overall_mean_delta_ci95_meV": [
+    -2.106633143618703,
+    -1.3090460450053214
+   ]
+  },
+  "C_k8_dropout_part": {
+   "a": "tgt_k8_argmax_dropout",
+   "b": "tgt_k1",
+   "overall_mean_delta_meV": -0.9277248692512512,
+   "ols": {
+    "all5": {
+     "r2": 0.00018653694821502143,
+     "intercept": -0.9277248692418811,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -1.7539593951700894,
+       "ci95": [
+        -4.273571687986542,
+        0.7599921831647407
+       ],
+       "excludes_zero": false
+      },
+      "rotatable_bonds": {
+       "value": -0.2746271743205398,
+       "ci95": [
+        -0.6091826394874422,
+        0.061265012095487056
+       ],
+       "excludes_zero": false
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 1.6608059523894845,
+       "ci95": [
+        -0.8867785432846186,
+        4.229614016441518
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": 0.03004200219440278,
+       "ci95": [
+        -0.3173452094488518,
+        0.39695234370885996
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": -0.20143381023832943,
+       "ci95": [
+        -0.5285106220922423,
+        0.11737490169753428
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_spd_ge3_pairs": {
+     "r2": 0.00015010823346706115,
+     "intercept": -0.9277248692504194,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -0.12924826896533712,
+       "ci95": [
+        -0.43169948879021136,
+        0.15918373305951375
+       ],
+       "excludes_zero": false
+      },
+      "rotatable_bonds": {
+       "value": -0.20641260165862135,
+       "ci95": [
+        -0.5354517992349517,
+        0.1181668791588257
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": -0.0557555902267078,
+       "ci95": [
+        -0.3785662730016843,
+        0.28437653558429793
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": -0.2013952892173728,
+       "ci95": [
+        -0.5272902494591988,
+        0.11791255923189298
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_atom_count": {
+     "r2": 0.00014465665376428571,
+     "intercept": -0.927724869251128,
+     "coef_per_sd": {
+      "rotatable_bonds": {
+       "value": -0.21610894924666205,
+       "ci95": [
+        -0.548085238513912,
+        0.10972119255098797
+       ],
+       "excludes_zero": false
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": -0.1078419755007357,
+       "ci95": [
+        -0.4094377012953811,
+        0.18345706928759703
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": -0.06989892323448732,
+       "ci95": [
+        -0.38722677375639564,
+        0.26689788015333504
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": -0.2001373517428009,
+       "ci95": [
+        -0.5245342899507052,
+        0.11918105161813623
+       ],
+       "excludes_zero": false
+      }
+     }
+    }
+   },
+   "buckets": {
+    "atom_count": {
+     "0-14": {
+      "share_of_molecules": 0.41066,
+      "mean_delta_meV": -0.5389761891070352,
+      "share_of_total_mean_delta": 0.23857931284878786,
+      "n": 20533,
+      "ci95_meV": [
+       -0.926546220692569,
+       -0.13747642365214327
+      ],
+      "excludes_zero": true
+     },
+     "15-19": {
+      "share_of_molecules": 0.58934,
+      "mean_delta_meV": -1.1986101527684463,
+      "share_of_total_mean_delta": 0.7614206871512121,
+      "n": 29467,
+      "ci95_meV": [
+       -1.5050889194682482,
+       -0.8958676485842936
+      ],
+      "excludes_zero": true
+     }
+    },
+    "rotatable_bonds": {
+     "0-0": {
+      "share_of_molecules": 0.04802,
+      "mean_delta_meV": -0.31894698633545887,
+      "share_of_total_mean_delta": 0.016509026319613325,
+      "n": 2401,
+      "ci95_meV": [
+       -1.299092098417446,
+       0.6664862045580828
+      ],
+      "excludes_zero": false
+     },
+     "1-2": {
+      "share_of_molecules": 0.31536,
+      "mean_delta_meV": -0.4112465748443391,
+      "share_of_total_mean_delta": 0.13979437669659717,
+      "n": 15768,
+      "ci95_meV": [
+       -0.8234652372983458,
+       -0.002574280844294298
+      ],
+      "excludes_zero": true
+     },
+     "3-4": {
+      "share_of_molecules": 0.39484,
+      "mean_delta_meV": -1.34249608659923,
+      "share_of_total_mean_delta": 0.5713667622822811,
+      "n": 19742,
+      "ci95_meV": [
+       -1.7533018922183408,
+       -0.9384916868577954
+      ],
+      "excludes_zero": true
+     },
+     "5-99": {
+      "share_of_molecules": 0.24178,
+      "mean_delta_meV": -1.044946481477673,
+      "share_of_total_mean_delta": 0.27232983470150846,
+      "n": 12089,
+      "ci95_meV": [
+       -1.5135178464212773,
+       -0.5740695413226581
+      ],
+      "excludes_zero": true
+     }
+    },
+    "acyclic": {
+     "cyclic": {
+      "share_of_molecules": 0.9767,
+      "mean_delta_meV": -0.8953354608149688,
+      "share_of_total_mean_delta": 0.9426007360175127,
+      "n": 48835,
+      "ci95_meV": [
+       -1.1406247965332443,
+       -0.6518798034430464
+      ],
+      "excludes_zero": true
+     },
+     "acyclic": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -2.2854388271790205,
+      "share_of_total_mean_delta": 0.05739926398248741,
+      "n": 1165,
+      "ci95_meV": [
+       -4.270914385631905,
+       -0.3493550714960782
+      ],
+      "excludes_zero": true
+     }
+    },
+    "ring_fraction": {
+     "0": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -2.2854388271790205,
+      "share_of_total_mean_delta": 0.05739926398248741,
+      "n": 1165,
+      "ci95_meV": [
+       -4.270914385631905,
+       -0.3493550714960782
+      ],
+      "excludes_zero": true
+     },
+     "(0,0.5]": {
+      "share_of_molecules": 0.41272,
+      "mean_delta_meV": -0.8886709670660962,
+      "share_of_total_mean_delta": 0.395345962670521,
+      "n": 20636,
+      "ci95_meV": [
+       -1.2818209818491118,
+       -0.5001377053869573
+      ],
+      "excludes_zero": true
+     },
+     "(0.5,0.75]": {
+      "share_of_molecules": 0.39376,
+      "mean_delta_meV": -1.1210399144357512,
+      "share_of_total_mean_delta": 0.4758098993988201,
+      "n": 19688,
+      "ci95_meV": [
+       -1.4885490434686328,
+       -0.75695456734636
+      ],
+      "excludes_zero": true
+     },
+     "(0.75,1]": {
+      "share_of_molecules": 0.17022,
+      "mean_delta_meV": -0.38938542088026895,
+      "share_of_total_mean_delta": 0.07144487394817134,
+      "n": 8511,
+      "ci95_meV": [
+       -0.9178287243832299,
+       0.15893235606347808
+      ],
+      "excludes_zero": false
+     }
+    },
+    "spd_ge3_pairs_quartile": {
+     "Q1(<= 51)": {
+      "share_of_molecules": 0.25036,
+      "mean_delta_meV": -0.7145595966693521,
+      "share_of_total_mean_delta": 0.19283426213045624,
+      "n": 12518,
+      "ci95_meV": [
+       -1.2185222360175845,
+       -0.19525435485644285
+      ],
+      "excludes_zero": true
+     },
+     "Q2(<= 69)": {
+      "share_of_molecules": 0.27884,
+      "mean_delta_meV": -0.7535051348698121,
+      "share_of_total_mean_delta": 0.22647595075970312,
+      "n": 13942,
+      "ci95_meV": [
+       -1.218778759816896,
+       -0.27957323429249265
+      ],
+      "excludes_zero": true
+     },
+     "Q3(<= 82)": {
+      "share_of_molecules": 0.23332,
+      "mean_delta_meV": -1.265732449179711,
+      "share_of_total_mean_delta": 0.31832788451705274,
+      "n": 11666,
+      "ci95_meV": [
+       -1.7445362893359524,
+       -0.7829785284431428
+      ],
+      "excludes_zero": true
+     },
+     "Q4": {
+      "share_of_molecules": 0.23748,
+      "mean_delta_meV": -1.0249269908177685,
+      "share_of_total_mean_delta": 0.2623619025927879,
+      "n": 11874,
+      "ci95_meV": [
+       -1.484380988046719,
+       -0.5562090356541457
+      ],
+      "excludes_zero": true
+     }
+    }
+   },
+   "overall_mean_delta_ci95_meV": [
+    -1.1730448639839888,
+    -0.6827071184068918
+   ]
+  },
+  "C_k8_sampling_part": {
+   "a": "tgt_k8_full",
+   "b": "tgt_k8_argmax_dropout",
+   "overall_mean_delta_meV": -0.7882605439424515,
+   "ols": {
+    "all5": {
+     "r2": 0.00039100303419437044,
+     "intercept": -0.7882605439358777,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -1.1728296520451924,
+       "ci95": [
+        -4.15728167345989,
+        1.789583611421893
+       ],
+       "excludes_zero": false
+      },
+      "rotatable_bonds": {
+       "value": -0.1489798202819768,
+       "ci95": [
+        -0.686061599819035,
+        0.37280905014259574
+       ],
+       "excludes_zero": false
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 0.8413369749172838,
+       "ci95": [
+        -2.080796565796361,
+        3.817699732109352
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": -0.13031458952432606,
+       "ci95": [
+        -0.609332394336955,
+        0.370005771387462
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.5154259705102554,
+       "ci95": [
+        -0.1428807518332273,
+        1.1643725706327595
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_spd_ge3_pairs": {
+     "r2": 0.00038582538533904476,
+     "intercept": -0.7882605439402034,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -0.3497777223065692,
+       "ci95": [
+        -0.6998105454704594,
+        -0.004999728377220941
+       ],
+       "excludes_zero": true
+      },
+      "rotatable_bonds": {
+       "value": -0.11442343991370664,
+       "ci95": [
+        -0.6313724141746948,
+        0.3905248436138343
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": -0.1737782384586909,
+       "ci95": [
+        -0.6331063693318975,
+        0.30006040050540594
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.5154454846257884,
+       "ci95": [
+        -0.14247217567851492,
+        1.1633646106513638
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_atom_count": {
+     "r2": 0.00038063187955406086,
+     "intercept": -0.7882605439420615,
+     "coef_per_sd": {
+      "rotatable_bonds": {
+       "value": -0.10985011765562167,
+       "ci95": [
+        -0.6294833468037244,
+        0.40522543837879493
+       ],
+       "excludes_zero": false
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": -0.34131453889198365,
+       "ci95": [
+        -0.6886871841773791,
+        -0.0035613691852941394
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": -0.1971426364669167,
+       "ci95": [
+        -0.6486476179360358,
+        0.27029990655108344
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.5162928805256148,
+       "ci95": [
+        -0.14048733401378957,
+        1.1639412431595604
+       ],
+       "excludes_zero": false
+      }
+     }
+    }
+   },
+   "buckets": {
+    "atom_count": {
+     "0-14": {
+      "share_of_molecules": 0.41066,
+      "mean_delta_meV": -0.3285694954277205,
+      "share_of_total_mean_delta": 0.1711748101934664,
+      "n": 20533,
+      "ci95_meV": [
+       -0.8260449717402397,
+       0.16127656017255168
+      ],
+      "excludes_zero": false
+     },
+     "15-19": {
+      "share_of_molecules": 0.58934,
+      "mean_delta_meV": -1.1085794192657952,
+      "share_of_total_mean_delta": 0.8288251898065335,
+      "n": 29467,
+      "ci95_meV": [
+       -1.5436654979397746,
+       -0.6768298625154604
+      ],
+      "excludes_zero": true
+     }
+    },
+    "rotatable_bonds": {
+     "0-0": {
+      "share_of_molecules": 0.04802,
+      "mean_delta_meV": 0.6713313219300016,
+      "share_of_total_mean_delta": -0.0408967952624459,
+      "n": 2401,
+      "ci95_meV": [
+       -0.3436214315344056,
+       1.629598801825072
+      ],
+      "excludes_zero": false
+     },
+     "1-2": {
+      "share_of_molecules": 0.31536,
+      "mean_delta_meV": -1.29790074711279,
+      "share_of_total_mean_delta": 0.5192521467107347,
+      "n": 15768,
+      "ci95_meV": [
+       -1.7575787210247085,
+       -0.8283153821669743
+      ],
+      "excludes_zero": true
+     },
+     "3-4": {
+      "share_of_molecules": 0.39484,
+      "mean_delta_meV": -0.9892323636414493,
+      "share_of_total_mean_delta": 0.4955068593268389,
+      "n": 19742,
+      "ci95_meV": [
+       -1.4929322647554277,
+       -0.4664340911402424
+      ],
+      "excludes_zero": true
+     },
+     "5-99": {
+      "share_of_molecules": 0.24178,
+      "mean_delta_meV": -0.08521543532074982,
+      "share_of_total_mean_delta": 0.026137789224872178,
+      "n": 12089,
+      "ci95_meV": [
+       -0.9190756652052838,
+       0.7146526006183949
+      ],
+      "excludes_zero": false
+     }
+    },
+    "acyclic": {
+     "cyclic": {
+      "share_of_molecules": 0.9767,
+      "mean_delta_meV": -0.8804063616602548,
+      "share_of_total_mean_delta": 1.090873950296755,
+      "n": 48835,
+      "ci95_meV": [
+       -1.2038668498997676,
+       -0.5756971646932197
+      ],
+      "excludes_zero": true
+     },
+     "acyclic": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": 3.074349763567356,
+      "share_of_total_mean_delta": -0.09087395029675499,
+      "n": 1165,
+      "ci95_meV": [
+       -1.2274216427792513,
+       7.18424459483465
+      ],
+      "excludes_zero": false
+     }
+    },
+    "ring_fraction": {
+     "0": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": 3.074349763567356,
+      "share_of_total_mean_delta": -0.09087395029675499,
+      "n": 1165,
+      "ci95_meV": [
+       -1.2274216427792513,
+       7.18424459483465
+      ],
+      "excludes_zero": false
+     },
+     "(0,0.5]": {
+      "share_of_molecules": 0.41272,
+      "mean_delta_meV": -0.6916563402638229,
+      "share_of_total_mean_delta": 0.3621396592121267,
+      "n": 20636,
+      "ci95_meV": [
+       -1.2461347416757393,
+       -0.1447336588384195
+      ],
+      "excludes_zero": true
+     },
+     "(0.5,0.75]": {
+      "share_of_molecules": 0.39376,
+      "mean_delta_meV": -1.235784268727975,
+      "share_of_total_mean_delta": 0.6173116457416556,
+      "n": 19688,
+      "ci95_meV": [
+       -1.6812316342008617,
+       -0.7803125971933781
+      ],
+      "excludes_zero": true
+     },
+     "(0.75,1]": {
+      "share_of_molecules": 0.17022,
+      "mean_delta_meV": -0.5159797616352865,
+      "share_of_total_mean_delta": 0.11142264534297264,
+      "n": 8511,
+      "ci95_meV": [
+       -1.2153207693655566,
+       0.15831022505512843
+      ],
+      "excludes_zero": false
+     }
+    },
+    "spd_ge3_pairs_quartile": {
+     "Q1(<= 51)": {
+      "share_of_molecules": 0.25036,
+      "mean_delta_meV": -0.14457400375746524,
+      "share_of_total_mean_delta": 0.04591825362676218,
+      "n": 12518,
+      "ci95_meV": [
+       -0.729082796187838,
+       0.4236073097761364
+      ],
+      "excludes_zero": false
+     },
+     "Q2(<= 69)": {
+      "share_of_molecules": 0.27884,
+      "mean_delta_meV": -0.8321790420894489,
+      "share_of_total_mean_delta": 0.29437576938160537,
+      "n": 13942,
+      "ci95_meV": [
+       -1.432767243405342,
+       -0.25188383438602924
+      ],
+      "excludes_zero": true
+     },
+     "Q3(<= 82)": {
+      "share_of_molecules": 0.23332,
+      "mean_delta_meV": -0.6042664218230945,
+      "share_of_total_mean_delta": 0.1788589351873706,
+      "n": 11666,
+      "ci95_meV": [
+       -1.290394661948282,
+       0.0595160253869643
+      ],
+      "excludes_zero": false
+     },
+     "Q4": {
+      "share_of_molecules": 0.23748,
+      "mean_delta_meV": -1.5960617766790726,
+      "share_of_total_mean_delta": 0.48084704180426185,
+      "n": 11874,
+      "ci95_meV": [
+       -2.3318245804843083,
+       -0.8547100282183028
+      ],
+      "excludes_zero": true
+     }
+    }
+   },
+   "overall_mean_delta_ci95_meV": [
+    -1.1186589979976416,
+    -0.479499013006687
+   ]
+  },
+  "C_k8_sample_m1_dropout_only": {
+   "a": "tgt_k8_sample_m1_dropout",
+   "b": "tgt_k1",
+   "overall_mean_delta_meV": -2.411692873835564,
+   "ols": {
+    "all5": {
+     "r2": 0.00032727709356583645,
+     "intercept": -2.411692873822864,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -2.3296282571433715,
+       "ci95": [
+        -5.215190748469012,
+        0.46036906233087616
+       ],
+       "excludes_zero": false
+      },
+      "rotatable_bonds": {
+       "value": -0.39868075701444045,
+       "ci95": [
+        -0.963463171093991,
+        0.16898769223465598
+       ],
+       "excludes_zero": false
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 1.9793993046026648,
+       "ci95": [
+        -0.7422728343856265,
+        4.790884938841549
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": -0.18325351846079346,
+       "ci95": [
+        -0.7196162180722798,
+        0.3497789299459434
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.34799541553744845,
+       "ci95": [
+        -0.35082994839646653,
+        1.025600567161573
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_spd_ge3_pairs": {
+     "r2": 0.00030428738836330016,
+     "intercept": -2.411692873833041,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -0.3932478698001391,
+       "ci95": [
+        -0.7634626269659851,
+        -0.03013949135457859
+       ],
+       "excludes_zero": true
+      },
+      "rotatable_bonds": {
+       "value": -0.31738054400851395,
+       "ci95": [
+        -0.8779653268889664,
+        0.23761862795857985
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": -0.2855097119255288,
+       "ci95": [
+        -0.7865144163582458,
+        0.21314393104646415
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.3480413260677998,
+       "ci95": [
+        -0.3512399544178101,
+        1.0258388868912212
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_atom_count": {
+     "r2": 0.0002944521174202963,
+     "intercept": -2.411692873835146,
+     "coef_per_sd": {
+      "rotatable_bonds": {
+       "value": -0.3209562036038041,
+       "ci95": [
+        -0.8862695707239662,
+        0.2429994571833983
+       ],
+       "excludes_zero": false
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": -0.36973842406841056,
+       "ci95": [
+        -0.732719920007347,
+        -0.018216460349080886
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": -0.31599616037447675,
+       "ci95": [
+        -0.8088998121013203,
+        0.17593961965339597
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.34971738604242036,
+       "ci95": [
+        -0.3493656121355045,
+        1.0273703165336752
+       ],
+       "excludes_zero": false
+      }
+     }
+    }
+   },
+   "buckets": {
+    "atom_count": {
+     "0-14": {
+      "share_of_molecules": 0.41066,
+      "mean_delta_meV": -1.5959331759148738,
+      "share_of_total_mean_delta": 0.2717534745536957,
+      "n": 20533,
+      "ci95_meV": [
+       -2.110633787512543,
+       -1.0790899040147932
+      ],
+      "excludes_zero": true
+     },
+     "15-19": {
+      "share_of_molecules": 0.58934,
+      "mean_delta_meV": -2.9801251498529906,
+      "share_of_total_mean_delta": 0.7282465254463042,
+      "n": 29467,
+      "ci95_meV": [
+       -3.4801295289055045,
+       -2.4861543834192754
+      ],
+      "excludes_zero": true
+     }
+    },
+    "rotatable_bonds": {
+     "0-0": {
+      "share_of_molecules": 0.04802,
+      "mean_delta_meV": -0.560543987464031,
+      "share_of_total_mean_delta": 0.011161173369150183,
+      "n": 2401,
+      "ci95_meV": [
+       -1.4050933887224022,
+       0.29719599646550515
+      ],
+      "excludes_zero": false
+     },
+     "1-2": {
+      "share_of_molecules": 0.31536,
+      "mean_delta_meV": -2.316907244790695,
+      "share_of_total_mean_delta": 0.302965554463471,
+      "n": 15768,
+      "ci95_meV": [
+       -2.8496804514351335,
+       -1.7936864807719488
+      ],
+      "excludes_zero": true
+     },
+     "3-4": {
+      "share_of_molecules": 0.39484,
+      "mean_delta_meV": -3.198686114996113,
+      "share_of_total_mean_delta": 0.5236857641978413,
+      "n": 19742,
+      "ci95_meV": [
+       -3.773408898944325,
+       -2.617875688694398
+      ],
+      "excludes_zero": true
+     },
+     "5-99": {
+      "share_of_molecules": 0.24178,
+      "mean_delta_meV": -1.6177783819806517,
+      "share_of_total_mean_delta": 0.16218750796953735,
+      "n": 12089,
+      "ci95_meV": [
+       -2.5148813849790206,
+       -0.7359300651274309
+      ],
+      "excludes_zero": true
+     }
+    },
+    "acyclic": {
+     "cyclic": {
+      "share_of_molecules": 0.9767,
+      "mean_delta_meV": -2.479455754080021,
+      "share_of_total_mean_delta": 1.0041429658323375,
+      "n": 48835,
+      "ci95_meV": [
+       -2.8349438227630332,
+       -2.1369094252383505
+      ],
+      "excludes_zero": true
+     },
+     "acyclic": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": 0.4288223679996867,
+      "share_of_total_mean_delta": -0.004142965832337552,
+      "n": 1165,
+      "ci95_meV": [
+       -4.027890996911124,
+       4.756234573247036
+      ],
+      "excludes_zero": false
+     }
+    },
+    "ring_fraction": {
+     "0": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": 0.4288223679996867,
+      "share_of_total_mean_delta": -0.004142965832337552,
+      "n": 1165,
+      "ci95_meV": [
+       -4.027890996911124,
+       4.756234573247036
+      ],
+      "excludes_zero": false
+     },
+     "(0,0.5]": {
+      "share_of_molecules": 0.41272,
+      "mean_delta_meV": -2.1830839033643503,
+      "share_of_total_mean_delta": 0.3735974834820396,
+      "n": 20636,
+      "ci95_meV": [
+       -2.774223714188951,
+       -1.5897188769419677
+      ],
+      "excludes_zero": true
+     },
+     "(0.5,0.75]": {
+      "share_of_molecules": 0.39376,
+      "mean_delta_meV": -3.0278019601012187,
+      "share_of_total_mean_delta": 0.49435287251702736,
+      "n": 19688,
+      "ci95_meV": [
+       -3.5301447275563995,
+       -2.505479690326322
+      ],
+      "excludes_zero": true
+     },
+     "(0.75,1]": {
+      "share_of_molecules": 0.17022,
+      "mean_delta_meV": -1.9295896287390775,
+      "share_of_total_mean_delta": 0.1361926098332705,
+      "n": 8511,
+      "ci95_meV": [
+       -2.686263076928925,
+       -1.215851152455845
+      ],
+      "excludes_zero": true
+     }
+    },
+    "spd_ge3_pairs_quartile": {
+     "Q1(<= 51)": {
+      "share_of_molecules": 0.25036,
+      "mean_delta_meV": -1.7357639352969418,
+      "share_of_total_mean_delta": 0.18019121072817515,
+      "n": 12518,
+      "ci95_meV": [
+       -2.3556089025287945,
+       -1.1032122705147966
+      ],
+      "excludes_zero": true
+     },
+     "Q2(<= 69)": {
+      "share_of_molecules": 0.27884,
+      "mean_delta_meV": -2.1713733963808357,
+      "share_of_total_mean_delta": 0.2510542550486114,
+      "n": 13942,
+      "ci95_meV": [
+       -2.8523178564940483,
+       -1.516076874346269
+      ],
+      "excludes_zero": true
+     },
+     "Q3(<= 82)": {
+      "share_of_molecules": 0.23332,
+      "mean_delta_meV": -2.513642447922215,
+      "share_of_total_mean_delta": 0.24318314421871914,
+      "n": 11666,
+      "ci95_meV": [
+       -3.297832642559946,
+       -1.730270358440818
+      ],
+      "excludes_zero": true
+     },
+     "Q4": {
+      "share_of_molecules": 0.23748,
+      "mean_delta_meV": -3.306291903312186,
+      "share_of_total_mean_delta": 0.3255713900044942,
+      "n": 11874,
+      "ci95_meV": [
+       -4.117390113127701,
+       -2.486925404357169
+      ],
+      "excludes_zero": true
+     }
+    }
+   },
+   "overall_mean_delta_ci95_meV": [
+    -2.763707169994712,
+    -2.065047274902463
+   ]
+  },
+  "C_k1_minus_demol": {
+   "a": "tgt_k1",
+   "b": "demol",
+   "overall_mean_delta_meV": -3.857596130371094,
+   "ols": {
+    "all5": {
+     "r2": 0.0010509067404529393,
+     "intercept": -3.8575961303481434,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -4.6880175494007865,
+       "ci95": [
+        -19.823649372328447,
+        7.677717700637093
+       ],
+       "excludes_zero": false
+      },
+      "rotatable_bonds": {
+       "value": 1.3658518615558313,
+       "ci95": [
+        0.24435280780974092,
+        2.403963957982988
+       ],
+       "excludes_zero": true
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 6.249389394172068,
+       "ci95": [
+        -6.495342333163984,
+        22.10806923269074
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": 0.6955648239122522,
+       "ci95": [
+        -0.5139215173099566,
+        1.944626652317765
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": -0.16017764733394715,
+       "ci95": [
+        -1.1084919640291133,
+        0.8146610919363175
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_spd_ge3_pairs": {
+     "r2": 0.000985535062151488,
+     "intercept": -3.8575961303802746,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": 1.4255518691631732,
+       "ci95": [
+        0.5662583187228036,
+        2.3082823562069033
+       ],
+       "excludes_zero": true
+      },
+      "rotatable_bonds": {
+       "value": 1.622534122543648,
+       "ci95": [
+        0.6703966769013224,
+        2.537201996380538
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": 0.37272002476483945,
+       "ci95": [
+        -0.6517806921408439,
+        1.3697269537726766
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": -0.1600326979137789,
+       "ci95": [
+        -1.1067332770111673,
+        0.8139217564012737
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_atom_count": {
+     "r2": 0.0010129876848000707,
+     "intercept": -3.8575961303728605,
+     "coef_per_sd": {
+      "rotatable_bonds": {
+       "value": 1.5222605371850302,
+       "ci95": [
+        0.5459883544394449,
+        2.43867684423807
+       ],
+       "excludes_zero": true
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 1.5221120424311783,
+       "ci95": [
+        0.6085224876264189,
+        2.509019753877846
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": 0.42844073107167174,
+       "ci95": [
+        -0.5770886520469963,
+        1.4123846040385644
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": -0.15671244728664604,
+       "ci95": [
+        -1.1039641115212617,
+        0.8175931096215827
+       ],
+       "excludes_zero": false
+      }
+     }
+    }
+   },
+   "buckets": {
+    "atom_count": {
+     "0-14": {
+      "share_of_molecules": 0.41066,
+      "mean_delta_meV": -6.125456717988167,
+      "share_of_total_mean_delta": 0.6520848660139641,
+      "n": 20533,
+      "ci95_meV": [
+       -7.243819923366421,
+       -5.056041360554786
+      ],
+      "excludes_zero": true
+     },
+     "15-19": {
+      "share_of_molecules": 0.58934,
+      "mean_delta_meV": -2.2773205188211776,
+      "share_of_total_mean_delta": 0.3479151339860359,
+      "n": 29467,
+      "ci95_meV": [
+       -3.1327088449338745,
+       -1.474637195412727
+      ],
+      "excludes_zero": true
+     }
+    },
+    "rotatable_bonds": {
+     "0-0": {
+      "share_of_molecules": 0.04802,
+      "mean_delta_meV": -12.292206858357307,
+      "share_of_total_mean_delta": 0.15301544106472723,
+      "n": 2401,
+      "ci95_meV": [
+       -16.50485052063617,
+       -8.349157057077683
+      ],
+      "excludes_zero": true
+     },
+     "1-2": {
+      "share_of_molecules": 0.31536,
+      "mean_delta_meV": -5.383618981145107,
+      "share_of_total_mean_delta": 0.44011296789915577,
+      "n": 15768,
+      "ci95_meV": [
+       -6.483105497376613,
+       -4.210905999017064
+      ],
+      "excludes_zero": true
+     },
+     "3-4": {
+      "share_of_molecules": 0.39484,
+      "mean_delta_meV": -2.5710734465047107,
+      "share_of_total_mean_delta": 0.26315938872539857,
+      "n": 19742,
+      "ci95_meV": [
+       -3.703555871662204,
+       -1.4616337927098757
+      ],
+      "excludes_zero": true
+     },
+     "5-99": {
+      "share_of_molecules": 0.24178,
+      "mean_delta_meV": -2.292925947228617,
+      "share_of_total_mean_delta": 0.1437122023107184,
+      "n": 12089,
+      "ci95_meV": [
+       -3.608850273503066,
+       -1.0597825799100382
+      ],
+      "excludes_zero": true
+     }
+    },
+    "acyclic": {
+     "cyclic": {
+      "share_of_molecules": 0.9767,
+      "mean_delta_meV": -3.842021553130944,
+      "share_of_total_mean_delta": 0.9727566920236435,
+      "n": 48835,
+      "ci95_meV": [
+       -4.517952178472824,
+       -3.17457051324568
+      ],
+      "excludes_zero": true
+     },
+     "acyclic": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -4.5104583445536734,
+      "share_of_total_mean_delta": 0.02724330797635645,
+      "n": 1165,
+      "ci95_meV": [
+       -10.592826860021884,
+       1.2863062647095103
+      ],
+      "excludes_zero": false
+     }
+    },
+    "ring_fraction": {
+     "0": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -4.5104583445536734,
+      "share_of_total_mean_delta": 0.02724330797635645,
+      "n": 1165,
+      "ci95_meV": [
+       -10.592826860021884,
+       1.2863062647095103
+      ],
+      "excludes_zero": false
+     },
+     "(0,0.5]": {
+      "share_of_molecules": 0.41272,
+      "mean_delta_meV": -3.984865834486995,
+      "share_of_total_mean_delta": 0.42633644674754007,
+      "n": 20636,
+      "ci95_meV": [
+       -5.074599061026874,
+       -2.922593492170126
+      ],
+      "excludes_zero": true
+     },
+     "(0.5,0.75]": {
+      "share_of_molecules": 0.39376,
+      "mean_delta_meV": -3.098207402161494,
+      "share_of_total_mean_delta": 0.3162462075981377,
+      "n": 19688,
+      "ci95_meV": [
+       -4.136730961530486,
+       -2.0941657942944327
+      ],
+      "excludes_zero": true
+     },
+     "(0.75,1]": {
+      "share_of_molecules": 0.17022,
+      "mean_delta_meV": -5.216299359995363,
+      "share_of_total_mean_delta": 0.23017403767796565,
+      "n": 8511,
+      "ci95_meV": [
+       -6.970831315162499,
+       -3.5368244654694077
+      ],
+      "excludes_zero": true
+     }
+    },
+    "spd_ge3_pairs_quartile": {
+     "Q1(<= 51)": {
+      "share_of_molecules": 0.25036,
+      "mean_delta_meV": -6.306543691525122,
+      "share_of_total_mean_delta": 0.40929797346575564,
+      "n": 12518,
+      "ci95_meV": [
+       -7.804814092714152,
+       -4.905673839169201
+      ],
+      "excludes_zero": true
+     },
+     "Q2(<= 69)": {
+      "share_of_molecules": 0.27884,
+      "mean_delta_meV": -4.178757818712085,
+      "share_of_total_mean_delta": 0.3020546451184839,
+      "n": 13942,
+      "ci95_meV": [
+       -5.494351736757737,
+       -2.9187233376222106
+      ],
+      "excludes_zero": true
+     },
+     "Q3(<= 82)": {
+      "share_of_molecules": 0.23332,
+      "mean_delta_meV": -1.9094247710085561,
+      "share_of_total_mean_delta": 0.11548823995965055,
+      "n": 11666,
+      "ci95_meV": [
+       -3.3044688610521713,
+       -0.6122058940238663
+      ],
+      "excludes_zero": true
+     },
+     "Q4": {
+      "share_of_molecules": 0.23748,
+      "mean_delta_meV": -2.8127759559519547,
+      "share_of_total_mean_delta": 0.17315914145610983,
+      "n": 11874,
+      "ci95_meV": [
+       -4.1256749257963055,
+       -1.4722216863785536
+      ],
+      "excludes_zero": true
+     }
+    }
+   },
+   "overall_mean_delta_ci95_meV": [
+    -4.529832528829575,
+    -3.1833942083120346
+   ]
+  },
+  "C_k1_minus_gptt": {
+   "a": "tgt_k1",
+   "b": "gptt",
+   "overall_mean_delta_meV": -8.401669943332672,
+   "ols": {
+    "all5": {
+     "r2": 0.0014733097185083421,
+     "intercept": -8.401669943315907,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -3.4167878622773573,
+       "ci95": [
+        -12.310201756127972,
+        5.591330059192882
+       ],
+       "excludes_zero": false
+      },
+      "rotatable_bonds": {
+       "value": 1.5335965109046665,
+       "ci95": [
+        0.5320015727584719,
+        2.5526913466513776
+       ],
+       "excludes_zero": true
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 4.438238826636801,
+       "ci95": [
+        -4.539733745584215,
+        13.532563317546764
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": -1.223747616610547,
+       "ci95": [
+        -2.2565902390365027,
+        -0.12507039510702114
+       ],
+       "excludes_zero": true
+      },
+      "acyclic_flag": {
+       "value": -1.1562760324929295,
+       "ci95": [
+        -2.1337691990141914,
+        -0.13869979236308666
+       ],
+       "excludes_zero": true
+      }
+     }
+    },
+    "drop_spd_ge3_pairs": {
+     "r2": 0.0014422068236744634,
+     "intercept": -8.401669943338725,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": 0.924993302473466,
+       "ci95": [
+        0.04282795954945572,
+        1.7992970048084076
+       ],
+       "excludes_zero": true
+      },
+      "rotatable_bonds": {
+       "value": 1.7158890686204085,
+       "ci95": [
+        0.7825901524366528,
+        2.6694043719747755
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": -1.4530279882080839,
+       "ci95": [
+        -2.4229373302685966,
+        -0.4386560276612042
+       ],
+       "excludes_zero": true
+      },
+      "acyclic_flag": {
+       "value": -1.1561730912127535,
+       "ci95": [
+        -2.1380865014698465,
+        -0.13551637553629434
+       ],
+       "excludes_zero": true
+      }
+     }
+    },
+    "drop_atom_count": {
+     "r2": 0.0014543085592035876,
+     "intercept": -8.40166994333392,
+     "coef_per_sd": {
+      "rotatable_bonds": {
+       "value": 1.6475925142926944,
+       "ci95": [
+        0.6981778008218611,
+        2.626519767007413
+       ],
+       "excludes_zero": true
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 0.9928370748638742,
+       "ci95": [
+        0.06166336439302561,
+        1.9111370331787314
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": -1.4184368106081928,
+       "ci95": [
+        -2.3894895785751116,
+        -0.4139299106387771
+       ],
+       "excludes_zero": true
+      },
+      "acyclic_flag": {
+       "value": -1.1537504759357697,
+       "ci95": [
+        -2.1338616137440667,
+        -0.13657046688887448
+       ],
+       "excludes_zero": true
+      }
+     }
+    }
+   },
+   "buckets": {
+    "atom_count": {
+     "0-14": {
+      "share_of_molecules": 0.41066,
+      "mean_delta_meV": -10.367302831193589,
+      "share_of_total_mean_delta": 0.5067369474608486,
+      "n": 20533,
+      "ci95_meV": [
+       -11.465969413662064,
+       -9.212124107817102
+      ],
+      "excludes_zero": true
+     },
+     "15-19": {
+      "share_of_molecules": 0.58934,
+      "mean_delta_meV": -7.031990638128606,
+      "share_of_total_mean_delta": 0.4932630525391513,
+      "n": 29467,
+      "ci95_meV": [
+       -7.915978862671121,
+       -6.146306134431964
+      ],
+      "excludes_zero": true
+     }
+    },
+    "rotatable_bonds": {
+     "0-0": {
+      "share_of_molecules": 0.04802,
+      "mean_delta_meV": -19.93554788348775,
+      "share_of_total_mean_delta": 0.11394223003544336,
+      "n": 2401,
+      "ci95_meV": [
+       -23.501464808858984,
+       -16.33977162159077
+      ],
+      "excludes_zero": true
+     },
+     "1-2": {
+      "share_of_molecules": 0.31536,
+      "mean_delta_meV": -9.576986263634165,
+      "share_of_total_mean_delta": 0.35947596233489437,
+      "n": 15768,
+      "ci95_meV": [
+       -10.771118305295195,
+       -8.416357598992288
+      ],
+      "excludes_zero": true
+     },
+     "3-4": {
+      "share_of_molecules": 0.39484,
+      "mean_delta_meV": -7.822924297445995,
+      "share_of_total_mean_delta": 0.3676416058279895,
+      "n": 19742,
+      "ci95_meV": [
+       -8.943785283023153,
+       -6.679236216228617
+      ],
+      "excludes_zero": true
+     },
+     "5-99": {
+      "share_of_molecules": 0.24178,
+      "mean_delta_meV": -5.523050360924573,
+      "share_of_total_mean_delta": 0.15894020180167273,
+      "n": 12089,
+      "ci95_meV": [
+       -6.825674467756814,
+       -4.201638284056594
+      ],
+      "excludes_zero": true
+     }
+    },
+    "acyclic": {
+     "cyclic": {
+      "share_of_molecules": 0.9767,
+      "mean_delta_meV": -8.364623454865212,
+      "share_of_total_mean_delta": 0.9723933198363878,
+      "n": 48835,
+      "ci95_meV": [
+       -9.05923225534188,
+       -7.667597043041243
+      ],
+      "excludes_zero": true
+     },
+     "acyclic": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -9.954601500678983,
+      "share_of_total_mean_delta": 0.027606680163612365,
+      "n": 1165,
+      "ci95_meV": [
+       -16.034353314333526,
+       -3.582466805278372
+      ],
+      "excludes_zero": true
+     }
+    },
+    "ring_fraction": {
+     "0": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -9.954601500678983,
+      "share_of_total_mean_delta": 0.027606680163612365,
+      "n": 1165,
+      "ci95_meV": [
+       -16.034353314333526,
+       -3.582466805278372
+      ],
+      "excludes_zero": true
+     },
+     "(0,0.5]": {
+      "share_of_molecules": 0.41272,
+      "mean_delta_meV": -6.6747778572068475,
+      "share_of_total_mean_delta": 0.3278889001599679,
+      "n": 20636,
+      "ci95_meV": [
+       -7.7398873140254905,
+       -5.609997405113548
+      ],
+      "excludes_zero": true
+     },
+     "(0.5,0.75]": {
+      "share_of_molecules": 0.39376,
+      "mean_delta_meV": -8.685509196290733,
+      "share_of_total_mean_delta": 0.40706265828086463,
+      "n": 19688,
+      "ci95_meV": [
+       -9.778909027116228,
+       -7.628549881733855
+      ],
+      "excludes_zero": true
+     },
+     "(0.75,1]": {
+      "share_of_molecules": 0.17022,
+      "mean_delta_meV": -11.71958236405242,
+      "share_of_total_mean_delta": 0.23744176139555503,
+      "n": 8511,
+      "ci95_meV": [
+       -13.432364773637037,
+       -9.99392319811367
+      ],
+      "excludes_zero": true
+     }
+    },
+    "spd_ge3_pairs_quartile": {
+     "Q1(<= 51)": {
+      "share_of_molecules": 0.25036,
+      "mean_delta_meV": -10.586112485295345,
+      "share_of_total_mean_delta": 0.3154538490198341,
+      "n": 12518,
+      "ci95_meV": [
+       -12.01974839037073,
+       -9.123069380327339
+      ],
+      "excludes_zero": true
+     },
+     "Q2(<= 69)": {
+      "share_of_molecules": 0.27884,
+      "mean_delta_meV": -9.656265568244134,
+      "share_of_total_mean_delta": 0.3204783226679748,
+      "n": 13942,
+      "ci95_meV": [
+       -10.983971122244451,
+       -8.348017321274977
+      ],
+      "excludes_zero": true
+     },
+     "Q3(<= 82)": {
+      "share_of_molecules": 0.23332,
+      "mean_delta_meV": -5.8506477171369635,
+      "share_of_total_mean_delta": 0.1624764046397323,
+      "n": 11666,
+      "ci95_meV": [
+       -7.261973379086607,
+       -4.449584123307817
+      ],
+      "excludes_zero": true
+     },
+     "Q4": {
+      "share_of_molecules": 0.23748,
+      "mean_delta_meV": -7.131988399454856,
+      "share_of_total_mean_delta": 0.20159142367245872,
+      "n": 11874,
+      "ci95_meV": [
+       -8.534753853434632,
+       -5.7563882797977355
+      ],
+      "excludes_zero": true
+     }
+    }
+   },
+   "overall_mean_delta_ci95_meV": [
+    -9.103885660469532,
+    -7.687627009391784
+   ]
+  },
+  "C_secondary_k8_minus_k1": {
+   "a": "sec_k8_full",
+   "b": "sec_k1",
+   "overall_mean_delta_meV": -0.4676350712776184,
+   "ols": {
+    "all5": {
+     "r2": 5.8245267633982856e-05,
+     "intercept": -0.46763507127781845,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": 0.050825689318538245,
+       "ci95": [
+        -1.3838864444441445,
+        1.4623269065259699
+       ],
+       "excludes_zero": false
+      },
+      "rotatable_bonds": {
+       "value": 0.19192929433394437,
+       "ci95": [
+        -0.02438356615412042,
+        0.4016644750025552
+       ],
+       "excludes_zero": false
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": -0.10312544997349041,
+       "ci95": [
+        -1.4886139693849287,
+        1.3132034505473003
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": 0.11485079387205656,
+       "ci95": [
+        -0.12308575063603137,
+        0.3479625086102376
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.023184868922412692,
+       "ci95": [
+        -0.17289428967399986,
+        0.22126761386850186
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_spd_ge3_pairs": {
+     "r2": 5.7914750884457966e-05,
+     "intercept": -0.46763507127728804,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -0.05005850231489065,
+       "ci95": [
+        -0.23270836788201396,
+        0.1384730676775114
+       ],
+       "excludes_zero": false
+      },
+      "rotatable_bonds": {
+       "value": 0.18769360473372795,
+       "ci95": [
+        -0.02401155182379685,
+        0.3911233357126147
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": 0.12017827678017941,
+       "ci95": [
+        -0.11234297617462378,
+        0.346017915312469
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.023182477012861583,
+       "ci95": [
+        -0.17304535437282273,
+        0.22091592068965354
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_atom_count": {
+     "r2": 5.8162512888371154e-05,
+     "intercept": -0.4676350712775505,
+     "coef_per_sd": {
+      "rotatable_bonds": {
+       "value": 0.1902335714253783,
+       "ci95": [
+        -0.02515026187773145,
+        0.3955834788145335
+       ],
+       "excludes_zero": false
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": -0.051874120926558555,
+       "ci95": [
+        -0.22963629292702703,
+        0.132691033004773
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": 0.11774685089598055,
+       "ci95": [
+        -0.11245002167193863,
+        0.3428175062817485
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.023147300551737148,
+       "ci95": [
+        -0.172879406942423,
+        0.22113445292413952
+       ],
+       "excludes_zero": false
+      }
+     }
+    }
+   },
+   "buckets": {
+    "atom_count": {
+     "0-14": {
+      "share_of_molecules": 0.41066,
+      "mean_delta_meV": -0.36714399707989076,
+      "share_of_total_mean_delta": 0.32241241750518823,
+      "n": 20533,
+      "ci95_meV": [
+       -0.6249135032136452,
+       -0.10966630261969024
+      ],
+      "excludes_zero": true
+     },
+     "15-19": {
+      "share_of_molecules": 0.58934,
+      "mean_delta_meV": -0.5376585967977576,
+      "share_of_total_mean_delta": 0.6775875824948119,
+      "n": 29467,
+      "ci95_meV": [
+       -0.7270951706838121,
+       -0.3388694322907895
+      ],
+      "excludes_zero": true
+     }
+    },
+    "rotatable_bonds": {
+     "0-0": {
+      "share_of_molecules": 0.04802,
+      "mean_delta_meV": -0.5872202560038727,
+      "share_of_total_mean_delta": 0.06029983297930541,
+      "n": 2401,
+      "ci95_meV": [
+       -1.010257942578138,
+       -0.1716784906474737
+      ],
+      "excludes_zero": true
+     },
+     "1-2": {
+      "share_of_molecules": 0.31536,
+      "mean_delta_meV": -0.654803828077834,
+      "share_of_total_mean_delta": 0.44158136954624305,
+      "n": 15768,
+      "ci95_meV": [
+       -0.9318708383714025,
+       -0.37422196870379965
+      ],
+      "excludes_zero": true
+     },
+     "3-4": {
+      "share_of_molecules": 0.39484,
+      "mean_delta_meV": -0.43922445806927046,
+      "share_of_total_mean_delta": 0.3708519648670992,
+      "n": 19742,
+      "ci95_meV": [
+       -0.7145895115386625,
+       -0.15980727445764908
+      ],
+      "excludes_zero": true
+     },
+     "5-99": {
+      "share_of_molecules": 0.24178,
+      "mean_delta_meV": -0.24615118842590772,
+      "share_of_total_mean_delta": 0.12726683260735241,
+      "n": 12089,
+      "ci95_meV": [
+       -0.5431968492015427,
+       0.039004346835278265
+      ],
+      "excludes_zero": false
+     }
+    },
+    "acyclic": {
+     "cyclic": {
+      "share_of_molecules": 0.9767,
+      "mean_delta_meV": -0.4698996541687321,
+      "share_of_total_mean_delta": 0.9814297951877473,
+      "n": 48835,
+      "ci95_meV": [
+       -0.6273570306071834,
+       -0.3137833311802491
+      ],
+      "excludes_zero": true
+     },
+     "acyclic": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -0.3727072554084876,
+      "share_of_total_mean_delta": 0.018570204812252696,
+      "n": 1165,
+      "ci95_meV": [
+       -1.557386250169815,
+       0.8450508803244385
+      ],
+      "excludes_zero": false
+     }
+    },
+    "ring_fraction": {
+     "0": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -0.3727072554084876,
+      "share_of_total_mean_delta": 0.018570204812252696,
+      "n": 1165,
+      "ci95_meV": [
+       -1.557386250169815,
+       0.8450508803244385
+      ],
+      "excludes_zero": false
+     },
+     "(0,0.5]": {
+      "share_of_molecules": 0.41272,
+      "mean_delta_meV": -0.47941299678512633,
+      "share_of_total_mean_delta": 0.42311482646624016,
+      "n": 20636,
+      "ci95_meV": [
+       -0.7301308981044083,
+       -0.2200107919715261
+      ],
+      "excludes_zero": true
+     },
+     "(0.5,0.75]": {
+      "share_of_molecules": 0.39376,
+      "mean_delta_meV": -0.514650059661842,
+      "share_of_total_mean_delta": 0.4333477532786278,
+      "n": 19688,
+      "ci95_meV": [
+       -0.7397526932526304,
+       -0.2829982632989229
+      ],
+      "excludes_zero": true
+     },
+     "(0.75,1]": {
+      "share_of_molecules": 0.17022,
+      "mean_delta_meV": -0.343314843737495,
+      "share_of_total_mean_delta": 0.12496721544287939,
+      "n": 8511,
+      "ci95_meV": [
+       -0.7124498174618207,
+       0.04753971317033709
+      ],
+      "excludes_zero": false
+     }
+    },
+    "spd_ge3_pairs_quartile": {
+     "Q1(<= 51)": {
+      "share_of_molecules": 0.25036,
+      "mean_delta_meV": -0.485793082244405,
+      "share_of_total_mean_delta": 0.26008134021775686,
+      "n": 12518,
+      "ci95_meV": [
+       -0.8134861282879936,
+       -0.1459192326824521
+      ],
+      "excludes_zero": true
+     },
+     "Q2(<= 69)": {
+      "share_of_molecules": 0.27884,
+      "mean_delta_meV": -0.4005460986412507,
+      "share_of_total_mean_delta": 0.2388363940283276,
+      "n": 13942,
+      "ci95_meV": [
+       -0.7032048914386515,
+       -0.09819915803043026
+      ],
+      "excludes_zero": true
+     },
+     "Q3(<= 82)": {
+      "share_of_molecules": 0.23332,
+      "mean_delta_meV": -0.680197808829585,
+      "share_of_total_mean_delta": 0.339375214785595,
+      "n": 11666,
+      "ci95_meV": [
+       -0.9735389119799667,
+       -0.37844910994681097
+      ],
+      "excludes_zero": true
+     },
+     "Q4": {
+      "share_of_molecules": 0.23748,
+      "mean_delta_meV": -0.31842634455812724,
+      "share_of_total_mean_delta": 0.16170705096832058,
+      "n": 11874,
+      "ci95_meV": [
+       -0.6250246396151625,
+       -0.004839493816570705
+      ],
+      "excludes_zero": true
+     }
+    }
+   },
+   "overall_mean_delta_ci95_meV": [
+    -0.6227086339890957,
+    -0.3106627321541309
+   ]
+  },
+  "C_secondary_k1_minus_demol": {
+   "a": "sec_k1",
+   "b": "demol",
+   "overall_mean_delta_meV": -5.752615361213684,
+   "ols": {
+    "all5": {
+     "r2": 0.0012389876554761425,
+     "intercept": -5.752615361154251,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -11.50657103930267,
+       "ci95": [
+        -25.671973022806455,
+        0.2666752000050308
+       ],
+       "excludes_zero": false
+      },
+      "rotatable_bonds": {
+       "value": 1.4585098813798578,
+       "ci95": [
+        0.3747839560781404,
+        2.5249558268193253
+       ],
+       "excludes_zero": true
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 12.66019984141065,
+       "ci95": [
+        0.5095414431832687,
+        27.373910748517805
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": 0.8244952573585467,
+       "ci95": [
+        -0.37253234906416055,
+        2.0811105114645594
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.21028454131316554,
+       "ci95": [
+        -0.8188664387607938,
+        1.237446363720311
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_spd_ge3_pairs": {
+     "r2": 0.0009708290410931353,
+     "intercept": -5.752615361219344,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": 0.8784806355914637,
+       "ci95": [
+        0.02121849953587042,
+        1.7280779692435875
+       ],
+       "excludes_zero": true
+      },
+      "rotatable_bonds": {
+       "value": 1.9785044784330414,
+       "ci95": [
+        1.0516855869584463,
+        2.893591082044888
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": 0.17046661277162614,
+       "ci95": [
+        -0.8140441278685528,
+        1.1697787803272706
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.2105781841813644,
+       "ci95": [
+        -0.8173859940717636,
+        1.2348455449069289
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_atom_count": {
+     "r2": 0.0010106555036493159,
+     "intercept": -5.752615361214917,
+     "coef_per_sd": {
+      "rotatable_bonds": {
+       "value": 1.8424093694526318,
+       "ci95": [
+        0.9044622463497268,
+        2.7632703013492086
+       ],
+       "excludes_zero": true
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 1.0572670244791509,
+       "ci95": [
+        0.10864783098601885,
+        2.0180463218427507
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": 0.16884874618621565,
+       "ci95": [
+        -0.8139846655540678,
+        1.16640006383677
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": 0.21878975062382125,
+       "ci95": [
+        -0.8060565204189318,
+        1.2472833549777427
+       ],
+       "excludes_zero": false
+      }
+     }
+    }
+   },
+   "buckets": {
+    "atom_count": {
+     "0-14": {
+      "share_of_molecules": 0.41066,
+      "mean_delta_meV": -7.400486790094073,
+      "share_of_total_mean_delta": 0.5282960383047143,
+      "n": 20533,
+      "ci95_meV": [
+       -8.481307813440852,
+       -6.303910631630986
+      ],
+      "excludes_zero": true
+     },
+     "15-19": {
+      "share_of_molecules": 0.58934,
+      "mean_delta_meV": -4.604356493694052,
+      "share_of_total_mean_delta": 0.4717039616952858,
+      "n": 29467,
+      "ci95_meV": [
+       -5.4474035859931895,
+       -3.770528140013545
+      ],
+      "excludes_zero": true
+     }
+    },
+    "rotatable_bonds": {
+     "0-0": {
+      "share_of_molecules": 0.04802,
+      "mean_delta_meV": -14.317530584752387,
+      "share_of_total_mean_delta": 0.11951569425541347,
+      "n": 2401,
+      "ci95_meV": [
+       -18.343051117095413,
+       -10.324562848955965
+      ],
+      "excludes_zero": true
+     },
+     "1-2": {
+      "share_of_molecules": 0.31536,
+      "mean_delta_meV": -7.749354549013135,
+      "share_of_total_mean_delta": 0.42482180662626157,
+      "n": 15768,
+      "ci95_meV": [
+       -8.924773793117561,
+       -6.631506004872096
+      ],
+      "excludes_zero": true
+     },
+     "3-4": {
+      "share_of_molecules": 0.39484,
+      "mean_delta_meV": -4.90270736019199,
+      "share_of_total_mean_delta": 0.336505198513706,
+      "n": 19742,
+      "ci95_meV": [
+       -5.981810557831526,
+       -3.7997804438890848
+      ],
+      "excludes_zero": true
+     },
+     "5-99": {
+      "share_of_molecules": 0.24178,
+      "mean_delta_meV": -2.835081966493865,
+      "share_of_total_mean_delta": 0.1191573006046188,
+      "n": 12089,
+      "ci95_meV": [
+       -4.176974128691883,
+       -1.4967101257837014
+      ],
+      "excludes_zero": true
+     }
+    },
+    "acyclic": {
+     "cyclic": {
+      "share_of_molecules": 0.9767,
+      "mean_delta_meV": -5.826630777378733,
+      "share_of_total_mean_delta": 0.9892666070872416,
+      "n": 48835,
+      "ci95_meV": [
+       -6.490793297398719,
+       -5.158319426194069
+      ],
+      "excludes_zero": true
+     },
+     "acyclic": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -2.650003474157767,
+      "share_of_total_mean_delta": 0.010733392912758386,
+      "n": 1165,
+      "ci95_meV": [
+       -8.867476134948328,
+       3.6159840431523946
+      ],
+      "excludes_zero": false
+     }
+    },
+    "ring_fraction": {
+     "0": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -2.650003474157767,
+      "share_of_total_mean_delta": 0.010733392912758386,
+      "n": 1165,
+      "ci95_meV": [
+       -8.867476134948328,
+       3.6159840431523946
+      ],
+      "excludes_zero": false
+     },
+     "(0,0.5]": {
+      "share_of_molecules": 0.41272,
+      "mean_delta_meV": -5.419661842082956,
+      "share_of_total_mean_delta": 0.38883233016861357,
+      "n": 20636,
+      "ci95_meV": [
+       -6.50180573801714,
+       -4.3838199138548815
+      ],
+      "excludes_zero": true
+     },
+     "(0.5,0.75]": {
+      "share_of_molecules": 0.39376,
+      "mean_delta_meV": -5.735709797023322,
+      "share_of_total_mean_delta": 0.3926028332962292,
+      "n": 19688,
+      "ci95_meV": [
+       -6.747331990814662,
+       -4.713407023130326
+      ],
+      "excludes_zero": true
+     },
+     "(0.75,1]": {
+      "share_of_molecules": 0.17022,
+      "mean_delta_meV": -7.023700829076649,
+      "share_of_total_mean_delta": 0.2078314436223988,
+      "n": 8511,
+      "ci95_meV": [
+       -8.70359368413967,
+       -5.34050423541668
+      ],
+      "excludes_zero": true
+     }
+    },
+    "spd_ge3_pairs_quartile": {
+     "Q1(<= 51)": {
+      "share_of_molecules": 0.25036,
+      "mean_delta_meV": -7.570417568428026,
+      "share_of_total_mean_delta": 0.3294727047475959,
+      "n": 12518,
+      "ci95_meV": [
+       -9.001526438857166,
+       -6.136784045963192
+      ],
+      "excludes_zero": true
+     },
+     "Q2(<= 69)": {
+      "share_of_molecules": 0.27884,
+      "mean_delta_meV": -6.106890833133297,
+      "share_of_total_mean_delta": 0.2960123931441895,
+      "n": 13942,
+      "ci95_meV": [
+       -7.353742651350982,
+       -4.87133831654214
+      ],
+      "excludes_zero": true
+     },
+     "Q3(<= 82)": {
+      "share_of_molecules": 0.23332,
+      "mean_delta_meV": -3.9520311494562734,
+      "share_of_total_mean_delta": 0.16029020713051742,
+      "n": 11666,
+      "ci95_meV": [
+       -5.361844031913953,
+       -2.6010218030911902
+      ],
+      "excludes_zero": true
+     },
+     "Q4": {
+      "share_of_molecules": 0.23748,
+      "mean_delta_meV": -5.189288660434634,
+      "share_of_total_mean_delta": 0.21422469497769722,
+      "n": 11874,
+      "ci95_meV": [
+       -6.556975751146616,
+       -3.874890017412655
+      ],
+      "excludes_zero": true
+     }
+    }
+   },
+   "overall_mean_delta_ci95_meV": [
+    -6.413970795989036,
+    -5.087213272809982
+   ]
+  },
+  "C_secondary_k1_minus_gptt": {
+   "a": "sec_k1",
+   "b": "gptt",
+   "overall_mean_delta_meV": -10.296689174175263,
+   "ols": {
+    "all5": {
+     "r2": 0.0019160037243775019,
+     "intercept": -10.296689174122019,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": -10.23534135217924,
+       "ci95": [
+        -19.035494386564462,
+        -1.351659266271561
+       ],
+       "excludes_zero": true
+      },
+      "rotatable_bonds": {
+       "value": 1.6262545307286906,
+       "ci95": [
+        0.6595792387556549,
+        2.6323561017968196
+       ],
+       "excludes_zero": true
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 10.849049273875378,
+       "ci95": [
+        1.7450768208687584,
+        19.87376981957595
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": -1.094817183164252,
+       "ci95": [
+        -2.183436863808009,
+        0.0006338332426763383
+       ],
+       "excludes_zero": false
+      },
+      "acyclic_flag": {
+       "value": -0.7858138438458142,
+       "ci95": [
+        -1.73965674094705,
+        0.1589777615439294
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_spd_ge3_pairs": {
+     "r2": 0.0017240993516598468,
+     "intercept": -10.29668917417779,
+     "coef_per_sd": {
+      "log_atom_count": {
+       "value": 0.3779220689017555,
+       "ci95": [
+        -0.48469632328440904,
+        1.225077506115544
+       ],
+       "excludes_zero": false
+      },
+      "rotatable_bonds": {
+       "value": 2.0718594245098036,
+       "ci95": [
+        1.1670423501240663,
+        3.007575128636218
+       ],
+       "excludes_zero": true
+      },
+      "ring_fraction": {
+       "value": -1.655281400201297,
+       "ci95": [
+        -2.6519050348360618,
+        -0.6563731397182803
+       ],
+       "excludes_zero": true
+      },
+      "acyclic_flag": {
+       "value": -0.7855622091176087,
+       "ci95": [
+        -1.7352621115163551,
+        0.1598701151396145
+       ],
+       "excludes_zero": false
+      }
+     }
+    },
+    "drop_atom_count": {
+     "r2": 0.0017399396441766246,
+     "intercept": -10.296689174175976,
+     "coef_per_sd": {
+      "rotatable_bonds": {
+       "value": 1.9677413465602953,
+       "ci95": [
+        1.0396541574224296,
+        2.9221427724072035
+       ],
+       "excludes_zero": true
+      },
+      "log1p_spd_ge3_pairs": {
+       "value": 0.5279920569118455,
+       "ci95": [
+        -0.3727955736680849,
+        1.4036211390518385
+       ],
+       "excludes_zero": false
+      },
+      "ring_fraction": {
+       "value": -1.67802879549365,
+       "ci95": [
+        -2.6517974467780934,
+        -0.6874712495339449
+       ],
+       "excludes_zero": true
+      },
+      "acyclic_flag": {
+       "value": -0.7782482780253027,
+       "ci95": [
+        -1.7311421954444042,
+        0.16810349298012311
+       ],
+       "excludes_zero": false
+      }
+     }
+    }
+   },
+   "buckets": {
+    "atom_count": {
+     "0-14": {
+      "share_of_molecules": 0.41066,
+      "mean_delta_meV": -11.642332903299494,
+      "share_of_total_mean_delta": 0.4643279358242762,
+      "n": 20533,
+      "ci95_meV": [
+       -12.735174479295098,
+       -10.510856176286444
+      ],
+      "excludes_zero": true
+     },
+     "15-19": {
+      "share_of_molecules": 0.58934,
+      "mean_delta_meV": -9.35902661300148,
+      "share_of_total_mean_delta": 0.5356720641757239,
+      "n": 29467,
+      "ci95_meV": [
+       -10.232255047761925,
+       -8.507202709368418
+      ],
+      "excludes_zero": true
+     }
+    },
+    "rotatable_bonds": {
+     "0-0": {
+      "share_of_molecules": 0.04802,
+      "mean_delta_meV": -21.96087160988283,
+      "share_of_total_mean_delta": 0.10241748943451437,
+      "n": 2401,
+      "ci95_meV": [
+       -25.552980245232913,
+       -18.421667464836272
+      ],
+      "excludes_zero": true
+     },
+     "1-2": {
+      "share_of_molecules": 0.31536,
+      "mean_delta_meV": -11.942721831502194,
+      "share_of_total_mean_delta": 0.3657735698411231,
+      "n": 15768,
+      "ci95_meV": [
+       -13.121616060284751,
+       -10.734677044751518
+      ],
+      "excludes_zero": true
+     },
+     "3-4": {
+      "share_of_molecules": 0.39484,
+      "mean_delta_meV": -10.154558211133274,
+      "share_of_total_mean_delta": 0.3893898025143608,
+      "n": 19742,
+      "ci95_meV": [
+       -11.309018280934254,
+       -8.954794742644902
+      ],
+      "excludes_zero": true
+     },
+     "5-99": {
+      "share_of_molecules": 0.24178,
+      "mean_delta_meV": -6.065206380189821,
+      "share_of_total_mean_delta": 0.14241913821000168,
+      "n": 12089,
+      "ci95_meV": [
+       -7.301335583405981,
+       -4.787013737994886
+      ],
+      "excludes_zero": true
+     }
+    },
+    "acyclic": {
+     "cyclic": {
+      "share_of_molecules": 0.9767,
+      "mean_delta_meV": -10.349232679113,
+      "share_of_total_mean_delta": 0.9816840526799041,
+      "n": 48835,
+      "ci95_meV": [
+       -11.04318832313535,
+       -9.638277269624313
+      ],
+      "excludes_zero": true
+     },
+     "acyclic": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -8.094146630283078,
+      "share_of_total_mean_delta": 0.018315947320095886,
+      "n": 1165,
+      "ci95_meV": [
+       -13.951546284955642,
+       -2.283233268665793
+      ],
+      "excludes_zero": true
+     }
+    },
+    "ring_fraction": {
+     "0": {
+      "share_of_molecules": 0.0233,
+      "mean_delta_meV": -8.094146630283078,
+      "share_of_total_mean_delta": 0.018315947320095886,
+      "n": 1165,
+      "ci95_meV": [
+       -13.951546284955642,
+       -2.283233268665793
+      ],
+      "excludes_zero": true
+     },
+     "(0,0.5]": {
+      "share_of_molecules": 0.41272,
+      "mean_delta_meV": -8.109573864802808,
+      "share_of_total_mean_delta": 0.3250543226919831,
+      "n": 20636,
+      "ci95_meV": [
+       -9.147593530151624,
+       -7.057439968533791
+      ],
+      "excludes_zero": true
+     },
+     "(0.5,0.75]": {
+      "share_of_molecules": 0.39376,
+      "mean_delta_meV": -11.32301159115256,
+      "share_of_total_mean_delta": 0.43300802507611386,
+      "n": 19688,
+      "ci95_meV": [
+       -12.404431924283825,
+       -10.25169741330431
+      ],
+      "excludes_zero": true
+     },
+     "(0.75,1]": {
+      "share_of_molecules": 0.17022,
+      "mean_delta_meV": -13.526983833133706,
+      "share_of_total_mean_delta": 0.22362170491180708,
+      "n": 8511,
+      "ci95_meV": [
+       -15.270916160790948,
+       -11.773638620112852
+      ],
+      "excludes_zero": true
+     }
+    },
+    "spd_ge3_pairs_quartile": {
+     "Q1(<= 51)": {
+      "share_of_molecules": 0.25036,
+      "mean_delta_meV": -11.84998636219825,
+      "share_of_total_mean_delta": 0.288127818122429,
+      "n": 12518,
+      "ci95_meV": [
+       -13.2779454542995,
+       -10.3957342424753
+      ],
+      "excludes_zero": true
+     },
+     "Q2(<= 69)": {
+      "share_of_molecules": 0.27884,
+      "mean_delta_meV": -11.584398582665347,
+      "share_of_total_mean_delta": 0.313711878269758,
+      "n": 13942,
+      "ci95_meV": [
+       -12.899283318163764,
+       -10.223905541699423
+      ],
+      "excludes_zero": true
+     },
+     "Q3(<= 82)": {
+      "share_of_molecules": 0.23332,
+      "mean_delta_meV": -7.89325409558468,
+      "share_of_total_mean_delta": 0.1788588559321379,
+      "n": 11666,
+      "ci95_meV": [
+       -9.302428798423676,
+       -6.484072857703049
+      ],
+      "excludes_zero": true
+     },
+     "Q4": {
+      "share_of_molecules": 0.23748,
+      "mean_delta_meV": -9.508501103937535,
+      "share_of_total_mean_delta": 0.219301447675675,
+      "n": 11874,
+      "ci95_meV": [
+       -10.801576927609872,
+       -8.26928254745626
+      ],
+      "excludes_zero": true
+     }
+    }
+   },
+   "overall_mean_delta_ci95_meV": [
+    -10.993820364952088,
+    -9.582699455320835
+   ]
+  }
+ },
+ "demol_cin_latency": {
+  "model": "DeMolCIN(drop_path=0.10, defaults d_a=144 d_b=112 d_r=112 d_v=144 layers=8)",
+  "parameters": 5530961,
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "tf32": {
+   "matmul": false,
+   "cudnn": false
+  },
+  "batch_size": 256,
+  "gpu_before": {
+   "util_percent": [
+    1.0,
+    1.0,
+    5.0,
+    3.0
+   ],
+   "memory_used_mib": 1902.0,
+   "busy": false
+  },
+  "sweep_N": {
+   "15": {
+    "ms_per_mol": 0.10116406250659793,
+    "source": "dev",
+    "dev_unique": 9665,
+    "atoms": 15
+   },
+   "19": {
+    "ms_per_mol": 0.13382128906869184,
+    "source": "dev",
+    "dev_unique": 1,
+    "atoms": 19
+   },
+   "24": {
+    "ms_per_mol": 0.14315878906501212,
+    "source": "synthetic",
+    "dev_unique": 0,
+    "atoms": 24
+   },
+   "30": {
+    "ms_per_mol": 0.17696347655515865,
+    "source": "synthetic",
+    "dev_unique": 0,
+    "atoms": 30
+   },
+   "40": {
+    "ms_per_mol": 0.23426152343830609,
+    "source": "synthetic",
+    "dev_unique": 0,
+    "atoms": 40
+   },
+   "50": {
+    "ms_per_mol": 0.30057949219042257,
+    "source": "synthetic",
+    "dev_unique": 0,
+    "atoms": 50
+   }
+  },
+  "dev_median_ms_per_mol": 0.09515429687212418,
+  "dev_batches_timed": 13,
+  "gpu_after": {
+   "util_percent": [
+    90.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "memory_used_mib": 2213.0,
+   "busy": false
+  },
+  "valid": true
+ },
+ "notes": {
+  "identity_mismatches": [
+   "DeMol development_predictions.pt reproduces 97.428 meV (ema0.9999 variant 97.358), not the ruling's 98.032 (pass-60); this file is the best-dev-EMA selection. Used as the DeMol baseline and flagged.",
+   "M3_molmean_s015_sample K=1 = 93.571 (matches) but its headline K=8 = 91.855, not 91.208. The 91.208 K=8 figure is C1_exrbf_frozen (K=1 91.676). The ruling's '93.571 -> 91.208' therefore splices two different models.",
+   "GPT-T fast_500k_s42 = 101.972 and TGT M3 K=1 = 93.571 reproduce the ruling exactly."
+  ],
+  "dev_composition": "All 50K dev rows have 5..19 heavy atoms (mean 14.6); atom-count buckets 20+ are empty. D0' and Gate 2A say nothing about N > 19.",
+  "collinearity": "VIF(log N) ~97 and VIF(log1p spd>=3 pairs) ~100: those two coefficients are not separately interpretable; see the drop-one fits.",
+  "ols_fit": "Linear covariates explain under 0.3% of the variance of every paired difference (R2 <= 0.003): per-molecule gains are mostly not predicted by size, flexibility or ring content.",
+  "contrast_means_meV": {
+   "C_k8_minus_k1": [
+    -1.716,
+    [
+     -2.107,
+     -1.309
+    ]
+   ],
+   "C_k8_dropout_part": [
+    -0.928,
+    [
+     -1.173,
+     -0.683
+    ]
+   ],
+   "C_k8_sampling_part": [
+    -0.788,
+    [
+     -1.119,
+     -0.479
+    ]
+   ],
+   "C_k8_sample_m1_dropout_only": [
+    -2.412,
+    [
+     -2.764,
+     -2.065
+    ]
+   ],
+   "C_k1_minus_demol": [
+    -3.858,
+    [
+     -4.53,
+     -3.183
+    ]
+   ],
+   "C_k1_minus_gptt": [
+    -8.402,
+    [
+     -9.104,
+     -7.688
+    ]
+   ],
+   "C_secondary_k8_minus_k1": [
+    -0.468,
+    [
+     -0.623,
+     -0.311
+    ]
+   ],
+   "C_secondary_k1_minus_demol": [
+    -5.753,
+    [
+     -6.414,
+     -5.087
+    ]
+   ],
+   "C_secondary_k1_minus_gptt": [
+    -10.297,
+    [
+     -10.994,
+     -9.583
+    ]
+   ]
+  },
+  "reading": [
+   "Single-conformer TGT geometry (K=1) beats both pure-2D baselines with CI excluding 0 (vs DeMol -3.86, vs GPT-T -8.40 for M3; -5.75 / -10.30 for C1). For M3 the K=1 gain over DeMol is about 2x the full K=8-K=1 gain (3.86 vs 1.72 meV); for C1 it is over 10x (5.75 vs 0.47).",
+   "K=8 - K=1 for M3 splits into MC-dropout averaging with argmax distances (-0.93) and an extra sampling piece (-0.79); sampling with M1-only dropout gives -2.41, larger than the headline K=8 (-1.72), so adding M2 dropout on top of sampling gives back about 0.7 meV. For C1 the whole K=8-K=1 effect is -0.47.",
+   "The K=1 advantage over pure-2D is largest on rigid molecules (0 rotatable bonds: -12.3 vs DeMol, -19.9 vs GPT-T) and shrinks with flexibility (5+: -2.3 / -5.5); the OLS rotatable-bond coefficient is positive with CI excluding 0 (the TGT edge falls as flexibility rises).",
+   "The K=8-K=1 gain is concentrated in 15-19-atom molecules (79% of the total) and 3-4 rotatable bonds; CI crossing 0 in a bucket means unsupported, not null."
+  ],
+  "route2_implication": "Descriptive only: most of TGT's edge is already in one deterministic geometry, so a single-pass coordinate generator is a fair test; multi-sample conformers explain a smaller part. No pass/kill threshold applies."
+ }
+}

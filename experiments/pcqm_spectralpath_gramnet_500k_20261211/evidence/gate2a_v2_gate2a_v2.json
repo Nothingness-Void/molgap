@@ -1,0 +1,152 @@
+{
+ "format": "molgap-gate2a-v2-result-v1",
+ "checkpoint": "D:\\molgap-worktrees\\spectralpath-gramnet-500k-20261211\\experiments\\pcqm_spectralpath_gramnet_500k_20261211\\gate2a_v2\\final_ema.pt",
+ "checkpoint_sha256": "512caf7950cb4e5b3fbb9365040969ee0b080c4186385cf3331cec7c00ffd321",
+ "dev_rows": {
+  "start": 500000,
+  "n": 50000
+ },
+ "prereg_sha256": "7e9bace5b45805ae9be60284c5cbaa0cf286ba08d44f85fe34e80539de5614f5",
+ "precision": {
+  "fp32": true,
+  "tf32_matmul": false,
+  "tf32_cudnn": false
+ },
+ "parameters": 1419417,
+ "mutated_pos_max_abs_diff": 0.0,
+ "repeat_run_max_abs_diff_deterministic": 0.0,
+ "geometry": {
+  "mae_spd1": 0.060718642674218566,
+  "mae_spd2": 0.10533300992844218,
+  "mae_spd3": 0.15708377624372838,
+  "mae_spd4": 0.23783369794817866,
+  "mae_spd5plus": 0.4782741346711932,
+  "mae_all_near": 0.23856018608952578,
+  "clash_lt1.2_rate": 3.8530935826124335e-05,
+  "clash_lt1.5_rate": 0.0002579766562733481,
+  "overlap_lt0.3_mol_rate": 0.3037,
+  "rmsd_o3_mean": 0.8122051804351806,
+  "pairs_near": 4884533,
+  "pairs_spd_ge3": 3322006,
+  "molecules": 50000,
+  "finite_coordinates": true
+ },
+ "m1_reference_mae_A": {
+  "1": 0.0354,
+  "2": 0.0315,
+  "3": 0.131,
+  "4": 0.2059,
+  "5": 0.4808,
+  "all": 0.221
+ },
+ "gates": {
+  "spd1": 0.021,
+  "spd2": 0.035,
+  "spd3": 0.14,
+  "spd4": 0.225,
+  "spd5plus": 0.46,
+  "rmsd": 0.77,
+  "clash": 0.0001,
+  "overlap": 0.005,
+  "zero_shot_m2_meV": 126.0
+ },
+ "gate2a_spd4_A": 0.2323,
+ "zero_shot_m2": {
+  "variant": "M2_sigma015",
+  "m2_checkpoint": "D:\\molgap-artifacts\\tgt-neural-dist-500k-20261204\\retrieved_stage2_v1\\tgt_m2_500k\\M2_sigma015\\final_ema.pt",
+  "m2_sha256": "00165a4ebf9dfad9b41bc61e38769d4bd91c3b24867e9035ab50093829616e68",
+  "gap_mae_meV": 144.79638636112213
+ },
+ "training": {
+  "passes": 50,
+  "model_cfg": {
+   "atom": 128,
+   "bond": 96,
+   "blocks": 6,
+   "hidden_atom": 224,
+   "hidden_bond": 224,
+   "pivot": 16,
+   "gram_rank": 16
+  }
+ },
+ "latency": {
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "gpu_before": {
+   "util_percent": [
+    51.0,
+    1.0,
+    0.0,
+    1.0
+   ],
+   "memory_used_mib": 3002.0,
+   "busy": false
+  },
+  "batch_size": 256,
+  "cpu_threads_torch": 8,
+  "tf32": {
+   "matmul": false,
+   "cudnn": false
+  },
+  "sweep_N": {
+   "15": {
+    "ms_per_mol": 0.04176757812501819,
+    "source": "dev",
+    "dev_unique": 9665
+   },
+   "19": {
+    "ms_per_mol": 0.05650273436685893,
+    "source": "dev",
+    "dev_unique": 1
+   },
+   "24": {
+    "ms_per_mol": 0.07062500000643013,
+    "source": "synthetic",
+    "dev_unique": 0
+   },
+   "31": {
+    "ms_per_mol": 0.10087460938734694,
+    "source": "synthetic",
+    "dev_unique": 0
+   },
+   "32": {
+    "ms_per_mol": 0.10463124999660067,
+    "source": "synthetic",
+    "dev_unique": 0
+   },
+   "33": {
+    "ms_per_mol": 0.16597929686668067,
+    "source": "synthetic",
+    "dev_unique": 0
+   },
+   "50": {
+    "ms_per_mol": 0.28338398436744683,
+    "source": "synthetic",
+    "dev_unique": 0
+   }
+  },
+  "dev_median_ms_per_mol": 0.04336562500384389,
+  "gpu_after": {
+   "util_percent": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "memory_used_mib": 4012.0,
+   "busy": false
+  },
+  "valid": true
+ },
+ "verdict": "KILL",
+ "kill_reasons": [
+  "spd4_not_better_than_gate2a_0.2323",
+  "coordinate_collapse_overlap_gt_1pct",
+  "zero_shot_m2_worse_than_expected_d_m1"
+ ],
+ "hold_reasons": [],
+ "contract": {
+  "params_le_2_2m": true,
+  "pure2d_invariance": true,
+  "latency_le_0.080ms_valid": true
+ }
+}

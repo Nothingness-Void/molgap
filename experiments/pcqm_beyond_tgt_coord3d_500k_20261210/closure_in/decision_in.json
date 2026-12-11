@@ -1,0 +1,27 @@
+{
+  "evidence_id": "pcqm-beyond-tgt-coord3d-500k-20261210-dev",
+  "scope": "Gate 2A of Beyond-TGT Route 2 on the local RTX 5060: 4.45M-parameter pure-2D coordinate generator, 500K train rows, 50K dev rows [500000, 550000), seed 42, 50 passes, final EMA, single run. Step D0' (descriptive decomposition) ran first on CPU. Gate 2A returned KILL under gate2a_prereg.json; Gate 2B was never authorized.",
+  "finalized_at": "2026-12-11T20:00:00+09:00",
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/decision.md",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "preregistered_kill_gate_triggered",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_applicable",
+    "budget_decision": "within_registered_budget",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A new coordinate-generation mechanism with a same-job M1 comparator and explicit user authority; Gate 2B stays unauthorized."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": "comparator_missing",
+    "source": null,
+    "search_terms": ["tgt", "coord3d", "coordinate-generation", "spd4", "gate2a", "pure-2d", "500k", "kill"]
+  }
+}

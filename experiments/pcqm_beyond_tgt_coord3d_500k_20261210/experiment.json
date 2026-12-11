@@ -1,0 +1,72 @@
+{
+  "schema_version": "molgap-experiment-spec-v1",
+  "experiment_id": "pcqm_beyond_tgt_coord3d_500k_20261210",
+  "logical_run_id": "pcqm-beyond-tgt-coord3d-gate2a-500k-s42",
+  "arms": [
+    {
+      "arm_id": "gate2a",
+      "scientific_role": "candidate",
+      "notes": "Zero-RDKit pure-2D to 3D coordinate generator (4.45M parameters), Gate 2A geometry gate on 50K dev rows"
+    }
+  ],
+  "platform": {
+    "name": "local",
+    "accelerator": "NVIDIA GeForce RTX 5060",
+    "device_count": 1,
+    "cpu_cores": 8,
+    "memory_gib": 32,
+    "atomic_checkpoints": true,
+    "retrievable_chunks": true
+  },
+  "prospective": {
+    "trajectory_id": "T-pcqm-beyond-tgt-coord3d-500k-20261210",
+    "hypothesis": "Directly generated, Euclidean-consistent 3D coordinates from a 4-6M pure-2D network can match M1 distance quality and feed the accepted M2 without MDS-style collapse.",
+    "cheapest_falsifier": "Gate 2A on 50K dev rows: SPD1/3/4 MAE vs M1_molmean, clash rate, overlap, zero-shot M2 gap MAE (gate2a_prereg.json).",
+    "stop_rule": "KILL per gate2a_prereg.json (SPD3/4 >10% worse than M1, clash >2%, overlap >1%, zero-shot M2 >140.15 meV); HOLD goes to the commander; no Gate 2B without authorization.",
+    "budget_sha256": "21e43b2ff6e45f61180e781c615a88ed7af8c8ed497f904a4ed16c1fe9ef1d1e"
+  },
+  "evidence": {
+    "policy": {
+      "name": "molgap-v5",
+      "sha256": "2cbd6e627d8f44c9bb119c54394c6b79413a5a0354056a63bc940b3e3ee13a87",
+      "version": "1"
+    },
+    "required_artifacts": [
+      "v5_evidence",
+      "costs",
+      "roles",
+      "trace_manifest",
+      "terminal_artifact"
+    ]
+  },
+  "terminal_protocol": "molgap-experiment-terminal-descriptor-v1",
+  "contract": {
+    "task": {
+      "task_id": "coord3d_gate2a",
+      "targets": [
+        "heavy_atom_3d_coordinates"
+      ],
+      "metric": "spd_bucket_distance_mae_angstrom",
+      "selection_split": "internal_development",
+      "comparability_key": {
+        "scale": "500K",
+        "train_rows": "0-500000",
+        "dev_rows": "500000-550000",
+        "inference": "pure_2d_zero_rdkit"
+      },
+      "scale_bucket": "500k"
+    },
+    "arms": {
+      "gate2a": {
+        "entry": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/train_coordgen.py",
+        "config": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/gate2a/config.json",
+        "outputs": {
+          "final_weight": "final_ema.pt",
+          "predictions": "dev_predictions.npz",
+          "metrics": "train_log.jsonl",
+          "resume_checkpoint": "last_checkpoint.pt"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": "molgap-experiment-spec-v1",
+  "experiment_id": "pcqm_spectralpath_gramnet_500k_20261211",
+  "logical_run_id": "pcqm-spectralpath-gramnet-gate2a-v2-500k-s42",
+  "arms": [
+    {
+      "arm_id": "gate2a_v2",
+      "scientific_role": "candidate",
+      "notes": "SpectralPath-GramNet (1,419,417 params): sparse bond+atom encoder -> smooth rank-3 PSD Gram K3, Gate 2A-v2 geometry gate on 50K dev rows"
+    }
+  ],
+  "platform": {
+    "name": "local",
+    "accelerator": "NVIDIA GeForce RTX 5060",
+    "device_count": 1,
+    "cpu_cores": 8,
+    "memory_gib": 32,
+    "atomic_checkpoints": true,
+    "retrievable_chunks": true
+  },
+  "prospective": {
+    "trajectory_id": "T-pcqm-spectralpath-gramnet-500k-20261211",
+    "hypothesis": "A 1.42M pure-2D sparse bond+atom network with ordered 4-bond paths, a degree-normalized 16-channel pivot and an exactly differentiated smooth rank-3 Gram K3 closes the SPD=4 gap (<= 0.225 A) at < 0.080 ms/mol.",
+    "cheapest_falsifier": "Gate 2A-v2 on 50K dev rows: SPD1-5 MAE, O(3) RMSD, clash, overlap, zero-shot M2_sigma015 (gate2a_v2_prereg.json); Step A latency/gradcheck gate already passed.",
+    "stop_rule": "KILL per gate2a_v2_prereg.json (SPD4 > 0.2323 A, clash > 2%, overlap > 1%, zero-shot M2 > 140.15 meV, non-finite); HOLD goes to the commander; no Gate 2B without authorization.",
+    "budget_sha256": "abdace81a4d89304fcb33bc0b0c7196e76f64c4fbbf905d75b26ecacc0b2233d"
+  },
+  "evidence": {
+    "policy": {
+      "name": "molgap-v5",
+      "sha256": "2cbd6e627d8f44c9bb119c54394c6b79413a5a0354056a63bc940b3e3ee13a87",
+      "version": "1"
+    },
+    "required_artifacts": [
+      "v5_evidence",
+      "costs",
+      "roles",
+      "trace_manifest",
+      "terminal_artifact"
+    ]
+  },
+  "terminal_protocol": "molgap-experiment-terminal-descriptor-v1",
+  "contract": {
+    "task": {
+      "task_id": "coord3d_gate2a_v2",
+      "targets": [
+        "heavy_atom_3d_coordinates"
+      ],
+      "metric": "spd_bucket_distance_mae_angstrom",
+      "selection_split": "internal_development",
+      "comparability_key": {
+        "scale": "500K",
+        "train_rows": "0-500000",
+        "dev_rows": "500000-550000",
+        "inference": "pure_2d_zero_rdkit"
+      },
+      "scale_bucket": "500k"
+    },
+    "arms": {
+      "gate2a_v2": {
+        "entry": "experiments/pcqm_spectralpath_gramnet_500k_20261211/train_spectralpath.py",
+        "config": "experiments/pcqm_spectralpath_gramnet_500k_20261211/gate2a_v2/config.json",
+        "outputs": {
+          "final_weight": "final_ema.pt",
+          "predictions": "dev_predictions.npz",
+          "metrics": "train_log.jsonl",
+          "resume_checkpoint": "last_checkpoint.pt"
+        }
+      }
+    }
+  }
+}

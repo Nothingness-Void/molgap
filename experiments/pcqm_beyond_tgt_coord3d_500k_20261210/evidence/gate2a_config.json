@@ -1,0 +1,30 @@
+{
+  "arm_id": "gate2a",
+  "seed": 42,
+  "batch_size": 256,
+  "lr": 0.001,
+  "weight_decay": 0.05,
+  "ema": 0.999,
+  "clip": 1.0,
+  "warmup": 2,
+  "min_lr": 1e-06,
+  "passes": 50,
+  "best_of": 2,
+  "dev_subset_stride": 5,
+  "model": {
+    "layers": 9,
+    "channels": 256,
+    "pair_channels": 32,
+    "heads": 8,
+    "steps": 5,
+    "hidden": 32,
+    "rbf": 24,
+    "latent": 16,
+    "dropout": 0.1,
+    "drop_path": 0.1,
+    "init": "mds",
+    "seed": 20261210,
+    "random_scale": 1.5
+  },
+  "amp": true
+}

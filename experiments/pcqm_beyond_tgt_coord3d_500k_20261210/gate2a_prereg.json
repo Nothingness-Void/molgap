@@ -1,0 +1,42 @@
+{
+  "format": "molgap-gate2a-preregistration-v1",
+  "registered": "2026-12-10, before any Gate 2A model is trained beyond the 2,000-row smoke",
+  "source": "molgap_beyond_tgt_council_ruling_20261210.md, Route 2 Gate 2A",
+  "data": "train rows [0, 500000), dev rows [500000, 550000); evaluated once with final_ema.pt (last EMA, no checkpoint selection on dev). No protected role is read.",
+  "metric_definitions": {
+    "spd_mae": "pair-pooled MAE (Angstrom) of predicted vs DFT distance over real heavy-atom pairs i<j with true d < 8 A, DFT-valid molecules, uncut shortest-path bucket (1,2,3,4,>=5), exactly as eval_gates.m1_metrics",
+    "clash_rate": "fraction of real pairs with SPD>=3 whose predicted distance is below the threshold (all such pairs, not only d_true>=2)",
+    "overlap": "fraction of molecules whose minimum predicted pair distance (any SPD) is below 0.3 A",
+    "zero_shot_m2": "accepted M2_sigma015 final_ema.pt (SHA 00165a4e...), fed cdist(X_hat) clipped by its DistanceInput, dev gap MAE in meV, strict FP32"
+  },
+  "references": {
+    "m1_molmean_mae_A": {"1": 0.0354, "2": 0.0315, "3": 0.1310, "4": 0.2059, "5plus": 0.4808, "all": 0.2210},
+    "m2_expected_d_m1_meV": 140.15,
+    "m2_mds_m1_meV": 126.61,
+    "m2_clean_dft_meV": 56.93,
+    "note_on_ruling_numbers": "The ruling text quotes SPD3-4 targets of '< 0.25 A / < 0.45 A', which do not match the M1 references (0.131 / 0.206 A). The gate uses the M1 references (the ruling's own wording is 'beating or matching M1')."
+  },
+  "verdict": {
+    "KILL_if_any": [
+      "SPD3 MAE > 1.10 * 0.1310 (0.1441 A) OR SPD4 MAE > 1.10 * 0.2059 (0.2265 A)",
+      "clash_rate(d<1.2 A, SPD>=3) > 2%",
+      "coordinate collapse: overlap(<0.3 A) molecule rate > 1%",
+      "zero-shot M2(X_hat) > 140.15 meV (worse than M2 on expected M1 distances)",
+      "non-finite coordinates for any dev molecule"
+    ],
+    "PASS_if_all": [
+      "SPD1 MAE < 0.035 A",
+      "SPD3 MAE <= 0.1310 A AND SPD4 MAE <= 0.2059 A (beat or match M1)",
+      "clash_rate(d<1.2 A, SPD>=3) < 0.5%",
+      "zero-shot M2(X_hat) <= 126.61 meV (no worse than MDS of the M1 distribution)",
+      "overlap(<0.3 A) molecule rate <= 0.1%",
+      "contract: inference parameters <= 6.5M, mutated_pos max abs diff < 1e-6, strict FP32 batch-256 dev-median latency < 0.35 ms/mol"
+    ],
+    "HOLD_otherwise": "gray zone: neither a KILL condition nor all PASS conditions (for example SPD3/4 0-10% worse than M1, clash between 0.5% and 2%, zero-shot M2 between 126.61 and 140.15 meV, SPD1 >= 0.035 A, or a contract item missed). HOLD is reported with the failing items; the commander decides.",
+    "latency_validity": "A latency measured while another process loads the GPU is flagged invalid_gpu_busy and cannot support PASS."
+  },
+  "training_budget": {
+    "rule": "passes chosen so the extrapolated wall time (steady-state s/pass x passes + per-pass dev-subset eval + start-up) fits 4 h on the RTX 5060; measured by the smoke run and recorded in config.",
+    "epoch_selection": "none: final_ema.pt of the last pass is evaluated; dev rows are never used to pick passes or checkpoints."
+  }
+}

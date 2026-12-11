@@ -1,0 +1,81 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/evidence_pack.json",
+      "name": "evidence_pack.json",
+      "sha256": "c568c95cf7a0aa60165b94e92985669b4835aebc476ba73bbb6619a91c0879b3"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_completion.json",
+      "name": "gate2a_completion.json",
+      "sha256": "c4357fecb9f17695d9a3eb7c70bb06b137741b272d05943c9e96d2fc4c647e95"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_config.json",
+      "name": "gate2a_config.json",
+      "sha256": "3d8ae9bd04a6fbbe099e0aae896c6ee574497ecb287ac5beb7e593f7f8c2362e"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_gate2a.json",
+      "name": "gate2a_gate2a.json",
+      "sha256": "6aff7288ec63bfad7e01712a48cc46d9bc23ae4802e73fa21f926cec995da650"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_train_log.jsonl",
+      "name": "gate2a_train_log.jsonl",
+      "sha256": "ef69dd73929a39745d932c965c7a3cd7ce4bc9e34c61e97517f6ed24af4d05a7"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/decision.md",
+      "name": "decision.md",
+      "sha256": "8c7311fa3fd967080786836a8e587fac071883c053e3fa0d51c987bacbf7f5eb"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "334bc559c8742845ae643861f5cec194546228c144f4f58fb9adeb7d6fd42b5d"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/decision.md",
+      "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-beyond-tgt-coord3d-500k-20261210-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "Gate 2A of Beyond-TGT Route 2 on the local RTX 5060: 4.45M-parameter pure-2D coordinate generator, 500K train rows, 50K dev rows [500000, 550000), seed 42, 50 passes, final EMA, single run. Step D0' (descriptive decomposition) ran first on CPU. Gate 2A returned KILL under gate2a_prereg.json; Gate 2B was never authorized.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-11",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "within_registered_budget",
+    "comparison_status": "preregistered_kill_gate_triggered",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_applicable"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Gate 2A of Beyond-TGT Route 2 on the local RTX 5060: 4.45M-parameter pure-2D coordinate generator, 500K train rows, 50K dev rows [500000, 550000), seed 42, 50 passes, final EMA, single run. Step D0' (descriptive decomposition) ran first on CPU. Gate 2A returned KILL under gate2a_prereg.json; Gate 2B was never authorized.",
+  "track": "B"
+}

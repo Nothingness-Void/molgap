@@ -1,0 +1,81 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_spectralpath_gramnet_500k_20261211/evidence/evidence_pack.json",
+      "name": "evidence_pack.json",
+      "sha256": "0b4b205176cb5d0192d7a22d1bc7f6757b054239b500d825df3cf692a7ffae1e"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_spectralpath_gramnet_500k_20261211/evidence/gate2a_v2_completion.json",
+      "name": "gate2a_v2_completion.json",
+      "sha256": "c4357fecb9f17695d9a3eb7c70bb06b137741b272d05943c9e96d2fc4c647e95"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_spectralpath_gramnet_500k_20261211/evidence/gate2a_v2_config.json",
+      "name": "gate2a_v2_config.json",
+      "sha256": "dbcf61a25a2f1dd22e64362af866271fb93217f677d154359b5b58e534fde343"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_spectralpath_gramnet_500k_20261211/evidence/gate2a_v2_gate2a_v2.json",
+      "name": "gate2a_v2_gate2a_v2.json",
+      "sha256": "8824e183760156f552b1c6c148baec081f5055c7e0641776c3bf1a6465d35c08"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_spectralpath_gramnet_500k_20261211/evidence/gate2a_v2_train_log.jsonl",
+      "name": "gate2a_v2_train_log.jsonl",
+      "sha256": "27287c4cbd38ff169f0e039cd4795bbbe3e4937301ee85aead523006737c3c16"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_spectralpath_gramnet_500k_20261211/decision.md",
+      "name": "decision.md",
+      "sha256": "e6592b69e88c8cfc71da8c69b3fc3cdd811b72e87fb382d1e595fe7762fa736c"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_spectralpath_gramnet_500k_20261211/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "47aa5b8ad530bee7daaee298e3c4da1c93d0af8948a162ca96ebbac4408de920"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_spectralpath_gramnet_500k_20261211/decision.md",
+      "experiments/pcqm_spectralpath_gramnet_500k_20261211/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-spectralpath-gramnet-500k-20261211-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "Gate 2A-v2 of SpectralPath-GramNet (1.42M parameters, pure-2D spectral coordinates) on the local RTX 5060: 500K train rows, 50K dev rows [500000, 550000), seed 42, 50 passes, final EMA, single run. Returned KILL under gate2a_v2_prereg.json.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-11",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "within_registered_budget",
+    "comparison_status": "preregistered_kill_gate_triggered",
+    "execution_status": "complete",
+    "full_handoff_status": "not_applicable",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_applicable"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Gate 2A-v2 of SpectralPath-GramNet (1.42M parameters, pure-2D spectral coordinates) on the local RTX 5060: 500K train rows, 50K dev rows [500000, 550000), seed 42, 50 passes, final EMA, single run. Returned KILL under gate2a_v2_prereg.json.",
+  "track": "B"
+}

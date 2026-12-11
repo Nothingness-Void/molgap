@@ -1,0 +1,36 @@
+{
+  "evidence_id": "pcqm-spectralpath-gramnet-500k-20261211-dev",
+  "scope": "Gate 2A-v2 of SpectralPath-GramNet (1.42M parameters, pure-2D spectral coordinates) on the local RTX 5060: 500K train rows, 50K dev rows [500000, 550000), seed 42, 50 passes, final EMA, single run. Returned KILL under gate2a_v2_prereg.json.",
+  "finalized_at": "2026-12-11T20:00:00+09:00",
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_spectralpath_gramnet_500k_20261211/decision.md",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "preregistered_kill_gate_triggered",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_applicable",
+    "budget_decision": "within_registered_budget",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A coordinate design that breaks automorphic-atom ties, with a same-job comparator and explicit user authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": "discriminator_missing",
+    "source": null,
+    "search_terms": [
+      "spectralpath",
+      "gramnet",
+      "coordinate-generation",
+      "twin-collapse",
+      "overlap",
+      "gate2a",
+      "pure-2d",
+      "500k"
+    ]
+  }
+}

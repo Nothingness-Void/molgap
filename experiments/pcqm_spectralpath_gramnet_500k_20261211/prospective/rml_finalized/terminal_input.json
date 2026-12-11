@@ -1,0 +1,51 @@
+{
+  "acceptance_ref": "experiments/pcqm_spectralpath_gramnet_500k_20261211/rml_closure/acceptance.json",
+  "action_id": "gate2a-v2-local",
+  "artifact_hashes": {
+    "experiments/pcqm_spectralpath_gramnet_500k_20261211/decision.md": "e6592b69e88c8cfc71da8c69b3fc3cdd811b72e87fb382d1e595fe7762fa736c",
+    "experiments/pcqm_spectralpath_gramnet_500k_20261211/evidence/evidence_pack.json": "0b4b205176cb5d0192d7a22d1bc7f6757b054239b500d825df3cf692a7ffae1e",
+    "experiments/pcqm_spectralpath_gramnet_500k_20261211/evidence/gate2a_v2_completion.json": "c4357fecb9f17695d9a3eb7c70bb06b137741b272d05943c9e96d2fc4c647e95",
+    "experiments/pcqm_spectralpath_gramnet_500k_20261211/evidence/gate2a_v2_config.json": "dbcf61a25a2f1dd22e64362af866271fb93217f677d154359b5b58e534fde343",
+    "experiments/pcqm_spectralpath_gramnet_500k_20261211/evidence/gate2a_v2_gate2a_v2.json": "8824e183760156f552b1c6c148baec081f5055c7e0641776c3bf1a6465d35c08",
+    "experiments/pcqm_spectralpath_gramnet_500k_20261211/evidence/gate2a_v2_train_log.jsonl": "27287c4cbd38ff169f0e039cd4795bbbe3e4937301ee85aead523006737c3c16",
+    "experiments/pcqm_spectralpath_gramnet_500k_20261211/rml_closure/acceptance.json": "47aa5b8ad530bee7daaee298e3c4da1c93d0af8948a162ca96ebbac4408de920"
+  },
+  "finalized_at": "2026-12-11T20:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-spectralpath-gramnet-gate2a-v2-500k-s42-0.json",
+        "sha256": "3a8d720d6b8260ebdc04cf535ae830f435f5e4dbe80b9a009cd7dfcbbfee68c9"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "96eae9d964ec19e0c3843d5feefdca8731721a84817cbf894c4106e8392ff712"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "ad401a12098adf83e2979052fa4296731219b3f8ef51f9fbe52ce8d160c8b826"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-spectralpath-gramnet-gate2a-v2-500k-s42-development-prediction_input.json",
+        "sha256": "1059965f07e7df9da44b2f7fe41c8cb0ab097e531d840a98c2251745ffbd5365"
+      },
+      {
+        "ref": "roles/role-pcqm-spectralpath-gramnet-gate2a-v2-500k-s42-development-labels_read.json",
+        "sha256": "a8d43fae31c930d6730ee958141e7eb790360717a3dcb4278f964a62be80ccaa"
+      },
+      {
+        "ref": "roles/role-pcqm-spectralpath-gramnet-gate2a-v2-500k-s42-development-metric_computed.json",
+        "sha256": "5ce51f9ddb9ee2091566864a04e315d7df88160b5321425b219769a503d88d32"
+      }
+    ]
+  },
+  "run_id": "pcqm-spectralpath-gramnet-gate2a-v2-500k-s42",
+  "trajectory_id": "T-pcqm-spectralpath-gramnet-500k-20261211"
+}

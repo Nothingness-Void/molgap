@@ -1,0 +1,30 @@
+{
+  "action_id": "gate2a-v2-local",
+  "attempt_id": "v1",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-spectralpath-gramnet-gate2a-v2-500k-s42-0",
+  "evidence_ref": "experiments/pcqm_spectralpath_gramnet_500k_20261211/rml_closure/acceptance.json",
+  "hardware": "NVIDIA GeForce RTX 5060 x1",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measured",
+      "value": 0.9553
+    },
+    "queue_hours": {
+      "status": "measured",
+      "value": 0.0
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 0.9553
+    }
+  },
+  "platform": "local",
+  "run_id": "pcqm-spectralpath-gramnet-gate2a-v2-500k-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-spectralpath-gramnet-500k-20261211"
+}

@@ -1,0 +1,35 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-3e62ebdc77e6b6f5e19364ba16cc301d1c062a789fd27a09e9e4b5dff966df4e",
+  "finalized_at": "2026-12-11T20:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/decision.md": "5333587957fac0a2e4ad902f43db90aa120c4e38af712c0bb1083f8114ee638b",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_completion.json": "c4357fecb9f17695d9a3eb7c70bb06b137741b272d05943c9e96d2fc4c647e95",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_config.json": "aa307e905b007a83935d1eb8b0549c3337ef8a23d71533b2e880ffae37247d2b",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_gate2a_v2_cure_alpha.json": "7948167efca8667432d53e615aa6b34d51d086fba0e70af768c9ad79a7f6ce74",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_train_log.jsonl": "99e218343ce795f7f977261c0fb99372cca0887cdae45a1344acc91d602167c9",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/evidence_pack.json": "41ff547cd2b9fe73ddf8f05c31903e60617d57873df4692c614110349083c4f2",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/rml_closure/acceptance.json": "10a42f216923902e87fba700d525ef6bdb497871a94bf43ad5215a3c2e20f12e"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_spectralpath_v2r2_500k_20261211/prospective/trajectory.json",
+  "prospective_sha256": "67739ea4f6523fd3029164c543cbf2b3346a4612b15bfd0c2c1452fb4a0bb37c",
+  "published_hashes": {
+    "costs/cost-pcqm-spectralpath-v2r2-cure-alpha-500k-s42-0.json": "9869c4bd4f90c139e5e9c25e17d7f16ab22281834b96366364cb3aaa44644f4d",
+    "roles/role-pcqm-spectralpath-v2r2-cure-alpha-500k-s42-development-labels_read.json": "d762dd870dabe63ab5bcea45cca6d8ae2b05a2c8082b26664eb735b5c13b8446",
+    "roles/role-pcqm-spectralpath-v2r2-cure-alpha-500k-s42-development-metric_computed.json": "6802fdda461754385ab5343c939d3af59218a3a2cd013e6fbdcc668b8ea48bb8",
+    "roles/role-pcqm-spectralpath-v2r2-cure-alpha-500k-s42-development-prediction_input.json": "807b99d32dbf19539737c54f8435f9bae655483ad92d2b76e049b6b09fe20ee2",
+    "terminal_input.json": "b098183cafd5fa7d33fc7422db8768f76b781df689cbf72babebe0e7725f24e5",
+    "trajectory.json": "925c3c81ed3a380afcf9ab3a0ba99aaad948bd8d0a636aa6303d953c131c134b",
+    "v5_evidence.json": "9373a15cfbfff2f705c1132a0083d5782738912996087e7a33d6d70e4bdc06b3"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_spectralpath_v2r2_500k_20261211/prospective/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "3e62ebdc77e6b6f5e19364ba16cc301d1c062a789fd27a09e9e4b5dff966df4e",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+}

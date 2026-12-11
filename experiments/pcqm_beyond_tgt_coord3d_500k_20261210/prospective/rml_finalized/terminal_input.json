@@ -1,0 +1,51 @@
+{
+  "acceptance_ref": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/rml_closure/acceptance.json",
+  "action_id": "gate2a-coordgen-local",
+  "artifact_hashes": {
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/decision.md": "8c7311fa3fd967080786836a8e587fac071883c053e3fa0d51c987bacbf7f5eb",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/evidence_pack.json": "c568c95cf7a0aa60165b94e92985669b4835aebc476ba73bbb6619a91c0879b3",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_completion.json": "c4357fecb9f17695d9a3eb7c70bb06b137741b272d05943c9e96d2fc4c647e95",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_config.json": "3d8ae9bd04a6fbbe099e0aae896c6ee574497ecb287ac5beb7e593f7f8c2362e",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_gate2a.json": "6aff7288ec63bfad7e01712a48cc46d9bc23ae4802e73fa21f926cec995da650",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_train_log.jsonl": "ef69dd73929a39745d932c965c7a3cd7ce4bc9e34c61e97517f6ed24af4d05a7",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/rml_closure/acceptance.json": "334bc559c8742845ae643861f5cec194546228c144f4f58fb9adeb7d6fd42b5d"
+  },
+  "finalized_at": "2026-12-11T20:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-0.json",
+        "sha256": "ac3a8d0f8a72a2110fedc7cbc39e9f0c4e12a99adea17f173c23c329c65bf412"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "a656c5556354946f89240d497ce2b1779ede1d44c30f5f7e8acd786fb6445dc7"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "2bd5dd79ea4e29b144ee6928323d477a3a9fd6bacf57fb7f49ecd6531adaa8b7"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-development-prediction_input.json",
+        "sha256": "918315c0e34179577e71dce1c050eddb6162bad672297f8910453e7a9e541d5b"
+      },
+      {
+        "ref": "roles/role-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-development-labels_read.json",
+        "sha256": "8eae481178653ee5ca19d34a7c0eec1a3937bea2c2cdd6a43177fb758f22fbdf"
+      },
+      {
+        "ref": "roles/role-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-development-metric_computed.json",
+        "sha256": "a98733362eaf3ab390d206b3a9441ece7026ab8ea649f883850cce378dd0eb12"
+      }
+    ]
+  },
+  "run_id": "pcqm-beyond-tgt-coord3d-gate2a-500k-s42",
+  "trajectory_id": "T-pcqm-beyond-tgt-coord3d-500k-20261210"
+}

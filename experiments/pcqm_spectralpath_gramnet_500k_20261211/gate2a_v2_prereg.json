@@ -1,0 +1,42 @@
+{
+  "format": "molgap-gate2a-v2-preregistration-v1",
+  "registered": "2026-12-11, before any Step B (500K) training; only the 5,000-row smoke has run",
+  "source": "molgap_spectralpath_gramnet_consensus_20261211.md, Section 4 Step B",
+  "data": "train rows [0, 500000), dev rows [500000, 550000); evaluated once with final_ema.pt (last EMA, no checkpoint selection on dev). No protected role is read.",
+  "metric_definitions": {
+    "spd_mae": "pair-pooled MAE (Angstrom) of served vs DFT distance over real heavy-atom pairs i<j with true d < 8 A, DFT-valid molecules, uncut shortest-path bucket (1,2,3,4,>=5); identical to Gate 2A",
+    "clash_rate": "fraction of real pairs with SPD>=3 whose served distance is below 1.2 A (Gate 2A definition)",
+    "overlap": "fraction of molecules whose minimum served pair distance (any SPD) is below 0.3 A",
+    "rmsd_o3": "mean O(3) Kabsch RMSD (reflections allowed) between served X = U[:, :3] diag(sqrt(w[:3])) and DFT coordinates",
+    "zero_shot_m2": "accepted M2_sigma015 final_ema.pt (SHA 00165a4e...), fed sqrt(max(d2, 0)) of the served K3 distances, dev gap MAE in meV, strict FP32"
+  },
+  "references": {
+    "gate2a_borrowed_9layer": {"params": 4448979, "dev_ms_per_mol": 0.120, "n50_ms_per_mol": 2.179, "spd4_A": 0.2323},
+    "m1_molmean_mae_A": {"1": 0.0354, "2": 0.0315, "3": 0.1310, "4": 0.2059, "5plus": 0.4808, "all": 0.2210},
+    "m2_expected_d_m1_meV": 140.15
+  },
+  "verdict": {
+    "PASS_if_all": [
+      "SPD1 MAE <= 0.021 A", "SPD2 MAE <= 0.035 A", "SPD3 MAE <= 0.140 A", "SPD4 MAE <= 0.225 A", "SPD>=5 MAE <= 0.460 A",
+      "O(3) Kabsch RMSD <= 0.77 A",
+      "clash_rate(d<1.2 A, SPD>=3) < 0.01%",
+      "overlap(<0.3 A) molecule rate < 0.5%",
+      "zero-shot M2_sigma015 <= 126 meV",
+      "contract: params <= 2,200,000, mutated_pos max abs diff == 0.0, strict FP32 batch-256 dev-median latency <= 0.080 ms/mol measured on an idle GPU"
+    ],
+    "KILL_if_any": [
+      "non-finite served coordinates for any dev molecule",
+      "SPD4 MAE > 0.2323 A (no gain over the borrowed Gate 2A)",
+      "clash_rate(d<1.2 A, SPD>=3) > 2%",
+      "overlap(<0.3 A) molecule rate > 1% (coordinate collapse)",
+      "zero-shot M2 > 140.15 meV (worse than M2 on expected M1 distances)"
+    ],
+    "HOLD_otherwise": "gray zone; reported with the failing items; the commander decides. KILL thresholds other than the blueprint hard gates are conservative additions copied from Gate 2A's prereg and flagged for commander review.",
+    "latency_validity": "A latency measured while another process loads the GPU is flagged invalid_gpu_busy and cannot support PASS."
+  },
+  "conditional_upgrade": "Only escalate from the 16-ch pivot to a 32-ch triangle block (+17K params) if Step A had >= 0.015 ms/mol spare dev headroom AND a 100K ablation proves a fused-ring SPD=4 gain; Gate 2B only after PASS.",
+  "training_budget": {
+    "rule": "passes chosen so the extrapolated wall time (steady-state s/pass x passes + per-pass dev-subset eval + start-up) is about 1.5-2 h on the RTX 5060; measured by the 5,000-row smoke and recorded in step_a_report.json",
+    "epoch_selection": "none: final_ema.pt of the last pass is evaluated; dev rows are never used to pick passes or checkpoints."
+  }
+}

@@ -1,0 +1,127 @@
+{
+ "format": "molgap-gate2a-v2-cure-alpha-preregistration-v1",
+ "registered": "2026-12-11 (Round 2), before any Round 2 500K training; Round 1 killed under the same rule",
+ "source": "molgap_spectralpath_gramnet_consensus_20261211.md Section 6 (Cure Alpha); Step 0 baseline: step0_gate2a_stratified.json",
+ "data": "train rows [0, 500000), dev rows [500000, 550000); evaluated once with final_ema.pt (last EMA, no checkpoint selection on dev). No protected role is read (tail_holdout_v1, official_valid, test_dev, test_challenge). Pure-2D inference: no RDKit, no ETKDG, no coordinates.",
+ "model": {
+  "name": "SpectralPath-GramNet v2 (Cure Alpha)",
+  "encoder_params": 1419417,
+  "refiner_steps": 8,
+  "total_params": 1440233,
+  "steps_rule": "Round 2 fixed 8 steps with tanh-bounded radial coefficient (cap 2.0 A); latency limits unchanged (dev <= 0.080, N=50 <= 1.00 ms/mol), measured 0.0573 / 0.487",
+  "steps_measured": {
+   "8": {
+    "dev_median_ms": 0.05730859375319142,
+    "n50_ms": 0.487498046879864
+   }
+  },
+  "steps_chosen": 8,
+  "no_rank3_regularizer": "no sum_{k>=4} lambda_k term anywhere: the high modes separate symmetric twins",
+  "refine_cap": 2.0
+ },
+ "metric_definitions": {
+  "served_geometry": "refined coordinates X (K=1, pure 2D). SPD MAE, clash, overlap, O(3) RMSD and zero-shot M2 all use d(X). K_+ d_+ columns are secondary.",
+  "spd_mae": "pair-pooled MAE (Angstrom) of served vs DFT distance over real heavy-atom pairs i<j with true d < 8 A, DFT-valid molecules, uncut shortest-path bucket (1,2,3,4,>=5); RAW DFT atom labels (Gate 2A definition). 'aligned' columns relabel the DFT atoms to the closest graph automorphism of X and are reported next to the raw ones.",
+  "clash_rate": "fraction of real pairs with SPD>=3 whose served distance is below 1.0 A (gate) and 1.2 A (Gate 2A legacy, reported)",
+  "overlap": "fraction of molecules whose minimum served pair distance (any SPD) is below 0.3 A",
+  "rmsd_o3": "mean O(3) Kabsch RMSD (reflections allowed) between served X and DFT coordinates",
+  "zero_shot_m2": "accepted M2_sigma015 final_ema.pt (SHA 00165a4e...), fed d(X) with zero diagonal, dev gap MAE in meV, strict FP32",
+  "strata": "all / non_automorphic / automorphic by the exact detector topo_prep.automorphic_flags (edge-labelled WL discrete => trivial group, else exact VF2 second automorphism)",
+  "four_permutation_m2_spread": "per-molecule max-min and std of the M2 gap over 4 random atom+bond relabellings, p50/p90/p99 meV, on the seeded 400+400 stratified subset of the fixed 5,000-row stride-10 dev cohort (cohort_5k_rows.json); same subset and seed as Step 0"
+ },
+ "step0_reference_old_gate2a_5k_cohort": {
+  "file": "step0_gate2a_stratified.json",
+  "sha256": "ac8d704815fb5850c1c11034d629e4a2255076207412a87d781b02017aba2adb",
+  "note": "old Gate 2A is non-deterministic run to run on automorphic molecules (M2 all 125.2-125.5 meV over three runs); use as a comparison, not as an exact target",
+  "geometry_all": {
+   "mae_spd1": 0.02119249284404358,
+   "mae_spd2": 0.039544050176187055,
+   "mae_spd3": 0.14169082253883417,
+   "mae_spd4": 0.23221300355595753,
+   "mae_spd5plus": 0.4585122080173626,
+   "rmsd_o3_mean": 0.7819386779785156,
+   "overlap_lt0.3_mol_rate": 0.0004
+  },
+  "zero_shot_m2_meV": {
+   "all": {
+    "gap_mae_meV": 125.17729949951172,
+    "molecules": 5000
+   },
+   "non_automorphic": {
+    "gap_mae_meV": 106.25279998779297,
+    "molecules": 2475
+   },
+   "automorphic": {
+    "gap_mae_meV": 143.72703552246094,
+    "molecules": 2525
+   }
+  },
+  "four_permutation_m2_spread": {
+   "non_automorphic": {
+    "n": 400,
+    "range_meV": {
+     "p50": 0.0,
+     "p90": 0.00048828125,
+     "p99": 0.002939453124999991
+    },
+    "std_meV": {
+     "p50": 0.0,
+     "p90": 0.000244140625,
+     "p99": 0.001039834817104696
+    },
+    "range_max_meV": 0.00634765625
+   },
+   "automorphic": {
+    "n": 400,
+    "range_meV": {
+     "p50": 5.8154296875,
+     "p90": 64.91992187500007,
+     "p99": 218.63194824218732
+    },
+    "std_meV": {
+     "p50": 2.317329115064161,
+     "p90": 25.843482631724974,
+     "p99": 91.994882676331
+    },
+    "range_max_meV": 480.240234375
+   }
+  }
+ },
+ "verdict": {
+  "PASS_if_all": [
+   "SPD1 MAE <= 0.021 A",
+   "SPD2 MAE <= 0.035 A",
+   "SPD3 MAE <= 0.140 A",
+   "SPD4 MAE <= 0.225 A",
+   "SPD>=5 MAE <= 0.460 A",
+   "O(3) Kabsch RMSD <= 0.77 A",
+   "clash_rate(d<1.0 A, SPD>=3) < 0.01%",
+   "overlap(<0.3 A) molecule rate < 0.5%",
+   "zero-shot M2_sigma015 <= 126.0 meV",
+   "contract: params <= 2,200,000; mutated_pos max abs diff == 0.0; strict FP32 batch-256 dev-median latency <= 0.080 ms/mol on an idle GPU"
+  ],
+  "KILL_if_any": [
+   "non-finite served coordinates for any dev molecule",
+   "SPD4 MAE > 0.2323 A (no gain over the borrowed Gate 2A)",
+   "clash_rate(d<1.2 A, SPD>=3) > 2%",
+   "overlap(<0.3 A) molecule rate > 1%",
+   "zero-shot M2 > 140.15 meV"
+  ],
+  "HOLD_otherwise": "gray zone, reported with the failing items; the commander decides. KILL thresholds beyond the brief's hard gates are copied from the Gate 2A / v1 prereg and flagged for review.",
+  "latency_validity": "a latency measured while another process loads the GPU is flagged invalid_gpu_busy and cannot support PASS"
+ },
+ "two_layer_honest_equivariance_contract": {
+  "layer_1_deterministic_K_plus_d_plus": "strictly permutation equivariant on ALL molecules (benzene, cyclohexane, neopentane, -CF3, -NO2 included): <= 1e-5 A FP64, <= 1e-4 A FP32; zero overlap by construction (full PSD K_+).",
+  "layer_2_coordinates_X_K1": "non-automorphic molecules: exact (FP64 <= 1e-5 A; FP32 reported as p50/p99/max, strict 1e-4 A is at the FP32 noise floor). Automorphic molecules: DISTRIBUTIONAL: zero-skewness modes keep the eigensolver's arbitrary sign, tied eigenspaces its arbitrary basis; R is a symmetric Gaussian lift so the distribution over relabellings is label-free, a single X is not an exact automorphism image. The loss aligns DFT labels to X through the graph automorphism group (detached choice).",
+  "measured_in": "step_a_v2_report.json (equivariance, x_equivariance_cohort_fp32, deviations)"
+ },
+ "loss": {
+  "K_plus_layer": "d_+ Huber stress (SPD weights 3,4,2,4,1) + reflection-even path-Gram (bonds 2-4, incl. 1st-4th bond dot) + squared-distance and far-pair stress + unprojected-Gram warm start (0.10 -> 0 over the first 10% of passes)",
+  "X_layer": "d(X) Huber stress + bond-angle cos + squared-distance / far-pair stress + steric clash (SPD>=3, d_true >= 2 A, d < 1.5 A hinge, weight 2) + all-pair overlap (d < 0.8 A hinge, weight 1), against DFT coordinates relabelled to the closest graph automorphism (exact subgroup of <= 16 elements, then independent twin groups of <= 4 atoms)"
+ },
+ "training_budget": {
+  "rule": "50 passes, batch 256, AdamW lr 1e-3 wd 0.05 EMA 0.999 clip 1.0 warmup 2 cosine to 1e-6, seed 42, strict FP32; extrapolated wall time measured by the 5,000-row smoke",
+  "epoch_selection": "none: final_ema.pt of the last pass is evaluated; dev rows never select a pass or checkpoint."
+ },
+ "round2_note": "Only change vs Round 1: refiner 5->8 steps and bounded radial coefficient; gates, KILL rule (raw served X SPD4 < 0.2323) and metric definitions unchanged; aligned columns are reference only"
+}

@@ -1,0 +1,35 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-4ec7767ff8ab2ee6af506e19e913f2d2852537e80f199703a5d85f8921b70968",
+  "finalized_at": "2026-12-11T20:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/decision.md": "8c7311fa3fd967080786836a8e587fac071883c053e3fa0d51c987bacbf7f5eb",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/evidence_pack.json": "c568c95cf7a0aa60165b94e92985669b4835aebc476ba73bbb6619a91c0879b3",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_completion.json": "c4357fecb9f17695d9a3eb7c70bb06b137741b272d05943c9e96d2fc4c647e95",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_config.json": "3d8ae9bd04a6fbbe099e0aae896c6ee574497ecb287ac5beb7e593f7f8c2362e",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_gate2a.json": "6aff7288ec63bfad7e01712a48cc46d9bc23ae4802e73fa21f926cec995da650",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/evidence/gate2a_train_log.jsonl": "ef69dd73929a39745d932c965c7a3cd7ce4bc9e34c61e97517f6ed24af4d05a7",
+    "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/rml_closure/acceptance.json": "334bc559c8742845ae643861f5cec194546228c144f4f58fb9adeb7d6fd42b5d"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/prospective/trajectory.json",
+  "prospective_sha256": "7c1f015425a8456147197efc0a11bafaf730ce0a5278ad9295bede2cee601338",
+  "published_hashes": {
+    "costs/cost-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-0.json": "ac3a8d0f8a72a2110fedc7cbc39e9f0c4e12a99adea17f173c23c329c65bf412",
+    "roles/role-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-development-labels_read.json": "8eae481178653ee5ca19d34a7c0eec1a3937bea2c2cdd6a43177fb758f22fbdf",
+    "roles/role-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-development-metric_computed.json": "a98733362eaf3ab390d206b3a9441ece7026ab8ea649f883850cce378dd0eb12",
+    "roles/role-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-development-prediction_input.json": "918315c0e34179577e71dce1c050eddb6162bad672297f8910453e7a9e541d5b",
+    "terminal_input.json": "42ffba6e7698f792a598690cd66c50e6ac6831448afb46b54330fefc0e0f8cc2",
+    "trajectory.json": "a656c5556354946f89240d497ce2b1779ede1d44c30f5f7e8acd786fb6445dc7",
+    "v5_evidence.json": "2bd5dd79ea4e29b144ee6928323d477a3a9fd6bacf57fb7f49ecd6531adaa8b7"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/prospective/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "4ec7767ff8ab2ee6af506e19e913f2d2852537e80f199703a5d85f8921b70968",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-beyond-tgt-coord3d-500k-20261210"
+}

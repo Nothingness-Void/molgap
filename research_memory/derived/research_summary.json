@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 403,
+      "trajectories_total": 407,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 392,
-      "with_incomplete_native_measurement": 352,
+      "with_cost_event": 396,
+      "with_incomplete_native_measurement": 356,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -2074,7 +2074,7 @@
             "known_total": 0.14588541666666668
           },
           "not_applicable_records": 0,
-          "unknown_records": 14
+          "unknown_records": 18
         },
         "device_hours": {
           "estimated": {
@@ -2086,7 +2086,7 @@
             "known_total": 0.6578233322500013
           },
           "not_applicable_records": 0,
-          "unknown_records": 9
+          "unknown_records": 13
         },
         "queue_hours": {
           "estimated": {
@@ -2098,7 +2098,7 @@
             "known_total": null
           },
           "not_applicable_records": 11,
-          "unknown_records": 9
+          "unknown_records": 13
         },
         "wall_hours": {
           "estimated": {
@@ -2110,7 +2110,7 @@
             "known_total": 2.9512057256944453
           },
           "not_applicable_records": 0,
-          "unknown_records": 5
+          "unknown_records": 9
         }
       },
       "NVIDIA GeForce RTX 5060 FP32": {
@@ -2161,6 +2161,56 @@
           },
           "not_applicable_records": 0,
           "unknown_records": 1
+        }
+      },
+      "NVIDIA GeForce RTX 5060 x1": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 4
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 4,
+            "known_total": 6.124
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 4,
+            "known_total": 0.0
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 4,
+            "known_total": 6.124
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
         }
       },
       "NVIDIA GeForce RTX 5060; local desktop execution": {
@@ -5614,17 +5664,17 @@
         }
       }
     },
-    "unknown_events": 919
+    "unknown_events": 927
   },
   "evidence": {
-    "validated": 392,
+    "validated": 396,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 218,
+      "count": 222,
       "severity": "INFO"
     },
     {
@@ -5634,7 +5684,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 352,
+      "count": 356,
       "severity": "WARN"
     },
     {
@@ -5654,18 +5704,18 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1728,
-    "explicit_events": 1441,
+    "coarse_historical": 1748,
+    "explicit_events": 1453,
     "repeatedly_selected": 55
   },
-  "source_digest": "143fc6b2039ac41e6f7453fe50c6e74e3c431425a5fcbdee142169f7b83129e0",
+  "source_digest": "dbd25b64cf2e920a02a861eb27caebfa71efbab95e9dc4538fa07c9640e0af98",
   "trajectories": {
-    "count": 403,
+    "count": 407,
     "outcomes": {
       "CLOSED": 91,
       "INCONCLUSIVE": 39,
       "INFRASTRUCTURE_ONLY": 13,
-      "NEGATIVE_UNDER_CONTRACT": 116,
+      "NEGATIVE_UNDER_CONTRACT": 120,
       "NO_TRAIN": 100,
       "POSITIVE_BELOW_GATE": 15,
       "POSITIVE_UNDER_CONTRACT": 19,

@@ -1,0 +1,99 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "trajectory_id": "T-pcqm-spectralpath-v2-cure-alpha-500k-20261211",
+  "family_id": "pcqm-spectralpath-v2-500k",
+  "question": "Does a full-rank ReLU PSD Gram K_+ with an index-free modal-lift start, a 5-step equivariant refiner (1.434M parameters) and a twin-automorphism-aligned 3D loss remove the rank-3 twin collapse of SpectralPath v1 (overlap 30.4%) and pass the Gate 2A-v2 gates on 50K dev geometry at < 0.080 ms/mol with zero-shot M2 <= 126 meV?",
+  "state_at_start": {
+    "source_commit": "1739b0e899d643c66ed540822811f1705b59ec72",
+    "source_config_identity": "experiments/pcqm_spectralpath_v2_500k_20261211/cure_alpha/config.json",
+    "contract_refs": [
+      "experiments/pcqm_spectralpath_v2_500k_20261211/protocol.md",
+      "experiments/pcqm_spectralpath_v2_500k_20261211/gate2a_v2_cure_alpha_prereg.json"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_spectralpath_v2_500k_20261211/protocol.md",
+    "role_snapshot_refs": [
+      "experiments/pcqm_spectralpath_v2_500k_20261211/protocol.md"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-beyond-tgt-coord3d-500k-20261210",
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": []
+  },
+  "actions": [
+    {
+      "action_id": "step-a-qualification",
+      "type": "diagnostic",
+      "source_commit": "1739b0e899d643c66ed540822811f1705b59ec72",
+      "run_ids": [
+        "spectralpath-v2-step-a-local-20261211"
+      ],
+      "attempt_ids": [
+        "local-gpu"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_spectralpath_v2_500k_20261211/step_a_v2_report.json"
+      ],
+      "cost_event_ids": []
+    },
+    {
+      "action_id": "gate2a-v2-local",
+      "type": "training",
+      "source_commit": "1739b0e899d643c66ed540822811f1705b59ec72",
+      "run_ids": [
+        "pcqm-spectralpath-v2-cure-alpha-500k-s42"
+      ],
+      "attempt_ids": [
+        "v1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_spectralpath_v2_500k_20261211/gate2a_v2_cure_alpha_prereg.json"
+      ],
+      "cost_event_ids": [
+        "cost-spectralpath-v2-local-planned",
+        "cost-pcqm-spectralpath-v2-cure-alpha-500k-s42-0"
+      ]
+    }
+  ],
+  "hypothesis": {
+    "hypothesis_id": "H-pcqm-spectralpath-v2-cure-alpha-500k",
+    "changed_mechanism": "Replace the smooth rank-3 taper K3 by the full-rank 1-Lipschitz ReLU PSD Gram K_+, add an order-independent mode-indexed Gaussian lift X0 and a 5-step lightweight equivariant 3D refiner, and compute the 3D loss against DFT coordinates relabelled to the closest graph automorphism.",
+    "observed_deficiency": "v1 Step B: overlap 30.37% of molecules (91.3% SPD=2 automorphic siblings), SPD1-5 0.0607/0.1053/0.1571/0.2378/0.4783 A, RMSD 0.812 A, zero-shot M2 144.8 meV; an equivariant rank-3 output cannot separate symmetric twins.",
+    "alternative_explanations": [
+      "Twin collapse is not the cause: a rank-3 limit alone explains overlap but SPD1/2 error has another source",
+      "The refiner, not K_+, supplies the gain",
+      "Automorphism alignment hides a failure that raw-label gates will still show"
+    ],
+    "cheapest_falsifier": "Gate 2A-v2 on the 50K dev rows (gate2a_v2_cure_alpha_prereg.json), raw DFT labels.",
+    "decision_changed_if_positive": "Authorize Gate 2B: pair the served coordinates with a 10-13M 3D electronic backbone at 500K.",
+    "decision_changed_if_negative": "Close the direct 2D-to-3D Gram route at 500K; keep Route 1 as the remaining non-TGT option.",
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k",
+      "pcqm-beyond-tgt-coord3d-500k"
+    ],
+    "expected_native_cost_ref": "cost-spectralpath-v2-local-planned"
+  },
+  "result": {
+    "evidence_refs": [],
+    "evidence_ids": []
+  },
+  "decision": {
+    "decision_ref": "experiments/pcqm_spectralpath_v2_500k_20261211/protocol.md",
+    "outcome": "ACTIVE",
+    "next_allowed_actions": [
+      "Commander review of step_a_v2_report.json",
+      "cli submit --platform local --execute for the cure_alpha arm"
+    ],
+    "reopen_conditions": []
+  }
+}

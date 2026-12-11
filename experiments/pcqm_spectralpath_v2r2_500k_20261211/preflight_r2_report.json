@@ -1,0 +1,248 @@
+{
+ "steps": 8,
+ "params": {
+  "total": 1440233,
+  "encoder": 1419417,
+  "encoder_exact_match": true,
+  "refiner": 20816,
+  "limit": 2200000
+ },
+ "equivariance": {
+  "fp64_cpu": {
+   "dtype": "float64",
+   "molecules": 75,
+   "pool": {
+    "non_automorphic": 2475,
+    "twin_group_ge3": 177,
+    "cf3": 196,
+    "nitro": 25,
+    "large_group": 86,
+    "other_automorphic": 2041
+   },
+   "tags": {
+    "benzene": 1,
+    "cf3": 8,
+    "cyclohexane": 1,
+    "large_group": 8,
+    "neopentane": 1,
+    "nitro": 8,
+    "non_automorphic": 24,
+    "other_automorphic": 12,
+    "twin_group_ge3": 12
+   },
+   "k_plus_layer": {
+    "max_abs_d_plus_diff_A": 2.3925306180672123e-14,
+    "max_abs_d2_diff_A2": 7.283063041541027e-14,
+    "tolerance_A": 1e-05,
+    "passed": true,
+    "covers": "ALL pool molecules incl. benzene, cyclohexane, neopentane, CF3, nitro"
+   },
+   "x_layer": {
+    "non_automorphic": {
+     "worst": 2.0683454948766666e-13,
+     "n": 24,
+     "tolerance_A": 1e-05,
+     "passed": true
+    },
+    "automorphic": {
+     "untied_spectrum": {
+      "worst_min_over_group": 0.3257312485092462,
+      "n": 23,
+      "pass_count": 19
+     },
+     "tied_spectrum": {
+      "worst_min_over_group": 0.32337284821235535,
+      "n": 28,
+      "pass_count": 0
+     },
+     "tolerance_A": 1e-05,
+     "note": "min over the exact automorphism group (VF2, cap 256) of max |D(X_a) - D(X_b)[sigma, sigma]|; 'tied_spectrum' = an active degenerate eigenspace exists, whose basis is solver-arbitrary: X is only distributionally equivariant there (Gaussian lift)"
+    }
+   },
+   "param_grad_max_rel_diff": 4.601203475598699e-15,
+   "width_base": 18,
+   "width_shuffled": 26,
+   "padded_wider": true
+  },
+  "fp32_gpu": {
+   "dtype": "float32",
+   "molecules": 75,
+   "pool": {
+    "non_automorphic": 2475,
+    "twin_group_ge3": 177,
+    "cf3": 196,
+    "nitro": 25,
+    "large_group": 86,
+    "other_automorphic": 2041
+   },
+   "tags": {
+    "benzene": 1,
+    "cf3": 8,
+    "cyclohexane": 1,
+    "large_group": 8,
+    "neopentane": 1,
+    "nitro": 8,
+    "non_automorphic": 24,
+    "other_automorphic": 12,
+    "twin_group_ge3": 12
+   },
+   "k_plus_layer": {
+    "max_abs_d_plus_diff_A": 1.621246337890625e-05,
+    "max_abs_d2_diff_A2": 0.000125885009765625,
+    "tolerance_A": 0.0001,
+    "passed": true,
+    "covers": "ALL pool molecules incl. benzene, cyclohexane, neopentane, CF3, nitro"
+   },
+   "x_layer": {
+    "non_automorphic": {
+     "worst": 0.00012230873107910156,
+     "n": 24,
+     "tolerance_A": 0.0001,
+     "passed": false
+    },
+    "automorphic": {
+     "untied_spectrum": {
+      "worst_min_over_group": 0.4432247281074524,
+      "n": 23,
+      "pass_count": 17
+     },
+     "tied_spectrum": {
+      "worst_min_over_group": 0.19620878994464874,
+      "n": 28,
+      "pass_count": 0
+     },
+     "tolerance_A": 0.0001,
+     "note": "min over the exact automorphism group (VF2, cap 256) of max |D(X_a) - D(X_b)[sigma, sigma]|; 'tied_spectrum' = an active degenerate eigenspace exists, whose basis is solver-arbitrary: X is only distributionally equivariant there (Gaussian lift)"
+    }
+   },
+   "param_grad_max_rel_diff": 3.632700817154253e-07,
+   "width_base": 18,
+   "width_shuffled": 26,
+   "padded_wider": true
+  }
+ },
+ "x_equivariance_cohort_fp32": {
+  "non_automorphic": {
+   "n": 2475,
+   "p50": 1.3470649719238281e-05,
+   "p99": 0.00017353773117065292,
+   "max": 0.0017535686492919922,
+   "frac_le_1e4": 0.972929292929293,
+   "frac_le_1e3": 0.9995959595959596
+  },
+  "automorphic_simple_spectrum": {
+   "n": 2075,
+   "p50": 2.6702880859375e-05,
+   "p99": 0.46696578264236277,
+   "max": 0.781476616859436,
+   "frac_le_1e4": 0.655421686746988,
+   "frac_le_1e3": 0.6987951807228916
+  },
+  "automorphic_tied_spectrum": {
+   "n": 450,
+   "p50": 0.10721470415592194,
+   "p99": 0.33618456363677973,
+   "max": 0.5438535809516907,
+   "frac_le_1e4": 0.006666666666666667,
+   "frac_le_1e3": 0.008888888888888889
+  }
+ },
+ "pure_2d": {
+  "mutated_pos_max_abs_diff": 0.0,
+  "repeat_noise_deterministic": 0.0,
+  "passed": true
+ },
+ "latency": {
+  "gpu_before": {
+   "util_percent": [
+    0.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "memory_used_mib": 2712.0,
+   "busy": false
+  },
+  "run": {
+   "steps": 8,
+   "params_total": 1440233,
+   "dev_median_ms_per_mol": 0.05730859375319142,
+   "dev_p90_ms_per_mol": 0.06775332030883874,
+   "encoder_standalone_median_ms_per_mol": 0.028120703120748658,
+   "dev_batches_timed": 66,
+   "sweep_N": {
+    "15": {
+     "ms_per_mol": 0.05589609375533655,
+     "source": "dev",
+     "dev_unique": 9665,
+     "route": "gpu_eigh"
+    },
+    "19": {
+     "ms_per_mol": 0.08011289062892502,
+     "source": "dev",
+     "dev_unique": 1,
+     "route": "gpu_eigh"
+    },
+    "24": {
+     "ms_per_mol": 0.1104214843508089,
+     "source": "synthetic",
+     "dev_unique": 0,
+     "route": "gpu_eigh"
+    },
+    "31": {
+     "ms_per_mol": 0.1815488281238231,
+     "source": "synthetic",
+     "dev_unique": 0,
+     "route": "gpu_eigh"
+    },
+    "32": {
+     "ms_per_mol": 0.19072226564276207,
+     "source": "synthetic",
+     "dev_unique": 0,
+     "route": "gpu_eigh"
+    },
+    "33": {
+     "ms_per_mol": 0.248301562493225,
+     "source": "synthetic",
+     "dev_unique": 0,
+     "route": "cpu_eigh_copy_back"
+    },
+    "50": {
+     "ms_per_mol": 0.487498046879864,
+     "source": "synthetic",
+     "dev_unique": 0,
+     "route": "cpu_eigh_copy_back"
+    }
+   },
+   "n50_backward_grads_finite": true,
+   "nonfinite_forward_batches": 0
+  },
+  "gpu_after": {
+   "util_percent": [
+    7.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "memory_used_mib": 7442.0,
+   "busy": false
+  }
+ },
+ "smoke_bound_check": {
+  "max_abs_x": 6.27325439453125,
+  "max_total_displacement_x0_to_x": 3.7149834632873535,
+  "cap_per_pair_step": 2.0,
+  "steps": 8
+ },
+ "checks": {
+  "params_le_2_2m": true,
+  "k_plus_equivariance": true,
+  "x_non_aut_fp64_exact": true,
+  "param_grad_equivariance": true,
+  "mutated_pos_zero": true,
+  "dev_latency_le_0_080": true,
+  "n50_latency_le_1_00": true,
+  "finite": true
+ },
+ "all_ok": true
+}
