@@ -1,0 +1,10 @@
+{
+  "status": "COMPLETE",
+  "completed": 60,
+  "best": {
+    "value": 0.396285421579774,
+    "epoch": 55,
+    "key": "dev_mae_ge4"
+  },
+  "skipped_steps": 42
+}

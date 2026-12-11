@@ -1,0 +1,10 @@
+{
+  "status": "COMPLETE",
+  "completed": 50,
+  "best": {
+    "value": 53.276874125003815,
+    "epoch": 48,
+    "key": "dev_clean_dft_mae_meV"
+  },
+  "skipped_steps": 41
+}

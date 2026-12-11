@@ -1,0 +1,1225 @@
+{
+ "kernels": {
+  "wave1a": {
+   "kernel": "nothingnessvoid/molgap-tgt-sub20m-wave1a-t4x2-500k-s42",
+   "download_exit_code": 0,
+   "scheduler_status": "COMPLETE",
+   "version": 1,
+   "total_gb": 0.6019,
+   "top_level_files": {
+    "_kernel_log.json": 0.185,
+    "_kernel_retrieval.json": 0.003,
+    "sub20m_500k/A1_bigA_tri.ready": 0.0,
+    "sub20m_500k/A2_bigA_tri_share.ready": 0.0,
+    "sub20m_500k/run_provenance.json": 0.001,
+    "sub20m_500k/status.json": 0.0
+   },
+   "archives": [],
+   "status_json": {
+    "status": {
+     "A1_bigA_tri": {
+      "exit_code": 0
+     },
+     "A2_bigA_tri_share": {
+      "exit_code": 2
+     }
+    },
+    "gates": {
+     "A1_bigA_tri": [
+      "gate1.json"
+     ],
+     "A2_bigA_tri_share": []
+    },
+    "elapsed_s": 37294.64895415306,
+    "paused": true
+   },
+   "run_provenance": {
+    "owner": "nothingnessvoid",
+    "preset": "wave1a",
+    "datasets": [
+     "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+     "nothingnessvoid/molgap-tgt-dft-sidecar-500k-v1"
+    ],
+    "ckpt_dataset": null,
+    "jobs": [
+     {
+      "mode": "stage1",
+      "arm": "A1_bigA_tri"
+     },
+     {
+      "mode": "stage1",
+      "arm": "A2_bigA_tri_share"
+     }
+    ],
+    "experiment": "experiments/pcqm_tgt_sub20m_500k_20261208",
+    "archive_sha256": "b09e0c6da3461f998126a9b820a6a5effaab7df5c9c1e103257772fc2621f1d1",
+    "source_commit": "0751d8b80070bdcbf19287e3eb3cdc0f5f7560fb",
+    "source_dirty": false,
+    "fixed_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+    "sidecar_manifest_sha256": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f",
+    "ckpt_manifest_sha256": null,
+    "m2_sha256": "00165a4ebf9dfad9b41bc61e38769d4bd91c3b24867e9035ab50093829616e68",
+    "seed": 42,
+    "gpus": [
+     "Tesla T4",
+     "Tesla T4"
+    ]
+   },
+   "arms": {
+    "A1_bigA_tri": {
+     "folder": "A1_bigA_tri",
+     "files": {
+      "best_ema.pt": {
+       "mb": 51.607,
+       "sha256": "19bd7a56a3bd846cd517bc72a82b54623384271dd8ed01bd8de39fc4b9be3945",
+       "meta": {
+        "top_keys": [
+         "diagnostic_only",
+         "epoch",
+         "identity",
+         "model",
+         "weights"
+        ],
+        "epoch": 28,
+        "weights": "ema",
+        "diagnostic_only": true
+       }
+      },
+      "completion.json": {
+       "mb": 0.0,
+       "sha256": "fe50097c3063aca34f8fe39caec446eb67423ae0bfa1e451e25ea13d58a1c859"
+      },
+      "final_ema.pt": {
+       "mb": 51.608,
+       "sha256": "b33b6a1b9219d88fa4d8202fb696a8b221544ad9b1e6f2413c34edc5a74c1ba8",
+       "meta": {
+        "top_keys": [
+         "identity",
+         "model",
+         "passes",
+         "weights"
+        ],
+        "passes": 60,
+        "weights": "ema"
+       }
+      },
+      "final_ema_inference.pt": {
+       "mb": 51.602,
+       "sha256": "e3349a19808802eb3f8d157c4b8491e7d401213e5fc45bb0cb45d0a04ab3b1a6",
+       "meta": {
+        "top_keys": [
+         "arm",
+         "model",
+         "passes",
+         "weights"
+        ],
+        "passes": 60,
+        "weights": "ema",
+        "arm": "A1_bigA_tri"
+       }
+      },
+      "gate1.json": {
+       "mb": 0.002,
+       "sha256": "df5e9ba0b3bde7588915d360b1ad2b809d577b6b8e4c50ecdbc3b1e864deb252"
+      },
+      "last_checkpoint.pt": {
+       "mb": 203.018,
+       "sha256": "432abbd289f905bd4132fd7297bde97c7e7930b902e6802daee87b458c34e68f",
+       "meta": {
+        "top_keys": [
+         "best",
+         "completed",
+         "ema",
+         "identity",
+         "logs",
+         "model",
+         "optimizer",
+         "scaler",
+         "skipped",
+         "task",
+         "torch_version",
+         "updates"
+        ],
+        "best": {
+         "value": 0.3787452207938574,
+         "epoch": 28,
+         "key": "dev_mae_ge4"
+        },
+        "completed": 60,
+        "updates": 117194,
+        "skipped": 46
+       }
+      },
+      "train_log.jsonl": {
+       "mb": 0.083,
+       "sha256": "07838b77a52cf11684906989deea0ea132df761652d49b3a88d243e94b14a439"
+      }
+     },
+     "completion": {
+      "status": "COMPLETE",
+      "completed": 60,
+      "best": {
+       "value": 0.3787452207938574,
+       "epoch": 28,
+       "key": "dev_mae_ge4"
+      },
+      "skipped_steps": 46
+     },
+     "paused": "missing",
+     "gate1": {
+      "arm": "A1_bigA_tri",
+      "passes": 60,
+      "metrics": {
+       "mae_all": 0.21147981108856723,
+       "lookup_mae_all": 0.3362467951539108,
+       "mae_ge4": 0.38051231723361084,
+       "lookup_mae_ge4": 0.526978268988548,
+       "ce_pair": 1.2462553589192502,
+       "lookup_ce_pair": 2.2264549416851827,
+       "pairs": 4884534,
+       "pairs_ge4": 2202798,
+       "overflow_rate": {
+        "pred": 0.05642397436341154,
+        "true": 0.03946683258502267
+       },
+       "by_spd": {
+        "1": {
+         "mae": 0.03856849887328033,
+         "lookup_mae": 0.07766109309376093,
+         "pairs": 762349
+        },
+        "2": {
+         "mae": 0.037850944194902494,
+         "lookup_mae": 0.09649834138307384,
+         "pairs": 1000877
+        },
+        "3": {
+         "mae": 0.13881368083368056,
+         "lookup_mae": 0.3546987903509956,
+         "pairs": 918510
+        },
+        "4": {
+         "mae": 0.2266585315802401,
+         "lookup_mae": 0.3638204276718751,
+         "pairs": 766439
+        },
+        "5": {
+         "mae": 0.46260846554387086,
+         "lookup_mae": 0.6140390490841628,
+         "pairs": 1436359
+        }
+       },
+       "reduction_ge4": 0.2779354678819216,
+       "reduction_all": 0.3710577643074153,
+       "ce_molmean": 1.208704928741455,
+       "lookup_ce_molmean": 2.21987095703125
+      },
+      "verdict": "PASS",
+      "norm": [
+       5.413434769952119,
+       1.1767274705819928
+      ],
+      "m1_weight_sha256": "831fbb14a70449e79ca8a280f72ac0947879d1f5289eef7d3f36aca166d2f107",
+      "params": {
+       "front": 13487676,
+       "angle_head": 2241,
+       "back": 0,
+       "total_inference": 13487676,
+       "total_with_angle_head": 13489917
+      }
+     },
+     "gate2": "missing",
+     "epochs_completed": 60,
+     "epochs_target": 60,
+     "status": "FINISHED",
+     "best_by_metric": {
+      "dev_ce_pair": {
+       "epoch": 15,
+       "value": 0.9983676212014823
+      },
+      "dev_mae_all": {
+       "epoch": 28,
+       "value": 0.21015210377055793
+      },
+      "dev_mae_ge4": {
+       "epoch": 28,
+       "value": 0.3787452207938574
+      }
+     },
+     "final_epoch": 60,
+     "final_metrics": {
+      "train_ce_molmean": 0.5785150625,
+      "train_ce_pairmean": 0.578535375,
+      "train_angle": 0.003337752685546875,
+      "dev_ce_pair": 1.2462553533981309,
+      "dev_ce_molmean": 1.2087049270629884,
+      "dev_mae_all": 0.2114798355299501,
+      "dev_mae_ge4": 0.3805123748662785,
+      "dev_by_spd": {
+       "1": 0.03856849887328033,
+       "2": 0.037850944194902494,
+       "3": 0.13881367259385807,
+       "4": 0.2266585315802401,
+       "5": 0.46260855409921503
+      },
+      "dev_overflow_rate": {
+       "pred": 0.05642397436341154,
+       "true": 0.03946683258502267
+      },
+      "lr": 1e-06,
+      "skipped_steps": 1,
+      "vram_peak_gb": 3.784648704,
+      "pass_seconds": 553.7031756109936
+     },
+     "log_stats": {
+      "skipped_steps_total": 46,
+      "vram_peak_gb_max": 3.784648704,
+      "pass_seconds_median": 553.9387399559994,
+      "pass_seconds_mean": 553.9784963738999,
+      "n_log_rows": 60
+     },
+     "best_ema": {
+      "epoch_in_ckpt": 28,
+      "selection": {
+       "value": 0.3787452207938574,
+       "epoch": 28,
+       "key": "dev_mae_ge4"
+      }
+     },
+     "retrieval_sha_match": true
+    },
+    "A2_bigA_tri_share": {
+     "folder": "A2_bigA_tri_share",
+     "files": {
+      "best_ema.pt": {
+       "mb": 51.61,
+       "sha256": "9d63dc6b61befc9080530c2a7b2d08b70d48fa7d1c214aa2856616c47d4cedd6",
+       "meta": {
+        "top_keys": [
+         "diagnostic_only",
+         "epoch",
+         "identity",
+         "model",
+         "weights"
+        ],
+        "epoch": 24,
+        "weights": "ema",
+        "diagnostic_only": true
+       }
+      },
+      "last_checkpoint.pt": {
+       "mb": 206.611,
+       "sha256": "bdf187b8a0e20986ad03ab6275d737416a0a05d4a62d8c9a41deb52cf6a65cda",
+       "meta": {
+        "top_keys": [
+         "best",
+         "completed",
+         "ema",
+         "identity",
+         "logs",
+         "model",
+         "optimizer",
+         "scaler",
+         "skipped",
+         "task",
+         "torch_version",
+         "updates"
+        ],
+        "best": {
+         "value": 0.3777449215038678,
+         "epoch": 24,
+         "key": "dev_mae_ge4"
+        },
+        "completed": 47,
+        "updates": 91803,
+        "skipped": 35
+       }
+      },
+      "PAUSED.json": {
+       "mb": 0.0,
+       "sha256": "9e227efca2c46caa0af2997e7a66b2fe2babbaf4238de3b2e0541b44b1d61b71"
+      },
+      "train_log.jsonl": {
+       "mb": 0.065,
+       "sha256": "cd52fdc99ed409200b862dfa9770f65d12798935a978cc6eaec562a48115a588"
+      },
+      "final_ema.pt": "missing",
+      "final_ema_inference.pt": "missing"
+     },
+     "completion": "missing",
+     "paused": {
+      "status": "PAUSED",
+      "completed": 47,
+      "passes": 60
+     },
+     "gate1": "missing",
+     "gate2": "missing",
+     "epochs_completed": 47,
+     "epochs_target": 60,
+     "status": "PAUSED_WALLCAP",
+     "best_by_metric": {
+      "dev_ce_pair": {
+       "epoch": 16,
+       "value": 0.9961661392177971
+      },
+      "dev_mae_all": {
+       "epoch": 24,
+       "value": 0.20964194487755974
+      },
+      "dev_mae_ge4": {
+       "epoch": 24,
+       "value": 0.3777449215038678
+      }
+     },
+     "final_epoch": 47,
+     "final_metrics": {
+      "train_ce_molmean": 0.596153,
+      "train_ce_pairmean": 0.5961756875,
+      "train_angle": 0.003335874267578125,
+      "dev_ce_pair": 1.2045795731720825,
+      "dev_ce_molmean": 1.1650933959960939,
+      "dev_mae_all": 0.21159023389504922,
+      "dev_mae_ge4": 0.38076386734849466,
+      "dev_by_spd": {
+       "1": 0.03857454655369341,
+       "2": 0.03782859277201492,
+       "3": 0.13881696098076704,
+       "4": 0.22529964659521762,
+       "5": 0.4637193440129315
+      },
+      "dev_overflow_rate": {
+       "pred": 0.05672936849292225,
+       "true": 0.03946683258502267
+      },
+      "lr": 9.300897231219643e-05,
+      "skipped_steps": 1,
+      "vram_peak_gb": 5.352233984,
+      "pass_seconds": 788.2069297609996
+     },
+     "log_stats": {
+      "skipped_steps_total": 35,
+      "vram_peak_gb_max": 5.352233984,
+      "pass_seconds_median": 791.7423509060009,
+      "pass_seconds_mean": 791.5747956250425,
+      "n_log_rows": 47
+     },
+     "best_ema": {
+      "epoch_in_ckpt": 24,
+      "selection": {
+       "value": 0.3777449215038678,
+       "epoch": 24,
+       "key": "dev_mae_ge4"
+      }
+     },
+     "retrieval_sha_match": true
+    }
+   }
+  },
+  "wave1b": {
+   "kernel": "nvoid912/molgap-tgt-sub20m-wave1b-t4x2-500k-s42",
+   "download_exit_code": 0,
+   "scheduler_status": "COMPLETE",
+   "version": 1,
+   "total_gb": 0.4276,
+   "top_level_files": {
+    "_kernel_log.json": 0.132,
+    "_kernel_retrieval.json": 0.003,
+    "sub20m_500k/run_provenance.json": 0.001,
+    "sub20m_500k/S1_smallA.ready": 0.0,
+    "sub20m_500k/status.json": 0.0,
+    "sub20m_500k/U1_unified_loop.ready": 0.0
+   },
+   "archives": [],
+   "status_json": {
+    "status": {
+     "U1_unified_loop": {
+      "exit_code": 2
+     },
+     "S1_smallA": {
+      "exit_code": 0
+     }
+    },
+    "gates": {
+     "U1_unified_loop": [],
+     "S1_smallA": [
+      "gate1.json"
+     ]
+    },
+    "elapsed_s": 36244.547152757645,
+    "paused": true
+   },
+   "run_provenance": {
+    "owner": "nvoid912",
+    "preset": "wave1b",
+    "datasets": [
+     "nvoid912/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+     "nvoid912/molgap-tgt-dft-sidecar-500k-v1"
+    ],
+    "ckpt_dataset": null,
+    "jobs": [
+     {
+      "mode": "unified",
+      "arm": "U1_unified_loop"
+     },
+     {
+      "mode": "stage1",
+      "arm": "S1_smallA"
+     }
+    ],
+    "experiment": "experiments/pcqm_tgt_sub20m_500k_20261208",
+    "archive_sha256": "90e7dacb412f461acfaf42842c766b0a1c0e0959b21adca1ec2482466ea919ec",
+    "source_commit": "0751d8b80070bdcbf19287e3eb3cdc0f5f7560fb",
+    "source_dirty": false,
+    "fixed_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+    "sidecar_manifest_sha256": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f",
+    "ckpt_manifest_sha256": null,
+    "m2_sha256": "00165a4ebf9dfad9b41bc61e38769d4bd91c3b24867e9035ab50093829616e68",
+    "seed": 42,
+    "gpus": [
+     "Tesla T4",
+     "Tesla T4"
+    ]
+   },
+   "arms": {
+    "S1_smallA": {
+     "folder": "S1_smallA",
+     "files": {
+      "best_ema.pt": {
+       "mb": 11.751,
+       "sha256": "7a08ee5e192139a85bfd161f034f8096a2e09ff5d8008fd1062f4dab21fe40d7",
+       "meta": {
+        "top_keys": [
+         "diagnostic_only",
+         "epoch",
+         "identity",
+         "model",
+         "weights"
+        ],
+        "epoch": 55,
+        "weights": "ema",
+        "diagnostic_only": true
+       }
+      },
+      "completion.json": {
+       "mb": 0.0,
+       "sha256": "8a2c0c0bea9ba1e2a1fd48e45b4d480995c25f1f97b81f7eedb8e5519dd84573"
+      },
+      "final_ema.pt": {
+       "mb": 11.751,
+       "sha256": "89a18405fd2981cf9968a09d2d40ac3de5c3721cc649b75f85fba260c3be0485",
+       "meta": {
+        "top_keys": [
+         "identity",
+         "model",
+         "passes",
+         "weights"
+        ],
+        "passes": 60,
+        "weights": "ema"
+       }
+      },
+      "final_ema_inference.pt": {
+       "mb": 11.752,
+       "sha256": "359d7045d542e1a2000eaebb55698f75618082561a25b85fb994c22caf5209d2",
+       "meta": {
+        "top_keys": [
+         "arm",
+         "model",
+         "passes",
+         "weights"
+        ],
+        "passes": 60,
+        "weights": "ema",
+        "arm": "S1_smallA"
+       }
+      },
+      "gate1.json": {
+       "mb": 0.001,
+       "sha256": "349c8585401a908940a2e6e1688dabbc7bc6e8b76f18fc756981952e621c830a"
+      },
+      "last_checkpoint.pt": {
+       "mb": 45.523,
+       "sha256": "9b8557bd7c27420a4bc296f9d0871039809a07c0702af540eec1e5d2980585ab",
+       "meta": {
+        "top_keys": [
+         "best",
+         "completed",
+         "ema",
+         "identity",
+         "logs",
+         "model",
+         "optimizer",
+         "scaler",
+         "skipped",
+         "task",
+         "torch_version",
+         "updates"
+        ],
+        "best": {
+         "value": 0.396285421579774,
+         "epoch": 55,
+         "key": "dev_mae_ge4"
+        },
+        "completed": 60,
+        "updates": 117198,
+        "skipped": 42
+       }
+      },
+      "train_log.jsonl": {
+       "mb": 0.082,
+       "sha256": "eb4e5881f6bd65a37ab0601d1a5ba671f2b918ad8d499df6ad927d662e1c9adb"
+      }
+     },
+     "completion": {
+      "status": "COMPLETE",
+      "completed": 60,
+      "best": {
+       "value": 0.396285421579774,
+       "epoch": 55,
+       "key": "dev_mae_ge4"
+      },
+      "skipped_steps": 42
+     },
+     "paused": "missing",
+     "gate1": {
+      "arm": "S1_smallA",
+      "passes": 60,
+      "metrics": {
+       "mae_all": 0.21916825226464318,
+       "lookup_mae_all": 0.3362467951539108,
+       "mae_ge4": 0.39630188651250886,
+       "lookup_mae_ge4": 0.526978268988548,
+       "ce_pair": 1.056919704995453,
+       "lookup_ce_pair": 2.2264549416851827,
+       "pairs": 4884534,
+       "pairs_ge4": 2202798,
+       "overflow_rate": {
+        "pred": 0.0683018985171178,
+        "true": 0.03946683258502267
+       },
+       "by_spd": {
+        "1": {
+         "mae": 0.03862589385232905,
+         "lookup_mae": 0.07766109309376093,
+         "pairs": 762349
+        },
+        "2": {
+         "mae": 0.0379664088503684,
+         "lookup_mae": 0.09649834138307384,
+         "pairs": 1000877
+        },
+        "3": {
+         "mae": 0.14165949335295644,
+         "lookup_mae": 0.3546987903509956,
+         "pairs": 918510
+        },
+        "4": {
+         "mae": 0.22969888471515315,
+         "lookup_mae": 0.3638204276718751,
+         "pairs": 766439
+        },
+        "5": {
+         "mae": 0.4852009998295158,
+         "lookup_mae": 0.6140390490841628,
+         "pairs": 1436359
+        }
+       },
+       "reduction_ge4": 0.24797300034183944,
+       "reduction_all": 0.34819229380514116,
+       "ce_molmean": 1.0195319354248047,
+       "lookup_ce_molmean": 2.2198709619140624
+      },
+      "verdict": "PASS",
+      "norm": [
+       5.413434769952119,
+       1.1767274705819928
+      ],
+      "m1_weight_sha256": "3656971469f3f34229c00c324eb518c4b766024a992934acbf0bb8108d0ffea0",
+      "params": {
+       "front": 3065072,
+       "angle_head": 0,
+       "back": 0,
+       "total_inference": 3065072,
+       "total_with_angle_head": 3065072
+      }
+     },
+     "gate2": "missing",
+     "epochs_completed": 60,
+     "epochs_target": 60,
+     "status": "FINISHED",
+     "best_by_metric": {
+      "dev_ce_pair": {
+       "epoch": 45,
+       "value": 1.0539425973710645
+      },
+      "dev_mae_all": {
+       "epoch": 60,
+       "value": 0.21916827825547977
+      },
+      "dev_mae_ge4": {
+       "epoch": 55,
+       "value": 0.396285421579774
+      }
+     },
+     "final_epoch": 60,
+     "final_metrics": {
+      "train_ce_molmean": 0.8458350625,
+      "train_ce_pairmean": 0.845866625,
+      "train_angle": 0.0,
+      "dev_ce_pair": 1.0569197081160855,
+      "dev_ce_molmean": 1.0195319378662109,
+      "dev_mae_all": 0.21916827825547977,
+      "dev_mae_ge4": 0.3963019441451765,
+      "dev_by_spd": {
+       "1": 0.03862589385232905,
+       "2": 0.0379664088503684,
+       "3": 0.14165949335295644,
+       "4": 0.22969888471515315,
+       "5": 0.48520108821488817
+      },
+      "dev_overflow_rate": {
+       "pred": 0.0683018985171178,
+       "true": 0.03946683258502267
+      },
+      "lr": 1e-06,
+      "skipped_steps": 1,
+      "vram_peak_gb": 0.901480448,
+      "pass_seconds": 143.97080636800092
+     },
+     "log_stats": {
+      "skipped_steps_total": 42,
+      "vram_peak_gb_max": 0.901480448,
+      "pass_seconds_median": 144.39119657200013,
+      "pass_seconds_mean": 144.47759851231675,
+      "n_log_rows": 60
+     },
+     "best_ema": {
+      "epoch_in_ckpt": 55,
+      "selection": {
+       "value": 0.396285421579774,
+       "epoch": 55,
+       "key": "dev_mae_ge4"
+      }
+     },
+     "retrieval_sha_match": true
+    },
+    "U1_unified_loop": {
+     "folder": "U1_unified_loop",
+     "files": {
+      "best_ema.pt": {
+       "mb": 71.328,
+       "sha256": "fd25b0758fc262cb29865561da5cc2b6fb7c853c0c66cba5b4416a3553a97122",
+       "meta": {
+        "top_keys": [
+         "diagnostic_only",
+         "epoch",
+         "identity",
+         "model",
+         "weights"
+        ],
+        "epoch": 24,
+        "weights": "ema",
+        "diagnostic_only": true
+       }
+      },
+      "last_checkpoint.pt": {
+       "mb": 285.487,
+       "sha256": "502d00ca0baeb05781d008c05b211457896908f2d6656621b8a36faaa4467ab1",
+       "meta": {
+        "top_keys": [
+         "best",
+         "completed",
+         "ema",
+         "identity",
+         "logs",
+         "model",
+         "optimizer",
+         "scaler",
+         "skipped",
+         "task",
+         "torch_version",
+         "updates"
+        ],
+        "best": {
+         "value": 90.35814621925354,
+         "epoch": 24,
+         "key": "dev_k1_mae_meV"
+        },
+        "completed": 24,
+        "updates": 46875,
+        "skipped": 21
+       }
+      },
+      "PAUSED.json": {
+       "mb": 0.0,
+       "sha256": "0187d770cfb6f7447eae591afd545425ad7fdb81e445893242a4e66adfa2ff8f"
+      },
+      "train_log.jsonl": {
+       "mb": 0.018,
+       "sha256": "c0febbed3a9ed4002fb01b0795d758048c42ba276a883308438960c63c528d50"
+      },
+      "final_ema.pt": "missing",
+      "final_ema_inference.pt": "missing"
+     },
+     "completion": "missing",
+     "paused": {
+      "status": "PAUSED",
+      "completed": 24,
+      "passes": 60
+     },
+     "gate1": "missing",
+     "gate2": "missing",
+     "epochs_completed": 24,
+     "epochs_target": 60,
+     "status": "PAUSED_WALLCAP",
+     "best_by_metric": {
+      "dev_ce_pair": {
+       "epoch": 19,
+       "value": 1.0074747425102115
+      },
+      "dev_mae_all": {
+       "epoch": 24,
+       "value": 0.21217114532455672
+      },
+      "dev_mae_ge4": {
+       "epoch": 24,
+       "value": 0.38285749840929845
+      },
+      "dev_k1_mae_meV": {
+       "epoch": 24,
+       "value": 90.35814621925354
+      }
+     },
+     "final_epoch": 24,
+     "final_metrics": {
+      "train_dist_ce_pass0": 0.7858820625,
+      "train_denoise_ce_pass1": 0.5766571875,
+      "train_angle": 0.00377184423828125,
+      "train_gap_l1": 0.06372659765625,
+      "train_p_dft": 0.5,
+      "dev_ce_pair": 1.0078374128260028,
+      "dev_ce_molmean": 0.9719244116210938,
+      "dev_mae_all": 0.21217114532455672,
+      "dev_mae_ge4": 0.38285749840929845,
+      "dev_k1_mae_meV": 90.35814621925354,
+      "lr": 0.000513600229467373,
+      "skipped_steps": 1,
+      "vram_peak_gb": 4.370511872,
+      "pass_seconds": 1493.6061763770049
+     },
+     "log_stats": {
+      "skipped_steps_total": 21,
+      "vram_peak_gb_max": 4.370511872,
+      "pass_seconds_median": 1499.1931932440011,
+      "pass_seconds_mean": 1507.4735775465424,
+      "n_log_rows": 24
+     },
+     "best_ema": {
+      "epoch_in_ckpt": 24,
+      "selection": {
+       "value": 90.35814621925354,
+       "epoch": 24,
+       "key": "dev_k1_mae_meV"
+      }
+     },
+     "retrieval_sha_match": true
+    }
+   }
+  },
+  "wave1c": {
+   "kernel": "kaseichou/molgap-tgt-sub20m-wave1c-t4x2-500k-s42",
+   "download_exit_code": 0,
+   "scheduler_status": "COMPLETE",
+   "version": 1,
+   "total_gb": 0.6932,
+   "top_level_files": {
+    "_kernel_log.json": 0.078,
+    "_kernel_retrieval.json": 0.003,
+    "sub20m_500k/run_provenance.json": 0.001,
+    "sub20m_500k/S2_bigB.ready": 0.0,
+    "sub20m_500k/S2_bigB_sigma020.ready": 0.0,
+    "sub20m_500k/status.json": 0.0
+   },
+   "archives": [],
+   "status_json": {
+    "status": {
+     "S2_bigB": {
+      "exit_code": 0
+     },
+     "S2_bigB_sigma020": {
+      "exit_code": 0
+     }
+    },
+    "gates": {
+     "S2_bigB": [
+      "gate2.json"
+     ],
+     "S2_bigB_sigma020": [
+      "gate2.json"
+     ]
+    },
+    "elapsed_s": 23070.403334856033,
+    "paused": false
+   },
+   "run_provenance": {
+    "owner": "kaseichou",
+    "preset": "wave1c",
+    "datasets": [
+     "kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+     "kaseichou/molgap-tgt-dft-sidecar-500k-v1"
+    ],
+    "ckpt_dataset": null,
+    "jobs": [
+     {
+      "mode": "stage2",
+      "arm": "S2_bigB"
+     },
+     {
+      "mode": "stage2",
+      "arm": "S2_bigB_sigma020"
+     }
+    ],
+    "experiment": "experiments/pcqm_tgt_sub20m_500k_20261208",
+    "archive_sha256": "fa8b208387029111e674eb12dc4910d4816e3ebac6b07ff8ef223b6abb6e0dfb",
+    "source_commit": "0751d8b80070bdcbf19287e3eb3cdc0f5f7560fb",
+    "source_dirty": false,
+    "fixed_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+    "sidecar_manifest_sha256": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f",
+    "ckpt_manifest_sha256": null,
+    "m2_sha256": "00165a4ebf9dfad9b41bc61e38769d4bd91c3b24867e9035ab50093829616e68",
+    "seed": 42,
+    "gpus": [
+     "Tesla T4",
+     "Tesla T4"
+    ]
+   },
+   "arms": {
+    "S2_bigB": {
+     "folder": "S2_bigB",
+     "files": {
+      "best_ema.pt": {
+       "mb": 59.116,
+       "sha256": "143f02b0f5e5c91d296ae2ddbe97a43d755a6af4f9b4883ee9444c65f7de235e",
+       "meta": {
+        "top_keys": [
+         "diagnostic_only",
+         "epoch",
+         "identity",
+         "model",
+         "weights"
+        ],
+        "epoch": 48,
+        "weights": "ema",
+        "diagnostic_only": true
+       }
+      },
+      "completion.json": {
+       "mb": 0.0,
+       "sha256": "fa32936f2ac756c65bbd78c75cfa2f78dfcdb85612b0700d61ad7e95b9e6477e"
+      },
+      "final_ema.pt": {
+       "mb": 59.117,
+       "sha256": "88b491f8f76edc4485b72e290c93e877fc2f9e0d88c3a0aeccf852faedbc571d",
+       "meta": {
+        "top_keys": [
+         "identity",
+         "model",
+         "passes",
+         "weights"
+        ],
+        "passes": 50,
+        "weights": "ema"
+       }
+      },
+      "gate2.json": {
+       "mb": 0.0,
+       "sha256": "64fde0e1e37d26c3d805205f479503876241e31153b2f9c82fb6ffbb4a01f50a"
+      },
+      "last_checkpoint.pt": {
+       "mb": 236.595,
+       "sha256": "3ffae92a46ed904bff1cc4f53d5078db3719f4464d4cf2cd233d2a8d4f92ef0c",
+       "meta": {
+        "top_keys": [
+         "best",
+         "completed",
+         "ema",
+         "identity",
+         "logs",
+         "model",
+         "optimizer",
+         "scaler",
+         "skipped",
+         "task",
+         "torch_version",
+         "updates"
+        ],
+        "best": {
+         "value": 53.276874125003815,
+         "epoch": 48,
+         "key": "dev_clean_dft_mae_meV"
+        },
+        "completed": 50,
+        "updates": 97659,
+        "skipped": 41
+       }
+      },
+      "train_log.jsonl": {
+       "mb": 0.025,
+       "sha256": "ef5422a38d16b4babcc76069d520cbddabf9648da08054a195bb7e042a117c3c"
+      },
+      "final_ema_inference.pt": "missing"
+     },
+     "completion": {
+      "status": "COMPLETE",
+      "completed": 50,
+      "best": {
+       "value": 53.276874125003815,
+       "epoch": 48,
+       "key": "dev_clean_dft_mae_meV"
+      },
+      "skipped_steps": 41
+     },
+     "paused": "missing",
+     "gate1": "missing",
+     "gate2": {
+      "arm": "S2_bigB",
+      "passes": 50,
+      "sigma": 0.15,
+      "m2_weight_sha256": "687ba847f32a59cdb7d1384f973bc00bc2c355fbb061f87e2f2ec861bb9ca597",
+      "norm": [
+       5.413434769952119,
+       1.1767274705819928
+      ],
+      "params": 15461253,
+      "clean_dft_mae_meV": 53.278159350156784,
+      "zero_distance_mae_meV": 251.43581628799438,
+      "shuffled_distance_mae_meV": 525.485634803772,
+      "clean_pass": true,
+      "usage_margin_meV": 198.1576569378376,
+      "usage_pass": true,
+      "pass": true
+     },
+     "epochs_completed": 50,
+     "epochs_target": 50,
+     "status": "FINISHED",
+     "best_by_metric": {
+      "dev_clean_dft_mae_meV": {
+       "epoch": 48,
+       "value": 53.276874125003815
+      }
+     },
+     "final_epoch": 50,
+     "final_metrics": {
+      "train_denoise_ce": 0.24243096875,
+      "train_gap_l1": 0.03596634375,
+      "dev_clean_dft_mae_meV": 53.278155624866486,
+      "dev_clean_pass": true,
+      "lr": 1e-06,
+      "skipped_steps": 1,
+      "vram_peak_gb": 3.073740288,
+      "pass_seconds": 447.7791234840006
+     },
+     "log_stats": {
+      "skipped_steps_total": 41,
+      "vram_peak_gb_max": 3.073740288,
+      "pass_seconds_median": 447.8828219549996,
+      "pass_seconds_mean": 447.9425392329599,
+      "n_log_rows": 50
+     },
+     "best_ema": {
+      "epoch_in_ckpt": 48,
+      "selection": {
+       "value": 53.276874125003815,
+       "epoch": 48,
+       "key": "dev_clean_dft_mae_meV"
+      }
+     },
+     "retrieval_sha_match": true
+    },
+    "S2_bigB_sigma020": {
+     "folder": "S2_bigB_sigma020",
+     "files": {
+      "best_ema.pt": {
+       "mb": 59.116,
+       "sha256": "a2d6c3411b75a6af261cdb03f8d7d1d2766d9f3bb97b97c138722d0d5db49790",
+       "meta": {
+        "top_keys": [
+         "diagnostic_only",
+         "epoch",
+         "identity",
+         "model",
+         "weights"
+        ],
+        "epoch": 50,
+        "weights": "ema",
+        "diagnostic_only": true
+       }
+      },
+      "completion.json": {
+       "mb": 0.0,
+       "sha256": "3d9641c5b769b253b1a0c2fddfa46899844cbf15869afcc98bece236d21ed056"
+      },
+      "final_ema.pt": {
+       "mb": 59.117,
+       "sha256": "0a3f8aba2d346a19fba763fd98f45a726a2296cd7e32bbbac28fe556dcdf32d2",
+       "meta": {
+        "top_keys": [
+         "identity",
+         "model",
+         "passes",
+         "weights"
+        ],
+        "passes": 50,
+        "weights": "ema"
+       }
+      },
+      "gate2.json": {
+       "mb": 0.0,
+       "sha256": "35b3bff46ef2d16005a99ad66faca11d1cd57764a04be20a5acaf993b9b961b7"
+      },
+      "last_checkpoint.pt": {
+       "mb": 236.595,
+       "sha256": "8f68e24bb9224f2e5a40f0aaaed1055478290bf0c39b2c8bab06f89888fbc00c",
+       "meta": {
+        "top_keys": [
+         "best",
+         "completed",
+         "ema",
+         "identity",
+         "logs",
+         "model",
+         "optimizer",
+         "scaler",
+         "skipped",
+         "task",
+         "torch_version",
+         "updates"
+        ],
+        "best": {
+         "value": 54.882753640413284,
+         "epoch": 50,
+         "key": "dev_clean_dft_mae_meV"
+        },
+        "completed": 50,
+        "updates": 97660,
+        "skipped": 40
+       }
+      },
+      "train_log.jsonl": {
+       "mb": 0.025,
+       "sha256": "16eb2b87d03460cfd750c037ed60e267f2e8b4715f370aa7678cbaea7a9fc1f6"
+      },
+      "final_ema_inference.pt": "missing"
+     },
+     "completion": {
+      "status": "COMPLETE",
+      "completed": 50,
+      "best": {
+       "value": 54.882753640413284,
+       "epoch": 50,
+       "key": "dev_clean_dft_mae_meV"
+      },
+      "skipped_steps": 40
+     },
+     "paused": "missing",
+     "gate1": "missing",
+     "gate2": {
+      "arm": "S2_bigB_sigma020",
+      "passes": 50,
+      "sigma": 0.2,
+      "m2_weight_sha256": "424e5e4c5c42eebfc604fac24138e6decb4e559c328061b00788e13e52be9986",
+      "norm": [
+       5.413434769952119,
+       1.1767274705819928
+      ],
+      "params": 15461253,
+      "clean_dft_mae_meV": 54.882753640413284,
+      "zero_distance_mae_meV": 498.87382984161377,
+      "shuffled_distance_mae_meV": 559.1201782226562,
+      "clean_pass": true,
+      "usage_margin_meV": 443.9910762012005,
+      "usage_pass": true,
+      "pass": true
+     },
+     "epochs_completed": 50,
+     "epochs_target": 50,
+     "status": "FINISHED",
+     "best_by_metric": {
+      "dev_clean_dft_mae_meV": {
+       "epoch": 50,
+       "value": 54.882753640413284
+      }
+     },
+     "final_epoch": 50,
+     "final_metrics": {
+      "train_denoise_ce": 0.2634803125,
+      "train_gap_l1": 0.03693590625,
+      "dev_clean_dft_mae_meV": 54.882753640413284,
+      "dev_clean_pass": true,
+      "lr": 1e-06,
+      "skipped_steps": 1,
+      "vram_peak_gb": 3.073740288,
+      "pass_seconds": 455.8162300570002
+     },
+     "log_stats": {
+      "skipped_steps_total": 40,
+      "vram_peak_gb_max": 3.073740288,
+      "pass_seconds_median": 458.4499966435004,
+      "pass_seconds_mean": 458.37626324871997,
+      "n_log_rows": 50
+     },
+     "best_ema": {
+      "epoch_in_ckpt": 50,
+      "selection": {
+       "value": 54.882753640413284,
+       "epoch": 50,
+       "key": "dev_clean_dft_mae_meV"
+      }
+     },
+     "retrieval_sha_match": true
+    }
+   }
+  }
+ },
+ "notes": [
+  "Retrieved via platforms/kaggle/retrieve_family_outputs.py --kernel mode (latest version 1, all COMPLETE); every file sha256 matches _kernel_retrieval.json; no archives",
+  "A2_bigA_tri_share PAUSED 47/60 and U1_unified_loop PAUSED 24/60 (exit 2, wall-budget pause): no final_ema/final_ema_inference/gate1; need authorized resume from last_checkpoint.pt",
+  "Stage2 arms (S2_bigB, S2_bigB_sigma020) do not write final_ema_inference.pt by design (train_sub20m.py stage2 branch writes gate2.json only)",
+  "best_ema.pt is diagnostic_only; select_key stage1=dev_mae_ge4, unified=dev_k1_mae_meV, stage2=dev_clean_dft_mae_meV (amp_engine.py min of key)",
+  "S1 local reference d4989474... is m1_weight_sha256 (weight hash), not file sha; Kaggle S1 weight hash 3656971469f3... differs (not bit-identical); gate1 deltas kaggle-local: mae_all -0.00027, mae_ge4 -0.00070, ce_pair +0.00127",
+  "S2_bigB_sigma020 and S2_bigB share identical best_ema/final_ema file sizes but different hashes (expected, same architecture)"
+ ],
+ "s1_local_vs_kaggle": {
+  "local": {
+   "mae_all": 0.21943536177915798,
+   "mae_ge4": 0.3969978784735089,
+   "ce_pair": 1.0556533615628458,
+   "m1_weight_sha256": "d49894742ac5da135fbd1c269b1e4cabb8977302d42006b36e18f2bcc692a5f7",
+   "final_ema_inference_file_sha256": "a99b4d63c8ebe01e0a1591407a1571d4936f8cd1f4935b3c55bebe7ba911a46e"
+  },
+  "kaggle": {
+   "mae_all": 0.21916825226464318,
+   "mae_ge4": 0.39630188651250886,
+   "ce_pair": 1.056919704995453,
+   "m1_weight_sha256": "3656971469f3f34229c00c324eb518c4b766024a992934acbf0bb8108d0ffea0",
+   "final_ema_inference_file_sha256": "359d7045d542e1a2000eaebb55698f75618082561a25b85fb994c22caf5209d2"
+  },
+  "delta_kaggle_minus_local": {
+   "mae_all": -0.00026710951451480724,
+   "mae_ge4": -0.0006959919610000642,
+   "ce_pair": 0.001266343432607231
+  },
+  "weight_hash_equal": false
+ },
+ "disk_free_D_bytes": {
+  "before_GB_df": 130,
+  "after_GB_df": 128,
+  "after_bytes": 137244336128
+ },
+ "repo_hygiene": {
+  "git_status_short_lines_before": 62,
+  "git_status_short_lines_after": 62,
+  "identical_to_baseline": true,
+  "note": "62 pre-existing peer changes/untracked files; this retrieval added/modified none"
+ }
+}

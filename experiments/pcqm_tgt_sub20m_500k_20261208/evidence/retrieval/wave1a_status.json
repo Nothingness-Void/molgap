@@ -1,0 +1,18 @@
+{
+  "status": {
+    "A1_bigA_tri": {
+      "exit_code": 0
+    },
+    "A2_bigA_tri_share": {
+      "exit_code": 2
+    }
+  },
+  "gates": {
+    "A1_bigA_tri": [
+      "gate1.json"
+    ],
+    "A2_bigA_tri_share": []
+  },
+  "elapsed_s": 37294.64895415306,
+  "paused": true
+}

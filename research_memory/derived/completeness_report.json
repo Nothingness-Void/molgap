@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 402,
+    "trajectories_total": 403,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 391,
-    "with_incomplete_native_measurement": 351,
+    "with_cost_event": 392,
+    "with_incomplete_native_measurement": 352,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 217,
+      "count": 218,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -115,6 +115,7 @@
         "T-pcqm-tgt-stage3-expbias-500k-20261206",
         "T-pcqm-tgt-stage3-exrbf-500k-20261206",
         "T-pcqm-tgt-stage3-pairbridge-500k-20261206",
+        "T-pcqm-tgt-sub20m-500k-20261208",
         "TB-chemical-aux-component-cache-retry2-20260930",
         "TB-chemical-aux-fixed-train-cache-20260930",
         "TB-distance-angle-triangle-500k-20260911",
@@ -270,7 +271,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 351,
+      "count": 352,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -506,6 +507,7 @@
         "T-pcqm-tgt-stage3-expbias-500k-20261206",
         "T-pcqm-tgt-stage3-exrbf-500k-20261206",
         "T-pcqm-tgt-stage3-pairbridge-500k-20261206",
+        "T-pcqm-tgt-sub20m-500k-20261208",
         "T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm",
         "T-pcqm-unified-graph-gt-100k-20261128-s42-unified_graph_gt",
         "TB-chemical-aux-component-cache-retry2-20260930",

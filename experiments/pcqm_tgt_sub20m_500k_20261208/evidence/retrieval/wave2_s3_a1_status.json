@@ -1,0 +1,14 @@
+{
+  "status": {
+    "S3_A1_M2": {
+      "exit_code": 0
+    }
+  },
+  "gates": {
+    "S3_A1_M2": [
+      "gate3_exrbf.json"
+    ]
+  },
+  "elapsed_s": 9937.186822891235,
+  "paused": false
+}

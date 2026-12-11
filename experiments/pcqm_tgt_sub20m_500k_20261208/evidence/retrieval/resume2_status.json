@@ -1,0 +1,20 @@
+{
+  "status": {
+    "U1_unified_loop": {
+      "exit_code": 0
+    },
+    "A2_bigA_tri_share": {
+      "exit_code": 0
+    }
+  },
+  "gates": {
+    "U1_unified_loop": [
+      "gate3_exrbf.json"
+    ],
+    "A2_bigA_tri_share": [
+      "gate1.json"
+    ]
+  },
+  "elapsed_s": 16232.801431179047,
+  "paused": false
+}

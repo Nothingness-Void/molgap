@@ -1,0 +1,32 @@
+{
+  "owner": "nvoid912",
+  "preset": "wave1b",
+  "datasets": [
+    "nvoid912/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "nvoid912/molgap-tgt-dft-sidecar-500k-v1"
+  ],
+  "ckpt_dataset": null,
+  "jobs": [
+    {
+      "mode": "unified",
+      "arm": "U1_unified_loop"
+    },
+    {
+      "mode": "stage1",
+      "arm": "S1_smallA"
+    }
+  ],
+  "experiment": "experiments/pcqm_tgt_sub20m_500k_20261208",
+  "archive_sha256": "90e7dacb412f461acfaf42842c766b0a1c0e0959b21adca1ec2482466ea919ec",
+  "source_commit": "0751d8b80070bdcbf19287e3eb3cdc0f5f7560fb",
+  "source_dirty": false,
+  "fixed_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+  "sidecar_manifest_sha256": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f",
+  "ckpt_manifest_sha256": null,
+  "m2_sha256": "00165a4ebf9dfad9b41bc61e38769d4bd91c3b24867e9035ab50093829616e68",
+  "seed": 42,
+  "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+  ]
+}

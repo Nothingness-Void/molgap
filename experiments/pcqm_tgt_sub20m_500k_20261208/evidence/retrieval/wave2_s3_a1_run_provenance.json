@@ -1,0 +1,31 @@
+{
+  "experiment": "experiments/pcqm_tgt_sub20m_500k_20261208",
+  "archive_sha256": "ef45b06a48b13708b80d45bde7e38d36b7900a726fc0601204dac1b17c9d8ed3",
+  "source_commit": "71862667e835ab083415831a798832905aaa6467",
+  "source_dirty": false,
+  "fixed_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+  "sidecar_manifest_sha256": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f",
+  "m2_sha256": "00165a4ebf9dfad9b41bc61e38769d4bd91c3b24867e9035ab50093829616e68",
+  "seed": 42,
+  "owner": "nvoid912",
+  "preset": "wave2_s3",
+  "datasets": [
+    "nvoid912/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "nvoid912/molgap-tgt-dft-sidecar-500k-v1",
+    "nvoid912/molgap-tgt-sub20m-a1m2-ckpts-500k-v1"
+  ],
+  "ckpt_dataset": "nvoid912/molgap-tgt-sub20m-a1m2-ckpts-500k-v1",
+  "jobs": [
+    {
+      "mode": "stage3_exrbf",
+      "arm": "S3_A1_M2",
+      "front_ckpt": "A1_bigA_tri.pt",
+      "back_ckpt": "M2_sigma015.pt"
+    }
+  ],
+  "ckpt_manifest_sha256": "0cc4ea9f8dde3aaff4e88ca953b2d6910cd6983ee86b7865f0fba565b4eff1ba",
+  "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+  ]
+}
