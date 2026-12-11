@@ -46,44 +46,21 @@ def test_help(capsys, command):
     assert "usage:" in json.loads(output)["help"]
 
 
-@pytest.mark.parametrize("filename,family,addon", [
-    ("gptrans_t_v1.json", "gptrans_t", None),
-    ("k1_v1.json", "neural_atom_k1", "k1_pair_value"),
-])
-def test_examples(capsys, filename, family, addon):
+@pytest.mark.parametrize("filename", ["gptrans_t_v1.json", "k1_v1.json", "edge_state_v1.json"])
+def test_retired_family_examples_fail_closed(capsys, filename):
     path = EXAMPLES / filename
-    raw = path.read_bytes().decode()
-    spec = ExperimentSpec.from_json(raw)
-    assert raw == spec.to_json()
-    assert ExperimentSpec.from_json(spec.to_json()) == spec
-    result = invoke(capsys, ["validate-spec", "--spec", path])
+    assert "no data access authorized" in path.read_text(encoding="utf-8")
+    result = invoke(capsys, ["validate-spec", "--spec", path], 2)
+    assert result["status"] == "ERROR"
+    assert result["error"]["message"] == "Unknown family/version"
+
+
+def test_active_family_spec_validates(capsys, spec_file):
+    spec = ExperimentSpec.from_json(spec_file.read_text())
+    result = invoke(capsys, ["validate-spec", "--spec", spec_file])
     assert result == {"spec_identity": spec.identity, "spec": spec.to_dict()}
-    arm = result["spec"]["arms"][0]
-    assert arm["family"] == {"name": family, "version": "1"}
-    assert arm["addons"] == ([] if addon is None else [
-        {"name": addon, "version": "1", "config": {}, "source_sha256": SHA},
-    ])
-    assert "replay_ready" not in raw and "ready_for_desktop" not in raw
-    assert "no data access authorized" in raw
-    assert arm["data"]["dataset"]["sha256"] == SHA
-    assert path.parent == EXAMPLES
-
-
-def test_edge_state_example(capsys):
-    path = EXAMPLES / "edge_state_v1.json"
-    raw = path.read_bytes().decode()
-    spec = ExperimentSpec.from_json(raw)
-    assert raw == spec.to_json()
-    result = invoke(capsys, ["validate-spec", "--spec", path])
-    assert result["spec_identity"] == spec.identity
-    reference, candidate = result["spec"]["arms"]
-    assert reference["family"] == candidate["family"] == {
-        "name": "edge_state_gps", "version": "1",
-    }
-    assert reference["addons"] == []
-    assert candidate["addons"][0]["config"] == {"num_layers": 6}
-    assert all(arm["initialization"]["state_sha256"] == SHA
-               for arm in (reference, candidate))
+    assert {(arm["family"]["name"], arm["family"]["version"]) for arm in result["spec"]["arms"]} == {
+        ("gptrans_t", "2")}
 
 
 @pytest.mark.parametrize("bad", ["{", '{"x":1,"x":2}', "{}", '{"replay_ready":true}'])
@@ -309,21 +286,19 @@ def test_real_core_missing_shard_no_worker(capsys, monkeypatch, package, spec_fi
                             "--output", tmp_path / "out", "--shard-root", tmp_path / "absent",
                             "--expected-package-identity", manifest["package_identity"],
                             "--expected-shard-manifest-sha256", SHA], 1)
-    assert result["arms"][0]["status"] == "MISSING_REAL_SHARD"
+    # Only the shared-session family is active, and it has no isolated loader preflight.
+    assert result["arms"][0]["status"] == "UNSUPPORTED_FAMILY_PREFLIGHT"
     assert all(not arm["loader_batch_built"] for arm in result["arms"])
     worker.assert_not_called()
 
 
 @pytest.mark.parametrize("worker", ["adapter_probe", "construct"])
-@pytest.mark.parametrize("status,code", [("SUCCEEDED", 0), ("PARTIAL_FAILURE", 1),
-                                        ("FAILED", 1), ("TIMED_OUT", 1)])
-def test_runner_passthrough(capsys, monkeypatch, spec_file, tmp_path, worker, status, code):
-    run = Mock(return_value={"status": status})
-    monkeypatch.setattr(cli, "run_experiment", run)
-    invoke(capsys, ["run-diagnostic", "--spec", spec_file, "--output", tmp_path / "out",
-                    "--device", "0", "1", "--worker", worker], code)
-    run.assert_called_once_with(ExperimentSpec.from_json(spec_file.read_text()),
-                                tmp_path / "out", ["0", "1"], worker=worker)
+def test_run_diagnostic_is_retired(capsys, spec_file, tmp_path, worker):
+    result = invoke(capsys, ["run-diagnostic", "--spec", spec_file, "--output", tmp_path / "out",
+                            "--device", "0", "1", "--worker", worker], 1)
+    assert result["status"] == "RETIRED"
+    assert "pre-infra-slim-20261209" in result["message"]
+    assert not (tmp_path / "out").exists()
 
 
 @pytest.mark.parametrize("response", [False, True])
@@ -404,12 +379,10 @@ def test_terminal_fail_closed(capsys, monkeypatch, case, spec_file, tmp_path, mu
     ["--train"], ["--remote"], ["--submit"], ["--callback", "x"],
     ["--replay-ready"], ["--ready-for-desktop"], ["--rml"], ["--work", "construct"],
 ])
-def test_no_hidden_runner_switches(capsys, monkeypatch, spec_file, tmp_path, extra):
-    run = Mock()
-    monkeypatch.setattr(cli, "run_experiment", run)
+def test_no_hidden_runner_switches(capsys, spec_file, tmp_path, extra):
     invoke(capsys, ["run-diagnostic", "--spec", spec_file, "--output", tmp_path / "out",
                     "--device", "cpu", *extra], 2)
-    run.assert_not_called()
+    assert not (tmp_path / "out").exists()
 
 
 def test_execute_cannot_be_abbreviated(capsys, monkeypatch, spec_file, tmp_path):
@@ -453,8 +426,8 @@ def test_real_terminal_translation_does_not_write(capsys, monkeypatch, case, spe
 
 
 def test_core_errors_are_not_swallowed(capsys, monkeypatch, spec_file, tmp_path):
-    run = Mock(side_effect=RuntimeError("explicit core failure"))
-    monkeypatch.setattr(cli, "run_experiment", run)
-    result = invoke(capsys, ["run-diagnostic", "--spec", spec_file, "--output", tmp_path / "out",
-                            "--device", "cpu"], 2)
+    build = Mock(side_effect=RuntimeError("explicit core failure"))
+    monkeypatch.setattr(cli, "build_experiment_source_package", build)
+    result = invoke(capsys, ["package", "--spec", spec_file, "--repo-root", tmp_path,
+                            "--output", tmp_path / "pkg", "--allowlist", "src/a.py"], 2)
     assert result["error"] == {"type": "RuntimeError", "message": "explicit core failure"}

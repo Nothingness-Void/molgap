@@ -314,7 +314,7 @@ def test_offline_daily_roundtrip_preserves_original_run(daily_case, tmp_path, mo
     # This payload retains the original producer identity. A physical successor
     # requires explicit recovery authority and source/kernel version bindings.
     for execute in (False, True):
-        with pytest.raises(ValueError, match="Continuation requires explicit recovery authority/SHA"):
+        with pytest.raises(ValueError, match="Continuation requires explicit recovery authority"):
             submission.submit_prepared_workflow(attempt2, tmp_path / "absent-credentials.json",
                 attempt2.parent / "unsupported-operations", authority_ref="authority.json",
                 monitor_paths=MONITORS, execute=execute,

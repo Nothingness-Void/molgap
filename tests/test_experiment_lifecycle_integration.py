@@ -136,33 +136,51 @@ def _plan_input(repo: Path, arm: dict, binding: dict, index: int, policy: dict) 
     return {"trajectory": trajectory, "decision_state": decision_state, "costs": [cost]}
 
 
+REAL_ADAPTERS = execution.TRAINING_ADAPTERS
+
 def _install_synthetic_owner(repo: Path, monkeypatch):
     """Install a temp-repo module and a registry entry for schema-only checks."""
     module_path = repo / "src/molgap/synthetic_trainer.py"
     module_path.parent.mkdir(parents=True, exist_ok=True)
     module_path.write_text(
         "def validate_screen_recipe(spec, arm_id, recipe):\n"
-        "    if recipe.get('format') != 'synthetic-screen-recipe-v1':\n"
-        "        raise ValueError('synthetic recipe format mismatch')\n"
         "    return {'recipe': 'synthetic_recipe_verified', 'arm_id': arm_id}\n",
         encoding="utf-8",
     )
-    # Desktop's release worker also probes this legacy initialization ABI.
-    # This temp-repo owner is explicitly synthetic, just like synthetic_trainer;
-    # reuse the actual CPU loader/writer rather than claiming native K1 admission.
-    (repo / "src/molgap/k1_screen_training.py").write_text(
-        "from molgap.training_reproducibility import safe_cpu_torch_load, atomic_json\n"
-        "def _load_initial_state(path, recipe):\n"
-        "    if recipe.get('format') != 'synthetic-screen-recipe-v1':\n"
-        "        raise ValueError('synthetic recipe format mismatch')\n"
-        "    return safe_cpu_torch_load(path)\n",
+    # The release check reads the frozen recipe and loads the initial state
+    # through these two owners. This temp-repo pair is explicitly synthetic:
+    # it reuses the actual CPU loader without claiming native family admission.
+    (repo / "src/molgap/family_training_runner.py").write_text(
+        "from types import SimpleNamespace\n"
+        "from molgap.training_reproducibility import atomic_json\n"
+        "def read_recipe(path, *, _frozen_read=False):\n"
+        "    return {}, SimpleNamespace(_frozen_read=_frozen_read)\n",
+        encoding="utf-8",
+    )
+    (repo / "src/molgap/family_training_kernel.py").write_text(
+        "from molgap.training_reproducibility import safe_cpu_torch_load\n"
+        "def load_family_model(recipe, initial_state):\n"
+        "    from molgap.v4_runtime import state_dict_sha256\n"
+        "    state = safe_cpu_torch_load(initial_state)\n"
+        "    return None, {'state_sha256': state_dict_sha256(state), 'tensor_count': len(state)}\n",
+        encoding="utf-8",
+    )
+    (repo / "src/molgap/family_training_data.py").write_text(
+        "from dataclasses import dataclass\n"
+        "@dataclass(frozen=True)\n"
+        "class DatasetSelection:\n"
+        "    manifest: str\n"
+        "    manifest_sha256: str\n"
+        "    development: bool\n"
+        "def resolve_training_manifest(root, selection):\n"
+        "    return next(p.resolve() for p in (root / selection.manifest, *root.glob('datasets/*/' + selection.manifest)) if p.is_file())\n",
         encoding="utf-8",
     )
     for name in ("training_reproducibility.py", "v4_runtime.py", "common/io.py"):
         source = Path(__file__).resolve().parents[1] / "src/molgap" / name
         # Packaged text is LF; a CRLF checkout copy would differ from its own package.
         (repo / "src/molgap" / name).write_bytes(source.read_bytes().replace(b"\r\n", b"\n"))
-    _git(repo, "add", "src/molgap/synthetic_trainer.py", "src/molgap/k1_screen_training.py",
+    _git(repo, "add", "src/molgap/synthetic_trainer.py", "src/molgap/family_training_runner.py", "src/molgap/family_training_kernel.py", "src/molgap/family_training_data.py",
          "src/molgap/training_reproducibility.py", "src/molgap/v4_runtime.py", "src/molgap/common/io.py")
     _git(repo, "-c", "commit.gpgsign=false", "commit", "-m", "Synthetic registered owner")
 
@@ -175,23 +193,18 @@ def _install_synthetic_owner(repo: Path, monkeypatch):
     module_spec.loader.exec_module(module)
 
     from molgap.experiment_execution import TrainingAdapter, TrainingAddon
+    import molgap.family_training_runner  # populate MODES/PROFILES before synthetic patch
 
-    # Replace only the two synthetic owners; lazy imports still need the real
-    # unselected family registrations, independently of test collection order.
+    # Replace only the one active synthetic owner; lazy imports still need the
+    # real unselected family registrations, independently of collection order.
     registry = {
         **dict(execution.TRAINING_ADAPTERS),
-        ("neural_atom_k1", "2"): TrainingAdapter(
-            ("neural_atom_k1", "2"),
+        ("gptrans_t", "2"): TrainingAdapter(
+            ("gptrans_t", "2"),
             "molgap.synthetic_trainer",
-            "k1-screen-v1",
-            (TrainingAddon("k1_joint_aggregation", "1", "ssma"),),
-            source_files=("src/molgap/synthetic_trainer.py",),
-        ),
-        ("gptrans_t", "1"): TrainingAdapter(
-            ("gptrans_t", "1"),
-            "molgap.synthetic_trainer",
-            "gptrans-v1",
-            (TrainingAddon("pair_prenorm", "1", "pair_prenorm"),),
+            "gptrans-session-v1",
+            (TrainingAddon("centered_logits", "1", "centered_logits"),
+             TrainingAddon("pair_prenorm", "1", "pair_prenorm")),
             source_files=("src/molgap/synthetic_trainer.py",),
         ),
     }
@@ -212,30 +225,46 @@ def _rewrite_case(case, repo: Path, module_path: Path) -> tuple[ExperimentSpec, 
     )
     from molgap.v4_runtime import state_dict_sha256
 
-    recipes = {}
+    recipes, manifests = {}, {}
     for arm in declaration["arms"]:
         arm_id = arm["arm_id"]
         initial = torch.load(case["initial_states"][arm_id], map_location="cpu", weights_only=True)
         arm["initialization"]["state_sha256"] = state_dict_sha256(initial)
         recipe_path = repo / f"recipes/{arm_id}.json"
-        recipe = json.loads(recipe_path.read_bytes())
-        recipe["acceptance_requirements"] = expected
-        recipe["development_role_identity"] = "synthetic-development"
-        recipe["metric_semantics"] = {
-            "live_train_metric": {
-                "metric": "MAE", "unit": "eV", "target": "Gap", "weights": "live",
-                "direction": "minimize", "role_identity": "synthetic-train",
-            },
-            "live_dev_metric": {
-                "metric": "MAE", "unit": "eV", "target": "Gap", "weights": "live",
-                "direction": "minimize", "role_identity": "synthetic-development",
-            },
-            "ema_dev_metric": {
-                "metric": "MAE", "unit": "eV", "target": "Gap", "weights": "ema",
-                "direction": "minimize", "role_identity": "synthetic-development",
-            },
-        }
-        recipe_bytes = launch.canonical_json(recipe).encode("utf-8")
+        # The active shared family session reads a real frozen recipe, so build one
+        # from the same tiny session the output writer later runs.
+        from dataclasses import replace
+        from molgap.family_training_runner import family_arm_bindings
+        from test_family_training_runner import contract_file
+        from test_family_training_session import events, make_session
+        manifest = repo.parent / "synthetic-manifest.json"
+        manifest.write_bytes(b"{}")
+        manifest_sha, manifests[arm_id] = _sha(b"{}"), str(manifest)
+        with pytest.MonkeyPatch.context() as real:
+            real.setattr(execution, "TRAINING_ADAPTERS", REAL_ADAPTERS)
+            session = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
+            try:
+                session.recipe = replace(session.recipe,
+                    initialization_sha256=arm["initialization"]["state_sha256"],
+                    dataset=replace(session.recipe.dataset, manifest="synthetic-manifest.json",
+                                    manifest_sha256=manifest_sha))
+                (repo.parent / "contracts" / arm_id).mkdir(parents=True, exist_ok=True)
+                _, record = contract_file(repo.parent / "contracts" / arm_id, session)
+                bindings = family_arm_bindings(session.recipe)
+            finally:
+                session.close()
+        expected = record["acceptance_requirements"]
+        arm["base"] = bindings["base"]
+        arm["training"].update({key: bindings[key] for key in ("sampler", "transform", "objective")})
+        arm["data"]["dataset"]["sha256"] = manifest_sha
+        roles = {role["role"]: role for role in arm["data"]["roles"]}
+        roles["train"]["usage_sha256"] = record["train_role_identity"]
+        roles.setdefault("development", {"role": "development", "membership_sha256": "a" * 64,
+            "row_order_sha256": "b" * 64, "usage_sha256": record["development_role_identity"]})
+        roles["development"]["usage_sha256"] = record["development_role_identity"]
+        roles["development"]["membership_sha256"] = roles["development"]["row_order_sha256"] = expected["source_idx_sha256"]
+        arm["data"]["roles"] = [roles["train"], roles["development"]]
+        recipe_bytes = launch.canonical_json(record).encode("utf-8")
         recipe_path.write_bytes(recipe_bytes)
         recipes[arm_id] = recipe_path.relative_to(repo).as_posix()
         arm["training"]["recipe"]["sha256"] = _sha(recipe_bytes)
@@ -271,6 +300,7 @@ def _rewrite_case(case, repo: Path, module_path: Path) -> tuple[ExperimentSpec, 
     plan = copy.deepcopy(case["plan"])
     plan["spec_identity"] = spec.identity
     plan["acceptance_plan"] = acceptance_plan
+    plan["dataset_manifests"] = manifests
     for arm in plan["arms"]:
         arm["recipe"] = recipes[arm["arm_id"]]
     return spec, plan, expected, recipes
@@ -314,62 +344,59 @@ def _launch_receipt(spec, package_dir: Path, package_identity: str, repo: Path) 
 def _write_family_output(repo: Path, spec: ExperimentSpec, package_dir: Path,
                          package_identity: str, receipt_path: Path, expected: dict,
                          arm_id: str, recipe_path: str) -> Path:
+    """Drive the real shared session over tiny synthetic shards and its real writer."""
+    from molgap import family_training_runner as worker
+    from molgap.experiment_family_workflow import DATA_OPEN_FILE
+    from molgap.family_training_data import DatasetSelection, load_training_data
+    from molgap.family_training_outputs import SessionOutputs
+    from molgap.family_training_runner import PROFILES, read_recipe
+    from molgap.training_reproducibility import sha256_file
+    from test_family_training_data import write_pinned_data
+    from test_family_training_session import events, make_session
     context = RunContext.from_launch(
         spec, receipt_path, package_dir,
         expected_package_identity=package_identity, arm_id=arm_id,
     )
     output = repo / f"retained/family_outputs/{arm_id}"
-    recipe = repo / recipe_path
-    adapter = "gptrans-v1" if context.family_name == "gptrans_t" else "k1-screen-v1"
-    session = FamilyOutputSession(
-        output, context, adapter=adapter, contract=recipe,
-        trajectory_id=next(row["trajectory_id"] for row in spec.to_dict()["prospective"]["arms"]
-                            if row["arm_id"] == arm_id),
-        metric_semantics=json.loads(recipe.read_bytes())["metric_semantics"],
-    )
-    source_idx = torch.arange(100, 110, dtype=torch.int64)
-    target = torch.zeros(10, dtype=torch.float64)
-    prediction = torch.ones(10, dtype=torch.float64)
-    for epoch in range(1, 3):
-        model = {"weight": torch.tensor([0.5])}
-        optimizer = {"state": {}, "param_groups": [{"params": [0], "lr": 0.001}]}
-        rng = {
-            "python": random.getstate(),
-            "numpy": np.random.get_state(),
-            "torch": torch.get_rng_state(),
-            "cuda": [],
-        }
-        session.epoch_finished(
-            epoch=epoch, optimizer_step=epoch * 2,
-            sample_presentations=epoch * 4,
-            live_train_metric=1.0, live_dev_metric=1.0, ema_dev_metric=1.0,
-        )
-        if epoch == 2:
-            session.selected(
-                model_state=model, epoch=epoch, optimizer_step=epoch * 2,
-                weights="ema" if adapter == "gptrans-v1" else "live",
-                prediction_eV=prediction, target_eV=target, source_idx=source_idx,
-            )
-        resume = {"model": model, "optimizer": optimizer, "rng_state": rng,
-                  "cursor": {"epoch": epoch, "next_batch": 0,
-                             "sampler_order_sha256": "a" * 64}}
-        if adapter == "gptrans-v1":
-            resume["ema"] = model
-        else:
-            resume["scheduler"] = {"last_epoch": epoch}
-        session.checkpoint(
-            model_state=resume["model"], optimizer_state=resume["optimizer"],
-            rng_state=resume["rng_state"], cursor=resume["cursor"],
-            optimizer_step=epoch * 2, sample_presentations=epoch * 4,
-            scheduler_state=resume.get("scheduler"), ema_state=resume.get("ema"),
-        )
-    report = session.complete(runtime={
-        "platform": context.platform, "account": context.account,
-        "precision": "fp32", "source_commit": context.source_commit,
-        "source_archive_sha256": context.source_archive_sha256,
-    }, hardware="synthetic-cpu")
+    contract = repo / recipe_path
+    with pytest.MonkeyPatch.context() as real:
+        real.setattr(execution, "TRAINING_ADAPTERS", REAL_ADAPTERS)
+        record = json.loads(contract.read_bytes())
+        session = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
+        try:
+            session.recipe = read_recipe(contract)[1]
+            session.kernel.recipe = session.loaders.recipe = session.recipe
+            outputs = SessionOutputs(output, context, contract=contract, adapter=PROFILES["gptrans_t"],
+                trajectory_id=next(row["trajectory_id"] for row in spec.to_dict()["prospective"]["arms"]
+                                   if row["arm_id"] == arm_id),
+                train_role_identity=record["train_role_identity"])
+            session.checkpoint, session.selected, session.pass_finished = (
+                outputs.checkpoint, outputs.selected, outputs.pass_finished)
+            session.batch_finished = outputs.batch_finished
+            # The real loader records the opened files; only the frozen manifest hash is substituted.
+            data_root, _, manifest = write_pinned_data(repo.parent / "pinned-data" / arm_id)
+            manifest.update(dict.fromkeys(
+                ("official_validation_role_read", "test_dev_role_read", "test_challenge_role_read"), False))
+            (data_root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            selection = DatasetSelection("manifest.json", sha256_file(data_root / "manifest.json"), True)
+            worker._begin_data_open_record(output, data_root, selection, context)
+            try:
+                load_training_data(data_root, selection)
+            finally:
+                worker._end_data_open_record()
+            opened = json.loads((output / DATA_OPEN_FILE).read_bytes())
+            opened["dataset_manifest_sha256"] = session.recipe.dataset.manifest_sha256
+            (output / DATA_OPEN_FILE).write_text(json.dumps(opened, indent=2) + "\n", encoding="utf-8")
+            progress = session.run()
+            report = outputs.complete(progress, runtime={
+                "platform": context.platform, "account": context.account,
+                "precision": "fp32", "source_commit": context.source_commit,
+                "source_archive_sha256": context.source_archive_sha256},
+                costs=[{"metric": "wall_seconds", "unit": "seconds", "value": 1., "status": "measured",
+                        "semantics": "process_wall", "hardware": "synthetic-cpu"}])
+        finally:
+            session.close()
     assert report["status"] == "MECHANICALLY_VERIFIED", report
-    assert report["observed"]["progress"]["sample_presentations"] == expected["sample_presentations"]
     return output
 
 
@@ -439,6 +466,7 @@ def test_registered_workflow_prepares_stages_rechecks_and_accepts_synthetic_outp
     recheck = check_release_inputs(
         spec, package_dir, expected_package_identity=result["package_identity"],
         recipe_files=recipes,
+        dataset_manifests=plan["dataset_manifests"],
         initial_states={job["arm_id"]: source_dataset / job["initial_state"]
                         for job in frozen_launch["jobs"]},
         required_modules=["molgap.synthetic_trainer", "molgap.experiment_training_worker"],

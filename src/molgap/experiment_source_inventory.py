@@ -219,7 +219,7 @@ _TEST_SUPPORT_FILES = frozenset({
     "platforms/kaggle/retrieve_family_outputs.py",
     "platforms/ims/v4_submit/launcher.py",
     "platforms/ims/v4_submit/submit_from_windows.py",
-    "platforms/ims/run_family_training.py",
+    "platforms/ims/run_family_training.py", "platforms/ims/check_queue.py",
     "research_memory/policies/family-session-speed.1.json",
     "experiments/pcqm_gptrans_t_100k_v4/training_contract.json",
     "docs/operations/EXPERIMENT_ADDON_GUIDE.md",

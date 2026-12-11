@@ -37,9 +37,5 @@ is ready. A training run remains blocked until its own immutable run spec,
 accepted dataset, accelerator certificate, first/last-shard forward/backward,
 checkpoint resume, and completion acceptance all pass.
 
-Regenerate the notebook with:
-
-```powershell
-.venv\Scripts\python.exe platforms/colab/v5_runtime/build_notebook.py
-```
+The bootstrap notebook and its builder are archived at git tag `pre-infra-slim-20261209`.
 

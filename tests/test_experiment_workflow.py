@@ -338,8 +338,8 @@ def workflow_case(tmp_path, monkeypatch):
     }
     recipes, initial_states, arms = {}, {}, []
     for index, (family, version, arm_id, addon) in enumerate([
-        ("neural_atom_k1", "2", "k1_candidate", "k1_joint_aggregation"),
-        ("gptrans_t", "1", "gptrans_candidate", "pair_prenorm"),
+        ("gptrans_t", "2", "k1_candidate", "centered_logits"),
+        ("gptrans_t", "2", "gptrans_candidate", "pair_prenorm"),
     ]):
         recipe_path = repo / "recipes" / f"{arm_id}.json"
         recipe = {

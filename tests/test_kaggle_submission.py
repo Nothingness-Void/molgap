@@ -66,7 +66,7 @@ def release(tmp_path, monkeypatch, request, staged_source=None):
     kernel.mkdir(parents=True)
     (prepared / "package").mkdir()
     from test_experiment_workflow import _arm, _spec_payload
-    spec = ExperimentSpec(_spec_payload([_arm("neural_atom_k1", "2", name)
+    spec = ExperimentSpec(_spec_payload([_arm("gptrans_t", "2", name)
                                         for name in ("original", "optimized")], platform="kaggle"))
     (prepared / "package/experiment_spec.json").write_text(spec.to_json())
     manifest = {"package_identity": "a" * 64}
@@ -1217,7 +1217,7 @@ print(json.dumps(summary))
 '''
     completed = subprocess.run([sys.executable, "-I", "-c", child,
         str(case.repo), str(input_path), str(tmp_path), str(Path(__file__).resolve().parent)],
-        cwd=case.repo, text=True, capture_output=True, timeout=360)
+        cwd=case.repo, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=360)
     assert completed.returncode == 0, completed.stdout + completed.stderr
     observation = json.loads(completed.stdout.splitlines()[-1])
     assert observation["status"] == "SUBMISSION_BOUND"
