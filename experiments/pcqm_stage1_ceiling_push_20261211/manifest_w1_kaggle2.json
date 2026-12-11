@@ -62,11 +62,11 @@
    }
   },
   {
-   "arm_id": "distill",
+   "arm_id": "base",
    "entry": "experiments/pcqm_stage1_ceiling_push_20261211/train.py",
    "args": [
     "--arm",
-    "distill",
+    "base",
     "--fixed",
     "{dataset:fixed}",
     "--sidecar-dir",
@@ -82,9 +82,7 @@
     "--wall-seconds",
     "{wall_seconds}",
     "--ready-file",
-    "{ready_file}",
-    "--teacher",
-    "{dataset:teacher}/final_ema.pt"
+    "{ready_file}"
    ],
    "pythonpath": [
     "experiments/pcqm_tgt_neural_dist_500k_20261204"
@@ -95,12 +93,5 @@
     "PYTHONHASHSEED": "42"
    }
   }
- ],
- "datasets": {
-  "teacher": {
-   "ref": "kaseichou/molgap-m1-full-teacher-v1",
-   "witness": "final_ema.pt",
-   "witness_digest": "e8fbc0b7f22d5aa1be2e288ca099b71062e015bedbd4617200fa678bd5bdfb70"
-  }
- }
+ ]
 }

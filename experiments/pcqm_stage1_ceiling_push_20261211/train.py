@@ -44,6 +44,10 @@ class Task:
 
     @torch.no_grad()
     def evaluate(self):
+        passes = self.engine.cfg["passes"]
+        done = self.engine.completed + 1  # the engine evaluates before it counts the pass
+        if done % 10 and done != passes:
+            return {}
         training = self.model.training
         self.model.eval()
         total = torch.zeros(5, device="cuda", dtype=torch.float64)  # pairs, nll, mode abs, value abs, mode <= 0.1
@@ -66,7 +70,7 @@ class Task:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--arm", choices=[a for a in arms.ARCHS if a != "base"], required=True)
+    parser.add_argument("--arm", choices=arms.ARCHS, required=True)
     parser.add_argument("--teacher", type=Path, default=None)
     parser.add_argument("--ready-file", type=Path, default=None)
     add_data_args(parser)
@@ -83,6 +87,7 @@ def main(argv=None):
     torch.manual_seed(cfg["seed"])
     task = Task(args.arm, dev.batches(cfg["batch_size"]), teacher)
     eng = Engine(task, cfg, args.out / args.arm)
+    task.engine = eng
     batches = train.batches(cfg["batch_size"], cfg["seed"])
     if args.ready_file:
         args.ready_file.write_text("ready")
