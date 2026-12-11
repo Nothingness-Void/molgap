@@ -1,0 +1,36 @@
+{
+ "main_inchi3d.npz": {
+  "pairs": 12904,
+  "molecules": 1750,
+  "m1_argmax": 0.6960632362058277,
+  "m1_fit": 0.698698078115313,
+  "m1_plus_generator": 0.7022628642281463,
+  "generator": 0.6234500929944203,
+  "gain_over_m1": 0.00356478611283323,
+  "gain_ci95": [
+   -0.002173250778548633,
+   0.009411510635190396
+  ],
+  "disagree_share": 0.3439243645381277,
+  "when_disagree_generator_right": 0.3711131140153222,
+  "when_disagree_m1_right": 0.5822442541685444,
+  "when_agree_right": 0.7557287975431136
+ },
+ "xtb_inchi3d_xtb.npz": {
+  "pairs": 12904,
+  "molecules": 1750,
+  "m1_argmax": 0.6960632362058277,
+  "m1_fit": 0.698698078115313,
+  "m1_plus_generator": 0.7061376317420954,
+  "generator": 0.6443738375697459,
+  "gain_over_m1": 0.007439553626782393,
+  "gain_ci95": [
+   0.0009376428445850915,
+   0.014162265758818257
+  ],
+  "disagree_share": 0.3258679479231246,
+  "when_disagree_generator_right": 0.3947681331747919,
+  "when_disagree_m1_right": 0.5533888228299644,
+  "when_agree_right": 0.7650304632716404
+ }
+}
