@@ -1,0 +1,18 @@
+{
+  "seed": 42,
+  "batch_size": 256,
+  "precision": "fp32",
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "lr": 0.001,
+  "weight_decay": 0.05,
+  "ema": 0.999,
+  "clip": 1.0,
+  "warmup": 2,
+  "min_lr": 1e-06,
+  "passes": 50,
+  "train_rows": 500000,
+  "dev_rows": 50000,
+  "family": "spectralpath_gramnet",
+  "parameters": 1419417
+}

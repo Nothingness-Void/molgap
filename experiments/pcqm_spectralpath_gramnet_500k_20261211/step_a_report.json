@@ -1,0 +1,471 @@
+{
+ "format": "molgap-step-a-report-v1",
+ "date": "2026-12-11 02:05:22",
+ "torch": "2.7.1+cu128",
+ "data": {
+  "role": "development rows [500000, 550000) only; no protected role read"
+ },
+ "params": {
+  "count": 1419417,
+  "blueprint": 1419417,
+  "exact_match": true,
+  "kill_limit": 2200000
+ },
+ "spectral": {
+  "results": {
+   "taper_active_distinct": {
+    "gradcheck": true
+   },
+   "taper_active_mid": {
+    "gradcheck": true
+   },
+   "benzene_tie_lam1_eq_lam2": {
+    "gradcheck": true
+   },
+   "benzene_tie_with_active_taper": {
+    "gradcheck": true
+   },
+   "random_n_le_8_padded": {
+    "gradcheck": true
+   },
+   "cutoff_tie_2_1.02_1_1_0_-1": {
+    "finite": true,
+    "permutation_grad_max_abs_diff": 9.174883075502294e-13
+   },
+   "A_zero_startup": {
+    "finite": true,
+    "max_abs_grad": 0.0
+   },
+   "route_32_vs_33": {
+    "float32": {
+     "errors": {
+      "33_auto": {
+       "k3": 0.0,
+       "grad": 4.6067238912428365e-08
+      },
+      "33_cpu": {
+       "k3": 4.012614681414561e-06,
+       "grad": 8.199968760891352e-06
+      },
+      "32_cpu": {
+       "k3": 3.914746230293531e-06,
+       "grad": 8.47637238621246e-06
+      }
+     },
+     "tolerance": 2e-05,
+     "passed": true
+    },
+    "float64": {
+     "errors": {
+      "33_auto": {
+       "k3": 0.0,
+       "grad": 1.716151693231912e-16
+      },
+      "33_cpu": {
+       "k3": 1.1484600691220908e-14,
+       "grad": 2.179512650404528e-14
+      },
+      "32_cpu": {
+       "k3": 1.2031486438421904e-14,
+       "grad": 2.316804785863081e-14
+      }
+     },
+     "tolerance": 1e-09,
+     "passed": true
+    },
+    "mixed_split_route_finite_sorted": true,
+    "passed": true
+   },
+   "rr_stp_flag": {
+    "runs": true,
+    "differs_from_exact": true
+   },
+   "gamma_exceed_40_count": 0
+  },
+  "passed": true
+ },
+ "equivariance": {
+  "fp64_cpu": {
+   "max_abs_distance_diff_A": 1.8318679906315083e-14,
+   "max_abs_squared_distance_diff_A2": 4.973799150320701e-14,
+   "param_grad_max_rel_diff": 2.628340513582346e-14,
+   "width_base": 18,
+   "width_shuffled": 26,
+   "padded_wider": true,
+   "molecules": 31,
+   "near_tie_molecules": {
+    "benzene": {
+     "min_gap_top5": 0.0,
+     "top_eigenvalues": [
+      0.27147403983987145,
+      0.2714740398398708,
+      0.10349092113165348,
+      0.10349092113165292,
+      0.0,
+      0.0
+     ]
+    },
+    "cyclohexane": {
+     "min_gap_top5": 4.163336342344337e-17,
+     "top_eigenvalues": [
+      0.1862735567796721,
+      0.186273556779672,
+      0.08977891135829366,
+      0.08977891135829362,
+      0.028708810601476595,
+      7.077879543001123e-15
+     ]
+    },
+    "neopentane": {
+     "min_gap_top5": 1.6653345369377348e-16,
+     "top_eigenvalues": [
+      4.501713039390409,
+      0.11373518288765022,
+      0.11373518288765005,
+      0.11373518288764897,
+      3.5775469907481025e-15,
+      0.0
+     ]
+    }
+   },
+   "pairs": "off-diagonal, d >= 0.5 A in both copies",
+   "max_squared_distance_A2": 28.058522768818527
+  },
+  "fp32_gpu": {
+   "max_abs_distance_diff_A": 5.05624449663733e-05,
+   "max_abs_squared_distance_diff_A2": 5.364418029785156e-05,
+   "param_grad_max_rel_diff": 4.039816739396102e-05,
+   "width_base": 18,
+   "width_shuffled": 26,
+   "padded_wider": true,
+   "molecules": 31,
+   "near_tie_molecules": {
+    "benzene": {
+     "min_gap_top5": 7.450580596923828e-09,
+     "top_eigenvalues": [
+      0.2714739739894867,
+      0.27147388458251953,
+      0.10349178314208984,
+      0.10349177569150925,
+      4.769291535922093e-06,
+      0.0
+     ]
+    },
+    "cyclohexane": {
+     "min_gap_top5": 1.4901161193847656e-08,
+     "top_eigenvalues": [
+      0.18627361953258514,
+      0.18627355992794037,
+      0.08977890759706497,
+      0.08977889269590378,
+      0.028709879145026207,
+      4.2883443711616565e-06
+     ]
+    },
+    "neopentane": {
+     "min_gap_top5": 0.0,
+     "top_eigenvalues": [
+      4.501714706420898,
+      0.11373616755008698,
+      0.11373615264892578,
+      0.11373613774776459,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pairs": "off-diagonal, d >= 0.5 A in both copies",
+   "max_squared_distance_A2": 28.058626174926758
+  },
+  "passed": true
+ },
+ "pure_2d": {
+  "mutated_pos_max_abs_diff": 0.0,
+  "repeat_noise_deterministic": 0.0,
+  "passed": true
+ },
+ "cold_prep": {
+  "rows": 50000,
+  "batches": 196,
+  "collate_seconds": 0.17320070000278065,
+  "prep_seconds": 2.622642700000142,
+  "prep_ms_per_mol": 0.052452854000002845,
+  "extrapolated_500k_prep_seconds": 26.226427000001422,
+  "extrapolated_500k_collate_seconds": 1.7320070000278065,
+  "numpy_threads_note": "single-process numpy; no multiprocessing",
+  "torch_threads": 8,
+  "overflow_molecules": 0,
+  "overflow_rate": 0.0
+ },
+ "latency": {
+  "gpu": "NVIDIA GeForce RTX 5060",
+  "gpu_before": {
+   "util_percent": [
+    1.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "memory_used_mib": 2132.0,
+   "busy": false
+  },
+  "tf32": {
+   "matmul": false,
+   "cudnn": false
+  },
+  "batch_size": 256,
+  "cpu_threads_torch": 8,
+  "cpu_count": 16,
+  "cuda_graph": "not_needed_eager_encoder_below_0.045",
+  "encoder_standalone_eager_median_ms_per_mol": 0.028326171872095074,
+  "dev_median_ms_per_mol": 0.04033027344974016,
+  "dev_p90_ms_per_mol": 0.04746269532063252,
+  "dev_batches_timed": 66,
+  "h2d_staging_median_ms_per_mol": 0.0017185546852260813,
+  "sweep_N": {
+   "15": {
+    "ms_per_mol": 0.04083007812027972,
+    "source": "dev",
+    "dev_unique": 9665,
+    "encoder_ms_per_mol": 0.02864648436684547,
+    "h2d_ms_per_mol": 0.0014753906327769073,
+    "route": "gpu_eigh"
+   },
+   "19": {
+    "ms_per_mol": 0.054894921873938074,
+    "source": "dev",
+    "dev_unique": 1,
+    "encoder_ms_per_mol": 0.03886953123810599,
+    "h2d_ms_per_mol": 0.0016148437680385541,
+    "route": "gpu_eigh"
+   },
+   "24": {
+    "ms_per_mol": 0.06979609375434848,
+    "source": "synthetic",
+    "dev_unique": 0,
+    "encoder_ms_per_mol": 0.04641054687226642,
+    "h2d_ms_per_mol": 0.0020046875022217137,
+    "route": "gpu_eigh"
+   },
+   "31": {
+    "ms_per_mol": 0.09986679685880517,
+    "source": "synthetic",
+    "dev_unique": 0,
+    "encoder_ms_per_mol": 0.060067968746579936,
+    "h2d_ms_per_mol": 0.0020582031368121534,
+    "route": "gpu_eigh"
+   },
+   "32": {
+    "ms_per_mol": 0.10429804686395983,
+    "source": "synthetic",
+    "dev_unique": 0,
+    "encoder_ms_per_mol": 0.06343085937032811,
+    "h2d_ms_per_mol": 0.0021253906083984475,
+    "route": "gpu_eigh"
+   },
+   "33": {
+    "ms_per_mol": 0.14947460937264623,
+    "source": "synthetic",
+    "dev_unique": 0,
+    "encoder_ms_per_mol": 0.06491484376169865,
+    "h2d_ms_per_mol": 0.002228906254231333,
+    "route": "cpu_eigh_copy_back",
+    "hybrid_route_ms_per_mol": {
+     "a_to_cpu": 0.0006257812401599949,
+     "cpu_eigh": 0.03589140627013876,
+     "eigensystem_to_cuda": 0.001014062490867218
+    }
+   },
+   "50": {
+    "ms_per_mol": 0.27015664062446376,
+    "source": "synthetic",
+    "dev_unique": 0,
+    "encoder_ms_per_mol": 0.10585859374145912,
+    "h2d_ms_per_mol": 0.0030222656164369255,
+    "route": "cpu_eigh_copy_back",
+    "hybrid_route_ms_per_mol": {
+     "a_to_cpu": 0.0009664062474712409,
+     "cpu_eigh": 0.06362851561902971,
+     "eigensystem_to_cuda": 0.0015175781413745426
+    }
+   }
+  },
+  "n50_backward_grads_finite": true,
+  "nonfinite_forward_batches": 0,
+  "gpu_after": {
+   "util_percent": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "memory_used_mib": 4761.0,
+   "busy": false
+  },
+  "valid": true,
+  "verdict_inputs": {
+   "dev_median_ms": 0.04033027344974016,
+   "n50_ms": 0.27015664062446376,
+   "stretch_dev_ms": 0.0598,
+   "stretch_n50_ms": 0.65,
+   "gate2a_dev_ms": 0.12,
+   "gate2a_n50_ms": 2.179
+  }
+ },
+ "smoke": {
+  "directory": "D:\\molgap-artifacts\\spectralpath-gramnet-500k-20261211\\smoke",
+  "passes": 2,
+  "rows_train": 5000,
+  "steady_ms_per_batch": 33.373589999973774,
+  "extrapolated_500k_seconds_per_pass": 65.21199485994875,
+  "extrapolated_50_pass_hours": 0.9196110397215104,
+  "vram_peak_gb": 0.625139712,
+  "rss_gb": 2.686959616,
+  "train_dist": [
+   1.499794921875,
+   0.89860703125
+  ],
+  "train_clash": [
+   1.98725859375,
+   0.311798486328125
+  ],
+  "train_unproj": [
+   1.01116826171875,
+   0.945
+  ],
+  "dev20_mae_spd1": [
+   0.49896360176393045,
+   0.44040678578911097
+  ],
+  "dev20_mae_spd4": [
+   1.0735615533660285,
+   0.9582728271195861
+  ],
+  "dev20_overlap_mol_rate": [
+   0.6103515625,
+   0.6357421875
+  ],
+  "nan_inf": false,
+  "grad_norm": [
+   12.421520233154297,
+   64.43958282470703
+  ],
+  "gamma_exceed_count": 0.0,
+  "evaluator_end_to_end_ran": true,
+  "evaluator_verdict_untrained_not_a_result": "KILL",
+  "zero_shot_m2_meV_untrained": 874.91774559021,
+  "evaluator_latency_valid": true,
+  "evaluator_dev_median_ms": 0.03813476561731477,
+  "mutated_pos_max_abs_diff": 0.0
+ },
+ "convergence_probe": {
+  "directory": "D:\\molgap-artifacts\\spectralpath-gramnet-500k-20261211\\conv",
+  "passes": 8,
+  "rows_train": 30000,
+  "steady_ms_per_batch": 35.771184745730565,
+  "extrapolated_500k_seconds_per_pass": 69.89689499315753,
+  "extrapolated_50_pass_hours": 0.9846790971271879,
+  "vram_peak_gb": 0.670121984,
+  "rss_gb": 2.80055808,
+  "train_dist": [
+   1.0180610026041668,
+   0.7977986979166667,
+   0.48976848958333336,
+   0.38488733723958335,
+   0.34042327473958334,
+   0.30776634114583334,
+   0.28739658203125,
+   0.28283082682291666
+  ],
+  "train_clash": [
+   0.7152875651041667,
+   0.149729150390625,
+   0.016807275390625,
+   0.009394569905598959,
+   0.007833900451660157,
+   0.0057207595825195315,
+   0.004824146525065104,
+   0.004723296101888021
+  ],
+  "train_unproj": [
+   0.9584524088541667,
+   0.7978647786458334,
+   0.52486357421875,
+   0.4492919921875,
+   0.4081548828125,
+   0.37573115234375,
+   0.3575762044270833,
+   0.35252679036458334
+  ],
+  "dev20_mae_spd1": [
+   0.42977473301808605,
+   0.3846464495286874,
+   0.2434298918884133,
+   0.20991599982511913,
+   0.19691008709846658,
+   0.1877372123952735,
+   0.18093859895746758,
+   0.1784330056914201
+  ],
+  "dev20_mae_spd4": [
+   0.8921215129802106,
+   0.7958841945209713,
+   0.4855251734508255,
+   0.4101802856281821,
+   0.3764663969175308,
+   0.36060251927043324,
+   0.35312648320286344,
+   0.35119481162991845
+  ],
+  "dev20_overlap_mol_rate": [
+   0.6552734375,
+   0.6630859375,
+   0.552734375,
+   0.5205078125,
+   0.482421875,
+   0.4326171875,
+   0.39453125,
+   0.3798828125
+  ],
+  "nan_inf": false,
+  "grad_norm": [
+   18.951778411865234,
+   1.6537675857543945,
+   8.783278465270996,
+   5.430749893188477,
+   10.703667640686035,
+   5.455409526824951,
+   1.7760123014450073,
+   0.859627366065979
+  ],
+  "gamma_exceed_count": 0.0
+ },
+ "train_cohort_load": {
+  "rows": 500000,
+  "batches": 1954,
+  "cohort_load_seconds": 1.8451935999983107,
+  "collate_and_prep_seconds": 50.41808149999997,
+  "rss_gb": 5.515767808,
+  "overflow_molecules": 0,
+  "overflow_rate": 0.0
+ },
+ "nan_inf_seen": false,
+ "implementation_choices": [
+  "SiLU after the 96->32 pair stem (blueprint lists the projection only)",
+  "affine-free LayerNorm views (no parameters) before the endpoint/Z projections, the path projection and the final atom state",
+  "paths of length 2 and 3 share the 4x8 slot channels with length-4 paths (slot k = k-th bond); per-length mean over paths, summed over lengths",
+  "ring-L pair channel = both atoms lie in some chordless L-ring (not necessarily the same ring)",
+  "path caps per molecule: 384 / 1024 / 3072 ordered paths for length 2 / 3 / 4; overflow drops the whole slot (and longer slots)",
+  "loss weights beyond the bucket weights (3,4,2,4,1) and the unproj schedule 0.15->0.05 over 10% of passes: path 0.5, sqdist 0.25, far 0.25, clash 2.0, overlap 1.0",
+  "overlap penalty relu(0.8^2 - d^2)^2 on all pairs; clash relu(1.8^2 - d^2)^2 on SPD>=3 with d_true>=2; unproj = per-molecule relative L1 of (A - G_true)",
+  "optimizer: AdamW lr 1e-3, wd 0.05, EMA 0.999, clip 1.0, warmup 2, cosine to 1e-6, 50 passes, seed 42 (not specified by the blueprint)",
+  "Gate 2A-v2 prereg KILL rules beyond the blueprint hard gates are copied from the Gate 2A prereg (flagged for commander review)",
+  "FP32 equivariance tolerance measured on off-diagonal pairs with d >= 0.5 A in both copies (sqrt amplifies float noise as dd2/2d near d = 0)",
+  "served distance sqrt(d2 + 1e-8) in losses: finite at 0 but derivative ~5e3 wrt d2 there; smoke grad norms 12-65 vs clip 1.0, so clipping is always active",
+  "graph prep runs once per cohort at collation (numpy, single process) and ships compact int16 path lists; dense 32-channel features are built on the GPU",
+  "no CUDA graph: eager encoder 0.0287 ms/mol < 0.045 limit and the full eager forward is already below the 0.0598 stretch target"
+ ],
+ "provenance": "uncommitted tree on top of 1739b0e89; the commander must set source_commit in prospective/trajectory.json after committing",
+ "verdict": "PASS",
+ "kill_reasons": []
+}

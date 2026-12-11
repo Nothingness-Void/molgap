@@ -1,0 +1,79 @@
+{
+  "format": "molgap-d0prime-estimator-preregistration-v1",
+  "registered_before_any_prediction_error_was_computed": true,
+  "scope": "Descriptive only. No pass/kill threshold, no 60% rule. A bootstrap CI that crosses 0 means 'unsupported by this sample', NOT proof of no effect. Dev rows [500000, 550000) only; no protected role is read. SMILES are read with nrows=550000 (dev rows only).",
+  "rows": {"source_idx": "arange(500000, 550000)", "n": 50000},
+  "files": {
+    "primary_tgt": {
+      "path": "D:/molgap-artifacts/tgt-neural-dist-500k-20261204/retrieved_stage3_molmean_v1/tgt_m3_500k/M3_molmean_s015_sample/dev_predictions.npz",
+      "columns": {
+        "k1": "k1_single (argmax distance, no dropout)",
+        "k8_full": "k8_sample_m1_m2_dropout_mean (headline: categorical sampling + MC dropout, 8 draws)",
+        "k8_argmax_dropout": "k8_argmax_m1_m2_dropout_mean (dropout averaging only, argmax distances)",
+        "k8_sample_m1_dropout": "k8_sample_m1_only_dropout_mean (sampling, M1 dropout only)"
+      }
+    },
+    "secondary_tgt": {
+      "path": "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/dev_predictions.npz",
+      "columns": {"k1": "k1_single", "k8_full": "k8_m1_dropout_mean"}
+    },
+    "demol": {
+      "candidates": [
+        "D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/droppath010/development_predictions.pt",
+        "D:/molgap-artifacts/retrieved/pcqm-demol-droppath-fast-500k-20261127-s42/v1/version3/droppath010/development_predictions_ema0.9999.pt"
+      ],
+      "rule": "Use the candidate whose dev MAE matches the ruling's pass-60 value 98.032 meV within 0.01 meV; if neither matches, use the first and report the gap. Training provenance read beforehand: training_contract.json train_rows=500000, development_rows=50000 (evaluation only), 60 passes; data_open_provenance protected-role flags all false."
+    },
+    "gptt": {
+      "path": "D:/molgap-artifacts/dev_pred_backfill_20261129/preds/fast_500k_s42/development_predictions.pt",
+      "note": "dev-only backfill of ims fastpn fast-500k-s42 selected_model; context says no tail rows read. All baselines select best-dev-EMA checkpoints (shared selection optimism, not corrected here)."
+    }
+  },
+  "identity_checks": {
+    "source_idx_equals_arange_500000_550000": true,
+    "truth_matches_across_files_atol": 1e-6,
+    "expected_mae_meV_for_sanity_only": {"gptt": 101.972, "demol_pass60": 98.032, "tgt_k1": 93.571, "tgt_k8_full": 91.208},
+    "tolerance_meV": 0.05,
+    "action_on_mismatch": "report the mismatch and the observed value; do not substitute another file silently"
+  },
+  "response": "per-molecule paired absolute-error difference delta_i = |err_A,i| - |err_B,i| in meV (negative = A better).",
+  "contrasts": {
+    "C_k8_minus_k1": "k8_full - k1 (primary TGT file)",
+    "C_k8_dropout_part": "k8_argmax_dropout - k1 (MC-dropout averaging with argmax distances)",
+    "C_k8_sampling_part": "k8_full - k8_argmax_dropout (extra effect of sampled distances on top of dropout averaging)",
+    "C_k8_sample_m1_dropout_only": "k8_sample_m1_dropout - k1 (sampling without M2 dropout)",
+    "C_k1_minus_demol": "k1 - demol",
+    "C_k1_minus_gptt": "k1 - gptt",
+    "C_secondary_k8_minus_k1": "secondary_tgt k8_full - k1",
+    "C_secondary_k1_minus_demol": "secondary_tgt k1 - demol",
+    "C_secondary_k1_minus_gptt": "secondary_tgt k1 - gptt",
+    "interpretation_map": "k1 vs pure-2D contrasts = single-conformer geometry channel; k8-k1 split = dropout averaging (ensemble-like) vs distance sampling (multi-conformer-like)."
+  },
+  "covariates": {
+    "atom_count": "heavy atoms N (RDKit from SMILES; verified equal to graph atom count from fixed dev shard)",
+    "rotatable_bonds": "rdkit.Chem.rdMolDescriptors.CalcNumRotatableBonds (default Strict)",
+    "spd_ge3_pairs": "count of heavy-atom pairs i<j with topological distance >= 3 (RDKit GetDistanceMatrix)",
+    "ring_fraction": "fraction of heavy atoms with RingInfo.NumAtomRings > 0",
+    "acyclic_flag": "1 if the molecule has no ring (ring_fraction == 0)",
+    "transform_for_ols": "z-score after transforms: log(atom_count), rotatable_bonds, log1p(spd_ge3_pairs), ring_fraction, acyclic_flag. atom_count and spd_ge3_pairs are near-collinear (~N^2): report VIF for every covariate and also fit a leave-one-covariate-out sensitivity set (drop spd_ge3_pairs; drop atom_count). Interpret coefficients only when VIF < 10, else use the buckets."
+  },
+  "estimators": {
+    "ols": "delta ~ 1 + 5 standardized covariates, ordinary least squares on all 50000 rows; coefficient units = meV per 1 SD; report R^2.",
+    "buckets": {
+      "atom_count": [[0, 14], [15, 19], [20, 24], [25, 29], [30, 100]],
+      "rotatable_bonds": [[0, 0], [1, 2], [3, 4], [5, 99]],
+      "acyclic": [[0, 0], [1, 1]],
+      "ring_fraction": [[0.0, 0.0], [0.0, 0.5], [0.5, 0.75], [0.75, 1.0]],
+      "spd_ge3_pairs_quartile": "four quantile bins of spd_ge3_pairs",
+      "statistic": "bucket mean delta (meV), bucket share of molecules, and share of the total mean delta = share_of_molecules * bucket_mean / overall_mean (descriptive; not an attribution test)."
+    },
+    "bootstrap": {"type": "paired molecule-level nonparametric bootstrap, refit OLS and recompute buckets on each resample", "draws": 4000, "seed": 20261210, "ci": "percentile 95% [2.5, 97.5]"},
+    "mean_abs_error_context": "also report each model's MAE overall and per bucket, with bootstrap CI for the overall paired mean difference."
+  },
+  "latency_protocol": {
+    "model": "DeMol-CIN droppath010 construction as in the 500K run (exact parameter count from the constructed model, no weights needed)",
+    "precision": "strict FP32, TF32 off (torch.backends.cuda.matmul.allow_tf32=False, cudnn.allow_tf32=False), inference-only, eval(), no_grad, batch 256 pre-built graph on device, N in {15,19,24,30,40,50} and the dev median-size batch; warmup then median of repeated timed runs with cuda synchronize",
+    "precondition": "GPU must be idle (no other compute process, utilisation low). If not idle the latency is recorded as invalid_gpu_busy with the observed utilisation, not as a result.",
+    "safety": "in-process, workers=0, RSS/VRAM watchdog env vars set"
+  }
+}

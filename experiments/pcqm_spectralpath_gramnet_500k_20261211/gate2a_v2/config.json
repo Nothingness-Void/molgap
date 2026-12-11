@@ -1,0 +1,15 @@
+{
+  "arm_id": "gate2a_v2",
+  "seed": 42,
+  "batch_size": 256,
+  "lr": 0.001,
+  "weight_decay": 0.05,
+  "ema": 0.999,
+  "clip": 1.0,
+  "warmup": 2,
+  "min_lr": 1e-06,
+  "passes": 50,
+  "dev_subset_stride": 5,
+  "rr_stp": false,
+  "model": {}
+}

@@ -1,0 +1,98 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "trajectory_id": "T-pcqm-beyond-tgt-coord3d-500k-20261210",
+  "family_id": "pcqm-beyond-tgt-coord3d-500k",
+  "question": "Can a 4-6M zero-RDKit pure-2D network generate 100%-Euclidean-consistent 3D heavy-atom coordinates (trained only with E(3)/reflection-invariant losses against official training DFT coordinates) whose SPD-bucket distance error matches or beats TGT's M1 and whose distances feed the accepted M2 without the collapse seen for MDS projections?",
+  "state_at_start": {
+    "source_commit": "1739b0e899d643c66ed540822811f1705b59ec72",
+    "source_config_identity": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/gate2a/config.json",
+    "contract_refs": [
+      "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/protocol.md",
+      "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/gate2a_prereg.json"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/protocol.md",
+    "role_snapshot_refs": [
+      "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/protocol.md"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": []
+  },
+  "actions": [
+    {
+      "action_id": "d0-prime-decomposition",
+      "type": "diagnostic",
+      "source_commit": "1739b0e899d643c66ed540822811f1705b59ec72",
+      "run_ids": [
+        "beyond-tgt-d0-prime-cpu-20261210"
+      ],
+      "attempt_ids": [
+        "local-cpu"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/d0_prime_estimator.json",
+        "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/d0_prime_report.json"
+      ],
+      "cost_event_ids": []
+    },
+    {
+      "action_id": "gate2a-coordgen-local",
+      "type": "training",
+      "source_commit": "1739b0e899d643c66ed540822811f1705b59ec72",
+      "run_ids": [
+        "pcqm-beyond-tgt-coord3d-gate2a-500k-s42"
+      ],
+      "attempt_ids": [
+        "v1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/gate2a_prereg.json"
+      ],
+      "cost_event_ids": [
+        "cost-beyond-tgt-coord3d-local-planned",
+        "cost-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-0"
+      ]
+    }
+  ],
+  "hypothesis": {
+    "hypothesis_id": "H-pcqm-beyond-tgt-coord3d-500k",
+    "changed_mechanism": "Replace TGT's independent 64-bin pairwise distance histograms with directly generated 3D coordinates (fixed random seed table to break atom symmetry, unrolled learned distance-geometry refinement, optional best-of-K global latent), trained with O(3)-invariant pair-distance, angle, squared-distance and steric losses.",
+    "observed_deficiency": "TGT's two-stage route stalls at 91.3 meV; independent scalar bins are not Euclidean-consistent (MDS projection of M1 costs +4..+10.9 meV) and RML has 0 trajectories on learned 3D coordinates.",
+    "alternative_explanations": [
+      "Mean regression averages flexible conformers and the geometry is good only on rigid molecules",
+      "Pair-distance gains come from SPD lookup, not learned geometry",
+      "Zero-shot M2 is insensitive to the small geometric differences"
+    ],
+    "cheapest_falsifier": "Gate 2A on the 50K dev rows: SPD1/SPD3/SPD4 MAE against M1_molmean, steric clash rate, overlap, and zero-shot M2 gap MAE (PASS/HOLD/KILL rules in gate2a_prereg.json).",
+    "decision_changed_if_positive": "Authorize Gate 2B: pair the generated coordinates with a cross-fitted 10-13M 3D electronic backbone at 500K.",
+    "decision_changed_if_negative": "Close the direct 2D-to-3D coordinate route at 500K and keep Route 1 as the remaining non-TGT option.",
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "expected_native_cost_ref": "cost-beyond-tgt-coord3d-local-planned"
+  },
+  "result": {
+    "evidence_refs": [],
+    "evidence_ids": []
+  },
+  "decision": {
+    "decision_ref": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/protocol.md",
+    "outcome": "ACTIVE",
+    "next_allowed_actions": [
+      "Commander review",
+      "cli submit --platform local --execute for the Gate 2A arm"
+    ],
+    "reopen_conditions": []
+  }
+}

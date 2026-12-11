@@ -1,0 +1,72 @@
+{
+  "schema_version": "molgap-experiment-spec-v1",
+  "experiment_id": "pcqm_spectralpath_v2_500k_20261211",
+  "logical_run_id": "pcqm-spectralpath-v2-cure-alpha-500k-s42",
+  "arms": [
+    {
+      "arm_id": "cure_alpha",
+      "scientific_role": "candidate",
+      "notes": "SpectralPath-GramNet v2 Cure Alpha (1,434,371 params): ReLU PSD Gram K_+ + index-free modal lift + 5-step refiner, twin-automorphism-aligned 3D loss"
+    }
+  ],
+  "platform": {
+    "name": "local",
+    "accelerator": "NVIDIA GeForce RTX 5060",
+    "device_count": 1,
+    "cpu_cores": 8,
+    "memory_gib": 32,
+    "atomic_checkpoints": true,
+    "retrievable_chunks": true
+  },
+  "prospective": {
+    "trajectory_id": "T-pcqm-spectralpath-v2-cure-alpha-500k-20261211",
+    "hypothesis": "A full-rank 1-Lipschitz ReLU PSD Gram K_+, an index-free modal-lift start and a 5-step equivariant refiner trained against automorphism-aligned DFT coordinates remove the rank-3 twin collapse of v1 (overlap 30.4%) and pass the Gate 2A-v2 gates at < 0.080 ms/mol with 1.43M parameters.",
+    "cheapest_falsifier": "Gate 2A-v2 on 50K dev rows with the final EMA: SPD1-5 MAE, O(3) RMSD, clash, overlap, zero-shot M2_sigma015 (gate2a_v2_cure_alpha_prereg.json).",
+    "stop_rule": "KILL per gate2a_v2_cure_alpha_prereg.json; HOLD goes to the commander; no Gate 2B without authorization.",
+    "budget_sha256": "01dce8d6451350eb779ab33d05c6dd17143f92fd7527bf75887382c8bec09d2a"
+  },
+  "evidence": {
+    "policy": {
+      "name": "molgap-v5",
+      "sha256": "2cbd6e627d8f44c9bb119c54394c6b79413a5a0354056a63bc940b3e3ee13a87",
+      "version": "1"
+    },
+    "required_artifacts": [
+      "v5_evidence",
+      "costs",
+      "roles",
+      "trace_manifest",
+      "terminal_artifact"
+    ]
+  },
+  "terminal_protocol": "molgap-experiment-terminal-descriptor-v1",
+  "contract": {
+    "task": {
+      "task_id": "coord3d_gate2a_v2_cure_alpha",
+      "targets": [
+        "heavy_atom_3d_coordinates"
+      ],
+      "metric": "spd_bucket_distance_mae_angstrom",
+      "selection_split": "internal_development",
+      "comparability_key": {
+        "scale": "500K",
+        "train_rows": "0-500000",
+        "dev_rows": "500000-550000",
+        "inference": "pure_2d_zero_rdkit"
+      },
+      "scale_bucket": "500k"
+    },
+    "arms": {
+      "cure_alpha": {
+        "entry": "experiments/pcqm_spectralpath_v2_500k_20261211/train_spectralpath.py",
+        "config": "experiments/pcqm_spectralpath_v2_500k_20261211/cure_alpha/config.json",
+        "outputs": {
+          "final_weight": "final_ema.pt",
+          "predictions": "dev_predictions.npz",
+          "metrics": "train_log.jsonl",
+          "resume_checkpoint": "last_checkpoint.pt"
+        }
+      }
+    }
+  }
+}

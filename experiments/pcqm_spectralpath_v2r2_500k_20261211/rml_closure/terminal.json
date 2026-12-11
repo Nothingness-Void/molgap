@@ -1,0 +1,196 @@
+{
+  "acceptance_ref": "experiments/pcqm_spectralpath_v2r2_500k_20261211/rml_closure/acceptance.json",
+  "action_id": "gate2a-v2-local",
+  "artifact_hashes": {
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/decision.md": "5333587957fac0a2e4ad902f43db90aa120c4e38af712c0bb1083f8114ee638b",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_completion.json": "c4357fecb9f17695d9a3eb7c70bb06b137741b272d05943c9e96d2fc4c647e95",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_config.json": "aa307e905b007a83935d1eb8b0549c3337ef8a23d71533b2e880ffae37247d2b",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_gate2a_v2_cure_alpha.json": "7948167efca8667432d53e615aa6b34d51d086fba0e70af768c9ad79a7f6ce74",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_train_log.jsonl": "99e218343ce795f7f977261c0fb99372cca0887cdae45a1344acc91d602167c9",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/evidence_pack.json": "41ff547cd2b9fe73ddf8f05c31903e60617d57873df4692c614110349083c4f2",
+    "experiments/pcqm_spectralpath_v2r2_500k_20261211/rml_closure/acceptance.json": "10a42f216923902e87fba700d525ef6bdb497871a94bf43ad5215a3c2e20f12e"
+  },
+  "costs": [
+    {
+      "action_id": "gate2a-v2-local",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-spectralpath-v2r2-cure-alpha-500k-s42-0",
+      "evidence_ref": "experiments/pcqm_spectralpath_v2r2_500k_20261211/rml_closure/acceptance.json",
+      "hardware": "NVIDIA GeForce RTX 5060 x1",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 1.44602
+        },
+        "queue_hours": {
+          "status": "measured",
+          "value": 0.0
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.44602
+        }
+      },
+      "platform": "local",
+      "run_id": "pcqm-spectralpath-v2r2-cure-alpha-500k-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_spectralpath_v2r2_500k_20261211/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "spectralpath",
+        "v2",
+        "round2",
+        "diverged",
+        "refiner",
+        "grad-norm",
+        "cure-alpha",
+        "500k"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A stabilized spectral-path trainer (no eigenvector-adjoint blow-up) with a same-job comparator and explicit user authority; no Round 3 under this contract."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_completion.json",
+        "name": "cure_alpha_completion.json",
+        "sha256": "c4357fecb9f17695d9a3eb7c70bb06b137741b272d05943c9e96d2fc4c647e95"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_config.json",
+        "name": "cure_alpha_config.json",
+        "sha256": "aa307e905b007a83935d1eb8b0549c3337ef8a23d71533b2e880ffae37247d2b"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_gate2a_v2_cure_alpha.json",
+        "name": "cure_alpha_gate2a_v2_cure_alpha.json",
+        "sha256": "7948167efca8667432d53e615aa6b34d51d086fba0e70af768c9ad79a7f6ce74"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/cure_alpha_train_log.jsonl",
+        "name": "cure_alpha_train_log.jsonl",
+        "sha256": "99e218343ce795f7f977261c0fb99372cca0887cdae45a1344acc91d602167c9"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_spectralpath_v2r2_500k_20261211/evidence/evidence_pack.json",
+        "name": "evidence_pack.json",
+        "sha256": "41ff547cd2b9fe73ddf8f05c31903e60617d57873df4692c614110349083c4f2"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_spectralpath_v2r2_500k_20261211/decision.md",
+        "name": "decision.md",
+        "sha256": "5333587957fac0a2e4ad902f43db90aa120c4e38af712c0bb1083f8114ee638b"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_spectralpath_v2r2_500k_20261211/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "10a42f216923902e87fba700d525ef6bdb497871a94bf43ad5215a3c2e20f12e"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_spectralpath_v2r2_500k_20261211/decision.md",
+        "experiments/pcqm_spectralpath_v2r2_500k_20261211/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-spectralpath-v2r2-500k-20261211-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "SpectralPath v2 Cure Alpha Round 2 (1.44M parameters, 8-step bounded refiner) on the local RTX 5060: 500K train rows, 50K dev rows [500000, 550000), seed 42, 50 passes, final EMA, single run. Training diverged; KILL under the unchanged preregistered rule. This was the last round.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-11",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "within_registered_budget",
+      "comparison_status": "preregistered_kill_gate_triggered",
+      "execution_status": "complete",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+      "transfer_status": "not_applicable"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "SpectralPath v2 Cure Alpha Round 2 (1.44M parameters, 8-step bounded refiner) on the local RTX 5060: 500K train rows, 50K dev rows [500000, 550000), seed 42, 50 passes, final EMA, single run. Training diverged; KILL under the unchanged preregistered rule. This was the last round.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-11T20:00:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "gate2a-v2-local",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_spectralpath_v2r2_500k_20261211/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-spectralpath-v2r2-cure-alpha-500k-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-spectralpath-v2r2-cure-alpha-500k-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "gate2a-v2-local",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_spectralpath_v2r2_500k_20261211/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-spectralpath-v2r2-cure-alpha-500k-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-spectralpath-v2r2-cure-alpha-500k-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "gate2a-v2-local",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_spectralpath_v2r2_500k_20261211/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-spectralpath-v2r2-cure-alpha-500k-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-spectralpath-v2r2-cure-alpha-500k-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+    }
+  ],
+  "run_id": "pcqm-spectralpath-v2r2-cure-alpha-500k-s42",
+  "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+}
