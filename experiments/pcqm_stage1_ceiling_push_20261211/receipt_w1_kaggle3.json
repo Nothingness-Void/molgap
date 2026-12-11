@@ -1,0 +1,86 @@
+{
+  "status": "SUBMITTED",
+  "kernel": "nvoid912/molgap-s1-ceiling-w1-kaggle3",
+  "arms": [
+    "l1head",
+    "reg"
+  ],
+  "idle_gpu": false,
+  "resume_uploads": [],
+  "min_quota_hours": 9.5,
+  "quota": {
+    "observed_at": "2026-12-11T11:50:40.543960+00:00",
+    "quota": {
+      "quotaRefreshTime": "2026-12-12T00:00:00Z",
+      "gpuQuota": {
+        "timeUsed": {
+          "seconds": 71665,
+          "nanos": 193000000
+        },
+        "timeReserved": {
+          "seconds": 0,
+          "nanos": 0
+        },
+        "totalTimeAllowed": {
+          "seconds": 108000,
+          "nanos": 0
+        },
+        "minimumTimeAllowed": {
+          "seconds": 108000,
+          "nanos": 0
+        },
+        "isPayToScaleEnabled": false,
+        "hasEverRun": true
+      },
+      "tpuQuota": {
+        "timeUsed": {
+          "seconds": 0,
+          "nanos": 0
+        },
+        "timeReserved": {
+          "seconds": 0,
+          "nanos": 0
+        },
+        "totalTimeAllowed": {
+          "seconds": 72000,
+          "nanos": 0
+        },
+        "minimumTimeAllowed": {
+          "seconds": 72000,
+          "nanos": 0
+        },
+        "isPayToScaleEnabled": false,
+        "hasEverRun": false
+      }
+    },
+    "available_gpu_hours": 10.093001944444445,
+    "checked_quota_hours": 9.5
+  },
+  "push": {
+    "status": "submitted",
+    "requested_kernel": "nvoid912/molgap-s1-ceiling-w1-kaggle3",
+    "kernel": "nvoid912/molgap-s1-ceiling-w1-kaggle3",
+    "url": "https://www.kaggle.com/code/nvoid912/molgap-s1-ceiling-w1-kaggle3",
+    "version_number": 1,
+    "script_version_id": null,
+    "kernel_id": 151286619,
+    "identity_conflicts": [],
+    "accelerator": "NvidiaTeslaT4",
+    "invalid_dataset_sources": [],
+    "invalid_kernel_sources": [],
+    "invalid_model_sources": [],
+    "invalid_competition_sources": [],
+    "reconciliation_required": false,
+    "release_binding": null,
+    "platform_response": {
+      "ref": "/code/nvoid912/molgap-s1-ceiling-w1-kaggle3",
+      "url": "https://www.kaggle.com/code/nvoid912/molgap-s1-ceiling-w1-kaggle3",
+      "versionNumber": 1,
+      "kernelId": 151286619,
+      "invalidDatasetSources": [],
+      "invalidKernelSources": [],
+      "invalidModelSources": [],
+      "invalidCompetitionSources": []
+    }
+  }
+}
