@@ -5,6 +5,7 @@ recycle  pass 1 distance distribution -> zero-init MLP -> pair input of pass 2 (
 tri      one triplet-attention pair update after blocks 2, 5, 8, 11 (every third layer, before the head's block)
 tri_recycle  both
 l1head   base + continuous distance head trained with L1 next to the bin cross-entropy
+fine     base with every 0.127 A bin split in 4 (253 classes)
 reg      base with dropout and drop-path doubled (500K M1 dev cross-entropy turns up after pass 30)
 distill  base, target = 0.5 true bin + 0.5 full-data M1 distribution (teacher seen only at training time)
 """
@@ -15,10 +16,21 @@ from torch.nn import functional as F
 from molgap.gptrans import DropPath
 
 from models import TGTNet, molecule_mean_ce
-from sidecar import pair_index, true_bins
+from sidecar import DELTA, pair_index, true_bins
 
-ARCHS = ("base", "recycle", "tri", "tri_recycle", "l1head", "reg", "distill")
+ARCHS = ("base", "recycle", "tri", "tri_recycle", "l1head", "reg", "distill", "fine")
+FINE = 4  # arm fine: sub-bins per 64-bin bin
+FINE_CLASSES = 63 * FINE + 1
 TRI_AFTER = (1, 4, 7, 10)  # zero-based block index
+
+
+def fine_bins(distance):
+    return (distance / (DELTA / FINE)).floor().long().clamp_(0, FINE_CLASSES - 1)
+
+
+def coarse(probs):
+    """(P, 253) fine probabilities -> the exact 64-bin layout of M1."""
+    return torch.cat((probs[:, :-1].view(len(probs), 63, FINE).sum(-1), probs[:, -1:]), 1)
 
 
 class Triplet(nn.Module):
@@ -73,6 +85,8 @@ class DistanceNet(nn.Module):
             self.value_head = nn.Sequential(nn.LayerNorm(channels), nn.Linear(channels, 128), nn.GELU(),
                                             nn.Linear(128, 1))
             nn.init.constant_(self.value_head[3].bias, 3.0)
+        if arch == "fine":
+            self.core.head[3] = nn.Linear(self.core.head[3].in_features, FINE_CLASSES)
         if arch == "reg":
             for module in self.core.modules():
                 if isinstance(module, nn.Dropout):
@@ -106,7 +120,7 @@ class DistanceNet(nn.Module):
         return delta.permute(0, 3, 1, 2)
 
     def forward(self, batch, g, i, j, recycles=1):
-        """Returns (logits (P, 64), continuous distance (P,) or None)."""
+        """Returns (logits (P, 64 or 253), continuous distance (P,) or None)."""
         delta = None
         if self.recycle is not None and recycles:
             for _ in range(recycles):
@@ -130,6 +144,8 @@ def loss_fn(model, batch, teacher=None):
         with torch.no_grad():
             target = teacher(batch, g, i, j, 0)[0].softmax(-1)
             soft = 0.5 * target + 0.5 * F.one_hot(bins, 64)
+    if logits.shape[1] == FINE_CLASSES:
+        bins = fine_bins(distance)
     loss, pairmean = molecule_mean_ce(logits, bins, g, batch.num_graphs, soft)
     metrics = dict(ce_molmean=loss.detach(), ce_pairmean=pairmean.detach())
     if value is not None:
@@ -159,7 +175,8 @@ def load_predictor(arch, ckpt, dropout=False):
 
     def predict(batch, g, i, j):
         logits, value = model(batch, g, i, j, 1)
-        out = dict(probs=logits.softmax(-1))
+        probs = logits.softmax(-1)
+        out = dict(probs=probs) if arch != "fine" else dict(probs=coarse(probs), fine=probs)
         if value is not None:
             out["value"] = value
         return out

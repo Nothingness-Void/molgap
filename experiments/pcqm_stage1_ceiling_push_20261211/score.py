@@ -33,21 +33,26 @@ EDGES = torch.cat([torch.arange(64) * DELTA, torch.tensor([8.4])]).float()  # ov
 
 
 def readouts(probs):
-    """(P, 64) probabilities -> mode bin center, interpolated median, mean."""
-    centers = BIN_CENTERS.to(probs.device)
-    edges = EDGES.to(probs.device)
+    """(P, 64) or finer (P, 63 s + 1) probabilities -> mode bin center, interpolated median, mean, window."""
+    last = probs.shape[1] - 1
+    if last == 63:
+        centers, edges = BIN_CENTERS.to(probs.device), EDGES.to(probs.device)
+    else:
+        step = DELTA * 63 / last
+        edges = torch.cat([torch.arange(last + 1, device=probs.device) * step, probs.new_tensor([8.4])])
+        centers = torch.cat([(edges[:last] + edges[1:last + 1]) / 2, probs.new_tensor([8.2])])
     cdf = probs.cumsum(-1)
-    k = (cdf < 0.5 * cdf[:, -1:]).sum(-1).clamp(max=63)
+    k = (cdf < 0.5 * cdf[:, -1:]).sum(-1).clamp(max=last)
     before = torch.where(k > 0, cdf.gather(1, (k - 1).clamp(min=0)[:, None])[:, 0], torch.zeros_like(cdf[:, 0]))
     mass = probs.gather(1, k[:, None])[:, 0].clamp_min(1e-12)
     frac = ((0.5 * cdf[:, -1] - before) / mass).clamp(0, 1)
     median = edges[k] + frac * (edges[k + 1] - edges[k])
     # window: the x whose [x - 0.1, x + 0.1] holds the most mass (the Bayes readout for the "within 0.1 A" share)
     grid = torch.arange(0.7, 8.4, 0.02, device=probs.device)
-    total = torch.cat((torch.zeros_like(cdf[:, :1]), cdf), 1)  # CDF at the 65 edges
+    total = torch.cat((torch.zeros_like(cdf[:, :1]), cdf), 1)  # CDF at the edges
 
     def cdf_at(x):
-        i = (torch.searchsorted(edges, x, right=True) - 1).clamp(0, 63)
+        i = (torch.searchsorted(edges, x, right=True) - 1).clamp(0, last)
         f = ((x - edges[i]) / (edges[i + 1] - edges[i])).clamp(0, 1)
         return total[:, i] + f * (total[:, i + 1] - total[:, i])
 
@@ -84,14 +89,15 @@ def score(predict, name, draws=1):
         g, i, j = pair_index(batch)
         distance, bins = true_bins(batch, g, i, j)
         spd = shortest_paths(batch)[g, i, j]
-        probs, value = 0.0, 0.0
+        probs, value, fine = 0.0, 0.0, 0.0
         for _ in range(draws):
             out = predict(batch, g, i, j)
             out = out if isinstance(out, dict) else dict(probs=out)
             probs = probs + out["probs"]
             value = value + out.get("value", 0.0)
+            fine = fine + out.get("fine", 0.0)
         probs = probs / draws
-        reads = readouts(probs)
+        reads = readouts(fine / draws if torch.is_tensor(fine) else probs)
         if torch.is_tensor(value):
             reads["value"] = value / draws
         nll = -probs.gather(1, bins[:, None])[:, 0].clamp_min(1e-12).log()

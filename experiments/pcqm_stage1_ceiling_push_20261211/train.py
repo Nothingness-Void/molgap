@@ -57,6 +57,8 @@ class Task:
             distance, bins = true_bins(batch, g, i, j)
             logits, value = self.model(batch, g, i, j, 1)
             keep = distance < 8.0
+            if logits.shape[1] == arms.FINE_CLASSES:  # monitor on the 64-bin layout
+                logits = arms.coarse(logits.softmax(-1)).clamp_min(1e-12).log()
             nll = -logits.log_softmax(-1).gather(1, bins[:, None])[:, 0]
             mode = (logits.argmax(-1).float() + 0.5) * (8.0 / 63)
             error = (mode - distance).abs()
