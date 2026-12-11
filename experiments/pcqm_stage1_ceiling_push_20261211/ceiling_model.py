@@ -8,6 +8,7 @@ import numpy as np
 import torch
 
 import ceiling as C
+torch.cuda.set_per_process_memory_fraction(0.25)
 import c1_eval as E
 import score as S
 
@@ -16,8 +17,7 @@ from sidecar import Cohort, packed_indices  # noqa: E402
 
 z = np.load(C.CACHE / "pairs.npz")
 xptr, eptr = store["node_ptr"].numpy(), store["edge_ptr"].numpy()
-unseen = np.array(sorted({int(r) for k, a, b in zip(z["kind"], z["a"], z["b"]) if k != "other_stereo"
-                          for r in (a, b) if r >= 550_000}))[:60_000]
+unseen = C.clean_rows(z, 60000) if hasattr(C, 'clean_rows') else None
 xi, ptr = packed_indices(xptr, unseen)
 ei, eps = packed_indices(eptr, unseen)
 c = object.__new__(Cohort)
@@ -53,5 +53,7 @@ meas = json.load(open("results/ceiling.json"))["replicate"]["distance_diff_rando
 for name in out:
     out[name]["measured_pair_diff"] = meas[name]
     out[name]["floor_estimate"] = out[name]["risk_over_diff"] * meas[name]
-json.dump(out, open("results/ceiling_model.json", "w"), indent=1)
+out["front_gap_and_distance_clean"] = C.score_front(c)
+out["clean_molecules"] = int(len(unseen))
+json.dump(out, open("results/ceiling_model_clean.json", "w"), indent=1)
 print(json.dumps(out, indent=1))

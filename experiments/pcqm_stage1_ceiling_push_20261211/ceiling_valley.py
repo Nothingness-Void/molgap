@@ -18,8 +18,7 @@ store = torch.load(C.STORE, mmap=True, map_location="cpu", weights_only=False)
 z = np.load(C.CACHE / "pairs.npz")
 xptr, eptr = store["node_ptr"].numpy(), store["edge_ptr"].numpy()
 pos_all = store["all_pos"].numpy()
-unseen = np.array(sorted({int(r) for k, a, b in zip(z["kind"], z["a"], z["b"]) if k != "other_stereo"
-                          for r in (a, b) if r >= 550_000}))[:30_000]
+unseen = C.clean_rows(z, 30000) if hasattr(C, 'clean_rows') else None
 xi, ptr = packed_indices(xptr, unseen)
 ei, eps = packed_indices(eptr, unseen)
 c = object.__new__(Cohort)
@@ -68,5 +67,5 @@ with torch.no_grad():
                 hits[k][0] += int((guess == truth).sum())
                 hits[k][1] += len(q)
 out = {k: dict(pairs=v[1], hit=v[0] / v[1]) for k, v in hits.items()}
-(C.HERE / "results" / "ceiling_valley.json").write_text(json.dumps(out, indent=1))
+(C.HERE / "results" / "ceiling_valley_clean.json").write_text(json.dumps(out, indent=1))
 print(json.dumps(out, indent=1))

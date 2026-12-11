@@ -59,6 +59,18 @@ def keys():
     print(f"groups {len(members)} rows {len(wanted)} failed {failed}")
 
 
+def clean_rows(z, limit):
+    """Replicate members whose whole skeleton group lies at rows >= 550,000 (no training-set partner of M1 500K)."""
+    lowest = {}
+    for group in json.loads((CACHE / "groups.json").read_text())["groups"]:
+        low = min(group)
+        for r in group:
+            lowest[r] = low
+    rows = sorted({int(r) for k, a, b in zip(z["kind"], z["a"], z["b"]) if k != "other_stereo"
+                   for r in (a, b) if r >= 550_000 and lowest[int(r)] >= 550_000})
+    return np.array(rows)[:limit]
+
+
 def relation(a, b):
     """Kind of the pair of RDKit molecules that share a stereo-free skeleton."""
     iso_a, iso_b = Chem.MolToSmiles(a), Chem.MolToSmiles(b)
