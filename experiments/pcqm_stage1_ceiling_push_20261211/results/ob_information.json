@@ -34,38 +34,38 @@
   "when_agree_right": 0.7650304632716404
  },
  "ob232_inchi3d.npz": {
-  "pairs": 3951,
-  "molecules": 558,
-  "m1_argmax": 0.7038724373576309,
-  "m1_fit": 0.7061503416856492,
-  "m1_plus_generator": 0.7193115666919767,
-  "generator": 0.6284484940521387,
-  "gain_over_m1": 0.013161225006327512,
+  "pairs": 13187,
+  "molecules": 1788,
+  "m1_argmax": 0.6955334799423675,
+  "m1_fit": 0.6976567831955715,
+  "m1_plus_generator": 0.7041783574732692,
+  "generator": 0.5398498521270949,
+  "gain_over_m1": 0.0065215742776977325,
   "gain_ci95": [
-   -0.0010053093284281985,
-   0.027564020316078408
+   0.0010567873307348698,
+   0.011880037491335973
   ],
-  "disagree_share": 0.39610225259427995,
-  "when_disagree_generator_right": 0.3738019169329074,
-  "when_disagree_m1_right": 0.5642172523961662,
-  "when_agree_right": 0.7954735959765298
+  "disagree_share": 0.47008417380753775,
+  "when_disagree_generator_right": 0.29375705758993387,
+  "when_disagree_m1_right": 0.6249395063719955,
+  "when_agree_right": 0.7581568402976531
  },
  "ob232xtb_inchi3d_xtb.npz": {
-  "pairs": 3928,
-  "molecules": 557,
-  "m1_argmax": 0.7039205702647657,
-  "m1_fit": 0.7090122199592668,
-  "m1_plus_generator": 0.7329429735234216,
-  "generator": 0.695264765784114,
-  "gain_over_m1": 0.023930753564154784,
+  "pairs": 12191,
+  "molecules": 1679,
+  "m1_argmax": 0.6962513329505373,
+  "m1_fit": 0.6977278320072184,
+  "m1_plus_generator": 0.7084734640308424,
+  "generator": 0.6351406775490116,
+  "gain_over_m1": 0.010745632023623984,
   "gain_ci95": [
-   0.007469701937591251,
-   0.040249197735436455
+   0.003566709711492527,
+   0.018107667210440458
   ],
-  "disagree_share": 0.32942973523421587,
-  "when_disagree_generator_right": 0.46367851622874806,
-  "when_disagree_m1_right": 0.4899536321483771,
-  "when_agree_right": 0.8090356871678056
+  "disagree_share": 0.3714215404806825,
+  "when_disagree_generator_right": 0.3906802120141343,
+  "when_disagree_m1_right": 0.5552120141342756,
+  "when_agree_right": 0.7795902388098656
  },
  "ob241_inchi3d.npz": {
   "pairs": 7493,
@@ -100,5 +100,39 @@
   "when_disagree_generator_right": 0.3859005704971475,
   "when_disagree_m1_right": 0.5590872045639772,
   "when_agree_right": 0.7599524658348188
+ },
+ "ob232pm3xtb_inchi3d_pm3_xtb.npz": {
+  "pairs": 12632,
+  "molecules": 1720,
+  "m1_argmax": 0.6949810006333123,
+  "m1_fit": 0.6979100696643445,
+  "m1_plus_generator": 0.7018682710576314,
+  "generator": 0.6244458518049398,
+  "gain_over_m1": 0.003958201393286891,
+  "gain_ci95": [
+   -0.0025923817716383695,
+   0.010473367563092823
+  ],
+  "disagree_share": 0.3697751741608613,
+  "when_disagree_generator_right": 0.3778634125454935,
+  "when_disagree_m1_right": 0.5686148576321987,
+  "when_agree_right": 0.7691244818490139
+ },
+ "ob232pm3_inchi3d_pm3.npz": {
+  "pairs": 12746,
+  "molecules": 1744,
+  "m1_argmax": 0.6941001098383807,
+  "m1_fit": 0.6965322454103248,
+  "m1_plus_generator": 0.7007688686646791,
+  "generator": 0.600894398242586,
+  "gain_over_m1": 0.004236623254354307,
+  "gain_ci95": [
+   -0.001533236911968731,
+   0.010025951968279458
+  ],
+  "disagree_share": 0.400360897536482,
+  "when_disagree_generator_right": 0.35939643347050754,
+  "when_disagree_m1_right": 0.5922006662747403,
+  "when_agree_right": 0.7621352871908936
  }
 }
