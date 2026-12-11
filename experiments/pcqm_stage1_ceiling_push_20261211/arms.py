@@ -14,11 +14,15 @@ from torch import nn
 from torch.nn import functional as F
 
 from molgap.gptrans import DropPath
+from molgap.gptrans_bond_local import BondLocalBlock, BondLocalGPTrans
+from molgap.gptrans_execution_backend import bind_model_layout
+from molgap.gptrans_variants import normalized_pair_block
 
-from models import TGTNet, molecule_mean_ce
+from models import TGTNet, dist_head, molecule_mean_ce
 from sidecar import DELTA, pair_index, true_bins
 
-ARCHS = ("base", "recycle", "tri", "tri_recycle", "l1head", "reg", "distill", "fine")
+ARCHS = ("base", "recycle", "tri", "tri_recycle", "l1head", "reg", "distill", "fine", "half", "third")
+COMPACT_SHAPES = {"half": (8, 216), "third": (6, 192)}
 FINE = 4  # arm fine: sub-bins per 64-bin bin
 FINE_CLASSES = 63 * FINE + 1
 TRI_AFTER = (1, 4, 7, 10)  # zero-based block index
@@ -64,12 +68,43 @@ class Triplet(nn.Module):
         return self.drop(self.out(torch.cat((inward, outward), -1))).permute(0, 3, 1, 2)
 
 
+class CompactTGTNet(TGTNet):
+    def __init__(self, num_layers, node_channels):
+        nn.Module.__init__(self)
+        self.role = "m1"
+        with torch.random.fork_rng(devices=[]):
+            torch.random.default_generator.manual_seed(42)
+            backbone = BondLocalGPTrans(num_layers=num_layers, node_channels=node_channels)
+            with torch.no_grad():
+                backbone.in_degree_encoder.weight.mul_(0.0897)
+                backbone.out_degree_encoder.weight.mul_(0.0897)
+            channels = backbone.pair_channels
+            backbone.blocks = nn.ModuleList(
+                BondLocalBlock(block, node_channels, channels) for block in backbone.blocks
+            )
+        for block in backbone.blocks:
+            block.core = normalized_pair_block(block.core, "pair_update_norm")
+        self.backbone = bind_model_layout(backbone)
+        self.head = dist_head(channels)
+        self.dist_in = self._delta = self._pair = None
+
+        def inject(module, args, kwargs):
+            if self._delta is not None:
+                return (args[0], args[1] + F.pad(self._delta, (1, 0, 1, 0)), *args[2:]), kwargs
+
+        def capture(module, args, output):
+            self._pair = output[1]
+
+        backbone.blocks[0].register_forward_pre_hook(inject, with_kwargs=True)
+        backbone.blocks[-1].register_forward_hook(capture)
+
+
 class DistanceNet(nn.Module):
     def __init__(self, arch):
         super().__init__()
         assert arch in ARCHS
         self.arch = arch
-        self.core = TGTNet("m1")
+        self.core = CompactTGTNet(*COMPACT_SHAPES[arch]) if arch in COMPACT_SHAPES else TGTNet("m1")
         channels = self.core.backbone.pair_channels
         self.recycle = self.tri = self.value_head = None
         self._mask = None
