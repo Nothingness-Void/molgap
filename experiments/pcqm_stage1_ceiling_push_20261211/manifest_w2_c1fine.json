@@ -26,7 +26,6 @@
   "experiments/pcqm_tgt_neural_dist_500k_20261204/noise.py",
   "experiments/pcqm_tgt_neural_dist_500k_20261204/sidecar.py",
   "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
-  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/eval_gates.py",
   "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/exrbf_train.py",
   "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/infer_diag.py",
   "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/runtime.py",
