@@ -54,12 +54,7 @@
    ],
    "pythonpath": [
     "experiments/pcqm_tgt_neural_dist_500k_20261204"
-   ],
-   "env": {
-    "OMP_NUM_THREADS": "2",
-    "MKL_NUM_THREADS": "2",
-    "PYTHONHASHSEED": "42"
-   }
+   ]
   },
   {
    "arm_id": "tri",
@@ -86,12 +81,7 @@
    ],
    "pythonpath": [
     "experiments/pcqm_tgt_neural_dist_500k_20261204"
-   ],
-   "env": {
-    "OMP_NUM_THREADS": "2",
-    "MKL_NUM_THREADS": "2",
-    "PYTHONHASHSEED": "42"
-   }
+   ]
   }
  ]
 }
