@@ -1,0 +1,72 @@
+{
+  "experiment": "pcqm_tgt_sub20m_500k_20261208",
+  "trajectory_id": "T-pcqm-tgt-sub20m-500k-20261208",
+  "verdict": "STOP",
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "batch_size": 256,
+  "passes": 60,
+  "precision": "fp16",
+  "platform": "KAGGLE T4",
+  "seed": 42,
+  "wall_hours": 47.2711,
+  "device_hours": 94.5421,
+  "baseline_c1_k1_meV": 91.676,
+  "promote_threshold_meV": 89.5,
+  "arms": {
+    "U1_unified_loop": {
+      "k1_final_ema_meV": 92.69,
+      "delta_vs_c1_meV": 1.014,
+      "total_inference_params": 18645369,
+      "ms_per_mol_fp32": 1.156,
+      "checks": {
+        "params_ok": true,
+        "pure2d_ok": true,
+        "latency_ok": false,
+        "promote": false
+      },
+      "final_ema_sha256": "7608eb9d60ce2b5e6bcc4948fcef9ed7feadb535afaef31b1bf0fa3a223e7eb9"
+    },
+    "S3_smallA_bigB": {
+      "k1_final_ema_meV": 91.45,
+      "delta_vs_c1_meV": -0.226,
+      "total_inference_params": 18526421,
+      "ms_per_mol_fp32": 0.576,
+      "checks": {
+        "params_ok": true,
+        "pure2d_ok": true,
+        "latency_ok": true,
+        "promote": false
+      },
+      "final_ema_sha256": "fd4d59c4125180b11f75cf8f228ade37de53bd23e57e5e087c865575bd2b0546"
+    },
+    "S3_smallA_bigB_sigma020": {
+      "k1_final_ema_meV": 91.873,
+      "delta_vs_c1_meV": 0.197,
+      "total_inference_params": 18526421,
+      "ms_per_mol_fp32": 0.543,
+      "checks": {
+        "params_ok": true,
+        "pure2d_ok": true,
+        "latency_ok": true,
+        "promote": false
+      },
+      "final_ema_sha256": "2c20572c3c72fb04833e82b5647c876e7956f4d48cd170f63175590ec22c4a2f"
+    },
+    "S3_A1_M2": {
+      "k1_final_ema_meV": 93.129,
+      "delta_vs_c1_meV": 1.453,
+      "total_inference_params": 19374621,
+      "ms_per_mol_fp32": 0.761,
+      "checks": {
+        "params_ok": true,
+        "pure2d_ok": true,
+        "latency_ok": true,
+        "promote": false
+      },
+      "final_ema_sha256": "b05e14e1fe7489a3f27e3a65325e516a092131eeca8fee44985cd88278ffc754"
+    }
+  },
+  "not_run": [
+    "S3_A2_M2"
+  ]
+}

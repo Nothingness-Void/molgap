@@ -1,0 +1,36 @@
+{
+  "evidence_id": "pcqm-tgt-sub20m-500k-20261208-dev",
+  "scope": "500K sub-20M pure-2D capacity screen, seed 42, Kaggle Dual-T4, 7 kernels (waves 1a/1b/1c, one U1 resume, resume2, two stage-3 waves). No arm reached the 89.5 meV promote line: best K=1 final-EMA 91.450 meV (S3_smallA_bigB) vs C1 91.676; S3_A2_M2 was never run (user decision).",
+  "finalized_at": "2026-12-11T16:00:00+09:00",
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "decision_ref": "experiments/pcqm_tgt_sub20m_500k_20261208/decision.md",
+  "v5_outcome": {
+    "execution_status": "complete",
+    "artifact_status": "local_hash_verified",
+    "comparison_status": "no_arm_met_preregistered_gate",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_applicable",
+    "budget_decision": "within_registered_budget",
+    "full_handoff_status": "not_applicable"
+  },
+  "next_allowed_actions": [],
+  "reopen_conditions": [
+    "A new capacity mechanism with a matched same-job comparator plus explicit user authority."
+  ],
+  "facts": {
+    "effect_meV": null,
+    "ci_meV": null,
+    "failure_mode": "confounded_change",
+    "source": null,
+    "search_terms": [
+      "tgt",
+      "sub20m",
+      "capacity",
+      "triangle-update",
+      "unified-loop",
+      "500k",
+      "pure-2d",
+      "fp16"
+    ]
+  }
+}

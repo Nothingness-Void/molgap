@@ -1,0 +1,38 @@
+{
+  "arm": "S3_A1_M2",
+  "mode": "stage3_exrbf",
+  "passes": 20,
+  "headline": "k1_single",
+  "norm": [
+    5.413434769952119,
+    1.1767274705819928
+  ],
+  "inference_dev_rows": 50000,
+  "mae_k1_single_meV": 93.12936941623688,
+  "baseline_c1_exrbf_frozen_k1_meV": 91.676,
+  "promote_threshold_meV": 89.5,
+  "m1_params": 13487676,
+  "angle_head_params": 0,
+  "m2_params": 5886945,
+  "total_inference_params": 19374621,
+  "total_with_angle_head": 19374621,
+  "total_inference": 19374621,
+  "m1_unchanged": true,
+  "front_sha256": "e801d02a49f01571e0d659876133cd888464e2e744f9b674a688e79b13ecde23",
+  "front_ckpt_sha256": "b33b6a1b9219d88fa4d8202fb696a8b221544ad9b1e6f2413c34edc5a74c1ba8",
+  "back_init_ckpt_sha256": "00165a4ebf9dfad9b41bc61e38769d4bd91c3b24867e9035ab50093829616e68",
+  "max_abs_diff_mutated_pos_ev": 1.3113021850585938e-06,
+  "ms_per_mol_prebuilt_fp32": 0.7610025742224025,
+  "latency_batch_molecules": 256,
+  "latency_max_nodes": 15,
+  "gpu": "Tesla T4",
+  "final_ema_sha256": "b05e14e1fe7489a3f27e3a65325e516a092131eeca8fee44985cd88278ffc754",
+  "source_sha256": "158b4aaa0d6243b1a9c21d604c5cf07bcfd7a9ffaf80d13d901c2a9689a7de10",
+  "delta_vs_c1_meV": 1.4533694162368818,
+  "checks": {
+    "params_ok": true,
+    "pure2d_ok": true,
+    "latency_ok": true,
+    "promote": false
+  }
+}

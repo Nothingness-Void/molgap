@@ -1,0 +1,172 @@
+{
+  "events": [
+    {
+      "attempt_id": "wave1a",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 10.35962
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 20.71925
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "wave1b",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 10.06793
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 20.13586
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "wave1b_u1_r1",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 10.22994
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 20.45987
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "wave1c",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 6.40845
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 12.81689
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "resume2",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 4.50911
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 9.01822
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "wave2_s3",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.93568
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 5.87136
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    },
+    {
+      "attempt_id": "wave2_s3_a1",
+      "platform": "kaggle",
+      "hardware": "Tesla T4 x2",
+      "category": "training",
+      "measurement": {
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.76033
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 5.52066
+        },
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+ "passed": true,
+ "seconds": 160.83641839027405,
+ "gpu": "NVIDIA GeForce RTX 5060",
+ "torch": "2.7.1+cu128",
+ "t4_slowdown_assumed": 2.5,
+ "checks": [
+  {
+   "name": "molgap_from_worktree",
+   "ok": true,
+   "path": "D:\\molgap-worktrees\\tgt-sub20m-500k-20261208\\src\\molgap\\__init__.py"
+  },
+  {
+   "name": "params:A1_bigA_tri",
+   "ok": true,
+   "front": 13487676,
+   "angle_head": 2241,
+   "back": 5886945,
+   "total_inference": 19374621,
+   "total_with_angle_head": 19376862
+  },
+  {
+   "name": "params:A2_bigA_tri_share",
+   "ok": true,
+   "front": 13488124,
+   "angle_head": 2241,
+   "back": 5886945,
+   "total_inference": 19375069,
+   "total_with_angle_head": 19377310
+  },
+  {
+   "name": "params:S3_smallA_bigB",
+   "ok": true,
+   "front": 3065072,
+   "angle_head": 0,
+   "back": 15461349,
+   "total_inference": 18526421,
+   "total_with_angle_head": 18526421
+  },
+  {
+   "name": "params:U1_unified_loop",
+   "ok": true,
+   "front": 18645369,
+   "angle_head": 2241,
+   "back": 0,
+   "total_inference": 18645369,
+   "total_with_angle_head": 18647610
+  },
+  {
+   "name": "m2:real_checkpoint",
+   "ok": true,
+   "params_stage2": 5886881,
+   "params_exrbf": 5886945,
+   "exrbf_extra_columns_zero": true
+  },
+  {
+   "name": "dev:sizes",
+   "ok": true,
+   "mean": 14.62134,
+   "max": 19,
+   "batches": 196
+  },
+  {
+   "name": "latency:A1_bigA_tri",
+   "ok": true,
+   "ms_per_mol_real_dev_fp32": 0.4200323549698548,
+   "ms_per_mol_stress_padded_fp32": 0.8518433593280861,
+   "stress_max_nodes": 24,
+   "gpu": "NVIDIA GeForce RTX 5060"
+  },
+  {
+   "name": "pure2d:A1_bigA_tri",
+   "ok": true,
+   "max_abs_diff_mutated_pos_ev": 0.0
+  },
+  {
+   "name": "latency:A2_bigA_tri_share",
+   "ok": true,
+   "ms_per_mol_real_dev_fp32": 0.5485963397681068,
+   "ms_per_mol_stress_padded_fp32": 1.127317187524568,
+   "stress_max_nodes": 24,
+   "gpu": "NVIDIA GeForce RTX 5060"
+  },
+  {
+   "name": "pure2d:A2_bigA_tri_share",
+   "ok": true,
+   "max_abs_diff_mutated_pos_ev": 0.0
+  },
+  {
+   "name": "latency:S3_smallA_bigB",
+   "ok": true,
+   "ms_per_mol_real_dev_fp32": 0.32751457183621824,
+   "ms_per_mol_stress_padded_fp32": 0.6119648437561409,
+   "stress_max_nodes": 24,
+   "gpu": "NVIDIA GeForce RTX 5060"
+  },
+  {
+   "name": "pure2d:S3_smallA_bigB",
+   "ok": true,
+   "max_abs_diff_mutated_pos_ev": 0.0
+  },
+  {
+   "name": "latency:U1_unified_loop",
+   "ok": true,
+   "ms_per_mol_real_dev_fp32": 0.6418679558266165,
+   "ms_per_mol_stress_padded_fp32": 1.3366085937605021,
+   "stress_max_nodes": 24,
+   "gpu": "NVIDIA GeForce RTX 5060"
+  },
+  {
+   "name": "pure2d:U1_unified_loop",
+   "ok": true,
+   "max_abs_diff_mutated_pos_ev": 0.0
+  },
+  {
+   "name": "e2e:stage1:A1_bigA_tri",
+   "ok": true,
+   "exit_codes": [
+    2,
+    0
+   ],
+   "finite_train_metrics": true,
+   "grad_accum": 1,
+   "skipped_steps": 0,
+   "vram_peak_gb": 4.427904,
+   "vram_peak_gb_upper_bound_at_256": 4.427904,
+   "ms_per_graph_fp16_train": 0.6309414062191839,
+   "est_t4_hours_60_passes": 13.144612629566332
+  },
+  {
+   "name": "pure2d:stage1:A1_bigA_tri",
+   "ok": true,
+   "max_abs_diff_mutated_pos": 6.67572021484375e-06,
+   "inference_ckpt_has_angle_head": false
+  },
+  {
+   "name": "e2e:stage1:A2_bigA_tri_share",
+   "ok": true,
+   "exit_codes": [
+    2,
+    0
+   ],
+   "finite_train_metrics": true,
+   "grad_accum": [
+    "--grad-accum",
+    "2"
+   ],
+   "skipped_steps": 0,
+   "vram_peak_gb": 3.67633408,
+   "vram_peak_gb_upper_bound_at_256": 7.35266816,
+   "ms_per_graph_fp16_train": 0.982996744786154,
+   "est_t4_hours_60_passes": 20.479098849711537
+  },
+  {
+   "name": "pure2d:stage1:A2_bigA_tri_share",
+   "ok": true,
+   "max_abs_diff_mutated_pos": 8.58306884765625e-06,
+   "inference_ckpt_has_angle_head": false
+  },
+  {
+   "name": "e2e:stage1:S1_smallA",
+   "ok": true,
+   "exit_codes": [
+    2,
+    0
+   ],
+   "finite_train_metrics": true,
+   "grad_accum": 1,
+   "skipped_steps": 0,
+   "vram_peak_gb": 1.743486464,
+   "vram_peak_gb_upper_bound_at_256": 1.743486464,
+   "ms_per_graph_fp16_train": 0.19052643229618602,
+   "est_t4_hours_60_passes": 3.9693006728372087
+  },
+  {
+   "name": "pure2d:stage1:S1_smallA",
+   "ok": true,
+   "max_abs_diff_mutated_pos": 2.86102294921875e-06,
+   "inference_ckpt_has_angle_head": false
+  },
+  {
+   "name": "e2e:stage2:S2_bigB",
+   "ok": true,
+   "exit_codes": [
+    2,
+    0
+   ],
+   "finite_train_metrics": true,
+   "grad_accum": 1,
+   "skipped_steps": 2,
+   "vram_peak_gb": 3.732438016,
+   "vram_peak_gb_upper_bound_at_256": 3.732438016,
+   "ms_per_graph_fp16_train": 0.5306337239593025,
+   "est_t4_hours_60_passes": 11.054869249152137
+  },
+  {
+   "name": "e2e:stage3_exrbf:S3_A1_M2",
+   "ok": true,
+   "exit_codes": [
+    2,
+    0
+   ],
+   "finite_train_metrics": true,
+   "grad_accum": 1,
+   "skipped_steps": 1,
+   "vram_peak_gb": 2.606239232,
+   "vram_peak_gb_upper_bound_at_256": 2.606239232,
+   "ms_per_graph_fp16_train": 0.5792593749826361,
+   "est_t4_hours_60_passes": 12.067903645471587
+  },
+  {
+   "name": "gate3_schema:stage3",
+   "ok": true,
+   "total": 19374621
+  },
+  {
+   "name": "e2e:stage3_exrbf:S3_smallA_bigB",
+   "ok": true,
+   "exit_codes": [
+    2,
+    0
+   ],
+   "finite_train_metrics": true,
+   "grad_accum": 1,
+   "skipped_steps": 1,
+   "vram_peak_gb": 3.569772032,
+   "vram_peak_gb_upper_bound_at_256": 3.569772032,
+   "ms_per_graph_fp16_train": 0.6014986979228828,
+   "est_t4_hours_60_passes": 12.531222873393391
+  },
+  {
+   "name": "e2e:unified:U1_unified_loop",
+   "ok": true,
+   "exit_codes": [
+    2,
+    0
+   ],
+   "finite_train_metrics": true,
+   "grad_accum": [
+    "--grad-accum",
+    "2"
+   ],
+   "skipped_steps": 1,
+   "vram_peak_gb": 5.35251712,
+   "vram_peak_gb_upper_bound_at_256": 10.70503424,
+   "ms_per_graph_fp16_train": 1.641881901036868,
+   "est_t4_hours_60_passes": 34.20587293826809
+  },
+  {
+   "name": "gate3_schema:unified",
+   "ok": true
+  },
+  {
+   "name": "bundle:check_imports",
+   "ok": true,
+   "tail": "Embedded source imports verified\n"
+  },
+  {
+   "name": "bundle:stage:wave1a",
+   "ok": true,
+   "pushed": false,
+   "sidecar": "7de5ad03",
+   "ckpt_manifest": "None",
+   "tail": ""
+  },
+  {
+   "name": "bundle:stage:wave2_s3",
+   "ok": true,
+   "pushed": false,
+   "sidecar": "7de5ad03",
+   "ckpt_manifest": "1a5fb037",
+   "tail": ""
+  },
+  {
+   "name": "bundle:rejects_wrong_m2",
+   "ok": true,
+   "tail": "M2_sigma015.pt in the manifest is not the accepted Stage 2 checkpoint\n"
+  }
+ ]
+}

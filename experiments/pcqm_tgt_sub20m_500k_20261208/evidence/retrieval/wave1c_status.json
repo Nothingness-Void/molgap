@@ -1,0 +1,20 @@
+{
+  "status": {
+    "S2_bigB": {
+      "exit_code": 0
+    },
+    "S2_bigB_sigma020": {
+      "exit_code": 0
+    }
+  },
+  "gates": {
+    "S2_bigB": [
+      "gate2.json"
+    ],
+    "S2_bigB_sigma020": [
+      "gate2.json"
+    ]
+  },
+  "elapsed_s": 23070.403334856033,
+  "paused": false
+}

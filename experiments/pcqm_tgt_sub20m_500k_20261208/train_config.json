@@ -1,0 +1,38 @@
+{
+  "seed": 42,
+  "batch_size": 256,
+  "grad_accum": 1,
+  "precision": "fp16",
+  "optimizer": "AdamW",
+  "lr": 0.001,
+  "weight_decay": 0.05,
+  "ema": 0.999,
+  "clip": 1.0,
+  "warmup": 4,
+  "min_lr": 1e-06,
+  "stage1": {"passes": 60, "lookup_rows": 100000},
+  "stage2": {"passes": 50, "lambda_denoise": 1.0, "noise_nu": 1.0, "noise_sigma": 0.15, "noise_normalize": true},
+  "stage3": {"passes": 20, "lambda_denoise": 0.5, "lr_multiplier": 0.275, "warmup": 0},
+  "unified": {
+    "passes": 60, "lookup_rows": 100000, "lambda_dist": 0.5, "lambda_denoise": 0.25,
+    "noise_nu": 1.0, "noise_sigma": 0.15, "noise_normalize": true,
+    "p_dft": 0.5, "flat_frac": 0.5833, "anneal_frac": 0.8333
+  },
+  "arms": {
+    "A1_bigA_tri": {"kind": "m1", "d": 384, "p": 64, "L": 13, "h": 12, "tri_layers": [1, 3, 5, 7, 9, 11], "tri_rank": 24,
+                    "share_tail_layers": 0, "angle_aux_weight": 0.1, "lr": 0.0007},
+    "A2_bigA_tri_share": {"kind": "m1", "d": 384, "p": 64, "L": 13, "h": 12, "tri_layers": [1, 3, 5, 7, 9, 11], "tri_rank": 24,
+                          "share_tail_layers": 6, "angle_aux_weight": 0.1, "lr": 0.0007},
+    "U1_unified_loop": {"kind": "unified", "d": 384, "p": 64, "L": 18, "h": 12, "pass0_layers": 12, "tri_layers": [1, 3, 5, 7, 9, 11], "tri_rank": 24,
+                        "share_tail_layers": 0, "angle_aux_weight": 0.1, "lr": 0.0007, "grad_accum": 2},
+    "S1_smallA": {"kind": "m1", "d": 256, "p": 32, "L": 6, "h": 8, "angle_aux_weight": 0.0, "lr": 0.001},
+    "S2_bigB": {"kind": "m2", "d": 384, "p": 48, "L": 15, "h": 12, "lr": 0.0007},
+    "S2_bigB_sigma020": {"kind": "m2", "d": 384, "p": 48, "L": 15, "h": 12, "lr": 0.0007, "noise_sigma": 0.2},
+    "M2_sigma015": {"kind": "pretrained_m2", "lr": 0.001},
+    "M1_baseline": {"kind": "tgt_m1"},
+    "S3_A1_M2": {"kind": "stage3", "front": "A1_bigA_tri", "back": "M2_sigma015"},
+    "S3_A2_M2": {"kind": "stage3", "front": "A2_bigA_tri_share", "back": "M2_sigma015"},
+    "S3_smallA_bigB": {"kind": "stage3", "front": "S1_smallA", "back": "S2_bigB"},
+    "S3_smallA_bigB_sigma020": {"kind": "stage3", "front": "S1_smallA", "back": "S2_bigB_sigma020"}
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "arm": "S2_bigB_sigma020",
+  "passes": 50,
+  "sigma": 0.2,
+  "m2_weight_sha256": "424e5e4c5c42eebfc604fac24138e6decb4e559c328061b00788e13e52be9986",
+  "norm": [
+    5.413434769952119,
+    1.1767274705819928
+  ],
+  "params": 15461253,
+  "clean_dft_mae_meV": 54.882753640413284,
+  "zero_distance_mae_meV": 498.87382984161377,
+  "shuffled_distance_mae_meV": 559.1201782226562,
+  "clean_pass": true,
+  "usage_margin_meV": 443.9910762012005,
+  "usage_pass": true,
+  "pass": true
+}

@@ -1,0 +1,20 @@
+{
+  "status": {
+    "S3_smallA_bigB": {
+      "exit_code": 0
+    },
+    "S3_smallA_bigB_sigma020": {
+      "exit_code": 0
+    }
+  },
+  "gates": {
+    "S3_smallA_bigB": [
+      "gate3_exrbf.json"
+    ],
+    "S3_smallA_bigB_sigma020": [
+      "gate3_exrbf.json"
+    ]
+  },
+  "elapsed_s": 10568.45100569725,
+  "paused": false
+}

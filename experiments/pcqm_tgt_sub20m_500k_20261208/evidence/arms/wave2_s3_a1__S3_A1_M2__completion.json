@@ -1,0 +1,10 @@
+{
+  "status": "COMPLETE",
+  "completed": 20,
+  "best": {
+    "value": 93.12936934947967,
+    "epoch": 20,
+    "key": "dev_k1_mae_meV"
+  },
+  "skipped_steps": 15
+}

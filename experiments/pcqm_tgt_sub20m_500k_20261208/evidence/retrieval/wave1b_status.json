@@ -1,0 +1,18 @@
+{
+  "status": {
+    "U1_unified_loop": {
+      "exit_code": 2
+    },
+    "S1_smallA": {
+      "exit_code": 0
+    }
+  },
+  "gates": {
+    "U1_unified_loop": [],
+    "S1_smallA": [
+      "gate1.json"
+    ]
+  },
+  "elapsed_s": 36244.547152757645,
+  "paused": true
+}

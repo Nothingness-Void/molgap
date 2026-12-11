@@ -1,0 +1,134 @@
+{
+  "actions": [
+    {
+      "action_id": "rtx-verify",
+      "attempt_ids": [
+        "local-rtx5060"
+      ],
+      "cost_event_ids": [],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_sub20m_500k_20261208/evidence/verify_local.json"
+      ],
+      "run_ids": [
+        "tgt-sub20m-500k-20261208-local-verify"
+      ],
+      "source_commit": "ea538bc65e74e88b42fc60a7d935a850d5965406",
+      "type": "diagnostic"
+    },
+    {
+      "action_id": "sub20m-kaggle-waves",
+      "attempt_ids": [
+        "wave1a",
+        "wave1b",
+        "wave1b_u1_r1",
+        "wave1c",
+        "resume2",
+        "wave2_s3",
+        "wave2_s3_a1"
+      ],
+      "cost_event_ids": [
+        "cost-molgap-tgt-sub20m-500k-s42-0",
+        "cost-molgap-tgt-sub20m-500k-s42-1",
+        "cost-molgap-tgt-sub20m-500k-s42-2",
+        "cost-molgap-tgt-sub20m-500k-s42-3",
+        "cost-molgap-tgt-sub20m-500k-s42-4",
+        "cost-molgap-tgt-sub20m-500k-s42-5",
+        "cost-molgap-tgt-sub20m-500k-s42-6",
+        "cost-tgt-sub20m-kaggle-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_sub20m_500k_20261208/wave1a_push_receipt.json",
+        "experiments/pcqm_tgt_sub20m_500k_20261208/wave1b_push_receipt.json",
+        "experiments/pcqm_tgt_sub20m_500k_20261208/wave1b_u1_r1_push_receipt.json",
+        "experiments/pcqm_tgt_sub20m_500k_20261208/wave1c_push_receipt.json",
+        "experiments/pcqm_tgt_sub20m_500k_20261208/resume2_push_receipt.json",
+        "experiments/pcqm_tgt_sub20m_500k_20261208/wave2_s3_push_receipt.json",
+        "experiments/pcqm_tgt_sub20m_500k_20261208/wave2_s3_a1_push_receipt.json"
+      ],
+      "run_ids": [
+        "molgap-tgt-sub20m-500k-s42"
+      ],
+      "source_commit": "0751d8b80",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_sub20m_500k_20261208/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "confounded_change",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "tgt",
+        "sub20m",
+        "capacity",
+        "triangle-update",
+        "unified-loop",
+        "500k",
+        "pure-2d",
+        "fp16"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A new capacity mechanism with a matched same-job comparator plus explicit user authority."
+    ]
+  },
+  "family_id": "pcqm-tgt-sub20m-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Extra parameters and compute alone",
+      "FP16 training noise versus the FP32 baseline",
+      "Larger learning-rate/width interaction not tuned at 500K"
+    ],
+    "changed_mechanism": "Spend the parameter budget (<= 19.5M) on (A) a wider/deeper distance front half with a real-atom low-rank triangle update, optional 6-block weight-shared tail and a training-only cos(angle) head feeding the existing 5.89M Stage 2 M2; (B) one unified trunk run twice (pure-2D distances, then gap with Expected-RBF input) trained on a noisy-DFT -> self-predicted curriculum; (C) a small front + big back control.",
+    "cheapest_falsifier": "Stage 1 dev mae_ge4 of A1 not below the 0.385 A of M1_molmean, or any arm above 91.676 meV K=1 after Stage 3.",
+    "decision_changed_if_negative": "Close the sub-20M capacity route at 500K; keep C1_exrbf_frozen as the pure-2D pipeline.",
+    "decision_changed_if_positive": "Promote the winning arm to the 3.25M scale-up (K=1 <= 89.5 meV, total params <= 19.5M, < 1 ms/mol).",
+    "expected_native_cost_ref": "cost-tgt-sub20m-kaggle-planned",
+    "hypothesis_id": "H-pcqm-tgt-sub20m-500k",
+    "observed_deficiency": "The 3.25M-scale-capable C1_exrbf_frozen pipeline (5.87M + 5.89M) reaches 91.676 meV K=1 at 500K; the front half's >= 4-bond distance error (MAE 0.385 A) is the remaining 3D-information bottleneck.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At <= 19.5M single-model parameters and < 1 ms/mol pure-2D inference, does a wider front half (real-atom triangle update, optional weight-shared tail, training-only bond-angle head) or a unified two-pass trunk beat the verified 500K C1_exrbf_frozen K=1 result (91.676 meV) by >= 2.18 meV?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-tgt-sub20m-500k-20261208-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_tgt_sub20m_500k_20261208/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_tgt_sub20m_500k_20261208/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_tgt_sub20m_500k_20261208/protocol.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_tgt_sub20m_500k_20261208/protocol.md"
+    ],
+    "source_commit": "ea538bc65e74e88b42fc60a7d935a850d5965406",
+    "source_config_identity": "experiments/pcqm_tgt_sub20m_500k_20261208/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-tgt-sub20m-500k-20261208"
+}

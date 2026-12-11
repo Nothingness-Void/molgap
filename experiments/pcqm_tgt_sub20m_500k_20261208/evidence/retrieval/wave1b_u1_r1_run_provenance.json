@@ -1,0 +1,40 @@
+{
+  "owner": "nothingnessvoid",
+  "preset": "wave1b",
+  "datasets": [
+    "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "nothingnessvoid/molgap-tgt-dft-sidecar-500k-v1"
+  ],
+  "ckpt_dataset": null,
+  "jobs": [
+    {
+      "mode": "unified",
+      "arm": "U1_unified_loop"
+    }
+  ],
+  "experiment": "experiments/pcqm_tgt_sub20m_500k_20261208",
+  "archive_sha256": "90e7dacb412f461acfaf42842c766b0a1c0e0959b21adca1ec2482466ea919ec",
+  "source_commit": "0751d8b80070bdcbf19287e3eb3cdc0f5f7560fb",
+  "source_dirty": false,
+  "fixed_manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+  "sidecar_manifest_sha256": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f",
+  "ckpt_manifest_sha256": null,
+  "m2_sha256": "00165a4ebf9dfad9b41bc61e38769d4bd91c3b24867e9035ab50093829616e68",
+  "seed": 42,
+  "resume_leg": 2,
+  "resume_from": {
+    "kernel": "nvoid912/molgap-tgt-sub20m-wave1b-t4x2-500k-s42",
+    "version": 1,
+    "completed": 24,
+    "dataset": "nothingnessvoid/molgap-tgt-sub20m-u1-resume1-ckpt-500k-v1",
+    "sha256": {
+      "last_checkpoint.pt": "502d00ca0baeb05781d008c05b211457896908f2d6656621b8a36faaa4467ab1",
+      "best_ema.pt": "fd25b0758fc262cb29865561da5cc2b6fb7c853c0c66cba5b4416a3553a97122",
+      "train_log.jsonl": "c0febbed3a9ed4002fb01b0795d758048c42ba276a883308438960c63c528d50"
+    }
+  },
+  "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+  ]
+}
