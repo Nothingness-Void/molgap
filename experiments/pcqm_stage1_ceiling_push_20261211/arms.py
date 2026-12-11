@@ -21,7 +21,7 @@ from molgap.gptrans_variants import normalized_pair_block
 from models import TGTNet, dist_head, molecule_mean_ce
 from sidecar import DELTA, pair_index, true_bins
 
-ARCHS = ("base", "recycle", "tri", "tri_recycle", "l1head", "reg", "distill", "fine", "half", "third")
+ARCHS = ("base", "recycle", "tri", "tri_recycle", "l1head", "reg", "distill", "fine", "half", "third", "half_fine", "third_fine")
 COMPACT_SHAPES = {"half": (8, 216), "third": (6, 192)}
 FINE = 4  # arm fine: sub-bins per 64-bin bin
 FINE_CLASSES = 63 * FINE + 1
@@ -104,7 +104,7 @@ class DistanceNet(nn.Module):
         super().__init__()
         assert arch in ARCHS
         self.arch = arch
-        self.core = CompactTGTNet(*COMPACT_SHAPES[arch]) if arch in COMPACT_SHAPES else TGTNet("m1")
+        self.core = CompactTGTNet(*COMPACT_SHAPES[arch.removesuffix("_fine")]) if arch.removesuffix("_fine") in COMPACT_SHAPES else TGTNet("m1")
         channels = self.core.backbone.pair_channels
         self.recycle = self.tri = self.value_head = None
         self._mask = None
@@ -120,7 +120,7 @@ class DistanceNet(nn.Module):
             self.value_head = nn.Sequential(nn.LayerNorm(channels), nn.Linear(channels, 128), nn.GELU(),
                                             nn.Linear(128, 1))
             nn.init.constant_(self.value_head[3].bias, 3.0)
-        if arch == "fine":
+        if arch.endswith("fine"):
             self.core.head[3] = nn.Linear(self.core.head[3].in_features, FINE_CLASSES)
         if arch == "reg":
             for module in self.core.modules():
@@ -211,7 +211,7 @@ def load_predictor(arch, ckpt, dropout=False):
     def predict(batch, g, i, j):
         logits, value = model(batch, g, i, j, 1)
         probs = logits.softmax(-1)
-        out = dict(probs=probs) if arch != "fine" else dict(probs=coarse(probs), fine=probs)
+        out = dict(probs=probs) if not arch.endswith("fine") else dict(probs=coarse(probs), fine=probs)
         if value is not None:
             out["value"] = value
         return out
