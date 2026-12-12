@@ -42,7 +42,7 @@ Run local CLIs through `platforms/local/run.py`. Use `.venv\Scripts\python.exe`;
 ## Pitfalls on this Windows machine
 
 - **Hiding the GPU:** `CUDA_VISIBLE_DEVICES=""` does not hide it here (`torch.cuda.is_available()` stays `True`). Use `-1`, set before torch is imported (`os.environ` in the script, or the shell variable).
-- **One 8 GB GPU is shared by all sessions.** Check `nvidia-smi` before launching. Windows shows no per-process memory (`N/A`); match processes by command line. Two jobs at once each run about 1.8 times slower, and a third can run out of memory.
+- **One 8 GB GPU is shared by all sessions.** Run `platforms/local/gpu_status.py` first (jobs, queue flags, progress, stuck-waiter alarm), and start GPU work with `platforms/local/gpu_lock.py run --label X -- <command>` (one lock for all sessions). Windows shows no per-process memory (`N/A`), so both match python processes by command line. Two jobs at once each run about 1.8 times slower, and a third can run out of memory.
 - **File times lag** for files a running job holds open. Judge a job alive by its process and the line count of its `train_log.jsonl`, not by modified time.
 - **Git Bash** breaks `tar` on `C:` paths; run such tools from PowerShell.
 - **Non-ASCII checkout path:** keep the ASCII junction described in `AGENTS.md`; run in-process Python, not a launcher stub, when a tool fails on the path.
