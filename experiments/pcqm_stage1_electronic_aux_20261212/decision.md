@@ -25,3 +25,8 @@ at one seed and one weight. It does not exclude a gain at larger scale; the prio
 control 79.50 meV; + ensemble mean gap +0.007 [-0.029, +0.043]; + all ensemble features +0.015 [-0.072, +0.107]; DFT-conformer xtb gap -0.18 [-0.36, -0.004]. Gate (>= 1.5 meV) failed.
 The 2D-reachable part of the xtb gap is already in C1's input. What still correlates with C1's residual lives in the specific DFT conformer (partial corr 0.136 vs 0.055), which no 2D front can supply
 without better distances. Closes the whole "electronic summaries as extra information for the back half" route; the only open lever is the distance quality itself.
+
+## Addendum 7 verdict (2026-12-13): geometric conjugation features of the true conformer, NEGATIVE
+Torsion of conjugated single bonds, conjugated-cluster planarity/size, bond-length alternation, shape. Oracle on the TRUE DFT conformer (dev 50K, 2-fold GBM, control [yhat]=93.46 meV):
+geometry -1.27 [-1.48,-1.08]; geometry without shape -1.90 [-2.09,-1.71]; shape only +0.50; xtb scalar group -7.70; both -9.47. Gate (>= 3 meV) failed; G2 not run.
+Even a perfect geometry-physics head would add under 2 meV. The residual that the true conformer explains is mostly electronic (xtb gap/frontier energies), which stage B2 showed is not predictable from 2D beyond what C1 has.
