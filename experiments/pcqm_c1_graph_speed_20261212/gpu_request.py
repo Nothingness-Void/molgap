@@ -20,7 +20,8 @@ HERE = Path(__file__).resolve().parent
 PY = "D:/文档/molgap/.venv/Scripts/python.exe"
 OUT = Path("D:/molgap-artifacts/c1-graph-speed-20261212")
 FRONT = "D:/molgap-artifacts/stage1-ceiling-push-20261211/local/n250k/base/final_ema.pt"
-ENV = dict(os.environ, TGT_RSS_LIMIT_GB="9", TGT_VRAM_LIMIT_GB="7.4", C1_MEMFRAC="0.6", PYTHONUNBUFFERED="1")
+ENV = dict(os.environ, TGT_RSS_LIMIT_GB="9", TGT_VRAM_LIMIT_GB="7.4", PYTHONUNBUFFERED="1")
+ENV.setdefault("C1_MEMFRAC", "0.6")  # R1 graph OOMed at 0.6 (4.76 GiB): static cache 3 GB + graph pool 1.9 GB
 C1 = ["--front-ckpt", FRONT, "--rows", "25600", "--passes", "4", "--light", "--no-finalize", "--static-cache"]
 FP = ["--rows", "25600", "--passes", "3"]
 DET = ["--deterministic"]
@@ -156,7 +157,8 @@ def gates(results):
     else:
         out["G1_speed_graph_ge_1.15x_orig"] = "MISSING"
     profile = runs.get("R0_profile_orig", {}).get("profile")
-    out["R0_graph_worth_it_gpu_kernel_le_0.87_step"] = (verdict(profile["gpu_kernel_ms_per_step"] <= 0.87 * profile["wall_ms"]) if profile else "MISSING")
+    valid = profile and profile["gpu_kernel_ms_per_step"] > 0  # 0.0 means the profiler recorded no kernel time: not a measurement
+    out["R0_graph_worth_it_gpu_kernel_le_0.87_step"] = verdict(profile["gpu_kernel_ms_per_step"] <= 0.87 * profile["wall_ms"]) if valid else "MISSING"
     attribution = diff("R1_front_graph_padded", "R1_front_eager_padded")
     out["INFO_front_graph_padded_equals_eager_padded_bitwise"] = attribution.get("bitwise", "MISSING")
     return out
@@ -167,9 +169,10 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--i-have-approval", action="store_true")
     parser.add_argument("--only", nargs="*", choices=("R0", "R1", "R2"))
+    parser.add_argument("--names", nargs="*", help="rerun only these step names; earlier results in results.json are kept")
     parser.add_argument("--budget-min", type=float, default=60)
     options = parser.parse_args()
-    plan = [(g, n, s) for g, n, s in STEPS if not options.only or g in options.only]
+    plan = [(g, n, s) for g, n, s in STEPS if (not options.only or g in options.only) and (not options.names or n in options.names)]
     if options.dry_run:
         print(f"output dir {OUT}; env {{TGT_RSS_LIMIT_GB, TGT_VRAM_LIMIT_GB, C1_MEMFRAC}} = "
               f"{ENV['TGT_RSS_LIMIT_GB']}, {ENV['TGT_VRAM_LIMIT_GB']}, {ENV['C1_MEMFRAC']}")
