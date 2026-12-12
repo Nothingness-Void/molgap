@@ -232,8 +232,8 @@ before POST. The output contains `package/`, `source_dataset/`, `kernel/`,
 ```powershell
 $repoRoot = (Get-Location).Path
 $python = '.\.venv\Scripts\python.exe'
-& $python -m molgap.experiment_cli validate-spec --spec $spec
-& $python -m molgap.experiment_cli prepare-workflow --spec $spec --repo-root $repoRoot --plan $plan --output $freshOutput
+& $python platforms/local/run.py -- validate-spec --spec $spec
+& $python platforms/local/run.py -- prepare-workflow --spec $spec --repo-root $repoRoot --plan $plan --output $freshOutput
 ```
 
 The prepared payload is not a submission. Follow the `kaggle-molgap-workloads`
@@ -267,7 +267,7 @@ manifest-bound outputs, provide:
   version; it will not guess either.
 
 ```powershell
-& $python -m molgap.experiment_cli accept-workflow --spec $spec --repo-root $repoRoot --package $package --expected-package-identity $packageIdentity --receipt $receipt --outputs $outputs --locations $locations
+& $python platforms/local/run.py -- accept-workflow --spec $spec --repo-root $repoRoot --package $package --expected-package-identity $packageIdentity --receipt $receipt --outputs $outputs --locations $locations
 ```
 
 Without `--execute`, all arms are inspected and the result is

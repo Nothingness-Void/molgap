@@ -129,8 +129,8 @@ def main(argv=None):
     ap.add_argument("--verdict", choices=("KEEP", "STOP", "INCONCLUSIVE"), help="must equal the recorded verdict")
     ap.add_argument("--repo-root", default=str(REPO))
     ap.add_argument("--refresh-vault", action="store_true", help="rebuild the vault before validating")
-    ap.add_argument("--require-merged", action="store_true", help="KEEP: commit on molgap-desktop and CURRENT_STATE.md names it")
-    ap.add_argument("--require-archived", action="store_true", help="STOP: commit reachable from archive")
+    ap.add_argument("--require-merged", action="store_true", help="default for KEEP; KEEP: commit on molgap-desktop and CURRENT_STATE.md names it")
+    ap.add_argument("--require-archived", action="store_true", help="default for STOP; STOP: commit reachable from archive")
     ap.add_argument("--branch", help="experiment branch whose worktree must be gone")
     ap.add_argument("--allow-dirty-paths", nargs="*", default=[], help="path prefixes ignored by the clean-tree check")
     ap.add_argument("--report-budget-only", action="store_true", help="report infra_budget.py but do not fail on it")
@@ -142,6 +142,9 @@ def main(argv=None):
     meta = resolve(repo, exp) if exp.is_dir() else None
     if meta and meta["sha"] and not a.model_id:
         a.model_id = [meta["sha"]]
+    verdict = (meta or {}).get("verdict") or a.verdict  # the bare command checks what the verdict requires
+    if not (a.require_merged or a.require_archived):
+        a.require_merged, a.require_archived = verdict == "KEEP", verdict == "STOP"
     results = []
     for name, fn in (("evidence_metadata", gate_evidence), ("rml_terminal", gate_rml), ("git_branch_worktree", gate_git),
                      ("obsidian_vault", gate_vault), ("navigation_budget", gate_nav)):

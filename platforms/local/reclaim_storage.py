@@ -124,13 +124,15 @@ def _free_gb(path: Path) -> float:
 def _active_worktree_guards(repo_root: Path, top_dir_names: set[str]) -> set[str]:
     """Return lowercase tokens and referenced artifact dir names from active worktrees."""
     guards: set[str] = set()
+    if not (repo_root / ".git").exists():  # no git, so no worktrees to guard
+        return guards
     try:
         out = subprocess.check_output(
             ["git", "-C", str(repo_root), "worktree", "list", "--porcelain"],
             text=True, encoding="utf-8", errors="replace", stderr=subprocess.DEVNULL, timeout=15,
         )
-    except Exception:
-        return guards
+    except Exception as exc:  # fail closed: no worktree list means no guards, so nothing may be deleted
+        raise RuntimeError(f"cannot list git worktrees: {exc}") from exc
     wt_paths: list[tuple[Path, str]] = []
     cur_path, cur_branch = None, ""
     for line in out.splitlines() + [""]:
@@ -151,8 +153,8 @@ def _active_worktree_guards(repo_root: Path, top_dir_names: set[str]) -> set[str
                 ["git", "-C", str(wt_path), *args],
                 text=True, encoding="utf-8", errors="replace", stderr=subprocess.DEVNULL, timeout=10,
             )
-        except Exception:
-            return None
+        except Exception as exc:
+            raise RuntimeError(f"git {args[0]} failed in {wt_path}: {exc}") from exc
         return [ln for ln in out.split("\0") if ln]
 
     def scan(wt_path: Path) -> set[str]:
@@ -214,10 +216,8 @@ def _closed_experiment_slugs(repo_root: Path) -> set[str]:
             continue
         if outcome in {"ACTIVE", "INCONCLUSIVE", ""}:
             continue
-        for key in ("family_id", "trajectory_id"):
-            val = row.get(key)
-            if val:
-                closed.add(_norm_slug(str(val)))
+        if row.get("trajectory_id"):  # not family_id: a family also holds unresolved sibling runs
+            closed.add(_norm_slug(str(row["trajectory_id"])))
         dec = row.get("decision_ref")
         if dec:
             parts = Path(str(dec)).parts
@@ -229,7 +229,7 @@ def _closed_experiment_slugs(repo_root: Path) -> set[str]:
 def _slug_matches(dir_name: str, slugs: set[str]) -> bool:
     norm = _norm_slug(dir_name)
     for s in slugs:
-        if norm == s or norm.startswith(s + "-") or s.startswith(norm + "-"):
+        if norm == s or norm.startswith(s + "-"):
             return True
     return False
 

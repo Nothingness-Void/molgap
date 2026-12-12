@@ -105,9 +105,10 @@ def main(argv=None):
         assert ids == list(range(start, stop)), "stored shards do not cover the requested rows in order"
         return graphs, hashlib.sha256(json.dumps(ids).encode()).hexdigest()
 
+    assert args.dev_range or args.expect_dev_mae is None, "--expect-dev-mae needs --dev-range"
     sets, digests = {}, {}
-    sets[ROLE], digests[ROLE] = rows_of(TAIL_START, TAIL_END)
     sets["development"], digests["development"] = rows_of(*args.dev_range) if args.dev_range else ([], None)
+    sets[ROLE], digests[ROLE] = rows_of(TAIL_START, TAIL_END)  # development first: its check runs before the tail is scored
     evaluator = PCQM4Mv2Evaluator()
     load_model, predict, recipe = base.load_model, base.predict_ev, None
     if args.recipe:
@@ -131,10 +132,10 @@ def main(argv=None):
                 folder.mkdir(parents=True, exist_ok=True)
                 torch.save({"pred_ev": pred.float(), "truth_ev": truth.float()}, folder / f"{name}_{key}.pt")
             results[name][key] = {"mae_ev": float(evaluator.eval({"y_pred": pred.float(), "y_true": truth.float()})["mae"]), "rows": len(graphs)}
-    if args.expect_dev_mae is not None:
-        observed = results[runs[0][0]]["development"]["mae_ev"]
-        if abs(observed - args.expect_dev_mae) > 1e-4:
-            raise SystemExit(f"STOP: dev MAE {observed:.6f} differs from recorded {args.expect_dev_mae:.6f}; do not trust the tail number")
+            if key == "development" and name == runs[0][0] and args.expect_dev_mae is not None:
+                observed = results[name][key]["mae_ev"]
+                if abs(observed - args.expect_dev_mae) > 1e-4:
+                    raise SystemExit(f"STOP: dev MAE {observed:.6f} differs from recorded {args.expect_dev_mae:.6f}; the tail was not scored")
     evidence = {"format": "molgap-tail-holdout-eval-v1", "role": ROLE, "rows": [TAIL_START, TAIL_END],
                 "tail_source_idx_sha256": digests[ROLE], "dev_range": args.dev_range, "dev_source_idx_sha256": digests["development"],
                 "protected_roles_read": {"official_validation": False, "test_dev": False, "test_challenge": False},

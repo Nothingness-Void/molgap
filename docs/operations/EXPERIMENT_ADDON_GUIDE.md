@@ -69,7 +69,7 @@ throwaway K1 `post_aggregation` gain on 2026-11-01.
    adapter from `execution_modes`, and the source inventory adds `source_module`.
    An addon with a `policy_hook` or `extra_source_files` also lists those here.
 4. **Local test, no Kaggle** (CPU, `CUDA_VISIBLE_DEVICES=-1`):
-   - `python -m molgap.experiment_cli catalog --compact` shows
+   - `python platforms/local/run.py -- catalog --compact` shows
      `addon <name>/1 (...) runnable=true | registered for compiler family ...`.
 5. **Do not touch** trainers (`family_training_runner.py`, `k1_screen_training.py`,
    `pcqm_gptrans_v4.py`), `experiment_execution.py`, `experiment_source_inventory.py`,

@@ -95,9 +95,9 @@ An empty PowerShell environment assignment can remove the variable rather than
 hide accelerators. Do not replace real runtime checks with fake GPU metadata.
 
 ```powershell
-& $python -m molgap.experiment_cli source-dependencies --spec $spec --repo-root .
-& $python -m molgap.experiment_cli package --spec $spec --repo-root . --auto-dependencies --output $freshPackage
-& $python -m molgap.experiment_cli prepare-family-training --spec $spec --repo-root . --plan $plan --auto-dependencies --output $freshPrepared
+& $python platforms/local/run.py -- source-dependencies --spec $spec --repo-root .
+& $python platforms/local/run.py -- package --spec $spec --repo-root . --auto-dependencies --output $freshPackage
+& $python platforms/local/run.py -- prepare-family-training --spec $spec --repo-root . --plan $plan --auto-dependencies --output $freshPrepared
 ```
 
 AST discovery follows static and literal imports, including function-local

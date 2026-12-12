@@ -45,6 +45,9 @@ def waiter_logs(max_age_h: float = 24) -> list[Path]:
 
 
 def main() -> int:
+    import argparse
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+                            epilog="Exit 0 = no alarm, 2 = stuck waiter. Env: MOLGAP_GPU_MARKERS, MOLGAP_GPU_FREE_MIB, MOLGAP_GPU_LOCK.").parse_args()
     jobs, mem, held = gpu_lock.jobs(), gpu_lock.used_mib(), gpu_lock.holder()
     why = "; ".join(([f"{len(jobs)} job(s)"] if jobs else []) + ([f"{mem} MiB used"] if mem is not None else [])
                     + ([f"lock held by pid {held[0]} ({held[1]})"] if held else []))

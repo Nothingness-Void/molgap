@@ -14,9 +14,7 @@ import an experiment-local implementation as a universal model adapter.
   training. Family trainers own loading, optimizer, selection and resume.
   Unsupported families/platforms use their existing owners, not copied plumbing.
 - `src/molgap/pcqm_gptrans_v4.py` supplies the GPTrans V4 family training and
-  preflight entrypoints. `src/molgap/edge_state_training_core.py` supplies
-  reusable EdgeState target statistics, sampler, step, evaluation, and
-  checkpoint primitives. `src/molgap/v4_runtime.py` supplies shared runtime
+  preflight entrypoints. `src/molgap/v4_runtime.py` supplies shared runtime
   compatibility and state-identity helpers. Use only the relevant family.
 - Read that module's owning test, such as `tests/test_pcqm_gptrans_v4.py` or
   `tests/test_experiment_preflight.py`, before extending it.
@@ -31,8 +29,7 @@ import an experiment-local implementation as a universal model adapter.
   contract. Treat the experiment code as an example until identities match.
 - For frozen-checkpoint inference, locate the **accepted checkpoint's**
   matching loader and model factory in its owning experiment or public
-  `src/molgap/inference.py` route. `src/molgap/conformer_ab.py` has one specific
-  accepted frozen-route example. Confirm checkpoint bytes, architecture,
+  `src/molgap/inference.py` route. Confirm checkpoint bytes, architecture,
   transform, role, and source-index semantics before an intervention.
 - `platforms/local/run.py -- run-diagnostic` and
   `src/molgap/experiment_runner.py:run_experiment` only probe metadata or
