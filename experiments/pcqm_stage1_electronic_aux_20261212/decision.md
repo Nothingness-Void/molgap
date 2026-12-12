@@ -19,3 +19,9 @@ Retraining the front half with the xtb auxiliary heads (node charge/HOMO/LUMO sh
 did not improve the distance prediction: lt8 median MAE 0.19253 vs control 0.19227 Å, diff +0.00026 [-0.00021, +0.00075]. Gate (<= -2% with CI < 0) failed.
 The back-half matched test is not run. Together with stage B2/D0-D2 this closes "electronic information as extra supervision or extra input for the front half" on the 250K screen,
 at one seed and one weight. It does not exclude a gain at larger scale; the prior from DFT-distance (-3.7 meV at 100K, -0.14 meV at 500K) and descriptor (-1.4 to -2.4 meV) auxiliary labels predicted a null at this size.
+
+## Addendum 6 verdict (2026-12-12 21:45): conformer-ensemble xtb gap, NEGATIVE (information bound)
+6000 dev molecules (5973 usable), ETKDGv3+MMFF 10 conformers, GFN2 gap per conformer. 5-fold molecule cross-fit linear readout on frozen C1:
+control 79.50 meV; + ensemble mean gap +0.007 [-0.029, +0.043]; + all ensemble features +0.015 [-0.072, +0.107]; DFT-conformer xtb gap -0.18 [-0.36, -0.004]. Gate (>= 1.5 meV) failed.
+The 2D-reachable part of the xtb gap is already in C1's input. What still correlates with C1's residual lives in the specific DFT conformer (partial corr 0.136 vs 0.055), which no 2D front can supply
+without better distances. Closes the whole "electronic summaries as extra information for the back half" route; the only open lever is the distance quality itself.
