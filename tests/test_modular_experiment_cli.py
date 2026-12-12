@@ -178,6 +178,7 @@ def test_protected_roles_reclaim_alignment_and_fold_job_state(capsys, monkeypatc
     exp_rel = _write_contract_exp(tmp_path, payload, platform_name="local")
     (tmp_path / "platforms/local").mkdir(parents=True)
     (tmp_path / "platforms/local/adapter.py").write_text((REPO_ROOT / "platforms/local/adapter.py").read_text(encoding="utf-8"), encoding="utf-8")
+    shutil.copy(REPO_ROOT / "platforms/adapter_core.py", tmp_path / "platforms/adapter_core.py")
     monkeypatch.setattr(cli, "_local_gpu_preflight", lambda probe=None, device_count=1: (False, {"available": True, "util_pct": 85.0, "free_mib": 2000.0}))
     assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path)]) == 1
     assert json.loads(capsys.readouterr().out)["reason"] == "gpu_busy"
@@ -252,6 +253,7 @@ def _retrieved_exp(tmp_path, payload, monkeypatch, shift=0, pause_cand=False):
     exp_rel = _write_contract_exp(tmp_path, payload, platform_name="local")
     (tmp_path / "platforms/local").mkdir(parents=True)
     shutil.copy(REPO_ROOT / "platforms/local/adapter.py", tmp_path / "platforms/local/adapter.py")
+    shutil.copy(REPO_ROOT / "platforms/adapter_core.py", tmp_path / "platforms/adapter_core.py")
     gen = torch.Generator().manual_seed(0)
     truth = torch.randn(64, generator=gen)
     for i, aid in enumerate(("ref", "cand")):
@@ -448,6 +450,7 @@ def _git_repo(tmp_path, branch="molgap-desktop"):
         _sh(tmp_path, "config", key, value)
     (tmp_path / "platforms/local").mkdir(parents=True)
     shutil.copy(REPO_ROOT / "platforms/local/adapter.py", tmp_path / "platforms/local/adapter.py")
+    shutil.copy(REPO_ROOT / "platforms/adapter_core.py", tmp_path / "platforms/adapter_core.py")
     (tmp_path / "platforms/local/close_experiment_gate.py").write_text(GATE_STUB, encoding="utf-8")
     (tmp_path / "README.md").write_text("base\n", encoding="utf-8")
     (tmp_path / ".git/info/exclude").write_text("src/\n__pycache__/\n*.tmp\ngate_*.json\nclean_env.txt\nshim_noop\n", encoding="utf-8")
