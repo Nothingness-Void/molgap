@@ -1,0 +1,147 @@
+{
+ "rows": 250000,
+ "batches": 977,
+ "gb": {
+  "device_batches": 0.561571068,
+  "fast_cache_budget_estimate_2p8x": 1.5723989903999998,
+  "static_spd_degree_padding": 0.435454928,
+  "orig_or_eager_nosync_pair_lists_bins": 1.407521172,
+  "c1_pack_owned": 0.61483689,
+  "graph_static_copies": 0.006571026,
+  "total_orig_fast_cache": 2.404547168,
+  "total_padded_eager": 1.611862886,
+  "total_graph": 1.618433912,
+  "saved_if_spatial_int16": 0.302790144
+ },
+ "keys": [
+  {
+   "B": 144,
+   "L": 20,
+   "batches": 1,
+   "cap_E": 5680,
+   "cap_P": 22069,
+   "step": "eager"
+  },
+  {
+   "B": 256,
+   "L": 18,
+   "batches": 21,
+   "cap_E": 10156,
+   "cap_P": 39168,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 17,
+   "batches": 125,
+   "cap_E": 9216,
+   "cap_P": 34816,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 16,
+   "batches": 164,
+   "cap_E": 8684,
+   "cap_P": 30720,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 15,
+   "batches": 168,
+   "cap_E": 8052,
+   "cap_P": 26880,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 14,
+   "batches": 140,
+   "cap_E": 7440,
+   "cap_P": 23296,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 13,
+   "batches": 106,
+   "cap_E": 6884,
+   "cap_P": 19968,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 12,
+   "batches": 87,
+   "cap_E": 6272,
+   "cap_P": 16896,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 11,
+   "batches": 68,
+   "cap_E": 5716,
+   "cap_P": 14080,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 10,
+   "batches": 47,
+   "cap_E": 5126,
+   "cap_P": 11520,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 9,
+   "batches": 26,
+   "cap_E": 4508,
+   "cap_P": 9216,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 8,
+   "batches": 13,
+   "cap_E": 3932,
+   "cap_P": 7168,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 7,
+   "batches": 6,
+   "cap_E": 3312,
+   "cap_P": 5376,
+   "step": "graph"
+  },
+  {
+   "B": 256,
+   "L": 6,
+   "batches": 3,
+   "cap_E": 2800,
+   "cap_P": 3840,
+   "step": "eager"
+  },
+  {
+   "B": 256,
+   "L": 5,
+   "batches": 1,
+   "cap_E": 2086,
+   "cap_P": 2380,
+   "step": "eager"
+  },
+  {
+   "B": 256,
+   "L": 4,
+   "batches": 1,
+   "cap_E": 1434,
+   "cap_P": 1260,
+   "step": "eager"
+  }
+ ],
+ "eager_batches": 6
+}
