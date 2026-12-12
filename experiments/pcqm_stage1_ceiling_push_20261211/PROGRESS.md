@@ -211,3 +211,6 @@ M1 500K 前半 91.676 meV（逐位复现）；全量 M1 前半 84.09 meV（-7.58
 - Soup of 4 seeds: 90.33 (−1.35 [−1.76, −0.93] vs C1). Gate ≤ 89.7: FAIL. Prediction mean of 4 seeds: 90.13 (headroom, not a same-params result).
 - Reading: C1 seeds share the frozen front and the M2 init, so their errors agree; averaging them gains 0.3 meV, far below the 17-model ensemble gain (3.9 meV), which mixes different fronts. Variance to remove sits in the front, not in the C1 head.
 - Open: leak check, affine recalibration (a≈0.998, no gain), cross-fit screen (addendum 7, 8) running.
+
+## Cross-fit screen, main fold (12-12 16:30)
+Dev gap K=1 (meV), arms trained 40 passes on rows [0,250K): crossfit (front B, unseen) A 100.56 / B 99.26; control (front A, in-sample) A 98.97 / B 98.27. Primary difference crossfit − control = +1.29 [+0.83, +1.76]: FAIL (gate −1.5). Cross-fit is worse by about 1.3 meV on this fold. Per addendum 8 the route stays open until the mirror fold (rows [250K,500K), front roles swapped) is in; mirror waits for speed_done.flag.
