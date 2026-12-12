@@ -13,7 +13,7 @@ arm = lambda name, seeds: dict(arm_id=name, entry=f"{here}/c1_fine_chain.py", ar
     "--train-manifest", "{dataset:sidecar}/train_manifest.json", "--dev-manifest", "{dataset:sidecar}/dev_manifest.json",
     "--out", "{out}", "--wall-seconds", "{wall_seconds}"], pythonpath=[here, exrbf, neural])
 files = [f"{here}/{n}" for n in ("c1_fine.py", "c1_fine_chain.py", "arms.py", "score.py", "protocol.md", "trajectory.json")] + [
-    f"{exrbf}/{n}" for n in ("exrbf_train.py", "infer_diag.py", "runtime.py", "train_config.json")] + [
+    f"{exrbf}/{n}" for n in ("exrbf_train.py", "infer_diag.py", "runtime.py", "train_config.json")] + ["src/molgap/pcqm_wedge.py"] + [
     f"{neural}/{n}" for n in ("engine.py", "models.py", "sidecar.py", "eval_gates.py", "noise.py", "train_config.json")]
 manifest = dict(owner=owner, slug="molgap-s1-ceiling-w2-c1fine", title="molgap s1 ceiling w2 c1fine", data_preset="pcqm500k-dft",
                 datasets={"ckpt": {"ref": "molgap-c1-ckpts-500k-v1", "witness": "m1.pt"},
