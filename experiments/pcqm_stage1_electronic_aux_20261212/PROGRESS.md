@@ -91,3 +91,7 @@
 - 判读（协议补充 5，已写定）：aux 对对照的 lt8 中位数 MAE 差 ≤ -2%（约 -0.0039 Å）且 CI 上界 <0 才算过，过了再设计后半段（C1）匹配测试；否则关闭并写 decision。
   注意：对照是另一路的 n250k base 检查点（只读）；如果该检查点的配方不同于我的训练器，需要用辅助权重 0 重训一个对照再比。
 - 若训练中断：同一命令重跑会从 last_checkpoint 续跑。
+
+## 时间线（用户 20:55 指示：01:30 前不停工；速度第一、基建第二、精度最后；GPU 用 `D:/molgap-artifacts/gpu_queue` 标志排队，不与别的作业同时上）
+- 20:58 辅助损失前半段训练第 53/60 轮，预计 21:15 完成并自动打分。已写 `gpu_queue/electronic_aux_running.flag`（完成后换成 `electronic_aux_done.flag`）。
+  队列里已有 `control_done.flag`、`speed_done.flag`（auto_release），没有新架构设计的等待标志；我此后不再启动新的 GPU 作业，除非先看到队列空且显卡空闲。
