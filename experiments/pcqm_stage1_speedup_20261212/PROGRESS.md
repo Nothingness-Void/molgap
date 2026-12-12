@@ -35,3 +35,24 @@
 2. 先实测再决定：CPU 入队时间 vs GPU 完成时间，判断是启动受限还是显存带宽/算力受限。
 3. 若启动受限：按 (B, L) 分桶 + 补齐静态形状的整步 CUDA 图。
 4. 只测速度、标明会改结果：TF32、bf16。
+
+## 16:45 更新：CPU 侧已做完、已提交（d97e37ba1, e5987e0ee），GPU 上从未跑过
+
+交接笔记 `speed_handoff_notes.md` 在 16:27 出现，已读。它说 pair_index 缓存"收益约 0"、CUDA 图"需要先探测"，这两条都是推断，我用测量来判。
+
+已做、已在 CPU 上验证：
+
+| 文件 | 内容 | 验证 |
+|---|---|---|
+| `fast_cache.py` | 批常驻显存；最短路/邻接/度/填充掩码每批只算一次；`pair_index`（含 `nonzero` 同步）和 `true_bins` 每批只算一次；C1 训练批只拼一次 | `test_cache_cpu.py`：损失和全部梯度**逐位相同**（含第二次命中缓存） |
+| `fast_c1.py` | `--eval-every N`（最后一遍必评）、`--static-cache`、`--light`、`--no-finalize`；每步 CPU 入队 vs 同步实测（判断是否启动受限） | 导入链在 CPU 上走通，补丁生效 |
+| `padded.py` | 只把边表 E 和原子对表 P 补成静态长度（dense (B,L) 保持精确），整步（前向+反向+裁剪+fused AdamW）按精确 (B,L) 一张 CUDA 图；EMA 留在图外 | `test_padded_cpu.py`：损失逐位相同，325 个梯度里 2 个差相对 1e-7（补齐行数改了求和顺序）。**所以补齐路径只能报"噪声内"，不报"逐位"** |
+| `probe_front.py` / `window.py` / `compare.py` | 前半段步时探针；一个有时限的 GPU 窗口队列（等标志+空闲）；权重比较 | 语法与导入检查；GPU 上未跑 |
+| `graph_rng_test.py` | 10 秒：图内 Dropout 与 `manual_seed` 是否一致；图重放整步 vs 普通执行 | 未跑 |
+
+关键设计决定：
+- 生产链是**非确定性**的（`run_cf*.sh` 没传 `--deterministic`），所以速度以非确定性组为准；"位级一致"只能用确定性组证，且先要确认确定性原版重复两次是否逐位相同（`Fd_orig_1/2`、`Cd_orig/_2`），不相同则位级比较作废，只比噪声底。
+- 噪声底：`F_orig`/`F_orig_2`、`C_orig`/`C_orig_2` 两次原版。
+- `window.py` 队列跑完后 20 分钟内没人 `--release` 就自动写 `speed_done.flag`，保证镜像折不会被永远卡住。
+- C1 的整步图**没做**：C1 要在一步里跑两个骨干（冻结 M1 带 Dropout + M3），还要补 `delta` 散射和 KL 项，先用窗口里的"CPU 入队 vs 同步"数字判断 C1 是否真受启动开销限制，再决定是否申请第二个窗口。
+- 本机 `python3` 是空壳，`python3 - <<EOF` 的就地修改会静默失败（丢过一次编辑）。以后用 `.venv` 的 Python + `assert count == 1`。
