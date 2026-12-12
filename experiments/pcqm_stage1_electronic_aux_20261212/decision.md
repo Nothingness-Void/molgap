@@ -30,3 +30,7 @@ without better distances. Closes the whole "electronic summaries as extra inform
 Torsion of conjugated single bonds, conjugated-cluster planarity/size, bond-length alternation, shape. Oracle on the TRUE DFT conformer (dev 50K, 2-fold GBM, control [yhat]=93.46 meV):
 geometry -1.27 [-1.48,-1.08]; geometry without shape -1.90 [-2.09,-1.71]; shape only +0.50; xtb scalar group -7.70; both -9.47. Gate (>= 3 meV) failed; G2 not run.
 Even a perfect geometry-physics head would add under 2 meV. The residual that the true conformer explains is mostly electronic (xtb gap/frontier energies), which stage B2 showed is not predictable from 2D beyond what C1 has.
+
+## Addendum 8 verdict (2026-12-13): block-grouped embedding stack, NEGATIVE
+Contiguous-block folds (B=1000 / 5000 rows): +0.62 [-0.08,+1.28] / +1.35 [+0.78,+1.89] meV vs control. The earlier within-block gain was near-neighbour leakage. Stage D closed. The electronic-structure auxiliary line is closed.
+Opus gate ruling: retraining screens need a gate at k x the standard error of the seed-pair difference (~2.3 meV at one seed per arm, so 3 meV is a ~1.3 sigma floor, not strict); frozen-stack probes need paired CI upper < 0 and >= 0.5-1 meV on the best ensemble prediction. No closed route reopens under any such rule.
