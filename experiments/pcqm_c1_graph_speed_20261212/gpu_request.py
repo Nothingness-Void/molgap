@@ -60,8 +60,10 @@ def guard():
     free = int(gpu.split(",")[0]) if gpu else 0
     if free < 5 * 1024:
         problems.append(f"only {free} MiB free (< 5 GiB)")
-    if apps:
-        problems.append("another compute process is running")
+    # On Windows nvidia-smi lists every desktop app that touches the GPU; only python jobs are ours to respect.
+    jobs = [ln for ln in apps.splitlines() if "python" in ln.lower()]
+    if jobs:
+        problems.append(f"another python GPU process is running: {jobs}")
     if problems:
         print("REFUSED: " + "; ".join(problems), flush=True)
         sys.exit(2)
