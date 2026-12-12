@@ -55,3 +55,5 @@ Graph activations and pool are not counted. 12 graph keys (B=256, L=7 to 18). 6 
 ## Note on the speedup log
 
 `experiments/pcqm_stage1_speedup_20261212/PROGRESS.md`, lines 50 and 51, are stale. They say `window.py` and `graph_rng_test.py` never ran on GPU. They did run. That file is not edited here.
+
+- 12-12 20:58 JST: CPU test was flaky (fp32 bitwise check failed 1 of 4 runs): multi-thread CPU sums. Fixed with torch.set_num_threads(1); 3/3 script runs and 1 pytest run pass. GPU not used yet. Waiter script waits for the card (mirror fold and electronic-aux gone, VRAM<3 GB x3 min), then runs the guarded request.

@@ -108,6 +108,7 @@ def grad_diff(ga, gb):
 
 
 def main():
+    torch.set_num_threads(1)  # multi-threaded CPU sums change order between runs, so bitwise checks need one thread
     watchdog()
     names, items, norm = fixtures()
     cfg = dict(X.train_config(), batch_size=B)
