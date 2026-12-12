@@ -56,3 +56,12 @@
 - `window.py` 队列跑完后 20 分钟内没人 `--release` 就自动写 `speed_done.flag`，保证镜像折不会被永远卡住。
 - C1 的整步图**没做**：C1 要在一步里跑两个骨干（冻结 M1 带 Dropout + M3），还要补 `delta` 散射和 KL 项，先用窗口里的"CPU 入队 vs 同步"数字判断 C1 是否真受启动开销限制，再决定是否申请第二个窗口。
 - 本机 `python3` 是空壳，`python3 - <<EOF` 的就地修改会静默失败（丢过一次编辑）。以后用 `.venv` 的 Python + `assert count == 1`。
+
+## 17:00 审查（audit 子代理）处理
+
+- 补齐路径在 GPU 上不会逐位一致（GEMM 行数变了，cuBLAS 可能换算法）：判读只看最大权重差与噪声底（`F_orig` vs `F_orig_2`），不看哈希。
+- C1 的 `--deterministic` 在 exrbf_train 里是严格模式，会因 bincount/NLLLoss 报错：`fast_c1.py` 已改成 `warn_only`，与探针一致。
+- 缓存预算只在首次搬运时估算（2.8 倍），之后建的最短路/对下标/打包数组没计入：窗口只有约 100 批，安全；**整条真实链路用 `--static-cache` 之前必须看窗口里的 `FASTCACHE` 行与 `vram_used_gb`**。C1 训练批 CPU 备忘不淘汰，整链路 RSS 要看。
+- 已修：缓存只在 device=="cuda" 时命中；窗口等待时每 2 分钟打印显卡读数。
+- **整步图路径（FrontGraphStep）没有任何 CPU 测试覆盖（捕获/预热还原/学习率同步/回退），只有 GPU 微测试 `graph_rng_test.py` 的玩具模型**——上 GPU 前一律视为未验证。C1 作业永远不走图。
+- 空跑时有一次 `CUDA_VISIBLE_DEVICES=""` 没生效，模型被放上了显卡（约 47 MB，不到两秒，无计算），随即退出。之后改用 `os.environ` 设 -1 的空跑。

@@ -50,6 +50,7 @@ def gpu_idle():
 
 
 def wait_for_gpu(deadline):
+    last = 0.0
     while not (QUEUE / "control_done.flag").exists():
         if time.time() > deadline:
             return False
@@ -57,6 +58,9 @@ def wait_for_gpu(deadline):
     quiet = 0
     while quiet < 3:
         quiet = quiet + 1 if gpu_idle() else 0
+        if time.time() - last > 120:
+            last = time.time()
+            print("waiting for idle GPU:", subprocess.run(["nvidia-smi", "--query-gpu=memory.used,utilization.gpu", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip(), flush=True)
         if time.time() > deadline:
             return False
         time.sleep(15)

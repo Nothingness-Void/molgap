@@ -133,14 +133,14 @@ def install(cache_c1_batches=True):
     original_to_device, original_pair_index, original_true_bins = sidecar.to_device, sidecar.pair_index, sidecar.true_bins
 
     def to_device(batch, device="cuda"):
-        entry = _ENTRIES.get(id(batch))
+        entry = _ENTRIES.get(id(batch)) if device == "cuda" else None
         if entry is not None:
             STATS["hits"] += 1
             return entry[1]
         moved = original_to_device(batch, device)
         estimate = 2.8 * tree_bytes([getattr(moved, k) for k in ("x", "edge_index", "edge_attr", "batch", "y", "pos", "valid_mol")]
                                      + [moved.execution_layout])  # statics (spatial, pairs, bins) added on first use
-        if STATS["cached_bytes"] + estimate <= budget:
+        if device == "cuda" and STATS["cached_bytes"] + estimate <= budget:
             _ENTRIES[id(batch)] = (batch, moved)
             STATS["cached_bytes"] += estimate
             STATS["built"] += 1
