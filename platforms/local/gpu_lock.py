@@ -67,7 +67,9 @@ def holder() -> tuple[int, str] | None:
         pid_s, _, label = LOCK.read_text(encoding="utf-8").strip().partition(" ")
         pid = int(pid_s)
     except (OSError, ValueError):
-        return None
+        # An empty lock is being written right now (create, then write pid): treat a fresh one as held.
+        fresh = LOCK.exists() and time.time() - LOCK.stat().st_mtime < 10
+        return (0, "starting") if fresh else None
     return (pid, label) if psutil.pid_exists(pid) else None
 
 

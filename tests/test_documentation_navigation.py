@@ -83,7 +83,7 @@ def test_block_navigation_is_not_hidden_by_gitignore():
 
 
 # --- Durable documentation: stale text must fail a test ---
-CALL = re.compile(r"(?:(?P<rml>rml)|molgap\.research_memory|(?P<cli>cli|molgap\.experiment_cli|experiment_cli))"
+CALL = re.compile(r"(?:\b(?P<rml>rml)|molgap\.research_memory|(?P<cli>\bcli|molgap\.experiment_cli|\bexperiment_cli))"
                   r"(?:\s+--)?(?:\s+--repo-root\s+\S+)?\s+(?P<sub>[a-z][a-z-]+)(?P<rest>.*)$")
 MACHINE_PATHS = ("D:/文档/molgap/", "D:/molgap-machine-profile.json", "D:/molgap-artifacts", "D:/molgap-worktrees/", "D:/下载/Key")
 SINGLE_SOURCE = (  # fact -> the one page that may state it (listed in docs/README.md)

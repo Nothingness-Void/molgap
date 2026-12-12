@@ -71,8 +71,6 @@ throwaway K1 `post_aggregation` gain on 2026-11-01.
 4. **Local test, no Kaggle** (CPU, `CUDA_VISIBLE_DEVICES=-1`):
    - `python -m molgap.experiment_cli catalog --compact` shows
      `addon <name>/1 (...) runnable=true | registered for compiler family ...`.
-   - After the Spec exists: `experiment_cli sandbox --spec ... --arm candidate --plan ...`
-     ([quickstart](EXPERIMENT_QUICKSTART.md#happy-path)).
 5. **Do not touch** trainers (`family_training_runner.py`, `k1_screen_training.py`,
    `pcqm_gptrans_v4.py`), `experiment_execution.py`, `experiment_source_inventory.py`,
    other `ADDONS` entries, anything under `experiments/` you do not own, or

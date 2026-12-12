@@ -194,17 +194,9 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
                               "next": f"arm {aid} failed with exit {proc.returncode}"}, 1)
         return _emit({"ok": True, "state": "SUBMITTED", "job": job, "arms": arm_ids, "receipt": None,
                       "next": f"status --experiment {exp_rel}"}, 0)
-    train_py = Path(__file__).resolve().parent / "train.py"
-    prepared = (spec.get("prepared") or (str(exp_dir / "prepared") if (exp_dir / "prepared").is_dir() else None))
-    if not prepared or not Path(prepared).exists() or _is_reparse(Path(prepared)):
-        return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": "add contract block or run platforms/local/train.py --prepared <dir>"}, 1)
-    proc = subprocess.run([sys.executable, str(train_py), "--prepared", str(prepared)], cwd=str(args.repo_root),
-                          capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
-    if proc.returncode == 0:
-        return _emit({"ok": True, "state": "SUBMITTED", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": f"status --experiment {exp_rel}"}, 0)
-    return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None, "next": ""}, 1)
+    # The prepared-only launch never worked (train.py also needs --repo-root, --data-root, --output): say so, do not fake it.
+    return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
+                  "next": "add a contract block, or run platforms/local/train.py --prepared P --repo-root . --data-root <data-root> --output O"}, 1)
 
 
 def _cmd_status(args, exp_dir: Path, arm_ids: list[str]) -> int:
