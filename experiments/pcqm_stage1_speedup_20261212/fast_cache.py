@@ -165,6 +165,15 @@ def install(cache_c1_batches=True):
         return layout[key]
 
     sidecar.to_device, sidecar.pair_index, sidecar.true_bins = to_device, pair_index, true_bins
+    import atexit
+    import torch
+
+    def report():
+        if torch.cuda.is_available():
+            print("FASTCACHE " + str(dict(STATS, allocated_gb=round(torch.cuda.memory_allocated() / 1e9, 3),
+                                          estimated_gb=round(STATS["cached_bytes"] / 1e9, 3), entries=len(_ENTRIES))), flush=True)
+
+    atexit.register(report)
     if cache_c1_batches:
         import runtime  # imports engine; both now see the patched sidecar
         original_getitem = runtime.Batches.__getitem__

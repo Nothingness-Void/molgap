@@ -17,10 +17,47 @@ fast_cache.setup_paths()
 sys.dont_write_bytecode = True
 
 
+def install_timing(X):
+    """CPU enqueue time of every step, plus every 25th step timed with a sync around it (is the step launch-bound?)."""
+    import atexit
+    import json
+    import time
+
+    import torch
+    state = dict(enqueue_s=0.0, steps=0, synced=[], out=None)
+    original = X.ExpectedEngine.step
+
+    def step(self, batch, rows, epoch, index, global_step):
+        state["out"] = str(self.out)
+        sync = global_step % 25 == 7
+        if sync:
+            torch.cuda.synchronize()
+        start = time.perf_counter()
+        result = original(self, batch, rows, epoch, index, global_step)
+        enqueue = time.perf_counter() - start
+        if sync:
+            torch.cuda.synchronize()
+            state["synced"].append((epoch, round((time.perf_counter() - start) * 1e3, 2), round(enqueue * 1e3, 2)))
+        else:
+            state["enqueue_s"] += enqueue
+            state["steps"] += 1
+        return result
+
+    X.ExpectedEngine.step = step
+
+    def write():
+        if state["out"]:
+            (Path(state["out"]) / "step_timing.json").write_text(json.dumps(dict(
+                enqueue_ms_mean=1e3 * state["enqueue_s"] / max(state["steps"], 1), synced_epoch_ms_enqueue_ms=state["synced"])))
+
+    atexit.register(write)
+
+
 def install(every, no_finalize):
     import c1_cf  # imports exrbf_train (and engine / sidecar) after the optional cache patches
 
     X = c1_cf.X
+    install_timing(X)
     if no_finalize:
         X.finalize = lambda engine: None
     if every <= 1:
@@ -49,6 +86,10 @@ def main(argv=None):
         at = argv.index("--eval-every")
         every = int(argv[at + 1])
         del argv[at:at + 2]
+    if "--deterministic" in argv:  # exrbf_train's strict mode raises on torch.bincount (CUDA); warn instead, as probe_front does
+        import torch
+        argv.remove("--deterministic")
+        torch.use_deterministic_algorithms(True, warn_only=True)
     flags = {name: name in argv for name in ("--static-cache", "--light", "--no-finalize")}
     argv = [a for a in argv if a not in flags]
     if flags["--static-cache"]:
