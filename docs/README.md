@@ -12,6 +12,7 @@ Nothing here is live status or the code map:
 | What did one experiment conclude? | that experiment's `decision.md`, indexed by `experiments/README.md` |
 | What ships, in what order? | `production/README.md` |
 | Which command comes next, and who reads its output? | `docs/operations/LIFECYCLE_MAP.md` |
+| I am new here: what are the model family, Windows pitfalls and disk rules? | `docs/ONBOARDING.md` |
 | What does the Obsidian vault hold? | `docs/operations/VAULT.md` (a view, not an authority) |
 | Which skill runs a platform? | `skills/README.md` |
 | How was a phase 1-7 result obtained? | `archive` branch: `production/history/phaseN.md` |
