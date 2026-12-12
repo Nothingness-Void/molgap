@@ -404,6 +404,8 @@ def _retrieve_all_arms(argv, *, status_only=False):
             command = ["--all-arms", "--profile", str(args.profile),
                 "--repo-root", str(args.repo_root), "--run-id", args.run_id, "--attempt-id", args.attempt_id,
                 "--remote-root", args.remote_root, "--execute"]
+            for arm in args.arm or []:  # keep the selected arms: the printed command must not fetch the others
+                command += ["--arm", arm]
             if args.resume_prepared is not None:
                 command += ["--resume-prepared", str(args.resume_prepared)]
             elif args.continuation_receipt is not None:
