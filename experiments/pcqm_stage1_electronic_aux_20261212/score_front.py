@@ -20,7 +20,7 @@ def load(path):
     state = torch.load(path, map_location="cpu", weights_only=False)["model"]
     aux = {k: v for k, v in state.items() if k.startswith("aux_")}
     model = TGTNet("m1").cuda()
-    model.load_state_dict({k: v for k, v in state.items() if not k.startswith("aux_")}, strict=True)
+    model.load_state_dict({k.removeprefix("core."): v for k, v in state.items() if not k.startswith("aux_")}, strict=True)
     return model.eval(), aux
 
 

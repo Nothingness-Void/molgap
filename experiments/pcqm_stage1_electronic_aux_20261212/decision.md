@@ -13,3 +13,9 @@
   chemical aux -1.4..-2.4, C2 -0.14) put it inside the 1.6 meV seed noise, so it was not started.
 - Cross-fitting question is moot for this route; if a later route needs xtb heads, they would need out-of-fold
   outputs like the distance heads.
+
+## Addendum 5 verdict (2026-12-12 21:25): auxiliary-loss front, NEGATIVE
+Retraining the front half with the xtb auxiliary heads (node charge/HOMO/LUMO shares, bond order, 8 molecule scalars; weight 1.0; 250K rows; 60 passes)
+did not improve the distance prediction: lt8 median MAE 0.19253 vs control 0.19227 Å, diff +0.00026 [-0.00021, +0.00075]. Gate (<= -2% with CI < 0) failed.
+The back-half matched test is not run. Together with stage B2/D0-D2 this closes "electronic information as extra supervision or extra input for the front half" on the 250K screen,
+at one seed and one weight. It does not exclude a gain at larger scale; the prior from DFT-distance (-3.7 meV at 100K, -0.14 meV at 500K) and descriptor (-1.4 to -2.4 meV) auxiliary labels predicted a null at this size.
