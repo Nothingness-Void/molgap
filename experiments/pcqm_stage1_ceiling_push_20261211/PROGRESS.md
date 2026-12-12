@@ -204,3 +204,10 @@ M1 500K 前半 91.676 meV（逐位复现）；全量 M1 前半 84.09 meV（-7.58
 - **两层深度读出（共享头，dev 两折拟合）**：末层 89.66，两层 90.53，差 +0.88 [+0.75,+1.01] meV → 变差，关闭。
 - **对分档取平均的编码器（不重训）**：91.68→91.91（+0.24 [0.12,0.35]）→ 冻结下变差；重训预期收益 ≤0.3 meV，低于种子噪声（约 1.6 meV），不推进。
 - **老师拟合度（蒸馏前检查）**：C1 在训练行上 gap MAE 53.5 meV，dev 行 90.8 meV。老师在训练行上几乎记住了标签，训练行上的软标签带不来集成的 4 meV 增益 → 蒸馏不在训练行上做；要做须用老师没见过的行（500K 之外的行）打软标签。
+
+## Wave 2 result (Kaggle, retrieved 12-12 15:55)
+- E2 seed replicate: fine s43 lt8 median 0.1718 vs base s43 0.1840 (−0.0122 [−0.0126, −0.0118]; gate ≤ −0.0037). Front gain holds on a second seed. Seed spread: base 0.1852/0.1840, fine 0.1720/0.1718.
+- E1 C1 on fine front, four seeds, all 20 passes done, dev gap K=1 (meV): s42 90.46, s43 90.84, s44 90.42, s45 90.64 (mean 90.59; C1 91.68, −1.09). Single seed ≤ 90.7: 3 of 4 pass; mean passes. Each seed beats C1 with CI < 0.
+- Soup of 4 seeds: 90.33 (−1.35 [−1.76, −0.93] vs C1). Gate ≤ 89.7: FAIL. Prediction mean of 4 seeds: 90.13 (headroom, not a same-params result).
+- Reading: C1 seeds share the frozen front and the M2 init, so their errors agree; averaging them gains 0.3 meV, far below the 17-model ensemble gain (3.9 meV), which mixes different fronts. Variance to remove sits in the front, not in the C1 head.
+- Open: leak check, affine recalibration (a≈0.998, no gain), cross-fit screen (addendum 7, 8) running.
