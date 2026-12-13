@@ -746,16 +746,16 @@ def _enrich_chou_runs(runs: list[dict], jobs: list[dict], *, live_queue: bool, n
         absent = live_queue and live_job is None and 0 < last_mtime < now_epoch - 120
         stage_status = run.get("stage_train_status")
         if (stage_status or "").lower() == "running":
-            stage_status = "cancelled" if absent else "running"
+            stage_status = "unknown" if absent else "running"
 
         items_out = []
         order = run.get("serial_order") or list((run.get("items") or {}).keys())
         for item_id in order:
             info = dict((run.get("items") or {}).get(item_id) or {"status": "NOT_STARTED"})
             if (info.get("status") or "").upper() == "RUNNING":
-                info["status"] = "CANCELLED" if absent else "RUNNING"
+                info["status"] = "UNKNOWN" if absent else "RUNNING"
                 if absent and not stage_status:
-                    stage_status = "cancelled"
+                    stage_status = "unknown"
             last_log = info.get("last_log")
             total_passes = info.get("total_passes")
             curve = info.get("curve") or []
@@ -1779,8 +1779,8 @@ function runIsActive(r) {
 }
 
 function runStatusLabel(status) {
-  return status?.toUpperCase() === 'CANCELLED'
-    ? (document.documentElement.lang === 'en' ? 'Cancelled' : '已取消')
+  return status?.toUpperCase() === 'UNKNOWN'
+    ? (document.documentElement.lang === 'en' ? 'Unknown (not in queue)' : '未知(队列中已无)')
     : status;
 }
 
@@ -1821,7 +1821,7 @@ function renderRunsSection(d) {
         : (tVal != null ? `Train ${(tVal * 1000).toFixed(1)} meV` : 'MAE -');
       const sub = it.status === 'COMPLETE' ? fmtDur(it.wall_s)
         : it.status === 'RUNNING' ? `ETA ${fmtDur(it.eta_s)}`
-        : it.status === 'CANCELLED' ? runStatusLabel(it.status) : '排队等待前置';
+        : it.status === 'UNKNOWN' ? runStatusLabel(it.status) : '排队等待前置';
       const selCls = it.item_id === curId ? ' selected' : '';
       return `<div class="step ${esc(it.status)}${selCls}" role="button" tabindex="0" data-run="${esc(r.run_id)}" data-item="${esc(it.item_id)}" title="点击切换下方聚焦面板">
         <div style="font-weight:700;display:flex;justify-content:space-between;gap:6px"><span class="mono">${icon} ${esc(it.item_id)}</span><span class="mono" style="font-size:11px;white-space:nowrap">${esc(ep)}</span></div>
@@ -1868,7 +1868,7 @@ function renderRunsSection(d) {
               <div class="spot-metrics">
                 <div class="mini-stat"><div class="k">Train MAE (末轮)</div><div class="v" style="color:var(--accent)">${trLatest}</div><div class="s">${trBest}</div></div>
                 <div class="mini-stat"><div class="k">Dev MAE (末轮)</div><div class="v" style="color:var(--ok)">${dvLatest}</div><div class="s">${dvBest}</div></div>
-                ${cur.status === 'CANCELLED' ? '' : `<div class="mini-stat"><div class="k">${cur.status === 'COMPLETE' ? '实际总耗时' : '速率 / 剩余'}</div><div class="v">${timeVal}</div><div class="s">${esc(timeSub)}</div></div>
+                ${cur.status === 'UNKNOWN' ? '' : `<div class="mini-stat"><div class="k">${cur.status === 'COMPLETE' ? '实际总耗时' : '速率 / 剩余'}</div><div class="v">${timeVal}</div><div class="s">${esc(timeSub)}</div></div>
                 <div class="mini-stat"><div class="k">${cur.status === 'COMPLETE' ? '完成时刻' : '预计完成时刻'}</div><div class="v" style="font-size:14px">${esc(finishVal)}</div><div class="s">${esc(finishSub)}</div></div>`}
                 <div class="mini-stat"><div class="k">Step / 样本数</div><div class="v" style="font-size:15px">${stepVal}</div><div class="s">样本 ${sampVal}</div></div>
                 <div class="mini-stat"><div class="k">峰值内存 / 选模</div><div class="v" style="font-size:15px">${rssVal}</div><div class="s">${esc(selInfo)}</div></div>
@@ -1881,7 +1881,7 @@ function renderRunsSection(d) {
             ${buildChartHtml(cur, cid)}
           </div>`;
       } else {
-        spotHtml = `<div class="spot" style="grid-template-columns:1fr"><div style="color:var(--muted);font-size:13px">聚焦子项：<b class="mono" style="color:var(--text)">${esc(cur.item_id)}</b> · 状态 <b>${esc(runStatusLabel(cur.status))}</b>${cur.total_passes ? ` · 计划 ${cur.total_passes} Epochs` : ''}${cur.status === 'CANCELLED' ? '' : ' · 尚未产生训练日志（排队或等待前置完成）。'}</div></div>`;
+        spotHtml = `<div class="spot" style="grid-template-columns:1fr"><div style="color:var(--muted);font-size:13px">聚焦子项：<b class="mono" style="color:var(--text)">${esc(cur.item_id)}</b> · 状态 <b>${esc(runStatusLabel(cur.status))}</b>${cur.total_passes ? ` · 计划 ${cur.total_passes} Epochs` : ''}${cur.status === 'UNKNOWN' ? '' : ' · 尚未产生训练日志（排队或等待前置完成）。'}</div></div>`;
       }
     }
 
