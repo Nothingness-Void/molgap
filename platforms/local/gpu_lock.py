@@ -41,7 +41,7 @@ def jobs() -> list[dict]:
     try:
         for p in psutil.process_iter(["pid", "ppid", "name", "cmdline", "create_time"]):
             cmd = " ".join(p.info["cmdline"] or [])
-            if (p.info["name"] or "").lower().startswith("python") and p.info["pid"] != me and MARKERS.search(cmd):
+            if (p.info["name"] or "").lower().startswith("python") and p.info["pid"] != me and MARKERS.search(cmd) and "gpu_lock.py" not in cmd:  # a waiting lock launcher is not a job
                 hit[p.info["pid"]] = (p.info["ppid"], cmd, p.info["create_time"])
     except psutil.Error:
         return []

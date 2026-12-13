@@ -721,8 +721,9 @@ def select_tasks(suite: str, task_ids: list[str] | None) -> list[dict]:
     if task_ids:
         wanted = set(task_ids)
         chosen = [t for t in TASKS if t["id"] in wanted or t["id"].split("_", 1)[0] in wanted]
-        if not chosen:
-            raise ValueError(f"No matching tasks for {task_ids}")
+        unknown = [w for w in wanted if not any(t["id"] == w or t["id"].split("_", 1)[0] == w for t in TASKS)]
+        if unknown:  # a partial run must not pass as a full one
+            raise ValueError(f"No matching tasks for {sorted(unknown)}")
         return chosen
     if suite == "core":
         return [t for t in TASKS if t["suite"] == "core"]

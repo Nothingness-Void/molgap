@@ -38,6 +38,8 @@ def metrics():
 
 
 def main():
+    import argparse
+    argparse.ArgumentParser(description="Print measured infra counts against docs/operations/INFRA_BUDGET.json. Exit 1 if any count is over its limit.").parse_args()
     now = metrics()
     limits = json.loads(read(BUDGET))["limits"]
     over = {k: (v, limits[k]) for k, v in now.items() if k in limits and v > limits[k]}

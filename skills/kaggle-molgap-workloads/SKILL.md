@@ -6,8 +6,8 @@ description: Prepare, submit, reconcile, retrieve and accept a MolGap Kaggle run
 # Kaggle MolGap: normal registered run
 
 Run in the owning checkout with its already authorized, committed `experiment.json`.
-`$experiment`, `$profile`, `$credentials` are the input JSON, machine profile and
-external credential file. Default `$profile` is `D:/molgap-machine-profile.json`;
+`$experiment`, `$profilePath`, `$credentials` are the input JSON, machine profile and
+external credential file. Default `$profilePath` is `D:/molgap-machine-profile.json`;
 account key locations are in [account-and-cli](references/account-and-cli.md). Use `D:/文档/molgap/.venv/Scripts/python.exe` as `$python`.
 These commands handle the declared run; they grant no new training, retry, role
 access or promotion. Pass credential files by path; never print their contents.
@@ -36,7 +36,7 @@ dataset is the small source package that the submitter publishes.
 ## Submit or reconcile the original request
 
 ```powershell
-& $python platforms/local/run.py --profile $profile --script platforms/kaggle/submit_workflow.py -- --experiment $experiment --repo-root . --credentials $credentials --execute
+& $python platforms/local/run.py --profile $profilePath --script platforms/kaggle/submit_workflow.py -- --experiment $experiment --repo-root . --credentials $credentials --execute
 ```
 
 Preparation, release checks, account/quota checks, publication and receipts are
@@ -56,7 +56,7 @@ the original `--experiment` command above.
 For a bound run, optional status (no downloads or submission):
 
 ```powershell
-& $python platforms/local/run.py --profile $profile --script platforms/kaggle/retrieve_family_outputs.py -- --status --profile $profile --repo-root . --run-id $runId --attempt-id $attemptId --credentials $credentials
+& $python platforms/local/run.py --profile $profilePath --script platforms/kaggle/retrieve_family_outputs.py -- --status --profile $profilePath --repo-root . --run-id $runId --attempt-id $attemptId --credentials $credentials
 ```
 
 Use the run/attempt from the experiment input or original receipt. No separate
@@ -73,7 +73,7 @@ version separately from the receipt version. Artifact downloads pin the receipt 
 ## Retrieve the exact version
 
 ```powershell
-$result = & $python platforms/local/run.py --profile $profile --script platforms/kaggle/retrieve_family_outputs.py -- --all-arms --profile $profile --repo-root . --run-id $runId --attempt-id $attemptId --strict --credentials $credentials --execute | ConvertFrom-Json
+$result = & $python platforms/local/run.py --profile $profilePath --script platforms/kaggle/retrieve_family_outputs.py -- --all-arms --profile $profilePath --repo-root . --run-id $runId --attempt-id $attemptId --strict --credentials $credentials --execute | ConvertFrom-Json
 ```
 
 This fetches the exact receipt version's small manifests, required arm artifacts,
@@ -90,8 +90,8 @@ authority. A legacy run without `input_binding.json` closes with `rml legacy-ter
 Run the same all-arm retrieval command with --paused in place of --strict.
 Use its paused_root to prepare the continuation:
 
-    & $python platforms/local/run.py --profile $profile -- prepare-resume --profile $profile --repo-root . --run-id $runId --attempt-id $attemptId --paused-root $pausedRoot --output $resume
-    & $python platforms/local/run.py --profile $profile --script platforms/kaggle/submit_workflow.py -- --prepared $resume --credentials $credentials --recovery-authority $authority --execute
+    & $python platforms/local/run.py --profile $profilePath -- prepare-resume --profile $profilePath --repo-root . --run-id $runId --attempt-id $attemptId --paused-root $pausedRoot --output $resume
+    & $python platforms/local/run.py --profile $profilePath --script platforms/kaggle/submit_workflow.py -- --prepared $resume --credentials $credentials --recovery-authority $authority --execute
 
 The authority controls any extra allocation. If the prior wall cap is too large,
 set --allocation-wall-limit-seconds when preparing. After the submission owner
@@ -138,7 +138,7 @@ under `--strict` the bootstrap defaults to 2000, so add `--bootstrap-samples` on
 when the protocol pre-registers another value):
 
 ```powershell
-& $python platforms/local/run.py --profile $profile --script platforms/local/accept_run.py -- --profile $profile --repo-root . --run-id $runId --attempt-id $attemptId --strict --diagnose --execution-root $result.execution_root
+& $python platforms/local/run.py --profile $profilePath --script platforms/local/accept_run.py -- --profile $profilePath --repo-root . --run-id $runId --attempt-id $attemptId --strict --diagnose --execution-root $result.execution_root
 ```
 
 Exit 1 with `STAGED_DRAFT` is the expected unclosed state, not a failure.
@@ -150,7 +150,7 @@ gate; mechanical verification is already done by the command. Mechanism readouts
 that no helper exposes are experiment-specific analysis, not acceptance glue.
 Then generate the mechanical closeout in a repository-local $auditDir:
 
-    & $python platforms/local/run.py --profile $profile -- draft-closure --profile $profile --repo-root . --run-id $runId --attempt-id $attemptId --output-dir $auditDir
+    & $python platforms/local/run.py --profile $profilePath -- draft-closure --profile $profilePath --repo-root . --run-id $runId --attempt-id $attemptId --output-dir $auditDir
 
 Add --resume-prepared $resume for continued outputs. Take the returned draft
 path and save a reviewed copy as $closure. Fill each arm's outcome and decision
@@ -159,11 +159,11 @@ unknown protected-role use, supply --protected-role-use ROLE=STATE to a fresh
 draft only when observed evidence establishes that state.
 Terminal outcomes are `NO_TRAIN`, `POSITIVE_UNDER_CONTRACT`, `POSITIVE_BELOW_GATE`,
 `NEGATIVE_UNDER_CONTRACT`, `INCONCLUSIVE`, `STOP_FOR_COST`, `DUPLICATE_EVIDENCE`,
-`INFRASTRUCTURE_ONLY`, `READY_FOR_DESKTOP` or `CLOSED`; choose from the actual decision.
+`INFRASTRUCTURE_ONLY` or `CLOSED`; choose from the actual decision.
 Use reviewed outcomes and real decision files, then:
 
 ```powershell
-& $python platforms/local/run.py --profile $profile --script platforms/local/accept_run.py -- --profile $profile --repo-root . --run-id $runId --attempt-id $attemptId --strict --closure-input $closure --execution-root $result.execution_root --execute
+& $python platforms/local/run.py --profile $profilePath --script platforms/local/accept_run.py -- --profile $profilePath --repo-root . --run-id $runId --attempt-id $attemptId --strict --closure-input $closure --execution-root $result.execution_root --execute
 ```
 
 For continuation add --resume-prepared $resume to diagnosis and final acceptance
@@ -171,7 +171,7 @@ as well. The bound journal supplies the receipt and recovery authority.
 
 The existing finalizer closes each arm and updates RML once. **Do not run another
 rebuild after successful closure.** If its derived-index update actually fails,
-resume it with `& $python platforms/local/run.py --profile $profile --module molgap.research_memory -- --repo-root . terminal-rebuild --trajectory <reported-trajectory>`; do not repeat training or submission.
+resume it with `& $python platforms/local/run.py --profile $profilePath --module molgap.research_memory -- --repo-root . terminal-rebuild --trajectory <reported-trajectory>`; do not repeat training or submission.
 Report per-arm strict qualification and closure, not merely executed=true.
 
 ### Pre-registered non-strict path
@@ -194,7 +194,7 @@ must be retrieved and accepted with `--strict`.
   `FINALIZATION_FAILED`. A failed first attempt leaves its path in staging, so keep
   a copy of the closure files at that old path until `terminal-rebuild` succeeds.
 - Run `research_memory` commands such as `terminal-rebuild` through the launcher:
-  `& $python platforms/local/run.py --profile $profile --module molgap.research_memory -- --repo-root . terminal-rebuild --trajectory <t>`.
+  `& $python platforms/local/run.py --profile $profilePath --module molgap.research_memory -- --repo-root . terminal-rebuild --trajectory <t>`.
   Do not call `python -m molgap.research_memory` directly.
 - `$credentials` is a path, never printed. Kaggle keys live in
   `<account folder>/kaggle.json` in the credential inventory (see
@@ -210,9 +210,8 @@ must be retrieved and accepted with `--strict`.
 
 New input authoring: “Supply one human input” in `docs/operations/EXPERIMENT_QUICKSTART.md`.
 Reference reviewed files by path (`preset_ref`, `recipe_ref`, `data_ref.spec_ref`
-may point into another experiment) instead of byte-copying them. Local addon
-checks: `& $python platforms/local/run.py --profile $profile -- sandbox --spec $spec --arm $arm`; report a
-missing check as an infrastructure gap rather than writing a scratch sandbox.
+may point into another experiment) instead of byte-copying them. The CPU sandbox command no longer exists;
+report a missing local check as an infrastructure gap rather than writing a scratch sandbox.
 Account/legacy direct CLI: [account and CLI](references/account-and-cli.md).
 Acquisition: [acquisition](references/acquisition-acceptance.md).
 Legacy GPU/3D/evaluation: [GPU guidance](references/gpu-training-evaluation.md).

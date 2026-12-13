@@ -7,10 +7,10 @@
     "research_memory_lines": 6049,
     "src_hashlib_files": 49,
     "gitattributes_text_rules": 42,
-    "test_files": 124,
+    "test_files": 123,
     "test_files_mentioning_hash": 73,
     "format_version_strings": 93,
     "docs_operations_files": 31,
-    "docs_operations_lines": 5461
+    "docs_operations_lines": 5228
   }
 }

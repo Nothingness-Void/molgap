@@ -18,7 +18,7 @@ configuration may be a junction. Kaggle1 uses `D:/下载/Key/.kaggle1_cli/kaggle
 changing global login or printing its contents. To answer a quota question:
 
 ```powershell
-& $python platforms/local/run.py --profile $profile --script platforms/kaggle/check_quota.py -- --credentials "selected=$credentials" --json
+& $python platforms/local/run.py --profile $profilePath --script platforms/kaggle/check_quota.py -- --credentials "selected=$credentials" --json
 ```
 
 This makes a read-only API request. It is not an extra submission prerequisite.
