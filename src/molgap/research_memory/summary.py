@@ -5,30 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 
-def _basis_text(basis: str, value: dict[str, Any]) -> str:
-    records = value["known_records"]
-    if records == 0:
-        return f"{basis}=unknown (0 {basis} records)"
-    suffix = "record" if records == 1 else "records"
-    return f"{basis}={value['known_total']:.6f} ({records} {basis} {suffix})"
-
-
-def _cost_bucket_text(bucket: dict[str, Any]) -> str:
-    if (
-        bucket["measured"]["known_records"] == 0
-        and bucket["estimated"]["known_records"] == 0
-        and bucket["unknown_records"] == 0
-        and bucket["not_applicable_records"] > 0
-    ):
-        return (f"not applicable ({bucket['not_applicable_records']} records); " "measurement_missing=0")
-    return (
-        f"{_basis_text('measured', bucket['measured'])}, "
-        f"{_basis_text('estimated', bucket['estimated'])}, "
-        f"measurement_missing={bucket['unknown_records']}, "
-        f"not_applicable={bucket['not_applicable_records']}"
-    )
-
-
 def render_summary_markdown(summary: dict[str, Any]) -> str:
     outcomes = summary["trajectories"]["outcomes"]
     lines = ["# MolGap Research Memory Summary", "", "## Evidence",
@@ -43,12 +19,9 @@ def render_summary_markdown(summary: dict[str, Any]) -> str:
         f"- Coarse historical role records: {summary['roles']['coarse_historical']}",
         f"- Repeatedly selected role identities: {summary['roles']['repeatedly_selected']}", "", "## Cost"])
     totals = summary["cost"]["totals_by_hardware"]
-    if totals:
-        for hardware, units in sorted(totals.items()):
-            for unit, bucket in sorted(units.items()):
-                lines.append(f"- {hardware} {unit}: {_cost_bucket_text(bucket)}")
-    else:
-        lines.append("- No native-cost events recorded")
+    rows = sum(len(units) for units in totals.values())
+    lines.append(f"- Native cost: {rows} hardware/unit rows over {len(totals)} hardware ids; per-row totals are in `research_summary.json` under `cost.totals_by_hardware`" if totals
+                 else "- No native-cost events recorded")
     lines.extend(
         [
             f"- Measurement-missing cost events: {summary['cost']['unknown_events']}",

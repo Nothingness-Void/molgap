@@ -678,21 +678,12 @@ def _summary_with_bucket(bucket: dict) -> dict:
     }
 
 
-def test_markdown_renders_unknown_without_false_zero():
+def test_markdown_points_to_json_for_hardware_cost():
     bucket = build_cost_ledger(
         [_cost_event("cost-missing", "measurement_missing", None)]
     )["totals_by_hardware"]["T4"]["device_hours"]
     markdown = render_summary_markdown(_summary_with_bucket(bucket))
-    assert "measured=unknown (0 measured records)" in markdown
-    assert "0.000000 (0 records)" not in markdown
-
-
-def test_markdown_renders_real_measured_zero():
-    bucket = build_cost_ledger(
-        [_cost_event("cost-zero", "measured", 0.0)]
-    )["totals_by_hardware"]["T4"]["device_hours"]
-    markdown = render_summary_markdown(_summary_with_bucket(bucket))
-    assert "measured=0.000000 (1 measured record)" in markdown
+    assert "1 hardware/unit rows over 1 hardware ids" in markdown and "T4" not in markdown
 
 
 def test_all_derived_json_schemas_match_generated_top_level_contracts(compiled_payloads):
