@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from .common.io import _safe_local
-from .router import paired_bootstrap_mean
+from .router import block_bootstrap_widest, paired_bootstrap_mean
 from .training_reproducibility import atomic_json, sha256_file
 
 ATTRIBUTION_FORMAT = "molgap-family-attribution-v1"
@@ -59,6 +59,7 @@ def _compare_paired_errors(
     noninferiority_margin_eV: float = 0.0005,
     n_bootstrap: int = 10000,
     seed: int = 42,
+    rows=None,
 ) -> dict[str, Any]:
     import numpy as np
     base = np.asarray(baseline_abs_error, dtype=np.float64).reshape(-1)
@@ -73,7 +74,8 @@ def _compare_paired_errors(
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
             raise ValueError("Comparison margins must be finite and nonnegative")
     delta = cand - base
-    boot = paired_bootstrap_mean(delta, n_bootstrap=n_bootstrap, seed=seed)
+    boot = (paired_bootstrap_mean(delta, n_bootstrap=n_bootstrap, seed=seed) if rows is None
+            else block_bootstrap_widest(delta, rows, n_bootstrap=n_bootstrap, seed=seed))
     ci95 = boot["ci95"]
     lo, hi = (float(ci95[0]), float(ci95[1])) if ci95 is not None else (None, None)
     mean_delta = float(boot["delta"])
@@ -91,6 +93,7 @@ def _compare_paired_errors(
         "passes_noninferiority_gate": bool(hi is not None and hi <= float(noninferiority_margin_eV)),
         "n_bootstrap": int(n_bootstrap),
         "seed": int(seed),
+        "ci_method": boot["ci_method"],
     }
 
 
@@ -692,7 +695,7 @@ def _analyze_loaded_pair(ctrl, cand, *, output_dir=None, primary_metric=None,
 
     # 2. Primary Paired Bootstrap & Row Win/Loss
     paired = _compare_paired_errors(ctrl_abs, cand_abs, threshold_eV=threshold_eV,
-        noninferiority_margin_eV=noninferiority_margin_eV, n_bootstrap=n_bootstrap, seed=seed)
+        noninferiority_margin_eV=noninferiority_margin_eV, n_bootstrap=n_bootstrap, seed=seed, rows=ctrl["source_idx"])
     row_gain = ctrl_abs - cand_abs  # positive means candidate beat control
     q25_gain, q50_gain, q75_gain = [float(v) for v in np.quantile(row_gain, [0.25, 0.50, 0.75])]
     row_win_loss = {"candidate_better_rows": int(np.sum(cand_abs < ctrl_abs)),
@@ -758,7 +761,7 @@ def _analyze_loaded_pair(ctrl, cand, *, output_dir=None, primary_metric=None,
         aux_signed = aux["prediction_eV"] - target
         aux_abs = np.abs(aux_signed)
         aux_cmp = _compare_paired_errors(aux_abs, cand_abs, threshold_eV=threshold_eV,
-            noninferiority_margin_eV=noninferiority_margin_eV, n_bootstrap=n_bootstrap, seed=seed)
+            noninferiority_margin_eV=noninferiority_margin_eV, n_bootstrap=n_bootstrap, seed=seed, rows=ctrl["source_idx"])
         for key in ("threshold_eV", "noninferiority_margin_eV", "passes_material_gate", "passes_noninferiority_gate"):
             aux_cmp.pop(key)
         aux_cmp["gate_status"] = "NOT_EVALUATED"

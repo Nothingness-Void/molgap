@@ -186,3 +186,23 @@ def test_diagnose_rejects_selection_mismatch_and_wrong_curve_metric(native_pair,
         analyze_family_pair(native_pair[0], ema, n_bootstrap=10)
     with pytest.raises(ValueError, match="metric must match"):
         analyze_family_pair(*native_pair, primary_metric="ema_dev_metric", n_bootstrap=10)
+
+
+def test_leak_guard_block_ci_is_wider_on_clustered_rows_and_folds_must_follow_blocks():
+    import numpy as np
+    from molgap.router import assert_block_folds, assert_disjoint_split
+    rng = np.random.default_rng(0)
+    rows = np.arange(50_000)
+    delta = np.repeat(rng.normal(0, 1.0, 50), 1000) + rng.normal(0, 0.3, 50_000)  # one shared shift per 1000-row block
+    base = np.zeros(50_000)
+    narrow = _compare_paired_errors(base, delta, n_bootstrap=400)
+    wide = _compare_paired_errors(base, delta, n_bootstrap=400, rows=rows)
+    assert wide["ci_method"].startswith("block_widest") and narrow["ci_method"] == "molecule"
+    assert wide["upper_95_eV"] - wide["lower_95_eV"] > 3 * (narrow["upper_95_eV"] - narrow["lower_95_eV"])
+    with pytest.raises(ValueError):
+        assert_block_folds(rows, rng.integers(0, 2, 50_000))
+    assert_block_folds(rows, (rows // 1000) % 2)
+    with pytest.raises(ValueError):
+        assert_disjoint_split(np.arange(0, 500_000), np.arange(500_000, 550_000))
+    with pytest.raises(ValueError):
+        assert_disjoint_split(np.arange(0, 500_000), np.array([3_250_000]))
