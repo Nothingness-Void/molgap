@@ -42,6 +42,8 @@ def paired_bootstrap_mean(
 
 def block_bootstrap_widest(delta, rows, *, sizes=(1000, 2000, 5000), **kwargs) -> dict[str, object]:
     """Widest 95% interval over row-block sizes (the interval keeps growing with block size)."""
+    if np.size(rows) != np.size(delta):
+        raise ValueError("rows and delta differ in length")
     boots = {}
     for size in sizes:
         try:
@@ -66,7 +68,7 @@ def assert_block_folds(rows, fold, block_rows: int = 1000) -> None:
 
 def assert_disjoint_split(train_rows, eval_rows, gap: int = 1000, tail_start: int = 3_250_000) -> None:
     """Raise on overlap, tail-holdout rows, or evaluation rows within `gap` rows of a training row."""
-    train, held = np.unique(train_rows), np.unique(eval_rows)
+    train, held = np.unique(np.asarray(train_rows, dtype=np.int64)), np.unique(np.asarray(eval_rows, dtype=np.int64))
     if max(train[-1], held[-1]) >= tail_start:
         raise ValueError("Tail holdout rows may not be used")
     i = np.searchsorted(train, held)
