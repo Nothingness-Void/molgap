@@ -105,7 +105,7 @@ Every new research question follows this order:
 6. Preserve each result as canonical `v5_evidence.json`, `costs/*.json`,
    `roles/*.json`, and `trace_manifest.json` records. Do not infer or invent
    missing facts.
-7. Run `python -m molgap.research_memory rebuild` after canonical records are
+7. Run `platforms/local/run.py --module molgap.research_memory -- rebuild` after canonical records are
    complete, and use the regenerated completeness report to navigate remaining
    gaps; follow its pointers to canonical evidence.
 
