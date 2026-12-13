@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 import torch
+
+pytest.importorskip("molgap.pcqm_500k_v4_evidence", reason="archived at git tag pre-infra-slim-20261209")
 
 from experiments.pcqm_gptrans_500k_frozen_readout.analyze_predictions import _bins
 from experiments.pcqm_gptrans_500k_frozen_readout.probe_readout import (

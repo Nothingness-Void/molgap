@@ -105,7 +105,7 @@ def argparse_clis() -> list[Path]:
     return [
         path
         for path in active_python_files()
-        if "argparse" in path.read_text(encoding="utf-8", errors="ignore")
+        if "parse_args(" in path.read_text(encoding="utf-8", errors="ignore")  # a file that only names argparse is a library
     ]
 
 
