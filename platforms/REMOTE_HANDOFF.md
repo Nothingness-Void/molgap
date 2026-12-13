@@ -122,21 +122,9 @@ Adapter:
 
 `platforms/ims/pcqm_route_b/README.md`
 
-Execution order:
+Submission order and scripts: the adapter README above.
 
-```bash
-cd /lustre/home/users/sm2/chou/molgap-pcqm-route-b
-jsub -q H -N molgap-rb-env code/platforms/ims/pcqm_route_b/setup_env.pbs
-jsub -q H -N molgap-rb-inputs code/platforms/ims/pcqm_route_b/accept_inputs.pbs
-jsub -q H -N molgap-rb-preflight code/platforms/ims/pcqm_route_b/preflight.pbs
-jsub -q H -N rb-gps9 -v ENCODER_NAME=gps9 code/platforms/ims/pcqm_route_b/train_encoder.pbs
-jsub -q H -N rb-gps11 -v ENCODER_NAME=gps11_160 code/platforms/ims/pcqm_route_b/train_encoder.pbs
-jsub -q H -N rb-sch1 -v ENCODER_NAME=primary_schnet code/platforms/ims/pcqm_route_b/train_encoder.pbs
-jsub -q H -N rb-sch2 -v ENCODER_NAME=augmented_schnet code/platforms/ims/pcqm_route_b/train_encoder.pbs
-jsub -q H -N molgap-rb-accept code/platforms/ims/pcqm_route_b/accept_encoders.pbs
-```
-
-Do not rerun this sequence blindly. The four encoders and embeddings are
+Do not rerun the sequence blindly. The four encoders and embeddings are
 already accepted; inspect `CURRENT_STATE.md`,
 `experiments/pcqm_route_b/results/run_plan.json`, and
 `platforms/_records/ims/pcqm_route_b_migration/remote_acceptance/` first.
