@@ -24,6 +24,7 @@ DEFAULT_HOST = "ccfep.ims.ac.jp"
 DEFAULT_SSH_PORT = 22
 DEFAULT_USER = "sm2"
 DEFAULT_WEB_PORT = 8765
+COMPACT_DONE_RUNS = 1  # finished runs kept in compact --json
 DEFAULT_MIN_INTERVAL = 15.0
 DEFAULT_KEY_DIR = Path(os.environ.get("MOLGAP_KEY_DIR", "D:/\u4e0b\u8f7d/Key"))
 
@@ -1106,11 +1107,16 @@ def public_snapshot(snap: dict) -> dict:
 
 def compact_snapshot(snap: dict) -> dict:
     """Agent view (--json): summary, queue, quota, own jobs/runs (incl. last_log metrics); drops raw text, others' jobs, wait history."""
-    flat = lambda d: {k: v for k, v in d.items() if not isinstance(v, (list, dict)) and not (isinstance(v, str) and len(v) > 120)}
+    flat = lambda d: {k: v for k, v in d.items() if v is not None and not isinstance(v, (list, dict)) and not (isinstance(v, str) and len(v) > 120)}
     item = lambda i: {**flat(i), **({"last_log": flat(i["last_log"])} if isinstance(i.get("last_log"), dict) else {})}
     out = {k: v for k, v in snap.items() if k not in {"raw", "jobs", "chou_runs", "queue_wait_history"}}
     out["jobs"] = [j for j in snap.get("jobs", []) if j.get("is_chou")]
-    out["chou_runs"] = [{**flat(r), "items": [item(i) for i in r.get("items", [])]} for r in snap.get("chou_runs", [])]
+    runs = snap.get("chou_runs", [])
+    live = lambda r: bool(r.get("live_job")) or r.get("stage_train_status") == "running"
+    done = sorted((r for r in runs if not live(r)), key=lambda r: r.get("mtime_utc") or 0, reverse=True)[:COMPACT_DONE_RUNS]
+    out["chou_runs"] = [{**flat(r), "items": [item(i) for i in r.get("items", [])]} for r in runs if live(r) or r in done]
+    if len(out["chou_runs"]) < len(runs):  # finished history stays in --full-snapshot
+        out["chou_runs_omitted"] = len(runs) - len(out["chou_runs"])
     out["compact"] = True
     return out
 

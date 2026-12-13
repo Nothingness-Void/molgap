@@ -17,7 +17,7 @@ Start from your task row; read only what the task requires (never load the full 
 | Change infrastructure | [ARCHITECTURE.md](ARCHITECTURE.md), [quickstart](docs/operations/EXPERIMENT_QUICKSTART.md), then [reuse map](docs/operations/EXPERIMENT_ADDON_GUIDE.md) |
 | Look up status, branches, priorities, naming, or notes | [CURRENT_STATE.md](CURRENT_STATE.md), [BRANCHES.md](BRANCHES.md), [ROADMAP.md](ROADMAP.md), [TRACKS.md](TRACKS.md), [NAMING.md](NAMING.md), [vault](docs/operations/VAULT.md) |
 
-Run local CLIs via `platforms/local/run.py` (`-- --help` or `--module molgap.research_memory -- --help`) for live flags and valid schema choices; changing a command requires updating its row in [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md).
+Run local CLIs via `platforms/local/run.py` (`platforms/local/run.py -- --help` or `platforms/local/run.py --module molgap.research_memory -- --help`) for live flags and valid schema choices; changing a command requires updating its row in [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md).
 
 ## Authority
 

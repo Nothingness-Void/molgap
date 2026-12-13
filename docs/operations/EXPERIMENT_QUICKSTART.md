@@ -25,10 +25,10 @@ worktree with `git worktree add D:/molgap-worktrees/<q> -b codex/exp/<q> molgap-
 commit the inputs ([format](#supply-one-human-input)), then follow the
 [lifecycle map](LIFECYCLE_MAP.md#commands).
 
-**Submit** (under existing user authority for the account and spend). Success
-prints `SUBMISSION_BOUND` and the `journal` path; `WAIT_SOURCE_READY` means rerun the
-identical command. To test an addon on its frozen state first, run it without
-`--execute` and `--credentials` (`PREPARED_FOR_PLATFORM`). The old `sandbox` command no longer exists.
+**Submit** (under existing user authority). Use `cli submit` (dry-run, then `--execute`); the
+Kaggle command below is its backend. Success prints `SUBMISSION_BOUND` and the `journal`
+path; `WAIT_SOURCE_READY` means rerun the identical command. To test an addon on its frozen
+state first, run it without `--execute` and `--credentials` (`PREPARED_FOR_PLATFORM`).
 
 ```powershell
 & $python platforms/local/run.py --profile $profilePath --script platforms/kaggle/submit_workflow.py -- --experiment $experiment --repo-root . --credentials $credentials --execute

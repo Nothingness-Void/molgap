@@ -52,7 +52,8 @@ def gate_evidence(a, repo, exp, meta):
     need = list(REQUIRED) + (["checkpoint_sha256"] if meta["sha"] or meta["checkpoint"] else [])
     meta = {**meta, "verdict": meta["verdict"] or a.verdict, "checkpoint_sha256": meta["sha"]}
     miss += [f"{k} is null" for k in need if meta.get(k) in (None, "")]
-    return miss, "fill the missing field in train_config.json, run_spec.json, terminal.json costs or the verdict evidence"
+    hint = "fill the missing field in train_config.json, run_spec.json or terminal.json costs (never edit archived files for the verdict)"
+    return miss, ("rerun with --verdict KEEP|STOP|INCONCLUSIVE: the recorded evidence has no verdict; " if "verdict is null" in miss else "") + hint
 
 
 def gate_rml(a, repo, exp, meta):

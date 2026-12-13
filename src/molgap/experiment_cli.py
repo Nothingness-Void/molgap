@@ -24,7 +24,6 @@ from .experiment_terminal import (
 )
 from .research_memory.schemas import TRAJECTORY_OUTCOMES
 
-
 _SUCCESS = {"COMPLETE", "MECHANICALLY_VERIFIED"}  # any other status exits 1
 _OUTCOMES = tuple(sorted(TRAJECTORY_OUTCOMES))
 _DEFAULT_RECEIPT = Path("D:/molgap-artifacts/retirement/baseline_receipt.json")
@@ -69,17 +68,15 @@ _LOOP_DESC = {
     "source-dependencies": "Compute AST source dependency closure for a frozen spec.",
 }
 
-
 class _Parser(argparse.ArgumentParser):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **dict(kwargs, allow_abbrev=False))
 
-    def error(self, message):
-        raise ValueError(message)
+    def error(self, message):  # an unknown command must not list the hidden plumbing commands
+        raise ValueError("unknown command; run '-- --help' for the command list" if message.startswith("argument <command>: invalid choice") else message)
 
     def print_help(self, file=None):
         print(canonical_json({"help": self.format_help()}), file=file or sys.stdout)
-
 
 def _local(value: str) -> Path:
     path = Path(value).absolute()
@@ -87,10 +84,8 @@ def _local(value: str) -> Path:
     _safe_local(path)
     return path
 
-
 def _read(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
-
 
 def _bindings(values, local=False):
     result = {}
@@ -100,7 +95,6 @@ def _bindings(values, local=False):
             raise ValueError("Expected unique ARM=VALUE bindings")
         result[arm] = _local(value) if local else value
     return result
-
 
 def _parser() -> argparse.ArgumentParser:
     parser = _Parser(
@@ -324,7 +318,6 @@ def _parser() -> argparse.ArgumentParser:
         commands.choices[name].add_argument("--verbose", action="store_true",
             help="Print the full owner report rather than its summary")
     return parser
-
 
 def _dispatch(args) -> tuple[dict, int]:
     if args.command == "diagnose":
@@ -737,7 +730,6 @@ def _dispatch(args) -> tuple[dict, int]:
         args.repo_root, spec, descriptor,
     )}, 0
 
-
 def main(argv: list[str] | None = None) -> int:
     try:
         args = _parser().parse_args(argv)
@@ -762,7 +754,6 @@ def main(argv: list[str] | None = None) -> int:
             "type": type(exc).__name__, "message": str(exc),
         }}))
         return 2
-
 
 def _acceptance_summary(result):
     """Keep ordinary stdout bounded; detailed evidence remains at its report pointer."""
@@ -804,7 +795,6 @@ def _acceptance_summary(result):
                 for arm, row in comparison.get("arms", {}).items()}
     return summary
 
-
 def fold_job_state(arms: dict[str, dict | str]) -> str:
     """Fold per-arm states into one job state: UNKNOWN > RUNNING > PAUSED > TERMINAL."""
     states = [v.get("state") if isinstance(v, dict) else v for v in arms.values()]
@@ -814,7 +804,6 @@ def fold_job_state(arms: dict[str, dict | str]) -> str:
         if target in states:
             return target
     return "TERMINAL" if all(s in {"COMPLETE", "FAILED"} for s in states) else "UNKNOWN"
-
 
 def _local_gpu_preflight(probe=None, device_count: int = 1) -> tuple[bool, dict]:
     import subprocess
@@ -838,7 +827,6 @@ def _local_gpu_preflight(probe=None, device_count: int = 1) -> tuple[bool, dict]
         return False, {"available": True, "devices": len(readings), "required": need}
     ok = all(util < 50.0 and free_mib >= 4608.0 for util, free_mib in checked)
     return ok, {"available": True, "util_pct": checked[0][0], "free_mib": checked[0][1], "devices": len(readings)}
-
 
 def _cmd_whoami(repo_root: Path, profile: Path) -> tuple[dict, int]:
     import ctypes, shutil
@@ -868,13 +856,15 @@ def _exp_rel(experiment: str) -> str:
 def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, Path]:
     from .common.spec import _identifier
     from .experiment_spec import ExperimentSpec
+    if not repo_root.is_dir(): raise ValueError(f"invalid --repo-root: {repo_root} is not an existing directory")
     exp_rel = _exp_rel(experiment)
     exp_root = (repo_root / "experiments").resolve()
     exp_dir = repo_root / exp_rel
     _safe_local(exp_dir)
     if not exp_dir.resolve().is_relative_to(exp_root): raise ValueError("experiment: path escapes experiments/")
     spec_path = exp_dir / "experiment.json"
-    if not spec_path.is_file(): raise ValueError(f"Missing experiment.json under {exp_rel}")
+    if not spec_path.is_file():
+        raise ValueError(f"{exp_rel} has no experiment.json: " + ("legacy-layout archived evidence, read-only (not submittable; start a modular experiment, see LIFECYCLE_MAP.md)" if exp_dir.is_dir() else "experiment directory not found"))
     _safe_local(spec_path)
     text = spec_path.read_text(encoding="utf-8")
     raw = json.loads(text)
@@ -1328,7 +1318,7 @@ def _arms_and_weights(args, exp_rel: str, adapter: Path, spec: dict, root: Path)
 def _close_preconditions(args, exp_rel: str, adapter: Path, spec: dict, spec_root: Path):
     blocked = _arms_and_weights(args, exp_rel, adapter, spec, spec_root)
     if blocked and "retrieve the final weight" in blocked[0]["next"] and _rml_is_finalized(args.repo_root, exp_rel, spec, args.verdict):
-        blocked[0]["next"] = "RML already finalized this experiment (not an open run); weights are absent here. Remaining gaps: run close_experiment_gate.py --no-reclaim (verdict/costs metadata), do not retrieve again"
+        blocked[0]["next"] = f"RML already finalized this experiment (not an open run); weights are absent here. Do not retrieve again; check the rest with close_experiment_gate.py --experiment {exp_rel} --verdict {args.verdict} --no-reclaim"
     if blocked: return blocked
     name = exp_rel.split("/")[1]
     if args.verdict == "KEEP" and not _mentions_state(spec_root if (spec_root / "CURRENT_STATE.md").is_file() else args.repo_root, (name, spec.get("trajectory_id"))):
@@ -1396,7 +1386,9 @@ def _cmd_close(args) -> tuple[dict, int]:
 
 
 def _in_git_op(repo: Path) -> bool:
-    return any(_git_path(repo, f).exists() for f in ("MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG", "rebase-merge", "rebase-apply", "sequencer")) or bool(_gitx(repo, "ls-files", "-u").strip())
+    names = ("MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG", "rebase-merge", "rebase-apply", "sequencer")
+    paths = _gitx(repo, "rev-parse", *[x for n in names for x in ("--git-path", n)]).splitlines()  # one process, not eight
+    return any((repo / p).exists() for p in paths) or bool(_gitx(repo, "ls-files", "-u").strip())
 
 
 def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:

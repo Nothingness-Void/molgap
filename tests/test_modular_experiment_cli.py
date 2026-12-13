@@ -511,6 +511,28 @@ def _close_repo(tmp_path, payload, *, shim=None, branch=None, target="molgap-des
     return remote, root
 
 
+@pytest.fixture(autouse=True)
+def _inprocess_local_adapter(request, monkeypatch):
+    """Close runs call the local adapter ~4x each; run the repo's own adapter in-process (same argv, same JSON line)."""
+    if "close" not in request.node.name:
+        return
+    import contextlib, io
+    from types import SimpleNamespace
+    real, loaded = cli._run_adapter, {}
+
+    def run(adapter, verb, repo_root, exp_rel, extra):
+        if adapter.parent.name != "local":
+            return real(adapter, verb, repo_root, exp_rel, extra)
+        if adapter not in loaded:
+            loaded[adapter] = SimpleNamespace(__name__="adapter", __file__=str(adapter))  # no import: it would write __pycache__ into the worktree
+            exec(compile(adapter.read_text(encoding="utf-8"), str(adapter), "exec"), vars(loaded[adapter]))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = loaded[adapter].main([verb, "--experiment", exp_rel, "--repo-root", str(repo_root), *extra])
+        return json.loads(out.getvalue()), code
+    monkeypatch.setattr(cli, "_run_adapter", run)
+
+
 def _close(capsys, repo, verdict="KEEP", *extra, execute=True):
     inputs = repo.parent / f"{repo.name}_inputs"
     given = ["--trajectory", str(inputs / "trajectory.json"), "--terminal", str(inputs / "terminal.json")] if inputs.is_dir() else []

@@ -19,11 +19,9 @@ from .paths import repo_local_path
 from .portability import committed_head_differences, missing_locally_claimed_artifacts
 from .schemas import FAILURE_MODES, TRAJECTORY_OUTCOMES
 
-
 def _root(value: str | None) -> Path:
     top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
     return Path(value or top or REPO_ROOT).resolve()
-
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -63,6 +61,7 @@ def build_parser() -> argparse.ArgumentParser:
                       help="one line per item: sparse | family | counts, or contradiction | arm | a vs b")
     doctor = commands.add_parser("doctor", help="Check RML completeness or clean unclosed staging (--clean-staging)")
     doctor.add_argument("--strict", action="store_true")
+    doctor.add_argument("--full", action="store_true", help="print every issue item (default: 3 samples + count)")
     doctor.add_argument("--clean-staging", action="store_true", help="list terminal_staging of unclosed arms; --apply removes them")
     doctor.add_argument("--apply", action="store_true")
     doctor.add_argument("--run-id", help="with --clean-staging --apply: the one run to clean")
@@ -108,7 +107,6 @@ def build_parser() -> argparse.ArgumentParser:
     policy.add_argument("--policy-id")
     policy.add_argument("--policy-version")
     return parser
-
 
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
@@ -239,7 +237,8 @@ def main(argv: list[str] | None = None) -> None:
             from molgap.experiment_terminal_staging import clean_unclosed_staging
             return print(json.dumps(clean_unclosed_staging(root, args.apply, args.run_id), indent=2))
         report = json.loads((root / "research_memory/derived/completeness_report.json").read_text(encoding="utf-8"))
-        print(json.dumps({**report, "molgap_imported_from": __file__}, indent=2))
+        cut = lambda i: {**i, "items": i["items"][:3], "items_omitted": len(i["items"]) - 3} if len(i.get("items", ())) > 3 else i
+        print(json.dumps(report if args.full else {**report, "issues": [cut(i) for i in report["issues"]]}, indent=2))
         failing = {"ERROR"} | ({"WARN"} if args.strict else set())
         sys.exit(any(issue["severity"] in failing for issue in report["issues"]))
     validated = validate_repository_records(root)
