@@ -77,7 +77,7 @@ module. No new scientific recipe or platform submission command is implied.
 The canonical structural example is
 [`examples/edge_state_v1.json`](examples/edge_state_v1.json). It has a basic
 9-layer reference and a 6-layer candidate. Its zero digests and local platform
-are placeholders: `validate-spec` or `run-diagnostic construct` cannot grant
+are placeholders: `validate-spec` cannot grant
 data access or training permission. For a real submission, the experiment
 addon must freeze the exact data roles, training budget, optimizer/scheduler,
 initial model hash, checkpoint/resume identity, platform package, and runtime

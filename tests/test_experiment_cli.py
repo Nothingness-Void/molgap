@@ -34,7 +34,7 @@ def invoke(capsys, args, expected=0):
 
 
 @pytest.mark.parametrize("command", [None, "validate-spec", "package", "preflight",
-                                     "run-diagnostic", "launch-receipt", "terminal",
+                                     "launch-receipt", "terminal",
                                      "plan-prospective", "check-release",
                                      "source-dependencies", "whoami", "submit", "status"])
 def test_help(capsys, command):
@@ -292,15 +292,6 @@ def test_real_core_missing_shard_no_worker(capsys, monkeypatch, package, spec_fi
     worker.assert_not_called()
 
 
-@pytest.mark.parametrize("worker", ["adapter_probe", "construct"])
-def test_run_diagnostic_is_retired(capsys, spec_file, tmp_path, worker):
-    result = invoke(capsys, ["run-diagnostic", "--spec", spec_file, "--output", tmp_path / "out",
-                            "--device", "0", "1", "--worker", worker], 1)
-    assert result["status"] == "RETIRED"
-    assert "pre-infra-slim-20261209" in result["message"]
-    assert not (tmp_path / "out").exists()
-
-
 @pytest.mark.parametrize("response", [False, True])
 def test_receipt_passthrough(capsys, monkeypatch, spec_file, tmp_path, response):
     result = {"submission_state": "NOT_SUBMITTED", "submitter_status": "SUBMIT_UNIMPLEMENTED"}
@@ -380,8 +371,7 @@ def test_terminal_fail_closed(capsys, monkeypatch, case, spec_file, tmp_path, mu
     ["--replay-ready"], ["--ready-for-desktop"], ["--rml"], ["--work", "construct"],
 ])
 def test_no_hidden_runner_switches(capsys, spec_file, tmp_path, extra):
-    invoke(capsys, ["run-diagnostic", "--spec", spec_file, "--output", tmp_path / "out",
-                    "--device", "cpu", *extra], 2)
+    invoke(capsys, ["validate-spec", "--spec", spec_file, *extra], 2)
     assert not (tmp_path / "out").exists()
 
 

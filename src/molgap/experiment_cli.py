@@ -47,7 +47,6 @@ _LOOP_DESC = {
     "validate-spec": "Validate canonical ExperimentSpec JSON and print its spec identity.",
     "package": "Build a deterministic commit-bound source package from allowlist or AST dependencies.",
     "preflight": "Run local loader/model preflight against a pinned dataset shard manifest.",
-    "run-diagnostic": "Run adapter_probe or random-model construct check (not saved-prediction diagnosis).",
     "launch-receipt": "Build or reconcile a verified local launch receipt.",
     "terminal": "Translate or execute a canonical TerminalDescriptor JSON.",
     "plan-prospective": "Generate prospective RML planning records from a frozen spec.",
@@ -154,7 +153,7 @@ def _parser() -> argparse.ArgumentParser:
     diagnose.add_argument("--bootstrap-samples", type=int)
     diagnose.add_argument("--seed", type=int, default=42)
     diagnose.add_argument("--verbose", action="store_true")
-    for name in ("validate-spec", "package", "preflight", "run-diagnostic",
+    for name in ("validate-spec", "package", "preflight",
                  "launch-receipt", "terminal", "plan-prospective", "check-release",
                  "check-acceptance", "inspect-output", "accept-terminal",
                  "prepare-workflow", "prepare-family-training", "accept-workflow", "build-terminal", "prepare-release", "check-preparation",
@@ -174,7 +173,7 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--repo-root", type=_local)
         if name in {"package", "terminal", "plan-prospective", "check-acceptance", "accept-terminal", "prepare-workflow", "prepare-family-training", "accept-workflow", "prepare-release", "check-preparation", "build-terminal", "build-resume", "prepare-resume", "source-dependencies", "check-workflow"}:
             command.add_argument("--repo-root", required=True, type=_local)
-        if name in {"package", "preflight", "run-diagnostic", "prepare-workflow", "prepare-family-training", "prepare-release", "build-resume", "prepare-resume"}:
+        if name in {"package", "preflight", "prepare-workflow", "prepare-family-training", "prepare-release", "build-resume", "prepare-resume"}:
             command.add_argument("--output", required=True, type=_local)
         if name in {"preflight", "launch-receipt", "check-release", "inspect-output", "accept-terminal", "accept-workflow", "build-terminal", "build-resume", "prepare-resume"}:
             command.add_argument("--package", required=not by_run, type=_local)
@@ -280,9 +279,6 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--shard-root", required=True, type=_local)
             command.add_argument("--expected-shard-manifest-sha256", required=True)
             command.add_argument("--mode", choices=(LOADER_MODE, MODEL_MODE), default=LOADER_MODE)
-        elif name == "run-diagnostic":
-            command.add_argument("--device", required=True, nargs="+", action="extend")
-            command.add_argument("--worker", choices=("adapter_probe", "construct"), default="adapter_probe")
         elif name == "launch-receipt":
             command.add_argument("--output-dir", required=True, type=_local)
             command.add_argument("--response", type=_local)
@@ -699,8 +695,6 @@ def _dispatch(args) -> tuple[dict, int]:
         return result, 0 if result["status"] in {
             "LOADER_VERIFIED_ONLY", "MODEL_SMOKE_VERIFIED_ONLY",
         } else 1
-    if args.command == "run-diagnostic":
-        return {"status": "RETIRED", "message": "Diagnostic runner " + "archived at git tag pre-infra-slim-20261209; use platforms/kaggle/experiment_ops.py stage --check-imports"}, 1
     if args.command == "launch-receipt":
         if args.response is None:
             result = build_launch_receipt(

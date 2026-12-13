@@ -133,7 +133,6 @@ These commands are hidden from top-level `--help` (called by workflow/platform s
 | `check-release` | Verify archive recipes, CPU init tensors, required modules, trusted pickle globals, and entrypoint/input layout (no `STACK_GLOBAL`, no host imports) |
 | `check-acceptance` | Verify mechanical acceptance prerequisites for a workflow plan |
 | `preflight` | Local shard-manifest loader check (`loader-only-v1`, or `gptrans-model-smoke-v1` CPU smoke; see [EXPERIMENT_PREFLIGHT.md](EXPERIMENT_PREFLIGHT.md)) |
-| `run-diagnostic` | `adapter_probe` or random-init `construct` check only (no forward pass, training, or checkpoint loading) |
 | `whoami` | One-line JSON environment, disk, GPU preflight, and adapter summary |
 | `submit` | Validate `experiment.json` (including optional `contract`), run local GPU preflight, and dispatch to `platforms/<name>/adapter.py` (dry-run by default) |
 | `status` | Query `platforms/<name>/adapter.py status` and fold per-arm states into one job state |

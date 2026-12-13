@@ -31,9 +31,8 @@ import an experiment-local implementation as a universal model adapter.
   matching loader and model factory in its owning experiment or public
   `src/molgap/inference.py` route. Confirm checkpoint bytes, architecture,
   transform, role, and source-index semantics before an intervention.
-- `platforms/local/run.py -- run-diagnostic` and
-  `src/molgap/experiment_runner.py:run_experiment` only probe metadata or
-  construct a random model. They do not load a frozen checkpoint, perform a
+- `src/molgap/experiment_runner.py:run_experiment` only probes metadata or
+  constructs a random model. It does not load a frozen checkpoint, perform a
   forward pass, or provide inference authority.
 
 ## Execution profiling

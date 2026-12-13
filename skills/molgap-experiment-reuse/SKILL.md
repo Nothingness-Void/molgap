@@ -47,9 +47,8 @@ fixed nodes; strengthen an existing flow instead of adding a default test gate.
 
 ## Important capability limits
 
-- `run-diagnostic` only probes metadata or constructs a random model. For saved
-  predictions use `diagnose`; for frozen-checkpoint inference use the accepted
-  loader and matching factory. Neither command grants role access.
+- For saved predictions use `diagnose`; for frozen-checkpoint inference use the
+  accepted loader and matching factory. Neither grants role access.
 - A prepared directory is not a submission; a receipt or scheduler completion
   is not scientific acceptance. Resolve unknown remote effects in the original
   platform journal before a successor.
