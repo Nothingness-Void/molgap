@@ -94,7 +94,9 @@ def _parse_ims_remote_status(payload: object, arm_ids: list[str], job: str | Non
         if raw:
             known[sname] = status_map.get(raw, "UNKNOWN")
     vals = list(known.values())
-    if "FAILED" in vals:
+    if sub_st.endswith("_unknown"):  # an uncertain submission journal outranks stage folding
+        folded = "UNKNOWN"
+    elif "FAILED" in vals:
         folded = "FAILED"
     elif "PAUSED" in vals:
         folded = "PAUSED"
