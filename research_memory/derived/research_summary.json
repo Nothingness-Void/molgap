@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 407,
+      "trajectories_total": 408,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 396,
-      "with_incomplete_native_measurement": 356,
+      "with_cost_event": 397,
+      "with_incomplete_native_measurement": 357,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -61,6 +61,56 @@
           },
           "not_applicable_records": 0,
           "unknown_records": 0
+        }
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
         }
       },
       "2x Tesla T4": {
@@ -5664,7 +5714,7 @@
         }
       }
     },
-    "unknown_events": 927
+    "unknown_events": 928
   },
   "evidence": {
     "validated": 396,
@@ -5674,7 +5724,7 @@
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 222,
+      "count": 223,
       "severity": "INFO"
     },
     {
@@ -5684,7 +5734,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 356,
+      "count": 357,
       "severity": "WARN"
     },
     {
@@ -5694,12 +5744,12 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 81,
+      "count": 82,
       "severity": "WARN"
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 11,
+      "count": 12,
       "severity": "WARN"
     }
   ],
@@ -5708,10 +5758,11 @@
     "explicit_events": 1453,
     "repeatedly_selected": 55
   },
-  "source_digest": "dbd25b64cf2e920a02a861eb27caebfa71efbab95e9dc4538fa07c9640e0af98",
+  "source_digest": "293a51b9b1e5195c9487b61d1ff20263de58a5390d5304fe583f0634af9cd01e",
   "trajectories": {
-    "count": 407,
+    "count": 408,
     "outcomes": {
+      "ACTIVE": 1,
       "CLOSED": 91,
       "INCONCLUSIVE": 39,
       "INFRASTRUCTURE_ONLY": 13,
