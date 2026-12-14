@@ -40,7 +40,7 @@ PASS: seed 43 pair, then test big as an ensemble member, then ask the user about
 
 ## Addendum 2026-12-14 21:30 JST: train-vs-dev reading rules (written before either arm finished and before any gate score)
 
-Scorer: `score_train_slice.py` (CPU only; reads the final EMA of each arm, `train_log.jsonl` and the gate file `result.json`; writes `train_slice.json` and `reading.json`). Rules (pre-registered; copied verbatim from the planner):
+Scorer: `score_fit_slice.py` (CPU only; reads the final EMA of each arm, `train_log.jsonl` and the gate file `result.json`; writes `train_slice.json` and `reading.json`). Rules (pre-registered; copied verbatim from the planner):
 
 - Gate verdict unchanged (PASS / BELOW_GATE / NULL as above).
 - Fit statistics: train_pct (live train metric, last 5 passes, repo rule archive.py:11-13 threshold 2%) and train_eval_pct (eval-mode EMA MAE on train rows [0,49000)). Also report each arm's generalisation gap = dev MAE - train-slice MAE.
