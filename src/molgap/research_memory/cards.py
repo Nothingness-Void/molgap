@@ -91,7 +91,7 @@ class _GitTree:
 
 
 def _git(root, *args) -> str:
-    done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8")
     if done.returncode:
         raise ValueError(f"git {' '.join(args)}: {done.stderr.strip()}")
     return done.stdout

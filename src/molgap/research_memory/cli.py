@@ -20,7 +20,7 @@ from .portability import committed_head_differences, missing_locally_claimed_art
 from .schemas import FAILURE_MODES, TRAJECTORY_OUTCOMES
 
 def _root(value: str | None) -> Path:
-    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, encoding="utf-8").stdout.strip()
     return Path(value or top or REPO_ROOT).resolve()
 
 def build_parser() -> argparse.ArgumentParser:
