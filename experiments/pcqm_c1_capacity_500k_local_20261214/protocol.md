@@ -37,3 +37,18 @@ Per-pass dev MAE in the log is for monitoring only; no checkpoint is chosen by i
 ## Next
 
 PASS: seed 43 pair, then test big as an ensemble member, then ask the user about full scale. BELOW_GATE: seed 43. NULL: record, close, take the next job in the plan.
+
+## Addendum 2026-12-14 21:30 JST: train-vs-dev reading rules (written before either arm finished and before any gate score)
+
+Scorer: `score_train_slice.py` (CPU only; reads the final EMA of each arm, `train_log.jsonl` and the gate file `result.json`; writes `train_slice.json` and `reading.json`). Rules (pre-registered; copied verbatim from the planner):
+
+- Gate verdict unchanged (PASS / BELOW_GATE / NULL as above).
+- Fit statistics: train_pct (live train metric, last 5 passes, repo rule archive.py:11-13 threshold 2%) and train_eval_pct (eval-mode EMA MAE on train rows [0,49000)). Also report each arm's generalisation gap = dev MAE - train-slice MAE.
+- Class "memorisation": verdict NULL with delta >= 0, and train_pct < -2 and train_eval_pct < -2.
+- Class "underfit_or_optimisation": verdict NULL and train_pct >= -2 and train_eval_pct >= -2.
+- Class "within_noise": verdict NULL with delta < 0 (CI crosses 0); fit statistics reported, no trigger.
+- Anything else: "insufficient_evidence".
+- Triggers: PASS or BELOW_GATE -> protocol Next (seed 43 pair). memorisation -> one big-arm run with back DropPath 0.1 becomes eligible, after a closed-list check and design review; gate vs big s42 by the seed rule. underfit_or_optimisation -> close width; plan rank 5 (40 passes on control) becomes eligible. within_noise or insufficient_evidence -> close width at this recipe; no follow-up from this experiment.
+- No checkpoint is picked from these numbers; train rows only, no dev or tail rows used for fitting anything.
+
+Definitions the scorer implements (added at the same time, before any result): train_pct = 100 x (tail_big - tail_control) / tail_control, where tail = mean of the last 5 passes of `train_gap_l1` x label std in meV (the `analyze.py` definition); train_eval_pct is the same formula on the two train-slice MAEs; delta = big - control from `result.json`. Rules apply in the listed order, first match wins: a NULL with delta < 0 and both fit statistics >= -2 is therefore "underfit_or_optimisation", and "within_noise" covers a NULL with delta < 0 where at least one fit statistic is below -2. For PASS or BELOW_GATE the Triggers line governs and `reading.json` records class `gate_PASS` or `gate_BELOW_GATE`.
