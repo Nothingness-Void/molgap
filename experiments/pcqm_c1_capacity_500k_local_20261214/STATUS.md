@@ -1,6 +1,6 @@
 # Status
 
-PROVED LOCALLY, NOT STARTED. The long 500K run has not been launched. Question and gate: `protocol.md`. Proof numbers: `verification.json`.
+RUNNING since 2026-12-14 19:22:54 JST (launched with `--accum 2`, see Launch record). Question and gate: `protocol.md`. Proof numbers: `verification.json`.
 
 - Trajectory: `T-pcqm-c1-capacity-500k-local-20261214-s42` (`rml/trajectory.json`), published before any GPU step. It came from `research_memory plan` (as the sibling full-scale experiment did), not `plan-prospective`: a spec v2 only accepts the registered GPT-T and K1 families with frozen recipes, and this candidate back is not registered.
 - Front: `D:/molgap-artifacts/tgt-neural-dist-500k-20261204/retrieved_stage1_v2/tgt_m1_500k/M1_molmean/final_ema.pt`, sha256 `cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f`.
@@ -14,3 +14,17 @@ MOLGAP_GPU_FREE_MIB=4500 D:/文档/molgap/.venv/Scripts/python.exe platforms/loc
 ```
 
 - On start, record PID and expected finish here. Proof outputs: `D:/molgap-artifacts/local500k/proof_*` (own scratch; delete at closure).
+
+## Launch record (2026-12-14)
+
+- Started 19:22:54 JST, detached (hidden window). Lock wrapper PID 55932 (launcher) / 48516 (lock holder, `gpu_lock.py`); trainer chain PID 52432 (`run.py` then `train_chain.py`, then one child per arm). Lock acquired 19:23:05. Log: `D:/molgap-artifacts/local500k/c1_capacity_500k_s42/launch.log` (+ `launch.err.log`).
+- Decision: `--accum 2` for both arms (planner). Reason: desktop apps hold 2.4-3.8 GB of the card; batch 256 for the big arm could trip the 7.6 GB watchdog overnight. Accum 2 is loss-equivalent (no BatchNorm), costs about 5.0 h instead of 4.2 h.
+- First check (big arm, pass 1 of 20): 458 s train + 23 s eval = 482 s/pass, about 235 ms per optimizer step (1,953 steps of batch 256). Peak allocated 2.38 GB, card used 4.3 GB (4.9 GB seen by nvidia-smi incl. desktop), host RSS 2.75 GB, host free RAM about 9.4 GB. Dev K1 MAE after pass 1: 177.5 meV.
+- Expected finish: big arm about 2.7 h (about 22:05 JST), control arm about 2.3-2.6 h, scorer after that. Whole chain about 00:25 JST, allow up to 01:10 JST for sustained load.
+- Resume (pause or crash; arms resume from the last pass): rerun the exact same command, now with the extra flag:
+
+```
+MOLGAP_GPU_FREE_MIB=4500 D:/文档/molgap/.venv/Scripts/python.exe platforms/local/gpu_lock.py run --label c1cap500k-local --wait-min 600 -- D:/文档/molgap/.venv/Scripts/python.exe platforms/local/run.py --profile D:/molgap-machine-profile.json --script experiments/pcqm_c1_capacity_500k_local_20261214/train_chain.py -- --root D:/molgap-artifacts/local500k/c1_capacity_500k_s42 --accum 2
+```
+
+- Limits: no tail, no official valid, workers=0.
