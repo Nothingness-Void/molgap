@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "RUN_PAIRED_LOCAL_500K_CAPACITY",
+    "field": "paired_heldout_gate_frozen",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "DEFER",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-c1-capacity-500k-local-20261214-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "created_from_source_digest": "1f41f5dd253847be60d3722691c92b221461dbeb078e8555b31c9cf7c9c40a47",
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-c1-capacity-500k-local-20261214",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "paired_heldout_gate_frozen"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1"
+}

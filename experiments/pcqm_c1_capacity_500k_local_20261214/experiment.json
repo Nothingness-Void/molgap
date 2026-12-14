@@ -1,0 +1,35 @@
+{
+  "attempt_id": "v1",
+  "decision_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/decision.md",
+  "experiment_id": "pcqm_c1_capacity_500k_local_20261214",
+  "format": "molgap-scientific-experiment-v1",
+  "logical_run_id": "pcqm-c1-capacity-500k-local-20261214-s42",
+  "machine_profile": "D:/molgap-machine-profile.json",
+  "arms": [
+    {"arm_id": "c1_control", "model": {"params": 5886945, "node_channels": 256, "pair_channels": 32, "num_layers": 12, "num_heads": 8}},
+    {"arm_id": "c1_big", "model": {"params": 23898861, "node_channels": 544, "pair_channels": 32, "num_layers": 12, "num_heads": 17}}
+  ],
+  "monitor_paths": ["experiments/pcqm_c1_capacity_500k_local_20261214/STATUS.md"],
+  "platform": {"local": {"gpu": "NVIDIA GeForce RTX 5060 8 GB", "entry": "experiments/pcqm_c1_capacity_500k_local_20261214/train_chain.py", "submitted": false}},
+  "profile": {
+    "cheapest_falsifier": "One paired 20-pass run per arm on 500K rows, scored once on 49,000 dev rows [501000, 550000).",
+    "hardware": "NVIDIA GeForce RTX 5060 8 GB",
+    "owner": "desktop",
+    "platform": "local",
+    "track": "B"
+  },
+  "question": {
+    "action": "RUN_PAIRED_LOCAL_500K_CAPACITY",
+    "alternatives": ["lr untuned for a 4x wider back", "One seed", "The frozen M1 front limits C1, not the back"],
+    "changed_mechanism": "capacity-only-c1-back-5.89m-to-23.9m",
+    "closed_families": ["pcqm-sswl-scale-500k", "pcqm-demol-capacity-depth-500k", "pcqm-tgt-sub20m-500k"],
+    "deficiency": "C1 back width was never trained at 500K.",
+    "negative_decision": "Close C1 width at 500K; take the next job in the plan.",
+    "policy_id": "pcqm-c1-capacity-500k-local-20261214",
+    "positive_decision": "Seed 43 pair, then big as an ensemble member, then ask the user about full scale.",
+    "question": "At 500K rows, does a 23.9M C1 back beat the 5.89M C1 back under the exrbf 500K recipe?",
+    "supporting_evidence": ["pcqm-tgt-stage3-exrbf-500k-20261206-dev", "pcqm-sswl-scale-500k-20261203-s42-pass60-dev", "pcqm-tgt-sub20m-500k-20261208-dev"]
+  },
+  "seeds": [42],
+  "shared": {"purpose": "capacity_comparison", "recipe_ref": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json"}
+}
