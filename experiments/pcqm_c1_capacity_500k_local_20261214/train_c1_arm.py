@@ -159,6 +159,7 @@ def main(argv=None):
     parser.add_argument("--rows", type=int, help="proof only: first N training rows")
     parser.add_argument("--dev-rows", type=int, default=SCORE_ROWS, help="proof only: scored dev rows after the 1000-row gap")
     parser.add_argument("--passes", type=int, help="proof only")
+    parser.add_argument("--seed", type=int, help="init and batch-order seed; default is the recipe seed in train_config.json (42)")
     parser.add_argument("--accum", type=int, default=1, help="micro-batches per batch of 256 (1 = recipe default)")
     parser.add_argument("--time-steps", action="store_true", help="record per-step milliseconds in step_ms.json")
     parser.add_argument("--wall-seconds", type=float, default=0)
@@ -170,6 +171,8 @@ def main(argv=None):
     if cfg["precision"] != "fp32" or cfg["batch_size"] != 256 or cfg["passes"] != 20:
         raise ValueError("exrbf train_config.json no longer holds the recipe this experiment pins")
     cfg = dict(cfg, shape=args.shape, accum=args.accum, **{k: v for k, v in SHAPES[args.shape].items()})
+    if args.seed is not None:
+        cfg["seed"] = args.seed
     if args.passes:
         cfg["passes"] = args.passes
     rt.configure_precision(cfg["precision"])

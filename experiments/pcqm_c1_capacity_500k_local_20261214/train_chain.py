@@ -23,6 +23,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--accum", type=int, default=1)
+    parser.add_argument("--seed", type=int, help="pass-through to both arms; default is the recipe seed (42)")
     parser.add_argument("--rows", type=int)
     parser.add_argument("--passes", type=int)
     parser.add_argument("--dev-rows", type=int)
@@ -38,13 +39,13 @@ def main(argv=None):
         if done(args.root / shape):
             continue
         command = py + [str(HERE / "train_c1_arm.py"), "--shape", shape, "--out", str(args.root / shape), "--accum", str(args.accum),
-                        *option("--rows", args.rows), *option("--passes", args.passes), *option("--dev-rows", args.dev_rows),
+                        *option("--seed", args.seed), *option("--rows", args.rows), *option("--passes", args.passes), *option("--dev-rows", args.dev_rows),
                         *(["--time-steps"] if args.time_steps else []), "--wall-seconds", str(args.wall_seconds)]
         code = subprocess.call(command, env=env)
         if code:
             return code
     if not (args.root / "result.json").is_file():
-        return subprocess.call(py + [str(HERE / "score_c1_capacity.py"), "--root", str(args.root), *option("--dev-rows", args.dev_rows)], env=env)
+        return subprocess.call(py + [str(HERE / "score_c1_capacity.py"), "--root", str(args.root), *option("--seed", args.seed), *option("--dev-rows", args.dev_rows)], env=env)
     return 0
 
 

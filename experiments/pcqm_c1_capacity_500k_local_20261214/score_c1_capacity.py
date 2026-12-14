@@ -43,6 +43,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     rt.add_inputs(parser, "m1")
     parser.add_argument("--root", required=True, type=Path, help="chain output root holding big/ and control/")
+    parser.add_argument("--seed", type=int, default=42, help="label only: the seed both arms were trained with")
     parser.add_argument("--dev-rows", type=int, default=arm.SCORE_ROWS, help="proof only")
     args = parser.parse_args(argv)
     shards = rt.load_shards(args)
@@ -62,7 +63,7 @@ def main(argv=None):
     logs = {shape: [json.loads(line) for line in (args.root / shape / "train_log.jsonl").read_text().splitlines()]
             for shape in errors}
     result = dict(
-        question="C1 back capacity at 500K: big (23,898,861) minus control (5,886,945), same frozen M1 front, seed 42",
+        question="C1 back capacity at 500K: big (23,898,861) minus control (5,886,945), same frozen M1 front, seed " + str(args.seed),
         score_rows=[int(source[0]), int(source[-1]) + 1], n_rows=len(source),
         control_mae_meV=float(errors["control"].mean()), big_mae_meV=float(errors["big"].mean()),
         delta_big_minus_control_meV=float(delta.mean()), ci95_meV=boot["ci95"], ci_method=boot["ci_method"],
