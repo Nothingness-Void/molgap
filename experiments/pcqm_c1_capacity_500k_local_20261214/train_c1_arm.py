@@ -86,10 +86,10 @@ class CapacityEngine(ex.ExpectedEngine):
 
     def accumulate(self, micro):
         """Forward/backward over micro-batches (list of device batches) with full-batch loss weights."""
-        n_gap = sum(float(b.valid_mol.sum()) for b in micro)
-        n_den = sum(float(((b.ptr[1:] - b.ptr[:-1] >= 2) & b.valid_mol).sum()) for b in micro)
-        weights = [(float(b.valid_mol.sum()) / n_gap,
-                    float(((b.ptr[1:] - b.ptr[:-1] >= 2) & b.valid_mol).sum()) / max(n_den, 1.0)) for b in micro]
+        valid = [b.valid_mol.sum().float() for b in micro]  # tensors: no host sync per step
+        pairs = [((b.execution_layout["mask"].sum(1) >= 2) & b.valid_mol).sum().float() for b in micro]
+        n_gap, n_den = sum(valid).clamp_min(1), sum(pairs).clamp_min(1)
+        weights = [(v / n_gap, p / n_den) for v, p in zip(valid, pairs)]
         total, gap_sum, den_sum = 0.0, 0.0, 0.0
         for loss, gap, den in self.task.micro_loss(micro, weights):
             loss.backward()
@@ -118,7 +118,8 @@ class CapacityEngine(ex.ExpectedEngine):
 
     def probe_largest(self, train):
         """One forward/backward (no weight update) on the batch of the largest molecules: the VRAM worst case."""
-        order = np.argsort(train.sizes(), kind="stable")[-self.cfg["batch_size"]:]
+        sizes = np.diff(train.xptr)[:TRAIN_ROWS]  # all 500,000 training molecules, also in a proof run on fewer rows
+        order = np.argsort(sizes, kind="stable")[-self.cfg["batch_size"]:]
         self.model.train()
         self.task.m1.train()
         self.optimizer.zero_grad(set_to_none=True)
@@ -128,7 +129,7 @@ class CapacityEngine(ex.ExpectedEngine):
         self.accumulate(micro)
         torch.cuda.synchronize()
         self.optimizer.zero_grad(set_to_none=True)
-        return dict(rows=int(len(order)), max_atoms=int(train.sizes()[order].max()), accum=self.accum,
+        return dict(rows=int(len(order)), max_atoms=int(sizes[order].max()), accum=self.accum,
                     peak_allocated_gb=torch.cuda.max_memory_allocated() / 1e9,
                     peak_reserved_gb=torch.cuda.max_memory_reserved() / 1e9)
 
