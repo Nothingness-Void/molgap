@@ -15,6 +15,7 @@ Parameters: control 5,886,945, big 23,898,861 (4.06x). Time per pass about 1.5x 
 Fit reading (seed 43): train-slice MAE control 75.5, big 60.7; generalisation gap (dev - train slice) 23.8 vs 36.4. Big memorises more, and still wins on dev. Seed 42 gave the same shape (22.4 vs 35.8).
 
 Caveats:
+- Found 2026-12-16: the back-end's backbone is built under a fixed seed 42 (`shaped_model.py`, `shaped_backbone`), so seeds 42 and 43 share the backbone init. They differ in head init, batch order and dropout only. The two seeds are real training-noise replicates, but they do not sample backbone init noise. The 1.33 meV init range may be larger than the seed-to-seed spread seen here; the gain (mean -1.81) is less certain than two independent inits would make it.
 - Control here (99.1) is weaker than the production C1 (91.68), so the gain is measured on a weaker recipe. It may shrink on the production recipe.
 - Two seeds. Init range at 500K is 1.33 meV; the mean gain (1.81) is above it, the seed-42 gain alone was not.
 - Row bootstrap does not include training randomness.
