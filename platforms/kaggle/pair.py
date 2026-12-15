@@ -138,18 +138,15 @@ def retrieve(args):
     return retrieve_kernels(["--stage-dir", str(stage), "--destination", str(args.destination), "--summarize", *creds(args)])
 
 
-def mount_problems(run):
-    """Why the run's own provenance cannot show the protected roles untouched; empty when every dataset is a fixed mirror."""
+def mount_problems(prov):
+    """Why the run's provenance cannot show the protected roles untouched; empty when every dataset is the kernel owner's own copy of a fixed mirror."""
     from molgap.kaggle_fixed_mirror import FIXED_MIRRORS
-    try:
-        prov = json.loads((run / "run_provenance.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return ["no readable run_provenance.json"]
     digest = {m["slug"]: m["manifest_sha256"] for m in FIXED_MIRRORS.values()}
-    bad = [f"{a}={d['ref']}" for a, d in (prov.get("datasets") or {}).items()
-           if d["ref"].split("/")[-1] not in digest or d.get("witness_digest") not in (None, digest[d["ref"].split("/")[-1]])]
+    foreign = lambda d: (d["ref"].split("/")[0] != prov.get("owner") or d["ref"].split("/")[-1] not in digest  # noqa: E731
+                         or d.get("witness_digest") not in (None, digest[d["ref"].split("/")[-1]]))
+    bad = [f"{a}={d['ref']}" for a, d in (prov.get("datasets") or {}).items() if foreign(d)]
     files = [f for arm in prov.get("arms") or [] for k in ("required_files", "optional_files") for f in (arm.get("resume") or {}).get(k) or []]
-    return bad + [f"resume file {f}" for f in files if Path(f).suffix not in (".pt", ".json", ".jsonl")]
+    return (bad + [f"resume file {f}" for f in files if Path(f).suffix not in (".pt", ".json", ".jsonl")]) or ([] if prov.get("datasets") else ["no dataset record"])
 
 
 def close(args):
@@ -170,12 +167,14 @@ def close(args):
     arms = [a["arm_id"] for a in json.loads((exp / "experiment.json").read_text(encoding="utf-8"))["arms"]]
     if not set(arms) <= set(kernel):
         raise ValueError("no status.json in the retrieved folder for this experiment's arms")
-    done, facts = all(kernel[a].get("complete") for a in arms), jd["facts"]
-    if jd["outcome"] in ("POSITIVE_UNDER_CONTRACT", "POSITIVE_BELOW_GATE", "READY_FOR_DESKTOP") and not (done and facts.get("effect_meV") is not None and facts.get("ci_meV")):
-        raise ValueError("a positive outcome needs every arm finished and effect_meV with ci_meV")
+    done, facts, others = all(kernel[a].get("complete") for a in arms), jd["facts"], sorted(set(kernel) - set(arms))
+    positive = jd["outcome"] in ("POSITIVE_UNDER_CONTRACT", "POSITIVE_BELOW_GATE", "READY_FOR_DESKTOP")
+    if positive and not (done and facts.get("effect_meV") is not None and facts.get("ci_meV")) or jd["verdict"] == "KEEP" and not positive:
+        raise ValueError("a positive outcome needs every arm finished and effect_meV with ci_meV, and KEEP needs a positive outcome")
     if not done and not facts.get("failure_mode"):
         raise ValueError("an arm did not finish: facts.failure_mode must say why")
-    problems = mount_problems(run)
+    prov = json.loads((run / "run_provenance.json").read_text(encoding="utf-8")) if (run / "run_provenance.json").is_file() else {}
+    problems = mount_problems(prov)
     roles = jd.get("roles") or ({"role_use": {r: "untouched" for r in TERMINAL_AUDIT_ROLES}, "events": []} if not problems else None)
     if roles is None:
         raise ValueError("the protected roles cannot be shown untouched (" + "; ".join(problems) + "); declare roles in the judgement")
@@ -190,10 +189,12 @@ def close(args):
                          "queue_hours": measure(None, "measurement_missing")}} for i in range(len(arms))]}
     rel = lambda p: p.relative_to(repo).as_posix()  # noqa: E731
     command = (f"cli close --experiment {rel(exp)} --verdict {jd['verdict']}" + (" --route archive" if jd["verdict"] == "INCONCLUSIVE" else "")
-               + f" --retrieved-root {run} --trajectory {jd['trajectory']} --terminal {rel(exp)}/rml_closure/terminal.json")
+               + f" --retrieved-root {run} --trajectory {jd['trajectory']} --terminal {rel(exp)}/rml_closure/terminal.json  # --execute commits, merges and pushes: only with the user's yes")
+    note = {"shared_kernel_with": others, "note": "wall hours are the whole kernel's; each experiment closing from it records them"} if others else {}
     if not args.execute:
-        print(json.dumps({"status": "DRY_RUN", "roles": "declared" if jd.get("roles") else "untouched: every mounted dataset is a fixed mirror",
-                          "arms": arms, "wall_hours": round(hours, 2), "next": f"rerun with --execute; then {command}"}, indent=1))
+        print(json.dumps({"status": "DRY_RUN", "roles": "declared in the judgement" if jd.get("roles") else "untouched: every mounted dataset is the kernel owner's own fixed mirror "
+                          "(checked by owner, name and, where the kernel recorded one, content digest)", "arms": arms, "wall_hours": round(hours, 2), **note,
+                          "next": f"rerun close with --execute; then run: {command}"}, indent=1))
         return 0
     put = lambda path, obj: (path.parent.mkdir(exist_ok=True), path.write_text(json.dumps(obj, indent=1, sort_keys=True) + "\n", encoding="utf-8"))  # noqa: E731
     stamp = datetime.now().astimezone().isoformat(timespec="seconds")
@@ -202,13 +203,16 @@ def close(args):
     put(exp / "closure_in/roles.json", roles)
     put(exp / "closure_in/costs.json", costs)
     put(exp / "evidence/pair_run.json", {"retrieval": {k: retrieval.get(k) for k in ("kernel", "version", "scheduler_status", "total_bytes", "files")},
-                                         "status": json.loads((run / "status.json").read_text(encoding="utf-8"))})
-    kept = (exp / "train_config.json").exists()  # the vault and the closure gate read batch size, passes and precision from here
-    if not kept:
-        put(exp / "train_config.json", {"batch_size": gate["batch_size"], "total_passes": gate["passes"], "precision": gate["precision"]})
+                                         "status": json.loads((run / "status.json").read_text(encoding="utf-8")),
+                                         "provenance": {k: prov.get(k) for k in ("owner", "slug", "run_name", "source_commit", "source_dirty", "datasets", "gpus")}})
+    tc, cfg = exp / "train_config.json", {"batch_size": gate["batch_size"], "total_passes": gate["passes"], "precision": gate["precision"]}
+    kept = json.loads(tc.read_text(encoding="utf-8")) if tc.exists() else None  # the vault and the closure gate read these numbers from here
     made = legacy_terminal(repo, jd["trajectory"], jd["action_id"], jd["run_id"], str(exp / "closure_in/decision.json"), [rel(exp / "evidence")],
                            str(exp / "closure_in/roles.json"), rel(exp / "rml_closure"), str(exp / "closure_in/costs.json"))
-    print(json.dumps({"status": "PACKAGE_WRITTEN", "train_config": "kept: the gate numbers in the judgement were not written" if kept else "written", **made, "next": command}, indent=1))
+    if kept is None:
+        put(tc, cfg)  # after the closure is built, so a failed attempt leaves no stale numbers
+    print(json.dumps({"status": "PACKAGE_WRITTEN", "train_config": "written" if kept is None else {"kept": {k: kept.get(k) for k in cfg}, "judgement": cfg}, **made, **note,
+                      "next": command}, indent=1))
     return 0
 
 
@@ -227,9 +231,9 @@ Without --execute it only checks. --judgement is a JSON file you write; the comm
 run_id (frozen in that trajectory), evidence_id, scope, outcome (a trajectory outcome), v5_outcome (the 7 status keys), facts {effect_meV, ci_meV,
 failure_mode, search_terms, source}, next_allowed_actions, reopen_conditions, decision_ref (experiments/<q>/decision.md), verdict (KEEP, STOP,
 INCONCLUSIVE), gate {batch_size, passes, precision}; optional finalized_at and roles {"role_use": {role: untouched|consumed|not_applicable}, "events": [...]}.
-A positive outcome needs every arm finished plus effect_meV and ci_meV; an unfinished arm needs facts.failure_mode. The protected roles are set to
-untouched only when every mounted dataset is a fixed mirror (slug and witness digest) and resumes carry only weights and logs; otherwise give roles.
-It writes closure_in/, evidence/pair_run.json, train_config.json (if absent) and rml_closure/ in the experiment folder, then prints the cli close command."""
+A positive outcome needs every arm finished plus effect_meV and ci_meV, and an unfinished arm needs facts.failure_mode; KEEP needs a positive outcome. The protected roles are set to
+untouched only when every mounted dataset is the kernel owner's own copy of a fixed mirror (owner, name, and witness digest where recorded) and resumes carry only weights and logs; otherwise give roles.
+It writes closure_in/, evidence/pair_run.json, rml_closure/ and, if absent, train_config.json, then prints the cli close command; that command's --execute commits, merges and pushes: only with the user's yes."""
 
 
 def build_parser():

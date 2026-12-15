@@ -406,9 +406,9 @@ def test_pair_close_writes_a_closure_package_the_terminal_pipeline_accepts(tmp_p
     (run.parent / "_kernel_retrieval.json").write_text(json.dumps({"kernel": "o/k", "version": 3, "files": []}), encoding="utf-8")
     done = {"exit_code": 0, "paused": False, "complete": True}
 
-    def kernel(digest=preset["witness_digest"], b=done):
+    def kernel(digest=preset["witness_digest"], b=done, owner=preset["ref"].split("/")[0]):
         (run / "status.json").write_text(json.dumps({"status": {"A": done, "B": b}, "elapsed_s": 7200}), encoding="utf-8")
-        (run / "run_provenance.json").write_text(json.dumps({"datasets": {"fixed": {**preset, "witness_digest": digest}},
+        (run / "run_provenance.json").write_text(json.dumps({"owner": owner, "datasets": {"fixed": {**preset, "witness_digest": digest}},
                                                              "arms": [{"resume": {"required_files": ["last_checkpoint.pt"]}}]}), encoding="utf-8")
 
     facts = {"effect_meV": None, "ci_meV": None, "failure_mode": None, "search_terms": ["pair"], "source": None}
@@ -432,11 +432,14 @@ def test_pair_close_writes_a_closure_package_the_terminal_pipeline_accepts(tmp_p
         assert code == 2 and message in out
     kernel(digest="0" * 64)
     assert "cannot be shown untouched" in close()[1]  # a mounted dataset that is not the accepted mirror
+    kernel(owner="someone-else")
+    assert "cannot be shown untouched" in close()[1]  # the same name under another account
     kernel(b={**done, "complete": False})
     assert "positive outcome" in close(outcome="POSITIVE_UNDER_CONTRACT")[1] and "failure_mode" in close()[1]  # an unfinished arm
+    assert "KEEP needs" in close(verdict="KEEP", facts={**facts, "failure_mode": "paused"})[1]  # unfinished weights are never kept
     kernel()
     code, out = close("--execute")
     made = json.loads(out)
-    assert code == 0 and (exp / "train_config.json").is_file() and (exp / "evidence/pair_run.json").is_file() and "--route archive" in made["next"]
+    assert code == 0 and (exp / "train_config.json").is_file() and (exp / "evidence/pair_run.json").is_file() and "--route archive" in made["next"] and "only with the user's yes" in made["next"]
     assert "never overwritten" in close("--execute")[1]
     assert close_terminal_arm(repo_root=tmp_path, trajectory=arm["traj_path"], terminal=tmp_path / made["terminal"])["pipeline_status"] == "COMPLETE"
