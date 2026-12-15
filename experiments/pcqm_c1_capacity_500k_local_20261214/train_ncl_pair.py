@@ -1,7 +1,7 @@
 """Train two control-shape C1 backs jointly on one frozen M1 front, optionally with negative correlation learning (NCL).
 
 Recipe, data, batch order and checkpoint protocol are train_c1_arm.py's (exrbf 500K recipe, gap L1 + 0.5 denoise CE, EMA 0.999,
-cosine, clip 1). The members differ in init seed (--init-seeds); both see the same batches and one shared M1 forward per batch.
+cosine, clip 1). The members differ in init seed (--init-seeds: backbone and head); both see the same batches and one shared M1 forward per batch.
 Loss of member i (gap p_i on the normalised target, pbar = mean of the members):
     recipe_i + lam * penalty_i,  penalty_i = mean_valid[(p_i - pbar) * sum_{j!=i}(p_j - pbar)]
 This is the Liu-Yao (1999) form with pbar and the other members' terms held constant, so autograd gives their gradient
@@ -114,7 +114,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     rt.add_inputs(parser, "m1")
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--lam", required=True, type=float, help="NCL weight: 0 = plain joint pair (J0), 0.25 = NCL (JN)")
+    parser.add_argument("--lam", required=True, type=float, help="NCL weight: 0 = plain joint pair (J0), 1 = NCL (JN)")
     parser.add_argument("--init-seeds", type=int, nargs="+", default=[42, 43], help="one member per seed (1 member needs --lam 0)")
     parser.add_argument("--seed", type=int, help="batch-order and dropout seed; default is the recipe seed (42)")
     parser.add_argument("--rows", type=int, help="proof only: first N training rows")
@@ -148,8 +148,8 @@ def main(argv=None):
     m1 = rt.accepted_model("m1", args.m1)
     members = []
     for seed in args.init_seeds:
-        torch.manual_seed(seed)
-        members.append(arm.build_task_model("control", convert=False))
+        torch.manual_seed(seed)  # head init; the backbone init gets the same seed (shaped_backbone hard-seeded 42 before)
+        members.append(arm.build_back(arm.SHAPES["control"], seed).to("cuda"))
     task = PairTask(cfg, rt.normalization(train), arm.score_batches(dev, rows), m1, members, data_identity, dev.labels[rows])
     engine = PairEngine(task, cfg, args.out, accum=args.accum)
     batches = rt.Batches(train, cfg["batch_size"], cfg["seed"]) if args.accum == 1 else \

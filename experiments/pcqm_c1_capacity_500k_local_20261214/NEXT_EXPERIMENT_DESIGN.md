@@ -37,7 +37,7 @@ Mechanism. Train two C1 models in one loop on the same batches. Each member
 i minimises its usual recipe loss minus lambda times the mean squared gap
 between its prediction and the pair mean (classic NCL, Liu and Yao 1999; deep
 form: Zhang et al., arXiv 1908.09066; Buschjaeger et al., arXiv 2011.02952).
-Gap is measured on the normalised target. lambda = 0.25, fixed now. No lambda
+Gap is measured on the normalised target. lambda = 0.25, fixed now (superseded by section 5: 1.0). No lambda
 sweep: a sweep would select on dev.
 
 Prior. Low. Abe et al. (arXiv 2302.00704, TMLR 2024) report that interventions
@@ -66,7 +66,7 @@ batch 256, train rows [0, 500000)):
 | Arm | Members | Seeds (init) | Batch order seed | Loss |
 |---|---|---|---|---|
 | J0 (control) | 2, joint loop | 42, 43 | 42 | recipe loss, lambda = 0 |
-| JN (treatment) | 2, joint loop | 42, 43 | 42 | recipe loss - 0.25 x NCL term |
+| JN (treatment) | 2, joint loop | 42, 43 | 42 | recipe loss - 0.25 x NCL term (section 5: 1.0) |
 
 J0 is the seed-matched, equal-compute hard-label control. It shares code,
 batch order, inits, passes and step count with JN. Only lambda differs. The
@@ -136,3 +136,29 @@ can start on its own once the code passes a short local check.
    313-347 s/pass. Measure on pass 1 before trusting the total.
 3. NCL effect sizes in regression. The cited papers were checked at abstract
    level only; no paper gave a number against independent ensembles.
+
+## 5. Amendment before any run (2026-12-16)
+
+Two build-time problems were found while implementing section 2, before any real run and before any dev score
+existed. The gate (G1, G2, replication rule, rows) is unchanged.
+
+1. Member diversity (fixed in code). `shaped_backbone` seeded the backbone init with 42 for every build, so "init
+   seeds 42 and 43" changed only the head and the distance-input init (115 of 127 backbone matrices were equal
+   otherwise). Each member's init seed now also seeds its backbone (member 0: 42, member 1: 43; replication 44/45).
+   Seed 42 builds the same weights as before (checked parameter for parameter, shapes control and big), so earlier
+   runs are unchanged. Batch order stays shared (batch seed 42).
+2. Lambda (OPEN). With the L1 recipe the per-molecule accuracy gradient has size 1, while the NCL pull is lambda x
+   |p_i - pbar|. At the spread of the finished independent control pair (mean |p_i - pbar| = 0.016 normalised)
+   lambda = 0.25 gives 0.004: inert. Rule fixed before any score: lambda x rms(p_i - pbar) = 0.1 at the spread after
+   a 30-step J0 smoke with the two different inits. Measured rms 0.120 (EMA weights, 49,000 dev rows), so
+   0.1 / 0.120 = 0.83, rounded to 1.0. Smoke of that value (2 passes of 30 steps, accum 2): JN diverged at once
+   (mean squared spread 13 and 32 in the training log, dev MAE 6.3 and 7.1 eV, residual correlation 1.0), while J0
+   stayed at 0.09 and 0.04. Reason: the penalty -lambda (p_i - pbar)^2 has no lower bound. Against an L1 loss
+   (constant pull of size 1) the net force on a member is lambda x d - 1 for spread d, so beyond d = 1/lambda the
+   members run away; below it the term acts with strength lambda x d. For lambda = 1 the runaway threshold (1.0
+   normalised, 1.2 eV) is within reach of the early spread (rms 0.12 to 0.3); for lambda = 0.25 it is 4.0 but the term is
+   inert at the converged spread. There is no lambda that is both active late and stable early under this loss.
+   No lambda is chosen; the chain launcher now requires `--lam` so nothing runs by default. The trajectory is not
+   re-published (it would state a value that diverges); `...-ncl` (lambda 0.25, shared backbone seed) stays ACTIVE
+   and unrun. A decision is needed: a bounded diversity term (for example clip the pull at |p_i - pbar| <= c), or
+   close the idea as unworkable under the L1 recipe.

@@ -13,10 +13,11 @@ from molgap.gptrans_variants import normalized_pair_block
 SHAPE_KEYS = ("node_channels", "pair_channels", "num_layers", "num_heads")
 
 
-def shaped_backbone(shape):
-    """src/molgap/gptrans_bond_local.make_bond_local_model + gptrans_bond_pair_norm, at the given shape (no 5,871,201 assert)."""
+def shaped_backbone(shape, init_seed=42):
+    """src/molgap/gptrans_bond_local.make_bond_local_model + gptrans_bond_pair_norm, at the given shape (no 5,871,201 assert).
+    `init_seed` seeds the backbone init; 42 (default) is the seed every earlier run used."""
     with torch.random.fork_rng(devices=[]):
-        torch.random.default_generator.manual_seed(42)
+        torch.random.default_generator.manual_seed(init_seed)
         model = OGBGPTransTiny(**shape)
         with torch.no_grad():
             model.in_degree_encoder.weight.mul_(.0897)
@@ -31,11 +32,11 @@ def shaped_backbone(shape):
     return model
 
 
-def build_back(cfg):
+def build_back(cfg, init_seed=42):
     """TGTNet('m2') whose backbone has the configured shape (TGTNet itself is not edited)."""
     shape = {key: cfg[key] for key in SHAPE_KEYS}
     original = models.bare_backbone
-    models.bare_backbone = lambda: shaped_backbone(shape)
+    models.bare_backbone = lambda: shaped_backbone(shape, init_seed)
     try:
         return TGTNet("m2")
     finally:

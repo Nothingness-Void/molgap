@@ -63,12 +63,12 @@ Seed 43 done: delta -2.180 [-3.516, -0.959], PASS. Two-seed mean -1.807, both ne
 
 ## NCL pair (J0 plain joint pair, JN NCL pair) - built 2026-12-16, not started
 
-- Design and gate: `NEXT_EXPERIMENT_DESIGN.md`. Trajectory `T-pcqm-c1-capacity-500k-local-20261214-ncl` (`rml_ncl/trajectory.json`, spec `plan_ncl.json`) published before any real training (commit f6000175a).
-- Code: `train_ncl_pair.py` (two control C1 backs, one loop, `--lam`), `train_ncl_chain.py` (J0, JN, member predictions, G1/G2 scorer), extensions in `c1cap_predict_members.py` (`--pair`) and `c1cap_ensemble_score.py` (`--ncl`). `--help` of each script has the details.
-- Launch (from the worktree root; rerun the same command to resume; exit code 2 = paused; do not start before review):
+- Design and gate: `NEXT_EXPERIMENT_DESIGN.md`. Trajectory `T-pcqm-c1-capacity-500k-local-20261214-ncl` (`rml_ncl/`, spec `plan_ncl.json`, lam 0.25, shared backbone seed) is published but OUT OF DATE and not launchable. `NEXT_EXPERIMENT_DESIGN.md` section 5 explains: each member's init seed now seeds its backbone too (fixed), and lam is OPEN (the rule gave 1.0 and the JN smoke diverged; 0.25 is inert). Do not launch until the coordinator decides lam or a bounded term, then publish a v2 trajectory.
+- Code: `train_ncl_pair.py` (two control C1 backs, one loop, `--lam`), `train_ncl_chain.py` (J0 lam 0, JN `--lam`, member predictions, G1/G2 scorer), extensions in `c1cap_predict_members.py` (`--pair`) and `c1cap_ensemble_score.py` (`--ncl`). `--help` of each script has the details.
+- Launch, once lam is decided (from the worktree root; rerun the same command to resume; exit code 2 = paused; do not start before review):
 
 ```
-MOLGAP_GPU_FREE_MIB=4500 D:/文档/molgap/.venv/Scripts/python.exe platforms/local/gpu_lock.py run --label ncl-pair-500k --wait-min 600 -- D:/文档/molgap/.venv/Scripts/python.exe platforms/local/run.py --profile D:/molgap-machine-profile.json --script experiments/pcqm_c1_capacity_500k_local_20261214/train_ncl_chain.py -- --root D:/molgap-artifacts/local500k/c1_ncl_pair_500k_s42 --accum 2
+MOLGAP_GPU_FREE_MIB=4500 D:/文档/molgap/.venv/Scripts/python.exe platforms/local/gpu_lock.py run --label ncl-pair-500k --wait-min 600 -- D:/文档/molgap/.venv/Scripts/python.exe platforms/local/run.py --profile D:/molgap-machine-profile.json --script experiments/pcqm_c1_capacity_500k_local_20261214/train_ncl_chain.py -- --root D:/molgap-artifacts/local500k/c1_ncl_pair_500k_s42 --accum 2 --lam <OPEN>
 ```
 
 - Local checks (2026-12-16, scratch deleted): 5,886,945 params per member; one-member lam 0 run equals `train_c1_arm.py` (pass-1 train gap L1 0.7916776 vs 0.7916777, dev MAE 535.2541 vs 535.2542 meV; 30 steps); pause (exit 2) and resume, both arms, member predictions (MAE reproduced within 0.003 meV, one smoke member 0.017 meV at 700 meV MAE) and the G1/G2 scorer ran end to end on 7,680 rows; NCL changes loss by -0.0077 (= lam x spread) and member gradient by 1.7% on the same batch.
