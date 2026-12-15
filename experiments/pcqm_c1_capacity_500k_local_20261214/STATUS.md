@@ -51,3 +51,8 @@ MOLGAP_GPU_FREE_MIB=4500 D:/文档/molgap/.venv/Scripts/python.exe platforms/loc
 
 - CPU waiter (after the chain starts; `CUDA_VISIBLE_DEVICES=-1`, no gpu_lock): same pattern as seed 42, `... run.py --profile D:/molgap-machine-profile.json --script experiments/pcqm_c1_capacity_500k_local_20261214/score_fit_slice.py -- --wait --root D:/molgap-artifacts/local500k/c1_capacity_500k_s43`.
 - Expected: about 5 h once running. Limits: no tail, no official valid, workers=0. s43 gate rule: PASS needs the two-seed mean <= -1.0 meV and both seeds negative (`protocol.md`).
+
+## Seed 43 launch 2 (2026-12-15 13:54 JST)
+
+- Attempt 1 was stopped by the host-RAM watchdog (above). RAM was 58% used and the card 1.6 GB at relaunch. Same command, same flags (`--accum 2 --seed 43`), root `D:/molgap-artifacts/local500k/c1_capacity_500k_s43`; logs `launch2.log` / `launch2.err.log`. Chain launcher PID 26532; CPU waiter (`score_fit_slice.py --wait`, no gpu_lock) PID 24004, log `fit_slice2.log`.
+- Big arm pass 1: 480 s train + 23 s eval, dev K1 MAE 175.76 meV (seed 42 pass 1: 177.48). Expected finish about 19:00 JST. Resume: rerun the same command.
