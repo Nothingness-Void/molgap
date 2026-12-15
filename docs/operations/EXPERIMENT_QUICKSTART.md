@@ -128,7 +128,7 @@ allocation_wall_limit_seconds / 3600)` before publication and the POST.
 - Build infrastructure for a model only after it earns it. Three stages:
   - *Candidate*: any first trial of a new model or change that is not in the catalog. Build no
     infrastructure and add no shared code; keep all code in `experiments/<q>/` and submit through the
-    unified route (`cli submit`, or `experiment_ops.py` for any script; see the
+    unified route (`cli submit`, or `pair.py` for any pair of scripts; see the
     [Kaggle README](../../platforms/kaggle/README.md)). Never write per-experiment packaging or push code.
   - *Promoted*: the candidate closed with a positive outcome against its pre-registered gate.
     Nothing new is built yet.

@@ -21,51 +21,27 @@ class _Response:
     {"error": None, "ref": "owner/actual-title-slug", "versionNumber": 2,
      "url": "https://www.kaggle.com/code/owner/actual-title-slug", "invalidDatasetSources": []},
 ])
-def test_push_kernel_sends_machine_shape_without_exposing_key(
-    tmp_path: Path, monkeypatch, response_payload
-) -> None:
+def test_push_kernel_sends_machine_shape_without_exposing_key(tmp_path: Path, monkeypatch, response_payload) -> None:
     package = tmp_path / "package"
     package.mkdir()
     (package / "script.py").write_text("print('ok')\n", encoding="utf-8")
-    (package / "kernel-metadata.json").write_text(
-        json.dumps(
-            {
-                "id": "owner/kernel",
-                "title": "Kernel title",
-                "code_file": "script.py",
-                "language": "python",
-                "kernel_type": "script",
-                "is_private": "true",
-                "enable_internet": "false",
-                "dataset_sources": ["owner/data"],
-            }
-        ),
-        encoding="utf-8",
-    )
+    (package / "kernel-metadata.json").write_text(json.dumps({
+        "id": "owner/kernel", "title": "Kernel title", "code_file": "script.py", "language": "python", "kernel_type": "script",
+        "is_private": "true", "enable_internet": "false", "dataset_sources": ["owner/data"]}), encoding="utf-8")
     credentials = tmp_path / "kaggle.json"
-    credentials.write_text(
-        json.dumps({"username": "owner", "key": "secret-value"}),
-        encoding="utf-8",
-    )
-    captured = {}
-    events = []
+    credentials.write_text(json.dumps({"username": "owner", "key": "secret-value"}), encoding="utf-8")
+    captured, events = {}, []
 
     def fake_post(url, *, auth, json, timeout, headers=None):
         events.append("post")
         captured.update({"url": url, "auth": auth, "json": json, "timeout": timeout})
         return _Response()
 
-    def before_post():
-        events.append("before_post")
-
+    push = lambda path=credentials: kaggle_accelerator_push.push_kernel_with_accelerator(  # noqa: E731
+        package_dir=package, credential_path=path, accelerator="NvidiaTeslaT4", _before_post=lambda: events.append("before_post"))
     monkeypatch.setattr(kaggle_accelerator_push.requests, "post", fake_post)
     monkeypatch.setattr(_Response, "json", lambda self: response_payload)
-    result = kaggle_accelerator_push.push_kernel_with_accelerator(
-        package_dir=package,
-        credential_path=credentials,
-        accelerator="NvidiaTeslaT4",
-        _before_post=before_post,
-    )
+    result = push()
 
     assert result["status"] == "submitted"
     assert captured["json"]["machineShape"] == "NvidiaTeslaT4"
@@ -82,8 +58,7 @@ def test_push_kernel_sends_machine_shape_without_exposing_key(
             events.append("post")
             raise kaggle_accelerator_push.requests.Timeout("response lost")
         monkeypatch.setattr(kaggle_accelerator_push.requests, "post", timeout)
-        unknown = kaggle_accelerator_push.push_kernel_with_accelerator(package_dir=package,
-            credential_path=credentials, accelerator="NvidiaTeslaT4", _before_post=before_post)
+        unknown = push()
         assert unknown["status"] == "submission_unknown"
         assert unknown["kernel"] is None and unknown["reconciliation_required"]
         assert "secret-value" not in json.dumps(unknown)
@@ -91,12 +66,7 @@ def test_push_kernel_sends_machine_shape_without_exposing_key(
 
         events.clear()
         with pytest.raises(FileNotFoundError):
-            kaggle_accelerator_push.push_kernel_with_accelerator(
-                package_dir=package,
-                credential_path=tmp_path / "missing-kaggle.json",
-                accelerator="NvidiaTeslaT4",
-                _before_post=before_post,
-            )
+            push(tmp_path / "missing-kaggle.json")
         assert events == []
 
 
@@ -145,33 +115,65 @@ def _stage(tmp_path, name, *arms, **options):
     return ku.stage_dual_t4_bundle(manifest, tmp_path / name, repo_root=tmp_path / "repo", allow_dirty=True, **options)
 
 
-def test_unified_stage_pairs_arms_and_bootstrap_fails_closed_on_missing_resume(tmp_path: Path) -> None:
-    (tmp_path / "repo" / "exp").mkdir(parents=True)
-    (tmp_path / "repo" / "exp" / "train.py").write_text("import sys\nprint(sys.argv)\n", encoding="utf-8")
+def test_two_stage_lane_pairs_with_a_one_stage_lane_and_resumes_on_its_card(tmp_path: Path, monkeypatch, capsys) -> None:
+    import shutil
+    import subprocess
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platforms" / "kaggle"))
+    monkeypatch.setattr(sys, "path", list(sys.path))  # the kernel puts its temporary source tree on the path
+    import pair
+    script = ("import helper, os, sys\nfrom pathlib import Path\nstage, out = sys.argv[1], Path(sys.argv[2])\n"
+              "(out / 'gpu').write_text(os.environ['CUDA_VISIBLE_DEVICES'])\n"
+              "if stage == 'A':\n    (out / 'a.txt').write_text(str(helper.VALUE))\n"
+              "elif stage == 'B':\n    assert (out.parent / 'A' / 'a.txt').read_text() == str(helper.VALUE)\n"
+              "    if not (out / 'ckpt.pt').exists():\n        (out / 'ckpt.pt').write_text('half')\n        sys.exit(2)\n"
+              "    (out / 'done').write_text('ok')\n")
+    chain = {"entry": "exp/train.py", "est_hours": 2, "stages": [{"name": n, "args": [n, "{arm_out}"]} for n in "AB"],
+             "resume": {"dataset": "me/chain-resume", "require_resume": False, "required_files": ["ckpt.pt", "a.txt"], "optional_files": []}}
+    lanes = [{"arm": "exp/solo.json", "id": "solo"}, {"arm": "exp/chain.json", "id": "chain"}]
+    files = {"exp/train.py": script, "exp/helper.py": "VALUE = 7\n", "exp/lost.py": "import nosuchmodule_xyz\n",
+             "exp/solo.json": json.dumps({"entry": "exp/train.py", "args": ["S", "{arm_out}"], "est_hours": 1}),
+             "exp/chain.json": json.dumps(chain), "ok.json": json.dumps({"owner": "me", "slug": "pair-probe", "lanes": lanes})}
+    repo = tmp_path / "repo"
+    for rel, text in files.items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(text, encoding="utf-8")
+    for step in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
+        subprocess.run(["git", "-C", str(repo), *step], check=True, capture_output=True)
+    for arm, reason in (({"entry": "exp/lost.py"}, "nosuchmodule_xyz"), ({"args": ["{source}/exp/missing.cfg"]}, "not embedded")):
+        with pytest.raises(ValueError, match=reason):  # a missing module or file fails before any push
+            _stage(tmp_path, "bad", _arm("solo"), _arm("x", **arm))
     with pytest.raises(ValueError, match="exactly 2 arms"):
-        _stage(tmp_path, "solo-blocked", _arm("solo"))
-    assert _stage(tmp_path, "solo", _arm("solo"), allow_idle_gpu=True)["idle_gpu"] is True
+        _stage(tmp_path, "one", _arm("solo"))
     with pytest.raises(ValueError, match="combines kernel and dataset"):
         _stage(tmp_path, "both", _arm("a", resume={"kernel": "owner/prev-kernel", "dataset": "owner/prev-data"}), _arm("b"))
-    pair = (_arm("arm0", resume={"dataset": "other/arm0-resume"}), _arm("arm1"))
-    first, second = _stage(tmp_path, "pair-1", *pair), _stage(tmp_path, "pair-2", *pair)
+    first, second = (_stage(tmp_path, f"d{n}", _arm("a"), _arm("b")) for n in (1, 2))
     assert first["archive_digest"] == second["archive_digest"] and first["kernel_py_digest"] == second["kernel_py_digest"]
-    metadata = json.loads((tmp_path / "pair-1" / "kernel" / "kernel-metadata.json").read_text(encoding="utf-8"))
-    assert metadata["dataset_sources"] == ["other/arm0-resume", "owner/unified-ckpts"] and metadata["is_private"] is True
-    restore = runpy.run_path(str(tmp_path / "pair-1" / "kernel" / "kernel.py"), run_name="probe")["restore_resume_files"]
-    previous = tmp_path / "input" / "datasets" / "other" / "arm0-resume" / "arm0"
-    previous.mkdir(parents=True)
-    for name in ("last_checkpoint.pt", "train_log.jsonl"):
-        (previous / name).write_text(name, encoding="utf-8")
-    restored = restore(first["arms"], tmp_path / "input", tmp_path / "working")
-    assert restored == {"arm0": ["last_checkpoint.pt", "train_log.jsonl"]}
-    assert not (tmp_path / "working" / "arm1").exists()
-    with pytest.raises(RuntimeError, match="silent fresh restart"):
-        restore(first["arms"], tmp_path / "empty-input", tmp_path / "working-2")
-    (tmp_path / "input" / "other" / "arm0").mkdir(parents=True)
-    (tmp_path / "input" / "other" / "arm0" / "last_checkpoint.pt").write_text("dup", encoding="utf-8")
+    cli = lambda verb: pair.main([verb, str(repo / "ok.json"), "--repo-root", str(repo), "--artifact-root", str(tmp_path / "art")])  # noqa: E731
+    assert cli("plan") == 0 and "exp/helper.py" in capsys.readouterr().out  # the sibling module is packed
+    assert cli("push") == 0  # a dry run: it stages at HEAD
+    ns = runpy.run_path(str(next((tmp_path / "art").rglob("kernel.py"))), run_name="probe")
+    meta = json.loads(next((tmp_path / "art").rglob("kernel-metadata.json")).read_text(encoding="utf-8"))
+    assert meta["dataset_sources"] == ["me/chain-resume"] and meta["is_private"] is True
+    monkeypatch.setattr(subprocess, "check_output", lambda *a, **k: "Tesla T4\nTesla T4")  # the kernel asks nvidia-smi
+    run = lambda name, release=ns["RELEASE"]: (ns["run_kernel"](release, [], root=tmp_path / name), tmp_path / name / "working" / release["run_name"])[1]  # noqa: E731
+    one = run("r1")
+    assert (one / "solo" / "gpu").read_text() == "0" and json.loads((one / "status.json").read_text())["paused"]
+    assert (one / "chain" / "A" / "gpu").read_text() == (one / "chain" / "B" / "gpu").read_text() == "1"  # both stages used one card
+    assert (one / "chain" / "stage_A.done").exists() and not (one / "chain" / "stage_B.done").exists()  # B paused with a checkpoint
+    shutil.copytree(one, tmp_path / "r2" / "input" / "prev")  # the pushed resume dataset, mounted
+    two = run("r2")
+    assert (two / "chain" / "B" / "done").read_text() == "ok" and not (two / "chain" / "A" / "gpu").exists()  # A was skipped
+    shutil.copytree(two, tmp_path / "r3" / "input" / "prev")
+    assert not (run("r3") / "chain" / "B" / "gpu").exists()  # a finished chain starts nothing again
+    for name, earlier in (("x", one), ("y", two)):
+        shutil.copytree(earlier, tmp_path / "r4" / "input" / name)
     with pytest.raises(ValueError, match="Multiple previous"):
-        restore(first["arms"], tmp_path / "input", tmp_path / "working-3")
+        run("r4")  # two earlier copies of one file are never guessed between
+    arms = ns["RELEASE"]["arms"]
+    strict = {**ns["RELEASE"], "arms": [arms[0], {**arms[1], "resume": {**arms[1]["resume"], "require_resume": True}}]}
+    with pytest.raises(RuntimeError, match="silent fresh restart"):
+        run("r5", strict)  # a resume with nothing to resume from stops before any GPU worker
 
 
 class _DatasetApi:
@@ -250,7 +252,9 @@ def test_unified_submit_checks_quota_by_default_and_pushes_a_stage_once(tmp_path
     (tmp_path / "repo" / "exp" / "train.py").write_text("print(1)\n", encoding="utf-8")
     cred = tmp_path / "kaggle.json"
     cred.write_text(json.dumps({"username": "owner", "key": "k"}), encoding="utf-8")
-    quota, posts, live, lose = [], [], {"status": "KernelWorkerStatus.RUNNING"}, []
+    quota, posts, live, lose, uploads = [], [], {"status": "KernelWorkerStatus.RUNNING"}, [], []
+    monkeypatch.setattr(common, "dataset_status", lambda _api, _ref: None)
+    monkeypatch.setattr(ku, "upload_private_dataset", lambda **kw: uploads.append(kw) or ({}, 0))
     monkeypatch.setattr(common, "_quota", lambda _http, hours: quota.append(hours) or {})
     monkeypatch.setattr(common, "kernel_source", lambda _api, _ref: SimpleNamespace() if posts else None)  # exists after a push
     api = SimpleNamespace(kernels_status=lambda _ref: SimpleNamespace(status=live["status"]))
@@ -265,10 +269,12 @@ def test_unified_submit_checks_quota_by_default_and_pushes_a_stage_once(tmp_path
     def submit(stage, **options):
         return ku.submit_dual_t4_bundle(tmp_path / stage, credentials=cred, execute=True, _api_for=lambda _o: api,
                                         _push=push, **options)
-    _stage(tmp_path, "s1", _arm("a"), _arm("b"))
+    resume = {"dataset": "owner/b-resume", "local_dir": str(tmp_path), "required_files": ["B/last_checkpoint.pt"], "optional_files": []}
+    _stage(tmp_path, "s1", _arm("a"), _arm("b", resume=resume))
     assert ku.submit_dual_t4_bundle(tmp_path / "s1")[0]["min_quota_hours"] == 11.0  # default: the kernel's wall cap
     result, code = submit("s1")
     assert (result["status"], code, quota, len(posts)) == ("SUBMITTED", 0, [11.0], 1)
+    assert uploads[0]["includes"] == ["last_checkpoint.pt"] and uploads[0]["require_paths"] == ["b/B/last_checkpoint.pt"]  # nested files upload by name
     assert json.loads((tmp_path / "s1" / "push_intent.json").read_text(encoding="utf-8"))["version_number"] == 1
     assert submit("s1")[0]["status"] == "ALREADY_PUSHED" and len(posts) == 1  # a rerun never posts again
     assert submit("s1", new_push=True)[1] == 2 and len(posts) == 1  # not while a version runs

@@ -7,8 +7,8 @@ Do not hand-poll `kaggle.exe` or write scratch status scripts; run `--help` on t
 - **Account GPU quota:** `.venv\Scripts\python.exe platforms/kaggle/check_quota.py --json`
 - **Live SSE logs & training progress:** `.venv\Scripts\python.exe platforms/kaggle/check_logs.py --json`
 - **Local live dashboard UI:** `.venv\Scripts\python.exe platforms/kaggle/dashboard.py live --open` (or [open_kaggle_dashboard.bat](open_kaggle_dashboard.bat))
-- **Any model on Dual T4 (stage / upload-dataset / submit / retrieve):** `.venv\Scripts\python.exe platforms/kaggle/experiment_ops.py --help`
-- **Parallel kernel retrieval + `_summary.json`:** `.venv\Scripts\python.exe platforms/kaggle/experiment_ops.py retrieve --kernel owner/a --kernel owner/b --destination-root DIR`
+- **Any two arms on one Dual T4 (plan / push / status / retrieve / upload-dataset):** `.venv\Scripts\python.exe platforms/kaggle/pair.py --help`
+- **Download any kernel's output (status, version check, sha256 manifest):** `.venv\Scripts\python.exe platforms/kaggle/kernel_download.py --help`
 
 For registered multi-arm training, start with the
 [modular workflow](../../docs/operations/EXPERIMENT_WORKFLOW.md). Its local
@@ -145,7 +145,7 @@ submission before considering another push. A timeout/connection failure is
 `submission_unknown`, persists a response observation, and exits nonzero.
 Neither the response nor a successful local check is scientific acceptance.
 
-Submit any model script through the unified route (`cli submit`, or `experiment_ops.py`).
+Submit any model script through the unified route (`cli submit`, or `pair.py`).
 Never write experiment-specific packaging, push or acceptance code. After completion, follow `research_memory/LIFECYCLE.md` for minimal
 retention and terminal acceptance. If routine packaging or acceptance exceeds
 five minutes of active local packaging or three minutes of local acceptance

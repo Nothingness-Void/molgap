@@ -114,26 +114,19 @@ Prefer the unified CLI verbs (`cli whoami`, `cli submit`, `cli status`, `cli ret
 & $python platforms/local/run.py -- retrieve --experiment experiments/<q> --repo-root . --destination <dir> [--execute]
 ```
 
-Underlying low-level fallback (`platforms/kaggle/experiment_ops.py`) runs any repo script as an arm (old families, front-half distance
-models, new architectures, probes); there is no formal/informal split and no registry whitelist.
-Run `--help` on each subcommand for flags:
+Underlying low-level route (`platforms/kaggle/pair.py`) runs any two repo scripts side by side, one per T4; a lane is an
+`arm.json` beside the script (two stages on one card, `A` then `B`, resume automatically). There is no registry whitelist.
+Its `--help` is the whole manual (lane keys, pair file, placeholders, exit codes):
 
 ```powershell
-& $python platforms/kaggle/experiment_ops.py stage --manifest arms.json --output $stage   # no Kaggle call
-& $python platforms/kaggle/experiment_ops.py submit --stage-dir $stage --min-quota-hours 11 --execute
-& $python platforms/kaggle/experiment_ops.py retrieve --kernel owner/slug --destination $out   # writes _summary.json
+& $python platforms/kaggle/pair.py plan $pair                # no Kaggle call: closure, paths, hours
+& $python platforms/kaggle/pair.py push $pair --execute      # clean checkout, quota check, one push
+& $python platforms/kaggle/pair.py retrieve $pair --destination $out   # writes _summary.json
 ```
 
-- **Two arms by default:** a manifest pairs any two arms (fresh+fresh, resume+fresh, resume+resume), one per T4.
-  A single arm is blocked unless `--allow-idle-gpu` is explicitly authorized.
-- **Arm fields:** `entry`, `args` with `{out}` `{arm_out}` `{wall_seconds}` `{ready_file}` `{dataset:<alias>}`;
-  `data_preset` mounts the fixed read-only datasets and checks their manifest digests on Kaggle.
-- **Resume:** `resume.kernel` (same account, zero upload) or `resume.dataset` (cross account; `local_dir` is
-  uploaded by `submit`). A missing `last_checkpoint.pt`/`train_log.jsonl` stops the kernel before any GPU worker.
-- **Pause:** exit 0 is complete; exit 2 or a `PAUSED.json`/`pause_receipt.json` is a normal pause.
-- **Private datasets:** `experiment_ops.py upload-dataset` is always private, adds `_dataset_layout.json` against
-  Kaggle zip flattening and verifies every nested path and size (exit 1 on mismatch). Without `--execute` it plans only;
-  an existing dataset needs `--update`.
+- **Two lanes by default;** a single lane is blocked unless `--allow-idle-gpu` is explicitly authorized.
+- **Pause:** exit 0 is complete; exit 2 or a `PAUSED.json`/`pause_receipt.json` is a normal pause; a resume stops
+  before any GPU worker when nothing can be resumed. `upload-dataset` is always private and verifies every nested path.
 
 Exit codes: 0 ok, 1 verification/layout/push failure, 2 blocked or invalid input.
 

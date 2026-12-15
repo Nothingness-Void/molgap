@@ -6,6 +6,7 @@ copied verbatim into the generated kernel.py, so they are unit-testable on CPU.
 from __future__ import annotations
 
 import base64
+import contextlib
 from datetime import datetime, timezone
 import gzip
 import importlib.util
@@ -20,6 +21,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 
 DEFAULT_PROFILE = Path("D:/molgap-machine-profile.json")
@@ -269,6 +271,8 @@ def restore_resume_files(jobs, input_root, output):
                 restored.setdefault(arm_id, []).append(name)
                 print(f"Resuming {arm_id}: {name} from {found[0]}", flush=True)
         missing = [n for n in resume.get("required_files", ()) if not (Path(output) / arm_id / n).is_file()]
+        if resume.get("any_of") and not any((Path(output) / arm_id / n).is_file() for n in resume["any_of"]):
+            missing.append("a stage file or done-marker")
         if resume.get("require_resume", True) and missing:
             raise RuntimeError(f"Resume required for {arm_id} but missing {missing}; refusing a silent fresh restart")
     return restored
@@ -293,47 +297,69 @@ def _check_imports(release, source):
     print(f"Embedded source imports verified ({len(release['arms'])} arm entries compiled)", flush=True)
 
 
-def _launch_arms(release, source, mounts, output, started):
-    procs, status = {}, {}
-    deadline = started + release["wall_cap_hours"] * 3600 - release["slack_seconds"]
-    try:
-        for gpu, arm in enumerate(release["arms"]):
-            wall = deadline - time.time() - release["startup_seconds"]
-            if wall <= 0:
-                raise RuntimeError(f"Training budget expired before starting {arm['arm_id']}")
-            arm_out, ready = output / arm["arm_id"], output / f"{arm['arm_id']}.ready"
-            arm_out.mkdir(parents=True, exist_ok=True)
-            ready.unlink(missing_ok=True)
-            values = {"out": output, "arm_out": arm_out, "wall_seconds": wall, "ready_file": ready, "source": source,
-                      **{f"dataset:{k}": v for k, v in mounts.items()}}
-            paths = [str(source / p) for p in arm["pythonpath"]]
-            env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=os.pathsep.join(paths),
-                       PYTHONHASHSEED="42", OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", **arm["env"])
-            command = [sys.executable, "-u", str(source / arm["entry"]), *(_expand(a, values) for a in arm["args"])]
-            print(f"Launching GPU {gpu} {arm['arm_id']} (wall budget {wall / 3600:.2f} h)", flush=True)
-            procs[arm["arm_id"]] = proc = subprocess.Popen(command, env=env)
+def _run_lane(release, source, mounts, output, deadline, gpu, build, procs, out):
+    """Run one arm's stages in order on its own card; a multi-stage arm skips stages marked done."""
+    arm = release["arms"][gpu]
+    multi, root = "stages" in arm, output / arm["arm_id"]
+    for stage in arm.get("stages") or [{"name": "main", "args": arm["args"]}]:
+        marker, arm_out = root / f"stage_{stage['name']}.done", (root / stage["name"] if multi else root)
+        if multi and marker.exists():
+            continue
+        wall = deadline - time.time() - release["startup_seconds"]
+        if wall <= 0:  # out of budget: pause the lane, never fail it
+            out.update(exit_code=2, paused=True, complete=False)
+            return
+        arm_out.mkdir(parents=True, exist_ok=True)
+        ready = output / f"{arm['arm_id']}.ready"
+        ready.unlink(missing_ok=True)
+        values = {"out": output, "arm_out": arm_out, "wall_seconds": wall, "ready_file": ready, "source": source,
+                  **{f"dataset:{k}": v for k, v in mounts.items()}}
+        env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONHASHSEED="42", OMP_NUM_THREADS="2", MKL_NUM_THREADS="2",
+                   PYTHONPATH=os.pathsep.join(str(source / p) for p in arm["pythonpath"]), **arm["env"])
+        command = [sys.executable, "-u", str(source / stage.get("entry", arm["entry"])), *(_expand(a, values) for a in stage["args"])]
+        building = any("{ready_file}" in a for a in stage["args"])
+        print(f"Launching GPU {gpu} {arm['arm_id']}/{stage['name']} (wall budget {wall / 3600:.2f} h)", flush=True)
+        with build if building else contextlib.nullcontext():  # one data build at a time
+            procs[gpu] = proc = subprocess.Popen(command, env=env, start_new_session=True)
             limit = time.time() + release["startup_seconds"]
-            while any("{ready_file}" in a for a in arm["args"]) and not ready.exists() and proc.poll() is None:
-                if time.time() > limit:  # serialized startup: one data build at a time
-                    status[arm["arm_id"]] = {"slow_startup_s": release["startup_seconds"]}
-                    break
+            while building and not ready.exists() and proc.poll() is None and time.time() < limit:
                 time.sleep(2)
-        while any(p.poll() is None for p in procs.values()):
-            time.sleep(5)  # a failed arm never stops the survivor
+        code = proc.wait()
+        with contextlib.suppress(OSError, AttributeError):  # stray workers must not hold the card for the next stage
+            os.killpg(proc.pid, 9)
+        paused = code == 2 or (code == 0 and any((arm_out / n).is_file() for n in ("PAUSED.json", "pause_receipt.json")))
+        out.update(exit_code=code, paused=paused, complete=code == 0 and not paused)
+        if code or paused:
+            return
+        if multi:
+            marker.write_text("done\n")
+
+
+def _launch_arms(release, source, mounts, output, started):
+    deadline = started + release["wall_cap_hours"] * 3600 - release["slack_seconds"]
+    procs, build = {}, threading.Lock()
+    status = {a["arm_id"]: {"exit_code": 0, "paused": False, "complete": True} for a in release["arms"]}
+
+    def lane(gpu, arm_id):
+        try:
+            _run_lane(release, source, mounts, output, deadline, gpu, build, procs, status[arm_id])
+        except Exception as error:  # a broken lane never stops the other one
+            status[arm_id].update(exit_code=1, paused=False, complete=False, error=repr(error))
+
+    threads = [threading.Thread(target=lane, args=(gpu, a["arm_id"]), daemon=True) for gpu, a in enumerate(release["arms"])]
+    try:
+        for step in ("start", "join"):
+            for thread in threads:
+                getattr(thread, step)()
     finally:
         for proc in procs.values():
             if proc.poll() is None:
                 proc.terminate()
                 proc.wait()
-    for arm_id, proc in procs.items():
-        marker = any((output / arm_id / n).is_file() for n in ("PAUSED.json", "pause_receipt.json"))
-        code = proc.returncode
-        status[arm_id] = dict(status.get(arm_id, {}), exit_code=code, paused=code == 2 or (code == 0 and marker),
-                              complete=code == 0 and not marker)
     return status
 
 
-def run_kernel(release, argv):
+def run_kernel(release, argv, root="/kaggle"):
     started, check = time.time(), list(argv) == ["--check-imports"]
     gpus = []
     if not check:
@@ -357,14 +383,14 @@ def run_kernel(release, argv):
         sys.path[:0] = [str(source / "src")]
         if check:
             return _check_imports(release, source)
-        input_root, mounts = Path("/kaggle/input"), {}
+        input_root, mounts = Path(root) / "input", {}
         for alias, ds in release["datasets"].items():
             mounts[alias] = _mount(ds["ref"], ds.get("witness"), input_root)
             if ds.get("witness_digest"):
                 from molgap.training_reproducibility import sha256_file
                 if sha256_file(mounts[alias] / ds["witness"]) != ds["witness_digest"]:
                     raise ValueError(f"Dataset witness differs from the release: {alias}")
-        output = Path("/kaggle/working") / release["run_name"]
+        output = Path(root) / "working" / release["run_name"]
         output.mkdir(parents=True, exist_ok=True)
         restored = restore_resume_files(release["arms"], input_root, output)
         (output / "run_provenance.json").write_text(json.dumps(
@@ -376,9 +402,9 @@ def run_kernel(release, argv):
             raise RuntimeError(f"Arm failed: {status}")
 
 
-_BOOTSTRAP = (_mount, restore_resume_files, _expand, _check_imports, _launch_arms, run_kernel)
-_KERNEL_HEADER = ("import base64\nimport importlib.util\nimport io\nimport json\nimport os\nfrom pathlib import Path\n"
-                  "import re\nimport shutil\nimport subprocess\nimport sys\nimport tarfile\nimport tempfile\nimport time\n\n"
+_BOOTSTRAP = (_mount, restore_resume_files, _expand, _check_imports, _run_lane, _launch_arms, run_kernel)
+_KERNEL_HEADER = ("import base64\nimport contextlib\nimport importlib.util\nimport io\nimport json\nimport os\nfrom pathlib import Path\n"
+                  "import re\nimport shutil\nimport subprocess\nimport sys\nimport tarfile\nimport tempfile\nimport threading\nimport time\n\n"
                   f"_PLACEHOLDER = re.compile({_PLACEHOLDER.pattern!r})\n\n\n")
 
 
@@ -408,20 +434,31 @@ def _normalize_arm(arm: dict, owner: str, aliases: set[str]) -> dict:
         if mode == "kernel" and resume.get("local_dir"):
             raise ValueError(f"Arm {arm_id}: local_dir upload applies only to dataset resume")
     args = [str(a) for a in arm.get("args", [])]
-    for text in args:
+    stages = [{"name": str(s["name"]), "args": [str(a) for a in s.get("args", [])],
+               **({"entry": _clean_rel(s["entry"], "entry")} if s.get("entry") else {})} for s in arm["stages"]] if "stages" in arm else None
+    if stages is not None:  # run in order on the arm's card; each stage keeps its files in <arm>/<stage>/
+        names = [s["name"] for s in stages]
+        if not names or len(set(names)) != len(names) or not all(_ID_RE.fullmatch(n) for n in names):
+            raise ValueError(f"Arm {arm_id}: stages need unique names such as A, B")
+        if mode != "fresh":  # resume restores every stage's files and done-markers; one of them must exist
+            files = [f"stage_{n}.done" for n in names] + [f"{n}/{f}" for n in names for f in (*resume["required_files"], *resume["optional_files"])]
+            resume.update(required_files=[], optional_files=files, any_of=files)
+    for text in args + [a for s in stages or () for a in s["args"]]:
         for key in re.findall(r"\{dataset:([^}]*)\}", text):
             if key not in aliases:
                 raise ValueError(f"Arm {arm_id}: unknown dataset alias {key!r}")
     env = {str(k): str(v) for k, v in (arm.get("env") or {}).items()}
-    pythonpath = ["src", str(PurePosixPath(entry).parent)] + [_clean_rel(p, "pythonpath") for p in arm.get("pythonpath", [])]
-    return {"arm_id": arm_id, "entry": entry, "args": args, "env": env,
-            "pythonpath": list(dict.fromkeys(pythonpath)), "resume": resume}
+    entries = [entry] + [s["entry"] for s in stages or () if "entry" in s]
+    pythonpath = ["src", *(str(PurePosixPath(e).parent) for e in entries)] + [_clean_rel(p, "pythonpath") for p in arm.get("pythonpath", [])]
+    return {"arm_id": arm_id, "entry": entry, "args": args, "env": env, "pythonpath": list(dict.fromkeys(pythonpath)),
+            "resume": resume, **({"stages": stages} if stages is not None else {})}
 
 
-def build_source_archive(repo_root: Path, roots: list[str]) -> tuple[bytes, list[str]]:
-    """Deterministic tar.gz (mtime 0, LF text) of roots plus their molgap import closure."""
+def build_source_archive(repo_root: Path, lanes: list) -> tuple[bytes, list[str], list[str]]:
+    """Deterministic tar.gz (mtime 0, LF text) of each (roots, script_dirs) lane plus its import closure and third-party imports."""
     from .source_dependencies import discover_source_dependencies
-    names = sorted(set(discover_source_dependencies(repo_root, roots).source_files) | set(roots))
+    closures = [discover_source_dependencies(repo_root, roots, search_paths=dirs) for roots, dirs in lanes if roots]
+    names = sorted({n for c in closures for n in c.source_files})
     buffer = io.BytesIO()
     with gzip.GzipFile(fileobj=buffer, mode="wb", compresslevel=6, mtime=0) as packed, \
             tarfile.open(fileobj=packed, mode="w", format=tarfile.PAX_FORMAT) as bundle:
@@ -432,7 +469,7 @@ def build_source_archive(repo_root: Path, roots: list[str]) -> tuple[bytes, list
             info = tarfile.TarInfo(name)
             info.size, info.mtime, info.mode = len(data), 0, 0o644
             bundle.addfile(info, io.BytesIO(data))
-    return buffer.getvalue(), names
+    return buffer.getvalue(), names, sorted({m for c in closures for m in c.external_modules})
 
 
 def _git(repo_root: Path, *args: str) -> str | None:
@@ -469,12 +506,21 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
         raise ValueError("Commit the experiment before staging (or pass allow_dirty for a dry run)")
     if output.exists() and next(output.iterdir(), None) is not None:
         raise ValueError(f"Refusing to overwrite non-empty {output}")
-    roots = sorted({a["entry"] for a in arms} | {_clean_rel(p, "extra source") for p in manifest.get("extra_source_files", [])}
-                   | ({"src/molgap/training_reproducibility.py"} if any(d.get("witness_digest") for d in datasets.values()) else set()))
-    missing = [r for r in roots if not (repo_root / r).is_file()]
+    lanes = [([a["entry"], *(s["entry"] for s in a.get("stages", ()) if "entry" in s)], [p for p in a["pythonpath"] if p != "src"])
+             for a in arms]
+    lanes.append(([_clean_rel(p, "extra source") for p in manifest.get("extra_source_files", [])]
+                  + (["src/molgap/training_reproducibility.py"] if any(d.get("witness_digest") for d in datasets.values()) else []),
+                  sorted({p for _, dirs in lanes for p in dirs})))
+    missing = [r for roots, _ in lanes for r in roots if not (repo_root / r).is_file()]
     if missing:
         raise ValueError(f"Missing source files: {missing}")
-    archive, names = build_source_archive(repo_root, roots)
+    archive, names, external = build_source_archive(repo_root, lanes)
+    known = sys.stdlib_module_names | {p["module"] for p in manifest.get("pip_packages") or ()}
+    if lost := [m for m in external if m not in known and importlib.util.find_spec(m) is None]:
+        raise ValueError(f"Imported, but found in no source file, installed package or pip_packages: {lost}")
+    texts = [t for a in arms for t in (*a["args"], *(x for s in a.get("stages", ()) for x in s["args"]))]
+    if bad := [r for t in texts for r in re.findall(r"\{source\}/([^\s'\"]+)", t) if r not in names]:
+        raise ValueError(f"Argument paths under {{source}} are not embedded (list them in extra_source_files): {bad}")
     release = {"owner": owner, "slug": slug, "run_name": manifest.get("run_name") or re.sub(r"[^A-Za-z0-9_-]", "_", slug),
                "wall_cap_hours": float(manifest.get("wall_cap_hours", 11.0)),
                "slack_seconds": float(manifest.get("slack_seconds", 1200)),
@@ -555,7 +601,7 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
         plan["quota"] = _quota(http, min_quota_hours)
     for ref, arms in sorted(uploads.items()):
         api = connect(ref.split("/")[0])
-        names = sorted({n for a in arms for n in a["resume"]["required_files"] + a["resume"]["optional_files"]})
+        names = sorted({PurePosixPath(n).name for a in arms for n in a["resume"]["required_files"] + a["resume"]["optional_files"]})
         result, code = upload_private_dataset(
             slug=ref, mounts=[f"{a['arm_id']}={a['resume']['local_dir']}" for a in arms], includes=names,
             require_paths=[f"{a['arm_id']}/{n}" for a in arms for n in a["resume"]["required_files"]],

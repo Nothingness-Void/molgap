@@ -1,4 +1,8 @@
-"""Thin Kaggle platform adapter implementing the subprocess JSON contract."""
+"""Thin Kaggle platform adapter implementing the subprocess JSON contract.
+
+submit --execute needs experiment.json contract.submit {owner, slug, pair}: pair is a pair file for platforms/kaggle/pair.py
+(see its --help). The adapter dry-runs it, checks that the kernel and arms match this experiment, then pushes once.
+retrieve downloads that pair's pushed outputs (without a pair, owner/slug's latest); status --remote reads the kernel state."""
 from __future__ import annotations
 
 import json
@@ -8,7 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from adapter_core import SAFE_ID, _JsonArgumentParser, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _read_arm_state, _safe_experiment
+from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _read_arm_state, run_adapter
 
 SUBMIT_OK_STATUSES = {"SUBMITTED", "ALREADY_PUSHED", "PUSHED", "SUBMISSION_BOUND", "COMPLETE"}
 
@@ -55,73 +59,47 @@ def _resolve_kaggle_kernel(spec: dict, exp_dir: Path, arm_ids: list[str]) -> tup
     return (str(owner) if owner else None), (str(slug) if slug else None)
 
 
-def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
-    submit_cfg = (spec.get("contract") or {}).get("submit") or {}
-    owner, slug = _resolve_kaggle_kernel(spec, exp_dir, arm_ids)
-    job = f"{owner}/{slug}" if owner and slug else None
-    if len(arm_ids) != 2 and not (len(arm_ids) == 1 and args.allow_idle_gpu):
-        return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": "pass --allow-idle-gpu for single-arm Kaggle submit"}, 1)
-    if not args.execute:
-        return _emit({"ok": True, "state": "DRY_RUN", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": f"submit --experiment {exp_rel} --execute"}, 0)
-    if not job:
-        return _emit({"ok": False, "state": "BLOCKED", "job": None, "arms": arm_ids, "receipt": None,
-                      "next": "set contract.submit owner and slug"}, 1)
-    head = _git_clean_head(args.repo_root)
-    tracked_spec = subprocess.run(["git", "-C", str(args.repo_root), "ls-files", "--error-unmatch", "--", f"{exp_rel}/experiment.json"],
-                                  capture_output=True, text=True, check=False).returncode == 0
-    if head is None or not tracked_spec:
-        return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": "commit experiment.json and run --execute from a clean git worktree"}, 1)
-    stage_dir = submit_cfg.get("stage_dir")
-    if not stage_dir:
-        return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": "set contract.submit.stage_dir"}, 1)
-    receipt_file = Path(stage_dir) / "build_receipt.json"
-    if not receipt_file.is_file() or _is_reparse(Path(stage_dir)) or _is_reparse(receipt_file):
-        return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": "stage bundle before submit --execute"}, 1)
-    br = json.loads(receipt_file.read_text(encoding="utf-8"))
-    br_arms = {a.get("arm_id"): a for a in (br.get("arms") or []) if isinstance(a, dict)}
-    c_arms = (spec.get("contract") or {}).get("arms") or {}
-    embedded = set(br.get("embedded_files") or []) if isinstance(br.get("embedded_files"), list) else set()
-    entries_match = all(
-        (not c_arms) or (
-            br_arms.get(aid, {}).get("entry") == c_arms.get(aid, {}).get("entry")
-            and (
-                br_arms.get(aid, {})["config"] == c_arms.get(aid, {}).get("config")
-                if "config" in br_arms.get(aid, {})
-                else c_arms.get(aid, {}).get("config") in embedded
-            )
-        )
-        for aid in arm_ids
-    )
-    if (br.get("source_dirty") is not False or br.get("source_commit") != head
-            or set(br_arms) != set(arm_ids) or br.get("kernel") != job or not entries_match):
-        return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": "staged build_receipt.json does not match committed experiment/arms/entries/job"}, 1)
-    ops = Path(__file__).resolve().parent / "experiment_ops.py"
-    proc = subprocess.run([sys.executable, str(ops), "submit", "--stage-dir", str(stage_dir), "--execute"],
-                          capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+def _run_json(command: list[str]):
+    proc = subprocess.run([sys.executable, *command], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     try:
         out = json.loads(proc.stdout)
-        if not isinstance(out, dict):
-            out = None
     except ValueError:
         out = None
+    return proc, out if isinstance(out, dict) else None
+
+
+def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
+    pair = ((spec.get("contract") or {}).get("submit") or {}).get("pair")
+    owner, slug = _resolve_kaggle_kernel(spec, exp_dir, arm_ids)
+    job = f"{owner}/{slug}" if owner and slug else None
+    reply = lambda ok, state, nxt="", out_job=job: _emit(  # noqa: E731
+        {"ok": ok, "state": state, "job": out_job, "arms": arm_ids, "receipt": None, "next": nxt}, 0 if ok else 1)
+    if not pair and len(arm_ids) != 2 and not (len(arm_ids) == 1 and args.allow_idle_gpu):
+        return reply(False, "BLOCKED", "pass --allow-idle-gpu for single-arm Kaggle submit")
+    if not args.execute:
+        return reply(True, "DRY_RUN", f"submit --experiment {exp_rel} --execute")
+    if not (job and pair):
+        return reply(False, "BLOCKED", "set contract.submit owner, slug and pair (see platforms/kaggle/pair.py --help)")
+    tracked_spec = subprocess.run(["git", "-C", str(args.repo_root), "ls-files", "--error-unmatch", "--", f"{exp_rel}/experiment.json"],
+                                  capture_output=True, text=True, check=False).returncode == 0
+    if _git_clean_head(args.repo_root) is None or not tracked_spec:
+        return reply(False, "BLOCKED", "commit experiment.json and run --execute from a clean git worktree")
+    command = [str(Path(__file__).resolve().parent / "pair.py"), "push", str(args.repo_root / pair), "--repo-root", str(args.repo_root),
+               *(["--allow-idle-gpu"] if args.allow_idle_gpu else [])]
+    _, plan = _run_json(command)  # a dry run: it stages at HEAD and verifies; nothing is pushed
+    if plan is None or plan.get("status") != "DRY_RUN":
+        return reply(False, "BLOCKED", str((plan or {}).get("reason") or "the pair could not be staged"))
+    if plan.get("kernel") != job or not set(arm_ids) <= set(plan.get("arms", ())):
+        return reply(False, "BLOCKED", "the pair file does not match this experiment's kernel and arms")
+    proc, out = _run_json([*command, "--execute"])
     if out is None:
-        return _emit({"ok": False, "state": "RECONCILE", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": "submitter output malformed after launch; reconcile Kaggle journal before retry"}, 1)
-    status = str(out.get("status", "")).upper()
-    out_job = out.get("kernel") or job
+        return reply(False, "RECONCILE", "submitter output malformed after launch; reconcile Kaggle journal before retry")
+    status, out_job = str(out.get("status", "")).upper(), out.get("kernel") or job
     if proc.returncode == 0 and status in SUBMIT_OK_STATUSES:
-        return _emit({"ok": True, "state": "SUBMITTED", "job": out_job, "arms": arm_ids, "receipt": None,
-                      "next": f"status --experiment {exp_rel} --remote"}, 0)
+        return reply(True, "SUBMITTED", f"status --experiment {exp_rel} --remote", out_job)
     if status == "BLOCKED":
-        return _emit({"ok": False, "state": "BLOCKED", "job": out_job, "arms": arm_ids, "receipt": None, "next": ""}, 1)
-    return _emit({"ok": False, "state": "RECONCILE", "job": out_job, "arms": arm_ids, "receipt": None,
-                  "next": "uncertain post-launch status; reconcile Kaggle journal before retry"}, 1)
+        return reply(False, "BLOCKED", "", out_job)
+    return reply(False, "RECONCILE", "uncertain post-launch status; reconcile Kaggle journal before retry", out_job)
 
 
 def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
@@ -131,8 +109,7 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         if not (owner and slug):
             return _emit({"ok": False, "state": "UNKNOWN", "arms": unknown_arms,
                           "next": "set contract.submit owner/slug for --remote status"}, 1)
-        retriever = Path(__file__).resolve().parent / "retrieve_family_outputs.py"
-        # Invoking retrieve_family_outputs.py with --kernel and no --destination is strictly status-only.
+        retriever = Path(__file__).resolve().parent / "kernel_download.py"  # --kernel without --destination is strictly status-only
         proc = subprocess.run([sys.executable, str(retriever), "--kernel", f"{owner}/{slug}"],
                               capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
         try:
@@ -175,10 +152,10 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=str(dest.parent), prefix=".kaggle-retrieve-") as tmp:
         staged = Path(tmp) / "out"
-        ops = Path(__file__).resolve().parent / "experiment_ops.py"
-        stage = ((spec.get("contract") or {}).get("submit") or {}).get("stage_dir")
-        pin = ["--stage-dir", str(stage)] if stage and (Path(stage) / "push_receipt.json").is_file() else ["--kernel", f"{owner}/{slug}"]
-        proc = subprocess.run([sys.executable, str(ops), "retrieve", *pin, "--destination", str(staged)],
+        here, pair = Path(__file__).resolve().parent, ((spec.get("contract") or {}).get("submit") or {}).get("pair")
+        pin = ([str(here / "pair.py"), "retrieve", str(args.repo_root / pair), "--repo-root", str(args.repo_root)] if pair
+               else [str(here / "kernel_download.py"), "--kernel", f"{owner}/{slug}", "--summarize"])
+        proc = subprocess.run([sys.executable, *pin, "--destination", str(staged)],
                               capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
         if proc.returncode != 0 or not staged.is_dir():
             return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms, "next": ""}, 1)
@@ -198,39 +175,7 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
 
 
 def main(argv=None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
-    ap = _JsonArgumentParser(description=__doc__)
-    sub = ap.add_subparsers(dest="verb", required=True)
-    for name in ("submit", "status", "retrieve"):
-        p = sub.add_parser(name)
-        p.add_argument("--experiment", required=True)
-        p.add_argument("--repo-root", type=Path, required=True)
-        if name == "submit":
-            p.add_argument("--execute", action="store_true")
-            p.add_argument("--allow-idle-gpu", action="store_true")
-        elif name == "status":
-            p.add_argument("--remote", action="store_true")
-            p.add_argument("--retrieved-root", type=Path)
-        else:
-            p.add_argument("--destination", type=Path, required=True)
-            p.add_argument("--execute", action="store_true")
-    try:
-        args = ap.parse_args(argv)
-        args.repo_root = args.repo_root.resolve()
-        exp_rel, exp_dir, spec, arm_ids = _safe_experiment(args.repo_root, args.experiment)
-        if args.verb == "submit":
-            return _cmd_submit(args, exp_rel, exp_dir, spec, arm_ids)
-        if args.verb == "status":
-            return _cmd_status(args, exp_rel, exp_dir, spec, arm_ids)
-        return _cmd_retrieve(args, exp_rel, exp_dir, spec, arm_ids)
-    except SystemExit as exc:
-        if exc.code == 0:
-            raise
-        return _emit({"ok": False, "state": "BLOCKED", "next": "", "error": "invalid_arguments"}, 2)
-    except Exception as exc:
-        return _emit({"ok": False, "state": "BLOCKED", "next": "", "error": str(exc)}, 2)
-
+    return run_adapter(__doc__, _cmd_submit, _cmd_status, _cmd_retrieve, argv)
 
 if __name__ == "__main__":
     raise SystemExit(main())

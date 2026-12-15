@@ -187,3 +187,41 @@ def _git_clean_head(repo_root: Path) -> str | None:
     hd = subprocess.run(["git", "-C", str(repo_root), "rev-parse", "HEAD"],
                         capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     return hd.stdout.strip() if hd.returncode == 0 and hd.stdout.strip() else None
+
+
+def run_adapter(doc: str, submit, status, retrieve, argv=None) -> int:
+    """The command line every platform adapter shares: parse, check the experiment, call the platform's three handlers.
+
+    Each handler takes (args, exp_rel, exp_dir, spec, arm_ids) and returns the exit code."""
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    ap = _JsonArgumentParser(description=doc)
+    sub = ap.add_subparsers(dest="verb", required=True)
+    for name in ("submit", "status", "retrieve"):
+        p = sub.add_parser(name)
+        p.add_argument("--experiment", required=True)
+        p.add_argument("--repo-root", type=Path, required=True)
+        if name == "submit":
+            p.add_argument("--execute", action="store_true")
+            p.add_argument("--allow-idle-gpu", action="store_true")
+        elif name == "status":
+            p.add_argument("--remote", action="store_true")
+            p.add_argument("--retrieved-root", type=Path)
+        else:
+            p.add_argument("--destination", type=Path, required=True)
+            p.add_argument("--execute", action="store_true")
+    try:
+        args = ap.parse_args(argv)
+        args.repo_root = args.repo_root.resolve()
+        return {"submit": submit, "status": status, "retrieve": retrieve}[args.verb](
+            args, *_safe_experiment(args.repo_root, args.experiment))
+    except SystemExit as exc:
+        if exc.code == 0:
+            raise
+        return _emit({"ok": False, "state": "BLOCKED", "next": "", "error": "invalid_arguments"}, 2)
+    except Exception as exc:
+        return _emit({"ok": False, "state": "BLOCKED", "next": "", "error": str(exc)}, 2)
+
+
+if __name__ == "__main__":
+    raise SystemExit("library for platforms/*/adapter.py; run one of those instead")

@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from adapter_core import _JsonArgumentParser, _emit, _find_arm_dir, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, _safe_experiment
+from adapter_core import _emit, _find_arm_dir, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, run_adapter
 
 
 def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
@@ -42,7 +42,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
                   "next": "add a contract block, or run platforms/local/train.py --prepared P --repo-root . --data-root <data-root> --output O"}, 1)
 
 
-def _cmd_status(args, exp_dir: Path, arm_ids: list[str]) -> int:
+def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     if args.remote:
         return _emit({"ok": False, "state": "UNKNOWN", "arms": {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids},
                       "next": "local platform has no remote state; omit --remote"}, 1)
@@ -56,7 +56,7 @@ def _cmd_status(args, exp_dir: Path, arm_ids: list[str]) -> int:
     return _emit({"ok": True, "state": state, "arms": arms, "next": ""}, 0)
 
 
-def _cmd_retrieve(args, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
+def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     dest = Path(args.destination)
     if _has_protected_path(dest):
         return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": {}, "next": ""}, 2)
@@ -103,39 +103,7 @@ def _cmd_retrieve(args, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
 
 
 def main(argv=None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
-    ap = _JsonArgumentParser(description=__doc__)
-    sub = ap.add_subparsers(dest="verb", required=True)
-    for name in ("submit", "status", "retrieve"):
-        p = sub.add_parser(name)
-        p.add_argument("--experiment", required=True)
-        p.add_argument("--repo-root", type=Path, required=True)
-        if name == "submit":
-            p.add_argument("--execute", action="store_true")
-            p.add_argument("--allow-idle-gpu", action="store_true")
-        elif name == "status":
-            p.add_argument("--remote", action="store_true")
-            p.add_argument("--retrieved-root", type=Path)
-        else:
-            p.add_argument("--destination", type=Path, required=True)
-            p.add_argument("--execute", action="store_true")
-    try:
-        args = ap.parse_args(argv)
-        args.repo_root = args.repo_root.resolve()
-        exp_rel, exp_dir, spec, arm_ids = _safe_experiment(args.repo_root, args.experiment)
-        if args.verb == "submit":
-            return _cmd_submit(args, exp_rel, exp_dir, spec, arm_ids)
-        if args.verb == "status":
-            return _cmd_status(args, exp_dir, arm_ids)
-        return _cmd_retrieve(args, exp_dir, spec, arm_ids)
-    except SystemExit as exc:
-        if exc.code == 0:
-            raise
-        return _emit({"ok": False, "state": "BLOCKED", "next": "", "error": "invalid_arguments"}, 2)
-    except Exception as exc:
-        return _emit({"ok": False, "state": "BLOCKED", "next": "", "error": str(exc)}, 2)
-
+    return run_adapter(__doc__, _cmd_submit, _cmd_status, _cmd_retrieve, argv)
 
 if __name__ == "__main__":
     raise SystemExit(main())

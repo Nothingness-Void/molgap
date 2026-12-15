@@ -15,7 +15,7 @@ import sys
 import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from adapter_core import SAFE_ID, _JsonArgumentParser, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, _safe_experiment
+from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, run_adapter
 
 ACCELERATORS = ("CPU", "T4", "L4", "G4", "A100", "H100", "V5E1", "V6E1")
 PLUGIN_SERVER = Path(__file__).resolve().parents[2] / ".agents/plugins/colab-monitor/server"
@@ -356,37 +356,7 @@ def main(argv=None) -> int:
             res = {"ok": False, "error": str(exc)[:300]}
         sys.stdout = real_stdout
         return _emit(res, 0)
-    ap = _JsonArgumentParser(description=__doc__)
-    sub = ap.add_subparsers(dest="verb", required=True)
-    for name in ("submit", "status", "retrieve"):
-        p = sub.add_parser(name)
-        p.add_argument("--experiment", required=True)
-        p.add_argument("--repo-root", type=Path, required=True)
-        if name == "submit":
-            p.add_argument("--execute", action="store_true")
-            p.add_argument("--allow-idle-gpu", action="store_true")
-        elif name == "status":
-            p.add_argument("--remote", action="store_true")
-            p.add_argument("--retrieved-root", type=Path)
-        else:
-            p.add_argument("--destination", type=Path, required=True)
-            p.add_argument("--execute", action="store_true")
-    try:
-        args = ap.parse_args(argv)
-        args.repo_root = args.repo_root.resolve()
-        exp_rel, exp_dir, spec, arm_ids = _safe_experiment(args.repo_root, args.experiment)
-        if args.verb == "submit":
-            return _cmd_submit(args, exp_rel, exp_dir, spec, arm_ids)
-        if args.verb == "status":
-            return _cmd_status(args, exp_rel, exp_dir, spec, arm_ids)
-        return _cmd_retrieve(args, exp_rel, exp_dir, spec, arm_ids)
-    except SystemExit as exc:
-        if exc.code == 0:
-            raise
-        return _emit({"ok": False, "state": "BLOCKED", "next": "", "error": "invalid_arguments"}, 2)
-    except Exception as exc:
-        return _emit({"ok": False, "state": "BLOCKED", "next": "", "error": str(exc)}, 2)
-
+    return run_adapter(__doc__, _cmd_submit, _cmd_status, _cmd_retrieve, argv)
 
 if __name__ == "__main__":
     raise SystemExit(main())
