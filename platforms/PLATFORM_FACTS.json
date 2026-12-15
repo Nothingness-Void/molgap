@@ -1,4 +1,4 @@
-{"note": "wall_cap_h 0 = no cap, null = unknown (route lists it as unchecked, never guesses). Add a platform here when you add it.",
+{"note": "Checked 2026-12-16 against each source. wall_cap_h 0 = no cap, null = unknown (route lists it as unchecked, never guesses). Add a platform here when you add it.",
  "platforms": {
   "local": {"gpu": "1x RTX 5060 8 GB", "gpus": 1, "vram_gb": 8, "wall_cap_h": 0, "internet": true,
             "source": "machine profile; skills/ims-molgap-workloads/SKILL.md (local card is 8 GB)"},

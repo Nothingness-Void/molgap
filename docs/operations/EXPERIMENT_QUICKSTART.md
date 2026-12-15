@@ -25,20 +25,13 @@ worktree with `git worktree add D:/molgap-worktrees/<q> -b codex/exp/<q> molgap-
 commit the inputs ([format](#supply-one-human-input)), then follow the
 [lifecycle map](LIFECYCLE_MAP.md#commands).
 
-**Submit** (under existing user authority). Use `cli submit` (dry-run, then `--execute`); the
-Kaggle command below is its backend. Success prints `SUBMISSION_BOUND` and the `journal`
-path; `WAIT_SOURCE_READY` means rerun the identical command. To test an addon on its frozen
-state first, run it without `--execute` and `--credentials` (`PREPARED_FOR_PLATFORM`).
+**Submit** (under existing user authority). Use `cli submit` (dry-run, then `--execute`); it calls the platform adapter.
+Kaggle: pair any two scripts with `platforms/kaggle/pair.py` ([Kaggle skill](../../skills/kaggle-molgap-workloads/SKILL.md)); `cli submit`
+cannot pass `--new-push`, so resume a paused pair run with `pair.py push --execute --new-push`. `submit_workflow.py`,
+`retrieve_family_outputs.py` and the rows marked "frozen" below serve only the registered family `gptrans_t/2`.
 
-```powershell
-& $python platforms/local/run.py --profile $profilePath --script platforms/kaggle/submit_workflow.py -- --experiment $experiment --repo-root . --credentials $credentials --execute
-```
-
-**Wait and retrieve.** `check_logs.py --run-id $runId --tail 5` reads live progress;
-`retrieve_family_outputs.py --status` checks terminal state; the same script with
-`--all-arms --strict --execute` downloads (`RETRIEVED`, prints `execution_root`).
-`--execute` before the kernel ends returns `WAIT_REMOTE_TERMINAL`. Acceptance finds
-the shared `_execution` directory beside the arms (`--execution-root` overrides).
+**Wait and retrieve.** `check_logs.py --run-id $runId --tail 5` reads the live progress of a run-keyed run (a pair kernel
+needs `check_logs.py owner/slug`). Retrieve a pair run with `cli retrieve` or `pair.py retrieve` (latest kernel version only).
 
 **Draft, decide, close.** `draft-closure --output-dir experiments/<id>/closure_v1`
 writes the role audit, measured numbers, per-arm facts and `closure_input.draft.json`.
@@ -57,23 +50,24 @@ Write the attribution beside the decision, update `STATUS.md`, run
 ## Failure table
 
 Submitter errors print `status`, `error_code`, `field`, `reason` and `next_action`;
-`--verbose` adds the owner report only on a non-error result.
+`--verbose` adds the owner report only on a non-error result. Rows marked frozen are the registered-family route (`gptrans_t/2`); the pair
+route answers `ALREADY_PUSHED`, `PUSH_STATE_UNKNOWN` or `BLOCKED` (Kaggle skill).
 
 | Where | Output | Cause | Next command |
 |---|---|---|---|
-| submit | `RECONCILIATION_REQUIRED`, reason `Unpublished preparation requires the original bound source checkout; current HEAD is not substituted` | A commit landed between the freeze and a successful preparation, for example committing the generated policy after `freeze-input` ([rule](#freeze-and-commit-order)). | Set a new `logical_run_id` (`...-r2`) in `experiment.json`, commit, rerun step 4. Do not check out the old commit. |
-| submit | `BLOCKED`, `LOCAL_PREPARATION_VALUEERROR`, `field` and `reason` (for example `Local validation failed: Unknown addon/version`) | The input fails a local check; `reason` holds the message. `Unknown addon/version` means the addon is not in this checkout's catalog. | Fix the named field and commit. If `D:/molgap-artifacts/runs/<run>/<attempt>/inputs/` already exists, also set a new `logical_run_id`. |
-| submit | `BLOCKED`, `field: logical_run_id`, reason `Scientific input changed; create an explicit new run rather than overwrite this run` | `experiment.json` changed after its run was frozen. | New `logical_run_id`, commit, rerun step 4. |
-| submit | `BLOCKED`, `stage: workflow_readiness`, `blockers` list | Admission failed before the freeze; nothing was frozen. | Fix the listed blockers, commit, rerun with the same run ID. |
-| submit | `BLOCKED`, `LOCAL_PREPARATION_FILENOTFOUNDERROR`, reason `A required local file is missing` | A referenced file (preset, initialization, `protocol.md`, `decision.md`) is absent. | Create or correct the path, commit, rerun. |
-| submit | `RECONCILIATION_REQUIRED`, reason `Published/unknown preparation or platform effects require reconciliation` | A previous preparation published prospective records or left an unknown state. | Inspect `prepared/workflow_report.json`; if it published, finish with `submit_workflow.py --recover-prepared --prepared <run>/prepared`, otherwise use a new `logical_run_id`. |
-| submit | `WAIT_SOURCE_READY` (exit 1) | The source dataset was not ready within the 300 s poll. | Rerun the identical command; the journal resumes. |
-| submit | `RECONCILIATION_REQUIRED` with `phase` `SOURCE_UNKNOWN`, `SOURCE_PUBLISHED` or `SUBMIT_UNKNOWN` | An uncertain dataset create, a persistent 403 or a lost kernel response. | Stop. Inspect `operations/submission_state.json` and the Kaggle kernel page; never clear the journal or change the slug. |
-| submit | `BLOCKED`, `error_code: PLATFORM_VALUEERROR`, `field: platform.journal` | A platform-stage check failed, for example quota below the allocation ceiling, kernel already exists or credential owner differs. | Run `check_quota.py`; confirm `$credentials` belongs to `authority.account`; inspect the journal. |
-| retrieve | `READY_FOR_RETRIEVAL` with `pin_command` | Run without `--execute`; manifests not yet pinned. | Run step 7 with `--execute`; credentials resolve from profile `kaggle_credentials[<receipt account>]`. |
-| retrieve | `WAIT_REMOTE_TERMINAL` | The kernel version is still running. | Wait; poll with `--status`. |
-| retrieve | `BLOCKED`, `stage: remote_manifests` | The kernel stopped with no `output_manifest.json`, usually a `STOP_FOR_COST` pause at its wall cap. | Retrieve unstrict with `--all-arms --paused --execute` and follow [paused runs](#paused-stop_for_cost-runs). |
-| retrieve | `BLOCKED`, error `ValueError`, with `--paused --strict` | A paused run has no strict evidence. | Drop `--strict`. |
+| submit (frozen) | `RECONCILIATION_REQUIRED`, reason `Unpublished preparation requires the original bound source checkout; current HEAD is not substituted` | A commit landed between the freeze and a successful preparation, for example committing the generated policy after `freeze-input` ([rule](#freeze-and-commit-order)). | Set a new `logical_run_id` (`...-r2`) in `experiment.json`, commit, rerun step 4. Do not check out the old commit. |
+| submit (frozen) | `BLOCKED`, `LOCAL_PREPARATION_VALUEERROR`, `field` and `reason` (for example `Local validation failed: Unknown addon/version`) | The input fails a local check; `reason` holds the message. `Unknown addon/version` means the addon is not in this checkout's catalog. | Fix the named field and commit. If `D:/molgap-artifacts/runs/<run>/<attempt>/inputs/` already exists, also set a new `logical_run_id`. |
+| submit (frozen) | `BLOCKED`, `field: logical_run_id`, reason `Scientific input changed; create an explicit new run rather than overwrite this run` | `experiment.json` changed after its run was frozen. | New `logical_run_id`, commit, rerun step 4. |
+| submit (frozen) | `BLOCKED`, `stage: workflow_readiness`, `blockers` list | Admission failed before the freeze; nothing was frozen. | Fix the listed blockers, commit, rerun with the same run ID. |
+| submit (frozen) | `BLOCKED`, `LOCAL_PREPARATION_FILENOTFOUNDERROR`, reason `A required local file is missing` | A referenced file (preset, initialization, `protocol.md`, `decision.md`) is absent. | Create or correct the path, commit, rerun. |
+| submit (frozen) | `RECONCILIATION_REQUIRED`, reason `Published/unknown preparation or platform effects require reconciliation` | A previous preparation published prospective records or left an unknown state. | Inspect `prepared/workflow_report.json`; if it published, finish with `submit_workflow.py --recover-prepared --prepared <run>/prepared`, otherwise use a new `logical_run_id`. |
+| submit (frozen) | `WAIT_SOURCE_READY` (exit 1) | The source dataset was not ready within the 300 s poll. | Rerun the identical command; the journal resumes. |
+| submit (frozen) | `RECONCILIATION_REQUIRED` with `phase` `SOURCE_UNKNOWN`, `SOURCE_PUBLISHED` or `SUBMIT_UNKNOWN` | An uncertain dataset create, a persistent 403 or a lost kernel response. | Stop. Inspect `operations/submission_state.json` and the Kaggle kernel page; never clear the journal or change the slug. |
+| submit (frozen) | `BLOCKED`, `error_code: PLATFORM_VALUEERROR`, `field: platform.journal` | A platform-stage check failed, for example quota below the allocation ceiling, kernel already exists or credential owner differs. | Run `check_quota.py`; confirm `$credentials` belongs to `authority.account`; inspect the journal. |
+| retrieve (frozen) | `READY_FOR_RETRIEVAL` with `pin_command` | Run without `--execute`; manifests not yet pinned. | Run step 7 with `--execute`; credentials resolve from profile `kaggle_credentials[<receipt account>]`. |
+| retrieve (frozen) | `WAIT_REMOTE_TERMINAL` | The kernel version is still running. | Wait; poll with `--status`. |
+| retrieve (frozen) | `BLOCKED`, `stage: remote_manifests` | The kernel stopped with no `output_manifest.json`, usually a `STOP_FOR_COST` pause at its wall cap. | Retrieve unstrict with `--all-arms --paused --execute` and follow [paused runs](#paused-stop_for_cost-runs). |
+| retrieve (frozen) | `BLOCKED`, error `ValueError`, with `--paused --strict` | A paused run has no strict evidence. | Drop `--strict`. |
 | accept | `STAGED_DRAFT` (without `--strict`) or `BLOCKED` (with `--strict`), blockers `<arm>: explicit_outcome_and_decision_ref_required` | No outcome or decision was supplied. Expected before step 10. | Steps 8-10. |
 | accept | blocker `<arm>: observed_protected_role_audit_missing` | No role audit was supplied. | Steps 8-10; `--closure-input` carries `role_audit`. |
 | accept | blocker `observed_protected_role_audit_incomplete` | The audit leaves a protected role `unknown`: no `data_open_provenance.json` and no structural evidence. | Rerun `draft-closure` into a new `--output-dir` with `--protected-role-use ROLE=STATE` only from observed facts, or leave the run unclosed ([role drafting](EXPERIMENT_CLI.md#role-audits)). |
@@ -85,7 +79,7 @@ Submitter errors print `status`, `error_code`, `field`, `reason` and `next_actio
 
 ### Paused STOP_FOR_COST runs
 
-A `STOP_FOR_COST` pause keeps resume state. Run `retrieve_family_outputs.py --all-arms --paused --execute`
+Frozen family route only (a pair run resumes with `pair.py push --execute --new-push`). A `STOP_FOR_COST` pause keeps resume state. Run `retrieve_family_outputs.py --all-arms --paused --execute`
 for the receipt-bound version. The adapter checks the checkpoint against the pause receipt and retains
 `data_open_provenance.json` when present. After explicit authorization for extra quota, run `prepare-resume
 --paused-root` using `paused_root`, then submit with `--prepared` and `--recovery-authority`
@@ -95,7 +89,7 @@ retrieval, `draft-closure` and acceptance.
 
 ## Freeze and commit order
 
-- The first `freeze-input` or `submit_workflow.py --experiment` call binds the current
+- The first `freeze-input` or frozen-route `submit_workflow.py --experiment` call binds the current
   `HEAD` as `source_commit` under `<artifact_root>/runs/<logical_run_id>/<attempt_id>/inputs/`.
 - Commit every human input first (`experiment.json`, `protocol.md`, `decision.md`,
   `STATUS.md`, `pre_submit_review.json`, any `authority_ref` file); otherwise packaging fails

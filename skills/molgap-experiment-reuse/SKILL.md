@@ -13,10 +13,10 @@ protected role or promote a model.
 
 | Task | Existing entry |
 | --- | --- |
-| Prepare/submit a registered Kaggle experiment | Platform skill's `platforms/kaggle/submit_workflow.py --experiment ...` |
-| Recover interrupted preparation | Same submitter with `--prepared ... --recover-prepared`; retain original identity |
-| Prepare a paused Kaggle continuation | Run-ID prepare-resume with --paused-root from all-arm retrieval; use --resume-prepared for successor retrieval and closure. |
-| Retrieve known Kaggle outputs | `platforms/kaggle/retrieve_family_outputs.py --all-arms`; it pins the receipt version's manifests itself |
+| Submit a Kaggle experiment (any two scripts) | Platform skill: `platforms/kaggle/pair.py` (frozen registered family: `submit_workflow.py`) |
+| Recover interrupted preparation (frozen family route) | Same submitter with `--prepared ... --recover-prepared`; retain original identity |
+| Prepare a paused Kaggle continuation (frozen family route; a pair run: `pair.py push --execute --new-push`) | Run-ID prepare-resume with --paused-root from all-arm retrieval; use --resume-prepared for successor retrieval and closure. |
+| Retrieve known Kaggle outputs | `platforms/kaggle/pair.py retrieve` (frozen family route: `retrieve_family_outputs.py --all-arms`); it pins the receipt version's manifests itself |
 | Diagnose/accept a retrieved run | `platforms/local/accept_run.py`; run identity, reviewed closure input and `--strict` where applicable |
 | Local single-model exercise or closure | `platforms/local/train.py`; its `--accept-only` route handles local prepared runs |
 | IMS / SCNet workload | Its platform skill and existing adapter, not Kaggle's front door |

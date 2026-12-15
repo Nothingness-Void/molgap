@@ -65,22 +65,16 @@ def test_non403_or_wrong_owner_short_circuits_before_listing(status, ref):
     assert api.list_calls == []
 
 
-@pytest.mark.parametrize("bad_rows", [
-    [NS(ref="")],
-    [NS(ref="another_owner/private_notebook")],
-    [NS(ref="owner/unrelated"), NS(ref="owner/unrelated")],
+@pytest.mark.parametrize(("bad_rows", "message"), [
+    ([NS(ref="")], "scope/pagination differs"),
+    ([NS(ref="another_owner/private_notebook")], "scope/pagination differs"),
+    ([NS(ref="owner/unrelated"), NS(ref="owner/unrelated")], "scope/pagination differs"),
+    (None, "listing is unknown"),
 ])
-def test_invalid_owner_listing_rows_fail_closed(bad_rows):
+def test_invalid_owner_listing_rows_fail_closed(bad_rows, message):
     api = FakeApi([bad_rows])
 
-    with pytest.raises(RuntimeError, match="Owned listing scope/pagination differs"):
-        owned_absence(api, "owner/target_slug", "kernel", Forbidden())
-
-
-def test_non_list_owner_listing_result_fails_closed():
-    api = FakeApi([None])
-
-    with pytest.raises(RuntimeError, match="Owned listing is unknown"):
+    with pytest.raises(RuntimeError, match=message):
         owned_absence(api, "owner/target_slug", "kernel", Forbidden())
 
 

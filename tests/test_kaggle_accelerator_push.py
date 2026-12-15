@@ -70,24 +70,17 @@ def test_push_kernel_sends_machine_shape_without_exposing_key(tmp_path: Path, mo
         assert events == []
 
 
-def test_observed_identity_uses_actual_slug_and_keeps_version():
-    result = kaggle_accelerator_push._observed_identity({
+def test_observed_identity_uses_the_actual_slug_and_never_guesses_a_conflict():
+    kept = kaggle_accelerator_push._observed_identity({
         "ref": "owner/title-generated-slug",
         "url": "https://www.kaggle.com/code/owner/title-generated-slug?scriptVersionId=123",
         "versionNumber": 2, "kernelId": 77,
     }, "owner")
-    assert result["kernel"] == "owner/title-generated-slug"
-    assert result["script_version_id"] == "123"
-    assert result["version_number"] == 2
-    assert result["kernel_id"] == 77
-
-
-def test_conflicting_response_identity_is_not_guessed():
-    result = kaggle_accelerator_push._observed_identity({
+    assert (kept["kernel"], kept["script_version_id"], kept["version_number"], kept["kernel_id"]) == ("owner/title-generated-slug", "123", 2, 77)
+    clash = kaggle_accelerator_push._observed_identity({
         "ref": "owner/requested-slug", "url": "https://www.kaggle.com/code/owner/other-slug",
     }, "owner")
-    assert result["kernel"] is None
-    assert result["identity_conflicts"] == ["response_ref_url_conflict"]
+    assert (clash["kernel"], clash["identity_conflicts"]) == (None, ["response_ref_url_conflict"])
 
 
 def test_push_kernel_rejects_unverified_tpu_batch_path(tmp_path: Path) -> None:
@@ -280,6 +273,13 @@ def test_unified_submit_checks_quota_by_default_and_pushes_a_stage_once(tmp_path
     assert submit("s1", new_push=True)[1] == 2 and len(posts) == 1  # not while a version runs
     _stage(tmp_path, "s2", _arm("a"), _arm("b"))
     assert submit("s2")[1] == 2 and len(posts) == 1  # nor from another stage dir of the same kernel
+    for odd in ("KernelWorkerStatus.CANCEL_REQUESTED", None):  # only a finished state lets a push through
+        live["status"] = odd
+        assert submit("s2")[1] == 2 and len(posts) == 1
+    wrong = tmp_path / "wrong.json"
+    wrong.write_text(json.dumps({"username": "someone-else", "key": "k"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="does not match requested owner"):
+        ku.submit_dual_t4_bundle(tmp_path / "s2", credentials=wrong, execute=True, _api_for=lambda _o: api, _push=push)
     live["status"] = "KernelWorkerStatus.COMPLETE"
     assert submit("s1", new_push=True)[0]["status"] == "SUBMITTED" and len(posts) == 2
     assert (tmp_path / "s1" / "push_intent.1.json").is_file() and quota == [11.0, 11.0]
@@ -331,3 +331,26 @@ def test_kernel_download_pins_the_pushed_version(tmp_path: Path, monkeypatch, ca
     assert kd.retrieve_kernels(["--stage-dir", str(stage), "--credentials", str(cred)]) == 2  # an unconfirmed push
     (stage / "push_receipt.json").write_text(json.dumps({"requested_kernel": "owner/k", "version_number": None}), encoding="utf-8")
     assert kd.retrieve_kernels(["--stage-dir", str(stage), "--credentials", str(cred)]) == 2  # unknown version: no guess
+
+
+def test_no_new_file_pushes_kernels_on_its_own() -> None:
+    import subprocess
+    found = subprocess.run(["git", "-C", str(Path(__file__).resolve().parents[1]), "grep", "--untracked", "-lE", r"kernels/push|kernels push|push_kernel_with_accelerator\(|kaggle_accelerator_push import",
+                            "--", "src", "platforms", "experiments"], capture_output=True, text=True).stdout.split()
+    legacy = {"experiments/pcqm_route_b/kaggle/archive/submit_wave1_when_ready.ps1", "experiments/pcqm_stage1b_matched_500k_20261202/submit.py",
+              "src/molgap/kaggle_accelerator_push.py", "src/molgap/kaggle_submission.py", "src/molgap/kaggle_unified.py"}
+    extra = {name for name in found if name.endswith((".py", ".ps1", ".sh", ".bat"))} - legacy
+    assert not extra, f"push through platforms/kaggle/pair.py instead: {sorted(extra)}"
+
+
+def test_a_lost_push_at_an_earlier_commit_blocks_the_next_push(tmp_path: Path) -> None:
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platforms" / "kaggle"))
+    import pair
+    lost, new = tmp_path / "k-aaaaaaaa", tmp_path / "k-bbbbbbbb"
+    lost.mkdir()
+    new.mkdir()
+    (lost / "push_intent.json").write_text(json.dumps({"state": "UNKNOWN"}), encoding="utf-8")
+    assert pair.unconfirmed(new, "k") == lost and pair.unconfirmed(lost, "k") is None  # its own record is the push gate's business
+    (lost / "push_intent.json").write_text(json.dumps({"state": "SUBMITTED"}), encoding="utf-8")
+    assert pair.unconfirmed(new, "k") is None

@@ -11,9 +11,9 @@
     "test_files_mentioning_hash": 72,
     "format_version_strings": 93,
     "docs_operations_files": 30,
-    "docs_operations_lines": 4986,
-    "platforms_py_lines": 13606,
+    "docs_operations_lines": 4980,
+    "platforms_py_lines": 13726,
     "kaggle_doc_lines": 104,
-    "kaggle_test_lines": 3477
+    "kaggle_test_lines": 3494
   }
 }

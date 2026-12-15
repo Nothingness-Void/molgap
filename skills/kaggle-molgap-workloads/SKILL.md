@@ -5,8 +5,8 @@ description: Submit, monitor, retrieve and close MolGap experiments on Kaggle's 
 
 # Kaggle MolGap
 
-`$python` is `D:/文档/molgap/.venv/Scripts/python.exe`; `$profilePath` defaults to `D:/molgap-machine-profile.json`; `$credentials` is a key-file path
-([account-and-cli](references/account-and-cli.md)), never printed.
+`$python` is `D:/文档/molgap/.venv/Scripts/python.exe`. Credentials come from the machine profile by the pair's `owner` ([account-and-cli](references/account-and-cli.md)); keys are
+never printed.
 
 ## One route for every model script
 
@@ -24,10 +24,14 @@ codes.
 
 - Read `plan` before `push`. A lane that ends early leaves its card idle; lanes with different comparability keys are not comparable. Two lanes by default; one lane needs an
   explicit `--allow-idle-gpu` authorization.
-- One push per version. `ALREADY_PUSHED`, `PUSH_STATE_UNKNOWN` or a live version means read `status`; use `--new-push` only after reading why. Every attempt is written to
-  `push_intent.json`.
-- Exit 0 is complete. Exit 2, or a `PAUSED.json` / `pause_receipt.json`, is a normal pause: the next push resumes from the saved files.
-- `cli submit | status | retrieve --experiment experiments/<q>` validates `experiment.json` and calls the same adapter. `upload-dataset` is always private.
+- One push per stage directory (kernel slug + commit). A rerun at the same commit returns `ALREADY_PUSHED` (exit 0, nothing runs). A lost response or crash leaves
+  `PUSH_STATE_UNKNOWN` (exit 1), also when it happened at an earlier commit: read `status`, never push again blind. `push_intent.json` is written just before the POST.
+  While any version of the kernel is unfinished a push is BLOCKED (exit 2); `--new-push` pushes another version after you read why, and the quota and owner checks still apply.
+- `pair.py` exits 0 ok, 1 push or verification failure, 2 blocked or invalid input. Inside the kernel a lane script that exits 2, or exits 0 leaving `PAUSED.json` /
+  `pause_receipt.json`, has paused, not failed; finished stages (`stage_<name>.done`) are skipped next time. Resume: read `status`, then `push --execute --new-push` (or push at a
+  new commit). `resume.required_files` (default `last_checkpoint.pt`, `train_log.jsonl`) are restored for each stage.
+- `cli submit | status | retrieve --experiment experiments/<q>` validates `experiment.json` and calls the same adapter, but cannot pass `--new-push`. `upload-dataset` is always
+  private.
 
 ## Rules that stop real losses
 
@@ -36,18 +40,14 @@ codes.
 - Fixed PCQM 100K/500K datasets are read-only on every account, Colab and the school server: mount them, never recreate or re-export them. Tail-holdout rows and official
   valid/test data never go to Kaggle.
 - No hand-run `kaggle.exe` loops or scratch status scripts; run the one-line monitor, retrieve, upload and push commands yourself, not through a cold-start agent.
-
-## Monitors (read-only; `--help` owns the flags)
-
-`platforms/local/resources.py` (local GPU and queue, Kaggle quota per account; `--ims` adds IMS, a live ssh query), `platforms/kaggle/check_logs.py --json` (live logs and
-progress), `platforms/kaggle/dashboard.py live --open` (local UI).
+- Monitors are read-only and `--help` owns their flags: `platforms/local/resources.py` (local GPU and queue, Kaggle quota; `--ims` adds IMS, a live ssh query),
+  `platforms/kaggle/check_logs.py --json owner/slug` (a pair kernel is not found automatically), `platforms/kaggle/dashboard.py live --open`.
 
 ## Close a retrieved run
 
-Closing belongs to the lifecycle: [LIFECYCLE_MAP](../../docs/operations/LIFECYCLE_MAP.md) and "Draft, decide, close" in
-[EXPERIMENT_QUICKSTART](../../docs/operations/EXPERIMENT_QUICKSTART.md). A pair run has no run id and no `input_binding.json`: close it with `rml legacy-terminal` (reviewed
-decision, costs and roles files), then `rml terminal-pipeline`, then `cli close`. Run-keyed (frozen-route) runs use `accept_run.py --diagnose`, `draft-closure`, then
-`accept_run.py --strict --closure-input`.
+Closing belongs to the lifecycle ([LIFECYCLE_MAP](../../docs/operations/LIFECYCLE_MAP.md); "Draft, decide, close" in
+[EXPERIMENT_QUICKSTART](../../docs/operations/EXPERIMENT_QUICKSTART.md)). A pair run has no run id: close it with `rml legacy-terminal` (reviewed decision, costs and roles
+files), then `rml terminal-pipeline`, then `cli close`. Run-keyed (frozen-route) runs use `accept_run.py --diagnose`, `draft-closure`, `accept_run.py --strict --closure-input`.
 
 - `draft-closure --output-dir` must sit under `experiments/<experiment>/`. Run `research_memory` through the launcher (`run.py --module molgap.research_memory -- ...`), never
   `python -m molgap.research_memory`.

@@ -583,7 +583,7 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
     if intent is not None and not new_push:
         done = intent["state"] == "SUBMITTED"
         return {"status": "ALREADY_PUSHED" if done else "PUSH_STATE_UNKNOWN", **plan, "intent": intent,
-                "next": "run status or retrieve; check the kernel on Kaggle before --new-push"}, 0 if done else 1
+                "next": "run status or retrieve; to resume or push another version, check the kernel first and add --new-push"}, 0 if done else 1
     from .common.kaggle import connect_kaggle, dataset_status, kernel_source
     owner = receipt["kernel"].split("/")[0]
     connect = _api_for or (lambda who: connect_kaggle(resolve_owner_credentials(
@@ -591,8 +591,8 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
     cred = resolve_owner_credentials(owner, credentials, profile_path=profile_path, key_dir=key_dir)
     api = connect(owner)  # never start a second run beside a live one, from this or any other stage dir
     if kernel_source(api, receipt["kernel"]) is not None and (
-            live := str(api.kernels_status(receipt["kernel"]).status).split(".")[-1]) in {"QUEUED", "RUNNING"}:
-        return {"status": "BLOCKED", "reason": f"{receipt['kernel']} is {live}; wait for it to finish", **plan}, 2
+            live := str(api.kernels_status(receipt["kernel"]).status).split(".")[-1]) not in {"COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED"}:
+        return {"status": "BLOCKED", "reason": f"{receipt['kernel']} is {live}, not finished; wait for it", **plan}, 2
     if min_quota_hours > 0:
         import requests
         from .common.kaggle import _quota

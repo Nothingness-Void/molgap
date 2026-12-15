@@ -45,7 +45,7 @@ retain the same binding. This does not alter a frozen recipe or scientific gate.
 | `check_acceptance_plan` | Adapter availability and pinned owning comparison/reference inputs |
 | `build_verified_terminal_descriptor` | Deterministic translation into the existing descriptor |
 | `close_verified_outputs` | Inspect every arm before existing terminal/RML closure |
-| Kaggle `retrieve_family_outputs` | Stream only manifest-bound files through the owning account |
+| Kaggle `retrieve_family_outputs` (frozen route) | Stream only manifest-bound files through the owning account |
 
 Static profiles: `k1-screen-v1` for `neural_atom_k1/2`, `k1-v1` for
 `neural_atom_k1/1`, and `gptrans-v1` for `gptrans_t/1`. `k1-screen-v1` is a
@@ -233,7 +233,7 @@ Executable family registration and the same-family addon boundary are owned by
 the [modular workflow](EXPERIMENT_WORKFLOW.md). This section owns the output
 profile and event interface.
 
-For registered Kaggle runs, `retrieve_family_outputs.py --all-arms --execute`
+For registered Kaggle runs (frozen route), `retrieve_family_outputs.py --all-arms --execute`
 resolves the original receipt and pins the exact version's missing manifests.
 It also retrieves execution-cost retention and returns its local path.
 The following per-arm API remains available for explicit historical pins. Kaggle's adapter receives an authenticated owning account,

@@ -10,7 +10,7 @@ process. One route serves every model script; the procedure is in the [skill](..
 | `pair.py plan / push / status / retrieve / upload-dataset` | any two experiment scripts on one dual-T4 kernel; `plan` needs no network |
 | `kernel_download.py` | status or download of any kernel's latest version, several in parallel, `--summarize` |
 | `check_quota.py --json` | per-account GPU quota and reset time |
-| `check_logs.py --json` | live log stream while a kernel runs: `TRAIN_LOG` passes, dev/train MAE, ETA, paired deltas |
+| `check_logs.py --json` | live log stream while a kernel runs: `TRAIN_LOG` passes, dev/train MAE, ETA (the text table adds paired deltas); a pair kernel needs `owner/slug` |
 | `dashboard.py live --open`, `open_kaggle_dashboard.bat` | local live dashboard ([server dashboard](dashboard/README.md)) |
 | `../local/resources.py` | one table across platforms; `route` rejects platforms that cannot hold a job |
 
@@ -21,8 +21,8 @@ Do not hand-poll `kaggle.exe` or write scratch status scripts. A queue response 
 - Clean committed checkout only; the packaged source is exactly what runs.
 - Credentials come from the machine profile by the pair's `owner`; a key with another username is rejected.
 - Quota at least the run's wall cap (default 11 h; `--min-quota-hours 0` skips). A live version of the same pair blocks a new push.
-- Every imported module and `{source}` path is packed, or listed in `pip_packages`; this is checked locally before upload.
-- The push intent is written first. A timeout or lost response is `PUSH_STATE_UNKNOWN`: read `status`, never push again blind.
+- Every imported module and `{source}` path is packed or listed in `pip_packages`; checked before upload against the local venv, not the Kaggle image.
+- The push intent is written just before the POST. A timeout or lost response is `PUSH_STATE_UNKNOWN`, also for an earlier commit: read `status`, never push again blind.
 - Retrieval needs the pushed version to still be the latest on Kaggle; Kaggle lists files only for the latest version.
 
 ## Accounts

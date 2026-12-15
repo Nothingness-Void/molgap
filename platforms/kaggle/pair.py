@@ -7,7 +7,7 @@ data_preset (pcqm100k, pcqm500k, pcqm500k-dft) mounts the fixed read-only datase
 resume: {"kernel": "owner/slug"} (same account, nothing uploaded) or {"dataset": "owner/name", "local_dir": ...}
 (uploaded at push); required_files default to last_checkpoint.pt and train_log.jsonl.
 "stages": [{"name": "A", "args": [...]}, ...] run in order on the lane's own card. {arm_out} is then <arm>/<stage>;
-read an earlier stage at {arm_out}/../A/... A paused stage resumes at the next push; list in resume.required_files
+read an earlier stage at {arm_out}/../A/... A paused stage resumes at the next push (a new commit, or --new-push at the same one); list in resume.required_files
 every file a later run needs from earlier ones (they are restored for each stage).
 A pair file names the kernel and its lanes (a lane is a path, or {"arm": path, "id": new arm_id}):
   {"owner": "me", "slug": "my-kernel", "lanes": ["experiments/a/arm.json", {"arm": "experiments/b/arm.json", "id": "b2"}]}
@@ -35,7 +35,7 @@ EPILOG = """examples:
   pair.py push experiments/a/pair.json --execute        stage at HEAD, check the quota, push once
   pair.py status experiments/a/pair.json --remote
   pair.py retrieve experiments/a/pair.json --destination D:/molgap-artifacts/<run>/out
-exit codes: 0 ok, 1 push or verification failure, 2 blocked or invalid input."""
+exit codes: 0 ok, 1 push or verification failure, 2 blocked or invalid input. Inside the kernel a lane script that exits 2 has paused, not failed."""
 
 
 def load(args):
@@ -62,13 +62,24 @@ def load(args):
     return pair, manifest, lanes
 
 
+def staged(base, slug):
+    return [p for p in base.glob(slug + "-*") if re.fullmatch(r"[0-9a-f]{8}", p.name[len(slug) + 1:])]
+
+
+def unconfirmed(stage, slug):
+    """The stage holding this kernel's latest push attempt when it is not `stage` and its outcome is not confirmed, else None."""
+    notes = sorted((p / "push_intent.json" for p in staged(stage.parent, slug) if (p / "push_intent.json").is_file()), key=lambda n: n.stat().st_mtime)
+    if notes and notes[-1].parent != stage and json.loads(notes[-1].read_text(encoding="utf-8"))["state"] != "SUBMITTED":
+        return notes[-1].parent
+
+
 def stage_dir(args, pair, latest=False):
     """push stages into <artifact root>/kaggle/<owner>/<slug>-<HEAD>; status and retrieve use the newest of those."""
     base = Path(args.artifact_root or json.loads(Path(args.profile).read_text(encoding="utf-8"))["artifact_root"]) / "kaggle" / pair["owner"]
     if not latest:
         head = subprocess.check_output(["git", "-C", str(args.repo_root), "rev-parse", "--short=8", "HEAD"], text=True).strip()
         return base / f"{pair['slug']}-{head}"
-    found = [p for p in base.glob(pair["slug"] + "-*") if re.fullmatch(r"[0-9a-f]{8}", p.name[len(pair["slug"]) + 1:])]
+    found = staged(base, pair["slug"])
     if not found:
         raise ValueError(f"Nothing staged for {pair['slug']} yet; run push first")
     return max(found, key=lambda p: p.stat().st_mtime)
@@ -101,6 +112,9 @@ def plan(args):
 def push(args):
     pair, manifest, _ = load(args)
     stage = stage_dir(args, pair)
+    if args.execute and not args.new_push and (lost := unconfirmed(stage, pair["slug"])):  # a lost response at another commit
+        print(json.dumps({"status": "PUSH_STATE_UNKNOWN", "stage_dir": str(lost), "next": "run status; check the kernel, then --new-push"}, indent=1))
+        return 1
     if not (stage / "build_receipt.json").is_file():  # a rerun at the same commit reuses its stage, so its push record
         stage_dual_t4_bundle(manifest, stage, repo_root=args.repo_root, allow_idle_gpu=args.allow_idle_gpu)
     result, code = submit_dual_t4_bundle(stage, credentials=args.credentials, profile_path=args.profile, key_dir=args.key_dir,
@@ -152,7 +166,7 @@ def build_parser():
     for name in ("plan", "push"):
         verbs[name].add_argument("--allow-idle-gpu", action="store_true", help="authorize a single lane leaving one T4 idle")
     verbs["push"].add_argument("--min-quota-hours", type=float, help="block below this GPU quota (default: the wall cap; 0 skips)")
-    verbs["push"].add_argument("--new-push", action="store_true", help="push another version of a pushed stage (refused while one runs)")
+    verbs["push"].add_argument("--new-push", action="store_true", help="push another version of a pushed stage, e.g. to resume a pause (refused while one runs; the quota and owner checks stay on)")
     verbs["push"].add_argument("--execute", action="store_true", help="really push")
     verbs["status"].add_argument("--remote", action="store_true", help="also read the kernel's state on Kaggle")
     verbs["retrieve"].add_argument("--destination", type=Path, required=True, help="new or empty directory")

@@ -7,8 +7,8 @@ import an experiment-local implementation as a universal model adapter.
 
 ## New training or an addon
 
-- For registered Kaggle work, use `submit_workflow.py --experiment` and
-  `platforms/local/accept_run.py`. The platform skill supplies commands. Read
+- For Kaggle work use `platforms/kaggle/pair.py` (frozen registered family: `submit_workflow.py --experiment`)
+  and `platforms/local/accept_run.py`. The platform skill supplies commands. Read
   `EXPERIMENT_ADDON_GUIDE.md` only when changing a family/addon; reuse the registry.
   Check current support rather than treating model/Spec support as executable
   training. Family trainers own loading, optimizer, selection and resume.
