@@ -164,7 +164,7 @@ def close(args):
     if _has_protected_path(args.retrieved):
         raise ValueError("the retrieved folder must not sit under protected data")
     run, kernel = _kernel_verdict(args.retrieved)
-    exp = (repo / jd["decision_ref"]).parent
+    exp = (repo / jd["decision_ref"]).resolve().parent  # resolved, so a ../ path cannot lead a write out of the checkout
     if (exp / "rml_closure").exists():
         raise ValueError("this experiment already has an rml_closure folder; a closure is never overwritten")
     arms = [a["arm_id"] for a in json.loads((exp / "experiment.json").read_text(encoding="utf-8"))["arms"]]
