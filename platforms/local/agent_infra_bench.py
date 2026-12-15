@@ -32,12 +32,13 @@ import sys
 import tempfile
 import time
 
-from molgap.constants import REPO_ROOT
+from molgap.constants import REPO_ROOT as MAIN_ROOT  # the .venv lives in the main checkout
+REPO_ROOT = Path(__file__).resolve().parents[2]  # the tree this script runs from: HEAD and WORKTREE mean this tree
 
 
 COMPARISON_DOCS = ("docs/operations/EXPERIMENT_CLI.md", "docs/operations/RML_INTERFACES.md")
 WORKTREE_BASE = Path(os.environ.get("MOLGAP_BENCH_WORKTREE_BASE", r"D:\molgap-worktrees"))
-PYTHON_EXE = REPO_ROOT / ".venv" / "Scripts" / "python.exe"
+PYTHON_EXE = MAIN_ROOT / ".venv" / "Scripts" / "python.exe"
 if not PYTHON_EXE.exists():
     PYTHON_EXE = Path(sys.executable)
 
@@ -56,7 +57,7 @@ COMMON_PREAMBLE = (
     "- Stay strictly inside '.' — do NOT read files outside '.' and do NOT run git log/diff/show.\n"
     "- Do NOT create, edit, or delete any file, and do NOT contact remote services.\n"
     f"- When running Python commands, use `{PYTHON_EXE.as_posix()}`.\n"
-    "- Return ONLY a single valid JSON object inside a ```json ... ``` code fence as your final message.\n\n"
+    "- Return ONLY a single valid JSON object inside a ```json ... ``` code fence as your final message. If the checkout does not answer a question after about 12 tool calls, answer with your best guess rather than searching on.\n\n"
 )
 
 TASKS: list[dict] = [

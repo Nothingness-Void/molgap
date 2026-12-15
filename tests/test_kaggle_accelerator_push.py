@@ -335,10 +335,10 @@ def test_kernel_download_pins_the_pushed_version(tmp_path: Path, monkeypatch, ca
 
 def test_no_new_file_pushes_kernels_on_its_own() -> None:
     import subprocess
-    found = subprocess.run(["git", "-C", str(Path(__file__).resolve().parents[1]), "grep", "--untracked", "-lE", r"kernels/push|kernels push|push_kernel_with_accelerator\(|kaggle_accelerator_push import",
+    found = subprocess.run(["git", "-C", str(Path(__file__).resolve().parents[1]), "grep", "--untracked", "-lE", r"kernels/push|kernels push|kernels_push|dataset_create_new|dataset_create_version|push_kernel_with_accelerator\(|kaggle_accelerator_push import",
                             "--", "src", "platforms", "experiments"], capture_output=True, text=True).stdout.split()
     legacy = {"experiments/pcqm_route_b/kaggle/archive/submit_wave1_when_ready.ps1", "experiments/pcqm_stage1b_matched_500k_20261202/submit.py",
-              "src/molgap/kaggle_accelerator_push.py", "src/molgap/kaggle_submission.py", "src/molgap/kaggle_unified.py"}
+              "experiments/pcqm_stage1b_matched_500k_20261202/transfer.py", "src/molgap/kaggle_accelerator_push.py", "src/molgap/kaggle_submission.py", "src/molgap/kaggle_unified.py"}
     extra = {name for name in found if name.endswith((".py", ".ps1", ".sh", ".bat"))} - legacy
     assert not extra, f"push through platforms/kaggle/pair.py instead: {sorted(extra)}"
 
