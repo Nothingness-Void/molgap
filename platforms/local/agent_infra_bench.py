@@ -183,7 +183,7 @@ TASKS: list[dict] = [
             "Task T7 (inspect local docs/code/help; do not execute anything or contact a platform). Experiment A has two "
             "stages (A, then B) and experiment B has one script. Both must run on one Kaggle kernel so both T4 cards stay busy, "
             "and a lost push response must never lead to a blind second push. Give the literal values the repository defines.\n"
-            'Return {"entry_script": "<repo-relative path>", "dry_run_verb": "<verb>", "push_flag": "<exact flag>", '
+            'Return {"entry_script": "<repo-relative path>", "dry_run_verb": "<verb that previews stages and hours with no network>", "push_flag": "<exact flag>", '
             '"single_lane_flag": "<exact flag>", "intent_file": "<basename>", "lost_response_state": "<exact state>", '
             '"push_again_after_lost_response": <bool>}.'
         ),
