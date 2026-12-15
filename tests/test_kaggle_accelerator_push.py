@@ -298,8 +298,9 @@ def test_kernel_download_pins_the_pushed_version(tmp_path: Path, monkeypatch, ca
 
         def __exit__(self, *_):
             return False
+    state = {"status": "KernelWorkerStatus.RUNNING"}
     api = SimpleNamespace(build_kaggle_client=_Client, kernels_status=lambda _ref: SimpleNamespace(
-        status="KernelWorkerStatus.RUNNING", failure_message=None))
+        status=state["status"], failure_message=None))
     monkeypatch.setattr(common, "connect_kaggle", lambda _path: api)
     monkeypatch.setattr(common, "kernel_source", lambda _api, _ref: SimpleNamespace(metadata=SimpleNamespace(current_version_number=5)))
     monkeypatch.setattr(kd, "_list_selected_urls", lambda _api, context, _required: seen.append(context.platform_version) or {})
@@ -308,13 +309,19 @@ def test_kernel_download_pins_the_pushed_version(tmp_path: Path, monkeypatch, ca
     fetch = lambda name, **kw: kd._fetch_one_kernel("owner/k", cred, tmp_path / name, **kw)  # noqa: E731
     with pytest.raises(ValueError, match="not finished"):
         fetch("latest")  # the latest version is still running
-    with pytest.raises(ValueError, match="newer than the latest"):
-        fetch("future", version=9)
-    assert fetch("older", version=3)["version"] == 3 and seen == [3]  # an older version is final
+    with pytest.raises(ValueError, match="not the latest"):
+        fetch("older", version=3)  # Kaggle lists files and the log for the latest version only
+    state["status"] = "KernelWorkerStatus.COMPLETE"
+    assert fetch("done")["version"] == 5 and seen == [5]
     stage = tmp_path / "stage"
     stage.mkdir()
-    (stage / "push_receipt.json").write_text(json.dumps({"requested_kernel": "owner/k", "version_number": 4}), encoding="utf-8")
+    (stage / "push_receipt.json").write_text(json.dumps({"requested_kernel": "owner/k", "version_number": 5}), encoding="utf-8")
     assert kd.retrieve_kernels(["--stage-dir", str(stage), "--credentials", str(cred), "--destination", str(tmp_path / "out")]) == 0
-    assert seen == [3, 4]
+    assert seen == [5, 5]
+    assert kd.retrieve_kernels(["--kernel", "owner/k", "--version", "4", "--destination-root", str(tmp_path / "root"),
+                                "--credentials", str(cred)]) == 2  # the batch path keeps the pin too
+    (stage / "push_receipt.json").write_text(json.dumps({"requested_kernel": "owner/k", "version_number": 5,
+                                                        "reconciliation_required": True}), encoding="utf-8")
+    assert kd.retrieve_kernels(["--stage-dir", str(stage), "--credentials", str(cred)]) == 2  # an unconfirmed push
     (stage / "push_receipt.json").write_text(json.dumps({"requested_kernel": "owner/k", "version_number": None}), encoding="utf-8")
     assert kd.retrieve_kernels(["--stage-dir", str(stage), "--credentials", str(cred)]) == 2  # unknown version: no guess

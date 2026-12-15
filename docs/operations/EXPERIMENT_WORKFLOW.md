@@ -238,9 +238,9 @@ $python = '.\.venv\Scripts\python.exe'
 
 The prepared payload is not a submission. Follow the `kaggle-molgap-workloads`
 skill and the [Kaggle adapter guide](../../platforms/kaggle/README.md) to publish
-the source dataset and kernel. Pass `$freshOutput/release_report.json` to the
-adapter's `--release-report` gate; it rechecks the report immediately before
-POST. The platform skill owns submission and reconciliation of the same remote
+the source dataset and kernel. The release gate rechecks
+`$freshOutput/release_report.json` immediately before POST. The platform skill
+owns submission and reconciliation of the same remote
 attempt. Preserve its observed account, run reference and version in the
 launch receipt. Do not treat a local receipt or queue response as acceptance.
 

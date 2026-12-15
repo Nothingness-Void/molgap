@@ -221,3 +221,16 @@ def test_discovered_closure_publishes_and_imports_in_isolation(tmp_path, payload
         "import sys; sys.path.insert(0, sys.argv[1]); from molgap.addon import compute; print(compute())",
         str(extracted / "src")], cwd=tmp_path, capture_output=True, text=True, check=True)
     assert result.stdout.strip() == "7"
+
+
+def test_sibling_modules_on_a_script_path_are_packed_only_when_asked(tmp_path):
+    _write(tmp_path, "experiments/q/train.py", "import torch\nimport helper\nfrom pkg.util import f\n")
+    _write(tmp_path, "experiments/q/helper.py", "import json\n")
+    _write(tmp_path, "experiments/q/pkg/__init__.py", "")
+    _write(tmp_path, "experiments/q/pkg/util.py", "def f(): pass\n")
+    plain = discover_source_dependencies(tmp_path, ["experiments/q/train.py"])
+    assert plain.source_files == ("experiments/q/train.py",) and {"helper", "pkg"} <= set(plain.external_modules)
+    found = discover_source_dependencies(tmp_path, ["experiments/q/train.py"], search_paths=["experiments/q"])
+    assert found.source_files == ("experiments/q/helper.py", "experiments/q/pkg/__init__.py",
+                                  "experiments/q/pkg/util.py", "experiments/q/train.py")
+    assert found.external_modules == ("json", "torch")

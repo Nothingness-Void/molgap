@@ -77,13 +77,14 @@ def _import_nodes(tree, *, package_startup):
         pending.extend(ast.iter_child_nodes(node))
 
 
-def discover_source_dependencies(repo_root, roots, *, require_static=False) -> DependencyClosure:
+def discover_source_dependencies(repo_root, roots, *, require_static=False, search_paths=()) -> DependencyClosure:
     """Follow all static imports, including imports inside functions/branches.
 
     Lazy package export functions are not selected by importing the package;
     select their actual implementation module as a root when using that API.
-    Only ``src/molgap`` imports become additional source files. Third-party
-    modules are named in the report, never copied from the host environment.
+    Only ``src/molgap`` imports (and sibling modules found in ``search_paths``, the
+    repo-relative script directories of an arm's PYTHONPATH) become additional source
+    files. Third-party modules are named in the report, never copied from the host.
     Dynamic names cannot be inferred safely: optional strict mode rejects them.
     Existing source confinement/link/secret boundaries are applied to every file.
     Report all reachable missing internal modules together; never return a
@@ -159,9 +160,28 @@ def discover_source_dependencies(repo_root, roots, *, require_static=False) -> D
                        and node.name == "__getattr__"), None)
         return tuple((path, node) for node in ast.walk(getter)) if getter is not None else ()
 
+    local_dirs = tuple("" if d in ("", ".") else d.strip("/") + "/" for d in search_paths)
+
+    def local_path(name):  # a script's sibling module on the arm's PYTHONPATH, outside src
+        base = name.replace(".", "/")
+        return next((p for d in local_dirs for p in (f"{d}{base}/__init__.py", f"{d}{base}.py") if (root / p).is_file()), None)
+
     def include(importer, name, *, required=True):
         if name != "molgap" and not name.startswith("molgap."):
-            external.add(name.split(".", 1)[0])
+            parts = name.split(".")
+            if local_path(parts[0]) is None:
+                external.add(parts[0])
+                return
+            chain = [local_path(".".join(parts[:i])) for i in range(1, len(parts) + 1)]
+            if chain[-1] is None:
+                if required:
+                    missing.add(f"{name!r} imported by {importer}")
+                return
+            for relative in filter(None, chain):
+                allow(relative)
+                source(relative)
+            edges.add((importer, chain[-1]))
+            pending.extend(filter(None, chain))
             return
         relative = module_path(name)
         if relative is None:

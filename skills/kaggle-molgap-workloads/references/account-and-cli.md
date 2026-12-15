@@ -1,8 +1,8 @@
 # Kaggle accounts and exceptional operations
 
 Read this for account selection, direct legacy CLI use or a platform identity
-error. The normal `submit_workflow.py --experiment` route already enforces
-credential-owner, slug, release and quota checks; do not repeat them manually.
+error. The unified submit route already enforces credential-owner, slug and
+quota checks; do not repeat them manually.
 
 ## Select an explicit credential file
 

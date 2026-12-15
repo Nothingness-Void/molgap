@@ -21,10 +21,10 @@ bootstrap submits a kernel.
 Use the `kaggle-molgap-workloads` skill and existing Kaggle adapters to publish
 the prepared dataset/kernel, verify the active account, pass the release gate,
 submit, reconcile the same remote attempt and retrieve its manifest-bound
-outputs. For a modular workflow payload, pass its `release_report.json` with
-`--release-report`; the adapter rejects a missing or failed report and rechecks
-the bound package, launch config, mounts, metadata and entrypoint immediately
-before POST. Core preparation and bootstrap do not submit. A prepared directory,
+outputs. For a modular workflow payload, the release gate rejects a missing or
+failed `release_report.json` and rechecks the bound package, launch config,
+mounts, metadata and entrypoint immediately before POST. Core preparation and
+bootstrap do not submit. A prepared directory,
 successful release check, local receipt or queue response is not training
 acceptance. Keep the platform skill as the owner of account credentials and
 authoritative remote state.
@@ -136,7 +136,7 @@ requires a new prospective authorization before another GPU submission; do not
 silently edit the old frozen contract. If any identity is unavailable, stop
 before submission and report the exact mismatch.
 
-Use `--response-output` to retain the returned source binding and platform
+The push response retains the returned source binding and platform
 identity. `requested_kernel` is the submitted metadata ID; `kernel` is only the
 response's actual ref or URL. Title-generated slugs can differ. `version_number`
 and `script_version_id` are separate fields and are never guessed. A response

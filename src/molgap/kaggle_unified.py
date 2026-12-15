@@ -528,7 +528,8 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
         if arm["resume"].get("mode") == "dataset" and arm["resume"].get("local_dir"):
             uploads.setdefault(arm["resume"]["source"], []).append(arm)
     intent_path = stage_dir / "push_intent.json"
-    intent = json.loads(intent_path.read_text(encoding="utf-8")) if intent_path.exists() else None
+    intent = (json.loads(intent_path.read_text(encoding="utf-8")) if intent_path.exists()
+              else {"state": "UNKNOWN"} if (stage_dir / "push_receipt.json").exists() else None)  # pushed before intents existed
     plan = {"kernel": receipt["kernel"], "arms": [a["arm_id"] for a in receipt["arms"]], "idle_gpu": receipt["idle_gpu"],
             "resume_uploads": sorted(uploads), "min_quota_hours": min_quota_hours, "push_state": intent and intent["state"]}
     if not execute:

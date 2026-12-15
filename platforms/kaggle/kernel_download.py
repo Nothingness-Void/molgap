@@ -34,9 +34,9 @@ def _fetch_one_kernel(kernel: str, credentials: Path, destination: Path | None, 
     if destination is not None:
         latest = meta.current_version_number
         version = latest if version is None else int(version)
-        if version > latest:
-            raise ValueError(f"version {version} is newer than the latest version {latest}")
-        if version == latest and result["scheduler_status"] in {"QUEUED", "RUNNING"}:
+        if version != latest:  # Kaggle lists the files and the log for the latest version only
+            raise ValueError(f"version {version} is not the latest version {latest}; its files can no longer be listed")
+        if result["scheduler_status"] in {"QUEUED", "RUNNING"}:
             raise ValueError("kernel is " + result["scheduler_status"] + ", not finished")
         if destination.exists() and next(destination.iterdir(), None) is not None:
             raise ValueError("destination is not empty: " + str(destination))
@@ -75,8 +75,8 @@ def retrieve_kernels(argv):
     from molgap.kaggle_unified import resolve_owner_credentials
     parser = _FiniteParser(allow_abbrev=False)
     parser.add_argument("--kernel", action="append", default=[], help="owner/slug (repeatable)")
-    parser.add_argument("--stage-dir", type=Path, help="Staged bundle: use its push receipt for the kernel and its pushed version")
-    parser.add_argument("--version", type=int, help="Pin this kernel version (single --kernel; default: the latest)")
+    parser.add_argument("--stage-dir", type=Path, help="Staged bundle: its push receipt names the kernel and version (overrides --kernel and --version)")
+    parser.add_argument("--version", type=int, help="Expect this version (single --kernel); it must be the latest, as Kaggle lists files for no other")
     parser.add_argument("--credentials", type=Path, help="Explicit kaggle.json (auto-resolved by owner when omitted)")
     parser.add_argument("--profile", type=Path, default=Path("D:/molgap-machine-profile.json"))
     parser.add_argument("--key-dir", type=Path)
@@ -89,8 +89,8 @@ def retrieve_kernels(argv):
         kernels, version = list(args.kernel), args.version
         if args.stage_dir is not None:
             receipt = json.loads((args.stage_dir / "push_receipt.json").read_text(encoding="utf-8"))
-            if not receipt.get("version_number"):
-                raise ValueError("The push receipt has no version number; check Kaggle, then pass --kernel and --version")
+            if not receipt.get("version_number") or receipt.get("reconciliation_required") or receipt.get("identity_conflicts"):
+                raise ValueError("The push is unconfirmed; check Kaggle, then pass --kernel and --version")
             kernels, version = [receipt["requested_kernel"]], int(receipt["version_number"])
         if not kernels:
             raise ValueError("Pass --kernel or --stage-dir")
@@ -123,7 +123,7 @@ def retrieve_kernels(argv):
         def run_one(job):
             kernel, cred, dest = job
             try:
-                return _fetch_one_kernel(kernel, cred, dest, args.summarize), True
+                return _fetch_one_kernel(kernel, cred, dest, args.summarize, version), True
             except Exception as error:
                 return {"kernel": kernel, "status": "BLOCKED", "error": type(error).__name__,
                         **({"reason": str(error)} if isinstance(error, ValueError) else {})}, False

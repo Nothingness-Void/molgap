@@ -517,20 +517,6 @@ def test_changed_physical_slug_cannot_bind_the_requested_journal(release):
         owner._verify_remote_kernel(release.api.remote, response, metadata, (release.kernel / "run.py").read_bytes())
 
 
-def test_connector_reuses_explicit_credentials_without_global_auth(monkeypatch, tmp_path):
-    import molgap.kaggle_credentials as credentials
-    path = tmp_path / "key.json"
-    atomic_json(path, {"username": "owner", "key": "synthetic"})
-    seen = []
-    api = object()
-    def connect(actual):
-        seen.append(actual)
-        return api
-    monkeypatch.setattr(credentials, "api_for_credentials", connect)
-    assert owner.connect_kaggle(path) is api
-    assert seen == [path]
-
-
 def test_dataset_status_matches_installed_sdk_signature(release, monkeypatch):
     release.api.dataset = True
     assert owner._dataset_status(release.api, "owner/new-source") == {"status": "ready"}
