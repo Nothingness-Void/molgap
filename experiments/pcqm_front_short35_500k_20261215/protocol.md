@@ -33,3 +33,14 @@ splits are not read.
 No early stop and no snapshot choice from training curves. Speed reading: front wall time against 60 passes.
 
 **Cost (estimate).** About 3.3 h on the local RTX 5060, queued with `platforms/local/gpu_lock.py`.
+
+## Addendum, 2026-12-15 14:40 JST (before the front finished its first pass; no result seen)
+
+- Back-half seed spread with a fixed front (4 stored C1 seeds on the fine front): dev 90.42-90.84 (range 0.42), sel
+  107.99-108.59 (range 0.60, recomputed on CPU). Both are below 2 meV, so rule 2 is unchanged. Retraining the front
+  adds further spread that these numbers do not contain.
+- The two same-recipe baselines quoted elsewhere (0.02 / 0.86 meV apart) share one back half; they measure the front only.
+- Rules 3 and 4 compare whole chains, not the H nodes alone: the polar-H back half also started from a different
+  checkpoint (pretrained on 3D data with H), and the 60-pass baseline was trained on Kaggle while the 35-pass and
+  polar-H runs are local. Any verdict must say "the polar-H chain", not "H nodes".
+- The sel shard sha256 matches the value registered by the earlier ensemble work (`6d4f10a5...`).
