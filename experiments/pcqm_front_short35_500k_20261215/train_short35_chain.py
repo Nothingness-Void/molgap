@@ -59,7 +59,7 @@ def sel_batches(batch_size=256):
     source = data.source_idx.numpy().astype(np.int64)
     if not np.array_equal(source, np.arange(600000, 650000)):
         raise ValueError("Sel shard rows differ")
-    assert_disjoint_split(np.arange(500000), source, gap=1)
+    assert_disjoint_split(np.arange(500000), source)
     x, edge, bond = (a.numpy().astype(np.int32) for a in (data.x, data.edge_index, data.edge_attr))
     xptr, eptr = spans["x"].numpy(), spans["edge_index"].numpy()
     labels = data.y.reshape(-1).float().numpy().copy()
