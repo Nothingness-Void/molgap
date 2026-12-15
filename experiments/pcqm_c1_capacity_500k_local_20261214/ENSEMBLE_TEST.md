@@ -33,3 +33,23 @@ delta = MAE(variant) - MAE(E4), paired per row on |ensemble - truth|, `block_boo
 ## Caveats
 
 Dev rows are already used for selecting E4 and for the big-vs-control decision, so this is not a clean hold-out; weights are equal and nothing is fitted on dev. The big member is a two-seed mean, which gives it a seed-averaging advantage over single-seed members; the single-seed lines and the control line (also a two-seed mean) are there to read that. The recipe is the weaker local one (control 99.1 vs production C1 91.7).
+
+## Result (2026-12-16; `ensemble_result.json`, scripts `c1cap_predict_members.py`, `c1cap_ensemble_score.py`)
+
+Predictions: `D:/molgap-artifacts/local500k/c1_capacity_ens/preds/c1cap_<shape>_s<seed>.npz` (signed, eV). Reproduction of the saved MAEs: big s42 97.5684, control s42 99.0022, big s43 97.1056, control s43 99.2855 meV (all within 0.0001 of saved). GPU inference took 13-26 s per arm (about 75 s total, under gpu_lock) on the RTX 5060.
+
+All on rows [501000, 550000), 49,000 rows, equal weights. delta = variant - E4 (negative is better), widest block bootstrap 95% CI.
+
+| Variant | Members | MAE meV | delta vs E4 | 95% CI |
+|---|---|---|---|---|
+| E4 | 4 | 86.852 | - | - |
+| E4 + big (primary) | 5 | 87.026 | +0.174 | [-0.161, +0.456] |
+| E4 + big s42 | 5 | 87.209 | +0.357 | [+0.014, +0.653] |
+| E4 + big s43 | 5 | 87.091 | +0.239 | [-0.123, +0.556] |
+| E4 + control | 5 | 87.162 | +0.310 | [+0.042, +0.592] |
+| big replaces c1@fine | 4 | 87.679 | +0.827 | [+0.421, +1.176] |
+| control replaces c1@fine | 4 | 87.825 | +0.973 | [+0.617, +1.320] |
+
+Big member vs control member as the 5th member: -0.136 meV, CI [-0.375, +0.098].
+
+**Verdict: NOT PASS.** Adding big does not lower the ensemble MAE (+0.17 meV, CI includes 0); the gate needed <= -1.0 meV with CI upper < 0. "Big replaces c1@fine" is worse than E4 (+0.83 meV, CI above 0). Big is about 0.14 meV better than control as a fifth member, within noise. The big arm's single-model gain (about -1.8 meV over control) does not carry into the ensemble: the 4-member ensemble already holds the stronger production C1 (single 90.6 meV), and the weaker local arms (97-99 meV) add errors that are correlated with it. Caveats as pre-registered above.
