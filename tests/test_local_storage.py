@@ -679,7 +679,7 @@ def test_reclaim_storage_prunes_closed_and_protects_open_and_weights(tmp_path):
 
 
 def test_local_scheduler_orders_chains_limits_and_cancels_real_jobs(tmp_path, monkeypatch, capsys):
-    """Real wrapper processes, fake card: priority order, dependencies, RAM limit, cancel, hold."""
+    """Real wrapper processes, fake card: priority and shortest-first order, gap filling, dependencies, RAM limit, cancel, hold."""
     import argparse
     import sys
     import time
@@ -724,3 +724,15 @@ def test_local_scheduler_orders_chains_limits_and_cancels_real_jobs(tmp_path, mo
     ls.cmd_request(argparse.Namespace(id=held, verb="cancel"))
     settle(sleeper, held)
     assert state(sleeper)["state"] == state(held)["state"] == "CANCELLED"
+    # shortest first within a priority; a short GPU job fills the gap before a reserved job, a long one does not
+    big, small = submit("big", "pass", "--gpu", "--est-min=500"), submit("small", "pass", "--gpu", "--est-min=5")
+    settle(small, big)
+    assert state(small)["started"] < state(big)["started"]
+    late = submit("late", "pass", "--gpu", "--priority=9", "--not-before=+60m", "--est-min=5")
+    quick, slow = submit("quick", "pass", "--gpu", "--est-min=5"), submit("slow", "pass", "--gpu", "--est-min=120")
+    settle(quick)
+    assert state(slow)["state"] == "QUEUED" and "behind GPU job" in state(slow)["reason"]
+    assert ls.estimator(ls.load())(state(low))[1] == "history of 1"
+    for jid in (late, slow):
+        ls.cmd_request(argparse.Namespace(id=jid, verb="cancel"))
+    settle(late, slow)

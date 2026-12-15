@@ -1,12 +1,13 @@
 """Local job scheduler for the one GPU plus the CPU/RAM budget (CPU only; never imports torch).
 
-  local_sched.py submit --label X [--gpu] [--cpus 4] [--ram-gb 12] [--priority 5] [--after ID] -- <command...>
+  local_sched.py submit --label X [--gpu] [--cpus 4] [--ram-gb 12] [--est-min 20] [--priority 5] [--after ID] -- <command...>
   local_sched.py status [--all] [--json]     # resources, running jobs, and why each queued job waits
   local_sched.py wait ID                     # block until ID ends; exit code 0 only if it finished OK
   local_sched.py log ID | cancel ID | bump ID N | hold ID | release ID | shutdown-when-idle
 
 Jobs live in D:/molgap-artifacts/sched/ (override: MOLGAP_SCHED_DIR). A background daemon (started for you by every
-command, outside the agent session's process group, exits after 10 idle minutes) starts queued jobs in priority order.
+command, outside the agent session's process group, exits after 10 idle minutes) starts queued jobs: higher priority first, then the shortest estimated job first (a long job gains
+rank as it waits, so it is delayed, never starved), and a short GPU job fills any gap before a reserved job's start time.
 Running jobs never die with the daemon or the agent session. The GPU is exclusive: one --gpu job at a time, and only
 when no other launcher holds the card (the lock file of gpu_lock.py is held while a GPU job runs, so old
 `gpu_lock.py run` waiters still work). A waiting GPU job keeps the card reserved against later GPU jobs. Nothing is
@@ -38,6 +39,7 @@ ROOT = Path(os.environ.get("MOLGAP_SCHED_DIR", "D:/molgap-artifacts/sched"))
 TICK, IDLE_EXIT_S, GIB = 5, 600, 1024 ** 3
 CPU_BUDGET = max(1, (os.cpu_count() or 4) - 4)
 RAM_RESERVE_GB, DISK_MIN_GB = 6, 15
+AGING, DEFAULT_EST_MIN = 2.0, 60  # one waited minute offsets two estimated minutes
 TERMINAL = {"DONE", "FAILED", "CANCELLED"}
 THREAD_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "OPENBLAS_NUM_THREADS")
 NO_WINDOW, NEW_GROUP = 0x08000000, 0x200
@@ -194,6 +196,28 @@ def reap(running: list[dict]) -> None:
         put(jp(j["id"]), j)
 
 
+def stem(label: str) -> str:
+    return re.sub(r"([-_.](s|seed|v)?\d+)+$", "", label) or label
+
+
+def estimator(jobs: list[dict]):
+    """est(job) -> (minutes, source): --est-min, else the median of the last 5 DONE runs of the same label stem."""
+    hist: dict[str, list[float]] = {}
+    for j in sorted((j for j in jobs if j["state"] == "DONE" and j.get("started") and j.get("ended")), key=lambda j: j["ended"]):
+        hist.setdefault(stem(j["label"]), []).append((j["ended"] - j["started"]) / 60)
+
+    def est(j: dict) -> tuple[float, str]:
+        h = hist.get(stem(j["label"]), [])[-5:]
+        if j.get("est_min"):
+            return j["est_min"], "given"
+        return (sorted(h)[len(h) // 2], f"history of {len(h)}") if h else (DEFAULT_EST_MIN, "unknown")
+    return est
+
+
+def order_key(j: dict, est, now: float):
+    return (-j["priority"], est(j)[0] - AGING * (now - j["submitted"]) / 60, j["submitted"])
+
+
 def admit(jobs: list[dict], running: list[dict], now: float) -> None:
     states = {j["id"]: j["state"] for j in jobs}
     vm, disk = psutil.virtual_memory(), shutil.disk_usage(ROOT).free / GIB
@@ -201,10 +225,11 @@ def admit(jobs: list[dict], running: list[dict], now: float) -> None:
     ram_free = vm.total / GIB - RAM_RESERVE_GB - sum(j["ram_gb"] or 2 for j in running)
     gpu_busy = any(j["gpu"] for j in running)
     card_ok = None
-    reserved = None  # a waiting GPU job keeps the card against later GPU jobs
-    queued = sorted((j for j in jobs if j["state"] == "QUEUED"), key=lambda j: (-j["priority"], j["submitted"]))
+    reserved = reserved_until = None  # a waiting GPU job keeps the card against later GPU jobs, except in a known gap
+    est = estimator(jobs)
+    queued = sorted((j for j in jobs if j["state"] == "QUEUED"), key=lambda j: order_key(j, est, now))
     for j in queued:
-        why = None
+        why = ready = None  # ready: when a waiting job could first start, if known
         bad = [d for d in j["after"] if states.get(d, "MISSING") in (TERMINAL - {"DONE"}) | {"MISSING"}]
         if bad:
             j.update(state="FAILED", reason=f"dependency {bad[0]} is {states.get(bad[0], 'MISSING')}", ended=now)
@@ -216,9 +241,11 @@ def admit(jobs: list[dict], running: list[dict], now: float) -> None:
         if j["held"]:
             why = "held"
         elif j["not_before"] and j["not_before"] > now:
-            why = "not before " + time.strftime("%H:%M", time.localtime(j["not_before"]))
+            why, ready = "not before " + time.strftime("%H:%M", time.localtime(j["not_before"])), j["not_before"]
         elif waiting:
             why = f"after {waiting[0]}"
+            dep = next(o for o in jobs if o["id"] == waiting[0])
+            ready = dep["started"] + est(dep)[0] * 60 if dep["state"] == "RUNNING" else None
         elif j["idle_only"] and (len(running) or any(o is not j and o["state"] == "QUEUED" for o in jobs)):
             why = "waits until nothing else is queued or running"
         elif disk < DISK_MIN_GB:
@@ -228,7 +255,7 @@ def admit(jobs: list[dict], running: list[dict], now: float) -> None:
         elif need_ram > ram_free or need_ram + 2 > vm.available / GIB:
             why = f"needs {need_ram} GB RAM, {min(ram_free, vm.available / GIB - 2):.0f} free"
         elif j["gpu"] or j["idle_only"]:
-            if reserved:
+            if reserved and not (reserved_until and now + est(j)[0] * 75 <= reserved_until):  # 75 = 60 s x 1.25 margin
                 why = f"behind GPU job {reserved}"
             elif gpu_busy:
                 why = "GPU busy with a scheduler job"
@@ -242,6 +269,8 @@ def admit(jobs: list[dict], running: list[dict], now: float) -> None:
                     why = "card just freed; confirming"
             if why and j["gpu"] and not reserved:
                 reserved = j["id"]
+        if why and j["gpu"] and not reserved:
+            reserved, reserved_until = j["id"], ready
         if why is None:
             for ext in ("exit", "run", "stop"):  # leftovers of an earlier attempt would be read as this one's result
                 jp(j["id"], ext).unlink(missing_ok=True)
@@ -334,7 +363,7 @@ def new_job(a: argparse.Namespace, cmd: list[str]) -> dict:
     return {"id": jid, "label": a.label, "cmd": cmd, "cwd": a.cwd, "env": dict(e.split("=", 1) for e in a.env),
             "gpu": a.gpu, "gpu_mib": a.gpu_mib, "cpus": a.cpus, "ram_gb": a.ram_gb, "priority": a.priority,
             "after": a.after, "not_before": parse_when(a.not_before), "max_wall_min": a.max_wall_min,
-            "retries": a.retries, "idle_only": False, "held": False, "submitted": time.time(),
+            "retries": a.retries, "est_min": a.est_min, "idle_only": False, "held": False, "submitted": time.time(),
             "state": "QUEUED", "reason": "waiting for the daemon"}
 
 
@@ -349,7 +378,7 @@ def cmd_submit(a: argparse.Namespace) -> int:
 def cmd_shutdown(a: argparse.Namespace) -> int:
     ensure_daemon()
     a.label, a.gpu, a.gpu_mib, a.cpus, a.ram_gb, a.priority, a.after = "shutdown-when-idle", False, None, 1, None, 0, []
-    a.not_before, a.max_wall_min, a.retries, a.env, a.cwd = None, None, 0, [], str(ROOT)
+    a.not_before, a.max_wall_min, a.retries, a.env, a.cwd, a.est_min = None, None, 0, [], str(ROOT), None
     job = new_job(a, ["shutdown", "/s", "/t", "120"])
     job["idle_only"] = True
     put(jp(job["id"]), job)
@@ -381,9 +410,24 @@ def lines(show_all: bool = False) -> list[str]:
     out = [f"scheduler {'up' if daemon_up else 'idle (starts with the next command)'}; cores {sum(j['cpus'] for j in run)}/{CPU_BUDGET}; "
            f"RAM {sum(j['ram_gb'] or 2 for j in run)}/{vm.total / GIB - RAM_RESERVE_GB:.0f} GB declared, {vm.available / GIB:.0f} GB free; "
            f"card {'held by ' + h[1] if h else 'no lock'}"]
+    now = time.time()
+    est = estimator(load())
+    t = max([j["started"] + est(j)[0] * 60 for j in run if j["gpu"]] + [now])  # card free again, if estimates hold
+    eta, queue = {}, sorted((j for j in jobs if j["state"] == "QUEUED" and j["gpu"] and not j["held"]), key=lambda j: order_key(j, est, now))
+    while queue:
+        j = queue.pop(0)
+        start, cur = max(t, j["not_before"] or 0), t
+        for k in list(queue):  # short jobs fill the gap before j starts, as admit() does
+            if cur + est(k)[0] * 75 <= start:
+                eta[k["id"]], cur = cur, cur + est(k)[0] * 60
+                queue.remove(k)
+        eta[j["id"]], t = start, start + est(j)[0] * 60
     for j in jobs:
-        age = f"{(time.time() - j['started']) / 60:.0f} min" if j["state"] == "RUNNING" else ""
-        out.append(f"  {j['state']:9} {j['id']}  p{j['priority']}{' GPU' if j['gpu'] else ''} {j['cpus']}c  {age}  {j.get('reason') or ''}")
+        m, src = est(j)
+        when = f"~{(now - j['started']) / 60:.0f}/{m:.0f} min" if j["state"] == "RUNNING" else (
+            f"est {m:.0f} min ({src})" if j["state"] == "QUEUED" else "")
+        start = f"  ~start {time.strftime('%H:%M', time.localtime(eta[j['id']]))}" if j["id"] in eta else ""
+        out.append(f"  {j['state']:9} {j['id']}  p{j['priority']}{' GPU' if j['gpu'] else ''} {j['cpus']}c  {when}{start}  {j.get('reason') or ''}")
     return out
 
 
@@ -433,6 +477,8 @@ def cmd_request(a: argparse.Namespace) -> int:
 
 
 def main() -> int:
+    if sys.argv[1:2] == ["_wrap"]:  # internal: the per-job wrapper, started by the daemon
+        return wrap(sys.argv[2])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="verb", required=True)
     s = sub.add_parser("submit", help="queue a command (after --)")
@@ -444,36 +490,43 @@ def main() -> int:
     s.add_argument("--priority", type=int, default=5, choices=range(10), help="9 first")
     s.add_argument("--after", action="append", default=[], metavar="ID", help="start only after ID is DONE (else this job FAILs)")
     s.add_argument("--not-before", metavar="HH:MM|+90m|+2h")
-    s.add_argument("--max-wall-min", type=float)
+    s.add_argument("--est-min", type=float, help="expected run time; short jobs start first and fill gaps (default: median of "
+                   "earlier DONE runs with the same label, else 60)")
+    s.add_argument("--max-wall-min", type=float, help="kill the job after this long")
     s.add_argument("--retries", type=int, default=0, help="requeues after a restart; the command must resume safely")
     s.add_argument("--cwd", default=os.getcwd())
     s.add_argument("--env", action="append", default=[], metavar="K=V")
     s.add_argument("command", nargs=argparse.REMAINDER)
     s.set_defaults(fn=cmd_submit)
-    st = sub.add_parser("status", help="resources, running jobs, queue with reasons")
-    st.add_argument("--all", action="store_true")
-    st.add_argument("--json", action="store_true")
+    st = sub.add_parser("status", help="resources, running jobs, queue with reasons",
+                        description="~start is a forecast from the estimates; it assumes the card is free now unless a scheduler job holds it.")
+    st.add_argument("--all", action="store_true", help="also show every finished job (default: the last 4)")
+    st.add_argument("--json", action="store_true", help="machine-readable job list")
     st.set_defaults(fn=cmd_status)
     w = sub.add_parser("wait", help="block until the job ends (use under Monitor)")
-    w.add_argument("id")
-    w.add_argument("--timeout-min", type=float)
+    w.add_argument("id", help="job id printed by submit")
+    w.add_argument("--timeout-min", type=float, help="stop waiting after this long (exit 124); the job keeps running")
     w.set_defaults(fn=cmd_wait)
     lg = sub.add_parser("log", help="tail the job's output")
-    lg.add_argument("id")
-    lg.add_argument("-n", type=int, default=40)
+    lg.add_argument("id", help="job id printed by submit")
+    lg.add_argument("-n", type=int, default=40, help="last N lines (default 40)")
     lg.set_defaults(fn=cmd_log)
-    for name in ("cancel", "hold", "release", "bump"):
-        r = sub.add_parser(name, help={"bump": "set priority 0-9"}.get(name, f"{name} a job"))
-        r.add_argument("id")
+    desc = {"cancel": "queued job: removed; running job: its whole process tree is stopped (exit 130)",
+            "hold": "keep a queued job from starting until released (a running job is unaffected)",
+            "release": "let a held job start again",
+            "bump": "set the priority of a queued job (0-9, 9 first); N is the new priority"}
+    for name, text in desc.items():
+        r = sub.add_parser(name, help=text.split(";")[0].split(":")[0], description=text)
+        r.add_argument("id", help="job id printed by submit (see status)")
         if name == "bump":
-            r.add_argument("n", type=int, choices=range(10))
+            r.add_argument("n", type=int, choices=range(10), metavar="N")
         r.set_defaults(fn=cmd_request)
-    sub.add_parser("shutdown-when-idle", help="last job: shut the PC down when all others end").set_defaults(fn=cmd_shutdown)
-    sub.add_parser("daemon", help="(started automatically)").set_defaults(fn=lambda _: daemon())
-    sub.add_parser("_wrap", help=argparse.SUPPRESS).add_argument("id")
+    sub.add_parser("shutdown-when-idle", help="last job: shut the PC down when all others end",
+                   description="Queue a lowest-priority job that runs `shutdown /s /t 120` once nothing else is queued or "
+                               "running and no other launcher uses the card. Only when the user asked for it.").set_defaults(fn=cmd_shutdown)
+    sub.add_parser("daemon", help="(started automatically)",
+                   description="The scheduling loop; every other command starts it if it is not running.").set_defaults(fn=lambda _: daemon())
     a = ap.parse_args()
-    if a.verb == "_wrap":
-        return wrap(a.id)
     if a.verb == "daemon":
         (ROOT / "logs").mkdir(parents=True, exist_ok=True)
         (ROOT / "jobs").mkdir(exist_ok=True)
