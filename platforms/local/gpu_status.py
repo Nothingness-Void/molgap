@@ -1,4 +1,4 @@
-"""One-command status: GPU jobs, gpu_queue flags, experiment progress, waiter scripts (read only, no torch).
+"""One-command status: GPU jobs, scheduler queue, gpu_queue flags, experiment progress, waiter scripts (read only, no torch).
 
 Prints "!! STUCK WAITER" first when the card is idle but a waiter script is still waiting. A waiter log line
 such as `01:25:25 jobs= used=1542MiB ok=0` (empty or non-zero jobs while the real count is 0) is that case.
@@ -14,6 +14,7 @@ import psutil
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gpu_lock  # noqa: E402
+import local_sched  # noqa: E402
 
 ART, TREES = Path("D:/molgap-artifacts"), Path("D:/molgap-worktrees")
 WAITER_SHELL = re.compile(r"chain_\d+\.sh|-wait\.sh|wait_and_run|waiter")
@@ -67,6 +68,8 @@ def main() -> int:
     print(f"\nGPU {'FREE' if idle else 'BUSY'}: {why or 'idle'}")
     for j in jobs:
         print(f"  pid {j['pid']} up {j['age_s'] // 60} min  {j['cmd'][-100:]}")
+    print("\nscheduler (local_sched.py):")
+    print("\n".join(local_sched.lines()))
     print("\ngpu_queue flags:")
     for p in sorted((ART / "gpu_queue").glob("*.flag")):
         print(f"  {p.name} ({age(p)}): {p.read_text(encoding='utf-8', errors='replace')[:70]!r}")

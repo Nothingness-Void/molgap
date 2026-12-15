@@ -675,3 +675,52 @@ def test_reclaim_storage_prunes_closed_and_protects_open_and_weights(tmp_path):
     assert not any(p.exists() for p in disposable)
     assert all(p.exists() for p in protected)
     assert guarded_ckpt.exists()
+
+
+
+def test_local_scheduler_orders_chains_limits_and_cancels_real_jobs(tmp_path, monkeypatch, capsys):
+    """Real wrapper processes, fake card: priority order, dependencies, RAM limit, cancel, hold."""
+    import argparse
+    import sys
+    import time
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platforms" / "local"))
+    import local_sched as ls
+    for key, value in {"MOLGAP_SCHED_DIR": tmp_path, "MOLGAP_GPU_LOCK": tmp_path / "gpu.lock", "MOLGAP_SCHED_NO_DAEMON": "1"}.items():
+        monkeypatch.setenv(key, str(value))
+    monkeypatch.setattr(ls, "ROOT", tmp_path)
+    monkeypatch.setattr(ls, "TICK", 0)
+    monkeypatch.setattr(ls.gpu_lock, "LOCK", tmp_path / "gpu.lock")
+    monkeypatch.setattr(ls.gpu_lock, "card_free", lambda: (True, "idle"))
+
+    def submit(label, code, *opts):
+        monkeypatch.setattr(sys, "argv", ["x", "submit", "--label", label, *opts, "--", "python", "-c", code])
+        assert ls.main() == 0
+        return capsys.readouterr().out.strip()
+
+    def state(jid):
+        return ls.get(ls.jp(jid))
+
+    def settle(*ids):
+        for _ in range(200):
+            ls.tick()
+            if all(state(i)["state"] in ls.TERMINAL for i in ids):
+                return
+            time.sleep(0.3)
+        raise AssertionError({i: state(i) for i in ids})
+
+    low, high = submit("low", "pass", "--gpu", "--priority=3"), submit("high", "pass", "--gpu", "--priority=9")
+    child, bad = submit("child", "pass", f"--after={low}"), submit("bad", "raise SystemExit(3)")
+    orphan = submit("orphan", "pass", f"--after={bad}")
+    hog = submit("hog", "b = bytearray(400 * 2**20); import time; time.sleep(60)", "--ram-gb=0.1")
+    held, sleeper = submit("held", "pass", "--priority=9"), submit("sleeper", "import time; time.sleep(60)")
+    ls.cmd_request(argparse.Namespace(id=held, verb="hold"))
+    settle(low, high, child, bad, orphan, hog)
+    assert state(high)["started"] < state(low)["started"] and state(low)["state"] == state(high)["state"] == "DONE"
+    assert state(child)["state"] == "DONE" and state(child)["started"] >= state(low)["ended"]
+    assert state(bad)["rc"] == 3 and "dependency" in state(orphan)["reason"] and state(orphan)["state"] == "FAILED"
+    assert state(hog)["state"] == "FAILED" and "RAM" in state(hog)["reason"]
+    assert state(held)["state"] == "QUEUED" and state(held)["reason"] == "held"
+    ls.cmd_request(argparse.Namespace(id=sleeper, verb="cancel"))
+    ls.cmd_request(argparse.Namespace(id=held, verb="cancel"))
+    settle(sleeper, held)
+    assert state(sleeper)["state"] == state(held)["state"] == "CANCELLED"

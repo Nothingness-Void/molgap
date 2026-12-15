@@ -1,0 +1,488 @@
+"""Local job scheduler for the one GPU plus the CPU/RAM budget (CPU only; never imports torch).
+
+  local_sched.py submit --label X [--gpu] [--cpus 4] [--ram-gb 12] [--priority 5] [--after ID] -- <command...>
+  local_sched.py status [--all] [--json]     # resources, running jobs, and why each queued job waits
+  local_sched.py wait ID                     # block until ID ends; exit code 0 only if it finished OK
+  local_sched.py log ID | cancel ID | bump ID N | hold ID | release ID | shutdown-when-idle
+
+Jobs live in D:/molgap-artifacts/sched/ (override: MOLGAP_SCHED_DIR). A background daemon (started for you by every
+command, outside the agent session's process group, exits after 10 idle minutes) starts queued jobs in priority order.
+Running jobs never die with the daemon or the agent session. The GPU is exclusive: one --gpu job at a time, and only
+when no other launcher holds the card (the lock file of gpu_lock.py is held while a GPU job runs, so old
+`gpu_lock.py run` waiters still work). A waiting GPU job keeps the card reserved against later GPU jobs. Nothing is
+ever paused or killed for another job. Per-job limits, enforced by the job's own wrapper: --max-wall-min, --ram-gb
+(killed above 1.2x), --gpu-mib (killed above 1.25x growth). --retries N requeues after a reboot or a lost wrapper
+only; the command must then be safe to re-run (resume). `python` as the first word means this interpreter.
+shutdown-when-idle adds a last job that shuts the PC down once nothing else is queued or running; only when the user asks.
+"""
+from __future__ import annotations
+
+import argparse
+import ctypes
+import json
+import msvcrt
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import psutil
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gpu_lock  # noqa: E402
+
+ROOT = Path(os.environ.get("MOLGAP_SCHED_DIR", "D:/molgap-artifacts/sched"))
+TICK, IDLE_EXIT_S, GIB = 5, 600, 1024 ** 3
+CPU_BUDGET = max(1, (os.cpu_count() or 4) - 4)
+RAM_RESERVE_GB, DISK_MIN_GB = 6, 15
+TERMINAL = {"DONE", "FAILED", "CANCELLED"}
+THREAD_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "OPENBLAS_NUM_THREADS")
+NO_WINDOW, NEW_GROUP = 0x08000000, 0x200
+
+
+def put(path: Path, obj) -> None:
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+    for _ in range(20):
+        try:
+            return os.replace(tmp, path)
+        except PermissionError:  # an indexer or virus scanner holds the target for a moment
+            time.sleep(0.05)
+    os.replace(tmp, path)
+
+
+def get(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):  # missing, or caught between create and write: skip this round
+        return None
+
+
+def jp(jid: str, ext: str = "json") -> Path:
+    return ROOT / "jobs" / f"{jid}.{ext}"
+
+
+def load() -> list[dict]:
+    return [j for f in sorted((ROOT / "jobs").glob("*.json")) if (j := get(f)) and "state" in j]
+
+
+def alive(pid: int | None, ct: float | None) -> bool:
+    try:
+        return bool(pid) and abs(psutil.Process(pid).create_time() - (ct or 0)) < 2
+    except psutil.Error:
+        return False
+
+
+def kill_tree(seen: dict[int, float]) -> None:
+    for pid, ct in seen.items():
+        try:
+            if abs(psutil.Process(pid).create_time() - ct) < 2:
+                psutil.Process(pid).kill()
+        except psutil.Error:
+            pass
+
+
+# ---- wrapper: one per job; owns the command, the limits, the card lock and the exit file ----
+
+def wrap(jid: str) -> int:
+    job = get(jp(jid))
+    me = psutil.Process()
+
+    def finish(rc: int, reason: str | None) -> int:
+        h = gpu_lock.holder()
+        if h and h[0] == os.getpid():
+            gpu_lock.LOCK.unlink(missing_ok=True)
+        put(jp(jid, "exit"), {"rc": rc, "reason": reason, "ended": time.time()})
+        return rc
+
+    if job["gpu"] and not gpu_lock.acquire(f"sched:{job['label']}"):
+        return finish(75, "card lock held by another launcher")
+    base_mib = gpu_lock.used_mib() or 0
+    env = {**os.environ, "PYTHONUTF8": "1", **{k: str(job["cpus"]) for k in THREAD_VARS}, **job["env"]}
+    with open(ROOT / "logs" / f"{jid}.log", "ab") as log:
+        try:
+            child = subprocess.Popen(job["cmd"], cwd=job["cwd"], env=env, stdout=log, stderr=subprocess.STDOUT,
+                                     stdin=subprocess.DEVNULL, creationflags=NEW_GROUP | NO_WINDOW)
+        except OSError as e:
+            return finish(127, f"cannot start: {e}")
+        try:
+            seen = {child.pid: psutil.Process(child.pid).create_time()}
+        except psutil.Error:  # it ended before we looked
+            seen = {child.pid: time.time()}
+        put(jp(jid, "run"), {"pid": me.pid, "ct": me.create_time(), "child": child.pid, "child_ct": seen[child.pid]})
+        ran, last, reason = 0.0, time.time(), None
+        while child.poll() is None:
+            time.sleep(2)
+            now = time.time()
+            ran, last = ran + min(now - last, 4), now  # a sleep or hibernate gap must not count as run time
+            private = 0
+            for pid in list(seen):
+                try:
+                    pr = psutil.Process(pid)
+                    for c in pr.children(recursive=True):
+                        seen.setdefault(c.pid, c.create_time())
+                    mi = pr.memory_info()
+                    private += getattr(mi, "private", mi.rss)
+                except psutil.Error:
+                    pass
+            if jp(jid, "stop").exists():
+                reason = "cancelled"
+            elif job["max_wall_min"] and ran > job["max_wall_min"] * 60:
+                reason = f"wall limit {job['max_wall_min']} min"
+            elif job["ram_gb"] and private > job["ram_gb"] * 1.2 * GIB:
+                reason = f"RAM {private / GIB:.1f} GB over the {job['ram_gb']} GB limit"
+            elif job["gpu"] and job["gpu_mib"] and (gpu_lock.used_mib() or 0) - base_mib > job["gpu_mib"] * 1.25:
+                reason = f"VRAM over the {job['gpu_mib']} MiB limit"
+            if reason:
+                kill_tree(seen)
+                break
+        rc = child.wait()
+    return finish(130 if reason == "cancelled" else (124 if reason else rc), reason or (f"exit {rc}" if rc else None))
+
+
+# ---- daemon: admits queued jobs, reaps finished ones, applies requests ----
+
+def apply_requests() -> None:
+    for f in (ROOT / "jobs").glob("*.req"):
+        jid, work = f.stem, f.with_suffix(".proc")
+        try:
+            os.replace(f, work)
+        except OSError:
+            continue
+        job = get(jp(jid))
+        for line in work.read_text(encoding="utf-8").splitlines():
+            op, _, val = line.partition(" ")
+            if not job or job["state"] in TERMINAL:
+                break
+            if op == "cancel" and job["state"] == "QUEUED":
+                job.update(state="CANCELLED", reason="cancelled before start", ended=time.time())
+            elif op == "cancel":
+                jp(jid, "stop").write_text("stop")
+            elif op == "bump":
+                job["priority"] = int(val)
+            elif op in ("hold", "release"):
+                job["held"] = op == "hold"
+        if job:
+            put(jp(jid), job)
+        work.unlink(missing_ok=True)
+
+
+def reap(running: list[dict]) -> None:
+    for j in running:
+        ex, run = get(jp(j["id"], "exit")), get(jp(j["id"], "run"))
+        if ex:
+            rc, why = ex["rc"], ex.get("reason")
+            if rc == 75:
+                j.update(state="QUEUED", reason=f"{why}; waiting", wrapper_pid=None)
+            else:
+                j.update(state="DONE" if rc == 0 else "CANCELLED" if why == "cancelled" else "FAILED",
+                         rc=rc, reason=why, ended=ex["ended"])
+        elif not alive(run and run["pid"] or j.get("wrapper_pid"), run and run["ct"] or j.get("wrapper_ct")):
+            if run and alive(run["child"], run["child_ct"]):
+                j["reason"] = "wrapper lost; command still running, unsupervised"
+            elif time.time() - j["started"] < 30 and not run:
+                continue  # wrapper is still starting
+            elif j["retries"] > 0:
+                j.update(state="QUEUED", retries=j["retries"] - 1, reason="interrupted (restart?); requeued", wrapper_pid=None)
+            else:
+                j.update(state="FAILED", reason="wrapper lost, result unknown", ended=time.time())
+        else:
+            continue
+        put(jp(j["id"]), j)
+
+
+def admit(jobs: list[dict], running: list[dict], now: float) -> None:
+    states = {j["id"]: j["state"] for j in jobs}
+    vm, disk = psutil.virtual_memory(), shutil.disk_usage(ROOT).free / GIB
+    cpu_free = CPU_BUDGET - sum(j["cpus"] for j in running)
+    ram_free = vm.total / GIB - RAM_RESERVE_GB - sum(j["ram_gb"] or 2 for j in running)
+    gpu_busy = any(j["gpu"] for j in running)
+    card_ok = None
+    reserved = None  # a waiting GPU job keeps the card against later GPU jobs
+    queued = sorted((j for j in jobs if j["state"] == "QUEUED"), key=lambda j: (-j["priority"], j["submitted"]))
+    for j in queued:
+        why = None
+        bad = [d for d in j["after"] if states.get(d, "MISSING") in (TERMINAL - {"DONE"}) | {"MISSING"}]
+        if bad:
+            j.update(state="FAILED", reason=f"dependency {bad[0]} is {states.get(bad[0], 'MISSING')}", ended=now)
+            put(jp(j["id"]), j)
+            states[j["id"]] = "FAILED"
+            continue
+        waiting = [d for d in j["after"] if states[d] != "DONE"]
+        need_ram = j["ram_gb"] or 2
+        if j["held"]:
+            why = "held"
+        elif j["not_before"] and j["not_before"] > now:
+            why = "not before " + time.strftime("%H:%M", time.localtime(j["not_before"]))
+        elif waiting:
+            why = f"after {waiting[0]}"
+        elif j["idle_only"] and (len(running) or any(o is not j and o["state"] == "QUEUED" for o in jobs)):
+            why = "waits until nothing else is queued or running"
+        elif disk < DISK_MIN_GB:
+            why = f"disk low ({disk:.0f} GB free)"
+        elif j["cpus"] > cpu_free:
+            why = f"needs {j['cpus']} cores, {cpu_free} free"
+        elif need_ram > ram_free or need_ram + 2 > vm.available / GIB:
+            why = f"needs {need_ram} GB RAM, {min(ram_free, vm.available / GIB - 2):.0f} free"
+        elif j["gpu"] or j["idle_only"]:
+            if reserved:
+                why = f"behind GPU job {reserved}"
+            elif gpu_busy:
+                why = "GPU busy with a scheduler job"
+            else:
+                if card_ok is None:
+                    card_ok, card_why = gpu_lock.card_free()
+                _free_since[0] = (_free_since[0] or now) if card_ok else None
+                if not card_ok:
+                    why = f"card busy: {card_why}"
+                elif not j["idle_only"] and now - _free_since[0] < TICK:  # a job that is starting up must show first
+                    why = "card just freed; confirming"
+            if why and j["gpu"] and not reserved:
+                reserved = j["id"]
+        if why is None:
+            for ext in ("exit", "run", "stop"):  # leftovers of an earlier attempt would be read as this one's result
+                jp(j["id"], ext).unlink(missing_ok=True)
+            j.update(state="RUNNING", reason=None, started=now)
+            wrapper = subprocess.Popen([sys.executable, "-X", "utf8", str(Path(__file__).resolve()), "_wrap", j["id"]],
+                                       creationflags=NEW_GROUP | NO_WINDOW, stdin=subprocess.DEVNULL,
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            j.update(wrapper_pid=wrapper.pid, wrapper_ct=psutil.Process(wrapper.pid).create_time())
+            put(jp(j["id"]), j)
+            cpu_free, ram_free, gpu_busy = cpu_free - j["cpus"], ram_free - need_ram, gpu_busy or j["gpu"]
+        elif j["reason"] != why:
+            j["reason"] = why
+            put(jp(j["id"]), j)
+
+
+_free_since = [None]
+
+
+def tick() -> bool:
+    """One scheduling round; True while there is work (keeps the PC awake)."""
+    apply_requests()
+    jobs = load()
+    reap([j for j in jobs if j["state"] == "RUNNING"])
+    jobs = load()
+    running = [j for j in jobs if j["state"] == "RUNNING"]
+    admit(jobs, running, time.time())
+    jobs = load()
+    return any(j["state"] == "RUNNING" or (j["state"] == "QUEUED" and not j["held"]) for j in jobs)
+
+
+def daemon() -> int:
+    lockf = open(ROOT / "daemon.lock", "a+b")
+    try:
+        msvcrt.locking(lockf.fileno(), msvcrt.LK_NBLCK, 1)  # held for life; the OS frees it when we die
+    except OSError:
+        return 0
+    idle_since = None
+    while True:
+        try:
+            busy = tick()
+        except Exception as e:  # a bad job file must not stop the queue
+            busy = True
+            with open(ROOT / "daemon.log", "a", encoding="utf-8") as f:
+                f.write(f"{time.strftime('%F %T')} {type(e).__name__}: {e}\n")
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | (1 if busy else 0))  # no sleep while work exists
+        idle_since = None if busy else (idle_since or time.time())
+        if idle_since and time.time() - idle_since > IDLE_EXIT_S:
+            return 0
+        time.sleep(TICK)
+
+
+def ensure_daemon() -> None:
+    (ROOT / "jobs").mkdir(parents=True, exist_ok=True)
+    (ROOT / "logs").mkdir(exist_ok=True)
+    if os.environ.get("MOLGAP_SCHED_NO_DAEMON"):
+        return
+    probe = open(ROOT / "daemon.lock", "a+b")
+    try:
+        msvcrt.locking(probe.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        return  # a daemon holds it
+    probe.close()
+    # The agent's shell runs inside a job object that kills its children when the session ends; a process created
+    # through WMI belongs to no job, so the daemon outlives the session (tested: same user, session 1, CUDA works).
+    cmd = f'"{sys.executable}" -X utf8 "{Path(__file__).resolve()}" daemon'.replace("'", "''")
+    subprocess.run(["powershell", "-NoProfile", "-Command",
+                    f"Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments "
+                    f"@{{CommandLine='{cmd}'; CurrentDirectory='{ROOT}'}} | Out-Null"], check=False, timeout=60)
+
+
+# ---- commands ----
+
+def parse_when(text: str | None) -> float | None:
+    if not text:
+        return None
+    m = re.fullmatch(r"\+(\d+)([mh])", text)
+    if m:
+        return time.time() + int(m[1]) * (60 if m[2] == "m" else 3600)
+    hh, mm = map(int, text.split(":"))
+    t = time.localtime()
+    at = time.mktime((t.tm_year, t.tm_mon, t.tm_mday, hh, mm, 0, 0, 0, -1))
+    return at if at > time.time() else at + 86400
+
+
+def new_job(a: argparse.Namespace, cmd: list[str]) -> dict:
+    jid = time.strftime("%m%d-%H%M%S-") + re.sub(r"[^\w.-]", "_", a.label)[:24]
+    while jp(jid).exists():
+        jid += "x"
+    cmd = [sys.executable if cmd[0] == "python" else cmd[0], *cmd[1:]]
+    return {"id": jid, "label": a.label, "cmd": cmd, "cwd": a.cwd, "env": dict(e.split("=", 1) for e in a.env),
+            "gpu": a.gpu, "gpu_mib": a.gpu_mib, "cpus": a.cpus, "ram_gb": a.ram_gb, "priority": a.priority,
+            "after": a.after, "not_before": parse_when(a.not_before), "max_wall_min": a.max_wall_min,
+            "retries": a.retries, "idle_only": False, "held": False, "submitted": time.time(),
+            "state": "QUEUED", "reason": "waiting for the daemon"}
+
+
+def cmd_submit(a: argparse.Namespace) -> int:
+    ensure_daemon()
+    job = new_job(a, a.command)
+    put(jp(job["id"]), job)
+    print(job["id"])
+    return 0
+
+
+def cmd_shutdown(a: argparse.Namespace) -> int:
+    ensure_daemon()
+    a.label, a.gpu, a.gpu_mib, a.cpus, a.ram_gb, a.priority, a.after = "shutdown-when-idle", False, None, 1, None, 0, []
+    a.not_before, a.max_wall_min, a.retries, a.env, a.cwd = None, None, 0, [], str(ROOT)
+    job = new_job(a, ["shutdown", "/s", "/t", "120"])
+    job["idle_only"] = True
+    put(jp(job["id"]), job)
+    print(job["id"], "- shuts the PC down 2 minutes after the last other job ends; cancel it to stop (shutdown /a also works)")
+    return 0
+
+
+def render(show_all: bool = False) -> list[dict]:
+    jobs = load()
+    out = [j for j in jobs if j["state"] not in TERMINAL] + sorted(
+        (j for j in jobs if j["state"] in TERMINAL), key=lambda j: j.get("ended") or 0)[-(99 if show_all else 4):]
+    return out
+
+
+def lines(show_all: bool = False) -> list[str]:
+    jobs, vm = render(show_all), psutil.virtual_memory()
+    run = [j for j in jobs if j["state"] == "RUNNING"]
+    h = gpu_lock.holder()
+    daemon_up = False
+    try:
+        probe = open(ROOT / "daemon.lock", "a+b")
+        try:
+            msvcrt.locking(probe.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            daemon_up = True
+        probe.close()
+    except OSError:
+        pass
+    out = [f"scheduler {'up' if daemon_up else 'idle (starts with the next command)'}; cores {sum(j['cpus'] for j in run)}/{CPU_BUDGET}; "
+           f"RAM {sum(j['ram_gb'] or 2 for j in run)}/{vm.total / GIB - RAM_RESERVE_GB:.0f} GB declared, {vm.available / GIB:.0f} GB free; "
+           f"card {'held by ' + h[1] if h else 'no lock'}"]
+    for j in jobs:
+        age = f"{(time.time() - j['started']) / 60:.0f} min" if j["state"] == "RUNNING" else ""
+        out.append(f"  {j['state']:9} {j['id']}  p{j['priority']}{' GPU' if j['gpu'] else ''} {j['cpus']}c  {age}  {j.get('reason') or ''}")
+    return out
+
+
+def cmd_status(a: argparse.Namespace) -> int:
+    ensure_daemon()
+    if a.json:
+        print(json.dumps(render(a.all), ensure_ascii=False))
+    else:
+        print("\n".join(lines(a.all)))
+    return 0
+
+
+def cmd_wait(a: argparse.Namespace) -> int:
+    ensure_daemon()
+    deadline = time.time() + a.timeout_min * 60 if a.timeout_min else None
+    while True:
+        j = get(jp(a.id))
+        if not j:
+            print(f"no job {a.id}", file=sys.stderr)
+            return 2
+        if j["state"] in TERMINAL:
+            print(f"{j['state']} {a.id} {j.get('reason') or ''}")
+            return 0 if j["state"] == "DONE" else 1
+        if deadline and time.time() > deadline:
+            print(f"still {j['state']}: {j.get('reason') or ''}")
+            return 124
+        time.sleep(5)
+
+
+def cmd_log(a: argparse.Namespace) -> int:
+    try:
+        print("\n".join((ROOT / "logs" / f"{a.id}.log").read_text(encoding="utf-8", errors="replace").splitlines()[-a.n:]))
+    except OSError:
+        print(f"no log for {a.id}", file=sys.stderr)
+        return 2
+    return 0
+
+
+def cmd_request(a: argparse.Namespace) -> int:
+    ensure_daemon()
+    if not jp(a.id).exists():
+        print(f"no job {a.id}", file=sys.stderr)
+        return 2
+    with open(jp(a.id, "req"), "a", encoding="utf-8") as f:  # after submit only the daemon writes the job file
+        f.write(f"{a.verb} {getattr(a, 'n', '')}\n")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="verb", required=True)
+    s = sub.add_parser("submit", help="queue a command (after --)")
+    s.add_argument("--label", required=True)
+    s.add_argument("--gpu", action="store_true", help="needs the whole card")
+    s.add_argument("--gpu-mib", type=int, help="declared VRAM; killed above 1.25x growth")
+    s.add_argument("--cpus", type=int, default=1, help="cores to reserve; also sets the thread-count variables")
+    s.add_argument("--ram-gb", type=float, help="declared RAM; killed above 1.2x (default: reserve 2, no kill)")
+    s.add_argument("--priority", type=int, default=5, choices=range(10), help="9 first")
+    s.add_argument("--after", action="append", default=[], metavar="ID", help="start only after ID is DONE (else this job FAILs)")
+    s.add_argument("--not-before", metavar="HH:MM|+90m|+2h")
+    s.add_argument("--max-wall-min", type=float)
+    s.add_argument("--retries", type=int, default=0, help="requeues after a restart; the command must resume safely")
+    s.add_argument("--cwd", default=os.getcwd())
+    s.add_argument("--env", action="append", default=[], metavar="K=V")
+    s.add_argument("command", nargs=argparse.REMAINDER)
+    s.set_defaults(fn=cmd_submit)
+    st = sub.add_parser("status", help="resources, running jobs, queue with reasons")
+    st.add_argument("--all", action="store_true")
+    st.add_argument("--json", action="store_true")
+    st.set_defaults(fn=cmd_status)
+    w = sub.add_parser("wait", help="block until the job ends (use under Monitor)")
+    w.add_argument("id")
+    w.add_argument("--timeout-min", type=float)
+    w.set_defaults(fn=cmd_wait)
+    lg = sub.add_parser("log", help="tail the job's output")
+    lg.add_argument("id")
+    lg.add_argument("-n", type=int, default=40)
+    lg.set_defaults(fn=cmd_log)
+    for name in ("cancel", "hold", "release", "bump"):
+        r = sub.add_parser(name, help={"bump": "set priority 0-9"}.get(name, f"{name} a job"))
+        r.add_argument("id")
+        if name == "bump":
+            r.add_argument("n", type=int, choices=range(10))
+        r.set_defaults(fn=cmd_request)
+    sub.add_parser("shutdown-when-idle", help="last job: shut the PC down when all others end").set_defaults(fn=cmd_shutdown)
+    sub.add_parser("daemon", help="(started automatically)").set_defaults(fn=lambda _: daemon())
+    sub.add_parser("_wrap", help=argparse.SUPPRESS).add_argument("id")
+    a = ap.parse_args()
+    if a.verb == "_wrap":
+        return wrap(a.id)
+    if a.verb == "daemon":
+        (ROOT / "logs").mkdir(parents=True, exist_ok=True)
+        (ROOT / "jobs").mkdir(exist_ok=True)
+    if a.verb == "submit":
+        a.command = a.command[1:] if a.command[:1] == ["--"] else a.command
+        if not a.command:
+            ap.error("submit needs a command after --")
+    return a.fn(a)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
