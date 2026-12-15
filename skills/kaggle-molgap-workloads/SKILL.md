@@ -20,6 +20,7 @@ codes.
 & $python platforms/kaggle/pair.py push $pair --execute                # clean committed tree, quota and owner check, one push
 & $python platforms/kaggle/pair.py status $pair [--remote]
 & $python platforms/kaggle/pair.py retrieve $pair --destination $out   # latest version only; writes _summary.json
+& $python platforms/kaggle/pair.py close --retrieved $out --judgement $j [--execute]   # the closure package; checks only without --execute
 ```
 
 - Read `plan` before `push`. A lane that ends early leaves its card idle; lanes with different comparability keys are not comparable. Two lanes by default; one lane needs an
@@ -45,13 +46,12 @@ codes.
 
 ## Close a retrieved run
 
-Closing belongs to the lifecycle ([LIFECYCLE_MAP](../../docs/operations/LIFECYCLE_MAP.md); "Draft, decide, close" in
-[EXPERIMENT_QUICKSTART](../../docs/operations/EXPERIMENT_QUICKSTART.md)). A pair run has no run id: close it with `rml legacy-terminal` (reviewed decision, costs and roles
-files), then `rml terminal-pipeline`, then `cli close`. Run-keyed (frozen-route) runs use `accept_run.py --diagnose`, `draft-closure`, `accept_run.py --strict --closure-input`.
+A pair run has no run id, so it closes through the legacy route: a package of metadata (`CONTEXT_ONLY`), not a strict acceptance. Write one judgement file (you decide the
+outcome, effect, roles and verdict; `pair.py close --help` lists the keys), run `pair.py close` (checks only, then `--execute`), then run the `cli close` line it prints.
+Run-keyed (frozen-route) runs use `accept_run.py --diagnose`, `draft-closure`, `accept_run.py --strict --closure-input`.
 
-- `draft-closure --output-dir` must sit under `experiments/<experiment>/`. Run `research_memory` through the launcher (`run.py --module molgap.research_memory -- ...`), never
-  `python -m molgap.research_memory`.
-- Never rebuild after a successful closure; recheck with `--strict --dry-run` (plain `--strict` can write files).
+- Run `research_memory` through the launcher (`run.py --module molgap.research_memory -- ...`), never `python -m molgap.research_memory`. Never rebuild after a successful
+  closure; recheck with `--strict --dry-run` (plain `--strict` can write files).
 
 ## Only when needed
 

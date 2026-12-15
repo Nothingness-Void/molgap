@@ -31,9 +31,9 @@ cannot pass `--new-push`, so resume a paused pair run with `pair.py push --execu
 `retrieve_family_outputs.py` and the rows marked "frozen" below serve only the registered family `gptrans_t/2`.
 
 **Wait and retrieve.** `check_logs.py --run-id $runId --tail 5` reads the live progress of a run-keyed run (a pair kernel
-needs `check_logs.py owner/slug`). Retrieve a pair run with `cli retrieve` or `pair.py retrieve` (latest kernel version only).
+needs `check_logs.py owner/slug`). Retrieve a pair run with `pair.py retrieve` (latest kernel version only), close it with `pair.py close`.
 
-**Draft, decide, close.** `draft-closure --output-dir experiments/<id>/closure_v1`
+**Draft, decide, close** (run-keyed runs; a pair run uses `pair.py close`). `draft-closure --output-dir experiments/<id>/closure_v1`
 writes the role audit, measured numbers, per-arm facts and `closure_input.draft.json`.
 `effect_meV` is candidate minus reference development MAE (negative is better); `ci_meV`
 is a row-bootstrap 95% interval. Copy the draft to `closure_input.json`, fill each arm's
@@ -72,7 +72,7 @@ route answers `ALREADY_PUSHED`, `PUSH_STATE_UNKNOWN` or `BLOCKED` (Kaggle skill)
 | accept | blocker `<arm>: observed_protected_role_audit_missing` | No role audit was supplied. | Steps 8-10; `--closure-input` carries `role_audit`. |
 | accept | blocker `observed_protected_role_audit_incomplete` | The audit leaves a protected role `unknown`: no `data_open_provenance.json` and no structural evidence. | Rerun `draft-closure` into a new `--output-dir` with `--protected-role-use ROLE=STATE` only from observed facts, or leave the run unclosed ([role drafting](EXPERIMENT_CLI.md#role-audits)). |
 | accept | blocker `positive_or_ready_requires_owning_scientific_acceptance` | A positive outcome without `--strict`, or `READY_FOR_DESKTOP`. | Close positives with `--strict`; `READY_FOR_DESKTOP` has its own qualification. |
-| accept | blocker `native_proof_dependencies_missing` | The run was retrieved without `--strict`. | Rerun step 7 with `--strict`. Exception: if the protocol pre-registered a non-strict path (for example "decision 4.1(b)", used when `runtime_certificate_scope` is the only `SCIENTIFIC_CONTRACT_MISMATCH` field), keep the non-strict retrieval and accept without `--strict`; see the Kaggle skill section "Pre-registered non-strict path". |
+| accept | blocker `native_proof_dependencies_missing` | The run was retrieved without `--strict`. | Rerun step 7 with `--strict`. Exception: if the protocol pre-registered a non-strict path (for example "decision 4.1(b)", used when `runtime_certificate_scope` is the only `SCIENTIFIC_CONTRACT_MISMATCH` field), keep the non-strict retrieval and accept without `--strict`; that rule lives in the Kaggle skill at git tag `pre-kaggle-reform-20261215`, section "Pre-registered non-strict path". |
 | accept | `ERROR`, message `Closure facts effect must be a measured pair ... against a reference arm closing CLOSED` | The candidate's effect needs a reference arm closing `CLOSED`. | Give the reference arm `CLOSED`, or set `effect_meV`, `ci_meV` and `source` to `null`. |
 | accept | `ERROR`, message `Receipt retry conflict; refusing overwrite` from `draft-closure` | Draft files are immutable; a rerun produced different bytes. | Use a new `--output-dir` (`closure_v2`). |
 | recheck | `BLOCKED`, replay `error: bound artifact SHA mismatch: <decision file>`, blockers `accepted_replay_evidence_missing_or_invalid`, `strict_replay_pool_membership_missing` | A decision file changed after closure. An erratum excuses it only in `research_memory validate`; strict recheck ignores errata by design (`pcqm-k1-init-noise-100k-s43`). | None. Keep the run as weak evidence; do not rewrite or re-close it. Prevent this by never editing a decision file after closure. |

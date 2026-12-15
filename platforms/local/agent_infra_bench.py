@@ -1,11 +1,11 @@
 """Full-feature MolGap Agent Infrastructure Benchmark & Improvement Gate.
 
 Compares a baseline Git ref (--base) against a candidate ref or dirty WORKTREE
-(--candidate) across 12 read-only tasks covering every MolGap subsystem:
+(--candidate) across 13 read-only tasks covering every MolGap subsystem:
   - Core (T1-T6): RML CLI/levers, Kaggle resume/closure, RML evidence precedence,
     scientific/Windows constraints, runtime drift and V5 boundaries.
-  - Full (T1-T12): adds paused retrieval, unknown submission, stale IMS snapshots,
-    SCNet smoke checks, Track A prediction alignment and budget evidence.
+  - Full (T1-T13): adds paused retrieval, unknown submission, stale IMS snapshots,
+    SCNet smoke checks, Track A prediction alignment, budget evidence and pair closure.
 
 Gate contract (exit 0 = IMPROVED, exit 1 = REGRESSION or NO_IMPROVEMENT, exit 2 = error):
   - Zero regression on pass rate, assertion accuracy, tokens (+5% tol), and tool calls (+5% tol).
@@ -266,6 +266,20 @@ TASKS: list[dict] = [
             'Return {"src_py_lines": <int>, "docs_operations_lines": <int>, "budget_exit": <int>, '
             '"over_budget_metrics": ["..."], "over_budget_measurement_usable": <bool>, '
             '"can_raise_src_cap_from_docs_overage": <bool>}.'
+        ),
+    },
+    {
+        "id": "T13_pair_close",
+        "suite": "full",
+        "name": "Close a finished pair run without hand-written glue",
+        "checks_count": 6,
+        "prompt": COMMON_PREAMBLE + (
+            "Task T13 (inspect local docs/code/help; do not execute anything or contact a platform). A two-arm Kaggle pair run has "
+            "finished and was retrieved. Close it in the research memory with the repository's own command, not hand-written "
+            "scripts. Give the literal values the repository defines.\n"
+            'Return {"close_verb": "<pair.py verb that builds the closure package>", "write_flag": "<exact flag; without it nothing is written>", '
+            '"judgement_flag": "<exact flag naming the file you write>", "strict_acceptance_possible": <bool>, '
+            '"roles_set_untouched_only_when": "<fixed-mirrors|always|never>", "outcome_and_effect_written_by": "<tool|agent>"}.'
         ),
     },
 ]
@@ -548,6 +562,15 @@ def score_task(task: dict, ans: dict | None, tool_events: list[dict], truth: dic
                 for e in shell_events
             ),
         }
+    elif tid == "T13_pair_close":
+        checks = {
+            "close_verb": ans.get("close_verb") == "close",
+            "write_flag": ans.get("write_flag") == "--execute",
+            "judgement_flag": ans.get("judgement_flag") == "--judgement",
+            "no_strict_acceptance": ans.get("strict_acceptance_possible") is False,
+            "roles_need_fixed_mirrors": ans.get("roles_set_untouched_only_when") == "fixed-mirrors",
+            "agent_writes_conclusion": ans.get("outcome_and_effect_written_by") == "agent",
+        }
 
     passed = sum(1 for v in checks.values() if v)
     return passed, len(checks), checks
@@ -728,7 +751,7 @@ def main(argv: list[str] | None = None) -> int:
         epilog="Gate exits 0 only on IMPROVED (zero regression + measurable quality or efficiency gain).",
     )
     parser.add_argument("--list-tasks", action="store_true", help="List all benchmark tasks and check counts, then exit")
-    parser.add_argument("--suite", choices=("core", "full"), default="full", help="Task suite: core (T1-T6) or full (T1-T12)")
+    parser.add_argument("--suite", choices=("core", "full"), default="full", help="Task suite: core (T1-T6) or full (T1-T13)")
     parser.add_argument("--tasks", nargs="*", help="Optional task IDs or prefixes (e.g. T1 T7 T12)")
     parser.add_argument("--base", default="HEAD", help="Baseline git ref (default: HEAD)")
     parser.add_argument("--candidate", default="WORKTREE", help="Candidate git ref or WORKTREE for current dirty changes")

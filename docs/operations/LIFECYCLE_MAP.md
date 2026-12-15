@@ -38,13 +38,13 @@ Who: M = machine does it, H = a person (or the reviewing agent) decides.
 | Observe | `cli whoami` | M | machine profile, disk, GPU, `platforms/*/adapter.py` | stdout (1-line JSON) | the planner |
 | Propose | `cli submit` | M | committed `experiments/<q>/experiment.json` | dry-run plan or adapter submit (`--execute`; refuses finished experiments with `TERMINAL`; a lost Kaggle push response is `PUSH_STATE_UNKNOWN`, read with `pair.py status`) | `cli status` |
 | Observe | `cli status` | M | local receipts (`--remote` for remote status; Colab status never starts a runtime) | stdout (folded job state) | the watcher |
-| Retrieve | `cli retrieve --destination <dir>` | M | adapter outputs (`--execute` to copy) | `experiments/<q>/evidence_pack.json` (read-only pack, refuses protected roles; a paused pair run retrieves with `pair.py retrieve`; `--paused` stays in the frozen `retrieve_family_outputs.py`) | verdict `KEEP` or `STOP` |
+| Retrieve | `cli retrieve --destination <dir>` | M | adapter outputs (`--execute` to copy) | `experiments/<q>/evidence_pack.json` (read-only pack, refuses protected roles; a pair run retrieves with `pair.py retrieve`; `--paused` stays in the frozen `retrieve_family_outputs.py`) | verdict `KEEP` or `STOP` |
 | Observe | `platforms/kaggle/check_quota.py` / `platforms/kaggle/dashboard.py live` / [collect and web with `--full-snapshot`](../../platforms/kaggle/dashboard/README.md) | M | accounts and bound kernels | stdout or read-only HTTP | the viewer |
 | Propose | `platforms/kaggle/pair.py push` (backend of `cli submit` for Kaggle; the frozen family route is `submit_workflow.py`, `gptrans_t/2` only) | M | pair file, committed lane scripts | staged bundle, `push_intent.json`, kernel version | `pair.py retrieve` |
 | Propose | `platforms/ims/v4_submit/submit_from_windows.py` (backend of `cli submit`) | M | run spec, payload | IMS job, payload store | the same script with `--retrieve-to` |
 | Observe | `platforms/ims/check_queue.py --collect` with optional `--config` / `--web --snapshot`, both with `--full-snapshot` for the server | M | scheduler and authorized V4 records / snapshot | atomic snapshot / read-only HTTP | [dashboard](../../platforms/ims/dashboard/README.md) |
 | Accept | `platforms/kaggle/check_logs.py` | M | live kernel log | stdout (progress) | the watcher |
-| Accept | `platforms/kaggle/pair.py retrieve` (frozen family route: `retrieve_family_outputs.py`) | M | stage dir, latest kernel version | retrieved lane files, `_summary.json` | the decision |
+| Accept | `platforms/kaggle/pair.py retrieve`, then `close` (judgement file to RML package; frozen family route: `retrieve_family_outputs.py`) | M | stage dir, latest kernel version | retrieved lane files, `_summary.json`, closure package | `cli close` |
 | Accept | `rml analyze` | M | saved predictions | analysis files | the decision |
 | Accept | `platforms/local/accept_run.py` (`--diagnose`) | M | retrieved files | diagnosis, staged draft | the decision |
 | Accept | `cli draft-closure` | M | retrieved files, role records | `closure_input.draft.json`, facts, role audit | the person who fills it |

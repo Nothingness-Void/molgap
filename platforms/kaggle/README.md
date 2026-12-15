@@ -7,7 +7,7 @@ process. One route serves every model script; the procedure is in the [skill](..
 
 | Command | Does |
 |---|---|
-| `pair.py plan / push / status / retrieve / upload-dataset` | any two experiment scripts on one dual-T4 kernel; `plan` needs no network |
+| `pair.py plan / push / status / retrieve / close / upload-dataset` | any two experiment scripts on one dual-T4 kernel; `plan` needs no network |
 | `kernel_download.py` | status or download of any kernel's latest version, several in parallel, `--summarize` |
 | `check_quota.py --json` | per-account GPU quota and reset time |
 | `check_logs.py --json` | live log stream while a kernel runs: `TRAIN_LOG` passes, dev/train MAE, ETA (the text table adds paired deltas); a pair kernel needs `owner/slug` |
