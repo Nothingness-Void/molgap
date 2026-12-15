@@ -736,3 +736,33 @@ def test_local_scheduler_orders_chains_limits_and_cancels_real_jobs(tmp_path, mo
     for jid in (late, slow):
         ls.cmd_request(argparse.Namespace(id=jid, verb="cancel"))
     settle(late, slow)
+
+
+def test_resources_route_rejects_only_on_hard_limits_and_survives_a_broken_tool(tmp_path, monkeypatch, capsys):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platforms" / "local"))
+    import resources as res
+    for facts in json.loads(res.FACTS.read_text(encoding="utf-8"))["platforms"].values():
+        assert {"gpu", "gpus", "vram_gb", "wall_cap_h", "internet"} <= set(facts)  # the real file carries every key route reads
+    small = {"gpu": "x", "gpus": 1, "vram_gb": 8, "wall_cap_h": 0, "internet": True}
+    kaggle = {"gpu": "y", "gpus": 2, "vram_gb": 16, "wall_cap_h": 11, "internet": True}
+    dark = {"gpu": "z", "gpus": None, "vram_gb": None, "wall_cap_h": None, "internet": False}
+    (tmp_path / "facts.json").write_text(json.dumps({"platforms": {"small": small, "kaggle": kaggle, "dark": dark}}))
+    monkeypatch.setattr(res, "FACTS", tmp_path / "facts.json")
+    reading = json.dumps({"accounts": [{"account": "k1", "remaining_hours": 5.0}, {"account": "k2", "error": "no key"}]})
+    monkeypatch.setattr(res, "ask", lambda name: reading)
+
+    def route(*flags):
+        assert res.main(["route", *flags]) == 0
+        return {line.split()[0]: line for line in capsys.readouterr().out.splitlines()}
+
+    out = route("--hours", "4", "--gpus", "2")
+    assert "REJECT" in out["small"] and "OK" in out["kaggle"] and "unchecked: gpus, vram_gb, wall_cap_h" in out["dark"]
+    assert "capped at 11 h" in route("--hours", "12")["kaggle"]
+    assert "5.0 h of quota" in route("--hours", "12", "--resumable")["kaggle"]  # resumable pays one capped run; quota is short
+    out = route("--hours", "1", "--internet")
+    assert "REJECT" in out["dark"] and "OK" in out["small"]
+    assert res.main([]) == 0 and "== kaggle" in capsys.readouterr().out
+    monkeypatch.setattr(res, "ask", lambda name: "UNKNOWN: TimeoutExpired")
+    assert "OK" in route("--hours", "20", "--resumable")["kaggle"] and "unchecked: quota" in route("--hours", "1")["kaggle"]
+    assert res.main([]) == 0 and "UNKNOWN" in capsys.readouterr().out

@@ -21,11 +21,13 @@ and [desktop handoff](../docs/operations/DESKTOP_AGENT_HANDOFF_V5_FINAL.md).
 | Platform | Path | Role |
 |---|---|---|
 | Local | `local/` | Selected-checkout entry; no environment installation or platform submission |
-| Kaggle | `kaggle/` | Read-only monitors (`check_quota.py`, `check_logs.py`, `dashboard.py`, `open_kaggle_dashboard.bat`), workflow submit/retrieve, account lifecycle |
+| Kaggle | `kaggle/` | Read-only monitors (`check_quota.py`, `check_logs.py`, `dashboard.py`, `open_kaggle_dashboard.bat`), `pair.py` (any two experiments on one dual-T4 kernel) |
 | SCNet | `scnet/` | Slurm job files, DCU environment checks, storage migration |
 | Colab | `colab/` | Drive-backed resumable notebooks for graph construction, GPU training, and fusion |
 | IMS | `ims/` | Read-only monitor (`check_queue.py`, `open_ims_dashboard.bat`), shared-cluster CPU/NVIDIA A100 queue adapters, bounded arrays, staged handoffs |
 | — | `_records/` | Retrieved outputs, staging payloads, acceptance records |
+
+`local/resources.py` shows every platform's live state in one table; `PLATFORM_FACTS.json` holds each platform's hard limits.
 
 The complete 2026-08-25 IMS experiment-record snapshot and its remote/local
 SHA-256 verification are indexed in `_records/ims/README.md`.

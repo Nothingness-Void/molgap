@@ -20,6 +20,7 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 |---|---|
 | `platforms/local/run.py` | Selected-checkout launcher (uses worktree `src/` with primary `.venv`) |
 | `platforms/local/accept_run.py` | Local acceptance & `--closure-input` wrapper over `accept-workflow` |
+| `platforms/local/resources.py`, `platforms/PLATFORM_FACTS.json` | One read-only table of every platform's live state (IMS only on request); `route` rejects platforms that cannot fit a job; hard limits per platform live in the JSON |
 | `platforms/local/local_sched.py` | Local job scheduler: durable priority queue for the one GPU and the CPU/RAM budget, per-job RAM/wall/VRAM limits, survives agent sessions (`gpu_lock.py` is its card-lock library) |
 | `platforms/local/infra_budget.py` | Standalone infra size check against `docs/operations/INFRA_BUDGET.json` |
 | `platforms/local/reclaim_storage.py` | Automatic closed-experiment & host-cache storage reclamation (receipted; invoked by closure gate and RML closure) |
