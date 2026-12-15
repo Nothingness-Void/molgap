@@ -60,3 +60,18 @@ MOLGAP_GPU_FREE_MIB=4500 D:/文档/molgap/.venv/Scripts/python.exe platforms/loc
 ## Result (2026-12-16 01:33 JST)
 
 Seed 43 done: delta -2.180 [-3.516, -0.959], PASS. Two-seed mean -1.807, both negative: overall PASS. See decision.md. Next: ensemble-member test on CPU; full scale needs the user.
+
+## NCL pair (J0 plain joint pair, JN NCL pair) - built 2026-12-16, not started
+
+- Design and gate: `NEXT_EXPERIMENT_DESIGN.md`. Trajectory `T-pcqm-c1-capacity-500k-local-20261214-ncl` (`rml_ncl/trajectory.json`, spec `plan_ncl.json`) published before any real training (commit f6000175a).
+- Code: `train_ncl_pair.py` (two control C1 backs, one loop, `--lam`), `train_ncl_chain.py` (J0, JN, member predictions, G1/G2 scorer), extensions in `c1cap_predict_members.py` (`--pair`) and `c1cap_ensemble_score.py` (`--ncl`). `--help` of each script has the details.
+- Launch (from the worktree root; rerun the same command to resume; exit code 2 = paused; do not start before review):
+
+```
+MOLGAP_GPU_FREE_MIB=4500 D:/文档/molgap/.venv/Scripts/python.exe platforms/local/gpu_lock.py run --label ncl-pair-500k --wait-min 600 -- D:/文档/molgap/.venv/Scripts/python.exe platforms/local/run.py --profile D:/molgap-machine-profile.json --script experiments/pcqm_c1_capacity_500k_local_20261214/train_ncl_chain.py -- --root D:/molgap-artifacts/local500k/c1_ncl_pair_500k_s42 --accum 2
+```
+
+- Local checks (2026-12-16, scratch deleted): 5,886,945 params per member; one-member lam 0 run equals `train_c1_arm.py` (pass-1 train gap L1 0.7916776 vs 0.7916777, dev MAE 535.2541 vs 535.2542 meV; 30 steps); pause (exit 2) and resume, both arms, member predictions (MAE reproduced within 0.003 meV, one smoke member 0.017 meV at 700 meV MAE) and the G1/G2 scorer ran end to end on 7,680 rows; NCL changes loss by -0.0077 (= lam x spread) and member gradient by 1.7% on the same batch.
+- Why `--accum 2`: both members' graphs live at once. Largest batch peak 4.63 GB allocated (4.74 reserved) at accum 1, card used 6.8-7.1 GB with a 1.9 GB desktop, so the 7.6 GB watchdog would trip when the desktop holds 2.4-3.8 GB. Accum 2: 2.50 GB allocated, card used 4.0 GB. Speed per optimizer step (30-step smoke): accum 1 223-297 ms, accum 2 307-313 ms (single control C1: 160-175 ms). Projection at accum 2: about 310 ms x 1953 steps + 46 s dev eval = about 650 s per pass, about 3.6 h per arm, about 7.3 h for both.
+- Result: `<root>/ncl_result.json` (G1, G2, verdict, residual correlations); per-pass monitor log `<root>/J0/train_log.jsonl`, `<root>/JN/train_log.jsonl`. Replication, only after PASS: add `--init-seeds 44 45 --seed 44` with root `..._s44`.
+- Limits: train rows [0, 500000), dev rows [501000, 550000); no tail, no official valid or test; workers=0; no push.
