@@ -3,12 +3,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from molgap.retention import replay_weight_for_fraction, retention_loss
-
-
-def test_replay_weight_targets_half_old_draws() -> None:
-    weight = replay_weight_for_fraction(500_000, 1_500_000, 0.5)
-    assert weight == pytest.approx(3.0)
+from molgap.retention import retention_loss
 
 
 def test_retention_loss_only_distills_old_prefix() -> None:

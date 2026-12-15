@@ -15,23 +15,6 @@ class RetentionLoss:
     retained_rows: int
 
 
-def replay_weight_for_fraction(
-    old_rows: int,
-    new_rows: int,
-    target_old_fraction: float,
-) -> float:
-    """Return the old-row sampling weight required for a target draw fraction."""
-    if old_rows <= 0 or new_rows <= 0:
-        raise ValueError("old_rows and new_rows must both be positive")
-    if not 0.0 < target_old_fraction < 1.0:
-        raise ValueError("target_old_fraction must be in (0, 1)")
-    return (
-        target_old_fraction
-        * float(new_rows)
-        / ((1.0 - target_old_fraction) * float(old_rows))
-    )
-
-
 def retention_loss(
     prediction: torch.Tensor,
     label: torch.Tensor,

@@ -8,12 +8,12 @@
     "src_hashlib_files": 49,
     "gitattributes_text_rules": 42,
     "test_files": 123,
-    "test_files_mentioning_hash": 73,
+    "test_files_mentioning_hash": 72,
     "format_version_strings": 93,
     "docs_operations_files": 31,
     "docs_operations_lines": 5225,
-    "platforms_py_lines": 13713,
+    "platforms_py_lines": 13690,
     "kaggle_doc_lines": 415,
-    "kaggle_test_lines": 3480
+    "kaggle_test_lines": 3478
   }
 }

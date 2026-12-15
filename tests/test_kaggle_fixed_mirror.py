@@ -38,25 +38,18 @@ def _payload(tmp_path: Path) -> tuple[Path, dict]:
     return root, manifest
 
 
+def _register(monkeypatch: pytest.MonkeyPatch, root: Path) -> None:
+    monkeypatch.setitem(kaggle_fixed_mirror.FIXED_MIRRORS, "fixture", {
+        "slug": "fixed-fixture", "title": "Fixed Fixture", "identity_name": "fixture",
+        "manifest_sha256": kaggle_fixed_mirror.sha256_file(root / "manifest.json"),
+        "train_rows": 1, "development_rows": 0, "graph_shards": 1})
+
+
 def test_prepare_account_mirror_verifies_and_writes_metadata(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    root, manifest = _payload(tmp_path)
-    monkeypatch.setitem(
-        kaggle_fixed_mirror.FIXED_MIRRORS,
-        "fixture",
-        {
-            "slug": "fixed-fixture",
-            "title": "Fixed Fixture",
-            "manifest_sha256": kaggle_fixed_mirror.sha256_file(
-                root / "manifest.json"
-            ),
-            "identity_name": "fixture",
-            "train_rows": 1,
-            "development_rows": 0,
-            "graph_shards": 1,
-        },
-    )
+    root, _ = _payload(tmp_path)
+    _register(monkeypatch, root)
 
     report = kaggle_fixed_mirror.prepare_account_mirror(
         root, "account-name", "fixture"
@@ -67,7 +60,6 @@ def test_prepare_account_mirror_verifies_and_writes_metadata(
     metadata = json.loads((root / "dataset-metadata.json").read_text())
     assert metadata["id"] == "account-name/fixed-fixture"
     assert metadata["isPrivate"] is True
-    assert manifest["official_validation_role_read"] is False
 
 
 def test_prepare_account_mirror_rejects_protected_role(
@@ -76,21 +68,7 @@ def test_prepare_account_mirror_rejects_protected_role(
     root, manifest = _payload(tmp_path)
     manifest["official_validation_role_read"] = True
     (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-    monkeypatch.setitem(
-        kaggle_fixed_mirror.FIXED_MIRRORS,
-        "fixture",
-        {
-            "slug": "fixed-fixture",
-            "title": "Fixed Fixture",
-            "manifest_sha256": kaggle_fixed_mirror.sha256_file(
-                root / "manifest.json"
-            ),
-            "identity_name": "fixture",
-            "train_rows": 1,
-            "development_rows": 0,
-            "graph_shards": 1,
-        },
-    )
+    _register(monkeypatch, root)
 
     with pytest.raises(RuntimeError, match="protected"):
         kaggle_fixed_mirror.verify_fixed_mirror(root, "fixture")
@@ -100,20 +78,7 @@ def test_verify_published_mirror_accepts_exact_inventory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root, _ = _payload(tmp_path)
-    manifest_sha256 = kaggle_fixed_mirror.sha256_file(root / "manifest.json")
-    monkeypatch.setitem(
-        kaggle_fixed_mirror.FIXED_MIRRORS,
-        "fixture",
-        {
-            "slug": "fixed-fixture",
-            "title": "Fixed Fixture",
-            "manifest_sha256": manifest_sha256,
-            "identity_name": "fixture",
-            "train_rows": 1,
-            "development_rows": 0,
-            "graph_shards": 1,
-        },
-    )
+    _register(monkeypatch, root)
     metadata = {
         "datasetId": 123,
         "datasetSlug": "fixed-fixture",

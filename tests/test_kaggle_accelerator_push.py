@@ -242,3 +242,79 @@ def test_unified_summary_reads_status_pause_gates_and_curve(tmp_path: Path) -> N
     assert item["train_log"]["records"] == 3 and item["train_log"]["final"]["epoch"] == 3
     assert item["train_log"]["best"]["dev_mae"] == {"min": 0.1, "epoch": 2}
     assert (tmp_path / "_summary.json").is_file()
+
+
+def test_unified_submit_checks_quota_by_default_and_pushes_a_stage_once(tmp_path: Path, monkeypatch) -> None:
+    import molgap.common.kaggle as common
+    (tmp_path / "repo" / "exp").mkdir(parents=True)
+    (tmp_path / "repo" / "exp" / "train.py").write_text("print(1)\n", encoding="utf-8")
+    cred = tmp_path / "kaggle.json"
+    cred.write_text(json.dumps({"username": "owner", "key": "k"}), encoding="utf-8")
+    quota, posts, live, lose = [], [], {"status": "KernelWorkerStatus.RUNNING"}, []
+    monkeypatch.setattr(common, "_quota", lambda _http, hours: quota.append(hours) or {})
+    monkeypatch.setattr(common, "kernel_source", lambda _api, _ref: SimpleNamespace() if posts else None)  # exists after a push
+    api = SimpleNamespace(kernels_status=lambda _ref: SimpleNamespace(status=live["status"]))
+
+    def push(*, package_dir, credential_path, accelerator, _before_post):
+        _before_post()  # the real push calls this right before the POST
+        posts.append(1)
+        if lose:
+            raise RuntimeError("connection reset")
+        return {"status": "submitted", "version_number": len(posts)}
+
+    def submit(stage, **options):
+        return ku.submit_dual_t4_bundle(tmp_path / stage, credentials=cred, execute=True, _api_for=lambda _o: api,
+                                        _push=push, **options)
+    _stage(tmp_path, "s1", _arm("a"), _arm("b"))
+    assert ku.submit_dual_t4_bundle(tmp_path / "s1")[0]["min_quota_hours"] == 11.0  # default: the kernel's wall cap
+    result, code = submit("s1")
+    assert (result["status"], code, quota, len(posts)) == ("SUBMITTED", 0, [11.0], 1)
+    assert json.loads((tmp_path / "s1" / "push_intent.json").read_text(encoding="utf-8"))["version_number"] == 1
+    assert submit("s1")[0]["status"] == "ALREADY_PUSHED" and len(posts) == 1  # a rerun never posts again
+    assert submit("s1", new_push=True)[1] == 2 and len(posts) == 1  # not while a version runs
+    _stage(tmp_path, "s2", _arm("a"), _arm("b"))
+    assert submit("s2")[1] == 2 and len(posts) == 1  # nor from another stage dir of the same kernel
+    live["status"] = "KernelWorkerStatus.COMPLETE"
+    assert submit("s1", new_push=True)[0]["status"] == "SUBMITTED" and len(posts) == 2
+    assert (tmp_path / "s1" / "push_intent.1.json").is_file() and quota == [11.0, 11.0]
+    lose.append(1)
+    with pytest.raises(RuntimeError, match="connection reset"):
+        submit("s2", min_quota_hours=0)  # 0 skips the quota check
+    assert quota == [11.0, 11.0]
+    assert submit("s2")[1:] == (1,) and len(posts) == 3  # outcome unknown: no second POST
+
+
+def test_kernel_download_pins_the_pushed_version(tmp_path: Path, monkeypatch, capsys) -> None:
+    import sys
+    import molgap.common.kaggle as common
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platforms" / "kaggle"))
+    import kernel_download as kd
+    seen = []
+
+    class _Client:
+        def __enter__(self):
+            return SimpleNamespace(kernels=SimpleNamespace(kernels_api_client=SimpleNamespace(
+                list_kernel_session_output=lambda _request: SimpleNamespace(log="log"))))
+
+        def __exit__(self, *_):
+            return False
+    api = SimpleNamespace(build_kaggle_client=_Client, kernels_status=lambda _ref: SimpleNamespace(
+        status="KernelWorkerStatus.RUNNING", failure_message=None))
+    monkeypatch.setattr(common, "connect_kaggle", lambda _path: api)
+    monkeypatch.setattr(common, "kernel_source", lambda _api, _ref: SimpleNamespace(metadata=SimpleNamespace(current_version_number=5)))
+    monkeypatch.setattr(kd, "_list_selected_urls", lambda _api, context, _required: seen.append(context.platform_version) or {})
+    cred = tmp_path / "kaggle.json"
+    cred.write_text(json.dumps({"username": "owner", "key": "k"}), encoding="utf-8")
+    fetch = lambda name, **kw: kd._fetch_one_kernel("owner/k", cred, tmp_path / name, **kw)  # noqa: E731
+    with pytest.raises(ValueError, match="not finished"):
+        fetch("latest")  # the latest version is still running
+    with pytest.raises(ValueError, match="newer than the latest"):
+        fetch("future", version=9)
+    assert fetch("older", version=3)["version"] == 3 and seen == [3]  # an older version is final
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    (stage / "push_receipt.json").write_text(json.dumps({"requested_kernel": "owner/k", "version_number": 4}), encoding="utf-8")
+    assert kd.retrieve_kernels(["--stage-dir", str(stage), "--credentials", str(cred), "--destination", str(tmp_path / "out")]) == 0
+    assert seen == [3, 4]
+    (stage / "push_receipt.json").write_text(json.dumps({"requested_kernel": "owner/k", "version_number": None}), encoding="utf-8")
+    assert kd.retrieve_kernels(["--stage-dir", str(stage), "--credentials", str(cred)]) == 2  # unknown version: no guess

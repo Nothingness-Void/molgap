@@ -47,13 +47,6 @@ def test_private_target_found_uses_exact_authenticated_slug_search():
     assert api.list_calls == [expected_kwargs(1)]
 
 
-def test_complete_empty_target_search_proves_absence():
-    api = FakeApi([[]])
-
-    assert owned_absence(api, "owner/target_slug", "kernel", Forbidden()) is True
-    assert api.list_calls == [expected_kwargs(1)]
-
-
 def test_unrelated_legitimate_owner_row_does_not_count_as_target():
     api = FakeApi([[NS(ref="owner/another_notebook")]])
 

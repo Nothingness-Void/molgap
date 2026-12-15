@@ -176,7 +176,9 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
     with tempfile.TemporaryDirectory(dir=str(dest.parent), prefix=".kaggle-retrieve-") as tmp:
         staged = Path(tmp) / "out"
         ops = Path(__file__).resolve().parent / "experiment_ops.py"
-        proc = subprocess.run([sys.executable, str(ops), "retrieve", "--kernel", f"{owner}/{slug}", "--destination", str(staged)],
+        stage = ((spec.get("contract") or {}).get("submit") or {}).get("stage_dir")
+        pin = ["--stage-dir", str(stage)] if stage and (Path(stage) / "push_receipt.json").is_file() else ["--kernel", f"{owner}/{slug}"]
+        proc = subprocess.run([sys.executable, str(ops), "retrieve", *pin, "--destination", str(staged)],
                               capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
         if proc.returncode != 0 or not staged.is_dir():
             return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms, "next": ""}, 1)

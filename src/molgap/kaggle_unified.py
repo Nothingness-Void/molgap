@@ -501,7 +501,7 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
                 "kernel_sources": sources("kernel"), "competition_sources": [], "model_sources": []}
     atomic_json(output / "kernel" / "kernel-metadata.json", metadata)
     receipt = {"status": "STAGED", "pushed": False, "kernel": metadata["id"], "accelerator": ACCELERATOR,
-               "arms": [{k: a[k] for k in ("arm_id", "entry", "resume")} for a in arms], "idle_gpu": len(arms) == 1,
+               "arms": [{k: a[k] for k in ("arm_id", "entry", "resume")} for a in arms], "idle_gpu": len(arms) == 1, "wall_cap_hours": release["wall_cap_hours"],
                "archive_digest": release["archive_digest"], "source_commit": commit, "source_dirty": dirty,
                "embedded_files": names, "import_check": probe, "kernel_py_digest": sha256_file(output / "kernel" / "kernel.py"),
                "metadata_digest": sha256_file(output / "kernel" / "kernel-metadata.json"), "staged_at": _now()}
@@ -510,35 +510,48 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
 
 
 def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, profile_path: Path | None = DEFAULT_PROFILE,
-                          key_dir: Path | None = None, min_quota_hours: float = 0.0, execute: bool = False,
-                          _api_for=None, _push=None) -> tuple[dict, int]:
-    """Verify a staged bundle, upload local resume datasets, then push on Dual T4 (execute=False: plan only)."""
+                          key_dir: Path | None = None, min_quota_hours: float | None = None, execute: bool = False,
+                          new_push: bool = False, _api_for=None, _push=None) -> tuple[dict, int]:
+    """Verify a staged bundle, upload local resume datasets, then push on Dual T4 (execute=False: plan only).
+
+    Pushed once per stage dir (push_intent.json is written just before the POST); new_push pushes another version.
+    Never starts a run beside a live one. The quota check is on by default (the kernel's wall cap); 0 skips it."""
     from .training_reproducibility import atomic_json, sha256_file
     stage_dir = Path(stage_dir)
     receipt = json.loads((stage_dir / "build_receipt.json").read_text(encoding="utf-8"))
     for name, key in (("kernel.py", "kernel_py_digest"), ("kernel-metadata.json", "metadata_digest")):
         if sha256_file(stage_dir / "kernel" / name) != receipt[key]:
             return {"status": "BLOCKED", "reason": f"kernel/{name} changed after staging"}, 2
+    min_quota_hours = float(receipt.get("wall_cap_hours", 11.0)) if min_quota_hours is None else min_quota_hours
     uploads: dict[str, list[dict]] = {}
     for arm in receipt["arms"]:
         if arm["resume"].get("mode") == "dataset" and arm["resume"].get("local_dir"):
             uploads.setdefault(arm["resume"]["source"], []).append(arm)
+    intent_path = stage_dir / "push_intent.json"
+    intent = json.loads(intent_path.read_text(encoding="utf-8")) if intent_path.exists() else None
     plan = {"kernel": receipt["kernel"], "arms": [a["arm_id"] for a in receipt["arms"]], "idle_gpu": receipt["idle_gpu"],
-            "resume_uploads": sorted(uploads), "min_quota_hours": min_quota_hours}
+            "resume_uploads": sorted(uploads), "min_quota_hours": min_quota_hours, "push_state": intent and intent["state"]}
     if not execute:
         return {"status": "DRY_RUN", **plan}, 0
-    from .common.kaggle import connect_kaggle
-    connect = _api_for or (lambda owner: connect_kaggle(resolve_owner_credentials(
-        owner, credentials if owner == receipt["kernel"].split("/")[0] else None, profile_path=profile_path, key_dir=key_dir)))
+    if intent is not None and not new_push:
+        done = intent["state"] == "SUBMITTED"
+        return {"status": "ALREADY_PUSHED" if done else "PUSH_STATE_UNKNOWN", **plan, "intent": intent,
+                "next": "run status or retrieve; check the kernel on Kaggle before --new-push"}, 0 if done else 1
+    from .common.kaggle import connect_kaggle, dataset_status, kernel_source
     owner = receipt["kernel"].split("/")[0]
+    connect = _api_for or (lambda who: connect_kaggle(resolve_owner_credentials(
+        who, credentials if who == owner else None, profile_path=profile_path, key_dir=key_dir)))
     cred = resolve_owner_credentials(owner, credentials, profile_path=profile_path, key_dir=key_dir)
+    api = connect(owner)  # never start a second run beside a live one, from this or any other stage dir
+    if kernel_source(api, receipt["kernel"]) is not None and (
+            live := str(api.kernels_status(receipt["kernel"]).status).split(".")[-1]) in {"QUEUED", "RUNNING"}:
+        return {"status": "BLOCKED", "reason": f"{receipt['kernel']} is {live}; wait for it to finish", **plan}, 2
     if min_quota_hours > 0:
         import requests
         from .common.kaggle import _quota
         http, values = requests.Session(), json.loads(cred.read_text(encoding="utf-8"))
         http.auth = (values["username"], values["key"])
         plan["quota"] = _quota(http, min_quota_hours)
-    from .common.kaggle import dataset_status
     for ref, arms in sorted(uploads.items()):
         api = connect(ref.split("/")[0])
         names = sorted({n for a in arms for n in a["resume"]["required_files"] + a["resume"]["optional_files"]})
@@ -549,14 +562,20 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
         plan.setdefault("uploads", {})[ref] = result
         if code:
             return {"status": "RESUME_UPLOAD_FAILED", **plan}, 1
+    if intent is not None:  # keep the earlier push records beside the new ones
+        n = 1 + len(list(stage_dir.glob("push_intent.*.json")))
+        for stem in ("push_intent", "push_receipt"):
+            if (stage_dir / f"{stem}.json").exists():
+                (stage_dir / f"{stem}.json").replace(stage_dir / f"{stem}.{n}.json")
     from .kaggle_accelerator_push import push_kernel_with_accelerator
-    push = (_push or push_kernel_with_accelerator)(package_dir=stage_dir / "kernel", credential_path=cred,
-                                                   accelerator=ACCELERATOR)
+    record = {"state": "POSTING", "kernel": receipt["kernel"], "kernel_py_digest": receipt["kernel_py_digest"], "at": _now()}
+    push = (_push or push_kernel_with_accelerator)(package_dir=stage_dir / "kernel", credential_path=cred, accelerator=ACCELERATOR,
+                                                   _before_post=lambda: atomic_json(intent_path, record))  # a crash leaves POSTING
     atomic_json(stage_dir / "push_receipt.json", push)
     bad = any(push.get(k) for k in ("invalid_dataset_sources", "invalid_kernel_sources", "identity_conflicts",
                                     "reconciliation_required"))
+    atomic_json(intent_path, {**record, "state": "UNKNOWN" if bad else "SUBMITTED", "version_number": push.get("version_number")})
     return {"status": "PUSH_NEEDS_RECONCILIATION" if bad else "SUBMITTED", **plan, "push": push}, 1 if bad else 0
-
 
 # ---------------------------------------------------------------- retrieval summary
 def _scalars(value: dict) -> dict:

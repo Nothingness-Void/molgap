@@ -14,10 +14,11 @@ from molgap.training_reproducibility import atomic_json
 
 EPILOG = """common commands:
   experiment_ops.py stage --manifest arms.json --output D:/molgap-artifacts/<run>/stage
-  experiment_ops.py submit --stage-dir D:/molgap-artifacts/<run>/stage --min-quota-hours 11 --execute
+  experiment_ops.py submit --stage-dir D:/molgap-artifacts/<run>/stage --execute
   experiment_ops.py upload-dataset --slug owner/name --mount ARM=DIR --include last_checkpoint.pt --execute
-  experiment_ops.py retrieve --kernel owner/slug --destination D:/molgap-artifacts/<run>/out
-safety: datasets are always private; manifests need exactly 2 arms unless --allow-idle-gpu is authorized.
+  experiment_ops.py retrieve --stage-dir D:/molgap-artifacts/<run>/stage --destination D:/molgap-artifacts/<run>/out
+safety: datasets are always private; manifests need exactly 2 arms unless --allow-idle-gpu is authorized;
+submit checks the quota by default and pushes a stage once (a rerun reports ALREADY_PUSHED).
 exit codes: 0 ok, 1 verification/layout/push failure, 2 blocked or invalid input."""
 
 
@@ -56,12 +57,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     submit = sub.add_parser("submit", help="Verify a staged bundle, upload resume datasets, push on Dual T4")
     submit.add_argument("--stage-dir", type=Path, required=True, help="Directory written by 'stage'")
-    submit.add_argument("--min-quota-hours", type=float, default=0.0, help="Block when GPU quota is below this (0: skip)")
+    submit.add_argument("--min-quota-hours", type=float, help="Block when GPU quota is below this (default: the kernel's wall cap; 0 skips)")
+    submit.add_argument("--new-push", action="store_true", help="Push another version of an already pushed stage (refused while one runs)")
     submit.add_argument("--execute", action="store_true", help="Push; default prints the verified plan")
     _credential_flags(submit)
 
     retrieve = sub.add_parser("retrieve", help="Status or download kernel outputs, then write _summary.json")
     retrieve.add_argument("--kernel", action="append", default=[], help="owner/slug (repeatable)")
+    retrieve.add_argument("--stage-dir", type=Path, help="Staged bundle: download the version its push receipt names")
+    retrieve.add_argument("--version", type=int, help="Pin this kernel version (one --kernel; default: the latest)")
     retrieve.add_argument("--destination", type=Path, help="New/empty dir (single --kernel)")
     retrieve.add_argument("--destination-root", type=Path, help="Parent dir for parallel multi-kernel download")
     retrieve.add_argument("--workers", type=int, default=3, help="Parallel downloads (default 3)")
@@ -76,18 +80,18 @@ def _retrieve(args) -> int:
     if args.summarize_only is not None:
         print(json.dumps(summarize_retrieved_tree(args.summarize_only, write=True), indent=1, sort_keys=True))
         return 0
-    if not args.kernel:
-        print(json.dumps({"status": "BLOCKED", "reason": "Pass --kernel or --summarize-only"}))
+    if not args.kernel and args.stage_dir is None:
+        print(json.dumps({"status": "BLOCKED", "reason": "Pass --kernel, --stage-dir or --summarize-only"}))
         return 2
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from retrieve_family_outputs import _retrieve_kernel
+    from kernel_download import retrieve_kernels
     argv = [item for kernel in args.kernel for item in ("--kernel", kernel)] + ["--summarize"]
-    for flag, value in (("--destination", args.destination), ("--destination-root", args.destination_root),
+    for flag, value in (("--stage-dir", args.stage_dir), ("--version", args.version), ("--destination", args.destination), ("--destination-root", args.destination_root),
                         ("--credentials", args.credentials), ("--profile", args.profile), ("--key-dir", args.key_dir),
                         ("--workers", args.workers)):
         if value is not None:
             argv += [flag, str(value)]
-    return _retrieve_kernel(argv)
+    return retrieve_kernels(argv)
 
 
 def main(argv=None) -> int:
@@ -110,7 +114,7 @@ def main(argv=None) -> int:
         else:
             result, code = submit_dual_t4_bundle(args.stage_dir, credentials=args.credentials, profile_path=args.profile,
                                                  key_dir=args.key_dir, min_quota_hours=args.min_quota_hours,
-                                                 execute=args.execute)
+                                                 execute=args.execute, new_push=args.new_push)
     except Exception as error:
         result, code = {"status": "BLOCKED", "error": type(error).__name__,
                         **({"reason": str(error)} if isinstance(error, (ValueError, RuntimeError)) else {})}, 2

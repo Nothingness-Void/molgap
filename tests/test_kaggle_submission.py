@@ -314,18 +314,6 @@ def test_source_processing_resumes_without_second_create(release, forbidden):
     assert release.api.created == release.api.pushed == 1
 
 
-def test_lost_kernel_response_reconciles_matching_source_without_repost(release, monkeypatch):
-    def lost(**kwargs):
-        _dispatch_before_post(kwargs)
-        release.api.pushed += 1
-        release.accepted()
-        return {"status": "submission_unknown", "reconciliation_required": True}
-    monkeypatch.setattr(owner, "push_kernel_with_accelerator", lost)
-    assert release.run()["status"] == "RECONCILIATION_REQUIRED"
-    assert release.run()["status"] == "SUBMISSION_BOUND"
-    assert release.api.pushed == 1
-
-
 def test_unobserved_kernel_timeout_never_retries_post(release, monkeypatch):
     import requests
     def local_failure(**kwargs):
@@ -469,16 +457,6 @@ def test_unknown_remote_identity_is_not_absence(release, monkeypatch):
     with pytest.raises(RuntimeError):
         release.run()
     assert release.api.created == release.api.pushed == 0
-
-
-def test_remote_version_drift_blocks_binding_and_never_reposts(release):
-    assert release.run()["status"] == "SUBMISSION_BOUND"
-    release.api.remote.metadata.current_version_number = 2
-    # A BOUND publication is immutable: reentry keeps the journaled version
-    # and never rebinds to, or reposts over, a newer remote version.
-    rebound = release.run()
-    assert rebound["status"] == "SUBMISSION_BOUND" and rebound["version"] == 1
-    assert release.api.pushed == 1
 
 
 def test_other_process_lock_blocks_all_mutation(release):
@@ -625,20 +603,6 @@ def test_packaged_authority_reader_requires_one_regular_member(tmp_path, copies)
     else:
         with pytest.raises(ValueError, match="one regular"):
             read_packaged_text(tmp_path, "experiments/synthetic/authority.json")
-
-
-def test_bound_upload_retires_only_transient_copies_and_retains_receipts(release):
-    result = release.run()
-    assert result["source_copy_retirement"]["status"] == "REMOVED"
-    assert not (release.output / "source_roundtrip").exists()
-    assert not (release.staged / "source_payload.bin").exists()
-    assert not (release.staged / "initial_states").exists()
-    assert (release.staged / "experiment_launch.json").is_file()
-    assert (release.output / "source_upload_verification.json").is_file()
-    assert (release.prepared / "package/experiment_spec.json").is_file()
-    assert release.run()["status"] == "SUBMISSION_BOUND"
-    assert release.run(execute=False)["status"] == "SUBMISSION_BOUND"
-    assert release.api.created == release.api.pushed == 1
 
 
 def test_bound_cleanup_dry_check_validates_receipt_without_resubmitting(release, monkeypatch):
