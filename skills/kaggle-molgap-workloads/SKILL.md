@@ -51,7 +51,7 @@ outcome, effect, roles and verdict; `pair.py close --help` lists the keys), run 
 Run-keyed (frozen-route) runs use `accept_run.py --diagnose`, `draft-closure`, `accept_run.py --strict --closure-input`.
 
 - Run `research_memory` through the launcher (`run.py --module molgap.research_memory -- ...`), never `python -m molgap.research_memory`. Never rebuild after a successful
-  closure; recheck with `--strict --dry-run` (plain `--strict` can write files).
+  closure; recheck with `--strict --dry-run` (plain `--strict` can write files). If only the derived-index update failed after a closure, recover with `run.py --module molgap.research_memory -- --repo-root . terminal-rebuild --trajectory PATH`.
 
 ## Only when needed
 
