@@ -214,7 +214,6 @@ CLI_HELP_SCRIPTS = (
         "production/04_evaluate/scripts/evaluation/benchmark_experimental_values.py",
         "production/04_evaluate/scripts/evaluation/build_presentation_evidence.py",
         "production/07_database/scripts/build_database.py",
-        "platforms/kaggle/organize_account.py",
 )
 
 

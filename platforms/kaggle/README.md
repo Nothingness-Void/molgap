@@ -39,8 +39,7 @@ It creates no local queue trigger or automatic successor.
 
 ## Frozen K1 continuation
 
-For SDK operations with an explicit key, use `credential_api.py`'s
-`api_for_credentials(path)`. It binds the requested account even when the SDK
+For SDK operations with an explicit key, use `molgap.common.kaggle.api_for_credentials(path)`. It binds the requested account even when the SDK
 finds a different global OAuth session. Keep credentials outside the repository;
 verify the owner before publication and leave global login files intact.
 
@@ -102,7 +101,7 @@ Cross-experiment Kaggle packages are grouped by workload role:
 `acquisition/`, `training/`, and `evaluation/`. Experiment-specific kernels
 stay with their owning experiment.
 
-Kaggle provides the server-side queue. Submit a durable kernel directly,
+Kaggle provides the server-side queue. Submit through the unified route,
 verify its remote state, and do not create a local slot-trigger process.
 Retrieved outputs and acceptance evidence belong in
 `platforms/_records/kaggle/`.
@@ -137,13 +136,6 @@ requires a new prospective authorization before another GPU submission; do not
 silently edit the old frozen contract. If any identity is unavailable, stop
 before submission and report the exact mismatch.
 
-For new ExperimentSpec source packages, use the shared CLI's `check-release`
-and pass its report to `push_kernel_with_accelerator.py --release-report`.
-Include the kernel entry script and staged input root when producing the report.
-The adapter rechecks the bytes before POST; a stale or failed report blocks the
-request. Existing legacy call signatures remain supported. See
-`docs/operations/EXPERIMENT_CLI.md` for scoped checks and limitations.
-
 Use `--response-output` to retain the returned source binding and platform
 identity. `requested_kernel` is the submitted metadata ID; `kernel` is only the
 response's actual ref or URL. Title-generated slugs can differ. `version_number`
@@ -153,9 +145,8 @@ submission before considering another push. A timeout/connection failure is
 `submission_unknown`, persists a response observation, and exits nonzero.
 Neither the response nor a successful local check is scientific acceptance.
 
-Keep packaging to the existing model-family adapter. Do not create a new
-experiment-specific packaging or acceptance framework merely to resubmit a
-variant. After completion, follow `research_memory/LIFECYCLE.md` for minimal
+Submit any model script through the unified route (`cli submit`, or `experiment_ops.py`).
+Never write experiment-specific packaging, push or acceptance code. After completion, follow `research_memory/LIFECYCLE.md` for minimal
 retention and terminal acceptance. If routine packaging or acceptance exceeds
 five minutes of active local packaging or three minutes of local acceptance
 after the required artifacts are present, stop and identify the blocker instead of

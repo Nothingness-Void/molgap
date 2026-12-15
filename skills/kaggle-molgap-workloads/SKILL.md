@@ -3,7 +3,7 @@ name: kaggle-molgap-workloads
 description: Prepare, submit, reconcile, retrieve and accept a MolGap Kaggle run through the existing commands.
 ---
 
-# Kaggle MolGap: normal registered run
+# Kaggle MolGap
 
 Run in the owning checkout with its already authorized, committed `experiment.json`.
 `$experiment`, `$profilePath`, `$credentials` are the input JSON, machine profile and
@@ -13,6 +13,12 @@ These commands handle the declared run; they grant no new training, retry, role
 access or promotion. Pass credential files by path; never print their contents.
 Routine operation needs this page and the run's supplied records, not a full
 repository/document audit. Read more only for a missing input or actual failure.
+
+**Which route.** Any model script (new, old, probe) goes through the unified Dual-T4 route in
+"Unified Dual-T4 path for any model script" below: no registry, no per-experiment packaging, no hand push.
+The sections from "Submit or reconcile" through "Resume an authorized paused run" describe the frozen
+registered-family route (`submit_workflow.py`, `retrieve_family_outputs.py`); it serves only `gptrans_t/2`
+and is not used for new work.
 
 ## Check live quota, status & training logs first (read-only)
 
@@ -33,7 +39,7 @@ Standard fixed 100K and 500K recipes derive the read-only mount from the manifes
 and authority account when the platform block is omitted. The run's source
 dataset is the small source package that the submitter publishes.
 
-## Submit or reconcile the original request
+## Registered family (frozen): submit or reconcile the original request
 
 ```powershell
 & $python platforms/local/run.py --profile $profilePath --script platforms/kaggle/submit_workflow.py -- --experiment $experiment --repo-root . --credentials $credentials --execute
@@ -98,7 +104,7 @@ set --allocation-wall-limit-seconds when preparing. After the submission owner
 exists, repeat with the same $resume and omit --recovery-authority. Use the
 original owning worktree.
 
-### Unified Dual-T4 path for any model script
+## Unified Dual-T4 path for any model script
 
 Prefer the unified CLI verbs (`cli whoami`, `cli submit`, `cli status`, `cli retrieve`, which validate `experiment.json` and dispatch to `platforms/kaggle/adapter.py`):
 

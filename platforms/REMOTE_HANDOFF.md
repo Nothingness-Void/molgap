@@ -218,19 +218,8 @@ Prefer the local read-only Kaggle monitors instead of ad-hoc `kaggle.exe` status
 .\.venv\Scripts\python.exe platforms/kaggle/dashboard.py live --open # local live UI (or open_kaggle_dashboard.bat)
 ```
 
-Direct legacy CLI (fallback only; normal runs use `submit_workflow.py` and `retrieve_family_outputs.py`):
-
-```powershell
-.\.venv\Scripts\kaggle.exe kernels list --mine
-.\.venv\Scripts\kaggle.exe datasets list --mine
-.\.venv\Scripts\kaggle.exe kernels status owner/kernel-slug
-```
-
-Submit a self-contained package with an absolute Windows path:
-
-```powershell
-.\.venv\Scripts\kaggle.exe kernels push -p "D:\absolute\kernel\package"
-```
+Submit, status and retrieve go through the unified route (`cli submit|status|retrieve`; the skill lists the
+commands). Never push a kernel by hand.
 
 Do not create local polling or trigger loops. Kaggle owns its queue. After
 submission, verify the exact slug and startup imports/input discovery. Poll

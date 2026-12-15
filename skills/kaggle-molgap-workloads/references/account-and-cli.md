@@ -38,15 +38,6 @@ reentry; it may submit once the source is reconciled, so it is not a status-only
 query. Do not call dataset creation separately or delete a lock while its process
 is active.
 
-## Legacy direct submission only
-
-When the owning adapter cannot use the normal workflow entry, its caller must
-supply the existing `check-release` report to
-`push_kernel_with_accelerator.py --release-report ... --response-output ...`.
-Use that checkout's adapter help for the workload-specific arguments. Its
-immediate before-POST check owns the source/entry/mount binding; do not reproduce
-it in a skill script. New registered experiments use the normal front door.
-
 Retain pinned initial tensors when required: constructors with the same seed can
 differ across runtimes. Never weaken state hashes to bypass an initialization
 failure, and do not classify that infrastructure failure as a negative model.

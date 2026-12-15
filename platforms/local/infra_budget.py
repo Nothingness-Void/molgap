@@ -20,6 +20,8 @@ def metrics():
     src = sorted((ROOT / "src/molgap").rglob("*.py"))
     docs = sorted((ROOT / "docs/operations").glob("*.md"))
     tests = sorted((ROOT / "tests").glob("*.py"))
+    platforms = [p for p in (ROOT / "platforms").rglob("*.py") if "_records" not in p.parts]
+    kaggle_docs = [ROOT / "platforms/kaggle/README.md", ROOT / "skills/kaggle-molgap-workloads/SKILL.md"]
     texts = {path: read(path) for path in src}
     lines = lambda paths: sum(len(read(p).splitlines()) for p in paths)
     return {
@@ -34,6 +36,9 @@ def metrics():
         "format_version_strings": len(set(VERSION.findall("\n".join(texts.values())))),
         "docs_operations_files": len(docs),
         "docs_operations_lines": lines(docs),
+        "platforms_py_lines": lines(platforms),
+        "kaggle_doc_lines": lines(kaggle_docs),
+        "kaggle_test_lines": lines(sorted((ROOT / "tests").glob("test_kaggle_*.py"))),
     }
 
 
