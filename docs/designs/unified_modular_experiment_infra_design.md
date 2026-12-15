@@ -334,7 +334,7 @@ PROTECTED_ROLES = (*TERMINAL_AUDIT_ROLES, "tail_holdout_v1")                    
 
 1.  **所有臂都已终态。** 适配器 `status` 显示每个臂是 `COMPLETE` 或 `FAILED`（`FAILED` 必须已取回失败证据）。有 `RUNNING`、`PAUSED`、`UNKNOWN` 的臂时拒绝关账。单臂续跑策略：Dual-T4 的两个臂在同一个 kernel 里（`kaggle_unified.py:454-456`），暂停后只续一个臂就是一次单臂重提交，需要显式 `--allow-idle-gpu`；要关账就必须先续到终态。
 2.  **最终权重保护已在。** 每个臂的输出里至少有一个文件名含权重角色词的权重文件；契约通道的臂还要存在其 `outputs.final_weight` 声明的那个文件（§6）。
-3.  **终态输入已就绪。** 家族通道由 `accept_run.py --closure-input` 生成 `terminal.json`；契约通道没有 `input_binding.json`，走已有的 `rml legacy-terminal`（`LIFECYCLE_MAP.md:84`：从评审过的决定文件生成 `terminal.json`）。
+3.  **终态输入已就绪。** 家族通道由 `accept_run.py --closure-input` 生成 `terminal.json`；契约通道没有 `input_binding.json`，走已有的 `rml legacy-terminal`（Kaggle 配对运行由 `pair.py close` 代为调用；`LIFECYCLE_MAP.md`：从评审过的决定文件生成 `terminal.json`）。
 4.  **裁决已定。** `KEEP`、`STOP` 或 `INCONCLUSIVE`。`INCONCLUSIVE` 默认拒绝，只有用户话术明确路由到 `archive`、并带 `--no-reclaim` 时才继续（见步骤 2、3）。`判负` 等于 `STOP`，不是一个独立状态。
 
 **步骤 1：RML 终态。** 运行 `rml terminal-pipeline`。注意这一步**已经**会刷新 vault 和执行一次全量回收清扫：`terminal_wiring.py:656` → `pipeline.py:66` → `pipeline.py:43-45`（`refresh_vault`、`cleanup_tier1_on_closure`）→ `local_storage.py:545-551`（`reclaim_storage.py --auto-closed --execute`）。所以**不再单列**“刷新 vault”步骤。如果需要延后回收，唯一的开关是环境变量 `MOLGAP_CLOSURE_CLEAN_TIER1=0`（它在 `local_storage.py:536` 就返回，同时禁用回收子进程和清扫）；只设 `MOLGAP_CLOSURE_RECLAIM=0` 会留下 `:549` 的清扫。因为这一步已可能删文件，所以前置条件 2 必须先成立。
