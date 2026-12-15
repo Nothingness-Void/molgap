@@ -1298,12 +1298,12 @@ def _arms_and_weights(args, exp_rel: str, adapter: Path, spec: dict, root: Path)
         base = args.retrieved_root or (root / exp_rel)
         out = next((d for d in (base / aid, base / "experiment" / aid) if _is_safe(d) and d.is_dir()), base if (args.retrieved_root and len(ids) == 1) else base / aid)
         declared = {**DEFAULT_CONTRACT_OUTPUTS, **(contract.get(aid, {}).get("outputs") or {})}
-        usable = _is_safe(out) and out.is_dir()
-        weight = _confined_file(out, declared["final_weight"]) if usable else None
-        names = {p.name.lower() for p in out.iterdir() if p.is_file() and not p.is_symlink()} if usable else set()
-        named = any(any(t in n for t in FINAL_WEIGHT_TOKENS) and n.endswith(FINAL_WEIGHT_EXTS) and "prediction" not in n and "oof" not in n for n in names)
-        if not usable or _disposable(out / Path(declared["final_weight"]).parent) or not (weight if aid in contract else named): unprotected.append(aid)
-        if states[aid] == "FAILED" and not (usable and any(_confined_file(out, n) for n in ("completion.json", declared["metrics"]))): unexplained.append(aid)
+        folders = [out, *sorted(d for d in out.iterdir() if d.is_dir() and _is_safe(d))] if _is_safe(out) and out.is_dir() else []  # a staged arm keeps its files one folder down
+        weight = next(filter(None, (_confined_file(f, declared["final_weight"]) for f in folders)), None)
+        named = any(any(t in n for t in FINAL_WEIGHT_TOKENS) and n.endswith(FINAL_WEIGHT_EXTS) and "prediction" not in n and "oof" not in n
+                    for f in folders for n in (p.name.lower() for p in f.iterdir() if p.is_file() and not p.is_symlink()))
+        if not folders or _disposable(weight.parent if weight else out) or not (weight if aid in contract else named): unprotected.append(aid)
+        if states[aid] == "FAILED" and not any(_confined_file(f, n) for f in folders for n in ("completion.json", declared["metrics"])): unexplained.append(aid)
     if unprotected: return _stop("BLOCKED", "retrieve the final weight (selected_model/best_model/ema) outside cleanup scopes before close: cleanup could delete the run's only weights", arms=unprotected)
     if unexplained: return _stop("BLOCKED", "FAILED arms need retrieved failure evidence (completion.json or the metrics log)", arms=unexplained)
     return None

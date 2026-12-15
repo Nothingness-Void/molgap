@@ -2,7 +2,8 @@
 
 submit --execute needs experiment.json contract.submit {owner, slug, pair}: pair is a pair file for platforms/kaggle/pair.py
 (see its --help). The adapter dry-runs it, checks that the kernel and arms match this experiment, then pushes once.
-retrieve downloads that pair's pushed outputs (without a pair, owner/slug's latest); status --remote reads the kernel state."""
+retrieve downloads that pair's pushed outputs (without a pair, owner/slug's latest) and reports the run folder as its root;
+status --remote reads the kernel state; status --retrieved-root reads each arm's markers, else the kernel's own verdict (status.json)."""
 from __future__ import annotations
 
 import json
@@ -15,6 +16,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _read_arm_state, run_adapter
 
 SUBMIT_OK_STATUSES = {"SUBMITTED", "ALREADY_PUSHED", "PUSHED", "SUBMISSION_BOUND", "COMPLETE"}
+
+
+def _kernel_verdict(base: Path) -> tuple[Path, dict]:
+    """A retrieved pair run keeps the kernel's own per-arm verdict in <run>/status.json beside <run>/<arm>/; accept the run folder or its parent."""
+    hits = [p for p in (base / "status.json", *sorted(base.glob("*/status.json"))) if p.is_file() and not _is_reparse(p)]
+    if len(hits) != 1:
+        return base, {}
+    try:
+        verdict = json.loads(hits[0].read_text(encoding="utf-8")).get("status")
+    except (OSError, ValueError, AttributeError):
+        verdict = None
+    return hits[0].parent, verdict if isinstance(verdict, dict) else {}
 
 
 def _resolve_kaggle_kernel(spec: dict, exp_dir: Path, arm_ids: list[str]) -> tuple[str | None, str | None]:
@@ -129,7 +142,12 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     if (args.retrieved_root and _has_protected_path(base)) or _is_reparse(base):
         return _emit({"ok": False, "state": "UNKNOWN", "arms": {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids},
                       "next": "retrieved_root must not contain symlinks/junctions or protected markers"}, 1)
+    base, verdict = _kernel_verdict(base) if args.retrieved_root else (base, {})
     arms = {aid: _read_arm_state(_find_arm_dir(base, aid, len(arm_ids)), args.repo_root) for aid in arm_ids}
+    for aid, row in arms.items():
+        v = verdict.get(aid)
+        if row["state"] == "UNKNOWN" and row["marker"] is None and isinstance(v, dict):  # a staged arm keeps its markers one folder down
+            arms[aid] = {"state": "COMPLETE" if v.get("complete") else "PAUSED" if v.get("paused") else "FAILED", "marker": str(base / "status.json"), "reason": None}
     state = _fold(arms)
     nxt = f"retrieve --experiment {exp_rel}" if state in {"COMPLETE", "PAUSED"} else ""
     return _emit({"ok": True, "state": state, "arms": arms, "next": nxt}, 0)
@@ -163,7 +181,7 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
             if _is_reparse(f) or (f.is_file() and _has_protected_path(f)):
                 return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms,
                               "next": "protected or symlinked file blocked before commit to destination"}, 1)
-        arms = _count_arm_files(staged, arm_ids)
+        arms = _count_arm_files(_kernel_verdict(staged)[0], arm_ids)
         if dest.exists():
             dest.rmdir()
         try:
@@ -171,7 +189,7 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
         except OSError:
             return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms,
                           "next": "destination claimed concurrently; retry with a fresh path"}, 1)
-    return _emit({"ok": True, "state": "RETRIEVED", "root": str(dest.resolve()), "arms": arms, "next": ""}, 0)
+    return _emit({"ok": True, "state": "RETRIEVED", "root": str(_kernel_verdict(dest)[0].resolve()), "arms": arms, "next": ""}, 0)
 
 
 def main(argv=None) -> int:

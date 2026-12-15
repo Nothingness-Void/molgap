@@ -1,4 +1,4 @@
-"""Pair any two experiment arms on one Dual-T4 Kaggle kernel: plan, push, status, retrieve, upload-dataset.
+"""Pair any two experiment arms on one Dual-T4 Kaggle kernel: plan, push, status, retrieve, close, upload-dataset.
 
 A lane is an arm.json beside an experiment's script. Keys: arm_id (default: the folder name), entry, args, env,
 pythonpath, resume, stages, est_hours, compare_key, data_preset, datasets, extra_source_files, pip_packages;
@@ -20,10 +20,12 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))  # this checkout's code, not the primary's
+from adapter import _has_protected_path, _kernel_verdict  # noqa: E402
 from kernel_download import retrieve_kernels  # noqa: E402
 from molgap.kaggle_unified import (DATA_PRESETS, DEFAULT_PROFILE, stage_dual_t4_bundle, submit_dual_t4_bundle,  # noqa: E402
                                    upload_private_dataset)
@@ -136,6 +138,80 @@ def retrieve(args):
     return retrieve_kernels(["--stage-dir", str(stage), "--destination", str(args.destination), "--summarize", *creds(args)])
 
 
+def mount_problems(run):
+    """Why the run's own provenance cannot show the protected roles untouched; empty when every dataset is a fixed mirror."""
+    from molgap.kaggle_fixed_mirror import FIXED_MIRRORS
+    try:
+        prov = json.loads((run / "run_provenance.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ["no readable run_provenance.json"]
+    digest = {m["slug"]: m["manifest_sha256"] for m in FIXED_MIRRORS.values()}
+    bad = [f"{a}={d['ref']}" for a, d in (prov.get("datasets") or {}).items()
+           if d["ref"].split("/")[-1] not in digest or d.get("witness_digest") not in (None, digest[d["ref"].split("/")[-1]])]
+    files = [f for arm in prov.get("arms") or [] for k in ("required_files", "optional_files") for f in (arm.get("resume") or {}).get(k) or []]
+    return bad + [f"resume file {f}" for f in files if Path(f).suffix not in (".pt", ".json", ".jsonl")]
+
+
+def close(args):
+    from molgap.research_memory.finalize import legacy_terminal
+    from molgap.research_memory.roles import TERMINAL_AUDIT_ROLES
+    repo, jd = args.repo_root.resolve(), json.loads(args.judgement.read_text(encoding="utf-8"))
+    gate = jd.get("gate") or {}
+    missing = [k for k in ("trajectory", "action_id", "run_id", "evidence_id", "scope", "outcome", "v5_outcome", "facts", "next_allowed_actions",
+                           "reopen_conditions", "decision_ref", "verdict") if k not in jd] + [f"gate.{k}" for k in ("batch_size", "passes", "precision") if k not in gate]
+    if missing or jd["verdict"] not in ("KEEP", "STOP", "INCONCLUSIVE"):
+        raise ValueError(f"judgement needs {missing or 'verdict KEEP, STOP or INCONCLUSIVE'}; see close --help")
+    if _has_protected_path(args.retrieved):
+        raise ValueError("the retrieved folder must not sit under protected data")
+    run, kernel = _kernel_verdict(args.retrieved)
+    exp = (repo / jd["decision_ref"]).parent
+    if (exp / "rml_closure").exists():
+        raise ValueError("this experiment already has an rml_closure folder; a closure is never overwritten")
+    arms = [a["arm_id"] for a in json.loads((exp / "experiment.json").read_text(encoding="utf-8"))["arms"]]
+    if not set(arms) <= set(kernel):
+        raise ValueError("no status.json in the retrieved folder for this experiment's arms")
+    done, facts = all(kernel[a].get("complete") for a in arms), jd["facts"]
+    if jd["outcome"] in ("POSITIVE_UNDER_CONTRACT", "POSITIVE_BELOW_GATE", "READY_FOR_DESKTOP") and not (done and facts.get("effect_meV") is not None and facts.get("ci_meV")):
+        raise ValueError("a positive outcome needs every arm finished and effect_meV with ci_meV")
+    if not done and not facts.get("failure_mode"):
+        raise ValueError("an arm did not finish: facts.failure_mode must say why")
+    problems = mount_problems(run)
+    roles = jd.get("roles") or ({"role_use": {r: "untouched" for r in TERMINAL_AUDIT_ROLES}, "events": []} if not problems else None)
+    if roles is None:
+        raise ValueError("the protected roles cannot be shown untouched (" + "; ".join(problems) + "); declare roles in the judgement")
+    if any(v not in ("untouched", "consumed", "not_applicable") for v in roles["role_use"].values()):
+        raise ValueError("each protected role is untouched, consumed or not_applicable")
+    retrieval = json.loads((run.parent / "_kernel_retrieval.json").read_text(encoding="utf-8"))
+    hours = json.loads((run / "status.json").read_text(encoding="utf-8"))["elapsed_s"] / 3600  # the kernel's wall time, shared by its arms
+    measure = lambda value, status: {"value": value, "status": status}  # noqa: E731
+    costs = {"events": [{"attempt_id": f"{retrieval['kernel'].split('/')[-1]}-v{retrieval['version']}", "platform": "KAGGLE", "hardware": "T4",
+                         "category": "training", "measurement": {"wall_hours": measure(hours, "measured") if i == 0 else measure(None, "not_applicable"),
+                         "device_hours": measure(hours, "estimated"), "cpu_hours": measure(None, "measurement_missing"),
+                         "queue_hours": measure(None, "measurement_missing")}} for i in range(len(arms))]}
+    rel = lambda p: p.relative_to(repo).as_posix()  # noqa: E731
+    command = (f"cli close --experiment {rel(exp)} --verdict {jd['verdict']}" + (" --route archive" if jd["verdict"] == "INCONCLUSIVE" else "")
+               + f" --retrieved-root {run} --trajectory {jd['trajectory']} --terminal {rel(exp)}/rml_closure/terminal.json")
+    if not args.execute:
+        print(json.dumps({"status": "DRY_RUN", "roles": "declared" if jd.get("roles") else "untouched: every mounted dataset is a fixed mirror",
+                          "arms": arms, "wall_hours": round(hours, 2), "next": f"rerun with --execute; then {command}"}, indent=1))
+        return 0
+    put = lambda path, obj: (path.parent.mkdir(exist_ok=True), path.write_text(json.dumps(obj, indent=1, sort_keys=True) + "\n", encoding="utf-8"))  # noqa: E731
+    stamp = datetime.now().astimezone().isoformat(timespec="seconds")
+    dec = {k: v for k, v in jd.items() if k not in ("trajectory", "action_id", "run_id", "gate", "verdict", "roles")}
+    put(exp / "closure_in/decision.json", {"finalized_at": stamp, **dec})
+    put(exp / "closure_in/roles.json", roles)
+    put(exp / "closure_in/costs.json", costs)
+    put(exp / "evidence/pair_run.json", {"retrieval": {k: retrieval.get(k) for k in ("kernel", "version", "scheduler_status", "total_bytes", "files")},
+                                         "status": json.loads((run / "status.json").read_text(encoding="utf-8"))})
+    kept = (exp / "train_config.json").exists()  # the vault and the closure gate read batch size, passes and precision from here
+    if not kept:
+        put(exp / "train_config.json", {"batch_size": gate["batch_size"], "total_passes": gate["passes"], "precision": gate["precision"]})
+    made = legacy_terminal(repo, jd["trajectory"], jd["action_id"], jd["run_id"], str(exp / "closure_in/decision.json"), [rel(exp / "evidence")],
+                           str(exp / "closure_in/roles.json"), rel(exp / "rml_closure"), str(exp / "closure_in/costs.json"))
+    print(json.dumps({"status": "PACKAGE_WRITTEN", "train_config": "kept: the gate numbers in the judgement were not written" if kept else "written", **made, "next": command}, indent=1))
+    return 0
+
+
 def upload(args):
     result, code = upload_private_dataset(
         slug=args.slug, title=args.title, sources=args.source, mounts=args.mount, includes=args.include, wrapper=args.wrapper,
@@ -144,6 +220,16 @@ def upload(args):
         execute=args.execute)
     print(json.dumps(result, indent=1, sort_keys=True))
     return code
+
+
+CLOSE_HELP = """Close a finished pair run in the research memory. This is the legacy closure: it records metadata (CONTEXT_ONLY), not a strict acceptance.
+Without --execute it only checks. --judgement is a JSON file you write; the command invents no conclusion. Keys: trajectory, action_id,
+run_id (frozen in that trajectory), evidence_id, scope, outcome (a trajectory outcome), v5_outcome (the 7 status keys), facts {effect_meV, ci_meV,
+failure_mode, search_terms, source}, next_allowed_actions, reopen_conditions, decision_ref (experiments/<q>/decision.md), verdict (KEEP, STOP,
+INCONCLUSIVE), gate {batch_size, passes, precision}; optional finalized_at and roles {"role_use": {role: untouched|consumed|not_applicable}, "events": [...]}.
+A positive outcome needs every arm finished plus effect_meV and ci_meV; an unfinished arm needs facts.failure_mode. The protected roles are set to
+untouched only when every mounted dataset is a fixed mirror (slug and witness digest) and resumes carry only weights and logs; otherwise give roles.
+It writes closure_in/, evidence/pair_run.json, train_config.json (if absent) and rml_closure/ in the experiment folder, then prints the cli close command."""
 
 
 def build_parser():
@@ -170,6 +256,12 @@ def build_parser():
     verbs["push"].add_argument("--execute", action="store_true", help="really push")
     verbs["status"].add_argument("--remote", action="store_true", help="also read the kernel's state on Kaggle")
     verbs["retrieve"].add_argument("--destination", type=Path, required=True, help="new or empty directory")
+    cl = sub.add_parser("close", help="close a finished run in the research memory (checks only without --execute)",
+                        description=CLOSE_HELP, formatter_class=argparse.RawDescriptionHelpFormatter)
+    cl.add_argument("--repo-root", type=Path, default=Path.cwd(), help="checkout holding the experiment (default: cwd)")
+    cl.add_argument("--retrieved", type=Path, required=True, help="the destination you gave retrieve, or the run folder inside it")
+    cl.add_argument("--judgement", type=Path, required=True, help="your judgement file (keys in the description)")
+    cl.add_argument("--execute", action="store_true", help="write the closure package")
     up = sub.add_parser("upload-dataset", parents=[common], help="create or version a private dataset; verifies nested paths")
     for flag, kw in (("--slug", {"required": True, "help": "owner/name (name 6-50 chars)"}), ("--title", {"help": "default: the name"}),
                      ("--source", {"type": Path, "action": "append", "default": [], "help": "directory uploaded with its relative paths (repeatable)"}),
@@ -189,10 +281,10 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
-        return {"plan": plan, "push": push, "status": status, "retrieve": retrieve, "upload-dataset": upload}[args.verb](args)
+        return {"plan": plan, "push": push, "status": status, "retrieve": retrieve, "close": close, "upload-dataset": upload}[args.verb](args)
     except Exception as error:
         print(json.dumps({"status": "BLOCKED", "error": type(error).__name__,
-                          **({"reason": str(error)} if isinstance(error, (ValueError, RuntimeError)) else {})}))
+                          **({"reason": str(error)} if isinstance(error, (ValueError, RuntimeError, OSError)) else {})}))
         return 2
 
 

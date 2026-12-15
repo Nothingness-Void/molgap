@@ -354,3 +354,89 @@ def test_a_lost_push_at_an_earlier_commit_blocks_the_next_push(tmp_path: Path) -
     assert pair.unconfirmed(new, "k") == lost and pair.unconfirmed(lost, "k") is None  # its own record is the push gate's business
     (lost / "push_intent.json").write_text(json.dumps({"state": "SUBMITTED"}), encoding="utf-8")
     assert pair.unconfirmed(new, "k") is None
+
+
+def test_retrieved_pair_run_reads_terminal_and_closes_with_staged_files(tmp_path: Path) -> None:
+    import subprocess, sys
+    from types import SimpleNamespace
+    from molgap import experiment_cli as cli
+    repo, run = tmp_path / "repo", tmp_path / "dest" / "run"
+    (repo / "experiments/q").mkdir(parents=True)
+    spec = {"arms": [{"arm_id": "A"}, {"arm_id": "B"}]}
+    (repo / "experiments/q/experiment.json").write_text(json.dumps(spec), encoding="utf-8")
+    for arm, stage in (("A", "B"), ("B", "main")):  # A has stages, so its files sit one folder down
+        (run / arm / stage).mkdir(parents=True)
+        (run / arm / stage / "selected_model.pt").write_bytes(b"w")
+    adapter, row = Path(__file__).resolve().parents[1] / "platforms/kaggle/adapter.py", {"exit_code": 0, "paused": False, "complete": True}
+
+    def verdict(**arms):
+        (run / "status.json").write_text(json.dumps({"status": {a: {**row, **v} for a, v in arms.items()}, "elapsed_s": 5}), encoding="utf-8")
+
+    def states(root):
+        data, _ = cli._run_adapter(adapter, "status", repo, "experiments/q", ["--retrieved-root", str(root)])
+        return {a: s["state"] for a, s in data["arms"].items()}
+
+    verdict(A={}, B={})
+    assert states(run.parent) == states(run) == {"A": "COMPLETE", "B": "COMPLETE"}  # the destination or the run folder
+    assert cli._arms_and_weights(SimpleNamespace(retrieved_root=run), "experiments/q", adapter, spec, repo) is None
+    verdict(A={}, B={"exit_code": 1, "complete": False})
+    assert cli._arms_and_weights(SimpleNamespace(retrieved_root=run), "experiments/q", adapter, spec, repo)[0]["arms"] == ["B"]  # no failure evidence yet
+    (run / "B/main/train_log.jsonl").write_text("{}\n", encoding="utf-8")
+    assert cli._arms_and_weights(SimpleNamespace(retrieved_root=run), "experiments/q", adapter, spec, repo) is None
+    verdict(A={"exit_code": 2, "paused": True, "complete": False}, B={})
+    assert states(run) == {"A": "PAUSED", "B": "COMPLETE"}
+    (run / "A/B/selected_model.pt").unlink()
+    verdict(A={}, B={})
+    assert cli._arms_and_weights(SimpleNamespace(retrieved_root=run), "experiments/q", adapter, spec, repo)[0]["arms"] == ["A"]  # no retained weight
+
+
+def test_pair_close_writes_a_closure_package_the_terminal_pipeline_accepts(tmp_path: Path, monkeypatch, capsys) -> None:
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platforms" / "kaggle"))
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    import pair
+    from test_terminal_trace_closure import create_candidate_arm, setup_mock_repo
+    from molgap.kaggle_unified import DATA_PRESETS
+    from molgap.research_memory.terminal_wiring import close_terminal_arm
+    setup_mock_repo(tmp_path)
+    arm = create_candidate_arm(tmp_path, "exp_legacy", "TB-legacy", "run-legacy:1", "ev-legacy-1", include_trace_artifact=False)
+    exp, run, preset = arm["exp_dir"], tmp_path / "dest" / "run", DATA_PRESETS["pcqm500k"]["fixed"]  # what the kernel mounted
+    run.mkdir(parents=True)
+    (exp / "experiment.json").write_text(json.dumps({"arms": [{"arm_id": "A"}, {"arm_id": "B"}]}), encoding="utf-8")
+    (run.parent / "_kernel_retrieval.json").write_text(json.dumps({"kernel": "o/k", "version": 3, "files": []}), encoding="utf-8")
+    done = {"exit_code": 0, "paused": False, "complete": True}
+
+    def kernel(digest=preset["witness_digest"], b=done):
+        (run / "status.json").write_text(json.dumps({"status": {"A": done, "B": b}, "elapsed_s": 7200}), encoding="utf-8")
+        (run / "run_provenance.json").write_text(json.dumps({"datasets": {"fixed": {**preset, "witness_digest": digest}},
+                                                             "arms": [{"resume": {"required_files": ["last_checkpoint.pt"]}}]}), encoding="utf-8")
+
+    facts = {"effect_meV": None, "ci_meV": None, "failure_mode": None, "search_terms": ["pair"], "source": None}
+    judgement = {"trajectory": str(arm["traj_path"]), "action_id": "act-1", "run_id": "run-legacy:1", "evidence_id": "ev-legacy-1", "scope": "500k",
+                 "outcome": "INCONCLUSIVE", "verdict": "INCONCLUSIVE", "decision_ref": "experiments/exp_legacy/decision.md", "facts": facts,
+                 "v5_outcome": dict.fromkeys(("execution_status", "artifact_status", "comparison_status", "scientific_status", "transfer_status",
+                                              "budget_decision", "full_handoff_status"), "x"),
+                 "next_allowed_actions": [], "reopen_conditions": ["new authority"], "gate": {"batch_size": 256, "passes": 35, "precision": "bf16"}}
+
+    def close(*flags, drop=(), **change):
+        body = {k: v for k, v in {**judgement, **change}.items() if k not in drop}
+        (tmp_path / "j.json").write_text(json.dumps(body), encoding="utf-8")
+        code = pair.main(["close", "--retrieved", str(run.parent), "--judgement", str(tmp_path / "j.json"), "--repo-root", str(tmp_path), *flags])
+        return code, capsys.readouterr().out
+
+    kernel()
+    assert close()[0] == 0 and not (exp / "rml_closure").exists()  # a dry run writes nothing
+    unknown = {"role_use": {"official_validation": "untouched", "test_dev": "unknown", "test_challenge": "untouched"}}
+    for message, call in (("judgement needs", lambda: close(drop=("reopen_conditions",))), ("untouched, consumed or not_applicable", lambda: close(roles=unknown))):
+        code, out = call()
+        assert code == 2 and message in out
+    kernel(digest="0" * 64)
+    assert "cannot be shown untouched" in close()[1]  # a mounted dataset that is not the accepted mirror
+    kernel(b={**done, "complete": False})
+    assert "positive outcome" in close(outcome="POSITIVE_UNDER_CONTRACT")[1] and "failure_mode" in close()[1]  # an unfinished arm
+    kernel()
+    code, out = close("--execute")
+    made = json.loads(out)
+    assert code == 0 and (exp / "train_config.json").is_file() and (exp / "evidence/pair_run.json").is_file() and "--route archive" in made["next"]
+    assert "never overwritten" in close("--execute")[1]
+    assert close_terminal_arm(repo_root=tmp_path, trajectory=arm["traj_path"], terminal=tmp_path / made["terminal"])["pipeline_status"] == "COMPLETE"
