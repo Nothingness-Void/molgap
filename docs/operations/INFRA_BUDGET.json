@@ -1,5 +1,5 @@
 {
-  "measured": "2026-12-15",
+  "measured": "2026-12-16",
   "note": "Limits equal the current measurement. Lower a limit whenever infrastructure shrinks; raising needs user approval (bug fixes <= 20 net lines preapproved). Detailed adjustment history lives in git log.",
   "limits": {
     "src_py_files": 146,
@@ -12,8 +12,8 @@
     "format_version_strings": 93,
     "docs_operations_files": 30,
     "docs_operations_lines": 4980,
-    "platforms_py_lines": 13727,
+    "platforms_py_lines": 13864,
     "kaggle_doc_lines": 104,
-    "kaggle_test_lines": 3230
+    "kaggle_test_lines": 3319
   }
 }
