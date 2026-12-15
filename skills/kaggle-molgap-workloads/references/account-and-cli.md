@@ -6,12 +6,8 @@ quota checks; do not repeat them manually.
 
 ## Select an explicit credential file
 
-Historical account labels are Kaggle1 (`nothingnessvoid`), Kaggle2 (`kaseichou`)
-and Kaggle3 (`nvoid912`). Accepted fixed-data records live respectively under
-`platforms/_records/kaggle/pcqm_fixed_datasets_v1/`,
-`pcqm_fixed_datasets_kaggle2_v1/` and `pcqm_fixed_datasets_kaggle3_v1/`.
-Use the selected account's exact dataset pins. Mirrors grant no new data-role
-or full-scale authority.
+Account labels, owners and fixed-data records are in the
+[Kaggle README](../../../platforms/kaggle/README.md#accounts). Use the selected account's exact dataset pins.
 
 On this desktop the credential inventory is `D:/下载/Key`; the default Kaggle
 configuration may be a junction. Kaggle1 uses `D:/下载/Key/.kaggle1_cli/kaggle.json`. Pass the selected file explicitly rather than
@@ -32,11 +28,9 @@ version ID are different fields. On 403/404 after an accepted push, inspect that
 response and the owning account's authoritative observation before changing
 credentials. An absent physical identity remains unknown, not a new job.
 
-For `SOURCE_UNKNOWN`, keep the original prepared directory and operations
-journal. `docs/operations/KAGGLE_WORKFLOW_SUBMISSION.md` documents its existing
-reentry; it may submit once the source is reconciled, so it is not a status-only
-query. Do not call dataset creation separately or delete a lock while its process
-is active.
+For `SOURCE_UNKNOWN` on the frozen family route, keep the original prepared directory and operations
+journal and rerun the same `submit_workflow.py` command; it may submit once the source is reconciled. Do not call
+dataset creation separately or delete a lock while its process is active.
 
 Retain pinned initial tensors when required: constructors with the same seed can
 differ across runtimes. Never weaken state hashes to bypass an initialization

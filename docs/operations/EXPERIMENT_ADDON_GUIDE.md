@@ -42,7 +42,7 @@ state, one-batch sandbox, then source closure. Do not copy a trainer or launcher
 | Bind source and local observations | [local CLI](EXPERIMENT_CLI.md) and shared identity/package owners | No CLI command loads checkpoints or runs inference. |
 | Accept artifacts and qualify a comparison | [family output hooks](EXPERIMENT_FAMILY_WORKFLOW.md), [comparison_readiness.py](../../src/molgap/comparison_readiness.py) | Mechanical inspection, scientific comparison, runtime qualification and promotion keep their separate gates under the [V5 contract](MOLGAP_COMMON_DIRECTION_V5_FINAL.md). |
 | Close and index evidence | [RML entry](../../research_memory/README.md), [lifecycle](../../research_memory/LIFECYCLE.md), [experiment_terminal.py](../../src/molgap/experiment_terminal.py) | Query canonical evidence first; never hand-edit derived indexes. |
-| Submit, reconcile or retrieve on a platform | Platform skills and existing adapters | Use `kaggle-molgap-workloads`, `ims-molgap-workloads`, or `scnet-bw-dcu-molgap`; see [platform routing](../../platforms/README.md) and the [prepared Kaggle adapter](KAGGLE_WORKFLOW_SUBMISSION.md), which journals uncertain publication/POST outcomes instead of resubmitting. |
+| Submit, reconcile or retrieve on a platform | Platform skills and existing adapters | Use `kaggle-molgap-workloads`, `ims-molgap-workloads`, or `scnet-bw-dcu-molgap`; see [platform routing](../../platforms/README.md); the Kaggle route journals uncertain push outcomes instead of resubmitting. |
 
 ## New addon checklist
 

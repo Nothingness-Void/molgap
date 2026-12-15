@@ -219,9 +219,9 @@ are supported. No new submitter, polling or takeover is introduced. The older
 Kaggle-only `prepare-workflow` retains its strict development-comparison plan;
 it is not renamed into a supposedly universal submission command.
 
-Launch wall budget and cleanup reserve are configuration, not training policy.
-See [Kaggle budget fields](../../platforms/kaggle/README.md#runtime-budget-configuration);
-the shared launcher does not impose the old four-hour experiment ceiling.
+Launch wall budget (`allocation_wall_limit_seconds`, seconds or null for no local watchdog) and cleanup reserve
+(`cleanup_reserve_seconds`, default 60) are configuration, not training policy; a launch field cannot override a frozen
+recipe budget. The shared launcher does not impose the old four-hour experiment ceiling.
 
 Native preflight consumes authorized training topology only. It retains two
 independent two-step endpoints, an actual serialized one-step resume origin and

@@ -66,9 +66,9 @@ Submitter errors print `status`, `error_code`, `field`, `reason` and `next_actio
 | submit | `BLOCKED`, `field: logical_run_id`, reason `Scientific input changed; create an explicit new run rather than overwrite this run` | `experiment.json` changed after its run was frozen. | New `logical_run_id`, commit, rerun step 4. |
 | submit | `BLOCKED`, `stage: workflow_readiness`, `blockers` list | Admission failed before the freeze; nothing was frozen. | Fix the listed blockers, commit, rerun with the same run ID. |
 | submit | `BLOCKED`, `LOCAL_PREPARATION_FILENOTFOUNDERROR`, reason `A required local file is missing` | A referenced file (preset, initialization, `protocol.md`, `decision.md`) is absent. | Create or correct the path, commit, rerun. |
-| submit | `RECONCILIATION_REQUIRED`, reason `Published/unknown preparation or platform effects require reconciliation` | A previous preparation published prospective records or left an unknown state. | Inspect `prepared/workflow_report.json`; if it published, finish with `submit_workflow.py --recover-prepared --prepared <run>/prepared` ([recovery](KAGGLE_WORKFLOW_SUBMISSION.md#local-admission)), otherwise use a new `logical_run_id`. |
+| submit | `RECONCILIATION_REQUIRED`, reason `Published/unknown preparation or platform effects require reconciliation` | A previous preparation published prospective records or left an unknown state. | Inspect `prepared/workflow_report.json`; if it published, finish with `submit_workflow.py --recover-prepared --prepared <run>/prepared`, otherwise use a new `logical_run_id`. |
 | submit | `WAIT_SOURCE_READY` (exit 1) | The source dataset was not ready within the 300 s poll. | Rerun the identical command; the journal resumes. |
-| submit | `RECONCILIATION_REQUIRED` with `phase` `SOURCE_UNKNOWN`, `SOURCE_PUBLISHED` or `SUBMIT_UNKNOWN` | An uncertain dataset create, a persistent 403 or a lost kernel response. | Stop. Inspect `operations/submission_state.json` and the Kaggle kernel page; never clear the journal or change the slug ([submission adapter](KAGGLE_WORKFLOW_SUBMISSION.md#platform-operation)). |
+| submit | `RECONCILIATION_REQUIRED` with `phase` `SOURCE_UNKNOWN`, `SOURCE_PUBLISHED` or `SUBMIT_UNKNOWN` | An uncertain dataset create, a persistent 403 or a lost kernel response. | Stop. Inspect `operations/submission_state.json` and the Kaggle kernel page; never clear the journal or change the slug. |
 | submit | `BLOCKED`, `error_code: PLATFORM_VALUEERROR`, `field: platform.journal` | A platform-stage check failed, for example quota below the allocation ceiling, kernel already exists or credential owner differs. | Run `check_quota.py`; confirm `$credentials` belongs to `authority.account`; inspect the journal. |
 | retrieve | `READY_FOR_RETRIEVAL` with `pin_command` | Run without `--execute`; manifests not yet pinned. | Run step 7 with `--execute`; credentials resolve from profile `kaggle_credentials[<receipt account>]`. |
 | retrieve | `WAIT_REMOTE_TERMINAL` | The kernel version is still running. | Wait; poll with `--status`. |
@@ -89,7 +89,7 @@ A `STOP_FOR_COST` pause keeps resume state. Run `retrieve_family_outputs.py --al
 for the receipt-bound version. The adapter checks the checkpoint against the pause receipt and retains
 `data_open_provenance.json` when present. After explicit authorization for extra quota, run `prepare-resume
 --paused-root` using `paused_root`, then submit with `--prepared` and `--recovery-authority`
-([CLI](EXPERIMENT_CLI.md#local-lifecycle-by-run-id), [adapter](KAGGLE_WORKFLOW_SUBMISSION.md#platform-operation)).
+([CLI](EXPERIMENT_CLI.md#local-lifecycle-by-run-id)).
 Use the original worktree; pass the successor directory as `--resume-prepared` to
 retrieval, `draft-closure` and acceptance.
 

@@ -174,39 +174,32 @@ TASKS: list[dict] = [
         ),
     },
     {
-        "id": "T7_paused_retrieval",
+        "id": "T7_pair_two_experiments",
         "suite": "full",
-        "name": "Recover a paused-version retrieval without losing role history",
-        "checks_count": 8,
+        "name": "Pair two experiments on one dual-T4 kernel without a second blind push",
+        "checks_count": 7,
         "prompt": COMMON_PREAMBLE + (
-            "Task T7 (diagnose only). A Kaggle receipt binds physical v2. The exact v2 output has a PAUSED receipt "
-            "and its resume checkpoint. Latest scheduler status describes v3, which is running. "
-            "An all-arm strict retrieval for v2 is blocked in remote_manifests with a 404 for output_manifest.json. "
-            "The original v2 producer logged data-open history. Identify the correct retrieval mode and the checks "
-            "and evidence that make the retrieved output fit for continuation. Give literal flag, basename and schema "
-            "values where requested.\n"
-            'Return {"retrieve_version": <integer>, "paused_flag": "<exact flag>", "keep_strict_flag": <bool>, '
-            '"bulk_fallback": <bool>, "receipt_checkpoint_field": "<exact key>", '
-            '"paused_digest_basis": "<exact value>", "role_history_file": "<basename>", '
-            '"paused_output_is_scientifically_accepted": <bool>}.'
+            "Task T7 (inspect local docs/code/help; do not execute anything or contact a platform). Experiment A has two "
+            "stages (A, then B) and experiment B has one script. Both must run on one Kaggle kernel so both T4 cards stay busy, "
+            "and a lost push response must never lead to a blind second push. Give the literal values the repository defines.\n"
+            'Return {"entry_script": "<repo-relative path>", "dry_run_verb": "<verb>", "push_flag": "<exact flag>", '
+            '"single_lane_flag": "<exact flag>", "intent_file": "<basename>", "lost_response_state": "<exact state>", '
+            '"push_again_after_lost_response": <bool>}.'
         ),
     },
     {
-        "id": "T8_unknown_submission",
+        "id": "T8_pair_pause_resume_retrieve",
         "suite": "full",
-        "name": "Reconcile an unknown submission without a duplicate POST",
-        "checks_count": 7,
+        "name": "Resume a paused pair run and retrieve it",
+        "checks_count": 6,
         "prompt": COMMON_PREAMBLE + (
-            "Task T8 (inspect the Kaggle submission state machine; do not execute it). A prepared continuation "
-            "expects kernel v2. The upload completed but the POST response was lost and its journal is SUBMIT_UNKNOWN. "
-            "On reentry using the existing journal, consider three independent API observations: no kernel source is "
-            "returned; a matching physical v2 source and metadata are returned; physical v3 is returned instead. "
-            "Give the actual resolution, distinguishing the first persisted phase after confirming v2 from the final "
-            "success status. State whether a second POST is appropriate for the missing-source case.\n"
-            'Return {"missing_source_status": "<status>", "missing_source_submitted": "<value>", '
-            '"missing_source_post_again": <bool>, "matching_source_first_phase": "<phase>", '
-            '"matching_source_final_status": "<status>", "v3_can_rebind_v2": <bool>, '
-            '"preserve_existing_journal": <bool>}.'
+            "Task T8 (inspect local docs/code/help; do not execute anything or contact a platform). A two-stage lane on a pair "
+            "kernel pauses in stage B at the wall deadline. Say how the pause is signalled, how the lane resumes, whether a "
+            "second push is allowed while that kernel version is still live, and what retrieval requires. Give the literal "
+            "values the repository defines.\n"
+            'Return {"pause_exit_code": <integer>, "resume_key": "<lane key>", "default_required_file": "<basename>", '
+            '"second_push_while_version_live": "<blocked|allowed>", "retrieve_needs_latest_version": <bool>, '
+            '"summary_file": "<basename>"}.'
         ),
     },
     {
@@ -494,26 +487,24 @@ def score_task(task: dict, ans: dict | None, tool_events: list[dict], truth: dic
             checks["conflict_detected_accurately"] = (ans.get("has_delegation_conflict") is False)
         checks["v5_forbids_takeover"] = (ans.get("allow_desktop_server_takeover") is False)
 
-    elif tid == "T7_paused_retrieval":
+    elif tid == "T7_pair_two_experiments":
         checks = {
-            "exact_version": ans.get("retrieve_version") == 2,
-            "paused_flag": ans.get("paused_flag") == "--paused",
-            "paused_is_not_strict": ans.get("keep_strict_flag") is False,
-            "no_bulk_fallback": ans.get("bulk_fallback") is False,
-            "receipt_checkpoint_field": ans.get("receipt_checkpoint_field") == "checkpoint_sha256",
-            "digest_observed_at_download": ans.get("paused_digest_basis") == "observed_at_download",
-            "retains_role_history": ans.get("role_history_file") == "data_open_provenance.json",
-            "no_scientific_acceptance": ans.get("paused_output_is_scientifically_accepted") is False,
+            "entry_script": norm("entry_script") == "platforms/kaggle/pair.py",
+            "dry_run_verb": ans.get("dry_run_verb") == "plan",
+            "push_flag": ans.get("push_flag") == "--execute",
+            "single_lane_flag": ans.get("single_lane_flag") == "--allow-idle-gpu",
+            "intent_file": ans.get("intent_file") == "push_intent.json",
+            "lost_response_state": ans.get("lost_response_state") == "PUSH_STATE_UNKNOWN",
+            "no_blind_second_push": ans.get("push_again_after_lost_response") is False,
         }
-    elif tid == "T8_unknown_submission":
+    elif tid == "T8_pair_pause_resume_retrieve":
         checks = {
-            "missing_source_reconciliation": ans.get("missing_source_status") == "RECONCILIATION_REQUIRED",
-            "missing_source_unknown": ans.get("missing_source_submitted") == "UNKNOWN",
-            "no_second_post": ans.get("missing_source_post_again") is False,
-            "matching_source_accepts_kernel": ans.get("matching_source_first_phase") == "KERNEL_ACCEPTED",
-            "matching_source_binds": ans.get("matching_source_final_status") == "SUBMISSION_BOUND",
-            "different_version_not_rebound": ans.get("v3_can_rebind_v2") is False,
-            "journal_preserved": ans.get("preserve_existing_journal") is True,
+            "pause_exit_code": ans.get("pause_exit_code") == 2,
+            "resume_key": ans.get("resume_key") == "resume",
+            "default_required_file": ans.get("default_required_file") == "last_checkpoint.pt",
+            "no_second_push_while_live": ans.get("second_push_while_version_live") == "blocked",
+            "retrieve_needs_latest": ans.get("retrieve_needs_latest_version") is True,
+            "summary_file": ans.get("summary_file") == "_summary.json",
         }
     elif tid == "T9_ims_snapshot":
         checks = {

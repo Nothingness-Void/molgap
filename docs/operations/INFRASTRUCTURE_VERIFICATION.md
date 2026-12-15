@@ -105,7 +105,7 @@ Lead with the behaviour observed, not the number of passing cases. State:
 
 Passing unit or fixture counts never imply "ready to submit" or "will not fail".
 Before an authorized submission, use the actual prepared package with the
-existing [release/platform owner](KAGGLE_WORKFLOW_SUBMISSION.md). Native admission
+existing release/platform owner (the platform skill). Native admission
 uses the existing worker/preflight, under the run's authority. Do not create
 extra cloud experiments just to replace a missing local integration check.
 The [CPU preflight modes](EXPERIMENT_PREFLIGHT.md) have explicit family

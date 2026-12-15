@@ -57,7 +57,7 @@ Freeze the contract and Spec, bind `arm.addons` to the same declarations and use
 [`prepare_family_training`](FAMILY_TRAINING_CORE.md#public-entry) or the existing
 `prepare-family-training` CLI. It writes the neutral source/input package and
 release report. Source closure includes the selected addon and registered policy.
-The [workflow](EXPERIMENT_WORKFLOW.md) and [Kaggle submission adapter](KAGGLE_WORKFLOW_SUBMISSION.md)
+The [workflow](EXPERIMENT_WORKFLOW.md) and the Kaggle workload skill
 own Kaggle metadata, upload and actual receipts.
 
 IMS reuses [`v4_submit`](../../platforms/ims/v4_submit/README.md). Its stage

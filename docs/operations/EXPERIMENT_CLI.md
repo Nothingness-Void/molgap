@@ -146,7 +146,7 @@ These commands are hidden from top-level `--help` (called by workflow/platform s
 `molgap.experiment_timings --run-directory $runDirectory` reports observed local/journal preparation timings read-only.
 Kaggle submission/retrieval statuses (`PREPARED_FOR_PLATFORM`, `SUBMISSION_BOUND`, `READY_FOR_RETRIEVAL`,
 `WAIT_REMOTE_TERMINAL`, `RETRIEVED`, `PAUSED_RETRIEVED`, `BLOCKED`, `RECONCILIATION_REQUIRED`) are owned by
-[KAGGLE_WORKFLOW_SUBMISSION.md](KAGGLE_WORKFLOW_SUBMISSION.md) and `skills/kaggle-molgap-workloads/SKILL.md`.
+`skills/kaggle-molgap-workloads/SKILL.md` and, for the frozen family route, `submit_workflow.py --help`.
 
 ## Local Verification
 

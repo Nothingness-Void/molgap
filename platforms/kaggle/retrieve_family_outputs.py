@@ -1,4 +1,5 @@
-"""Selective retrieval for the family output protocol; no all-output fallback.
+"""FROZEN (registered family gptrans_t/2 only; new experiments use platforms/kaggle/pair.py).
+Selective retrieval for the family output protocol; no all-output fallback.
 
 The run-level entry resolves the receipt and pins its exact-version output
 manifests before downloading required files. Strict retrieval follows
@@ -446,7 +447,7 @@ def _retrieve_all_arms(argv, *, status_only=False):
     return code
 
 def main(argv=None, *, _verification=None):
-    """Validate an original run locally, or explicitly retrieve its pinned files."""
+    """FROZEN family route (gptrans_t/2 only; new work: platforms/kaggle/pair.py). Validate an original run locally, or retrieve its pinned files."""
     from contextlib import redirect_stderr, redirect_stdout
     import io
     import sys

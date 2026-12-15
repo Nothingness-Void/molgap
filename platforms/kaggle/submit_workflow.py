@@ -1,4 +1,4 @@
-"""Platform entry: check or submit one already prepared authorized workflow."""
+"""Check or submit one prepared workflow. FROZEN: registered family gptrans_t/2 only; new experiments use platforms/kaggle/pair.py."""
 import argparse
 from contextlib import redirect_stdout
 from pathlib import Path

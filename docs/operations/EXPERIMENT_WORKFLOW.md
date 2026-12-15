@@ -39,7 +39,7 @@ remains separate.
 For an unfinished legacy declaration, optional `check-workflow` aggregates
 recipe/profiler and prospective-policy gaps without staging or RML writes.
 Preparation already performs these checks; do not run both as a mandatory sequence.
-The [prepared Kaggle submission adapter](KAGGLE_WORKFLOW_SUBMISSION.md) then
+The Kaggle workload skill then
 composes platform publication, byte verification, quota and receipt owners
 under the workload skill; neither this local workflow nor the CLI submits.
 
