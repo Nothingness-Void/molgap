@@ -27,15 +27,17 @@ arm = sc.arm
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     rt.add_inputs(parser, "m1")
-    parser.add_argument("--root", required=True, type=Path, nargs="+", help="chain output root(s), each holding big/ control/ result.json")
-    parser.add_argument("--seed", required=True, type=int, nargs="+", help="seed label of each --root, same order")
+    parser.add_argument("--root", type=Path, nargs="*", default=[], help="chain output root(s), each holding big/ control/ result.json")
+    parser.add_argument("--seed", type=int, nargs="*", default=[], help="seed label of each --root, same order")
+    parser.add_argument("--pair", nargs=2, action="append", default=[], metavar=("NAME", "DIR"),
+                        help="joint NCL-pair arm: DIR holds final_ema.pt of both members; writes c1cap_<NAME>_m0/m1.npz")
     parser.add_argument("--out", required=True, type=Path, help="directory for the .npz files")
     parser.add_argument("--shapes", nargs="+", default=["big", "control"], choices=("big", "control"))
     parser.add_argument("--tol", type=float, default=0.01, help="max |MAE - saved MAE| in meV")
     parser.add_argument("--dev-rows", type=int, default=arm.SCORE_ROWS, help="proof only")
     args = parser.parse_args(argv)
-    if len(args.root) != len(args.seed):
-        parser.error("--root and --seed need the same number of values")
+    if len(args.root) != len(args.seed) or not (args.root or args.pair):
+        parser.error("--root and --seed need the same number of values, and one of --root / --pair is required")
     shards = rt.load_shards(args)
     dev = Cohort(args.fixed, shards, "development")
     local = np.arange(arm.SCORE_OFFSET, arm.SCORE_OFFSET + args.dev_rows)
@@ -63,6 +65,21 @@ def main(argv=None):
             np.savez_compressed(args.out / f"{name}.npz", source_idx=source, pred_eV=pred, truth_eV=truth)
             report[name] = dict(mae_meV=mae, saved_mae_meV=expected, reproduced=ok, seconds=time.time() - started)
             print("PRED " + json.dumps({name: report[name]}), flush=True)
+    for name, directory in args.pair:  # joint pair: ModuleList EMA, members under the prefixes "0." and "1."
+        ckpt = torch.load(Path(directory) / "final_ema.pt", map_location="cpu", weights_only=False)
+        last = json.loads((Path(directory) / "train_log.jsonl").read_text().splitlines()[-1])
+        for k in range(2):
+            model = arm.build_task_model("control")
+            model.load_state_dict({key[2:]: v for key, v in ckpt["model"].items() if key.startswith(f"{k}.")}, strict=True)
+            pred = arm.ex.predictions(m1, model, batches, ckpt["identity"]["task"]["norm"], 1, precision="fp32")[0].astype(np.float64)
+            del model
+            torch.cuda.empty_cache()
+            mae, expected, label = float(np.abs(pred - truth).mean() * 1000.0), last[f"dev_k1_mae_meV_m{k}"], f"c1cap_{name}_m{k}"
+            ok = abs(mae - expected) <= args.tol if args.dev_rows == arm.SCORE_ROWS else None
+            failed |= ok is False
+            np.savez_compressed(args.out / f"{label}.npz", source_idx=source, pred_eV=pred, truth_eV=truth)
+            report[label] = dict(mae_meV=mae, saved_mae_meV=expected, reproduced=ok)
+            print("PRED " + json.dumps({label: report[label]}), flush=True)
     (args.out / "predict_report.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     return 1 if failed else 0
 
