@@ -1,0 +1,130 @@
+{
+ "molecules": 50000,
+ "inchi_order_equals_pcqm_order": 0.00188,
+ "inchi:equivalent": {
+  "share_lower_number_is_farther": 0.5042378162782002,
+  "ci95": [
+   0.5003898681188982,
+   0.508047457254349
+  ],
+  "cases": 32092,
+  "molecules": 14878
+ },
+ "inchi:equivalent_chain_centre": {
+  "share_lower_number_is_farther": 0.5036662308872847,
+  "ci95": [
+   0.4986020950081658,
+   0.5087537933220663
+  ],
+  "cases": 17593,
+  "molecules": 7480
+ },
+ "inchi:equivalent_ring_centre": {
+  "share_lower_number_is_farther": 0.5049313745775571,
+  "ci95": [
+   0.49897647239567905,
+   0.5111480820456371
+  ],
+  "cases": 14499,
+  "molecules": 8266
+ },
+ "inchi:inequivalent_same_element": {
+  "share_lower_number_is_farther": 0.4705660101404056,
+  "ci95": [
+   0.4682090375883165,
+   0.47310657259718586
+  ],
+  "cases": 82048,
+  "molecules": 31946
+ },
+ "inchi:inequivalent_same_element_chain_centre": {
+  "share_lower_number_is_farther": 0.46305212476449653,
+  "ci95": [
+   0.45988105747122515,
+   0.4661906596657363
+  ],
+  "cases": 42993,
+  "molecules": 18363
+ },
+ "inchi:inequivalent_same_element_ring_centre": {
+  "share_lower_number_is_farther": 0.478837536807067,
+  "ci95": [
+   0.4750477754014912,
+   0.48247310756249207
+  ],
+  "cases": 39055,
+  "molecules": 20364
+ },
+ "inchi:other": {
+  "share_lower_number_is_farther": 0.6455704573711081,
+  "ci95": [
+   0.6431502952245891,
+   0.6480315362552884
+  ],
+  "cases": 75606,
+  "molecules": 29293
+ },
+ "pcqm_index:equivalent": {
+  "share_lower_number_is_farther": 0.5039573725539075,
+  "ci95": [
+   0.5001249131384475,
+   0.5077288602199884
+  ],
+  "cases": 32092,
+  "molecules": 14878
+ },
+ "pcqm_index:equivalent_chain_centre": {
+  "share_lower_number_is_farther": 0.5036662308872847,
+  "ci95": [
+   0.4986020950081658,
+   0.5087537933220663
+  ],
+  "cases": 17593,
+  "molecules": 7480
+ },
+ "pcqm_index:equivalent_ring_centre": {
+  "share_lower_number_is_farther": 0.5043106421132492,
+  "ci95": [
+   0.49851663758076414,
+   0.510494244047237
+  ],
+  "cases": 14499,
+  "molecules": 8266
+ },
+ "pcqm_index:inequivalent_same_element": {
+  "share_lower_number_is_farther": 0.5109082488299532,
+  "ci95": [
+   0.5086507330499603,
+   0.5131930791231035
+  ],
+  "cases": 82048,
+  "molecules": 31946
+ },
+ "pcqm_index:inequivalent_same_element_chain_centre": {
+  "share_lower_number_is_farther": 0.5213872025678599,
+  "ci95": [
+   0.5182144804222638,
+   0.5245121652992759
+  ],
+  "cases": 42993,
+  "molecules": 18363
+ },
+ "pcqm_index:inequivalent_same_element_ring_centre": {
+  "share_lower_number_is_farther": 0.49937267955447445,
+  "ci95": [
+   0.49557668384031445,
+   0.5031322340653017
+  ],
+  "cases": 39055,
+  "molecules": 20364
+ },
+ "pcqm_index:other": {
+  "share_lower_number_is_farther": 0.5058725497976351,
+  "ci95": [
+   0.5031030594092875,
+   0.5083646777874128
+  ],
+  "cases": 75606,
+  "molecules": 29293
+ }
+}

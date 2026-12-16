@@ -1,0 +1,20 @@
+{
+ "spd3": {
+  "pairs": 963021,
+  "model_implied_risk": 0.10833811189932141,
+  "model_implied_pair_diff": 0.13737781820930567,
+  "actual_mae": 0.1541866186188573,
+  "risk_over_diff": 0.7886142996845383,
+  "measured_pair_diff": 0.16398,
+  "floor_estimate": 0.1293169728622706
+ },
+ "ge4_lt8": {
+  "pairs": 2112032,
+  "model_implied_risk": 0.28264369851984833,
+  "model_implied_pair_diff": 0.38392094513684977,
+  "actual_mae": 0.40241223557423483,
+  "risk_over_diff": 0.7362028618133849,
+  "measured_pair_diff": 0.50037,
+  "floor_estimate": 0.3683738259655634
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "main_inchi3d.npz": {
+  "pairs": 12904,
+  "molecules": 1750,
+  "m1_argmax": 0.6960632362058277,
+  "m1_fit": 0.698698078115313,
+  "m1_plus_generator": 0.7022628642281463,
+  "generator": 0.6234500929944203,
+  "gain_over_m1": 0.00356478611283323,
+  "gain_ci95": [
+   -0.002173250778548633,
+   0.009411510635190396
+  ],
+  "disagree_share": 0.3439243645381277,
+  "when_disagree_generator_right": 0.3711131140153222,
+  "when_disagree_m1_right": 0.5822442541685444,
+  "when_agree_right": 0.7557287975431136
+ },
+ "xtb_inchi3d_xtb.npz": {
+  "pairs": 12904,
+  "molecules": 1750,
+  "m1_argmax": 0.6960632362058277,
+  "m1_fit": 0.698698078115313,
+  "m1_plus_generator": 0.7061376317420954,
+  "generator": 0.6443738375697459,
+  "gain_over_m1": 0.007439553626782393,
+  "gain_ci95": [
+   0.0009376428445850915,
+   0.014162265758818257
+  ],
+  "disagree_share": 0.3258679479231246,
+  "when_disagree_generator_right": 0.3947681331747919,
+  "when_disagree_m1_right": 0.5533888228299644,
+  "when_agree_right": 0.7650304632716404
+ },
+ "ob232_inchi3d.npz": {
+  "pairs": 13187,
+  "molecules": 1788,
+  "m1_argmax": 0.6955334799423675,
+  "m1_fit": 0.6976567831955715,
+  "m1_plus_generator": 0.7041783574732692,
+  "generator": 0.5398498521270949,
+  "gain_over_m1": 0.0065215742776977325,
+  "gain_ci95": [
+   0.0010567873307348698,
+   0.011880037491335973
+  ],
+  "disagree_share": 0.47008417380753775,
+  "when_disagree_generator_right": 0.29375705758993387,
+  "when_disagree_m1_right": 0.6249395063719955,
+  "when_agree_right": 0.7581568402976531
+ },
+ "ob232xtb_inchi3d_xtb.npz": {
+  "pairs": 12191,
+  "molecules": 1679,
+  "m1_argmax": 0.6962513329505373,
+  "m1_fit": 0.6977278320072184,
+  "m1_plus_generator": 0.7084734640308424,
+  "generator": 0.6351406775490116,
+  "gain_over_m1": 0.010745632023623984,
+  "gain_ci95": [
+   0.003566709711492527,
+   0.018107667210440458
+  ],
+  "disagree_share": 0.3714215404806825,
+  "when_disagree_generator_right": 0.3906802120141343,
+  "when_disagree_m1_right": 0.5552120141342756,
+  "when_agree_right": 0.7795902388098656
+ },
+ "ob241_inchi3d.npz": {
+  "pairs": 7493,
+  "molecules": 998,
+  "m1_argmax": 0.6943814226611504,
+  "m1_fit": 0.6954490858134259,
+  "m1_plus_generator": 0.6965167489657014,
+  "generator": 0.6189777125316962,
+  "gain_over_m1": 0.0010676631522754572,
+  "gain_ci95": [
+   -0.006778343200064877,
+   0.008901698413925418
+  ],
+  "disagree_share": 0.3433871613505939,
+  "when_disagree_generator_right": 0.37077341624562765,
+  "when_disagree_m1_right": 0.5903614457831325,
+  "when_agree_right": 0.748780487804878
+ },
+ "ob241xtb_inchi3d_xtb.npz": {
+  "pairs": 7503,
+  "molecules": 999,
+  "m1_argmax": 0.6942556310809009,
+  "m1_fit": 0.6953218712514994,
+  "m1_plus_generator": 0.703718512594962,
+  "generator": 0.6376116220178595,
+  "gain_over_m1": 0.008396641343462616,
+  "gain_ci95": [
+   0.00013313098894660445,
+   0.016705761515392714
+  ],
+  "disagree_share": 0.3270691723310676,
+  "when_disagree_generator_right": 0.3859005704971475,
+  "when_disagree_m1_right": 0.5590872045639772,
+  "when_agree_right": 0.7599524658348188
+ },
+ "ob232pm3xtb_inchi3d_pm3_xtb.npz": {
+  "pairs": 12632,
+  "molecules": 1720,
+  "m1_argmax": 0.6949810006333123,
+  "m1_fit": 0.6979100696643445,
+  "m1_plus_generator": 0.7018682710576314,
+  "generator": 0.6244458518049398,
+  "gain_over_m1": 0.003958201393286891,
+  "gain_ci95": [
+   -0.0025923817716383695,
+   0.010473367563092823
+  ],
+  "disagree_share": 0.3697751741608613,
+  "when_disagree_generator_right": 0.3778634125454935,
+  "when_disagree_m1_right": 0.5686148576321987,
+  "when_agree_right": 0.7691244818490139
+ },
+ "ob232pm3_inchi3d_pm3.npz": {
+  "pairs": 12746,
+  "molecules": 1744,
+  "m1_argmax": 0.6941001098383807,
+  "m1_fit": 0.6965322454103248,
+  "m1_plus_generator": 0.7007688686646791,
+  "generator": 0.600894398242586,
+  "gain_over_m1": 0.004236623254354307,
+  "gain_ci95": [
+   -0.001533236911968731,
+   0.010025951968279458
+  ],
+  "disagree_share": 0.400360897536482,
+  "when_disagree_generator_right": 0.35939643347050754,
+  "when_disagree_m1_right": 0.5922006662747403,
+  "when_agree_right": 0.7621352871908936
+ }
+}

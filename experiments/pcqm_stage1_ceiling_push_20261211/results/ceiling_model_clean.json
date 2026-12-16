@@ -1,0 +1,32 @@
+{
+ "spd3": {
+  "pairs": 716134,
+  "model_implied_risk": 0.10996175878572614,
+  "model_implied_pair_diff": 0.1394759467452738,
+  "actual_mae": 0.15402545125694736,
+  "risk_over_diff": 0.788392273734125,
+  "measured_pair_diff": 0.16398,
+  "floor_estimate": 0.1292805650469218
+ },
+ "ge4_lt8": {
+  "pairs": 1564944,
+  "model_implied_risk": 0.2875269642131589,
+  "model_implied_pair_diff": 0.3908529197607292,
+  "actual_mae": 0.39909788015349856,
+  "risk_over_diff": 0.7356398012561246,
+  "measured_pair_diff": 0.50037,
+  "floor_estimate": 0.36809208735452703
+ },
+ "front_gap_and_distance_clean": {
+  "molecules": 44554,
+  "distance_mae": {
+   "lt8": 0.21458690203219738,
+   "spd1": 0.037014188244369646,
+   "spd2": 0.0342910872984803,
+   "spd3": 0.1540253229524924,
+   "ge4_lt8": 0.39909787292671955
+  },
+  "gap_mae_meV": 118.595283538867
+ },
+ "clean_molecules": 44554
+}
