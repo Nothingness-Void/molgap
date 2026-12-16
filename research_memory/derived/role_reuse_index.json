@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1763,
+  "ambiguous_historical_role_record_count": 1771,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -7268,6 +7268,34 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-front-short35-500k-20261215-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-front-short35-500k-20261215-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-front-short35-500k-20261215-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-front-short35-500k-20261215-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-geometry-component-attribution-no-train-20260928",
       "role_identity": null,
       "role_name": "fixed50k_development",
@@ -11910,6 +11938,34 @@
     },
     {
       "evidence_id": "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stage1-ceiling-push-20261211-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stage1-ceiling-push-20261211-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stage1-ceiling-push-20261211-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stage1-ceiling-push-20261211-dev",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -23093,6 +23149,7 @@
       "pcqm-expert-oracle-feasibility-no-train-20260930",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
       "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "pcqm-front-short35-500k-20261215-dev",
       "pcqm-geometry-component-attribution-no-train-20260928",
       "pcqm-geometry-reliability-screen-positive-20260928",
       "pcqm-geometry-transfer-500k-contextual",
@@ -23218,6 +23275,7 @@
       "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
       "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "pcqm-stage1-ceiling-push-20261211-dev",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
       "pcqm-tgt-demol-3d-500k-20261205-dev",
       "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
@@ -23482,6 +23540,7 @@
       "pcqm-expert-oracle-feasibility-no-train-20260930",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
       "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "pcqm-front-short35-500k-20261215-dev",
       "pcqm-geometry-component-attribution-no-train-20260928",
       "pcqm-geometry-reliability-screen-positive-20260928",
       "pcqm-geometry-transfer-500k-contextual",
@@ -23607,6 +23666,7 @@
       "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
       "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "pcqm-stage1-ceiling-push-20261211-dev",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
       "pcqm-tgt-demol-3d-500k-20261205-dev",
       "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",

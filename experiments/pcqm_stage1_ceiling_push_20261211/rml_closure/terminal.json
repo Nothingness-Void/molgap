@@ -2,7 +2,7 @@
   "acceptance_ref": "experiments/pcqm_stage1_ceiling_push_20261211/rml_closure/acceptance.json",
   "action_id": "ceiling-push-wave1",
   "artifact_hashes": {
-    "experiments/pcqm_stage1_ceiling_push_20261211/decision.md": "067411467e93290d29a8997b76a2ed7190d86c7c710aff3fa6c282bf4b8c0d28",
+    "experiments/pcqm_stage1_ceiling_push_20261211/decision.md": "789cf2fbbcf35fd39e95ee65512dc5b1a5c3c67272f2e1c36e7208570c98a21b",
     "experiments/pcqm_stage1_ceiling_push_20261211/results/bin_floor.json": "8e4e6fd0328ce7198659b4e39d2bf879efc7d8a8712f457f2da90e94d2d225dc",
     "experiments/pcqm_stage1_ceiling_push_20261211/results/binavg.json": "94b1a6c9e25dae9f3cf209c5736b3a8dd728926437d9e963495f48b69a40f659",
     "experiments/pcqm_stage1_ceiling_push_20261211/results/c1_base.json": "32ff57e1ae8070d5c7a604bd16224839af9a5df76754a1217ee9c640d285c752",
@@ -455,7 +455,7 @@
         "availability": "locally_retained_hash_verified",
         "locator": "experiments/pcqm_stage1_ceiling_push_20261211/decision.md",
         "name": "decision.md",
-        "sha256": "067411467e93290d29a8997b76a2ed7190d86c7c710aff3fa6c282bf4b8c0d28"
+        "sha256": "789cf2fbbcf35fd39e95ee65512dc5b1a5c3c67272f2e1c36e7208570c98a21b"
       },
       {
         "availability": "locally_retained_hash_verified",

@@ -1,0 +1,30 @@
+{
+  "action_id": "ceiling-push-wave1",
+  "attempt_id": "unknown",
+  "category": "other",
+  "cost_event_id": "cost-finalize-4e378486563baebc2338dbb8",
+  "evidence_ref": "experiments/pcqm_stage1_ceiling_push_20261211/rml_finalized/v5_evidence.json",
+  "hardware": "unknown",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "unknown",
+  "run_id": "molgap-stage1-ceiling-w1-500k-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-stage1-ceiling-push-20261211"
+}

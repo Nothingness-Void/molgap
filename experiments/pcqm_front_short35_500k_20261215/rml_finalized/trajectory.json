@@ -1,0 +1,105 @@
+{
+  "actions": [
+    {
+      "action_id": "front-short35-local-chain",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-front-short35-20261215-0",
+        "cost-front-short35-rtx5060-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_front_short35_500k_20261215/protocol.md"
+      ],
+      "run_ids": [
+        "front-short35-20261215"
+      ],
+      "source_commit": "dc929f811",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_front_short35_500k_20261215/decision.md",
+    "facts": {
+      "ci_meV": [
+        -3.558,
+        -0.322
+      ],
+      "effect_meV": -1.8,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "front",
+        "short schedule",
+        "polar-H",
+        "distance",
+        "two-stage",
+        "500k"
+      ],
+      "source": "experiments/pcqm_front_short35_500k_20261215/evidence/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "The polar-H replication on one Kaggle kernel disagrees."
+    ]
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Polar-H nodes, not front length, explain the polar-H gain.",
+      "Seed noise on a single arm.",
+      "The faster rate decay, not less overfitting."
+    ],
+    "changed_mechanism": "Front trained 35 passes with the cosine schedule spanning 35 passes; back half unchanged.",
+    "cheapest_falsifier": "One 35-pass heavy-atom front plus the 20-pass frozen-front back half, scored paired on dev and sel.",
+    "decision_changed_if_negative": "Keep 60 front passes; polar H remains a candidate mechanism.",
+    "decision_changed_if_positive": "Use 35 front passes by default and do not credit polar H with the gain.",
+    "expected_native_cost_ref": "cost-front-short35-rtx5060-planned",
+    "hypothesis_id": "H-pcqm-front-short35-500k",
+    "observed_deficiency": "Front dev cross-entropy is lowest near pass 30 (1.026) and reaches 1.085 at pass 60; a 35-pass polar-H front scored 2.3 (dev) and 2.9 (sel) meV better than the 60-pass baseline without better heavy-atom distances.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does a 35-pass full-cosine front keep or improve 500K two-stage gap MAE versus 60 passes, and does the polar-H gain survive a matched front length?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-front-short35-500k-20261215-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_front_short35_500k_20261215/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_front_short35_500k_20261215/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_front_short35_500k_20261215/protocol.md"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_front_short35_500k_20261215/protocol.md"
+    ],
+    "source_commit": "dc929f811",
+    "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-front-short35-500k-20261215"
+}

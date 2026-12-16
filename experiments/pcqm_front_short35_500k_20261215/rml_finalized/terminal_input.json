@@ -1,0 +1,34 @@
+{
+  "acceptance_ref": "experiments/pcqm_front_short35_500k_20261215/rml_closure/acceptance.json",
+  "action_id": "front-short35-local-chain",
+  "artifact_hashes": {
+    "experiments/pcqm_front_short35_500k_20261215/decision.md": "d0e1e48b86d906487d2b0967865b8b23dff610485c72313da6dd3b148785b52f",
+    "experiments/pcqm_front_short35_500k_20261215/evidence/result.json": "9c2bd61ac486f1bc658ff66eb51c9cc984fb3bd3e79d2ea174c42f541ff75dae",
+    "experiments/pcqm_front_short35_500k_20261215/rml_closure/acceptance.json": "654ecf2f5601986d02f783b7564c1b213c4c638e0704c09622f670f4bfa28717"
+  },
+  "finalized_at": "2026-12-16T23:10:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-front-short35-20261215-0.json",
+        "sha256": "ddee9b304ae5d502fd39adf5303a33b1066710380a685207cebddb7244bcba68"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "eab81be6b282e5a7fbc9b9e5c50d7387205487d3fcd6fd480bb512bfa9cb6bfb"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "4c6255635cc5d4d1c0da0fb43585453b670057ed61514385306ddf60581f1227"
+      }
+    ],
+    "roles": []
+  },
+  "run_id": "front-short35-20261215",
+  "trajectory_id": "T-pcqm-front-short35-500k-20261215"
+}

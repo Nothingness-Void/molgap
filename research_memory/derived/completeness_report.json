@@ -756,10 +756,8 @@
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 13,
+      "count": 11,
       "items": [
-        "T-pcqm-front-short35-500k-20261215",
-        "T-pcqm-stage1-ceiling-push-20261211",
         "TB-gptrans-100k-transfer-control-local-20260925",
         "TB-gptrans-centered-logits-100k-s42",
         "TB-gptrans-frozen-transfer-probe-100k-to-500k",

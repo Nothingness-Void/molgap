@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "8665545b753c4371726c7803ec1fd241df7eb6ee73eb530760517793dbb768ae",
+  "source_digest": "c1bbe4e6739880ea050644a3a637aeb33a9990faedca2213c5ec1a2969e367a6",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -1360,15 +1360,17 @@
       "completeness_status": "complete",
       "decision_ref": "experiments/pcqm_front_short35_500k_20261215/decision.md",
       "family_id": "pcqm-tgt-neural-dist-500k",
-      "outcome": "ACTIVE",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [
         "T-pcqm-tgt-stage3-exrbf-500k-20261206"
       ],
       "ready_package_ids": [],
       "record_mode": "prospective",
-      "record_path": "experiments/pcqm_front_short35_500k_20261215/trajectory.json",
-      "result_evidence_ids": [],
+      "record_path": "experiments/pcqm_front_short35_500k_20261215/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-front-short35-500k-20261215-dev"
+      ],
       "track": "B",
       "trajectory_id": "T-pcqm-front-short35-500k-20261215"
     },
@@ -3736,15 +3738,17 @@
     },
     {
       "completeness_status": "complete",
-      "decision_ref": "experiments/pcqm_stage1_ceiling_push_20261211/protocol.md",
+      "decision_ref": "experiments/pcqm_stage1_ceiling_push_20261211/decision.md",
       "family_id": "pcqm-tgt-neural-dist-500k",
-      "outcome": "ACTIVE",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
       "ready_package_ids": [],
       "record_mode": "prospective",
-      "record_path": "experiments/pcqm_stage1_ceiling_push_20261211/trajectory.json",
-      "result_evidence_ids": [],
+      "record_path": "experiments/pcqm_stage1_ceiling_push_20261211/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-stage1-ceiling-push-20261211-dev"
+      ],
       "track": "B",
       "trajectory_id": "T-pcqm-stage1-ceiling-push-20261211"
     },
