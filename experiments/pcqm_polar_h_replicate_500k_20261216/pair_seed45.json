@@ -1,0 +1,9 @@
+{
+ "owner": "nothingnessvoid",
+ "slug": "molgap-polar-h-replicate-500k-s45",
+ "wall_cap_hours": 11.75,
+ "lanes": [
+  "experiments/pcqm_polar_h_replicate_500k_20261216/heavy45/arm.json",
+  "experiments/pcqm_polar_h_replicate_500k_20261216/polar45/arm.json"
+ ]
+}

@@ -67,3 +67,14 @@ with init seed 43; it is not touched.
 `pair_seed44.json` runs the same two lanes with `--init-seed 44` on kaggle3 (owner nvoid912). The rule above applies
 to each pair by itself. Both pairs are reported; the polar-H chain counts as replicated at larger-scale planning only
 if both say REPLICATED. heavy(44) minus heavy(43) is the second measure of noise between pretrained chains.
+
+## Addendum 2: init seeds 45 and 46 on kaggle1 (added before any result of any pair was read)
+
+`pair_seed45.json` and `pair_seed46.json` (owner nothingnessvoid) repeat the two lanes with seeds 45 and 46. Each pair
+is judged by the rule above. This replaces Addendum 1's "both" sentence: across the four pairs (43-46) the polar-H
+chain counts as replicated for larger-scale planning only if at least three say REPLICATED and no pair has a positive
+difference on either block.
+
+Report only, no decision: the spread of the heavy chains and of the polar chains across seeds (noise between
+independently pretrained chains), and the error of averaged predictions of independently pretrained chains (the
+question of the local independent-M2 job, on a larger set).
