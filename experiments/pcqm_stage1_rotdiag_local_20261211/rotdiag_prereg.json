@@ -1,0 +1,35 @@
+{
+ "written": "2026-12-11, before any test was run; not edited afterwards",
+ "seed": 0,
+ "bootstrap": {"draws": 10000, "ci": 0.95, "unit": "molecule"},
+ "rows": {"train": [0, 500000], "dev": [500000, 550000], "t5_train": [0, 50000], "forbidden_at_or_above": 550000},
+ "validity": {"c1_baseline_meV": 91.676, "t7_arm4_all_rotatable_meV": 74.07, "tolerance_meV": 0.3, "on_failure": "stop, no verdict"},
+ "definitions": {
+  "rotatable": "pair class from the D1 rule: interior bond sp3-sp3 or sp2-sp3 single bridge; an SPD4 pair takes its most flexible interior bond",
+  "valley": "DFT |phi|: [0,30) cis, [30,120) gauche, [120,180] trans",
+  "distance_to_valley": "d30, d120 from the pair's DFT bond lengths and angles; bin center < d30 cis, < d120 gauche, else trans",
+  "m1_choice": "valley of the center of the highest-probability bin (M1 eval, no dropout)",
+  "m1_valley_probability": "sum of bin probabilities whose center falls in the valley",
+  "e_M1": "valley error on dev rotatable SPD3 pairs of DFT-valid molecules; all valley metrics are SPD3 only",
+  "peak": "D2 local maximum: p[k] >= p[k-1] and p[k] > p[k+1]"
+ },
+ "t1": {"equivalent": "same molecule, RDKit CanonicalRankAtoms(breakTies=False) ranks of (i,a,b,j) equal up to path reversal", "far": "minimum graph distance between atoms of the two central bonds >= 3", "f": "(1-sqrt(1-2q))/2 from the far pairs of train+dev; NaN if q>0.5", "min_far_groups": 500, "js": "M1 Jensen-Shannon divergence (nats) on dev equivalent pairs", "informational": "e_M1 on dev torsions that have a far equivalent partner"},
+ "t2": {"key_r": "WL hash over all OGB atom and bond features: (h_{r-1}(i), h_r(a), h_r(b), h_{r-1}(j)) up to reversal, plus central bond features", "min_train_count": 20, "backoff": "largest radius <= r with enough train count; pairs with no radius are uncovered", "compare": "e_r and e_M1 on the same covered dev pairs"},
+ "t3": {"molecules": 300, "pairs": "rotatable sp3-sp3 SPD3 pairs of those molecules", "conformers": 30, "forcefield": "MMFF94", "unparameterized": "replaced by the next sampled molecule", "boltzmann_kT_kcal": 0.5925, "epsilon": 0.001, "f_seed": "skipped: openbabel not installed"},
+ "t5": {"report": "valley error and mode MAE on SPD3 pairs, rotatable and rigid, train [0,50000) vs dev"},
+ "t6": {"hdi": "highest-probability bins added until cumulative mass >= level, the crossing bin included (discretization raises coverage)", "ece": "10 equal bins of the largest valley mass against correctness of that valley; this is the ECE used by rule (a)", "t2_correlation": "Pearson over the 3 valley probabilities, pairs with exact r=4 train count >= 20"},
+ "t7": {"two_peak_pair": "two highest D2 peaks at least 3 bins apart", "split": "axis cut at the lowest bin between them (that bin goes left); other peaks are absorbed", "kept_region": "the chosen side extended by 1 bin into the other side, renormalized", "arms": "1 side with the true bin, 2 other side, 3 side of the highest peak, 4a true distance on all rotatable pairs (validity check), 4b true distance on two-peak pairs only", "variants": "all rotatable (SPD3+4) and SPD3 only", "c1": "expected-RBF features of the modified distribution; arm 4 splices as in D4", "m3": "K=8 inverse-CDF samples from the M1 eval distribution, same uniforms in every arm, no M1 dropout", "G_peak": "91.676 - C1 arm 1 (all rotatable)"},
+ "t8": {"dropout_note": "the checklist says 'head dropout only'; the M1 head has no dropout, so no dropout is used (user agreed)", "molecules": "first 10000 dev", "K": [8, 32, 128], "pairwise": "independent inverse-CDF draw per pair", "joint": "one uniform per rotatable bond and draw selects the peak segment (cut at troughs, ordered by distance) by mass; the bin inside the segment is drawn independently. An SPD4 pair uses its most flexible interior bond, first one on a tie. Other pairs as pairwise", "limit": "substituent pairs on one bond do not shorten or lengthen together, so a null result does not rule out correlated sampling"},
+ "t10": "skipped: tblite not installed",
+ "t12b": {"molecules": "the T3 300", "bond": "one random rotatable bond (seed 0); reference torsion = lowest-index neighbour on each side; cis reference is redrawn, molecule skipped if none is left", "flip": "trans -> +60 or -60 (random), gauche -> 180, rigid SetDihedralDeg on DFT heavy-atom geometry", "setting": "all rotatable pairs at DFT distance (D4), only pairs whose path uses that bond take flipped distances", "report": "median |delta pred| meV"},
+ "rules": {
+  "L": "e_M1 - f, percentage points",
+  "a_random": "all: L <= 3; T6 ECE <= 0.05; no T2 radius with e_M1 - e_r >= 3; e_M1(dev) - e_M1(train) < 5",
+  "b_learnable": "any: L >= 8; some T2 radius with e_M1 - e_r >= 3; e_M1(dev) - e_M1(train) >= 5; T3 a_min - M1 hit rate >= 5",
+  "partial": "3 < L < 8 and no other (b) condition: partly learnable, needs a training experiment",
+  "c_c1_usage": "any: |C1 T7 arm 3 - baseline| >= 1 meV with CI excluding 0 (all rotatable or SPD3 variant, sign reported); M3 T8 K=128 pairwise or any joint K better than K=8 pairwise by >= 1 meV with CI upper bound < 0; rho < 0.5 (not available, so (c) can be triggered but not ruled out)",
+  "d_label": "not decidable: needs T10",
+  "random_floor": "not decidable: needs T10",
+  "pre_registered_extra": "also report e_M1, f, L for sp3-sp3 and sp2-sp3 separately and the share of |phi| within 5 degrees of 30 or 120; the verdict uses the pooled numbers"
+ }
+}

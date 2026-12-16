@@ -1,0 +1,42 @@
+{
+ "valid": true,
+ "validity": {
+  "c1_base": 91.67569805145263,
+  "c1_arm4a": 74.06929722785951,
+  "passed": true
+ },
+ "main_verdict": "(b) M1 可学不足",
+ "L_points": 7.139853319126849,
+ "a_conditions": {
+  "L_le_3": false,
+  "ece_le_005": false,
+  "no_t2_radius_beats_by_3": true,
+  "t5_gap_lt_5": false
+ },
+ "b_conditions": {
+  "L_ge_8": false,
+  "t2_radius_beats_m1_by_3": false,
+  "t5_gap_ge_5": true,
+  "t3_a_min_beats_m1_by_5": false
+ },
+ "c_usage": {
+  "verdict": "触发",
+  "conditions": {
+   "t7_arm3_all": true,
+   "t7_arm3_spd3": true,
+   "t8_k128_pairwise": false,
+   "t8_joint": false,
+   "rho_lt_05": true
+  }
+ },
+ "d_label": {
+  "verdict": "强（近似，仅 xTB）",
+  "S_label_meV": 85.53297897373733,
+  "control_verdict": "中等"
+ },
+ "random_floor_meV": {
+  "value": 29.837551106619006,
+  "control": 16.2006813970092
+ },
+ "t1_sample_insufficient": false
+}
