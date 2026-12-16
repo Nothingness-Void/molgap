@@ -117,13 +117,14 @@ def test_discovery_applies_only_verified_finalized_replacements(tmp_path, monkey
     original = _write(tmp_path, "experiments/q/trajectory.json")
     final = _write(tmp_path, "experiments/q/rml_finalized/trajectory.json")
     other = _write(tmp_path, "experiments/a/trajectory.json")
+    _write(final.parent, "finalization.json")
     calls = []
 
     def receipt(directory):
         calls.append(directory)
         return {"replacements": {"trajectory.json": "experiments/q/trajectory.json"}}
 
-    monkeypatch.setattr(finalize_module, "verified_receipt", receipt)
+    monkeypatch.setattr(finalize_module, "_verified_receipt", receipt)
     monkeypatch.setattr(finalize_module, "current_finalized_directory", lambda root, owner: final.parent)
     assert discover_records(tmp_path).trajectories == tuple(sorted((final, other)))
     assert calls == [final.parent]
@@ -132,6 +133,6 @@ def test_discovery_applies_only_verified_finalized_replacements(tmp_path, monkey
     def invalid(directory):
         raise ValueError("finalized package changed")
 
-    monkeypatch.setattr(finalize_module, "verified_receipt", invalid)
+    monkeypatch.setattr(finalize_module, "_verified_receipt", invalid)
     with pytest.raises(ValueError, match="finalized package changed"):
         discover_records(tmp_path)

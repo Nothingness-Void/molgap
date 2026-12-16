@@ -4,9 +4,10 @@ import ast
 import json
 from pathlib import Path
 
+from test_edge_conditioned_r6_contract import encoder_config, qm9_source
+
 
 ROOT = Path(__file__).resolve().parents[1]
-QM9 = ROOT / "src" / "molgap" / "qm9_screen.py"
 EXPERIMENT = ROOT / "experiments" / "top20_architecture_qm9"
 PREP = EXPERIMENT / "kaggle_multihop_edge_state_r8" / "cpu_prep" / "run_prep.py"
 METADATA = PREP.with_name("kernel-metadata.json")
@@ -21,25 +22,8 @@ GPU_METADATA = GPU_RUNNER.with_name("kernel-metadata.json")
 GPU_ACCEPTANCE = EXPERIMENT / "accept_multihop_edge_state_r8.py"
 
 
-def dict_entry_literal(path: Path, assignment: str, key: str):
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    for node in tree.body:
-        if not isinstance(node, ast.Assign) or not any(
-            isinstance(target, ast.Name) and target.id == assignment
-            for target in node.targets
-        ):
-            continue
-        assert isinstance(node.value, ast.Dict)
-        for key_node, value_node in zip(node.value.keys, node.value.values):
-            if ast.literal_eval(key_node) == key:
-                return ast.literal_eval(value_node)
-    raise AssertionError(f"Missing {assignment}[{key!r}] in {path}")
-
-
 def test_r8_candidate_changes_only_sparse_local_edge_contract() -> None:
-    config = dict_entry_literal(
-        QM9, "ENCODER_CONFIGS", "multihop_edge_state_structural_gps"
-    )
+    config = encoder_config("multihop_edge_state_structural_gps")
     assert config == {
         "kind": "structural_topology",
         "hidden_channels": 192,
@@ -54,7 +38,7 @@ def test_r8_candidate_changes_only_sparse_local_edge_contract() -> None:
         "batch_size": 48,
         "amp": False,
     }
-    source = QM9.read_text(encoding="utf-8")
+    source = qm9_source()
     assert '"multihop_edge_state_structural_gps": EdgeStateStructuralGPSWrapper' in source
     assert "edge_dim = int(config.pop(\"model_edge_dim\", edge_dim))" in source
 
@@ -67,7 +51,7 @@ def test_r8_parameter_contract_fits_budget() -> None:
 
 
 def test_r8_cache_builder_is_train_validation_only_and_resumable() -> None:
-    source = QM9.read_text(encoding="utf-8")
+    source = qm9_source()
     start = source.index("def build_qm9_multihop_screen_cache")
     end = source.index("def attach_accepted_qm9_multihop", start)
     builder = source[start:end]

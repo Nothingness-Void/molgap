@@ -9,9 +9,11 @@ import torch
 
 from molgap import gptrans_variants, pcqm_gptrans_v4
 from molgap.experiment_spec import (
-    ExperimentSpec, FAMILIES, SCHEMA_VERSION, TERMINAL_PROTOCOL,
+    ExperimentSpec, SCHEMA_VERSION, TERMINAL_PROTOCOL,
 )
 from molgap.gptrans import GraphPropagationAttention
+from molgap import experiment_spec
+from test_experiment_spec import screen_payload
 from molgap.gptrans_adapter import build_gptrans_model, gptrans_metadata
 from molgap.gptrans_variants import RelationFlowAttention
 
@@ -28,7 +30,7 @@ def _addon(name):
 
 
 def _arm(variant="reference", family="gptrans_t"):
-    contract = FAMILIES[(family, "1")]
+    contract = experiment_spec.FAMILIES[(family, "1")]
     return {
         "arm_id": variant, "scientific_role": "reference" if variant == "reference" else "candidate",
         "family": {"name": family, "version": "1"},
@@ -55,7 +57,8 @@ def _arm(variant="reference", family="gptrans_t"):
 
 
 @pytest.fixture
-def payload():
+def payload(screen_payload, monkeypatch):
+    monkeypatch.setattr("molgap.gptrans_adapter.FAMILIES", experiment_spec.FAMILIES)
     # Digests are synthetic declarations, never assertions about real artifacts.
     return {
         "schema_version": SCHEMA_VERSION, "experiment_id": "synthetic-adapter",
@@ -164,7 +167,7 @@ def test_real_addon_executes_in_every_block_and_receives_gradients(
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_metadata_declares_identity_factory_and_unimplemented_resume(spec, variant):
     metadata = gptrans_metadata(spec, variant)
-    assert metadata.family == FAMILIES[("gptrans_t", "1")]
+    assert metadata.family == experiment_spec.FAMILIES[("gptrans_t", "1")]
     assert metadata.family.recipe == "pcqm_gptrans_v4"
     assert metadata.factory == "molgap.pcqm_gptrans_v4._make_model"
     assert metadata.variant == variant

@@ -37,7 +37,7 @@ def retrieval(frozen_run, tmp_path, monkeypatch):
     case.remote = "runs/version7/gptrans/output_manifest.json"
     case.destination = case.run.parents[2] / "retrieved/gptrans"
     case.local = tmp_path / "independently-pinned-manifest.json"
-    case.output = {"format": "molgap-family-output-v1", "adapter": "gptrans-v1",
+    case.output = {"format": "molgap-family-output-v1", "adapter": "gptrans-session-v1",
         "context": case.context.to_dict(), "artifacts": {}}
     case.payloads = {}
     case.remote_files = []
@@ -49,6 +49,13 @@ def retrieval(frozen_run, tmp_path, monkeypatch):
         url = "https://signed.invalid/" + role + "?token=SECRET"
         case.remote_files.append(_File("runs/version7/gptrans/" + relative, url))
         case.payloads[url] = data
+    trace = case.output["artifacts"]["trace"]["path"]
+    sidecar = b"synthetic-trace_context"
+    case.output["artifacts"]["trace_context"] = {
+        "path": trace + ".context.json", "sha256": hashlib.sha256(sidecar).hexdigest()}
+    url = "https://signed.invalid/trace_context?token=SECRET"
+    case.remote_files.append(_File("runs/version7/gptrans/" + trace + ".context.json", url))
+    case.payloads[url] = sidecar
     write(case.local, case.output)
     manifest_url = "https://signed.invalid/manifest?token=SECRET"
     case.remote_files.append(_File(case.remote, manifest_url))
@@ -124,7 +131,7 @@ def test_normal_unknown_producer_binds_exact_receipt_without_backfill(unknown_pr
         retained = (case.destination / "output_manifest.json").read_bytes()
         assert retained == pinned
         assert json.loads(retained)["context"]["platform_version"] is None
-        assert len(case.http.urls) == len(ROLES) + 1
+        assert len(case.http.urls) == len(case.output["artifacts"]) + 1
         assert all(request.version_number == int(case.context.platform_version)
                    for request in case.api.client.kernels.exact_requests)
     else:
@@ -174,13 +181,11 @@ def test_all_arms_retrieves_every_pinned_manifest_from_the_run_directory(retriev
             expected_package_identity=case.manifest["package_identity"], arm_id=arm_id)
         output = deepcopy(case.output)
         output.update(context=context.to_dict(), runtime={"runtime_certificate_id": "a" * 64})
-        output["adapter"] = "gptrans-v1" if arm_id == "gptrans_t" else "k1-v1"
         arm_root = remote_root / arm_id
         arm_roots[arm_id] = arm_root
         write(arm_root / "output_manifest.json", output)
         manifests[arm_id] = (arm_root / "output_manifest.json").read_bytes()
-        for item in output["artifacts"].values():
-            role = Path(item["path"]).stem
+        for role, item in output["artifacts"].items():
             path = arm_root / item["path"]
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(("synthetic-" + role).encode())
@@ -416,7 +421,7 @@ def test_execute_delegates_original_auth_and_retriever_and_is_idempotent(
     from molgap import experiment_package as packages
     verified = Mock(wraps=packages._verify_package_snapshot)
     monkeypatch.setattr(packages, "_verify_package_snapshot", verified)
-    failed_role = sorted(ROLES)[-1]
+    failed_role = sorted(case.output["artifacts"])[-1]
     failed_relative = case.output["artifacts"][failed_role]["path"]
     failed_remote = "runs/version7/gptrans/" + failed_relative
     failed_url = next(item.url for item in case.remote_files
@@ -465,7 +470,7 @@ def test_execute_delegates_original_auth_and_retriever_and_is_idempotent(
                for item in case.remote_files if item.file_name != case.remote)
     exact_requests = case.api.client.kernels.exact_requests
     assert case.api.client.kernels.requests == []
-    assert len(exact_requests) == len(ROLES) + 2
+    assert len(exact_requests) == len(case.output["artifacts"]) + 2
     assert all(request.version_number == 7 for request in exact_requests)
     assert all(request.owner_slug == case.context.account
                and request.kernel_slug == kernel_slug

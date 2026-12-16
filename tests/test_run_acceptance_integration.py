@@ -91,7 +91,7 @@ def _write_shared_output_for_arm(case, arm, binding, entry):
     contract_path.write_text(read_packaged_text(case.package, entry["contract"]["path"]), encoding="utf-8")
     record = json.loads(contract_path.read_bytes())
     session = make_session(arm["family"]["name"], development=True,
-        schedule_kind="cosine_step", events=events())
+        schedule_kind="cosine_step", events=events(), dev_rows=record["development_rows"])
     from molgap.family_training_runner import read_recipe
     session.recipe = read_recipe(contract_path)[1]
     session.kernel.recipe = session.recipe

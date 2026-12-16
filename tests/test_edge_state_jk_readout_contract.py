@@ -4,10 +4,11 @@ import ast
 import json
 from pathlib import Path
 
+from test_edge_conditioned_r6_contract import encoder_config
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GPS = ROOT / "src" / "molgap" / "gps.py"
-QM9 = ROOT / "src" / "molgap" / "qm9_screen.py"
 RUNNER = (
     ROOT
     / "experiments"
@@ -36,21 +37,6 @@ def assignment_literal(path: Path, name: str):
     raise AssertionError(f"Missing assignment {name} in {path}")
 
 
-def dict_entry_literal(path: Path, assignment: str, key: str):
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    for node in tree.body:
-        if not isinstance(node, ast.Assign) or not any(
-            isinstance(target, ast.Name) and target.id == assignment
-            for target in node.targets
-        ):
-            continue
-        assert isinstance(node.value, ast.Dict)
-        for key_node, value_node in zip(node.value.keys, node.value.values):
-            if ast.literal_eval(key_node) == key:
-                return ast.literal_eval(value_node)
-    raise AssertionError(f"Missing {assignment}[{key!r}] in {path}")
-
-
 def test_r5_model_and_config_are_sparse_identity_initialized() -> None:
     source = GPS.read_text(encoding="utf-8")
     assert "class EdgeJKReadoutStructuralGPSWrapper" in source
@@ -59,9 +45,7 @@ def test_r5_model_and_config_are_sparse_identity_initialized() -> None:
     assert "nn.init.zeros_(self.readout_delta[-1].weight)" in source
     assert "nn.init.zeros_(self.readout_delta[-1].bias)" in source
 
-    config = dict_entry_literal(
-        QM9, "ENCODER_CONFIGS", "edge_state_structural_jk_readout"
-    )
+    config = encoder_config("edge_state_structural_jk_readout")
     assert config["kind"] == "structural_topology"
     assert config["hidden_channels"] == 192
     assert config["num_layers"] == 9

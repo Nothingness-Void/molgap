@@ -12,7 +12,7 @@ import pytest
 from molgap import experiment_preflight as pf
 from molgap.experiment_spec import ExperimentSpec
 from molgap.screen_policy import canonical_fingerprint
-from test_experiment_spec import payload
+from test_experiment_spec import screen_payload as payload
 from test_experiment_package import repo, package
 
 

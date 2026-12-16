@@ -44,14 +44,14 @@ class SyntheticKernel(FamilyKernel):
         return loss, absolute, rows
 
 
-def make_session(family, *, development, schedule_kind, events, drop_last=True, report_ema=False):
+def make_session(family, *, development, schedule_kind, events, drop_last=True, report_ema=False, dev_rows=3):
     configure_fp32_determinism(42)
     rows = 257
     train = [Data(x=torch.zeros(1, 9, dtype=torch.long),
         edge_index=torch.empty(2, 0, dtype=torch.long),
         edge_attr=torch.empty(0, 3, dtype=torch.long), random_walk_pe=torch.zeros(1, 16),
         source_idx=torch.tensor([i]), y=torch.tensor([float(i % 7)])) for i in range(rows)]
-    dev = [train[i].clone() for i in range(3)] if development else None
+    dev = [train[i % rows].clone() for i in range(dev_rows)] if development else None
     if dev:
         for i, graph in enumerate(dev):
             graph.source_idx = torch.tensor([rows + i])
@@ -66,13 +66,13 @@ def make_session(family, *, development, schedule_kind, events, drop_last=True, 
         schedule = ScheduleSpec(schedule_kind, units)
     selection = DatasetSelection("manifest.json", "1" * 64, development)
     recipe = FamilyRecipe(family, "reference", 42, "2" * 64, selection, rows,
-        3 if development else 0, budget, .001, .01, schedule,
+        dev_rows if development else 0, budget, .001, .01, schedule,
         ("best-development-live" if report_ema else "best-development-ema") if development else "final-ema",
-        "python-epoch-shuffle" if family == "neural_atom_k1" else "torch-pass-randperm",
+        "torch-pass-randperm",
         checkpoint_every=2, target_mean_eV=3., target_std_eV=2., ema_decay=.999,
         finite_check_every=1, drop_last=drop_last,
         development_reports=("ema",) if report_ema else ())
-    data = TrainingData(train, dev, selection.manifest_sha256, rows, 3 if development else 0,
+    data = TrainingData(train, dev, selection.manifest_sha256, rows, dev_rows if development else 0,
         0, rows if development else None, 3., 2.)
     pool = FamilyLoaders(recipe, data, ExecutionTuning(training_workers=0))
     def checkpoint(progress, state):
@@ -92,7 +92,7 @@ def events():
 def test_live_selection_with_frozen_ema_reporting_survives_in_memory_resume():
     from dataclasses import replace
     log = events()
-    complete = make_session("neural_atom_k1", development=True, schedule_kind="cosine_epoch",
+    complete = make_session("gptrans_t", development=True, schedule_kind="cosine_epoch",
         events=log, report_ema=True)
     assert FamilyRecipe.from_dict(complete.recipe.to_dict()) == complete.recipe
     complete.run()
@@ -102,10 +102,10 @@ def test_live_selection_with_frozen_ema_reporting_survives_in_memory_resume():
         assert metrics["development"]["mae_eV"] != metrics["development_ema"]["mae_eV"]
     assert all(selection[1] == "live" for selection in log["selected"])
     resumed_log = events()
-    first = make_session("neural_atom_k1", development=True, schedule_kind="cosine_epoch",
+    first = make_session("gptrans_t", development=True, schedule_kind="cosine_epoch",
         events=resumed_log, report_ema=True)
     first.run(should_pause=lambda: True)
-    resumed = make_session("neural_atom_k1", development=True, schedule_kind="cosine_epoch",
+    resumed = make_session("gptrans_t", development=True, schedule_kind="cosine_epoch",
         events=resumed_log, report_ema=True)
     resumed.load_state_dict(resumed_log["checkpoint"][-1])
     resumed.run()
@@ -113,7 +113,7 @@ def test_live_selection_with_frozen_ema_reporting_survives_in_memory_resume():
     assert_equal(log["passes"], resumed_log["passes"])
     assert_equal(log["selected"], resumed_log["selected"])
     # Evaluating an additional state must leave optimization unchanged.
-    baseline = make_session("neural_atom_k1", development=True, schedule_kind="cosine_epoch",
+    baseline = make_session("gptrans_t", development=True, schedule_kind="cosine_epoch",
         events=events(), report_ema=True)
     baseline.recipe = replace(baseline.recipe, development_reports=())
     baseline.kernel.recipe = baseline.recipe
@@ -138,7 +138,7 @@ def assert_equal(left, right):
         assert left == right
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", ("gptrans_t",))
 @pytest.mark.parametrize("development", [True, False])
 @pytest.mark.parametrize("schedule_kind", ["cosine_epoch", "cosine_step",
     "warmup_cosine_epoch", "four_stage_warmup_cosine_step"])
@@ -172,10 +172,10 @@ def test_exact_midpass_resume_including_partial_metric_schedule_and_ema(
     "best", "model", "optimizer", "rng"])
 def test_bad_resume_is_rejected_without_mutating_model_optimizer_or_global_rng(corruption):
     log = events()
-    original = make_session("neural_atom_k1", development=True, schedule_kind="cosine_step", events=log)
+    original = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=log)
     original.run(should_pause=lambda: True)
     state = deepcopy(log["checkpoint"][-1])
-    target = make_session("neural_atom_k1", development=True, schedule_kind="cosine_step", events=events())
+    target = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
     before = deepcopy(target.state_dict())
     if corruption == "recipe":
         state["cursor"]["recipe_identity"] = "f" * 64
@@ -218,7 +218,7 @@ def test_complete_resume_does_not_reconsume_input_or_republish_selection():
 
 @pytest.mark.parametrize("terminal", [False, True])
 def test_atomic_publication_failure_cleans_resources_and_never_claims_complete(terminal):
-    session = make_session("neural_atom_k1", development=False, schedule_kind="cosine_step", events=events())
+    session = make_session("gptrans_t", development=False, schedule_kind="cosine_step", events=events())
     def failed(progress, state):
         if not terminal or progress.status == "complete":
             raise OSError("durable destination unavailable")

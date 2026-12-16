@@ -33,7 +33,7 @@ class _ToyBackbone(torch.nn.Module):
         return self.head(out).squeeze(-1)
 
 
-def _write_native_arm(arm_dir, *, arm_id, family="neural_atom_k1", weights="live"):
+def _write_native_arm(arm_dir, *, arm_id, family="gptrans_t", weights="live"):
     """Use the actual shared output writer/inspector, with tiny CPU-only updates."""
     from molgap.family_training_loaders import FamilyLoaders
     from molgap.family_training_session import FamilyTrainingSession
@@ -42,14 +42,13 @@ def _write_native_arm(arm_dir, *, arm_id, family="neural_atom_k1", weights="live
     from molgap.gptrans_execution_tuning import ExecutionTuning
 
     session = make_session(family, development=True, schedule_kind="cosine_step", events=events())
-    if weights == "live" or family == "gptrans_t":
-        recipe = (replace(session.recipe, selection="best-development-live", ema_decay=None)
-                  if weights == "live" else replace(session.recipe, auxiliary_ema_decays=(.9999,)))
-        data = session.loaders.data
-        session.close()
-        session = FamilyTrainingSession(SyntheticKernel(recipe),
-            FamilyLoaders(recipe, data, ExecutionTuning(training_workers=0)),
-            checkpoint=lambda *args: None, selected=lambda *args: None, pass_finished=lambda *args: None)
+    recipe = (replace(session.recipe, selection="best-development-live", ema_decay=None)
+              if weights == "live" else replace(session.recipe, auxiliary_ema_decays=(.9999,)))
+    data = session.loaders.data
+    session.close()
+    session = FamilyTrainingSession(SyntheticKernel(recipe),
+        FamilyLoaders(recipe, data, ExecutionTuning(training_workers=0)),
+        checkpoint=lambda *args: None, selected=lambda *args: None, pass_finished=lambda *args: None)
     arm_dir.parent.mkdir(parents=True, exist_ok=True)
     source = arm_dir.parent / (arm_id + "-contract")
     source.mkdir()
@@ -78,7 +77,7 @@ def native_pair(tmp_path):
             _write_native_arm(tmp_path / "candidate", arm_id="candidate"))
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", ("gptrans_t",))
 @pytest.mark.parametrize("weights", ["live", "ema"])
 def test_analyze_actual_family_output_and_cli_diagnose(tmp_path, family, weights):
     ctrl_dir = _write_native_arm(tmp_path / "control", arm_id="reference", family=family, weights=weights)
@@ -99,7 +98,7 @@ def test_analyze_actual_family_output_and_cli_diagnose(tmp_path, family, weights
     assert len(report["trace_dynamics"]["paired_curve"]) == 2
     assert report["cost"]["candidate_to_control_wall_ratio"] == 1.
     assert report["scientific_acceptance"] == report["replay_readiness"] == "NOT_EVALUATED"
-    if (family, weights) == ("gptrans_t", "ema"):
+    if weights == "ema":
         aux = report["within_trajectory_ema"]["0.9999"]
         assert aux["primary_ema_decay"] == .999
         assert aux["auxiliary_ema_decay"] == .9999
@@ -112,7 +111,7 @@ def test_analyze_actual_family_output_and_cli_diagnose(tmp_path, family, weights
         assert "within_trajectory_ema" not in report
     assert (out_dir / "analysis_summary.json").is_file()
     assert (out_dir / "attribution_report.md").is_file()
-    if (family, weights) == ("neural_atom_k1", "live"):
+    if weights == "live":
         cli_out = tmp_path / "cli_diagnosis"
         exit_code = cli_main([
             "diagnose",

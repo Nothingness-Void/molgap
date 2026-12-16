@@ -3,7 +3,7 @@
   "note": "Limits equal the current measurement. Lower a limit whenever infrastructure shrinks; raising needs user approval (bug fixes <= 20 net lines preapproved). Detailed adjustment history lives in git log.",
   "limits": {
     "src_py_files": 146,
-    "src_py_lines": 43132,
+    "src_py_lines": 43133,
     "research_memory_lines": 6021,
     "src_hashlib_files": 49,
     "gitattributes_text_rules": 42,

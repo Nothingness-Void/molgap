@@ -1,4 +1,5 @@
-"""Synthetic release regressions; no real graph roles, models or network."""
+"""Synthetic release regressions; no real graph roles or network."""
+from dataclasses import replace
 import hashlib
 import json
 import zipfile
@@ -9,39 +10,14 @@ import torch
 
 from molgap.experiment_package import build_experiment_source_package
 from molgap.experiment_preflight import check_release_inputs
-from molgap.experiment_spec import ExperimentSpec, FAMILIES
+from molgap.experiment_spec import ExperimentSpec
 from molgap.v4_runtime import state_dict_sha256, inspect_frozen_state_artifact
 from test_experiment_package import git
-from test_experiment_spec import payload
-
-
-COMMON_PACKAGE_MODULES = (
-    "common/__init__.py",
-    "common/io.py",
-    "common/spec.py",
-    "common/wire.py",
-    "experiment_catalog.py",
-)
-
-
-DATASET_PACKAGE_MODULES = (
-    *COMMON_PACKAGE_MODULES,
-    "family_training_data.py",
-    "experiment_family_workflow.py",
-    "experiment_family_artifacts.py",
-    "experiment_launch.py",
-    "experiment_spec.py",
-    "experiment_package.py",
-    "screen_policy.py",
-    "v4_bundle.py",
-    "training_reproducibility.py",
-    "v4_runtime.py",
-    "evidence_pointers.py",
-    "research_memory/__init__.py",
-    "research_memory/paths.py",
-    "research_memory/trace.py",
-    "research_memory/schemas.py",
-)
+from test_experiment_spec import arm, screen_payload as payload
+from test_family_training_kernel import initial_states
+from test_family_training_recipe import recipe
+from molgap.experiment_source_inventory import SHARED_SOURCE_FILES
+from molgap.family_training_runner import build_screen_recipe
 
 
 @pytest.fixture
@@ -60,58 +36,41 @@ def release(tmp_path, payload, request):
     (module / "child.py").write_bytes(b"VALUE = 1\n")
     (root / "recipe.json").write_bytes(b'{"epochs":10}\r\n')
     allowlist = ["src/molgap/__init__.py", "src/molgap/loader.py", "src/molgap/child.py", "recipe.json"]
-    if loader_mode not in {"generic", "dataset_binding", "broken_dataset_resolver"}:
-        owner = Path(__file__).resolve().parents[1] / "src/molgap"
-        for name in (*COMMON_PACKAGE_MODULES, "experiment_spec.py",
-                     "packed_graph_dataset.py", "data/__init__.py", "data/packed_graph.py",
-                     "k1_screen_training.py", "v4_runtime.py", "screen_policy.py",
-                     "training_reproducibility.py"):
-            source = (owner / name).read_bytes()
-            if name == "k1_screen_training.py" and loader_mode == "broken":
-                source += (b"\ndef _load_initial_state(path, recipe):\n"
-                           b"    raise ValueError('packaged broken K1 loader')\n")
-            if name == "training_reproducibility.py" and loader_mode == "broken_output_io":
+    use_loader = loader_mode not in {"generic", "dataset_binding", "broken_dataset_resolver"}
+    if loader_mode != "generic":
+        owner = Path(__file__).resolve().parents[1]
+        for relative in sorted(set(SHARED_SOURCE_FILES) - set(allowlist)):
+            if not relative.startswith("src/molgap/"):
+                continue
+            name = relative.removeprefix("src/molgap/")
+            source = (owner / relative).read_bytes()
+            if name == "family_training_data.py" and loader_mode == "broken_dataset_resolver":
+                source += (b"\ndef resolve_training_manifest(root, selection):\n"
+                           b"    raise ValueError('packaged broken dataset resolver')\n")
+            if name == "family_training_kernel.py" and loader_mode == "broken":
+                source += (b"\ndef load_family_model(recipe, path):\n"
+                           b"    raise ValueError('packaged broken GPTrans loader')\n")
+            if name == "family_training_runner.py" and loader_mode == "broken_output_io":
                 source += (b"\ndef atomic_json(path, value):\n"
-                           b"    path.parent.mkdir(parents=True, exist_ok=True)\n"
+                           b"    import json\n    path.parent.mkdir(parents=True, exist_ok=True)\n"
                            b"    path.write_text(json.dumps(dict(value)))\n")
-            if name == "training_reproducibility.py" and loader_mode == "rewrapped_output_io":
+            if name == "family_training_runner.py" and loader_mode == "rewrapped_output_io":
                 source += (b"\ndef atomic_json(path, value):\n"
-                           b"    path.parent.mkdir(parents=True, exist_ok=True)\n"
+                           b"    import json\n    path.parent.mkdir(parents=True, exist_ok=True)\n"
                            b"    path.write_text(json.dumps({'rows': value} if isinstance(value, list) else value))\n")
             destination = module / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(source)
             allowlist.append("src/molgap/" + name)
-        # Importable model owner, but any constructor use fails inside the clean worker.
-        (module / "qm9_neural_atom.py").write_bytes(
-            b"def make_encoder(*args, **kwargs):\n"
-            b"    raise AssertionError('release check constructed a model')\n")
-        allowlist.append("src/molgap/qm9_neural_atom.py")
-        digest = state_dict_sha256({"weight": torch.arange(3, dtype=torch.float32)})
-        recipe_bytes = json.dumps({"initialization_sha256": digest}, sort_keys=True,
-                                  separators=(",", ":")).encode("ascii")
-        (root / "recipe.json").write_bytes(recipe_bytes)
-        candidate = payload["arms"][1]
-        contract = FAMILIES[("neural_atom_k1", "2")]
-        candidate["family"]["version"] = "2"
-        candidate["training"]["recipe"]["name"] = contract.recipe
-        candidate["training"]["sampler"]["name"] = contract.sampler
-        candidate["training"]["transform"]["name"] = contract.transform
-        candidate["data"]["roles"] = [dict(candidate["data"]["roles"][0], role=role)
-                                      for role in contract.roles]
+    if use_loader:
+        path, digest = request.getfixturevalue("initial_states")["gptrans_t"]
+        configuration = replace(recipe(development=False), initialization_sha256=digest)
+        record = build_screen_recipe("reference", configuration=configuration,
+                                     family=("gptrans_t", "2"), train_role_identity="train")
+        (root / "recipe.json").write_text(json.dumps(record), encoding="utf-8")
+        payload["arms"][1] = arm("gptrans_t", "2", "gptrans_b")
     dataset_manifests = None
     if loader_mode in {"dataset_binding", "broken_dataset_resolver"}:
-        owner = Path(__file__).resolve().parents[1] / "src/molgap"
-        for name in DATASET_PACKAGE_MODULES:
-            source = (b"" if name == "research_memory/__init__.py" else
-                      (owner / name).read_bytes())
-            if name == "family_training_data.py" and loader_mode == "broken_dataset_resolver":
-                source += (b"\ndef resolve_training_manifest(root, selection):\n"
-                           b"    raise ValueError('packaged broken dataset resolver')\n")
-            destination = module / name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(source)
-            allowlist.append("src/molgap/" + name)
         dataset_manifest = tmp_path / "dataset" / "slug" / "manifest.json"
         dataset_manifest.parent.mkdir(parents=True)
         dataset_manifest.write_text('{"fixture":"metadata only"}', encoding="utf-8")
@@ -132,15 +91,17 @@ def release(tmp_path, payload, request):
     git(root, "add", ".")
     git(root, "-c", "commit.gpgsign=false", "commit", "-m", "fixture")
     states = {}
-    for arm in payload["arms"]:
-        state = {"weight": torch.arange(3, dtype=torch.float32)}
-        arm["initialization"]["state_sha256"] = state_dict_sha256(state)
-        packaged_recipe = (root / "recipe.json").read_bytes().replace(b"\r\n", b"\n")
-        arm["training"]["recipe"]["sha256"] = hashlib.sha256(packaged_recipe).hexdigest()
-        path = tmp_path / (arm["arm_id"] + ".pt")
-        torch.save({"model_state": state, "state_sha256": state_dict_sha256(state)}
-                   if loader_mode != "generic" else state, path)
-        states[arm["arm_id"]] = path
+    packaged_recipe = (root / "recipe.json").read_bytes().replace(b"\r\n", b"\n")
+    for declaration in payload["arms"]:
+        arm_id = declaration["arm_id"]
+        if not use_loader:
+            state = {"weight": torch.arange(3, dtype=torch.float32)}
+            digest = state_dict_sha256(state)
+            path = tmp_path / (arm_id + ".pt")
+            torch.save(state, path)
+        declaration["initialization"]["state_sha256"] = digest
+        declaration["training"]["recipe"]["sha256"] = hashlib.sha256(packaged_recipe).hexdigest()
+        states[arm_id] = path
     spec = ExperimentSpec(payload)
     package = tmp_path / "package"
     manifest = build_experiment_source_package(spec, root,
@@ -154,9 +115,9 @@ def release(tmp_path, payload, request):
 
 
 @pytest.mark.parametrize("release", ["broken"], indirect=True)
-def test_generic_inspector_pass_cannot_hide_broken_packaged_k1_loader(release):
+def test_generic_inspector_pass_cannot_hide_broken_packaged_gptrans_loader(release):
     spec, package, options = release
-    arm_id = "neural_atom_k1"
+    arm_id = "gptrans_b"
     digest = spec.to_dict()["arms"][1]["initialization"]["state_sha256"]
     assert inspect_frozen_state_artifact(options["initial_states"][arm_id],
                                          expected_state_sha256=digest)["state_sha256"] == digest
@@ -164,13 +125,13 @@ def test_generic_inspector_pass_cannot_hide_broken_packaged_k1_loader(release):
     assert report["status"] == "RELEASE_INPUTS_FAILED"
     assert report["checks"]["initialization:" + arm_id]["state_sha256"] == digest
     assert report["errors"] == [{"check": "family_initialization", "item": arm_id,
-                                  "message": "packaged broken K1 loader", "error_type": "ValueError"}]
+                                  "message": "packaged broken GPTrans loader", "error_type": "ValueError"}]
     assert "family_initialization:" + arm_id not in report["checks"]
-    assert report["checks"]["clean_import:package"]["molgap.k1_screen_training"] == "src/molgap/k1_screen_training.py"
+    assert report["checks"]["clean_import:package"]["molgap.family_training_runner"] == "src/molgap/family_training_runner.py"
 
 
 @pytest.mark.parametrize("release", ["repaired"], indirect=True)
-def test_packaged_k1_loader_accepts_real_wrapper_without_model_construction(release, monkeypatch):
+def test_packaged_gptrans_loader_accepts_real_wrapper_with_shared_state(release, monkeypatch):
     from molgap import v4_runtime
     spec, package, options = release
     shared_state = next(iter(options["initial_states"].values()))
@@ -182,20 +143,20 @@ def test_packaged_k1_loader_accepts_real_wrapper_without_model_construction(rele
         return original(path, **kwargs)
     monkeypatch.setattr(v4_runtime, "inspect_frozen_state_artifact", inspect)
     report = check_release_inputs(spec, package, **options)
-    assert report["status"] == "LOCAL_RELEASE_INPUTS_VERIFIED"
+    assert report["status"] == "LOCAL_RELEASE_INPUTS_VERIFIED", report["errors"]
     assert report["errors"] == []
     checks = report["checks"]
     digest = spec.to_dict()["arms"][1]["initialization"]["state_sha256"]
     assert inspections == [(shared_state.resolve(), digest)]
     assert all(checks["initialization:" + arm]["state_sha256"] == digest
                for arm in options["initial_states"])
-    assert checks["family_initialization:neural_atom_k1"] == {
-        "state_sha256": digest, "tensor_count": 1, "device": "cpu"}
-    assert checks["family_output_io:neural_atom_k1"] == {
+    assert checks["family_initialization:gptrans_b"] == {
+        "state_sha256": digest, "tensor_count": len(torch.load(shared_state, weights_only=True)["model_state"]), "device": "cpu"}
+    assert checks["family_output_io:gptrans_b"] == {
         "object_roundtrip": True, "timing_array_roundtrip": True, "device": "cpu"}
     assert "family_initialization:gptrans_t" not in checks
-    assert checks["initialization:neural_atom_k1"]["state_sha256"] == digest
-    assert checks["clean_import:package"]["molgap.k1_screen_training"] == "src/molgap/k1_screen_training.py"
+    assert checks["initialization:gptrans_b"]["state_sha256"] == digest
+    assert checks["clean_import:package"]["molgap.family_training_runner"] == "src/molgap/family_training_runner.py"
     assert checks["clean_import:package"]["molgap.v4_runtime"] == "src/molgap/v4_runtime.py"
 
 
@@ -204,16 +165,16 @@ def test_initialization_pass_cannot_hide_packaged_output_writer_failure(release)
     spec, package, options = release
     report = check_release_inputs(spec, package, **options)
     assert report["status"] == "RELEASE_INPUTS_FAILED"
-    assert "family_initialization:neural_atom_k1" in report["checks"]
-    assert "family_output_io:neural_atom_k1" not in report["checks"]
-    assert any(error["check"] == "family_output_io" and error["item"] == "neural_atom_k1"
+    assert "family_initialization:gptrans_b" in report["checks"]
+    assert "family_output_io:gptrans_b" not in report["checks"]
+    assert any(error["check"] == "family_output_io" and error["item"] == "gptrans_b"
                for error in report["errors"])
 
 
 def test_lf_recipe_and_isolated_imports_pass(release):
     spec, package, options = release
     report = check_release_inputs(spec, package, **options)
-    assert report["status"] == "LOCAL_RELEASE_INPUTS_VERIFIED"
+    assert report["status"] == "LOCAL_RELEASE_INPUTS_VERIFIED", report["errors"]
     assert report["errors"] == []
     assert report["checks"]["clean_import:package"]["molgap.child"] == "src/molgap/child.py"
     assert report["checks"]["initialization:gptrans_t"]["device"] == "cpu"
@@ -250,7 +211,7 @@ def test_package_only_dataset_probe_checks_flat_and_nested_without_decoding(rele
     spec, package, options = release
     report = check_release_inputs(spec, package, **options)
 
-    assert report["status"] == "LOCAL_RELEASE_INPUTS_VERIFIED"
+    assert report["status"] == "LOCAL_RELEASE_INPUTS_VERIFIED", report["errors"]
     expected_sha = hashlib.sha256(
         next(iter(options["dataset_manifests"].values())).read_bytes()).hexdigest()
     for arm_id in options["dataset_manifests"]:

@@ -4,10 +4,11 @@ import ast
 import json
 from pathlib import Path
 
+from test_edge_conditioned_r6_contract import encoder_config, qm9_source
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GPS = ROOT / "src" / "molgap" / "gps.py"
-QM9 = ROOT / "src" / "molgap" / "qm9_screen.py"
 EXPERIMENT = ROOT / "experiments" / "top20_architecture_qm9"
 RUNNER = (
     EXPERIMENT
@@ -30,21 +31,6 @@ def assignment_literal(path: Path, name: str):
     raise AssertionError(f"Missing assignment {name} in {path}")
 
 
-def dict_entry_literal(path: Path, assignment: str, key: str):
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    for node in tree.body:
-        if not isinstance(node, ast.Assign) or not any(
-            isinstance(target, ast.Name) and target.id == assignment
-            for target in node.targets
-        ):
-            continue
-        assert isinstance(node.value, ast.Dict)
-        for key_node, value_node in zip(node.value.keys, node.value.values):
-            if ast.literal_eval(key_node) == key:
-                return ast.literal_eval(value_node)
-    raise AssertionError(f"Missing {assignment}[{key!r}] in {path}")
-
-
 def test_r9_changes_attention_without_replacing_bond_edges() -> None:
     source = GPS.read_text(encoding="utf-8")
     assert "class SparsePathAttentionStructuralGPSWrapper" in source
@@ -52,16 +38,14 @@ def test_r9_changes_attention_without_replacing_bond_edges() -> None:
     assert "h = self.path_attention(" in source
     assert "nn.init.zeros_(self.output.weight)" in source
     assert "self.distance_bias(distance - 1)" in source
-    cache_source = QM9.read_text(encoding="utf-8")
+    cache_source = qm9_source()
     assert "graph.multihop_edge_index = graph.edge_index.clone()" in cache_source
     assert "graph.edge_index = bond_edge_index" in cache_source
     assert "graph.edge_attr = bond_edge_attr" in cache_source
 
 
 def test_r9_parameter_and_training_contract() -> None:
-    config = dict_entry_literal(
-        QM9, "ENCODER_CONFIGS", "sparse_path_attention_structural_gps"
-    )
+    config = encoder_config("sparse_path_attention_structural_gps")
     assert config["kind"] == "structural_multihop"
     assert config["path_attention_rank"] == 16
     assert config["path_max_distance"] == 4

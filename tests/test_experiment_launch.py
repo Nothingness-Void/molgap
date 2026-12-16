@@ -80,7 +80,7 @@ def test_local_process_receipt_and_resume_reuse_real_launch_validation(repo, tmp
     from molgap.local_training import run_local_training
     from test_experiment_workflow import _arm, _spec_payload
 
-    declaration = _spec_payload([_arm("neural_atom_k1", "3", "candidate")])
+    declaration = _spec_payload([_arm("gptrans_t", "2", "candidate")])
     declaration["platform"].update(name="local", device_count=1)
     spec = ExperimentSpec(declaration)
     prepared = tmp_path / "prepared"

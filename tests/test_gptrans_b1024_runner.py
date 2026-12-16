@@ -11,6 +11,7 @@ import pytest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "platforms/colab/pcqm_k1_b1024_production/train_full_b1024.py"
 SRC = str(Path(__file__).resolve().parents[1] / "src")
+pytestmark = pytest.mark.skipif(not SCRIPT.is_file(), reason="the Colab B1024 runner was retired")
 
 
 def _load(text, name):

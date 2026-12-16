@@ -401,7 +401,7 @@ def test_epoch_periodic_terminal_and_checkpoint_triggers_emit_once_per_step(tmp_
         session.close()
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", ("gptrans_t",))
 def test_logging_matches_training_state_rng_and_evaluation_count(tmp_path, family):
     baseline = make_session(family, development=True, schedule_kind="cosine_step", events=events())
     baseline_calls = [0]

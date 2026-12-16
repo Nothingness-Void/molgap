@@ -4,10 +4,11 @@ import ast
 import json
 from pathlib import Path
 
+from test_edge_conditioned_r6_contract import encoder_config
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GPS = ROOT / "src" / "molgap" / "gps.py"
-QM9 = ROOT / "src" / "molgap" / "qm9_screen.py"
 EXPERIMENT = ROOT / "experiments" / "top20_architecture_qm9"
 RUNNER = EXPERIMENT / "kaggle_graph_token_r7" / "gpu_validation" / "run_validation.py"
 METADATA = RUNNER.with_name("kernel-metadata.json")
@@ -25,21 +26,6 @@ def assignment_literal(path: Path, name: str):
     raise AssertionError(f"Missing assignment {name} in {path}")
 
 
-def dict_entry_literal(path: Path, assignment: str, key: str):
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    for node in tree.body:
-        if not isinstance(node, ast.Assign) or not any(
-            isinstance(target, ast.Name) and target.id == assignment
-            for target in node.targets
-        ):
-            continue
-        assert isinstance(node.value, ast.Dict)
-        for key_node, value_node in zip(node.value.keys, node.value.values):
-            if ast.literal_eval(key_node) == key:
-                return ast.literal_eval(value_node)
-    raise AssertionError(f"Missing {assignment}[{key!r}] in {path}")
-
-
 def test_r7_model_has_recurrent_graph_to_node_flow() -> None:
     source = GPS.read_text(encoding="utf-8")
     assert "class GraphTokenStructuralGPSWrapper" in source
@@ -49,7 +35,7 @@ def test_r7_model_has_recurrent_graph_to_node_flow() -> None:
     assert "self.graph_token.expand(num_graphs, -1)" in source
     assert "return h + broadcast[batch]" in source
     assert "nn.init.zeros_(self.token_to_node.weight)" in source
-    config = dict_entry_literal(QM9, "ENCODER_CONFIGS", "graph_token_structural_gps")
+    config = encoder_config("graph_token_structural_gps")
     assert config["kind"] == "structural_topology"
     assert config["hidden_channels"] == 192
     assert config["num_layers"] == 9

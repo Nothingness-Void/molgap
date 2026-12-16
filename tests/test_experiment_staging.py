@@ -7,7 +7,7 @@ import pytest
 
 from molgap.experiment_spec import ExperimentSpec
 from molgap.experiment_staging import UploadArtifact, stage_release_inputs
-from test_experiment_spec import payload
+from test_experiment_spec import screen_payload as payload
 
 
 def digest(path):
