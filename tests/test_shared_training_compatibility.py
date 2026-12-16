@@ -37,7 +37,7 @@ def test_accelerated_kernel_has_no_legacy_trainer_or_controller_imports():
 
 def test_branch_policy_is_explicit_and_reference_has_no_extra_roles_or_segments():
     from molgap.family_training_policy import mode_policy
-    for family in ("neural_atom_k1", "gptrans_t"):
+    for family in ("gptrans_t",):
         policy = mode_policy(family, "reference")
         assert policy.segment_passes is None
         assert policy.extra_development_weights == ()

@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 import torch
+
+pytest.importorskip("molgap.hierarchical_fusion", reason="retired module: the fusion script cannot be imported")
 
 def test_load_chunked_embedding_contract(tmp_path: Path, cli_module):
     load_chunked = cli_module("cli.train_three_gps_embedding_residual").load_chunked

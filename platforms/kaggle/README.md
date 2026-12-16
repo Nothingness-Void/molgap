@@ -12,7 +12,7 @@ process. One route serves every model script; the procedure is in the [skill](..
 | `check_quota.py --json` | per-account GPU quota and reset time |
 | `check_logs.py --json` | live log stream while a kernel runs: `TRAIN_LOG` passes, dev/train MAE, ETA (the text table adds paired deltas); a pair kernel needs `owner/slug` |
 | `dashboard.py live --open`, `open_kaggle_dashboard.bat` | local live dashboard ([server dashboard](dashboard/README.md)) |
-| `../local/resources.py` | one table across platforms; `route` rejects platforms that cannot hold a job |
+| `../local/resources.py` | one JSON across platforms, alerts first; `route` rejects platforms that cannot hold a job |
 
 Do not hand-poll `kaggle.exe` or write scratch status scripts. A queue response or a successful push is not training acceptance.
 

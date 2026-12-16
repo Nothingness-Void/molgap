@@ -67,7 +67,7 @@ def frozen_acceptance_run(tmp_path, repo):
                 {"action_id": "matching", "run_ids": [run_key], "attempt_ids": [arm_id + "-v7"],
                  "source_commit": source}]}}
         binding["plan_spec_sha256"] = add(binding["plan_spec_ref"], proposal)["sha256"]
-        entries.append({"arm_id": arm_id, "adapter": "k1-screen-v1" if arm_id == "k1_candidate" else "gptrans-v1",
+        entries.append({"arm_id": arm_id, "adapter": "gptrans-session-v1",
                         "expected": expected, "contract": contract,
                         "reference_artifacts": {"target_manifest": target}})
     spec = ExperimentSpec(declaration)
@@ -125,19 +125,19 @@ def frozen_shared_acceptance_run(tmp_path, repo, *, retain_training_target=True,
     paths = MachinePaths.from_file(profile)
     arm_specs, contracts = [], {}
     training_target_sha256 = None
-    for family, version, arm_id in (
-            ("neural_atom_k1", "3", "k1_candidate"),
-            ("gptrans_t", "2", "gptrans_candidate")):
-        if comparison_purpose in {"initialization_comparison", "single_module_ablation"}:
-            family, version = "neural_atom_k1", "3"
-        session = make_session(family, development=True, schedule_kind="cosine_step", events=events())
+    family, version = "gptrans_t", "2"
+    # The paired-cache case needs ten distinct 1,000-row blocks for an actual CI.
+    dev_rows = 9001 if comparison_purpose == "single_module_ablation" else 3
+    for arm_id in ("k1_candidate", "gptrans_candidate"):
+        session = make_session(family, development=True, schedule_kind="cosine_step", events=events(),
+                               dev_rows=dev_rows)
         if comparison_purpose == "initialization_comparison" and arm_id == "gptrans_candidate":
             from dataclasses import replace
             session.recipe = replace(session.recipe, initialization_sha256="3" * 64)
         if comparison_purpose == "single_module_ablation" and arm_id == "gptrans_candidate":
             from dataclasses import replace
             from molgap.experiment_execution import build_addon_declaration
-            addon = build_addon_declaration((family, version), "k1_readout_scale",
+            addon = build_addon_declaration((family, version), "gptrans_readout_scale",
                 repo_root=Path(__file__).resolve().parents[1])
             session.recipe = replace(session.recipe, mode="composed", addons=(addon,))
         try:
@@ -220,7 +220,7 @@ def frozen_shared_acceptance_run(tmp_path, repo, *, retain_training_target=True,
                 "attempt_ids": [declaration["logical_run_id"] + "-v7"],
                 "source_commit": source}]}}
         binding["plan_spec_sha256"] = add(binding["plan_spec_ref"], canonical_json(proposal).encode())["sha256"]
-        entries.append({"arm_id": arm_id, "adapter": "k1-session-v1" if arm["family"]["name"] == "neural_atom_k1" else "gptrans-session-v1",
+        entries.append({"arm_id": arm_id, "adapter": "gptrans-session-v1",
             "expected": record["acceptance_requirements"], "contract": contract,
             "reference_artifacts": {"target_manifest": target}})
 

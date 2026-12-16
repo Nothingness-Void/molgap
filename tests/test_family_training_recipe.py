@@ -7,19 +7,19 @@ from molgap.family_training_data import DatasetSelection
 from molgap.family_training_recipe import FamilyRecipe, ScheduleSpec
 
 
-def recipe(family="neural_atom_k1", rows=100000, *, development=True):
+def recipe(family="gptrans_t", rows=100000, *, development=True):
     steps = rows // 128
     return FamilyRecipe(family, "reference", 42, "1" * 64,
         DatasetSelection("fixed.manifest.json", "2" * 64, development),
         rows, 50000 if development else 0, steps * 40,
-        4e-4 if family == "neural_atom_k1" else 1e-3, 1e-5,
+        1e-3, 1e-5,
         ScheduleSpec("cosine_epoch", 40),
         "best-development-live" if development else "final-live",
-        "python-epoch-shuffle" if family == "neural_atom_k1" else "torch-pass-randperm",
+        "torch-pass-randperm",
         steps, target_mean_eV=5.3383002281188965, target_std_eV=1.275090217590332)
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", ("gptrans_t",))
 @pytest.mark.parametrize("rows,development", [(100000, True), (500000, True), (3378606, False)])
 def test_same_recipe_interface_for_all_scales_and_families(family, rows, development):
     plan = recipe(family, rows, development=development)

@@ -4,10 +4,11 @@ import ast
 import json
 from pathlib import Path
 
+from test_edge_conditioned_r6_contract import qm9_source
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GPS = ROOT / "src" / "molgap" / "gps.py"
-QM9 = ROOT / "src" / "molgap" / "qm9_screen.py"
 EXPERIMENT = ROOT / "experiments" / "top20_architecture_qm9"
 RUNNER = (
     EXPERIMENT
@@ -37,7 +38,7 @@ def test_r10_uses_non_backtracking_directed_bond_flow() -> None:
     assert "non_backtracking = incoming_sum[source] - edge_state[reverse_edge]" in source
     assert "nn.init.zeros_(self.incoming.weight)" in source
     assert "torch.searchsorted(sorted_keys, reverse_keys)" in source
-    assert '"directed_edge_state_structural_gps"' in QM9.read_text(encoding="utf-8")
+    assert '"directed_edge_state_structural_gps"' in qm9_source()
 
 
 def test_r10_parameter_contract_fits_budget() -> None:

@@ -49,7 +49,7 @@ from molgap.screen_policy import canonical_fingerprint
 from test_comparison_readiness import _prelaunch, _reference_bundle
 from test_terminal_trace_closure import create_candidate_arm, setup_mock_repo
 from test_experiment_package import repo  # Synthetic local Git/package fixture.
-from test_experiment_spec import payload
+from test_experiment_spec import screen_payload as payload
 
 
 FAMILY_CASES = [
@@ -1542,16 +1542,20 @@ def test_verified_outputs_close_two_independent_rml_trajectories(
 
 
 def test_cli_inspect_output_emits_one_blocked_json_object_and_exit_one(
-    tmp_path, launch_contexts
+    tmp_path, repo
 ):
-    spec, package_dir, package_identity, receipt_path, contexts = launch_contexts
-    arm_id = "gptrans_t"
-    output_dir, expected, _, _ = _write_output(
-        tmp_path, contexts[arm_id], "gptrans-v1"
-    )
+    from run_acceptance_fixtures import frozen_shared_acceptance_run
+    from test_run_acceptance_integration import _materialize_shared_case
+    case = frozen_shared_acceptance_run(tmp_path, repo)
+    _, arms, _, _ = _materialize_shared_case(case)
+    arm_id = next(iter(arms))
+    output_dir = case.paths.artifact_root / "retrieved" / arm_id
+    spec, package_dir = case.spec, case.package
+    package_identity = case.manifest["package_identity"]
+    receipt_path = case.run / "operations/launch_receipt.json"
     expectations_path = tmp_path / "blocked-expectations.json"
-    blocked_expected = copy.deepcopy(expected)
-    blocked_expected["epochs"] = 1
+    blocked_expected = dict(case.expected[arm_id])
+    blocked_expected["completed_passes"] += 1
     expectations_path.write_bytes(json_bytes(blocked_expected))
     spec_path = tmp_path / "spec.json"
     spec_path.write_text(spec.to_json(), encoding="utf-8")
@@ -1580,7 +1584,7 @@ def test_cli_inspect_output_emits_one_blocked_json_object_and_exit_one(
     assert completed.returncode == 1, completed.stderr
     response = json.loads(completed.stdout)
     assert response["status"] == "BLOCKED"
-    assert any("frozen recipe contract" in blocker for blocker in response["blockers"])
+    assert "Expectations differ from the frozen contract" in response["blockers"]
 
 
 @pytest.mark.parametrize("arm_id,adapter,weights", FAMILY_CASES)

@@ -39,7 +39,7 @@ def test_compatibility_spec_remains_frozen_and_wire_only(payload, monkeypatch):
             setattr(value, name, replacement)
     monkeypatch.setattr(experiment_spec, "FAMILIES", {})
     with pytest.raises(KeyError):
-        value.family_contract("neural_atom_k1")
+        value.family_contract("gptrans_b")
     with pytest.raises(ValueError, match="Unknown family"):
         experiment_spec.ExperimentSpec(payload)
 
@@ -49,14 +49,14 @@ def test_common_parser_takes_explicit_catalog_without_registering_it(payload):
     arm = declaration["arms"][1]
     arm["family"]["name"] = "portable_k1"
     families = dict(experiment_spec.FAMILIES)
-    families[("portable_k1", "1")] = replace(
-        families[("neural_atom_k1", "1")], name="portable_k1")
+    families[("portable_k1", "2")] = replace(
+        families[("gptrans_t", "2")], name="portable_k1")
     before = deepcopy(declaration)
     value = common_spec.ExperimentSpec(
         declaration, families=families, addons=experiment_spec.ADDONS)
     assert declaration == before
     families.clear()
-    assert value.family_contract("neural_atom_k1").name == "portable_k1"
+    assert value.family_contract("gptrans_b").name == "portable_k1"
     with pytest.raises(ValueError, match="Unknown family"):
         experiment_spec.ExperimentSpec(declaration)
 

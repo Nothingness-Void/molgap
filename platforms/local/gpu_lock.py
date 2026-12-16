@@ -38,13 +38,14 @@ def used_mib() -> int | None:
 def jobs() -> list[dict]:
     """Root GPU jobs: matching python processes whose ancestors do not match."""
     me, hit = os.getpid(), {}
-    try:
-        for p in psutil.process_iter(["pid", "ppid", "name", "cmdline", "create_time"]):
-            cmd = " ".join(p.info["cmdline"] or [])
-            if (p.info["name"] or "").lower().startswith("python") and p.info["pid"] != me and MARKERS.search(cmd) and "gpu_lock.py" not in cmd:  # a waiting lock launcher is not a job
-                hit[p.info["pid"]] = (p.info["ppid"], cmd, p.info["create_time"])
-    except psutil.Error:
-        return []
+    for p in psutil.process_iter(["pid", "name"]):  # names only: asking every process for its parent takes seconds
+        if p.info["pid"] != me and (p.info["name"] or "").lower().startswith("python"):
+            try:
+                cmd = " ".join(p.cmdline())
+                if MARKERS.search(cmd) and "gpu_lock.py" not in cmd:  # a waiting lock launcher is not a job
+                    hit[p.info["pid"]] = (p.ppid(), cmd, p.create_time())
+            except psutil.Error:
+                pass
 
     def has_matching_ancestor(pid: int) -> bool:
         ppid = hit[pid][0]

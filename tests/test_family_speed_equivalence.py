@@ -40,7 +40,7 @@ def test_shortest_path_keeps_exact_codes_and_skips_impossible_expansions(monkeyp
 
 @pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
 def test_metric_prefix_only_transfers_new_scalars_and_keeps_reporting_order(monkeypatch, dtype):
-    session = make_session("neural_atom_k1", development=False, schedule_kind="cosine_step", events=events())
+    session = make_session("gptrans_t", development=False, schedule_kind="cosine_step", events=events())
     values = [torch.tensor(value, dtype=dtype) for value in (1e12, .125, 3.25, 1e-6, .5)]
     calls = []
     native = torch.Tensor.cpu

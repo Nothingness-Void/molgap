@@ -442,7 +442,7 @@ def test_per_arm_binding_mismatch(case, field):
 @pytest.mark.parametrize("field", [
     "family", "recipe_identity", "data_identity", "split_identity", "feature_identity", "target", "initialization_identity",
 ])
-@pytest.mark.parametrize("value", ["wrong", "A" * 64, True, {"name": "gptrans_t", "version": "2"}])
+@pytest.mark.parametrize("value", ["wrong", "A" * 64, True, {"name": "gptrans_t", "version": "1"}])
 def test_observed_spec_identity_mismatch(case, field, value):
     case[1]["arms"][0]["observed"]["identity"][field] = fact(value)
     with pytest.raises(ValueError, match="identity mismatch"):

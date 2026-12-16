@@ -11,7 +11,7 @@ from molgap.training_reproducibility import sha256_file
 from molgap.v4_runtime import state_dict_sha256, normalized_source_sha256
 
 
-@pytest.mark.parametrize("family_id,version", [("neural_atom_k1", "2"), ("gptrans_t", "1"), ("neural_atom_k1", "3")])
+@pytest.mark.parametrize("family_id,version", [("gptrans_t", "2")])
 @pytest.mark.parametrize("phase", ["train", "preflight"])
 @pytest.mark.parametrize("separate_roots", [False, True])
 @pytest.mark.parametrize("newline", [b"\n", b"\r\n"])
@@ -55,24 +55,15 @@ def test_registered_completion_binding_is_used_once(tmp_path, monkeypatch, famil
         package_dir=tmp_path, expected_package_identity="b" * 64, input_root=tmp_path,
         output=output, account="synthetic", run_reference="synthetic/kernel",
         staged_root=staged, prospective_sha256="c" * 64, target_identity=binding)
-    if version == "3" and phase == "train":
+    if phase == "train":
         options["pause_after_step"] = 3
-    if separate_roots and family_id == "gptrans_t":
-        with pytest.raises(ValueError, match="Separate prospective/data roots"):
-            execution.execute_training_phase(**options)
-        assert calls == inspections == []
-        return
     observed = execution.execute_training_phase(**options)
     assert observed is result and len(calls) == 1
-    if version == "3" and phase == "train":
+    if phase == "train":
         assert calls[0]["pause_after_step"] == 3
     if separate_roots:
         assert calls[0]["prospective_root"] == staged
     if phase == "preflight":
         assert "target_identity" not in calls[0] and inspections == []
-    elif family_id == "neural_atom_k1":
-        assert calls[0]["target_identity"] is binding and inspections == []
     else:
-        assert "target_identity" not in calls[0] and len(inspections) == 1
-        assert inspections[0][0] == output / "normalized"
-        assert inspections[0][1]["target_identity"] is binding
+        assert calls[0]["target_identity"] is binding and inspections == []

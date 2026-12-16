@@ -21,7 +21,7 @@ from test_family_training_data import pinned_data
 def test_resume_retention_contract_is_explicit_and_default_bytes_unchanged(tmp_path, value):
     from molgap.experiment_execution import build_family_recipe
     from molgap.family_training_runner import INTERFACES, read_recipe
-    session = make_session("neural_atom_k1", development=False, schedule_kind="cosine_step", events=events())
+    session = make_session("gptrans_t", development=False, schedule_kind="cosine_step", events=events())
     try:
         options = {"configuration": session.recipe, "train_role_identity": "3" * 64}
         if value is not None and (type(value) is not int or value < 1):
@@ -52,7 +52,7 @@ def test_resume_retention_contract_is_explicit_and_default_bytes_unchanged(tmp_p
 @pytest.mark.parametrize("schedule", ["cosine_step", "cosine_epoch", "warmup_cosine_epoch"])
 def test_pass_metrics_separate_used_lr_from_scheduler_next(schedule):
     log = events()
-    session = make_session("neural_atom_k1", development=True, schedule_kind=schedule, events=log)
+    session = make_session("gptrans_t", development=True, schedule_kind=schedule, events=log)
     step, used = session.kernel.step, []
     def record(*args, **kwargs):
         used.append(session.kernel.optimizer.param_groups[0]["lr"])
@@ -65,7 +65,7 @@ def test_pass_metrics_separate_used_lr_from_scheduler_next(schedule):
 
 
 def test_pass_curve_binds_actual_update_lr_and_checkpoint_once(tmp_path, monkeypatch):
-    session = make_session("neural_atom_k1", development=True, schedule_kind="cosine_step", events=events())
+    session = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
     used = []
     step = session.kernel.step
     def observed_step(*args, **kwargs):
@@ -129,7 +129,7 @@ def test_chunk_retention_deletes_only_proven_duplicate_bundles(bundle_case, tmp_
 
 
 def _chunk_session(tmp_path):
-    session = make_session("neural_atom_k1", development=False, schedule_kind="cosine_step", events=events())
+    session = make_session("gptrans_t", development=False, schedule_kind="cosine_step", events=events())
     contract, record = contract_file(tmp_path, session)
     record["resume_keep_count"] = 1
     contract.write_text(json.dumps(record, sort_keys=True), encoding="utf-8")

@@ -1,0 +1,15 @@
+{
+ "written": "2026-12-11, after xtb 6.8.0 (conda-forge) was installed, before any xtb result on dataset molecules; rotdiag_prereg.json is unchanged",
+ "tool": "xtb command line, GFN2, instead of the tblite Python interface (user approved); charge and unpaired electrons from RDKit",
+ "molecules_and_bond": "identical to T12b (same code and seed): T3 molecules, one random rotatable bond, trans -> +60/-60, gauche -> 180, cis reference redrawn",
+ "hydrogens": "heavy atoms from the DFT sidecar; H added by RDKit and relaxed by xtb with heavy atoms fixed",
+ "g0": "single point on that geometry",
+ "g1": "SetDihedralDeg, then optimization of all atoms with the dihedral restrained at its new value (force constant 1.0), then single point",
+ "control": "same restrained optimization from the unflipped geometry gives g0r; delta_ctrl = g1 - g0r. Informational, enters no rule",
+ "failed": "dropped and counted: xtb error or no convergence; a dataset bond longer than 1.3x its DFT length, or a non-bonded heavy pair closer than 1.7 A, in an optimized geometry",
+ "scale": "primary: OLS g0 = a + b*gap_DFT over the successful molecules, delta_DFT = (g1-g0)/b ('g0 regressed on the DFT label'). Sensitivity: gap_DFT = a + s*g0, delta_DFT = s*(g1-g0)",
+ "S_label": "median |delta_DFT| meV; (d) >= 50 strong, <= 10 weak, else medium (thresholds from the original checklist), labelled approximate (xTB only)",
+ "random_floor": "mean over those molecules of f*|delta_DFT|, f from T1",
+ "t12": "C1 with all rotatable pairs at DFT distance; pairs whose path uses the bond take g1 distances; rho = OLS slope (with intercept) of delta_pred on primary delta_DFT, plus Pearson r; molecule bootstrap 10000, seed 0. (c) rho condition: rho < 0.5",
+ "t12_control": "informational: before-state uses g0r distances, regressed on delta_ctrl/b"
+}

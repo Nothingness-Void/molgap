@@ -22,7 +22,7 @@ def make_pool(family, *, workers=0, development=True, cache_bytes=1024 * 1024,
             pos=torch.zeros(2, 3)) for i in range(start, start + rows)]
     selection = DatasetSelection("manifest.json", "1" * 64, development)
     train, dev = graphs(0, 257), graphs(257, 129) if development else None
-    sampler = "python-epoch-shuffle" if family == "neural_atom_k1" else "torch-pass-randperm"
+    sampler = "torch-pass-randperm"
     steps = (2 if drop_last else 3) * 2
     recipe = FamilyRecipe(family, "reference", 42, "2" * 64, selection,
         len(train), len(dev) if dev else 0, steps, .001, .01,
@@ -39,7 +39,7 @@ def order(loader):
     return [batch.source_idx.tolist() for batch in loader]
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", ("gptrans_t",))
 @pytest.mark.parametrize("workers", [0, 1])
 @pytest.mark.parametrize("drop_last", [True, False])
 def test_one_loader_reused_with_exact_resume_order_and_private_rng(family, workers, drop_last):
@@ -67,7 +67,7 @@ def test_one_loader_reused_with_exact_resume_order_and_private_rng(family, worke
         pool.train(0, 0)
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", ("gptrans_t",))
 @pytest.mark.parametrize("cache_bytes", [1, 1024 * 1024])
 def test_development_cache_preserves_family_inputs_order_and_original_storage(family, cache_bytes):
     pool = make_pool(family, cache_bytes=cache_bytes)
@@ -80,8 +80,8 @@ def test_development_cache_preserves_family_inputs_order_and_original_storage(fa
         assert all(torch.equal(batch.source_idx, index) for batch, index in zip(second, original))
         assert all(batch.x.device.type == "cpu" for batch in second)
         assert all("pos" not in batch for batch in second)
-        assert all(("random_walk_pe" in batch) == (family == "neural_atom_k1") for batch in second)
-        assert all(("execution_layout" in batch) == (family == "gptrans_t") for batch in second)
+        assert all("random_walk_pe" not in batch for batch in second)
+        assert all("execution_layout" in batch for batch in second)
         if cache_bytes == 1:
             assert pool.development_cache.disabled_reason == "tensor_storage_budget_exceeded"
         else:
@@ -91,7 +91,7 @@ def test_development_cache_preserves_family_inputs_order_and_original_storage(fa
 
 
 def test_final_only_has_no_development_loader_and_rejects_mismatched_data():
-    pool = make_pool("neural_atom_k1", development=False)
+    pool = make_pool("gptrans_t", development=False)
     try:
         assert pool.development is None
         with pytest.raises(ValueError, match="No selected"):

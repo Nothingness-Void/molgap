@@ -3952,6 +3952,69 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_applicable",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "NCL joint C1 pair never trained. Design failure, not a negative result: backbone init was seed-fixed (fixed in code), lam 0.25 inert, rule value lam 1.0 diverged in the smoke (unbounded penalty, fixed L1 pull), a bounded variant is joint-ensemble training which the evidence argues against. Science question: insufficient_evidence. Smoke and spread reads of development rows only.",
+      "source_envelope": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_ncl/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "paired_same_job_control_non_strict",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-capacity-500k-local-20261214-s42-terminal",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "C1 back capacity at 500K, local RTX 5060: big (23,898,861 params) minus same-job control (5,886,945), both from scratch on the frozen 500K M1 front, seed 42, 20 passes, final EMA, K=1, dev rows [501000,550000), block-widest bootstrap. Delta -1.434 meV, 95% CI [-2.739,-0.056] (99.002 vs 97.568): BELOW_GATE (gate -2.0). No tail, official valid or test.",
+      "source_envelope": "experiments/pcqm_c1_capacity_500k_local_20261214/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "ensemble_member_test_not_pass_see_s43",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "paired_same_job_control_non_strict",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Seed 43 pair of the same design: delta -2.180 meV, 95% CI [-3.516,-0.959] (99.286 vs 97.106): PASS; two-seed mean -1.807: two-seed rule PASS. Ensemble-member test: E4 86.852 -> E4+big 87.026 (+0.174, CI [-0.161,+0.456]): NOT PASS. Seeds 42/43 share the backbone init; from-scratch regime only. Recommendation: do not adopt the big back end, no full scale on capacity. No tail, official valid or test.",
+      "source_envelope": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_s43/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "ensemble_member_test_not_pass",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "locally_retained_hash_verified",
         "machine_local_verified"
       ],
@@ -5229,6 +5292,26 @@
       "source_envelope": "experiments/pcqm_fast_engine_500k_ims_20261125/prospective/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "paired_dev_non_strict",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-front-short35-500k-20261215-dev",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "local 500K two-stage gap, dev and sel blocks, one run per chain",
+      "source_envelope": "experiments/pcqm_front_short35_500k_20261215/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "replication_running_on_kaggle",
       "used_by_trajectory_ids": []
     },
     {
@@ -7992,6 +8075,26 @@
       "source_envelope": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_transferred",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "paired_dev_non_strict",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-stage1-ceiling-push-20261211-dev",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "500K distance front and frozen-front back half, dev rows",
+      "source_envelope": "experiments/pcqm_stage1_ceiling_push_20261211/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "fine_front_replicated_two_seeds",
       "used_by_trajectory_ids": []
     },
     {

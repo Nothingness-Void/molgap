@@ -169,6 +169,17 @@ def test_two_stage_lane_pairs_with_a_one_stage_lane_and_resumes_on_its_card(tmp_
         run("r5", strict)  # a resume with nothing to resume from stops before any GPU worker
 
 
+def test_a_fixed_dataset_brings_what_its_shards_pickle_and_what_the_image_lacks(tmp_path: Path) -> None:
+    for rel, text in {"exp/train.py": "", "src/molgap/__init__.py": "", "src/molgap/pcqm_wedge.py": "import torch_geometric\n", "src/molgap/training_reproducibility.py": ""}.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8")
+    manifest = {"owner": "owner", "slug": "fixed-probe", "data_preset": "pcqm500k", "arms": [{"arm_id": n, "entry": "exp/train.py"} for n in "ab"]}
+    receipt = ku.stage_dual_t4_bundle(manifest, tmp_path / "stage", repo_root=tmp_path, allow_dirty=True, check_imports=False)
+    packed = runpy.run_path(str(tmp_path / "stage" / "kernel" / "kernel.py"), run_name="probe")["RELEASE"]
+    assert "src/molgap/pcqm_wedge.py" in receipt["embedded_files"]  # nothing in the lane named it
+    assert [p["module"] for p in packed["pip_packages"]] == ["torch_geometric"]
+
+
 class _DatasetApi:
     def __init__(self, flatten=False):
         self.flatten, self.staged = flatten, {}

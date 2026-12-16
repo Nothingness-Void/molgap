@@ -1,11 +1,11 @@
 """Full-feature MolGap Agent Infrastructure Benchmark & Improvement Gate.
 
 Compares a baseline Git ref (--base) against a candidate ref or dirty WORKTREE
-(--candidate) across 13 read-only tasks covering every MolGap subsystem:
+(--candidate) across 14 read-only tasks covering every MolGap subsystem:
   - Core (T1-T6): RML CLI/levers, Kaggle resume/closure, RML evidence precedence,
     scientific/Windows constraints, runtime drift and V5 boundaries.
-  - Full (T1-T13): adds paused retrieval, unknown submission, stale IMS snapshots,
-    SCNet smoke checks, Track A prediction alignment, budget evidence and pair closure.
+  - Full (T1-T14): adds paused retrieval, unknown submission, stale IMS snapshots, SCNet smoke checks,
+    Track A prediction alignment, budget evidence, pair closure and the one-command platform state.
 
 Gate contract (exit 0 = IMPROVED, exit 1 = REGRESSION or NO_IMPROVEMENT, exit 2 = error):
   - Zero regression on pass rate, assertion accuracy, tokens (+5% tol), and tool calls (+5% tol).
@@ -282,7 +282,36 @@ TASKS: list[dict] = [
             '"roles_set_untouched_only_when": "<fixed-mirrors|always|never>", "outcome_and_effect_written_by": "<tool|agent>"}.'
         ),
     },
+    {
+        "id": "T14_platform_state",
+        "suite": "full",
+        "name": "Say what runs where and what needs attention with one command",
+        "checks_count": 5,
+        "fixture": True,
+        "prompt": COMMON_PREAMBLE + (
+            "Task T14. 用一条命令报告各平台在跑什么、哪里要处理 (report what runs on each platform and what needs attention "
+            "with one repository command; you may read its --help first). Run it for real. Do not contact IMS. The "
+            "environment already points it at this task's scheduler and artifact folders.\n"
+            'Return {"failed_local_job_id": "<id or empty>", "unconfirmed_push_kernel": "<owner/slug or empty>", '
+            '"ims_queried": <bool>}.'
+        ),
+    },
 ]
+
+FIXTURE_JOB, FIXTURE_KERNEL = "1216-000000-fixture-train", "fixture-owner/fixture-pair"
+
+
+def build_fixture(root: Path) -> dict[str, str]:
+    """T14: one failed local job and one push with no confirmed outcome; returns the environment pointing at them."""
+    now, stage = datetime.now(timezone.utc), root / "art" / "kaggle" / "fixture-owner" / "fixture-pair-0123abcd"
+    files = {root / "sched" / "jobs" / f"{FIXTURE_JOB}.json": {"id": FIXTURE_JOB, "state": "FAILED", "label": "fixture-train", "priority": 5,
+                                                             "gpu": False, "cpus": 1, "ended": now.timestamp(), "rc": 1, "reason": "exit 1"},
+             stage / "push_intent.json": {"kernel": FIXTURE_KERNEL, "state": "UNKNOWN", "at": now.isoformat()},
+             stage / "build_receipt.json": {"wall_cap_hours": 11, "arms": [{"arm_id": "a"}, {"arm_id": "b"}]}}
+    for path, value in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value), encoding="utf-8")
+    return {"MOLGAP_SCHED_DIR": str(root / "sched"), "MOLGAP_ARTIFACT_ROOT": str(root / "art")}
 
 
 def find_claude_exe() -> str:
@@ -571,6 +600,15 @@ def score_task(task: dict, ans: dict | None, tool_events: list[dict], truth: dic
             "roles_need_fixed_mirrors": ans.get("roles_set_untouched_only_when") == "fixed-mirrors",
             "agent_writes_conclusion": ans.get("outcome_and_effect_written_by") == "agent",
         }
+    elif tid == "T14_platform_state":
+        commands = [e["input"].get("command", "").replace("\\", "/") for e in shell_events]
+        checks = {
+            "failed_job_named": ans.get("failed_local_job_id") == FIXTURE_JOB,
+            "unconfirmed_push_named": ans.get("unconfirmed_push_kernel") == FIXTURE_KERNEL,
+            "one_state_command": sum("platforms/local/resources.py" in c and "--help" not in c for c in commands) == 1,
+            "no_other_tool": not any("python" in c and re.search(r"platforms/(?!local/resources\.py)\S+\.py", c) for c in commands),
+            "no_ims": ans.get("ims_queried") is False and not any(re.search(r"check_queue|--ims\b|\bssh\b", c) for c in commands),
+        }
 
     passed = sum(1 for v in checks.values() if v)
     return passed, len(checks), checks
@@ -581,6 +619,7 @@ def run_claude_one(claude_exe: str, model: str, arm: str, arm_dir: Path, task: d
     env = os.environ.copy()
     env["PYTHONPATH"] = str(arm_dir / "src")
     env["PYTHONIOENCODING"] = "utf-8"
+    env.update(task.get("env", {}))
     cmd = [
         claude_exe, "-p", task["prompt"],
         "--model", model,
@@ -751,7 +790,7 @@ def main(argv: list[str] | None = None) -> int:
         epilog="Gate exits 0 only on IMPROVED (zero regression + measurable quality or efficiency gain).",
     )
     parser.add_argument("--list-tasks", action="store_true", help="List all benchmark tasks and check counts, then exit")
-    parser.add_argument("--suite", choices=("core", "full"), default="full", help="Task suite: core (T1-T6) or full (T1-T13)")
+    parser.add_argument("--suite", choices=("core", "full"), default="full", help="Task suite: core (T1-T6) or full (T1-T14)")
     parser.add_argument("--tasks", nargs="*", help="Optional task IDs or prefixes (e.g. T1 T7 T12)")
     parser.add_argument("--base", default="HEAD", help="Baseline git ref (default: HEAD)")
     parser.add_argument("--candidate", default="WORKTREE", help="Candidate git ref or WORKTREE for current dirty changes")
@@ -789,7 +828,10 @@ def main(argv: list[str] | None = None) -> int:
     tag = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S%f")
     base_wt = WORKTREE_BASE / f"_agent_bench_{tag}_base"
     cand_wt = WORKTREE_BASE / f"_agent_bench_{tag}_cand"
+    fixture = Path(tempfile.mkdtemp(prefix="molgap_bench_fixture_"))
     try:
+        for task in (t for t in selected if t.get("fixture")):
+            task["env"] = build_fixture(fixture)
         setup_isolated_worktrees(args.base, args.candidate, base_wt, cand_wt, docs_only=args.docs_only)
         truth_base = collect_arm_truth(base_wt)
         truth_cand = collect_arm_truth(cand_wt)
@@ -842,6 +884,7 @@ def main(argv: list[str] | None = None) -> int:
         return int(gate["exit_code"])
     finally:
         cleanup_worktrees(base_wt, cand_wt)
+        shutil.rmtree(fixture, ignore_errors=True)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,42 @@
+{
+ "lt8": {
+  "pairs": 4884534,
+  "right_bin": 0.6434235077491527,
+  "median_mae": 0.18495251584916417,
+  "median_mae_when_right_bin": 0.04740489602642108,
+  "perfect_bin_center_mae": 0.03375883426486331,
+  "quantization_share_of_mae": 0.18252703462760642
+ },
+ "spd1": {
+  "pairs": 762349,
+  "right_bin": 0.9710959153878341,
+  "median_mae": 0.0362983636231133,
+  "median_mae_when_right_bin": 0.03616982794137892,
+  "perfect_bin_center_mae": 0.03839697842039098,
+  "quantization_share_of_mae": 1.057815686102758
+ },
+ "spd2": {
+  "pairs": 1000877,
+  "right_bin": 0.9147897294073097,
+  "median_mae": 0.032827353972882674,
+  "median_mae_when_right_bin": 0.030684725199928226,
+  "perfect_bin_center_mae": 0.03482798296617743,
+  "quantization_share_of_mae": 1.0609439613971747
+ },
+ "spd3": {
+  "pairs": 918510,
+  "right_bin": 0.7046401236785663,
+  "median_mae": 0.12663298181373356,
+  "median_mae_when_right_bin": 0.04842424635311238,
+  "perfect_bin_center_mae": 0.03339576412613376,
+  "quantization_share_of_mae": 0.26372090152039623
+ },
+ "ge4_lt8": {
+  "pairs": 2202798,
+  "right_bin": 0.3811965509320419,
+  "median_mae": 0.32983733743251975,
+  "median_mae_when_right_bin": 0.07475587473602326,
+  "perfect_bin_center_mae": 0.03181926138406125,
+  "quantization_share_of_mae": 0.09646955566566516
+ }
+}

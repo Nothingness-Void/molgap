@@ -1,0 +1,131 @@
+{
+  "actions": [
+    {
+      "action_id": "local-chain-5060",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-c1-capacity-500k-local-20261214-local-5060-planned",
+        "cost-pcqm-c1-capacity-500k-local-20261214-s42-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-c1-capacity-500k-local-20261214-s42"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "c1",
+        "capacity",
+        "width",
+        "500k",
+        "from-scratch",
+        "shared backbone init",
+        "back end",
+        "exrbf"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "POSITIVE_BELOW_GATE",
+    "reopen_conditions": [
+      "A new prospective trajectory (for example capacity in the pretrained-M2 regime, or independent backbone init) and user authority."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_PAIRED_LOCAL_500K_CAPACITY",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md",
+    "chosen_action": "RUN_PAIRED_LOCAL_500K_CAPACITY",
+    "policy_id": "pcqm-c1-capacity-500k-local-20261214",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_decision_snapshots/567cf57f7a8b4e708ccf49ac04f50cb96d42764845cb3139561ab783dde5b63c.json",
+    "snapshot_sha256": "567cf57f7a8b4e708ccf49ac04f50cb96d42764845cb3139561ab783dde5b63c",
+    "state_timestamp": "2026-12-14T19:10:00+00:00"
+  },
+  "family_id": "pcqm-c1-capacity-500k-local",
+  "hypothesis": {
+    "alternative_explanations": [
+      "lr 2.75e-4 untuned for a 4x wider back",
+      "One seed; the only 500K init range is 1.33 meV (GPT-T)",
+      "The frozen M1 front, not the back, limits C1",
+      "Both backs start from scratch, unlike the exrbf C1 run"
+    ],
+    "changed_mechanism": "capacity-only: C1 back node width 256->544 (17 heads), 5.89M->23.90M params, both from scratch on the same frozen 500K M1 front",
+    "cheapest_falsifier": "One paired 20-pass run per arm on 500K rows, scored once on dev rows [501000,550000); big - control <= -2.0 meV with a row-block bootstrap CI upper < 0 passes, otherwise BELOW_GATE (seed 43) or NULL.",
+    "decision_changed_if_negative": "Close C1 width at 500K; take the next job in the local 500K plan.",
+    "decision_changed_if_positive": "Seed 43 pair, then test big as an ensemble member, then ask the user about full scale.",
+    "expected_native_cost_ref": "cost-pcqm-c1-capacity-500k-local-20261214-local-5060-planned",
+    "hypothesis_id": "H-pcqm-c1-capacity-500k-local-20261214-s42",
+    "observed_deficiency": "C1 at 500K is 91.676 meV (seed 42). Width nulls exist for GPT-T (+0.714) and DeMol (-0.979); C1 back width was never trained at 500K. Whether the back underfits is unknown.",
+    "related_closed_family_ids": [
+      "pcqm-sswl-scale-500k",
+      "pcqm-demol-capacity-depth-500k-20261130",
+      "pcqm-tgt-sub20m-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
+      "pcqm-tgt-sub20m-500k-20261208-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At 500K rows on a local RTX 5060, does a 4x wider C1 back (23.9M) beat the 5.89M C1 back under the exrbf 500K recipe?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-c1-capacity-500k-local-20261214-s42-terminal"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_c1_capacity_500k_local_20261214/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md",
+      "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+      "experiments/pcqm_c1_capacity_500k_local_20261214/train_c1_arm.py"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
+      "pcqm-tgt-sub20m-500k-20261208-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-sswl-scale-500k-20261203-s42",
+      "T-pcqm-tgt-sub20m-500k-20261208",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-l12"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md"
+    ],
+    "source_commit": "b8b5672fd7d992ef0de6103b08a3fc8dfc234af7",
+    "source_config_identity": "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+}

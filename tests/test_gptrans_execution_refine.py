@@ -116,7 +116,7 @@ def _output_sink(tmp_path, session):
         train_role_identity=record["train_role_identity"])
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", ("gptrans_t",))
 def test_registered_checkpoint_sink_validates_complete_payload_once(tmp_path, monkeypatch, family):
     from molgap import experiment_family_workflow as workflow
     session = make_session(family, development=False, schedule_kind="cosine_step", events=events())

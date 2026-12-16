@@ -3,7 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pytest
 import torch
+
+pytest.importorskip("molgap.hierarchical_fusion", reason="retired module: the fusion script cannot be imported")
 
 
 def test_embedding_subset_alignment(tmp_path: Path, cli_module):

@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import ast
 import json
+import subprocess
+from functools import cache
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 GPS = ROOT / "src" / "molgap" / "gps.py"
-QM9 = ROOT / "src" / "molgap" / "qm9_screen.py"
 EXPERIMENT = ROOT / "experiments" / "top20_architecture_qm9"
 RUNNER = (
     EXPERIMENT
@@ -30,11 +31,18 @@ def assignment_literal(path: Path, name: str):
     raise AssertionError(f"Missing assignment {name} in {path}")
 
 
-def dict_entry_literal(path: Path, assignment: str, key: str):
-    tree = ast.parse(path.read_text(encoding="utf-8"))
+@cache
+def qm9_source():
+    """Last archived screen before retirement. The model itself is checked in the live tree."""
+    return subprocess.check_output(
+        ["git", "show", "fad517679:src/molgap/qm9_screen.py"], cwd=ROOT, encoding="utf-8")
+
+
+def encoder_config(key):
+    tree = ast.parse(qm9_source())
     for node in tree.body:
         if not isinstance(node, ast.Assign) or not any(
-            isinstance(target, ast.Name) and target.id == assignment
+            isinstance(target, ast.Name) and target.id == "ENCODER_CONFIGS"
             for target in node.targets
         ):
             continue
@@ -42,7 +50,7 @@ def dict_entry_literal(path: Path, assignment: str, key: str):
         for key_node, value_node in zip(node.value.keys, node.value.values):
             if ast.literal_eval(key_node) == key:
                 return ast.literal_eval(value_node)
-    raise AssertionError(f"Missing {assignment}[{key!r}] in {path}")
+    raise AssertionError(f"Missing archived encoder {key!r}")
 
 
 def test_r6_model_fuses_edges_before_each_gps_block() -> None:
@@ -53,7 +61,7 @@ def test_r6_model_fuses_edges_before_each_gps_block() -> None:
     assert "self.edge_to_node_film" in source
     assert "nn.init.zeros_(self.edge_to_node_film.weight)" in source
     assert "return h + conditioned" in source
-    config = dict_entry_literal(QM9, "ENCODER_CONFIGS", "edge_conditioned_structural_gps")
+    config = encoder_config("edge_conditioned_structural_gps")
     assert config["kind"] == "structural_topology"
     assert config["hidden_channels"] == 192
     assert config["num_layers"] == 9

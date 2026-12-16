@@ -1,5 +1,19 @@
 # Experiments
 
+[C1 capacity 500K](pcqm_c1_capacity_500k_local_20261214/protocol.md) | [Decision](pcqm_c1_capacity_500k_local_20261214/decision.md)
+
+Local runs closed 2026-12-16
+- `pcqm_front_short35_500k_20261215/` — 35-pass distance front against 60
+- `pcqm_stage1_ceiling_push_20261211/` — distance-front ceiling push
+- `pcqm_acc1_ensemble_20261212/` — equal-weight heterogeneous ensemble
+- `pcqm_stage1_electronic_aux_20261212/` — electronic summaries, negative
+- `pcqm_c1_graph_speed_20261212/` — static graph step, stopped
+- `pcqm_stage1_speedup_20261212/` — speed-up code, inconclusive
+
+Local Stage 1 diagnostics (2026-12-11)
+- `pcqm_stage1_diag_d1d5_20261211/` — D1–D5 zero-training checks
+- `pcqm_stage1_rotdiag_local_20261211/` — rotatable-pair error attribution
+
 [GPTrans triplet-return normalization100K](pcqm_gptrans_triplet_norm_100k_20261104/decision.md)
 is closed without adoption. Both candidates miss the3meV gate against retained
 PairNorm; both strict replay entries are complete with no exclusions.

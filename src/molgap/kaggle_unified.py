@@ -36,6 +36,11 @@ DATA_PRESETS = {"pcqm100k": {"fixed": {"ref": "pcqm4mv2-ogb-fixed-100k-v1", "wit
     "pcqm500k-dft": {"fixed": _FIXED_500K,
     "sidecar": {"ref": "molgap-tgt-dft-sidecar-500k-v1", "witness": "sidecar_manifest.json",
     "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"}}}
+# What no import scan or local install shows: the fixed shards pickle a project class, and the Kaggle GPU image lacks packages this venv has.
+DATASET_SOURCES = {ref: ["src/molgap/pcqm_wedge.py"] for ref in ("pcqm4mv2-ogb-fixed-100k-v1", _FIXED_500K["ref"].split("/")[-1])}
+KAGGLE_IMAGE = {"kaggle", "kaggle_secrets", "kagglesdk", "matplotlib", "numpy", "pandas", "psutil", "requests", "scipy", "sklearn", "torch", "tqdm", "yaml",
+                "PIL", "einops", "h5py", "joblib", "networkx", "numba", "torchaudio", "torchvision", "transformers", "triton"}
+KAGGLE_MISSING = {"torch_geometric": "torch-geometric==2.6.1", "ogb": "ogb==1.3.6", "rdkit": "rdkit==2025.3.5"}
 TEXT_SUFFIXES = {".py", ".json", ".md"}
 _DATASET_RE = re.compile(r"^[A-Za-z0-9_-]+/[A-Za-z0-9_-]{6,50}$")
 _SLUG_RE, _ID_RE = re.compile(r"^[A-Za-z0-9_-]{6,50}$"), re.compile(r"^[A-Za-z0-9_.-]+$")
@@ -508,16 +513,18 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
         raise ValueError(f"Refusing to overwrite non-empty {output}")
     lanes = [([a["entry"], *(s["entry"] for s in a.get("stages", ()) if "entry" in s)], [p for p in a["pythonpath"] if p != "src"])
              for a in arms]
-    lanes.append(([_clean_rel(p, "extra source") for p in manifest.get("extra_source_files", [])]
+    needed = [p for ds in datasets.values() for p in DATASET_SOURCES.get(ds["ref"].split("/")[-1], ())]
+    lanes.append(([_clean_rel(p, "extra source") for p in manifest.get("extra_source_files", [])] + needed
                   + (["src/molgap/training_reproducibility.py"] if any(d.get("witness_digest") for d in datasets.values()) else []),
                   sorted({p for _, dirs in lanes for p in dirs})))
     missing = [r for roots, _ in lanes for r in roots if not (repo_root / r).is_file()]
     if missing:
         raise ValueError(f"Missing source files: {missing}")
     archive, names, external = build_source_archive(repo_root, lanes)
-    known = sys.stdlib_module_names | {p["module"] for p in manifest.get("pip_packages") or ()}
-    if lost := [m for m in external if m not in known and importlib.util.find_spec(m) is None]:
-        raise ValueError(f"Imported, but found in no source file, installed package or pip_packages: {lost}")
+    packages = list(manifest.get("pip_packages") or [])
+    packages += [{"module": m, "spec": KAGGLE_MISSING[m]} for m in external if m in KAGGLE_MISSING and m not in {p["module"] for p in packages}]
+    if lost := [m for m in external if m not in sys.stdlib_module_names | KAGGLE_IMAGE | {p["module"] for p in packages}]:
+        raise ValueError(f"Not in the source, the Kaggle image or pip_packages (add module and spec to the lane's pip_packages): {lost}")
     texts = [t for a in arms for t in (*a["args"], *(x for s in a.get("stages", ()) for x in s["args"]))]
     if bad := [r for t in texts for r in re.findall(r"\{source\}/([^\s'\"]+)", t) if r not in names]:
         raise ValueError(f"Argument paths under {{source}} are not embedded (list them in extra_source_files): {bad}")
@@ -525,7 +532,7 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
                "wall_cap_hours": float(manifest.get("wall_cap_hours", 11.0)),
                "slack_seconds": float(manifest.get("slack_seconds", 1200)),
                "startup_seconds": float(manifest.get("startup_seconds", 900)),
-               "pip_packages": list(manifest.get("pip_packages") or []), "datasets": datasets, "arms": arms,
+               "pip_packages": packages, "datasets": datasets, "arms": arms,
                "embedded_files": names, "archive_digest": _sha(archive), "source_commit": commit, "source_dirty": dirty,
                "payload": base64.b85encode(archive).decode("ascii")}
     kernel = (_KERNEL_HEADER + "\n\n".join(inspect.getsource(f) for f in _BOOTSTRAP)

@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1748,
+  "ambiguous_historical_role_record_count": 1771,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -5000,6 +5000,111 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s42-terminal",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s42-terminal",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s42-terminal",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s42-terminal",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s42-terminal",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-c2-xtb-diagnostic-20261123",
       "role_identity": null,
       "role_name": "common",
@@ -7157,6 +7262,34 @@
     },
     {
       "evidence_id": "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-front-short35-500k-20261215-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-front-short35-500k-20261215-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-front-short35-500k-20261215-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-front-short35-500k-20261215-dev",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -11811,6 +11944,34 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-stage1-ceiling-push-20261211-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stage1-ceiling-push-20261211-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stage1-ceiling-push-20261211-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stage1-ceiling-push-20261211-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-stage1b-matched-500k-20261202-paired-dev",
       "role_identity": null,
       "role_name": "development",
@@ -12238,7 +12399,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1453,
+  "explicit_role_event_count": 1462,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -20493,6 +20654,69 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s43-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s43-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s43-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-spectralpath-gramnet-gate2a-v2-500k-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -22874,6 +23098,9 @@
       "k1-saved-trace-pair-20261008-evidence",
       "pcqm-beyond-tgt-coord3d-500k-20261210-dev",
       "pcqm-bridge-forest-diag-20261129-closure",
+      "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
+      "pcqm-c1-capacity-500k-local-20261214-s42-terminal",
+      "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
       "pcqm-c2-xtb-diagnostic-20261123",
       "pcqm-c3-checkpoint-space-20261123",
       "pcqm-c3-full-tail-20261123",
@@ -22922,6 +23149,7 @@
       "pcqm-expert-oracle-feasibility-no-train-20260930",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
       "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "pcqm-front-short35-500k-20261215-dev",
       "pcqm-geometry-component-attribution-no-train-20260928",
       "pcqm-geometry-reliability-screen-positive-20260928",
       "pcqm-geometry-transfer-500k-contextual",
@@ -23047,6 +23275,7 @@
       "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
       "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "pcqm-stage1-ceiling-push-20261211-dev",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
       "pcqm-tgt-demol-3d-500k-20261205-dev",
       "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
@@ -23260,6 +23489,9 @@
       "k1-saved-trace-pair-20261008-evidence",
       "pcqm-beyond-tgt-coord3d-500k-20261210-dev",
       "pcqm-bridge-forest-diag-20261129-closure",
+      "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
+      "pcqm-c1-capacity-500k-local-20261214-s42-terminal",
+      "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
       "pcqm-c2-xtb-diagnostic-20261123",
       "pcqm-c3-checkpoint-space-20261123",
       "pcqm-c3-full-tail-20261123",
@@ -23308,6 +23540,7 @@
       "pcqm-expert-oracle-feasibility-no-train-20260930",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
       "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "pcqm-front-short35-500k-20261215-dev",
       "pcqm-geometry-component-attribution-no-train-20260928",
       "pcqm-geometry-reliability-screen-positive-20260928",
       "pcqm-geometry-transfer-500k-contextual",
@@ -23433,6 +23666,7 @@
       "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
       "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "pcqm-stage1-ceiling-push-20261211-dev",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
       "pcqm-tgt-demol-3d-500k-20261205-dev",
       "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
@@ -29430,6 +29664,69 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-beyond-tgt-coord3d-500k-20261210"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s43-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s43-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s43-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
       },
       {
         "access_kind": "labels_read",
@@ -38168,6 +38465,69 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-beyond-tgt-coord3d-500k-20261210"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-prediction_input",
+        "selection_used": true,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s43-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s43-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-s43-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
       },
       {
         "access_kind": "labels_read",

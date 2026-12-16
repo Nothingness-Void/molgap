@@ -17,33 +17,18 @@ def addon(name):
     return {"name": name, "version": "1", "config": {}, "source_sha256": "b" * 64}
 
 
-def test_seed43_is_bounded_to_explicit_k1_screen_replication(payload):
-    value = copy.deepcopy(payload)
-    candidate = value["arms"][1]
-    contract = FAMILIES[("neural_atom_k1", "2")]
-    candidate["family"]["version"] = "2"
-    candidate["data"]["roles"] = [dict(candidate["data"]["roles"][0], role=role)
-                                   for role in contract.roles]
-    candidate["training"]["recipe"] = ref(contract.recipe)
-    candidate["training"]["transform"] = ref(contract.transform)
-    candidate["training"]["sampler"] = ref("seed43-python-epoch-shuffle-v4")
+def test_replication_seed_is_bound_to_the_registered_sampler(payload):
+    candidate = payload["arms"][1]
     candidate["initialization"]["seed"] = 43
-    assert ExperimentSpec(value).to_dict()["arms"][1]["initialization"]["seed"] == 43
-    candidate["training"]["sampler"] = ref(contract.sampler)
-    with pytest.raises(ValueError):
-        ExperimentSpec(value)
+    assert ExperimentSpec(payload).to_dict()["arms"][1]["initialization"]["seed"] == 43
     candidate["training"]["sampler"] = ref("seed43-python-epoch-shuffle-v4")
-    candidate["initialization"]["seed"] = 44
-    with pytest.raises(ValueError, match="seed 42"):
-        ExperimentSpec(value)
-    value = copy.deepcopy(payload)
-    value["arms"][0]["initialization"]["seed"] = 43
-    with pytest.raises(ValueError, match="seed 42"):
-        ExperimentSpec(value)
+    with pytest.raises(ValueError, match="training.sampler"):
+        ExperimentSpec(payload)
 
 
 def arm(family="gptrans_t", version="2", arm_id=None):
-    contract = FAMILIES[(family, version)]
+    from molgap import experiment_spec
+    contract = experiment_spec.FAMILIES[(family, version)]
     return {
         "arm_id": arm_id or family, "scientific_role": "reference",
         "family": {"name": family, "version": version}, "base": ref("synthetic-base"),
@@ -67,8 +52,7 @@ def arm(family="gptrans_t", version="2", arm_id=None):
     }
 
 
-@pytest.fixture
-def payload():
+def base_declaration():
     return {
         "schema_version": SCHEMA_VERSION, "experiment_id": "synthetic-question",
         "logical_run_id": "synthetic-run", "arms": [arm("gptrans_t", "2", "gptrans_t"), arm("gptrans_t", "2", "gptrans_b")],
@@ -89,11 +73,38 @@ def payload():
     }
 
 
+@pytest.fixture
+def payload():
+    return base_declaration()
+
+
+@pytest.fixture
+def screen_payload(monkeypatch):
+    """Exercise the retained v1 screen readers with their original wire contracts only."""
+    from molgap import experiment_spec
+    from molgap.common.spec import FamilyContract
+    monkeypatch.setattr(experiment_spec, "FAMILIES", {
+        **FAMILIES,
+        ("gptrans_t", "1"): FamilyContract(
+            "gptrans_t", "1", "molgap.gptrans", "pcqm_gptrans_v4",
+            "ogb-atom9-bond3-shortest-path-cap20", ("train", "development"),
+            "seed-plus-epoch-global-randperm-v1", "fixed-train-100k-mean-sample-std"),
+        ("neural_atom_k1", "1"): FamilyContract(
+            "neural_atom_k1", "1", "molgap.qm9_neural_atom", "pcqm_k1_full",
+            "ogb-atom9-bond3-rwse16-v1", ("train",),
+            "seed42-global-randperm-by-pass-v1", "full-train-mean-sample-std",
+            "ogb_edge_state_structural_gps9"),
+    })
+    declaration = base_declaration()
+    declaration["arms"] = [arm("gptrans_t", "1"), arm("neural_atom_k1", "1")]
+    return declaration
+
+
 def test_canonical_round_trip_and_detachment(payload):
     spec = ExperimentSpec(payload)
     assert ExperimentSpec.from_json(spec.to_json()) == spec
     assert ExperimentSpec(dict(reversed(list(payload.items())))).identity == spec.identity
-    assert spec.family_contract("neural_atom_k1").source_module == "molgap.qm9_neural_atom"
+    assert spec.family_contract("gptrans_b").source_module == "molgap.family_training_runner"
     payload["logical_run_id"] = "changed"
     exported = spec.to_dict()
     exported["arms"].clear()
@@ -153,7 +164,7 @@ def test_unknown_or_incompatible_addons(payload, extensions):
 
 
 def test_addon_family_and_config(payload):
-    payload["arms"][1].update(addons=[addon("pair_prenorm")], addon_semantics="ordered")
+    payload["arms"][1].update(addons=[addon("pair_prenorm"), addon("memory_value")], addon_semantics="ordered")
     with pytest.raises(ValueError, match="Incompatible"):
         ExperimentSpec(payload)
     payload["arms"].pop()
@@ -222,7 +233,7 @@ def test_no_unapproved_overrides(payload, override):
 
 
 @pytest.mark.parametrize("mutation", [
-    lambda p: p["arms"][0]["initialization"].update(seed=43),
+    lambda p: p["arms"][0]["initialization"].update(seed=-1),
     lambda p: p["arms"][0]["initialization"].update(seed=True),
     lambda p: p["platform"].update(device_count=True),
     lambda p: p["platform"].update(atomic_checkpoints=False),
@@ -246,32 +257,30 @@ def test_duplicate_json_keys_fail_closed(payload):
         ExperimentSpec.from_json('{"experiment_id":"hidden",' + text[1:])
 
 
-def test_k1_addon_roundtrip_and_identity(payload):
+def test_gptrans_addon_roundtrip_and_identity(payload):
     baseline = ExperimentSpec(payload)
     candidate = copy.deepcopy(payload["arms"][1])
     candidate.update(
-        arm_id="k1-candidate", scientific_role="candidate",
-        addons=[addon("k1_pair_value")], addon_semantics="ordered",
+        arm_id="memory-candidate", scientific_role="candidate",
+        addons=[addon("memory_value")], addon_semantics="ordered",
     )
     payload["arms"].append(candidate)
     spec = ExperimentSpec(payload)
     assert spec.identity != baseline.identity
     assert ExperimentSpec.from_json(spec.to_json()) == spec
     assert spec.to_dict()["arms"][1]["addons"] == []
-    assert spec.to_dict()["arms"][2]["addons"] == [addon("k1_pair_value")]
+    assert spec.to_dict()["arms"][2]["addons"] == [addon("memory_value")]
     candidate["addons"][0]["source_sha256"] = "c" * 64
     assert ExperimentSpec(payload).identity != spec.identity
 
 
-@pytest.mark.parametrize("family,names", [
-    ("gptrans_t", ["k1_pair_value"]),
-    ("neural_atom_k1", ["pair_prenorm"]),
-    ("neural_atom_k1", ["centered_logits"]),
-    ("neural_atom_k1", ["k1_pair_value", "k1_pair_value"]),
-    ("neural_atom_k1", ["k1_pair_value", "pair_prenorm"]),
+@pytest.mark.parametrize("names", [
+    ("memory_value", "pair_prenorm"), ("memory_message", "centered_logits"),
+    ("memory_value", "memory_message"), ("memory_value", "memory_value"),
+    ("pair_prenorm", "centered_logits"),
 ])
-def test_k1_addon_family_exclusivity(payload, family, names):
-    selected = arm(family)
+def test_gptrans_addon_family_exclusivity(payload, names):
+    selected = arm()
     selected.update(addons=[addon(name) for name in names], addon_semantics="ordered")
     payload["arms"] = [selected]
     with pytest.raises(ValueError, match="Incompatible"):
@@ -279,8 +288,8 @@ def test_k1_addon_family_exclusivity(payload, family, names):
 
 
 @pytest.mark.parametrize("config", [{"width": 32}, {"replay_ready": True}, [], None, ""])
-def test_k1_addon_requires_empty_object_config(payload, config):
-    extension = addon("k1_pair_value")
+def test_gptrans_addon_requires_empty_object_config(payload, config):
+    extension = addon("memory_value")
     extension["config"] = config
     payload["arms"][1].update(addons=[extension], addon_semantics="ordered")
     with pytest.raises(ValueError, match="addon.config"):

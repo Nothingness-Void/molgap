@@ -24,7 +24,7 @@ from molgap import experiment_workflow as workflow
 from molgap import kaggle_workflow as kaggle_backend
 from molgap.experiment_execution import (
     build_family_recipe,
-    check_family_recipes,
+    training_adapter,
     validate_execution_plan,
     validate_staged_trajectory,
 )
@@ -41,7 +41,6 @@ from molgap.experiment_spec import (
     TERMINAL_PROTOCOL,
 )
 from molgap.screen_policy import canonical_fingerprint
-from molgap.v4_runtime import normalized_source_sha256
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,17 +78,7 @@ def _arm(
 ) -> dict:
     contract = FAMILIES[(family_name, version)]
     addons = []
-    if addon == "k1_joint_aggregation":
-        config = {
-            "layer": 6,
-            "latent_channels": 64,
-            "kappa": 4,
-            "seed": 42,
-            "degree_policy": "original-sum-above-four",
-        }
-        addons = [{"name": addon, "version": "1", "config": config,
-                   "source_sha256": addon_sha256}]
-    elif addon is not None:
+    if addon is not None:
         addons = [{"name": addon, "version": "1", "config": {},
                    "source_sha256": addon_sha256}]
     return {
@@ -163,9 +152,8 @@ def _spec_payload(arms: list[dict], *, platform: str = "local") -> dict:
 
 def _candidate_pair_spec() -> ExperimentSpec:
     arms = [
-        _arm("neural_atom_k1", "2", "k1_candidate",
-             addon="k1_joint_aggregation"),
-        _arm("gptrans_t", "1", "gptrans_candidate", addon="pair_prenorm"),
+        _arm("gptrans_t", "2", "k1_candidate", addon="centered_logits"),
+        _arm("gptrans_t", "2", "gptrans_candidate", addon="pair_prenorm"),
     ]
     return ExperimentSpec(_spec_payload(arms, platform="kaggle"))
 
@@ -184,7 +172,7 @@ def _jobs(spec: ExperimentSpec) -> list[dict]:
     ]
 
 
-def test_v2_two_candidate_arms_bind_supported_k1_and_gptrans_adapters():
+def test_v2_two_candidate_arms_bind_distinct_gptrans_modes():
     spec = _candidate_pair_spec()
     declaration = spec.to_dict()
 
@@ -195,8 +183,8 @@ def test_v2_two_candidate_arms_bind_supported_k1_and_gptrans_adapters():
     selected = validate_execution_plan(spec, _jobs(spec))
 
     assert [(job["module"], job["mode"]) for job in selected] == [
-        ("molgap.k1_screen_training", "ssma"),
-        ("molgap.gptrans_screen_workflow", "pair_prenorm"),
+        ("molgap.family_training_runner", "centered_logits"),
+        ("molgap.family_training_runner", "pair_prenorm"),
     ]
 
 
@@ -205,10 +193,12 @@ def test_v2_two_candidate_arms_bind_supported_k1_and_gptrans_adapters():
     [("neural_atom_k1", "1"), ("edge_state_gps", "1")],
 )
 def test_declared_only_k1_v1_and_edgestate_fail_closed(family, version):
-    spec = ExperimentSpec(_spec_payload([_arm(family, version, "declared_candidate")]))
-
+    arm = _arm("gptrans_t", "2", "declared_candidate")
+    arm["family"] = {"name": family, "version": version}
+    with pytest.raises(ValueError, match="Unknown family/version"):
+        ExperimentSpec(_spec_payload([arm]))
     with pytest.raises(ValueError, match="no training adapter"):
-        validate_execution_plan(spec, _jobs(spec))
+        training_adapter(arm)
 
 
 def test_execution_plan_rejects_duplicate_jobs_and_escaped_paths():
@@ -248,65 +238,37 @@ def test_staged_trajectory_identity_mismatch_fails_before_schema_translation(tmp
         validate_staged_trajectory(spec, arm["arm_id"], tmp_path)
 
 
-def _process_spec(family: str, version: str, mode: str, owner, recipe: dict) -> ExperimentSpec:
-    addon = None if mode == "reference" else (
-        "k1_joint_aggregation" if family == "neural_atom_k1" else mode
-    )
-    source_sha = "d" * 64
+@pytest.mark.parametrize("mode", [
+    "reference", "pair_prenorm", "centered_logits", "memory_value", "memory_message",
+    "gptrans_degree_bond_local", "gptrans_degree_bond_local_pair_update_norm",
+])
+def test_family_recipe_builder_and_validator_are_metadata_only(mode):
+    from dataclasses import replace
+    from molgap import family_training_runner as owner
+    from molgap.experiment_execution import build_addon_declaration
+    from test_family_training_recipe import recipe
+
+    key = ("gptrans_t", "2")
+    addon = None if mode == "reference" else mode
+    arm = _arm(*key, "recipe_candidate", addon=addon)
     if addon:
-        module = (
-            "k1_joint_aggregation.py" if family == "neural_atom_k1"
-            else owner.VARIANTS[mode]
-        )
-        source_sha = normalized_source_sha256(Path(owner.__file__).with_name(module))
-    state_sha = (
-        owner.INITIAL_STATE_SHA256 if family == "neural_atom_k1"
-        else owner.owner.EXPECTED_INITIAL_MODEL_SHA256
-    )
-    arm = _arm(
-        family, version, "recipe_candidate",
-        recipe_sha256=_sha(_json_bytes(recipe)),
-        state_sha256=state_sha,
-        sampler_sha256=recipe["row_order_fingerprint"],
-        addon=addon,
-        addon_sha256=source_sha,
-    )
-    return ExperimentSpec(_spec_payload([arm]))
-
-
-@pytest.mark.parametrize(
-    ("family", "version", "mode"),
-    [
-        ("neural_atom_k1", "2", "reference"),
-        ("neural_atom_k1", "2", "ssma"),
-        ("gptrans_t", "1", "reference"),
-        ("gptrans_t", "1", "pair_prenorm"),
-        ("gptrans_t", "1", "centered_logits"),
-        ("gptrans_t", "1", "memory_value"),
-        ("gptrans_t", "1", "memory_message"),
-    ],
-)
-def test_family_recipe_builder_and_validator_are_metadata_only(family, version, mode):
-    family_key = (family, version)
-    addon = None if mode == "reference" else (
-        "k1_joint_aggregation" if family == "neural_atom_k1" else mode
-    )
-    recipe = build_family_recipe(
-        family_key, addon=addon,
-        source_idx_sha256=SOURCE_IDX_SHA256, target_sha256=TARGET_SHA256,
-    )
-    spec = _process_spec(family, version, mode,
-        __import__("molgap.k1_screen_training" if family == "neural_atom_k1"
-                   else "molgap.gptrans_screen_workflow", fromlist=["*"]), recipe)
-    owner = __import__(
-        "molgap.k1_screen_training" if family == "neural_atom_k1"
-        else "molgap.gptrans_screen_workflow", fromlist=["*"],
-    )
-
-    result = owner.validate_screen_recipe(spec, "recipe_candidate", recipe)
-
+        arm["addons"] = [build_addon_declaration(key, addon, repo_root=ROOT)]
+    selected = training_adapter(arm).mode(arm)
+    config = replace(recipe(), mode=selected)
+    record = build_family_recipe(key, addon=addon, configuration=config,
+        train_role_identity=HEX_C, development_role_identity=HEX_B,
+        source_idx_sha256=SOURCE_IDX_SHA256, target_sha256=TARGET_SHA256)
+    arm["initialization"]["state_sha256"] = config.initialization_sha256
+    arm["data"]["dataset"]["sha256"] = config.dataset.manifest_sha256
+    arm["data"]["roles"].append(dict(arm["data"]["roles"][0], role="development", usage_sha256=HEX_B))
+    bindings = owner.family_arm_bindings(config)
+    arm["base"] = bindings.pop("base")
+    arm["training"].update(bindings)
+    arm["training"]["recipe"]["sha256"] = _sha(_json_bytes(record))
+    spec = ExperimentSpec(_spec_payload([arm]))
+    result = owner.validate_screen_recipe(spec, "recipe_candidate", record)
     assert result["recipe"] == "frozen_recipe_verified"
-    assert result["mode"] == mode
+    assert result["mode"] == selected
 
 
 @pytest.fixture
@@ -392,7 +354,10 @@ def workflow_case(tmp_path, monkeypatch):
     spec = ExperimentSpec(payload)
 
     acceptance_plan = _write_strict_retained_reference_plan(repo, spec, expected, recipes)
+    dataset_manifest = tmp_path / "manifest.json"
+    _write_json(dataset_manifest, {"synthetic": True})
     plan = {
+        "dataset_manifests": {arm_id: str(dataset_manifest) for arm_id in recipes},
         "format": "molgap-experiment-workflow-v1",
         "spec_identity": spec.identity,
         "source_files": [],
@@ -500,13 +465,12 @@ def test_readiness_cli_routes_without_preparation(workflow_case, tmp_path, monke
 
 def test_capability_registry_advertises_only_available_profilers():
     from molgap.experiment_execution import TRAINING_ADAPTERS
-    assert TRAINING_ADAPTERS[("neural_atom_k1", "3")].profile_adapter == "molgap.family_execution_profile"
-    assert TRAINING_ADAPTERS[("gptrans_t", "2")].profile_adapter == "molgap.family_execution_profile"
-    assert TRAINING_ADAPTERS[("neural_atom_k1", "2")].profile_adapter is None
+    assert TRAINING_ADAPTERS[("gptrans_t", "2")].profile_adapter is None
+    assert ("neural_atom_k1", "3") not in TRAINING_ADAPTERS
 
 
 def test_shared_readiness_requires_caller_dataset_manifest_bindings(monkeypatch):
-    spec = ExperimentSpec(_spec_payload([_arm("neural_atom_k1", "3", "k1"),
+    spec = ExperimentSpec(_spec_payload([_arm("gptrans_t", "2", "k1"),
                                          _arm("gptrans_t", "2", "gptrans")], platform="kaggle"))
     monkeypatch.setattr(workflow, "check_family_recipes", lambda *a: {"checked": True})
     monkeypatch.setattr(workflow, "check_prospective", lambda *a: {"checked": True})
@@ -741,10 +705,6 @@ def test_prepare_workflow_packages_then_releases_then_plans_synthetic_candidates
 
     repo, spec, plan = workflow_case["repo"], workflow_case["spec"], workflow_case["plan"]
     output = tmp_path / "prepared"
-    dataset_manifest = tmp_path / "manifest.json"
-    _write_json(dataset_manifest, {"synthetic": True})
-    plan["dataset_manifests"] = {arm["arm_id"]: str(dataset_manifest)
-                                 for arm in spec.to_dict()["arms"]}
     events = []
     full_verifications = Mock(wraps=package_owner._verify_package_snapshot)
     monkeypatch.setattr(package_owner, "_verify_package_snapshot", full_verifications)
@@ -1402,8 +1362,8 @@ def test_real_shared_source_inventory_clean_imports_training_owners(tmp_path):
         shutil.copyfile(source, destination)
 
     modules = [
-        "molgap.k1_screen_training",
-        "molgap.gptrans_screen_workflow",
+        "molgap.family_training_runner",
+        "molgap.family_training_kernel",
         "molgap.experiment_training_worker",
         "molgap.pcqm_wedge",
     ]

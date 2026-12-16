@@ -29,7 +29,13 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope="module")
 def compiled_payloads():
-    return MappingProxyType(compile_research_memory(REPO_ROOT))
+    try:
+        return MappingProxyType(compile_research_memory(REPO_ROOT))
+    except ValueError as error:
+        missing = str(error).partition("required repository pointer is missing: ")[2]
+        if not missing or subprocess.run(["git", "check-ignore", "-q", missing], cwd=REPO_ROOT).returncode:
+            raise  # only a git-ignored file (model weights) may be absent from a checkout
+        pytest.skip(f"this checkout lacks an uncommitted artifact: {missing}")
 
 
 def test_k1_reference_raw_source_is_losslessly_restored():
@@ -519,27 +525,25 @@ def test_local_desktop_records_have_v5_evidence_and_explicit_roles(compiled_payl
         "TB-gptrans-input-init-k1pair-candidate-100k-s42-r2": "NO_TRAIN",
         "TB-gptrans-input-init-k1pair-reference-100k-s42-r2": "NO_TRAIN",
     }
-    # Triplet-norm attempts v1 (preflight failure), v2 (never POSTed) and r2
-    # (failed before upload) produced no results; only r3 carries V5 evidence.
-    triplet_norm_attempts = {
-        f"T-pcqm-gptrans-triplet-norm-100k-20261104-s42{attempt}-{arm}"
-        for attempt in ("", "-v2", "-r2") for arm in ("joint_norm", "separate_norm")
-    }
+    # These attempts have terminal evidence even though they never trained.
+    for attempt in ("", "-v2", "-r2"):
+        for arm in ("joint_norm", "separate_norm"):
+            run = f"pcqm-gptrans-triplet-norm-100k-20261104-s42{attempt}-{arm}"
+            item = trajectories["T-" + run]
+            assert item["outcome"] == "NO_TRAIN"
+            assert item["result_evidence_ids"] == ["ev-terminal-" + run]
     assert set(no_evidence_trajectories) == {
         "TB-gptrans-100k-transfer-control-local-20260925",
         "TB-gptrans-centered-logits-100k-s42",
         "TB-gptrans-frozen-transfer-probe-100k-to-500k",
         "TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback",
         "TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence",
-        "TB-pcqm-k1-single-true-ema-100k",
-    } | set(input_init_gaps) | triplet_norm_attempts
-    # This prospective run is ACTIVE, not a finalized V5 result or promotion.
-    pending = trajectories["TB-pcqm-k1-single-true-ema-100k"]
-    pending_canonical = json.loads((REPO_ROOT / pending["record_path"]).read_text(encoding="utf-8"))
-    assert pending_canonical["record_mode"] == "prospective"
-    assert pending_canonical["decision"]["outcome"] == "ACTIVE"
-    assert pending_canonical["result"] == {"evidence_ids": [], "evidence_refs": []}
-    assert pending["result_evidence_ids"] == []
+    } | set(input_init_gaps)
+    closed = trajectories["TB-pcqm-k1-single-true-ema-100k"]
+    canonical = json.loads((REPO_ROOT / closed["record_path"]).read_bytes())
+    assert canonical["decision"]["outcome"] == closed["outcome"] == "NEGATIVE_UNDER_CONTRACT"
+    assert canonical["result"]["evidence_ids"] == closed["result_evidence_ids"] == [
+        "pcqm-k1-single-true-ema-100k-closure"]
     # Saved-array reconciliation did not recover immutable executed source or
     # prospective chronology, so it remains context-only without a V5 envelope.
     frozen = trajectories["TB-gptrans-frozen-transfer-probe-100k-to-500k"]
@@ -931,7 +935,8 @@ def test_erratum_scope_comes_from_the_bound_file_and_its_experiment(tmp_path):
     from molgap.research_memory.validate import _load_errata
 
     real = "experiments/pcqm_k1_init_noise_100k/terminal_decision.md"
-    assert [key[0] for key in _load_errata(REPO_ROOT)] == [real]
+    assert sorted(key[0] for key in _load_errata(REPO_ROOT)) == [
+        "experiments/pcqm_h1_heldout_budget/decision.md", real]
     base = json.loads((REPO_ROOT / "experiments/pcqm_k1_init_noise_100k/errata/terminal_decision_hash.json").read_text("utf-8"))
     run = "experiments/pcqm_k1_init_noise_100k/runs/x/"
     for home, target in [("pcqm_k1_init_noise_100k", run + "paired_analysis.json"),  # result

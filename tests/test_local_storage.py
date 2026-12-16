@@ -691,6 +691,8 @@ def test_local_scheduler_orders_chains_limits_and_cancels_real_jobs(tmp_path, mo
     monkeypatch.setattr(ls, "TICK", 0)
     monkeypatch.setattr(ls.gpu_lock, "LOCK", tmp_path / "gpu.lock")
     monkeypatch.setattr(ls.gpu_lock, "card_free", lambda: (True, "idle"))
+    roomy = ls.psutil.virtual_memory()._replace(total=64 * 2**30, available=64 * 2**30)
+    monkeypatch.setattr(ls.psutil, "virtual_memory", lambda: roomy)  # admission must not depend on what else runs here
 
     def submit(label, code, *opts):
         monkeypatch.setattr(sys, "argv", ["x", "submit", "--label", label, *opts, "--", "python", "-c", code])
@@ -736,6 +738,15 @@ def test_local_scheduler_orders_chains_limits_and_cancels_real_jobs(tmp_path, mo
     for jid in (late, slow):
         ls.cmd_request(argparse.Namespace(id=jid, verb="cancel"))
     settle(late, slow)
+    # neither a shorter follow-up nor a held job may keep the card from the job ahead of it
+    parked = submit("parked", "pass", "--gpu", "--priority=9")
+    ls.cmd_request(argparse.Namespace(id=parked, verb="hold"))
+    first = submit("first", "pass", "--gpu", "--est-min=280")
+    follow_up = submit("follow", "pass", "--gpu", "--est-min=120", f"--after={first}")
+    settle(first, follow_up)
+    assert state(follow_up)["state"] == "DONE" and state(parked)["state"] == "QUEUED"
+    ls.cmd_request(argparse.Namespace(id=parked, verb="cancel"))
+    settle(parked)
 
 
 def test_resources_route_rejects_only_on_hard_limits_and_survives_a_broken_tool(tmp_path, monkeypatch, capsys):
@@ -749,8 +760,7 @@ def test_resources_route_rejects_only_on_hard_limits_and_survives_a_broken_tool(
     dark = {"gpu": "z", "gpus": None, "vram_gb": None, "wall_cap_h": None, "internet": False}
     (tmp_path / "facts.json").write_text(json.dumps({"platforms": {"small": small, "kaggle": kaggle, "dark": dark}}))
     monkeypatch.setattr(res, "FACTS", tmp_path / "facts.json")
-    reading = json.dumps({"accounts": [{"account": "k1", "remaining_hours": 5.0}, {"account": "k2", "error": "no key"}]})
-    monkeypatch.setattr(res, "ask", lambda name: reading)
+    monkeypatch.setattr(res, "quota_rows", lambda: [{"account": "k1", "remaining_hours": 5.0}, {"account": "k2", "error": "no key"}])
 
     def route(*flags):
         assert res.main(["route", *flags]) == 0
@@ -762,7 +772,119 @@ def test_resources_route_rejects_only_on_hard_limits_and_survives_a_broken_tool(
     assert "5.0 h of quota" in route("--hours", "12", "--resumable")["kaggle"]  # resumable pays one capped run; quota is short
     out = route("--hours", "1", "--internet")
     assert "REJECT" in out["dark"] and "OK" in out["small"]
-    assert res.main([]) == 0 and "== kaggle" in capsys.readouterr().out
-    monkeypatch.setattr(res, "ask", lambda name: "UNKNOWN: TimeoutExpired")
+
+    def broken():
+        raise TimeoutError("slow")
+
+    monkeypatch.setattr(res, "quota_rows", broken)
     assert "OK" in route("--hours", "20", "--resumable")["kaggle"] and "unchecked: quota" in route("--hours", "1")["kaggle"]
-    assert res.main([]) == 0 and "UNKNOWN" in capsys.readouterr().out
+    monkeypatch.setattr(res, "SOURCES", {"local": lambda: ([], {"gpu": "fine"}), "kaggle": broken})
+    assert res.main([]) == 3
+    state = json.loads(capsys.readouterr().out)
+    assert state["local"] == {"gpu": "fine"} and state["kaggle"] is None and "not asked" in state["ims"]
+    assert [(a["rule"], a["target"]) for a in state["alerts"]] == [("source_error", "kaggle")]
+
+
+def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeypatch, capsys):
+    """A fixture machine with every problem at once; then each problem is removed and its alert goes."""
+    import sys
+    import time
+    from datetime import datetime, timedelta, timezone
+    sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "platforms" / name) for name in ("local", "kaggle")]
+    import check_logs
+    import resources as res
+    ls = res.local_sched
+    art, trees, queue, staged = tmp_path / "art", tmp_path / "trees", tmp_path / "sched", tmp_path / "staged"
+    (tmp_path / "profile.json").write_text(json.dumps({"artifact_root": str(staged)}))  # pairs live where pair.py stages
+    monkeypatch.delenv("MOLGAP_ARTIFACT_ROOT", raising=False)
+    monkeypatch.setattr(res, "PROFILE", tmp_path / "profile.json")
+    for module, name, value in ((res, "ART", art), (res, "TREES", trees), (ls, "ROOT", queue), (res.gpu_lock, "jobs", lambda: []),
+                                (res.gpu_lock, "used_mib", lambda: 100), (res.gpu_lock, "holder", lambda: None)):
+        monkeypatch.setattr(module, name, value)
+    monkeypatch.setenv("MOLGAP_SCHED_NO_DAEMON", "1")
+    waiters = [SimpleNamespace(info={"name": "bash.exe"}, as_dict=lambda attrs: {"cmdline": ["bash", "x-wait.sh"]})]
+    monkeypatch.setattr(res.psutil, "process_iter", lambda attrs=None: list(waiters))
+    quota = [{"account": "k1", "remaining_hours": 5.0}, {"account": "k2", "error": "HTTPError"}]
+    monkeypatch.setattr(res, "quota_rows", lambda: quota)
+    statuses = {"o/slow": ("RUNNING", ""), "o/bad": ("ERROR", "out of memory"), "o/lost": ("COMPLETE", "")}
+    monkeypatch.setattr(check_logs, "_load_accounts", lambda key_dir, overrides: {})
+    monkeypatch.setattr(check_logs, "_query_scheduler", lambda ref, accounts: statuses[ref])  # an old stage must not ask
+
+    def stage(kernel, hours_ago, pushed):
+        folder = staged / "kaggle" / "o" / f"{kernel.split('/')[1]}-0123abcd"
+        folder.mkdir(parents=True, exist_ok=True)
+        at = (datetime.now(timezone.utc) - timedelta(hours=hours_ago)).isoformat()
+        (folder / "push_intent.json").write_text(json.dumps({"kernel": kernel, "state": pushed, "at": at}))
+        (folder / "build_receipt.json").write_text(json.dumps({"wall_cap_hours": 4, "arms": [{"arm_id": "a"}, {"arm_id": "b"}]}))
+
+    def submit(label, *opts):
+        monkeypatch.setattr(sys, "argv", ["x", "submit", "--label", label, *opts, "--", "python", "-c", "pass"])
+        assert ls.main() == 0
+        return capsys.readouterr().out.strip()
+
+    def run():
+        code = res.main([])
+        state = json.loads(capsys.readouterr().out)
+        return code, sorted((a["rule"], a["target"]) for a in state["alerts"]), state
+
+    for kernel, hours_ago, pushed in (("o/slow", 6, "SUBMITTED"), ("o/bad", 1, "SUBMITTED"), ("o/lost", 1, "POSTING"), ("o/old", 200, "UNKNOWN")):
+        stage(kernel, hours_ago, pushed)
+    broke, waits = submit("broke"), submit("waits", "--not-before=+60m")
+    ls.put(ls.jp(broke), {**ls.get(ls.jp(broke)), "state": "FAILED", "rc": 3, "ended": time.time()})
+    art.mkdir()
+    (art / "x-wait.log").write_text("01:25:25 jobs= used=1542MiB ok=0\n", encoding="utf-8")
+    (trees / "wt" / "experiments" / "e").mkdir(parents=True)
+    (trees / "wt" / "experiments" / "e" / "PROGRESS.md").write_text("# x\nepoch 7 of 60\n", encoding="utf-8")
+
+    code, found, state = run()
+    assert code == 3 and found == [("job_failed", broke), ("kernel_failed", "o/bad"), ("kernel_stalled", "o/slow"),
+                                   ("push_unconfirmed", "o/lost"), ("quota_unreadable", "k2"),
+                                   ("scheduler_down", "local_sched"), ("waiter_stuck", "1 waiter shell(s)")]
+    assert "x-wait.log" in next(a["detail"] for a in state["alerts"] if a["rule"] == "waiter_stuck")
+    assert state["local"]["progress"]["wt"].endswith("epoch 7 of 60") and state["local"]["gpu"]["idle"]
+    assert sorted(p["kernel"] for p in state["kaggle"]["pairs"]) == ["o/bad", "o/lost", "o/slow"]
+    assert state["kaggle"]["pairs"][0]["arms"] == ["a", "b"]
+
+    for jid in (broke, waits):
+        ls.put(ls.jp(jid), {**ls.get(ls.jp(jid)), "state": "CANCELLED"})
+    quota.pop()
+    statuses.update({"o/slow": ("COMPLETE", ""), "o/bad": ("COMPLETE", "")})
+    stage("o/lost", 1, "SUBMITTED")
+    waiters.clear()
+    code, found, _ = run()
+    assert code == 0 and found == []
+
+    started = []  # a status look starts the daemon only when work is pending
+    monkeypatch.setattr(ls, "ensure_daemon", lambda: started.append(1))
+    monkeypatch.setattr(sys, "argv", ["x", "status"])
+    assert ls.main() == 0 and not started
+    submit("more")
+    monkeypatch.setattr(sys, "argv", ["x", "status"])
+    assert ls.main() == 0 and len(started) == 2
+
+
+def test_dashboard_adds_this_machine_in_live_mode_only(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+    import types
+    kaggle = Path(__file__).resolve().parents[1] / "platforms" / "kaggle"
+    # the web service runs `python -S`: the dashboard must import without site-packages or the local tools
+    check = "import sys; sys.path.insert(0, sys.argv[1]); import dashboard; assert not {'resources', 'psutil'} & set(sys.modules)"
+    subprocess.run([sys.executable, "-S", "-c", check, str(kaggle)], check=True)
+    sys.path.insert(0, str(kaggle))
+    import dashboard
+    monkeypatch.setattr(dashboard, "fetch_live_snapshot", lambda **kwargs: {"accounts": [], "kernels": []})
+    asked = []
+    tools = types.ModuleType("resources")
+    tools.collect = lambda: asked.append(1) or {"alerts": [{"rule": "kernel_failed", "target": "o/x", "detail": "oom"}]}
+    monkeypatch.setitem(sys.modules, "resources", tools)
+    state = dashboard.LiveState(key_dir=tmp_path, cred_overrides=None, explicit_targets=None, attempt_id="v1",
+                                scan_limit=1, read_timeout=1, min_interval=10)
+    assert state.get()["machine"]["alerts"][0]["target"] == "o/x"
+    assert state.get(force=True)["machine"]["alerts"] and len(asked) == 1  # at most once a minute
+    state._machine_at -= 61
+    assert state.get()["machine"] and len(asked) == 2
+    monkeypatch.setitem(sys.modules, "resources", None)  # a host without the local tools
+    state._machine_at -= 61
+    assert "unavailable" in state.get()["machine"]
+    assert "renderMachine(d.machine)" in state.page and 'id="machine"' in state.page

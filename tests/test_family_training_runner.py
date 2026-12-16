@@ -23,7 +23,7 @@ def test_retained_native_dependency_inventory_fails_closed(tmp_path, monkeypatch
     from unittest.mock import Mock
     from molgap import family_training_runner as owner
     from molgap.v4_runtime import normalized_source_sha256
-    session = make_session("neural_atom_k1", development=True, schedule_kind="cosine_epoch", events=events())
+    session = make_session("gptrans_t", development=True, schedule_kind="cosine_epoch", events=events())
     try:
         contract, record = contract_file(tmp_path, session)
     finally:
@@ -40,7 +40,7 @@ def test_retained_native_dependency_inventory_fails_closed(tmp_path, monkeypatch
         FamilyKernel(frozen, tmp_path / "never-loaded.pt", device="cpu")
     with pytest.raises(ValueError, match="metadata cannot execute"):
         load_family_model(frozen, tmp_path / "never-loaded.pt")
-    ctx = replace(context("neural_atom_k1", contract), training_recipe_sha256=normalized_source_sha256(contract))
+    ctx = replace(context("gptrans_t", contract), training_recipe_sha256=normalized_source_sha256(contract))
     provenance = {"context": ctx.to_dict(), "recipe_identity": frozen.identity}
     (tmp_path / "runtime_provenance.json").write_text(json.dumps(provenance), encoding="utf-8")
     proof = tmp_path / "repeat-a.pt"
@@ -122,7 +122,7 @@ def context(family, path):
         "local", "fixture", "fixture/run", None)
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", tuple(INTERFACES))
 @pytest.mark.parametrize("rows,development", [(100000, True), (500000, True), (3378606, False)])
 def test_one_recipe_builder_and_training_adapter_for_each_scale(family, rows, development):
     session = make_session(family, development=development, schedule_kind="cosine_epoch", events=events())
@@ -156,7 +156,7 @@ def test_one_recipe_builder_and_training_adapter_for_each_scale(family, rows, de
         session.close()
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", tuple(INTERFACES))
 @pytest.mark.parametrize("development", [False, True])
 def test_actual_session_output_translation_and_cpu_mechanical_inspection(
         tmp_path, cpu_replay, initial_states, family, development, monkeypatch):
@@ -186,18 +186,9 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
     legacy = recipe.to_dict()
     assert "no_decay_modules" not in legacy and "auxiliary_ema_decays" not in legacy and "optimizer" not in legacy
     assert FamilyRecipe.from_dict(legacy).identity == canonical_fingerprint(legacy)
-    if family == "neural_atom_k1" and not development:
-        from molgap.experiment_execution import build_addon_declaration
-        addon = build_addon_declaration((family, "3"), "k1_pair_token", repo_root=Path(__file__).resolve().parents[1])
-        recipe = replace(recipe, mode="composed", addons=(addon,), optimizer="k1-muon-batched-adamw-fp32-v1")
-    if family == "gptrans_t" and development:
-        recipe = replace(recipe, no_decay_modules=("LayerNorm",), auxiliary_ema_decays=(.9999,))
-    if family == "neural_atom_k1" and development:
-        from molgap.family_training_state import CalibrationPolicy, source_order_sha256
-        recipe = replace(recipe, selection="best-development-clean-ema", development_reports=("live",),
-            optimizer="k1-soap-adamw-fp32-v1",
-            clean_bn=CalibrationPolicy(selection.manifest_sha256, "3" * 64,
-                source_order_sha256(torch.arange(128)), 1))
+    if development:
+        recipe = replace(recipe, no_decay_modules=("LayerNorm",), auxiliary_ema_decays=(.9999,),
+                         development_reports=("live",))
     data = TrainingData([graph(i) for i in range(256)],
         [graph(256 + i) for i in range(2)] if development else None,
         selection.manifest_sha256, 256, 2 if development else 0,
@@ -209,7 +200,7 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
             checkpoint=lambda *args: None, selected=lambda *args: None, pass_finished=lambda *args: None)
 
     # Reuse the server's real family/session/output recovery journey with the
-    # desktop-supported K1/GPTrans factories and no model or writer replacement.
+    # desktop-supported GPTrans factory and no model or writer replacement.
     baseline = actual_session()
     endpoint = baseline.run()
     expected_state = deepcopy(baseline.state_dict())
@@ -389,12 +380,11 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
     assert telemetry["status"] == progress.status
     if development:
         assert telemetry["best_development_mae_eV"] == pytest.approx(report["observed"]["development_mae_eV"])
-        if family == "neural_atom_k1":
-            trace = json.loads((outputs.root / "canonical_trace.json").read_text(encoding="utf-8"))
-            assert trace["metric_semantics"]["live_dev_metric"]["weights"] == "live"
-            assert trace["metric_semantics"]["ema_dev_metric"]["weights"] == "clean-ema"
-            assert all(point["live_dev_metric"] is not None and point["ema_dev_metric"] is not None
-                       for point in trace["observations"])
+        trace = json.loads((outputs.root / "canonical_trace.json").read_text(encoding="utf-8"))
+        assert trace["metric_semantics"]["live_dev_metric"]["weights"] == "live"
+        assert trace["metric_semantics"]["ema_dev_metric"]["weights"] == "ema"
+        assert all(point["live_dev_metric"] is not None and point["ema_dev_metric"] is not None
+                   for point in trace["observations"])
     else:
         assert telemetry["development_mae_eV"] is telemetry["best_development_mae_eV"] is None
 
@@ -468,7 +458,7 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
     assert blocked["status"] == "BLOCKED"
     assert any("exposure" in error for error in blocked["blockers"])
 
-    if family == "neural_atom_k1" and development:
+    if development:
         # Exercise the actual worker entry before run(), using this already
         # constructed CPU fixture as its admission boundary. Source/native
         # admission is supplied here, not qualified by this cleanup check.
@@ -527,7 +517,7 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
         try:
             reference = probe.kernel.evaluate(probe.loaders, weights="live")
             with torch.no_grad():
-                probe.kernel.model.head[-1].bias.fill_(float("nan"))
+                probe.kernel.model.readout[-1].bias.fill_(float("nan"))
             with pytest.raises(ValueError, match=r"predictions non-finite: count=2; source_idx=\[256, 257\]"):
                 probe.kernel.evaluate(probe.loaders, weights="live")
         finally:
@@ -581,7 +571,7 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
 
 
 def test_contract_rejects_counter_changes_and_unknown_fields(tmp_path):
-    session = make_session("neural_atom_k1", development=False, schedule_kind="cosine_step", events=events())
+    session = make_session("gptrans_t", development=False, schedule_kind="cosine_step", events=events())
     try:
         path, original = contract_file(tmp_path, session)
         assert read_recipe(path)[1] == session.recipe

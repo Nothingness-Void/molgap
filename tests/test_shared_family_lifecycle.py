@@ -62,7 +62,7 @@ def clean_session(family, development, log):
         pass_finished=lambda *args: log["passes"].append(deepcopy(args)))
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", ("gptrans_t",))
 @pytest.mark.parametrize("development", [False, True])
 @pytest.mark.parametrize("pause_step", [1, 3])
 def test_clean_state_midpass_resume_matches_all_state_and_metrics(family, development, pause_step):
@@ -89,7 +89,7 @@ def test_clean_state_midpass_resume_matches_all_state_and_metrics(family, develo
 @pytest.mark.parametrize("defect", ["revision", "identity", "buffer"])
 def test_corrupt_clean_resume_rejects_without_partial_mutation(defect):
     log = events()
-    first = clean_session("neural_atom_k1", True, log)
+    first = clean_session("gptrans_t", True, log)
     first.run(should_pause=lambda: first.kernel.training_state.raw_revision >= 3)
     state = deepcopy(log["checkpoint"][-1])
     component = state["cursor"]["weight_state"]
@@ -99,7 +99,7 @@ def test_corrupt_clean_resume_rejects_without_partial_mutation(defect):
         component["clean"]["calibration"]["policy_identity"] = "0" * 64
     else:
         component["clean"]["model"]["1.running_mean"].add_(1)
-    fresh = clean_session("neural_atom_k1", True, events())
+    fresh = clean_session("gptrans_t", True, events())
     before = deepcopy(fresh.state_dict())
     try:
         with pytest.raises(ValueError):
@@ -111,7 +111,7 @@ def test_corrupt_clean_resume_rejects_without_partial_mutation(defect):
 
 @pytest.mark.parametrize("development", [False, True])
 def test_clean_endpoint_uses_existing_publication_and_inspector(tmp_path, development):
-    session = clean_session("neural_atom_k1", development, events())
+    session = clean_session("gptrans_t", development, events())
     path, record = contract_file(tmp_path, session)
     ctx = context(session.recipe.family, path)
     outputs = SessionOutputs(tmp_path / "output", ctx, contract=path,

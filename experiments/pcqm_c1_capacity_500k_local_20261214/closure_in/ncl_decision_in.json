@@ -1,0 +1,12 @@
+{
+ "evidence_id": "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
+ "scope": "NCL joint C1 pair never trained. Design failure, not a negative result: backbone init was seed-fixed (fixed in code), lam 0.25 inert, rule value lam 1.0 diverged in the smoke (unbounded penalty, fixed L1 pull), a bounded variant is joint-ensemble training which the evidence argues against. Science question: insufficient_evidence. Smoke and spread reads of development rows only.",
+ "legacy_contract": "pcqm-c1-capacity-500k-local-v1",
+ "finalized_at": "2026-12-16T12:35:44+09:00",
+ "outcome": "NO_TRAIN",
+ "decision_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md",
+ "v5_outcome": {"execution_status": "smoke_only_no_training_run", "artifact_status": "local_hash_verified", "comparison_status": "not_applicable", "scientific_status": "NO_TRAIN", "transfer_status": "not_applicable", "budget_decision": "no_training_budget_spent", "full_handoff_status": "not_applicable"},
+ "next_allowed_actions": [],
+ "reopen_conditions": ["A bounded diversity term or another design, as a new prospective trajectory with user authority."],
+ "facts": {"effect_meV": null, "ci_meV": null, "failure_mode": "discriminator_missing", "source": null, "search_terms": ["ncl", "negative correlation learning", "diversity loss", "joint ensemble", "unbounded penalty", "design failure", "c1", "500k"]}
+}

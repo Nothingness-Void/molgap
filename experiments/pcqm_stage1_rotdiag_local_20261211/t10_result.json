@@ -1,0 +1,70 @@
+{
+ "status": "done",
+ "tool": "xtb 6.8.0 GFN2 (conda-forge)",
+ "molecules": 299,
+ "skipped_all_cis": 0,
+ "failed": 1,
+ "failures": {
+  "RuntimeError: bond broken": 1
+ },
+ "dihedral_off_target_over_15deg": 0,
+ "regression": {
+  "g0_on_label_slope_b": 1.4130529065532784,
+  "label_on_g0_slope_s": 0.44624470681706885,
+  "pearson_r": 0.7940827286888152
+ },
+ "S_label": {
+  "median_abs_meV": {
+   "value": 85.53297897373733,
+   "ci95": [
+    73.16748967820897,
+    96.51869438326511
+   ]
+  },
+  "mean_abs_meV": {
+   "value": 118.23132772033763,
+   "ci95": [
+    105.44927135403715,
+    131.59913458692665
+   ]
+  }
+ },
+ "S_label_slope_on_g0": {
+  "median_abs_meV": {
+   "value": 53.93430645522498,
+   "ci95": [
+    46.13703226770244,
+    60.86154023845714
+   ]
+  },
+  "mean_abs_meV": {
+   "value": 74.55281855475631,
+   "ci95": [
+    66.49287076082194,
+    82.98212150699243
+   ]
+  }
+ },
+ "S_label_control_both_relaxed": {
+  "median_abs_meV": {
+   "value": 34.98793036390523,
+   "ci95": [
+    26.85078545823684,
+    45.3662835911534
+   ]
+  },
+  "mean_abs_meV": {
+   "value": 64.19521711745517,
+   "ci95": [
+    54.999012014880094,
+    73.80793455639616
+   ]
+  }
+ },
+ "raw_median_abs_xtb_meV": 120.86262454499996,
+ "median_relaxation_only_xtb_meV": 123.81608844999991,
+ "f_T1": 0.25236586344692197,
+ "random_floor_meV": 29.837551106619006,
+ "random_floor_meV_control": 16.2006813970092,
+ "seconds": 62.24165820000053
+}

@@ -20,7 +20,7 @@ from test_family_training_runner import contract_file, context
 from test_family_training_session import SyntheticKernel, assert_equal, events, make_session
 
 
-def prepared(tmp_path, family="neural_atom_k1", development=True):
+def prepared(tmp_path, family="gptrans_t", development=True):
     session = make_session(family, development=development, schedule_kind="cosine_step", events=events())
     path, record = contract_file(tmp_path, session)
     ctx = context(family, path)
@@ -43,7 +43,7 @@ def finish(out, progress, ctx):
             "semantics": "process_wall", "hardware": "synthetic-cpu"}])
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", ("gptrans_t",))
 def test_deleted_known_touched_moment_is_rejected_before_any_restore(family):
     log = events()
     first = make_session(family, development=False, schedule_kind="cosine_step", events=log)
@@ -68,18 +68,19 @@ def test_deleted_known_touched_moment_is_rejected_before_any_restore(family):
 
 
 def conditional_session(log, *, touched=False):
-    template = make_session("neural_atom_k1", development=False, schedule_kind="cosine_step", events=events())
-    recipe, data = replace(template.recipe, mode="ssma"), template.loaders.data
+    template = make_session("gptrans_t", development=False, schedule_kind="cosine_step", events=events())
+    recipe = template.recipe
+    data = template.loaders.data
     template.close()
     kernel = SyntheticKernel(recipe)
     base = kernel.model[:3]
-    kernel.model.add_module("k1_joint_aggregation", torch.nn.Linear(1, 1))
+    kernel.model.add_module("conditional", torch.nn.Linear(1, 1))
     kernel.optimizer = make_family_optimizer(recipe, kernel.model.parameters())
     kernel.ema = BoundForeachEMA(kernel.model, recipe.ema_decay)
     def forward(batch):
         value = base(batch.source_idx.float().reshape(-1, 1) / 257.)
         if touched:
-            value = value + kernel.model.k1_joint_aggregation(value) * 0.
+            value = value + kernel.model.conditional(value) * 0.
         return value.reshape(-1)
     kernel.forward = forward
     return FamilyTrainingSession(kernel, FamilyLoaders(recipe, data, ExecutionTuning(training_workers=0)),
@@ -87,7 +88,7 @@ def conditional_session(log, *, touched=False):
         selected=lambda *args: None, pass_finished=lambda *args: None)
 
 
-def test_conditional_addon_keeps_legitimate_lazy_state_but_not_deleted_acknowledged_moments():
+def test_gptrans_requires_moments_even_for_conditional_parameters():
     log = []
     first = conditional_session(log)
     first.run(should_pause=lambda: True)
@@ -96,7 +97,8 @@ def test_conditional_addon_keeps_legitimate_lazy_state_but_not_deleted_acknowled
     assert len(state["optimizer"]["param_groups"][0]["params"]) == 6
     fresh = conditional_session([])
     try:
-        fresh.load_state_dict(state)
+        with pytest.raises(ValueError, match="missing required optimizer moments"):
+            fresh.load_state_dict(state)
     finally:
         fresh.close()
     log = []
@@ -104,16 +106,18 @@ def test_conditional_addon_keeps_legitimate_lazy_state_but_not_deleted_acknowled
     touched.run(should_pause=lambda: True)
     state = log[-1]
     assert len(state["optimizer"]["state"]) == 6
-    del state["optimizer"]["state"][4]
     fresh = conditional_session([], touched=True)
     try:
-        with pytest.raises(ValueError, match="moments"):
+        moment = state["optimizer"]["state"].pop(4)
+        with pytest.raises(ValueError, match="lost acknowledged optimizer moments"):
             fresh.load_state_dict(state)
+        state["optimizer"]["state"][4] = moment
+        fresh.load_state_dict(state)
     finally:
         fresh.close()
 
 
-@pytest.mark.parametrize("family", ["neural_atom_k1", "gptrans_t"])
+@pytest.mark.parametrize("family", ("gptrans_t",))
 @pytest.mark.parametrize("corruption", ["key", "shape", "dtype"])
 def test_selected_development_schema_cannot_pass_with_rebound_file_hash(tmp_path, family, corruption):
     session, out, _, record, ctx = prepared(tmp_path, family)
@@ -152,7 +156,7 @@ def test_interrupted_boundary_recovers_whole_bundle_and_exact_continuation(tmp_p
         ("selected_model.pt", "development_predictions.pt", "canonical_trace.json")
         if (out.root / name).is_file()}
     state = out.retained_state()
-    resumed = make_session("neural_atom_k1", development=True, schedule_kind="cosine_step", events=events())
+    resumed = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
     bind(resumed, out)
     resumed.load_state_dict(state)
     native_replace, native_write = owner.os.replace, owner.atomic_write
@@ -194,12 +198,12 @@ def test_interrupted_boundary_recovers_whole_bundle_and_exact_continuation(tmp_p
         if pause_at == 1:
             assert not (out.root / "selected_model.pt").exists()
     assert not (out.root / "session_commit.json").exists()
-    continued = make_session("neural_atom_k1", development=True, schedule_kind="cosine_step", events=events())
+    continued = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
     bind(continued, recovered)
     continued.load_state_dict(kept)
     progress = continued.run()
     assert finish(recovered, progress, ctx)["status"] == "MECHANICALLY_VERIFIED"
-    control = make_session("neural_atom_k1", development=True, schedule_kind="cosine_step", events=events())
+    control = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
     control.run()
     assert_equal(control.state_dict(), continued.state_dict())
 

@@ -1,0 +1,137 @@
+{
+  "acceptance_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/ncl/acceptance.json",
+  "action_id": "local-ncl-chain-5060",
+  "artifact_hashes": {
+    "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md": "32e54068bd0ecc5a44ed91c7763bbbf9da72b76c42d618f901217e65422f3532",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/ncl/c1cap_ncl_no_train_note.json": "825a6dcbffcdd6030d21416a9dd4721b7ced1d10a78820294eef0338fb127d74",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/ncl/acceptance.json": "722bc6d7d3b018d847f4b7ceef92a7605bdcb4982ba6a8a2a172b1a7bd0a0461"
+  },
+  "costs": [],
+  "decision": {
+    "decision_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "ncl",
+        "negative correlation learning",
+        "diversity loss",
+        "joint ensemble",
+        "unbounded penalty",
+        "design failure",
+        "c1",
+        "500k"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A bounded diversity term or another design, as a new prospective trajectory with user authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/ncl/c1cap_ncl_no_train_note.json",
+        "name": "c1cap_ncl_no_train_note.json",
+        "sha256": "825a6dcbffcdd6030d21416a9dd4721b7ced1d10a78820294eef0338fb127d74"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md",
+        "name": "NEXT_EXPERIMENT_DESIGN.md",
+        "sha256": "32e54068bd0ecc5a44ed91c7763bbbf9da72b76c42d618f901217e65422f3532"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/ncl/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "722bc6d7d3b018d847f4b7ceef92a7605bdcb4982ba6a8a2a172b1a7bd0a0461"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md",
+        "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/ncl/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-c1-capacity-500k-local-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-16",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_training_budget_spent",
+      "comparison_status": "not_applicable",
+      "execution_status": "smoke_only_no_training_run",
+      "full_handoff_status": "not_applicable",
+      "scientific_status": "NO_TRAIN",
+      "transfer_status": "not_applicable"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "NCL joint C1 pair never trained. Design failure, not a negative result: backbone init was seed-fixed (fixed in code), lam 0.25 inert, rule value lam 1.0 diverged in the smoke (unbounded penalty, fixed L1 pull), a bounded variant is joint-ensemble training which the evidence argues against. Science question: insufficient_evidence. Smoke and spread reads of development rows only.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-16T12:35:44+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "local-ncl-chain-5060",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/ncl/acceptance.json",
+      "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-c1-capacity-500k-local-20261214-ncl",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-ncl-chain-5060",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/ncl/acceptance.json",
+      "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-c1-capacity-500k-local-20261214-ncl",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "local-ncl-chain-5060",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/ncl/acceptance.json",
+      "role_event_id": "role-pcqm-c1-capacity-500k-local-20261214-ncl-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-c1-capacity-500k-local-20261214-ncl",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+    }
+  ],
+  "run_id": "pcqm-c1-capacity-500k-local-20261214-ncl",
+  "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+}
