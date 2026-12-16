@@ -18,7 +18,8 @@
   "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/exrbf_train.py",
   "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/infer_diag.py",
   "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/runtime.py",
-  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json"
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+  "src/molgap/pcqm_wedge.py"
  ],
  "resume": {
   "required_files": [
