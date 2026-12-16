@@ -1,6 +1,6 @@
 # Protocol: does the polar-H gain replicate with the whole chain retrained on one platform?
 
-Frozen 2026-12-16, before any GPU step. Kaggle T4 x2 (kaggle1), one kernel. No tail row (3,250,000 and above),
+Frozen 2026-12-16, before any GPU step. Kaggle T4 x2 (kaggle2, owner kaseichou), one kernel. No tail row (3,250,000 and above),
 official valid or test row is read. Inference is pure 2D.
 
 ## Question
@@ -48,7 +48,7 @@ distance error. Fixed endpoints only; no early stop and no snapshot choice from 
 
 ## Cost and resume
 
-kaggle1, one dual-T4 session. Stages checkpoint every pass; a session that reaches its wall cap pauses and is pushed
+kaggle2, one dual-T4 session. Stages checkpoint every pass; a session that reaches its wall cap pauses and is pushed
 again from the same commit. The queued local job `pcqm_c1_indep_m2_500k_20261216` pretrains the same heavy M2 recipe
 with init seed 43; it is not touched.
 
