@@ -1,0 +1,122 @@
+{
+ "soup@fine": {
+  "ok": true,
+  "arch": "fine",
+  "front_params": 5908126,
+  "back_params": 5886945
+ },
+ "c1@fine": {
+  "ok": true,
+  "arch": "fine",
+  "front_params": 5908126,
+  "back_params": 5886945
+ },
+ "c1@m1_molmean": {
+  "ok": true,
+  "arch": "base",
+  "front_params": 5883745,
+  "back_params": 5886945
+ },
+ "c1@m1_softbin": {
+  "ok": true,
+  "arch": "base",
+  "front_params": 5883745,
+  "back_params": 5886945
+ },
+ "c1@base": {
+  "ok": true,
+  "arch": "base",
+  "front_params": 5883745,
+  "back_params": 5886945
+ },
+ "c1@recycle": {
+  "ok": true,
+  "arch": "recycle",
+  "front_params": 5889985,
+  "back_params": 5886945
+ },
+ "c1@tri": {
+  "ok": true,
+  "arch": "tri",
+  "front_params": 5919777,
+  "back_params": 5886945
+ },
+ "c1@tri_recycle": {
+  "ok": true,
+  "arch": "tri_recycle",
+  "front_params": 5926017,
+  "back_params": 5886945
+ },
+ "c1@l1head": {
+  "ok": true,
+  "arch": "l1head",
+  "front_params": 5888162,
+  "back_params": 5886945
+ },
+ "c1@reg": {
+  "ok": true,
+  "arch": "reg",
+  "front_params": 5883745,
+  "back_params": 5886945
+ },
+ "c1@half": {
+  "ok": true,
+  "arch": "half",
+  "front_params": 3003065,
+  "back_params": 5886945
+ },
+ "c1@half_fine": {
+  "ok": true,
+  "arch": "half_fine",
+  "front_params": 3027446,
+  "back_params": 5886945
+ },
+ "c1@base_s43": {
+  "ok": true,
+  "arch": "base",
+  "front_params": 5883745,
+  "back_params": 5886945
+ },
+ "c1@fine_s43": {
+  "ok": true,
+  "arch": "fine",
+  "front_params": 5908126,
+  "back_params": 5886945
+ },
+ "u1_unified": {
+  "ok": true,
+  "member": "u1_unified",
+  "params": 18647610,
+  "load_seconds": 6.780575513839722
+ },
+ "s3_smallA_bigB": {
+  "ok": true,
+  "member": "s3_smallA_bigB",
+  "params": 18526421,
+  "load_seconds": 6.802705526351929
+ },
+ "s3_smallA_bigB_sigma020": {
+  "ok": true,
+  "member": "s3_smallA_bigB_sigma020",
+  "params": 18526421,
+  "load_seconds": 6.740861177444458
+ },
+ "s3_A1_M2": {
+  "ok": true,
+  "member": "s3_A1_M2",
+  "params": 19374621,
+  "load_seconds": 6.439955711364746
+ },
+ "d3full_s42@m1_molmean": {
+  "ok": true,
+  "member": "d3full_s42@m1_molmean",
+  "params": 12222146,
+  "load_seconds": 6.344956398010254
+ },
+ "d3full_s43@m1_molmean": {
+  "ok": true,
+  "member": "d3full_s43@m1_molmean",
+  "params": 12222146,
+  "load_seconds": 5.719477415084839
+ }
+}

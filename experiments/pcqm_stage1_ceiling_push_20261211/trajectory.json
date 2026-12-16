@@ -62,7 +62,7 @@
     "related_closed_family_ids": [
       "pcqm-tgt-neural-dist-500k"
     ],
-    "expected_native_cost_ref": "experiments/pcqm_stage1_ceiling_push_20261211/protocol.md"
+    "expected_native_cost_ref": "cost-pcqm-stage1-ceiling-push-20261211-planned"
   },
   "result": {
     "evidence_refs": [],

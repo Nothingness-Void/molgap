@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 410,
+      "trajectories_total": 412,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 399,
-      "with_incomplete_native_measurement": 359,
+      "with_cost_event": 401,
+      "with_incomplete_native_measurement": 361,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -74,7 +74,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 2
+          "unknown_records": 3
         },
         "device_hours": {
           "estimated": {
@@ -86,7 +86,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 2
+          "unknown_records": 3
         },
         "queue_hours": {
           "estimated": {
@@ -98,7 +98,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 2
+          "unknown_records": 3
         },
         "wall_hours": {
           "estimated": {
@@ -110,7 +110,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 2
+          "unknown_records": 3
         }
       },
       "1x NVIDIA GeForce RTX 5060 8 GB, fp32, two C1 control backs trained jointly": {
@@ -5613,6 +5613,56 @@
           "unknown_records": 0
         }
       },
+      "not recorded": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        }
+      },
       "not_applicable": {
         "cpu_hours": {
           "estimated": {
@@ -5764,7 +5814,7 @@
         }
       }
     },
-    "unknown_events": 933
+    "unknown_events": 935
   },
   "evidence": {
     "validated": 399,
@@ -5774,7 +5824,7 @@
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 225,
+      "count": 227,
       "severity": "INFO"
     },
     {
@@ -5784,7 +5834,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 359,
+      "count": 361,
       "severity": "WARN"
     },
     {
@@ -5794,12 +5844,12 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 81,
+      "count": 83,
       "severity": "WARN"
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 11,
+      "count": 13,
       "severity": "WARN"
     }
   ],
@@ -5808,10 +5858,11 @@
     "explicit_events": 1462,
     "repeatedly_selected": 55
   },
-  "source_digest": "620e4b9f4e8019df37557071ae0f0d9785a740d9d962aa582cd814ca5dba177a",
+  "source_digest": "8665545b753c4371726c7803ec1fd241df7eb6ee73eb530760517793dbb768ae",
   "trajectories": {
-    "count": 410,
+    "count": 412,
     "outcomes": {
+      "ACTIVE": 2,
       "CLOSED": 91,
       "INCONCLUSIVE": 39,
       "INFRASTRUCTURE_ONLY": 13,
