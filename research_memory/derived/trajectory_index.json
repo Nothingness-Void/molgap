@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "dbd25b64cf2e920a02a861eb27caebfa71efbab95e9dc4538fa07c9640e0af98",
+  "source_digest": "620e4b9f4e8019df37557071ae0f0d9785a740d9d962aa582cd814ca5dba177a",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -67,6 +67,58 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-beyond-tgt-coord3d-500k-20261210"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md",
+      "family_id": "pcqm-c1-capacity-500k-local",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-c1-capacity-500k-local-20261214-s43"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_ncl/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-c1-capacity-500k-local-20261214-ncl-terminal"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/decision.md",
+      "family_id": "pcqm-c1-capacity-500k-local",
+      "outcome": "POSITIVE_BELOW_GATE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_capacity_500k_local_20261214/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-c1-capacity-500k-local-20261214-s42-terminal"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/decision.md",
+      "family_id": "pcqm-c1-capacity-500k-local",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-c1-capacity-500k-local-20261214-s42"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_s43/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-c1-capacity-500k-local-20261214-s43-terminal"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
     },
     {
       "completeness_status": "complete",

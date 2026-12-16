@@ -1,0 +1,62 @@
+{
+ "scope": "local chain proof on 12,800 training rows, 2 passes per arm (100 steps), 2,000 scored dev rows; not a scientific result",
+ "gpu": "NVIDIA GeForce RTX 5060 8 GB, torch 2.7.1+cu128, fp32",
+ "checks_passed": [
+  "parameter counts asserted: control 5,886,945, big 23,898,861",
+  "exrbf train_config.json read as the single recipe source",
+  "frozen M1 sha256 cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f",
+  "assert_disjoint_split (gap 1000) before training and scoring; dev rows start at 501000",
+  "pause at a pass boundary (--wall-seconds 1) then resume from last_checkpoint.pt for the big arm",
+  "control arm and scorer ran to result.json (block_bootstrap_widest returns block_unavailable on 2,000 rows: expected in a proof)",
+  "per-pass dev MAE, train gap L1, VRAM and RSS logged",
+  "peak VRAM probe on the batch of the 256 largest training molecules (20 atoms) before training"
+ ],
+ "batch256": {
+  "big": {
+   "step_ms": 227.7,
+   "pass_s_per_50_steps": 11.57,
+   "peak_allocated_gb": 4.386,
+   "peak_reserved_gb": 4.696,
+   "card_used_gb_max": 6.55
+  },
+  "control": {
+   "step_ms": 130.5,
+   "pass_s_per_50_steps": 6.67,
+   "peak_allocated_gb": 2.35,
+   "peak_reserved_gb": 2.466,
+   "card_used_gb_max": 3.83
+  }
+ },
+ "accum2x128": {
+  "big": {
+   "step_ms": 253.7,
+   "peak_allocated_gb": 2.342,
+   "peak_reserved_gb": 2.47
+  },
+  "control": {
+   "step_ms": 206.0,
+   "peak_allocated_gb": 1.304,
+   "peak_reserved_gb": 1.344
+  }
+ },
+ "steps_per_pass": 1954,
+ "total_steps_per_arm": 39080,
+ "projected_hours_batch256": {
+  "big (train, eval, total)": [
+   2.51,
+   0.14,
+   2.65
+  ],
+  "control (train, eval, total)": [
+   1.45,
+   0.08,
+   1.53
+  ]
+ },
+ "projected_hours_accum2": {
+  "big (train only)": 2.75,
+  "control (train only)": 2.24
+ },
+ "no_batchnorm": "assert_no_batchnorm passes for both shapes (LayerNorm only)",
+ "desktop_vram_note": "Desktop apps hold 2.4-3.8 GB of the card (nvidia-smi); they count against the 7.6 GB watchdog."
+}

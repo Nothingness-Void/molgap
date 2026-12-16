@@ -1,0 +1,49 @@
+{
+  "acceptance_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/s42/acceptance.json",
+  "action_id": "local-chain-5060",
+  "artifact_hashes": {
+    "experiments/pcqm_c1_capacity_500k_local_20261214/decision.md": "038cf70c753ef3776ebaa6d8e2a1de6a07c1cd141d1c775a196a01f38cf3e286",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/s42/c1cap_s42_reading.json": "8d29cb924beab160ac7f3b9e1ddb9be6e6fa67f5ad23fe322b6b190127b20b7b",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/s42/c1cap_s42_result.json": "97c1157f2d27613ad0dc40e3e86b144a820e922dd6b1c34c046e26e344aa29ed",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/s42/c1cap_s42_train_slice.json": "2387530734e3b4a138cd6b10177f1dadfe2c9eeb213c39adada3ca527fe7531c",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/s42/acceptance.json": "e0ea8497bc644d93808215da22ca794eb40dd2c751b4efb27cd049df3956c60f"
+  },
+  "finalized_at": "2026-12-16T12:35:44+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-c1-capacity-500k-local-20261214-s42-0.json",
+        "sha256": "3bb5474037828bff3f9a181e1b77c709cbdd6ac3776c6e335ba713fcbc7fda8c"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "d1c59be0a030afa088120567a2ee5acb8f49f33b2570a2402930c8fec9835b71"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "c34fd625e98f47a011502852f8b46674f8537bac039431454eddc3814f17dff2"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-c1-capacity-500k-local-20261214-s42-development-prediction_input.json",
+        "sha256": "c57af629a80c29130bb4cd6805f854d5726ea2e22054d1e047a4f3235c1e0930"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-capacity-500k-local-20261214-s42-development-labels_read.json",
+        "sha256": "b55d99924aee975f857d47a1ace87e9076b523358b6763628e1f398e6a477d1a"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-capacity-500k-local-20261214-s42-development-metric_computed.json",
+        "sha256": "2316486eff16e2908141412e26aba31cc1235f57988504da47bfaba81e93df7c"
+      }
+    ]
+  },
+  "run_id": "pcqm-c1-capacity-500k-local-20261214-s42",
+  "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42"
+}

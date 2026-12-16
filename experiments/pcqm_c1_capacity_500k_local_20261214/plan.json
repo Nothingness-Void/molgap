@@ -1,0 +1,132 @@
+{
+  "trajectory": {
+    "schema": "molgap-trajectory-v1",
+    "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s42",
+    "record_mode": "prospective",
+    "track": "B",
+    "owner": "desktop",
+    "family_id": "pcqm-c1-capacity-500k-local",
+    "question": "At 500K rows on a local RTX 5060, does a 4x wider C1 back (23.9M) beat the 5.89M C1 back under the exrbf 500K recipe?",
+    "hypothesis": {
+      "hypothesis_id": "H-pcqm-c1-capacity-500k-local-20261214-s42",
+      "supporting_evidence_ids": [
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
+        "pcqm-tgt-sub20m-500k-20261208-dev"
+      ],
+      "observed_deficiency": "C1 at 500K is 91.676 meV (seed 42). Width nulls exist for GPT-T (+0.714) and DeMol (-0.979); C1 back width was never trained at 500K. Whether the back underfits is unknown.",
+      "alternative_explanations": [
+        "lr 2.75e-4 untuned for a 4x wider back",
+        "One seed; the only 500K init range is 1.33 meV (GPT-T)",
+        "The frozen M1 front, not the back, limits C1",
+        "Both backs start from scratch, unlike the exrbf C1 run"
+      ],
+      "changed_mechanism": "capacity-only: C1 back node width 256->544 (17 heads), 5.89M->23.90M params, both from scratch on the same frozen 500K M1 front",
+      "cheapest_falsifier": "One paired 20-pass run per arm on 500K rows, scored once on dev rows [501000,550000); big - control <= -2.0 meV with a row-block bootstrap CI upper < 0 passes, otherwise BELOW_GATE (seed 43) or NULL.",
+      "decision_changed_if_positive": "Seed 43 pair, then test big as an ensemble member, then ask the user about full scale.",
+      "decision_changed_if_negative": "Close C1 width at 500K; take the next job in the local 500K plan.",
+      "expected_native_cost_ref": "cost-pcqm-c1-capacity-500k-local-20261214-local-5060-planned",
+      "related_closed_family_ids": [
+        "pcqm-sswl-scale-500k",
+        "pcqm-demol-capacity-depth-500k-20261130",
+        "pcqm-tgt-sub20m-500k"
+      ]
+    },
+    "state_at_start": {
+      "source_commit": "0000000000000000000000000000000000000000",
+      "source_config_identity": "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md",
+      "contract_refs": [
+        "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md",
+        "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+        "experiments/pcqm_c1_capacity_500k_local_20261214/train_c1_arm.py"
+      ],
+      "budget_snapshot_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md",
+      "role_snapshot_refs": [
+        "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md"
+      ],
+      "prior_trajectory_ids": [
+        "T-pcqm-sswl-scale-500k-20261203-s42",
+        "T-pcqm-tgt-sub20m-500k-20261208",
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+        "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-l12"
+      ],
+      "prior_evidence_ids": [
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
+        "pcqm-tgt-sub20m-500k-20261208-dev"
+      ],
+      "reference_ids": [],
+      "parent_trajectory_ids": []
+    },
+    "actions": [
+      {
+        "action_id": "local-chain-5060",
+        "type": "training",
+        "source_commit": "0000000000000000000000000000000000000000",
+        "run_ids": [
+          "pcqm-c1-capacity-500k-local-20261214-s42"
+        ],
+        "attempt_ids": [
+          "v1"
+        ],
+        "evidence_refs": [
+          "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md"
+        ],
+        "cost_event_ids": [
+          "cost-pcqm-c1-capacity-500k-local-20261214-local-5060-planned"
+        ]
+      }
+    ],
+    "decision": {
+      "outcome": "ACTIVE",
+      "decision_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/decision.md",
+      "next_allowed_actions": [
+        "Local chain proof",
+        "Long local run under gpu_lock",
+        "Seed 43 pair on BELOW_GATE or PASS"
+      ],
+      "reopen_conditions": []
+    }
+  },
+  "decision_state": {
+    "available_actions": [
+      "RUN_PAIRED_LOCAL_500K_CAPACITY",
+      "NO_TRAIN"
+    ],
+    "chosen_action": "RUN_PAIRED_LOCAL_500K_CAPACITY",
+    "policy_id": "pcqm-c1-capacity-500k-local-20261214",
+    "policy_version": "1",
+    "state_timestamp": "2026-12-14T19:10:00+00:00"
+  },
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-pcqm-c1-capacity-500k-local-20261214-local-5060-planned",
+      "action_id": "local-chain-5060",
+      "run_id": "pcqm-c1-capacity-500k-local-20261214-s42",
+      "attempt_id": "v1",
+      "platform": "local",
+      "hardware": "1x NVIDIA GeForce RTX 5060 8 GB, fp32",
+      "category": "training",
+      "evidence_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/protocol.md",
+      "measurement": {
+        "device_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "wall_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "cpu_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "queue_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        }
+      }
+    }
+  ]
+}

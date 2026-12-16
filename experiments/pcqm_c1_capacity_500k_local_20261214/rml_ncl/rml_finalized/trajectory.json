@@ -1,0 +1,135 @@
+{
+  "actions": [
+    {
+      "action_id": "local-ncl-chain-5060",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-finalize-92749a19b907ccb53a3d9d60",
+        "cost-pcqm-c1-capacity-500k-local-20261214-ncl-local-5060-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md"
+      ],
+      "run_ids": [
+        "pcqm-c1-capacity-500k-local-20261214-ncl"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "ncl",
+        "negative correlation learning",
+        "diversity loss",
+        "joint ensemble",
+        "unbounded penalty",
+        "design failure",
+        "c1",
+        "500k"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A bounded diversity term or another design, as a new prospective trajectory with user authority."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_NCL_PAIR_LOCAL_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md",
+    "chosen_action": "RUN_NCL_PAIR_LOCAL_500K",
+    "policy_id": "pcqm-c1-capacity-500k-local-20261214",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_decision_snapshots/49b4ca025c731fb3ca76f0b5e2f6b0e2906cbbe90056011cc67c8105193a054b.json",
+    "snapshot_sha256": "49b4ca025c731fb3ca76f0b5e2f6b0e2906cbbe90056011cc67c8105193a054b",
+    "state_timestamp": "2026-12-16T00:00:00+00:00"
+  },
+  "family_id": "pcqm-c1-capacity-500k-local",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Prior is low: diversity bought at the cost of member accuracy mostly harms deep ensembles (Abe et al., arXiv 2302.00704, classification)",
+      "With an L1 recipe loss the per-sample accuracy gradient has unit size while the NCL gradient lam*|p_i - pbar| is about 0.004 at the measured member spread, so the term may not engage",
+      "Both members share one frozen M1 front, one M1 dropout draw per batch, and the same backbone init seed, so their diversity is limited by construction",
+      "One init pair and one batch seed: row bootstrap does not measure training noise (500K init range 1.33 meV); the replication covers it"
+    ],
+    "changed_mechanism": "training loss only: member i minimises recipe loss minus 0.25 x mean squared gap between its prediction and the pair mean (classic NCL, Liu and Yao 1999), both members trained in one loop on identical batches; control J0 is the same joint loop with lam 0",
+    "cheapest_falsifier": "Two joint 20-pass arms on 500K rows (J0 lam 0, JN lam 0.25), scored once on dev rows [501000,550000). G1: MAE(JN pair) - MAE(J0 pair) <= -1.0 meV with row-block bootstrap CI95 upper < 0. G2: MAE(E4+JN pair) - MAE(E4+J0 pair) < 0 with CI95 upper < 0. PASS needs both; then one replication with inits 44/45 and batch seed 44.",
+    "decision_changed_if_negative": "Close NCL pair training at 500K (SMALL_OR_NULL or NEGATIVE_UNDER_CONTRACT); take the next job in the local 500K plan.",
+    "decision_changed_if_positive": "One replication (inits 44/45, batch seed 44, same gate) before any claim; then ask the user whether full-scale budget should go to diverse members.",
+    "expected_native_cost_ref": "cost-pcqm-c1-capacity-500k-local-20261214-ncl-local-5060-planned",
+    "hypothesis_id": "H-pcqm-c1-capacity-500k-local-20261214-ncl",
+    "observed_deficiency": "Members of our ensembles make the same mistakes (dev residual correlation 0.784 to 0.992; control s42/s43 pair 0.943). More capacity gave a better single C1 (two-seed mean -1.81 meV) but a slightly worse ensemble member (E4+big +0.174 meV, CI95 [-0.161, 0.456]). Expected hypothesis: a loss that rewards member disagreement lowers the correlation enough that the pair mean beats a plain pair mean.",
+    "related_closed_family_ids": [
+      "k1-fusion-distillation",
+      "pcqm-k1-short-ensemble-100k",
+      "pcqm-prediction-disagreement-expert-routing",
+      "pcqm-gptrans-dft-distance-aux-20261121"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
+      "pcqm-tgt-sub20m-500k-20261208-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At 500K rows on a local RTX 5060, does negative correlation learning (NCL, lam 0.25) on a jointly trained pair of control-shape C1 backs (init 42/43, batch seed 42) beat a jointly trained plain pair (lam 0), alone (G1) and as a 5th member of the 4-member ensemble E4 (G2)?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-c1-capacity-500k-local-20261214-ncl-terminal"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_c1_capacity_500k_local_20261214/rml_ncl/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md",
+    "contract_refs": [
+      "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md",
+      "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+      "experiments/pcqm_c1_capacity_500k_local_20261214/train_ncl_pair.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-c1-capacity-500k-local-20261214-s43"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
+      "pcqm-tgt-sub20m-500k-20261208-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-c1-capacity-500k-local-20261214-s42",
+      "T-pcqm-c1-capacity-500k-local-20261214-s43",
+      "T-pcqm-tgt-sub20m-500k-20261208",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-l12"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md"
+    ],
+    "source_commit": "e195941401e8252d117bf48919553c55f37c7783",
+    "source_config_identity": "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+}
