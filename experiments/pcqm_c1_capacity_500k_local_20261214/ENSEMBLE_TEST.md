@@ -62,3 +62,7 @@ Source: `D:/molgap-artifacts/local500k/seed_pair_stats/table.md`, rows [501000, 
 |---|---|---|
 | Same family, shared init | 0.93-0.96 | 0.78-2.32 |
 | Different family | 0.84-0.91 | 2.73-4.01 |
+
+### Correction (2026-12-16)
+
+The `c1@fine` and `c1@base` pairs above are not back-end re-seeds. All four (`c1@base`, `c1@base_s43`, `c1@fine`, `c1@fine_s43`) use the same back checkpoint (sha256 845b624a...); only the distance front differs (`members.json` in `experiments/pcqm_acc1_ensemble_20261212`). Read them as front re-seeds: residual correlation 0.944-0.959, pair gain 0.8-1.0 meV. The only back-end re-seed pairs measured are the two capacity pairs (from scratch, shared backbone init): 0.933-0.943, 2.2-2.3 meV. No pair of production C1 back ends from different seeds exists.
