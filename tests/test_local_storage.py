@@ -738,6 +738,15 @@ def test_local_scheduler_orders_chains_limits_and_cancels_real_jobs(tmp_path, mo
     for jid in (late, slow):
         ls.cmd_request(argparse.Namespace(id=jid, verb="cancel"))
     settle(late, slow)
+    # neither a shorter follow-up nor a held job may keep the card from the job ahead of it
+    parked = submit("parked", "pass", "--gpu", "--priority=9")
+    ls.cmd_request(argparse.Namespace(id=parked, verb="hold"))
+    first = submit("first", "pass", "--gpu", "--est-min=280")
+    follow_up = submit("follow", "pass", "--gpu", "--est-min=120", f"--after={first}")
+    settle(first, follow_up)
+    assert state(follow_up)["state"] == "DONE" and state(parked)["state"] == "QUEUED"
+    ls.cmd_request(argparse.Namespace(id=parked, verb="cancel"))
+    settle(parked)
 
 
 def test_resources_route_rejects_only_on_hard_limits_and_survives_a_broken_tool(tmp_path, monkeypatch, capsys):

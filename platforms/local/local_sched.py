@@ -10,7 +10,7 @@ is pending, outside the agent session's process group, exits after 10 idle minut
 rank as it waits, so it is delayed, never starved), and a short GPU job fills any gap before a reserved job's start time.
 Running jobs never die with the daemon or the agent session. The GPU is exclusive: one --gpu job at a time, and only
 when no other launcher holds the card (the lock file of gpu_lock.py is held while a GPU job runs, so old
-`gpu_lock.py run` waiters still work). A waiting GPU job keeps the card reserved against later GPU jobs. Nothing is
+`gpu_lock.py run` waiters still work). A waiting GPU job that could run keeps the card against later ones. Nothing is
 ever paused or killed for another job. Per-job limits, enforced by the job's own wrapper: --max-wall-min, --ram-gb
 (killed above 1.2x), --gpu-mib (killed above 1.25x growth). --retries N requeues after a reboot or a lost wrapper
 only; the command must then be safe to re-run (resume). `python` as the first word means this interpreter.
@@ -267,9 +267,9 @@ def admit(jobs: list[dict], running: list[dict], now: float) -> None:
                     why = f"card busy: {card_why}"
                 elif not j["idle_only"] and now - _free_since[0] < TICK:  # a job that is starting up must show first
                     why = "card just freed; confirming"
-            if why and j["gpu"] and not reserved:
-                reserved = j["id"]
-        if why and j["gpu"] and not reserved:
+        # a held job, or one whose dependency has not started, must not keep the card: the dependency would queue behind it
+        stuck = j["held"] or any(states[d] != "RUNNING" for d in waiting)
+        if why and j["gpu"] and not reserved and not stuck:
             reserved, reserved_until = j["id"], ready
         if why is None:
             for ext in ("exit", "run", "stop"):  # leftovers of an earlier attempt would be read as this one's result
