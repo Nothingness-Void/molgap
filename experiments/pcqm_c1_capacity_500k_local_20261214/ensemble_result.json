@@ -1,0 +1,199 @@
+{
+ "rows": [
+  501000,
+  550000
+ ],
+ "n_rows": 49000,
+ "e4_members": [
+  "c1@fine",
+  "d3full_s42@m1_molmean",
+  "u1_unified",
+  "s3_smallA_bigB"
+ ],
+ "weights": "equal",
+ "single_member_mae_meV": {
+  "c1@fine": 90.8544370373901,
+  "d3full_s42@m1_molmean": 95.57208960153618,
+  "u1_unified": 93.04868077015391,
+  "s3_smallA_bigB": 91.78856865970455,
+  "big": 95.01677510203147,
+  "control": 96.97884241415531,
+  "c1cap_big_s42": 97.56835786907041,
+  "c1cap_big_s43": 97.10563139769496,
+  "c1cap_control_s42": 99.00216719325708,
+  "c1cap_control_s43": 99.28554685018501
+ },
+ "variants": {
+  "E4": {
+   "members": [
+    "c1@fine",
+    "d3full_s42@m1_molmean",
+    "u1_unified",
+    "s3_smallA_bigB"
+   ],
+   "mae_meV": 86.85207871149997,
+   "vs_E4": null
+  },
+  "E4+big": {
+   "members": [
+    "c1@fine",
+    "d3full_s42@m1_molmean",
+    "u1_unified",
+    "s3_smallA_bigB",
+    "big"
+   ],
+   "mae_meV": 87.0264348915645,
+   "vs_E4": {
+    "delta_meV": 0.17435618006453293,
+    "ci95_meV": [
+     -0.1611708287773077,
+     0.4561537934966388
+    ],
+    "ci_method": "block_widest_1000_2000_5000",
+    "probability_better": 0.1036
+   }
+  },
+  "E4+big_s42": {
+   "members": [
+    "c1@fine",
+    "d3full_s42@m1_molmean",
+    "u1_unified",
+    "s3_smallA_bigB",
+    "c1cap_big_s42"
+   ],
+   "mae_meV": 87.20889520888426,
+   "vs_E4": {
+    "delta_meV": 0.35681649738428606,
+    "ci95_meV": [
+     0.013775290448193549,
+     0.6530213065424073
+    ],
+    "ci_method": "block_widest_1000_2000_5000",
+    "probability_better": 0.0097
+   }
+  },
+  "E4+big_s43": {
+   "members": [
+    "c1@fine",
+    "d3full_s42@m1_molmean",
+    "u1_unified",
+    "s3_smallA_bigB",
+    "c1cap_big_s43"
+   ],
+   "mae_meV": 87.09142892068746,
+   "vs_E4": {
+    "delta_meV": 0.23935020918748795,
+    "ci95_meV": [
+     -0.12280402858950684,
+     0.5560503850691018
+    ],
+    "ci_method": "block_widest_1000_2000_5000",
+    "probability_better": 0.0538
+   }
+  },
+  "E4+control": {
+   "members": [
+    "c1@fine",
+    "d3full_s42@m1_molmean",
+    "u1_unified",
+    "s3_smallA_bigB",
+    "control"
+   ],
+   "mae_meV": 87.16238955186338,
+   "vs_E4": {
+    "delta_meV": 0.3103108403634043,
+    "ci95_meV": [
+     0.041549539921356585,
+     0.5916048121949027
+    ],
+    "ci_method": "block_widest_1000_2000_5000",
+    "probability_better": 0.0047
+   }
+  },
+  "E4+control_s42": {
+   "members": [
+    "c1@fine",
+    "d3full_s42@m1_molmean",
+    "u1_unified",
+    "s3_smallA_bigB",
+    "c1cap_control_s42"
+   ],
+   "mae_meV": 87.26605403617937,
+   "vs_E4": {
+    "delta_meV": 0.4139753246793961,
+    "ci95_meV": [
+     0.11960970237217355,
+     0.699203112608927
+    ],
+    "ci_method": "block_widest_1000_2000_5000",
+    "probability_better": 0.0009
+   }
+  },
+  "E4+control_s43": {
+   "members": [
+    "c1@fine",
+    "d3full_s42@m1_molmean",
+    "u1_unified",
+    "s3_smallA_bigB",
+    "c1cap_control_s43"
+   ],
+   "mae_meV": 87.3095909016473,
+   "vs_E4": {
+    "delta_meV": 0.45751219014732136,
+    "ci95_meV": [
+     0.17382321787377195,
+     0.7668415392745502
+    ],
+    "ci_method": "block_widest_1000_2000_5000",
+    "probability_better": 0.0
+   }
+  },
+  "E4 with big replacing c1@fine": {
+   "members": [
+    "big",
+    "d3full_s42@m1_molmean",
+    "u1_unified",
+    "s3_smallA_bigB"
+   ],
+   "mae_meV": 87.67879884401147,
+   "vs_E4": {
+    "delta_meV": 0.8267201325114892,
+    "ci95_meV": [
+     0.42130092986498746,
+     1.1755277635709693
+    ],
+    "ci_method": "block_widest_1000_2000_5000",
+    "probability_better": 0.0
+   }
+  },
+  "E4 with control replacing c1@fine": {
+   "members": [
+    "control",
+    "d3full_s42@m1_molmean",
+    "u1_unified",
+    "s3_smallA_bigB"
+   ],
+   "mae_meV": 87.82539868780545,
+   "vs_E4": {
+    "delta_meV": 0.9733199763054751,
+    "ci95_meV": [
+     0.616959139001919,
+     1.3201787623215695
+    ],
+    "ci_method": "block_widest_1000_2000_5000",
+    "probability_better": 0.0
+   }
+  }
+ },
+ "big_member_vs_control_member": {
+  "delta_meV": -0.13595466029887138,
+  "ci95_meV": [
+   -0.37536703733205584,
+   0.0984643971068543
+  ],
+  "ci_method": "block_widest_1000_2000_5000",
+  "probability_better": 0.9358
+ },
+ "verdict": "NOT_PASS",
+ "big_replaces_c1fine_better_than_E4": false
+}

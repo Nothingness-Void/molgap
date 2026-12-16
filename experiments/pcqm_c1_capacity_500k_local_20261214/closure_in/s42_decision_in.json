@@ -1,0 +1,12 @@
+{
+ "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s42-terminal",
+ "scope": "C1 back capacity at 500K, local RTX 5060: big (23,898,861 params) minus same-job control (5,886,945), both from scratch on the frozen 500K M1 front, seed 42, 20 passes, final EMA, K=1, dev rows [501000,550000), block-widest bootstrap. Delta -1.434 meV, 95% CI [-2.739,-0.056] (99.002 vs 97.568): BELOW_GATE (gate -2.0). No tail, official valid or test.",
+ "legacy_contract": "pcqm-c1-capacity-500k-local-v1",
+ "finalized_at": "2026-12-16T12:35:44+09:00",
+ "outcome": "POSITIVE_BELOW_GATE",
+ "decision_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/decision.md",
+ "v5_outcome": {"execution_status": "complete", "artifact_status": "local_hash_verified", "comparison_status": "paired_same_job_control_non_strict", "scientific_status": "POSITIVE_BELOW_GATE", "transfer_status": "ensemble_member_test_not_pass_see_s43", "budget_decision": "no_full_scale_nomination", "full_handoff_status": "not_nominated"},
+ "next_allowed_actions": [],
+ "reopen_conditions": ["A new prospective trajectory (for example capacity in the pretrained-M2 regime, or independent backbone init) and user authority."],
+ "facts": {"effect_meV": null, "ci_meV": null, "failure_mode": "below_gate", "source": null, "search_terms": ["c1", "capacity", "width", "500k", "from-scratch", "shared backbone init", "back end", "exrbf"]}
+}

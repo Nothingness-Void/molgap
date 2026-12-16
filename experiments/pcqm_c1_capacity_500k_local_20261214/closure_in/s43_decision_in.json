@@ -1,0 +1,12 @@
+{
+ "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
+ "scope": "Seed 43 pair of the same design: delta -2.180 meV, 95% CI [-3.516,-0.959] (99.286 vs 97.106): PASS; two-seed mean -1.807: two-seed rule PASS. Ensemble-member test: E4 86.852 -> E4+big 87.026 (+0.174, CI [-0.161,+0.456]): NOT PASS. Seeds 42/43 share the backbone init; from-scratch regime only. Recommendation: do not adopt the big back end, no full scale on capacity. No tail, official valid or test.",
+ "legacy_contract": "pcqm-c1-capacity-500k-local-v1",
+ "finalized_at": "2026-12-16T12:35:44+09:00",
+ "outcome": "POSITIVE_UNDER_CONTRACT",
+ "decision_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/decision.md",
+ "v5_outcome": {"execution_status": "complete", "artifact_status": "local_hash_verified", "comparison_status": "paired_same_job_control_non_strict", "scientific_status": "POSITIVE_UNDER_CONTRACT", "transfer_status": "ensemble_member_test_not_pass", "budget_decision": "no_full_scale_nomination", "full_handoff_status": "not_nominated"},
+ "next_allowed_actions": [],
+ "reopen_conditions": ["A new prospective trajectory (for example capacity in the pretrained-M2 regime, or independent backbone init) and user authority."],
+ "facts": {"effect_meV": null, "ci_meV": null, "failure_mode": "discriminator_missing", "source": null, "search_terms": ["c1", "capacity", "width", "500k", "from-scratch", "ensemble not pass", "shared backbone init", "two-seed"]}
+}

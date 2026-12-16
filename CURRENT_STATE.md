@@ -24,6 +24,7 @@ Registered K1 and GPTrans runs use accelerated execution with no slow fallback
 
 Closed items below, newest evidence first by theme; every `decision.md` owns its numbers. `STOP` = `NEGATIVE_UNDER_CONTRACT`, `KEEP` = `POSITIVE_UNDER_CONTRACT`.
 
+- C1 back capacity, 500K local (2026-12-16), accepted diagnostic, recommendation unchanged: from scratch, 5.9M to 23.9M parameters gives -1.81 meV (two seeds that share the backbone init), but the big arm adds +0.17 meV as an ensemble member; the negative-correlation pair and the full-scale capacity pair are `NO_TRAIN`. All production C1 seeds start from one Stage 2 model. [Decision](experiments/pcqm_c1_capacity_500k_local_20261214/decision.md).
 - Matched 500K Stage 1B, KEEP (2026-12-03): uniform 3D CCMD −0.713 meV vs 2D teacher, Q1 15% −1.122 meV vs scratch. [Decision](experiments/pcqm_stage1b_matched_500k_20261202/decision.md).
 - Two-stage pure neural distance, 500K, KEEP (2026-12-05): M3 K=8 91.855 meV (−10.118 vs GPTrans-T, −5.574 vs DeMol); 5-fold blend 95.852 to 90.351 meV. One seed; 3.25M needs its own contract. [Decision](experiments/pcqm_tgt_neural_dist_500k_20261204/decision.md).
 - Full-scale Stage 1 distance predictor (3.25M), KEEP: delivered strict-loadable `final_ema.pt` for Stage 2/3. [Decision](experiments/pcqm_tgt_m1_full_hreg_ims_20261205/decision.md).

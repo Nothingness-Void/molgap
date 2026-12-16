@@ -1,0 +1,75 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/s43/c1cap_ensemble_result.json",
+      "name": "c1cap_ensemble_result.json",
+      "sha256": "e26b84f80a3311ed6e800d29844e2de2f78ee4716829f38fc21bba6f2788116f"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/s43/c1cap_s43_reading.json",
+      "name": "c1cap_s43_reading.json",
+      "sha256": "ea35aacd94f8dece6f11f1e9c7f1f80e8554a56b231a2ab71c38a7f876ecb2a4"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/s43/c1cap_s43_result.json",
+      "name": "c1cap_s43_result.json",
+      "sha256": "e9079792656f9eaf0134c73fcbb6322a4b09f3e3226979b0a6827fddd34e49e0"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/s43/c1cap_s43_train_slice.json",
+      "name": "c1cap_s43_train_slice.json",
+      "sha256": "22bf3da7fdcf1de3a14c31b7158a2595ce027d6e3ef10d0c93d9088a44f4a530"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_capacity_500k_local_20261214/decision.md",
+      "name": "decision.md",
+      "sha256": "038cf70c753ef3776ebaa6d8e2a1de6a07c1cd141d1c775a196a01f38cf3e286"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/s43/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "ef7562e2f8702391374919512371d6f3ceca04b29a0409f5c011fd0004198b0a"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_c1_capacity_500k_local_20261214/decision.md",
+      "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/s43/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-c1-capacity-500k-local-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-16",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_full_scale_nomination",
+    "comparison_status": "paired_same_job_control_non_strict",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "ensemble_member_test_not_pass"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Seed 43 pair of the same design: delta -2.180 meV, 95% CI [-3.516,-0.959] (99.286 vs 97.106): PASS; two-seed mean -1.807: two-seed rule PASS. Ensemble-member test: E4 86.852 -> E4+big 87.026 (+0.174, CI [-0.161,+0.456]): NOT PASS. Seeds 42/43 share the backbone init; from-scratch regime only. Recommendation: do not adopt the big back end, no full scale on capacity. No tail, official valid or test.",
+  "track": "B"
+}

@@ -1,0 +1,17 @@
+{
+ "rows": [
+  0,
+  49000
+ ],
+ "eval": "final EMA, eval mode, K=1, fp32, pure 2D, CPU",
+ "mae_meV": {
+  "control": 76.61062226976667,
+  "big": 61.739943883856945
+ },
+ "norm": [
+  5.413434769952119,
+  1.1767274705819928
+ ],
+ "m1_checkpoint_sha256": "cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f",
+ "seconds": 506.72016900000017
+}
