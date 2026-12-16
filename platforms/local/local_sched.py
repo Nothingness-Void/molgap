@@ -5,8 +5,8 @@
   local_sched.py wait ID                     # block until ID ends; exit code 0 only if it finished OK
   local_sched.py log ID | cancel ID | bump ID N | hold ID | release ID | shutdown-when-idle
 
-Jobs live in D:/molgap-artifacts/sched/ (override: MOLGAP_SCHED_DIR). A background daemon (started for you by every
-command, outside the agent session's process group, exits after 10 idle minutes) starts queued jobs: higher priority first, then the shortest estimated job first (a long job gains
+Jobs live in D:/molgap-artifacts/sched/ (override: MOLGAP_SCHED_DIR). A background daemon (started for you when work
+is pending, outside the agent session's process group, exits after 10 idle minutes) starts queued jobs: higher priority first, then the shortest estimated job first (a long job gains
 rank as it waits, so it is delayed, never starved), and a short GPU job fills any gap before a reserved job's start time.
 Running jobs never die with the daemon or the agent session. The GPU is exclusive: one --gpu job at a time, and only
 when no other launcher holds the card (the lock file of gpu_lock.py is held while a GPU job runs, so old
@@ -322,17 +322,22 @@ def daemon() -> int:
         time.sleep(TICK)
 
 
+def daemon_up() -> bool:
+    try:
+        with open(ROOT / "daemon.lock", "r+b") as probe:  # no file, no daemon; closing drops a lock we got
+            msvcrt.locking(probe.fileno(), msvcrt.LK_NBLCK, 1)
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True  # the daemon holds it
+    return False
+
+
 def ensure_daemon() -> None:
     (ROOT / "jobs").mkdir(parents=True, exist_ok=True)
     (ROOT / "logs").mkdir(exist_ok=True)
-    if os.environ.get("MOLGAP_SCHED_NO_DAEMON"):
+    if os.environ.get("MOLGAP_SCHED_NO_DAEMON") or daemon_up():
         return
-    probe = open(ROOT / "daemon.lock", "a+b")
-    try:
-        msvcrt.locking(probe.fileno(), msvcrt.LK_NBLCK, 1)
-    except OSError:
-        return  # a daemon holds it
-    probe.close()
     # The agent's shell runs inside a job object that kills its children when the session ends; a process created
     # through WMI belongs to no job, so the daemon outlives the session (tested: same user, session 1, CUDA works).
     cmd = f'"{sys.executable}" -X utf8 "{Path(__file__).resolve()}" daemon'.replace("'", "''")
@@ -397,17 +402,7 @@ def lines(show_all: bool = False) -> list[str]:
     jobs, vm = render(show_all), psutil.virtual_memory()
     run = [j for j in jobs if j["state"] == "RUNNING"]
     h = gpu_lock.holder()
-    daemon_up = False
-    try:
-        probe = open(ROOT / "daemon.lock", "a+b")
-        try:
-            msvcrt.locking(probe.fileno(), msvcrt.LK_NBLCK, 1)
-        except OSError:
-            daemon_up = True
-        probe.close()
-    except OSError:
-        pass
-    out = [f"scheduler {'up' if daemon_up else 'idle (starts with the next command)'}; cores {sum(j['cpus'] for j in run)}/{CPU_BUDGET}; "
+    out = [f"scheduler {'up' if daemon_up() else 'idle (starts when work is pending)'}; cores {sum(j['cpus'] for j in run)}/{CPU_BUDGET}; "
            f"RAM {sum(j['ram_gb'] or 2 for j in run)}/{vm.total / GIB - RAM_RESERVE_GB:.0f} GB declared, {vm.available / GIB:.0f} GB free; "
            f"card {'held by ' + h[1] if h else 'no lock'}"]
     now = time.time()
@@ -432,7 +427,8 @@ def lines(show_all: bool = False) -> list[str]:
 
 
 def cmd_status(a: argparse.Namespace) -> int:
-    ensure_daemon()
+    if any(j["state"] not in TERMINAL for j in load()):  # a look never starts a daemon with nothing to do
+        ensure_daemon()
     if a.json:
         print(json.dumps(render(a.all), ensure_ascii=False))
     else:

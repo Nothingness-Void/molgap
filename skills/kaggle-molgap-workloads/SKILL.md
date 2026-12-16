@@ -41,7 +41,7 @@ codes.
 - Fixed PCQM 100K/500K datasets are read-only on every account, Colab and the school server: mount them, never recreate or re-export them. Tail-holdout rows and official
   valid/test data never go to Kaggle.
 - No hand-run `kaggle.exe` loops or scratch status scripts; run the one-line monitor, retrieve, upload and push commands yourself, not through a cold-start agent.
-- Monitors are read-only and `--help` owns their flags: `platforms/local/resources.py` (local GPU and queue, Kaggle quota; `--ims` adds IMS, a live ssh query),
+- Monitors are read-only and `--help` owns their flags: `platforms/local/resources.py` (alerts first; local GPU and queue, Kaggle quota and pairs; `--ims` adds IMS, a live ssh query),
   `platforms/kaggle/check_logs.py --json owner/slug` (a pair kernel is not found automatically), `platforms/kaggle/dashboard.py live --open`.
 
 ## Close a retrieved run

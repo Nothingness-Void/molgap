@@ -27,7 +27,7 @@ and [desktop handoff](../docs/operations/DESKTOP_AGENT_HANDOFF_V5_FINAL.md).
 | IMS | `ims/` | Read-only monitor (`check_queue.py`, `open_ims_dashboard.bat`), shared-cluster CPU/NVIDIA A100 queue adapters, bounded arrays, staged handoffs |
 | — | `_records/` | Retrieved outputs, staging payloads, acceptance records |
 
-`local/resources.py` shows every platform's live state in one table; `PLATFORM_FACTS.json` holds each platform's hard limits.
+`local/resources.py` prints every platform's live state as one JSON, alerts first; `PLATFORM_FACTS.json` holds each platform's hard limits.
 
 The complete 2026-08-25 IMS experiment-record snapshot and its remote/local
 SHA-256 verification are indexed in `_records/ims/README.md`.
