@@ -1,0 +1,62 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_indep_m2_500k_20261216/evidence_v1/superseded.md",
+      "name": "superseded.md",
+      "sha256": "575c35434687292be218005180bf053abe8b5c54c1a47ce6f57b955f425a6921"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md",
+      "name": "decision.md",
+      "sha256": "b201b9ba19d005042a987793cb974958423a31560b4688453da2e9f0cc87d546"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_indep_m2_500k_20261216/protocol.md",
+      "name": "protocol.md",
+      "sha256": "eaeee0310ded1d599ebf9ff32711e19a26db00b8b3103b24a4e2f935cf1c616b"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_indep_m2_500k_20261216/rml_closure_v1/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "dd267d3787020eef7d70ac858742660ca9be1d450484ec872fafe1051b95876f"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md",
+      "experiments/pcqm_c1_indep_m2_500k_20261216/rml_closure_v1/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-c1-indep-m2-500k-20261216-v1-superseded",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "superseded registration, never trained",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-17",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "none_produced",
+    "budget_decision": "no_spend",
+    "comparison_status": "not_compared",
+    "execution_status": "not_run",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "NO_TRAIN",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "superseded registration, never trained",
+  "track": "B"
+}

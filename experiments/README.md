@@ -2,6 +2,9 @@
 
 [C1 capacity 500K](pcqm_c1_capacity_500k_local_20261214/protocol.md) | [Decision](pcqm_c1_capacity_500k_local_20261214/decision.md)
 
+Local runs closed 2026-12-17
+- `pcqm_c1_indep_m2_500k_20261216/` — a separate M2 pretraining for C1 ensemble members, pass
+
 Local runs closed 2026-12-16
 - `pcqm_front_short35_500k_20261215/` — 35-pass distance front against 60
 - `pcqm_stage1_ceiling_push_20261211/` — distance-front ceiling push

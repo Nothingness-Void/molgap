@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "c1bbe4e6739880ea050644a3a637aeb33a9990faedca2213c5ec1a2969e367a6",
+  "source_digest": "9e83f4457da75aeb4e74b2b9600424ec3a2f63b9e338b7c29092c6f7a8e39320",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -119,6 +119,38 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md",
+      "family_id": "pcqm-c1-indep-m2-500k",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_indep_m2_500k_20261216/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-c1-indep-m2-500k-20261216-v1-superseded"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md",
+      "family_id": "pcqm-c1-indep-m2-500k",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_indep_m2_500k_20261216/rml_v2/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-c1-indep-m2-500k-20261216-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42-v2"
     },
     {
       "completeness_status": "complete",
