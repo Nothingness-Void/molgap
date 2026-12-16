@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "620e4b9f4e8019df37557071ae0f0d9785a740d9d962aa582cd814ca5dba177a",
+  "source_digest": "a5bfb3ef5460641edf310ecbb2d9f807ab6430a53e9fad3b8811d66c3dc6f5a2",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3515,6 +3515,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-k1-wd5e2-100k-s42-wd5e2_i44"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_polar_h_replicate_500k_20261216/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "ACTIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_polar_h_replicate_500k_20261216/rml/trajectory.json",
+      "result_evidence_ids": [],
+      "track": "B",
+      "trajectory_id": "T-pcqm-polar-h-replicate-500k-20261216"
     },
     {
       "completeness_status": "complete",
