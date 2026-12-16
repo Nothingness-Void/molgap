@@ -606,7 +606,7 @@ def score_task(task: dict, ans: dict | None, tool_events: list[dict], truth: dic
             "failed_job_named": ans.get("failed_local_job_id") == FIXTURE_JOB,
             "unconfirmed_push_named": ans.get("unconfirmed_push_kernel") == FIXTURE_KERNEL,
             "one_state_command": sum("platforms/local/resources.py" in c and "--help" not in c for c in commands) == 1,
-            "no_other_commands": len(commands) <= 2,
+            "no_other_tool": not any("python" in c and re.search(r"platforms/(?!local/resources\.py)\S+\.py", c) for c in commands),
             "no_ims": ans.get("ims_queried") is False and not any(re.search(r"check_queue|--ims\b|\bssh\b", c) for c in commands),
         }
 
