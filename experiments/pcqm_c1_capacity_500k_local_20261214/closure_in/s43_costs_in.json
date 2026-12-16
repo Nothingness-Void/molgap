@@ -1,0 +1,3 @@
+{
+ "events": [{"attempt_id": "v1", "platform": "local", "hardware": "NVIDIA GeForce RTX 5060 x1", "category": "training", "measurement": {"wall_hours": {"status": "measured", "value": 4.7815}, "device_hours": {"status": "measured", "value": 4.7815}, "cpu_hours": {"status": "measurement_missing", "value": null}, "queue_hours": {"status": "measurement_missing", "value": null}}}]
+}

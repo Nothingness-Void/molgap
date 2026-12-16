@@ -162,3 +162,19 @@ existed. The gate (G1, G2, replication rule, rows) is unchanged.
    re-published (it would state a value that diverges); `...-ncl` (lambda 0.25, shared backbone seed) stays ACTIVE
    and unrun. A decision is needed: a bounded diversity term (for example clip the pull at |p_i - pbar| <= c), or
    close the idea as unworkable under the L1 recipe.
+
+## 6. Closure (2026-12-16): NO_TRAIN
+
+A design failure, not a negative result. NCL was never tested: insufficient_evidence. No training run was
+launched, only short smokes. Trajectory `T-pcqm-c1-capacity-500k-local-20261214-ncl` closes here.
+
+1. The backbone init was seed-fixed, so the two members shared the backbone. Fixed in code (section 5, point 1).
+2. lam = 0.25 is inert: pull 0.004 against a unit L1 gradient at spread 0.016.
+3. The pre-registered rule gave lam = 1.0 and the JN smoke diverged (mean squared spread 13 and 32, dev MAE 6.3 and
+   7.1 eV, residual correlation 1.0; J0 stayed at 0.09 and 0.04). The NCL penalty is unbounded and the L1 pull is
+   fixed, so no lam is both active late and stable early.
+4. A bounded variant becomes joint-ensemble training. The literature (Abe et al., arXiv 2302.00704) and our ensemble
+   test argue against it: one more same-family C1 did not help the 4-member ensemble (big +0.17 meV, CI includes 0;
+   control +0.31 meV, CI above 0).
+
+The smoke scratch folders were deleted; the numbers are as recorded in section 5 that day.

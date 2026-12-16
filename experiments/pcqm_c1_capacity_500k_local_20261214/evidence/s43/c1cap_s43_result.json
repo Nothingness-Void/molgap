@@ -1,0 +1,36 @@
+{
+ "question": "C1 back capacity at 500K: big (23,898,861) minus control (5,886,945), same frozen M1 front, seed 43",
+ "score_rows": [
+  501000,
+  550000
+ ],
+ "n_rows": 49000,
+ "control_mae_meV": 99.28562148006596,
+ "big_mae_meV": 97.10565012085195,
+ "delta_big_minus_control_meV": -2.1799713592140044,
+ "ci95_meV": [
+  -3.515743298433265,
+  -0.9590269821006426
+ ],
+ "ci_method": "block_widest_1000_2000_5000",
+ "probability_better": 1.0,
+ "verdict": "PASS",
+ "gate": "PASS delta<=-2.0 and CI upper<0; BELOW_GATE delta<0 and CI upper<0 -> seed 43 pair; else NULL",
+ "final_train_gap_l1_normalized": {
+  "control": 0.0704749453125,
+  "big": 0.05926427734375
+ },
+ "final_pass_dev_mae_meV": {
+  "control": 99.28657114505768,
+  "big": 97.10608422756195
+ },
+ "m1_checkpoint_sha256": "cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f",
+ "norm": [
+  5.413434769952119,
+  1.1767274705819928
+ ],
+ "arm_params": {
+  "control": 5886945,
+  "big": 23898861
+ }
+}

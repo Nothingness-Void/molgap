@@ -53,3 +53,12 @@ All on rows [501000, 550000), 49,000 rows, equal weights. delta = variant - E4 (
 Big member vs control member as the 5th member: -0.136 meV, CI [-0.375, +0.098].
 
 **Verdict: NOT PASS.** Adding big does not lower the ensemble MAE (+0.17 meV, CI includes 0); the gate needed <= -1.0 meV with CI upper < 0. "Big replaces c1@fine" is worse than E4 (+0.83 meV, CI above 0). Big is about 0.14 meV better than control as a fifth member, within noise. The big arm's single-model gain (about -1.8 meV over control) does not carry into the ensemble: the 4-member ensemble already holds the stronger production C1 (single 90.6 meV), and the weaker local arms (97-99 meV) add errors that are correlated with it. Caveats as pre-registered above.
+
+## Seed-pair reference (2026-12-16)
+
+Source: `D:/molgap-artifacts/local500k/seed_pair_stats/table.md`, rows [501000, 550000).
+
+| Pairs (4 each) | Residual correlation | Pair gain meV |
+|---|---|---|
+| Same family, shared init | 0.93-0.96 | 0.78-2.32 |
+| Different family | 0.84-0.91 | 2.73-4.01 |

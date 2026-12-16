@@ -1,0 +1,33 @@
+{
+ "train_pct": -15.196467050167888,
+ "train_eval_pct": -19.56838078162818,
+ "fit_threshold_pct": 2.0,
+ "live_train_tail_meV": {
+  "control": 84.32452037148971,
+  "big": 71.51017241802417
+ },
+ "slice_mae_meV": {
+  "control": 75.52871301709389,
+  "big": 60.74896685444579
+ },
+ "slice_rows": [
+  0,
+  49000
+ ],
+ "verdict": "PASS",
+ "delta_big_minus_control_meV": -2.1799713592140044,
+ "ci95_meV": [
+  -3.515743298433265,
+  -0.9590269821006426
+ ],
+ "dev_mae_meV": {
+  "control": 99.28562148006596,
+  "big": 97.10565012085195
+ },
+ "generalisation_gap_meV": {
+  "control": 23.756908462972063,
+  "big": 36.35668326640616
+ },
+ "class": "gate_PASS",
+ "trigger": "seed 43 pair (protocol Next)"
+}
