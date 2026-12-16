@@ -785,7 +785,10 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
     import check_logs
     import resources as res
     ls = res.local_sched
-    art, trees, queue = tmp_path / "art", tmp_path / "trees", tmp_path / "sched"
+    art, trees, queue, staged = tmp_path / "art", tmp_path / "trees", tmp_path / "sched", tmp_path / "staged"
+    (tmp_path / "profile.json").write_text(json.dumps({"artifact_root": str(staged)}))  # pairs live where pair.py stages
+    monkeypatch.delenv("MOLGAP_ARTIFACT_ROOT", raising=False)
+    monkeypatch.setattr(res, "PROFILE", tmp_path / "profile.json")
     for module, name, value in ((res, "ART", art), (res, "TREES", trees), (ls, "ROOT", queue), (res.gpu_lock, "jobs", lambda: []),
                                 (res.gpu_lock, "used_mib", lambda: 100), (res.gpu_lock, "holder", lambda: None)):
         monkeypatch.setattr(module, name, value)
@@ -799,7 +802,7 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
     monkeypatch.setattr(check_logs, "_query_scheduler", lambda ref, accounts: statuses[ref])  # an old stage must not ask
 
     def stage(kernel, hours_ago, pushed):
-        folder = art / "kaggle" / "o" / f"{kernel.split('/')[1]}-0123abcd"
+        folder = staged / "kaggle" / "o" / f"{kernel.split('/')[1]}-0123abcd"
         folder.mkdir(parents=True, exist_ok=True)
         at = (datetime.now(timezone.utc) - timedelta(hours=hours_ago)).isoformat()
         (folder / "push_intent.json").write_text(json.dumps({"kernel": kernel, "state": pushed, "at": at}))
@@ -819,6 +822,7 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
         stage(kernel, hours_ago, pushed)
     broke, waits = submit("broke"), submit("waits", "--not-before=+60m")
     ls.put(ls.jp(broke), {**ls.get(ls.jp(broke)), "state": "FAILED", "rc": 3, "ended": time.time()})
+    art.mkdir()
     (art / "x-wait.log").write_text("01:25:25 jobs= used=1542MiB ok=0\n", encoding="utf-8")
     (trees / "wt" / "experiments" / "e").mkdir(parents=True)
     (trees / "wt" / "experiments" / "e" / "PROGRESS.md").write_text("# x\nepoch 7 of 60\n", encoding="utf-8")
@@ -848,3 +852,30 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
     submit("more")
     monkeypatch.setattr(sys, "argv", ["x", "status"])
     assert ls.main() == 0 and len(started) == 2
+
+
+def test_dashboard_adds_this_machine_in_live_mode_only(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+    import types
+    kaggle = Path(__file__).resolve().parents[1] / "platforms" / "kaggle"
+    # the web service runs `python -S`: the dashboard must import without site-packages or the local tools
+    check = "import sys; sys.path.insert(0, sys.argv[1]); import dashboard; assert not {'resources', 'psutil'} & set(sys.modules)"
+    subprocess.run([sys.executable, "-S", "-c", check, str(kaggle)], check=True)
+    sys.path.insert(0, str(kaggle))
+    import dashboard
+    monkeypatch.setattr(dashboard, "fetch_live_snapshot", lambda **kwargs: {"accounts": [], "kernels": []})
+    asked = []
+    tools = types.ModuleType("resources")
+    tools.collect = lambda: asked.append(1) or {"alerts": [{"rule": "kernel_failed", "target": "o/x", "detail": "oom"}]}
+    monkeypatch.setitem(sys.modules, "resources", tools)
+    state = dashboard.LiveState(key_dir=tmp_path, cred_overrides=None, explicit_targets=None, attempt_id="v1",
+                                scan_limit=1, read_timeout=1, min_interval=10)
+    assert state.get()["machine"]["alerts"][0]["target"] == "o/x"
+    assert state.get(force=True)["machine"]["alerts"] and len(asked) == 1  # at most once a minute
+    state._machine_at -= 61
+    assert state.get()["machine"] and len(asked) == 2
+    monkeypatch.setitem(sys.modules, "resources", None)  # a host without the local tools
+    state._machine_at -= 61
+    assert "unavailable" in state.get()["machine"]
+    assert "renderMachine(d.machine)" in state.page and 'id="machine"' in state.page

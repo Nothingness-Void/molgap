@@ -12,68 +12,10 @@ import time
 import webbrowser
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "platforms/ims")]
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "platforms/ims"), str(ROOT / "platforms/local")]
 from check_queue import SnapshotState, atomic_snapshot, make_handler, ThreadingHTTPServer  # noqa: E402
 
 JST = timezone(timedelta(hours=9))
-
-PAGE = """<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Kaggle 看板</title><style>body{font:16px system-ui;background:#101923;color:#edf5fa;max-width:55rem;margin:5vh auto;padding:1rem}
-section{background:#1d3040;padding:1rem;margin:1rem 0;border-radius:.6rem}button{padding:.5rem}#dataAge{color:#ffcf79}</style>
-<h1>Kaggle 看板</h1>
-<button id="refreshSnapshot">刷新快照</button>
-<button id="copySummary">复制摘要</button><span id="summaryFeedback" role="status"></span>
-<!-- dashboard-language -->
-<p id="dataAge">尚无快照</p>
-<div id="accounts"></div>
-<h2>任务</h2>
-<label>搜索 <input id="kernelSearch" type="search" placeholder="任务编号或状态"></label>
-<div id="kernels"></div>
-<script>
-let snapshot;
-function addSnapshotRow(container, text) {
-  const row = document.createElement('section');
-  row.textContent = text;
-  container.append(row);
-}
-function renderSnapshotKernels() {
-  const container = document.getElementById('kernels');
-  const query = document.getElementById('kernelSearch').value;
-  const jobs = snapshot?.kernels || [];
-  const shown = jobs.filter(k => dashboardMatches(query, k.label, k.status));
-  container.replaceChildren();
-  for (const k of shown) addSnapshotRow(container, k.label + ' · ' + k.status);
-  if (!shown.length) addSnapshotRow(container, jobs.length ? '没有匹配任务' : '暂无任务状态');
-}
-async function refresh() {
-  const button = document.getElementById('refreshSnapshot');
-  if (button.disabled) return;
-  button.disabled = true;
-  try {
-    const response = await fetch('/api/status', {cache: 'no-store'});
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    snapshot = await response.json();
-    const container = document.getElementById('accounts');
-    container.replaceChildren();
-    for (const r of snapshot.accounts) {
-      const quota = r.at ? '剩余 ' + r.remaining_hours + ' / ' + r.total_hours + ' GPU 小时，已用 ' + r.used_hours +
-        '，预留 ' + r.reserved_hours + '，重置 ' + r.refresh_time_utc + ' · ' + new Date(r.at * 1000).toLocaleString()
-        : '尚无配额快照';
-      addSnapshotRow(container, r.account + ' · ' + quota + (r.error ? ' · 配额读取失败' : ''));
-    }
-    dashboardObserved(snapshot.at, 300, snapshot.partial ? '部分数据不可用' : '');
-    renderSnapshotKernels();
-  } catch {
-    dashboardFetchFailed();
-  } finally {
-    button.disabled = false;
-  }
-}
-document.getElementById('kernelSearch').oninput = renderSnapshotKernels;
-document.getElementById('refreshSnapshot').onclick = refresh;
-bindDashboardSummary(() => snapshot?.at ? kaggleSummary(snapshot.accounts, snapshot.kernels.map(k => k.status)) : []);
-refresh();setInterval(refresh,30000);
-</script></html>"""
 
 KAGGLE_SUMMARY = r"""
 function kaggleSummary(accounts, statuses) {
@@ -94,46 +36,6 @@ function kaggleSummary(accounts, statuses) {
   return lines;
 }
 """
-
-
-class Reader:
-    page = PAGE.replace("<script>", "<script>\n" + KAGGLE_SUMMARY, 1)
-
-    def __init__(self, path: Path):
-        self.path = path
-
-    def get(self, *, force: bool = False) -> dict:
-        try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-            if not isinstance(data["accounts"], list) or not isinstance(data["kernels"], list):
-                raise ValueError()
-            return {**data, "stale": time.time() - data["at"] > 300 or data["partial"]}
-        except (OSError, TypeError, KeyError, ValueError):
-            return {"accounts": [], "kernels": [], "at": None, "stale": True}
-
-
-def collect(path: Path, credentials: list[tuple[str, Path]], kernels: list[str]) -> None:
-    from check_quota import fetch_account_quota
-    from check_logs import _query_scheduler
-    previous = {r["account"]: r for r in Reader(path).get()["accounts"]}
-    now = time.time()
-    accounts, rows, jobs = {}, [], []
-    for label, credential in credentials:
-        try:
-            quota = fetch_account_quota(label, credential)
-            accounts[quota["username"]] = (credential, None)
-            row = {k: quota[k] for k in ("remaining_hours", "total_hours", "used_hours", "reserved_hours", "refresh_time_utc")}
-            rows.append(dict(row, account=label, at=now))
-        except Exception:
-            rows.append({**previous.get(label, {}), "account": label, "error": True})
-    for n, ref in enumerate(kernels, 1):
-        try:
-            status, _ = _query_scheduler(ref, accounts)
-        except Exception:
-            status = "UNKNOWN"
-        jobs.append({"label": f"Kernel {n}", "status": status if status in {"RUNNING", "QUEUED", "COMPLETE", "ERROR", "CANCELLED", "PENDING"} else "UNKNOWN"})
-    atomic_snapshot(path, {"at": now, "accounts": rows, "kernels": jobs,
-                           "partial": any(r.get("error") for r in rows) or any(j["status"] == "UNKNOWN" for j in jobs)})
 
 
 def _load_bound_job_meta(runs_dir: Path, run_label: str, kernel_ref: str, attempt_id: str = "v1") -> dict:
@@ -645,6 +547,7 @@ LIVE_PAGE = r"""<!doctype html>
   </header>
 
   <div id="errBox" class="banner-err"></div>
+  <div id="machine"></div>
   <div id="heroBar" class="hero" style="display:none"></div>
 
   <div class="grid3" id="quotaGrid">
@@ -971,8 +874,22 @@ function renderAllTable(d) {
       : `<tr><td colspan="6" style="color:var(--muted)">暂无匹配的绑定任务</td></tr>`) + `</tbody>`;
 }
 
+function renderMachine(m) {  // alerts, pushed pairs and this PC; only live mode sends it
+  const box = $('machine'), head = t => `<div class="sec-head"><h2>${t}</h2></div>`;
+  if (!m) { box.innerHTML = ''; return; }
+  if (m.unavailable) { box.innerHTML = head('本机状态不可用 Local unavailable') + `<div class="card">${esc(m.unavailable)}</div>`; return; }
+  const alerts = (m.alerts || []).map(a => `<div><span class="pill bad">${esc(a.rule)}</span> <b class="mono">${esc(a.target)}</b> ${esc(a.detail)}</div>`).join('');
+  const pairs = ((m.kaggle || {}).pairs || []).map(p => `<tr><td class="mono">${esc(p.kernel)}</td><td><span class="pill ${schedPill(p.status)}">${esc(p.status)}</span></td><td>${esc(p.push)}</td><td>${esc(p.age_h)} / ${esc(p.wall_cap_h)} h</td><td class="mono">${esc((p.arms || []).join(' + '))}</td></tr>`).join('');
+  const local = m.local || {}, gpu = local.gpu || {};
+  const lines = [...(local.scheduler || []), ...Object.entries(local.progress || {}).map(e => e.join(': '))];
+  box.innerHTML = head('告警 Alerts') + `<div class="card">${alerts || '<span class="pill ok">✓ OK</span>'}</div>` +
+    (pairs ? head('配对任务 Pairs') + `<div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Kernel</th><th>Status</th><th>Push</th><th>Age / cap</th><th>Arms</th></tr></thead><tbody>${pairs}</tbody></table></div>` : '') +
+    head(`本机 Local · GPU ${gpu.idle ? 'idle' : 'busy'} ${esc(gpu.used_mib ?? '-')} MiB`) + `<div class="card"><pre class="mono" style="margin:0;white-space:pre-wrap">${esc(lines.join('\n'))}</pre></div>`;
+}
+
 function render(d) {
   latestSnap = d;
+  renderMachine(d.machine);
   dashboardObserved(d.fetched_at_epoch, 300, d.stale ? '刷新失败，显示上次数据'
     : d.error ? '读取失败，暂无快照' : (d.accounts || []).some(a => a.error) ? '部分配额不可用' : '');
   const errBox = $('errBox');
@@ -1089,8 +1006,26 @@ class LiveState:
         self._snapshot: dict | None = None
         self._last_fetch: float = 0.0
         self._in_flight: bool = False
+        self._machine: dict = {}
+        self._machine_at = float("-inf")
+        self._machine_lock = threading.Lock()
+
+    def machine(self) -> dict:
+        """Alerts, local GPU and queue, and pushed pairs from resources.py; asked at most once a minute."""
+        with self._machine_lock:
+            if time.monotonic() - self._machine_at >= 60:
+                try:
+                    import resources
+                    self._machine = resources.collect()
+                except Exception as exc:  # a host without the local tools (no msvcrt), or a broken one
+                    self._machine = {"unavailable": f"{type(exc).__name__}: {exc}"}
+                self._machine_at = time.monotonic()
+            return self._machine
 
     def get(self, *, force: bool = False) -> dict:
+        return {**self._fetch(force), "machine": self.machine()}
+
+    def _fetch(self, force: bool) -> dict:
         with self._cond:
             while self._in_flight:
                 self._cond.wait()
@@ -1145,28 +1080,22 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--attempt-id", default="v1", help="Attempt subdirectory when discovering bound runs (default: v1)")
     p.add_argument("--read-timeout", type=float, default=2.5, help="SSE log tail timeout seconds (default: 2.5)")
     p.add_argument("--min-interval", type=float, default=20.0, help="Minimum cooldown seconds between live API refreshes (default: 20.0)")
-    p.add_argument("--full-snapshot", action="store_true", help="Include full dashboard quota/progress/log payload in collect/web mode")
+    p.add_argument("--full-snapshot", action="store_true", help="Kept for the service units: web and collect always use the full payload")
     args = p.parse_args(argv)
 
     if args.mode in {"web", "collect"} and args.snapshot is None:
         p.error(f"{args.mode} requires snapshot path")
     if args.mode == "web":
-        if args.full_snapshot:
-            reader = SnapshotState(args.snapshot, 300, full=True)
-            reader.page = LiveState.page
-        else:
-            reader = Reader(args.snapshot)
+        reader = SnapshotState(args.snapshot, 300, full=True)
+        reader.page = LiveState.page
         with ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(reader)) as server:
             server.serve_forever()
     elif args.mode == "collect":
         if not args.credentials:
             p.error("collect requires at least one --credentials")
-        if args.full_snapshot:
-            collect_full(args.snapshot, key_dir=args.key_dir or Path("."),
-                         cred_overrides=[str(p) for p in args.credentials], explicit_targets=args.kernel or None,
-                         attempt_id=args.attempt_id, scan_limit=args.scan_limit, read_timeout=args.read_timeout)
-        else:
-            collect(args.snapshot, [(f"Account {i}", v) for i, v in enumerate(args.credentials, 1)], args.kernel)
+        collect_full(args.snapshot, key_dir=args.key_dir or Path("."),
+                     cred_overrides=[str(p) for p in args.credentials], explicit_targets=args.kernel or None,
+                     attempt_id=args.attempt_id, scan_limit=args.scan_limit, read_timeout=args.read_timeout)
     else:
         from check_quota import DEFAULT_KEY_DIR
 

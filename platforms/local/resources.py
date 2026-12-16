@@ -28,6 +28,7 @@ import local_sched  # noqa: E402
 FACTS = PLATFORMS / "PLATFORM_FACTS.json"
 ART, TREES = Path(os.environ.get("MOLGAP_ARTIFACT_ROOT", "D:/molgap-artifacts")), Path("D:/molgap-worktrees")
 WAITER = re.compile(r"chain_\d+\.sh|-wait\.sh|wait_and_run|waiter")
+PROFILE = Path("D:/molgap-machine-profile.json")  # pair.py stages under its artifact_root
 
 
 def alert(rule, target, detail):
@@ -80,7 +81,8 @@ def pairs():
     """The newest push of each pair kernel while it is younger than its wall cap + 72 h: (alerts, rows)."""
     import check_logs
     newest, alerts, rows, accounts = {}, [], [], None
-    for path in sorted((ART / "kaggle").glob("*/*-????????/push_intent.json"), key=os.path.getmtime):
+    root = Path(os.environ.get("MOLGAP_ARTIFACT_ROOT") or (local_sched.get(PROFILE) or {}).get("artifact_root") or ART)
+    for path in sorted((root / "kaggle").glob("*/*-????????/push_intent.json"), key=os.path.getmtime):
         if intent := local_sched.get(path):
             newest[intent["kernel"]] = path.parent, intent
     for kernel, (stage, intent) in newest.items():
