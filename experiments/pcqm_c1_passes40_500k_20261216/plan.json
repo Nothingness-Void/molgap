@@ -1,0 +1,130 @@
+{
+  "trajectory": {
+    "schema": "molgap-trajectory-v1",
+    "record_mode": "prospective",
+    "track": "B",
+    "owner": "desktop",
+    "trajectory_id": "T-pcqm-c1-passes40-500k-20261216",
+    "family_id": "pcqm-tgt-neural-dist-500k",
+    "question": "Does a 40-pass C1 back end beat the 20-pass one on the same frozen front?",
+    "state_at_start": {
+      "source_commit": "85b11fbbe",
+      "source_config_identity": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+      "contract_refs": [
+        "experiments/pcqm_c1_passes40_500k_20261216/protocol.md",
+        "experiments/pcqm_c1_passes40_500k_20261216/back_passes.py",
+        "experiments/pcqm_c1_passes40_500k_20261216/pair_s42.json",
+        "experiments/pcqm_c1_passes40_500k_20261216/pair_s43.json"
+      ],
+      "budget_snapshot_ref": "experiments/pcqm_c1_passes40_500k_20261216/protocol.md",
+      "role_snapshot_refs": [
+        "experiments/pcqm_c1_passes40_500k_20261216/protocol.md"
+      ],
+      "prior_trajectory_ids": [
+        "T-pcqm-tgt-neural-dist-500k-20261204",
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+      ],
+      "prior_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+      ],
+      "reference_ids": [],
+      "parent_trajectory_ids": [
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+      ]
+    },
+    "actions": [
+      {
+        "action_id": "c1-passes40-kaggle-pairs",
+        "type": "training",
+        "source_commit": "0000000000000000000000000000000000000000",
+        "run_ids": [
+          "pcqm-c1-passes40-500k-20261216"
+        ],
+        "attempt_ids": [
+          "v1"
+        ],
+        "evidence_refs": [
+          "experiments/pcqm_c1_passes40_500k_20261216/protocol.md"
+        ],
+        "cost_event_ids": [
+          "cost-c1-passes40-kaggle-planned"
+        ]
+      }
+    ],
+    "hypothesis": {
+      "hypothesis_id": "H-pcqm-c1-passes40-500k",
+      "observed_deficiency": "C1 trains only 20 passes; whether that is enough was never tested.",
+      "changed_mechanism": "C1 back end trained 40 passes instead of 20, same front, same recipe.",
+      "alternative_explanations": [
+        "Batch-order noise.",
+        "Longer training only increases memorisation."
+      ],
+      "cheapest_falsifier": "Paired 40 vs 20 passes on the same card and front.",
+      "decision_changed_if_positive": "Use 40 back-end passes in the next C1 recipe.",
+      "decision_changed_if_negative": "Keep 20 passes; do not spend more on back-end length.",
+      "supporting_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+      ],
+      "related_closed_family_ids": [
+        "pcqm-tgt-neural-dist-500k"
+      ],
+      "expected_native_cost_ref": "cost-c1-passes40-kaggle-planned"
+    },
+    "result": {
+      "evidence_refs": [],
+      "evidence_ids": []
+    },
+    "decision": {
+      "decision_ref": "experiments/pcqm_c1_passes40_500k_20261216/decision.md",
+      "outcome": "ACTIVE",
+      "next_allowed_actions": [
+        "Push both pairs once",
+        "Score dev once"
+      ],
+      "reopen_conditions": []
+    }
+  },
+  "decision_state": {
+    "available_actions": [
+      "RUN_C1_PASSES40",
+      "NO_TRAIN"
+    ],
+    "chosen_action": "RUN_C1_PASSES40",
+    "policy_id": "pcqm-c1-passes40-500k-20261216",
+    "policy_version": "1",
+    "state_timestamp": "2026-12-16T14:00:00+00:00"
+  },
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-c1-passes40-kaggle-planned",
+      "action_id": "c1-passes40-kaggle-pairs",
+      "run_id": "pcqm-c1-passes40-500k-20261216",
+      "attempt_id": "v1",
+      "platform": "kaggle",
+      "hardware": "2x Tesla T4, fp32",
+      "category": "training",
+      "evidence_ref": "experiments/pcqm_c1_passes40_500k_20261216/protocol.md",
+      "measurement": {
+        "device_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "wall_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "cpu_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "queue_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        }
+      }
+    }
+  ]
+}

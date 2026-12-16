@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 411,
+      "trajectories_total": 412,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 400,
-      "with_incomplete_native_measurement": 360,
+      "with_cost_event": 401,
+      "with_incomplete_native_measurement": 361,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -274,7 +274,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 1
+          "unknown_records": 2
         },
         "device_hours": {
           "estimated": {
@@ -286,7 +286,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 1
+          "unknown_records": 2
         },
         "queue_hours": {
           "estimated": {
@@ -298,7 +298,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 1
+          "unknown_records": 2
         },
         "wall_hours": {
           "estimated": {
@@ -310,7 +310,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 1
+          "unknown_records": 2
         }
       },
       "A100": {
@@ -5814,7 +5814,7 @@
         }
       }
     },
-    "unknown_events": 934
+    "unknown_events": 935
   },
   "evidence": {
     "validated": 399,
@@ -5824,7 +5824,7 @@
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 226,
+      "count": 227,
       "severity": "INFO"
     },
     {
@@ -5834,7 +5834,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 360,
+      "count": 361,
       "severity": "WARN"
     },
     {
@@ -5844,12 +5844,12 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 82,
+      "count": 83,
       "severity": "WARN"
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 12,
+      "count": 13,
       "severity": "WARN"
     }
   ],
@@ -5858,11 +5858,11 @@
     "explicit_events": 1462,
     "repeatedly_selected": 55
   },
-  "source_digest": "a5bfb3ef5460641edf310ecbb2d9f807ab6430a53e9fad3b8811d66c3dc6f5a2",
+  "source_digest": "f1e7867aa3426662cd37565ba4b25f8eda722fef34f4ca23f34d3f4fa4e1d794",
   "trajectories": {
-    "count": 411,
+    "count": 412,
     "outcomes": {
-      "ACTIVE": 1,
+      "ACTIVE": 2,
       "CLOSED": 91,
       "INCONCLUSIVE": 39,
       "INFRASTRUCTURE_ONLY": 13,

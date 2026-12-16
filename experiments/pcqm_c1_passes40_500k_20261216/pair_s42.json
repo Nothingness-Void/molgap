@@ -1,0 +1,9 @@
+{
+ "owner": "kaseichou",
+ "slug": "molgap-c1-passes40-500k-s42",
+ "wall_cap_hours": 10.25,
+ "lanes": [
+  "experiments/pcqm_c1_passes40_500k_20261216/heavy42/arm.json",
+  "experiments/pcqm_c1_passes40_500k_20261216/polar42/arm.json"
+ ]
+}

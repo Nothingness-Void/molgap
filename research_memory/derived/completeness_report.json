@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 411,
+    "trajectories_total": 412,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 400,
-    "with_incomplete_native_measurement": 360,
+    "with_cost_event": 401,
+    "with_incomplete_native_measurement": 361,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 226,
+      "count": 227,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -24,6 +24,7 @@
         "T-pcqm-c1-capacity-500k-local-20261214-ncl",
         "T-pcqm-c1-capacity-500k-local-20261214-s42",
         "T-pcqm-c1-capacity-500k-local-20261214-s43",
+        "T-pcqm-c1-passes40-500k-20261216",
         "T-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
         "T-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
         "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt",
@@ -279,7 +280,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 360,
+      "count": 361,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -288,6 +289,7 @@
         "T-pcqm-c1-capacity-500k-local-20261214-ncl",
         "T-pcqm-c1-capacity-500k-local-20261214-s42",
         "T-pcqm-c1-capacity-500k-local-20261214-s43",
+        "T-pcqm-c1-passes40-500k-20261216",
         "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt",
         "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm",
         "T-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
@@ -664,10 +666,11 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 82,
+      "count": 83,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
+        "T-pcqm-c1-passes40-500k-20261216",
         "T-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
         "T-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
         "T-pcqm-demol-capacity-depth-500k-20261130-s42-control",
@@ -753,8 +756,9 @@
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 12,
+      "count": 13,
       "items": [
+        "T-pcqm-c1-passes40-500k-20261216",
         "T-pcqm-polar-h-replicate-500k-20261216",
         "TB-gptrans-100k-transfer-control-local-20260925",
         "TB-gptrans-centered-logits-100k-s42",

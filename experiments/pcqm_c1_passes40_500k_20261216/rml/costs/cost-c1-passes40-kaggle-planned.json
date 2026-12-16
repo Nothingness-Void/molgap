@@ -1,0 +1,30 @@
+{
+  "action_id": "c1-passes40-kaggle-pairs",
+  "attempt_id": "v1",
+  "category": "training",
+  "cost_event_id": "cost-c1-passes40-kaggle-planned",
+  "evidence_ref": "experiments/pcqm_c1_passes40_500k_20261216/protocol.md",
+  "hardware": "2x Tesla T4, fp32",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "kaggle",
+  "run_id": "pcqm-c1-passes40-500k-20261216",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-c1-passes40-500k-20261216"
+}
