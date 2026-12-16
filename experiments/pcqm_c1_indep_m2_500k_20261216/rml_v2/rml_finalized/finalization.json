@@ -1,0 +1,29 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-8c996ea5c2bc6531fd04cec55f79361355c8a98423dfcb62706cfccbc7c4de84",
+  "finalized_at": "2026-12-17T04:55:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md": "b201b9ba19d005042a987793cb974958423a31560b4688453da2e9f0cc87d546",
+    "experiments/pcqm_c1_indep_m2_500k_20261216/evidence/result.json": "1c23754c02c5963c8f12ce454ed9293234723a18f7ab3d1e2f66bedf6ba1ab06",
+    "experiments/pcqm_c1_indep_m2_500k_20261216/rml_closure/acceptance.json": "2b35369089529309be510d8db96caa4862e01da632b5ee7b37f585569a9a4674"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/rml_v2/trajectory.json",
+  "prospective_sha256": "cdef96c4e76e2874e031f06b9374440b11cc6c27f2b6ceff00434c3423e71380",
+  "published_hashes": {
+    "costs/cost-pcqm-c1-indep-m2-500k-20261216-s42-0.json": "995cf93ff4b25b136af3924c88110839498fa6df0b35550fd67b2ab5b57f1f9e",
+    "costs/cost-pcqm-c1-indep-m2-500k-20261216-s42-1.json": "3357f4e78ffae73014a1822a617cd0890b4ff28ded92a4368f66995387d0e336",
+    "terminal_input.json": "da2f5066410e36e60c042f95b54989086b6c26bd40e58b245b4a574ab7c97040",
+    "trajectory.json": "ec06ffce0539be8c6681da642d8fc0814bb54848c20e566f5e67f7698df39ee8",
+    "v5_evidence.json": "ed0f6070e4afd62912b07aeb5e7f2d3de053eda69886f993827eebb2fd934178"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_c1_indep_m2_500k_20261216/rml_v2/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "8c996ea5c2bc6531fd04cec55f79361355c8a98423dfcb62706cfccbc7c4de84",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42-v2"
+}

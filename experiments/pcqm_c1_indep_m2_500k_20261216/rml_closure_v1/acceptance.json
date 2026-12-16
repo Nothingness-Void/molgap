@@ -1,0 +1,39 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [],
+  "evidence_id": "pcqm-c1-indep-m2-500k-20261216-v1-superseded",
+  "outcome": {
+    "artifact_status": "none_produced",
+    "budget_decision": "no_spend",
+    "comparison_status": "not_compared",
+    "execution_status": "not_run",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "NO_TRAIN",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [],
+  "run_id": "pcqm-c1-indep-m2-500k-20261216-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "superseded gate",
+        "M2 pretraining"
+      ],
+      "source": "experiments/pcqm_c1_indep_m2_500k_20261216/protocol.md"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": []
+  }
+}

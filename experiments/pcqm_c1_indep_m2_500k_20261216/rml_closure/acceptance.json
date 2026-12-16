@@ -1,0 +1,107 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "local-jobs-5060",
+      "attempt_id": "v2",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-c1-indep-m2-500k-20261216-s42-0",
+      "evidence_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/rml_closure/acceptance.json",
+      "hardware": "NVIDIA GeForce RTX 5060 x1",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 3.969
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 3.969
+        }
+      },
+      "platform": "local",
+      "run_id": "pcqm-c1-indep-m2-500k-20261216-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42-v2"
+    },
+    {
+      "action_id": "local-jobs-5060",
+      "attempt_id": "v2",
+      "category": "acceptance",
+      "cost_event_id": "cost-pcqm-c1-indep-m2-500k-20261216-s42-1",
+      "evidence_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/rml_closure/acceptance.json",
+      "hardware": "NVIDIA GeForce RTX 5060 x1",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 0.044
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.044
+        }
+      },
+      "platform": "local",
+      "run_id": "pcqm-c1-indep-m2-500k-20261216-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42-v2"
+    }
+  ],
+  "evidence_id": "pcqm-c1-indep-m2-500k-20261216-dev",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_full_scale_nomination",
+    "comparison_status": "paired_dev_non_strict",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [],
+  "run_id": "pcqm-c1-indep-m2-500k-20261216-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md",
+    "facts": {
+      "ci_meV": [
+        -2.1531469696325307,
+        -0.9285610786506108
+      ],
+      "effect_meV": -1.5139984865577854,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "M2 pretraining",
+        "ensemble member diversity",
+        "residual correlation",
+        "backbone init",
+        "C1",
+        "500k"
+      ],
+      "source": "experiments/pcqm_c1_indep_m2_500k_20261216/evidence/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": []
+  }
+}

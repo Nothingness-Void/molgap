@@ -1,7 +1,7 @@
 # MolGap Research Memory Summary
 
 ## Evidence
-- Validated V5 evidence: 401
+- Validated V5 evidence: 403
 - Evidence without trajectory: 0
 
 ## Trajectories
@@ -9,9 +9,9 @@
 - INCONCLUSIVE: 39
 - INFRASTRUCTURE_ONLY: 13
 - NEGATIVE_UNDER_CONTRACT: 120
-- NO_TRAIN: 101
+- NO_TRAIN: 102
 - POSITIVE_BELOW_GATE: 16
-- POSITIVE_UNDER_CONTRACT: 22
+- POSITIVE_UNDER_CONTRACT: 23
 - STOP_FOR_COST: 10
 
 ## Transfer
@@ -21,13 +21,13 @@
 
 ## Roles
 - Explicit role events: 1462
-- Coarse historical role records: 1771
+- Coarse historical role records: 1779
 - Repeatedly selected role identities: 55
 
 ## Cost
 - Native cost: 464 hardware/unit rows over 116 hardware ids; per-row totals are in `research_summary.json` under `cost.totals_by_hardware`
-- Measurement-missing cost events: 937
-- Cost-event coverage: 401/412 trajectories; incomplete native measurement=361
+- Measurement-missing cost events: 942
+- Cost-event coverage: 403/414 trajectories; incomplete native measurement=363
 
 ## Screening Backtest
 - Status: available
@@ -35,9 +35,9 @@
 - Excluded traces: 63
 
 ## Memory Gaps
-- [INFO] trace_unavailable_for_backtest: 227
+- [INFO] trace_unavailable_for_backtest: 229
 - [WARN] historical_partial_record: 24
-- [WARN] incomplete_native_cost_measurement: 361
+- [WARN] incomplete_native_cost_measurement: 363
 - [WARN] missing_cost_event: 11
-- [WARN] missing_explicit_role_identity: 83
+- [WARN] missing_explicit_role_identity: 85
 - [WARN] trajectory_without_v5_evidence: 11

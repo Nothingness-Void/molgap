@@ -1,0 +1,29 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-8981aa8f832e25511c1fe8f7c170310d3344d6a7f234380f8fdeb27f0f637ad3",
+  "finalized_at": "2026-12-17T04:55:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md": "b201b9ba19d005042a987793cb974958423a31560b4688453da2e9f0cc87d546",
+    "experiments/pcqm_c1_indep_m2_500k_20261216/evidence_v1/superseded.md": "575c35434687292be218005180bf053abe8b5c54c1a47ce6f57b955f425a6921",
+    "experiments/pcqm_c1_indep_m2_500k_20261216/protocol.md": "eaeee0310ded1d599ebf9ff32711e19a26db00b8b3103b24a4e2f935cf1c616b",
+    "experiments/pcqm_c1_indep_m2_500k_20261216/rml_closure_v1/acceptance.json": "dd267d3787020eef7d70ac858742660ca9be1d450484ec872fafe1051b95876f"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/rml/trajectory.json",
+  "prospective_sha256": "b20323e7e5b8a4340ac2ed932ee98a066772df029762e51f2afd18be18a536d4",
+  "published_hashes": {
+    "costs/measurement_missing.json": "4afe7405abd3df416db7941a1f63d8e0cbbc4625cbeae67463d4d99d07e19612",
+    "terminal_input.json": "fab5a33a1589b54b4ebb7268d66521929333ee7d0716d16b73a78139b2d68326",
+    "trajectory.json": "ccf50601926873ae056fbff6b916d02529e0cb81370ba76594ae00eff016be84",
+    "v5_evidence.json": "3b24dbcf28a2b7500d328a3f1867dff9ada52e7ec05fff7a9e48970f246beaf1"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_c1_indep_m2_500k_20261216/rml/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "8981aa8f832e25511c1fe8f7c170310d3344d6a7f234380f8fdeb27f0f637ad3",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42"
+}
