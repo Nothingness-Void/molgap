@@ -61,3 +61,9 @@ with init seed 43; it is not touched.
 - `pair.py plan`: import closure complete; 10.7 h (heavy) and 11.5 h (polar) estimated against an 11.75 h cap.
 - Not run: a GPU smoke test. The local card was held by the queued independent-M2 job. A start-up fault would stop the
   kernel in its first stage; read the log about 15 minutes after the push.
+
+## Addendum: second retrained pair, init seed 44 (added before any result of seed 43 was read)
+
+`pair_seed44.json` runs the same two lanes with `--init-seed 44` on kaggle3 (owner nvoid912). The rule above applies
+to each pair by itself. Both pairs are reported; the polar-H chain counts as replicated at larger-scale planning only
+if both say REPLICATED. heavy(44) minus heavy(43) is the second measure of noise between pretrained chains.

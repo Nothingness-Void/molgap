@@ -5,8 +5,9 @@
   --stage c1   exrbf_train.py arm C1_exrbf_frozen (20 passes)   -> <out>/C1_exrbf_frozen/   (needs --m1 and --m2)
 
 --polar-h OVERLAY adds explicit N-H / O-H / S-H nodes to every cohort the trainers load. Without it the lane is the
-heavy-atom control. Nothing else differs between the lanes. Both use backbone init seed 43 (the accepted models used
-42, hard-coded in molgap.gptrans_bond_local). Data flags go to the trainers unchanged. Exit: 0 done, 2 paused.
+heavy-atom control. Nothing else differs between the lanes. Both use backbone init --init-seed, default 43 (the
+accepted models used 42, hard-coded in molgap.gptrans_bond_local). Data flags go to the trainers unchanged.
+Exit: 0 done, 2 paused.
 """
 import argparse
 import sys
@@ -116,10 +117,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--stage", choices=("m2", "m1", "c1"), required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--init-seed", type=int, default=INIT_SEED, help="backbone init seed of M2 and M1")
     parser.add_argument("--polar-h", type=Path, help="overlay file; omit for the heavy-atom control")
     parser.add_argument("--m1", type=Path, help="stage c1: the lane's own front")
     parser.add_argument("--m2", type=Path, help="stage c1: the lane's own pretrained back init")
     args, rest = parser.parse_known_args(argv)
+    globals()["INIT_SEED"] = args.init_seed
     patch(args.polar_h)
     if args.stage == "m2":
         import stage2_train
