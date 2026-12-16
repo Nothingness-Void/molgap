@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "da19e47bdafed4cc864637282c9ec933efd876f9d94361f03cda6a3894f497f3",
+  "source_digest": "8d0adc50195e31e6c7e7c21bbeea248bc6f5ddc394daf3527eaab7b837a4e877",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -81,6 +81,20 @@
       "result_evidence_ids": [],
       "track": "B",
       "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md",
+      "family_id": "pcqm-c1-indep-m2-500k",
+      "outcome": "ACTIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_indep_m2_500k_20261216/rml_v2/trajectory.json",
+      "result_evidence_ids": [],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42-v2"
     },
     {
       "completeness_status": "complete",
