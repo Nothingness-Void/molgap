@@ -16,30 +16,37 @@ from one pretrained denoiser, M2. Does that shared start limit how much two C1 m
 - C1' (job 2, `train_c1_seed43.py`): the recipe of the `c1@fine` back (`exrbf_train.py` arm C1_exrbf_frozen, frozen
   M1_molmean front, seed 42, 20 passes) with the M2' final EMA as the only change. Like `c1@fine`, it is scored
   behind the fine front (through ACC-1's `predict_members.py`).
-- Control (no GPU): the stored predictions `c1@fine_s43`.
+- Control (no GPU): four C1 backs trained from the accepted M2 behind the fine front, seeds 42 to 45
+  (`stage1-ceiling-push-20261211`, same `m2_init_sha256` as the production back).
 
 ## Gate (dev rows [501000, 550000), equal-weight pairs, `block_bootstrap_widest`; `score_gate.py`)
 
-- G1: MAE(c1@fine + C1') <= MAE(c1@fine + c1@fine_s43) - 1.0 meV, and the 95% CI of the paired difference is below 0.
-  The control pair is 90.430 meV.
-- G2: residual correlation(c1@fine, C1') <= 0.93.
-- PASS needs G1 and G2.
-- End the line if correlation >= 0.945, or pair gain < 1.0 meV, or the CI crosses 0: "shared M2 init is not the
-  bottleneck".
-- One case is in neither rule (gain >= 1.0, CI below 0, correlation between 0.93 and 0.945): it reads NOT_PASS.
-- Report only: E4 + C1' against E4 + c1@fine_s43 (E4 = c1@fine, d3full_s42@m1_molmean, u1_unified,
-  s3_smallA_bigB), and c1@fine + the C1-on-fine seed 43 back.
+- G1: |error| of (c1@fine + C1') minus the mean over the four pairs (c1@fine + control back) <= -1.0 meV, and the
+  95% CI upper end of that difference is below 0. Mean control pair: 90.357 meV.
+- G2: residual correlation(c1@fine, C1') <= mean of the four control correlations (0.984) - 0.015 = 0.969.
+- Validity first: the C1' single-model MAE must lie within 1.5 meV of the mean single MAE of the four control backs
+  (90.86 meV). Outside it the run is INVALID, not a negative: a weak M2' would fail G1 for quality, not diversity.
+- PASS needs a valid run, G1 and G2. A valid run that does not pass closes the line: a separate pretraining is not
+  worth its cost.
+- Report only: E4 + C1' against E4 and against E4 + the seed-42 control back.
 
-## Limits of the design, found while preparing (the gate above is unchanged)
+## What is already known (measured before any run)
 
-1. The control is not "same start, other batch order". `c1@fine` and `c1@fine_s43` use the same back file
-   (sha256 845b624a...). Only the fine front differs (seed 43). So the control measures front diversity, and an END
-   verdict compares a back change with a front change. It does not by itself clear the shared M2 start.
-2. For scale: backs that share M2 and differ only in the run seed (batch order, dropout; C1 trained on the fine
-   front, seeds 42 to 45) have residual correlation 0.991 to 0.992. `c1@fine` with the seed-43 one of them gives
-   0.983 and 90.458 meV.
-3. The old M2 and C1 ran on Kaggle T4; M2' and C1' run on the RTX 5060 with torch 2.7.1. GPU kernels are not
-   deterministic. Part of any difference is not due to the init seed.
+- Backs from the same M2 that differ only in run seed: residual correlation 0.991-0.992, pair gain 0.29-0.32 meV.
+- c1@fine with each of them: correlation 0.982-0.987, gain 0.42-0.54 meV.
+
+## Limits
+
+1. The control backs trained behind the fine front; C1' trains on the M1 front like the production back. The
+   control pairs therefore carry a training-front difference that the candidate pair does not. This makes the gate
+   harder, not easier.
+2. The control backs and the old M2 ran on Kaggle T4; M2' and C1' run on the RTX 5060 with torch 2.7.1. GPU kernels
+   are not deterministic. Part of any difference is not due to the init seed.
+
+## Superseded gate
+
+The first registered gate used `c1@fine_s43` as the control. That member is the same back file as `c1@fine` behind
+another front, so it was not a second back. Replaced before any GPU step; trajectory v1 never trained.
 
 ## Job guards
 
