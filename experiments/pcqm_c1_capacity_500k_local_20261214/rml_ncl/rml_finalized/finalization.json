@@ -1,0 +1,31 @@
+{
+  "cost_status": "measurement_missing",
+  "finalization_id": "finalize-92749a19b907ccb53a3d9d6048e944047d3d625f08579ddbd8effa5c63807fec",
+  "finalized_at": "2026-12-16T12:35:44+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_c1_capacity_500k_local_20261214/NEXT_EXPERIMENT_DESIGN.md": "32e54068bd0ecc5a44ed91c7763bbbf9da72b76c42d618f901217e65422f3532",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/ncl/c1cap_ncl_no_train_note.json": "825a6dcbffcdd6030d21416a9dd4721b7ced1d10a78820294eef0338fb127d74",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/ncl/acceptance.json": "722bc6d7d3b018d847f4b7ceef92a7605bdcb4982ba6a8a2a172b1a7bd0a0461"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_ncl/trajectory.json",
+  "prospective_sha256": "b3a138ff3ba24bfa5809968bbe86289a45e31f2a191d7652bf91c18d7e1ddb03",
+  "published_hashes": {
+    "costs/measurement_missing.json": "9948a40e3c54588d9d88fed4cc9fba14fe25b5a7e6fe53cc6dc373c11153111a",
+    "roles/role-pcqm-c1-capacity-500k-local-20261214-ncl-development-labels_read.json": "4fbc18e9f9ca0edf7269eb3c30b6be9891adf2341256857c3ee5ca5cade1f215",
+    "roles/role-pcqm-c1-capacity-500k-local-20261214-ncl-development-metric_computed.json": "7f601d94847cf8bbb75093ffae8a4a1543c4806604f486afc11278d2d61528cb",
+    "roles/role-pcqm-c1-capacity-500k-local-20261214-ncl-development-prediction_input.json": "ac3264d623975bbd8481c56a5d4f31dc3241bb1673782bbd3971edd15c3f67c2",
+    "terminal_input.json": "0d0173a08f2f4bbeb192fa07cef3d4ed9ce0805ccc75f5c7d0ebf3dc1528b4fb",
+    "trajectory.json": "cd7057a730b75aacb755fbec05910d030bb065c6eb6a291d53588ae208140ad5",
+    "v5_evidence.json": "c01221fa84fc26d44490eecfb77ff8ad577e57c792f30c84e8397d47b354df67"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_ncl/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "92749a19b907ccb53a3d9d6048e944047d3d625f08579ddbd8effa5c63807fec",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-ncl"
+}

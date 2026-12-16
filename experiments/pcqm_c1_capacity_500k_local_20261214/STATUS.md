@@ -1,6 +1,13 @@
 # Status
 
-RUNNING since 2026-12-14 19:22:54 JST (launched with `--accum 2`, see Launch record). Question and gate: `protocol.md`. Proof numbers: `verification.json`.
+## Closed (2026-12-16)
+
+- RML: s42 `POSITIVE_BELOW_GATE`, s43 `POSITIVE_UNDER_CONTRACT`, NCL `NO_TRAIN`. Attribution: `decision.md`; NCL: `NEXT_EXPERIMENT_DESIGN.md` section 6.
+- Do not adopt the big back end; no full scale on capacity. The full-scale trajectory is closed `NO_TRAIN` on its own branch.
+- Still open: merge, `CURRENT_STATE.md`, worktree removal (kept: the next experiment reuses the trainer), vault refresh.
+- Checkpoints, predictions and train logs stay under `D:/molgap-artifacts/local500k/`.
+
+Run of 2026-12-14 19:22:54 JST (launched with `--accum 2`, see Launch record). Question and gate: `protocol.md`. Proof numbers: `verification.json`.
 
 - Trajectory: `T-pcqm-c1-capacity-500k-local-20261214-s42` (`rml/trajectory.json`), published before any GPU step. It came from `research_memory plan` (as the sibling full-scale experiment did), not `plan-prospective`: a spec v2 only accepts the registered GPT-T and K1 families with frozen recipes, and this candidate back is not registered.
 - Front: `D:/molgap-artifacts/tgt-neural-dist-500k-20261204/retrieved_stage1_v2/tgt_m1_500k/M1_molmean/final_ema.pt`, sha256 `cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f`.

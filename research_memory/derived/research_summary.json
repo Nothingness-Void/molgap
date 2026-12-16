@@ -2274,7 +2274,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 4
+          "unknown_records": 6
         },
         "device_hours": {
           "estimated": {
@@ -2282,8 +2282,8 @@
             "known_total": null
           },
           "measured": {
-            "known_records": 4,
-            "known_total": 6.124
+            "known_records": 6,
+            "known_total": 15.557400000000001
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -2298,7 +2298,7 @@
             "known_total": 0.0
           },
           "not_applicable_records": 0,
-          "unknown_records": 0
+          "unknown_records": 2
         },
         "wall_hours": {
           "estimated": {
@@ -2306,8 +2306,8 @@
             "known_total": null
           },
           "measured": {
-            "known_records": 4,
-            "known_total": 6.124
+            "known_records": 6,
+            "known_total": 15.557400000000001
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -5674,7 +5674,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 40
+          "unknown_records": 41
         },
         "device_hours": {
           "estimated": {
@@ -5686,7 +5686,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 40
+          "unknown_records": 41
         },
         "queue_hours": {
           "estimated": {
@@ -5698,7 +5698,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 40
+          "unknown_records": 41
         },
         "wall_hours": {
           "estimated": {
@@ -5710,7 +5710,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 40
+          "unknown_records": 41
         }
       },
       "unknown-before-authorized-device-query": {
@@ -5764,10 +5764,10 @@
         }
       }
     },
-    "unknown_events": 930
+    "unknown_events": 933
   },
   "evidence": {
-    "validated": 396,
+    "validated": 399,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
@@ -5794,32 +5794,31 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 84,
+      "count": 81,
       "severity": "WARN"
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 14,
+      "count": 11,
       "severity": "WARN"
     }
   ],
   "roles": {
-    "coarse_historical": 1748,
-    "explicit_events": 1453,
+    "coarse_historical": 1763,
+    "explicit_events": 1462,
     "repeatedly_selected": 55
   },
-  "source_digest": "9b5a8ca5fa30804a3eb9a5534659936afd15eff9d94360b8729eb2ade2fb726e",
+  "source_digest": "620e4b9f4e8019df37557071ae0f0d9785a740d9d962aa582cd814ca5dba177a",
   "trajectories": {
     "count": 410,
     "outcomes": {
-      "ACTIVE": 3,
       "CLOSED": 91,
       "INCONCLUSIVE": 39,
       "INFRASTRUCTURE_ONLY": 13,
       "NEGATIVE_UNDER_CONTRACT": 120,
-      "NO_TRAIN": 100,
-      "POSITIVE_BELOW_GATE": 15,
-      "POSITIVE_UNDER_CONTRACT": 19,
+      "NO_TRAIN": 101,
+      "POSITIVE_BELOW_GATE": 16,
+      "POSITIVE_UNDER_CONTRACT": 20,
       "STOP_FOR_COST": 10
     }
   },

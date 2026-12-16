@@ -1,0 +1,34 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-0c9ae922a7c6e9811ed8ec1c16ea0f5b7b291d566accc3f7de3f75f45092bbc4",
+  "finalized_at": "2026-12-16T12:35:44+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_c1_capacity_500k_local_20261214/decision.md": "038cf70c753ef3776ebaa6d8e2a1de6a07c1cd141d1c775a196a01f38cf3e286",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/s43/c1cap_ensemble_result.json": "e26b84f80a3311ed6e800d29844e2de2f78ee4716829f38fc21bba6f2788116f",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/s43/c1cap_s43_reading.json": "ea35aacd94f8dece6f11f1e9c7f1f80e8554a56b231a2ab71c38a7f876ecb2a4",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/s43/c1cap_s43_result.json": "e9079792656f9eaf0134c73fcbb6322a4b09f3e3226979b0a6827fddd34e49e0",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/evidence/s43/c1cap_s43_train_slice.json": "22bf3da7fdcf1de3a14c31b7158a2595ce027d6e3ef10d0c93d9088a44f4a530",
+    "experiments/pcqm_c1_capacity_500k_local_20261214/rml_closure/s43/acceptance.json": "ef7562e2f8702391374919512371d6f3ceca04b29a0409f5c011fd0004198b0a"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_s43/trajectory.json",
+  "prospective_sha256": "e4e0c93eabf6aa4da83b0a7544ec394a712bcef8a7fe8648ef28beb59f79dd84",
+  "published_hashes": {
+    "costs/cost-pcqm-c1-capacity-500k-local-20261214-s43-0.json": "43a807ecd60f3849e6290d2ede722fdf89974ef26b5a18bc798d80e272025f17",
+    "roles/role-pcqm-c1-capacity-500k-local-20261214-s43-development-labels_read.json": "0264434c06f85b127bf5b4cf7f53f5fa9ca81fd320c5ddbe0484ede3a6e09ce0",
+    "roles/role-pcqm-c1-capacity-500k-local-20261214-s43-development-metric_computed.json": "d94fc91e0f4a1932e39d680a86538fdd4e72153ffd031791acb2da309f80de1d",
+    "roles/role-pcqm-c1-capacity-500k-local-20261214-s43-development-prediction_input.json": "a382ac32db18f1654329adb2bf41d984f22191d4bf3d4a7e854953820f956412",
+    "terminal_input.json": "4620c4cb734fc024bc152ddbb8cce5243d6b216fab3d5f427a396a359c654848",
+    "trajectory.json": "b58ac4b422191b207e1f139d31853920d9b096852a1e55eaa1a339c3f08d969c",
+    "v5_evidence.json": "efba9b3d2d7d0b20d362862ab583c7f987e6061566d19102f615d15e18680e4c"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_s43/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "0c9ae922a7c6e9811ed8ec1c16ea0f5b7b291d566accc3f7de3f75f45092bbc4",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
+}

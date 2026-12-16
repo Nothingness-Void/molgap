@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
   "estimated_event_count": 309,
-  "event_count": 993,
+  "event_count": 996,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,7 +11,7 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 930,
+  "measurement_missing_event_count": 933,
   "not_applicable_event_count": 164,
   "retry_event_ids": [],
   "totals_by_category": {
@@ -2868,7 +2868,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 40
+        "unknown_records": 41
       },
       "unknown:device_hours": {
         "estimated": {
@@ -2880,7 +2880,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 40
+        "unknown_records": 41
       },
       "unknown:queue_hours": {
         "estimated": {
@@ -2892,7 +2892,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 40
+        "unknown_records": 41
       },
       "unknown:wall_hours": {
         "estimated": {
@@ -2904,7 +2904,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 40
+        "unknown_records": 41
       }
     },
     "preflight": {
@@ -4648,7 +4648,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 4
+        "unknown_records": 6
       },
       "NVIDIA GeForce RTX 5060 x1:device_hours": {
         "estimated": {
@@ -4656,8 +4656,8 @@
           "known_total": null
         },
         "measured": {
-          "known_records": 4,
-          "known_total": 6.124
+          "known_records": 6,
+          "known_total": 15.557400000000001
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -4672,7 +4672,7 @@
           "known_total": 0.0
         },
         "not_applicable_records": 0,
-        "unknown_records": 0
+        "unknown_records": 2
       },
       "NVIDIA GeForce RTX 5060 x1:wall_hours": {
         "estimated": {
@@ -4680,8 +4680,8 @@
           "known_total": null
         },
         "measured": {
-          "known_records": 4,
-          "known_total": 6.124
+          "known_records": 6,
+          "known_total": 15.557400000000001
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -9398,7 +9398,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 4
+        "unknown_records": 6
       },
       "device_hours": {
         "estimated": {
@@ -9406,8 +9406,8 @@
           "known_total": null
         },
         "measured": {
-          "known_records": 4,
-          "known_total": 6.124
+          "known_records": 6,
+          "known_total": 15.557400000000001
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -9422,7 +9422,7 @@
           "known_total": 0.0
         },
         "not_applicable_records": 0,
-        "unknown_records": 0
+        "unknown_records": 2
       },
       "wall_hours": {
         "estimated": {
@@ -9430,8 +9430,8 @@
           "known_total": null
         },
         "measured": {
-          "known_records": 4,
-          "known_total": 6.124
+          "known_records": 6,
+          "known_total": 15.557400000000001
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -12798,7 +12798,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 40
+        "unknown_records": 41
       },
       "device_hours": {
         "estimated": {
@@ -12810,7 +12810,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 40
+        "unknown_records": 41
       },
       "queue_hours": {
         "estimated": {
@@ -12822,7 +12822,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 40
+        "unknown_records": 41
       },
       "wall_hours": {
         "estimated": {
@@ -12834,7 +12834,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 40
+        "unknown_records": 41
       }
     },
     "unknown-before-authorized-device-query": {
@@ -13329,6 +13329,54 @@
         },
         "not_applicable_records": 0,
         "unknown_records": 1
+      },
+      "unknown:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "unknown:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "unknown:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "unknown:wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
       }
     },
     "T-pcqm-c1-capacity-500k-local-20261214-s42": {
@@ -13379,6 +13427,54 @@
         },
         "not_applicable_records": 0,
         "unknown_records": 1
+      },
+      "NVIDIA GeForce RTX 5060 x1:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA GeForce RTX 5060 x1:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 4.6519
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "NVIDIA GeForce RTX 5060 x1:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA GeForce RTX 5060 x1:wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 4.6519
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
       }
     },
     "T-pcqm-c1-capacity-500k-local-20261214-s43": {
@@ -13429,6 +13525,54 @@
         },
         "not_applicable_records": 0,
         "unknown_records": 1
+      },
+      "NVIDIA GeForce RTX 5060 x1:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA GeForce RTX 5060 x1:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 4.7815
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "NVIDIA GeForce RTX 5060 x1:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA GeForce RTX 5060 x1:wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 4.7815
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
       }
     },
     "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt": {

@@ -662,13 +662,10 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 84,
+      "count": 81,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
-        "T-pcqm-c1-capacity-500k-local-20261214-ncl",
-        "T-pcqm-c1-capacity-500k-local-20261214-s42",
-        "T-pcqm-c1-capacity-500k-local-20261214-s43",
         "T-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
         "T-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
         "T-pcqm-demol-capacity-depth-500k-20261130-s42-control",
@@ -753,11 +750,8 @@
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 14,
+      "count": 11,
       "items": [
-        "T-pcqm-c1-capacity-500k-local-20261214-ncl",
-        "T-pcqm-c1-capacity-500k-local-20261214-s42",
-        "T-pcqm-c1-capacity-500k-local-20261214-s43",
         "TB-gptrans-100k-transfer-control-local-20260925",
         "TB-gptrans-centered-logits-100k-s42",
         "TB-gptrans-frozen-transfer-probe-100k-to-500k",
