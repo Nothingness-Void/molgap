@@ -18,6 +18,8 @@ For the stable V5 machine topology, desktop offline behavior, and evidence
 handoff boundary, read the [V5 common contract](../docs/operations/MOLGAP_COMMON_DIRECTION_V5_FINAL.md)
 and [desktop handoff](../docs/operations/DESKTOP_AGENT_HANDOFF_V5_FINAL.md).
 
+To add a platform (one directory, `platform.json` descriptor, no shared-code edits) read [ADD_A_PLATFORM](ADD_A_PLATFORM.md).
+
 | Platform | Path | Role |
 |---|---|---|
 | Local | `local/` | Selected-checkout entry; no environment installation or platform submission |
