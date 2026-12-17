@@ -3,6 +3,7 @@
 [C1 capacity 500K](pcqm_c1_capacity_500k_local_20261214/protocol.md) | [Decision](pcqm_c1_capacity_500k_local_20261214/decision.md)
 
 Local runs closed 2026-12-17
+- `infra_cpu_test_pair_20261217/`, `infra_cpu_test_single_20261217/`, `infra_cpu_test_family_20261217/`, `infra_cpu_test_ims_20261217/`, `infra_cpu_test_ims2_20261217/` — CPU-only route tests (no science): they prove submit, pause, resume, retrieve and close on Kaggle and IMS; see `protocol.md` in each
 - `pcqm_c1_indep_m2_500k_20261216/` — a separate M2 pretraining for C1 ensemble members, pass
 
 Local runs closed 2026-12-16
