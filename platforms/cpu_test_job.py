@@ -53,7 +53,7 @@ def main(argv=None) -> int:
         return 0
     ckpt, log = out / "last_checkpoint.pt", out / "train_log.jsonl"
     fresh = not ckpt.is_file()
-    w, step = ([0.0] * DIM, 0) if fresh else pickle.loads(ckpt.read_bytes())
+    w, step, spent = ([0.0] * DIM, 0, 0.0) if fresh else (lambda t: (*t[:2], t[2] if len(t) > 2 else 0.0))(pickle.loads(ckpt.read_bytes()))  # spent: work seconds of earlier segments
     limit = a.wall_seconds if a.wall_seconds > 0 else None
     if fresh and a.pause_after_seconds > 0:
         limit = a.pause_after_seconds if limit is None else min(limit, a.pause_after_seconds)
@@ -69,7 +69,7 @@ def main(argv=None) -> int:
                 f.write(json.dumps({"step": step, "abs_err": abs(err)}) + "\n")
         if limit is not None and time.monotonic() - start >= limit and step < a.steps:
             tmp = ckpt.with_name(ckpt.name + ".tmp")
-            tmp.write_bytes(pickle.dumps((w, step)))
+            tmp.write_bytes(pickle.dumps((w, step, spent + time.monotonic() - start)))
             tmp.replace(ckpt)
             receipt = {"status": "PAUSED", "optimizer_steps": step}
             write(out / "PAUSED.json", receipt)
@@ -79,7 +79,8 @@ def main(argv=None) -> int:
         (out / stale).unlink(missing_ok=True)
     digest = hashlib.sha256(json.dumps([round(v, 12) for v in w]).encode()).hexdigest()
     (out / "selected_model.pt").write_bytes(pickle.dumps(w))  # the final weights, so a close finds them
-    write(out / "completion.json", {"status": "COMPLETE", "steps": step, "weights_sha256": digest, "max_weight_error": max(abs(p - q) for p, q in zip(w, TRUE_W))})
+    write(out / "completion.json", {"status": "COMPLETE", "steps": step, "weights_sha256": digest, "max_weight_error": max(abs(p - q) for p, q in zip(w, TRUE_W)),
+                                     "elapsed_s": spent + time.monotonic() - start})  # work seconds over all segments: the measured wall time a close records
     return 0
 
 

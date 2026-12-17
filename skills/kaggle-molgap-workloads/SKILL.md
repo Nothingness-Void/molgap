@@ -20,7 +20,7 @@ codes.
 & $python platforms/kaggle/pair.py push $pair --execute                # clean committed tree, quota and owner check, one push
 & $python platforms/kaggle/pair.py status $pair [--remote]
 & $python platforms/kaggle/pair.py retrieve $pair --destination $out   # latest version only; writes _summary.json
-& $python platforms/kaggle/pair.py close --retrieved $out --judgement $j [--execute]   # the closure package; checks only without --execute
+& $python platforms/kaggle/pair.py close --retrieved $out --judgement $j [--execute]   # the closure package; checks only without --execute (a cpu_test experiment: --experiment experiments/<q> instead of --judgement)
 ```
 
 - Read `plan` before `push`. A lane that ends early leaves its card idle; lanes with different comparability keys are not comparable. Two lanes by default; one lane needs an

@@ -21,7 +21,6 @@ import re
 import subprocess
 import sys
 import tempfile
-from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -154,29 +153,28 @@ def mount_problems(prov):
 
 
 def close(args):
-    from molgap.research_memory.finalize import legacy_terminal
+    from molgap.closure_prep import check_judgement, cpu_test_judgement, is_cpu_test, write_package
     from molgap.research_memory.roles import TERMINAL_AUDIT_ROLES
-    repo, jd = args.repo_root.resolve(), json.loads(args.judgement.read_text(encoding="utf-8"))
-    gate = jd.get("gate") or {}
-    missing = [k for k in ("trajectory", "action_id", "run_id", "evidence_id", "scope", "outcome", "v5_outcome", "facts", "next_allowed_actions",
-                           "reopen_conditions", "decision_ref", "verdict") if k not in jd] + [f"gate.{k}" for k in ("batch_size", "passes", "precision") if k not in gate]
-    if missing or jd["verdict"] not in ("KEEP", "STOP", "INCONCLUSIVE"):
-        raise ValueError(f"judgement needs {missing or 'verdict KEEP, STOP or INCONCLUSIVE'}; see close --help")
+    repo, jd = args.repo_root.resolve(), json.loads(args.judgement.read_text(encoding="utf-8")) if args.judgement else None
+    ref = args.experiment or (jd or {}).get("decision_ref")
+    if not ref:
+        raise ValueError("close needs --experiment experiments/<q>, or a judgement that names decision_ref; see close --help")
+    exp = (repo / ref).resolve() if args.experiment else (repo / ref).resolve().parent  # resolved, so a ../ path cannot lead a write out of the checkout
+    cpu = is_cpu_test(exp)
+    if jd is None and not cpu:
+        raise ValueError("close needs --judgement: the conclusion of a real run is yours to write; only a cpu_test experiment gets one generated")
     if _has_protected_path(args.retrieved):
         raise ValueError("the retrieved folder must not sit under protected data")
     run, kernel = _kernel_verdict(args.retrieved)
-    exp = (repo / jd["decision_ref"]).resolve().parent  # resolved, so a ../ path cannot lead a write out of the checkout
     if (exp / "rml_closure").exists():
         raise ValueError("this experiment already has an rml_closure folder; a closure is never overwritten")
-    arms = [a["arm_id"] for a in json.loads((exp / "experiment.json").read_text(encoding="utf-8"))["arms"]]
+    spec = json.loads((exp / "experiment.json").read_text(encoding="utf-8"))
+    arms = [a["arm_id"] for a in spec["arms"]]
     if not set(arms) <= set(kernel):
         raise ValueError("no status.json in the retrieved folder for this experiment's arms")
-    done, facts, others = all(kernel[a].get("complete") for a in arms), jd["facts"], sorted(set(kernel) - set(arms))
-    positive = jd["outcome"] in ("POSITIVE_UNDER_CONTRACT", "POSITIVE_BELOW_GATE", "READY_FOR_DESKTOP")
-    if positive and not (done and facts.get("effect_meV") is not None and facts.get("ci_meV")) or jd["verdict"] == "KEEP" and not positive:
-        raise ValueError("a positive outcome needs every arm finished and effect_meV with ci_meV, and KEEP needs a positive outcome")
-    if not done and not facts.get("failure_mode"):
-        raise ValueError("an arm did not finish: facts.failure_mode must say why")
+    jd = jd or cpu_test_judgement(repo, exp, spec["logical_run_id"])
+    done, facts, others = all(kernel[a].get("complete") for a in arms), jd.get("facts") or {}, sorted(set(kernel) - set(arms))
+    check_judgement(jd, done, cpu)
     prov = json.loads((run / "run_provenance.json").read_text(encoding="utf-8")) if (run / "run_provenance.json").is_file() else {}
     problems = mount_problems(prov)
     roles = jd.get("roles") or ({"role_use": {r: "untouched" for r in TERMINAL_AUDIT_ROLES}, "events": []} if not problems else None)
@@ -187,7 +185,7 @@ def close(args):
     retrieval = json.loads((run.parent / "_kernel_retrieval.json").read_text(encoding="utf-8"))
     hours = json.loads((run / "status.json").read_text(encoding="utf-8"))["elapsed_s"] / 3600  # the kernel's wall time, shared by its arms
     measure = lambda value, status: {"value": value, "status": status}  # noqa: E731
-    costs = {"events": [{"attempt_id": f"{retrieval['kernel'].split('/')[-1]}-v{retrieval['version']}", "platform": "KAGGLE", "hardware": "T4",
+    costs = {"events": [{"attempt_id": f"{retrieval['kernel'].split('/')[-1]}-v{retrieval['version']}", "platform": "KAGGLE", "hardware": "CPU only" if cpu else "T4",
                          "category": "training", "measurement": {"wall_hours": measure(hours, "measured") if i == 0 else measure(None, "not_applicable"),
                          "device_hours": measure(hours, "estimated"), "cpu_hours": measure(None, "measurement_missing"),
                          "queue_hours": measure(None, "measurement_missing")}} for i in range(len(arms))]}
@@ -195,28 +193,19 @@ def close(args):
     command = (f"cli close --experiment {rel(exp)} --verdict {jd['verdict']}" + (" --route archive" if jd["verdict"] == "INCONCLUSIVE" else "")
                + f" --retrieved-root {run} --trajectory {jd['trajectory']} --terminal {rel(exp)}/rml_closure/terminal.json  # --execute commits, merges and pushes: only with the user's yes")
     note = {"shared_kernel_with": others, "note": "wall hours are the whole kernel's; each experiment closing from it records them"} if others else {}
+    weightless = [a for a in arms if not any(f.name.startswith(("selected_model", "best_model", "ema")) for f in (run / a).rglob("*"))]
     if not args.execute:
         print(json.dumps({"status": "DRY_RUN", "roles": "declared in the judgement" if jd.get("roles") else "untouched: every mounted dataset is the kernel owner's own fixed mirror "
                           "(checked by owner, name and, where the kernel recorded one, content digest)", "arms": arms, "wall_hours": round(hours, 2), **note,
+                          **({"judgement": "generated: cpu_test experiment"} if cpu and not args.judgement else {}),
+                          **({"no_final_weight": weightless, "weights_note": "close will refuse these arms unless the experiment is cpu_test; retrieve selected_model.pt (a cpu_test run before the job wrote it needs a new run)"} if weightless else {}),
                           "next": f"rerun close with --execute; then run: {command}"}, indent=1))
         return 0
-    put = lambda path, obj: (path.parent.mkdir(exist_ok=True), path.write_text(json.dumps(obj, indent=1, sort_keys=True) + "\n", encoding="utf-8"))  # noqa: E731
-    stamp = datetime.now().astimezone().isoformat(timespec="seconds")
-    dec = {k: v for k, v in jd.items() if k not in ("trajectory", "action_id", "run_id", "gate", "verdict", "roles")}
-    put(exp / "closure_in/decision.json", {"finalized_at": stamp, **dec})
-    put(exp / "closure_in/roles.json", roles)
-    put(exp / "closure_in/costs.json", costs)
-    put(exp / "evidence/pair_run.json", {"retrieval": {k: retrieval.get(k) for k in ("kernel", "version", "scheduler_status", "total_bytes", "files")},
-                                         "status": json.loads((run / "status.json").read_text(encoding="utf-8")),
-                                         "provenance": {k: prov.get(k) for k in ("owner", "slug", "run_name", "source_commit", "source_dirty", "datasets", "gpus")}})
-    tc, cfg = exp / "train_config.json", {"batch_size": gate["batch_size"], "total_passes": gate["passes"], "precision": gate["precision"]}
-    kept = json.loads(tc.read_text(encoding="utf-8")) if tc.exists() else None  # the vault and the closure gate read these numbers from here
-    made = legacy_terminal(repo, jd["trajectory"], jd["action_id"], jd["run_id"], str(exp / "closure_in/decision.json"), [rel(exp / "evidence")],
-                           str(exp / "closure_in/roles.json"), rel(exp / "rml_closure"), str(exp / "closure_in/costs.json"))
-    if kept is None:
-        put(tc, cfg)  # after the closure is built, so a failed attempt leaves no stale numbers
-    print(json.dumps({"status": "PACKAGE_WRITTEN", "train_config": "written" if kept is None else {"kept": {k: kept.get(k) for k in cfg}, "judgement": cfg}, **made, **note,
-                      "next": command}, indent=1))
+    evidence = {"pair_run.json": {"retrieval": {k: retrieval.get(k) for k in ("kernel", "version", "scheduler_status", "total_bytes", "files")},
+                                  "status": json.loads((run / "status.json").read_text(encoding="utf-8")),
+                                  "provenance": {k: prov.get(k) for k in ("owner", "slug", "run_name", "source_commit", "source_dirty", "datasets", "gpus")}}}
+    made = write_package(repo, exp, jd, roles, costs, evidence)
+    print(json.dumps({"status": "PACKAGE_WRITTEN", **made, **note, "next": command}, indent=1))
     return 0
 
 
@@ -231,7 +220,8 @@ def upload(args):
 
 
 CLOSE_HELP = """Close a finished pair run in the research memory. This is the legacy closure: it records metadata (CONTEXT_ONLY), not a strict acceptance.
-Without --execute it only checks. --judgement is a JSON file you write; the command invents no conclusion. Keys: trajectory, action_id,
+Without --execute it only checks. --judgement is a JSON file you write; the command invents no conclusion. A cpu_test experiment
+(top-level cpu_test true) needs none: give --experiment and close generates a judgement, decision.md and RML trajectory marked cpu_test (INFRASTRUCTURE_ONLY, no effect, roles not_applicable). Keys: trajectory, action_id,
 run_id (frozen in that trajectory), evidence_id, scope, outcome (a trajectory outcome), v5_outcome (the 7 status keys), facts {effect_meV, ci_meV,
 failure_mode, search_terms, source}, next_allowed_actions, reopen_conditions, decision_ref (experiments/<q>/decision.md), verdict (KEEP, STOP,
 INCONCLUSIVE), gate {batch_size, passes, precision}; optional finalized_at and roles {"role_use": {role: untouched|consumed|not_applicable}, "events": [...]}.
@@ -269,7 +259,8 @@ def build_parser():
                         description=CLOSE_HELP, formatter_class=argparse.RawDescriptionHelpFormatter)
     cl.add_argument("--repo-root", type=Path, default=Path.cwd(), help="checkout holding the experiment (default: cwd)")
     cl.add_argument("--retrieved", type=Path, required=True, help="the destination you gave retrieve, or the run folder inside it")
-    cl.add_argument("--judgement", type=Path, required=True, help="your judgement file (keys in the description)")
+    cl.add_argument("--experiment", help="experiments/<q>; with no --judgement, only a cpu_test experiment is accepted (its judgement is generated)")
+    cl.add_argument("--judgement", type=Path, help="your judgement file (keys in the description)")
     cl.add_argument("--execute", action="store_true", help="write the closure package")
     up = sub.add_parser("upload-dataset", parents=[common], help="create or version a private dataset; verifies nested paths")
     for flag, kw in (("--slug", {"required": True, "help": "owner/name (name 6-50 chars)"}), ("--title", {"help": "default: the name"}),

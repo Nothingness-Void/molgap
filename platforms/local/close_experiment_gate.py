@@ -18,6 +18,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "src"))
+from molgap.closure_prep import is_cpu_test  # noqa: E402
 VAULT = Path(os.environ.get("MOLGAP_VAULT_ROOT") or "D:/molgap-artifacts/molgap-vault")
 ARTIFACTS = VAULT.parent
 REQUIRED = ("batch_size", "passes", "precision", "platform", "wall_hours", "verdict")
@@ -99,7 +101,7 @@ def gate_git(a, repo, exp, meta):
         target, flag = (a.target_branch, a.require_merged) if a.require_merged else ("archive", a.require_archived)
         if not commit or git(repo, "merge-base", "--is-ancestor", commit, target)[0]:
             miss.append(f"commit {commit[:9] or '(none)'} of {rel} is not reachable from {target}")
-        if a.require_merged:
+        if a.require_merged and not is_cpu_test(exp):  # a route test is not project state
             state = (repo / "CURRENT_STATE.md").read_text(encoding="utf-8", errors="replace")
             keys = [exp.name, (meta or {}).get("trajectory_id") or exp.name]
             if not any(k in state for k in keys):

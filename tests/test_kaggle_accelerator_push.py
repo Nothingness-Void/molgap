@@ -399,6 +399,8 @@ def test_retrieved_pair_run_reads_terminal_and_closes_with_staged_files(tmp_path
     (run / "A/B/selected_model.pt").unlink()
     verdict(A={}, B={})
     assert cli._arms_and_weights(SimpleNamespace(retrieved_root=run), "experiments/q", adapter, spec, repo)[0]["arms"] == ["A"]  # no retained weight
+    (run / "A/B/completion.json").write_text("{}", encoding="utf-8")
+    assert cli._arms_and_weights(SimpleNamespace(retrieved_root=run), "experiments/q", adapter, {**spec, "cpu_test": True}, repo) is None  # a route test keeps only its completion record
 
 
 def test_pair_close_writes_a_closure_package_the_terminal_pipeline_accepts(tmp_path: Path, monkeypatch, capsys) -> None:
@@ -449,6 +451,7 @@ def test_pair_close_writes_a_closure_package_the_terminal_pipeline_accepts(tmp_p
     assert "positive outcome" in close(outcome="POSITIVE_UNDER_CONTRACT")[1] and "failure_mode" in close()[1]  # an unfinished arm
     assert "KEEP needs" in close(verdict="KEEP", facts={**facts, "failure_mode": "paused"})[1]  # unfinished weights are never kept
     kernel()
+    assert "KEEP needs" in close(verdict="KEEP", outcome="INFRASTRUCTURE_ONLY")[1]  # only a cpu_test experiment may keep an infrastructure-only outcome
     code, out = close("--execute")
     made = json.loads(out)
     assert code == 0 and (exp / "train_config.json").is_file() and (exp / "evidence/pair_run.json").is_file() and "--route archive" in made["next"] and "only with the user's yes" in made["next"]

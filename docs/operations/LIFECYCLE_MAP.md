@@ -44,7 +44,7 @@ Who: M = machine does it, H = a person (or the reviewing agent) decides.
 | Propose | `platforms/ims/v4_submit/submit_from_windows.py` (backend of `cli submit`) | M | run spec, payload | IMS job, payload store | the same script with `--retrieve-to` |
 | Observe | `platforms/ims/check_queue.py --collect` with optional `--config` / `--web --snapshot`, both with `--full-snapshot` for the server | M | scheduler and authorized V4 records / snapshot | atomic snapshot / read-only HTTP | [dashboard](../../platforms/ims/dashboard/README.md) |
 | Accept | `platforms/kaggle/check_logs.py` | M | live kernel log | stdout (progress) | the watcher |
-| Accept | `platforms/kaggle/pair.py retrieve`, then `close` (judgement file to RML package; frozen family route: `retrieve_family_outputs.py`) | M | stage dir, latest kernel version | retrieved lane files, `_summary.json`, closure package | `cli close` |
+| Accept | `platforms/kaggle/pair.py retrieve`, then `close` (judgement file to RML package; IMS: `platforms/ims/close.py`; a `cpu_test` experiment needs `--experiment`, no judgement; frozen family route: `retrieve_family_outputs.py`) | M | stage dir, latest kernel version | retrieved lane files, `_summary.json`, closure package | `cli close` |
 | Accept | `rml analyze` | M | saved predictions | analysis files | the decision |
 | Accept | `platforms/local/accept_run.py` (`--diagnose`) | M | retrieved files | diagnosis, staged draft | the decision |
 | Accept | `cli draft-closure` | M | retrieved files, role records | `closure_input.draft.json`, facts, role audit | the person who fills it |

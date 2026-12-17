@@ -10,6 +10,7 @@ import re
 import shutil
 import sys
 
+from .closure_prep import is_cpu_test
 from .experiment_launch import (
     _safe_local, build_launch_receipt, canonical_json,
     reconcile_platform_response, write_launch_receipt,
@@ -1341,9 +1342,10 @@ def _arms_and_weights(args, exp_rel: str, adapter: Path, spec: dict, root: Path)
         weight = next(filter(None, (_confined_file(f, declared["final_weight"]) for f in folders)), None)
         named = any(any(t in n for t in FINAL_WEIGHT_TOKENS) and n.endswith(FINAL_WEIGHT_EXTS) and "prediction" not in n and "oof" not in n
                     for f in folders for n in (p.name.lower() for p in f.iterdir() if p.is_file() and not p.is_symlink()))
-        if not folders or _disposable(weight.parent if weight else out) or not (weight if aid in contract else named): unprotected.append(aid)
+        record = spec.get("cpu_test") is True and any(_confined_file(f, "completion.json") for f in folders)  # a route test's 8 weights are not worth keeping: its completion.json digest is the record
+        if not folders or not record and (_disposable(weight.parent if weight else out) or not (weight if aid in contract else named)): unprotected.append(aid)
         if states[aid] == "FAILED" and not any(_confined_file(f, n) for f in folders for n in ("completion.json", declared["metrics"])): unexplained.append(aid)
-    if unprotected: return _stop("BLOCKED", "retrieve the final weight (selected_model/best_model/ema) outside cleanup scopes before close: cleanup could delete the run's only weights", arms=unprotected)
+    if unprotected: return _stop("BLOCKED", "retrieve the final weight (selected_model/best_model/ema) outside cleanup scopes before close: cleanup could delete the run's only weights; none was found for the arms listed (a cpu_test arm needs only its completion.json)", arms=unprotected)
     if unexplained: return _stop("BLOCKED", "FAILED arms need retrieved failure evidence (completion.json or the metrics log)", arms=unexplained)
     return None
 
@@ -1354,7 +1356,7 @@ def _close_preconditions(args, exp_rel: str, adapter: Path, spec: dict, spec_roo
         blocked[0]["next"] = f"RML already finalized this experiment (not an open run); weights are absent here. Do not retrieve again; check the rest with close_experiment_gate.py --experiment {exp_rel} --verdict {args.verdict} --no-reclaim"
     if blocked: return blocked
     name = exp_rel.split("/")[1]
-    if args.verdict == "KEEP" and not _mentions_state(spec_root if (spec_root / "CURRENT_STATE.md").is_file() else args.repo_root, (name, spec.get("trajectory_id"))):
+    if args.verdict == "KEEP" and not is_cpu_test(spec_root / exp_rel) and not _mentions_state(spec_root if (spec_root / "CURRENT_STATE.md").is_file() else args.repo_root, (name, spec.get("trajectory_id"))):  # a route test is not project state
         return _stop("BLOCKED", f"CURRENT_STATE.md must mention {name} or its trajectory id")
     blocker = None if _rml_is_finalized(args.repo_root, exp_rel, spec, args.verdict) else _rml_inputs_blocker(args, exp_rel, spec, args.verdict)
     return _stop("BLOCKED", blocker) if blocker else None
@@ -1645,7 +1647,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     else:
         _, _, adapter = _load_validated_spec(repo, args.experiment)
         spec = json.loads((repo / exp_rel / "experiment.json").read_text(encoding="utf-8"))
-    if verdict == "KEEP" and not _mentions_state(repo, (exp_rel.split("/")[1], spec.get("trajectory_id"))):
+    if verdict == "KEEP" and not is_cpu_test(repo / exp_rel) and not _mentions_state(repo, (exp_rel.split("/")[1], spec.get("trajectory_id"))):
         return _stop("BLOCKED", f"CURRENT_STATE.md on {target} must mention {exp_rel.split('/')[1]} or its trajectory id")
     blocked = _arms_and_weights(args, exp_rel, adapter, spec, repo)
     if blocked: return blocked

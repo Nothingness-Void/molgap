@@ -192,18 +192,19 @@ def validate_trajectory(record: Mapping[str, Any]) -> dict[str, Any]:
         for field in ("observed_deficiency", "changed_mechanism", "cheapest_falsifier", "expected_native_cost_ref",
                       "decision_changed_if_positive", "decision_changed_if_negative"):
             _text(hypothesis, field, "prospective trajectory.hypothesis")
-        if not hypothesis["supporting_evidence_ids"]:
+        route_test = record.get("cpu_test") is True  # a route test has no scientific evidence to cite and says so (closure_prep writes the flag)
+        if not (hypothesis["supporting_evidence_ids"] or route_test):
             raise ValueError("prospective trajectory requires supporting evidence")
         if not hypothesis["alternative_explanations"]:
             raise ValueError("prospective trajectory requires an alternative explanation")
-        if not hypothesis["related_closed_family_ids"]:
+        if not (hypothesis["related_closed_family_ids"] or route_test):
             raise ValueError("prospective trajectory requires related closed-route state")
         _text(state, "source_config_identity", "prospective trajectory.state_at_start")
         if state["source_commit"].startswith("unknown"):
             raise ValueError("prospective trajectory requires a known source commit")
         if not state["contract_refs"]:
             raise ValueError("prospective trajectory requires contract identity")
-        if not state["prior_evidence_ids"]:
+        if not (state["prior_evidence_ids"] or route_test):
             raise ValueError("prospective trajectory requires prior evidence state")
         if not state["role_snapshot_refs"]:
             raise ValueError("prospective trajectory requires role state")
