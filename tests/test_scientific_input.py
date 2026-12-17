@@ -40,7 +40,7 @@ def scientific(tmp_path_factory, request):
         dest = repo / source.relative_to(ROOT)
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(source.read_bytes().replace(b"\r\n", b"\n"))
-    for name in ("platforms/kaggle/run_experiment.py", "platforms/kaggle/submit_workflow.py"):
+    for name in ("platforms/kaggle/run_experiment.py", "platforms/kaggle/submit_workflow.py", "platforms/kaggle/platform.json"):
         dest = repo / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes((ROOT / name).read_bytes().replace(b"\r\n", b"\n"))

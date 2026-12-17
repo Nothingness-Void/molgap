@@ -38,6 +38,36 @@ def _metadata(kaggle: dict) -> dict:
 
 
 
+_T4X2 = {"name": "kaggle", "accelerator": "NvidiaTeslaT4", "device_count": 2, "cpu_cores": 4,
+         "memory_gib": 29, "atomic_checkpoints": True, "retrievable_chunks": True}
+_FIXED_MOUNTS = {
+    "pcqm_fixed_100k_v1/manifest.json": "pcqm4mv2-ogb-fixed-100k-v1",
+    "pcqm_fixed_500k_v1/manifest.json": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+}
+
+
+def default_platform():
+    return dict(_T4X2)
+
+
+def derive_plan(value, authority, manifests):
+    """Kaggle mount names from account and experiment ID; the fixed dataset is only referenced."""
+    account = authority.get("account")
+    if type(account) is not str:
+        raise ValueError("A derived Kaggle platform requires authority.account")
+    if len(manifests) != 1 or not manifests <= _FIXED_MOUNTS.keys():
+        raise ValueError("A derived Kaggle platform requires the fixed 100K or 500K mount; supply platform explicitly")
+    data_slug = _FIXED_MOUNTS[next(iter(manifests))]
+    stem = value["experiment_id"].removeprefix("pcqm_").replace("_", "-")
+    words = ["MolGap", *(w.upper() if any(c.isdigit() for c in w) else w.capitalize() for w in stem.split("-")), "S42"]
+    source = account + "/" + stem + "-src"
+    kaggle = {"account": account, "kernel": account + "/molgap-" + stem + "-s42", "title": " ".join(words),
+              "datasets": [source, account + "/" + data_slug], "source_dataset": source,
+              "accelerator": "NvidiaTeslaT4"}
+    kaggle.update({k: authority[k] for k in ALLOCATION_OPTION_FIELDS if k in authority})
+    return kaggle
+
+
 def validate_plan(spec, plan):
     metadata = _metadata(plan)
     platform = spec.to_dict()["platform"]

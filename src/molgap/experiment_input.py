@@ -14,7 +14,7 @@ from .common.paths import MachinePaths, validate_relative_path
 from .common.wire import canonical_fingerprint
 from .family_training_recipe import optimizer_identity
 from .common.spec import _object, _identifier, _unique_object
-from .experiment_launch_config import ALLOCATION_OPTION_FIELDS
+from . import platform_registry as reg
 from .experiment_spec import ExperimentSpec
 from .research_memory.paths import repo_local_path
 
@@ -73,14 +73,6 @@ def resolve_experiment_input(path, repo_root):
     return value,spec,plan,paths
 
 
-_KAGGLE_T4X2 = {"name": "kaggle", "accelerator": "NvidiaTeslaT4", "device_count": 2, "cpu_cores": 4,
-                "memory_gib": 29, "atomic_checkpoints": True, "retrievable_chunks": True}
-_FIXED_KAGGLE_MOUNTS = {
-    "pcqm_fixed_100k_v1/manifest.json": "pcqm4mv2-ogb-fixed-100k-v1",
-    "pcqm_fixed_500k_v1/manifest.json": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
-}
-
-
 def _with_mechanical_defaults(value, root):
     """Fill only pointers fixed by the experiment directory; explicit values win.
 
@@ -97,24 +89,6 @@ def _with_mechanical_defaults(value, root):
         if key not in result and repo_local_path(root, folder + name).is_file():
             result[key] = folder + name
     return result
-
-
-def _derived_kaggle(value, authority, manifests):
-    """Kaggle mount names from account and experiment ID; the fixed dataset is only referenced."""
-    account = authority.get("account")
-    if type(account) is not str:
-        raise ValueError("A derived Kaggle platform requires authority.account")
-    if len(manifests) != 1 or not manifests <= _FIXED_KAGGLE_MOUNTS.keys():
-        raise ValueError("A derived Kaggle platform requires the fixed 100K or 500K mount; supply platform explicitly")
-    data_slug = _FIXED_KAGGLE_MOUNTS[next(iter(manifests))]
-    stem = value["experiment_id"].removeprefix("pcqm_").replace("_", "-")
-    words = ["MolGap", *(w.upper() if any(c.isdigit() for c in w) else w.capitalize() for w in stem.split("-")), "S42"]
-    source = account + "/" + stem + "-src"
-    kaggle = {"account": account, "kernel": account + "/molgap-" + stem + "-s42", "title": " ".join(words),
-              "datasets": [source, account + "/" + data_slug], "source_dataset": source,
-              "accelerator": "NvidiaTeslaT4"}
-    kaggle.update({k: authority[k] for k in ALLOCATION_OPTION_FIELDS if k in authority})
-    return kaggle
 
 
 def _derived_policy(question, protocol_digest):
@@ -238,10 +212,11 @@ def _compile_scientific_input(path, root, value):
 
     optional = {"shared", "same_run", "retry_of"} & set(value)
     declaration_fields = []
-    derive_kaggle = not {"platform", "platform_ref"} & set(value)
+    derive_default = not {"platform", "platform_ref"} & set(value)
+    backend = reg.backend(reg.default_platform()["name"])
     for name in ("authority", "platform"):
         selected = {name, name + "_ref"} & set(value)
-        if name == "platform" and derive_kaggle:
+        if name == "platform" and derive_default:
             continue
         if len(selected) != 1 or (name in selected and type(value[name]) is not dict):
             raise ValueError("Supply exactly one explicit " + name + " or " + name + "_ref")
@@ -293,7 +268,7 @@ def _compile_scientific_input(path, root, value):
     for key in ("role_ref", "decision_ref"):
         if not local(value[key]).read_bytes().strip():
             raise ValueError("Scientific input requires retained role and decision content")
-    platform = ({"platform": dict(_KAGGLE_T4X2), "kaggle": None} if derive_kaggle else
+    platform = ({"platform": backend.default_platform(), "kaggle": None} if derive_default else
                 _read(local(value["platform_ref"])) if "platform_ref" in value else deepcopy(value["platform"]))
     _object(platform, "platform kaggle", "platform input")
     question = ExecutionQuestion(**value["question"])
@@ -308,8 +283,9 @@ def _compile_scientific_input(path, root, value):
         raise ValueError("Scientific policy ID must identify one registered version")
     policy_version = policies[0]["version"]
     profile = ExecutionProfile(**value["profile"])
-    if platform["platform"]["name"] != "kaggle" or profile.platform != "kaggle":
-        raise ValueError("Scientific preparation requires the existing Kaggle workflow adapter")
+    if (not reg.all_platforms().get(platform["platform"]["name"], {}).get("workflow_module")
+            or profile.platform != platform["platform"]["name"]):
+        raise ValueError("Scientific preparation requires a registered workflow adapter")
     if type(value["arms"]) is not list or not 1 <= len(value["arms"]) <= 2:
         raise ValueError("One T4x2 slot supports one or two independent arms")
     arm_override_fields = {"arm_id", "model", "recipe_ref", "data_ref", "initial_state_ref", "preset_ref",
@@ -636,8 +612,8 @@ def _compile_scientific_input(path, root, value):
             raise ValueError("Scientific candidate has no change from the retained reference")
         compiled.append((item, arm, new_record, reference, bundle, context, identity, changed, str(initial.absolute()), source["evidence"]))
 
-    if derive_kaggle:
-        platform["kaggle"] = _derived_kaggle(value, authority, selected_manifests)
+    if derive_default:
+        platform["kaggle"] = backend.derive_plan(value, authority, selected_manifests)
     if pair is not None:
         from .experiment_family_workflow import same_run_comparison_scope, validate_initialization_peer
         reference = next(row for row in compiled if row[1]["arm_id"] == pair["reference_arm_id"])
@@ -740,8 +716,7 @@ def _compile_scientific_input(path, root, value):
         "source_records": sorted(records - data_specs), "generated_records": {n: hashlib.sha256(b).hexdigest() for n, b in generated.items()},
         "configuration_source": {"path": config_name, "sha256": input_sha, "compiler": value["format"]}}
     # Validate every schema before making immutable, regenerable metadata visible.
-    from .kaggle_workflow import validate_plan
-    validate_plan(spec, plan["kaggle"])
+    reg.backend(spec.to_dict()["platform"]["name"]).validate_plan(spec, plan["kaggle"])
     if (_assert_clean_paths(root, selected_sources) != commit or
             any(_payload(root / n) != committed[n] for n in selected_sources)):
         raise ValueError("Scientific source HEAD changed during compilation")
