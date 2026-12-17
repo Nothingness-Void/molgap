@@ -9,7 +9,7 @@ Jobs live in D:/molgap-artifacts/sched/ (override: MOLGAP_SCHED_DIR). A backgrou
 is pending, outside the agent session's process group, exits after 10 idle minutes) starts queued jobs: higher priority first, then the shortest estimated job first (a long job gains
 rank as it waits, so it is delayed, never starved), and a short GPU job fills any gap before a reserved job's start time.
 Running jobs never die with the daemon or the agent session. A job that dies because host RAM passed the limit of
-its own watchdog (log says "Watchdog: host RAM", or host RAM >= 85% at exit) is PREEMPTED, not failed: it goes back to the
+its own watchdog (its log says "Watchdog: host RAM"; high host RAM alone does not count) is PREEMPTED, not failed: it goes back to the
 queue and starts again when free RAM >= its declared (or seen) RAM + 15% of the machine + 2 GB. It restarts with
 --resume-cmd (a resume command), else with MOLGAP_RESUME_CKPT=--resume-ckpt if that path exists, else from scratch (said
 in its log). A fourth preemption fails it; jobs that wait --after it keep waiting. The daemon is a supervisor that
@@ -141,9 +141,8 @@ def wrap(jid: str) -> int:
         except psutil.Error:  # it ended before we looked
             seen = {child.pid: time.time()}
         put(jp(jid, "run"), {"pid": me.pid, "ct": me.create_time(), "child": child.pid, "child_ct": seen[child.pid]})
-        ran, last, reason, peak, host = 0.0, time.time(), None, 0, []
+        ran, last, reason, peak = 0.0, time.time(), None, 0
         while child.poll() is None:
-            host = (host + [psutil.virtual_memory().percent])[-5:]
             time.sleep(2)
             now = time.time()
             ran, last = ran + min(now - last, 4), now  # a sleep or hibernate gap must not count as run time
@@ -174,9 +173,9 @@ def wrap(jid: str) -> int:
                 kill_tree(seen)
                 break
         rc = child.wait()
-    if rc and not reason:  # a program error, unless the host's RAM ran out: the job's own watchdog or the samples say so
+    if rc and not reason:  # a program error, unless the job's own watchdog wrote that the host's RAM ran out
         tail = logfile.read_bytes()[log_start:][-20000:].decode("utf-8", "replace")
-        if PREEMPT_RE.search(tail) or max(host, default=0) >= PREEMPT_RAM_PCT:
+        if PREEMPT_RE.search(tail):
             return finish(rc, "memory watchdog", preempted=True, peak_gb=peak / GIB)
     return finish(130 if reason == "cancelled" else (124 if reason else rc), reason or (f"exit {rc}" if rc else None),
                   peak_gb=peak / GIB)

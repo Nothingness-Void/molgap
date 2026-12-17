@@ -64,15 +64,15 @@ def sched(tmp_path, monkeypatch):
 
 
 def test_memory_watchdog_exit_is_preempted_not_failed(sched):
-    """W2: a job stopped by its own host-RAM watchdog (log text, or host RAM >= 85% at exit) goes back to the queue; a program error fails."""
+    """W2: a job stopped by its own host-RAM watchdog (log text) goes back to the queue; a program error fails, also when host RAM was >= 85% but the log has no watchdog text."""
     dog, crash, hot = sched.submit("dog", CODE_WATCHDOG), sched.submit("crash", "raise SystemExit(3)"), sched.submit("hot", "raise SystemExit(1)")
     one = sched.run_once(dog)
     assert one["state"] == "QUEUED" and one["preempts"] == 1 and "preempted" in one["reason"] and "rc" not in one
     two = sched.run_once(crash)
     assert two["state"] == "FAILED" and two["rc"] == 3 and not two.get("preempts")
-    sched.host["pct"] = 91  # no watchdog text, but the host was out of RAM while it ran
+    sched.host["pct"] = 91  # no watchdog text: high RAM alone is a real error
     three = sched.run_once(hot)
-    assert three["state"] == "QUEUED" and three["preempts"] == 1
+    assert three["state"] == "FAILED" and three["rc"] == 1 and not three.get("preempts")
 
 
 def test_preempted_job_waits_for_ram_resumes_and_fails_after_three(sched):
