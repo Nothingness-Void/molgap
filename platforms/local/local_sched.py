@@ -34,6 +34,8 @@ import psutil
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gpu_lock  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import submit_latency  # noqa: E402
 
 ROOT = Path(os.environ.get("MOLGAP_SCHED_DIR", "D:/molgap-artifacts/sched"))
 TICK, IDLE_EXIT_S, GIB = 5, 600, 1024 ** 3
@@ -275,6 +277,7 @@ def admit(jobs: list[dict], running: list[dict], now: float) -> None:
             for ext in ("exit", "run", "stop"):  # leftovers of an earlier attempt would be read as this one's result
                 jp(j["id"], ext).unlink(missing_ok=True)
             j.update(state="RUNNING", reason=None, started=now)
+            submit_latency.record("local", j["label"], j["submitted"], now, "scheduler")
             wrapper = subprocess.Popen([sys.executable, "-X", "utf8", str(Path(__file__).resolve()), "_wrap", j["id"]],
                                        creationflags=NEW_GROUP | NO_WINDOW, stdin=subprocess.DEVNULL,
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -8,6 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import submit_latency
 from adapter_core import _count_arm_files, _emit, _find_arm_dir, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, run_adapter
 
 
@@ -64,6 +65,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     proc = subprocess.run([sys.executable, str(script), "--repo", str(args.repo_root), "--spec", str(bound)],
                           capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     if proc.returncode == 0:
+        submit_latency.record("ims", exp_rel)
         return _emit({"ok": True, "state": "SUBMITTED", "job": job, "arms": arm_ids, "receipt": None,
                       "next": f"status --experiment {exp_rel} --remote"}, 0)
     return _emit({"ok": False, "state": "RECONCILE", "job": job, "arms": arm_ids, "receipt": None,
@@ -134,6 +136,8 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         if not mapped or mapped == "UNKNOWN":
             nxt = "IMS run is NOT_STAGED" if isinstance(payload, dict) and str(payload.get("status", "")).upper() == "NOT_STAGED" else "could not parse structured IMS remote status"
             return _emit({"ok": False, "state": "UNKNOWN", "arms": arms or unknown_arms, "next": nxt}, 1)
+        if mapped != "UNKNOWN":
+            submit_latency.mark_started("ims", exp_rel)
         return _emit({"ok": True, "state": mapped, "arms": arms, "next": ""}, 0)
     base = args.retrieved_root if args.retrieved_root else exp_dir
     if (args.retrieved_root and _has_protected_path(base)) or _is_reparse(base):

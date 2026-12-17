@@ -290,6 +290,7 @@ def _parser() -> argparse.ArgumentParser:
     sub = commands.add_parser("submit", help="validate and submit; dry-run unless --execute; refuses finished experiments", description="Validate spec and submit via platform adapter (dry-run by default).")
     sub.add_argument("--experiment", required=True)
     sub.add_argument("--allow-idle-gpu", action="store_true")
+    sub.add_argument("--dry-run", action="store_true", help="explicit form of the default: validate only, submit nothing")
     st = commands.add_parser("status", help="read-only: arm states (local unless --remote)", description="Query arm statuses via platform adapter and fold job state.")
     st.add_argument("--experiment", required=True)
     st.add_argument("--retrieved-root", type=_local)
@@ -917,6 +918,7 @@ def _terminal_reason(repo_root: Path, exp_rel: str, adapter: Path) -> str | None
 def _cmd_submit(args) -> tuple[dict, int]:
     import shutil
     from .local_storage import TIER1_LOW_DISK_WARN_GB
+    if args.dry_run and args.execute: raise ValueError("--dry-run and --execute are exclusive")
     plat, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
     if reason := _terminal_reason(args.repo_root, exp_rel, adapter): return {"ok": False, "state": "TERMINAL", "reason": reason, "next": "none: experiment is finished; use status or retrieve, or open a new experiments/<q> to rerun"}, 1
     if args.execute and Path("D:/").exists() and shutil.disk_usage("D:/").free / (1 << 30) < TIER1_LOW_DISK_WARN_GB:

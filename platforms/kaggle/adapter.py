@@ -13,6 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import submit_latency
 from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _read_arm_state, run_adapter
 
 SUBMIT_OK_STATUSES = {"SUBMITTED", "ALREADY_PUSHED", "PUSHED", "SUBMISSION_BOUND", "COMPLETE"}
@@ -109,6 +110,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         return reply(False, "RECONCILE", "submitter output malformed after launch; reconcile Kaggle journal before retry")
     status, out_job = str(out.get("status", "")).upper(), out.get("kernel") or job
     if proc.returncode == 0 and status in SUBMIT_OK_STATUSES:
+        submit_latency.record("kaggle", exp_rel)
         return reply(True, "SUBMITTED", f"status --experiment {exp_rel} --remote", out_job)
     if status == "BLOCKED":
         return reply(False, "BLOCKED", "", out_job)
@@ -136,6 +138,8 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         if not mapped:
             return _emit({"ok": False, "state": "UNKNOWN", "arms": unknown_arms,
                           "next": "could not parse structured Kaggle remote status"}, 1)
+        if mapped != "UNKNOWN":
+            submit_latency.mark_started("kaggle", exp_rel)  # a status query is the first sign of training; the log notes its source
         arms = {a: {"state": mapped, "marker": f"kaggle:{owner}/{slug}", "reason": None} for a in arm_ids}
         return _emit({"ok": True, "state": mapped, "arms": arms, "next": ""}, 0)
     base = args.retrieved_root if args.retrieved_root else exp_dir
