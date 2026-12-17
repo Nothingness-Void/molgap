@@ -78,6 +78,7 @@ def main(argv=None) -> int:
     for stale in ("PAUSED.json", "pause_receipt.json"):
         (out / stale).unlink(missing_ok=True)
     digest = hashlib.sha256(json.dumps([round(v, 12) for v in w]).encode()).hexdigest()
+    (out / "selected_model.pt").write_bytes(pickle.dumps(w))  # the final weights, so a close finds them
     write(out / "completion.json", {"status": "COMPLETE", "steps": step, "weights_sha256": digest, "max_weight_error": max(abs(p - q) for p, q in zip(w, TRUE_W))})
     return 0
 

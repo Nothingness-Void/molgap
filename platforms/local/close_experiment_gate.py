@@ -96,7 +96,7 @@ def gate_git(a, repo, exp, meta):
     if a.require_merged or a.require_archived:
         rel = exp.relative_to(repo).as_posix()
         _, commit = git(repo, "log", "-1", "--format=%H", "--", rel)
-        target, flag = ("molgap-desktop", a.require_merged) if a.require_merged else ("archive", a.require_archived)
+        target, flag = (a.target_branch, a.require_merged) if a.require_merged else ("archive", a.require_archived)
         if not commit or git(repo, "merge-base", "--is-ancestor", commit, target)[0]:
             miss.append(f"commit {commit[:9] or '(none)'} of {rel} is not reachable from {target}")
         if a.require_merged:
@@ -149,6 +149,7 @@ def main(argv=None):
     ap.add_argument("--require-merged", action="store_true", help="default for KEEP; KEEP: commit on molgap-desktop and CURRENT_STATE.md names it")
     ap.add_argument("--require-archived", action="store_true", help="default for STOP; STOP: commit reachable from archive")
     ap.add_argument("--branch", help="experiment branch whose worktree must be gone")
+    ap.add_argument("--target-branch", default="molgap-desktop", help="branch a KEEP closure must be reachable from")
     ap.add_argument("--allow-dirty-paths", nargs="*", default=[], help="path prefixes ignored by the clean-tree check")
     ap.add_argument("--report-budget-only", action="store_true", help="report infra_budget.py but do not fail on it")
     ap.add_argument("--no-reclaim", action="store_true", help="skip automatic post-closure storage reclamation")

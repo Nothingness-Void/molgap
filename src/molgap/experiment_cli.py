@@ -1656,7 +1656,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
         gate_py = repo / "platforms/local/close_experiment_gate.py"
         if not gate_py.is_file() and (repo / ".git").exists(): gate_py = Path(__file__).resolve().parents[2] / "platforms/local/close_experiment_gate.py"
         gate = subprocess.run([sys.executable, str(gate_py), "--experiment", exp_rel, "--verdict", verdict,
-                               "--require-merged" if verdict == "KEEP" else "--require-archived", *(["--branch", branch] if branch else []),
+                               "--require-merged" if verdict == "KEEP" else "--require-archived", *(["--branch", branch] if branch else []), "--target-branch", home,
                                *(["--no-reclaim"] if verdict == "INCONCLUSIVE" else []), *(["--allow-dirty-paths", *allow] if allow else []),
                                "--repo-root", str(repo), "--json"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
         try: data = json.loads(gate.stdout)
