@@ -516,6 +516,7 @@ def _inprocess_local_adapter(request, monkeypatch):
     """Close runs call the local adapter ~4x each; run the repo's own adapter in-process (same argv, same JSON line)."""
     if "close" not in request.node.name:
         return
+    monkeypatch.setenv("MOLGAP_VAULT_AUTOREFRESH", "0")  # close refreshes the real vault otherwise
     import contextlib, io
     from types import SimpleNamespace
     real, loaded = cli._run_adapter, {}
@@ -663,7 +664,7 @@ def test_stage3_close_merges_branch_and_resumes_from_real_postconditions(capsys,
     put(status="PARTIAL")  # an unrecognized reclaim status is a failure
     code, out = _close(capsys, tmp_path, "KEEP", *branch)
     assert code == 1 and out["state"] == "CLOSED_RECLAIM_FAILED" and "reclaim_storage.py" in out["next"] and not wt.exists()
-    assert out["steps_skipped"] == [] and out["steps_run"] == ["rml_terminal", "git", "gate"]
+    assert out["steps_skipped"] == [] and out["steps_run"] == ["rml_terminal", "refresh", "git", "gate"]
     assert (tmp_path / "clean_env.txt").read_text(encoding="utf-8") == "unset" and (tmp_path / EXP / "experiment.json").is_file()
     put(status="CLEAN", low_disk_warning=True)
     _sh(tmp_path, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
@@ -730,7 +731,7 @@ def test_stage3_close_inconclusive_archive_conflict_and_inprogress_guard(capsys,
     noop.unlink()
     _sh(tmp_path, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
     code, out = _close(capsys, tmp_path, "INCONCLUSIVE", *route)
-    assert out["state"] == "PUSH_PENDING" and "--route archive" in out["next"] and out["steps_run"] == ["rml_terminal", "git", "gate"]
+    assert out["state"] == "PUSH_PENDING" and "--route archive" in out["next"] and out["steps_run"] == ["rml_terminal", "refresh", "git", "gate"]
     argv = json.loads((tmp_path / "gate_argv.json").read_text(encoding="utf-8"))
     assert {"--no-reclaim", "--require-archived"} <= set(argv) and (tmp_path / "clean_env.txt").read_text(encoding="utf-8") == "0"
     _sh(tmp_path, "remote", "set-url", "origin", str(remote))
@@ -938,3 +939,63 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     spec["contract"]["submit"]["remote_root"] = "/tmp/x"
     with pytest.raises(ValueError, match="remote_root"):
         colab._colab_cfg(spec, exp_rel, "synth_q")
+
+
+def test_close_refuses_while_another_checkout_names_the_worktree(capsys, tmp_path, payload, monkeypatch):
+    """U10: no other checkout may name, by absolute path, the worktree close is about to remove."""
+    remote, wt = _close_repo(tmp_path, payload, shim=monkeypatch, branch="codex/exp/q")
+    other = tmp_path.parent / f"{tmp_path.name}_other"
+    _sh(tmp_path, "worktree", "add", "-q", "-b", "other", str(other))
+    (other / "train.py").write_text(f'import sys\nsys.path.insert(0, "{wt.as_posix()}")\n', encoding="utf-8")  # untracked, like the acc1 case
+    for execute in (False, True):
+        out = _close(capsys, tmp_path, "KEEP", "--branch", "codex/exp/q", execute=execute)[1]
+        assert out["state"] == "BLOCKED" and "train.py" in str(out["referenced_by"]) and wt.exists()
+    (other / "train.py").unlink()
+    assert _close(capsys, tmp_path, "KEEP", "--branch", "codex/exp/q", execute=False)[1]["state"] == "DRY_RUN"
+
+
+def test_close_refuses_a_decision_edited_after_publish(capsys, tmp_path, payload):
+    """W5: the hash RML recorded for decision.md must still match it, LF or CRLF."""
+    from molgap.research_memory.paths import file_digest
+    _close_repo(tmp_path, payload)
+    decision = tmp_path / EXP / "decision.md"
+    decision.write_bytes(b"verdict\nline two\n")
+    (tmp_path / EXP / "rml_finalized/finalization.json").write_text(json.dumps({"input_artifact_hashes": {f"{EXP}/decision.md": file_digest(decision)}}), encoding="utf-8")
+    assert _close(capsys, tmp_path, "KEEP", execute=False)[1]["steps"]["frozen"] is True
+    _sh(tmp_path, "add", "-f", f"{EXP}/decision.md")
+    _sh(tmp_path, "commit", "-q", "-m", "decision")  # the CRLF tolerance holds only for the committed file
+    decision.write_bytes(b"verdict\r\nline two\r\n")  # a Windows checkout of the same text is not drift
+    assert _close(capsys, tmp_path, "KEEP", execute=False)[1]["state"] == "DRY_RUN"
+    decision.write_bytes(b"verdict changed\n")
+    for execute in (False, True):
+        out = _close(capsys, tmp_path, "KEEP", execute=execute)[1]
+        assert out["state"] == "BLOCKED" and out["changed"] == [f"{EXP}/decision.md"]
+
+
+def test_close_accepts_the_pair_retrieve_destination(capsys, tmp_path, payload):
+    """U4: pair.py retrieve --destination D leaves <run>/status.json beside <run>/<arm>/; close takes D as is."""
+    _close_repo(tmp_path, payload)
+    run = tmp_path.parent / f"{tmp_path.name}_dest/run1"
+    shutil.copytree(_retrieved(tmp_path), run)
+    (run / "status.json").write_text(json.dumps({"status": {"ref": {"complete": True}, "cand": {"complete": True}}}), encoding="utf-8")
+    assert cli._pair_run_folder(run.parent) == run and cli._pair_run_folder(run) == run
+    code, out = _close(capsys, tmp_path, "KEEP", "--retrieved-root", str(run.parent), execute=False)
+    assert (code, out["state"]) == (0, "DRY_RUN")
+
+
+def test_vault_refresh_runs_from_the_primary_checkout(tmp_path, monkeypatch):
+    """U12: a refresh started inside a temporary worktree must link the vault to the primary checkout."""
+    import subprocess
+    from molgap.research_memory import pipeline
+    _git_repo(tmp_path)
+    wt = tmp_path.parent / f"{tmp_path.name}_wt"
+    _sh(tmp_path, "worktree", "add", "-q", "-b", "b", str(wt))
+    vault = tmp_path.parent / f"{tmp_path.name}_vault"
+    (vault / "_scripts").mkdir(parents=True)
+    (vault / "_scripts/refresh_vault.py").write_text("", encoding="utf-8")
+    monkeypatch.setenv("MOLGAP_VAULT_ROOT", str(vault))
+    monkeypatch.delenv("MOLGAP_VAULT_AUTOREFRESH", raising=False)
+    real, seen = subprocess.run, []
+    monkeypatch.setattr(pipeline.subprocess, "run", lambda cmd, **kw: real(cmd, **kw) if cmd[0] == "git" else seen.append(kw["env"]["MOLGAP_REPO_ROOT"]))
+    assert pipeline.refresh_vault(wt).startswith("ok")
+    assert [Path(p).resolve() for p in seen] == [tmp_path.resolve()]
