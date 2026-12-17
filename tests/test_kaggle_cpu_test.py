@@ -71,6 +71,7 @@ def test_cpu_push_is_read_back_and_a_wrong_setting_needs_reconciliation(tmp_path
     cred.write_text(json.dumps({"username": "nothingnessvoid", "key": "x"}), encoding="utf-8")
     meta = SimpleNamespace(enable_gpu=enable_gpu, machine_shape=None, is_private=private, current_version_number=1)
     monkeypatch.setattr(common, "kernel_source", lambda _a, _r: SimpleNamespace(metadata=meta) if pushed else None)
+    monkeypatch.setattr(ku.time, "sleep", lambda _s: None)
     monkeypatch.setattr(common, "_quota", lambda *_: quota.append(1))
     push = lambda **kw: pushed.append(kw["accelerator"]) or {"status": "submitted", "version_number": 1, "kernel": "nothingnessvoid/x", "requested_kernel": "x"}  # noqa: E731
     result, code = ku.submit_dual_t4_bundle(tmp_path / "s", credentials=cred, execute=True, _api_for=lambda _o: None, _push=push)
@@ -122,3 +123,19 @@ def test_execute_resume_needs_no_local_pause_marker(tmp_path, monkeypatch, capsy
     assert call() == 1 and "QUEUED" in capsys.readouterr().out
     _fake_kaggle(monkeypatch, "COMPLETE", {"arm_a": {"paused": True}, "arm_b": {"paused": True}})
     assert call() == 1 and "commit" in capsys.readouterr().out  # past the Kaggle check, stopped by the clean-checkout rule
+
+
+def test_a_kernel_that_never_shows_up_after_the_push_needs_reconciliation(tmp_path, monkeypatch):
+    import molgap.common.kaggle as common
+    _, manifest, _ = pair.load(Namespace(pair=REPO / "experiments" / CPU_SINGLE / "pair.json", repo_root=REPO))
+    ku.stage_dual_t4_bundle(manifest, tmp_path / "s", repo_root=REPO, allow_dirty=True, check_imports=False, cpu=True)
+    receipt = json.loads((tmp_path / "s/build_receipt.json").read_text(encoding="utf-8"))
+    (tmp_path / "s/build_receipt.json").write_text(json.dumps({**receipt, "clean_check": {"status": "PASSED"}}), encoding="utf-8")
+    cred = tmp_path / "k.json"
+    cred.write_text(json.dumps({"username": "nothingnessvoid", "key": "x"}), encoding="utf-8")
+    monkeypatch.setattr(common, "kernel_source", lambda _a, _r: None)
+    monkeypatch.setattr(ku.time, "sleep", lambda _s: None)
+    push = lambda **kw: {"status": "submitted", "version_number": 1, "kernel": "nothingnessvoid/x", "requested_kernel": "x"}  # noqa: E731
+    result, code = ku.submit_dual_t4_bundle(tmp_path / "s", credentials=cred, execute=True, _api_for=lambda _o: None, _push=push)
+    assert result["status"] == "PUSH_NEEDS_RECONCILIATION" and code == 1 and "does not list" in result["push"]["next_action"]
+    assert (tmp_path / "s/push_receipt.json").is_file()

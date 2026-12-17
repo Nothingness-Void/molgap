@@ -655,13 +655,23 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
     record = {"state": "POSTING", "kernel": receipt["kernel"], "kernel_py_digest": receipt["kernel_py_digest"], "at": _now()}
     push = (_push or push_kernel_with_accelerator)(package_dir=stage_dir / "kernel", credential_path=cred, accelerator=receipt.get("accelerator", ACCELERATOR),
                                                    _before_post=lambda: atomic_json(intent_path, record))  # a crash leaves POSTING
+    atomic_json(stage_dir / "push_receipt.json", push)  # keep the answer even if the read-back below fails
     if receipt.get("cpu") and push.get("status") == "submitted":  # read the settings back: a CPU test that got a GPU or went public is RECONCILE, cancelled by hand
-        meta = kernel_source(api, receipt["kernel"]).metadata
-        seen = push["kernel_settings"] = {"enable_gpu": bool(meta.enable_gpu), "machine_shape": meta.machine_shape or None,
-                                          "is_private": bool(meta.is_private), "version": meta.current_version_number}
-        push["settings_ok"] = seen["is_private"] and not seen["enable_gpu"]
-        if not push["settings_ok"]:
-            push["next_action"] = f"Kaggle shows {receipt['kernel']} with settings {seen}, not the staged ones: cancel its run by hand at kaggle.com"
+        for _ in range(12):  # a new kernel can take a minute to show up
+            found = kernel_source(api, receipt["kernel"])
+            if found is not None:
+                break
+            time.sleep(5)
+        if found is None:
+            push["settings_ok"] = False
+            push["next_action"] = f"Kaggle does not list {receipt['kernel']} a minute after the push: check kaggle.com, cancel any run by hand"
+        else:
+            meta = found.metadata
+            seen = push["kernel_settings"] = {"enable_gpu": bool(meta.enable_gpu), "machine_shape": meta.machine_shape or None,
+                                              "is_private": bool(meta.is_private), "version": meta.current_version_number}
+            push["settings_ok"] = seen["is_private"] and not seen["enable_gpu"]
+            if not push["settings_ok"]:
+                push["next_action"] = f"Kaggle shows {receipt['kernel']} with settings {seen}, not the staged ones: cancel its run by hand at kaggle.com"
     atomic_json(stage_dir / "push_receipt.json", push)
     bad = push.get("settings_ok") is False or any(push.get(k) for k in ("invalid_dataset_sources", "invalid_kernel_sources", "identity_conflicts",
                                     "reconciliation_required"))

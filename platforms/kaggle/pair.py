@@ -291,7 +291,7 @@ def main(argv=None):
         return {"plan": plan, "push": push, "status": status, "retrieve": retrieve, "close": close, "upload-dataset": upload}[args.verb](args)
     except Exception as error:
         print(json.dumps({"status": "BLOCKED", "error": type(error).__name__,
-                          **({"reason": str(error)} if isinstance(error, (ValueError, RuntimeError, OSError)) else {})}))
+                          "reason": str(error)}))
         return 2
 
 
