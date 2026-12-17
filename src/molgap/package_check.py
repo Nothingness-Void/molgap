@@ -64,6 +64,24 @@ def _uv_install(python: Path, specs: list[str]) -> None:
             raise RuntimeError(f"Could not install {spec} into the clean env:\n{run.stderr[-800:]}")
 
 
+def _installed(python: Path, names: list[str]) -> dict[str, str]:
+    code = "import importlib.metadata as m,json,sys\nr={}\nfor n in json.loads(sys.argv[1]):\n    try: r[n]=m.version(n)\n    except m.PackageNotFoundError: pass\nprint(json.dumps(r))"
+    run = subprocess.run([str(python), "-I", "-c", code, json.dumps(names)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return {_norm(k): v for k, v in json.loads(run.stdout.strip().splitlines()[-1]).items()} if run.returncode == 0 else {}
+
+
+def major_mismatches(specs, installed: dict[str, str]) -> list[str]:
+    """Pins (name==version) whose installed major version differs; minor versions and +cu tags are ignored. Unpinned or absent: skipped."""
+    major = lambda v: re.match(r"\d+", v).group() if re.match(r"\d+", v) else v  # noqa: E731
+    out = []
+    for spec in specs:
+        name, _, pin = spec.partition("==")
+        have = installed.get(_norm(name.split("[")[0]))
+        if pin and have and major(have) != major(pin):
+            out.append(f"{name}: image lists {pin}, clean env has {have}")
+    return out
+
+
 def clean_python(modules, pip_specs=(), *, index=None, env_dir=None, installer=None) -> tuple[list[str], str]:
     """(interpreter command, label). Third-party code gets the cached image env with exactly what it needs; built once."""
     index = index if index is not None else image_index()
@@ -79,6 +97,8 @@ def clean_python(modules, pip_specs=(), *, index=None, env_dir=None, installer=N
     if todo := [s for s in specs if s not in done]:
         (installer or _uv_install)(python, todo)
         done_file.write_text(json.dumps(sorted(done | set(todo))), encoding="utf-8")
+    if bad := major_mismatches(specs, _installed(python, [re.split(r"[=\[]", s)[0] for s in specs])):
+        raise RuntimeError("Clean env has a different major version than the image list:\n" + "\n".join(bad))
     return [str(python), "-I"], str(env)
 
 

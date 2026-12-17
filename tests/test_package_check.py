@@ -60,6 +60,17 @@ def test_the_import_check_runs_in_a_clean_interpreter_not_this_venv(tmp_path: Pa
     assert (env / "installed.json").is_file() and "PyYAML==6.0.5" in (env / "installed.json").read_text(encoding="utf-8")
 
 
+def test_a_different_major_version_in_the_clean_env_is_refused(tmp_path: Path, monkeypatch) -> None:
+    got = {"torch": "2.8.0+cpu", "numpy": "1.26.4", "torch-geometric": "2.6.1"}  # the list says torch 2.14.1+cu130, numpy 2.4.6
+    assert package_check.major_mismatches(["torch==2.14.1+cu130", "numpy==2.4.6", "torch-geometric==2.6.1", "scipy==1.16.3", "tqdm"], got) == [
+        "numpy: image lists 2.4.6, clean env has 1.26.4"]  # +cu and minor ignored; absent and unpinned skipped
+    env = tmp_path / "env"
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(env)], check=True, capture_output=True)
+    monkeypatch.setattr(package_check, "_installed", lambda *_: got)
+    with pytest.raises(RuntimeError, match="numpy: image lists 2.4.6"):
+        package_check.clean_python({"numpy"}, index={"numpy": "numpy==2.4.6"}, env_dir=env, installer=lambda *_: None)
+
+
 def test_a_stdlib_only_stage_passes_the_clean_check_and_is_the_only_kind_that_may_push(tmp_path: Path) -> None:
     repo = _repo(tmp_path / "repo", {"exp/train.py": "import json\n", "exp/lost.py": "import json\nimport nosuchmodule_xyz\n"})
     receipt = _stage(tmp_path, repo)
