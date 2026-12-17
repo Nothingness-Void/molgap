@@ -11,7 +11,7 @@ from .conftest import _load_module, REPO, check_artifact
 def test_sched_artifact_is_accepted_and_missing_artifact_is_refused(tmp_path):
     sched = _load_module("local_sched_ctl", REPO / "platforms/local/local_sched.py")
     job = sched.new_job(Namespace(label="ctl", cwd=str(tmp_path), env=[], gpu=False, gpu_mib=None, cpus=1, ram_gb=None, priority=5, after=[],
-                                  not_before=None, max_wall_min=None, retries=0, est_min=None), ["python", "x.py"])
+                                  not_before=None, max_wall_min=None, retries=0, est_min=None, resume_cmd=None, resume_ckpt=None), ["python", "x.py"])
     path = tmp_path / "job.json"
     path.write_text(json.dumps(job), encoding="utf-8")
     check_artifact("sched", {"artifact": str(path)}, tmp_path)
