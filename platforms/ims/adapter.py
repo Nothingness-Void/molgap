@@ -71,7 +71,7 @@ def _filled_run_spec(repo_root: Path, run_spec: Path) -> Path:
     """What submit_from_windows would freeze, written to a temp file and checked by the launcher; the repository is not touched."""
     base = repo_root if subprocess.run(["git", "-C", str(repo_root), "rev-parse", "--verify", "HEAD"], capture_output=True).returncode == 0 \
         else Path(__file__).resolve().parents[2]  # a repository with no commit yet: use this checkout's HEAD
-    commit = subprocess.run(["git", "-C", str(base), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    commit = subprocess.run(["git", "-C", str(base), "rev-parse", "HEAD"], capture_output=True, text=True, encoding="utf-8", check=True).stdout.strip()
     digest = hashlib.sha256()
     with subprocess.Popen(["git", "-C", str(base), "archive", "--format=tar.gz", commit], stdout=subprocess.PIPE) as proc:
         for block in iter(lambda: proc.stdout.read(1 << 20), b""):

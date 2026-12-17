@@ -39,7 +39,7 @@ def lane(spec: dict, exp_dir: Path, repo: Path, arm_id: str) -> dict:
     if own:  # a contract arm brings its own script: entry --config <config>
         return {"arm_id": arm_id, "entry": own["entry"], "args": ["--config", "{source}/" + own["config"]], "extra_source_files": [own["config"]]}
     recipe = _recipe(exp_dir, repo, arm_id, shared)
-    head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=False).stdout.strip() or "unknown"
+    head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, encoding="utf-8", check=False).stdout.strip() or "unknown"
     args = ["--recipe", "{source}/" + recipe, "--input-root", "{dataset:fixed}", "--output", "{arm_out}", "--phase", "train",
             "--no-preflight-receipt", "--source-commit", head, "--cpus", "2", "--wall-s", "{wall_seconds}"]
     out = {"arm_id": arm_id, "entry": SHARED_ENTRY, "args": args, "extra_source_files": [recipe],
