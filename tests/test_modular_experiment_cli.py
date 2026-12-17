@@ -996,6 +996,27 @@ def test_close_accepts_a_hand_queued_layout(capsys, tmp_path):
     assert (code, out["state"]) == (0, "CLOSED")
 
 
+def test_close_merges_into_the_branch_it_is_told_to(capsys, tmp_path):
+    """A route test closes into its own branch: --target-branch replaces the fixed molgap-desktop."""
+    _git_repo(tmp_path, "infra-scratch")
+    (tmp_path / EXP / "rml/rml_finalized").mkdir(parents=True)
+    (tmp_path / EXP / "decision.md").write_text("decision\n", encoding="utf-8")
+    record = f"{EXP}/rml/rml_finalized/trajectory.json"
+    (tmp_path / record).write_text(json.dumps(_trajectory("POSITIVE_UNDER_CONTRACT")), encoding="utf-8")
+    (tmp_path / "research_memory/derived").mkdir(parents=True)
+    (tmp_path / "research_memory/derived/trajectory_index.json").write_text(json.dumps({"trajectories": [
+        {"trajectory_id": TID, "outcome": "POSITIVE_UNDER_CONTRACT", "decision_ref": f"{EXP}/decision.md", "record_path": record}]}), encoding="utf-8")
+    (tmp_path / "CURRENT_STATE.md").write_text("synth_q: closed\n", encoding="utf-8")
+    (tmp_path / "gate_out.json").write_text(json.dumps({"ok": True, "gates": [], "reclaim": None}), encoding="utf-8")
+    _sh(tmp_path, "add", "-A")
+    _sh(tmp_path, "commit", "-q", "-m", "experiment")
+    _sh(tmp_path, "push", "-q")
+    code, out = _close(capsys, tmp_path, "KEEP", "--target-branch", "infra-scratch", execute=False)
+    assert (code, out["state"], out["steps"]["published"]) == (0, "DRY_RUN", True)
+    code, out = _close(capsys, tmp_path, "KEEP", "--target-branch", "infra-scratch")
+    assert (code, out["state"]) == (0, "CLOSED")
+
+
 def test_close_a_pair_experiment_waits_for_its_kernel_verdict(capsys, tmp_path):
     """Task 7: a pair experiment (pair.json, rml/trajectory.json still ACTIVE, no experiment.json) closes from the retrieve folder; a paused arm blocks."""
     _git_repo(tmp_path)

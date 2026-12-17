@@ -309,6 +309,7 @@ def _parser() -> argparse.ArgumentParser:
         close.add_argument(flag, type=_local)
     close.add_argument("--baseline-receipt", type=_local, default=_DEFAULT_RECEIPT)
     close.add_argument("--remote", default="origin")
+    close.add_argument("--target-branch", default="molgap-desktop", help="branch a KEEP closure merges into (route tests close into a scratch clone's branch)")
     reindex = commands.add_parser("reindex", help="list unindexed experiment folders in experiments/README.md; --rml also rebuilds RML derived files and the vault", description="Add each experiments/<q>/ the index does not name (dry-run unless --execute). --rml rebuilds research_memory/derived and refreshes the vault from the primary checkout.")
     reindex.add_argument("--rml", action="store_true")
     for command, executes in ((who, 0), (sub, 1), (st, 0), (ret, 1), (close, 1), (reindex, 1)):
@@ -1502,13 +1503,14 @@ def _in_git_op(repo: Path) -> bool:
 def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     import subprocess
     repo, verdict, locks = args.repo_root, args.verdict, ([] if locks is None else locks)
-    target = "molgap-desktop" if verdict == "KEEP" else "archive"
+    home = getattr(args, "target_branch", "molgap-desktop")
+    target = home if verdict == "KEEP" else "archive"
     if (verdict == "INCONCLUSIVE" and args.route != "archive") or (verdict == "KEEP" and args.route):
         return _stop("BLOCKED", "INCONCLUSIVE closes only with an explicit --route archive; KEEP takes no --route")
     if _in_git_op(repo):
         return _stop("BLOCKED", "finish or abort the in-progress git operation before running close")
     slim_arch = target == "archive" and _git(repo, "cat-file", "-e", "archive:ARCHIVE_INDEX.md").returncode == 0 and _git(repo, "cat-file", "-e", "archive:research_memory/derived/trajectory_index.json").returncode != 0
-    work_branch = "molgap-desktop" if slim_arch else target
+    work_branch = home if slim_arch else target
     if _gitx(repo, "branch", "--show-current").strip() != work_branch:
         return _stop("BLOCKED", f"git switch {work_branch} in --repo-root, then rerun close")
     arch_wt = None
@@ -1535,7 +1537,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
             elif not (repo / exp_rel / "experiment.json").is_file() or _git(repo, "diff", "--quiet", target, branch, "--", f"{exp_rel}/experiment.json").returncode:
                 return _stop("BLOCKED", f"checkout {branch} in a worktree (or update {target}) so close can validate the branch spec")
     if slim_arch and not (repo / exp_rel / "experiment.json").is_file() and not _hand_queued_spec(repo, exp_rel):
-        return _stop("BLOCKED", f"import {exp_rel} into molgap-desktop first (import-closure --apply) before closing STOP/INCONCLUSIVE")
+        return _stop("BLOCKED", f"import {exp_rel} into {home} first (import-closure --apply) before closing STOP/INCONCLUSIVE")
     spec = _hand_queued_spec(spec_root, exp_rel)
     if spec: adapter = None
     else:
@@ -1551,7 +1553,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     if drift: return _stop("BLOCKED", "decision or input files changed after RML published their hashes (W5); restore them, or republish with rml terminal-pipeline, then rerun close", changed=drift)
     head, allow, marker_path = _gitx(repo, "rev-parse", "--verify", "HEAD").strip(), _verified_a2_allow_dirty_paths(repo, args.baseline_receipt), _git_path(repo, "molgap_close_gate.json")
     opts = (("--experiment", exp_rel), ("--verdict", verdict), ("--route", args.route), ("--branch", branch), ("--retrieved-root", args.retrieved_root),
-            ("--trajectory", args.trajectory), ("--terminal", args.terminal), ("--remote", None if args.remote == "origin" else args.remote),
+            ("--trajectory", args.trajectory), ("--terminal", args.terminal), ("--remote", None if args.remote == "origin" else args.remote), ("--target-branch", None if home == "molgap-desktop" else home),
             ("--baseline-receipt", None if args.baseline_receipt == _DEFAULT_RECEIPT else args.baseline_receipt), ("--repo-root", None if repo == Path.cwd() else repo))
     argv = ["close", *[str(x) for flag, value in opts if value for x in (flag, value)], "--execute"]
     again = {"next": " ".join(_quote(x) for x in argv), "next_argv": argv}
