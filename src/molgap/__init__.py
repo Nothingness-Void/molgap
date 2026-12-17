@@ -6,6 +6,10 @@ so ``import molgap`` does not pull in torch / torch_geometric until you
 actually run a prediction.
 """
 import os as _os
+from pathlib import Path as _Path
+
+# Keep existing import and pickle names for the installed platform modules.
+__path__.extend(str(p) for p in sorted(_Path(__file__).resolve().parents[2].glob("platforms/*/molgap")))
 
 _os.environ.setdefault("PYTHONUTF8", "1")  # child Pythons decode and encode UTF-8 whatever the console code page (U1)
 

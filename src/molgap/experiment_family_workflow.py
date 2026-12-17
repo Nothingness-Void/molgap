@@ -1749,16 +1749,19 @@ def build_incomplete_terminal_descriptor(spec: ExperimentSpec, *, contexts: dict
 def incomplete_observations_from_execution(spec: ExperimentSpec, state: dict) -> dict:
     """Translate retained failed orchestration facts; no scientific disposition."""
     ids = {a["arm_id"] for a in spec.to_dict()["arms"]}
-    if (state.get("format") != "molgap-kaggle-two-phase-pair-v2" or
+    from .platform_registry import get
+    declaration = spec.to_dict()
+    platform = get(declaration["platform"]["name"])
+    if ("execution_format" not in platform or state.get("format") != platform["execution_format"] or
         state.get("spec_identity") != spec.identity or state.get("status") != "failed" or
         type(state.get("arms")) is not dict or set(state["arms"]) != ids):
         raise ValueError("Expected the exact failed execution state for every arm")
-    declaration = spec.to_dict()
+    model = platform["device_model"]
     hardware = state.get("hardware")
     count = declaration["platform"]["device_count"]
-    if (declaration["platform"]["name"] != "kaggle" or type(hardware) is not list or
-        len(hardware) != count or any(type(name) is not str or "T4" not in name for name in hardware)):
-        raise ValueError("Missing matching observed T4 allocation")
+    if (type(hardware) is not list or
+        len(hardware) != count or any(type(name) is not str or model not in name for name in hardware)):
+        raise ValueError(f"Missing matching observed {model} allocation")
     devices = [arm.get("device") for arm in state["arms"].values()]
     if (any(type(device) is not int or not 0 <= device < count for device in devices) or
         len(set(devices)) != len(devices)):

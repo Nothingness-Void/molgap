@@ -160,6 +160,11 @@ def test_top_level_document_pointers_exist() -> None:
             pointer = match.group(1).split("#", maxsplit=1)[0].rstrip("/")
             if any(token in pointer for token in ("*", "<", ">")):
                 continue
+            parts = Path(pointer).parts
+            if (len(parts) > 1 and parts[0] == "platforms"
+                    and parts[1] in {"ims", "kaggle"}
+                    and not (REPO_ROOT / "platforms" / parts[1]).is_dir()):
+                continue
             if not (REPO_ROOT / pointer).exists():
                 failures.append(f"{relative}: {match.group(1)}")
     assert not failures, "missing top-level document pointers:\n" + "\n".join(failures)

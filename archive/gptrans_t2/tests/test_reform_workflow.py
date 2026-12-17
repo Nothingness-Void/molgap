@@ -11,7 +11,7 @@ from test_experiment_workflow import (
     test_prepare_workflow_packages_then_releases_then_plans_synthetic_candidates as prepare_fixture,
 )
 from test_kaggle_submission import release
-from test_reform_input import platform_entry
+from test_entry import platform_entry
 
 
 def test_fixed_distribution_uses_original_complete_preparation_fixture(workflow_case,tmp_path,monkeypatch):

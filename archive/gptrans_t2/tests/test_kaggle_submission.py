@@ -378,7 +378,7 @@ def test_source_timeout_with_created_dataset_reconciles(release, monkeypatch, ca
     # Use the actual CLI serializer as well as the journal: neither default
     # compact output nor retained evidence may discard or leak the HTTP fact.
     entry_spec = importlib.util.spec_from_file_location("submission_http_fixture",
-        Path(__file__).resolve().parents[1] / "platforms/kaggle/submit_workflow.py")
+        Path(__file__).resolve().parents[1] / "submit_workflow.py")
     entry = importlib.util.module_from_spec(entry_spec)
     entry_spec.loader.exec_module(entry)
     monkeypatch.setattr(owner, "connect_kaggle", lambda _: release.api)
@@ -1152,7 +1152,7 @@ import json, pathlib, sys, torch
 from types import SimpleNamespace as NS
 repo, experiment, temp, tests = map(pathlib.Path, sys.argv[1:])
 sys.path.insert(0, str(repo / "src"))
-sys.path.insert(1, str(tests))
+sys.path[1:1] = [str(tests), str(tests.parents[2] / "tests"), str(tests.parents[1])]
 import pytest
 import test_kaggle_submission as journey
 case = NS(repo=repo, path=experiment, value=json.loads(experiment.read_bytes()), tmp=experiment.parents[3])
@@ -1219,3 +1219,9 @@ def test_phase_machine_is_closed_and_matches_the_timing_phases():
     assert all(set(nxt) <= known for nxt in owner.PHASE_NEXT.values())
     text = Path(owner.__file__).read_text(encoding="utf-8")
     assert set(re.findall(r'(?:save|retain_platform_failure|retain_release_failure)\([^"\n]*"([A-Z_]+)"', text)) <= known
+
+def test_sdk_aliases():
+    from molgap.common import kaggle
+    assert owner._dataset_status is kaggle.dataset_status
+    assert owner._dataset_details is kaggle.dataset_details
+    assert owner._kernel_source is kaggle.kernel_source

@@ -15,6 +15,7 @@ from uuid import uuid4
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from .experiment_spec import ExperimentSpec
+from .platform_registry import field_union
 from .screen_policy import canonical_fingerprint
 from .v4_bundle import TEXT_SUFFIXES, _payload, build_v4_source_bundle, committed_payloads
 
@@ -78,13 +79,13 @@ def _name(value) -> str:
     # responsibility is data/checkpoint IO. Directories and credential names
     # retain their existing confinement; artifact payload suffixes stay blocked.
     if ((value.startswith(("src/molgap/", "tests/")) or
-         value == "platforms/kaggle/retrieve_family_outputs.py") and path.suffix == ".py"
+         value in field_union("test_support_files") + field_union("host_only_files")) and path.suffix == ".py"
             and path.name == path.name.lower()):
         io_tokens = {"data", "dataset", "datasets", "checkpoint", "checkpoints",
                      "records", "output", "outputs", "result", "results", "artifacts"}
         # This reviewed compatibility alias contains adapter code, not account
         # material. The explicit test distribution needs the host import too.
-        if value == "src/molgap/kaggle_credentials.py":
+        if value in field_union("credential_module"):
             io_tokens.add("credentials")
         # Token model source is not an authentication payload. Credential-like
         # token names and directories remain blocked, even under the source root.

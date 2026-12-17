@@ -1,8 +1,8 @@
 # Unified Local Experiment CLI
 
-Start new work with [EXPERIMENT_QUICKSTART.md](EXPERIMENT_QUICKSTART.md) (end-to-end order) and
-[LIFECYCLE_MAP.md](LIFECYCLE_MAP.md) (stage map). This page owns local CLI contracts, exit semantics,
-and acceptance/role rules that `--help` alone does not express.
+Start with the [quickstart](EXPERIMENT_QUICKSTART.md) and [lifecycle map](LIFECYCLE_MAP.md). This page covers exit codes, acceptance and role audits.
+
+For a resumed run, use `--resume-prepared` for strict acceptance. Check [role coverage](#role-audits) before drafting closure under `experiments/<experiment>/`. A successful terminal pipeline already refreshed the index. If that refresh alone failed, use `& $python platforms/local/run.py --module molgap.research_memory -- terminal-rebuild --trajectory TRAJECTORY` on the finalized trajectory.
 
 Run from the selected checkout with the primary `.venv` through `platforms/local/run.py` so worktrees execute their own source:
 
@@ -114,7 +114,7 @@ Spec and digest-checked training contracts:
 2. **Reviewed pre-recorder packages.** The runner and data blobs, protected-read flags and mount allowlist must pass structural
    verification. The roles are marked `untouched` and `data_open_evidence.status` records `structural_untouched`.
 3. **Missing coverage.** Roles stay `unknown` and block closure unless `--protected-role-use ROLE=STATE` supplies observed facts.
-   A checkpoint-start record sets `unobserved_earlier_invocation=true`. A missing recorder artifact sets status `recorder_expected_record_missing`.
+   If the first observed invocation resumed a checkpoint, the `unobserved_earlier_invocation` field in `data_open_evidence` is true. A missing recorder artifact sets status `recorder_expected_record_missing`.
 
 ### Internal / plumbing commands
 

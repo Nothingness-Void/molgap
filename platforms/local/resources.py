@@ -121,7 +121,9 @@ def ims():
     return [], (run.stdout.strip() or f"no output (exit {run.returncode})").splitlines()[:14]
 
 
-SOURCES = {"local": local, "kaggle": kaggle}
+SOURCES = {"local": local}
+if (PLATFORMS / "kaggle/platform.json").is_file():
+    SOURCES["kaggle"] = kaggle
 
 
 def collect(with_ims=False):
@@ -138,10 +140,12 @@ def collect(with_ims=False):
 
 def route(args):
     try:  # the most hours left on any account; None when no reading worked
-        best = max(r["remaining_hours"] for r in quota_rows() if r.get("remaining_hours") is not None)
+        best = max(r["remaining_hours"] for r in quota_rows() if r.get("remaining_hours") is not None) if "kaggle" in SOURCES else None
     except Exception:
         best = None
     for name, f in json.loads(FACTS.read_text(encoding="utf-8"))["platforms"].items():
+        if name in {"kaggle", "ims"} and not (PLATFORMS / name / "platform.json").is_file():
+            continue
         cap = f["wall_cap_h"]
         need = min(args.hours, cap) if cap and args.resumable else args.hours
         bad = [f"{f[k]:g} {unit} there, needs {getattr(args, a):g}" for k, a, unit in (("gpus", "gpus", "GPUs"), ("vram_gb", "vram_gb", "GB per GPU"))

@@ -89,6 +89,25 @@ def test_cpu_test_flag_and_config_must_agree_in_both_directions(tmp_path):
     assert _cli(tmp_path, CPU_PAIR, "--cpu-test")["state"] == "DRY_RUN"
 
 
+def test_cpu_submit_returns_recorded_settings_and_push_receipt_path(tmp_path, monkeypatch, capsys):
+    repo = _copy(tmp_path, CPU_SINGLE)
+    spec = json.loads((repo / "experiments" / CPU_SINGLE / "experiment.json").read_text(encoding="utf-8"))
+    stage = "D:/molgap-artifacts/kaggle/nothingnessvoid/molgap-cpu-test-single-20261217-abcd1234"
+    payload = {"status": "SUBMITTED", "kernel": "nothingnessvoid/molgap-cpu-test-single-20261217", "stage_dir": stage,
+               "push": {"settings_ok": True, "kernel_settings": {"enable_gpu": False, "machine_shape": "None",
+                       "is_private": True, "version": 2}}}
+    monkeypatch.setattr(adapter, "_git_clean_head", lambda _repo: "abc")
+    replies = iter(({"status": "DRY_RUN", "kernel": payload["kernel"], "arms": ["arm_a"]}, payload))
+    monkeypatch.setattr(adapter, "_run_json", lambda _cmd: (subprocess.CompletedProcess([], 0, "", ""), next(replies)))
+    monkeypatch.setattr(adapter.subprocess, "run", lambda cmd, **_kw: subprocess.CompletedProcess(cmd, 0, "", ""))
+    args = Namespace(repo_root=repo, execute=True, resume=False, allow_idle_gpu=False, cpu_test=True)
+    code = adapter._cmd_submit(args, f"experiments/{CPU_SINGLE}", repo / "experiments" / CPU_SINGLE, spec, ["arm_a"])
+    result = json.loads(capsys.readouterr().out)
+    assert code == 0 and result["state"] == "SUBMITTED"
+    assert result["receipt"] == str(Path(stage) / "push_receipt.json")
+    assert result["cpu_settings"] == payload["push"]["kernel_settings"]
+
+
 def _fake_kaggle(monkeypatch, state, verdict):
     """kernel_download.py as a fake: the state query, or a download that holds status.json with this verdict."""
     def run(cmd, **_):

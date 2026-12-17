@@ -6,6 +6,7 @@ from functools import lru_cache
 from importlib import import_module
 from pathlib import Path
 
+PLAN_KEY = "kaggle"  # Frozen editable-input wire key.
 _PACKAGE_ROOT = Path(__file__).resolve().parents[2]
 
 

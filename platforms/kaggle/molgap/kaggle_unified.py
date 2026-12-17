@@ -24,7 +24,7 @@ import tempfile
 import threading
 import time
 
-from . import package_check
+from . import kaggle_image as package_check
 from .training_logging import _log_summary, _scalars
 
 DEFAULT_PROFILE = Path("D:/molgap-machine-profile.json")
@@ -43,7 +43,7 @@ DATA_PRESETS = {"pcqm100k": {"fixed": {"ref": "pcqm4mv2-ogb-fixed-100k-v1", "wit
 # read with pickletools and name their own classes; DATASET_SOURCES is what a mirror with no local copy still brings.
 DATASET_SOURCES = {ref: ["src/molgap/pcqm_wedge.py"] for ref in ("pcqm4mv2-ogb-fixed-100k-v1", _FIXED_500K["ref"].split("/")[-1])}
 DATASET_SHARDS = {"pcqm4mv2-ogb-fixed-100k-v1": "pcqm_fixed_100k_v1", "pcqm4mv2-ogb-fixed-500k-scnet-v1": "pcqm_fixed_500k_v1"}
-# The image's packages are the public list platforms/kaggle/image_packages.txt (see molgap.package_check); these are known to be absent.
+# The image's packages are the public list platforms/kaggle/image_packages.txt (see molgap.kaggle_image); these are known to be absent.
 KAGGLE_MISSING = {"torch_geometric": "torch-geometric==2.6.1", "ogb": "ogb==1.3.6", "rdkit": "rdkit==2025.3.5"}
 TEXT_SUFFIXES = {".py", ".json", ".md"}
 _DATASET_RE = re.compile(r"^[A-Za-z0-9_-]+/[A-Za-z0-9_-]{6,50}$")

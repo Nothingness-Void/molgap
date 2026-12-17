@@ -33,6 +33,8 @@ def compiled_payloads():
         return MappingProxyType(compile_research_memory(REPO_ROOT))
     except ValueError as error:
         missing = str(error).partition("required repository pointer is missing: ")[2]
+        if missing == "platforms/ims/v4_submit/dataset_registry.json" and not (REPO_ROOT / "platforms/ims").exists():
+            pytest.skip(f"historical evidence requires the uninstalled IMS registry: {missing}")
         if not missing or subprocess.run(["git", "check-ignore", "-q", missing], cwd=REPO_ROOT).returncode:
             raise  # only a git-ignored file (model weights) may be absent from a checkout
         pytest.skip(f"this checkout lacks an uncommitted artifact: {missing}")

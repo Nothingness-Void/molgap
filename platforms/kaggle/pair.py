@@ -51,6 +51,9 @@ def load(args):
     for n, item in enumerate(pair["lanes"], 1):
         spec = item if isinstance(item, dict) else {"arm": item}
         lane = json.loads((args.repo_root / spec["arm"]).read_text(encoding="utf-8"))
+        if lane.get("entry") == "platforms/ims/family_recipe_run.py":
+            from lanes import SHARED_ENTRY
+            lane["entry"] = SHARED_ENTRY
         if set(lane) - LANE_KEYS:
             raise ValueError(f"{spec['arm']}: unknown keys {sorted(set(lane) - LANE_KEYS)}")
         lane["arm_id"] = spec.get("id") or lane.get("arm_id") or Path(spec["arm"]).parent.name

@@ -16,20 +16,21 @@ from pathlib import Path
 from time import perf_counter, sleep
 from urllib.parse import quote
 
-from .experiment_family_workflow import _json
-from .experiment_launch import (_safe_local, build_launch_receipt, canonical_json,
+from molgap.kaggle_journal import PHASE_NEXT, _bind_operation_directory, _bound_submission_status, prepared_submission_owner, bound_resume_submission
+from molgap.experiment_family_workflow import _json
+from molgap.experiment_launch import (_safe_local, build_launch_receipt, canonical_json,
                                 publish_immutable_bytes, reconcile_platform_response)
-from .experiment_package import read_packaged_text, verify_experiment_source_package
-from .experiment_spec import ExperimentSpec
-from .common.kaggle import (
+from molgap.experiment_package import read_packaged_text, verify_experiment_source_package
+from molgap.experiment_spec import ExperimentSpec
+from molgap.common.kaggle import (
     dataset_status as _dataset_status, dataset_details as _dataset_details,
     kernel_source as _kernel_source, platform_error_details,
     _credentials, connect_kaggle, quota_seconds, _quota,
 )
-from .kaggle_accelerator_push import (ReleaseRecheckError, _verify_release_report,
+from molgap.kaggle_accelerator_push import (ReleaseRecheckError, _verify_release_report,
                                      push_kernel_with_accelerator)
-from .research_memory.trace import atomic_write
-from .training_reproducibility import atomic_json, sha256_file
+from molgap.research_memory.trace import atomic_write
+from molgap.training_reproducibility import atomic_json, sha256_file
 
 
 class SourceVerificationError(ValueError):
@@ -48,66 +49,6 @@ def _exclusive(output):
         yield
     finally:
         lock.unlink()
-
-
-def _bind_operation_directory(prepared, output, binding, *, publish=False):
-    """One immutable prepared release owns one recovery journal location."""
-    pointer = prepared.with_name(prepared.name + ".submission_owner.json")
-    _safe_local(pointer)
-    payload = canonical_json({"prepared": os.path.normcase(str(prepared.resolve())),
-                              "operations": os.path.normcase(str(output.resolve())),
-                              "binding": binding}).encode("utf-8")
-    # An output-local lock alone permits concurrent callers to choose two fresh
-    # journals, both observe platform absence, and both dispatch a mutation.
-    if pointer.exists() and pointer.read_bytes() != payload:
-        raise ValueError("Prepared release owns another submission journal; reconcile its operation directory")
-    if publish:
-        publish_immutable_bytes(pointer, payload)
-
-
-def prepared_submission_owner(prepared):
-    """Read the operation location selected by the first submission."""
-    prepared = Path(prepared).absolute()
-    pointer = prepared.with_name(prepared.name + ".submission_owner.json")
-    _safe_local(pointer)
-    if not pointer.exists():
-        return None, None
-    owner = _json(pointer)
-    operations, binding = Path(owner["operations"]), owner["binding"]
-    _safe_local(operations)
-    _bind_operation_directory(prepared, operations, binding)
-    return operations, binding
-
-
-def bound_resume_submission(prepared, spec, options):
-    """Return the exact successor receipt and retained authority of a prepared resume."""
-    prepared = Path(prepared).absolute()
-    operations, binding = prepared_submission_owner(prepared)
-    if binding is None or "continuation" not in binding:
-        raise ValueError("Resume preparation has no bound submission journal")
-    continuation = binding["continuation"]
-    authority = Path(continuation["authority_path"])
-    _safe_local(authority)
-    if (sha256_file(options["receipt_path"]) != continuation["original_receipt_sha256"]
-            or sha256_file(authority) != continuation["authority_sha256"]):
-        raise ValueError("Original receipt or recovery authority changed")
-    identity = options["expected_package_identity"]
-    if binding["package_identity"] != identity or _bound_submission_status(
-            operations, spec, options["package_dir"], identity, binding,
-            _verification=options.get("_verification")) is None:
-        raise ValueError("Resume submission requires the original package and a BOUND successor journal")
-    return operations / "launch_receipt.json", authority
-
-
-# A new source dataset is usually ready within a minute; its status endpoint can
-# answer 403/404 for a short time after creation. Poll inside the one submit call.
-# Journal phase machine; the key order is the timing order. A move not listed here, and not to an
-# uncertain phase (always recordable), raises before the journal is written.
-PHASE_NEXT = {"NEW": ("SOURCE_SUBMITTING",), "SOURCE_SUBMITTING": ("SOURCE_PUBLISHED",),
-    "SOURCE_PUBLISHED": ("SOURCE_PENDING", "KERNEL_SUBMITTING"), "SOURCE_PENDING": ("SOURCE_PUBLISHED", "KERNEL_SUBMITTING"),
-    "SOURCE_UNKNOWN": ("SOURCE_PENDING", "SOURCE_PUBLISHED", "KERNEL_SUBMITTING"),
-    "KERNEL_SUBMITTING": ("SOURCE_PENDING", "SOURCE_PUBLISHED", "KERNEL_ACCEPTED"),
-    "SUBMIT_UNKNOWN": ("SOURCE_PENDING", "KERNEL_ACCEPTED"), "KERNEL_ACCEPTED": ("BOUND",), "BOUND": ()}
 
 
 SOURCE_POLL_FIRST_SECONDS, SOURCE_POLL_MAX_SECONDS, SOURCE_POLL_BUDGET_SECONDS = 5, 60, 300
@@ -135,7 +76,7 @@ def _poll_source_ready(api, dataset):
 
 def _roundtrip_source(api, http, staged, remote, ref, *, version=1):
     """Reuse the bounded hash-checking transport; never download graph datasets."""
-    from .kaggle_output_retrieval import _download_selected
+    from molgap.kaggle_output_retrieval import _download_selected
     expected = {}
     for path in staged.rglob("*"):
         _safe_local(path)
@@ -182,7 +123,7 @@ def _roundtrip_source(api, http, staged, remote, ref, *, version=1):
 
 def _retire_source_copies(prepared, output, state, journal):
     """The bound upload stage owns these copies; the package/receipts remain."""
-    from .local_storage import _remove_verified_files
+    from molgap.local_storage import _remove_verified_files
     if state.get("phase") != "BOUND" or not (output / "launch_receipt.json").is_file():
         return {"status": "REPORT_ONLY", "reason": "Submission is not durably bound"}
     proof = _json(output / "source_upload_verification.json")
@@ -229,47 +170,6 @@ def _verify_remote_kernel(remote, response, metadata, entry):
             "entry_sha256": hashlib.sha256(payload).hexdigest(), "entry_bytes_equal": True,
             "private": m.is_private, "machine_shape": m.machine_shape,
             "dataset_sources": list(m.dataset_data_sources), "observed_at": datetime.now(timezone.utc).isoformat()}
-
-
-def _bound_submission_status(output, spec, package, package_identity, binding, *, _verification=None):
-    """Return a locally verified bound receipt without consulting or mutating Kaggle."""
-    journal = output / "submission_state.json"
-    _safe_local(journal)
-    if not journal.is_file():
-        return None
-    state = _json(journal)
-    if state.get("phase") != "BOUND":
-        return None
-    if state.get("binding") != binding:
-        raise ValueError("BOUND submission journal identity differs from prepared inputs")
-    response = state.get("kernel_response")
-    if (type(response) is not dict or response.get("status") != "submitted"
-            or response.get("reconciliation_required") is not False
-            or response.get("kernel") != binding["kernel"]
-            or type(response.get("kernel_id")) is not int or response["kernel_id"] <= 0
-            or type(response.get("version_number")) is not int or response["version_number"] <= 0
-            or response["version_number"] != binding.get("continuation", {}).get("kernel_version", 1)):
-        raise ValueError("BOUND submission journal has no valid kernel response identity")
-
-    from .experiment_launch import read_launch_receipt
-    receipt = read_launch_receipt(output / "launch_receipt.json", spec, package,
-                                  expected_package_identity=package_identity, _verification=_verification)
-    fact = lambda value: {"value": value, "missing_reason": None}
-    arms = [arm["arm_id"] for arm in spec.to_dict()["arms"]]
-    expected_runs = fact([{"arm_ids": arms, "canonical_reference": response["kernel"],
-        "platform_version": fact(str(response["version_number"])),
-        "run_identity": f"kernel{response['kernel_id']}/version{response['version_number']}"}])
-    if (receipt["submission_state"] != "ACCEPTED"
-            or receipt["canonical_platform_reference"] != fact(response["kernel"])
-            or receipt["platform_version"] != fact(str(response["version_number"]))
-            or receipt["physical_runs"] != expected_runs):
-        raise ValueError("BOUND launch receipt differs from the journaled kernel identity")
-    retirement = state.get("source_copy_retirement", {"status": "NOT_REQUESTED"})
-    return {"status": "SUBMISSION_BOUND", "binding": binding,
-            "kernel": response["kernel"], "kernel_id": response["kernel_id"],
-            "version": response["version_number"], "submitted": True,
-            "native_qualification": "NOT_EVALUATED",
-            "source_copy_retirement": {"status": retirement.get("status", "PENDING")}}
 
 
 def _startup(http, ref):
@@ -334,7 +234,7 @@ def submit_prepared_workflow(prepared, credentials, output, *, authority_ref,
     for path in (kernel / "kernel-metadata.json", kernel / "run.py", staged / "dataset-metadata.json",
                  staged / "experiment_launch.json", prepared / "workflow_report.json"):
         _safe_local(path)
-    from .experiment_package import _PackageVerification
+    from molgap.experiment_package import _PackageVerification
     verification = _verification if _verification is not None else _PackageVerification()
     manifest = verify_experiment_source_package(package, _verification=verification)
     spec = ExperimentSpec.from_json((package / "experiment_spec.json").read_text(encoding="utf-8"))
@@ -345,7 +245,7 @@ def submit_prepared_workflow(prepared, credentials, output, *, authority_ref,
     source_metadata = _json(staged / "dataset-metadata.json")
     account, ref, dataset = values["username"], metadata["id"], source_metadata["id"]
     launch = _json(staged / "experiment_launch.json")
-    from .experiment_execution import validate_execution_plan
+    from molgap.experiment_execution import validate_execution_plan
     initial_paths = {job["arm_id"]: job["initial_state"]
                      for job in validate_execution_plan(spec, launch["jobs"])}
     if (ref.split("/")[0] != account or dataset.split("/")[0] != account
@@ -353,15 +253,15 @@ def submit_prepared_workflow(prepared, credentials, output, *, authority_ref,
             or launch["accelerator"] != "NvidiaTeslaT4" or dataset not in metadata["dataset_sources"]
             or metadata.get("is_private") is not True):
         raise ValueError("Account/private/T4/source mount differs from prepared inputs")
-    from .experiment_package import SIDECARS
+    from molgap.experiment_package import SIDECARS
     allowed = {"source_payload.bin" if name == "source.tar.gz" else name for name in SIDECARS}
     allowed.update({"dataset-metadata.json", "experiment_launch.json"})
     allowed.update(initial_paths.values())
     for arm in spec.to_dict()["arms"]:
         allowed.add("prospective/" + arm["arm_id"] + "/trajectory.json")
     if continuation:
-        from .experiment_family_workflow import _artifact_path
-        from .experiment_launch import read_launch_receipt
+        from molgap.experiment_family_workflow import _artifact_path
+        from molgap.experiment_launch import read_launch_receipt
         origin = read_launch_receipt(Path(report["original_receipt"]), spec, package,
             expected_package_identity=manifest["package_identity"], _verification=verification)
         if (origin["submission_state"] != "ACCEPTED"
@@ -379,14 +279,14 @@ def submit_prepared_workflow(prepared, credentials, output, *, authority_ref,
             allowed.add(pointer["manifest"])
             allowed.update((bundle_path.parent / p["path"]).relative_to(staged).as_posix() for p in pointers)
         if report.get("recovery_repair") is not None:
-            from .experiment_launch_config import validate_recovery_repair
+            from molgap.experiment_launch_config import validate_recovery_repair
             repair = validate_recovery_repair(staged, expected_sha256=report["recovery_repair"]["manifest_sha256"],
                 manifest=manifest, package_dir=package, entry_script=kernel / "run.py")
             allowed.add("recovery_repair.json")
             allowed.update("recovery_repair/" + name for name in repair["files"])
     if "target_identity" in launch:
-        from .kaggle_workflow import acceptance_input_pins
-        from .experiment_family_workflow import _artifact_path
+        from molgap.kaggle_workflow import acceptance_input_pins
+        from molgap.experiment_family_workflow import _artifact_path
         binding = launch["target_identity"]
         acceptance_root = staged / "acceptance"
         plan_path = _artifact_path(acceptance_root, binding["plan_path"])
@@ -422,7 +322,7 @@ def submit_prepared_workflow(prepared, credentials, output, *, authority_ref,
             or authority.get("seeds") != sorted({arm["initialization"]["seed"] for arm in arms})):
         raise ValueError("Packaged authority does not cover exactly these arms and seeds")
     if continuation:
-        from .experiment_launch_config import validate_allocation_budget
+        from molgap.experiment_launch_config import validate_allocation_budget
         validate_allocation_budget(launch)
         wall, devices = launch.get("allocation_wall_limit_seconds"), launch.get("device_count")
         if (type(wall) is not int or type(devices) is not int
@@ -435,7 +335,7 @@ def submit_prepared_workflow(prepared, credentials, output, *, authority_ref,
         # Kaggle charges session wall hours, so an explicit wall cap bounds the quota draw.
         wall = launch.get("allocation_wall_limit_seconds")
         quota_hours = min(budget, wall / 3600) if type(wall) is int and wall > 0 else budget
-    from .experiment_terminal import _path
+    from molgap.experiment_terminal import _path
     if not monitor_paths or len(monitor_paths) != len(set(monitor_paths)):
         raise ValueError("Expected explicit unique monitor pointers")
     for pointer in monitor_paths:
@@ -457,7 +357,7 @@ def submit_prepared_workflow(prepared, credentials, output, *, authority_ref,
             return already_bound
         _verify_release_report(prepared / "release_report.json", kernel / "run.py", _verification=verification)
         return {"status": "READY_FOR_PLATFORM_OPERATIONS", "binding": binding, "submitted": False}
-    from .experiment_preflight import _ACTIVE_CONTENT_VERIFICATION, _ReleaseContentVerification
+    from molgap.experiment_preflight import _ACTIVE_CONTENT_VERIFICATION, _ReleaseContentVerification
     content_verification = (
         _content_verification
         or _ACTIVE_CONTENT_VERIFICATION.get()
@@ -594,7 +494,7 @@ def submit_prepared_workflow(prepared, credentials, output, *, authority_ref,
                 save("SOURCE_PUBLISHED", source_verification_error=str(error))
                 raise
             atomic_json(output / "source_upload_verification.json", proof)
-            from .experiment_preflight import check_release_inputs
+            from molgap.experiment_preflight import check_release_inputs
             prior = _json(prepared / "release_report.json")
             remote_root = output / "source_roundtrip"
             if continuation and report.get("recovery_repair") is not None:
@@ -687,7 +587,7 @@ def submit_prepared_workflow(prepared, credentials, output, *, authority_ref,
         if not receipt_path.exists():
             atomic_write(receipt_path, canonical_json(receipt).encode())
         else:
-            from .experiment_launch import read_launch_receipt
+            from molgap.experiment_launch import read_launch_receipt
             retained = read_launch_receipt(receipt_path, spec, package,
                 expected_package_identity=manifest["package_identity"], _verification=verification)
             if (retained["canonical_platform_reference"] != fact(response["kernel"])

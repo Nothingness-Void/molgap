@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "platforms" / "kaggle"), str(ROOT / "platforms" / "ims"), str(ROOT / "src")]
-import family_recipe_run  # noqa: E402
+sys.path[:0] = [str(ROOT / "platforms" / "kaggle"), str(ROOT / "src")]
+from molgap import family_recipe_run  # noqa: E402
 import lanes  # noqa: E402
 
 EXP = ROOT / "experiments" / "infra_cpu_test_family_20261217"
@@ -41,7 +41,7 @@ def test_cpu_run_pauses_and_resumes(tmp_path):
     recipe["torch_version"] = recipe["execution_policy"]["torch_version"] = version
     (tmp_path / "recipe.json").write_text(json.dumps(recipe), encoding="utf-8")
     out = tmp_path / "out"
-    cmd = [sys.executable, str(ROOT / "platforms/ims/family_recipe_run.py"), "--recipe", str(tmp_path / "recipe.json"), "--input-root", str(DATA),
+    cmd = [sys.executable, str(ROOT / "src/molgap/family_recipe_run.py"), "--recipe", str(tmp_path / "recipe.json"), "--input-root", str(DATA),
            "--output", str(out), "--phase", "train", "--no-preflight-receipt", "--source-commit", "test", "--cpus", "4",
            "--accelerator", "cpu", "--training-workers", "0"]
     assert subprocess.run(cmd + ["--max-steps", "2"], cwd=ROOT).returncode == family_recipe_run.PAUSED

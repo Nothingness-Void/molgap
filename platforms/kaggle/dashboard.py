@@ -12,8 +12,8 @@ import time
 import webbrowser
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "platforms/ims"), str(ROOT / "platforms/local")]
-from check_queue import SnapshotState, atomic_snapshot, make_handler, ThreadingHTTPServer  # noqa: E402
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "platforms"), str(ROOT / "platforms/local")]
+from dashboard_core import DashboardSnapshot as SnapshotState, atomic_snapshot, make_handler, ThreadingHTTPServer  # noqa: E402
 
 JST = timezone(timedelta(hours=9))
 

@@ -5,7 +5,7 @@ from .spec import _text
 
 
 class CredentialBindingError(ValueError):
-    """The machine profile cannot supply the Kaggle credential file of a receipt account."""
+    """The machine profile cannot supply the platform credential file of a receipt account."""
 
 
 def _username(file):
@@ -35,10 +35,10 @@ class MachinePaths:
             raise ValueError("Data, artifact and scratch roots must be separate")
         if not self.python.is_file():
             raise ValueError("Configured dependency interpreter is missing")
-        # Account slug -> kaggle.json path; paths only, never read here.
+        # Account slug -> credential path; paths only, never read here.
         self.kaggle_credentials = {k: Path(v) for k, v in (kaggle_credentials or {}).items()}
         for account, path in self.kaggle_credentials.items():
-            _identifier(account, "kaggle account")
+            _identifier(account, "credential account")
             _safe_local(path)
             if not path.is_absolute():
                 raise ValueError("kaggle_credentials paths must be absolute")
@@ -46,11 +46,13 @@ class MachinePaths:
     def kaggle_credential(self, account):
         path = self.kaggle_credentials.get(account)
         if path is None:  # derive from the key folder of the other entries; match the username field only
+            from ..platform_registry import field_union
+            pattern, = field_union("credential_glob")
             found = [f for r in {p.parent.parent for p in self.kaggle_credentials.values()}
-                     for f in sorted(r.glob(".kaggle*_cli/kaggle.json")) if _username(f) == account]
+                     for f in sorted(r.glob(pattern)) if _username(f) == account]
             if not found:
                 raise CredentialBindingError("Machine profile has no kaggle_credentials entry for receipt account "
-                    + account + "; add it or pass --credentials. Searched .kaggle*_cli/kaggle.json beside: "
+                    + account + f"; add it or pass --credentials. Searched {pattern} beside: "
                     + ", ".join(sorted({str(p.parent.parent) for p in self.kaggle_credentials.values()})))
             path = found[0]
         if not path.is_file():

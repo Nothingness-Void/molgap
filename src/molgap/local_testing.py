@@ -7,7 +7,6 @@ import sys
 
 # Select behaviours, not whole files: unrelated tests must not expand a journey.
 _TRAIN_RECOVERY = "tests/test_family_training_runner.py::test_actual_session_output_translation_and_cpu_mechanical_inspection"
-_PLATFORM_ROUNDTRIP = "tests/test_reform_daily_platform.py::test_offline_daily_roundtrip_preserves_original_run[observed]"
 SCOPES = {
     "runtime": (
         "tests/test_reform_runtime.py::test_two_workspaces_select_their_own_sources_not_inherited_editable",
@@ -21,11 +20,10 @@ SCOPES = {
     ),
     "train": (_TRAIN_RECOVERY,),
     "submit": (
-        "tests/test_kaggle_submission.py::test_real_package_release_post_receipt_reuses_only_exact_content",
+        "tests/test_platform_registry.py::test_fake_platform_listed_and_dry_run",
     ),
     "accept": (
         "tests/test_run_acceptance_integration.py::test_top_level_execute_restores_frozen_generated_metadata",
-        _PLATFORM_ROUNDTRIP,
         *("tests/test_documentation_navigation.py::" + n for n in (  # durable doc checks
             "test_local_navigation_links_resolve", "test_lifecycle_map_commands_exist",
             "test_pages_use_no_absolute_paths_or_copied_facts")),

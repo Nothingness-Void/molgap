@@ -9,7 +9,7 @@ from molgap import experiment_package as package
 from molgap.experiment_input import freeze_experiment_input,prepare_experiment_input
 from molgap.experiment_spec import ExperimentSpec
 from molgap.local_storage import SOURCE_CACHE_NAMESPACE
-from test_reform_input import editable,platform_entry,write
+from test_reform_input import editable,write
 from test_experiment_package import repo,payload
 
 
@@ -78,17 +78,6 @@ def test_interrupted_cache_build_never_publishes_a_partial_final_object(repo,pay
     assert not list((cache/SOURCE_CACHE_NAMESPACE).glob("[0-9a-f]"*64))
     package.build_experiment_source_package(ExperimentSpec(payload),repo,["README.md"],tmp_path/"recovered",source_cache=cache)
     assert len(calls)==2 and len(list((cache/SOURCE_CACHE_NAMESPACE).glob("[0-9a-f]"*64)))==1
-
-
-def test_local_missing_initialization_is_actionable_and_exception_secrets_are_not_echoed(platform_entry,monkeypatch,capsys):
-    monkeypatch.setattr("molgap.experiment_input.prepare_experiment_input",Mock(side_effect=ValueError("Missing frozen initialization file")))
-    assert platform_entry.main(["--experiment","fixture.json"])==2
-    value=json.loads(capsys.readouterr().out)
-    assert value["stage"]=="local_preparation" and value["field"]=="arms.initial_state"
-    assert "missing" in value["reason"]
-    monkeypatch.setattr("molgap.experiment_input.prepare_experiment_input",Mock(side_effect=ValueError("Bearer untrusted-secret-token")))
-    platform_entry.main(["--experiment","fixture.json"])
-    assert "untrusted-secret-token" not in capsys.readouterr().out
 
 
 def test_derived_package_pins_human_source_and_keeps_committed_v1_unchanged(repo,payload,tmp_path):

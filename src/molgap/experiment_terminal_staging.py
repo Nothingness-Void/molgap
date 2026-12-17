@@ -13,6 +13,7 @@ from pathlib import Path
 import sys
 
 from .common.io import publish_immutable_bytes
+from .platform_registry import PLAN_KEY
 from .experiment_family_workflow import _artifact_path, _check_context, _json, _runtime, inspect_terminal_output, terminal_attempt_id
 from .research_memory.paths import artifact_locator, bound_artifact_path, repo_local_path, verify_bound_artifact
 from .research_memory.roles import TERMINAL_AUDIT_ROLES as PROTECTED_ROLES, validate_observed_role_truth
@@ -24,7 +25,7 @@ from .screen_policy import canonical_fingerprint
 
 DATA_OPEN_BOUNDARY = (
     "This record covers only Python-level file opens in the training main process. It does not "
-    "cover native code or child processes, nor network access (the Kaggle kernel has internet), "
+    "cover native code or child processes, nor network access (the kernel has internet), "
     "nor opens of files outside the directory that holds the frozen dataset manifest. "
     "'untouched' means that process did not open protected-role files through Python; it does not "
     "prove the data was unreachable.")
@@ -192,9 +193,11 @@ def _protected_roles_from_frozen_inputs(package_dir, contract, dataset, data_roo
     """
     from .experiment_package import read_packaged_text
     from .family_training_data import DatasetSelection, resolve_pinned_manifest
-    from .kaggle_fixed_mirror import FIXED_MIRRORS, sha256_file
     if package_dir is None:
         return None
+    from .training_reproducibility import sha256_file
+    from .platform_registry import field_union
+    from importlib import import_module
     package = Path(package_dir)
 
     def unverified(reason):
@@ -223,11 +226,12 @@ def _protected_roles_from_frozen_inputs(package_dir, contract, dataset, data_roo
                 or {item["role"] for item in manifest["geometry_shards"]} - {"train", "development"}
                 or any(manifest.get(role + "_role_read") is not False for role in PROTECTED_ROLES)):
             return unverified("pinned dataset manifest does not declare only train/development with protected reads False")
-        mirror = next((item for item in FIXED_MIRRORS.values() if item["manifest_sha256"] == dataset), None)
+        mirror = next((item for module in field_union("fixed_mirror_module")
+                       for item in import_module(module).FIXED_MIRRORS.values() if item["manifest_sha256"] == dataset), None)
         metadata_path = package.parent / "kernel" / "kernel-metadata.json"
         run = package.parent.parent
         plan = _json(run / "inputs" / "workflow_plan.json")
-        source_id = (plan.get("platform") or plan["kaggle"])["source_dataset"]
+        source_id = (plan.get("platform") or plan[PLAN_KEY])["source_dataset"]
         journal = run / "operations" / "submission_state.json"
         if journal.is_file() and _json(journal)["binding"]["dataset"] != source_id:
             return unverified("the submission journal binds a different source dataset than the frozen plan")
@@ -241,7 +245,7 @@ def _protected_roles_from_frozen_inputs(package_dir, contract, dataset, data_roo
                 or sorted(sources) != sorted([mounted, source_id])):
             return unverified("kernel mounts are not exactly the source dataset and the fixed mirror")
         metadata_sha = sha256_file(metadata_path)
-        # A staged release records the kernel metadata hash; legacy Kaggle-route runs have no such record.
+        # A staged release records the kernel metadata hash; legacy runs have no such record.
         staging = package.parent / "release" / "staging.json"
         if staging.is_file() and _json(staging).get("kernel_metadata_sha256") != metadata_sha:
             return unverified("kernel-metadata.json differs from the hash recorded at release staging")

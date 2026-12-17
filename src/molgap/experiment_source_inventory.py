@@ -194,7 +194,7 @@ def runtime_source_files(repo_root, records=()):
     names = {p for p in tracked if p.startswith("src/molgap/") and p.endswith(".py")
              and not p.startswith("src/molgap/archive/")
              and p not in _HOST_ONLY}
-    names.update(p for p in field_union("bootstrap_entry") if p in tracked)
+    names.update(p for p in field_union("worker_source_files") if p in tracked and p not in _HOST_ONLY)
     names.update(records)
     if names - tracked:
         raise ValueError("Runtime distribution has untracked record/source inputs")
@@ -208,11 +208,14 @@ _TEST_SUPPORT_FILES = frozenset({
     "experiments/.gitattributes",
     "research_memory/policies/.gitattributes",
     "pyproject.toml",
+    "platforms/adapter_core.py",
     "research_memory/policies/family-session-speed.1.json",
     "experiments/pcqm_gptrans_t_100k_v4/training_contract.json",
     "docs/operations/EXPERIMENT_ADDON_GUIDE.md",
     "docs/operations/EXPERIMENT_CLI.md",
     *field_union("test_support_files"),
+    *field_union("host_only_files"),
+    *field_union("worker_source_files"),
 })
 _TEST_METADATA_PREFIXES = ("research_memory/schemas/", "research_memory/policies/")
 

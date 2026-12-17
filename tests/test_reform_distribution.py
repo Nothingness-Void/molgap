@@ -40,9 +40,11 @@ def test_committed_distribution_imports_actual_families_and_resumes_without_host
         target=repository/source.relative_to(ROOT)
         target.parent.mkdir(parents=True,exist_ok=True)
         target.write_bytes(source.read_bytes().replace(b"\r\n",b"\n"))
-    entry=repository/"platforms/kaggle/run_experiment.py"
-    entry.parent.mkdir(parents=True,exist_ok=True)
-    entry.write_bytes((ROOT/"platforms/kaggle/run_experiment.py").read_bytes().replace(b"\r\n",b"\n"))
+    from molgap.platform_registry import field_union
+    for name in field_union("worker_source_files"):
+        entry=repository/name
+        entry.parent.mkdir(parents=True,exist_ok=True)
+        entry.write_bytes((ROOT/name).read_bytes().replace(b"\r\n",b"\n"))
     for arguments in (("init",),("config","user.email","fixture@example.invalid"),
                       ("config","user.name","Distribution fixture"),("config","core.autocrlf","false"),
                       ("add","."),("-c","commit.gpgsign=false","commit","-m","Frozen migration source")):

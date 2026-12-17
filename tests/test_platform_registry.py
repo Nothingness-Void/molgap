@@ -1,4 +1,4 @@
-"""Platforms register from their own directory; shared code names none (remaining mentions are pinned and can only shrink)."""
+"""Platforms register from their own directory; routing belongs to descriptors."""
 import json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
@@ -9,31 +9,28 @@ sys.path.insert(0, str(ROOT / "src"))
 from molgap import platform_registry as reg  # noqa: E402
 
 _NAME = re.compile(r"\b(kaggle|colab|ims|scnet)\b", re.I)
-# Allowed mentions in non-platform src files: record format strings, frozen plan keys, comments, paths. Ceilings, not targets.
-_REMAINING = {"closure_prep.py": 1, "common/paths.py": 5, "data/fixed_records.py": 1, "evidence_pointers.py": 1, "experiment_allocation.py": 2,
-              "experiment_cli.py": 2, "experiment_family_workflow.py": 2, "experiment_input.py": 5, "experiment_package.py": 1,
-              "experiment_terminal_staging.py": 3, "package_check.py": 4, "pcqm_gptrans_v4.py": 2, "pcqm_topology.py": 2}
 
-
-def _owned(path: Path) -> bool:
-    return path.name.startswith(("kaggle", "local_")) or path.as_posix().endswith("common/kaggle.py") or "archive" in path.parts
-
-
-def test_shared_src_platform_mentions_only_shrink():
-    found = {}
-    for p in sorted((ROOT / "src/molgap").rglob("*.py")):
-        if _owned(p):
+def test_shared_src_has_no_platform_names():
+    found = []
+    for path in (ROOT / "src/molgap").rglob("*.py"):
+        if "archive" in path.parts or path.name.startswith("local_"):
             continue
-        n = sum(bool(_NAME.search(line)) for line in p.read_text(encoding="utf-8").splitlines())
-        if n:
-            found[p.relative_to(ROOT / "src/molgap").as_posix()] = n
-    assert {k: v for k, v in found.items() if v > _REMAINING.get(k, 0)} == {}, "a platform name entered shared code: add a descriptor field instead"
+        for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if path.name == "platform_registry.py":
+                line = line.removeprefix('PLAN_KEY = "kaggle"')
+            # These immutable identifiers label existing data irrespective of the execution platform.
+            line = line.replace('"molgap-pcqm4mv2-kaggle-fixed-subset-v1"', '').replace('"ogb-train-500k-scnet-v1"', '')
+            line = line.replace('"molgap-ims-family-recipe-run-v1"', '')
+            if _NAME.search(line):
+                found.append((path.name, i, line.strip()))
+    assert not found
 
 
 def test_descriptors_are_consistent():
     plats = reg.all_platforms()
-    assert {"kaggle", "ims", "local", "scnet"} <= set(plats)
-    assert reg.default_platform()["name"] == "kaggle" and sum(bool(d.get("default")) for d in plats.values()) == 1
+    assert set(plats) == {p.parent.name for p in (ROOT / "platforms").glob("*/platform.json")}
+    if "kaggle" in plats:
+        assert reg.default_platform()["name"] == "kaggle" and sum(bool(d.get("default")) for d in plats.values()) == 1
     for name, d in plats.items():
         assert (ROOT / "platforms" / name).is_dir() and d["name"] == name
         for key in ("worker_source_files", "host_only_files", "test_support_files"):

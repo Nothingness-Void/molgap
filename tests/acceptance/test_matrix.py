@@ -5,7 +5,7 @@ xfail(strict=True) with the pitfall id (see D:/molgap-artifacts/infra_pitfalls_2
 the run until the marker is removed."""
 import pytest
 
-from .conftest import check_artifact, make_fixture, unified_submit
+from .conftest import REPO, check_artifact, make_fixture, unified_submit
 
 CELLS = [  # id, platform, experiment, artifact kind, resume, extra flags, xfail reason
     ("local_queue", "local", "pcqm_c1_capacity_500k_local_20261214", "sched", None, (), "U3: local dry-run emits no scheduler job file (the local adapter runs in the foreground, never queues)"),
@@ -20,7 +20,8 @@ CELLS = [  # id, platform, experiment, artifact kind, resume, extra flags, xfail
 
 
 @pytest.mark.acceptance
-@pytest.mark.parametrize("cell", [pytest.param(c, id=c[0]) for c in CELLS])
+@pytest.mark.parametrize("cell", [pytest.param(c, id=c[0]) for c in CELLS
+                                  if (REPO / "platforms" / c[1]).is_dir()])
 def test_submit_dry_run_cell(cell, tmp_path):
     _, platform, experiment, kind, pause_arm, flags, _ = cell
     repo = make_fixture(tmp_path, experiment, pause_arm)

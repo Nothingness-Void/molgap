@@ -1,7 +1,7 @@
 """Pair and lane files for a Kaggle experiment config that has none (U3).
 
 A config may keep its own <exp>/pair.json (and <exp>/<arm>/arm.json); `build` writes them only when absent. A contract arm's lane runs its own entry --config; any other
-arm runs platforms/ims/family_recipe_run.py on its frozen recipe. A config with "cpu_test": true gets CPU family lanes (--accelerator cpu)."""
+arm runs src/molgap/family_recipe_run.py on its frozen recipe. A config with "cpu_test": true gets CPU family lanes (--accelerator cpu)."""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,7 @@ import re
 import subprocess
 from pathlib import Path
 
-SHARED_ENTRY = "platforms/ims/family_recipe_run.py"
+SHARED_ENTRY = "src/molgap/family_recipe_run.py"
 ID = re.compile(r"^[A-Za-z0-9_-]{6,50}$")
 
 

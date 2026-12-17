@@ -213,7 +213,8 @@ def _compile_scientific_input(path, root, value):
     optional = {"shared", "same_run", "retry_of"} & set(value)
     declaration_fields = []
     derive_default = not {"platform", "platform_ref"} & set(value)
-    backend = reg.backend(reg.default_platform()["name"])
+    if derive_default:
+        backend = reg.backend(reg.default_platform()["name"])
     for name in ("authority", "platform"):
         selected = {name, name + "_ref"} & set(value)
         if name == "platform" and derive_default:
@@ -268,9 +269,9 @@ def _compile_scientific_input(path, root, value):
     for key in ("role_ref", "decision_ref"):
         if not local(value[key]).read_bytes().strip():
             raise ValueError("Scientific input requires retained role and decision content")
-    platform = ({"platform": backend.default_platform(), "kaggle": None} if derive_default else
+    platform = ({"platform": backend.default_platform(), reg.PLAN_KEY: None} if derive_default else
                 _read(local(value["platform_ref"])) if "platform_ref" in value else deepcopy(value["platform"]))
-    _object(platform, "platform kaggle", "platform input")
+    _object(platform, f"platform {reg.PLAN_KEY}", "platform input")
     question = ExecutionQuestion(**value["question"])
     from .research_memory.policy import load_policy_registry
     policies = [item for item in load_policy_registry(root) if item["policy_id"] == question.policy_id]
@@ -613,7 +614,7 @@ def _compile_scientific_input(path, root, value):
         compiled.append((item, arm, new_record, reference, bundle, context, identity, changed, str(initial.absolute()), source["evidence"]))
 
     if derive_default:
-        platform["kaggle"] = backend.derive_plan(value, authority, selected_manifests)
+        platform[reg.PLAN_KEY] = backend.derive_plan(value, authority, selected_manifests)
     if pair is not None:
         from .experiment_family_workflow import same_run_comparison_scope, validate_initialization_peer
         reference = next(row for row in compiled if row[1]["arm_id"] == pair["reference_arm_id"])
@@ -711,12 +712,12 @@ def _compile_scientific_input(path, root, value):
            if pair is not None and any(item[0]["purpose"] != "architecture_comparison" for item in compiled)
            else {})})
     plan = {"format": "molgap-experiment-workflow-v1", "spec_identity": spec.identity, "arms": jobs,
-        "acceptance_plan": acceptance_pin["path"], "kaggle": platform["kaggle"], "source_profile": "runtime-v1",
+        "acceptance_plan": acceptance_pin["path"], reg.PLAN_KEY: platform[reg.PLAN_KEY], "source_profile": "runtime-v1",
         "dataset_manifests": dataset_manifests,
         "source_records": sorted(records - data_specs), "generated_records": {n: hashlib.sha256(b).hexdigest() for n, b in generated.items()},
         "configuration_source": {"path": config_name, "sha256": input_sha, "compiler": value["format"]}}
     # Validate every schema before making immutable, regenerable metadata visible.
-    reg.backend(spec.to_dict()["platform"]["name"]).validate_plan(spec, plan["kaggle"])
+    reg.backend(spec.to_dict()["platform"]["name"]).validate_plan(spec, plan[reg.PLAN_KEY])
     if (_assert_clean_paths(root, selected_sources) != commit or
             any(_payload(root / n) != committed[n] for n in selected_sources)):
         raise ValueError("Scientific source HEAD changed during compilation")

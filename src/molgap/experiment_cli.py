@@ -292,7 +292,7 @@ def _parser() -> argparse.ArgumentParser:
     sub = commands.add_parser("submit", help="validate and submit; dry-run unless --execute; refuses finished experiments", description="Validate spec and submit via platform adapter (dry-run by default).")
     sub.add_argument("--experiment", required=True)
     sub.add_argument("--allow-idle-gpu", action="store_true")
-    sub.add_argument("--cpu-test", action="store_true", help="route test on CPU only (Kaggle: no accelerator); accepted only for a config with top-level cpu_test true, which in turn needs this flag")
+    sub.add_argument("--cpu-test", action="store_true", help="route test on CPU only; accepted only for a config with top-level cpu_test true, which in turn needs this flag")
     sub.add_argument("--dry-run", action="store_true", help="explicit form of the default: validate only, submit nothing")
     sub.add_argument("--resume", action="store_true", help="continue a paused run on any platform; the adapter reads the pause markers itself")
     st = commands.add_parser("status", help="read-only: arm states (local unless --remote)", description="Query arm statuses via platform adapter and fold job state.")
@@ -1032,7 +1032,7 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
         outputs = {"predictions": "development_predictions.pt", "metrics": "train_log.jsonl",
                    "final_weight": "selected_model.pt", **(contract_arms.get(aid, {}).get("outputs") or {})}
         events = []
-        for name in ("completion.json", "output_manifest.json"):
+        for name in ("completion.json", "output_manifest.json", "completion_manifest.json"):
             if (rec := record(arm_dir / name)) is not None:
                 st_raw = str(rec.get("status") or ((rec.get("progress") or {}).get("status") if isinstance(rec.get("progress"), dict) else "") or "").upper()
                 st = "COMPLETE" if st_raw in {"COMPLETE", "COMPLETED", "OK"} else ("FAILED" if st_raw in {"FAILED", "ERROR"} else None)
@@ -1110,7 +1110,7 @@ def _cmd_retrieve(args) -> tuple[dict, int]:
         return data, code
     if not Path(str(data.get("root"))).resolve().is_relative_to(destination.resolve()):
         return {"ok": False, "state": "BLOCKED", "reason": "root_outside_destination", "next": ""}, 1
-    if not (args.repo_root / exp_rel / "experiment.json").is_file():  # an IMS-only experiment: the run's own completion file says whether it finished
+    if not (args.repo_root / exp_rel / "experiment.json").is_file():  # a spec-only experiment: the run's own completion file says whether it finished
         done = next(iter(Path(data["root"]).glob("*/completion.json")), None)
         status = str((json.loads(done.read_text(encoding="utf-8")) if done else {}).get("status", "")).upper()
         pack = {"experiment": exp_rel, "root": str(data["root"]), "arms": {a: {"state": "COMPLETE" if status in {"COMPLETE", "COMPLETED"} else "PAUSED", **row} for a, row in data["arms"].items()}}

@@ -179,13 +179,18 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         tail = " | ".join((proc.stderr or proc.stdout or "").strip().splitlines()[-3:])[:400]
         return reply(False, "RECONCILE", f"submitter output malformed after launch; reconcile Kaggle journal before retry. Last lines: {tail}")
     status, out_job = str(out.get("status", "")).upper(), out.get("kernel") or job
+    push = out.get("push") or {}
+    receipt = str(Path(out["stage_dir"]) / "push_receipt.json") if out.get("stage_dir") and (push or status == "ALREADY_PUSHED") else None
+    cpu_settings = push.get("kernel_settings")
     if proc.returncode == 0 and status in SUBMIT_OK_STATUSES:
         submit_latency.record("kaggle", exp_rel)
-        return reply(True, "SUBMITTED", f"status --experiment {exp_rel} --remote", out_job)
+        return reply(True, "SUBMITTED", f"status --experiment {exp_rel} --remote", out_job,
+                     receipt=receipt, cpu_settings=cpu_settings)
     if status == "BLOCKED":
         return reply(False, "BLOCKED", str(out.get("reason") or out.get("error") or ""), out_job)
     note = (out.get("push") or {}).get("next_action") if (out.get("push") or {}).get("settings_ok") is False else None
-    return reply(False, "RECONCILE", note or f"uncertain post-launch status ({status}: {out.get('reason') or out.get('error') or '-'}); reconcile Kaggle journal before retry", out_job)
+    return reply(False, "RECONCILE", note or f"uncertain post-launch status ({status}: {out.get('reason') or out.get('error') or '-'}); reconcile Kaggle journal before retry", out_job,
+                 receipt=receipt, cpu_settings=cpu_settings)
 
 
 def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:

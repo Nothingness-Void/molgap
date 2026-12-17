@@ -19,6 +19,7 @@ def test_sched_artifact_is_accepted_and_missing_artifact_is_refused(tmp_path):
         check_artifact("sched", {}, tmp_path)
 
 
+@pytest.mark.skipif(not (REPO / "platforms/kaggle/platform.json").is_file(), reason="Kaggle platform descriptor is absent in this plugin-removal run")
 def test_pair_artifact_is_accepted(tmp_path):
     (tmp_path / "e").mkdir()
     (tmp_path / "e/run.py").write_text("", encoding="utf-8")

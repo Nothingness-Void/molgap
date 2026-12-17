@@ -254,6 +254,7 @@ def rehearse_launcher(work, files, fixed, repl, env) -> None:
     code_files = {"platforms/ims/family_serial_run.py": DRIVER, "platforms/ims/run_family_training.py": HERE / "run_family_training.py",
                   "platforms/ims/family_recipe_run.py": HERE / "family_recipe_run.py", "contract/serial_spec.json": serial,
                   "recipes/gptt.json": files["gptt"], "init/s43.pt": files["init"]}
+    code_files["src/molgap/family_recipe_run.py"] = HERE.parents[1] / "src/molgap/family_recipe_run.py"
     inbox = infra / "inbox" / "rehearsal-chain-20261120"
     inbox.mkdir(parents=True, exist_ok=True)
     with tarfile.open(inbox / "source.tar.gz", "w:gz") as tar:

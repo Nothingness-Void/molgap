@@ -186,8 +186,10 @@ def resolve_run_acceptance_inputs(profile, repo_root, run_id, attempt_id, *,
     resume_authority = None
     if resume_prepared is not None:
         from .experiment_workflow import _path
-        from .kaggle_submission import bound_resume_submission
-        successor, resume_authority = bound_resume_submission(
+        from importlib import import_module
+        from .platform_registry import get
+        journal = import_module(get(spec.to_dict()["platform"]["name"])["submission_journal"])
+        successor, resume_authority = journal.bound_resume_submission(
             _path(Path(repo_root), str(resume_prepared)), spec, options)
         if continuation_receipt is not None and _path(Path(repo_root), str(continuation_receipt)) != successor:
             raise ValueError("Supplied continuation receipt differs from the bound submission")

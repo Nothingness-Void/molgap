@@ -1,4 +1,4 @@
-"""Close prep shared by platforms/kaggle/pair.py close and platforms/ims/close.py.
+"""Close prep shared by the platform close commands.
 
 check_judgement and write_package are the checks and the closure package any platform's close-prep uses. An experiment whose
 experiment.json or run_spec.json says cpu_test true (a route test, no science) gets its judgement, decision.md and RML plan

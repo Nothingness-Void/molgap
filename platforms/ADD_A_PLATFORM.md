@@ -29,7 +29,9 @@ A platform is one directory, `platforms/<name>/`. Shared code (`src/molgap/*.py`
 - `worker_source_files`: files shipped to the worker; `host_only_files`: shared files left out of the runtime package (credentials, controllers; a file may also be a worker file for the older registered inventory); `test_support_files`: extra files the host test package needs.
 - `layout_files`: names of spec files (inside `experiments/<q>/`) that mark an experiment as yours when it has no `experiment.json`.
 - `local_gpu`: true if the platform runs on this machine's GPU: a non-CPU `--execute` first passes the local GPU check, and the shared trainer pauses on GPU memory pressure.
-Descriptors are read on the host only. Workers get no `platforms/` tree, so code that runs on a worker must not need one.
+Place importable implementations in `platforms/<name>/molgap/` with unique module names. The host and worker can use the same `molgap.<module>` import. Workers receive only declared runtime files and must work without descriptors.
+- For measured allocations, declare `execution_format`, `allocation_format` and `device_model`. Set `submission_journal` for bound resume receipts.
+- For image checks, declare `image_file`, `image_builtin`, `image_env` and `image_env_var`. Declare the account lookup glob in `credential_glob` and any reviewed Python credential adapter in `credential_module`.
 
 ## 3. `adapter.py` skeleton (copy `platforms/local/adapter.py`, 150 lines, as a real example)
 ```python

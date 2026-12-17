@@ -1,6 +1,6 @@
 """Report infrastructure size against docs/operations/INFRA_BUDGET.json.
 
-Exit 1 when any metric exceeds its limit. Standalone: no experiment flow calls it.
+Exit 1 when any metric exceeds its limit. Used by the closure gate.
 """
 import json
 import re
@@ -37,7 +37,7 @@ def metrics():
         "docs_operations_files": len(docs),
         "docs_operations_lines": lines(docs),
         "platforms_py_lines": lines(platforms),
-        "kaggle_doc_lines": lines(kaggle_docs),
+        "kaggle_doc_lines": lines(p for p in kaggle_docs if p.is_file()),
         "kaggle_test_lines": lines(sorted((ROOT / "tests").glob("test_kaggle_*.py"))),
     }
 

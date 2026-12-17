@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope="module", params=[("gptrans_t", "2")])
 def scientific(tmp_path_factory, request):
+    if not (ROOT / "platforms/kaggle/platform.json").is_file():
+        pytest.skip("Scientific fixture needs the staged Kaggle runtime")
     tmp_path = tmp_path_factory.mktemp("scientific")
     family, version = request.param
     repo = tmp_path / "checkout"
@@ -36,14 +38,19 @@ def scientific(tmp_path_factory, request):
     (repo / ".gitattributes").write_bytes(b"* -text -filter -ident -working-tree-encoding\n")
     # Copy active code, then commit the independent fixture repository. This
     # tests genuine isolated imports without locking live files to old history.
-    for source in (ROOT / "src/molgap").rglob("*.py"):
+    for source in [*(ROOT / "src/molgap").rglob("*.py"), *(ROOT / "platforms/kaggle/molgap").rglob("*.py")]:
         dest = repo / source.relative_to(ROOT)
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(source.read_bytes().replace(b"\r\n", b"\n"))
+    # The isolated fixture exercises the historical preparation entry explicitly.
     for name in ("platforms/kaggle/run_experiment.py", "platforms/kaggle/submit_workflow.py", "platforms/kaggle/platform.json"):
         dest = repo / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes((ROOT / name).read_bytes().replace(b"\r\n", b"\n"))
+    for source in (ROOT / "archive/gptrans_t2").glob("*.py"):
+        dest = repo / "src/gptrans_t2" / source.name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(source.read_bytes())
     torch.manual_seed(42)
     from molgap.family_model_ops import make_gptrans_backbone
     model = make_gptrans_backbone()

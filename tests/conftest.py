@@ -15,6 +15,16 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
+# Do not collect an absent plugin's own integration tests. Installed plugins must import.
+collect_ignore_glob = []
+for platform, suites in {
+    "kaggle": ["test_kaggle_*.py", "test_package_check.py", "test_experiment_workflow_resume.py", "test_family_cpu_lane.py"],
+    "ims": ["test_ims_*.py"],
+}.items():
+    if not (REPO_ROOT / "platforms" / platform / "platform.json").is_file():
+        collect_ignore_glob.extend(suites)
+
+
 # dotted alias -> path relative to the repository root
 CLI_MODULES = {
     "cli.train_encoder": "production/03_train/scripts/training/train_encoder.py",

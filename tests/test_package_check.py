@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from molgap import kaggle_unified as ku
-from molgap import package_check
+from molgap import kaggle_image as package_check
 
 
 REAL_LIST = package_check.IMAGE_FILE
@@ -110,6 +110,8 @@ def test_shard_pickles_bring_their_project_classes_and_packages(tmp_path: Path, 
 
 
 def test_ims_archive_missing_a_project_module_is_refused(tmp_path: Path) -> None:
+    if not (Path(__file__).resolve().parents[1] / "platforms/ims/v4_submit/submit_from_windows.py").is_file():
+        pytest.skip("IMS packager is absent from this isolated checkout")
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platforms" / "ims" / "v4_submit"))
     try:
         import submit_from_windows as ims

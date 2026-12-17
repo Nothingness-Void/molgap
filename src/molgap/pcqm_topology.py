@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 
-# These are the accepted IMS fixed-dataset canonical identities. The K1 full
+# These are the accepted fixed-dataset canonical identities. The K1 full
 # identity also appears in its frozen trainer, which must not be rewritten.
 PREFLIGHT_DATASETS = {
     ("neural_atom_k1", "1"): {

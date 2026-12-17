@@ -787,6 +787,8 @@ def test_resources_route_rejects_only_on_hard_limits_and_survives_a_broken_tool(
 
 def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeypatch, capsys):
     """A fixture machine with every problem at once; then each problem is removed and its alert goes."""
+    if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/check_logs.py").is_file():
+        pytest.skip("Kaggle check_logs integration is absent from this isolated checkout")
     import sys
     import time
     from datetime import datetime, timedelta, timezone
@@ -864,6 +866,8 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
 
 
 def test_dashboard_adds_this_machine_in_live_mode_only(tmp_path, monkeypatch):
+    if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/dashboard.py").is_file():
+        pytest.skip("Kaggle dashboard is absent from this isolated checkout")
     import subprocess
     import sys
     import types

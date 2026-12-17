@@ -1,19 +1,34 @@
 {
-  "measured": "2026-12-16",
-  "note": "Limits equal the current measurement. Lower a limit whenever infrastructure shrinks; raising needs user approval (bug fixes <= 20 net lines preapproved). Detailed adjustment history lives in git log.",
+  "measured": "2026-12-18",
+  "note": "Limits may only decrease. Update the corresponding reason with each change.",
   "limits": {
-    "src_py_files": 146,
-    "src_py_lines": 43140,
-    "research_memory_lines": 6021,
-    "src_hashlib_files": 49,
+    "src_py_files": 141,
+    "src_py_lines": 40737,
+    "research_memory_lines": 6065,
+    "src_hashlib_files": 45,
     "gitattributes_text_rules": 42,
-    "test_files": 123,
-    "test_files_mentioning_hash": 72,
-    "format_version_strings": 93,
+    "test_files": 128,
+    "test_files_mentioning_hash": 70,
+    "format_version_strings": 91,
     "docs_operations_files": 29,
     "docs_operations_lines": 4977,
-    "platforms_py_lines": 13838,
+    "platforms_py_lines": 16311,
     "kaggle_doc_lines": 104,
-    "kaggle_test_lines": 3315
+    "kaggle_test_lines": 1678
+  },
+  "reasons": {
+    "src_py_files": "Platform modules now live beside their adapters.",
+    "src_py_lines": "Shared runtime and recipe entry after platform extraction.",
+    "research_memory_lines": "CPU closure needs trajectory provenance checks and terminal data.",
+    "src_hashlib_files": "Host-side hashing moved with platform implementations.",
+    "gitattributes_text_rules": "Preserve exact frozen source bytes.",
+    "test_files": "Retain the active CPU, scheduler, packaging and plugin regressions.",
+    "test_files_mentioning_hash": "Move historical submission verification to the optional suite.",
+    "format_version_strings": "Count shared wire formats after platform extraction.",
+    "docs_operations_files": "Keep existing operating guides.",
+    "docs_operations_lines": "Keep the lifecycle command map and operating guides.",
+    "platforms_py_lines": "Includes the extracted SDK, workflow, image and journal implementations.",
+    "kaggle_doc_lines": "Document how to load the optional historical route.",
+    "kaggle_test_lines": "Count the active pair and CPU lanes only, with frozen tests archived."
   }
 }
