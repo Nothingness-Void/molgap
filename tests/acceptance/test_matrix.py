@@ -12,10 +12,10 @@ CELLS = [  # id, platform, experiment, artifact kind, resume, extra flags, xfail
     ("local_resume", "local", "pcqm_c1_capacity_500k_local_20261214", "sched", "c1_control", ("--resume",), "U3/W3: unified submit has no resume option"),
     ("kaggle_pair", "kaggle", "pcqm_gptrans_bondlocal_pairnorm_100k", "pair", None, (), "U3: dry-run writes no pair.json (this config has no contract.submit.pair; 66 Kaggle configs lack it)"),
     ("kaggle_single", "kaggle", "pcqm_k1_swiglu_100k_20261106", "pair", None, ("--allow-idle-gpu",), "U3: single-arm needs --allow-idle-gpu and writes no pair.json"),
-    ("kaggle_resume", "kaggle", "pcqm_gptrans_bondlocal_pairnorm_lr_500k", "pair", "dev_a", ("--new-push",), "U3/U4: unified submit cannot pass --new-push"),
-    ("ims_single", "ims", "pcqm_tgt_demol_3d_500k_20261205", "ims_run", None, (), "U3: IMS experiments have run_spec.json, no experiment.json"),
+    ("kaggle_resume", "kaggle", "pcqm_gptrans_bondlocal_pairnorm_lr_500k", "pair", "pairnorm_lr1e3", ("--resume",), "U3/U4: unified submit cannot pass --new-push"),
+    ("ims_single", "ims", "pcqm_grit_spse_500k_20261118", "ims_run", None, (), "U3: IMS experiments have run_spec.json, no experiment.json"),
     ("ims_serial", "ims", "pcqm_fast_engine_500k_ims_20261125", "ims_serial", None, (), "U3: IMS serial chain has serial_spec.json, no experiment.json"),
-    ("ims_resume", "ims", "pcqm_demol_full_scale_ims_20261129", "ims_serial", "j1", ("--resume",), "U3/U4: unified submit has no resume option for IMS"),
+    ("ims_resume", "ims", "pcqm_demol_full_scale_ims_20261129", "ims_serial", "demol-full-s42", ("--resume",), "U3/U4: unified submit has no resume option for IMS"),
 ]
 
 

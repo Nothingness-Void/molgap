@@ -23,6 +23,13 @@ def make_fixture(tmp_path: Path, experiment: str, pause_arm: str | None = None) 
     for f in src.iterdir():
         if f.is_file() and f.stat().st_size <= MAX_FILE_BYTES:
             (dst / f.name).write_bytes(f.read_bytes())
+    serial = dst / "serial_spec.json"
+    if serial.is_file():  # a serial chain's recipes live in sub-folders; the checker re-hashes them
+        for item in json.loads(serial.read_text(encoding="utf-8")).get("items", ()):
+            recipe = REPO / item["recipe"]
+            if recipe.is_file() and recipe.stat().st_size <= MAX_FILE_BYTES:
+                (repo / item["recipe"]).parent.mkdir(parents=True, exist_ok=True)
+                (repo / item["recipe"]).write_bytes(recipe.read_bytes())
     if pause_arm:
         (dst / pause_arm).mkdir()
         (dst / pause_arm / "pause_receipt.json").write_text(json.dumps({"reason": "quota"}), encoding="utf-8")
@@ -65,7 +72,8 @@ def check_artifact(kind: str, payload: dict, repo: Path) -> None:
     if kind == "pair":
         pair = _load_module("kaggle_pair", REPO / "platforms/kaggle/pair.py")
         _, manifest, lanes = pair.load(Namespace(pair=path, repo_root=repo))
-        assert lanes and all((repo / lane["entry"]).is_file() for lane in lanes), "a lane entry is missing"
+        # a lane entry is either an experiment script (copied into the fixture) or a shared platform script from the code checkout
+        assert lanes and all((repo / lane["entry"]).is_file() or (REPO / lane["entry"]).is_file() for lane in lanes), "a lane entry is missing"
     elif kind == "sched":
         sched = _load_module("local_sched_accept", REPO / "platforms/local/local_sched.py")
         job = sched.get(path)
