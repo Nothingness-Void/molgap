@@ -379,11 +379,12 @@ def run_kernel(release, argv, root="/kaggle"):
     started, check = time.time(), list(argv) == ["--check-imports"]
     gpus = []
     if not check:
-        gpus = [n.strip() for n in subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True, encoding="utf-8", errors="replace").strip().splitlines()]
-        print("GPU allocation:", gpus, flush=True)
-        if gpus != ["Tesla T4", "Tesla T4"]:
-            raise RuntimeError(f"Expected exactly two Tesla T4 GPUs, observed {gpus}")
+        if not release.get("cpu"):  # a CPU route test has no card to check
+            gpus = [n.strip() for n in subprocess.check_output(
+                ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True, encoding="utf-8", errors="replace").strip().splitlines()]
+            print("GPU allocation:", gpus, flush=True)
+            if gpus != ["Tesla T4", "Tesla T4"]:
+                raise RuntimeError(f"Expected exactly two Tesla T4 GPUs, observed {gpus}")
         for item in release["pip_packages"]:
             if importlib.util.find_spec(item["module"]) is None:
                 subprocess.run([sys.executable, "-m", "pip", "install", item["spec"]], check=True)
@@ -496,8 +497,10 @@ def _git(repo_root: Path, *args: str) -> str | None:
 
 
 def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow_dirty: bool = False,
-                         allow_idle_gpu: bool = False, check_imports: bool = True) -> dict:
-    """Write kernel/{kernel.py,kernel-metadata.json} + build_receipt.json for one or two arms. Never contacts Kaggle."""
+                         allow_idle_gpu: bool = False, check_imports: bool = True, cpu: bool = False) -> dict:
+    """Write kernel/{kernel.py,kernel-metadata.json} + build_receipt.json for one or two arms. Never contacts Kaggle.
+
+    cpu: a route test with no accelerator (one or two arms, short slack and startup, no T4 check)."""
     from .experiment_package import _sha
     from .training_reproducibility import atomic_json, sha256_file
     repo_root, output = Path(repo_root).resolve(), Path(output)
@@ -505,7 +508,7 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     if not _SLUG_RE.fullmatch(slug):
         raise ValueError(f"Kernel slug must be 6-50 chars of [A-Za-z0-9_-]: {slug!r}")
     raw_arms = list(manifest.get("arms") or [])
-    if len(raw_arms) != 2 and not (len(raw_arms) == 1 and allow_idle_gpu):
+    if len(raw_arms) != 2 and not (len(raw_arms) == 1 and (allow_idle_gpu or cpu)) or not raw_arms:
         raise ValueError(f"Dual-T4 needs exactly 2 arms (got {len(raw_arms)}); 1 arm requires allow_idle_gpu")
     datasets = {k: dict(v) for k, v in DATA_PRESETS.get(manifest.get("data_preset") or "", {}).items()}
     if manifest.get("data_preset") and manifest["data_preset"] not in DATA_PRESETS:
@@ -545,8 +548,8 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
         raise ValueError(f"Argument paths under {{source}} are not embedded (list them in extra_source_files): {bad}")
     release = {"owner": owner, "slug": slug, "run_name": manifest.get("run_name") or re.sub(r"[^A-Za-z0-9_-]", "_", slug),
                "wall_cap_hours": float(manifest.get("wall_cap_hours", 11.0)),
-               "slack_seconds": float(manifest.get("slack_seconds", 1200)),
-               "startup_seconds": float(manifest.get("startup_seconds", 900)),
+               "slack_seconds": float(manifest.get("slack_seconds", 120 if cpu else 1200)),
+               "startup_seconds": float(manifest.get("startup_seconds", 60 if cpu else 900)), "cpu": cpu,
                "pip_packages": packages, "datasets": datasets, "arms": arms,
                "embedded_files": names, "archive_digest": _sha(archive), "source_commit": commit, "source_dirty": dirty,
                "payload": base64.b85encode(archive).decode("ascii")}
@@ -573,12 +576,12 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
         clean = {"status": "PASSED", "env": label, "image_packages": package_check.IMAGE_FILE.name, "pickled_project_files": pickled}
     sources = lambda mode: sorted({a["resume"]["source"] for a in arms if a["resume"]["mode"] == mode})  # noqa: E731
     metadata = {"id": f"{owner}/{slug}", "title": manifest.get("title") or slug, "code_file": "kernel.py",
-                "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_tpu": False,
+                "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": not cpu, "enable_tpu": False,
                 "enable_internet": True, "dataset_sources": sorted({d["ref"] for d in datasets.values()} | set(sources("dataset"))),
                 "kernel_sources": sources("kernel"), "competition_sources": [], "model_sources": []}
     atomic_json(output / "kernel" / "kernel-metadata.json", metadata)
-    receipt = {"status": "STAGED", "pushed": False, "kernel": metadata["id"], "accelerator": ACCELERATOR,
-               "arms": [{k: a[k] for k in ("arm_id", "entry", "resume")} for a in arms], "idle_gpu": len(arms) == 1, "wall_cap_hours": release["wall_cap_hours"],
+    receipt = {"status": "STAGED", "pushed": False, "kernel": metadata["id"], "accelerator": "cpu" if cpu else ACCELERATOR, "cpu": cpu,
+               "arms": [{k: a[k] for k in ("arm_id", "entry", "resume")} for a in arms], "idle_gpu": len(arms) == 1 and not cpu, "wall_cap_hours": release["wall_cap_hours"],
                "archive_digest": release["archive_digest"], "source_commit": commit, "source_dirty": dirty,
                "embedded_files": names, "import_check": probe, "clean_check": clean, "kernel_py_digest": sha256_file(output / "kernel" / "kernel.py"),
                "metadata_digest": sha256_file(output / "kernel" / "kernel-metadata.json"), "staged_at": _now()}
@@ -627,7 +630,7 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
     if kernel_source(api, receipt["kernel"]) is not None and (
             live := str(api.kernels_status(receipt["kernel"]).status).split(".")[-1]) not in {"COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED"}:
         return {"status": "BLOCKED", "reason": f"{receipt['kernel']} is {live}, not finished; wait for it", **plan}, 2
-    if min_quota_hours > 0:
+    if min_quota_hours > 0 and not receipt.get("cpu"):  # a CPU job draws no GPU quota
         import requests
         from .common.kaggle import _quota
         http, values = requests.Session(), json.loads(cred.read_text(encoding="utf-8"))
@@ -650,10 +653,17 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
                 (stage_dir / f"{stem}.json").replace(stage_dir / f"{stem}.{n}.json")
     from .kaggle_accelerator_push import push_kernel_with_accelerator
     record = {"state": "POSTING", "kernel": receipt["kernel"], "kernel_py_digest": receipt["kernel_py_digest"], "at": _now()}
-    push = (_push or push_kernel_with_accelerator)(package_dir=stage_dir / "kernel", credential_path=cred, accelerator=ACCELERATOR,
+    push = (_push or push_kernel_with_accelerator)(package_dir=stage_dir / "kernel", credential_path=cred, accelerator=receipt.get("accelerator", ACCELERATOR),
                                                    _before_post=lambda: atomic_json(intent_path, record))  # a crash leaves POSTING
+    if receipt.get("cpu") and push.get("status") == "submitted":  # read the settings back: a CPU test that got a GPU or went public is RECONCILE, cancelled by hand
+        meta = kernel_source(api, receipt["kernel"]).metadata
+        seen = push["kernel_settings"] = {"enable_gpu": bool(meta.enable_gpu), "machine_shape": meta.machine_shape or None,
+                                          "is_private": bool(meta.is_private), "version": meta.current_version_number}
+        push["settings_ok"] = seen["is_private"] and not seen["enable_gpu"]
+        if not push["settings_ok"]:
+            push["next_action"] = f"Kaggle shows {receipt['kernel']} with settings {seen}, not the staged ones: cancel its run by hand at kaggle.com"
     atomic_json(stage_dir / "push_receipt.json", push)
-    bad = any(push.get(k) for k in ("invalid_dataset_sources", "invalid_kernel_sources", "identity_conflicts",
+    bad = push.get("settings_ok") is False or any(push.get(k) for k in ("invalid_dataset_sources", "invalid_kernel_sources", "identity_conflicts",
                                     "reconciliation_required"))
     atomic_json(intent_path, {**record, "state": "UNKNOWN" if bad else "SUBMITTED", "version_number": push.get("version_number")})
     return {"status": "PUSH_NEEDS_RECONCILIATION" if bad else "SUBMITTED", **plan, "push": push}, 1 if bad else 0

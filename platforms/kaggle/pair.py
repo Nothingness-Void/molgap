@@ -15,6 +15,7 @@ push stages the clean checkout at HEAD, checks the quota and pushes once; a reru
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -43,7 +44,7 @@ exit codes: 0 ok, 1 push or verification failure, 2 blocked or invalid input. In
 def load(args):
     """Read the pair file and its lanes; return (pair, manifest for stage_dual_t4_bundle, lanes)."""
     pair = json.loads(args.pair.read_text(encoding="utf-8"))
-    manifest = {k: pair[k] for k in ("owner", "slug", "title", "wall_cap_hours") if k in pair}
+    manifest = {k: pair[k] for k in ("owner", "slug", "title", "wall_cap_hours", "slack_seconds", "startup_seconds") if k in pair}
     manifest.update(datasets={}, extra_source_files=[], pip_packages=[], arms=[])
     lanes = []
     for n, item in enumerate(pair["lanes"], 1):
@@ -75,12 +76,13 @@ def unconfirmed(stage, slug):
         return notes[-1].parent
 
 
-def stage_dir(args, pair, latest=False):
-    """push stages into <artifact root>/kaggle/<owner>/<slug>-<HEAD>; status and retrieve use the newest of those."""
+def stage_dir(args, pair, latest=False, resuming=False):
+    """push stages into <artifact root>/kaggle/<owner>/<slug>-<HEAD>; status and retrieve use the newest of those.
+    A pair whose lanes resume stages beside, not into, the first push's folder at the same HEAD (its kernel differs)."""
     base = Path(args.artifact_root or json.loads(Path(args.profile).read_text(encoding="utf-8"))["artifact_root"]) / "kaggle" / pair["owner"]
     if not latest:
         head = subprocess.check_output(["git", "-C", str(args.repo_root), "rev-parse", "--short=8", "HEAD"], text=True, encoding="utf-8").strip()
-        return base / f"{pair['slug']}-{head}"
+        return base / f"{pair['slug']}-{hashlib.sha1((head + 'resume').encode()).hexdigest()[:8] if resuming else head}"
     found = staged(base, pair["slug"])
     if not found:
         raise ValueError(f"Nothing staged for {pair['slug']} yet; run push first")
@@ -96,7 +98,7 @@ def plan(args):
     _, manifest, lanes = load(args)
     with tempfile.TemporaryDirectory() as tmp:  # a throwaway stage: it proves the import closure and the path arguments
         receipt = stage_dual_t4_bundle(manifest, Path(tmp) / "stage", repo_root=args.repo_root, allow_dirty=True,
-                                       allow_idle_gpu=args.allow_idle_gpu, check_imports=False)
+                                       allow_idle_gpu=args.allow_idle_gpu, check_imports=False, cpu=args.cpu)
     hours = [lane.get("est_hours") or sum(s.get("est_hours", 0) for s in lane.get("stages", ())) for lane in lanes]
     cap, known = receipt["wall_cap_hours"], all(hours)
     print(json.dumps({"kernel": receipt["kernel"], "wall_cap_hours": cap,
@@ -112,13 +114,13 @@ def plan(args):
 
 
 def push(args):
-    pair, manifest, _ = load(args)
-    stage = stage_dir(args, pair)
+    pair, manifest, lanes = load(args)
+    stage = stage_dir(args, pair, resuming=any(lane.get("resume") for lane in lanes))
     if args.execute and not args.new_push and (lost := unconfirmed(stage, pair["slug"])):  # a lost response at another commit
         print(json.dumps({"status": "PUSH_STATE_UNKNOWN", "stage_dir": str(lost), "next": "run status; check the kernel, then --new-push"}, indent=1))
         return 1
     if not (stage / "build_receipt.json").is_file():  # a rerun at the same commit reuses its stage, so its push record
-        stage_dual_t4_bundle(manifest, stage, repo_root=args.repo_root, allow_idle_gpu=args.allow_idle_gpu)
+        stage_dual_t4_bundle(manifest, stage, repo_root=args.repo_root, allow_idle_gpu=args.allow_idle_gpu, cpu=args.cpu)
     result, code = submit_dual_t4_bundle(stage, credentials=args.credentials, profile_path=args.profile, key_dir=args.key_dir,
                                          min_quota_hours=args.min_quota_hours, execute=args.execute, new_push=args.new_push)
     print(json.dumps({"stage_dir": str(stage), **result}, indent=1, sort_keys=True))
@@ -255,6 +257,7 @@ def build_parser():
         verbs[name].add_argument("pair", type=Path, help="pair file (see the top of --help)")
     for name in ("plan", "push"):
         verbs[name].add_argument("--allow-idle-gpu", action="store_true", help="authorize a single lane leaving one T4 idle")
+        verbs[name].add_argument("--cpu", action="store_true", help="route test: one or two lanes, no accelerator, no GPU quota check, short slack and startup")
     verbs["push"].add_argument("--min-quota-hours", type=float, help="block below this GPU quota (default: the wall cap; 0 skips)")
     verbs["push"].add_argument("--new-push", action="store_true", help="push another version of a pushed stage, e.g. to resume a pause (refused while one runs; the quota and owner checks stay on)")
     verbs["push"].add_argument("--execute", action="store_true", help="really push")

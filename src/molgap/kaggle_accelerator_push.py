@@ -11,7 +11,7 @@ from requests.auth import HTTPBasicAuth
 
 
 KAGGLE_KERNEL_PUSH_URL = "https://www.kaggle.com/api/v1/kernels/push"
-ALLOWED_ACCELERATORS = {"NvidiaTeslaT4"}
+ALLOWED_ACCELERATORS = {"NvidiaTeslaT4", "cpu"}  # "cpu": no GPU and no machineShape (route tests)
 UNSUPPORTED_BATCH_ACCELERATORS = {"TpuV5E8"}
 
 
@@ -214,13 +214,14 @@ def push_kernel_with_accelerator(
         "enableTpu": accelerator.startswith("Tpu"),
         "enableInternet": str(metadata.get("enable_internet", "false")).lower()
         == "true",
-        "machineShape": accelerator,
         "datasetDataSources": list(metadata.get("dataset_sources", [])),
         "competitionDataSources": list(metadata.get("competition_sources", [])),
         "kernelDataSources": list(metadata.get("kernel_sources", [])),
         "modelDataSources": list(metadata.get("model_sources", [])),
         "categoryIds": list(metadata.get("keywords", [])),
     }
+    if accelerator != "cpu":
+        request["machineShape"] = accelerator
     if _before_post is not None:
         _before_post()
     try:

@@ -290,6 +290,7 @@ def _parser() -> argparse.ArgumentParser:
     sub = commands.add_parser("submit", help="validate and submit; dry-run unless --execute; refuses finished experiments", description="Validate spec and submit via platform adapter (dry-run by default).")
     sub.add_argument("--experiment", required=True)
     sub.add_argument("--allow-idle-gpu", action="store_true")
+    sub.add_argument("--cpu-test", action="store_true", help="route test on CPU only (Kaggle: no accelerator); accepted only for a config with top-level cpu_test true, which in turn needs this flag")
     sub.add_argument("--dry-run", action="store_true", help="explicit form of the default: validate only, submit nothing")
     sub.add_argument("--resume", action="store_true", help="continue a paused run on any platform; the adapter reads the pause markers itself")
     st = commands.add_parser("status", help="read-only: arm states (local unless --remote)", description="Query arm statuses via platform adapter and fold job state.")
@@ -954,7 +955,7 @@ def _cmd_submit(args) -> tuple[dict, int]:
         ok_gpu, gpu = _local_gpu_preflight(device_count=int(plat.get("device_count", 1)))
         if not ok_gpu:
             return {"ok": False, "state": "BLOCKED", "reason": "gpu_busy" if gpu.get("available") else "gpu_probe_failed", "gpu": gpu, "next": ""}, 1
-    return _run_adapter(adapter, "submit", args.repo_root, exp_rel, (["--execute"] if args.execute else []) + (["--allow-idle-gpu"] if args.allow_idle_gpu else []) + (["--resume"] if args.resume else []))
+    return _run_adapter(adapter, "submit", args.repo_root, exp_rel, (["--execute"] if args.execute else []) + (["--allow-idle-gpu"] if args.allow_idle_gpu else []) + (["--resume"] if args.resume else []) + (["--cpu-test"] if args.cpu_test else []))
 
 
 def _cmd_status(args) -> tuple[dict, int]:

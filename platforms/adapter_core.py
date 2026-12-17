@@ -223,6 +223,7 @@ def run_adapter(doc: str, submit, status, retrieve, argv=None) -> int:
         if name == "submit":
             p.add_argument("--execute", action="store_true")
             p.add_argument("--allow-idle-gpu", action="store_true")
+            p.add_argument("--cpu-test", action="store_true", help="CPU route test; the config must say cpu_test true (and the flag is then required)")
             p.add_argument("--resume", action="store_true", help="continue a paused run: the adapter reads the local pause markers itself")
         elif name == "status":
             p.add_argument("--remote", action="store_true")
