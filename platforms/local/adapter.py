@@ -1,45 +1,78 @@
 """Thin local GPU/CPU platform adapter implementing the subprocess JSON contract."""
 from __future__ import annotations
 
+import argparse
 import os
+import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from adapter_core import _emit, _find_arm_dir, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, run_adapter
 
 
+def _jobs(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> tuple[list[tuple[str, list[str]]] | None, str]:
+    """(label suffix, command) per queued job, or (None, why). One job for the experiment entry, one per arm for a contract."""
+    c_arms = (spec.get("contract") or {}).get("arms")
+    if not c_arms:
+        entry = ((spec.get("platform") or {}).get("local") or {}).get("entry")
+        if not entry or (args.execute and not (args.repo_root / entry).is_file()):
+            return None, "add platform.local.entry (an existing script) or a contract block"
+        return [("", ["python", entry, "--root", str(exp_dir)])], ""
+    exp_resolved, jobs = exp_dir.resolve(), []
+    for aid in arm_ids:
+        entry, cfg = args.repo_root / c_arms[aid]["entry"], args.repo_root / c_arms[aid]["config"]
+        if args.execute and (not entry.is_file() or not cfg.is_file() or not _no_reparse_between(exp_dir, entry) or not _no_reparse_between(exp_dir, cfg)
+                or not entry.resolve().is_relative_to(exp_resolved) or not cfg.resolve().is_relative_to(exp_resolved)):
+            return None, f"missing or invalid entry/config for arm {aid}"
+        jobs.append((f"-{aid}", ["python", str(entry), "--config", str(cfg)]))
+    return jobs, ""
+
+
 def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
+    """Queue the experiment in the local scheduler (platforms/local/local_sched.py); nothing runs in the foreground.
+
+    --dry-run writes the job files into a throwaway scheduler directory (never the real queue, never a daemon)."""
     job = spec.get("logical_run_id")
-    if not args.execute:
-        return _emit({"ok": True, "state": "DRY_RUN", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": f"submit --experiment {exp_rel} --execute"}, 0)
-    contract_arms = (spec.get("contract") or {}).get("arms")
-    if contract_arms:
-        resolved_plan: list[tuple[str, Path, Path]] = []
-        exp_resolved = exp_dir.resolve()
-        for aid in arm_ids:
-            entry = args.repo_root / contract_arms[aid]["entry"]
-            cfg = args.repo_root / contract_arms[aid]["config"]
-            if (not entry.is_file() or not cfg.is_file()
-                    or not _no_reparse_between(exp_dir, entry) or not _no_reparse_between(exp_dir, cfg)
-                    or not entry.resolve().is_relative_to(exp_resolved) or not cfg.resolve().is_relative_to(exp_resolved)):
-                return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
-                              "next": f"missing or invalid entry/config for arm {aid}"}, 1)
-            resolved_plan.append((aid, entry, cfg))
-        for aid, entry, cfg in resolved_plan:
-            proc = subprocess.run([sys.executable, str(entry), "--config", str(cfg)], cwd=str(args.repo_root),
+    blocked = lambda why: _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None, "next": why}, 1)  # noqa: E731
+    jobs, why = _jobs(args, exp_rel, exp_dir, spec, arm_ids)
+    if jobs is None:
+        return blocked(why)
+    if args.resume and not any(_read_arm_state(_find_arm_dir(exp_dir, a, len(arm_ids)), args.repo_root)["state"] == "PAUSED" for a in arm_ids):
+        return blocked(f"no paused arm under {exp_rel}; submit without --resume")
+    loc = (spec.get("platform") or {}).get("local") or {}
+    gpu = (loc.get("accelerator") or ("gpu" if loc.get("gpu") else "cpu")).lower() != "cpu"
+    label, cpus, ram = exp_dir.name, int(loc.get("cpus") or 1), loc.get("ram_gb")
+    # The scripts continue from their own checkpoints when rerun, so the resume command is the original command.
+    if args.execute:
+        ids = []
+        for suffix, cmd in jobs:
+            flags = ["--label", label + suffix, "--cpus", str(cpus), "--cwd", str(args.repo_root)] + (["--gpu"] if gpu else []) + (["--ram-gb", str(ram)] if ram else [])
+            flags += ["--resume-cmd", shlex.join(c.replace("\\", "/") if i else "python" for i, c in enumerate(cmd))] + (["--after", ids[-1]] if ids else [])
+            proc = subprocess.run([sys.executable, str(Path(__file__).with_name("local_sched.py")), "submit", *flags, "--", *cmd],
                                   capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
-            if proc.returncode != 0:
-                return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
-                              "next": f"arm {aid} failed with exit {proc.returncode}"}, 1)
-        return _emit({"ok": True, "state": "SUBMITTED", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": f"status --experiment {exp_rel}"}, 0)
-    # The prepared-only launch never worked (train.py also needs --repo-root, --data-root, --output): say so, do not fake it.
-    return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
-                  "next": "add a contract block, or run platforms/local/train.py --prepared P --repo-root . --data-root <data-root> --output O"}, 1)
+            if proc.returncode != 0 or not proc.stdout.strip():
+                return blocked(f"scheduler submit failed: {proc.stderr.strip()[-200:]}")
+            ids.append(proc.stdout.strip().splitlines()[-1])
+        return _emit({"ok": True, "state": "SUBMITTED", "job": job, "arms": arm_ids, "receipt": None, "jobs": ids, "next": f"status --experiment {exp_rel}"}, 0)
+    import local_sched as ls  # imported here: the scheduler module reads its queue directory when imported
+    ls.ROOT = Path(tempfile.mkdtemp(prefix="molgap-dryrun-sched-"))
+    (ls.ROOT / "jobs").mkdir()
+    paths: list[Path] = []
+    for suffix, cmd in jobs:
+        ns = argparse.Namespace(label=label + suffix, cwd=str(args.repo_root), env=[], gpu=gpu, gpu_mib=None, cpus=cpus, ram_gb=ram, priority=5,
+                                after=[], not_before=None, max_wall_min=None, retries=0, est_min=None, resume_cmd=None, resume_ckpt=None)
+        j = ls.new_job(ns, cmd)
+        j["after"] = [p.stem for p in paths[-1:]]
+        if args.resume:
+            j["resume"] = {"cmd": j["cmd"]}
+        ls.put(ls.jp(j["id"]), j)
+        paths.append(ls.jp(j["id"]))
+    return _emit({"ok": True, "state": "DRY_RUN", "job": job, "arms": arm_ids, "receipt": None, "artifact": str(paths[0].resolve()),
+                  "next": f"submit --experiment {exp_rel} --execute" + (" --resume" if args.resume else "")}, 0)
 
 
 def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:

@@ -112,7 +112,8 @@ def test_shared_platform_adapter_contract(adapter: Path, tmp_path: Path, payload
     before = sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*"))
     rc1, line1, sub = _run_adapter(adapter, ["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path)])
     rc2, line2, _ = _run_adapter(adapter, ["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path)])
-    assert rc1 == rc2 == 0 and line1 == line2 and sub["state"] == "DRY_RUN"
+    assert rc1 == rc2 == 0 and sub["state"] == "DRY_RUN"
+    assert {k: v for k, v in json.loads(line1).items() if k != "artifact"} == {k: v for k, v in json.loads(line2).items() if k != "artifact"}  # local: each dry-run writes its own job file
     assert set(sub) >= {"ok", "state", "next", "job", "arms", "receipt"} and sub["arms"] == ["ref", "cand"]
     rc_s, _, st = _run_adapter(adapter, ["status", "--experiment", exp_rel, "--repo-root", str(tmp_path)])
     assert rc_s == 0 and st["state"] in {"RUNNING", "PAUSED", "COMPLETE", "FAILED", "UNKNOWN"} and set(st["arms"]) == {"ref", "cand"}
@@ -179,11 +180,13 @@ def test_protected_roles_reclaim_alignment_and_fold_job_state(capsys, monkeypatc
     (tmp_path / "platforms/local").mkdir(parents=True)
     (tmp_path / "platforms/local/adapter.py").write_text((REPO_ROOT / "platforms/local/adapter.py").read_text(encoding="utf-8"), encoding="utf-8")
     shutil.copy(REPO_ROOT / "platforms/adapter_core.py", tmp_path / "platforms/adapter_core.py")
+    for f in (REPO_ROOT / "platforms").glob("*.py"): shutil.copy(f, tmp_path / "platforms" / f.name)  # the scheduler module imports its helpers
+    for f in (REPO_ROOT / "platforms/local").glob("*.py"): shutil.copy(f, tmp_path / "platforms/local" / f.name)
     monkeypatch.setattr(cli, "_local_gpu_preflight", lambda probe=None, device_count=1: (False, {"available": True, "util_pct": 85.0, "free_mib": 2000.0}))
-    assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path)]) == 1
+    assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--execute"]) == 1
     assert json.loads(capsys.readouterr().out)["reason"] == "gpu_busy"
     monkeypatch.setattr(cli, "_local_gpu_preflight", lambda probe=None, device_count=1: (False, {"available": False, "error": "FileNotFoundError"}))
-    assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path)]) == 1
+    assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--execute"]) == 1
     assert json.loads(capsys.readouterr().out)["reason"] == "gpu_probe_failed"
     cpu_spec = _contract_spec(payload, platform_name="local")
     cpu_spec["platform"]["accelerator"] = "CPU"
