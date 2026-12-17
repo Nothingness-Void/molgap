@@ -32,14 +32,20 @@ def _dataset_mount(input_root: Path, selection, out: Path) -> Path:
     """The loader reads shards beside the manifest; IMS keeps them under the fixed root. Hard links satisfy
     its no-escape rule without copying gigabytes."""
     manifest = (input_root / selection.manifest).resolve()
+    records = json.loads(manifest.read_text(encoding="utf-8")).get("assets", {}).get("topology", [])
+    if not records:  # a fixed-root manifest (Kaggle dataset): its shards already sit beside it
+        return input_root
     mount = out / "dataset_mount" / Path(selection.manifest).parent
     mount.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(manifest, mount / manifest.name)
-    for record in json.loads(manifest.read_text(encoding="utf-8")).get("assets", {}).get("topology", []):
+    for record in records:
         target = mount / record["file"]
         if not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
-            os.link(input_root / record["file"], target)
+            try:
+                os.link(input_root / record["file"], target)
+            except OSError:  # another filesystem (a read-only dataset mount): copy
+                shutil.copyfile(input_root / record["file"], target)
     return out / "dataset_mount"
 
 
@@ -101,7 +107,7 @@ def main(argv=None) -> int:
                          "and the waiver is recorded in run_provenance.json")
     ap.add_argument("--source-commit", required=True)
     ap.add_argument("--cpus", type=int, required=True)
-    ap.add_argument("--accelerator", help="expected device name, for example A100")
+    ap.add_argument("--accelerator", help="expected device name, for example A100; \"cpu\" trains on the CPU (route tests)")
     ap.add_argument("--wall-s", type=float, default=0.0, help="pause after this many seconds from process start (0 = no limit)")
     ap.add_argument("--max-steps", type=int, default=0, help="pause at this absolute optimizer step (local dry runs)")
     ap.add_argument("--training-workers", type=int, default=1, help="loader worker processes; 0 on Windows dry runs")
@@ -157,11 +163,15 @@ def main(argv=None) -> int:
     if tensor_digest(torch.arange(first, first + rows), role="source_idx") != record["train_role_identity"]:
         raise ValueError("Decoded train rows differ from the recipe role identity")
     _assert_target_statistics(recipe, data)
-    if not torch.cuda.is_available():
+    cpu = args.accelerator == "cpu"
+    if cpu:
+        gpu = "cpu"
+    elif not torch.cuda.is_available():
         raise ValueError("CUDA is not available")
-    gpu = torch.cuda.get_device_name(0)
-    if args.accelerator:
-        validate_accelerator_request(args.accelerator, gpu, hip_runtime=False)
+    else:
+        gpu = torch.cuda.get_device_name(0)
+        if args.accelerator:
+            validate_accelerator_request(args.accelerator, gpu, hip_runtime=False)
     initial = args.initial_state
     if initial is None:
         if not policy.standalone_model:
@@ -172,7 +182,7 @@ def main(argv=None) -> int:
     tuning = ExecutionTuning(independent_models=1, training_workers=args.training_workers, total_cpu_budget=args.cpus)
     torch.set_num_threads(tuning.cpu_threads)
     runtime = build_runtime_manifest(configure_fp32_determinism(recipe.seed))
-    kernel = FamilyKernel(recipe, initial, device="cuda")
+    kernel = FamilyKernel(recipe, initial, device="cpu" if cpu else "cuda")
     total = recipe.optimizer_steps
     checkpoint = out / "last_checkpoint.pt"
     log = out / "train_log.jsonl"
