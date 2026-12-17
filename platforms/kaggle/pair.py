@@ -193,12 +193,12 @@ def close(args):
     command = (f"cli close --experiment {rel(exp)} --verdict {jd['verdict']}" + (" --route archive" if jd["verdict"] == "INCONCLUSIVE" else "")
                + f" --retrieved-root {run} --trajectory {jd['trajectory']} --terminal {rel(exp)}/rml_closure/terminal.json  # --execute commits, merges and pushes: only with the user's yes")
     note = {"shared_kernel_with": others, "note": "wall hours are the whole kernel's; each experiment closing from it records them"} if others else {}
-    weightless = [a for a in arms if not any(f.name.startswith(("selected_model", "best_model", "ema")) for f in (run / a).rglob("*"))]
+    weightless = [a for a in arms if not any(f.name.startswith(("selected_model", "best_model", "ema")) for f in (run / a).rglob("*")) if not cpu]
     if not args.execute:
         print(json.dumps({"status": "DRY_RUN", "roles": "declared in the judgement" if jd.get("roles") else "untouched: every mounted dataset is the kernel owner's own fixed mirror "
                           "(checked by owner, name and, where the kernel recorded one, content digest)", "arms": arms, "wall_hours": round(hours, 2), **note,
                           **({"judgement": "generated: cpu_test experiment"} if cpu and not args.judgement else {}),
-                          **({"no_final_weight": weightless, "weights_note": "close will refuse these arms unless the experiment is cpu_test; retrieve selected_model.pt (a cpu_test run before the job wrote it needs a new run)"} if weightless else {}),
+                          **({"no_final_weight": weightless, "weights_note": "cli close will refuse these arms: retrieve the final weight (selected_model.pt) outside cleanup scopes first"} if weightless else {}),
                           "next": f"rerun close with --execute; then run: {command}"}, indent=1))
         return 0
     evidence = {"pair_run.json": {"retrieval": {k: retrieval.get(k) for k in ("kernel", "version", "scheduler_status", "total_bytes", "files")},
