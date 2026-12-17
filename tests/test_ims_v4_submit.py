@@ -191,7 +191,7 @@ def test_windows_packager_fills_source_and_contract_hashes(tmp_path, monkeypatch
             launcher.atomic_json(run_root / "output/train/stage_status.json", {"status": "complete"})
             return subprocess.CompletedProcess(command, 0, stdout="102.ccpbs1", stderr="")
         assert state["status"] == stage + "_submitting"
-        assert command[0] == "jsub" and kwargs == dict(check=True, capture_output=True, text=True)
+        assert command[0] == "jsub" and kwargs == dict(check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
         calls.append(stage)
         if stage == "training":
             assert state["preflight_job"] == "100.ccpbs1"

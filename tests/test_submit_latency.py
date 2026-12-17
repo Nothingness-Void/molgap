@@ -52,7 +52,7 @@ def test_local_scheduler_records_submit_and_start_when_a_job_starts(tmp_path, mo
     (tmp_path / "sched" / "jobs").mkdir(parents=True)
     sched = _load_module("local_sched_latency", REPO / "platforms/local/local_sched.py")
     job = sched.new_job(Namespace(label="lat-job", cwd=str(tmp_path), env=[], gpu=False, gpu_mib=None, cpus=1, ram_gb=0.1, priority=5, after=[],
-                                  not_before=None, max_wall_min=None, retries=0, est_min=1), ["python", "x.py"])
+                                  not_before=None, max_wall_min=None, retries=0, est_min=1, resume_cmd=None, resume_ckpt=None), ["python", "x.py"])
     job["submitted"] = time.time() - 30
     sched.put(sched.jp(job["id"]), job)
     monkeypatch.setattr(sched.subprocess, "Popen", lambda *a, **k: SimpleNamespace(pid=os.getpid()))
