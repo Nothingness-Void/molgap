@@ -55,6 +55,8 @@ def lane(spec: dict, exp_dir: Path, repo: Path, arm_id: str) -> dict:
             "--no-preflight-receipt", "--source-commit", head, "--cpus", "2", "--wall-s", "{wall_seconds}"]
     if spec.get("cpu_test"):  # route test: a CPU kernel (4 cores, no accelerator); the recipe itself is a few steps
         args[args.index("--cpus") + 1:args.index("--cpus") + 2] = ["4", "--accelerator", "cpu", "--training-workers", "0"]
+        if spec.get("cpu_test_pause_step"):  # pause once at this step; the resume run passes it again and is not paused
+            args += ["--max-steps", str(spec["cpu_test_pause_step"])]
     out = {"arm_id": arm_id, "entry": SHARED_ENTRY, "args": args, "extra_source_files": [recipe, *_policy_module_files(recipe, repo)],
            "data_preset": "pcqm500k" if "500k" in " ".join([exp_dir.name, *kg.get("datasets", ())]).lower() else "pcqm100k"}
     state = Path(str(shared.get("initial_state_ref") or "")).name  # the frozen state travels in the config's source dataset
