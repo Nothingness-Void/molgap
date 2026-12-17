@@ -98,3 +98,30 @@ def test_archived_records_skip_artifact_checks_and_are_listed(tmp_path):
                 check(other)  # not registered
         assert [m.split(": ")[1] for m in missing_locally_claimed_artifacts(tmp_path, records)] == [other]
     assert set(skipped) == {gone}
+
+
+def test_gate_accepts_hand_queued_layout(tmp_path, monkeypatch):
+    """U13: records in rml/rml_finalized and no train_config.json are a layout, not three false failures."""
+    import importlib.util
+    from types import SimpleNamespace
+    spec = importlib.util.spec_from_file_location("gate_u13", ROOT / "platforms/local/close_experiment_gate.py")
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    exp = tmp_path / "experiments/q"
+    (exp / "evidence").mkdir(parents=True)
+    (exp / "rml/rml_finalized").mkdir(parents=True)
+    (exp / "decision.md").write_text("decision\n", encoding="utf-8")
+    (exp / "evidence/result.json").write_text("{}", encoding="utf-8")
+    record = "experiments/q/rml/rml_finalized/trajectory.json"
+    (tmp_path / record).write_text(json.dumps({"trajectory_id": "T-q"}), encoding="utf-8")
+    index = tmp_path / "research_memory/derived/trajectory_index.json"
+    index.parent.mkdir(parents=True)
+    index.write_text(json.dumps({"trajectories": [{"trajectory_id": "T-q", "record_path": record}]}), encoding="utf-8")
+    monkeypatch.setattr(gate, "run", lambda *a, **k: (0, ""))  # the frozen check itself is not under test
+    args, meta = SimpleNamespace(verdict=None), gate.manual_layout(exp)
+    assert meta["trajectory_id"] == "T-q"
+    assert gate.gate_evidence(args, tmp_path, exp, meta)[0] == [] and gate.gate_rml(args, tmp_path, exp, meta)[0] == []
+    index.write_text(json.dumps({"trajectories": []}), encoding="utf-8")  # an unindexed record is still a real failure
+    assert gate.gate_rml(args, tmp_path, exp, meta)[0]
+    (exp / "decision.md").unlink()
+    assert gate.gate_evidence(args, tmp_path, exp, meta)[0] == ["decision.md"]
