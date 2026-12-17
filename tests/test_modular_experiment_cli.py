@@ -999,3 +999,47 @@ def test_vault_refresh_runs_from_the_primary_checkout(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline.subprocess, "run", lambda cmd, **kw: real(cmd, **kw) if cmd[0] == "git" else seen.append(kw["env"]["MOLGAP_REPO_ROOT"]))
     assert pipeline.refresh_vault(wt).startswith("ok")
     assert [Path(p).resolve() for p in seen] == [tmp_path.resolve()]
+
+
+def test_gate_accepts_hand_queued_layout(tmp_path, monkeypatch):
+    """U13: records in rml/rml_finalized and no train_config.json are a layout, not three false failures."""
+    import importlib.util
+    from types import SimpleNamespace
+    spec = importlib.util.spec_from_file_location("gate_u13", REPO_ROOT / "platforms/local/close_experiment_gate.py")
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    exp = tmp_path / "experiments/q"
+    (exp / "evidence").mkdir(parents=True)
+    (exp / "rml/rml_finalized").mkdir(parents=True)
+    (exp / "decision.md").write_text("decision\n", encoding="utf-8")
+    (exp / "evidence/result.json").write_text("{}", encoding="utf-8")
+    record = "experiments/q/rml/rml_finalized/trajectory.json"
+    (tmp_path / record).write_text(json.dumps({"trajectory_id": "T-q"}), encoding="utf-8")
+    index = tmp_path / "research_memory/derived/trajectory_index.json"
+    index.parent.mkdir(parents=True)
+    index.write_text(json.dumps({"trajectories": [{"trajectory_id": "T-q", "record_path": record}]}), encoding="utf-8")
+    monkeypatch.setattr(gate, "run", lambda *a, **k: (0, ""))  # the frozen check itself is not under test
+    args, meta = SimpleNamespace(verdict=None), gate.manual_layout(exp)
+    assert meta["trajectory_id"] == "T-q"
+    assert gate.gate_evidence(args, tmp_path, exp, meta)[0] == [] and gate.gate_rml(args, tmp_path, exp, meta)[0] == []
+    index.write_text(json.dumps({"trajectories": []}), encoding="utf-8")  # an unindexed record is still a real failure
+    assert gate.gate_rml(args, tmp_path, exp, meta)[0]
+    (exp / "decision.md").unlink()
+    assert gate.gate_evidence(args, tmp_path, exp, meta)[0] == ["decision.md"]
+
+
+def test_reindex_lists_missing_experiments_and_is_idempotent(tmp_path, capsys):
+    """W6: the index command names every unindexed folder once; a longer name is not hidden by a shorter indexed one."""
+    from molgap import experiment_cli as cli
+    for name, entry in (("pcqm_x", "README.md"), ("pcqm_x_long", "decision.md"), ("pcqm_b", "decision.md"), ("_hidden", "README.md"), ("empty", None)):
+        (tmp_path / "experiments" / name).mkdir(parents=True)
+        entry and (tmp_path / "experiments" / name / entry).write_text("x\n", encoding="utf-8")
+    index = tmp_path / "experiments/README.md"
+    index.write_text("# Experiments\n\n## Additional experiment records\n\n- [pcqm_x](pcqm_x/README.md)\n- [pcqm_z](pcqm_z/decision.md)\n\ntail text\n", encoding="utf-8")
+    run = lambda *extra: (cli.main(["reindex", "--repo-root", str(tmp_path), *extra]), json.loads(capsys.readouterr().out))  # noqa: E731
+    code, out = run()
+    assert code == 0 and out["state"] == "DRY_RUN" and out["added"] == ["pcqm_b", "pcqm_x_long"] and "pcqm_b" not in index.read_text(encoding="utf-8")
+    assert run("--execute")[1]["added"] == ["pcqm_b", "pcqm_x_long"]
+    text = index.read_text(encoding="utf-8")
+    assert text.index("(pcqm_b/") < text.index("(pcqm_x/") < text.index("(pcqm_x_long/") < text.index("(pcqm_z/") < text.index("tail text")
+    assert run("--execute")[1]["added"] == [] and index.read_text(encoding="utf-8") == text
