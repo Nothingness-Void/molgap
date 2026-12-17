@@ -291,6 +291,7 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_argument("--experiment", required=True)
     sub.add_argument("--allow-idle-gpu", action="store_true")
     sub.add_argument("--dry-run", action="store_true", help="explicit form of the default: validate only, submit nothing")
+    sub.add_argument("--resume", action="store_true", help="continue a paused run on any platform; the adapter reads the pause markers itself")
     st = commands.add_parser("status", help="read-only: arm states (local unless --remote)", description="Query arm statuses via platform adapter and fold job state.")
     st.add_argument("--experiment", required=True)
     st.add_argument("--retrieved-root", type=_local)
@@ -868,6 +869,10 @@ def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, P
     _safe_local(exp_dir)
     if not exp_dir.resolve().is_relative_to(exp_root): raise ValueError("experiment: path escapes experiments/")
     spec_path = exp_dir / "experiment.json"
+    if not spec_path.is_file() and any((exp_dir / n).is_file() for n in ("serial_spec.json", "run_spec.json")):
+        plat_info = {"name": "ims"}  # IMS experiments carry their own spec; the adapter reads it
+        adapter = repo_root / "platforms" / "ims" / "adapter.py"
+        return plat_info, exp_rel, adapter if adapter.is_file() else Path(__file__).resolve().parents[2] / "platforms" / "ims" / "adapter.py"
     if not spec_path.is_file():
         raise ValueError(f"{exp_rel} has no experiment.json: " + ("legacy-layout archived evidence, read-only (not submittable; start a modular experiment, see LIFECYCLE_MAP.md)" if exp_dir.is_dir() else "experiment directory not found"))
     _safe_local(spec_path)
@@ -933,11 +938,11 @@ def _cmd_submit(args) -> tuple[dict, int]:
     if reason := _terminal_reason(args.repo_root, exp_rel, adapter): return {"ok": False, "state": "TERMINAL", "reason": reason, "next": "none: experiment is finished; use status or retrieve, or open a new experiments/<q> to rerun"}, 1
     if args.execute and Path("D:/").exists() and shutil.disk_usage("D:/").free / (1 << 30) < TIER1_LOW_DISK_WARN_GB:
         return {"ok": False, "state": "BLOCKED", "reason": "low_disk", "next": "reclaim_storage"}, 1
-    if plat["name"] == "local" and str(plat.get("accelerator", "")).lower() != "cpu":
+    if args.execute and plat["name"] == "local" and str(plat.get("accelerator", "")).lower() != "cpu":
         ok_gpu, gpu = _local_gpu_preflight(device_count=int(plat.get("device_count", 1)))
         if not ok_gpu:
             return {"ok": False, "state": "BLOCKED", "reason": "gpu_busy" if gpu.get("available") else "gpu_probe_failed", "gpu": gpu, "next": ""}, 1
-    return _run_adapter(adapter, "submit", args.repo_root, exp_rel, (["--execute"] if args.execute else []) + (["--allow-idle-gpu"] if args.allow_idle_gpu else []))
+    return _run_adapter(adapter, "submit", args.repo_root, exp_rel, (["--execute"] if args.execute else []) + (["--allow-idle-gpu"] if args.allow_idle_gpu else []) + (["--resume"] if args.resume else []))
 
 
 def _cmd_status(args) -> tuple[dict, int]:

@@ -89,6 +89,23 @@ def _count_arm_files(root: Path, arm_ids: list[str]) -> dict[str, dict[str, int]
         out[aid] = {"files": len(files), "bytes": sum(f.stat().st_size for f in files)}
     return out
 
+def _ims_layout(exp_rel: str, exp_dir: Path) -> dict | None:
+    """An IMS experiment has no experiment.json: its spec is serial_spec.json (preferred) or run_spec.json. Returns a spec the adapter can use."""
+    serial, run = exp_dir / "serial_spec.json", exp_dir / "run_spec.json"
+    for path, key in ((serial, "items"), (run, None)):
+        if not path.is_file() or _is_reparse(path):
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        fmt = str(data.get("format", "")) if isinstance(data, dict) else ""
+        if not fmt.startswith("molgap-ims-"):
+            continue
+        ids = [i["name"] for i in data[key]] if key else [data.get("run_id")]
+        if not ids or not all(isinstance(i, str) and SAFE_ID.fullmatch(i) for i in ids):
+            raise ValueError(f"{path.name}: unsafe or missing item names / run_id")
+        return {"platform": {"name": "ims"}, "arms": [{"arm_id": i} for i in ids], "logical_run_id": data.get("run_id") or exp_dir.name,
+                "ims": {"kind": "serial" if key else "run", "spec": f"{exp_rel}/{path.name}"}}
+    return None
+
 def _safe_experiment(repo_root: Path, experiment: str) -> tuple[str, Path, dict, list[str]]:
     exp_rel = experiment.replace("\\", "/").rstrip("/")
     parts = exp_rel.split("/")
@@ -102,6 +119,8 @@ def _safe_experiment(repo_root: Path, experiment: str) -> tuple[str, Path, dict,
     if _is_reparse(exp_dir) or not exp_dir.resolve().is_relative_to(exp_root):
         raise ValueError(f"Experiment path escapes experiments/: {experiment!r}")
     spec_path = exp_dir / "experiment.json"
+    if not spec_path.is_file() and (ims := _ims_layout(exp_rel, exp_dir)):
+        return exp_rel, exp_dir, ims, [a["arm_id"] for a in ims["arms"]]
     if not spec_path.is_file() or _is_reparse(spec_path):
         raise ValueError(f"Missing {spec_path}")
     text = spec_path.read_text(encoding="utf-8")
@@ -204,6 +223,7 @@ def run_adapter(doc: str, submit, status, retrieve, argv=None) -> int:
         if name == "submit":
             p.add_argument("--execute", action="store_true")
             p.add_argument("--allow-idle-gpu", action="store_true")
+            p.add_argument("--resume", action="store_true", help="continue a paused run: the adapter reads the local pause markers itself")
         elif name == "status":
             p.add_argument("--remote", action="store_true")
             p.add_argument("--retrieved-root", type=Path)
