@@ -875,7 +875,8 @@ def _hand_queued_spec(repo: Path, exp_rel: str) -> dict | None:
 
 
 def _adapter_path(repo_root: Path, name: str, required: bool = True) -> Path | None:
-    if found := next((a for r in (repo_root, Path(__file__).resolve().parents[2]) if (a := r / "platforms" / name / "adapter.py").is_file()), None) or not required: return found
+    found = next((a for r in (repo_root, Path(__file__).resolve().parents[2]) if (a := r / "platforms" / name / "adapter.py").is_file()), None)
+    if found or not required: return found
     raise ValueError(f"No adapter found for platform {name!r}")
 
 

@@ -104,6 +104,7 @@ COMMON_SOURCE_FILES = (
     'src/molgap/v4_bundle.py',
     'src/molgap/v4_runtime.py',
     'src/molgap/v5_common.py',
+    'src/molgap/platform_registry.py',
     *field_union("worker_source_files"),
 )
 

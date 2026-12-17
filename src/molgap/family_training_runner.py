@@ -22,6 +22,7 @@ from .screen_policy import canonical_fingerprint
 from .training_reproducibility import atomic_json, atomic_torch_save
 from .v4_runtime import normalized_source_sha256, state_dict_sha256
 from .experiment_execution import shared_training_adapters
+from .platform_registry import flag  # empty on a worker (no platforms/ tree): only a local run gets the watchdog
 
 
 INTERFACES = {name: adapter.family for name, adapter in shared_training_adapters().items()}
@@ -1063,7 +1064,7 @@ def run_screen_arm(*, output, preflight_dir=None, target_identity=None, pause_af
         stop_pass = ((session.progress.pass_index // segment + 1) * segment) if bounded else None
         acknowledged_step = [session.progress.optimizer_step]
         pause_reason = [None]
-        watchdog = make_local_vram_watchdog() if context.platform == "local" else None
+        watchdog = make_local_vram_watchdog() if flag(context.platform, "local_gpu") else None
         def should_pause():
             # The loop calls this after every acknowledged update, before its
             # checkpoint callback refreshes session.progress.
