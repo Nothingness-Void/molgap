@@ -136,7 +136,7 @@ These commands are hidden from top-level `--help` (called by workflow/platform s
 | `whoami` | One-line JSON environment, disk, GPU preflight, and adapter summary |
 | `submit` | Validate `experiment.json` (including optional `contract`), run local GPU preflight, and dispatch to `platforms/<name>/adapter.py` (dry-run by default) |
 | `status` | Query `platforms/<name>/adapter.py status` and fold per-arm states into one job state |
-| `retrieve` | Adapter `retrieve` (dry-run by default); `--execute` also writes `experiments/<q>/evidence_pack.json` |
+| `retrieve` | Adapter `retrieve` (dry-run by default); `--execute` also writes `evidence_pack.json` beside the retrieved files (outside the git tree) |
 | `workflow-info` | Report registered training/profiler capabilities for a spec |
 | `launch-receipt` | Build or locally reconcile an immutable launch receipt without contacting a platform |
 | `accept-terminal` | Verify and optionally execute a terminal descriptor against retrieved outputs |
