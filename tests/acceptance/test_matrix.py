@@ -20,7 +20,7 @@ CELLS = [  # id, platform, experiment, artifact kind, resume, extra flags, xfail
 
 
 @pytest.mark.acceptance
-@pytest.mark.parametrize("cell", [pytest.param(c, id=c[0], marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=c[6])) for c in CELLS])
+@pytest.mark.parametrize("cell", [pytest.param(c, id=c[0]) for c in CELLS])
 def test_submit_dry_run_cell(cell, tmp_path):
     _, platform, experiment, kind, pause_arm, flags, _ = cell
     repo = make_fixture(tmp_path, experiment, pause_arm)
