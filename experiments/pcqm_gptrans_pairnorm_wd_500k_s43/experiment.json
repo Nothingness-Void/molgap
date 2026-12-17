@@ -121,5 +121,10 @@
   "same_run": {
     "reference_arm_id": "wd_low",
     "target_manifest_ref": "experiments/pcqm_k1_initialization_forward_500k/target_manifest.json"
+  },
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "molgap-gptrans-pairnorm-wd-500k-s43-20261103",
+    "pair": "experiments/pcqm_gptrans_pairnorm_wd_500k_s43/pair.json"
   }
 }

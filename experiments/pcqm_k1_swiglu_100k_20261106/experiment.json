@@ -108,5 +108,10 @@
     {
       "arm_id": "swiglu"
     }
-  ]
+  ],
+  "submit": {
+    "owner": "nvoid912",
+    "slug": "pcqm-k1-swiglu-100k-20261106-s42",
+    "pair": "experiments/pcqm_k1_swiglu_100k_20261106/pair.json"
+  }
 }

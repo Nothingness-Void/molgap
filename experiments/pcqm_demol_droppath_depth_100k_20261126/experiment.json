@@ -93,5 +93,10 @@
     "recipe_ref": "experiments/pcqm_demol_droppath_depth_100k_20261126/recipe.json",
     "training": {}
   },
-  "timestamp": "2026-11-26T11:08:41.207470+09:00"
+  "timestamp": "2026-11-26T11:08:41.207470+09:00",
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "pcqm-demol-droppath-depth-100k-20261126-s42",
+    "pair": "experiments/pcqm_demol_droppath_depth_100k_20261126/pair.json"
+  }
 }

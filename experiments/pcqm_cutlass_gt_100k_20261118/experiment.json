@@ -125,5 +125,10 @@
   "same_run": {
     "reference_arm_id": "pair_update_norm",
     "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"
+  },
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "molgap-cutlass-gt-r2-100k-20261118-s42",
+    "pair": "experiments/pcqm_cutlass_gt_100k_20261118/pair.json"
   }
 }

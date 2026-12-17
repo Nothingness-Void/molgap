@@ -103,5 +103,10 @@
     "purpose": "architecture_comparison",
     "training": {}
   },
-  "timestamp": "2026-11-29T09:00:00+09:00"
+  "timestamp": "2026-11-29T09:00:00+09:00",
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "pcqm-demol-scale-prep-500k-20261129-s42",
+    "pair": "experiments/pcqm_demol_scale_prep_500k_20261129/pair.json"
+  }
 }

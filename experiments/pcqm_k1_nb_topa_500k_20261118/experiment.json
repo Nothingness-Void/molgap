@@ -106,5 +106,10 @@
       "cleanup_reserve_seconds": 180,
       "pause_after_step": 156240
     }
+  },
+  "submit": {
+    "owner": "kaseichou",
+    "slug": "molgap-k1-nb-topa-500k-20261118-s42",
+    "pair": "experiments/pcqm_k1_nb_topa_500k_20261118/pair.json"
   }
 }

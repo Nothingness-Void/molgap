@@ -40,5 +40,10 @@
     "training": {}, "purpose": "single_module_ablation" },
   "arms": [ { "arm_id": "baseline" },
             { "arm_id": "sam", "model": { "addons": [ { "name": "k1_sam", "config": { "rho": 0.05 } } ] } } ],
-  "same_run": { "reference_arm_id": "baseline" }
+  "same_run": { "reference_arm_id": "baseline" },
+  "submit": {
+    "owner": "nvoid912",
+    "slug": "pcqm-k1-sam-100k-s42-r2",
+    "pair": "experiments/pcqm_k1_sam_100k/pair.json"
+  }
 }

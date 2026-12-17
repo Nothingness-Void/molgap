@@ -93,5 +93,10 @@
   "same_run": {
     "reference_arm_id": "full6",
     "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"
+  },
+  "submit": {
+    "owner": "nvoid912",
+    "slug": "pcqm-gptrans-query-readout-bc-100k-20261105-s42",
+    "pair": "experiments/pcqm_gptrans_query_readout_bc_100k_20261105/pair.json"
   }
 }

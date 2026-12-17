@@ -91,5 +91,10 @@
   "same_run": {
     "reference_arm_id": "wd005",
     "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"
+  },
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "pcqm-demol-wd-endpoint-100k-20261125-s42",
+    "pair": "experiments/pcqm_demol_wd_endpoint_100k_20261125/pair.json"
   }
 }

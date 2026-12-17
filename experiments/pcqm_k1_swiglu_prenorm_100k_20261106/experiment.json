@@ -109,5 +109,10 @@
     {
       "arm_id": "swiglu_prenorm"
     }
-  ]
+  ],
+  "submit": {
+    "owner": "nvoid912",
+    "slug": "pcqm-k1-swiglu-prenorm-100k-20261106-s42",
+    "pair": "experiments/pcqm_k1_swiglu_prenorm_100k_20261106/pair.json"
+  }
 }

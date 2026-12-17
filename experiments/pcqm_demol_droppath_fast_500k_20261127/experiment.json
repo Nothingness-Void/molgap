@@ -100,5 +100,10 @@
     "recipe_ref": "experiments/pcqm_demol_droppath_fast_500k_20261127/recipe.json",
     "training": {}
   },
-  "timestamp": "2026-11-27T16:01:00+09:00"
+  "timestamp": "2026-11-27T16:01:00+09:00",
+  "submit": {
+    "owner": "nvoid912",
+    "slug": "pcqm-demol-droppath-fast-500k-20261127-s42",
+    "pair": "experiments/pcqm_demol_droppath_fast_500k_20261127/pair.json"
+  }
 }

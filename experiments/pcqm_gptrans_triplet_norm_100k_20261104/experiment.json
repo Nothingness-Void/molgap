@@ -133,5 +133,10 @@
         "version": "2"
       }
     }
-  ]
+  ],
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "pcqm-gptrans-triplet-norm-100k-20261104-s42",
+    "pair": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/pair.json"
+  }
 }

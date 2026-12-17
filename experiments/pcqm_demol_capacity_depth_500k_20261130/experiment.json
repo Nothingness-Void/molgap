@@ -105,5 +105,10 @@
       "auxiliary_ema_decays": []
     }
   },
-  "timestamp": "2026-11-30T20:17:58+09:00"
+  "timestamp": "2026-11-30T20:17:58+09:00",
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "pcqm-demol-capacity-depth-500k-20261130-vram-s42",
+    "pair": "experiments/pcqm_demol_capacity_depth_500k_20261130/pair.json"
+  }
 }
