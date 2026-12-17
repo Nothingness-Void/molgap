@@ -76,3 +76,25 @@ def test_rml_git_helpers_decode_utf8_in_a_chinese_path(tmp_path, monkeypatch):
     monkeypatch.chdir(repo)
     assert _root(None) == repo.resolve()
     assert cards._git(repo, "log", "-1", "--format=%s").strip() == "研究记录"
+
+
+def test_archived_records_skip_artifact_checks_and_are_listed(tmp_path):
+    """U11: an archived record's missing files are skipped and named; any other missing file still fails."""
+    from molgap.research_memory.paths import resolve_repo_pointer, tolerate_archived_records, verify_bound_artifact
+    from molgap.research_memory.portability import missing_locally_claimed_artifacts
+    (tmp_path / "research_memory").mkdir()
+    (tmp_path / "research_memory/archived_artifacts.json").write_text(json.dumps({"archived": ["experiments/old/"]}), encoding="utf-8")
+    gone, other = "experiments/old/w.pt", "experiments/new/w.pt"
+    claim = lambda loc: {"artifacts": [{"availability": "local", "locator": loc}]}  # noqa: E731
+    records = {"evidence": [(tmp_path / "e.json", claim(gone)), (tmp_path / "f.json", claim(other))]}
+    for check in (lambda p: resolve_repo_pointer(tmp_path, p), lambda p: verify_bound_artifact(tmp_path, p, "0" * 64)):
+        with pytest.raises(ValueError):
+            check(gone)  # never tolerated outside the check's own scope
+    with tolerate_archived_records() as skipped:
+        assert resolve_repo_pointer(tmp_path, gone) == (tmp_path / gone).resolve()
+        verify_bound_artifact(tmp_path, gone, "0" * 64)
+        for check in (lambda p: resolve_repo_pointer(tmp_path, p), lambda p: verify_bound_artifact(tmp_path, p, "0" * 64)):
+            with pytest.raises(ValueError):
+                check(other)  # not registered
+        assert [m.split(": ")[1] for m in missing_locally_claimed_artifacts(tmp_path, records)] == [other]
+    assert set(skipped) == {gone}
