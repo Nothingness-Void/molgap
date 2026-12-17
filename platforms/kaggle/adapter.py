@@ -167,7 +167,8 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         return reply(False, "BLOCKED", "the pair file does not match this experiment's kernel and arms")
     proc, out = _run_json([*command, "--execute"])
     if out is None:
-        return reply(False, "RECONCILE", "submitter output malformed after launch; reconcile Kaggle journal before retry")
+        tail = " | ".join((proc.stderr or proc.stdout or "").strip().splitlines()[-3:])[:400]
+        return reply(False, "RECONCILE", f"submitter output malformed after launch; reconcile Kaggle journal before retry. Last lines: {tail}")
     status, out_job = str(out.get("status", "")).upper(), out.get("kernel") or job
     if proc.returncode == 0 and status in SUBMIT_OK_STATUSES:
         submit_latency.record("kaggle", exp_rel)
