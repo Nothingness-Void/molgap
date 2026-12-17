@@ -186,6 +186,8 @@ def main(argv=None) -> int:
     total = recipe.optimizer_steps
     checkpoint = out / "last_checkpoint.pt"
     log = out / "train_log.jsonl"
+    if args.phase == "train":
+        log.touch()  # a pause before the first pass ends still leaves the file a kernel resume requires
     if args.phase == "train" and not (out / "run_provenance.json").is_file():
         atomic_json(out / "run_provenance.json", {
             "source_commit": args.source_commit, "recipe_sha256": recipe_sha, "recipe_identity": recipe.identity,
