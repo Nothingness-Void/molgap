@@ -92,7 +92,7 @@ def test_shard_pickles_bring_their_project_classes_and_packages(tmp_path: Path, 
     repo = _repo(tmp_path / "repo", {"exp/train.py": "import json\n", "src/molgap/newmod.py": "class Thing: pass\nclass Other: pass\n"})
     monkeypatch.setattr(ku, "DATASET_SOURCES", {})  # the hand-kept list names nothing
     monkeypatch.setattr(ku, "_local_shards", lambda slug: [shard] if slug == "pcqm4mv2-ogb-fixed-100k-v1" else [])
-    receipt = _stage(tmp_path, repo, check_imports=False, manifest={"data_preset": "pcqm100k"})
+    receipt = _stage(tmp_path, repo, check_imports=False, manifest={"data_preset": "pcqm100k", "extra_source_files": ["src/molgap/newmod.py"]})  # the lane also names it by hand
     assert "src/molgap/newmod.py" in receipt["embedded_files"]
     kernel = (tmp_path / "stage" / "kernel" / "kernel.py").read_text(encoding="utf-8")
     assert "torch-geometric==2.6.1" in kernel  # the pickled package is installed in the kernel without anyone listing it
@@ -116,3 +116,9 @@ def test_ims_archive_missing_a_project_module_is_refused(tmp_path: Path) -> None
     for step in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "y"]):
         subprocess.run(["git", "-C", str(repo), *step], check=True, capture_output=True)
     assert ims.package(repo, template, tmp_path / "payload2")["run_id"] == "probe-run"
+
+
+def test_a_file_named_by_hand_and_by_the_dataset_is_packed_once(tmp_path: Path) -> None:
+    repo = _repo(tmp_path / "repo", {"exp/train.py": "import json\n"})  # pcqm500k brings pcqm_wedge.py itself; the lane lists it too, as real lanes do
+    receipt = _stage(tmp_path, repo, check_imports=False, manifest={"data_preset": "pcqm500k", "extra_source_files": ["src/molgap/pcqm_wedge.py"]})
+    assert receipt["embedded_files"].count("src/molgap/pcqm_wedge.py") == 1

@@ -527,8 +527,8 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     refs = {r for ds in datasets.values() for shard in _local_shards(ds["ref"].split("/")[-1]) for r in package_check.pickle_refs(shard)}
     pickled, pickled_external = package_check.shard_sources(refs, repo_root)
     needed = [p for ds in datasets.values() for p in DATASET_SOURCES.get(ds["ref"].split("/")[-1], ())] + pickled
-    lanes.append(([_clean_rel(p, "extra source") for p in manifest.get("extra_source_files", [])] + needed
-                  + (["src/molgap/training_reproducibility.py"] if any(d.get("witness_digest") for d in datasets.values()) else []),
+    lanes.append((list(dict.fromkeys([_clean_rel(p, "extra source") for p in manifest.get("extra_source_files", [])] + needed  # a file named twice is one file
+                  + (["src/molgap/training_reproducibility.py"] if any(d.get("witness_digest") for d in datasets.values()) else []))),
                   sorted({p for _, dirs in lanes for p in dirs})))
     missing = [r for roots, _ in lanes for r in roots if not (repo_root / r).is_file()]
     if missing:
