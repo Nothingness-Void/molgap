@@ -65,7 +65,7 @@ def test_local_scheduler_records_submit_and_start_when_a_job_starts(tmp_path, mo
 def _ims(monkeypatch, tmp_path, stdout=""):
     ims = _load_module("ims_adapter_latency", REPO / "platforms/ims/adapter.py")
     script = tmp_path / "submit_from_windows.py"
-    script.write_text("", encoding="utf-8")
+    script.write_text("{}", encoding="utf-8")  # stands for the bound run spec too
     monkeypatch.setattr(ims, "_ims_submit_script", lambda repo: script)
     monkeypatch.setattr(ims, "_bound_ims_spec", lambda *a, **k: script)
     monkeypatch.setattr(ims.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0, stdout=stdout, stderr=""))
