@@ -759,6 +759,10 @@ def test_resources_route_rejects_only_on_hard_limits_and_survives_a_broken_tool(
     kaggle = {"gpu": "y", "gpus": 2, "vram_gb": 16, "wall_cap_h": 11, "internet": True}
     dark = {"gpu": "z", "gpus": None, "vram_gb": None, "wall_cap_h": None, "internet": False}
     (tmp_path / "facts.json").write_text(json.dumps({"platforms": {"small": small, "kaggle": kaggle, "dark": dark}}))
+    (tmp_path / "kaggle").mkdir()
+    (tmp_path / "kaggle/platform.json").write_text("{}")
+    monkeypatch.setattr(res, "PLATFORMS", tmp_path)
+    monkeypatch.setitem(res.SOURCES, "kaggle", res.kaggle)
     monkeypatch.setattr(res, "FACTS", tmp_path / "facts.json")
     monkeypatch.setattr(res, "quota_rows", lambda: [{"account": "k1", "remaining_hours": 5.0}, {"account": "k2", "error": "no key"}])
 
