@@ -875,10 +875,8 @@ def _hand_queued_spec(repo: Path, exp_rel: str) -> dict | None:
 
 
 def _adapter_path(repo_root: Path, name: str, required: bool = True) -> Path | None:
-    for root in (repo_root, Path(__file__).resolve().parents[2]):
-        if (adapter := root / "platforms" / name / "adapter.py").is_file(): return adapter
-    if required: raise ValueError(f"No adapter found for platform {name!r}")
-    return None
+    if found := next((a for r in (repo_root, Path(__file__).resolve().parents[2]) if (a := r / "platforms" / name / "adapter.py").is_file()), None) or not required: return found
+    raise ValueError(f"No adapter found for platform {name!r}")
 
 
 def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, Path]:
@@ -891,8 +889,7 @@ def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, P
     _safe_local(exp_dir)
     if not exp_dir.resolve().is_relative_to(exp_root): raise ValueError("experiment: path escapes experiments/")
     spec_path = exp_dir / "experiment.json"
-    if not spec_path.is_file() and (own := next((n for n, d in _reg.all_platforms(repo_root).items() if any((exp_dir / f).is_file() for f in d.get("layout_files", ()))), None)):
-        return {"name": own}, exp_rel, _adapter_path(repo_root, own)  # such experiments carry their own spec; the adapter reads it
+    if not spec_path.is_file() and (own := next((n for n, d in _reg.all_platforms(repo_root).items() if any((exp_dir / f).is_file() for f in d.get("layout_files", ()))), None)): return {"name": own}, exp_rel, _adapter_path(repo_root, own)
     if not spec_path.is_file():
         raise ValueError(f"{exp_rel} has no experiment.json: " + ("legacy-layout archived evidence, read-only (not submittable; start a modular experiment, see LIFECYCLE_MAP.md)" if exp_dir.is_dir() else "experiment directory not found"))
     _safe_local(spec_path)
@@ -913,8 +910,7 @@ def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, P
                     if not cfg[key].startswith(exp_rel + "/"):
                         raise ValueError(f"contract.arms.{aid}.{key}: must live under {exp_rel}/")
         plat_info = spec["platform"]
-    adapter = _adapter_path(repo_root, plat_info["name"])
-    return plat_info, exp_rel, adapter
+    return plat_info, exp_rel, _adapter_path(repo_root, plat_info["name"])
 
 
 def _run_adapter(adapter: Path, verb: str, repo_root: Path, exp_rel: str, extra: list[str]) -> tuple[dict, int]:
