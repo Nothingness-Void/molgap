@@ -1,7 +1,7 @@
 """Pair and lane files for a Kaggle experiment config that has none (U3).
 
 A config may keep its own <exp>/pair.json (and <exp>/<arm>/arm.json); `build` writes them only when absent. A contract arm's lane runs its own entry --config; any other
-arm runs platforms/ims/family_recipe_run.py on its frozen recipe. Those family lanes have passed pair.load/plan only; none has run on Kaggle."""
+arm runs platforms/ims/family_recipe_run.py on its frozen recipe. A config with "cpu_test": true gets CPU family lanes (--accelerator cpu)."""
 from __future__ import annotations
 
 import json
@@ -42,6 +42,8 @@ def lane(spec: dict, exp_dir: Path, repo: Path, arm_id: str) -> dict:
     head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, encoding="utf-8", check=False).stdout.strip() or "unknown"
     args = ["--recipe", "{source}/" + recipe, "--input-root", "{dataset:fixed}", "--output", "{arm_out}", "--phase", "train",
             "--no-preflight-receipt", "--source-commit", head, "--cpus", "2", "--wall-s", "{wall_seconds}"]
+    if spec.get("cpu_test"):  # route test: a CPU kernel (4 cores, no accelerator); the recipe itself is a few steps
+        args[args.index("--cpus") + 1:args.index("--cpus") + 2] = ["4", "--accelerator", "cpu", "--training-workers", "0"]
     out = {"arm_id": arm_id, "entry": SHARED_ENTRY, "args": args, "extra_source_files": [recipe],
            "data_preset": "pcqm500k" if "500k" in " ".join([exp_dir.name, *kg.get("datasets", ())]).lower() else "pcqm100k"}
     state = Path(str(shared.get("initial_state_ref") or "")).name  # the frozen state travels in the config's source dataset

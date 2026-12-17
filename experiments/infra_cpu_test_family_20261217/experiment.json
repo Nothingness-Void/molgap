@@ -1,0 +1,61 @@
+{
+  "format": "molgap-scientific-experiment-v1",
+  "experiment_id": "infra_cpu_test_family_20261217",
+  "logical_run_id": "infra-cpu-test-family-20261217-s42",
+  "attempt_id": "v1",
+  "cpu_test": true,
+  "profile": {
+    "platform": "kaggle",
+    "hardware": "Kaggle CPU, 4 cores, no accelerator",
+    "estimated_wall_hours": 0.1
+  },
+  "authority": {
+    "account": "nothingnessvoid",
+    "arms": [
+      "demol_cpu"
+    ],
+    "seeds": [
+      42
+    ]
+  },
+  "platform": {
+    "platform": {
+      "name": "kaggle",
+      "accelerator": "none",
+      "device_count": 0,
+      "cpu_cores": 4,
+      "memory_gib": 29,
+      "atomic_checkpoints": true,
+      "retrievable_chunks": true
+    },
+    "kaggle": {
+      "account": "nothingnessvoid",
+      "kernel": "nothingnessvoid/molgap-cpu-test-family-20261217",
+      "title": "MolGap CPU Test Family 20261217",
+      "accelerator": "none"
+    }
+  },
+  "seeds": [
+    42
+  ],
+  "shared": {
+    "model": {
+      "family": "gptrans_t",
+      "version": "2"
+    },
+    "recipe_ref": "experiments/infra_cpu_test_family_20261217/recipe.json"
+  },
+  "arms": [
+    {
+      "arm_id": "demol_cpu",
+      "model": {
+        "family": "gptrans_t",
+        "version": "2"
+      }
+    }
+  ],
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "molgap-cpu-test-family-20261217"
+  }
+}
