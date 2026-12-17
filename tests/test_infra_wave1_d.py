@@ -125,3 +125,20 @@ def test_gate_accepts_hand_queued_layout(tmp_path, monkeypatch):
     assert gate.gate_rml(args, tmp_path, exp, meta)[0]
     (exp / "decision.md").unlink()
     assert gate.gate_evidence(args, tmp_path, exp, meta)[0] == ["decision.md"]
+
+
+def test_reindex_lists_missing_experiments_and_is_idempotent(tmp_path, capsys):
+    """W6: the index command names every unindexed folder once; a longer name is not hidden by a shorter indexed one."""
+    from molgap import experiment_cli as cli
+    for name, entry in (("pcqm_x", "README.md"), ("pcqm_x_long", "decision.md"), ("pcqm_b", "decision.md"), ("_hidden", "README.md"), ("empty", None)):
+        (tmp_path / "experiments" / name).mkdir(parents=True)
+        entry and (tmp_path / "experiments" / name / entry).write_text("x\n", encoding="utf-8")
+    index = tmp_path / "experiments/README.md"
+    index.write_text("# Experiments\n\n## Additional experiment records\n\n- [pcqm_x](pcqm_x/README.md)\n- [pcqm_z](pcqm_z/decision.md)\n\ntail text\n", encoding="utf-8")
+    run = lambda *extra: (cli.main(["reindex", "--repo-root", str(tmp_path), *extra]), json.loads(capsys.readouterr().out))  # noqa: E731
+    code, out = run()
+    assert code == 0 and out["state"] == "DRY_RUN" and out["added"] == ["pcqm_b", "pcqm_x_long"] and "pcqm_b" not in index.read_text(encoding="utf-8")
+    assert run("--execute")[1]["added"] == ["pcqm_b", "pcqm_x_long"]
+    text = index.read_text(encoding="utf-8")
+    assert text.index("(pcqm_b/") < text.index("(pcqm_x/") < text.index("(pcqm_x_long/") < text.index("(pcqm_z/") < text.index("tail text")
+    assert run("--execute")[1]["added"] == [] and index.read_text(encoding="utf-8") == text

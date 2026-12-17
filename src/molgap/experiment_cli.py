@@ -306,7 +306,9 @@ def _parser() -> argparse.ArgumentParser:
         close.add_argument(flag, type=_local)
     close.add_argument("--baseline-receipt", type=_local, default=_DEFAULT_RECEIPT)
     close.add_argument("--remote", default="origin")
-    for command, executes in ((who, 0), (sub, 1), (st, 0), (ret, 1), (close, 1)):
+    reindex = commands.add_parser("reindex", help="list unindexed experiment folders in experiments/README.md; --rml also rebuilds RML derived files and the vault", description="Add each experiments/<q>/ the index does not name (dry-run unless --execute). --rml rebuilds research_memory/derived and refreshes the vault from the primary checkout.")
+    reindex.add_argument("--rml", action="store_true")
+    for command, executes in ((who, 0), (sub, 1), (st, 0), (ret, 1), (close, 1), (reindex, 1)):
         command.add_argument("--repo-root", type=_local, default=Path.cwd())
         command.add_argument("--verbose", action="store_true")
         if executes: command.add_argument("--execute", action="store_true")
@@ -454,6 +456,14 @@ def _dispatch(args) -> tuple[dict, int]:
         return _cmd_retrieve(args)
     if args.command == "close":
         return _cmd_close(args)
+    if args.command == "reindex":
+        added = _reindex(args.repo_root, args.execute)
+        if args.rml and args.execute:
+            from .research_memory.compiler import rebuild_research_memory
+            from .research_memory.pipeline import refresh_vault
+            rebuild_research_memory(args.repo_root)
+            return {"ok": True, "state": "REINDEXED", "added": added, "vault": refresh_vault(args.repo_root), "next": ""}, 0
+        return {"ok": True, "state": "REINDEXED" if args.execute else "DRY_RUN", "added": added, "next": "" if args.execute or not added else "rerun with --execute"}, 0
     if args.command in {"inspect-output", "accept-workflow", "build-resume", "prepare-resume", "build-terminal"}:
         frozen = (args.package, args.expected_package_identity, args.receipt)
         if args.command in {"build-resume", "prepare-resume"}:
@@ -1363,6 +1373,40 @@ def _quote(value) -> str:
     import shlex
     text = str(value)
     return shlex.quote(text) if sys.platform != "win32" else text if re.fullmatch(r"[A-Za-z0-9_@%+=:,./\\-]+", text) else "'" + text.replace("'", "''") + "'"
+
+
+# W6: one command lists every experiment folder in experiments/README.md, so nobody edits the index by hand.
+HEADING = "## Additional experiment records"
+ENTRY_FILES = ("decision.md", "README.md", "protocol.md")
+
+
+def _missing_index_entries(repo: Path) -> dict[str, str]:
+    """Experiment folder -> entry file, for each folder the index does not name; folders with no entry file are skipped."""
+    index = (repo / "experiments/README.md").read_text(encoding="utf-8")
+    found = {}
+    for folder in sorted((repo / "experiments").iterdir()):
+        entry = next((n for n in ENTRY_FILES if (folder / n).is_file()), None)
+        if folder.is_dir() and not folder.name.startswith("_") and entry and not re.search(rf"(?<![\w/.-]){re.escape(folder.name)}/", index):
+            found[folder.name] = entry
+    return found
+
+
+def _reindex(repo: Path, write: bool) -> list[str]:
+    """Add the missing folders to the sorted bullet list under HEADING; return what was (or would be) added."""
+    missing = _missing_index_entries(repo)
+    if missing and write:
+        path = repo / "experiments/README.md"
+        lines = path.read_text(encoding="utf-8").split("\n")
+        start = next(i for i, line in enumerate(lines) if line.strip() == HEADING) + 1
+        while lines[start].strip() == "":
+            start += 1
+        end = start
+        while end < len(lines) and lines[end].startswith("- ["):
+            end += 1
+        added = [f"- [{name}]({name}/{entry})" for name, entry in missing.items()]
+        lines[start:end] = sorted({*lines[start:end], *added}, key=lambda line: line.split("](")[0])
+        path.write_text("\n".join(lines), encoding="utf-8", newline="")
+    return sorted(missing)
 
 
 def _cmd_close(args) -> tuple[dict, int]:
