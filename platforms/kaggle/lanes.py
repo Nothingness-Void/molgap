@@ -28,8 +28,11 @@ def stated_ids(spec: dict) -> tuple[str | None, str | None]:
 def _policy_module_files(recipe: str, repo: Path) -> list[str]:
     """The mode's policy hook is imported by name at run time, so the packed source must carry its file."""
     from molgap.experiment_execution import shared_training_adapters
-    data = json.loads((repo / recipe).read_text(encoding="utf-8"))
-    hooks = {e.policy_hook for e in shared_training_adapters()[data["family"]].addons if e.mode == data["mode"] and e.policy_hook}
+    try:
+        data = json.loads((repo / recipe).read_text(encoding="utf-8"))
+        hooks = {e.policy_hook for e in shared_training_adapters()[data["family"]].addons if e.mode == data["mode"] and e.policy_hook}
+    except (OSError, ValueError, KeyError):  # a recipe held elsewhere (a dry-run copy) names no hook to pack
+        return []
     return [f"src/{h.split(':')[0].replace('.', '/')}.py" for h in sorted(hooks)]
 
 
