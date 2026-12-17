@@ -35,9 +35,9 @@ def test_cpu_test_experiments_close_without_hand_made_inputs(tmp_path, monkeypat
     import pair
     setup_mock_repo(tmp_path)
     write = lambda path, obj: (path.parent.mkdir(parents=True, exist_ok=True), path.write_text(json.dumps(obj), encoding="utf-8"))  # noqa: E731
-    for name, spec in (("p_cpu", {"cpu_test": True, "logical_run_id": "p-run", "arms": [{"arm_id": "a"}, {"arm_id": "b"}]}),
-                       ("i_cpu", {"cpu_test": True, "run_id": "i-run", "resources": {"ngpus": 0}, "sealed_roles": {"test_dev_read": False}})):
-        write(tmp_path / f"experiments/{name}" / ("experiment.json" if name[0] == "p" else "run_spec.json"), spec)
+    for name, spec in (("infra_cpu_test_p", {"cpu_test": True, "logical_run_id": "p-run", "arms": [{"arm_id": "a"}, {"arm_id": "b"}]}),
+                       ("infra_cpu_test_i", {"cpu_test": True, "run_id": "i-run", "resources": {"ngpus": 0}, "sealed_roles": {"test_dev_read": False}})):
+        write(tmp_path / f"experiments/{name}" / ("experiment.json" if name.endswith("_p") else "run_spec.json"), spec)
         (tmp_path / f"experiments/{name}/protocol.md").write_text("route test\n", encoding="utf-8")
     kernel = tmp_path / "kaggle"
     done = {"exit_code": 0, "paused": False, "complete": True}
@@ -49,7 +49,7 @@ def test_cpu_test_experiments_close_without_hand_made_inputs(tmp_path, monkeypat
     assert job.main(["--out", str(ims / "training"), "--steps", "40", "--step-seconds", "0.001"]) == 0
     assert json.loads((ims / "training/completion.json").read_text())["elapsed_s"] > 0.01
     run = lambda mod, *argv: (mod.main(list(argv) + ["--repo-root", str(tmp_path)]), json.loads(capsys.readouterr().out))  # noqa: E731
-    for exp, mod, where in (("p_cpu", pair, ["close", "--retrieved", str(kernel)]), ("i_cpu", ims_close, ["--retrieved", str(ims)])):
+    for exp, mod, where in (("infra_cpu_test_p", pair, ["close", "--retrieved", str(kernel)]), ("infra_cpu_test_i", ims_close, ["--retrieved", str(ims)])):
         flags = [*where, "--experiment", f"experiments/{exp}"]
         code, out = run(mod, *flags)
         assert code == 0 and out["status"] == "DRY_RUN" and not (tmp_path / f"experiments/{exp}/rml").exists()  # a dry run writes nothing
@@ -63,6 +63,6 @@ def test_cpu_test_experiments_close_without_hand_made_inputs(tmp_path, monkeypat
     stale = json.loads((ims / "training/completion.json").read_text())
     stale.pop("elapsed_s")
     write(ims / "training/completion.json", stale)
-    shutil.rmtree(tmp_path / "experiments/i_cpu/rml_closure")
-    code, out = run(ims_close, "--retrieved", str(ims), "--experiment", "experiments/i_cpu", "--execute")
+    shutil.rmtree(tmp_path / "experiments/infra_cpu_test_i/rml_closure")
+    code, out = run(ims_close, "--retrieved", str(ims), "--experiment", "experiments/infra_cpu_test_i", "--execute")
     assert code == 2 and "elapsed_s" in out["reason"]  # a run that predates the field is refused, not given an invented wall time
