@@ -125,10 +125,5 @@
   "same_run": {
     "reference_arm_id": "pair_update_norm",
     "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"
-  },
-  "submit": {
-    "owner": "nvoid912",
-    "slug": "molgap-gptrans-real-tri-rcdrop-100k-20261118-s42",
-    "pair": "experiments/pcqm_gptrans_real_tri_rcdrop_100k_20261118/pair.json"
   }
 }

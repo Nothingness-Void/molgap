@@ -96,10 +96,5 @@
   "same_run": {
     "reference_arm_id": "degree_gate",
     "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"
-  },
-  "submit": {
-    "owner": "nvoid912",
-    "slug": "pcqm-k1-ec-gate-100k-20261106-s42",
-    "pair": "experiments/pcqm_k1_ec_gate_100k_20261106/pair.json"
   }
 }

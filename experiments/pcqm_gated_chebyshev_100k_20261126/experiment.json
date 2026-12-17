@@ -95,10 +95,5 @@
     "recipe_ref": "experiments/pcqm_gated_chebyshev_100k_20261126/recipe.json",
     "training": {}
   },
-  "timestamp": "2026-11-26T11:07:21.215771+09:00",
-  "submit": {
-    "owner": "nvoid912",
-    "slug": "pcqm-gated-chebyshev-100k-20261126-s42",
-    "pair": "experiments/pcqm_gated_chebyshev_100k_20261126/pair.json"
-  }
+  "timestamp": "2026-11-26T11:07:21.215771+09:00"
 }

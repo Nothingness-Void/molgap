@@ -95,10 +95,5 @@
     "recipe_ref": "experiments/pcqm_demol_droppath_100k_20261125/recipe.json",
     "training": {}
   },
-  "timestamp": "2026-11-25T19:56:01.683917+09:00",
-  "submit": {
-    "owner": "nvoid912",
-    "slug": "pcqm-demol-droppath-100k-20261125-s42",
-    "pair": "experiments/pcqm_demol_droppath_100k_20261125/pair.json"
-  }
+  "timestamp": "2026-11-25T19:56:01.683917+09:00"
 }
