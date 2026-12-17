@@ -35,6 +35,21 @@ def used_mib() -> int | None:
         return None
 
 
+def compute_apps() -> list[tuple[int, int | None]]:
+    """(pid, MiB) of every compute process nvidia-smi names; WDDM often prints [N/A] for the memory, a failed query gives []."""
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=20).stdout.strip().splitlines()
+    except (OSError, subprocess.SubprocessError):
+        return []
+    apps = []
+    for line in out:
+        pid, _, mib = (x.strip() for x in line.partition(","))
+        if pid.isdigit():
+            apps.append((int(pid), int(mib) if mib.isdigit() else None))
+    return apps
+
+
 def jobs() -> list[dict]:
     """Root GPU jobs: matching python processes whose ancestors do not match."""
     me, hit = os.getpid(), {}
