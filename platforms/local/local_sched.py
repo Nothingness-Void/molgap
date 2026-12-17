@@ -465,13 +465,13 @@ def ensure_daemon(wait: bool = True) -> None:
     (ROOT / "logs").mkdir(exist_ok=True)
     if os.environ.get("MOLGAP_SCHED_NO_DAEMON") or daemon_up():
         return
-    # The agent's shell runs inside a job object that kills its children when the session ends; a process created
-    # through WMI belongs to no job, so the daemon outlives the session. WMI also drops our environment: the paths go
-    # on the command line, or a test queue would start a daemon on the real one.
+    # WMI survives the caller's job but drops its environment and console flags.
+    # Pass the queue paths explicitly and hide the supervisor itself.
     cmd = (f'"{sys.executable}" -X utf8 "{Path(__file__).resolve()}" daemon --root "{ROOT}" --gpu-lock "{gpu_lock.LOCK}"').replace("'", "''")
     ps = subprocess.Popen(["powershell", "-NoProfile", "-Command",
-                           f"Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments "
-                           f"@{{CommandLine='{cmd}'; CurrentDirectory='{ROOT}'}} | Out-Null"], creationflags=NO_WINDOW,
+                           f"$startup=New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{{ShowWindow=[uint16]0}}; "
+                           "Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments "
+                           f"@{{CommandLine='{cmd}'; CurrentDirectory='{ROOT}'; ProcessStartupInformation=$startup}} | Out-Null"], creationflags=NO_WINDOW,
                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if wait:  # PowerShell takes seconds to start; `status` does not wait for it
         for _ in range(100):
