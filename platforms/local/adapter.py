@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shlex
 import shutil
@@ -14,6 +15,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from adapter_core import _emit, _find_arm_dir, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, run_adapter
 
 
+def _run_root(spec: dict) -> Path:
+    """Where a run writes: <artifact_root>/runs/<logical_run_id>/<attempt_id>, the folder the other platforms use; never inside the git checkout."""
+    mp = spec.get("machine_profile")
+    try:
+        art = Path(json.loads(Path(mp).read_text(encoding="utf-8"))["artifact_root"]) if isinstance(mp, str) and Path(mp).is_file() else None
+    except (OSError, ValueError, KeyError):
+        art = None
+    return (art or Path("D:/molgap-artifacts")) / "runs" / str(spec.get("logical_run_id") or "run") / str(spec.get("attempt_id") or "v1")
+
+
 def _jobs(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> tuple[list[tuple[str, list[str]]] | None, str]:
     """(label suffix, command) per queued job, or (None, why). One job for the experiment entry, one per arm for a contract."""
     c_arms = (spec.get("contract") or {}).get("arms")
@@ -21,7 +32,7 @@ def _jobs(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> 
         entry = ((spec.get("platform") or {}).get("local") or {}).get("entry")
         if not entry or (args.execute and not (args.repo_root / entry).is_file()):
             return None, "add platform.local.entry (an existing script) or a contract block"
-        return [("", ["python", entry, "--root", str(exp_dir)])], ""
+        return [("", ["python", entry, "--root", str(_run_root(spec))])], ""
     exp_resolved, jobs = exp_dir.resolve(), []
     for aid in arm_ids:
         entry, cfg = args.repo_root / c_arms[aid]["entry"], args.repo_root / c_arms[aid]["config"]
@@ -41,7 +52,8 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     jobs, why = _jobs(args, exp_rel, exp_dir, spec, arm_ids)
     if jobs is None:
         return blocked(why)
-    if args.resume and not any(_read_arm_state(_find_arm_dir(exp_dir, a, len(arm_ids)), args.repo_root)["state"] == "PAUSED" for a in arm_ids):
+    if args.resume and not any(_read_arm_state(_find_arm_dir(base, a, len(arm_ids)), args.repo_root)["state"] == "PAUSED"
+                               for a in arm_ids for base in (exp_dir, _run_root(spec))):
         return blocked(f"no paused arm under {exp_rel}; submit without --resume")
     loc = (spec.get("platform") or {}).get("local") or {}
     gpu = (loc.get("accelerator") or ("gpu" if loc.get("gpu") else "cpu")).lower() != "cpu"
