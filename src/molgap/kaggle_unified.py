@@ -559,7 +559,7 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     if check_imports:  # a clean interpreter holding only the image's packages and the lane's pip_packages, never this venv
         command, label = package_check.clean_python({m for m in external if m not in {p["module"] for p in packages}},
                                                     [p["spec"] for p in packages], index=index)
-        run = subprocess.run([*command, str(output / "kernel" / "kernel.py"), "--check-imports"], capture_output=True, text=True)
+        run = subprocess.run([*command, str(output / "kernel" / "kernel.py"), "--check-imports"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if run.returncode:
             raise RuntimeError(f"Embedded source failed its import check in the clean env {label}:\n{run.stdout[-800:]}\n{run.stderr[-2000:]}")
         probe = run.stdout.strip()

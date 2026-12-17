@@ -53,11 +53,11 @@ def _spec(line: str) -> str:
 
 def _uv_install(python: Path, specs: list[str]) -> None:
     base = ["uv", "pip", "install", "--python", str(python), "--extra-index-url", "https://download.pytorch.org/whl/cpu"]
-    if subprocess.run([*base, *specs], capture_output=True, text=True).returncode == 0:
+    if subprocess.run([*base, *specs], capture_output=True, text=True, encoding="utf-8", errors="replace").returncode == 0:
         return
     for spec in specs:  # a pin the CPU index lacks: take the newest version of that package
         for attempt in (spec, re.split(r"[=<>]", spec)[0]):
-            run = subprocess.run([*base, attempt], capture_output=True, text=True)
+            run = subprocess.run([*base, attempt], capture_output=True, text=True, encoding="utf-8", errors="replace")
             if run.returncode == 0:
                 break
         else:
@@ -73,7 +73,7 @@ def clean_python(modules, pip_specs=(), *, index=None, env_dir=None, installer=N
     env = Path(env_dir or os.environ.get("MOLGAP_KAGGLE_ENV_DIR") or ENV_DIR)
     python = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not python.is_file():
-        subprocess.run(["uv", "venv", "--python", "3.13", str(env)], check=True, capture_output=True)
+        subprocess.run(["uv", "venv", "--python", "3.13", str(env)], check=True, capture_output=True, encoding="utf-8", errors="replace")
     done_file = env / "installed.json"
     done = set(json.loads(done_file.read_text(encoding="utf-8"))) if done_file.is_file() else set()
     if todo := [s for s in specs if s not in done]:
