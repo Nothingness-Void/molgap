@@ -192,7 +192,7 @@ def validate_trajectory(record: Mapping[str, Any]) -> dict[str, Any]:
         for field in ("observed_deficiency", "changed_mechanism", "cheapest_falsifier", "expected_native_cost_ref",
                       "decision_changed_if_positive", "decision_changed_if_negative"):
             _text(hypothesis, field, "prospective trajectory.hypothesis")
-        route_test = record.get("cpu_test") is True  # a route test has no scientific evidence to cite and says so (closure_prep writes the flag)
+        route_test = record.get("cpu_test") is True and str(record.get("trajectory_id", "")).startswith("T-cpu-test-infra-cpu-test-")  # only closure_prep's id shape (infra_cpu_test_* experiments): a hand-added flag is checked as a normal trajectory
         if not (hypothesis["supporting_evidence_ids"] or route_test):
             raise ValueError("prospective trajectory requires supporting evidence")
         if not hypothesis["alternative_explanations"]:

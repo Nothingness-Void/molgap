@@ -725,6 +725,16 @@ def test_prospective_missing_hypothesis_field_is_rejected():
         validate_trajectory(trajectory)
 
 
+def test_hand_added_cpu_test_flag_is_checked_as_a_normal_trajectory():
+    trajectory, _, _ = _ready_fixture()
+    trajectory["hypothesis"]["supporting_evidence_ids"] = []
+    with pytest.raises(ValueError, match="supporting evidence"):
+        validate_trajectory({**trajectory, "cpu_test": True})
+    trajectory["trajectory_id"] = "T-cpu-test-infra-cpu-test-x"  # the id closure_prep writes
+    trajectory["hypothesis"]["related_closed_family_ids"], trajectory["state_at_start"]["prior_evidence_ids"] = [], []
+    validate_trajectory({**trajectory, "cpu_test": True})
+
+
 @pytest.mark.parametrize("value", ["bad id", "../x", "a/b", "a\\b", "x\ny", " C:"])
 def test_malformed_ids_are_rejected(value):
     with pytest.raises(ValueError):
