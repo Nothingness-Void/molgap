@@ -773,6 +773,8 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
     assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"prep": {"status": "completed"}, "train": {"status": "paused"}, "eval": None}}, ["a"], "r1")[0] == "PAUSED"
     assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"prep": {"status": "completed"}, "train": None}}, ["a"], "r1")[0] == "RUNNING"
     assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"train": {"status": "completed"}}}, ["a"], "r1")[0] == "COMPLETE"
+    uncertain = {"submission": {"status": "submit_unknown"}, "stages": {"train": {"status": "failed"}}}  # N4: the journal outranks stage folding
+    assert i_mod._parse_ims_remote_status(uncertain, ["a"], "r1")[0] == "UNKNOWN"
     # Bugs 4 & 5: output_manifest.json + PAUSED.json + nested experiment/<arm>/ + canonical_trace.json + _count_arm_files
     ret = tmp_path / "ret"
     for aid, status in (("control", "complete"), ("cand", "complete")):

@@ -888,3 +888,18 @@ def test_dashboard_adds_this_machine_in_live_mode_only(tmp_path, monkeypatch):
     state._machine_at -= 61
     assert "unavailable" in state.get()["machine"]
     assert "renderMachine(d.machine)" in state.page and 'id="machine"' in state.page
+
+
+def test_reclaim_guards_fail_closed_and_closed_slugs_match_one_way(tmp_path):
+    """N5: no worktree list means no deletion; a short directory name must not match a longer closed slug."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("reclaim_storage_n5", Path(__file__).resolve().parents[1] / "platforms/local/reclaim_storage.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    fake = tmp_path / "not_a_repo"
+    (fake / ".git").mkdir(parents=True)  # git cannot list worktrees here
+    with pytest.raises(RuntimeError):
+        mod._active_worktree_guards(fake, set())
+    closed = {"demo-closed-100k-20261201"}
+    assert mod._slug_matches("pcqm_demo_closed_100k_20261201_extra", closed)
+    assert not mod._slug_matches("pcqm_demo", closed)

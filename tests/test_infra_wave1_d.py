@@ -62,3 +62,17 @@ def test_bond_local_backbone_init_follows_the_experiment_seed():
     assert digest(construct_family_model, 43) != old_seed42
     assert digest(construct_family_model, 43) == digest(construct_family_model, 43)
     assert digest(pair_norm, 43) != digest(pair_norm, 42)
+
+
+def test_rml_git_helpers_decode_utf8_in_a_chinese_path(tmp_path, monkeypatch):
+    """N1: git prints UTF-8; a console-code-page decode made the root and log text mojibake, so queries saw nothing."""
+    from molgap.research_memory import cards
+    from molgap.research_memory.cli import _root
+    repo = tmp_path / "中文仓库"
+    repo.mkdir()
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)  # noqa: E731
+    git("init", "-q")
+    git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "--allow-empty", "-m", "研究记录")
+    monkeypatch.chdir(repo)
+    assert _root(None) == repo.resolve()
+    assert cards._git(repo, "log", "-1", "--format=%s").strip() == "研究记录"
