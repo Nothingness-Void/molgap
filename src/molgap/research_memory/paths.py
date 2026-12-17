@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import subprocess
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path, PureWindowsPath
 from urllib.parse import quote, unquote, urlparse
@@ -16,6 +18,37 @@ from molgap.evidence_pointers import ALLOWED_REMOTE_SCHEMES
 @lru_cache(maxsize=16)
 def _resolved_root(repo_root: str) -> Path:
     return Path(repo_root).resolve()
+
+
+ARCHIVED_REGISTRY = "research_memory/archived_artifacts.json"
+_archived_skips: list[str] | None = None  # set only inside tolerate_archived_records
+
+
+@contextmanager
+def tolerate_archived_records():
+    """U11: inside this block a missing artifact under a registered archived prefix is skipped and listed, never restored."""
+    global _archived_skips
+    previous, _archived_skips = _archived_skips, []
+    try:
+        yield _archived_skips
+    finally:
+        _archived_skips = previous
+
+
+def archived_prefix(root: str | Path, rel: str) -> str | None:
+    """The registered prefix covering `rel` (exact match on a path or a folder), noted as skipped; None when not tolerated."""
+    if _archived_skips is None:
+        return None
+    registry = Path(root) / ARCHIVED_REGISTRY
+    try:
+        listed = json.loads(registry.read_text(encoding="utf-8"))["archived"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    for prefix in listed:
+        if rel == prefix or rel.startswith(prefix.rstrip("/") + "/"):
+            _archived_skips.append(rel)
+            return prefix
+    return None
 
 
 def repo_local_path(repo_root: str | Path, value: str | Path) -> Path:
@@ -48,7 +81,7 @@ def resolve_repo_pointer(repo_root: str | Path, pointer: str) -> Path | None:
     if not memoized(("is_file", path), path.is_file):
         from molgap.common.io import is_archived_source
         rel = path.relative_to(_resolved_root(str(repo_root))).as_posix()
-        if not is_archived_source(_resolved_root(str(repo_root)), rel):
+        if not is_archived_source(_resolved_root(str(repo_root)), rel) and not archived_prefix(repo_root, rel):
             raise ValueError(f"required repository pointer is missing: {pointer}")
     return path
 
@@ -99,6 +132,8 @@ def verify_bound_artifact(root: Path, pointer: str, expected_sha256: str) -> Non
         from molgap.common.io import read_archived_source
         rel = path.relative_to(_resolved_root(str(root))).as_posix()
         raw = memoized(("arch_blob", str(root), rel), lambda: read_archived_source(root, rel))
+        if raw is None and archived_prefix(root, rel):
+            return
         if raw is None:
             raise ValueError(f"required repository pointer is missing: {pointer}")
         lf = b"\0" if b"\0" in raw else raw.replace(b"\r\n", b"\n")

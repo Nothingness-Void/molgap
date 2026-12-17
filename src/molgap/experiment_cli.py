@@ -307,7 +307,9 @@ def _parser() -> argparse.ArgumentParser:
         close.add_argument(flag, type=_local)
     close.add_argument("--baseline-receipt", type=_local, default=_DEFAULT_RECEIPT)
     close.add_argument("--remote", default="origin")
-    for command, executes in ((who, 0), (sub, 1), (st, 0), (ret, 1), (close, 1)):
+    reindex = commands.add_parser("reindex", help="list unindexed experiment folders in experiments/README.md; --rml also rebuilds RML derived files and the vault", description="Add each experiments/<q>/ the index does not name (dry-run unless --execute). --rml rebuilds research_memory/derived and refreshes the vault from the primary checkout.")
+    reindex.add_argument("--rml", action="store_true")
+    for command, executes in ((who, 0), (sub, 1), (st, 0), (ret, 1), (close, 1), (reindex, 1)):
         command.add_argument("--repo-root", type=_local, default=Path.cwd())
         command.add_argument("--verbose", action="store_true")
         if executes: command.add_argument("--execute", action="store_true")
@@ -358,7 +360,7 @@ def _dispatch(args) -> tuple[dict, int]:
             continuation_receipt=args.continuation_receipt), 0
     if args.command == "import-closure":
         import re, subprocess
-        git = lambda *a: subprocess.run(["git", "-C", str(args.repo_root), *a], capture_output=True, text=True, check=True).stdout.split(chr(10))
+        git = lambda *a: subprocess.run(["git", "-C", str(args.repo_root), *a], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout.split(chr(10))
         scope = ("--", "experiments/" + args.experiment, "research_memory/policies", "audit_closure/decision.md")  # last: old root pointer
         changed = lambda *dots: {p for p in git("diff", "--name-only", "--diff-filter=ACMR", *dots, *scope) if p}
         # Changed on the source branch and still different here.
@@ -455,6 +457,14 @@ def _dispatch(args) -> tuple[dict, int]:
         return _cmd_retrieve(args)
     if args.command == "close":
         return _cmd_close(args)
+    if args.command == "reindex":
+        added = _reindex(args.repo_root, args.execute)
+        if args.rml and args.execute:
+            from .research_memory.compiler import rebuild_research_memory
+            from .research_memory.pipeline import refresh_vault
+            rebuild_research_memory(args.repo_root)
+            return {"ok": True, "state": "REINDEXED", "added": added, "vault": refresh_vault(args.repo_root), "next": ""}, 0
+        return {"ok": True, "state": "REINDEXED" if args.execute else "DRY_RUN", "added": added, "next": "" if args.execute or not added else "rerun with --execute"}, 0
     if args.command in {"inspect-output", "accept-workflow", "build-resume", "prepare-resume", "build-terminal"}:
         frozen = (args.package, args.expected_package_identity, args.receipt)
         if args.command in {"build-resume", "prepare-resume"}:
@@ -1231,7 +1241,7 @@ def validate_push_allowlist(repo_root: Path, exp_rel: str, target_branch: str, r
         return [str(exc) if str(exc).startswith("cannot diff") else f"cannot diff {span}: {exc}"]
     violations, objects = [], {}
     for status, mode, oid, path in entries:
-        if path != "CURRENT_STATE.md" and not path.startswith((f"{exp_rel}/", "research_memory/")):
+        if path not in ("CURRENT_STATE.md", _INDEX) and not path.startswith((f"{exp_rel}/", "research_memory/")):
             violations.append(f"outside allowlist: {path}")
         if path.lower().endswith(CLOSURE_FORBIDDEN_SUFFIXES):
             violations.append(f"forbidden suffix: {path}")
@@ -1344,7 +1354,7 @@ def _status_entries(repo: Path, *paths: str) -> list[tuple[str, str]]:
 
 def _repo_guards_blocker(repo: Path, exp_rel: str, branch: str | None, allow_derived: bool):
     allowed = (f"{exp_rel}/", "research_memory/derived/") if allow_derived else (f"{exp_rel}/",)
-    unrelated = [p for p in _gitx(repo, "diff", "--cached", "-z", "--name-only", "--no-renames").split("\0") if p and p != "CURRENT_STATE.md" and not p.startswith(allowed)]
+    unrelated = [p for p in _gitx(repo, "diff", "--cached", "-z", "--name-only", "--no-renames").split("\0") if p and p not in ("CURRENT_STATE.md", _INDEX) and not p.startswith(allowed)]
     if unrelated: return _stop("BLOCKED", "unstage unrelated files before running close", staged=unrelated)
     rml_dirty = [p for _, p in _status_entries(repo, "research_memory") if not (allow_derived and p.startswith("research_memory/derived/"))]
     if rml_dirty: return _stop("BLOCKED", "clear unrelated uncommitted research_memory changes before running close", files=rml_dirty)
@@ -1355,7 +1365,7 @@ def _repo_guards_blocker(repo: Path, exp_rel: str, branch: str | None, allow_der
 
 def _close_git_state(repo: Path, exp_rel: str, target: str, branch: str | None) -> dict:
     commit = _gitx(repo, "log", "-1", "--format=%H", "--", exp_rel).strip()
-    state = {"dirty": [p for _, p in _status_entries(repo, exp_rel, "research_memory/derived", "CURRENT_STATE.md")],
+    state = {"dirty": [p for _, p in _status_entries(repo, exp_rel, "research_memory/derived", "CURRENT_STATE.md", _INDEX)],
              "unmerged": bool(commit and not _is_ancestor(repo, commit, target)) or bool(branch and not _is_ancestor(repo, branch, target)),
              "worktree": _branch_worktree(repo, branch)}
     return {**state, "done": not any(state.values())}
@@ -1367,8 +1377,84 @@ def _quote(value) -> str:
     return shlex.quote(text) if sys.platform != "win32" else text if re.fullmatch(r"[A-Za-z0-9_@%+=:,./\\-]+", text) else "'" + text.replace("'", "''") + "'"
 
 
+# W6: one command lists every experiment folder in experiments/README.md, so nobody edits the index by hand.
+HEADING = "## Additional experiment records"
+ENTRY_FILES = ("decision.md", "README.md", "protocol.md")
+
+
+def _missing_index_entries(repo: Path) -> dict[str, str]:
+    """Experiment folder -> entry file, for each folder the index does not name; folders with no entry file are skipped."""
+    if not (repo / _INDEX).is_file(): return {}
+    index = (repo / _INDEX).read_text(encoding="utf-8")
+    found = {}
+    for folder in sorted((repo / "experiments").iterdir()):
+        entry = next((n for n in ENTRY_FILES if (folder / n).is_file()), None)
+        if folder.is_dir() and not folder.name.startswith("_") and entry and not re.search(rf"(?<![\w/.-]){re.escape(folder.name)}/", index):
+            found[folder.name] = entry
+    return found
+
+
+def _reindex(repo: Path, write: bool) -> list[str]:
+    """Add the missing folders to the sorted bullet list under HEADING; return what was (or would be) added."""
+    missing = _missing_index_entries(repo)
+    if missing and write:
+        path = repo / "experiments/README.md"
+        lines = path.read_text(encoding="utf-8").split("\n")
+        start = next(i for i, line in enumerate(lines) if line.strip() == HEADING) + 1
+        while lines[start].strip() == "":
+            start += 1
+        end = start
+        while end < len(lines) and lines[end].startswith("- ["):
+            end += 1
+        added = [f"- [{name}]({name}/{entry})" for name, entry in missing.items()]
+        lines[start:end] = sorted({*lines[start:end], *added}, key=lambda line: line.split("](")[0])
+        path.write_text("\n".join(lines), encoding="utf-8", newline="")
+    return sorted(missing)
+
+
+_INDEX = "experiments/README.md"  # the close commit may touch this one file beside the experiment, RML and state
+
+
+def _decision_drift(repo: Path, exp_rel: str) -> list[str]:
+    """W5: inputs a published record hashed (decision.md, protocol, closure) that changed since, or a missing preregistered record. LF/CRLF-safe."""
+    from .research_memory.paths import verify_bound_artifact
+    drift = []
+    for fin in sorted((repo / exp_rel).glob("**/rml_finalized/finalization.json")):
+        try: rec = json.loads(fin.read_text(encoding="utf-8"))
+        except (OSError, ValueError): continue
+        for rel, digest in sorted((rec.get("input_artifact_hashes") or {}).items()):
+            try: verify_bound_artifact(repo, rel, digest)
+            except ValueError: drift.append(rel)
+        if rec.get("prospective_ref") and not (repo / rec["prospective_ref"]).is_file(): drift.append(rec["prospective_ref"])
+    return sorted(set(drift))
+
+
+def _path_references(repo: Path, victim: Path | None, exp_rel: str) -> list[str]:
+    """U10: scripts and configs in every checkout (also untracked) that spell the absolute path of the worktree about to be removed."""
+    if victim is None: return []
+    spell = str(victim.resolve())
+    needles = {spell, spell.replace("\\", "/"), spell.replace("\\", "\\\\")}
+    skip = (f":(exclude){exp_rel}", ":(exclude)research_memory", ":(exclude,glob)**/evidence/**", ":(exclude,glob)**/rml*/**")
+    found = []
+    for line in _gitx(repo, "worktree", "list", "--porcelain").splitlines():
+        if not line.startswith("worktree ") or Path(line[9:]).resolve() == victim.resolve(): continue
+        out = _git(Path(line[9:]), "grep", "-l", "-I", "-F", "-i", "--untracked", *[x for n in sorted(needles) for x in ("-e", n)], "--", *skip)
+        found += [f"{line[9:]}: {name}" for name in out.stdout.splitlines()]
+    return found
+
+
+def _pair_run_folder(base: Path | None) -> Path | None:
+    """U4: `pair.py retrieve --destination D` keeps <run>/status.json (per-arm verdicts) beside <run>/<arm>/; accept D or the run folder."""
+    def verdict(path):
+        try: return isinstance(json.loads(path.read_text(encoding="utf-8")).get("status"), dict)
+        except (OSError, ValueError, AttributeError): return False
+    hits = [p.parent for p in sorted(base.glob("*/status.json")) if verdict(p)] if base and base.is_dir() and not verdict(base / "status.json") else []
+    return hits[0] if len(hits) == 1 else base
+
+
 def _cmd_close(args) -> tuple[dict, int]:
     locks: list[Path] = []
+    args.retrieved_root = _pair_run_folder(args.retrieved_root)
     try:
         if args.execute:
             lock = _git_path(args.repo_root, "molgap_close.lock")
@@ -1431,6 +1517,9 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     allow_derived = rml_done and any("rml_finalized" in Path(p).parts for _, p in _status_entries(repo, exp_rel))
     blocked = blocked or _repo_guards_blocker(repo, exp_rel, branch, allow_derived)
     if blocked: return blocked
+    refs, drift = _path_references(repo, Path(wt) if (wt := _branch_worktree(repo, branch)) else None, exp_rel), _decision_drift(repo, exp_rel) if rml_done else []
+    if refs: return _stop("BLOCKED", "another checkout still names this worktree by absolute path (U10); repoint those files before close removes it", referenced_by=refs)
+    if drift: return _stop("BLOCKED", "decision or input files changed after RML published their hashes (W5); restore them, or republish with rml terminal-pipeline, then rerun close", changed=drift)
     head, allow, marker_path = _gitx(repo, "rev-parse", "--verify", "HEAD").strip(), _verified_a2_allow_dirty_paths(repo, args.baseline_receipt), _git_path(repo, "molgap_close_gate.json")
     opts = (("--experiment", exp_rel), ("--verdict", verdict), ("--route", args.route), ("--branch", branch), ("--retrieved-root", args.retrieved_root),
             ("--trajectory", args.trajectory), ("--terminal", args.terminal), ("--remote", None if args.remote == "origin" else args.remote),
@@ -1462,7 +1551,8 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
             violations += [f"uncommitted path overlaps {branch}: {p}" for p in git_state["dirty"] if p in touched]
         violations = list(dict.fromkeys(violations))
         shown = violations if len(violations) <= 50 else [*violations[:50], f"... (+{len(violations) - 50} more)"]
-        return {"ok": not violations, "state": "DRY_RUN", "verdict": verdict, "target_branch": target, "pending": waiting, "violations": shown, **again}, 1 if violations else 0
+        steps = {"retrieved": True, "published": rml_done, "frozen": rml_done, "refreshed": exp_rel.split("/")[1] not in _missing_index_entries(repo), "merged": git_state["done"], "cleaned": cached}  # fixed order, each from real state
+        return {"ok": not violations, "state": "DRY_RUN", "verdict": verdict, "target_branch": target, "pending": waiting, "steps": steps, "violations": shown, **again}, 1 if violations else 0
     skipped, ran = [], []
     if rml_done: skipped.append("rml_terminal")
     else:
@@ -1471,14 +1561,22 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
                               capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, check=False)
         if proc.returncode or not _rml_is_finalized(repo, exp_rel, spec, verdict):
             return _stop("RML_FAILED", "fix the terminal-pipeline error, then rerun close", detail=(proc.stdout + proc.stderr)[-400:])
-        ran.append("rml_terminal"); git_state = _close_git_state(repo, exp_rel, target, branch)
+        ran.append("rml_terminal")
+        drift = _decision_drift(repo, exp_rel)
+        if drift: return _stop("BLOCKED", "decision or input files differ from the hashes RML just published (W5); fix them and rerun close", changed=drift)
+    vault, unindexed = None, (repo / exp_rel).is_dir() and exp_rel.split("/")[1] in _missing_index_entries(repo)
+    if "rml_terminal" in ran or unindexed:  # step 4: index and vault, from the primary checkout (U12), before the merge
+        from .research_memory.pipeline import refresh_vault
+        _reindex(repo, True) if unindexed else None
+        vault = refresh_vault(repo)  # never raises; its status is reported
+        ran.append("refresh"); git_state = _close_git_state(repo, exp_rel, target, branch)
     if git_state["done"]: skipped.append("git")
     else:
         blocked = _repo_guards_blocker(repo, exp_rel, branch, allow_derived or ("rml_terminal" in ran))
         if blocked: return blocked
         wt = git_state["worktree"]
         if git_state["dirty"]:
-            scope = (exp_rel, "research_memory/derived", "CURRENT_STATE.md")
+            scope = (exp_rel, "research_memory/derived", "CURRENT_STATE.md", _INDEX)
             paths = [p for p in scope if (repo / p).exists() or any(d == p or d.startswith(p + "/") for d in git_state["dirty"])]
             for step in (("add", "--", *paths), ("commit", "-m", f"Close {exp_rel} ({verdict})", "--", *paths)):
                 done = _git(repo, *step)
@@ -1560,7 +1658,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
         if _git(repo, "-c", "push.followTags=false", "push", "--no-follow-tags", *atomic, *leases, args.remote, *specs).returncode:
             return pending()
         ran.append("push")
-    return {"ok": True, "state": "CLOSED", "verdict": verdict, "target_branch": target, "steps_skipped": skipped, "steps_run": ran, "reclaim": reclaim, "next": "", **low}, 0
+    return {"ok": True, "state": "CLOSED", "verdict": verdict, "target_branch": target, "steps_skipped": skipped, "steps_run": ran, "reclaim": reclaim, "vault": vault, "next": "", **low}, 0
 
 
 if __name__ == "__main__":

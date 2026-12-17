@@ -92,8 +92,8 @@ print(json.dumps({"molgap_module":molgap.__file__,"sandbox":results,"native_qual
     environment={**os.environ,"PYTHONPATH":str(ROOT/"src"),"CUDA_VISIBLE_DEVICES":"-1",
                  "OMP_NUM_THREADS":"1","MKL_NUM_THREADS":"1"}
     started=perf_counter()
-    result=subprocess.run([sys.executable,"-I","-c",program,str(extracted/"src"),str(driver)],
-        cwd=driver,env=environment,capture_output=True,text=True,timeout=180)
+    result=subprocess.run([sys.executable,"-X","utf8","-I","-c",program,str(extracted/"src"),str(driver)],  # -I drops PYTHONUTF8; the parent reads UTF-8
+        cwd=driver,env=environment,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=180)
     measurements["isolated_cpu_seconds"]=perf_counter()-started
     assert result.returncode==0,result.stdout+result.stderr
     summary=json.loads(result.stdout.splitlines()[-1])

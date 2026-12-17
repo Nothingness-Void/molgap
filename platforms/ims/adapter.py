@@ -30,7 +30,7 @@ def _bound_ims_spec(repo_root: Path, exp_rel: str, exp_dir: Path, ims_spec_rel: 
         return None
     if require_tracked:
         tr = subprocess.run(["git", "-C", str(repo_root), "ls-files", "--error-unmatch", "--", norm],
-                            capture_output=True, text=True, check=False)
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
         if tr.returncode != 0:
             return None
     try:
@@ -53,7 +53,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     st = subprocess.run(["git", "-C", str(args.repo_root), "status", "--porcelain"],
                         capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     tracked_spec = subprocess.run(["git", "-C", str(args.repo_root), "ls-files", "--error-unmatch", "--", f"{exp_rel}/experiment.json"],
-                                  capture_output=True, text=True, check=False).returncode == 0
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace", check=False).returncode == 0
     if st.returncode != 0 or st.stdout.strip() or not tracked_spec:
         return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
                       "next": "commit experiment.json and run --execute from a clean git worktree"}, 1)

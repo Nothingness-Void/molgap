@@ -304,7 +304,7 @@ def rehearse_launcher(work, files, fixed, repl, env) -> None:
     pbs = launcher.render_pbs(Path("/lustre/home/users/sm2/chou/molgap-v4-submit/runs/rehearsal-chain-20261120"), "train", spec, runtimes["runtimes"]["ims-a100-torch271-v1"])
     (work / "train.pbs").write_text(pbs, encoding="utf-8", newline="\n")
     bash_exe = shutil.which("bash") or "C:/Program Files/Git/bin/bash.exe"
-    bash = subprocess.run([bash_exe, "-n", str(work / "train.pbs").replace("\\", "/")], capture_output=True, text=True)
+    bash = subprocess.run([bash_exe, "-n", str(work / "train.pbs").replace("\\", "/")], capture_output=True, text=True, encoding="utf-8", errors="replace")
     record("PBS script for the chain parses (bash -n)", bash.returncode == 0 and "walltime=08:00:00" in pbs and "mem=" not in pbs and "ncpus=8:" in pbs, select_line=[ln for ln in pbs.splitlines() if "select" in ln], stderr=bash.stderr[:200])
     # 3. maintenance guard: a refusal happens before staging and leaves no run directory and no jsub.
     calls: list[list[str]] = []
@@ -397,7 +397,7 @@ def rehearse_hardening(work, files, fixed, repl, env) -> None:
     spec = write_spec(work / "h_spec.json", items)
     code = ("import sys, json; sys.modules['ogb'] = None; sys.path.insert(0, sys.argv[1]); import family_serial_run as m; from pathlib import Path\n"
             "spec = json.load(open(sys.argv[2])); print('PROBLEMS', json.dumps(m.check_inputs(spec, Path(sys.argv[3]), Path(sys.argv[4]), None, None)))")
-    res = subprocess.run([sys.executable, "-c", code, str(HERE), str(spec), str(files["code"]), str(fixed)], env={**env, "PYTHONNOUSERSITE": "1"}, capture_output=True, text=True)
+    res = subprocess.run([sys.executable, "-c", code, str(HERE), str(spec), str(files["code"]), str(fixed)], env={**env, "PYTHONNOUSERSITE": "1"}, capture_output=True, text=True, encoding="utf-8", errors="replace")
     line = next((ln for ln in res.stdout.splitlines() if ln.startswith("PROBLEMS")), "")
     record("start-of-job check with PYTHONNOUSERSITE=1 and ogb blocked: no ImportError, no problems", res.returncode == 0 and line == "PROBLEMS []",
            returncode=res.returncode, output=line or res.stderr[-300:])
@@ -609,7 +609,7 @@ def rehearse_spec(a) -> int:
     checkout, work, fixed = a.repo.resolve(), a.work.resolve(), a.fixed_root.resolve()
     # What IMS gets is `git archive HEAD`, so everything below runs from that archive: ignored or uncommitted files are then missing here too.
     experiment = Path(a.run_spec).parent.as_posix()
-    dirty = [ln for ln in subprocess.run(["git", "-C", str(checkout), "status", "--porcelain", "--", experiment], capture_output=True, text=True).stdout.splitlines() if not ln.startswith("??")]
+    dirty = [ln for ln in subprocess.run(["git", "-C", str(checkout), "status", "--porcelain", "--", experiment], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.splitlines() if not ln.startswith("??")]
     record("no modified tracked files under the experiment directory", not dirty, modified=dirty[:5])
     repo = work / "archive"
     shutil.rmtree(repo, ignore_errors=True)
@@ -627,7 +627,7 @@ def rehearse_spec(a) -> int:
         with subprocess.Popen(["git", "-C", str(checkout), "archive", "--format=tar", "HEAD"], stdout=subprocess.PIPE) as proc, tarfile.open(fileobj=proc.stdout, mode="r|") as tar:
             tar.extractall(repo)
             proc.wait()
-        record("code root built from git archive HEAD of --repo", proc.returncode == 0 and (repo / a.run_spec).is_file(), head=subprocess.run(["git", "-C", str(checkout), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip())
+        record("code root built from git archive HEAD of --repo", proc.returncode == 0 and (repo / a.run_spec).is_file(), head=subprocess.run(["git", "-C", str(checkout), "rev-parse", "HEAD"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip())
     global DRIVER
     DRIVER = repo / "platforms/ims/family_serial_run.py"
     sys.path.insert(0, str(repo / "src"))

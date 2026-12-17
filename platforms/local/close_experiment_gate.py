@@ -39,6 +39,19 @@ def resolve(repo, exp):
     return next((r for r in load_experiments(exp.parent.parent, ARTIFACTS) if r["experiment"] == exp.name), None)
 
 
+def manual_layout(exp):
+    """U13: a hand-queued experiment has no train_config.json; its records are rml*/rml_finalized and rml_closure."""
+    ids = []
+    for path in (exp / "rml_closure/terminal.json", *sorted(exp.glob("rml*/rml_finalized/trajectory.json"), reverse=True)):
+        try:
+            tid = json.loads(path.read_text(encoding="utf-8")).get("trajectory_id")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(tid, str) and tid not in ids:
+            ids.append(tid)
+    return {"trajectory_ids": ids, "trajectory_id": ids[0], "sha": None, "checkpoint": None, "verdict": None, "manual": True} if ids else None
+
+
 def gate_evidence(a, repo, exp, meta):
     miss = []
     if not (exp / "decision.md").is_file():
@@ -47,6 +60,8 @@ def gate_evidence(a, repo, exp, meta):
         miss.append("evidence/*.json")
     if meta is None:
         return miss + ["train_config.json/run_spec.json/evidence/tail_eval.json (nothing to resolve)"], "write the experiment evidence files"
+    if meta.get("manual"):  # the scheduler layout keeps its numbers in evidence/ and the closure records, not train_config.json
+        return miss, "write decision.md and evidence/*.json (or rml_closure/)"
     if a.verdict and meta["verdict"] and a.verdict != meta["verdict"]:
         miss.append(f"verdict mismatch: --verdict {a.verdict} vs recorded {meta['verdict']}")
     need = list(REQUIRED) + (["checkpoint_sha256"] if meta["sha"] or meta["checkpoint"] else [])
@@ -60,7 +75,8 @@ def gate_rml(a, repo, exp, meta):
     miss = []
     tid = (meta or {}).get("trajectory_id")
     rows = json.loads((repo / "research_memory/derived/trajectory_index.json").read_text(encoding="utf-8"))["trajectories"]
-    row = next((r for r in rows if r["trajectory_id"] == tid), None) if tid else None
+    wanted = (meta or {}).get("trajectory_ids") or [tid]  # a hand-queued experiment may hold several; the indexed one counts
+    row = next((r for t in wanted if t for r in rows if r["trajectory_id"] == t), None)
     if row is None:
         miss.append(f"no finalized trajectory in trajectory_index.json for {tid!r} (terminal.json missing?)")
     elif not (repo / row["record_path"]).is_file() or "rml_finalized" not in row["record_path"]:
@@ -140,7 +156,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     repo = Path(a.repo_root).resolve()
     exp = (repo / a.experiment).resolve() if not Path(a.experiment).is_absolute() else Path(a.experiment)
-    meta = resolve(repo, exp) if exp.is_dir() else None
+    meta = (resolve(repo, exp) or manual_layout(exp)) if exp.is_dir() else None
     if meta and meta["sha"] and not a.model_id:
         a.model_id = [meta["sha"]]
     verdict = (meta or {}).get("verdict") or a.verdict  # the bare command checks what the verdict requires

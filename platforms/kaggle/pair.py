@@ -79,7 +79,7 @@ def stage_dir(args, pair, latest=False):
     """push stages into <artifact root>/kaggle/<owner>/<slug>-<HEAD>; status and retrieve use the newest of those."""
     base = Path(args.artifact_root or json.loads(Path(args.profile).read_text(encoding="utf-8"))["artifact_root"]) / "kaggle" / pair["owner"]
     if not latest:
-        head = subprocess.check_output(["git", "-C", str(args.repo_root), "rev-parse", "--short=8", "HEAD"], text=True).strip()
+        head = subprocess.check_output(["git", "-C", str(args.repo_root), "rev-parse", "--short=8", "HEAD"], text=True, encoding="utf-8").strip()
         return base / f"{pair['slug']}-{head}"
     found = staged(base, pair["slug"])
     if not found:

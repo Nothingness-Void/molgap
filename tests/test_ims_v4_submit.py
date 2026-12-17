@@ -493,3 +493,13 @@ def test_dashboard_empty_live_queue_keeps_cached_jobs(tmp_path, monkeypatch):
     assert "jobinfo -c is empty" in snapshot["notes"][0]
     assert dashboard._jobinfo_issue("JOBINFO_M", "gpu 123 model Run 16+1 sm2/ew6 100 200\nconnection failed")
     assert dashboard._jobinfo_issue("JOBINFO_M", "<html>502 Bad Gateway</html>")
+
+
+def test_ims_run_gone_from_the_queue_is_unknown_not_cancelled():
+    """N3: a run that left the live queue is not provably cancelled."""
+    run = {"run_id": "r", "training_job": "123.host", "mtime_utc": 1.0, "serial_order": ["i1"],
+           "items": {"i1": {"status": "RUNNING"}}, "stage_train_status": "running"}
+    out = dashboard._enrich_chou_runs([run], [], live_queue=True, now_epoch=10_000.0)[0]
+    assert out["items"][0]["status"] == "UNKNOWN" and out["stage_train_status"] == "unknown"
+    live = dashboard._enrich_chou_runs([run], [{"job_id": "123"}], live_queue=True, now_epoch=10_000.0)[0]
+    assert live["items"][0]["status"] == "RUNNING"

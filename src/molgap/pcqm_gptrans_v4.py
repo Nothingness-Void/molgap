@@ -500,7 +500,7 @@ def _gpu_utilization_percent() -> float | None:
             ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits", "--id=0"],
             check=True,
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             timeout=5,
         )
         return float(result.stdout.strip().splitlines()[0])

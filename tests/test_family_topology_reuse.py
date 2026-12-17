@@ -158,3 +158,17 @@ def test_retained_local_model_parameter_identity_is_unchanged(monkeypatch):
     assert sum(parameter.numel() for parameter in model.parameters()) == 5_871_201
     assert state_dict_sha256(model.state_dict()) == (
         "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b")
+
+
+def test_bond_local_backbone_init_follows_the_experiment_seed():
+    """U6: seed 42 is bit-identical to the old fixed backbone; any other seed now changes the init."""
+    from types import SimpleNamespace
+    from molgap.gptrans_bond_local import construct_family_model
+    from molgap.gptrans_bond_pair_norm import construct_family_model as pair_norm
+    from molgap.v4_runtime import state_dict_sha256
+    digest = lambda build, seed: state_dict_sha256(build(SimpleNamespace(seed=seed), None).state_dict())  # noqa: E731
+    old_seed42 = "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b"  # the pinned hash of the old fixed backbone
+    assert digest(construct_family_model, 42) == old_seed42
+    assert digest(construct_family_model, 43) != old_seed42
+    assert digest(construct_family_model, 43) == digest(construct_family_model, 43)
+    assert digest(pair_norm, 43) != digest(pair_norm, 42)

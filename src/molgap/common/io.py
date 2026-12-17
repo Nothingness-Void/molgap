@@ -180,7 +180,7 @@ def is_archived_source(repo_root: Path, rel_posix: str) -> bool:
         import subprocess
         if not (Path(key) / ".git").exists(): index = frozenset()
         else:
-            out = subprocess.run(["git", "ls-tree", "-r", "--name-only", ARCHIVED_SOURCE_COMMIT, "--", "src/molgap", "platforms"], cwd=key, capture_output=True, text=True, check=False)
+            out = subprocess.run(["git", "ls-tree", "-r", "--name-only", ARCHIVED_SOURCE_COMMIT, "--", "src/molgap", "platforms"], cwd=key, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
             index = frozenset(out.stdout.splitlines()) if out.returncode == 0 else frozenset()
         _ARCHIVED_INDEX[key] = index
     return rel_posix in index

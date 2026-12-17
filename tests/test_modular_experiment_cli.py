@@ -516,6 +516,7 @@ def _inprocess_local_adapter(request, monkeypatch):
     """Close runs call the local adapter ~4x each; run the repo's own adapter in-process (same argv, same JSON line)."""
     if "close" not in request.node.name:
         return
+    monkeypatch.setenv("MOLGAP_VAULT_AUTOREFRESH", "0")  # close refreshes the real vault otherwise
     import contextlib, io
     from types import SimpleNamespace
     real, loaded = cli._run_adapter, {}
@@ -663,7 +664,7 @@ def test_stage3_close_merges_branch_and_resumes_from_real_postconditions(capsys,
     put(status="PARTIAL")  # an unrecognized reclaim status is a failure
     code, out = _close(capsys, tmp_path, "KEEP", *branch)
     assert code == 1 and out["state"] == "CLOSED_RECLAIM_FAILED" and "reclaim_storage.py" in out["next"] and not wt.exists()
-    assert out["steps_skipped"] == [] and out["steps_run"] == ["rml_terminal", "git", "gate"]
+    assert out["steps_skipped"] == [] and out["steps_run"] == ["rml_terminal", "refresh", "git", "gate"]
     assert (tmp_path / "clean_env.txt").read_text(encoding="utf-8") == "unset" and (tmp_path / EXP / "experiment.json").is_file()
     put(status="CLEAN", low_disk_warning=True)
     _sh(tmp_path, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
@@ -730,7 +731,7 @@ def test_stage3_close_inconclusive_archive_conflict_and_inprogress_guard(capsys,
     noop.unlink()
     _sh(tmp_path, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
     code, out = _close(capsys, tmp_path, "INCONCLUSIVE", *route)
-    assert out["state"] == "PUSH_PENDING" and "--route archive" in out["next"] and out["steps_run"] == ["rml_terminal", "git", "gate"]
+    assert out["state"] == "PUSH_PENDING" and "--route archive" in out["next"] and out["steps_run"] == ["rml_terminal", "refresh", "git", "gate"]
     argv = json.loads((tmp_path / "gate_argv.json").read_text(encoding="utf-8"))
     assert {"--no-reclaim", "--require-archived"} <= set(argv) and (tmp_path / "clean_env.txt").read_text(encoding="utf-8") == "0"
     _sh(tmp_path, "remote", "set-url", "origin", str(remote))
@@ -773,6 +774,8 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
     assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"prep": {"status": "completed"}, "train": {"status": "paused"}, "eval": None}}, ["a"], "r1")[0] == "PAUSED"
     assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"prep": {"status": "completed"}, "train": None}}, ["a"], "r1")[0] == "RUNNING"
     assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"train": {"status": "completed"}}}, ["a"], "r1")[0] == "COMPLETE"
+    uncertain = {"submission": {"status": "submit_unknown"}, "stages": {"train": {"status": "failed"}}}  # N4: the journal outranks stage folding
+    assert i_mod._parse_ims_remote_status(uncertain, ["a"], "r1")[0] == "UNKNOWN"
     # Bugs 4 & 5: output_manifest.json + PAUSED.json + nested experiment/<arm>/ + canonical_trace.json + _count_arm_files
     ret = tmp_path / "ret"
     for aid, status in (("control", "complete"), ("cand", "complete")):
@@ -936,3 +939,107 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     spec["contract"]["submit"]["remote_root"] = "/tmp/x"
     with pytest.raises(ValueError, match="remote_root"):
         colab._colab_cfg(spec, exp_rel, "synth_q")
+
+
+def test_close_refuses_while_another_checkout_names_the_worktree(capsys, tmp_path, payload, monkeypatch):
+    """U10: no other checkout may name, by absolute path, the worktree close is about to remove."""
+    remote, wt = _close_repo(tmp_path, payload, shim=monkeypatch, branch="codex/exp/q")
+    other = tmp_path.parent / f"{tmp_path.name}_other"
+    _sh(tmp_path, "worktree", "add", "-q", "-b", "other", str(other))
+    (other / "train.py").write_text(f'import sys\nsys.path.insert(0, "{wt.as_posix()}")\n', encoding="utf-8")  # untracked, like the acc1 case
+    for execute in (False, True):
+        out = _close(capsys, tmp_path, "KEEP", "--branch", "codex/exp/q", execute=execute)[1]
+        assert out["state"] == "BLOCKED" and "train.py" in str(out["referenced_by"]) and wt.exists()
+    (other / "train.py").unlink()
+    assert _close(capsys, tmp_path, "KEEP", "--branch", "codex/exp/q", execute=False)[1]["state"] == "DRY_RUN"
+
+
+def test_close_refuses_a_decision_edited_after_publish(capsys, tmp_path, payload):
+    """W5: the hash RML recorded for decision.md must still match it, LF or CRLF."""
+    from molgap.research_memory.paths import file_digest
+    _close_repo(tmp_path, payload)
+    decision = tmp_path / EXP / "decision.md"
+    decision.write_bytes(b"verdict\nline two\n")
+    (tmp_path / EXP / "rml_finalized/finalization.json").write_text(json.dumps({"input_artifact_hashes": {f"{EXP}/decision.md": file_digest(decision)}}), encoding="utf-8")
+    assert _close(capsys, tmp_path, "KEEP", execute=False)[1]["steps"]["frozen"] is True
+    _sh(tmp_path, "add", "-f", f"{EXP}/decision.md")
+    _sh(tmp_path, "commit", "-q", "-m", "decision")  # the CRLF tolerance holds only for the committed file
+    decision.write_bytes(b"verdict\r\nline two\r\n")  # a Windows checkout of the same text is not drift
+    assert _close(capsys, tmp_path, "KEEP", execute=False)[1]["state"] == "DRY_RUN"
+    decision.write_bytes(b"verdict changed\n")
+    for execute in (False, True):
+        out = _close(capsys, tmp_path, "KEEP", execute=execute)[1]
+        assert out["state"] == "BLOCKED" and out["changed"] == [f"{EXP}/decision.md"]
+
+
+def test_close_accepts_the_pair_retrieve_destination(capsys, tmp_path, payload):
+    """U4: pair.py retrieve --destination D leaves <run>/status.json beside <run>/<arm>/; close takes D as is."""
+    _close_repo(tmp_path, payload)
+    run = tmp_path.parent / f"{tmp_path.name}_dest/run1"
+    shutil.copytree(_retrieved(tmp_path), run)
+    (run / "status.json").write_text(json.dumps({"status": {"ref": {"complete": True}, "cand": {"complete": True}}}), encoding="utf-8")
+    assert cli._pair_run_folder(run.parent) == run and cli._pair_run_folder(run) == run
+    code, out = _close(capsys, tmp_path, "KEEP", "--retrieved-root", str(run.parent), execute=False)
+    assert (code, out["state"]) == (0, "DRY_RUN")
+
+
+def test_vault_refresh_runs_from_the_primary_checkout(tmp_path, monkeypatch):
+    """U12: a refresh started inside a temporary worktree must link the vault to the primary checkout."""
+    import subprocess
+    from molgap.research_memory import pipeline
+    _git_repo(tmp_path)
+    wt = tmp_path.parent / f"{tmp_path.name}_wt"
+    _sh(tmp_path, "worktree", "add", "-q", "-b", "b", str(wt))
+    vault = tmp_path.parent / f"{tmp_path.name}_vault"
+    (vault / "_scripts").mkdir(parents=True)
+    (vault / "_scripts/refresh_vault.py").write_text("", encoding="utf-8")
+    monkeypatch.setenv("MOLGAP_VAULT_ROOT", str(vault))
+    monkeypatch.delenv("MOLGAP_VAULT_AUTOREFRESH", raising=False)
+    real, seen = subprocess.run, []
+    monkeypatch.setattr(pipeline.subprocess, "run", lambda cmd, **kw: real(cmd, **kw) if cmd[0] == "git" else seen.append(kw["env"]["MOLGAP_REPO_ROOT"]))
+    assert pipeline.refresh_vault(wt).startswith("ok")
+    assert [Path(p).resolve() for p in seen] == [tmp_path.resolve()]
+
+
+def test_gate_accepts_hand_queued_layout(tmp_path, monkeypatch):
+    """U13: records in rml/rml_finalized and no train_config.json are a layout, not three false failures."""
+    import importlib.util
+    from types import SimpleNamespace
+    spec = importlib.util.spec_from_file_location("gate_u13", REPO_ROOT / "platforms/local/close_experiment_gate.py")
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    exp = tmp_path / "experiments/q"
+    (exp / "evidence").mkdir(parents=True)
+    (exp / "rml/rml_finalized").mkdir(parents=True)
+    (exp / "decision.md").write_text("decision\n", encoding="utf-8")
+    (exp / "evidence/result.json").write_text("{}", encoding="utf-8")
+    record = "experiments/q/rml/rml_finalized/trajectory.json"
+    (tmp_path / record).write_text(json.dumps({"trajectory_id": "T-q"}), encoding="utf-8")
+    index = tmp_path / "research_memory/derived/trajectory_index.json"
+    index.parent.mkdir(parents=True)
+    index.write_text(json.dumps({"trajectories": [{"trajectory_id": "T-q", "record_path": record}]}), encoding="utf-8")
+    monkeypatch.setattr(gate, "run", lambda *a, **k: (0, ""))  # the frozen check itself is not under test
+    args, meta = SimpleNamespace(verdict=None), gate.manual_layout(exp)
+    assert meta["trajectory_id"] == "T-q"
+    assert gate.gate_evidence(args, tmp_path, exp, meta)[0] == [] and gate.gate_rml(args, tmp_path, exp, meta)[0] == []
+    index.write_text(json.dumps({"trajectories": []}), encoding="utf-8")  # an unindexed record is still a real failure
+    assert gate.gate_rml(args, tmp_path, exp, meta)[0]
+    (exp / "decision.md").unlink()
+    assert gate.gate_evidence(args, tmp_path, exp, meta)[0] == ["decision.md"]
+
+
+def test_reindex_lists_missing_experiments_and_is_idempotent(tmp_path, capsys):
+    """W6: the index command names every unindexed folder once; a longer name is not hidden by a shorter indexed one."""
+    from molgap import experiment_cli as cli
+    for name, entry in (("pcqm_x", "README.md"), ("pcqm_x_long", "decision.md"), ("pcqm_b", "decision.md"), ("_hidden", "README.md"), ("empty", None)):
+        (tmp_path / "experiments" / name).mkdir(parents=True)
+        entry and (tmp_path / "experiments" / name / entry).write_text("x\n", encoding="utf-8")
+    index = tmp_path / "experiments/README.md"
+    index.write_text("# Experiments\n\n## Additional experiment records\n\n- [pcqm_x](pcqm_x/README.md)\n- [pcqm_z](pcqm_z/decision.md)\n\ntail text\n", encoding="utf-8")
+    run = lambda *extra: (cli.main(["reindex", "--repo-root", str(tmp_path), *extra]), json.loads(capsys.readouterr().out))  # noqa: E731
+    code, out = run()
+    assert code == 0 and out["state"] == "DRY_RUN" and out["added"] == ["pcqm_b", "pcqm_x_long"] and "pcqm_b" not in index.read_text(encoding="utf-8")
+    assert run("--execute")[1]["added"] == ["pcqm_b", "pcqm_x_long"]
+    text = index.read_text(encoding="utf-8")
+    assert text.index("(pcqm_b/") < text.index("(pcqm_x/") < text.index("(pcqm_x_long/") < text.index("(pcqm_z/") < text.index("tail text")
+    assert run("--execute")[1]["added"] == [] and index.read_text(encoding="utf-8") == text

@@ -95,7 +95,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     if not (job and pair):
         return reply(False, "BLOCKED", "set contract.submit owner, slug and pair (see platforms/kaggle/pair.py --help)")
     tracked_spec = subprocess.run(["git", "-C", str(args.repo_root), "ls-files", "--error-unmatch", "--", f"{exp_rel}/experiment.json"],
-                                  capture_output=True, text=True, check=False).returncode == 0
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace", check=False).returncode == 0
     if _git_clean_head(args.repo_root) is None or not tracked_spec:
         return reply(False, "BLOCKED", "commit experiment.json and run --execute from a clean git worktree")
     command = [str(Path(__file__).resolve().parent / "pair.py"), "push", str(args.repo_root / pair), "--repo-root", str(args.repo_root),

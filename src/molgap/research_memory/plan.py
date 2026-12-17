@@ -147,7 +147,7 @@ def _prepare_plan(repo_root: str | Path, spec: dict[str, Any], output: str | Pat
     if trajectory["decision"]["outcome"] != "ACTIVE" or trajectory["result"]["evidence_ids"]:
         raise ValueError("new plan must be ACTIVE with no terminal evidence")
     commit = (_snapshot.commit if _snapshot is not None else
-              subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip())
+              subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True, encoding="utf-8", errors="replace").strip())
     discovered = _snapshot.discovered if _snapshot is not None else discover_records(root)
     known_trajectories = (_snapshot.known_trajectories if _snapshot is not None else
                           sorted(load_json_object(p)["trajectory_id"] for p in discovered.trajectories))
@@ -374,7 +374,7 @@ def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *, validate_on
         elif item_policy_key != policy_key:
             raise ValueError("batch plans must use the same policy version")
 
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True, encoding="utf-8", errors="replace").strip()
     policies = load_policy_registry(root)
     policy = next((p for p in policies if (p["policy_id"], p["version"]) == policy_key), None)
     if policy is None:

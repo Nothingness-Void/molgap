@@ -42,7 +42,7 @@ def run_two_phase_pair(*, source_root: Path, package_dir: Path, input_root: Path
     if declaration["platform"]["name"] != "kaggle":
         raise ValueError("Kaggle runtime requires a Kaggle Spec")
     names = [n.strip() for n in subprocess.check_output(
-        ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True).splitlines() if n.strip()]
+        ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True, encoding="utf-8", errors="replace").splitlines() if n.strip()]
     accelerator = declaration["platform"]["accelerator"]
     if accelerator not in {"Tesla T4", "T4", "NvidiaTeslaT4"} or len(names) != declaration["platform"]["device_count"] or any("T4" not in n for n in names):
         raise RuntimeError("Observed hardware differs from the declared T4 allocation")

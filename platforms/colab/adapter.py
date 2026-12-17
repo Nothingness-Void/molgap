@@ -202,7 +202,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     blocked = lambda msg: _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None, "next": msg}, 1)
     if _git_clean_head(args.repo_root) is None or subprocess.run(
             ["git", "-C", str(args.repo_root), "ls-files", "--error-unmatch", "--", f"{exp_rel}/experiment.json"],
-            capture_output=True, text=True, check=False).returncode != 0:
+            capture_output=True, text=True, encoding="utf-8", errors="replace", check=False).returncode != 0:
         return blocked("commit experiment.json and run --execute from a clean git worktree")
     arms = []
     c_arms = (spec.get("contract") or {}).get("arms") or {}

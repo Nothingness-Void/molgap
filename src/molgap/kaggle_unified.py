@@ -380,7 +380,7 @@ def run_kernel(release, argv, root="/kaggle"):
     gpus = []
     if not check:
         gpus = [n.strip() for n in subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True).strip().splitlines()]
+            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True, encoding="utf-8", errors="replace").strip().splitlines()]
         print("GPU allocation:", gpus, flush=True)
         if gpus != ["Tesla T4", "Tesla T4"]:
             raise RuntimeError(f"Expected exactly two Tesla T4 GPUs, observed {gpus}")
@@ -490,7 +490,7 @@ def build_source_archive(repo_root: Path, lanes: list) -> tuple[bytes, list[str]
 
 def _git(repo_root: Path, *args: str) -> str | None:
     try:
-        return subprocess.check_output(["git", *args], cwd=repo_root, text=True, stderr=subprocess.DEVNULL).strip()
+        return subprocess.check_output(["git", *args], cwd=repo_root, text=True, encoding="utf-8", errors="replace", stderr=subprocess.DEVNULL).strip()
     except (OSError, subprocess.CalledProcessError):
         return None
 

@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 from molgap.evidence_pointers import ALLOWED_REMOTE_SCHEMES, load_json_object
 
-from .paths import repo_local_path, resolve_repo_pointer
+from .paths import archived_prefix, repo_local_path, resolve_repo_pointer
 
 
 def require_byte_preserving_git_paths(root: Path, paths: Iterable[str | Path]) -> None:
@@ -178,7 +178,7 @@ def committed_head_differences(repo_root: str | Path,
     head_paths = _git_head_paths(root)
     required = evidence_paths | _runtime_paths(root, head_paths)
     relative_paths = {_relative(root, path) for path in required}
-    missing = sorted(relative_paths - head_paths)
+    missing = sorted(p for p in relative_paths - head_paths if not archived_prefix(root, p))
     changed = sorted(_git_changed_paths(root) & relative_paths & head_paths)
     return {"missing_from_head": missing, "changed_from_head": changed}
 
@@ -203,6 +203,6 @@ def missing_locally_claimed_artifacts(repo_root: str | Path,
             elif parsed.scheme and not PureWindowsPath(locator).drive:
                 raise ValueError(f"unsupported artifact locator scheme: {locator}")
             target = repo_local_path(root, locator)
-            if not target.is_file():
+            if not target.is_file() and not archived_prefix(root, _relative(root, target)):
                 missing.append(f"{evidence_path}: {locator}")
     return sorted(missing)
