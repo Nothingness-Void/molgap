@@ -112,5 +112,9 @@
   "same_run": {
     "reference_arm_id": "split_s43",
     "target_manifest_ref": "experiments/pcqm_k1_initialization_forward_500k/target_manifest.json"
+  },
+  "submit": {
+    "owner": "nvoid912",
+    "slug": "molgap-gptrans-split-500k-20261112"
   }
 }

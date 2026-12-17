@@ -53,7 +53,7 @@ def test_migration_adds_only_submit_and_keeps_the_bytes(tmp_path):
     assert migrate.main(["--repo-root", str(repo), "--apply"]) == 0
     new = path.read_bytes()
     assert new.startswith(old.rstrip()[:-1].rstrip()) and json.loads(new.decode()).pop("submit") == {
-        "owner": "nvoid912", "slug": "molgap-gptrans-bondlocal-pairnorm-100k-s42", "pair": f"experiments/{PAIRED}/pair.json"}
+        "owner": "nvoid912", "slug": "molgap-gptrans-bondlocal-pairnorm-100k-s42"}
     assert {k: v for k, v in json.loads(new.decode()).items() if k != "submit"} == json.loads(old.decode())
     assert b"\n" not in (repo / "experiments/pcqm_k1_hop_shell_100k/experiment.json").read_bytes().strip()
 
@@ -67,3 +67,13 @@ def test_submit_field_is_not_part_of_the_frozen_input_identity():
     from molgap.experiment_input import _with_mechanical_defaults
     base = {"experiment_id": "pcqm_x_100k", "format": "molgap-scientific-experiment-v1"}
     assert _with_mechanical_defaults({**base, "submit": {"owner": "acct"}}, REPO) == _with_mechanical_defaults(base, REPO)
+
+
+def test_a_single_arm_still_needs_allow_idle_gpu_after_the_config_gains_submit(tmp_path):
+    """The migration adds `submit`; the one-card guard must look at a real pair file, not at the field."""
+    repo = copy_config(tmp_path, SINGLE)
+    path = repo / "experiments" / SINGLE / "experiment.json"
+    data = json.loads(path.read_text(encoding="utf-8")); data["submit"] = {"owner": "someaccount", "slug": "some-kernel", "pair": f"experiments/{SINGLE}/pair.json"}
+    path.write_text(json.dumps(data), encoding="utf-8")
+    code, out = adapter(repo, SINGLE)
+    assert code == 1 and out["state"] == "BLOCKED" and "allow-idle-gpu" in out["next"]

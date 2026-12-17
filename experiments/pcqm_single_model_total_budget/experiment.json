@@ -67,5 +67,9 @@
   "same_run": {
     "reference_arm_id": "a_12x384",
     "target_manifest_ref": "experiments/pcqm_k1_initialization_forward_500k/target_manifest.json"
+  },
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "molgap-single-model-total-budget-500k"
   }
 }

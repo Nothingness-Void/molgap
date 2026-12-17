@@ -104,5 +104,9 @@
       "cleanup_reserve_seconds": 180,
       "pause_after_step": 78120
     }
+  },
+  "submit": {
+    "owner": "kaseichou",
+    "slug": "molgap-k1-muon-500k-20261106-s42"
   }
 }

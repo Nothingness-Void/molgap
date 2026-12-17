@@ -107,5 +107,9 @@
       "cleanup_reserve_seconds": 180,
       "pause_after_step": 187488
     }
+  },
+  "submit": {
+    "owner": "kaseichou",
+    "slug": "molgap-k1-graph-rms-muon-500k-20261117-s42"
   }
 }

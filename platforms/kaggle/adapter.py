@@ -99,7 +99,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     job = f"{owner}/{slug}" if owner and slug else None
     reply = lambda ok, state, nxt="", out_job=job, **more: _emit(  # noqa: E731
         {"ok": ok, "state": state, "job": out_job, "arms": arm_ids, "receipt": None, "next": nxt, **more}, 0 if ok else 1)
-    if not sub.get("pair") and len(arm_ids) != 2 and not (len(arm_ids) == 1 and args.allow_idle_gpu):
+    if not (args.repo_root / (sub.get("pair") or f"{exp_rel}/pair.json")).is_file() and len(arm_ids) != 2 and not (len(arm_ids) == 1 and args.allow_idle_gpu):
         return reply(False, "BLOCKED", "pass --allow-idle-gpu for single-arm Kaggle submit")
     if args.resume and not any(_read_arm_state(_find_arm_dir(exp_dir, a, len(arm_ids)), args.repo_root)["state"] == "PAUSED" for a in arm_ids):
         return reply(False, "BLOCKED", "no paused arm (pause marker) in this experiment: nothing to resume")
@@ -200,7 +200,9 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=str(dest.parent), prefix=".kaggle-retrieve-") as tmp:
         staged = Path(tmp) / "out"
-        here, pair = Path(__file__).resolve().parent, (spec.get("submit") or (spec.get("contract") or {}).get("submit") or {}).get("pair")
+        here = Path(__file__).resolve().parent
+        pair = (spec.get("submit") or (spec.get("contract") or {}).get("submit") or {}).get("pair") or f"{exp_rel}/pair.json"
+        pair = pair if (args.repo_root / pair).is_file() else None  # no committed pair file: the kernel's own latest output, as before
         pin = ([str(here / "pair.py"), "retrieve", str(args.repo_root / pair), "--repo-root", str(args.repo_root)] if pair
                else [str(here / "kernel_download.py"), "--kernel", f"{owner}/{slug}", "--summarize"])
         proc = subprocess.run([sys.executable, *pin, "--destination", str(staged)],

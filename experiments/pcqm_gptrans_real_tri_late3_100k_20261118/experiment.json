@@ -125,5 +125,9 @@
   "same_run": {
     "reference_arm_id": "pair_update_norm",
     "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"
+  },
+  "submit": {
+    "owner": "kaseichou",
+    "slug": "molgap-gptrans-real-tri-late3-100k-20261118-s42"
   }
 }

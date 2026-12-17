@@ -21,13 +21,12 @@ from lanes import ID, stated_ids  # noqa: E402
 def plan(spec: dict, name: str):
     """(submit dict, source) or (None, reason)."""
     owner, slug = stated_ids(spec)
-    source = "kaggle.kernel"
-    if not (owner and slug):
-        owner, slug, source = (spec.get("authority") or {}).get("account"), spec.get("logical_run_id"), "authority.account + logical_run_id"
+    if not (owner and slug):  # only what the config itself states; no guess from account + run id (that stays a runtime derivation)
+        return None, "the config states no kaggle.kernel; owner/slug stay derived at run time"
     for label, value in (("owner", owner), ("slug", slug)):
         if not isinstance(value, str) or not ID.fullmatch(value):
-            return None, f"{label} {value!r} missing or not a Kaggle id (6-50 of A-Za-z0-9_-)"
-    return {"owner": owner, "slug": slug, "pair": f"experiments/{name}/pair.json"}, source
+            return None, f"{label} {value!r} is not a Kaggle id (6-50 of A-Za-z0-9_-)"
+    return {"owner": owner, "slug": slug}, "kaggle.kernel"
 
 
 def append_key(text: str, submit: dict) -> str:
