@@ -1110,8 +1110,13 @@ def _cmd_retrieve(args) -> tuple[dict, int]:
         return data, code
     if not Path(str(data.get("root"))).resolve().is_relative_to(destination.resolve()):
         return {"ok": False, "state": "BLOCKED", "reason": "root_outside_destination", "next": ""}, 1
-    spec = json.loads((args.repo_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
-    pack = build_evidence_pack(args.repo_root, exp_rel, Path(data["root"]), spec)
+    if not (args.repo_root / exp_rel / "experiment.json").is_file():  # an IMS-only experiment: the run's own completion file says whether it finished
+        done = next(iter(Path(data["root"]).glob("*/completion.json")), None)
+        status = str((json.loads(done.read_text(encoding="utf-8")) if done else {}).get("status", "")).upper()
+        pack = {"experiment": exp_rel, "root": str(data["root"]), "arms": {a: {"state": "COMPLETE" if status in {"COMPLETE", "COMPLETED"} else "PAUSED", **row} for a, row in data["arms"].items()}}
+    else:
+        spec = json.loads((args.repo_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
+        pack = build_evidence_pack(args.repo_root, exp_rel, Path(data["root"]), spec)
     pending = sorted(a for a, row in pack["arms"].items() if row["state"] not in {"COMPLETE", "FAILED"})
     # Only a terminal run may lock the canonical pack; a paused snapshot stays replaceable.
     name = "evidence_pack_paused.json" if pending else "evidence_pack.json"

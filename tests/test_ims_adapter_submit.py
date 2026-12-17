@@ -142,3 +142,20 @@ def test_cpu_test_flag_refused_for_gpu_spec(tmp_path, capsys):
     args = Namespace(execute=False, resume=False, repo_root=repo, cpu_test=True)
     code = ims._cmd_submit(args, f"experiments/{RUN_EXP}", exp, {"ims": {"kind": "run"}, "arms": [{"arm_id": "a"}]}, ["a"])
     assert code == 1 and json.loads(capsys.readouterr().out)["state"] == "BLOCKED"
+
+
+def test_retrieve_builds_an_evidence_pack_for_an_ims_only_experiment(tmp_path, monkeypatch):
+    from argparse import Namespace
+    from molgap import experiment_cli as cli
+    exp = tmp_path / "experiments" / "q"
+    exp.mkdir(parents=True)
+    root = tmp_path / "out"
+    (root / "training").mkdir(parents=True)
+    (root / "training" / "completion.json").write_text('{"status": "COMPLETE"}', encoding="utf-8")
+    monkeypatch.setattr(cli, "_load_validated_spec", lambda *_: ({}, "experiments/q", Path("a.py")))
+    monkeypatch.setattr(cli, "_run_adapter", lambda *a, **k: ({"ok": True, "state": "RETRIEVED", "root": str(root), "arms": {"run1": {"files": 2, "bytes": 9}}}, 0))
+    args = Namespace(repo_root=tmp_path, experiment="experiments/q", destination=root, execute=True)
+    data, code = cli._cmd_retrieve(args)
+    assert code == 0 and data["evidence_pack"] == "experiments/q/evidence_pack.json"
+    pack = json.loads((exp / "evidence_pack.json").read_text(encoding="utf-8"))
+    assert pack["arms"]["run1"]["state"] == "COMPLETE"
