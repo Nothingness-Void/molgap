@@ -281,8 +281,7 @@ def _retrieve_args(tmp_path, exp_rel, dest="got"):
 def test_stage2_retrieve_dry_run_then_execute_builds_evidence_pack(capsys, tmp_path, payload, monkeypatch):
     exp_rel = _retrieved_exp(tmp_path, payload, monkeypatch)
     args = _retrieve_args(tmp_path, exp_rel)
-    pack_path = tmp_path / exp_rel / "evidence_pack.json"
-    assert cli.main(args) == 0 and json.loads(capsys.readouterr().out)["state"] == "DRY_RUN" and not pack_path.exists()
+    assert cli.main(args) == 0 and json.loads(capsys.readouterr().out)["state"] == "DRY_RUN" and not list(tmp_path.rglob("evidence_pack*.json"))
     probed = []
     monkeypatch.setattr(shutil, "disk_usage", lambda path: probed.append(Path(path)) or SimpleNamespace(free=0))
     assert cli.main([*args, "--execute"]) == 1 and json.loads(capsys.readouterr().out)["reason"] == "low_disk"
@@ -290,7 +289,9 @@ def test_stage2_retrieve_dry_run_then_execute_builds_evidence_pack(capsys, tmp_p
     monkeypatch.setattr(shutil, "disk_usage", lambda path: SimpleNamespace(free=1 << 40))
     assert cli.main([*args, "--execute"]) == 0
     out = capsys.readouterr().out
-    assert len(out.splitlines()) == 1 and json.loads(out)["evidence_pack"] == f"{exp_rel}/evidence_pack.json"
+    pack_path = Path(json.loads(out)["evidence_pack"])
+    assert len(out.splitlines()) == 1 and pack_path.name == "evidence_pack.json" and pack_path.is_relative_to(tmp_path / "got")
+    assert not (tmp_path / exp_rel / "evidence_pack.json").exists()  # the git tree stays clean
     assert "KEEP or STOP" in json.loads(out)["next"]
     pack = json.loads(pack_path.read_text(encoding="utf-8"))
     assert pack["pack"] == 1 and pack["pairs_note"] is None and pack["protected_paths_checked"] > 0
@@ -307,11 +308,11 @@ def test_stage2_paused_retrieve_leaves_canonical_pack_for_the_terminal_run(capsy
     assert cli.main([*_retrieve_args(tmp_path, exp_rel, "got1"), "--execute"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["evidence_pack"].endswith("evidence_pack_paused.json") and "cand" in out["next"] and "resume" in out["next"]
-    assert (exp_dir / "evidence_pack_paused.json").is_file() and not (exp_dir / "evidence_pack.json").exists()
+    assert Path(out["evidence_pack"]).is_file() and not list(tmp_path.rglob("evidence_pack.json")) and not list(exp_dir.glob("evidence_pack*"))
     (exp_dir / "cand" / "completion.json").write_text(json.dumps({"status": "COMPLETE"}), encoding="utf-8")
     assert cli.main([*_retrieve_args(tmp_path, exp_rel, "got2"), "--execute"]) == 0
-    assert json.loads(capsys.readouterr().out)["evidence_pack"].endswith("/evidence_pack.json")
-    assert json.loads((exp_dir / "evidence_pack.json").read_text(encoding="utf-8"))["arms"]["cand"]["state"] == "COMPLETE"
+    final = Path(json.loads(capsys.readouterr().out)["evidence_pack"])
+    assert final.name == "evidence_pack.json" and json.loads(final.read_text(encoding="utf-8"))["arms"]["cand"]["state"] == "COMPLETE"
 
 
 def test_stage2_retrieve_rejects_protected_destination_and_foreign_root(capsys, tmp_path, payload, monkeypatch):

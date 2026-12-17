@@ -156,6 +156,6 @@ def test_retrieve_builds_an_evidence_pack_for_an_ims_only_experiment(tmp_path, m
     monkeypatch.setattr(cli, "_run_adapter", lambda *a, **k: ({"ok": True, "state": "RETRIEVED", "root": str(root), "arms": {"run1": {"files": 2, "bytes": 9}}}, 0))
     args = Namespace(repo_root=tmp_path, experiment="experiments/q", destination=root, execute=True)
     data, code = cli._cmd_retrieve(args)
-    assert code == 0 and data["evidence_pack"] == "experiments/q/evidence_pack.json"
-    pack = json.loads((exp / "evidence_pack.json").read_text(encoding="utf-8"))
+    assert code == 0 and data["evidence_pack"] == str(root / "evidence_pack.json") and not (exp / "evidence_pack.json").exists()
+    pack = json.loads((root / "evidence_pack.json").read_text(encoding="utf-8"))
     assert pack["arms"]["run1"]["state"] == "COMPLETE"

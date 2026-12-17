@@ -1120,13 +1120,13 @@ def _cmd_retrieve(args) -> tuple[dict, int]:
     pending = sorted(a for a, row in pack["arms"].items() if row["state"] not in {"COMPLETE", "FAILED"})
     # Only a terminal run may lock the canonical pack; a paused snapshot stays replaceable.
     name = "evidence_pack_paused.json" if pending else "evidence_pack.json"
-    target = repo_local_path(args.repo_root, args.repo_root / exp_rel / name)
+    target = Path(data["root"]) / name  # beside the retrieved files, so the git tree stays clean
     if pending:
         _atomic(target, pack)
     else:
         publish_immutable_bytes(target, canonical_json(pack).encode("utf-8"))
     return {"ok": True, "state": "RETRIEVED", "root": data["root"], "arms": data["arms"],
-            "evidence_pack": f"{exp_rel}/{name}",
+            "evidence_pack": str(target),
             "next": (f"arms not terminal ({','.join(pending)}): resume or wait, then rerun retrieve --execute" if pending else
                      "review evidence_pack.json and give verdict KEEP or STOP")}, 0
 
