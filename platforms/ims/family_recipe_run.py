@@ -109,7 +109,7 @@ def main(argv=None) -> int:
     ap.add_argument("--cpus", type=int, required=True)
     ap.add_argument("--accelerator", help="expected device name, for example A100; \"cpu\" trains on the CPU (route tests)")
     ap.add_argument("--wall-s", type=float, default=0.0, help="pause after this many seconds from process start (0 = no limit)")
-    ap.add_argument("--max-steps", type=int, default=0, help="pause at this absolute optimizer step (local dry runs)")
+    ap.add_argument("--max-steps", type=int, default=0, help="pause once at this absolute optimizer step (route tests); a resume past it is not paused again")
     ap.add_argument("--training-workers", type=int, default=1, help="loader worker processes; 0 on Windows dry runs")
     ap.add_argument("--host-memory-limit-bytes", type=int, help="maximum process peak RSS after CPU data preparation")
     ap.add_argument("--ogb-zip", type=Path, help="pure-python ogb archive, used only when ogb is not importable")
@@ -186,6 +186,8 @@ def main(argv=None) -> int:
     total = recipe.optimizer_steps
     checkpoint = out / "last_checkpoint.pt"
     log = out / "train_log.jsonl"
+    if args.phase == "train":
+        log.touch()  # a pause before the first pass ends still leaves the file a kernel resume requires
     if args.phase == "train" and not (out / "run_provenance.json").is_file():
         atomic_json(out / "run_provenance.json", {
             "source_commit": args.source_commit, "recipe_sha256": recipe_sha, "recipe_identity": recipe.identity,
@@ -228,6 +230,8 @@ def main(argv=None) -> int:
     stop = [False]
     signal.signal(signal.SIGTERM, lambda *_: stop.__setitem__(0, True))
     limit = 2 if args.phase == "preflight" else args.max_steps
+    if limit and session.progress.optimizer_step >= limit:
+        limit = 0  # already past it: the same command resumes without pausing again
     seen = [session.progress.optimizer_step]
 
     def should_pause():  # called after every acknowledged update, before its checkpoint hook
