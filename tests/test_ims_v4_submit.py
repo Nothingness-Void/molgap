@@ -512,6 +512,8 @@ def cpu_spec():
     spec.update(dataset_id="none", runtime_id=launcher.CPU_RUNTIME_ID, cpu_test=True)
     spec["contract"] = {"path": "p.md", "sha256": "c" * 64, "tail_batch_policy": "drop_last"}
     spec["resources"] = {"queue": "H", "ncpus": 1, "ompthreads": 1, "ngpus": 0, "preflight_walltime": "00:05:00", "train_walltime": "00:20:00"}
+    for stage in spec["stages"].values():
+        stage["entrypoint"] = "platforms/cpu_test_job.py"
     return spec
 
 
@@ -529,7 +531,8 @@ def test_cpu_runtime_validates_and_pbs_has_no_ngpus():
 @pytest.mark.parametrize("edit", [
     lambda s: s["resources"].update(ngpus=1), lambda s: s["resources"].update(ncpus=8),
     lambda s: s["resources"].update(train_walltime="02:00:00"), lambda s: s.update(dataset_id="ogb-train-100k"),
-    lambda s: s.update(mode="serial_chain"),
+    lambda s: s.update(mode="serial_chain"), lambda s: s["contract"].update(execution_policy="fast_amp_nondeterministic"),
+    lambda s: s["stages"]["train"].update(entrypoint="platforms/ims/fast_recipe_run.py"),
 ])
 def test_cpu_runtime_limits(edit):
     spec = cpu_spec()

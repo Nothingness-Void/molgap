@@ -217,7 +217,10 @@ def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
         raise RuntimeError("Source archive SHA256 is invalid")
     contract = spec.get("contract", {})
     policy = contract.get("execution_policy", "fp32_deterministic")
-    if not cpu:  # a CPU test job has no batch or precision contract
+    if cpu:  # a CPU test job has no batch or precision contract, and runs only the stdlib test script
+        if "execution_policy" in contract or "precision" in contract or any(s.get("entrypoint") != "platforms/cpu_test_job.py" for s in spec.get("stages", {}).values()):
+            raise RuntimeError("A CPU test job takes no execution_policy or precision and runs only platforms/cpu_test_job.py")
+    else:
         if contract.get("physical_batch_per_device") not in (128, 256, 512, 1024):
             raise RuntimeError("V4 requires physical batch in {128, 256, 512, 1024}")
         if policy == "fp32_deterministic":

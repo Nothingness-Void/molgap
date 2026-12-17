@@ -153,7 +153,7 @@ def _read_arm_state(arm_dir: Path, repo_root: Path) -> dict:
     rel = lambda p: p.relative_to(repo_root).as_posix() if p.is_relative_to(repo_root) else str(p)
     events: list[tuple[float, int, str, str, str | None]] = []
     corrupt_newest: tuple[float, str] | None = None
-    for name in ("completion.json", "output_manifest.json"):
+    for name in ("completion.json", "output_manifest.json", "completion_manifest.json"):
         m = arm_dir / name
         if m.is_file() and not _is_reparse(m):
             mtime = m.stat().st_mtime

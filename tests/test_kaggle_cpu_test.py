@@ -158,3 +158,9 @@ def test_a_lost_first_push_is_retried_only_when_kaggle_lists_no_kernel(tmp_path,
     args = Namespace(repo_root=REPO, execute=True, resume=False, allow_idle_gpu=False, cpu_test=True)
     adapter._cmd_submit(args, f"experiments/{CPU_SINGLE}", REPO / "experiments" / CPU_SINGLE, spec, ["arm_a"])
     assert json.loads(capsys.readouterr().out)["state"] == expected and any("--new-push" in c for c in calls) is absent
+
+
+def test_a_family_arm_is_terminal_when_it_leaves_a_completion_manifest(tmp_path):
+    from adapter_core import _read_arm_state
+    (tmp_path / "completion_manifest.json").write_text(json.dumps({"status": "COMPLETE"}), encoding="utf-8")
+    assert _read_arm_state(tmp_path, tmp_path)["state"] == "COMPLETE"
