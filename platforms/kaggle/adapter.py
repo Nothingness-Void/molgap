@@ -121,6 +121,13 @@ def _remote_resume_problem(owner: str, slug: str, arm_ids: list[str]) -> str | N
     return "nothing to resume: every arm is complete" if all(r.get("complete") for r in rows) else "an arm failed (it did not pause): a resume would not continue it"
 
 
+def _kernel_is_absent(owner: str, slug: str) -> bool:
+    """True only when Kaggle itself says this kernel does not exist (a lost first push left no kernel, so a new push is safe)."""
+    from molgap.common.kaggle import connect_kaggle, kernel_source
+    from molgap.kaggle_unified import resolve_owner_credentials
+    return kernel_source(connect_kaggle(resolve_owner_credentials(owner, None, profile_path=None, key_dir=None)), f"{owner}/{slug}") is None
+
+
 def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     sub = spec.get("submit") or (spec.get("contract") or {}).get("submit") or {}
     owner, slug = _resolve_kaggle_kernel(spec, exp_dir, arm_ids)
@@ -166,6 +173,8 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     if plan.get("kernel") != job or not set(arm_ids) <= set(plan.get("arms", ())):
         return reply(False, "BLOCKED", "the pair file does not match this experiment's kernel and arms")
     proc, out = _run_json([*command, "--execute"])
+    if out is not None and str(out.get("status")) == "PUSH_STATE_UNKNOWN" and not args.resume and _kernel_is_absent(owner, slug):
+        proc, out = _run_json([*command, "--execute", "--new-push"])  # an earlier push was lost and Kaggle lists no such kernel
     if out is None:
         tail = " | ".join((proc.stderr or proc.stdout or "").strip().splitlines()[-3:])[:400]
         return reply(False, "RECONCILE", f"submitter output malformed after launch; reconcile Kaggle journal before retry. Last lines: {tail}")

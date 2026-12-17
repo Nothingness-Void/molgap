@@ -139,3 +139,22 @@ def test_a_kernel_that_never_shows_up_after_the_push_needs_reconciliation(tmp_pa
     result, code = ku.submit_dual_t4_bundle(tmp_path / "s", credentials=cred, execute=True, _api_for=lambda _o: None, _push=push)
     assert result["status"] == "PUSH_NEEDS_RECONCILIATION" and code == 1 and "does not list" in result["push"]["next_action"]
     assert (tmp_path / "s/push_receipt.json").is_file()
+
+
+@pytest.mark.parametrize("absent, expected", [(True, "SUBMITTED"), (False, "RECONCILE")])
+def test_a_lost_first_push_is_retried_only_when_kaggle_lists_no_kernel(tmp_path, monkeypatch, capsys, absent, expected):
+    spec = json.loads((REPO / "experiments" / CPU_SINGLE / "experiment.json").read_text(encoding="utf-8"))
+    calls = []
+    def run_json(cmd):
+        calls.append(cmd)
+        if "--new-push" in cmd:
+            return subprocess.CompletedProcess(cmd, 0, "", ""), {"status": "SUBMITTED", "kernel": "nothingnessvoid/molgap-cpu-test-single-20261217"}
+        if "--execute" in cmd:
+            return subprocess.CompletedProcess(cmd, 1, "", ""), {"status": "PUSH_STATE_UNKNOWN"}
+        return subprocess.CompletedProcess(cmd, 0, "", ""), {"status": "DRY_RUN", "kernel": "nothingnessvoid/molgap-cpu-test-single-20261217", "arms": ["arm_a"]}
+    monkeypatch.setattr(adapter, "_run_json", run_json)
+    monkeypatch.setattr(adapter, "_git_clean_head", lambda _r: "abc")
+    monkeypatch.setattr(adapter, "_kernel_is_absent", lambda _o, _s: absent)
+    args = Namespace(repo_root=REPO, execute=True, resume=False, allow_idle_gpu=False, cpu_test=True)
+    adapter._cmd_submit(args, f"experiments/{CPU_SINGLE}", REPO / "experiments" / CPU_SINGLE, spec, ["arm_a"])
+    assert json.loads(capsys.readouterr().out)["state"] == expected and any("--new-push" in c for c in calls) is absent
