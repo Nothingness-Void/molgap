@@ -25,6 +25,14 @@ def stated_ids(spec: dict) -> tuple[str | None, str | None]:
     return sub.get("owner") or owner or None, sub.get("slug") or slug or None
 
 
+def _policy_module_files(recipe: str, repo: Path) -> list[str]:
+    """The mode's policy hook is imported by name at run time, so the packed source must carry its file."""
+    from molgap.experiment_execution import shared_training_adapters
+    data = json.loads((repo / recipe).read_text(encoding="utf-8"))
+    hooks = {e.policy_hook for e in shared_training_adapters()[data["family"]].addons if e.mode == data["mode"] and e.policy_hook}
+    return [f"src/{h.split(':')[0].replace('.', '/')}.py" for h in sorted(hooks)]
+
+
 def _recipe(exp_dir: Path, repo: Path, arm_id: str, shared: dict) -> str:
     found = sorted(exp_dir.glob(f"generated/*/{arm_id}/recipe.json"), key=lambda p: (p.stat().st_mtime, p.as_posix()))
     if found:
@@ -44,7 +52,7 @@ def lane(spec: dict, exp_dir: Path, repo: Path, arm_id: str) -> dict:
             "--no-preflight-receipt", "--source-commit", head, "--cpus", "2", "--wall-s", "{wall_seconds}"]
     if spec.get("cpu_test"):  # route test: a CPU kernel (4 cores, no accelerator); the recipe itself is a few steps
         args[args.index("--cpus") + 1:args.index("--cpus") + 2] = ["4", "--accelerator", "cpu", "--training-workers", "0"]
-    out = {"arm_id": arm_id, "entry": SHARED_ENTRY, "args": args, "extra_source_files": [recipe],
+    out = {"arm_id": arm_id, "entry": SHARED_ENTRY, "args": args, "extra_source_files": [recipe, *_policy_module_files(recipe, repo)],
            "data_preset": "pcqm500k" if "500k" in " ".join([exp_dir.name, *kg.get("datasets", ())]).lower() else "pcqm100k"}
     state = Path(str(shared.get("initial_state_ref") or "")).name  # the frozen state travels in the config's source dataset
     if state and kg.get("source_dataset"):

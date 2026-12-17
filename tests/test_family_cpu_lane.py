@@ -22,6 +22,7 @@ def test_cpu_test_config_builds_cpu_family_lane():
     assert args[args.index("--accelerator") + 1] == "cpu" and args[args.index("--cpus") + 1] == "4"
     assert args[args.index("--training-workers") + 1] == "0" and "--source-commit" in args and "{dataset:fixed}" in args
     assert cpu["data_preset"] == "pcqm100k" and cpu["entry"] == lanes.SHARED_ENTRY
+    assert "src/molgap/demol_cin.py" in cpu["extra_source_files"]  # the mode's policy hook is imported by name at run time
     plain = lanes.lane({k: v for k, v in spec.items() if k != "cpu_test"}, EXP, ROOT, "demol_cpu")["args"]
     assert "--accelerator" not in plain and plain[plain.index("--cpus") + 1] == "2"
 
