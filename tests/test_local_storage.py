@@ -855,7 +855,7 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
     assert code == 0 and found == []
 
     started = []  # a status look starts the daemon only when work is pending
-    monkeypatch.setattr(ls, "ensure_daemon", lambda: started.append(1))
+    monkeypatch.setattr(ls, "ensure_daemon", lambda wait=True: started.append(1))
     monkeypatch.setattr(sys, "argv", ["x", "status"])
     assert ls.main() == 0 and not started
     submit("more")
