@@ -1,7 +1,7 @@
 {
  "owner": "nothingnessvoid",
  "slug": "molgap-cpu-test-pair-20261217",
- "title": "MolGap CPU route test pair",
+ "title": "MolGap CPU test pair 20261217",
  "wall_cap_hours": 0.3,
  "slack_seconds": 60,
  "startup_seconds": 60,

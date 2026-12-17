@@ -44,6 +44,8 @@ exit codes: 0 ok, 1 push or verification failure, 2 blocked or invalid input. In
 def load(args):
     """Read the pair file and its lanes; return (pair, manifest for stage_dual_t4_bundle, lanes)."""
     pair = json.loads(args.pair.read_text(encoding="utf-8"))
+    if pair.get("title") and re.sub(r"[^a-z0-9]+", "-", pair["title"].lower()).strip("-") != pair["slug"]:  # Kaggle names the kernel from the title, and answers 409 otherwise
+        raise ValueError(f"title {pair['title']!r} makes the kernel name {re.sub('[^a-z0-9]+', '-', pair['title'].lower()).strip('-')!r}, not slug {pair['slug']!r}")
     manifest = {k: pair[k] for k in ("owner", "slug", "title", "wall_cap_hours", "slack_seconds", "startup_seconds") if k in pair}
     manifest.update(datasets={}, extra_source_files=[], pip_packages=[], arms=[])
     lanes = []
