@@ -993,6 +993,29 @@ def test_close_accepts_a_hand_queued_layout(capsys, tmp_path):
     assert (code, out["state"]) == (0, "CLOSED")
 
 
+def test_close_a_pair_experiment_waits_for_its_kernel_verdict(capsys, tmp_path):
+    """Task 7: a pair experiment (pair.json, rml/trajectory.json still ACTIVE, no experiment.json) closes from the retrieve folder; a paused arm blocks."""
+    _git_repo(tmp_path)
+    (tmp_path / EXP / "rml").mkdir(parents=True)
+    (tmp_path / EXP / "decision.md").write_text("decision\n", encoding="utf-8")
+    (tmp_path / EXP / "pair.json").write_text("{}", encoding="utf-8")
+    (tmp_path / EXP / "rml/trajectory.json").write_text(json.dumps(_trajectory("ACTIVE")), encoding="utf-8")
+    (tmp_path / "CURRENT_STATE.md").write_text("synth_q: closed\n", encoding="utf-8")
+    _sh(tmp_path, "add", "-A")
+    _sh(tmp_path, "commit", "-q", "-m", "experiment")
+    run = tmp_path.parent / f"{tmp_path.name}_dest/run1"
+    run.mkdir(parents=True)
+    inputs = tmp_path.parent / f"{tmp_path.name}_inputs"
+    inputs.mkdir()
+    for name, outcome in (("trajectory", "ACTIVE"), ("terminal", "POSITIVE_UNDER_CONTRACT")):
+        (inputs / f"{name}.json").write_text(json.dumps(_trajectory(outcome)), encoding="utf-8")
+    for status in ({"a": {"complete": True}, "b": {"paused": True}}, {"a": {"complete": True}, "b": {"complete": True}}):
+        (run / "status.json").write_text(json.dumps({"status": status}), encoding="utf-8")
+        code, out = _close(capsys, tmp_path, "KEEP", "--retrieved-root", str(run.parent), execute=False)
+        assert (code, out["state"]) == ((1, "BLOCKED") if "paused" in json.dumps(status) else (0, "DRY_RUN"))
+    assert out["pending"][0] == "rml_terminal"
+
+
 def test_close_accepts_the_pair_retrieve_destination(capsys, tmp_path, payload):
     """U4: pair.py retrieve --destination D leaves <run>/status.json beside <run>/<arm>/; close takes D as is."""
     _close_repo(tmp_path, payload)

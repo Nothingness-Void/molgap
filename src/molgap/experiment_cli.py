@@ -860,11 +860,11 @@ def _exp_rel(experiment: str) -> str:
 
 
 def _hand_queued_spec(repo: Path, exp_rel: str) -> dict | None:
-    """A scheduler-queued experiment has no experiment.json: decision.md plus RML records (rml*/rml_finalized, rml_closure/terminal.json). Same test as close_experiment_gate.manual_layout."""
+    """A scheduler-queued experiment has no experiment.json: decision.md plus RML records (rml*/trajectory.json, finalized or not; rml_closure/terminal.json). A pair experiment is also this layout: pair.json, no experiment.json."""
     exp = repo / exp_rel
     if (exp / "experiment.json").exists() or not (exp / "decision.md").is_file(): return None
     ids = []
-    for path in (exp / "rml_closure/terminal.json", *sorted(exp.glob("rml*/rml_finalized/trajectory.json"), reverse=True)):
+    for path in (exp / "rml_closure/terminal.json", *sorted(exp.glob("rml*/rml_finalized/trajectory.json"), reverse=True), *sorted(exp.glob("rml*/trajectory.json"), reverse=True)):
         try: tid = json.loads(path.read_text(encoding="utf-8")).get("trajectory_id")
         except (OSError, ValueError, AttributeError): continue
         if isinstance(tid, str) and tid not in ids: ids.append(tid)
@@ -1307,7 +1307,9 @@ def _rml_inputs_blocker(args, exp_rel: str, spec: dict, verdict: str) -> str | N
 
 def _arms_and_weights(args, exp_rel: str, adapter: Path, spec: dict, root: Path):
     from .common.spec import DEFAULT_CONTRACT_OUTPUTS, FINAL_WEIGHT_EXTS, FINAL_WEIGHT_TOKENS
-    if spec.get("hand_queued"): return None  # no arms or adapter: the scheduler kept the weights and logs
+    if spec.get("hand_queued"):  # no arms or adapter: the scheduler kept the weights; a retrieved pair run says per arm whether the kernel paused
+        paused = [a for a, v in _pair_status(args.retrieved_root).items() if isinstance(v, dict) and v.get("paused") and not v.get("complete")]
+        return _stop("BLOCKED", "a pair arm is paused: resume it (pair.py push), retrieve again, then rerun close", arms=paused) if paused else None
     raw = spec.get("arms")
     ids = [a.get("arm_id") if isinstance(a, dict) else None for a in raw] if isinstance(raw, list) else []
     if not ids or not all(isinstance(i, str) and i for i in ids) or len(set(ids)) != len(ids):
@@ -1459,6 +1461,11 @@ def _path_references(repo: Path, victim: Path | None, exp_rel: str) -> list[str]
         out = _git(Path(line[9:]), "grep", "-l", "-I", "-F", "-i", "--untracked", *[x for n in sorted(needles) for x in ("-e", n)], "--", *skip)
         found += [f"{line[9:]}: {name}" for name in out.stdout.splitlines()]
     return found
+
+
+def _pair_status(run: Path | None) -> dict:
+    try: return json.loads((run / "status.json").read_text(encoding="utf-8")).get("status") or {}
+    except (OSError, ValueError, AttributeError, TypeError): return {}
 
 
 def _pair_run_folder(base: Path | None) -> Path | None:
