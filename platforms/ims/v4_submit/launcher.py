@@ -41,6 +41,14 @@ WALL_MARGIN_S = 120
 # The manual never mentions mem=, so chain mode sets none. Decimal GB (the smaller reading) keeps the gate conservative.
 MEM_PER_CORE_BYTES = 1_875_000_000
 GPU_CORES_PER_GPU = 16
+# Named execution policies (chain mode only for the non-default one): the precision each declares. Its worker is platforms/ims/fast_recipe_run.py.
+EXECUTION_POLICIES = {"fp32_deterministic": "fp32", "fast_amp_nondeterministic": "amp-fp16"}
+POLICY_WORKER = "platforms/ims/fast_recipe_run.py"
+# A CPU-only test runtime built in here, because the registry files on IMS are read-only to us. It has no torch, no fixed dataset and no GPU.
+CPU_RUNTIME_ID = "ims-cpu-stdlib-v1"
+CPU_RUNTIME = {"python": "/lustre/home/users/sm2/chou/molgap/.venv/bin/python", "pythonpath": ["{code_root}/src"], "packages": {},
+               "accelerator": None, "queue": "H", "kind": "cpu"}
+NO_DATASET = "none"
 
 
 def sha256_file(path: Path) -> str:
@@ -140,7 +148,22 @@ def validate_registries(base: Path) -> tuple[dict, dict]:
         ):
             if payload.get(role) is not False:
                 raise RuntimeError(f"Sealed-role flag changed in {identity}: {role}")
-    return datasets, runtimes
+    return datasets, with_builtin_runtimes(runtimes)
+
+
+def with_builtin_runtimes(runtimes: dict) -> dict:
+    runtimes["runtimes"].setdefault(CPU_RUNTIME_ID, CPU_RUNTIME)
+    return runtimes
+
+
+def is_cpu(spec: dict, runtimes: dict) -> bool:
+    return runtimes["runtimes"].get(spec.get("runtime_id"), {}).get("kind") == "cpu"
+
+
+def require_policy_worker(spec: dict, code_root: Path) -> None:
+    """A non-default execution policy needs its worker in the frozen source; accepting the contract alone would run another precision."""
+    if spec.get("contract", {}).get("execution_policy", "fp32_deterministic") != "fp32_deterministic" and not (code_root / POLICY_WORKER).is_file():
+        raise RuntimeError(f"Execution policy {spec['contract']['execution_policy']} needs {POLICY_WORKER}, which this source does not contain")
 
 
 def is_chain(spec: dict) -> bool:
@@ -178,21 +201,30 @@ def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
     chain = is_chain(spec)
     if spec.get("mode") not in (None, "serial_chain"):
         raise RuntimeError("Unknown run mode")
-    ids = spec.get("dataset_ids") if chain else [spec.get("dataset_id")]
-    if chain == ("dataset_id" in spec) or not isinstance(ids, list) or not ids or any(i not in datasets["datasets"] for i in ids):
-        raise RuntimeError("Unknown fixed dataset identity")
     if spec.get("runtime_id") not in runtimes["runtimes"]:
         raise RuntimeError("Unknown runtime identity")
+    cpu = is_cpu(spec, runtimes)
+    if cpu and chain:
+        raise RuntimeError("The CPU runtime runs single-recipe jobs only")
+    ids = spec.get("dataset_ids") if chain else [spec.get("dataset_id")]
+    known = [NO_DATASET] if cpu else [i for i in (ids if isinstance(ids, list) else []) if i in datasets["datasets"]]
+    if chain == ("dataset_id" in spec) or not isinstance(ids, list) or not ids or (ids != known if cpu else len(known) != len(ids)):
+        raise RuntimeError("Unknown fixed dataset identity" if not cpu else "The CPU runtime takes dataset_id none")
     source = spec.get("source", {})
     if not COMMIT.fullmatch(str(source.get("commit", ""))):
         raise RuntimeError("Source commit must be a full SHA1")
     if not SHA256.fullmatch(str(source.get("archive_sha256", ""))):
         raise RuntimeError("Source archive SHA256 is invalid")
     contract = spec.get("contract", {})
-    if contract.get("physical_batch_per_device") not in (128, 256, 512, 1024):
-        raise RuntimeError("V4 requires physical batch in {128, 256, 512, 1024}")
-    if (contract.get("precision"), contract.get("tf32")) not in (("fp32", False), ("bf16", True)):
-        raise RuntimeError("V4 requires strict (fp32, tf32=False) or accelerated (bf16, tf32=True)")
+    policy = contract.get("execution_policy", "fp32_deterministic")
+    if not cpu:  # a CPU test job has no batch or precision contract
+        if contract.get("physical_batch_per_device") not in (128, 256, 512, 1024):
+            raise RuntimeError("V4 requires physical batch in {128, 256, 512, 1024}")
+        if policy == "fp32_deterministic":
+            if (contract.get("precision"), contract.get("tf32")) not in (("fp32", False), ("bf16", True)):
+                raise RuntimeError("V4 requires strict (fp32, tf32=False) or accelerated (bf16, tf32=True)")
+        elif not chain or contract.get("precision") != EXECUTION_POLICIES.get(policy) or contract.get("tf32") is not False:
+            raise RuntimeError("A named execution_policy needs chain mode, the precision it declares and tf32 off")
     if contract.get("tail_batch_policy") != "drop_last":
         raise RuntimeError("V4 requires drop_last")
     if not SHA256.fullmatch(str(contract.get("sha256", ""))):
@@ -209,9 +241,12 @@ def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
     runtime = runtimes["runtimes"][spec["runtime_id"]]
     if resources.get("queue") != runtime["queue"] or resources.get("queue") != "H":
         raise RuntimeError("Only the frozen H-queue runtime is supported")
-    if not chain and (resources.get("ngpus") != 1 or resources.get("ncpus") not in (8, 16)):
+    if cpu:  # core job on queue H: no GPU, a few cores, short walltime
+        if resources.get("ngpus") != 0 or resources.get("ncpus") not in (1, 2, 4) or walltime_seconds(resources["train_walltime"]) > 3600:
+            raise RuntimeError("CPU runtime: ngpus 0, ncpus 1/2/4, train walltime at most one hour")
+    elif not chain and (resources.get("ngpus") != 1 or resources.get("ncpus") not in (8, 16)):
         raise RuntimeError("Unsupported IMS resource request")
-    if resources.get("ompthreads") not in (4, 8):
+    if resources.get("ompthreads") not in ((1, 2, 4) if cpu else (4, 8)):
         raise RuntimeError("Unsupported OMP thread count")
     if resources["ompthreads"] > resources["ncpus"]:
         raise RuntimeError("OMP threads exceed allocated CPUs")
@@ -224,6 +259,8 @@ def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
         if not spec["run_id"][0].isalpha():
             raise RuntimeError("Chain run_id must start with a letter (it becomes the PBS job name)")
         args = spec.get("stages", {}).get("train", {}).get("args", [])
+        if policy != "fp32_deterministic" and (args.count("--execution-policy") != 1 or args[args.index("--execution-policy") + 1:args.index("--execution-policy") + 2] != [policy]):
+            raise RuntimeError("Chain train args must pass --execution-policy equal to contract.execution_policy")
         for flag, token in (("--wall-s", "{train_wall_s}"), ("--memory-limit-bytes", "{mem_bytes}")):
             if args.count(flag) != 1 or args[args.index(flag) + 1:args.index(flag) + 2] != [token]:
                 raise RuntimeError(f"Chain train args must pass {flag} {token}; do not type the number")
@@ -265,8 +302,9 @@ def render_pbs(run_root: Path, stage: str, spec: dict, runtime: dict) -> str:
     resources = spec["resources"]
     walltime = resources[f"{stage}_walltime"]
     launcher = run_root / "infrastructure" / "launcher.py"
+    gpus = f":ngpus={resources['ngpus']}" if resources["ngpus"] else ""
     return f"""#!/bin/bash
-#PBS -l select=1:ncpus={resources['ncpus']}:mpiprocs=1:ompthreads={resources['ompthreads']}:ngpus={resources['ngpus']}
+#PBS -l select=1:ncpus={resources['ncpus']}:mpiprocs=1:ompthreads={resources['ompthreads']}{gpus}
 #PBS -l walltime={walltime}
 #PBS -j oe
 #PBS -o {run_root}/logs/{stage}.stdout.log
@@ -301,6 +339,7 @@ def stage_run(inbox: Path, infrastructure: Path) -> Path:
         contract = require_below(code / spec["contract"]["path"], code)
         if sha256_file(contract) != spec["contract"]["sha256"]:
             raise RuntimeError("Scientific contract identity changed")
+        require_policy_worker(spec, code)
         for stage in spec["stages"].values():
             entrypoint = require_below(code / stage["entrypoint"], code)
             if not entrypoint.is_file():
@@ -329,7 +368,8 @@ def stage_run(inbox: Path, infrastructure: Path) -> Path:
                 "source_commit": spec["source"]["commit"],
                 "source_archive_sha256": spec["source"]["archive_sha256"],
                 "contract_sha256": spec["contract"]["sha256"],
-                **({"dataset_ids": spec["dataset_ids"],
+                **({"dataset_id": NO_DATASET} if is_cpu(spec, runtimes) else
+                   {"dataset_ids": spec["dataset_ids"],
                     "dataset_manifest_sha256s": {i: datasets["datasets"][i]["manifest_sha256"] for i in spec["dataset_ids"]}}
                    if is_chain(spec) else
                    {"dataset_id": spec["dataset_id"],
@@ -517,7 +557,7 @@ def worker(run_root: Path, stage_name: str) -> None:
     validate_spec(spec, datasets, runtimes)
     dataset_root = Path(datasets["fixed_root"])
     first_id = spec["dataset_ids"][0] if is_chain(spec) else spec["dataset_id"]  # a chain's recipes name their own manifests
-    dataset_manifest = dataset_root / datasets["datasets"][first_id]["manifest"]
+    dataset_manifest = "" if first_id == NO_DATASET else dataset_root / datasets["datasets"][first_id]["manifest"]
     context = {
         "code_root": str(run_root / "code"),
         "dataset_root": str(dataset_root),

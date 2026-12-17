@@ -67,7 +67,15 @@ def _load_launcher():
         sys.path.remove(str(path.parent))
 
 
-def _filled_run_spec(repo_root: Path, run_spec: Path) -> Path:
+def _cpu_gate(data: dict, cpu_test: bool) -> None:
+    """A CPU test job needs the cpu runtime AND "cpu_test": true in its spec AND --cpu-test; any one missing is refused."""
+    launcher = _load_launcher()
+    is_cpu = data.get("runtime_id") == launcher.CPU_RUNTIME_ID
+    if is_cpu != cpu_test or is_cpu != (data.get("cpu_test") is True):
+        raise RuntimeError("a CPU test job needs the cpu runtime, cpu_test true in run_spec.json, and --cpu-test together")
+
+
+def _filled_run_spec(repo_root: Path, run_spec: Path, cpu_test: bool = False) -> Path:
     """What submit_from_windows would freeze, written to a temp file and checked by the launcher; the repository is not touched."""
     base = repo_root if subprocess.run(["git", "-C", str(repo_root), "rev-parse", "--verify", "HEAD"], capture_output=True).returncode == 0 \
         else Path(__file__).resolve().parents[2]  # a repository with no commit yet: use this checkout's HEAD
@@ -79,13 +87,15 @@ def _filled_run_spec(repo_root: Path, run_spec: Path) -> Path:
     if proc.returncode:
         raise RuntimeError("git archive failed")
     data = json.loads(run_spec.read_text(encoding="utf-8"))
+    _cpu_gate(data, cpu_test)
     contract = (repo_root / str((data.get("contract") or {}).get("path", ""))).resolve()
     if not contract.is_file() or not contract.is_relative_to(repo_root.resolve()):
         raise RuntimeError("contract.path is not a file inside the repository")
     data["source"] = {"commit": commit, "archive_sha256": digest.hexdigest()}
     data["contract"]["sha256"] = hashlib.sha256(contract.read_bytes()).hexdigest()
     launcher, base_dir = _load_launcher(), Path(__file__).resolve().parent / "v4_submit"
-    launcher.validate_spec(data, launcher.load_json(base_dir / "dataset_registry.json"), launcher.load_json(base_dir / "runtime_registry.json"))
+    launcher.validate_spec(data, launcher.load_json(base_dir / "dataset_registry.json"), launcher.with_builtin_runtimes(launcher.load_json(base_dir / "runtime_registry.json")))
+    launcher.require_policy_worker(data, repo_root)
     out = Path(tempfile.mkdtemp(prefix="molgap-ims-dry-")) / "run_spec.json"
     out.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return out
@@ -101,17 +111,20 @@ def _check_serial(repo_root: Path, serial: Path) -> None:
             raise RuntimeError(f"recipe {item['recipe']} is missing or changed")
 
 
-def _dry_artifact(repo_root: Path, exp_dir: Path, spec: dict) -> Path:
+def _dry_artifact(repo_root: Path, exp_dir: Path, spec: dict, cpu_test: bool = False) -> Path:
     """The file the real submit would send: a serial chain is its serial_spec.json (recipe hashes checked), a run is its filled run_spec.json."""
     if spec["ims"]["kind"] == "serial":
+        if cpu_test:
+            raise RuntimeError("--cpu-test runs single-recipe jobs only")
         _check_serial(repo_root, exp_dir / "serial_spec.json")
         return exp_dir / "serial_spec.json"
-    return _filled_run_spec(repo_root, exp_dir / "run_spec.json")
+    return _filled_run_spec(repo_root, exp_dir / "run_spec.json", cpu_test)
 
 
 def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     ims_spec_rel, job = _ims_target(spec, exp_rel, exp_dir)
     resume = getattr(args, "resume", False)
+    cpu_test = bool(getattr(args, "cpu_test", False))
     blocked = lambda why: _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None, "next": why}, 1)
     if resume and not args.execute and "PAUSED" not in {_read_arm_state(_find_arm_dir(exp_dir, a, len(arm_ids)), args.repo_root)["state"] for a in arm_ids}:
         return blocked("no pause marker in this experiment: nothing to resume")
@@ -120,7 +133,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         extra = {}
         if "ims" in spec:
             try:
-                extra["artifact"] = str(_dry_artifact(args.repo_root, exp_dir, spec))
+                extra["artifact"] = str(_dry_artifact(args.repo_root, exp_dir, spec, cpu_test))
             except (RuntimeError, ValueError, OSError, KeyError, subprocess.SubprocessError) as exc:
                 return blocked(f"submit artifact rejected: {exc}")
         return _emit({"ok": True, "state": "DRY_RUN", "job": job, "arms": arm_ids, "receipt": None, **extra,
@@ -131,6 +144,10 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     bound = _bound_ims_spec(args.repo_root, exp_rel, exp_dir, ims_spec_rel, job, require_tracked=True)
     if st.returncode != 0 or st.stdout.strip() or not script.is_file() or bound is None:
         return blocked(f"commit {ims_spec_rel or 'the IMS run spec'} under {exp_rel}/ and run --execute from a clean git worktree")
+    try:
+        _cpu_gate(json.loads(bound.read_text(encoding="utf-8")), cpu_test)
+    except (RuntimeError, ValueError, OSError) as exc:
+        return blocked(str(exc))
     cmd = [sys.executable, str(script), "--repo", str(args.repo_root), "--spec", str(bound)]
     if resume:  # the remote must really be paused before a resume is sent
         probe = subprocess.run([*cmd, "--status"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)

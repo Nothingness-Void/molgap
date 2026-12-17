@@ -98,3 +98,47 @@ def test_execute_resume_checks_remote_first(tmp_path, monkeypatch, capsys, remot
     code = ims._cmd_submit(args, "experiments/serial_x", exp, spec, ["a"])
     assert (code == 0) == resumed and any("--resume" in c for c in calls) == resumed
     assert any("--status" in c for c in calls)
+
+
+def _cpu_repo(tmp_path: Path, **edit) -> tuple[Path, Path]:
+    repo = tmp_path / "crepo"
+    exp = repo / "experiments" / "infra_cpu_test_ims_20261217"
+    exp.mkdir(parents=True)
+    for name in ("run_spec.json", "protocol.md"):
+        (exp / name).write_bytes((REPO / "experiments/infra_cpu_test_ims_20261217" / name).read_bytes())
+    (repo / "platforms").mkdir()
+    (repo / "platforms/cpu_test_job.py").write_bytes((REPO / "platforms/cpu_test_job.py").read_bytes())
+    if edit:
+        data = json.loads((exp / "run_spec.json").read_text(encoding="utf-8"))
+        data.update(edit)
+        (exp / "run_spec.json").write_text(json.dumps(data), encoding="utf-8")
+    for cmd in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
+        subprocess.run(["git", "-C", str(repo), *cmd], check=True)
+    return repo, exp
+
+
+def _cpu_submit(repo, exp, capsys, cpu_test, execute=False):
+    from adapter_core import _ims_layout
+    rel = "experiments/infra_cpu_test_ims_20261217"
+    args = Namespace(execute=execute, resume=False, repo_root=repo, cpu_test=cpu_test)
+    code = ims._cmd_submit(args, rel, exp, _ims_layout(rel, exp), ["cputest-ims-20261217"])
+    return code, json.loads(capsys.readouterr().out)
+
+
+def test_cpu_test_gate_both_directions(tmp_path, capsys):
+    repo, exp = _cpu_repo(tmp_path)
+    code, out = _cpu_submit(repo, exp, capsys, True)
+    assert code == 0 and out["state"] == "DRY_RUN" and Path(out["artifact"]).is_file()
+    code, out = _cpu_submit(repo, exp, capsys, False)  # cpu runtime without --cpu-test
+    assert code == 1 and out["state"] == "BLOCKED"
+    repo2, exp2 = _cpu_repo(tmp_path / "b", cpu_test=False)  # --cpu-test but the spec lacks the marker
+    code, out = _cpu_submit(repo2, exp2, capsys, True)
+    assert code == 1 and out["state"] == "BLOCKED"
+
+
+def test_cpu_test_flag_refused_for_gpu_spec(tmp_path, capsys):
+    repo = _git_repo(tmp_path)
+    exp = repo / "experiments" / RUN_EXP
+    args = Namespace(execute=False, resume=False, repo_root=repo, cpu_test=True)
+    code = ims._cmd_submit(args, f"experiments/{RUN_EXP}", exp, {"ims": {"kind": "run"}, "arms": [{"arm_id": "a"}]}, ["a"])
+    assert code == 1 and json.loads(capsys.readouterr().out)["state"] == "BLOCKED"
