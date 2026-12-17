@@ -29,7 +29,7 @@ FREE_MIB = int(os.environ.get("MOLGAP_GPU_FREE_MIB", "3000"))
 def used_mib() -> int | None:
     try:
         out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-                             capture_output=True, text=True, timeout=20).stdout.strip().splitlines()
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20).stdout.strip().splitlines()
         return int(out[0]) if out else None
     except (OSError, ValueError, subprocess.SubprocessError):
         return None

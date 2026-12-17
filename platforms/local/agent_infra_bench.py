@@ -331,7 +331,7 @@ def _remove_worktree(wt: Path) -> None:
         if wt.resolve().parent != WORKTREE_BASE.resolve() or not wt.name.startswith("_agent_bench_"):
             raise ValueError(f"Unexpected benchmark checkout: {wt}")
         subprocess.run(["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(wt)],
-                       check=True, capture_output=True, text=True)
+                       check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def _dirty_relative_paths() -> tuple[list[str], list[str]]:
@@ -361,13 +361,13 @@ def setup_isolated_worktrees(base_ref: str, cand_ref: str, base_wt: Path, cand_w
     WORKTREE_BASE.mkdir(parents=True, exist_ok=True)
     subprocess.run(["git", "-C", str(REPO_ROOT), "worktree", "add", "--detach", str(base_wt),
                     cand_ref if docs_only else base_ref],
-                   check=True, capture_output=True, text=True)
+                   check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if docs_only:
         subprocess.run(["git", "-C", str(base_wt), "restore", "--source", base_ref,
                         "--worktree", "--", *COMPARISON_DOCS], check=True, capture_output=True)
     if cand_ref.upper() == "WORKTREE":
         subprocess.run(["git", "-C", str(REPO_ROOT), "worktree", "add", "--detach", str(cand_wt), "HEAD"],
-                       check=True, capture_output=True, text=True)
+                       check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
         copy_paths, del_paths = _dirty_relative_paths()
         for rel in del_paths:
             target = cand_wt / rel
@@ -381,7 +381,7 @@ def setup_isolated_worktrees(base_ref: str, cand_ref: str, base_wt: Path, cand_w
                 shutil.copy2(src, dst)
     else:
         subprocess.run(["git", "-C", str(REPO_ROOT), "worktree", "add", "--detach", str(cand_wt), cand_ref],
-                       check=True, capture_output=True, text=True)
+                       check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
     # Hard-coded answers belong to the evaluator, outside the agent's checkout.
     for wt in (base_wt, cand_wt):
         (wt / "platforms/local/agent_infra_bench.py").unlink(missing_ok=True)

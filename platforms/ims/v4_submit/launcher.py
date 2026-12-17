@@ -398,7 +398,7 @@ def _resume_locked(run_root: Path, spec: dict) -> dict:
     try:
         resumed = subprocess.run(
             ["jsub", "-q", spec["resources"]["queue"], "-N", spec["run_id"][:15], str(run_root / "train.pbs")],
-            check=True, capture_output=True, text=True,
+            check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         job = parse_job_id(resumed.stdout + resumed.stderr)
     except BaseException as error:
@@ -420,7 +420,7 @@ def submit_chain(inbox: Path, infrastructure: Path) -> dict:
     try:
         training = subprocess.run(
             ["jsub", "-q", spec["resources"]["queue"], "-N", spec["run_id"][:15], str(run_root / "train.pbs")],
-            check=True, capture_output=True, text=True,
+            check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         job = parse_job_id(training.stdout + training.stderr)
     except BaseException as error:
@@ -470,7 +470,7 @@ def submit_run(inbox: Path, infrastructure: Path, *, resume=False) -> dict:
     try:
         preflight = subprocess.run(
             ["jsub", "-q", queue, "-N", f"{name}-pre", str(run_root / "preflight.pbs")],
-            check=True, capture_output=True, text=True,
+            check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         preflight_job = parse_job_id(preflight.stdout + preflight.stderr)
     except BaseException as error:
@@ -485,7 +485,7 @@ def submit_run(inbox: Path, infrastructure: Path, *, resume=False) -> dict:
         training = subprocess.run(
             ["jsub", "-q", queue, "-N", name, "-W", f"depend=afterok:{preflight_job}",
              str(run_root / "train.pbs")],
-            check=True, capture_output=True, text=True,
+            check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         training_job = parse_job_id(training.stdout + training.stderr)
     except BaseException as error:

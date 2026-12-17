@@ -357,7 +357,7 @@ def _dispatch(args) -> tuple[dict, int]:
             continuation_receipt=args.continuation_receipt), 0
     if args.command == "import-closure":
         import re, subprocess
-        git = lambda *a: subprocess.run(["git", "-C", str(args.repo_root), *a], capture_output=True, text=True, check=True).stdout.split(chr(10))
+        git = lambda *a: subprocess.run(["git", "-C", str(args.repo_root), *a], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout.split(chr(10))
         scope = ("--", "experiments/" + args.experiment, "research_memory/policies", "audit_closure/decision.md")  # last: old root pointer
         changed = lambda *dots: {p for p in git("diff", "--name-only", "--diff-filter=ACMR", *dots, *scope) if p}
         # Changed on the source branch and still different here.

@@ -20,7 +20,7 @@ LAUNCHER = Path(__file__).with_name("launcher.py")  # runs from the inbox, so it
 
 
 def run(command: list[str], *, cwd: Path | None = None, capture: bool = False) -> str:
-    result = subprocess.run(command, cwd=cwd, check=True, text=True, capture_output=capture)
+    result = subprocess.run(command, cwd=cwd, check=True, text=True, encoding="utf-8", errors="replace", capture_output=capture)
     return result.stdout.strip() if capture else ""
 
 
