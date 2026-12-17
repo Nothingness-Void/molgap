@@ -17,14 +17,12 @@ DATA = Path("D:/molgap-data/pcqm_fixed_100k_v1")
 
 def test_cpu_test_config_builds_cpu_family_lane():
     spec = json.loads((EXP / "experiment.json").read_text(encoding="utf-8"))
-    cpu = lanes.lane({k: v for k, v in spec.items() if k != "cpu_test_pause_step"}, EXP, ROOT, "demol_cpu")
+    cpu = lanes.lane(spec, EXP, ROOT, "demol_cpu")
     args = cpu["args"]
     assert args[args.index("--accelerator") + 1] == "cpu" and args[args.index("--cpus") + 1] == "4"
     assert args[args.index("--training-workers") + 1] == "0" and "--source-commit" in args and "{dataset:fixed}" in args
     assert cpu["data_preset"] == "pcqm100k" and cpu["entry"] == lanes.SHARED_ENTRY
     assert "src/molgap/demol_cin.py" in cpu["extra_source_files"]  # the mode's policy hook is imported by name at run time
-    paused = lanes.lane({**spec, "cpu_test_pause_step": 4}, EXP, ROOT, "demol_cpu")["args"]
-    assert paused[paused.index("--max-steps") + 1] == "4" and "--max-steps" not in args
     plain = lanes.lane({k: v for k, v in spec.items() if k != "cpu_test"}, EXP, ROOT, "demol_cpu")["args"]
     assert "--accelerator" not in plain and plain[plain.index("--cpus") + 1] == "2"
 

@@ -20,7 +20,9 @@
   "--training-workers",
   "0",
   "--wall-s",
-  "{wall_seconds}"
+  "{wall_seconds}",
+  "--max-steps",
+  "4"
  ],
  "extra_source_files": [
   "experiments/infra_cpu_test_family_20261217/recipe.json",
