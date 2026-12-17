@@ -1,0 +1,4 @@
+{"name":"kaggle","default":true,"workflow_module":"molgap.kaggle_workflow","bootstrap_entry":"platforms/kaggle/run_experiment.py",
+ "worker_source_files":["platforms/kaggle/run_experiment.py","src/molgap/kaggle_pair_runtime.py","src/molgap/kaggle_workflow.py"],
+ "host_only_files":["src/molgap/common/kaggle.py","src/molgap/kaggle_credentials.py","src/molgap/kaggle_accelerator_push.py","src/molgap/kaggle_output_retrieval.py","src/molgap/kaggle_submission.py","src/molgap/kaggle_workflow.py"],
+ "test_support_files":["platforms/kaggle/run_experiment.py","platforms/kaggle/submit_workflow.py","platforms/kaggle/retrieve_family_outputs.py"]}
