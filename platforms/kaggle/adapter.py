@@ -174,9 +174,9 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         submit_latency.record("kaggle", exp_rel)
         return reply(True, "SUBMITTED", f"status --experiment {exp_rel} --remote", out_job)
     if status == "BLOCKED":
-        return reply(False, "BLOCKED", "", out_job)
+        return reply(False, "BLOCKED", str(out.get("reason") or out.get("error") or ""), out_job)
     note = (out.get("push") or {}).get("next_action") if (out.get("push") or {}).get("settings_ok") is False else None
-    return reply(False, "RECONCILE", note or "uncertain post-launch status; reconcile Kaggle journal before retry", out_job)
+    return reply(False, "RECONCILE", note or f"uncertain post-launch status ({status}: {out.get('reason') or out.get('error') or '-'}); reconcile Kaggle journal before retry", out_job)
 
 
 def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
