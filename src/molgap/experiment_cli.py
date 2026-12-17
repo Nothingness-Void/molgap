@@ -10,6 +10,7 @@ import re
 import shutil
 import sys
 
+from . import platform_registry as _reg
 from .closure_prep import is_cpu_test
 from .experiment_launch import (
     _safe_local, build_launch_receipt, canonical_json,
@@ -846,8 +847,7 @@ def _cmd_whoami(repo_root: Path, profile: Path) -> tuple[dict, int]:
         buf = ctypes.create_unicode_buffer(64)
         g_fs = buf.value if ctypes.windll.kernel32.GetVolumeInformationW("G:\\", None, 0, None, None, None, buf, 64) else None
     _, gpu = _local_gpu_preflight()
-    plat_dir = repo_root / "platforms"
-    adapters = sorted(p.parent.name for p in plat_dir.glob("*/adapter.py")) if plat_dir.is_dir() else []
+    adapters = sorted(n for n in _reg.all_platforms(repo_root) if _adapter_path(repo_root, n, False) is not None)
     low = free.get("D", TIER1_LOW_DISK_WARN_GB) < TIER1_LOW_DISK_WARN_GB
     return {"ok": not low, "state": "LOW_DISK" if low else "OK", "next": "reclaim_storage" if low else "",
             "profile": str(profile) if profile.is_file() else None, "free_gb": free, "g_fs": g_fs,
@@ -874,6 +874,13 @@ def _hand_queued_spec(repo: Path, exp_rel: str) -> dict | None:
     return {"trajectory_id": ids[0], "trajectory_ids": ids, "arms": [], "hand_queued": True} if ids else None
 
 
+def _adapter_path(repo_root: Path, name: str, required: bool = True) -> Path | None:
+    for root in (repo_root, Path(__file__).resolve().parents[2]):
+        if (adapter := root / "platforms" / name / "adapter.py").is_file(): return adapter
+    if required: raise ValueError(f"No adapter found for platform {name!r}")
+    return None
+
+
 def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, Path]:
     from .common.spec import _identifier
     from .experiment_spec import ExperimentSpec
@@ -884,10 +891,8 @@ def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, P
     _safe_local(exp_dir)
     if not exp_dir.resolve().is_relative_to(exp_root): raise ValueError("experiment: path escapes experiments/")
     spec_path = exp_dir / "experiment.json"
-    if not spec_path.is_file() and any((exp_dir / n).is_file() for n in ("serial_spec.json", "run_spec.json")):
-        plat_info = {"name": "ims"}  # IMS experiments carry their own spec; the adapter reads it
-        adapter = repo_root / "platforms" / "ims" / "adapter.py"
-        return plat_info, exp_rel, adapter if adapter.is_file() else Path(__file__).resolve().parents[2] / "platforms" / "ims" / "adapter.py"
+    if not spec_path.is_file() and (own := next((n for n, d in _reg.all_platforms(repo_root).items() if any((exp_dir / f).is_file() for f in d.get("layout_files", ()))), None)):
+        return {"name": own}, exp_rel, _adapter_path(repo_root, own)  # such experiments carry their own spec; the adapter reads it
     if not spec_path.is_file():
         raise ValueError(f"{exp_rel} has no experiment.json: " + ("legacy-layout archived evidence, read-only (not submittable; start a modular experiment, see LIFECYCLE_MAP.md)" if exp_dir.is_dir() else "experiment directory not found"))
     _safe_local(spec_path)
@@ -908,10 +913,7 @@ def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, P
                     if not cfg[key].startswith(exp_rel + "/"):
                         raise ValueError(f"contract.arms.{aid}.{key}: must live under {exp_rel}/")
         plat_info = spec["platform"]
-    adapter = repo_root / "platforms" / plat_info["name"] / "adapter.py"
-    if not adapter.is_file() and (repo_root / ".git").exists():
-        adapter = Path(__file__).resolve().parents[2] / "platforms" / plat_info["name"] / "adapter.py"
-    if not adapter.is_file(): raise ValueError(f"No adapter found for platform {plat_info['name']!r}")
+    adapter = _adapter_path(repo_root, plat_info["name"])
     return plat_info, exp_rel, adapter
 
 
@@ -953,7 +955,7 @@ def _cmd_submit(args) -> tuple[dict, int]:
     if reason := _terminal_reason(args.repo_root, exp_rel, adapter): return {"ok": False, "state": "TERMINAL", "reason": reason, "next": "none: experiment is finished; use status or retrieve, or open a new experiments/<q> to rerun"}, 1
     if args.execute and Path("D:/").exists() and shutil.disk_usage("D:/").free / (1 << 30) < TIER1_LOW_DISK_WARN_GB:
         return {"ok": False, "state": "BLOCKED", "reason": "low_disk", "next": "reclaim_storage"}, 1
-    if args.execute and plat["name"] == "local" and str(plat.get("accelerator", "")).lower() != "cpu":
+    if args.execute and _reg.flag(plat["name"], "local_gpu", args.repo_root) and str(plat.get("accelerator", "")).lower() != "cpu":
         ok_gpu, gpu = _local_gpu_preflight(device_count=int(plat.get("device_count", 1)))
         if not ok_gpu:
             return {"ok": False, "state": "BLOCKED", "reason": "gpu_busy" if gpu.get("available") else "gpu_probe_failed", "gpu": gpu, "next": ""}, 1
@@ -1050,7 +1052,7 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
         if log.is_file():
             row["curve"] = {"path": str(log), "digest": file_digest(log)}
             try:
-                from .kaggle_unified import _log_summary
+                from .training_logging import _log_summary
                 best = {k: v["min"] for k, v in _log_summary(log)["best"].items() if k.startswith(("dev_", "val_", "development_", "best_development_")) and "mae" in k.lower() and "train" not in k.lower()}
                 if best: key = min(best, key=best.get); row["log_best_dev_mae"] = {"key": key, "value": best[key], "unit": "eV" if key.endswith("_eV") else "as_logged"}
             except (ValueError, KeyError, OSError): pass

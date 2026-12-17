@@ -25,6 +25,7 @@ import threading
 import time
 
 from . import package_check
+from .training_logging import _log_summary, _scalars
 
 DEFAULT_PROFILE = Path("D:/molgap-machine-profile.json")
 DEFAULT_KEY_DIR = Path(os.environ.get("MOLGAP_KAGGLE_KEY_DIR", "D:/\u4e0b\u8f7d/Key"))
@@ -679,22 +680,6 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
     return {"status": "PUSH_NEEDS_RECONCILIATION" if bad else "SUBMITTED", **plan, "push": push}, 1 if bad else 0
 
 # ---------------------------------------------------------------- retrieval summary
-def _scalars(value: dict) -> dict:
-    return {k: v for k, v in value.items() if v is None or isinstance(v, (str, int, float, bool))}
-
-
-def _log_summary(path: Path) -> dict:
-    records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    best = {}
-    for index, record in enumerate(records):
-        if not isinstance(record, dict): continue
-        for key, value in record.items():
-            if key.startswith(("dev_", "val_", "development_", "best_development_")) and isinstance(value, (int, float)) and not isinstance(value, bool) and value == value and abs(value) != float("inf"):
-                if key not in best or value < best[key]["min"]:
-                    best[key] = {"min": value, "epoch": record.get("epoch", record.get("metric_pass", index))}
-    return {"records": len(records), "final": _scalars(records[-1]) if records else None, "best": best}
-
-
 def summarize_retrieved_tree(root: Path, *, write: bool = False) -> dict:
     """Compact, model-agnostic summary of a downloaded kernel tree (status, pauses, gates, checkpoints, logs)."""
     root, arms, runs = Path(root), {}, []
