@@ -6,12 +6,17 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
+import sys
 import tarfile
-from pathlib import Path, PureWindowsPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))  # this checkout's code
+from molgap import package_check  # noqa: E402
 
 RUN_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{2,63}$")
 REMOTE_BOUNDARY = "/lustre/home/users/sm2/chou"
@@ -32,6 +37,17 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def check_archive(archive: Path, spec: dict, repo: Path) -> list[str]:
+    """Unpack the frozen archive alone and import what each stage entrypoint imports. Only project modules count: no IMS package list exists yet."""
+    entries = sorted({stage["entrypoint"] for stage in (spec.get("stages") or {}).values()})
+    dirs = ["src", *sorted({str(PurePosixPath(e).parent) for e in entries})]
+    with TemporaryDirectory(prefix="molgap-ims-check-") as temp:
+        with tarfile.open(archive, "r:gz") as handle:
+            handle.extractall(temp)
+        names = {p.stem for d in dirs if (repo / d).is_dir() for p in (repo / d).iterdir() if p.suffix == ".py" or p.is_dir()}
+        return package_check.check_entries([sys.executable, "-I"], Path(temp), entries, dirs, project_names=names) if entries else []
+
+
 def package(repo: Path, template: Path, output: Path) -> dict:
     if output.exists():
         raise FileExistsError(output)
@@ -46,6 +62,9 @@ def package(repo: Path, template: Path, output: Path) -> dict:
     output.mkdir(parents=True)
     archive = output / "source.tar.gz"
     run(["git", "archive", "--format=tar.gz", "-o", str(archive), commit], cwd=repo)
+    if problems := check_archive(archive, spec, repo):
+        shutil.rmtree(output)  # this call just made it; a rejected payload must not be reused
+        raise RuntimeError("The archive cannot import a project module its entrypoints need (is it ignored by git?):\n" + "\n".join(problems))
     spec["source"] = {"commit": commit, "archive_sha256": sha256_file(archive)}
     contract_path = spec["contract"]["path"]
     with tarfile.open(archive, "r:gz") as handle:

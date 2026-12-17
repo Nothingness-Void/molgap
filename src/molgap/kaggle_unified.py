@@ -24,6 +24,8 @@ import tempfile
 import threading
 import time
 
+from . import package_check
+
 DEFAULT_PROFILE = Path("D:/molgap-machine-profile.json")
 DEFAULT_KEY_DIR = Path(os.environ.get("MOLGAP_KAGGLE_KEY_DIR", "D:/\u4e0b\u8f7d/Key"))
 DEFAULT_KEY_FILES = (".kaggle1_default/kaggle.json", ".kaggle2_cli/kaggle.json", ".kaggle3_cli/kaggle.json")
@@ -36,10 +38,11 @@ DATA_PRESETS = {"pcqm100k": {"fixed": {"ref": "pcqm4mv2-ogb-fixed-100k-v1", "wit
     "pcqm500k-dft": {"fixed": _FIXED_500K,
     "sidecar": {"ref": "molgap-tgt-dft-sidecar-500k-v1", "witness": "sidecar_manifest.json",
     "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"}}}
-# What no import scan or local install shows: the fixed shards pickle a project class, and the Kaggle GPU image lacks packages this venv has.
+# The fixed shards pickle a project class that no import scan shows. Shards found under the profile's data_root (DATASET_SHARDS) are
+# read with pickletools and name their own classes; DATASET_SOURCES is what a mirror with no local copy still brings.
 DATASET_SOURCES = {ref: ["src/molgap/pcqm_wedge.py"] for ref in ("pcqm4mv2-ogb-fixed-100k-v1", _FIXED_500K["ref"].split("/")[-1])}
-KAGGLE_IMAGE = {"kaggle", "kaggle_secrets", "kagglesdk", "matplotlib", "numpy", "pandas", "psutil", "requests", "scipy", "sklearn", "torch", "tqdm", "yaml",
-                "PIL", "einops", "h5py", "joblib", "networkx", "numba", "torchaudio", "torchvision", "transformers", "triton"}
+DATASET_SHARDS = {"pcqm4mv2-ogb-fixed-100k-v1": "pcqm_fixed_100k_v1", "pcqm4mv2-ogb-fixed-500k-scnet-v1": "pcqm_fixed_500k_v1"}
+# The image's packages are the public list platforms/kaggle/image_packages.txt (see molgap.package_check); these are known to be absent.
 KAGGLE_MISSING = {"torch_geometric": "torch-geometric==2.6.1", "ogb": "ogb==1.3.6", "rdkit": "rdkit==2025.3.5"}
 TEXT_SUFFIXES = {".py", ".json", ".md"}
 _DATASET_RE = re.compile(r"^[A-Za-z0-9_-]+/[A-Za-z0-9_-]{6,50}$")
@@ -51,6 +54,14 @@ _sleep, _clock = time.sleep, time.perf_counter
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _local_shards(slug: str) -> list[Path]:
+    try:
+        root = Path(json.loads(DEFAULT_PROFILE.read_text(encoding="utf-8"))["data_root"]) / DATASET_SHARDS[slug]
+    except (KeyError, OSError, ValueError):
+        return []
+    return sorted(root.rglob("*.pt")) if root.is_dir() else []
 
 
 def _clean_rel(raw: str, label: str) -> str:
@@ -513,18 +524,22 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
         raise ValueError(f"Refusing to overwrite non-empty {output}")
     lanes = [([a["entry"], *(s["entry"] for s in a.get("stages", ()) if "entry" in s)], [p for p in a["pythonpath"] if p != "src"])
              for a in arms]
-    needed = [p for ds in datasets.values() for p in DATASET_SOURCES.get(ds["ref"].split("/")[-1], ())]
-    lanes.append(([_clean_rel(p, "extra source") for p in manifest.get("extra_source_files", [])] + needed
-                  + (["src/molgap/training_reproducibility.py"] if any(d.get("witness_digest") for d in datasets.values()) else []),
+    refs = {r for ds in datasets.values() for shard in _local_shards(ds["ref"].split("/")[-1]) for r in package_check.pickle_refs(shard)}
+    pickled, pickled_external = package_check.shard_sources(refs, repo_root)
+    needed = [p for ds in datasets.values() for p in DATASET_SOURCES.get(ds["ref"].split("/")[-1], ())] + pickled
+    lanes.append((list(dict.fromkeys([_clean_rel(p, "extra source") for p in manifest.get("extra_source_files", [])] + needed  # a file named twice is one file
+                  + (["src/molgap/training_reproducibility.py"] if any(d.get("witness_digest") for d in datasets.values()) else []))),
                   sorted({p for _, dirs in lanes for p in dirs})))
     missing = [r for roots, _ in lanes for r in roots if not (repo_root / r).is_file()]
     if missing:
         raise ValueError(f"Missing source files: {missing}")
     archive, names, external = build_source_archive(repo_root, lanes)
+    external = sorted({*external, *pickled_external})
     packages = list(manifest.get("pip_packages") or [])
     packages += [{"module": m, "spec": KAGGLE_MISSING[m]} for m in external if m in KAGGLE_MISSING and m not in {p["module"] for p in packages}]
-    if lost := [m for m in external if m not in sys.stdlib_module_names | KAGGLE_IMAGE | {p["module"] for p in packages}]:
-        raise ValueError(f"Not in the source, the Kaggle image or pip_packages (add module and spec to the lane's pip_packages): {lost}")
+    index = package_check.image_index()
+    if lost := package_check.not_in_image(external, {p["module"] for p in packages}, index):
+        raise ValueError(f"Not in the source, the Kaggle image (platforms/kaggle/image_packages.txt) or pip_packages (add module and spec to the lane's pip_packages): {lost}")
     texts = [t for a in arms for t in (*a["args"], *(x for s in a.get("stages", ()) for x in s["args"]))]
     if bad := [r for t in texts for r in re.findall(r"\{source\}/([^\s'\"]+)", t) if r not in names]:
         raise ValueError(f"Argument paths under {{source}} are not embedded (list them in extra_source_files): {bad}")
@@ -540,13 +555,22 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     compile(kernel, "kernel.py", "exec")
     (output / "kernel").mkdir(parents=True, exist_ok=True)
     (output / "kernel" / "kernel.py").write_text(kernel, encoding="utf-8", newline="\n")
-    probe = ""
-    if check_imports:
-        run = subprocess.run([sys.executable, "-I", str(output / "kernel" / "kernel.py"), "--check-imports"],
-                             capture_output=True, text=True)
+    probe, clean = "", {"status": "SKIPPED"}
+    if check_imports:  # a clean interpreter holding only the image's packages and the lane's pip_packages, never this venv
+        command, label = package_check.clean_python({m for m in external if m not in {p["module"] for p in packages}},
+                                                    [p["spec"] for p in packages], index=index)
+        run = subprocess.run([*command, str(output / "kernel" / "kernel.py"), "--check-imports"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if run.returncode:
-            raise RuntimeError(f"Embedded source failed its import check:\n{run.stdout[-800:]}\n{run.stderr[-2000:]}")
+            raise RuntimeError(f"Embedded source failed its import check in the clean env {label}:\n{run.stdout[-800:]}\n{run.stderr[-2000:]}")
         probe = run.stdout.strip()
+        entries = sorted({e for a in arms for e in (a["entry"], *(s["entry"] for s in a.get("stages", ()) if "entry" in s))})
+        with tempfile.TemporaryDirectory(prefix="molgap-clean-") as temp, tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as bundle:
+            for member in bundle.getmembers():
+                (Path(temp) / member.name).parent.mkdir(parents=True, exist_ok=True)
+                (Path(temp) / member.name).write_bytes(bundle.extractfile(member).read())
+            if problems := package_check.check_entries(command, Path(temp), entries, sorted({p for a in arms for p in a["pythonpath"]})):
+                raise RuntimeError(f"Entry scripts cannot import from the packed source in the clean env {label}; not pushing:\n" + "\n".join(problems))
+        clean = {"status": "PASSED", "env": label, "image_packages": package_check.IMAGE_FILE.name, "pickled_project_files": pickled}
     sources = lambda mode: sorted({a["resume"]["source"] for a in arms if a["resume"]["mode"] == mode})  # noqa: E731
     metadata = {"id": f"{owner}/{slug}", "title": manifest.get("title") or slug, "code_file": "kernel.py",
                 "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_tpu": False,
@@ -556,7 +580,7 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     receipt = {"status": "STAGED", "pushed": False, "kernel": metadata["id"], "accelerator": ACCELERATOR,
                "arms": [{k: a[k] for k in ("arm_id", "entry", "resume")} for a in arms], "idle_gpu": len(arms) == 1, "wall_cap_hours": release["wall_cap_hours"],
                "archive_digest": release["archive_digest"], "source_commit": commit, "source_dirty": dirty,
-               "embedded_files": names, "import_check": probe, "kernel_py_digest": sha256_file(output / "kernel" / "kernel.py"),
+               "embedded_files": names, "import_check": probe, "clean_check": clean, "kernel_py_digest": sha256_file(output / "kernel" / "kernel.py"),
                "metadata_digest": sha256_file(output / "kernel" / "kernel-metadata.json"), "staged_at": _now()}
     atomic_json(output / "build_receipt.json", receipt)
     return receipt
@@ -584,9 +608,12 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
     intent = (json.loads(intent_path.read_text(encoding="utf-8")) if intent_path.exists()
               else {"state": "UNKNOWN"} if (stage_dir / "push_receipt.json").exists() else None)  # pushed before intents existed
     plan = {"kernel": receipt["kernel"], "arms": [a["arm_id"] for a in receipt["arms"]], "idle_gpu": receipt["idle_gpu"],
-            "resume_uploads": sorted(uploads), "min_quota_hours": min_quota_hours, "push_state": intent and intent["state"]}
+            "resume_uploads": sorted(uploads), "min_quota_hours": min_quota_hours, "push_state": intent and intent["state"],
+            "clean_check": (receipt.get("clean_check") or {}).get("status")}
     if not execute:
         return {"status": "DRY_RUN", **plan}, 0
+    if plan["clean_check"] != "PASSED":  # nothing leaves this machine unless a clean interpreter imported the packed source
+        return {"status": "BLOCKED", "reason": "this stage has no passed clean-environment import check; stage it again with imports checked", **plan}, 2
     if intent is not None and not new_push:
         done = intent["state"] == "SUBMITTED"
         return {"status": "ALREADY_PUSHED" if done else "PUSH_STATE_UNKNOWN", **plan, "intent": intent,
