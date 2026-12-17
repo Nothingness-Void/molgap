@@ -859,6 +859,18 @@ def _exp_rel(experiment: str) -> str:
     return exp_rel
 
 
+def _hand_queued_spec(repo: Path, exp_rel: str) -> dict | None:
+    """A scheduler-queued experiment has no experiment.json: decision.md plus RML records (rml*/rml_finalized, rml_closure/terminal.json). Same test as close_experiment_gate.manual_layout."""
+    exp = repo / exp_rel
+    if (exp / "experiment.json").exists() or not (exp / "decision.md").is_file(): return None
+    ids = []
+    for path in (exp / "rml_closure/terminal.json", *sorted(exp.glob("rml*/rml_finalized/trajectory.json"), reverse=True)):
+        try: tid = json.loads(path.read_text(encoding="utf-8")).get("trajectory_id")
+        except (OSError, ValueError, AttributeError): continue
+        if isinstance(tid, str) and tid not in ids: ids.append(tid)
+    return {"trajectory_id": ids[0], "trajectory_ids": ids, "arms": [], "hand_queued": True} if ids else None
+
+
 def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, Path]:
     from .common.spec import _identifier
     from .experiment_spec import ExperimentSpec
@@ -1295,6 +1307,7 @@ def _rml_inputs_blocker(args, exp_rel: str, spec: dict, verdict: str) -> str | N
 
 def _arms_and_weights(args, exp_rel: str, adapter: Path, spec: dict, root: Path):
     from .common.spec import DEFAULT_CONTRACT_OUTPUTS, FINAL_WEIGHT_EXTS, FINAL_WEIGHT_TOKENS
+    if spec.get("hand_queued"): return None  # no arms or adapter: the scheduler kept the weights and logs
     raw = spec.get("arms")
     ids = [a.get("arm_id") if isinstance(a, dict) else None for a in raw] if isinstance(raw, list) else []
     if not ids or not all(isinstance(i, str) and i for i in ids) or len(set(ids)) != len(ids):
@@ -1504,7 +1517,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     if branch:
         if branch == target or branch == work_branch or _git(repo, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode:
             return _stop("BLOCKED", f"--branch must be an existing branch other than {target}")
-        if _git(repo, "cat-file", "-e", f"{branch}:{exp_rel}/experiment.json").returncode:
+        if all(_git(repo, "cat-file", "-e", f"{branch}:{exp_rel}/{n}").returncode for n in ("experiment.json", "decision.md")):
             return _stop("BLOCKED", f"branch {branch} does not hold {exp_rel}/experiment.json")
         if not _is_ancestor(repo, branch, target):
             if not _gitx(repo, "diff", "--name-only", f"{target}...{branch}", "--", exp_rel).strip():
@@ -1513,10 +1526,13 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
             if wt: spec_root = Path(wt)
             elif not (repo / exp_rel / "experiment.json").is_file() or _git(repo, "diff", "--quiet", target, branch, "--", f"{exp_rel}/experiment.json").returncode:
                 return _stop("BLOCKED", f"checkout {branch} in a worktree (or update {target}) so close can validate the branch spec")
-    if slim_arch and not (repo / exp_rel / "experiment.json").is_file():
+    if slim_arch and not (repo / exp_rel / "experiment.json").is_file() and not _hand_queued_spec(repo, exp_rel):
         return _stop("BLOCKED", f"import {exp_rel} into molgap-desktop first (import-closure --apply) before closing STOP/INCONCLUSIVE")
-    _, exp_rel, adapter = _load_validated_spec(spec_root, args.experiment)
-    spec = json.loads((spec_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
+    spec = _hand_queued_spec(spec_root, exp_rel)
+    if spec: adapter = None
+    else:
+        _, exp_rel, adapter = _load_validated_spec(spec_root, args.experiment)
+        spec = json.loads((spec_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
     blocked = _close_preconditions(args, exp_rel, adapter, spec, spec_root)
     rml_done = False if blocked else _rml_is_finalized(repo, exp_rel, spec, verdict)
     allow_derived = rml_done and any("rml_finalized" in Path(p).parts for _, p in _status_entries(repo, exp_rel))
@@ -1609,8 +1625,11 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
         if not _close_git_state(repo, exp_rel, target, branch)["done"]:
             return _stop("BLOCKED", "git state is still not closed after the commit and merge step; inspect it and rerun close")
         ran.append("git"); head = _gitx(repo, "rev-parse", "--verify", "HEAD").strip()
-    _, _, adapter = _load_validated_spec(repo, args.experiment)
-    spec = json.loads((repo / exp_rel / "experiment.json").read_text(encoding="utf-8"))
+    spec = _hand_queued_spec(repo, exp_rel)
+    if spec: adapter = None
+    else:
+        _, _, adapter = _load_validated_spec(repo, args.experiment)
+        spec = json.loads((repo / exp_rel / "experiment.json").read_text(encoding="utf-8"))
     if verdict == "KEEP" and not _mentions_state(repo, (exp_rel.split("/")[1], spec.get("trajectory_id"))):
         return _stop("BLOCKED", f"CURRENT_STATE.md on {target} must mention {exp_rel.split('/')[1]} or its trajectory id")
     blocked = _arms_and_weights(args, exp_rel, adapter, spec, repo)
