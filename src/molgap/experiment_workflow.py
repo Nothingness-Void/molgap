@@ -16,7 +16,7 @@ from .experiment_staging import UploadArtifact, _artifact_name, stage_release_in
 from .research_memory.trace import atomic_write, json_bytes
 from .v4_bundle import _assert_clean_paths, _payload, _tracked_paths
 
-from types import MappingProxyType
+from . import platform_registry as reg
 
 from .experiment_execution import check_family_recipes, validate_execution_plan
 from .experiment_family_workflow import (
@@ -188,15 +188,8 @@ def check_experiment_preparation(spec, repo_root: Path, workflow_raw: str, *,
             "release_report_required": True}
 
 
-# Static local preparation adapters. New platforms implement the same hooks.
-_PLATFORM_ADAPTERS = MappingProxyType({"kaggle": "molgap.kaggle_workflow"})
-
-
 def _platform_adapter(name):
-    from importlib import import_module
-    if name not in _PLATFORM_ADAPTERS:
-        raise ValueError("No registered local workflow preparation adapter for this platform")
-    return import_module(_PLATFORM_ADAPTERS[name])
+    return reg.backend(name)
 
 
 def _arm_inputs(repo_root, arms, bindings):

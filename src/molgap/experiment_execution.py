@@ -270,11 +270,12 @@ def workflow_capabilities(spec: ExperimentSpec) -> dict:
                 supported[arm["arm_id"]]["model_factory"] = adapter.model_factory
         except ValueError as exc:
             unsupported[arm["arm_id"]] = str(exc)
+    from . import platform_registry as reg  # host only: workers carry no platform descriptors
     declaration = spec.to_dict()
     entry = None
     reason = "No registered preparation route for this Spec/platform"
     if not unsupported and declaration["schema_version"] == SCHEMA_VERSION_V2:
-        if declaration["platform"]["name"] == "kaggle":
+        if reg.all_platforms().get(declaration["platform"]["name"], {}).get("workflow_module"):
             entry, reason = "prepare-workflow", None
         elif all(TRAINING_ADAPTERS[(a["family"]["name"], a["family"]["version"])].module
                  == "molgap.family_training_runner" for a in declaration["arms"]):

@@ -18,6 +18,7 @@ from .experiment_launch_config import validate_launch_config, RECOVERY_REPAIR_PA
 from .experiment_package import _PackageVerification, verify_experiment_source_package, read_packaged_text
 from .experiment_preflight import check_release_inputs, _atomic
 from .experiment_resume import RESUME_BUNDLE_FILE, create_resume_bundle, validate_resume_bundle
+from . import platform_registry as reg
 from .experiment_workflow import _platform_adapter, _path
 
 
@@ -420,9 +421,10 @@ def prepare_resumed_workflow(spec, repo_root, prepared, package_dir, expected_pa
                 _verification=verification)
             repair, payloads = _repair_payloads(spec, repo_root, package_dir, manifest, plan.get("recovery_repair"))
             if repair is not None:
-                if spec.to_dict()["platform"]["name"] != "kaggle":
-                    raise ValueError("Infrastructure recovery repair supports only the reviewed Kaggle bootstrap")
-                entry = subprocess.run(["git", "show", repair["commit"] + ":platforms/kaggle/run_experiment.py"],
+                bootstrap = reg.get(spec.to_dict()["platform"]["name"]).get("bootstrap_entry")
+                if not bootstrap:
+                    raise ValueError("Infrastructure recovery repair supports only a platform with a reviewed bootstrap")
+                entry = subprocess.run(["git", "show", repair["commit"] + ":" + bootstrap],
                     cwd=repo_root, check=True, capture_output=True).stdout.decode()
                 marker = "EXPECTED_RECOVERY_REPAIR_SHA256 = None"
                 if entry.count(marker) != 1 or entry.count("EXPECTED_LAUNCH_SHA256 = None") != 1:
