@@ -97,5 +97,5 @@ the same cases run on CUDA with `MOLGAP_EXECUTION_TEST_DEVICE=cuda`. CPU success
 is not native GPU qualification, and no dataset-level throughput was measured.
 Checkpoint finite checks now sit in the producer's publication interval, so
 compare whole transactions, not one renamed timing component. For another
-timing diagnostic reuse the [shared profiler](FAMILY_EXECUTION_PROFILE.md) and
+timing diagnostic reuse the shared profiler (archived at git tag `pre-infra-slim-20261209`) and
 publish its prospective scope first.

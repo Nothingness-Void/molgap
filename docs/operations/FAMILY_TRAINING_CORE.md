@@ -30,7 +30,6 @@ layer may copy or alter the training algorithm to fit a platform or scale.
 | `family_training_runner.py` | Registered contract/source/role bindings, native repeat/resume qualification and the single worker entry. |
 | `family_training_outputs.py` | Existing atomic checkpoint/trace translation and shared CPU inspection for development-selected or final-only endpoints. |
 | `training_logging.py` | [Standard logs](TRAINING_LOGGING.md): fixed fields, epoch/seconds/batch cadence and worker-line forwarding; no additional evaluation. |
-| `family_execution_profile.py` | [Optional session profiler](FAMILY_EXECUTION_PROFILE.md): phase and operator observation; no alternate training implementation. |
 | `gptrans_bond_local.py` | Registered degree-scaled true-bond component; no trainer or platform code. |
 | `packed_graph_dataset.py` | Spawn-pickleable packed PyG payload owner, optionally memory mapped. |
 | Existing K1/GPTrans trainer | Historical CLI/recipe compatibility; shared leaf operations retain its frozen schedule, initialization, roles and artifact contract. |
