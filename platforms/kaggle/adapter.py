@@ -1,18 +1,25 @@
 """Thin Kaggle platform adapter implementing the subprocess JSON contract.
 
-submit --execute needs experiment.json contract.submit {owner, slug, pair}: pair is a pair file for platforms/kaggle/pair.py
-(see its --help). The adapter dry-runs it, checks that the kernel and arms match this experiment, then pushes once.
+submit takes the pair file <experiment>/pair.json (or submit.pair) for platforms/kaggle/pair.py (see its --help). Without one the adapter writes it
+and the arm files from the config (lanes.py): a dry run writes them to a temp folder and prints "artifact"; --execute writes them into the
+experiment and stops until they are committed. It then dry-runs the pair, checks that the kernel and arms match, and pushes once.
+--resume needs a paused arm (local pause marker) and pushes the next version of the same kernel (pair.py --new-push).
 retrieve downloads that pair's pushed outputs (without a pair, owner/slug's latest) and reports the run folder as its root;
 status --remote reads the kernel state; status --retrieved-root reads each arm's markers, else the kernel's own verdict (status.json)."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+from argparse import Namespace
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lanes
 import submit_latency
 from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _read_arm_state, run_adapter
 
@@ -32,8 +39,7 @@ def _kernel_verdict(base: Path) -> tuple[Path, dict]:
 
 
 def _resolve_kaggle_kernel(spec: dict, exp_dir: Path, arm_ids: list[str]) -> tuple[str | None, str | None]:
-    submit_cfg = (spec.get("contract") or {}).get("submit") or {}
-    exp_owner, exp_slug = submit_cfg.get("owner"), submit_cfg.get("slug")
+    exp_owner, exp_slug = lanes.stated_ids(spec)
     if exp_owner and exp_slug:
         return str(exp_owner), str(exp_slug)
     lrid = spec.get("logical_run_id")
@@ -82,24 +88,44 @@ def _run_json(command: list[str]):
     return proc, out if isinstance(out, dict) else None
 
 
+def _check_pair(path: Path, repo_root: Path) -> None:
+    import pair  # heavy import, and only a dry run needs it
+    pair.load(Namespace(pair=path, repo_root=repo_root))
+
+
 def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
-    pair = ((spec.get("contract") or {}).get("submit") or {}).get("pair")
+    sub = spec.get("submit") or (spec.get("contract") or {}).get("submit") or {}
     owner, slug = _resolve_kaggle_kernel(spec, exp_dir, arm_ids)
     job = f"{owner}/{slug}" if owner and slug else None
-    reply = lambda ok, state, nxt="", out_job=job: _emit(  # noqa: E731
-        {"ok": ok, "state": state, "job": out_job, "arms": arm_ids, "receipt": None, "next": nxt}, 0 if ok else 1)
-    if not pair and len(arm_ids) != 2 and not (len(arm_ids) == 1 and args.allow_idle_gpu):
+    reply = lambda ok, state, nxt="", out_job=job, **more: _emit(  # noqa: E731
+        {"ok": ok, "state": state, "job": out_job, "arms": arm_ids, "receipt": None, "next": nxt, **more}, 0 if ok else 1)
+    if not sub.get("pair") and len(arm_ids) != 2 and not (len(arm_ids) == 1 and args.allow_idle_gpu):
         return reply(False, "BLOCKED", "pass --allow-idle-gpu for single-arm Kaggle submit")
-    if not args.execute:
-        return reply(True, "DRY_RUN", f"submit --experiment {exp_rel} --execute")
-    if not (job and pair):
-        return reply(False, "BLOCKED", "set contract.submit owner, slug and pair (see platforms/kaggle/pair.py --help)")
-    tracked_spec = subprocess.run(["git", "-C", str(args.repo_root), "ls-files", "--error-unmatch", "--", f"{exp_rel}/experiment.json"],
-                                  capture_output=True, text=True, encoding="utf-8", errors="replace", check=False).returncode == 0
-    if _git_clean_head(args.repo_root) is None or not tracked_spec:
-        return reply(False, "BLOCKED", "commit experiment.json and run --execute from a clean git worktree")
-    command = [str(Path(__file__).resolve().parent / "pair.py"), "push", str(args.repo_root / pair), "--repo-root", str(args.repo_root),
-               *(["--allow-idle-gpu"] if args.allow_idle_gpu else [])]
+    if args.resume and not any(_read_arm_state(_find_arm_dir(exp_dir, a, len(arm_ids)), args.repo_root)["state"] == "PAUSED" for a in arm_ids):
+        return reply(False, "BLOCKED", "no paused arm (pause marker) in this experiment: nothing to resume")
+    if not job:
+        return reply(False, "BLOCKED", "set submit owner and slug (or kaggle.kernel) in experiment.json")
+    pair_rel = sub.get("pair") or f"{exp_rel}/pair{'_resume' if args.resume else ''}.json"
+    made = not (args.repo_root / pair_rel).is_file()
+    if not args.execute or made:
+        out_dir = exp_dir
+        if not args.execute:  # a fixed folder per checkout and experiment, so a rerun gives the same answer
+            out_dir = Path(tempfile.gettempdir()) / f"kaggle-pair-{hashlib.sha1(str(args.repo_root).encode()).hexdigest()[:8]}-{exp_dir.name}"
+            shutil.rmtree(out_dir, ignore_errors=True)
+        try:
+            path = lanes.build(spec, exp_dir, arm_ids, args.repo_root, out_dir, owner, slug, args.resume) if made else args.repo_root / pair_rel
+            _check_pair(path, args.repo_root)
+        except Exception as exc:  # noqa: BLE001 - any failure is a blocked submit, not a crash
+            return reply(False, "BLOCKED", f"no valid pair file: {exc}")
+        if not args.execute:
+            return reply(True, "DRY_RUN", f"submit --experiment {exp_rel} --execute", artifact=str(path))
+        return reply(False, "BLOCKED", f"pair and arm files written under {exp_rel}; commit them, then rerun", artifact=str(path))
+    tracked = subprocess.run(["git", "-C", str(args.repo_root), "ls-files", "--error-unmatch", "--", f"{exp_rel}/experiment.json", pair_rel],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", check=False).returncode == 0
+    if _git_clean_head(args.repo_root) is None or not tracked:
+        return reply(False, "BLOCKED", "commit experiment.json and the pair file and run --execute from a clean git worktree")
+    command = [str(Path(__file__).resolve().parent / "pair.py"), "push", str(args.repo_root / pair_rel), "--repo-root", str(args.repo_root),
+               *(["--allow-idle-gpu"] if args.allow_idle_gpu else []), *(["--new-push"] if args.resume else [])]
     _, plan = _run_json(command)  # a dry run: it stages at HEAD and verifies; nothing is pushed
     if plan is None or plan.get("status") != "DRY_RUN":
         return reply(False, "BLOCKED", str((plan or {}).get("reason") or "the pair could not be staged"))
@@ -174,7 +200,7 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=str(dest.parent), prefix=".kaggle-retrieve-") as tmp:
         staged = Path(tmp) / "out"
-        here, pair = Path(__file__).resolve().parent, ((spec.get("contract") or {}).get("submit") or {}).get("pair")
+        here, pair = Path(__file__).resolve().parent, (spec.get("submit") or (spec.get("contract") or {}).get("submit") or {}).get("pair")
         pin = ([str(here / "pair.py"), "retrieve", str(args.repo_root / pair), "--repo-root", str(args.repo_root)] if pair
                else [str(here / "kernel_download.py"), "--kernel", f"{owner}/{slug}", "--summarize"])
         proc = subprocess.run([sys.executable, *pin, "--destination", str(staged)],

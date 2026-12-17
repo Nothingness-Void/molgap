@@ -85,8 +85,9 @@ def _with_mechanical_defaults(value, root):
     """Fill only pointers fixed by the experiment directory; explicit values win.
 
     Scientific fields (question, arms, addons, authority, budget) are never defaulted.
+    "submit" (where a platform adapter submits) is not part of the frozen input, so adding it never changes a frozen run's identity.
     """
-    result = dict(value)
+    result = {k: v for k, v in value.items() if k != "submit"}
     if type(result.get("experiment_id")) is not str:
         return result
     _identifier(result["experiment_id"], "experiment_id")
