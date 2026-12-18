@@ -13,7 +13,7 @@ from .common.io import _safe_local, publish_immutable_bytes
 from .common.paths import MachinePaths, validate_relative_path
 from .common.wire import canonical_fingerprint
 from .family_training_recipe import optimizer_identity
-from .common.spec import _object, _identifier, _unique_object
+from .common.spec import require, _object, _identifier, _unique_object
 from . import platform_registry as reg
 from .experiment_spec import ExperimentSpec
 from .research_memory.paths import repo_local_path
@@ -36,8 +36,7 @@ def resolve_experiment_input(path, repo_root):
         existing = _existing_scientific_input(value, root)
         return existing if existing is not None else _compile_scientific_input(path, root, value)
     _object(value,"format spec_ref workflow_ref machine_profile authority_ref monitor_paths attempt_id","experiment input")
-    if value["format"] != "molgap-experiment-input-v1":
-        raise ValueError("Unknown editable experiment input")
+    require(value['format'] == 'molgap-experiment-input-v1', "Unknown editable experiment input")
     _identifier(value["attempt_id"],"attempt_id")
     for name in ("spec_ref","workflow_ref","authority_ref"):
         validate_relative_path(value[name])
@@ -54,16 +53,13 @@ def resolve_experiment_input(path, repo_root):
     paths = MachinePaths.from_file(value["machine_profile"]).outside_checkout(root)
     authority = repo_local_path(root,value["authority_ref"])
     _safe_local(authority)
-    if not authority.is_file():
-        raise ValueError("Existing authority reference is missing; no authorization is inferred")
+    require(authority.is_file(), "Existing authority reference is missing; no authorization is inferred")
     # New preparations use one tracked distribution boundary. Preserve explicit
     # scientific/authority records from the old declaration, never old per-model
     # Python lists. The old --prepared and --spec paths keep their old formats.
     if "source_files" in plan:
-        if "source_profile" in plan or "source_records" in plan:
-            raise ValueError("Ambiguous legacy and runtime source fields")
-        if type(plan["source_files"]) is not list or any(type(p) is not str for p in plan["source_files"]):
-            raise ValueError("Invalid legacy source list")
+        require(not ('source_profile' in plan or 'source_records' in plan), "Ambiguous legacy and runtime source fields")
+        require(not (type(plan['source_files']) is not list or any((type(p) is not str for p in plan['source_files']))), "Invalid legacy source list")
         records = [p for p in plan.pop("source_files") if not p.endswith(".py")]
         plan.update(source_profile="runtime-v1",source_records=records)
     if (plan.get("source_profile") != "runtime-v1" or type(plan.get("source_records")) is not list
@@ -152,15 +148,13 @@ def _authority_reference(value, plan):
     digest = hashlib.sha256(canonical_json(value["authority"]).encode()).hexdigest()
     matches = [name for name, pin in plan.get("generated_records", {}).items()
                if name.endswith("/authority.json") and pin == digest]
-    if len(matches) != 1:
-        raise ValueError("Frozen inline authority binding is missing or ambiguous")
+    require(len(matches) == 1, "Frozen inline authority binding is missing or ambiguous")
     validate_relative_path(matches[0])
     return matches[0]
 
 
 def _commit(value):
-    if type(value) is not str or re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", value) is None:
-        raise ValueError("Missing or invalid original source commit")
+    require(not (type(value) is not str or re.fullmatch('[0-9a-f]{40}|[0-9a-f]{64}', value) is None), "Missing or invalid original source commit")
     return value
 
 
@@ -174,18 +168,15 @@ def _bound_source_commit(run, spec, root):
     if package.exists():
         from .experiment_package import verify_experiment_source_package
         manifest = verify_experiment_source_package(package)
-        if manifest["spec_identity"] != spec.identity:
-            raise ValueError("Original source package differs from frozen Spec")
+        require(manifest['spec_identity'] == spec.identity, "Original source package differs from frozen Spec")
         return _commit(manifest["source_commit"])
     from .research_memory.trace import file_digest
     commits = set()
     for entry in spec.to_dict()["prospective"]["arms"]:
         path = repo_local_path(root, entry["plan_spec_ref"])
-        if file_digest(path) != entry["plan_spec_sha256"]:
-            raise ValueError("Original prospective input bytes changed")
+        require(file_digest(path) == entry['plan_spec_sha256'], "Original prospective input bytes changed")
         commits.add(_commit(_read(path)["trajectory"]["state_at_start"]["source_commit"]))
-    if len(commits) != 1:
-        raise ValueError("Original prospective inputs do not bind one source commit")
+    require(len(commits) == 1, "Original prospective inputs do not bind one source commit")
     return commits.pop()
 
 
@@ -251,8 +242,7 @@ def _compile_scientific_input(path, root, value):
         return {"path": name, "sha256": file_digest(local(name, packaged=packaged))}
     def retained(pointer):
         _object(pointer, "path sha256", "retained reference")
-        if pin(pointer["path"]) != pointer:
-            raise ValueError("Retained reference bytes changed")
+        require(pin(pointer['path']) == pointer, "Retained reference bytes changed")
         return _read(local(pointer["path"]))
 
     config_path = Path(path).absolute()
@@ -267,8 +257,7 @@ def _compile_scientific_input(path, root, value):
     authority_ref = value.get("authority_ref", prefix + "/authority.json")
     authority = _read(local(authority_ref)) if "authority_ref" in value else deepcopy(value["authority"])
     for key in ("role_ref", "decision_ref"):
-        if not local(value[key]).read_bytes().strip():
-            raise ValueError("Scientific input requires retained role and decision content")
+        require(local(value[key]).read_bytes().strip(), "Scientific input requires retained role and decision content")
     platform = ({"platform": backend.default_platform(), reg.PLAN_KEY: None} if derive_default else
                 _read(local(value["platform_ref"])) if "platform_ref" in value else deepcopy(value["platform"]))
     _object(platform, f"platform {reg.PLAN_KEY}", "platform input")
@@ -280,15 +269,13 @@ def _compile_scientific_input(path, root, value):
         from .research_memory.policy import validate_policy
         derived_policy = validate_policy(_derived_policy(question, file_digest(local(value["role_ref"]))))
         policies = [derived_policy]
-    if len(policies) != 1:
-        raise ValueError("Scientific policy ID must identify one registered version")
+    require(len(policies) == 1, "Scientific policy ID must identify one registered version")
     policy_version = policies[0]["version"]
     profile = ExecutionProfile(**value["profile"])
     if (not reg.all_platforms().get(platform["platform"]["name"], {}).get("workflow_module")
             or profile.platform != platform["platform"]["name"]):
         raise ValueError("Scientific preparation requires a registered workflow adapter")
-    if type(value["arms"]) is not list or not 1 <= len(value["arms"]) <= 2:
-        raise ValueError("One T4x2 slot supports one or two independent arms")
+    require(not (type(value['arms']) is not list or not 1 <= len(value['arms']) <= 2), "One T4x2 slot supports one or two independent arms")
     arm_override_fields = {"arm_id", "model", "recipe_ref", "data_ref", "initial_state_ref", "preset_ref",
                            "training", "reference_ref", "purpose"}
     for item in value["arms"]:
@@ -301,8 +288,7 @@ def _compile_scientific_input(path, root, value):
         raise ValueError("Unsupported shared scientific arm fields")
     items = [{**deepcopy(shared), **item} for item in value["arms"]]
     arm_ids = [a["arm_id"] for a in items]
-    if len(set(arm_ids)) != len(arm_ids):
-        raise ValueError("Duplicate scientific arm")
+    require(len(set(arm_ids)) == len(arm_ids), "Duplicate scientific arm")
     budget = authority.get("allocated_t4_hours_ceiling")
     if (authority.get("user_authorized") is not True or type(budget) not in (int, float)
             or not math.isfinite(budget) or budget <= 0 or authority.get("arms") != arm_ids
@@ -316,16 +302,14 @@ def _compile_scientific_input(path, root, value):
     pair = value.get("same_run")
     if pair is not None:
         pair = deepcopy(pair)
-        if type(pair) is not dict:
-            raise ValueError("Same-run declaration must be an object")
+        require(type(pair) is dict, "Same-run declaration must be an object")
         if "target_manifest_ref" not in pair:
             targets = [presets[arm]["target_manifest"] for arm in arm_ids if arm in presets]
             if len(targets) != len(items) or any(target != targets[0] for target in targets):
                 raise ValueError("Same-run target requires one explicit pin shared by every arm preset")
             pair["target_manifest_ref"] = targets[0]["path"]
         _object(pair, "reference_arm_id target_manifest_ref", "same_run")
-        if len(items) != 2 or pair["reference_arm_id"] not in arm_ids:
-            raise ValueError("Same-run comparison requires one reference and one candidate")
+        require(not (len(items) != 2 or pair['reference_arm_id'] not in arm_ids), "Same-run comparison requires one reference and one candidate")
         if authority.get("same_run_reference_arm_id") != pair["reference_arm_id"]:
             raise ValueError("Authority must explicitly release the same-run reference arm")
         target_pin = pin(pair["target_manifest_ref"])
@@ -340,8 +324,7 @@ def _compile_scientific_input(path, root, value):
             raise ValueError("Retry requires explicit attempt and predecessor authority")
         predecessor = paths.run_directory(retry["logical_run_id"], retry["attempt_id"])
         previous_spec = ExperimentSpec(_read(predecessor / "inputs/experiment_spec.json"))
-        if previous_spec.identity != retry["spec_identity"]:
-            raise ValueError("Retry predecessor differs from the frozen Spec")
+        require(previous_spec.identity == retry['spec_identity'], "Retry predecessor differs from the frozen Spec")
         disposition = _read(local(retry["decision_ref"]))
         if (disposition.get("retry_authorized") is not True or disposition.get("retry_of") != {
                 k: retry[k] for k in ("logical_run_id", "attempt_id", "spec_identity")}
@@ -352,13 +335,11 @@ def _compile_scientific_input(path, root, value):
         journal_path = predecessor / "operations/submission_state.json"
         journal = _read(journal_path) if journal_path.exists() else None
         if disposition["remote_state"] == "NOT_SUBMITTED":
-            if journal is not None and journal.get("phase") != "NEW":
-                raise ValueError("Retry predecessor has unreconciled platform effects")
+            require(not (journal is not None and journal.get('phase') != 'NEW'), "Retry predecessor has unreconciled platform effects")
             prepared = predecessor / "prepared"
             if prepared.exists():
                 report_path = prepared / "workflow_report.json"
-                if not report_path.is_file():
-                    raise ValueError("Retry predecessor workflow publication state is unknown")
+                require(report_path.is_file(), "Retry predecessor workflow publication state is unknown")
                 report = _read(report_path)
                 if (report.get("format") != "molgap-workflow-preparation-v1"
                         or report.get("spec_identity") != previous_spec.identity
@@ -368,8 +349,7 @@ def _compile_scientific_input(path, root, value):
                         or report.get("publication_intent") is not False):
                     raise ValueError("Retry predecessor workflow publication state is unknown or published")
         else:
-            if journal is None or journal.get("phase") != "BOUND":
-                raise ValueError("Retry predecessor has unreconciled platform effects")
+            require(not (journal is None or journal.get('phase') != 'BOUND'), "Retry predecessor has unreconciled platform effects")
             observed = _read(predecessor / "operations/scheduler_observation.json")
             response = journal.get("kernel_response", {})
             if (str(observed.get("status", "")).upper() != disposition["remote_state"]
@@ -386,8 +366,7 @@ def _compile_scientific_input(path, root, value):
         _identifier(item["arm_id"], "arm_id")
         _object(item["model"], "family version addons", "model")
         family = (item["model"]["family"], item["model"]["version"])
-        if family not in {("neural_atom_k1", "3"), ("gptrans_t", "2")}:
-            raise ValueError("Scientific compiler supports reviewed shared K1/3 and GPTrans/2 only")
+        require(family in {('neural_atom_k1', '3'), ('gptrans_t', '2')}, "Scientific compiler supports reviewed shared K1/3 and GPTrans/2 only")
         record, baseline = read_recipe(local(item["recipe_ref"]))
         if preset is not None and baseline.initialization_sha256 != preset["initialization_state_sha256"]:
             raise ValueError("Preset initialization differs from its frozen recipe")
@@ -415,16 +394,14 @@ def _compile_scientific_input(path, root, value):
                 record[r + "_role_identity"] != roles[r]["usage_sha256"] for r in roles):
             raise ValueError("Frozen data role usage differs from reference recipe")
         editable_training = {"learning_rate", "weight_decay", "no_decay_modules", "ema_decay", "auxiliary_ema_decays", "optimizer"}
-        if type(item["training"]) is not dict or set(item["training"]) - editable_training:
-            raise ValueError("Unsupported training parameter override")
+        require(not (type(item['training']) is not dict or set(item['training']) - editable_training), "Unsupported training parameter override")
         training_overrides = dict(item["training"])
         for seq_key in ("no_decay_modules", "auxiliary_ema_decays"):
             if seq_key in training_overrides:
                 if type(training_overrides[seq_key]) is not list:
                     raise ValueError(seq_key + " must be a list")
                 training_overrides[seq_key] = tuple(training_overrides[seq_key])
-        if type(item["model"]["addons"]) is not list:
-            raise ValueError("Model addons must be an ordered declaration list")
+        require(type(item['model']['addons']) is list, "Model addons must be an ordered declaration list")
         addons = []
         for addon in item["model"]["addons"]:
             if type(addon) is str:
@@ -467,8 +444,7 @@ def _compile_scientific_input(path, root, value):
         initial = initial if initial.is_absolute() else local(item["initial_state_ref"], packaged=False)
         _safe_local(initial.absolute())
         if pair is not None:
-            if preset is not None and target_pin != preset["target_manifest"]:
-                raise ValueError("Same-run target differs from its frozen baseline preset")
+            require(not (preset is not None and target_pin != preset['target_manifest']), "Same-run target differs from its frozen baseline preset")
             if is_reference and (item["training"] or addons != previous["addons"]):
                 raise ValueError("Same-run reference must retain its frozen recipe and addons")
             target = _read(local(pair["target_manifest_ref"]))
@@ -504,8 +480,7 @@ def _compile_scientific_input(path, root, value):
                     ("role_history", "role_history_ref"), ("target_transform_asset", "target_transform_asset_ref"),
                     ("cost_records", "cost_records_ref"), ("acceptance", "acceptance_ref"), ("decision", "decision_ref")):
                 ref_arts[k] = ext_pin(bundle[f])
-            if ref_arts["checkpoint"]["sha256"] != bundle["checkpoint_identity"]:
-                raise ValueError("Retained checkpoint hash differs from reference bundle")
+            require(ref_arts['checkpoint']['sha256'] == bundle['checkpoint_identity'], "Retained checkpoint hash differs from reference bundle")
             for name, expected in (("selected_model", bundle["checkpoint_identity"]),
                     ("predictions", bundle["prediction_manifest"]["prediction_sha256"])):
                 artifact = by_name[name]
@@ -514,12 +489,10 @@ def _compile_scientific_input(path, root, value):
                 verify_bound_artifact(root, artifact["locator"], expected)
             context = item["reference_ref"]["comparison_plan"]
             _object(context, "role_applicability_plan trace_plan runtime_qualification_plan", "comparison_plan")
-            if bundle["reference_id"] not in question.reference_ids:
-                raise ValueError("Scientific question must explicitly name the retained reference ID")
+            require(bundle['reference_id'] in question.reference_ids, "Scientific question must explicitly name the retained reference ID")
             reference = {"reference_bundle": pin(b_rel), "reference_artifacts": ref_arts}
             contract_sha = qt["artifact_hashes"].get(bundle["contract_ref"])
-            if contract_sha is None:
-                raise ValueError("Reference contract has no qualified terminal byte binding")
+            require(contract_sha is not None, "Reference contract has no qualified terminal byte binding")
             verify_bound_artifact(root, bundle["contract_ref"], contract_sha)
             if contract_sha != hashlib.sha256(recipe_bytes).hexdigest():
                 raise ValueError("Retained reference bundle contract differs from the frozen baseline recipe")
@@ -531,19 +504,15 @@ def _compile_scientific_input(path, root, value):
             if type(reference_plan) is not dict or reference_plan.get("spec_identity") != source_spec.identity:
                 raise ValueError("Retained reference context is not bound to the selected baseline data declaration")
             reference = next((e for e in reference_plan["arms"] if e["arm_id"] == item["reference_ref"]["arm_id"]), None)
-            if reference is None:
-                raise ValueError("Existing retained reference arm is missing; no baseline is trained")
+            require(reference is not None, "Existing retained reference arm is missing; no baseline is trained")
             if preset is not None and reference["reference_artifacts"]["target_manifest"] != preset["target_manifest"]:
                 raise ValueError("Retained target differs from its frozen baseline preset")
-            if reference["contract"] != pin(item["recipe_ref"]):
-                raise ValueError("Retained reference is not bound to the frozen baseline recipe")
+            require(reference['contract'] == pin(item['recipe_ref']), "Retained reference is not bound to the frozen baseline recipe")
             bundle = validate_reference_bundle(retained(reference["reference_bundle"]))
             context = retained(reference["comparison_prelaunch"])
             for pointer in reference["reference_artifacts"].values():
-                if ext_pin(pointer["path"], packaged=False) != pointer:
-                    raise ValueError("Retained reference artifact bytes changed")
-            if bundle["contract_ref"] != item["recipe_ref"]:
-                raise ValueError("Retained comparison identity is incompatible with the shared reference recipe")
+                require(ext_pin(pointer['path'], packaged=False) == pointer, "Retained reference artifact bytes changed")
+            require(bundle['contract_ref'] == item['recipe_ref'], "Retained comparison identity is incompatible with the shared reference recipe")
         identity = deepcopy(bundle["comparison_identity"])
         transform = validate_target_transform_asset(_read(bound_artifact_path(root, reference["reference_artifacts"]["target_transform_asset"]["path"])))
         if (transform["mean"] != baseline.target_mean_eV or transform["std"] != baseline.target_std_eV
@@ -609,8 +578,7 @@ def _compile_scientific_input(path, root, value):
         if comparison_objective_identity(arm, recipe) != comparison_objective_identity(previous, baseline):
             identity["loss_identity"] = arm["training"]["objective"]["sha256"]
             changed.append("loss_identity")
-        if not changed:
-            raise ValueError("Scientific candidate has no change from the retained reference")
+        require(changed, "Scientific candidate has no change from the retained reference")
         compiled.append((item, arm, new_record, reference, bundle, context, identity, changed, str(initial.absolute()), source["evidence"]))
 
     if derive_default:
@@ -637,8 +605,7 @@ def _compile_scientific_input(path, root, value):
             scope = same_run_comparison_scope(value, row[1]["arm_id"], pair["reference_arm_id"],
                                               declared_fields=changed)
             if scope["experiment_purpose"] == "initialization_comparison":
-                if len(compiled) != 2:
-                    raise ValueError("Initialization comparison requires one exact same-run pair")
+                require(len(compiled) == 2, "Initialization comparison requires one exact same-run pair")
                 validate_initialization_peer(row[1], reference[1], row[2], reference[2])
 
     # Commit only human/source inputs. Never require committing machine envelopes.
@@ -647,11 +614,9 @@ def _compile_scientific_input(path, root, value):
     # second package sidecar; preserve the existing reserved-name boundary.
     selected_sources = sorted(set(runtime_source_files(root, sorted(records - data_specs))) | data_specs)
     commit = _assert_clean_paths(root, selected_sources)
-    if commit != initial_commit:
-        raise ValueError("Scientific source HEAD changed during compilation")
+    require(commit == initial_commit, "Scientific source HEAD changed during compilation")
     committed = committed_payloads(root, commit, selected_sources)
-    if any(_payload(root / n) != committed[n] for n in selected_sources):
-        raise ValueError("Scientific source differs from committed bytes")
+    require(not any((_payload(root / n) != committed[n] for n in selected_sources)), "Scientific source differs from committed bytes")
     generated, arms, prospective, acceptance, jobs = {}, [], [], [], []
     def derive(name, payload):
         raw = canonical_json(payload).encode()
@@ -669,8 +634,7 @@ def _compile_scientific_input(path, root, value):
             reference_id=bundle["reference_id"], reference_bundle=bundle, experiment_purpose=item["purpose"],
             intervention_group_id=question.changed_mechanism, declared_intervention_fields=changed,
             **{k: context[k] for k in ("role_applicability_plan", "trace_plan", "runtime_qualification_plan")})
-        if prelaunch is not None and not prelaunch["prelaunch_ready"]:
-            raise ValueError("Scientific change is not a comparable declared intervention")
+        require(not (prelaunch is not None and (not prelaunch['prelaunch_ready'])), "Scientific change is not a comparable declared intervention")
         comparison_pin = (derive(prefix + "/" + arm_id + "/comparison_prelaunch.json", prelaunch)
                           if prelaunch is not None else None)
         attempt_suffix = "" if value["attempt_id"] == "v1" else "-" + value["attempt_id"]
@@ -697,8 +661,7 @@ def _compile_scientific_input(path, root, value):
                 "comparison_prelaunch": comparison_pin, "reference_bundle": reference["reference_bundle"],
                 "reference_artifacts": reference["reference_artifacts"]})})
         jobs.append({"arm_id": arm_id, "device": device, "recipe": recipe_pin["path"], "initial_state": initial})
-    if any(c[-1] != compiled[0][-1] for c in compiled):
-        raise ValueError("Scientific arms must share the existing V5 evidence policy")
+    require(not any((c[-1] != compiled[0][-1] for c in compiled)), "Scientific arms must share the existing V5 evidence policy")
     spec = ExperimentSpec({"schema_version": SCHEMA_VERSION_V2, "experiment_id": value["experiment_id"],
         "logical_run_id": value["logical_run_id"], "arms": arms, "platform": platform["platform"],
         "prospective": {"arms": prospective, **({"same_run_replay": {
@@ -746,11 +709,9 @@ def locate_run(profile, repo_root, run_id, attempt_id, *, _verification=None):
     binding=_read(inputs/"input_binding.json")
     spec=ExperimentSpec.from_frozen_json((inputs/"experiment_spec.json").read_text(encoding="utf-8"))
     plan=_read(inputs/"workflow_plan.json")
-    if type(binding) is not dict or type(plan) is not dict:
-        raise ValueError("Original frozen run records must be objects")
+    require(not (type(binding) is not dict or type(plan) is not dict), "Original frozen run records must be objects")
     from .common.spec import _digest
-    if binding.get("format") not in {"molgap-experiment-input-v1", "molgap-scientific-experiment-v1"}:
-        raise ValueError("Unknown original frozen input binding")
+    require(binding.get('format') in {'molgap-experiment-input-v1', 'molgap-scientific-experiment-v1'}, "Unknown original frozen input binding")
     _digest(binding.get("input_identity"), "original input identity")
     validate_relative_path(binding.get("authority_ref"))
     monitors=binding.get("monitor_paths")
@@ -767,16 +728,13 @@ def locate_run(profile, repo_root, run_id, attempt_id, *, _verification=None):
     verification=_verification or _PackageVerification()
     manifest=(verify_experiment_source_package(package, _verification=verification)
               if package.exists() else None)
-    if manifest and manifest["spec_identity"] != spec.identity:
-        raise ValueError("Run package differs from original frozen input")
+    require(not (manifest and manifest['spec_identity'] != spec.identity), "Run package differs from original frozen input")
     if "source_commit" in binding:
         source_commit=_commit(binding["source_commit"])
-        if manifest and manifest["source_commit"] != source_commit:
-            raise ValueError("Run package differs from original bound source")
+        require(not (manifest and manifest['source_commit'] != source_commit), "Run package differs from original bound source")
     receipt_path=run/"operations/launch_receipt.json"
     _safe_local(receipt_path)
-    if receipt_path.exists() and manifest is None:
-        raise ValueError("A receipt without its original package cannot be resolved")
+    require(not (receipt_path.exists() and manifest is None), "A receipt without its original package cannot be resolved")
     receipt=(read_launch_receipt(receipt_path,spec,package,
         expected_package_identity=manifest["package_identity"], _verification=verification)
         if receipt_path.exists() else None)
@@ -930,45 +888,6 @@ def _observe_preparation(run, spec, result):
                       local_observation_reason="Local timing observation could not be retained")
     else:
         result.update(local_observation_status="RETAINED", local_observation=str(path))
-
-
-def local_preparation_error(error,stage):
-    """Finite local diagnostics; echo message text only when raised by molgap code, never SDK/request text."""
-    known={
-        "Missing frozen initialization file":("arms.initial_state","Frozen initialization file is missing"),
-        "--execute requires explicit credentials before preparation":("credentials","Explicit credentials are required for --execute"),
-        "Editable input already owns the immutable run/authority/monitor bindings":("experiment","Do not override frozen run/authority/monitor bindings"),
-        "Existing authority reference is missing; no authorization is inferred":("authority_ref","Existing authority file is missing"),
-        "Editable input workflow differs from its scientific declaration":("workflow_ref","Workflow identity differs from the scientific declaration"),
-        "Unsupported training parameter; only learning_rate and weight_decay are editable":("arms.training","Only learning_rate and weight_decay are supported in this compiler"),
-        "Scientific input supports one paired seed 42; no seed expansion":("seeds","This compiler supports exactly seed 42"),
-        "Existing authority does not cover exactly these arms, seed and positive ceiling":("authority_ref","Existing authority must cover the declared arms, seed and positive cost ceiling"),
-        "Frozen data declaration, initialization and reference recipe differ":("arms.data_ref","Frozen data, initialization and reference recipe must match"),
-        "Scientific candidate has no change from the retained reference":("arms","No scientific change from the retained reference was declared"),
-        "Scientific change is not a comparable declared intervention":("arms.purpose","Declared purpose does not isolate the scientific change"),
-        "Scientific compiler supports reviewed shared K1/3 and GPTrans/2 only":("arms.model","This compiler supports shared K1/3 and GPTrans/2; no new family is qualified"),
-        "Retained reference context is not bound to the selected baseline data declaration":("arms.data_ref","Select the baseline declaration bound by the retained reference context"),
-        "Frozen scientific input changed; create an explicit new run instead of overwriting":("logical_run_id","Scientific input changed; create an explicit new run rather than overwrite this run"),
-        "Original frozen inputs are incomplete; reconcile the original freeze":("run.inputs","Original freeze is incomplete; reconcile it without recompiling under a new HEAD"),
-    }
-    tb=error.__traceback__
-    while tb is not None and tb.tb_next is not None: tb=tb.tb_next
-    local=tb is not None and Path(tb.tb_frame.f_code.co_filename).resolve().is_relative_to(Path(__file__).resolve().parent)
-    field,reason=known.get(str(error),("configuration","Local validation failed: "+str(error)[:300] if local else "Local validation failed outside molgap code; inspect error_type and the retained report"))
-    if isinstance(error,FileNotFoundError):
-        field,reason="referenced_file","A required local file is missing: "+str(error.filename or error)[:300]
-    elif isinstance(error,PermissionError):
-        field,reason="local_storage","Local file access was denied; inspect the failing operation before retrying"
-    result = {"status":"BLOCKED","error_type":type(error).__name__,"stage":stage,"field":field,"reason":reason,
-            "error_code":stage.upper() + "_" + type(error).__name__.upper(),
-            "next_action":"Inspect the indicated field and retained report; do not resubmit unknown work"}
-    if isinstance(error, OSError):
-        result.update(errno=error.errno, winerror=getattr(error,"winerror",None))
-    report_error=getattr(error,"workflow_report_error",None)
-    if report_error is not None:
-        result["report_persistence_error"]={"error_type":type(report_error).__name__,
-            "errno":report_error.errno,"winerror":getattr(report_error,"winerror",None)}
-    return result
 
 
 def compact_operation_report(result, *, prepared=None, operations=None):

@@ -25,6 +25,7 @@ from .experiment_family_workflow import (
 )
 from .experiment_preflight import check_release_inputs, _atomic
 from .experiment_spec import ExperimentSpec
+from .common.spec import require
 
 
 WORKFLOW_FORMAT = "molgap-release-workflow-v1"
@@ -36,8 +37,7 @@ _FIELDS = {
 
 
 def _path(root: Path, value: str) -> Path:
-    if type(value) is not str or not value:
-        raise ValueError("Workflow paths must be explicit nonempty strings")
+    require(not (type(value) is not str or not value), "Workflow paths must be explicit nonempty strings")
     path = Path(value)
     path = path if path.is_absolute() else root / path
     _safe_local(path)
@@ -51,24 +51,19 @@ def release_workflow_inputs(spec, repo_root: Path, raw: str) -> dict:
     if type(config) is not dict or set(config) != _FIELDS or config["format"] != WORKFLOW_FORMAT:
         raise ValueError("Missing/unknown release workflow fields or format")
     json_bytes(config)  # Reject NaN/Infinity before publishing prospective records.
-    if config["spec_identity"] != spec.identity:
-        raise ValueError("Release workflow differs from the frozen Spec")
+    require(config['spec_identity'] == spec.identity, "Release workflow differs from the frozen Spec")
     for name in ("source_paths", "required_modules", "pickle_inputs"):
         values = config[name]
-        if type(values) is not list or any(type(value) is not str or not value for value in values):
-            raise ValueError(f"Invalid workflow list: {name}")
-        if name != "pickle_inputs" and not values:
-            raise ValueError(f"Empty workflow list: {name}")
+        require(not (type(values) is not list or any((type(value) is not str or not value for value in values))), f"Invalid workflow list: {name}")
+        require(not (name != 'pickle_inputs' and (not values)), f"Empty workflow list: {name}")
     for name in ("artifacts", "recipe_files", "initial_states"):
-        if type(config[name]) is not dict:
-            raise ValueError(f"Invalid workflow mapping: {name}")
+        require(type(config[name]) is dict, f"Invalid workflow mapping: {name}")
     _allowlist(config["source_paths"])
     arms = {arm["arm_id"] for arm in spec.to_dict()["arms"]}
     if set(config["recipe_files"]) != arms or set(config["initial_states"]) - arms:
         raise ValueError("Workflow recipe/initialization arm bindings differ from Spec")
     for value in config["recipe_files"].values():
-        if _name(value) not in config["source_paths"]:
-            raise ValueError("Workflow recipes must be explicit packaged source")
+        require(_name(value) in config['source_paths'], "Workflow recipes must be explicit packaged source")
     if any(type(name) is not str or name not in config["artifacts"] for name in config["initial_states"].values()):
         raise ValueError("Workflow initialization must name a staged artifact")
     if config["dataset_metadata"] is not None and type(config["dataset_metadata"]) is not dict:
@@ -76,8 +71,7 @@ def release_workflow_inputs(spec, repo_root: Path, raw: str) -> dict:
     artifacts = {}
     for name, value in config["artifacts"].items():
         _artifact_name(name)
-        if type(value) is not dict or set(value) != {"path", "sha256"}:
-            raise ValueError("Each artifact requires path and SHA256")
+        require(not (type(value) is not dict or set(value) != {'path', 'sha256'}), "Each artifact requires path and SHA256")
         _digest(value["sha256"], "workflow.artifact.sha256")
         artifacts[name] = UploadArtifact(_path(repo_root, value["path"]), value["sha256"])
     return {
@@ -100,8 +94,7 @@ def prepare_experiment_release(spec, repo_root: Path, workflow_raw: str, output:
     """
     started = perf_counter()
     spec = _spec(spec)
-    if spec.to_dict()["schema_version"] != SCHEMA_VERSION_V2:
-        raise ValueError("prepare-release requires per-arm Spec v2 planning")
+    require(spec.to_dict()['schema_version'] == SCHEMA_VERSION_V2, "prepare-release requires per-arm Spec v2 planning")
     repo_root, output = Path(repo_root).absolute(), Path(output).absolute()
     _safe_local(repo_root)
     _safe_local(output)
@@ -148,8 +141,7 @@ def check_experiment_preparation(spec, repo_root: Path, workflow_raw: str, *,
     """
     started = perf_counter()
     spec = _spec(spec)
-    if spec.to_dict()["schema_version"] != SCHEMA_VERSION_V2:
-        raise ValueError("check-preparation requires per-arm Spec v2 planning")
+    require(spec.to_dict()['schema_version'] == SCHEMA_VERSION_V2, "check-preparation requires per-arm Spec v2 planning")
     root = Path(repo_root).absolute()
     _safe_local(root)
     inputs = release_workflow_inputs(spec, root, workflow_raw)
@@ -178,8 +170,7 @@ def check_experiment_preparation(spec, repo_root: Path, workflow_raw: str, *,
         raise ValueError(f"Preparation source is untracked: {sorted(missing)}")
     source_commit = _assert_clean_paths(root, names)
     prospective = check_prospective(spec, root)
-    if prospective["batch"]["source_commit"] != source_commit:
-        raise ValueError("HEAD changed during preparation check")
+    require(prospective['batch']['source_commit'] == source_commit, "HEAD changed during preparation check")
     return {"status": "LOCAL_PREPARATION_CHECKED_ONLY", "spec_identity": spec.identity,
             "source_commit": source_commit, "prospective": prospective,
             "upload_file_sha256": {name: artifact.sha256 for name, artifact in inputs["artifacts"].items()},
@@ -194,8 +185,7 @@ def _platform_adapter(name):
 
 def _arm_inputs(repo_root, arms, bindings):
     """Bind worker inputs relative to the selected repository for both front doors."""
-    if type(arms) is not list:
-        raise ValueError("Expected explicit workflow arms")
+    require(type(arms) is list, "Expected explicit workflow arms")
     jobs, recipes, initial_states = [], {}, {}
     for arm in arms:
         if (type(arm) is not dict
@@ -203,11 +193,9 @@ def _arm_inputs(repo_root, arms, bindings):
                 or arm["arm_id"] not in bindings):
             raise ValueError("Expected known arm/device/recipe/initial_state")
         arm_id = arm["arm_id"]
-        if arm_id in initial_states:
-            raise ValueError("Duplicate workflow arm")
+        require(arm_id not in initial_states, "Duplicate workflow arm")
         initial = _path(repo_root, arm["initial_state"])
-        if not initial.is_file():
-            raise ValueError("Missing frozen initialization file")
+        require(initial.is_file(), "Missing frozen initialization file")
         initial_states[arm_id], recipes[arm_id] = initial, arm["recipe"]
         jobs.append({"arm_id": arm_id, "device": arm["device"], "recipe": arm["recipe"],
                      "initial_state": f"initial_states/{arm_id}.pt",
@@ -288,8 +276,7 @@ def _workflow_inputs(spec, repo_root, plan):
         fields |= {"generated_records", "configuration_source"}
     if type(plan) is not dict or not fields <= set(plan) or set(plan) - fields - {"dataset_manifests"} or plan["format"] != "molgap-experiment-workflow-v1" or plan["spec_identity"] != spec.identity:
         raise ValueError("Workflow plan/Spec mismatch")
-    if type(plan["source_records"] if runtime else plan["source_files"]) is not list:
-        raise ValueError("Workflow source_files must be an explicit path list")
+    require(type(plan['source_records'] if runtime else plan['source_files']) is list, "Workflow source_files must be an explicit path list")
     repo_root = Path(repo_root).absolute()
     _safe_local(repo_root)
     metadata = backend.validate_plan(spec, plan[platform_name])
@@ -330,13 +317,11 @@ def _workflow_inputs(spec, repo_root, plan):
 
 
 def _artifact_or_local_path(repo_root, value):
-    if type(value) is not str:
-        raise ValueError("Expected a local dataset manifest path")
+    require(type(value) is str, "Expected a local dataset manifest path")
     path = Path(value)
     path = path if path.is_absolute() else Path(repo_root) / path
     _safe_local(path.absolute())
-    if not path.is_file():
-        raise ValueError("Missing frozen dataset manifest")
+    require(path.is_file(), "Missing frozen dataset manifest")
     return path.absolute()
 
 
@@ -375,8 +360,7 @@ def _workflow_checks(spec, repo_root, inputs):
     def manifest_bindings():
         required = {arm["arm_id"] for arm in spec.to_dict()["arms"]
                     if training_adapter(arm).module == "molgap.family_training_runner"}
-        if required - set(inputs["dataset_manifests"]):
-            raise ValueError("Shared family release requires explicit dataset_manifests bindings")
+        require(not required - set(inputs['dataset_manifests']), "Shared family release requires explicit dataset_manifests bindings")
         return {"bound_arms": sorted(inputs["dataset_manifests"])}
     observations, blockers = {}, []
     for name, check in (("family_recipes", lambda: check_family_recipes(spec, repo_root, inputs["recipes"])),
@@ -412,8 +396,7 @@ def prepare_workflow(spec: ExperimentSpec, repo_root: Path, plan: dict, output: 
     started = perf_counter()
     repo_root, output = Path(repo_root).absolute(), Path(output).absolute()
     _safe_local(output)
-    if output.exists():
-        raise ValueError("Workflow output must be a fresh directory; reconcile before another attempt")
+    require(not output.exists(), "Workflow output must be a fresh directory; reconcile before another attempt")
     backend = _platform_adapter(spec.to_dict()["platform"]["name"])
     platform_name = spec.to_dict()["platform"]["name"]
     inputs = _workflow_inputs(spec, repo_root, plan)
@@ -523,8 +506,7 @@ def accept_workflow(spec, repo_root, supplied, *, receipt_path, package_dir,
                     target_identities=None, execution_root=None, _verification=None,
                     _reports=None, _retention=None):
     """Inspect every arm independently of optional scientific closure inputs."""
-    if execute and locations is None:
-        raise ValueError("Terminal execution requires explicit reviewed terminal locations")
+    require(not (execute and locations is None), "Terminal execution requires explicit reviewed terminal locations")
     from .experiment_family_workflow import inspect_terminal_output
     outputs = prepare_terminal_outputs(spec, repo_root, supplied, receipt_path=receipt_path,
         package_dir=package_dir, expected_package_identity=expected_package_identity,

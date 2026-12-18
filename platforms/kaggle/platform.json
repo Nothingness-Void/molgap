@@ -14,7 +14,6 @@
     "platforms/kaggle/molgap/kaggle_credentials.py",
     "platforms/kaggle/molgap/kaggle_accelerator_push.py",
     "platforms/kaggle/molgap/kaggle_output_retrieval.py",
-    "platforms/kaggle/molgap/kaggle_submission.py",
     "platforms/kaggle/molgap/kaggle_workflow.py",
     "platforms/kaggle/molgap/kaggle_unified.py",
     "platforms/kaggle/molgap/kaggle_image.py",

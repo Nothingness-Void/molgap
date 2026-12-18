@@ -51,3 +51,13 @@ Exchange asynchronously via reviewed Git, canonical records, RML/V5 indexes, dur
 ---
 Basic install/inference: [README](README.md) | Shipping: [production](production/README.md) | Remote routing: [platforms](platforms/README.md) | Closed evidence: [experiments](experiments/README.md) | Docs map: [docs/README.md](docs/README.md) | Skills: [skills/](skills/README.md).
 Obtain the minimum new evidence needed for the next justified decision, not busy GPUs.
+
+
+## Codex subagent routing
+
+- For repository-wide search or a named short local test, use the `search` agent. Read a known single file directly.
+- Before changing or removing a symbol, config key, or CLI flag, use `grep` to find callers.
+- For review of a committed change, use `audit` with the exact commit or range. The main agent owns implementation and verifies key evidence.
+- Return file and line references and exact test commands. These agents never start training, remote jobs, or protected-set evaluations.
+
+- For substantive changes, ask the `adjudicator` to review before locking the plan, when the same failure recurs, and before calling the work complete. Send a short evidence brief with exact references and test results. Keep routine lookups and trivial edits on the existing route. A verdict never grants tool or user approval.

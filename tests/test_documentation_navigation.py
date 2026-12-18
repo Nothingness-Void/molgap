@@ -174,7 +174,7 @@ def test_infrastructure_caps_only_decrease_with_a_reason():
         if previous != current:
             break
     limits = current["limits"]
-    assert limits.keys() == previous["limits"].keys()
+    assert previous["limits"].keys() <= limits.keys()  # new caps may be added, none removed
     assert all(current["reasons"][k].strip() for k in limits)
     if "reasons" not in previous:
         # One authorized reset from the pre-plugin budget, identified by its exact Git blob.

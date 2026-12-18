@@ -78,7 +78,7 @@ def _bridge(op: str, payload: dict) -> dict:
     try:
         proc = subprocess.run([*_plugin_python(), str(Path(__file__).resolve()), "_bridge", op],
                               input=json.dumps(payload), capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", check=False, timeout=payload.get("timeout", 600) * 4 + 900)
+                              errors="replace", check=False, timeout=payload.get("bridge_timeout") or payload.get("timeout", 600) * 4 + 900)
     except (OSError, subprocess.SubprocessError) as exc:
         return {"ok": False, "error": f"bridge launch failed: {exc}"}
     lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
@@ -91,6 +91,33 @@ def _bridge(op: str, payload: dict) -> dict:
     return out
 
 
+def pick_account(rows: list[dict]) -> dict | None:
+    """Best readable account: no running instance first, then the most CU left."""
+    ok = [r for r in rows if not r.get("error") and r.get("balance") is not None]
+    return min(ok, key=lambda r: (bool(r["active"]), -r["balance"]), default=None)
+
+
+def _scan_accounts(engine, auth_adapter, plugin_settings) -> list[dict]:  # plugin Python only; read-only, never prints a token
+    from google.auth.transport.requests import AuthorizedSession
+    rows = []
+    for a in plugin_settings.list_registered_accounts(plugin_settings.load_settings()):
+        row = {"id": a["id"], "label": a["label"], "balance": None, "rate_hourly": None, "gpus": [], "active": [], "error": None}
+        try:
+            creds, err, _ = auth_adapter.load_credentials_for_account(a["id"])
+            if creds is None:
+                raise RuntimeError(err or "no credentials")
+            raw = auth_adapter.fetch_raw_ccu_info(AuthorizedSession(creds), timeout=6.0)
+            row.update(balance=round(float(raw.get("currentBalance", 0.0)), 2), rate_hourly=round(float(raw.get("consumptionRateHourly", 0.0)), 2),
+                       gpus=list(raw.get("eligibleGpus") or []))
+            synced, assignments = engine.sync_sessions(account=a["id"])
+            names = {s.endpoint: n for n, s in synced.items()}
+            row["active"] = [{"name": names.get(x.endpoint, "web-" + x.endpoint[-5:]), "accelerator": x.accelerator.value} for x in assignments]
+        except Exception as exc:
+            row["error"] = str(exc)[:200]
+        rows.append(row)
+    return rows
+
+
 def _run_bridge_op(op: str, payload: dict) -> dict:  # executes inside the plugin Python only
     sys.path.insert(0, str(PLUGIN_SERVER))
     import auth_adapter
@@ -100,6 +127,11 @@ def _run_bridge_op(op: str, payload: dict) -> dict:  # executes inside the plugi
                          load_settings=plugin_settings.load_settings, save_settings=plugin_settings.save_settings,
                          get_credentials_for_account=auth_adapter.load_credentials_for_account)
     acct, sess, root = payload.get("account", ""), payload.get("session", ""), payload.get("remote_root", "")
+    if op == "accounts":  # strictly read-only; the A100 rate is the dearer of the catalog's two A100 rates
+        import pricing
+        a100 = pricing.load_bundled_pricing().get("models", {}).get("A100", {})
+        rates = [a100[k] for k in ("rate_standard", "rate_high_mem") if a100.get(k)]
+        return {"ok": True, "accounts": _scan_accounts(engine, auth_adapter, plugin_settings), "a100_cu_per_hour": max(rates, default=None)}
     if op == "status":  # strictly read-only: never creates a runtime
         synced, assignments = engine.sync_sessions(account=acct)
         out = {"ok": True, "active": sess in synced, "assignments": len(assignments), "markers": {}, "marker_errors": [], "ccu": None}
@@ -167,12 +199,28 @@ def _validate_tree(staged: Path) -> bool:
     return True
 
 
-def _receipt(job: str, payload: dict) -> str | None:
+def _receipt_path(job: str) -> Path | None:
     root = Path(os.environ.get("MOLGAP_ARTIFACT_ROOT", "D:/molgap-artifacts"))
-    if not root.is_dir() or _is_reparse(root) or _has_protected_path(root):
-        return None
     path = root / "colab_receipts" / f"{job}.json"
-    if not SAFE_ID.fullmatch(job) or not _no_reparse_between(root, path.parent):
+    if not root.is_dir() or _is_reparse(root) or _has_protected_path(root) or not SAFE_ID.fullmatch(job) or not _no_reparse_between(root, path.parent):
+        return None
+    return path
+
+
+def _bind_account(cfg: dict, job: str) -> dict:
+    """An account named in the contract is used as written; blank or "auto" follows the account recorded in the job's receipt."""
+    if cfg["account"] in ("", "auto"):
+        path = _receipt_path(job)
+        try:
+            cfg["account"] = str(json.loads(path.read_text(encoding="utf-8")).get("account") or "") if path and path.is_file() else ""
+        except (OSError, ValueError):
+            cfg["account"] = ""
+    return cfg
+
+
+def _receipt(job: str, payload: dict) -> str | None:
+    path = _receipt_path(job)
+    if path is None:
         return None
     path.parent.mkdir(parents=True, exist_ok=True)
     if _is_reparse(path.parent) or _is_reparse(path):
@@ -230,6 +278,12 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     if lor:
         lor.parent.mkdir(parents=True, exist_ok=True)
         staging = Path(tempfile.mkdtemp(dir=str(lor.parent), prefix=".colab-submit-")) / "out"
+    if cfg["account"] in ("", "auto"):  # pick before uploading; the receipt and every later verb keep this account
+        scan = _bridge("accounts", {"bridge_timeout": 180})
+        best = pick_account(scan.get("accounts") or []) if scan.get("ok") else None
+        if best is None:
+            return blocked(f"no readable Colab account to auto-pick: {scan.get('error') or 'all accounts unreadable'}"[:300])
+        cfg["account"] = best["id"]
     clean = Path(tempfile.mkdtemp(prefix=".colab-upload-"))
     try:
         for t in tracked:  # upload only verified git-tracked files, never ignored or untracked leftovers
@@ -248,7 +302,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         if out.get("downloaded") and staging.is_dir():
             committed = _commit_staged(staging, lor)
         shutil.rmtree(staging.parent, ignore_errors=True)
-    receipt = _receipt(job, {"job": job, "bridge": out, "remote_root": cfg["remote_root"], "session": cfg["session"]})
+    receipt = _receipt(job, {"job": job, "bridge": out, "remote_root": cfg["remote_root"], "session": cfg["session"], "account": cfg["account"]})
     nxt = f"status --experiment {exp_rel} --remote"
     unstopped = cfg["auto_stop"] and not out.get("stopped")
     if unstopped:
@@ -283,7 +337,7 @@ def _remote_arm_states(cfg: dict, arm_ids: list[str], out: dict) -> dict[str, di
 def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     unknown = {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids}
     if args.remote:
-        cfg = _colab_cfg(spec, exp_rel, exp_dir.name)
+        cfg = _bind_account(_colab_cfg(spec, exp_rel, exp_dir.name), exp_dir.name)
         out = _bridge("status", {"account": cfg["account"], "session": cfg["session"], "remote_root": cfg["remote_root"],
                                  "arms": arm_ids, "timeout": 120})
         if not out.get("ok"):
@@ -321,7 +375,7 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
     base_blocked = lambda msg: _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms, "next": msg}, 1)
     if dest.exists() and any(dest.iterdir()):
         return base_blocked("destination must be new or empty")
-    cfg = _colab_cfg(spec, exp_rel, exp_dir.name)
+    cfg = _bind_account(_colab_cfg(spec, exp_rel, exp_dir.name), exp_dir.name)
     warn = f"; runtime {cfg['session']} may still be running: stop it manually or retry retrieve" if cfg["stop_after_retrieve"] else ""
     blocked = lambda msg: base_blocked(msg + warn)
     dest.parent.mkdir(parents=True, exist_ok=True)

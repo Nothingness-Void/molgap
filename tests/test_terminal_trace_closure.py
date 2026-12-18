@@ -217,7 +217,15 @@ def test_ineligible_cross_job_continuation_rejects_unbound_or_changed_state(
 
 
 def setup_mock_repo(temp_dir: Path) -> dict[str, Path]:
-    """Create minimal mock repository with valid schemas and reference experiment."""
+    """Copy the session-cached mock repository (real `.git`, schemas, reference experiment) into `temp_dir`."""
+    if (temp_dir / ".git").exists():  # layering on an existing history must extend it, not replace it
+        return _build_mock_repo(temp_dir)
+    from conftest import copy_template
+    copy_template("mock_repo", _build_mock_repo, temp_dir)
+    return {"temp_dir": temp_dir, "ref_dir": temp_dir / "experiments/ref_exp"}
+
+
+def _build_mock_repo(temp_dir: Path) -> dict[str, Path]:
     subprocess.run(["git", "init", "-q", str(temp_dir)], check=True)
     for relative in ("experiments/.gitattributes", "research_memory/policies/.gitattributes"):
         target = temp_dir / relative

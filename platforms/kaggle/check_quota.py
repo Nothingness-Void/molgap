@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -96,14 +97,11 @@ def format_table(rows: list[dict]) -> str:
 
 
 def quota_rows(credentials=None, key_dir=DEFAULT_KEY_DIR):
-    results = []
-    with requests.Session() as session:
-        for label, path in _resolve_targets(credentials, key_dir):
-            try:
-                results.append(fetch_account_quota(label, path, session=session))
-            except Exception as exc:
-                results.append({"account": label, "error": type(exc).__name__})
-    return results
+    def one(target):
+        try: return fetch_account_quota(*target)
+        except Exception as exc: return {"account": target[0], "error": type(exc).__name__}
+    with ThreadPoolExecutor(8) as pool:  # accounts in parallel, each with its own session; order kept
+        return list(pool.map(one, _resolve_targets(credentials, key_dir)))
 
 
 def main(argv=None) -> int:

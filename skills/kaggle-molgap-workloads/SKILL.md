@@ -57,4 +57,4 @@ Run-keyed (frozen-route) runs use `accept_run.py --diagnose`, `draft-closure`, `
 
 Input authoring: "Supply one human input" in `docs/operations/EXPERIMENT_QUICKSTART.md`. Account keys and legacy direct CLI: [account and CLI](references/account-and-cli.md).
 Acquisition: [acquisition](references/acquisition-acceptance.md). Legacy GPU/3D/evaluation: [GPU guidance](references/gpu-training-evaluation.md). The registered-family route
-(`submit_workflow.py`, `retrieve_family_outputs.py`, `gptrans_t/2` only) is frozen; its manuals are in git tag `pre-kaggle-reform-20261215`.
+(`submit_workflow.py`, `retrieve_family_outputs.py`, `gptrans_t/2` only) is frozen on git branch `archive` (`archive/gptrans_t2/`); manuals: git tag `pre-kaggle-reform-20261215`.

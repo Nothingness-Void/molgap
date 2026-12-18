@@ -13,6 +13,7 @@ from urllib.parse import quote, unquote, urlparse
 
 from molgap.common.io import file_digest, memoized  # noqa: F401  shared owner
 from molgap.evidence_pointers import ALLOWED_REMOTE_SCHEMES
+from molgap.common.spec import require
 
 
 @lru_cache(maxsize=16)
@@ -55,10 +56,8 @@ def repo_local_path(repo_root: str | Path, value: str | Path) -> Path:
     """Reject traversal before normalization and escapes through existing links."""
     root = _resolved_root(str(repo_root))
     raw = str(value)
-    if not raw or "://" in raw:
-        raise ValueError("a local filesystem path is required, not a metadata URI")
-    if ".." in Path(raw).parts or ".." in PureWindowsPath(raw).parts:
-        raise ValueError(f"repository path traversal is forbidden: {value}")
+    require(not (not raw or "://" in raw), "a local filesystem path is required, not a metadata URI")
+    require(not (".." in Path(raw).parts or ".." in PureWindowsPath(raw).parts), f"repository path traversal is forbidden: {value}")
     spelling = os.path.normcase(os.path.normpath(os.path.join(root, raw)))  # one key per lexical path
     path = memoized(("resolve", spelling), lambda: (root / value).resolve())
     try:
@@ -97,14 +96,12 @@ def bound_artifact_path(root: str | Path, pointer: str | Path) -> Path:
     if not raw.startswith("external://"):
         return repo_local_path(root, pointer)
     parsed = urlparse(raw)
-    if parsed.netloc or parsed.query or parsed.fragment:
-        raise ValueError("external artifact requires an absolute local path without a host")
+    require(not (parsed.netloc or parsed.query or parsed.fragment), "external artifact requires an absolute local path without a host")
     value = unquote(parsed.path)
     if len(value) >= 4 and value[0] == "/" and PureWindowsPath(value[1:]).drive:
         value = value[1:]
     path = Path(value)
-    if not path.is_absolute() or path == Path(path.anchor):
-        raise ValueError("external artifact requires an absolute file path")
+    require(not (not path.is_absolute() or path == Path(path.anchor)), "external artifact requires an absolute file path")
     from molgap.common.io import _safe_local
     _safe_local(path)
     return path.resolve()
@@ -126,20 +123,17 @@ def artifact_locator(root: str | Path, path: str | Path) -> str:
 def verify_bound_artifact(root: Path, pointer: str, expected_sha256: str) -> None:
     external = pointer.startswith("external://")
     path = bound_artifact_path(root, pointer) if external else resolve_repo_pointer(root, pointer)
-    if path is None:
-        raise ValueError(f"bound artifact must be repository-local: {pointer}")
+    require(path is not None, f"bound artifact must be repository-local: {pointer}")
     if not external and not path.is_file():
         from molgap.common.io import read_archived_source
         rel = path.relative_to(_resolved_root(str(root))).as_posix()
         raw = memoized(("arch_blob", str(root), rel), lambda: read_archived_source(root, rel))
         if raw is None and archived_prefix(root, rel):
             return
-        if raw is None:
-            raise ValueError(f"required repository pointer is missing: {pointer}")
+        require(raw is not None, f"required repository pointer is missing: {pointer}")
         lf = b"\0" if b"\0" in raw else raw.replace(b"\r\n", b"\n")
         digests = {hashlib.sha256(raw).hexdigest()} | (set() if b"\0" in lf else {hashlib.sha256(f).hexdigest() for f in (lf, lf.replace(b"\n", b"\r\n"))})
-        if expected_sha256 not in digests:
-            raise ValueError(f"bound artifact SHA mismatch: {pointer}")
+        require(expected_sha256 in digests, f"bound artifact SHA mismatch: {pointer}")
         return
     if file_digest(path) == expected_sha256:
         return

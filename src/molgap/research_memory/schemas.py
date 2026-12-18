@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 import re
 from typing import Any
+from molgap.common.spec import require
 
 
 TRAJECTORY_SCHEMA = "molgap-trajectory-v1"
@@ -43,21 +44,18 @@ def validate_closure_facts(facts: Any) -> dict[str, Any]:
     return dict(facts)
 
 def _mapping(value: Any, label: str) -> Mapping[str, Any]:
-    if not isinstance(value, Mapping):
-        raise ValueError(f"{label} must be an object")
+    require(isinstance(value, Mapping), f"{label} must be an object")
     return value
 
 
 def _sequence(value: Any, label: str) -> Sequence[Any]:
-    if not isinstance(value, Sequence) or isinstance(value, (str, bytes)):
-        raise ValueError(f"{label} must be an array")
+    require(not (not isinstance(value, Sequence) or isinstance(value, (str, bytes))), f"{label} must be an array")
     return value
 
 
 def _text(record: Mapping[str, Any], field: str, label: str) -> str:
     value = record.get(field)
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{label}.{field} must be non-empty text")
+    require(not (not isinstance(value, str) or not value.strip()), f"{label}.{field} must be non-empty text")
     return value
 
 
@@ -73,19 +71,16 @@ def _id(record: Mapping[str, Any], field: str, label: str) -> str:
 
 def _texts(record: Mapping[str, Any], field: str, label: str) -> list[str]:
     values = _sequence(record.get(field), f"{label}.{field}")
-    if any(not isinstance(value, str) or not value.strip() for value in values):
-        raise ValueError(f"{label}.{field} must contain non-empty text")
+    require(not any(not isinstance(value, str) or not value.strip() for value in values), f"{label}.{field} must contain non-empty text")
     return list(values)
 
 
 def _measurement(value: Any, label: str) -> dict[str, Any]:
     value = _mapping(value, label)
-    if set(value) != {"value", "status"}:
-        raise ValueError(f"{label} must contain exactly value and status")
+    require(set(value) == {"value", "status"}, f"{label} must contain exactly value and status")
     status = value.get("status")
     number = value.get("value")
-    if status not in MEASUREMENT_STATUSES:
-        raise ValueError(f"{label}.status is invalid")
+    require(status in MEASUREMENT_STATUSES, f"{label}.status is invalid")
     if status in {"measured", "estimated"}:
         if not isinstance(number, (int, float)) or isinstance(number, bool) or number < 0:
             raise ValueError(f"{label}.value must be non-negative for {status}")
@@ -99,15 +94,12 @@ def validate_trajectory(record: Mapping[str, Any]) -> dict[str, Any]:
     if "decision_state" in record:
         from .plan import validate_decision_state
         validate_decision_state(record["decision_state"])
-    if record.get("schema") != TRAJECTORY_SCHEMA:
-        raise ValueError("unsupported trajectory schema")
+    require(record.get("schema") == TRAJECTORY_SCHEMA, "unsupported trajectory schema")
     _id(record, "trajectory_id", "trajectory")
     for field in ("track", "owner", "family_id", "question"):
         _text(record, field, "trajectory")
-    if record.get("record_mode") not in {"prospective", "retrospective_partial"}:
-        raise ValueError("invalid trajectory.record_mode")
-    if record.get("owner") not in {"server", "desktop", "shared", "historical"}:
-        raise ValueError("invalid trajectory.owner")
+    require(record.get("record_mode") in {"prospective", "retrospective_partial"}, "invalid trajectory.record_mode")
+    require(record.get("owner") in {"server", "desktop", "shared", "historical"}, "invalid trajectory.owner")
 
     hypothesis = _mapping(record.get("hypothesis"), "trajectory.hypothesis")
     _id(hypothesis, "hypothesis_id", "trajectory.hypothesis")
@@ -124,8 +116,7 @@ def validate_trajectory(record: Mapping[str, Any]) -> dict[str, Any]:
         from .paired import validate_pair_binding
 
         binding = validate_pair_binding(state["same_run_replay"])
-        if record["record_mode"] != "prospective":
-            raise ValueError("same-run replay requires a prospective trajectory")
+        require(record["record_mode"] == "prospective", "same-run replay requires a prospective trajectory")
         if binding["comparison_role"] == "reference" and binding["reference_trajectory_id"] != record["trajectory_id"]:
             raise ValueError("same-run reference trajectory identity mismatch")
 
@@ -133,8 +124,7 @@ def validate_trajectory(record: Mapping[str, Any]) -> dict[str, Any]:
     for action in _sequence(record.get("actions"), "trajectory.actions"):
         action = _mapping(action, "trajectory.action")
         action_id = _id(action, "action_id", "trajectory.action")
-        if action_id in action_ids:
-            raise ValueError(f"duplicate action_id within trajectory: {action_id}")
+        require(action_id not in action_ids, f"duplicate action_id within trajectory: {action_id}")
         action_ids.add(action_id)
         _text(action, "type", "trajectory.action")
         _text(action, "source_commit", "trajectory.action")
@@ -147,8 +137,7 @@ def validate_trajectory(record: Mapping[str, Any]) -> dict[str, Any]:
     decision = _mapping(record.get("decision"), "trajectory.decision")
     _text(decision, "decision_ref", "trajectory.decision")
     outcome = _text(decision, "outcome", "trajectory.decision")
-    if outcome not in TRAJECTORY_OUTCOMES:
-        raise ValueError(f"unsupported trajectory outcome: {outcome}")
+    require(outcome in TRAJECTORY_OUTCOMES, f"unsupported trajectory outcome: {outcome}")
     _texts(decision, "next_allowed_actions", "trajectory.decision")
     _texts(decision, "reopen_conditions", "trajectory.decision")
     if "facts" in decision: validate_closure_facts(decision["facts"])
@@ -180,8 +169,7 @@ def validate_trajectory(record: Mapping[str, Any]) -> dict[str, Any]:
     if present_comparison_fields and len(present_comparison_fields) != len(comparison_fields):
         raise ValueError("trajectory comparison metadata must be complete when present")
     if present_comparison_fields:
-        if record["comparison_class"] not in COMPARISON_CLASSES:
-            raise ValueError("invalid trajectory comparison_class")
+        require(record["comparison_class"] in COMPARISON_CLASSES, "invalid trajectory comparison_class")
         _text(record, "comparison_readiness_ref", "trajectory")
         _texts(record, "comparison_blockers", "trajectory")
         reference_bundle_id = record["reference_bundle_id"]
@@ -193,40 +181,29 @@ def validate_trajectory(record: Mapping[str, Any]) -> dict[str, Any]:
                       "decision_changed_if_positive", "decision_changed_if_negative"):
             _text(hypothesis, field, "prospective trajectory.hypothesis")
         route_test = record.get("cpu_test") is True and str(record.get("trajectory_id", "")).startswith("T-cpu-test-infra-cpu-test-")  # only closure_prep's id shape (infra_cpu_test_* experiments): a hand-added flag is checked as a normal trajectory
-        if not (hypothesis["supporting_evidence_ids"] or route_test):
-            raise ValueError("prospective trajectory requires supporting evidence")
-        if not hypothesis["alternative_explanations"]:
-            raise ValueError("prospective trajectory requires an alternative explanation")
-        if not (hypothesis["related_closed_family_ids"] or route_test):
-            raise ValueError("prospective trajectory requires related closed-route state")
+        require(hypothesis["supporting_evidence_ids"] or route_test, "prospective trajectory requires supporting evidence")
+        require(hypothesis["alternative_explanations"], "prospective trajectory requires an alternative explanation")
+        require(hypothesis["related_closed_family_ids"] or route_test, "prospective trajectory requires related closed-route state")
         _text(state, "source_config_identity", "prospective trajectory.state_at_start")
-        if state["source_commit"].startswith("unknown"):
-            raise ValueError("prospective trajectory requires a known source commit")
-        if not state["contract_refs"]:
-            raise ValueError("prospective trajectory requires contract identity")
-        if not (state["prior_evidence_ids"] or route_test):
-            raise ValueError("prospective trajectory requires prior evidence state")
-        if not state["role_snapshot_refs"]:
-            raise ValueError("prospective trajectory requires role state")
+        require(not state["source_commit"].startswith("unknown"), "prospective trajectory requires a known source commit")
+        require(state["contract_refs"], "prospective trajectory requires contract identity")
+        require(state["prior_evidence_ids"] or route_test, "prospective trajectory requires prior evidence state")
+        require(state["role_snapshot_refs"], "prospective trajectory requires role state")
         _text(state, "budget_snapshot_ref", "prospective trajectory.state_at_start")
-        if not record["actions"] and outcome != "NO_TRAIN":
-            raise ValueError("prospective trajectory requires an action or NO_TRAIN")
+        require(not (not record["actions"] and outcome != "NO_TRAIN"), "prospective trajectory requires an action or NO_TRAIN")
     return dict(record)
 
 
 def validate_cost_event(record: Mapping[str, Any]) -> dict[str, Any]:
     record = _mapping(record, "cost event")
-    if record.get("schema") != COST_SCHEMA:
-        raise ValueError("unsupported cost-event schema")
+    require(record.get("schema") == COST_SCHEMA, "unsupported cost-event schema")
     for field in ("cost_event_id", "trajectory_id", "action_id"):
         _id(record, field, "cost event")
     for field in ("run_id", "attempt_id", "platform", "hardware", "evidence_ref"):
         _text(record, field, "cost event")
-    if record.get("category") not in COST_CATEGORIES:
-        raise ValueError("unsupported cost-event category")
+    require(record.get("category") in COST_CATEGORIES, "unsupported cost-event category")
     measurement = _mapping(record.get("measurement"), "cost event.measurement")
-    if set(measurement) != {"device_hours", "cpu_hours", "wall_hours", "queue_hours"}:
-        raise ValueError("cost measurement fields are incomplete or unknown")
+    require(set(measurement) == {"device_hours", "cpu_hours", "wall_hours", "queue_hours"}, "cost measurement fields are incomplete or unknown")
     for field, value in measurement.items():
         _measurement(value, f"cost event.measurement.{field}")
     return dict(record)
@@ -234,16 +211,13 @@ def validate_cost_event(record: Mapping[str, Any]) -> dict[str, Any]:
 
 def validate_role_event(record: Mapping[str, Any]) -> dict[str, Any]:
     record = _mapping(record, "role event")
-    if record.get("schema") != ROLE_SCHEMA:
-        raise ValueError("unsupported role-event schema")
+    require(record.get("schema") == ROLE_SCHEMA, "unsupported role-event schema")
     for field in ("role_event_id", "trajectory_id", "action_id"):
         _id(record, field, "role event")
     for field in ("run_id", "dataset_identity", "row_manifest_hash", "role_name", "evidence_ref"):
         _text(record, field, "role event")
-    if record.get("access_kind") not in ROLE_ACCESS_KINDS:
-        raise ValueError("unsupported role access_kind")
-    if not isinstance(record.get("selection_used"), bool):
-        raise ValueError("role event.selection_used must be boolean")
+    require(record.get("access_kind") in ROLE_ACCESS_KINDS, "unsupported role access_kind")
+    require(isinstance(record.get("selection_used"), bool), "role event.selection_used must be boolean")
     return dict(record)
 
 
@@ -255,10 +229,8 @@ TRACE_MANIFEST_PLAN_FIELDS = frozenset({"model_identity", "presentation_semantic
 def validate_trace_manifest_plan(record: Mapping[str, Any]) -> dict[str, Any]:
     """Validate frozen trace semantics without promising future replay eligibility."""
     record = _mapping(record, "trace manifest plan")
-    if set(record) != TRACE_MANIFEST_PLAN_FIELDS:
-        raise ValueError("trace manifest plan requires exactly the declared semantic fields")
-    if record["x_axis"] not in {"optimizer_steps", "presentations", "epochs"}:
-        raise ValueError("trace manifest plan has an unsupported x_axis")
+    require(set(record) == TRACE_MANIFEST_PLAN_FIELDS, "trace manifest plan requires exactly the declared semantic fields")
+    require(record["x_axis"] in {"optimizer_steps", "presentations", "epochs"}, "trace manifest plan has an unsupported x_axis")
     validate_trace_manifest({**record, "schema": TRACE_SCHEMA, "trajectory_id": "T-plan",
         "run_id": "planned-run", "reference_id": None, "comparison_role": "candidate",
         "contract_ref": "planned-contract", "trace_artifact_ref": "pending",
@@ -271,22 +243,18 @@ def validate_trace_manifest(record: Mapping[str, Any]) -> dict[str, Any]:
     record = _mapping(record, "trace manifest")
     if "trace_artifact_sha256" in record and not SHA256_PATTERN.fullmatch(str(record["trace_artifact_sha256"])):
         raise ValueError("invalid canonical trace artifact SHA256")
-    if record.get("schema") != TRACE_SCHEMA:
-        raise ValueError("unsupported trace-manifest schema")
+    require(record.get("schema") == TRACE_SCHEMA, "unsupported trace-manifest schema")
     _id(record, "trajectory_id", "trace manifest")
-    if "reference_id" not in record:
-        raise ValueError("trace manifest.reference_id is required")
+    require("reference_id" in record, "trace manifest.reference_id is required")
     if record["reference_id"] is not None:
         _id(record, "reference_id", "trace manifest")
-    if record.get("comparison_role") not in {"candidate", "reference"}:
-        raise ValueError("trace manifest.comparison_role must be candidate or reference")
+    require(record.get("comparison_role") in {"candidate", "reference"}, "trace manifest.comparison_role must be candidate or reference")
     for field in ("run_id", "contract_ref", "model_identity", "x_axis", "presentation_semantics_ref", "weight_semantics",
                   "metric_semantics", "evaluation_role_identity", "selection_semantics", "trace_artifact_ref",
                   "terminal_evidence_ref"):
         _text(record, field, "trace manifest")
     eligibility = _mapping(record.get("backtest_eligibility"), "trace manifest.backtest_eligibility")
-    if not isinstance(eligibility.get("eligible"), bool):
-        raise ValueError("trace backtest eligibility must be boolean")
+    require(isinstance(eligibility.get("eligible"), bool), "trace backtest eligibility must be boolean")
     reasons = _texts(eligibility, "exclusion_reasons", "trace manifest.backtest_eligibility")
     if record["reference_id"] is None and (
         eligibility["eligible"] or not reasons or record["comparison_role"] != "candidate"
@@ -305,8 +273,7 @@ def validate_trace_manifest(record: Mapping[str, Any]) -> dict[str, Any]:
         value = exposure.get(field)
         if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value <= 0):
             raise ValueError(f"trace manifest.exposure.{field} must be null or positive integer")
-    if record["x_axis"] != identity["x_axis_semantics"]:
-        raise ValueError("trace manifest x-axis identity is inconsistent")
+    require(record["x_axis"] == identity["x_axis_semantics"], "trace manifest x-axis identity is inconsistent")
     if record["x_axis"] == "optimizer_steps" and exposure["optimizer_steps"] is None:
         raise ValueError("optimizer-step trace requires optimizer_steps exposure")
     if record["x_axis"] == "presentations" and exposure["sample_presentations"] is None:
@@ -324,8 +291,7 @@ def validate_trace_manifest(record: Mapping[str, Any]) -> dict[str, Any]:
 
 def validate_ready_package(record: Mapping[str, Any]) -> dict[str, Any]:
     record = _mapping(record, "READY package")
-    if record.get("schema") != READY_SCHEMA:
-        raise ValueError("unsupported READY package schema")
+    require(record.get("schema") == READY_SCHEMA, "unsupported READY package schema")
     for field in ("package_id", "trajectory_id", "candidate_evidence_id"):
         _id(record, field, "READY package")
     for field in ("source_commit", "cost_summary_ref", "transfer_status", "desktop_question",
@@ -335,27 +301,20 @@ def validate_ready_package(record: Mapping[str, Any]) -> dict[str, Any]:
             "known_limitations", "qualification_100k_evidence_ids", "qualification_500k_evidence_ids",
             "native_cost_event_ids"):
         _texts(record, field, "READY package")
-    if record.get("transfer_status") != "qualified":
-        raise ValueError("READY package transfer_status must be qualified")
+    require(record.get("transfer_status") == "qualified", "READY package transfer_status must be qualified")
     for field in ("reference_ids", "qualification_100k_evidence_ids", "qualification_500k_evidence_ids",
             "native_cost_event_ids"):
         for value in record[field]:
             validate_id(value, f"READY package.{field}")
     for field in ("contract_refs", "reference_ids", "comparison_refs", "role_history_refs", "artifact_refs",
             "qualification_100k_evidence_ids", "native_cost_event_ids"):
-        if not record[field]:
-            raise ValueError(f"READY package.{field} must not be empty")
+        require(record[field], f"READY package.{field} must not be empty")
     requires_500k = record.get("funnel_requires_500k")
-    if not isinstance(requires_500k, bool):
-        raise ValueError("READY package.funnel_requires_500k must be boolean")
-    if requires_500k and not record["qualification_500k_evidence_ids"]:
-        raise ValueError("READY package requires 500K qualification evidence")
+    require(isinstance(requires_500k, bool), "READY package.funnel_requires_500k must be boolean")
+    require(not (requires_500k and not record["qualification_500k_evidence_ids"]), "READY package requires 500K qualification evidence")
     artifact_hashes = _mapping(record.get("artifact_hashes"), "READY package.artifact_hashes")
-    if set(artifact_hashes) != set(record["artifact_refs"]):
-        raise ValueError("READY package artifact hashes must exactly cover artifact refs")
+    require(set(artifact_hashes) == set(record["artifact_refs"]), "READY package artifact hashes must exactly cover artifact refs")
     for locator, digest in artifact_hashes.items():
-        if not isinstance(locator, str) or not locator.strip():
-            raise ValueError("READY package artifact hash locator is invalid")
-        if not isinstance(digest, str) or not SHA256_PATTERN.fullmatch(digest):
-            raise ValueError(f"READY package artifact SHA256 is invalid: {locator}")
+        require(not (not isinstance(locator, str) or not locator.strip()), "READY package artifact hash locator is invalid")
+        require(not (not isinstance(digest, str) or not SHA256_PATTERN.fullmatch(digest)), f"READY package artifact SHA256 is invalid: {locator}")
     return dict(record)

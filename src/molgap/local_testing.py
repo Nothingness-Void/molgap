@@ -16,7 +16,7 @@ SCOPES = {
         "tests/test_local_testing.py::test_extracted_test_package_collects_all_flows_and_executes_its_own_tests",
     ),
     "prepare": (
-        "tests/test_scientific_input.py::test_only_one_human_parameter_edit_compiles_and_recovers_actual_single_entry",
+        "tests/test_scientific_input.py::test_scientific_input_does_not_infer_authority_or_reference",
     ),
     "train": (_TRAIN_RECOVERY,),
     "submit": (

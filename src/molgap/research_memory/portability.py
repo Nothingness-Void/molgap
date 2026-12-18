@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 from molgap.evidence_pointers import ALLOWED_REMOTE_SCHEMES, load_json_object
 
 from .paths import archived_prefix, repo_local_path, resolve_repo_pointer
+from molgap.common.spec import require
 
 
 def require_byte_preserving_git_paths(root: Path, paths: Iterable[str | Path]) -> None:
@@ -36,23 +37,19 @@ def require_byte_preserving_git_paths(root: Path, paths: Iterable[str | Path]) -
     # unsafe committed rule. This writes one reusable empty Git object, no files.
     empty = subprocess.run(["git", "hash-object", "-w", "-t", "tree", "--stdin"],
         cwd=root, input=b"", capture_output=True)
-    if empty.returncode:
-        raise ValueError("Cannot qualify Git byte preservation outside an initialized repository")
+    require(not empty.returncode, "Cannot qualify Git byte preservation outside an initialized repository")
     empty_tree = empty.stdout.decode("ascii").strip()
     for source in (empty_tree, "HEAD", None):
         options = ["-c", "core.attributesFile=" + os.devnull] if source else []
         env = {**os.environ, "GIT_ATTR_NOSYSTEM": "1"} if source else None
         result = subprocess.run(["git", *options, "check-attr", *(["--source=" + source] if source else []), "-z",
             "--stdin", *attributes], cwd=root, input=request, capture_output=True, env=env)
-        if result.returncode:
-            raise ValueError("Cannot qualify Git byte preservation; commit repository attributes first")
+        require(not result.returncode, "Cannot qualify Git byte preservation; commit repository attributes first")
         fields = result.stdout.split(b"\0")
-        if fields[-1:] != [b""] or len(fields) != len(names) * len(attributes) * 3 + 1:
-            raise ValueError("Malformed Git attribute qualification response")
+        require(not (fields[-1:] != [b""] or len(fields) != len(names) * len(attributes) * 3 + 1), "Malformed Git attribute qualification response")
         for index in range(0, len(fields) - 1, 3):
             name, attr, value = (item.decode("utf-8") for item in fields[index:index + 3])
-            if name not in names or attr not in attributes:
-                raise ValueError("Unexpected Git attribute qualification response")
+            require(not (name not in names or attr not in attributes), "Unexpected Git attribute qualification response")
             if source == empty_tree:
                 if value != "unspecified":
                     raise ValueError(f"Git info/attributes masks hash-bound path: {name}; "

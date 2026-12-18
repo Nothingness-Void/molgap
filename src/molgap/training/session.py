@@ -11,6 +11,7 @@ import math
 from ..family_training_core import LoopProgress, run_training_loop
 from ..family_training_kernel import ContractSchedule, FamilyKernel
 from ..family_training_loaders import FamilyLoaders
+from ..common.spec import require
 
 
 def validate_optimizer_schedule(recipe, optimizer, scheduler, *, step, pass_index, offset):
@@ -40,8 +41,7 @@ def validate_optimizer_schedule(recipe, optimizer, scheduler, *, step, pass_inde
         for name, value in frozen.items():
             if name not in g or type(g[name]) is not type(value) or g[name] != value:
                 raise ValueError("Resume changed frozen AdamW field: " + name)
-        if "decoupled_weight_decay" in g and g["decoupled_weight_decay"] is not True:
-            raise ValueError("Resume changed AdamW decoupled weight decay")
+        require(not ('decoupled_weight_decay' in g and g['decoupled_weight_decay'] is not True), "Resume changed AdamW decoupled weight decay")
         g_ids = g.get("params")
         if not isinstance(g_ids, list) or not g_ids or any(type(v) is not int for v in g_ids) or g_ids != list(range(len(ids), len(ids) + len(g_ids))):
             raise ValueError("Resume parameter mapping differs from frozen group ordering")
@@ -49,22 +49,18 @@ def validate_optimizer_schedule(recipe, optimizer, scheduler, *, step, pass_inde
         if recipe.optimizer != "adamw" and index == 0:
             (soap_ids if soap else muon_ids).update(g_ids)
     group = groups[0]
-    if any(g.get("lr") != group.get("lr") for g in groups[1:]):
-        raise ValueError("Resume parameter groups diverge in learning rate")
+    require(not any((g.get('lr') != group.get('lr') for g in groups[1:])), "Resume parameter groups diverge in learning rate")
     moments = optimizer.get("state")
-    if not isinstance(moments, dict) or not moments or not set(moments) <= set(ids):
-        raise ValueError("Missing or unbound optimizer moments")
+    require(not (not isinstance(moments, dict) or not moments or (not set(moments) <= set(ids))), "Missing or unbound optimizer moments")
     for parameter_id, record in moments.items():
         keys = ("momentum_buffer",) if parameter_id in muon_ids else ("exp_avg", "exp_avg_sq")
         required = {"step", *keys}
         if parameter_id in soap_ids:
             required.update(("GG", "Q", "precondition_frequency", "shampoo_beta"))
-        if type(record) is not dict or set(record) != required:
-            raise ValueError("Incomplete optimizer moments")
+        require(not (type(record) is not dict or set(record) != required), "Incomplete optimizer moments")
         count = record["step"]
         if parameter_id in soap_ids:
-            if type(count) is not int or not 0 <= count < step:
-                raise ValueError("SOAP update exposure is outside acknowledged work")
+            require(not (type(count) is not int or not 0 <= count < step), "SOAP update exposure is outside acknowledged work")
         elif (not isinstance(count, torch.Tensor) or count.ndim != 0 or not count.is_floating_point() or
                 not bool(torch.isfinite(count)) or not 1 <= float(count) <= step or float(count) != int(float(count))):
             raise ValueError("Optimizer update exposure is outside acknowledged work")
@@ -73,19 +69,16 @@ def validate_optimizer_schedule(recipe, optimizer, scheduler, *, step, pass_inde
                 not first.is_floating_point() or first.shape != second.shape or first.dtype != second.dtype):
             raise ValueError("Optimizer moment tensor schema differs")
         if parameter_id in soap_ids:
-            if first.ndim != 2 or first.dtype != torch.float32:
-                raise ValueError("SOAP moments require FP32 hidden matrices")
+            require(not (first.ndim != 2 or first.dtype != torch.float32), "SOAP moments require FP32 hidden matrices")
             for name in ("precondition_frequency", "shampoo_beta"):
                 if type(record[name]) is not type(SOAP_POLICY[name]) or record[name] != SOAP_POLICY[name]:
                     raise ValueError("Resume changed frozen SOAP state: " + name)
             for name in ("GG", "Q"):
                 matrices = record[name]
-                if type(matrices) is not list or len(matrices) != first.ndim:
-                    raise ValueError("SOAP preconditioner dimensions differ")
+                require(not (type(matrices) is not list or len(matrices) != first.ndim), "SOAP preconditioner dimensions differ")
                 for size, matrix in zip(first.shape, matrices):
                     if size > SOAP_POLICY["max_precond_dim"]:
-                        if type(matrix) is not list or matrix:
-                            raise ValueError("SOAP excluded preconditioner dimension changed")
+                        require(not (type(matrix) is not list or matrix), "SOAP excluded preconditioner dimension changed")
                     elif (not isinstance(matrix, torch.Tensor) or matrix.shape != (size, size)
                             or matrix.dtype != torch.float32):
                         raise ValueError("SOAP preconditioner tensor schema differs")
@@ -105,8 +98,7 @@ def validate_optimizer_schedule(recipe, optimizer, scheduler, *, step, pass_inde
         expected_lr = schedule.minimum_lr + (recipe.learning_rate - schedule.minimum_lr) * .5 * (
             1 + math.cos(math.pi * units / schedule.total_units))
     else:
-        if scheduler["native"] is not None:
-            raise ValueError("Warmup schedule cannot restore a native cosine scheduler")
+        require(scheduler['native'] is None, "Warmup schedule cannot restore a native cosine scheduler")
         epoch = pass_index if offset else pass_index - 1
         expected_lr = schedule.pre_update_lr(epoch if schedule.epoch_based else step, recipe.learning_rate)
     lr = group.get("lr")
@@ -124,8 +116,7 @@ def validate_session_resume(recipe, state):
     from ..family_training_recipe import ema_label
     required = {"model", "optimizer", "scheduler", "ema", "rng_state", "cursor",
                 "optimizer_step", "sample_presentations", *(("auxiliary_ema",) if recipe.auxiliary_ema_decays else ())}
-    if type(state) is not dict or set(state) != required:
-        raise ValueError("Incomplete family resume state")
+    require(not (type(state) is not dict or set(state) != required), "Incomplete family resume state")
     cursor, plan, step = state["cursor"], recipe.loop_plan, state["optimizer_step"]
     keys = {"recipe_identity", "pass_index", "next_batch", "status", "pending_absolute",
             "pending_rows", "best_development_mae_eV", "selected_step", "optimizer_state_ids"}
@@ -160,33 +151,27 @@ def validate_session_resume(recipe, state):
             not isinstance(value, torch.Tensor) or value.ndim != 0 or not value.is_floating_point()
             or not bool(torch.isfinite(value)) or bool(value < 0) for value in values)):
         raise ValueError("Resume partial-pass metrics are incomplete")
-    if values and any(value.dtype != values[0].dtype for value in values):
-        raise ValueError("Resume partial-pass metric dtype changed")
+    require(not (values and any((value.dtype != values[0].dtype for value in values))), "Resume partial-pass metric dtype changed")
     best, selected = cursor["best_development_mae_eV"], cursor["selected_step"]
-    if best is not None and (type(best) not in (float, int) or not math.isfinite(best) or best < 0):
-        raise ValueError("Invalid retained development metric")
-    if selected is not None and (type(selected) is not int or not 1 <= selected <= step):
-        raise ValueError("Invalid selected optimizer step")
+    require(not (best is not None and (type(best) not in (float, int) or not math.isfinite(best) or best < 0)), "Invalid retained development metric")
+    require(not (selected is not None and (type(selected) is not int or not 1 <= selected <= step)), "Invalid selected optimizer step")
     if recipe.dataset.development:
         if (best is None) != (selected is None) or ((pass_index > 0) != (best is not None)):
             raise ValueError("Resume has missing development selection history")
-        if selected is not None and selected % plan.steps_per_pass:
-            raise ValueError("Development selection did not occur at a complete pass")
+        require(not (selected is not None and selected % plan.steps_per_pass), "Development selection did not occur at a complete pass")
     elif best is not None or selected != (step if step == plan.optimizer_steps else None):
         raise ValueError("Final-only recipe contains development selection")
     if recipe.auxiliary_ema_decays:
         aux_sel = cursor["auxiliary_selections"]
         expected_labels = [ema_label(d) for d in recipe.auxiliary_ema_decays]
-        if type(aux_sel) is not dict or list(aux_sel) != expected_labels:
-            raise ValueError("Resume auxiliary EMA selection keys differ from recipe")
+        require(not (type(aux_sel) is not dict or list(aux_sel) != expected_labels), "Resume auxiliary EMA selection keys differ from recipe")
         for entry in aux_sel.values():
             if type(entry) is not dict or set(entry) != {"best_development_mae_eV", "selected_step"}:
                 raise ValueError("Invalid auxiliary EMA selection entry")
             ab, astep = entry["best_development_mae_eV"], entry["selected_step"]
             if ab is not None and (type(ab) not in (float, int) or not math.isfinite(ab) or ab < 0):
                 raise ValueError("Invalid auxiliary EMA development metric")
-            if astep is not None and (type(astep) is not int or not 1 <= astep <= step):
-                raise ValueError("Invalid auxiliary EMA selected step")
+            require(not (astep is not None and (type(astep) is not int or not 1 <= astep <= step)), "Invalid auxiliary EMA selected step")
             if recipe.dataset.development:
                 if (ab is None) != (astep is None) or ((pass_index > 0) != (ab is not None)) or (astep is not None and astep % plan.steps_per_pass):
                     raise ValueError("Resume auxiliary EMA selection history is incomplete")
@@ -195,14 +180,12 @@ def validate_session_resume(recipe, state):
     units = pass_index if recipe.schedule.epoch_based else step
     if type(state["scheduler"]) is not dict or state["scheduler"].get("completed_units") != units:
         raise ValueError("Resume schedule cursor differs from optimizer exposure")
-    if (state["ema"] is None) != (recipe.ema_decay is None):
-        raise ValueError("Resume EMA policy changed")
+    require((state['ema'] is None) == (recipe.ema_decay is None), "Resume EMA policy changed")
     for name in ("model", "optimizer", "scheduler"):
         if not isinstance(state[name], dict) or not state[name]:
             raise ValueError("Incomplete family resume " + name)
     optimizer = state["optimizer"]
-    if not isinstance(optimizer.get("state"), dict) or not optimizer.get("param_groups"):
-        raise ValueError("Incomplete optimizer resume state")
+    require(not (not isinstance(optimizer.get('state'), dict) or not optimizer.get('param_groups')), "Incomplete optimizer resume state")
     validate_optimizer_schedule(recipe, optimizer, state["scheduler"], step=step, pass_index=pass_index, offset=offset)
     initialized = cursor["optimizer_state_ids"]
     if (type(initialized) is not list or any(type(index) is not int for index in initialized)
@@ -212,10 +195,8 @@ def validate_session_resume(recipe, state):
     # SSMA can legitimately skip its conditional residual on an edgeless batch.
     # Other registered modes update every parameter; do not permit lazy reset.
     all_group_ids = [idx for g in optimizer["param_groups"] for idx in g.get("params", [])]
-    if recipe.mode != "ssma" and set(initialized) != set(all_group_ids):
-        raise ValueError("Resume is missing required optimizer moments")
-    if any(not isinstance(value, torch.Tensor) for value in state["model"].values()):
-        raise ValueError("Invalid resume model tensors")
+    require(not (recipe.mode != 'ssma' and set(initialized) != set(all_group_ids)), "Resume is missing required optimizer moments")
+    require(not any((not isinstance(value, torch.Tensor) for value in state['model'].values())), "Invalid resume model tensors")
     def _check_ema_dict(ema_dict, label):
         if (not isinstance(ema_dict, dict) or ema_dict.keys() != state["model"].keys() or any(
                 not isinstance(v, torch.Tensor) or v.shape != state["model"][k].shape or v.dtype != state["model"][k].dtype
@@ -250,8 +231,7 @@ class FamilyTrainingSession:
                  selected, pass_finished, batch_finished=None, checkpoint_builder=None):
         if not isinstance(kernel, FamilyKernel) or not isinstance(loaders, FamilyLoaders):
             raise TypeError("Expected family kernel and persistent input pool")
-        if kernel.recipe.identity != loaders.recipe.identity:
-            raise ValueError("Kernel/input recipe mismatch")
+        require(kernel.recipe.identity == loaders.recipe.identity, "Kernel/input recipe mismatch")
         if not all(callable(hook) for hook in (checkpoint, selected, pass_finished)):
             raise TypeError("Atomic checkpoint, selection and reporting owners are required")
         self.kernel, self.loaders, self.recipe = kernel, loaders, kernel.recipe
@@ -279,8 +259,7 @@ class FamilyTrainingSession:
             if any(value.ndim != 0 or value.dtype != first.dtype or value.device != first.device
                     or not value.is_floating_point() for value in self.pending_absolute):
                 raise ValueError("Expected matching floating-point batch metrics")
-            if self._metric_dtype is not None and self._metric_dtype != first.dtype:
-                raise ValueError("Partial-pass metric dtype changed")
+            require(not (self._metric_dtype is not None and self._metric_dtype != first.dtype), "Partial-pass metric dtype changed")
             self._metric_dtype = first.dtype
             # Only new scalars cross to CPU. Python floats preserve each FP32/64
             # value exactly; reporting still adds them in original batch order.
@@ -328,8 +307,7 @@ class FamilyTrainingSession:
         import torch
         from ..experiment_family_workflow import _finite_tree, _validate_rng_state
         from ..training_reproducibility import restore_rng_state
-        if self.closed or self.progress.optimizer_step:
-            raise ValueError("Resume requires a fresh session")
+        require(not (self.closed or self.progress.optimizer_step), "Resume requires a fresh session")
         progress = validate_session_resume(self.recipe, state)
         cursor = state["cursor"]
         current = self.kernel.model.state_dict()
@@ -342,8 +320,7 @@ class FamilyTrainingSession:
         observed_groups = state["optimizer"]["param_groups"]
         for expected, observed in zip(expected_groups, observed_groups):
             keys = set(expected) - {"lr", "initial_lr"}
-            if any(observed.get(key) != expected[key] for key in keys):
-                raise ValueError("Resume optimizer defaults or parameter ordering changed")
+            require(not any((observed.get(key) != expected[key] for key in keys)), "Resume optimizer defaults or parameter ordering changed")
         names = {id(value): name for name, value in self.kernel.model.named_parameters()}
         for parameter_id, parameter in enumerate(p for g in self.kernel.optimizer.param_groups for p in g["params"]):
             moments = state["optimizer"]["state"].get(parameter_id)

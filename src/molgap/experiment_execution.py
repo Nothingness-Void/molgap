@@ -12,6 +12,7 @@ import re
 from types import MappingProxyType
 
 from .experiment_spec import ADDONS, FAMILIES, ExperimentSpec, SCHEMA_VERSION_V2, validate_addon_config
+from .common.spec import require
 
 
 @dataclass(frozen=True)
@@ -53,8 +54,7 @@ class TrainingAdapter:
 
     def addon(self, name: str, version: str = "1") -> TrainingAddon:
         match = next((a for a in self.addons if (a.name, a.version) == (name, version)), None)
-        if match is None:
-            raise ValueError("Addon has no executable family adapter")
+        require(match is not None, "Addon has no executable family adapter")
         return match
 
     def mode(self, arm: dict) -> str:
@@ -64,14 +64,12 @@ class TrainingAdapter:
         if self.module == "molgap.family_training_runner":
             entries = [self.addon(a["name"], a["version"]) for a in addons]
             if any(entry.apply_hook is not None for entry in entries):
-                if not all(entry.apply_hook is not None for entry in entries):
-                    raise ValueError("Slot composition cannot mix frozen mode dispatch")
+                require(all((entry.apply_hook is not None for entry in entries)), "Slot composition cannot mix frozen mode dispatch")
                 return "composed"
         if self.model_factory is not None:
             modes = [self.addon(a["name"], a["version"]).mode for a in addons]
             return modes[0] if len(modes) == 1 else "composed"
-        if len(addons) != 1:
-            raise ValueError("Execution requires one supported addon")
+        require(len(addons) == 1, "Execution requires one supported addon")
         return self.addon(addons[0]["name"], addons[0]["version"]).mode
 
 
@@ -88,8 +86,7 @@ def catalog_addons(family):
         if contract.family != family[0]:
             continue
         modes=dict(contract.execution_modes)
-        if len(modes) != len(contract.execution_modes):
-            raise ValueError("Duplicate catalog execution family version")
+        require(len(modes) == len(contract.execution_modes), "Duplicate catalog execution family version")
         if family[1] in modes:
             result.append(TrainingAddon(name,version,modes[family[1]],contract.extra_source_files,
                                         contract.apply_hook,contract.policy_hook))
@@ -102,8 +99,7 @@ def _catalog_training_adapters():
         entry=contract.execution
         if entry is None:
             continue
-        if entry.model_factory is not None:
-            raise ValueError("Graph-screen model factories are archived at git tag pre-infra-slim-20261209")
+        require(entry.model_factory is None, "Graph-screen model factories are archived at git tag pre-infra-slim-20261209")
         adapter=TrainingAdapter(key,entry.module,entry.artifact_adapter,catalog_addons(key),
             entry.serialization_modules,entry.source_files,entry.model_factory,
             entry.target_identity_in_completion,entry.profile_adapter,entry.cpu_synthetic_only)
@@ -121,21 +117,17 @@ def _addon_function(adapter, addon: dict):
     """Resolve a reviewed apply_addon hook after binding its frozen source digest."""
     from .v4_runtime import normalized_source_sha256
     hook = adapter.addon(addon["name"], addon["version"]).apply_hook
-    if hook is None:
-        raise ValueError("Shared graph addon has no reviewed apply hook")
+    require(hook is not None, "Shared graph addon has no reviewed apply hook")
     _hook_source(hook)
     module_name, function_name = hook.split(":", 1)
     if function_name != ADDON_HOOK_NAME:
         raise ValueError("addon.apply_hook must use :" + ADDON_HOOK_NAME)
     module = import_module(module_name)
     function = getattr(module, function_name, None)
-    if not callable(function):
-        raise ValueError("addon.apply_hook is not callable")
+    require(callable(function), "addon.apply_hook is not callable")
     path = Path(getattr(module, "__file__", "") or "").resolve()
-    if path.suffix != ".py" or not path.is_file():
-        raise ValueError("Reviewed hook source must be a regular Python file")
-    if normalized_source_sha256(path) != addon["source_sha256"]:
-        raise ValueError("Addon source differs from its frozen Spec digest")
+    require(not (path.suffix != '.py' or not path.is_file()), "Reviewed hook source must be a regular Python file")
+    require(normalized_source_sha256(path) == addon['source_sha256'], "Addon source differs from its frozen Spec digest")
     return function
 
 
@@ -171,8 +163,7 @@ def validate_family_addons(family, addons):
     adapter = TRAINING_ADAPTERS[(family, "2")]
     names, groups = set(), set()
     for addon in addons:
-        if type(addon) is not dict or set(addon) != {"name", "version", "config", "source_sha256"}:
-            raise ValueError("Invalid reviewed slot declaration")
+        require(not (type(addon) is not dict or set(addon) != {'name', 'version', 'config', 'source_sha256'}), "Invalid reviewed slot declaration")
         entry = adapter.addon(addon["name"], addon["version"])
         contract = ADDONS[(addon["name"], addon["version"])]
         if (entry.apply_hook is None or addon["name"] in names or
@@ -202,25 +193,19 @@ def validate_training_registry() -> None:
     """Check cross-owner registrations without importing or executing trainers."""
     from .experiment_family_artifacts import artifact_adapter
     for family, adapter in TRAINING_ADAPTERS.items():
-        if family != adapter.family or family not in FAMILIES:
-            raise ValueError("Training registration differs from its family contract")
+        require(not (family != adapter.family or family not in FAMILIES), "Training registration differs from its family contract")
         artifact_adapter(adapter.artifact_adapter, family)
-        if "src/" + adapter.module.replace(".", "/") + ".py" not in adapter.source_files:
-            raise ValueError("Training registration omits its owning source module")
-        if adapter.model_factory is not None:
-            raise ValueError("Graph-screen model factories are archived at git tag pre-infra-slim-20261209")
+        require('src/' + adapter.module.replace('.', '/') + '.py' in adapter.source_files, "Training registration omits its owning source module")
+        require(adapter.model_factory is None, "Graph-screen model factories are archived at git tag pre-infra-slim-20261209")
         for module in adapter.serialization_modules:
             _hook_source(module + ":deserialize")
-        if len({(a.name, a.version) for a in adapter.addons}) != len(adapter.addons):
-            raise ValueError("Duplicate executable addon registration")
+        require(len({(a.name, a.version) for a in adapter.addons}) == len(adapter.addons), "Duplicate executable addon registration")
         for addon in adapter.addons:
             contract = ADDONS.get((addon.name, addon.version))
-            if contract is None or contract.family != family[0]:
-                raise ValueError("Executable addon differs from its declaration contract")
+            require(not (contract is None or contract.family != family[0]), "Executable addon differs from its declaration contract")
             if contract.family_versions and family[1] not in contract.family_versions:
                 raise ValueError("Executable addon differs from its declared family version")
-            if type(addon.mode) is not str or not addon.mode:
-                raise ValueError("Executable addon requires an explicit owning mode")
+            require(not (type(addon.mode) is not str or not addon.mode), "Executable addon requires an explicit owning mode")
             if addon.policy_hook is not None:
                 if adapter.module != "molgap.family_training_runner" or not addon.policy_hook.endswith(":policy"):
                     raise ValueError("Policy hooks require the reviewed family session")
@@ -239,12 +224,10 @@ def build_addon_declaration(family, addon, *, repo_root, config=None, version="1
     from .experiment_package import _source
     from .v4_runtime import normalized_source_sha256
     adapter = TRAINING_ADAPTERS.get(tuple(family))
-    if adapter is None:
-        raise ValueError("No executable family adapter")
+    require(adapter is not None, "No executable family adapter")
     adapter.addon(addon, version)
     contract = ADDONS[(addon, version)]
-    if type(config) is not dict and config is not None:
-        raise ValueError("Addon configuration must be an explicit mapping")
+    require(not (type(config) is not dict and config is not None), "Addon configuration must be an explicit mapping")
     if config is None:
         if any(field.kind not in {"literal", "initialization_seed"} for field in contract.config_fields):
             raise ValueError("This addon requires an explicit bounded configuration")
@@ -306,8 +289,7 @@ def build_family_recipe(family: tuple[str, str], *, addon: str | tuple[str, ...]
                         logging=None, resume_keep_count=None) -> dict:
     """Build owned constants before freezing the Spec; never read development rows."""
     adapter = TRAINING_ADAPTERS.get(family)
-    if adapter is None:
-        raise ValueError("No executable family recipe builder")
+    require(adapter is not None, "No executable family recipe builder")
     if logging is not None and adapter.module != "molgap.family_training_runner":
         raise ValueError("Configurable training logging requires the shared family session")
     if resume_keep_count is not None and adapter.module != "molgap.family_training_runner":
@@ -328,8 +310,7 @@ def build_family_recipe(family: tuple[str, str], *, addon: str | tuple[str, ...]
         return import_module(adapter.module).build_screen_recipe(mode, family=family,
             source_idx_sha256=source_idx_sha256, target_sha256=target_sha256,
             recipe_config=recipe_config)
-    if recipe_config is not None:
-        raise ValueError("Owned family configuration must use its existing recipe interface")
+    require(recipe_config is None, "Owned family configuration must use its existing recipe interface")
     if adapter.module == "molgap.family_training_runner":
         if any(value is not None for value in (seed, initialization_sha256, execution_torch_version)):
             raise ValueError("Shared recipe pins seed/initialization/runtime in configuration")
@@ -348,12 +329,10 @@ def build_family_recipe(family: tuple[str, str], *, addon: str | tuple[str, ...]
         raise ValueError("Explicit shared configuration requires the shared family interface")
     options = {}
     if execution_torch_version is not None:
-        if family != ("neural_atom_k1", "2"):
-            raise ValueError("Execution runtime pin requires K1")
+        require(family == ('neural_atom_k1', '2'), "Execution runtime pin requires K1")
         options["execution_torch_version"] = execution_torch_version
     if seed is not None or initialization_sha256 is not None:
-        if family != ("neural_atom_k1", "2"):
-            raise ValueError("Explicit seed initialization is not supported by this trainer")
+        require(family == ('neural_atom_k1', '2'), "Explicit seed initialization is not supported by this trainer")
         if seed is not None:
             options["seed"] = seed
         if initialization_sha256 is not None:
@@ -370,11 +349,9 @@ def check_family_recipes(spec, repo_root, recipes):
     for arm in spec.to_dict()["arms"]:
         adapter = training_adapter(arm)
         owner = import_module(adapter.module)
-        if not Path(owner.__file__).resolve().is_relative_to(Path(repo_root).resolve()):
-            raise ValueError("Family validator was imported from another checkout")
+        require(Path(owner.__file__).resolve().is_relative_to(Path(repo_root).resolve()), "Family validator was imported from another checkout")
         recipe_path = _artifact_path(repo_root, recipes[arm["arm_id"]])
-        if normalized_source_sha256(recipe_path) != arm["training"]["recipe"]["sha256"]:
-            raise ValueError("Family recipe/Spec hash mismatch")
+        require(normalized_source_sha256(recipe_path) == arm['training']['recipe']['sha256'], "Family recipe/Spec hash mismatch")
         record = _json(recipe_path)
         if "profiling" in record:
             raise RuntimeError("Family execution profiling is archived at git tag pre-infra-slim-20261209")
@@ -385,19 +362,16 @@ def check_family_recipes(spec, repo_root, recipes):
 def validate_execution_plan(spec: ExperimentSpec, jobs: list[dict]) -> list[dict]:
     """Bind every independent arm and its assigned device before spawning."""
     declaration = spec.to_dict()
-    if declaration["schema_version"] != SCHEMA_VERSION_V2:
-        raise ValueError("Training workflow requires per-arm prospective Spec v2")
+    require(declaration['schema_version'] == SCHEMA_VERSION_V2, "Training workflow requires per-arm prospective Spec v2")
     arms = declaration["arms"]
-    if type(jobs) is not list or len(jobs) != len(arms):
-        raise ValueError("Execution requires exactly all Spec arms")
+    require(not (type(jobs) is not list or len(jobs) != len(arms)), "Execution requires exactly all Spec arms")
     bindings = {b["arm_id"]: b for b in declaration["prospective"]["arms"]}
     seen, devices, result = set(), set(), []
     for job in jobs:
         if type(job) is not dict or set(job) != {"arm_id", "device", "recipe", "initial_state", "trajectory_id"}:
             raise ValueError("Expected explicit arm/device/recipe/initial_state/trajectory_id")
         arm = next((a for a in arms if a["arm_id"] == job["arm_id"]), None)
-        if arm is None or job["arm_id"] in seen:
-            raise ValueError("Unknown or duplicate arm")
+        require(not (arm is None or job['arm_id'] in seen), "Unknown or duplicate arm")
         device = job["device"]
         if type(device) is not int or not 0 <= device < declaration["platform"]["device_count"] or device in devices:
             raise ValueError("Every concurrent arm needs a distinct declared device")
@@ -405,8 +379,7 @@ def validate_execution_plan(spec: ExperimentSpec, jobs: list[dict]) -> list[dict
             value = job[field]
             if type(value) is not str or not value or any(p in {"", ".", ".."} for p in value.split("/")) or "\\" in value or ":" in value or value.startswith("/"):
                 raise ValueError("Expected confined relative POSIX execution path")
-        if job["trajectory_id"] != bindings[job["arm_id"]]["trajectory_id"]:
-            raise ValueError("Execution/prospective trajectory mismatch")
+        require(job['trajectory_id'] == bindings[job['arm_id']]['trajectory_id'], "Execution/prospective trajectory mismatch")
         adapter = training_adapter(arm)
         required_modules = [adapter.module, *adapter.serialization_modules]
         if adapter.module == "molgap.family_training_runner":
@@ -427,13 +400,11 @@ def validate_staged_trajectory(spec, arm_id, input_root: Path, *, expected_sha25
     relative = f"prospective/{arm_id}/trajectory.json"
     direct = Path(input_root) / relative
     matches = [direct] if direct.is_file() else list(Path(input_root).glob("**/" + relative))
-    if len(matches) != 1:
-        raise ValueError("Expected exactly one staged prospective trajectory per arm")
+    require(len(matches) == 1, "Expected exactly one staged prospective trajectory per arm")
     path = _artifact_path(Path(input_root), matches[0].relative_to(input_root).as_posix())
     if expected_sha256 is not None:
         from .research_memory.trace import file_digest
-        if file_digest(path) != expected_sha256:
-            raise ValueError("Staged prospective record hash mismatch")
+        require(file_digest(path) == expected_sha256, "Staged prospective record hash mismatch")
     trajectory = _json(path)
     state = trajectory.get("state_at_start", {})
     if (trajectory.get("record_mode") != "prospective" or
@@ -443,8 +414,7 @@ def validate_staged_trajectory(spec, arm_id, input_root: Path, *, expected_sha25
     # A copied terminal history never authorizes another attempt.
     from .research_memory.schemas import validate_trajectory
     validate_trajectory(trajectory)
-    if trajectory["decision"]["outcome"] != "ACTIVE":
-        raise ValueError("Staged trajectory is terminal")
+    require(trajectory['decision']['outcome'] == 'ACTIVE', "Staged trajectory is terminal")
     return trajectory
 
 
@@ -456,8 +426,7 @@ def execute_training_phase(*, spec, job, phase, source_root, package_dir,
     """Static dispatch; each owning trainer retains its recipe/runtime gates."""
     from .experiment_family_workflow import RunContext, _artifact_path
     from .v4_runtime import inspect_frozen_state_artifact, normalized_source_sha256
-    if phase not in {"preflight", "train"}:
-        raise ValueError("Unsupported execution phase")
+    require(phase in {'preflight', 'train'}, "Unsupported execution phase")
     arm = next(a for a in spec.to_dict()["arms"] if a["arm_id"] == job["arm_id"])
     adapter = training_adapter(arm)
     if pause_after_step is not None:
@@ -468,17 +437,13 @@ def execute_training_phase(*, spec, job, phase, source_root, package_dir,
         expected_package_identity=expected_package_identity, arm_id=job["arm_id"],
         account=account, run_reference=run_reference)
     staged_root = Path(staged_root or input_root)
-    if prospective_sha256 is None:
-        raise ValueError("Execution requires the prepared prospective record digest")
+    require(prospective_sha256 is not None, "Execution requires the prepared prospective record digest")
     trajectory = validate_staged_trajectory(spec, job["arm_id"], staged_root, expected_sha256=prospective_sha256)
-    if trajectory["state_at_start"].get("source_commit") != context.source_commit:
-        raise ValueError("Published trajectory/source commit mismatch")
+    require(trajectory['state_at_start'].get('source_commit') == context.source_commit, "Published trajectory/source commit mismatch")
     recipe = _artifact_path(source_root, job["recipe"])
-    if normalized_source_sha256(recipe) != context.training_recipe_sha256:
-        raise ValueError("Executable recipe/Spec hash mismatch")
+    require(normalized_source_sha256(recipe) == context.training_recipe_sha256, "Executable recipe/Spec hash mismatch")
     initial = _artifact_path(staged_root, job["initial_state"])
-    if arm["initialization"]["state_sha256"] is None:
-        raise ValueError("Screen adapter requires pinned initialization state")
+    require(arm['initialization']['state_sha256'] is not None, "Screen adapter requires pinned initialization state")
     inspect_frozen_state_artifact(initial, expected_state_sha256=arm["initialization"]["state_sha256"])
     # The import string comes exclusively from the immutable reviewed registry.
     # A new family extends that registry, never this orchestration function.
@@ -491,8 +456,7 @@ def execute_training_phase(*, spec, job, phase, source_root, package_dir,
         options["device_resident_train"] = True
     if phase == "preflight" and resume_output is not None:
         runner = getattr(owner, "run_screen_resume_preflight", None)
-        if not callable(runner):
-            raise ValueError("Owning family has no portable resume preflight hook")
+        require(callable(runner), "Owning family has no portable resume preflight hook")
         options["resume_output"] = resume_output
     if staged_root.resolve() != Path(input_root).resolve():
         if adapter.family != ("neural_atom_k1", "2") and adapter.module != "molgap.family_training_runner":

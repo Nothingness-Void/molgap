@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 import hashlib
-import os
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -19,6 +18,11 @@ from .experiment_launch import _safe_local
 from .experiment_terminal import _path
 from .research_memory.paths import repo_local_path
 from .research_memory.trace import file_digest
+
+
+def _need(ok, exc, *args):
+    if not ok:
+        raise exc(*args)
 
 
 class ExactMetadataRetrievalError(RuntimeError):
@@ -44,17 +48,11 @@ def retrieve_exact_metadata(api, *, account: str, kernel: str, version: int,
     """
     from kagglesdk.kernels.types.kernels_api_service import ApiDownloadKernelOutputRequest
     from .research_memory.trace import atomic_write
-    if type(max_bytes) is not int or not 0 < max_bytes <= 16 * 1024 * 1024:
-        raise ValueError("Exact metadata byte limit must be within 1..16 MiB")
-    if (api.get_config_value(api.CONFIG_NAME_USER) != account
-        or kernel.count("/") != 1 or kernel.split("/")[0] != account
-        or type(version) is not int or version < 1
-        or not paths or len(paths) != len(set(paths)) or len(paths) > 32):
-        raise ValueError("Exact output account/version/allowlist differs")
+    _need(type(max_bytes) is int and 0 < max_bytes <= 16 * 1024 * 1024, ValueError, "Exact metadata byte limit must be within 1..16 MiB")
+    _need(api.get_config_value(api.CONFIG_NAME_USER) == account and kernel.count("/") == 1 and kernel.split("/")[0] == account and type(version) is int and version >= 1 and paths and len(paths) == len(set(paths)) and len(paths) <= 32, ValueError, "Exact output account/version/allowlist differs")
     for path in paths:
         _path(path)
-        if PurePosixPath(path).suffix != ".json":
-            raise ValueError("Exact metadata retrieval permits JSON only")
+        _need(PurePosixPath(path).suffix == ".json", ValueError, "Exact metadata retrieval permits JSON only")
     if http_session is None:
         import requests
         http_session = requests.Session()
@@ -74,8 +72,7 @@ def retrieve_exact_metadata(api, *, account: str, kernel: str, version: int,
                 phase = "http"
                 with http_session.get(redirect.url, stream=True, timeout=(30, 60)) as response:
                     status = response.status_code
-                    if response.status_code != 200:
-                        raise RuntimeError("Exact metadata response was not successful")
+                    _need(response.status_code == 200, RuntimeError, "Exact metadata response was not successful")
                     phase = "body"
                     data = bytearray()
                     for chunk in response.iter_content(65536):
@@ -95,8 +92,7 @@ def retrieve_exact_metadata(api, *, account: str, kernel: str, version: int,
             import json
             json.loads(data)
             pin = hashlib.sha256(data).hexdigest()
-            if target.exists() and file_digest(target) != pin:
-                raise ValueError("Retained exact metadata differs")
+            _need(not target.exists() or file_digest(target) == pin, ValueError, "Retained exact metadata differs")
             if not target.exists():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 atomic_write(target, bytes(data))
@@ -107,32 +103,26 @@ def retrieve_exact_metadata(api, *, account: str, kernel: str, version: int,
 
 
 def _selected_files(files: Mapping[str, Any], *, observe: bool = False) -> dict[str, tuple[str, str | None]]:
-    if not isinstance(files, Mapping) or not files:
-        raise ValueError("Selected output files must be a non-empty mapping")
+    _need(isinstance(files, Mapping) and files, ValueError, "Selected output files must be a non-empty mapping")
     selected: dict[str, tuple[str, str]] = {}
     local_paths: set[str] = set()
     for remote, value in files.items():
         _path(remote)
-        if (not isinstance(value, (tuple, list)) or len(value) != 2
-                or type(value[0]) is not str):
-            raise ValueError("Selected output binding must contain a local path and SHA256")
+        _need(isinstance(value, (tuple, list)) and len(value) == 2 and type(value[0]) is str, ValueError, "Selected output binding must contain a local path and SHA256")
         local, digest = value
         _path(local)
         if digest is not None or not observe:
             _digest(digest, str(local))
-        if remote in selected or local.casefold() in local_paths:
-            raise ValueError("Selected output paths are aliased")
+        _need(remote not in selected and local.casefold() not in local_paths, ValueError, "Selected output paths are aliased")
         selected[remote] = (local, digest)
         local_paths.add(local.casefold())
     return selected
 
 
 def _kernel_reference(api, context) -> tuple[str, str, str]:
-    if api.get_config_value(api.CONFIG_NAME_USER) != context.account:
-        raise ValueError("Authenticated account does not match owning run")
+    _need(api.get_config_value(api.CONFIG_NAME_USER) == context.account, ValueError, "Authenticated account does not match owning run")
     owner, separator, slug = context.run_reference.partition("/")
-    if not separator or "/" in slug or owner != context.account:
-        raise ValueError("Expected exact owner/kernel reference")
+    _need(separator and "/" not in slug and owner == context.account, ValueError, "Expected exact owner/kernel reference")
     return owner, slug, context.run_reference
 
 
@@ -151,19 +141,16 @@ def _list_selected_urls(api, context, required: Mapping[str, tuple[str, str]]) -
             response = client.kernels.kernels_api_client.list_kernel_session_output(request)
             for item in response.files:
                 if required is None or item.file_name in required:
-                    if item.file_name in urls:
-                        raise ValueError("Duplicate remote output path")
+                    _need(item.file_name not in urls, ValueError, "Duplicate remote output path")
                     urls[item.file_name] = item.url
             token = response.next_page_token
             if not token:
                 break
-            if token in seen_tokens:
-                raise ValueError("Repeated output pagination token")
+            _need(token not in seen_tokens, ValueError, "Repeated output pagination token")
             seen_tokens.add(token)
         else:
             raise ValueError("Unbounded output listing")
-    if required is not None and set(urls) != set(required):
-        raise ValueError("Required remote output files are missing; no bulk fallback")
+    _need(required is None or set(urls) == set(required), ValueError, "Required remote output files are missing; no bulk fallback")
     return urls
 
 
@@ -203,11 +190,9 @@ def retrieve_pinned_exact_files(api, *, context, remote_manifest_path: str,
     version = context.platform_version
     if isinstance(version, str) and version.isascii() and version.isdecimal():
         version = int(version)
-    if type(version) is not int or version < 1:
-        raise ValueError("Exact artifact retrieval requires a physical version number")
+    _need(type(version) is int and version >= 1, ValueError, "Exact artifact retrieval requires a physical version number")
     required = _selected_files(files, observe=observe)
-    if len(required) > 4096:
-        raise ValueError("Exact artifact allowlist exceeds the bounded request budget")
+    _need(len(required) <= 4096, ValueError, "Exact artifact allowlist exceeds the bounded request budget")
     # Only the synchronous adapter can supply its already checked plan.
     # Independent calls always inspect the retained bytes again.
     plan = _plan if _plan is not None else plan_pinned_files(required, destination, sizes=sizes, observe=observe)
@@ -246,11 +231,9 @@ def plan_pinned_files(files, destination, *, sizes=None, observe=False):
         target = repo_local_path(Path(destination).absolute(), local)
         _safe_local(target)
         present = target.is_file()
-        if target.exists() and (not present or (pin is not None and file_digest(target) != pin)):
-            raise ValueError("Retained exact output conflicts with pinned artifact")
+        _need(not target.exists() or present and (pin is None or file_digest(target) == pin), ValueError, "Retained exact output conflicts with pinned artifact")
         size = target.stat().st_size if present else (sizes or {}).get(remote)
-        if size is not None and (type(size) is not int or size < 0):
-            raise ValueError("Invalid pinned artifact byte size")
+        _need(size is None or type(size) is int and size >= 0, ValueError, "Invalid pinned artifact byte size")
         rows.append(dict(remote_path=remote, local_path=local, sha256=pin, size_bytes=size,
                          state="ALREADY_RETAINED" if present else "DOWNLOAD"))
     missing = [row for row in rows if row["state"] == "DOWNLOAD"]
@@ -292,15 +275,12 @@ def retrieve_execution_retention(
 
     pinned = Path(local_manifest).absolute()
     _safe_local(pinned)
-    if not pinned.is_file() or file_digest(pinned) != manifest_sha256:
-        raise ValueError("Pinned remote manifest hash mismatch")
+    _need(pinned.is_file() and file_digest(pinned) == manifest_sha256, ValueError, "Pinned remote manifest hash mismatch")
     validate_digest(manifest_sha256, "manifest_sha256")
     raw = pinned.read_bytes()
     manifest = _load_json(pinned, "execution retention manifest")
-    if _manifest_bytes(manifest) != raw:
-        raise ValueError("Execution retention manifest must use canonical JSON bytes")
-    if spec.identity != context.spec_identity:
-        raise ValueError("Execution retention Spec identity mismatch")
+    _need(_manifest_bytes(manifest) == raw, ValueError, "Execution retention manifest must use canonical JSON bytes")
+    _need(spec.identity == context.spec_identity, ValueError, "Execution retention Spec identity mismatch")
     validate_execution_retention_manifest(
         manifest,
         spec,

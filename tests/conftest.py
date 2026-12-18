@@ -9,7 +9,9 @@ directory layout, which is the thing most likely to move again.
 from __future__ import annotations
 
 import importlib.util
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 import pytest
 
@@ -58,6 +60,18 @@ def _load(alias: str, relative: str):
         sys.modules.pop(alias, None)
         raise
     return module
+
+
+_TEMPLATES: dict = {}
+
+
+def copy_template(key, build, dst):
+    """Build `key`'s template once per session, then copy it (with `.git`) into `dst` in milliseconds."""
+    if key not in _TEMPLATES:
+        _TEMPLATES[key] = tempfile.TemporaryDirectory(prefix=f"molgap-tpl-{key}-")
+        build(Path(_TEMPLATES[key].name))
+    shutil.copytree(_TEMPLATES[key].name, dst, dirs_exist_ok=True)
+    return dst
 
 
 @pytest.fixture

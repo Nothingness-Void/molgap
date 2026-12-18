@@ -19,6 +19,7 @@ from .validate import validate_repository_records
 from .paths import repo_local_path, tolerate_archived_records
 from .portability import committed_head_differences, missing_locally_claimed_artifacts
 from .schemas import FAILURE_MODES, TRAJECTORY_OUTCOMES
+from molgap.common.spec import require
 
 def _root(value: str | None) -> Path:
     top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, encoding="utf-8").stdout.strip()
@@ -241,32 +242,31 @@ def main(argv: list[str] | None = None) -> None:
         print(json.dumps(report if args.full else {**report, "issues": [cut(i) for i in report["issues"]]}, indent=2))
         failing = {"ERROR"} | ({"WARN"} if args.strict else set())
         sys.exit(any(issue["severity"] in failing for issue in report["issues"]))
-    validated = validate_repository_records(root)
-    records = validated["records"]
-    if args.command in {"replay-pool", "backtest-policy"}:
-        from .replay import build_replay_pool
-        pool = build_replay_pool(root, records)
-        if args.command == "replay-pool":
-            result = pool
-        else:
-            from .policy import load_policy_registry
-            from .backtest import build_policy_backtests
-            policies = load_policy_registry(root)
-            if args.policy_version and not args.policy_id:
-                raise ValueError("--policy-version requires --policy-id")
-            if args.policy_id:
-                policies = [p for p in policies if p["policy_id"] == args.policy_id and
-                            (not args.policy_version or p["version"] == args.policy_version)]
-                if not policies:
-                    raise ValueError("unknown policy/version")
-            result = build_policy_backtests(policies, pool)
-        print(json.dumps(result, indent=2, sort_keys=True))
-        return
-    if args.command == "backtest-screening":
-        from .replay import replay_manifests
-        result = build_screening_backtest(replay_manifests(root, records))
-        print(json.dumps(result, indent=2, sort_keys=True))
-        return
+    with read_memo():  # read-only replay views verify each unchanged file once
+        validated = validate_repository_records(root)
+        records = validated["records"]
+        if args.command in {"replay-pool", "backtest-policy"}:
+            from .replay import build_replay_pool
+            pool = build_replay_pool(root, records)
+            if args.command == "replay-pool":
+                result = pool
+            else:
+                from .policy import load_policy_registry
+                from .backtest import build_policy_backtests
+                policies = load_policy_registry(root)
+                require(not (args.policy_version and not args.policy_id), "--policy-version requires --policy-id")
+                if args.policy_id:
+                    policies = [p for p in policies if p["policy_id"] == args.policy_id and
+                                (not args.policy_version or p["version"] == args.policy_version)]
+                    require(policies, "unknown policy/version")
+                result = build_policy_backtests(policies, pool)
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return
+        if args.command == "backtest-screening":
+            from .replay import replay_manifests
+            result = build_screening_backtest(replay_manifests(root, records))
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return
     trajectories = {record["trajectory_id"]: (path, record) for path, record in records["trajectories"]}
     evidence = {record["evidence_id"]: record for _, record in records["evidence"]}
     trajectory_entry = trajectories.get(args.trajectory)

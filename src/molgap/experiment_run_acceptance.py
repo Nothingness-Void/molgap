@@ -12,6 +12,7 @@ from .experiment_family_artifacts import artifact_adapter
 from .experiment_family_workflow import (EXPECTED, EXPECTED_FAMILY, RunContext,
                                          TargetIdentityBinding, _check_context, _json)
 from .experiment_launch import _safe_local, canonical_json, publish_immutable_bytes
+from .common.io import read_memo
 from .experiment_package import _PackageVerification, read_packaged_text
 from .experiment_spec import _canonical, _digest, _unique_object
 from .research_memory.paths import artifact_locator, bound_artifact_path, repo_local_path
@@ -172,6 +173,7 @@ def record_run_retrieval(profile, repo_root, run_id, attempt_id, *, context,
     return target
 
 
+@read_memo()
 def resolve_run_acceptance_inputs(profile, repo_root, run_id, attempt_id, *,
                                   retrieved_root=None, supplied=None, locations=None,
                                   continuation_receipt=None, resume_prepared=None):

@@ -29,6 +29,11 @@ from .training_logging import _log_summary, _scalars
 
 from .kaggle_credentials import DEFAULT_PROFILE, resolve_owner_credentials, read_credentials
 
+
+def _need(ok, exc, *args):
+    if not ok:
+        raise exc(*args)
+
 LAYOUT_MANIFEST, METADATA_FILE = "_dataset_layout.json", "dataset-metadata.json"
 ACCELERATOR = "NvidiaTeslaT4"
 _FIXED_500K = {"ref": "pcqm4mv2-ogb-fixed-500k-scnet-v1", "witness": "manifest.json",
@@ -67,8 +72,7 @@ def _local_shards(slug: str) -> list[Path]:
 def _clean_rel(raw: str, label: str) -> str:
     text = str(raw).replace("\\", "/").strip("/")
     parts = PurePosixPath(text).parts
-    if not text or ":" in text or not parts or any(part in {"", ".", ".."} for part in parts):
-        raise ValueError(f"Unsafe {label}: {raw!r}")
+    _need(text and ":" not in text and parts and not any(part in {"", ".", ".."} for part in parts), ValueError, f"Unsafe {label}: {raw!r}")
     return "/".join(parts)
 
 
@@ -81,8 +85,7 @@ def collect_entries(*, sources=(), mounts=(), includes=None, wrapper=None) -> di
         if allowed and src.name not in allowed:
             return
         rel = _clean_rel(f"{prefix}/{rel}" if prefix else rel, "relative path")
-        if rel in {METADATA_FILE, LAYOUT_MANIFEST} or rel in entries:
-            raise ValueError(f"Reserved or duplicate dataset path: {rel}")
+        _need(rel not in {METADATA_FILE, LAYOUT_MANIFEST} and rel not in entries, ValueError, f"Reserved or duplicate dataset path: {rel}")
         entries[rel] = src
 
     def walk(root, target):
@@ -91,26 +94,22 @@ def collect_entries(*, sources=(), mounts=(), includes=None, wrapper=None) -> di
                 add(f"{target}/{path.relative_to(root).as_posix()}".lstrip("/"), path)
 
     for root in sources:
-        if not Path(root).is_dir():
-            raise ValueError(f"--source must be a directory: {root}")
+        _need(Path(root).is_dir(), ValueError, f"--source must be a directory: {root}")
         walk(root, "")
     for spec in mounts:
         target, sep, raw = spec.partition("=")
         src = Path(raw)
-        if not sep or not (src.is_file() or src.is_dir()):
-            raise ValueError(f"--mount expects SUBDIR=PATH with an existing path, got {spec!r}")
+        _need(sep and (src.is_file() or src.is_dir()), ValueError, f"--mount expects SUBDIR=PATH with an existing path, got {spec!r}")
         target = _clean_rel(target, "mount target")
         add(f"{target}/{src.name}", src) if src.is_file() else walk(src, target)
-    if not entries:
-        raise ValueError("No files matched; provide --source DIR or --mount SUBDIR=PATH")
+    _need(entries, ValueError, "No files matched; provide --source DIR or --mount SUBDIR=PATH")
     return dict(sorted(entries.items()))
 
 
 def _stage_dataset(stage: Path, slug: str, title: str, license_name: str, entries: dict[str, Path],
                    version: int, layout_manifest: bool) -> tuple[dict[str, int], dict[str, int]]:
     """Hardlink (fallback copy) into an empty stage dir; add a root layout file whenever a subdirectory exists."""
-    if stage.exists() and next(stage.iterdir(), None) is not None:
-        raise ValueError(f"Staging directory is not empty: {stage}")
+    _need(not stage.exists() or next(stage.iterdir(), None) is None, ValueError, f"Staging directory is not empty: {stage}")
     stats, sizes = {"hardlinked": 0, "copied": 0}, {}
     for rel, src in entries.items():
         (stage / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -182,8 +181,7 @@ def upload_private_dataset(*, slug: str, title: str | None = None, license_name:
         poll_seconds: float = 300.0, execute: bool = False, quiet: bool = True, _api=None) -> tuple[dict, int]:
     """Create or version a private dataset and verify every nested path/size remotely (exit 1 on flattening)."""
     from .common.kaggle import dataset_details, dataset_status
-    if not _DATASET_RE.fullmatch(slug):
-        raise ValueError(f"Invalid dataset slug (expected owner/name, name 6-50 chars): {slug!r}")
+    _need(_DATASET_RE.fullmatch(slug), ValueError, f"Invalid dataset slug (expected owner/name, name 6-50 chars): {slug!r}")
     owner, name = slug.split("/", 1)
     title = title or name
     entries = collect_entries(sources=sources, mounts=mounts, includes=includes, wrapper=wrapper)
@@ -204,8 +202,7 @@ def upload_private_dataset(*, slug: str, title: str | None = None, license_name:
     version = 1
     if update:
         prior = dataset_details(_api, slug).current_version_number
-        if type(prior) is not int or prior < 1:
-            raise ValueError("Cannot determine prior dataset version before update")
+        _need(type(prior) is int and prior >= 1, ValueError, "Cannot determine prior dataset version before update")
         version = prior + 1
     with tempfile.TemporaryDirectory(prefix=".kaggle-ds-stage-", dir=next(iter(entries.values())).parent) as temp:
         stage = Path(stage_dir) if stage_dir is not None else Path(temp)
@@ -241,8 +238,7 @@ def _mount(ref, witness, input_root):
     owner, slug = ref.split("/")
     picked = [p for p in (input_root / "datasets" / owner / slug, input_root / slug)
               if ((p / witness).is_file() if witness else p.is_dir())]
-    if len(picked) != 1:
-        raise ValueError(f"Expected exactly one mount for {ref}: {picked}")
+    _need(len(picked) == 1, ValueError, f"Expected exactly one mount for {ref}: {picked}")
     return picked[0]
 
 
@@ -257,8 +253,7 @@ def restore_resume_files(jobs, input_root, output):
         for name in [*resume.get("required_files", ()), *resume.get("optional_files", ())]:
             dest = Path(output) / arm_id / name
             found = sorted(Path(input_root).glob(f"**/{arm_id}/{name}"))
-            if len(found) > 1:
-                raise ValueError(f"Multiple previous {name} for {arm_id}: {found}")
+            _need(len(found) <= 1, ValueError, f"Multiple previous {name} for {arm_id}: {found}")
             if found and not dest.is_file():
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(found[0], dest.with_name(dest.name + ".tmp"))
@@ -268,8 +263,7 @@ def restore_resume_files(jobs, input_root, output):
         missing = [n for n in resume.get("required_files", ()) if not (Path(output) / arm_id / n).is_file()]
         if resume.get("any_of") and not any((Path(output) / arm_id / n).is_file() for n in resume["any_of"]):
             missing.append("a stage file or done-marker")
-        if resume.get("require_resume", True) and missing:
-            raise RuntimeError(f"Resume required for {arm_id} but missing {missing}; refusing a silent fresh restart")
+        _need(not resume.get("require_resume", True) or not missing, RuntimeError, f"Resume required for {arm_id} but missing {missing}; refusing a silent fresh restart")
     return restored
 
 
@@ -362,8 +356,7 @@ def run_kernel(release, argv, root="/kaggle"):
             gpus = [n.strip() for n in subprocess.check_output(
                 ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True, encoding="utf-8", errors="replace").strip().splitlines()]
             print("GPU allocation:", gpus, flush=True)
-            if gpus != ["Tesla T4", "Tesla T4"]:
-                raise RuntimeError(f"Expected exactly two Tesla T4 GPUs, observed {gpus}")
+            _need(gpus == ["Tesla T4", "Tesla T4"], RuntimeError, f"Expected exactly two Tesla T4 GPUs, observed {gpus}")
         for item in release["pip_packages"]:
             if importlib.util.find_spec(item["module"]) is None:
                 subprocess.run([sys.executable, "-m", "pip", "install", item["spec"]], check=True)
@@ -372,8 +365,7 @@ def run_kernel(release, argv, root="/kaggle"):
         with tarfile.open(fileobj=io.BytesIO(base64.b85decode(release["payload"])), mode="r:gz") as bundle:
             for member in bundle.getmembers():
                 path = (source / member.name).resolve()
-                if not member.isfile() or not path.is_relative_to(source):
-                    raise ValueError(f"Unexpected embedded source member: {member.name}")
+                _need(member.isfile() and path.is_relative_to(source), ValueError, f"Unexpected embedded source member: {member.name}")
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(bundle.extractfile(member).read())
         sys.path[:0] = [str(source / "src")]
@@ -384,8 +376,7 @@ def run_kernel(release, argv, root="/kaggle"):
             mounts[alias] = _mount(ds["ref"], ds.get("witness"), input_root)
             if ds.get("witness_digest"):
                 from molgap.training_reproducibility import sha256_file
-                if sha256_file(mounts[alias] / ds["witness"]) != ds["witness_digest"]:
-                    raise ValueError(f"Dataset witness differs from the release: {alias}")
+                _need(sha256_file(mounts[alias] / ds["witness"]) == ds["witness_digest"], ValueError, f"Dataset witness differs from the release: {alias}")
         output = Path(root) / "working" / release["run_name"]
         output.mkdir(parents=True, exist_ok=True)
         restored = restore_resume_files(release["arms"], input_root, output)
@@ -394,11 +385,10 @@ def run_kernel(release, argv, root="/kaggle"):
         status = _launch_arms(release, source, mounts, output, started)
         (output / "status.json").write_text(json.dumps({"status": status, "elapsed_s": time.time() - started,
                                                         "paused": any(s["paused"] for s in status.values())}, indent=2))
-        if any(s["exit_code"] not in (0, 2) for s in status.values()):
-            raise RuntimeError(f"Arm failed: {status}")
+        _need(not any(s["exit_code"] not in (0, 2) for s in status.values()), RuntimeError, f"Arm failed: {status}")
 
 
-_BOOTSTRAP = (_mount, restore_resume_files, _expand, _check_imports, _run_lane, _launch_arms, run_kernel)
+_BOOTSTRAP = (_need, _mount, restore_resume_files, _expand, _check_imports, _run_lane, _launch_arms, run_kernel)
 _KERNEL_HEADER = ("import base64\nimport contextlib\nimport importlib.util\nimport io\nimport json\nimport os\nfrom pathlib import Path\n"
                   "import re\nimport shutil\nimport subprocess\nimport sys\nimport tarfile\nimport tempfile\nimport threading\nimport time\n\n"
                   f"_PLACEHOLDER = re.compile({_PLACEHOLDER.pattern!r})\n\n\n")
@@ -407,42 +397,35 @@ _KERNEL_HEADER = ("import base64\nimport contextlib\nimport importlib.util\nimpo
 # ---------------------------------------------------------------- staging and submission
 def _normalize_arm(arm: dict, owner: str, aliases: set[str]) -> dict:
     arm_id = str(arm.get("arm_id", ""))
-    if not _ID_RE.fullmatch(arm_id):
-        raise ValueError(f"Invalid arm_id: {arm_id!r}")
+    _need(_ID_RE.fullmatch(arm_id), ValueError, f"Invalid arm_id: {arm_id!r}")
     entry = _clean_rel(arm["entry"], "entry")
     resume = dict(arm.get("resume") or {})
-    if "kernel" in resume and "dataset" in resume:
-        raise ValueError(f"Arm {arm_id} combines kernel and dataset resume sources")
+    _need("kernel" not in resume or "dataset" not in resume, ValueError, f"Arm {arm_id} combines kernel and dataset resume sources")
     for mode in ("kernel", "dataset"):
         if mode in resume:
             resume.update(mode=mode, source=resume.pop(mode))
     mode = resume.setdefault("mode", "fresh")
-    if mode not in {"fresh", "kernel", "dataset"}:
-        raise ValueError(f"Arm {arm_id}: unknown resume mode {mode!r}")
+    _need(mode in {"fresh", "kernel", "dataset"}, ValueError, f"Arm {arm_id}: unknown resume mode {mode!r}")
     if mode != "fresh":
         source = str(resume.get("source") or "")
         resume["source"] = source if "/" in source else f"{owner}/{source}"
-        if not _DATASET_RE.fullmatch(resume["source"]):
-            raise ValueError(f"Arm {arm_id}: invalid resume source {source!r}")
+        _need(_DATASET_RE.fullmatch(resume["source"]), ValueError, f"Arm {arm_id}: invalid resume source {source!r}")
         resume.setdefault("required_files", ["last_checkpoint.pt", "train_log.jsonl"])
         resume.setdefault("optional_files", ["best_ema.pt"])
         resume.setdefault("require_resume", True)
-        if mode == "kernel" and resume.get("local_dir"):
-            raise ValueError(f"Arm {arm_id}: local_dir upload applies only to dataset resume")
+        _need(mode != "kernel" or not resume.get("local_dir"), ValueError, f"Arm {arm_id}: local_dir upload applies only to dataset resume")
     args = [str(a) for a in arm.get("args", [])]
     stages = [{"name": str(s["name"]), "args": [str(a) for a in s.get("args", [])],
                **({"entry": _clean_rel(s["entry"], "entry")} if s.get("entry") else {})} for s in arm["stages"]] if "stages" in arm else None
     if stages is not None:  # run in order on the arm's card; each stage keeps its files in <arm>/<stage>/
         names = [s["name"] for s in stages]
-        if not names or len(set(names)) != len(names) or not all(_ID_RE.fullmatch(n) for n in names):
-            raise ValueError(f"Arm {arm_id}: stages need unique names such as A, B")
+        _need(names and len(set(names)) == len(names) and all(_ID_RE.fullmatch(n) for n in names), ValueError, f"Arm {arm_id}: stages need unique names such as A, B")
         if mode != "fresh":  # resume restores every stage's files and done-markers; one of them must exist
             files = [f"stage_{n}.done" for n in names] + [f"{n}/{f}" for n in names for f in (*resume["required_files"], *resume["optional_files"])]
             resume.update(required_files=[], optional_files=files, any_of=files)
     for text in args + [a for s in stages or () for a in s["args"]]:
         for key in re.findall(r"\{dataset:([^}]*)\}", text):
-            if key not in aliases:
-                raise ValueError(f"Arm {arm_id}: unknown dataset alias {key!r}")
+            _need(key in aliases, ValueError, f"Arm {arm_id}: unknown dataset alias {key!r}")
     env = {str(k): str(v) for k, v in (arm.get("env") or {}).items()}
     entries = [entry] + [s["entry"] for s in stages or () if "entry" in s]
     pythonpath = ["src", *(str(PurePosixPath(e).parent) for e in entries)] + [_clean_rel(p, "pythonpath") for p in arm.get("pythonpath", [])]
@@ -484,11 +467,9 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     from .training_reproducibility import atomic_json, sha256_file
     repo_root, output = Path(repo_root).resolve(), Path(output)
     owner, slug = str(manifest["owner"]), str(manifest["slug"])
-    if not _SLUG_RE.fullmatch(slug):
-        raise ValueError(f"Kernel slug must be 6-50 chars of [A-Za-z0-9_-]: {slug!r}")
+    _need(_SLUG_RE.fullmatch(slug), ValueError, f"Kernel slug must be 6-50 chars of [A-Za-z0-9_-]: {slug!r}")
     raw_arms = list(manifest.get("arms") or [])
-    if len(raw_arms) != 2 and not (len(raw_arms) == 1 and (allow_idle_gpu or cpu)) or not raw_arms:
-        raise ValueError(f"Dual-T4 needs exactly 2 arms (got {len(raw_arms)}); 1 arm requires allow_idle_gpu")
+    _need((len(raw_arms) == 2 or len(raw_arms) == 1 and (allow_idle_gpu or cpu)) and raw_arms, ValueError, f"Dual-T4 needs exactly 2 arms (got {len(raw_arms)}); 1 arm requires allow_idle_gpu")
     datasets = {k: dict(v) for k, v in DATA_PRESETS.get(manifest.get("data_preset") or "", {}).items()}
     if manifest.get("data_preset") and manifest["data_preset"] not in DATA_PRESETS:
         raise ValueError(f"Unknown data_preset {manifest['data_preset']!r}")
@@ -496,14 +477,11 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     for ds in datasets.values():
         ds["ref"] = ds["ref"] if "/" in ds["ref"] else f"{owner}/{ds['ref']}"
     arms = [_normalize_arm(a, owner, set(datasets)) for a in raw_arms]
-    if len({a["arm_id"] for a in arms}) != len(arms):
-        raise ValueError("Duplicate arm_id")
+    _need(len({a["arm_id"] for a in arms}) == len(arms), ValueError, "Duplicate arm_id")
     commit, dirty = _git(repo_root, "rev-parse", "HEAD"), _git(repo_root, "status", "--porcelain")
     dirty = dirty is None or bool(dirty)
-    if dirty and not allow_dirty:
-        raise ValueError("Commit the experiment before staging (or pass allow_dirty for a dry run)")
-    if output.exists() and next(output.iterdir(), None) is not None:
-        raise ValueError(f"Refusing to overwrite non-empty {output}")
+    _need(not dirty or allow_dirty, ValueError, "Commit the experiment before staging (or pass allow_dirty for a dry run)")
+    _need(not output.exists() or next(output.iterdir(), None) is None, ValueError, f"Refusing to overwrite non-empty {output}")
     lanes = [([a["entry"], *(s["entry"] for s in a.get("stages", ()) if "entry" in s)], [p for p in a["pythonpath"] if p != "src"])
              for a in arms]
     refs = {r for ds in datasets.values() for shard in _local_shards(ds["ref"].split("/")[-1]) for r in package_check.pickle_refs(shard)}
@@ -513,18 +491,15 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
                   + (["src/molgap/training_reproducibility.py"] if any(d.get("witness_digest") for d in datasets.values()) else []))),
                   sorted({p for _, dirs in lanes for p in dirs})))
     missing = [r for roots, _ in lanes for r in roots if not (repo_root / r).is_file()]
-    if missing:
-        raise ValueError(f"Missing source files: {missing}")
+    _need(not missing, ValueError, f"Missing source files: {missing}")
     archive, names, external = build_source_archive(repo_root, lanes)
     external = sorted({*external, *pickled_external})
     packages = list(manifest.get("pip_packages") or [])
     packages += [{"module": m, "spec": KAGGLE_MISSING[m]} for m in external if m in KAGGLE_MISSING and m not in {p["module"] for p in packages}]
     index = package_check.image_index()
-    if lost := package_check.not_in_image(external, {p["module"] for p in packages}, index):
-        raise ValueError(f"Not in the source, the Kaggle image (platforms/kaggle/image_packages.txt) or pip_packages (add module and spec to the lane's pip_packages): {lost}")
+    _need(not (lost := package_check.not_in_image(external, {p["module"] for p in packages}, index)), ValueError, f"Not in the source, the Kaggle image (platforms/kaggle/image_packages.txt) or pip_packages (add module and spec to the lane's pip_packages): {lost}")
     texts = [t for a in arms for t in (*a["args"], *(x for s in a.get("stages", ()) for x in s["args"]))]
-    if bad := [r for t in texts for r in re.findall(r"\{source\}/([^\s'\"]+)", t) if r not in names]:
-        raise ValueError(f"Argument paths under {{source}} are not embedded (list them in extra_source_files): {bad}")
+    _need(not (bad := [r for t in texts for r in re.findall(r"\{source\}/([^\s'\"]+)", t) if r not in names]), ValueError, f"Argument paths under {{source}} are not embedded (list them in extra_source_files): {bad}")
     release = {"owner": owner, "slug": slug, "run_name": manifest.get("run_name") or re.sub(r"[^A-Za-z0-9_-]", "_", slug),
                "wall_cap_hours": float(manifest.get("wall_cap_hours", 11.0)),
                "slack_seconds": float(manifest.get("slack_seconds", 120 if cpu else 1200)),

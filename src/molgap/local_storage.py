@@ -17,6 +17,7 @@ import stat
 
 from .common.io import _safe_local
 from .common.paths import MachinePaths
+from .common.spec import require
 
 
 _CACHE_FILES = frozenset({"source.tar.gz", "SOURCE_COMMIT.txt",
@@ -48,8 +49,7 @@ def source_cache_session(root):
     direct packaging; no age, PID or lock-file deletion establishes liveness.
     """
     keep = int(os.environ.get("MOLGAP_SOURCE_CACHE_MAX_ENTRIES", "8"))
-    if not 0 <= keep <= _MAX_CANDIDATES:
-        raise ValueError("MOLGAP_SOURCE_CACHE_MAX_ENTRIES must be between 0 and 128")
+    require(0 <= keep <= _MAX_CANDIDATES, "MOLGAP_SOURCE_CACHE_MAX_ENTRIES must be between 0 and 128")
     if keep == 0:
         yield None
         return
@@ -109,8 +109,7 @@ def _trim_source_cache(cache, keep):
                 continue
             for child in files:
                 _safe_local(child)
-                if not stat.S_ISREG(child.lstat().st_mode):
-                    raise ValueError("Cache contains nonregular bytes")
+                require(stat.S_ISREG(child.lstat().st_mode), "Cache contains nonregular bytes")
             item = (path, files)
             if re.fullmatch(r"[0-9a-f]{64}", path.name) and {p.name for p in files} == _CACHE_FILES:
                 complete.append(item)
@@ -188,31 +187,26 @@ def _safe_remove_tree(target, allowed_parent):
     _safe_local(target)
     if target == allowed_parent or not target.is_relative_to(allowed_parent):
         raise ValueError("Removal target must lie strictly beneath its allowed parent")
-    if _is_reparse_or_link(target) or not stat.S_ISDIR(target.lstat().st_mode):
-        raise ValueError("Removal target must be a plain directory")
+    require(not (_is_reparse_or_link(target) or not stat.S_ISDIR(target.lstat().st_mode)), "Removal target must be a plain directory")
     pending, directories, files, total = [target], [], 0, 0
     while pending:
         directory = pending.pop()
         directories.append(directory)
-        if len(directories) > 256:
-            raise ValueError("Removal inventory exceeds bound")
+        require(not len(directories) > 256, "Removal inventory exceeds bound")
         for child in directory.iterdir():
-            if _is_reparse_or_link(child):
-                raise ValueError("Removal tree contains a link/reparse object")
+            require(not _is_reparse_or_link(child), "Removal tree contains a link/reparse object")
             info = child.lstat()
             if stat.S_ISDIR(info.st_mode):
                 pending.append(child)
             elif stat.S_ISREG(info.st_mode):
                 files, total = files + 1, total + info.st_size
-                if files > 4096:
-                    raise ValueError("Removal file inventory exceeds bound")
+                require(not files > 4096, "Removal file inventory exceeds bound")
             else:
                 raise ValueError("Removal tree contains a nonregular object")
     for directory in sorted(directories, key=lambda p: len(p.parts), reverse=True):
         _safe_local(directory)
         for child in directory.iterdir():
-            if _is_reparse_or_link(child):
-                raise ValueError("Removal tree changed to contain a link/reparse object")
+            require(not _is_reparse_or_link(child), "Removal tree changed to contain a link/reparse object")
             if not stat.S_ISDIR(child.lstat().st_mode):
                 child.unlink()
         directory.rmdir()
@@ -239,8 +233,7 @@ def tier1_ephemeral_dir(profile, name, *, experiment=None, auto_clean_on_closure
     target = root / name
     _safe_local(target)
     if target.exists() or _is_reparse_or_link(target):
-        if _is_reparse_or_link(target) or not stat.S_ISDIR(target.lstat().st_mode):
-            raise ValueError("Tier-1 ephemeral target is not a plain directory")
+        require(not (_is_reparse_or_link(target) or not stat.S_ISDIR(target.lstat().st_mode)), "Tier-1 ephemeral target is not a plain directory")
         lease = target / TIER1_LEASE_FILE
         _safe_local(lease)
         try:
@@ -248,10 +241,8 @@ def tier1_ephemeral_dir(profile, name, *, experiment=None, auto_clean_on_closure
             owner, clean = int(prior["pid"]), prior["auto_clean_on_closure"] is True
         except (OSError, ValueError, KeyError, TypeError):
             raise ValueError("Tier-1 ephemeral directory has no verifiable lease") from None
-        if _pid_alive(owner):
-            raise ValueError("Tier-1 ephemeral directory is leased by a live process")
-        if not clean:
-            raise ValueError("Tier-1 ephemeral directory's owner forbade closure cleanup")
+        require(not _pid_alive(owner), "Tier-1 ephemeral directory is leased by a live process")
+        require(clean, "Tier-1 ephemeral directory's owner forbade closure cleanup")
         _safe_remove_tree(target, root)
     target.mkdir(parents=True)
     _safe_local(target)
@@ -315,8 +306,7 @@ def _tier1_rmtree(root):
         directory = pending.pop()
         _safe_local(directory)
         directories.append(directory)
-        if len(directories) > 256:
-            raise ValueError("Tier-1 directory inventory exceeds bound")
+        require(not len(directories) > 256, "Tier-1 directory inventory exceeds bound")
         for child in directory.iterdir():
             if child.name == ".lock" or child.name.endswith(TIER1_SKIP_SUFFIX):
                 continue
@@ -329,8 +319,7 @@ def _tier1_rmtree(root):
                 files.append(child)
             else:
                 raise ValueError("Tier-1 tree contains a nonregular object")
-            if len(files) > 500000:
-                raise ValueError("Tier-1 file inventory exceeds bound")
+            require(not len(files) > 500000, "Tier-1 file inventory exceeds bound")
     for child in files:
         _safe_local(child.parent)
         info = child.lstat()
@@ -355,8 +344,7 @@ def _tier1_remove(path, paths, snapshot=None):
         for name, identity in snapshot[1].items():
             child = path / name
             _safe_local(child)
-            if _identity(child) != identity:
-                raise ValueError("Retired cache sidecar changed before removal")
+            require(_identity(child) == identity, "Retired cache sidecar changed before removal")
             child.unlink()
         _safe_local(path)
         path.rmdir()
@@ -600,20 +588,17 @@ def _tree_files(root):
     _safe_local(root)
     if not root.exists():
         return {}, []
-    if not stat.S_ISDIR(root.lstat().st_mode):
-        raise ValueError("Disposable root must be a directory")
+    require(stat.S_ISDIR(root.lstat().st_mode), "Disposable root must be a directory")
     files, directories, pending = {}, [], [root]
     count = 0
     while pending:
         directory = pending.pop()
         _safe_local(directory)
         directories.append(directory)
-        if len(directories) > 256:
-            raise ValueError("Disposable directory inventory exceeds bound")
+        require(not len(directories) > 256, "Disposable directory inventory exceeds bound")
         for path in directory.iterdir():
             count += 1
-            if count > 4352:
-                raise ValueError("Disposable object inventory exceeds bound")
+            require(not count > 4352, "Disposable object inventory exceeds bound")
             _safe_local(path)
             info = path.lstat()
             if stat.S_ISDIR(info.st_mode):
@@ -622,8 +607,7 @@ def _tree_files(root):
                 from .training_reproducibility import sha256_file
                 files[path.relative_to(root).as_posix()] = {
                     "sha256": sha256_file(path), "bytes": info.st_size}
-                if len(files) > 4096:
-                    raise ValueError("Disposable file inventory exceeds bound")
+                require(not len(files) > 4096, "Disposable file inventory exceeds bound")
             else:
                 raise ValueError("Disposable tree contains a nonregular object")
     return files, directories
@@ -637,11 +621,9 @@ def _remove_verified_files(root, expected, *, whole_tree=False):
     for name in expected:
         _relative(name)
     files, directories = _tree_files(root)
-    if whole_tree and set(files) - set(expected):
-        raise ValueError("Disposable tree contains unbound files")
+    require(not (whole_tree and set(files) - set(expected)), "Disposable tree contains unbound files")
     for name, record in expected.items():
-        if name in files and files[name] != record:
-            raise ValueError("Disposable bytes changed after owner completion")
+        require(not (name in files and files[name] != record), "Disposable bytes changed after owner completion")
     # Complete inspection precedes the first mutation. Recheck each path at use.
     for name, record in expected.items():
         path = root / name
@@ -703,8 +685,7 @@ def retire_failed_preparations(run, spec_identity, package_identity):
                         _safe_local(archived)
                         publish_immutable_bytes(archived, payload)
                         _safe_local(receipt)
-                        if _identity(receipt) != identity:
-                            raise ValueError("Completed retirement receipt changed before relocation")
+                        require(_identity(receipt) == identity, "Completed retirement receipt changed before relocation")
                         receipt.unlink()
                     except (OSError, ValueError) as exc:
                         results.append({"path": str(receipt), "status": "REPORT_ONLY", "reason": str(exc)})
@@ -737,8 +718,7 @@ def retire_failed_preparations(run, spec_identity, package_identity):
                 retained = json.loads(receipt.read_bytes())
                 prior = retained["workflow_report"]
                 retirement = retained["local_payload_retirement"]
-                if retirement["replacement_package_identity"] != package_identity:
-                    raise ValueError("Replacement identity changed")
+                require(retirement['replacement_package_identity'] == package_identity, "Replacement identity changed")
                 expected = retirement["files"]
             else:
                 report_path = old / "workflow_report.json"
@@ -790,10 +770,8 @@ def clean_local_storage(profile, repo_root, *, candidates=(), execute=False):
     paths = profile if type(profile) is MachinePaths else MachinePaths.from_file(profile)
     paths.outside_checkout(repo_root)
     selected = [Path(p).absolute() for p in islice(candidates, _MAX_CANDIDATES + 1)]
-    if len(selected) > _MAX_CANDIDATES or len(set(selected)) != len(selected):
-        raise ValueError("Select at most 128 unique candidate paths")
-    if execute and not selected:
-        raise ValueError("Cleanup execution requires explicit --candidate paths")
+    require(not (len(selected) > _MAX_CANDIDATES or len(set(selected)) != len(selected)), "Select at most 128 unique candidate paths")
+    require(not (execute and (not selected)), "Cleanup execution requires explicit --candidate paths")
     truncated = False
     if not selected:
         for root in (paths.scratch_root, paths.artifact_root / "source-packages/runtime-cache"):
@@ -820,14 +798,12 @@ def clean_local_storage(profile, repo_root, *, candidates=(), execute=False):
     for path, (item, snapshot) in zip(selected, checked):
         try:
             _, current = _inspect(path, paths)
-            if current != snapshot:
-                raise ValueError("Candidate changed after inspection")
+            require(current == snapshot, "Candidate changed after inspection")
             # No rmtree: never traverse nested directories or follow links.
             for name, identity in snapshot[1].items():
                 child = path / name
                 _safe_local(child)
-                if _identity(child) != identity:
-                    raise ValueError("Cache sidecar changed before removal")
+                require(_identity(child) == identity, "Cache sidecar changed before removal")
                 child.unlink()
                 report["executed"] = True
             _safe_local(path)
@@ -960,19 +936,15 @@ def main(argv=None):
                         help="Sweep eligible tier-1 scratch/ephemeral entries and retired caches")
     args = parser.parse_args(argv)
     try:
-        if sum((args.report, args.dedupe, args.tier1)) > 1:
-            raise ValueError("Choose one of --tier1, --report or --dedupe")
+        require(not sum((args.report, args.dedupe, args.tier1)) > 1, "Choose one of --tier1, --report or --dedupe")
         if args.tier1:
-            if args.candidate:
-                raise ValueError("--tier1 takes no candidates")
+            require(not args.candidate, "--tier1 takes no candidates")
             report = clean_tier1_storage(args.profile, args.repo_root, execute=args.execute)
         elif args.dedupe:
-            if args.candidate:
-                raise ValueError("--dedupe takes no candidates")
+            require(not args.candidate, "--dedupe takes no candidates")
             report = dedupe_artifacts(args.profile, args.repo_root, execute=args.execute)
         elif args.report:
-            if args.candidate or args.execute:
-                raise ValueError("--report is read-only and takes no candidates")
+            require(not (args.candidate or args.execute), "--report is read-only and takes no candidates")
             report = storage_report(args.profile, args.repo_root)
         else:
             report = clean_local_storage(args.profile, args.repo_root,

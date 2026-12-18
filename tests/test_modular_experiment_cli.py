@@ -902,10 +902,16 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
     for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
         subprocess.run(["git", "-C", str(repo), *cmd], check=True)
+    (tmp_path / "art").mkdir()
     monkeypatch.setenv("MOLGAP_ARTIFACT_ROOT", str(tmp_path / "art"))
-    calls, mode = [], {"submit": "ok", "stop": True}
+    calls, scans, mode = [], [], {"submit": "ok", "stop": True}
+    rows = [{"id": "a", "balance": 90.0, "active": [{"name": "x", "accelerator": "T4"}], "error": None},
+            {"id": "b", "balance": 20.0, "active": [], "error": None}, {"id": "c", "balance": None, "active": [], "error": "token expired"}]
 
     def fake_bridge(op, body):
+        if op == "accounts":
+            scans.append(body)
+            return {"ok": True, "accounts": rows, "a100_cu_per_hour": 6.77}
         calls.append((op, body))
         if op == "submit":
             assert sorted(q.name for q in Path(body["local_dir"]).iterdir()) == ["cfg_ref.json", "experiment.json", "train_ref.py"]
@@ -934,9 +940,11 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
         return rc, data
 
     base = ["--experiment", exp_rel, "--repo-root", str(repo)]
-    assert run("submit", *base, "--allow-idle-gpu")[1]["state"] == "DRY_RUN" and not calls
+    assert run("submit", *base, "--allow-idle-gpu")[1]["state"] == "DRY_RUN" and not calls and not scans
     rc, data = run("submit", *base, "--execute", "--allow-idle-gpu")
     assert data["state"] == "COMPLETE" and calls[0][1]["accelerator"] == "L4" and calls[0][1]["auto_stop"] is True
+    # blank account: the idle account with CU left wins over the richer busy one, and the receipt keeps it
+    assert calls[0][1]["account"] == "b" and json.loads(Path(data["receipt"]).read_text(encoding="utf-8"))["account"] == "b"
     assert calls[0][1]["remote_root"] == "/content/molgap_runs/synth_q"
     assert (tmp_path / "got" / "ref" / "completion.json").is_file()
     # bridge dies before its finally: parent-side stop runs; unconfirmed stop is never ok
@@ -957,16 +965,51 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     dest = tmp_path / "ret"
     assert run("retrieve", *base[:2], "--repo-root", str(repo), "--destination", str(dest), "--execute")[0] == 0
     assert (dest / "w.pt").read_bytes() == b"abc" and calls[-1][0] == "stop"
+    assert calls[-2][1]["account"] == calls[-1][1]["account"] == "b"  # retrieve and stop follow the receipt
     spec["contract"]["submit"]["session"] = "bad"
     (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
     bad_dest = tmp_path / "bad_ret"
     rc, data = run("retrieve", *base, "--destination", str(bad_dest), "--execute")
     assert rc == 1 and not bad_dest.exists() and "may still be running" in data["next"]
     # remote status: unlistable files on an active runtime are UNKNOWN, not RUNNING
-    assert run("status", *base, "--remote")[1]["state"] == "UNKNOWN"
+    assert run("status", *base, "--remote")[1]["state"] == "UNKNOWN" and calls[-1][1]["account"] == "b"
+    spec["contract"]["submit"]["account"] = "a"  # an account written in the contract is never replaced
+    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
+    n = len(scans)
+    run("status", *base, "--remote")
+    assert calls[-1][1]["account"] == "a" and len(scans) == n
+    rows[:] = [rows[2]]
+    spec["contract"]["submit"]["account"] = "auto"
+    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
+    assert run("submit", *base, "--execute")[1]["state"] == "BLOCKED"  # no readable account: nothing is created
     spec["contract"]["submit"]["remote_root"] = "/tmp/x"
     with pytest.raises(ValueError, match="remote_root"):
         colab._colab_cfg(spec, exp_rel, "synth_q")
+
+
+def test_colab_monitor_reports_accounts_and_quota_hours(monkeypatch):
+    if not (REPO_ROOT / "platforms/colab/resource_monitor.py").is_file(): pytest.skip("colab platform absent")
+    monkeypatch.syspath_prepend(str(REPO_ROOT))
+    monitor = importlib.import_module("platforms.colab.resource_monitor")
+    facts = json.loads((REPO_ROOT / "platforms/colab/resources.json").read_text(encoding="utf-8"))
+    assert (facts["gpus"], facts["vram_gb"], facts["wall_cap_h"], facts["monitor"], facts["quota"]) == (1, 80, None, True, True) and "opt_in" not in facts
+    alert = lambda rule, target, detail: (rule, target, str(detail))
+    rows = [{"id": "a", "balance": 90.0, "rate_hourly": 5.3, "gpus": ["T4"], "error": None, "active": [{"name": "r1", "accelerator": "A100"}]},
+            {"id": "b", "balance": 6.77, "rate_hourly": 0.0, "gpus": [], "error": None, "active": []},
+            {"id": "c", "balance": None, "rate_hourly": None, "gpus": [], "error": "token expired", "active": []}]
+    reply = {"ok": True, "accounts": rows, "a100_cu_per_hour": 6.77}
+    monkeypatch.setattr(monitor.adapter, "_bridge", lambda op, body: reply)
+    alerts, state = monitor.collect(alert)
+    assert [a[:2] for a in alerts] == [("quota_unreadable", "c"), ("colab_runtime_active", "a")] and "r1 (A100)" in alerts[1][2]
+    assert state["balance_cu"] == 96.77 and state["active_instances"] == 1 and "token" not in json.dumps(state).lower().replace("token expired", "")
+    assert monitor.quota_hours() == pytest.approx(1.0)  # the idle account b, at the dearer A100 rate
+    rows[:] = [{**rows[1], "balance": 3.0}]
+    assert [a[0] for a in monitor.collect(alert)[0]] == ["low_balance"]
+    reply.update(ok=False, error="uv missing")
+    with pytest.raises(RuntimeError, match="uv missing"):  # the registry turns this into a source_error alert
+        monitor.collect(alert)
+    with pytest.raises(RuntimeError):
+        monitor.quota_hours()
 
 
 def test_close_refuses_while_another_checkout_names_the_worktree(capsys, tmp_path, payload, monkeypatch):

@@ -148,7 +148,7 @@ _SUBPROCESS_RUNNERS = {"run", "Popen", "check_output", "check_call", "call"}
 def _subprocess_calls():
     for top in ("src", "platforms"):
         for path in sorted((ROOT / top).rglob("*.py")):
-            if "archive" in path.parts:
+            if {"archive", "_records"} & set(path.parts):
                 continue
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):

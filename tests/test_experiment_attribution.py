@@ -17,22 +17,6 @@ from test_family_training_runner import contract_file, context
 from test_family_training_session import SyntheticKernel, events, make_session
 
 
-class _ToyBackbone(torch.nn.Module):
-    def __init__(self) -> None:
-        super().__init__()
-        self.embed = torch.nn.Embedding(32, 8)
-        self.local_blocks = torch.nn.ModuleList([torch.nn.Linear(8, 8)])
-        self.head = torch.nn.Linear(8, 1)
-
-    def forward(self, batch):
-        h = self.embed(batch.x[:, 0])
-        h = self.local_blocks[0](h)
-        # Pool by source_idx/batch
-        out = torch.zeros(batch.num_graphs, h.shape[-1], dtype=h.dtype, device=h.device)
-        out.index_add_(0, batch.batch, h)
-        return self.head(out).squeeze(-1)
-
-
 def _write_native_arm(arm_dir, *, arm_id, family="gptrans_t", weights="live"):
     """Use the actual shared output writer/inspector, with tiny CPU-only updates."""
     from molgap.family_training_loaders import FamilyLoaders

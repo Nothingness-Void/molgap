@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from .schemas import validate_id
+from molgap.common.spec import require
 
 
 EXPECTED_FORMATS = {"trajectory_index.json": "molgap-rml-trajectory-index-v1",
@@ -18,21 +19,18 @@ EXPECTED_FORMATS = {"trajectory_index.json": "molgap-rml-trajectory-index-v1",
 
 
 def _object(value: Any, label: str) -> Mapping[str, Any]:
-    if not isinstance(value, Mapping):
-        raise ValueError(f"derived {label} must be an object")
+    require(isinstance(value, Mapping), f"derived {label} must be an object")
     return value
 
 
 def _array(value: Any, label: str) -> Sequence[Any]:
-    if not isinstance(value, Sequence) or isinstance(value, (str, bytes)):
-        raise ValueError(f"derived {label} must be an array")
+    require(not (not isinstance(value, Sequence) or isinstance(value, (str, bytes))), f"derived {label} must be an array")
     return value
 
 
 def _keys(value: Mapping[str, Any], required: set[str], label: str) -> None:
     missing = sorted(required - set(value))
-    if missing:
-        raise ValueError(f"derived {label} missing fields: {missing}")
+    require(not missing, f"derived {label} missing fields: {missing}")
 
 
 def _exact_keys(value: Mapping[str, Any], expected: set[str], label: str) -> None:
@@ -44,12 +42,10 @@ def _validate_cost_ledger(value: Mapping[str, Any]) -> None:
     _keys(value, {"event_count", "totals_by_hardware", "totals_by_category", "totals_by_trajectory",
         "measurement_missing_event_count", "not_applicable_event_count", "estimated_event_count",
         "cross_hardware_total"}, "cost ledger")
-    if value["cross_hardware_total"] is not None:
-        raise ValueError("derived cost ledger must not aggregate across hardware")
+    require(value["cross_hardware_total"] is None, "derived cost ledger must not aggregate across hardware")
     for view in ("totals_by_hardware", "totals_by_category", "totals_by_trajectory"):
         for group, units in _object(value[view], f"cost {view}").items():
-            if not isinstance(group, str) or not group:
-                raise ValueError(f"derived cost {view} identity is invalid")
+            require(not (not isinstance(group, str) or not group), f"derived cost {view} identity is invalid")
             for unit, bucket in _object(units, f"cost {view} {group}").items():
                 bucket = _object(bucket, f"cost {group}:{unit}")
                 expected_bucket_keys = {"measured", "estimated", "unknown_records", "not_applicable_records"}
@@ -64,14 +60,12 @@ def _validate_cost_ledger(value: Mapping[str, Any]) -> None:
                         raise ValueError(f"derived cost {group}:{unit}:{count_field} is invalid")
                 for basis in ("measured", "estimated"):
                     totals = _object(bucket[basis], f"cost {group}:{unit}:{basis}")
-                    if set(totals) != {"known_total", "known_records"}:
-                        raise ValueError(f"derived cost {group}:{unit}:{basis} fields are invalid")
+                    require(set(totals) == {"known_total", "known_records"}, f"derived cost {group}:{unit}:{basis} fields are invalid")
                     records = totals["known_records"]
                     total = totals["known_total"]
                     if (not isinstance(records, int) or isinstance(records, bool) or records < 0):
                         raise ValueError(f"derived cost {group}:{unit}:{basis} record count is invalid")
-                    if records == 0 and total is not None:
-                        raise ValueError(f"derived cost {group}:{unit}:{basis} empty total must be null")
+                    require(not (records == 0 and total is not None), f"derived cost {group}:{unit}:{basis} empty total must be null")
                     if records > 0 and (not isinstance(total, (int, float)) or isinstance(total, bool) or total < 0):
                         raise ValueError(f"derived cost {group}:{unit}:{basis} known total is invalid")
 
@@ -84,17 +78,14 @@ def validate_derived_outputs(outputs: Mapping[str, Any]) -> None:
         )
     for name, expected_format in EXPECTED_FORMATS.items():
         value = _object(outputs[name], name)
-        if value.get("format") != expected_format:
-            raise ValueError(f"derived {name} has wrong format")
+        require(value.get("format") == expected_format, f"derived {name} has wrong format")
     pool = outputs["replay_pool.json"]
     for key in ("entries", "action_entries", "exclusions"):
         _array(pool.get(key), f"replay pool {key}")
     backtests = outputs["policy_backtest.json"]
-    if backtests.get("policy_activated") is not False:
-        raise ValueError("backtest must not activate a policy")
+    require(backtests.get("policy_activated") is False, "backtest must not activate a policy")
     for report in _array(backtests.get("reports"), "policy reports"):
-        if report.get("policy_activated") is not False:
-            raise ValueError("replay must not activate a policy")
+        require(report.get("policy_activated") is False, "replay must not activate a policy")
         _keys(report, {"policy_id", "policy_version", "decisions", "exclusions", "unknown_cost_count"}, "policy report")
 
     trajectory_index = outputs["trajectory_index.json"]
@@ -131,10 +122,8 @@ def validate_derived_outputs(outputs: Mapping[str, Any]) -> None:
     if backtest["status"] == "insufficient_evidence":
         for field in ("false_stop_count", "false_stop_rate", "false_promote_count", "false_promote_rate",
                 "native_cost_saved", "native_cost_added", "recommended_early_stop"):
-            if backtest[field] is not None:
-                raise ValueError(f"insufficient screening evidence requires {field}=null")
-    if backtest["policy_activated"] is not False:
-        raise ValueError("derived screening backtest cannot activate policy")
+            require(backtest[field] is None, f"insufficient screening evidence requires {field}=null")
+    require(backtest["policy_activated"] is False, "derived screening backtest cannot activate policy")
     completeness = outputs["completeness_report.json"]
     _exact_keys(completeness, {"format", "issues", "counts_by_severity", "broken_required_pointers",
         "ready_prerequisites_missing", "cost_completeness"}, "completeness report")
@@ -144,8 +133,7 @@ def validate_derived_outputs(outputs: Mapping[str, Any]) -> None:
     _exact_keys(cost_completeness, {"trajectories_total", "with_cost_event", "without_cost_event",
         "with_complete_native_measurement", "with_incomplete_native_measurement"}, "cost completeness")
     for field, count in cost_completeness.items():
-        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
-            raise ValueError(f"derived cost completeness {field} is invalid")
+        require(not (not isinstance(count, int) or isinstance(count, bool) or count < 0), f"derived cost completeness {field} is invalid")
     if (
         cost_completeness["with_cost_event"]
         + cost_completeness["without_cost_event"]
@@ -165,5 +153,4 @@ def validate_derived_outputs(outputs: Mapping[str, Any]) -> None:
         "memory_gaps"}, "research summary")
     summary_cost = _object(summary["cost"], "research summary cost")
     _exact_keys(summary_cost, {"totals_by_hardware", "unknown_events", "completeness"}, "research summary cost")
-    if summary_cost["completeness"] != cost_completeness:
-        raise ValueError("derived cost completeness summary is inconsistent")
+    require(summary_cost["completeness"] == cost_completeness, "derived cost completeness summary is inconsistent")

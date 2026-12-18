@@ -839,6 +839,9 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
     monkeypatch.setattr(res.psutil, "process_iter", lambda attrs=None: list(waiters))
     quota = [{"account": "k1", "remaining_hours": 5.0}, {"account": "k2", "error": "HTTPError"}]
     monkeypatch.setattr(cloud.check_quota, "quota_rows", lambda: quota)
+    if (Path(__file__).resolve().parents[1] / "platforms/colab/resource_monitor.py").is_file():  # no live Colab call in a fixture machine
+        from platforms.colab import resource_monitor as colab
+        monkeypatch.setattr(colab, "_scan", lambda: ([{"id": "z", "balance": 50.0, "rate_hourly": 0.0, "gpus": [], "active": [], "error": None}], 6.77))
     statuses = {"o/slow": ("RUNNING", ""), "o/bad": ("ERROR", "out of memory"), "o/lost": ("COMPLETE", "")}
     monkeypatch.setattr(check_logs, "_load_accounts", lambda key_dir, overrides: {})
     monkeypatch.setattr(check_logs, "_query_scheduler", lambda ref, accounts: statuses[ref])  # an old stage must not ask

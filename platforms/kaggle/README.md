@@ -40,5 +40,4 @@ Its batch API did not allocate TPU v5e-8 despite correct metadata; TPU stays gat
 
 ## Frozen route
 
-For gptrans_t/2 only, enable `archive/gptrans_t2` in this PowerShell session with `$env:MOLGAP_GPTRANS_T2='1'`.
-The existing submit and retrieval script paths then work. Disable with `Remove-Item Env:MOLGAP_GPTRANS_T2`. Historical evidence stays in `platforms/_records/kaggle/`.
+For gptrans_t/2 only, the frozen submit and retrieval scripts live on git branch `archive` (`archive/gptrans_t2/`). Historical evidence stays in `platforms/_records/kaggle/`.

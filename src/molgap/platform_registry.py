@@ -2,6 +2,7 @@
 
 Workers get no platforms/ tree, so every lookup there is empty; code that runs on a worker must not need a descriptor to stay safe."""
 import json
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from importlib import import_module
 from pathlib import Path
@@ -69,16 +70,16 @@ def collect_resources(facts_by_name, enabled):
     def alert(rule, target, detail):
         return {"rule": rule, "target": target, "detail": str(detail)[:200]}
 
-    alerts, state = [], {}
-    for name, facts in facts_by_name.items():
-        if not facts.get("monitor"):
-            continue
-        if facts.get("opt_in") and name not in enabled:
-            state[name] = f"not asked: {facts['opt_in']}; add --{name}"
-            continue
+    def probe(name):
         try:
-            found, state[name] = resource_monitor(name).collect(alert)
+            return resource_monitor(name).collect(alert)
         except Exception as error:
-            found, state[name] = [alert("source_error", name, f"{type(error).__name__}: {error}")], None
-        alerts += found
-    return {"alerts": alerts, **state}
+            return [alert("source_error", name, f"{type(error).__name__}: {error}")], None
+
+    names = [n for n, f in facts_by_name.items() if f.get("monitor")]
+    state = {n: f"not asked: {facts_by_name[n]['opt_in']}; add --{n}" for n in names
+             if facts_by_name[n].get("opt_in") and n not in enabled}
+    live = [n for n in names if n not in state]
+    with ThreadPoolExecutor(max(1, len(live))) as pool:  # independent probes; platform order kept
+        found = dict(zip(live, pool.map(probe, live)))
+    return {"alerts": [a for n in live for a in found[n][0]], **{n: state[n] if n in state else found[n][1] for n in names}}

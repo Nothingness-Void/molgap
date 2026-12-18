@@ -46,7 +46,6 @@ HOST_ONLY = (
     "src/molgap/common/transport.py",
     "src/molgap/local_runtime.py",
     "src/molgap/server_control.py",
-    "platforms/kaggle/molgap/kaggle_submission.py",
     "platforms/kaggle/molgap/kaggle_output_retrieval.py",
 )
 

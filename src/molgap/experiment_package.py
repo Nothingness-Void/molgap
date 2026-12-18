@@ -14,10 +14,12 @@ import tempfile
 from uuid import uuid4
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
+from .common.io import read_memo
 from .experiment_spec import ExperimentSpec
 from .platform_registry import field_union
 from .screen_policy import canonical_fingerprint
 from .v4_bundle import TEXT_SUFFIXES, _payload, build_v4_source_bundle, committed_payloads
+from .common.spec import require
 
 
 PACKAGE_FORMAT = "molgap-experiment-source-package-v1"
@@ -53,8 +55,7 @@ def _json_bytes(value: dict) -> bytes:
 def _unique(pairs):
     result = {}
     for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Duplicate JSON key: {key}")
+        require(key not in result, f"Duplicate JSON key: {key}")
         result[key] = value
     return result
 
@@ -65,8 +66,7 @@ def _load(payload: bytes):
 
 def _name(value) -> str:
     # Reject aliases instead of silently changing the caller's allowlist.
-    if type(value) is not str or not value or "\\" in value or ":" in value:
-        raise ValueError("Source paths must be nonempty POSIX relative strings")
+    require(not (type(value) is not str or not value or '\\' in value or (':' in value)), "Source paths must be nonempty POSIX relative strings")
     path = PurePosixPath(value)
     if (path.is_absolute() or PureWindowsPath(value).drive
             or any(part in {"", ".", ".."} for part in value.split("/"))
@@ -116,13 +116,10 @@ def _name(value) -> str:
 
 
 def _allowlist(relative_paths) -> list[str]:
-    if isinstance(relative_paths, (str, bytes)):
-        raise ValueError("Expected an explicit collection of relative paths")
+    require(not isinstance(relative_paths, (str, bytes)), "Expected an explicit collection of relative paths")
     names = [_name(value) for value in relative_paths]
-    if not names or len(names) != len(set(names)):
-        raise ValueError("Source allowlist must be nonempty and unique")
-    if len({name.casefold() for name in names}) != len(names):
-        raise ValueError("Case-colliding source names are not portable")
+    require(not (not names or len(names) != len(set(names))), "Source allowlist must be nonempty and unique")
+    require(len({name.casefold() for name in names}) == len(names), "Case-colliding source names are not portable")
     return names
 
 
@@ -139,11 +136,9 @@ def read_packaged_text(package_dir: Path, relative_path: str, *, _verification=N
             raise ValueError("Missing verified packaged text source") from exc
     with tarfile.open(Path(package_dir) / "source.tar.gz", "r:gz") as archive:
         members = [member for member in archive.getmembers() if member.name == name]
-        if len(members) != 1 or not members[0].isfile() or members[0].linkname:
-            raise ValueError("Expected one regular packaged text source")
+        require(not (len(members) != 1 or not members[0].isfile() or members[0].linkname), "Expected one regular packaged text source")
         stream = archive.extractfile(members[0])
-        if stream is None:
-            raise ValueError("Missing packaged text source")
+        require(stream is not None, "Missing packaged text source")
         with stream:
             return stream.read().decode("utf-8")
 
@@ -177,15 +172,13 @@ def stage_source_inputs(package_dir: Path, destination: Path, initial_states: di
         target = "source_payload.bin" if name == "source.tar.gz" else name
         publish_immutable_bytes(destination / target, raw[name])
     paths = initial_state_paths(initial_states) if initial_paths is None else initial_paths
-    if set(paths) != set(initial_states):
-        raise ValueError("Staged initialization paths must cover exactly the supplied arms")
+    require(set(paths) == set(initial_states), "Staged initialization paths must cover exactly the supplied arms")
     for arm_id, path in initial_states.items():
         _identifier(arm_id, "arm_id")
         path = Path(path).absolute()
         _safe_local(path)
         relative = _relative(paths[arm_id], f"initial_paths[{arm_id}]")
-        if not relative.startswith("initial_states/"):
-            raise ValueError("Staged initialization must stay in initial_states")
+        require(relative.startswith('initial_states/'), "Staged initialization must stay in initial_states")
         # Publishing a shared path again also rejects conflicting arm bytes.
         publish_immutable_bytes(destination / relative, path.read_bytes())
     return destination
@@ -199,10 +192,8 @@ def _no_links(path: Path) -> None:
 def _source(root: Path, name: str) -> Path:
     path = root / name
     _no_links(path)
-    if not path.resolve().is_relative_to(root) or not path.is_file():
-        raise ValueError(f"Source must be a regular repository file: {name}")
-    if not stat.S_ISREG(path.stat().st_mode):
-        raise ValueError(f"Nonregular source: {name}")
+    require(not (not path.resolve().is_relative_to(root) or not path.is_file()), f"Source must be a regular repository file: {name}")
+    require(stat.S_ISREG(path.stat().st_mode), f"Nonregular source: {name}")
     return path
 
 
@@ -215,8 +206,7 @@ def _spec(spec: ExperimentSpec) -> ExperimentSpec:
     if type(spec) is not ExperimentSpec:
         raise TypeError("Expected exactly ExperimentSpec")
     rebuilt = ExperimentSpec.from_json(spec.to_json())
-    if rebuilt.to_json() != spec.to_json() or rebuilt.identity != spec.identity:
-        raise ValueError("ExperimentSpec canonical snapshot/identity mismatch")
+    require(not (rebuilt.to_json() != spec.to_json() or rebuilt.identity != spec.identity), "ExperimentSpec canonical snapshot/identity mismatch")
     return rebuilt
 
 
@@ -284,18 +274,17 @@ def build_experiment_source_package(
     _no_links(root)
     _no_links(output)
     root, output = root.resolve(), output.resolve()
-    for name in names:
-        source = _source(root, name)
-        if source == output or source.is_relative_to(output) or output.is_relative_to(source):
-            raise ValueError("Package output overlaps source allowlist")
-    if output.exists() and (not output.is_dir() or any(output.iterdir())):
-        raise ValueError("Package output must be new or empty")
+    with read_memo():  # read-only: each allowlist directory is lstat-checked once
+        for name in names:
+            source = _source(root, name)
+            if source == output or source.is_relative_to(output) or output.is_relative_to(source):
+                raise ValueError("Package output overlaps source allowlist")
+    require(not (output.exists() and (not output.is_dir() or any(output.iterdir()))), "Package output must be new or empty")
     commit = _git(root, "rev-parse", "HEAD").decode().strip()
     if generated:
         if _sha(_payload(_source(root,configuration_source["path"]))) != configuration_source["sha256"]:
             raise ValueError("Scientific configuration provenance bytes changed")
-        if any(_payload(_source(root,n)) != b for n,b in generated.items()):
-            raise ValueError("Generated configuration record bytes changed")
+        require(not any((_payload(_source(root, n)) != b for (n, b) in generated.items())), "Generated configuration record bytes changed")
     bundle_options={"generated_records":generated} if generated else {}
     output.mkdir(parents=True, exist_ok=True)
     # Exclusive reservation also prevents two cooperating builders sharing an empty dir.
@@ -315,8 +304,7 @@ def build_experiment_source_package(
             else:
                 from .common.io import copy_immutable_file, publish_immutable_bytes
                 from .v4_bundle import _assert_clean_paths
-                if _assert_clean_paths(root, [n for n in names if n not in generated]) != commit:
-                    raise ValueError("Source HEAD changed before cache lookup")
+                require(_assert_clean_paths(root, [n for n in names if n not in generated]) == commit, "Source HEAD changed before cache lookup")
                 committed = {**committed_payloads(root, commit, [n for n in names if n not in generated]),**generated}
                 if any(_payload(_source(root,n)) != committed[n] for n in names):
                     raise ValueError("Repository source payload mismatch before cache lookup")
@@ -331,8 +319,7 @@ def build_experiment_source_package(
                     # Retain them, then rebuild from the already verified commit.
                     retained=cached.with_name(".incomplete-"+key+"-"+uuid4().hex)
                     _no_links(retained)
-                    if retained.parent.resolve() != cached.parent.resolve():
-                        raise ValueError("Cache recovery escaped its configured root")
+                    require(retained.parent.resolve() == cached.parent.resolve(), "Cache recovery escaped its configured root")
                     cached.rename(retained)
                 if not cached.exists():
                     cached.parent.mkdir(parents=True, exist_ok=True)
@@ -346,8 +333,7 @@ def build_experiment_source_package(
                 for name in ("source.tar.gz", "SOURCE_COMMIT.txt", "SOURCE_ARCHIVE_SHA256.txt", "SOURCE_FILES.json"):
                     _source(cached, name)
                 cached_commit = (cached / "SOURCE_COMMIT.txt").read_bytes()
-                if not re.fullmatch(rb"(?:[0-9a-f]{40}|[0-9a-f]{64})\n", cached_commit):
-                    raise ValueError("Invalid cached source commit")
+                require(re.fullmatch(b'(?:[0-9a-f]{40}|[0-9a-f]{64})\\n', cached_commit), "Invalid cached source commit")
                 inventory = {"format":"molgap-v4-source-inventory-v1",
                     "source_commit":cached_commit.decode("ascii").removesuffix("\n"),
                     "files":[{"path":n,"sha256":_sha(committed[n]),"bytes":len(committed[n])}
@@ -355,8 +341,7 @@ def build_experiment_source_package(
                 if (cached / "SOURCE_FILES.json").read_bytes() != (json.dumps(inventory, indent=2)+"\n").encode():
                     raise ValueError("Cached source inventory payload or commit mismatch")
                 cached_hash = (cached / "SOURCE_ARCHIVE_SHA256.txt").read_bytes()
-                if not re.fullmatch(rb"[0-9a-f]{64}\n", cached_hash):
-                    raise ValueError("Invalid cached archive hash")
+                require(re.fullmatch(b'[0-9a-f]{64}\\n', cached_hash), "Invalid cached archive hash")
                 archive_hash = cached_hash.decode("ascii").removesuffix("\n")
                 copy_immutable_file(cached / "source.tar.gz",stage / "source.tar.gz",expected_sha256=archive_hash)
                 # Rebind only after checking the cache's original metadata. The
@@ -382,8 +367,7 @@ def build_experiment_source_package(
             # Recheck commit blobs too: Git clean filters must not conceal changed bytes.
             verify_experiment_source_package(stage, repo_root=root,
                 **({"_verification": _verification} if _verification is not None else {}))
-            if _git(root, "rev-parse", "HEAD").decode().strip() != commit:
-                raise ValueError("Source HEAD changed before package publication")
+            require(_git(root, 'rev-parse', 'HEAD').decode().strip() == commit, "Source HEAD changed before package publication")
             for name in sorted(SIDECARS - {"package_manifest.json"}):
                 os.replace(stage / name, output / name)
         _atomic(output / "package_manifest.json", _json_bytes(manifest))
@@ -415,11 +399,11 @@ class _PackageVerification:
         return _load(self._manifest)
 
 
+@read_memo()
 def _read_verified_package(package_dir, repo_root=None, *, _verification=None):
     directory = Path(package_dir).absolute()
     _no_links(directory)
-    if not directory.is_dir() or {p.name for p in directory.iterdir()} != SIDECARS:
-        raise ValueError("Package must contain exactly the six declared files")
+    require(not (not directory.is_dir() or {p.name for p in directory.iterdir()} != SIDECARS), "Package must contain exactly the six declared files")
     for name in SIDECARS:
         _source(directory, name)
     raw = {name: (directory / name).read_bytes() for name in SIDECARS}
@@ -441,21 +425,17 @@ def verify_experiment_source_package(package_dir: Path, repo_root: Path | None =
 def _verify_package_snapshot(raw, repo_root=None, *, _members=None):
     """Validate the exact bytes read by the package owner, never reopen the archive."""
     manifest = _load(raw["package_manifest.json"])
-    if type(manifest) is not dict or raw["package_manifest.json"] != _json_bytes(manifest):
-        raise ValueError("Manifest must be a canonical JSON object")
+    require(not (type(manifest) is not dict or raw['package_manifest.json'] != _json_bytes(manifest)), "Manifest must be a canonical JSON object")
     spec = ExperimentSpec.from_frozen_json(raw["experiment_spec.json"].decode("utf-8"))
-    if raw["experiment_spec.json"] != spec.to_json().encode("utf-8"):
-        raise ValueError("Spec sidecar must be the canonical snapshot")
+    require(raw['experiment_spec.json'] == spec.to_json().encode('utf-8'), "Spec sidecar must be the canonical snapshot")
     names = _allowlist(manifest.get("relative_allowlist", []))
     commit = raw["SOURCE_COMMIT.txt"].decode("ascii").removesuffix("\n")
-    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
-        raise ValueError("Invalid source commit")
+    require(re.fullmatch('[0-9a-f]{40}|[0-9a-f]{64}', commit), "Invalid source commit")
     archive_hash = _sha(raw["source.tar.gz"])
     generation=({"generated_hashes":manifest.get("generated_records"),"configuration_source":manifest.get("configuration_source")}
                 if manifest.get("format")==GENERATED_PACKAGE_FORMAT else {})
     expected = _manifest(spec, names, commit, archive_hash, _sha(raw["SOURCE_FILES.json"]),**generation)
-    if manifest != expected:
-        raise ValueError("Package manifest identity or binding mismatch")
+    require(manifest == expected, "Package manifest identity or binding mismatch")
     if (raw["SOURCE_COMMIT.txt"] != (commit + "\n").encode()
             or raw["SOURCE_ARCHIVE_SHA256.txt"] != (archive_hash + "\n").encode()):
         raise ValueError("Source sidecar hash/commit mismatch")
@@ -466,16 +446,14 @@ def _verify_package_snapshot(raw, repo_root=None, *, _members=None):
         raise ValueError("Invalid V4 inventory")
     entries = {}
     for entry in inventory["files"]:
-        if type(entry) is not dict or set(entry) != {"path", "sha256", "bytes"}:
-            raise ValueError("Invalid inventory entry")
+        require(not (type(entry) is not dict or set(entry) != {'path', 'sha256', 'bytes'}), "Invalid inventory entry")
         name = _name(entry["path"])
         if (name in entries or type(entry["bytes"]) is not int or entry["bytes"] < 0
                 or type(entry["sha256"]) is not str
                 or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"])):
             raise ValueError("Invalid inventory payload declaration")
         entries[name] = entry
-    if list(entries) != sorted(names):
-        raise ValueError("Inventory and explicit allowlist differ")
+    require(list(entries) == sorted(names), "Inventory and explicit allowlist differ")
     seen = set()
     config_name = manifest.get("configuration_source", {}).get("path")
     config_payload = None
@@ -487,29 +465,24 @@ def _verify_package_snapshot(raw, repo_root=None, *, _members=None):
             if not member.isfile() or member.linkname or name in seen or name not in entries:
                 raise ValueError("Unsafe, duplicate, or unexpected archive member")
             entry = entries[name]
-            if member.size != entry["bytes"]:
-                raise ValueError("Archive member size mismatch")
+            require(member.size == entry['bytes'], "Archive member size mismatch")
             stream = archive.extractfile(member)
             payload = None if stream is None else stream.read()
-            if payload is None or _sha(payload) != entry["sha256"]:
-                raise ValueError("Archive member payload mismatch")
+            require(not (payload is None or _sha(payload) != entry['sha256']), "Archive member payload mismatch")
             if name in manifest.get("generated_records", {}):
-                if len(payload) > 1024**2 or _json_bytes(_load(payload)) != payload:
-                    raise ValueError("Derived JSON must be bounded and canonical")
+                require(not (len(payload) > 1024 ** 2 or _json_bytes(_load(payload)) != payload), "Derived JSON must be bounded and canonical")
             if name == config_name:
                 config_payload = payload
             if _members is not None:
                 _members[name] = payload
             seen.add(name)
-    if seen != set(entries):
-        raise ValueError("Archive member set differs from inventory")
+    require(seen == set(entries), "Archive member set differs from inventory")
     generated=manifest.get("generated_records",{})
     if generated:
         if any(entries[n]["sha256"]!=digest or entries[n]["bytes"]>1024**2 for n,digest in generated.items()):
             raise ValueError("Derived configuration inventory differs from its provenance")
         config=manifest["configuration_source"]
-        if entries[config["path"]]["sha256"] != config["sha256"]:
-            raise ValueError("Configuration provenance differs from archived source")
+        require(entries[config['path']]['sha256'] == config['sha256'], "Configuration provenance differs from archived source")
         config_value = _load(config_payload.decode("utf-8"))
         if type(config_value) is not dict or config_value.get("format") != config["compiler"]:
             raise ValueError("Configuration provenance is not a scientific input")
@@ -525,8 +498,7 @@ def _verify_package_snapshot(raw, repo_root=None, *, _members=None):
         tracked = set(_git(root, "ls-files", "-z").decode("utf-8").split("\0"))
         committed = committed_payloads(root, commit, [n for n in entries if n not in generated])
         for name, entry in entries.items():
-            if name not in tracked and name not in generated:
-                raise ValueError(f"Source no longer tracked: {name}")
+            require(not (name not in tracked and name not in generated), f"Source no longer tracked: {name}")
             path = _source(root, name)
             payload = committed[name] if name not in generated else _payload(_source(root,name))
             if any(len(data) != entry["bytes"] or _sha(data) != entry["sha256"]

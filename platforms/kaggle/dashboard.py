@@ -423,98 +423,23 @@ LIVE_PAGE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kaggle 多账号配额与实验监控看板</title>
 <style>
-  :root {
-    --bg:#090e17; --bg-grad:radial-gradient(1100px 420px at 15% -10%, rgba(56,189,248,.11), transparent 60%), radial-gradient(900px 380px at 85% -12%, rgba(34,197,94,.08), transparent 60%);
-    --panel:#111827; --panel2:#182235; --panel3:#0c1320; --border:#24324a;
-    --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e;
-    --warn:#f59e0b; --bad:#ef4444; --chip:#1e293b; --shadow:0 8px 24px rgba(0,0,0,.28);
-  }
-  html[data-theme="light"] {
-    --bg:#f3f6fb; --bg-grad:radial-gradient(1000px 400px at 15% -10%, rgba(2,132,199,.08), transparent 60%), radial-gradient(800px 360px at 85% -12%, rgba(22,163,74,.06), transparent 60%);
-    --panel:#ffffff; --panel2:#f8fafc; --panel3:#f1f5f9; --border:#e2e8f0;
-    --text:#0f172a; --muted:#64748b; --accent:#0284c7; --ok:#16a34a;
-    --warn:#d97706; --bad:#dc2626; --chip:#f1f5f9; --shadow:0 6px 18px rgba(15,23,42,.06);
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); background-image:var(--bg-grad); color:var(--text); line-height:1.5; min-height:100vh; }
-  .wrap { max-width:1360px; margin:0 auto; padding:20px 22px 48px; }
-  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:16px; }
   h1 { margin:0; font-size:21px; font-weight:700; display:flex; align-items:center; gap:10px; }
-  .logo-dot { width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px var(--accent); display:inline-block; }
-  .pill { font-size:12px; padding:2px 10px; border-radius:999px; font-weight:600; background:var(--chip); border:1px solid var(--border); color:var(--muted); display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
-  .pill.ok { color:#4ade80; border-color:rgba(34,197,94,.38); background:rgba(34,197,94,.12); }
-  .pill.info { color:#38bdf8; border-color:rgba(56,189,248,.4); background:rgba(56,189,248,.12); }
-  .pill.warn { color:#fbbf24; border-color:rgba(245,158,11,.42); background:rgba(245,158,11,.12); }
-  .pill.bad { color:#f87171; border-color:rgba(239,68,68,.42); background:rgba(239,68,68,.12); }
-  html[data-theme="light"] .pill.ok { color:#15803d; }
-  html[data-theme="light"] .pill.info { color:#0369a1; }
-  html[data-theme="light"] .pill.warn { color:#b45309; }
-  html[data-theme="light"] .pill.bad { color:#b91c1c; }
-  .pulse { width:7px; height:7px; border-radius:50%; background:currentColor; animation:pulse 1.8s infinite; }
-  @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.4; transform:scale(.8); } }
-  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:9px; font-size:13px; color:var(--muted); }
   select, button, a.btn-link { background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:7px 12px; font-size:13px; cursor:pointer; text-decoration:none; transition:border-color .15s; display:inline-flex; align-items:center; gap:5px; }
   select:hover, button:hover, a.btn-link:hover { border-color:var(--accent); }
-  button.primary { background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff; border-color:#0ea5e9; font-weight:600; }
-  button.primary:disabled { opacity:.55; cursor:not-allowed; }
-  .banner-err { background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.42); color:var(--bad); padding:10px 14px; border-radius:10px; margin-bottom:14px; display:none; font-size:13px; }
-  .hero { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:var(--panel); border:1px solid var(--border); border-left:4px solid var(--ok); border-radius:12px; padding:12px 16px; margin-bottom:16px; box-shadow:var(--shadow); font-size:13.5px; }
-  .hero.tight { border-left-color:var(--warn); }
   .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:14px; margin-bottom:18px; }
-  .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }
-  .kpi-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .kpi-title { font-size:12px; color:var(--muted); font-weight:600; }
   .kpi-val { font-size:27px; font-weight:700; margin:6px 0 4px; font-variant-numeric:tabular-nums; }
-  .kpi-sub { font-size:12px; color:var(--muted); }
-  .bar { height:8px; background:var(--panel3); border-radius:999px; overflow:hidden; margin-top:9px; border:1px solid var(--border); display:flex; }
-  .bar-seg-a { height:100%; background:linear-gradient(90deg,#0284c7,#38bdf8); transition:width .35s; }
-  .bar-seg-b { height:100%; background:#f59e0b; transition:width .35s; }
-  .bar-ok { height:100%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width .35s; }
-  .sec-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:20px 0 10px; }
-  .sec-head h2 { margin:0; font-size:16px; font-weight:700; }
-  .run-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:14px; box-shadow:var(--shadow); }
-  .run-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:14px; }
-  .run-meta { display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12.5px; color:var(--muted); margin-top:4px; }
   .chain { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:9px; margin-bottom:14px; }
   .step { padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--panel2); font-size:12px; cursor:pointer; user-select:none; transition:transform .12s, border-color .15s, box-shadow .15s; }
-  .step:hover { transform:translateY(-1px); border-color:var(--accent); }
-  .step.COMPLETE { border-color:rgba(34,197,94,.42); background:rgba(34,197,94,.08); }
-  .step.RUNNING { border-color:rgba(56,189,248,.65); background:rgba(56,189,248,.11); }
   .step.ERROR { border-color:rgba(239,68,68,.52); background:rgba(239,68,68,.09); }
   .step.selected { border-color:var(--accent); box-shadow:0 0 0 2px rgba(56,189,248,.48); }
   .spot { display:grid; grid-template-columns:1.05fr 1.15fr; gap:16px; background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
   .spot > * { min-width:0; }
-  @media (max-width:940px) { .spot { grid-template-columns:1fr; } }
-  .spot-metrics { display:grid; grid-template-columns:repeat(3,minmax(108px,1fr)); gap:9px; margin-top:12px; }
-  @media (max-width:640px) { .spot-metrics { grid-template-columns:repeat(2,minmax(110px,1fr)); } }
-  .mini-stat { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:8px 10px; }
-  .mini-stat .k { font-size:11px; color:var(--muted); }
-  .mini-stat .v { font-size:16px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; }
-  .mini-stat .s { font-size:11px; color:var(--muted); margin-top:2px; font-variant-numeric:tabular-nums; }
-  .chart-box { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; position:relative; display:flex; flex-direction:column; justify-content:space-between; }
-  .chart-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin-bottom:4px; }
-  .legend { display:inline-flex; gap:10px; align-items:center; font-size:11px; }
-  .lg-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:4px; }
-  .tooltip { position:absolute; pointer-events:none; background:var(--panel3); color:var(--text); border:1px solid var(--accent); border-radius:8px; padding:6px 9px; font-size:11.5px; box-shadow:var(--shadow); display:none; z-index:10; white-space:nowrap; }
-  .tabs { display:flex; flex-wrap:wrap; gap:6px; border-bottom:1px solid var(--border); margin:20px 0 12px; padding-bottom:8px; }
-  .tab-btn { background:transparent; border:1px solid transparent; color:var(--muted); padding:7px 14px; border-radius:9px; font-weight:600; font-size:13px; }
-  .tab-btn.active { background:var(--panel); border-color:var(--border); color:var(--accent); box-shadow:var(--shadow); }
-  .tab-pane { display:none; }
-  .tab-pane.active { display:block; }
   .filter-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
   .chip-btn { background:var(--panel2); border:1px solid var(--border); color:var(--muted); padding:4px 10px; border-radius:999px; font-size:12px; cursor:pointer; }
   .chip-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(56,189,248,.12); font-weight:600; }
-  table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
-  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); }
-  th { color:var(--muted); font-weight:600; font-size:12px; background:var(--panel2); }
-  .mono { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
   pre { background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:12px 14px; overflow:auto; max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; color:var(--text); max-height:360px; margin:0; }
   details { margin-top:10px; min-width:0; max-width:100%; }
-  summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
-  .toast { position:fixed; right:20px; bottom:20px; background:var(--panel2); color:var(--text); border:1px solid var(--accent); padding:9px 14px; border-radius:10px; font-size:13px; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); transition:opacity .2s, transform .2s; pointer-events:none; z-index:50; }
-  .toast.show { opacity:1; transform:translateY(0); }
-  .skel { background:linear-gradient(90deg,var(--panel) 25%,var(--panel2) 50%,var(--panel) 75%); background-size:200% 100%; animation:shim 1.4s infinite; border-radius:12px; height:112px; border:1px solid var(--border); }
-  @keyframes shim { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
   a.klink { color:var(--accent); text-decoration:none; }
   a.klink:hover { text-decoration:underline; }
 </style>
@@ -545,33 +470,27 @@ LIVE_PAGE = r"""<!doctype html>
       <!-- dashboard-language -->
     </div>
   </header>
-
   <div id="errBox" class="banner-err"></div>
   <div id="machine"></div>
   <div id="heroBar" class="hero" style="display:none"></div>
-
   <div class="grid3" id="quotaGrid">
     <div class="skel"></div><div class="skel"></div><div class="skel"></div>
   </div>
-
   <div class="sec-head">
     <h2 id="kernelsTitle">实验实时与近期追踪</h2>
     <span style="font-size:12px;color:var(--muted)" id="kernelsSub"></span>
   </div>
   <div id="kernelCards"><div class="skel" style="height:200px"></div></div>
-
   <div class="tabs" role="tablist">
     <button class="tab-btn active" data-tab="all">全部最近绑定任务 <span id="tabAllCnt"></span></button>
     <button class="tab-btn" data-tab="raw">原始 JSON 快照</button>
   </div>
-
   <div id="tab-all" class="tab-pane active">
     <div id="statusFilterBar" class="filter-bar"></div>
     <div class="filter-bar"><label>搜索任务 <input id="kernelSearch" type="search" placeholder="Run ID、Kernel 或账号"></label>
       <span id="kernelMatches" role="status"></span></div>
     <div class="card" style="padding:0;overflow:auto"><table id="allTbl"></table></div>
   </div>
-
   <div id="tab-raw" class="tab-pane">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -583,45 +502,12 @@ LIVE_PAGE = r"""<!doctype html>
   </div>
 </div>
 <div id="toast" class="toast"></div>
-
 <script>
-const $ = id => document.getElementById(id);
 let timerId = null, tickId = null, nextAt = 0, cooldownUntil = 0;
+initDashboardChrome('kaggle');
 let latestSnap = null;
 const selectedArmByKernel = {};
 let selectedFilter = 'ALL';
-
-function showToast(msg) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2600);
-}
-function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('kaggle_theme', theme);
-  $('themeBtn').textContent = theme === 'light' ? '🌙 深色' : '☀️ 浅色';
-}
-applyTheme(localStorage.getItem('kaggle_theme') || 'dark');
-$('themeBtn').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
-
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    $('tab-' + btn.dataset.tab).classList.add('active');
-  };
-});
-
-function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function fmtNum(v) { return v == null ? '-' : Number(v).toLocaleString(); }
-function fmtMae(v) { return typeof v === 'number' ? (v * 1000).toFixed(2) + ' meV' : '-'; }
-function fmtDur(sec) {
-  if (sec == null || sec < 0) return '-';
-  const s = Math.round(sec), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-  return h > 0 ? `${h}h ${String(m).padStart(2,'0')}m` : `${m}m ${String(r).padStart(2,'0')}s`;
-}
 function schedPill(st) {
   if (st === 'RUNNING') return 'info';
   if (st === 'COMPLETE') return 'ok';
@@ -641,7 +527,6 @@ function fmtAccel(accel, devCount) {
 function fmtArmList(arms) {
   return (arms || []).map(a => (a && a.device != null ? `GPU ${a.device}: ${a.arm_id}` : String(a?.arm_id || ''))).filter(Boolean).join(' · ');
 }
-
 function buildChartHtml(arm, idx) {
   const pts = (arm.curve || []).filter(p => typeof p.train_mae_eV === 'number' || typeof p.dev_mae_eV === 'number');
   if (pts.length < 2) return '<div class="chart-box" style="color:var(--muted);display:flex;align-items:center;justify-content:center;min-height:150px">暂无足够 Pass 点绘制收敛曲线</div>';
@@ -675,10 +560,8 @@ function buildChartHtml(arm, idx) {
     return `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3"/>
             <text x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${v}</text>`;
   }).join('');
-
   let bestDevK = null;
   devPts.forEach(k => { if (!bestDevK || k.p.dev_mae_eV < bestDevK.p.dev_mae_eV) bestDevK = k; });
-
   const dots = mapped.map((k, i) => {
     const isLast = i === mapped.length - 1;
     const isBestDev = bestDevK && k === bestDevK;
@@ -712,7 +595,6 @@ function buildChartHtml(arm, idx) {
     <div class="tooltip"></div>
   </div>`;
 }
-
 function bindChartTooltips() {
   document.querySelectorAll('.chart-box').forEach(box => {
     const tip = box.querySelector('.tooltip');
@@ -734,19 +616,16 @@ function bindChartTooltips() {
     });
   });
 }
-
 function renderKernelCards(d) {
   const kernels = d.kernels || [];
   const active = kernels.filter(k => k.scheduler === 'RUNNING' || k.scheduler === 'QUEUED');
   const shown = active.length ? kernels : kernels.slice(0, 6);
   $('kernelsTitle').textContent = active.length ? 'Kaggle 实时运行与排队实验' : 'Kaggle 近期绑定实验汇总（当前无运行中 Kernel）';
   $('kernelsSub').textContent = `已扫描 ${d.summary?.discovered_kernels ?? kernels.length} 个绑定实验 · 详细检查 ${kernels.length} 个 · 点击 Arm 卡片切换图表`;
-
   if (!shown.length) {
     $('kernelCards').innerHTML = '<div class="card" style="color:var(--muted)">暂未在 D:/molgap-artifacts/runs 发现已绑定的 Kaggle 实验。</div>';
     return;
   }
-
   let chartIdx = 0;
   $('kernelCards').innerHTML = shown.map(k => {
     const arms = k.arms || [];
@@ -758,7 +637,6 @@ function renderKernelCards(d) {
     const armRoleTag = armCount === 2 ? '双 Arm' : (armCount === 1 ? '单 Arm' : (armCount > 0 ? `${armCount} Arms` : ''));
     const topoPill = armRoleTag ? `<span class="pill ${armCount >= 2 ? 'ok' : ''}">${esc(armRoleTag)}${accelTag ? ` · ${esc(accelTag)}` : ''}</span>` : '';
     const armMapStr = fmtArmList(arms.length ? arms : (k.declared_arms || []));
-
     const armChips = arms.map((a, idx) => {
       const lt = a.latest || {};
       const st = lt.status || k.scheduler;
@@ -775,7 +653,6 @@ function renderKernelCards(d) {
         <div style="color:var(--muted);margin-top:4px">${esc(subLine)}</div>
       </div>`;
     }).join('');
-
     let spotHtml = '';
     if (cur && cur.log_seen === false) {
       spotHtml = `<div class="spot" style="grid-template-columns:1fr"><div style="color:var(--muted);font-size:13px">
@@ -821,7 +698,6 @@ function renderKernelCards(d) {
         ${k.tail_lines && k.tail_lines.length ? `<details open><summary>查看最近日志</summary><pre style="margin-top:8px">${esc(k.tail_lines.join('\n'))}</pre></details>` : ''}
       </div></div>`;
     }
-
     return `<div class="run-card">
       <div class="run-head">
         <div>
@@ -835,7 +711,6 @@ function renderKernelCards(d) {
       ${spotHtml}
     </div>`;
   }).join('');
-
   document.querySelectorAll('.step[data-kernel][data-arm]').forEach(el => {
     const act = () => { selectedArmByKernel[el.dataset.kernel] = el.dataset.arm; renderKernelCards(latestSnap); };
     el.onclick = act;
@@ -843,7 +718,6 @@ function renderKernelCards(d) {
   });
   bindChartTooltips();
 }
-
 function renderAllTable(d) {
   const rows = d.discovered || [];
   $('tabAllCnt').textContent = `(${rows.length})`;
@@ -856,7 +730,6 @@ function renderAllTable(d) {
   document.querySelectorAll('.chip-btn[data-st]').forEach(b => {
     b.onclick = () => { selectedFilter = b.dataset.st; renderAllTable(latestSnap); };
   });
-
   const query = $('kernelSearch').value;
   const shown = rows.filter(r => (selectedFilter === 'ALL' || r.scheduler === selectedFilter)
     && dashboardMatches(query, r.run, r.kernel, r.account, r.kernel_id, ...(r.declared_arms || []).map(a => a.arm_id)));
@@ -873,7 +746,6 @@ function renderAllTable(d) {
     }).join('')
       : `<tr><td colspan="6" style="color:var(--muted)">暂无匹配的绑定任务</td></tr>`) + `</tbody>`;
 }
-
 function renderMachine(m) {  // alerts, pushed pairs and this PC; only live mode sends it
   const box = $('machine'), head = t => `<div class="sec-head"><h2>${t}</h2></div>`;
   if (!m) { box.innerHTML = ''; return; }
@@ -886,7 +758,6 @@ function renderMachine(m) {  // alerts, pushed pairs and this PC; only live mode
     (pairs ? head('配对任务 Pairs') + `<div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Kernel</th><th>Status</th><th>Push</th><th>Age / cap</th><th>Arms</th></tr></thead><tbody>${pairs}</tbody></table></div>` : '') +
     head(`本机 Local · GPU ${gpu.idle ? 'idle' : 'busy'} ${esc(gpu.used_mib ?? '-')} MiB`) + `<div class="card"><pre class="mono" style="margin:0;white-space:pre-wrap">${esc(lines.join('\n'))}</pre></div>`;
 }
-
 function render(d) {
   latestSnap = d;
   renderMachine(d.machine);
@@ -895,7 +766,6 @@ function render(d) {
   const errBox = $('errBox');
   if (d.error) { errBox.style.display = 'block'; errBox.textContent = '拉取提示: ' + d.error; }
   else { errBox.style.display = 'none'; }
-
   const pill = $('connPill');
   pill.className = 'pill ' + (d.error ? 'warn' : 'ok');
   pill.innerHTML = `<span class="pulse"></span>${d.stale ? '显示旧快照' : d.error ? '读取失败' : d.cached ? '缓存命中' : '实时在线'}`;
@@ -906,7 +776,6 @@ function render(d) {
     renderAllTable(d);
     return;
   }
-
   const s = d.summary || {};
   const hasActive = (s.running_kernels || 0) + (s.queued_kernels || 0) > 0;
   const hero = $('heroBar');
@@ -916,7 +785,6 @@ function render(d) {
   const qArmStr = s.queued_arms ? ` (${s.queued_arms} Arms)` : '';
   hero.innerHTML = `<div><b>多账号 GPU 配额总览：</b>可用 <b>${s.total_remaining_hours ?? '-'} h</b> / ${s.total_allowed_hours ?? '-'} h（已用 ${s.total_used_hours ?? '-'} h，预留 ${s.total_reserved_hours ?? '-'} h）</div>
                     <div class="pill ${hasActive ? 'info' : 'ok'}">运行 ${s.running_kernels ?? 0}${runArmStr} · 排队 ${s.queued_kernels ?? 0}${qArmStr} · 完成 ${s.complete_kernels ?? 0} · 异常 ${s.error_kernels ?? 0}</div>`;
-
   $('quotaGrid').innerHTML = (d.accounts || []).map(a => {
     if (a.error) {
       return `<div class="card"><div class="kpi-top"><span class="kpi-title">${esc(a.account)}</span><span class="pill bad">读取失败</span></div><div style="margin-top:8px;color:var(--bad);font-size:12.5px">${esc(a.error)}</div></div>`;
@@ -931,12 +799,10 @@ function render(d) {
       <div class="bar"><div class="bar-seg-a" style="width:${pctUsed.toFixed(2)}%"></div><div class="bar-seg-b" style="width:${pctRsv.toFixed(2)}%"></div></div>
     </div>`;
   }).join('');
-
   renderKernelCards(d);
   renderAllTable(d);
   $('rawBox').textContent = JSON.stringify(d, null, 2);
 }
-
 async function pull(force) {
   const btn = $('refreshBtn');
   if (force && Date.now() < cooldownUntil) {
@@ -960,12 +826,10 @@ async function pull(force) {
     btn.disabled = false; btn.textContent = '立即刷新';
   }
 }
-
 $('copyRawBtn').onclick = async () => {
   try { await navigator.clipboard.writeText($('rawBox').textContent); showToast('已复制 JSON 快照'); }
   catch { showToast('复制失败，请手动选中复制'); }
 };
-
 function setupTimer() {
   clearInterval(timerId); clearInterval(tickId);
   const sec = Number($('autoSec').value);
@@ -977,7 +841,6 @@ function setupTimer() {
     $('countdown').textContent = `${rem}s`;
   }, 1000);
 }
-
 $('refreshBtn').onclick = () => pull(true);
 $('autoSec').onchange = setupTimer;
 $('kernelSearch').oninput = () => { if (latestSnap) renderAllTable(latestSnap); };

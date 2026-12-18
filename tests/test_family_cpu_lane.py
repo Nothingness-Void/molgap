@@ -1,7 +1,9 @@
 """A family recipe runs on the CPU (--accelerator cpu), pauses, resumes, and the CPU-test lane carries those flags."""
 import json
+import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -44,9 +46,11 @@ def test_cpu_run_pauses_and_resumes(tmp_path):
     cmd = [sys.executable, str(ROOT / "src/molgap/family_recipe_run.py"), "--recipe", str(tmp_path / "recipe.json"), "--input-root", str(DATA),
            "--output", str(out), "--phase", "train", "--no-preflight-receipt", "--source-commit", "test", "--cpus", "4",
            "--accelerator", "cpu", "--training-workers", "0"]
-    assert subprocess.run(cmd + ["--max-steps", "2"], cwd=ROOT).returncode == family_recipe_run.PAUSED
+    # The packed cell cache is content-keyed (shard bytes, source, torch build), so both runs and later sessions reuse it.
+    env = {**os.environ, "MOLGAP_CELL_CACHE": str(Path(tempfile.gettempdir()) / "molgap_cell_cache_test")}
+    assert subprocess.run(cmd + ["--max-steps", "2"], cwd=ROOT, env=env).returncode == family_recipe_run.PAUSED
     assert json.loads((out / "pause_receipt.json").read_text())["optimizer_steps"] == 2
     assert (out / "train_log.jsonl").is_file()  # Kaggle's resume contract needs it even before the first pass ends
-    assert subprocess.run(cmd + ["--max-steps", "2"], cwd=ROOT).returncode == 0  # the same command again: past the step, no second pause
+    assert subprocess.run(cmd + ["--max-steps", "2"], cwd=ROOT, env=env).returncode == 0  # the same command again: past the step, no second pause
     done = json.loads((out / "completion_manifest.json").read_text())
     assert done["status"] == "COMPLETE" and done["optimizer_steps"] == recipe["optimizer_steps"]

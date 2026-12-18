@@ -12,6 +12,7 @@ from .experiment_family_workflow import _json
 from .experiment_input import locate_run
 from .experiment_launch import _safe_local
 from .experiment_spec import ExperimentSpec
+from .common.spec import require
 
 
 class RunReconciliationRequired(ValueError):
@@ -19,8 +20,7 @@ class RunReconciliationRequired(ValueError):
 
 
 def _validate_strict_inputs(inputs, outputs):
-    if type(inputs) is not dict or set(inputs) - set(outputs):
-        raise ValueError("Strict inputs must name only frozen run arms")
+    require(not (type(inputs) is not dict or set(inputs) - set(outputs)), "Strict inputs must name only frozen run arms")
     for supplied in inputs.values():
         if type(supplied) is not dict or set(supplied) - {
                 "native_root", "comparison_readiness_ref", "actual_resume_root",
@@ -56,8 +56,7 @@ def _original_run(profile, repo_root, run_id, attempt_id, *, _verification=None)
         return path
 
     spec = ExperimentSpec.from_frozen_json(original("inputs/experiment_spec.json").read_text(encoding="utf-8"))
-    if spec.identity != located["spec_identity"]:
-        raise ValueError("Original Spec changed during resolution")
+    require(spec.identity == located['spec_identity'], "Original Spec changed during resolution")
     binding = _json(original("inputs/input_binding.json"))
     plan = _json(original("inputs/workflow_plan.json"))
     journal_record = located["files"]["operations/submission_state.json"]
@@ -116,14 +115,11 @@ def accept_run_workflow(profile, repo_root, run_id, attempt_id, *, supplied=None
     """Inspect saved outputs and optionally diagnose, draft or explicitly close RML."""
     from .experiment_run_acceptance import resolve_run_acceptance_inputs
     from .experiment_workflow import accept_workflow
-    if (outcome is None) != (decision_ref is None):
-        raise ValueError("A scientific outcome and decision reference must be provided together")
+    require((outcome is None) == (decision_ref is None), "A scientific outcome and decision reference must be provided together")
     if (role_audit is not None or facts_ref is not None) and not (stage_terminal or outcome is not None):
         raise ValueError("A role audit or closure facts require terminal staging")
-    if resume_authority is not None and resume_prepared is None:
-        raise ValueError("Recovery authority requires its resume preparation")
-    if resume_prepared is not None and not (stage_terminal or outcome is not None):
-        raise ValueError("Resume closure requires terminal staging")
+    require(not (resume_authority is not None and resume_prepared is None), "Recovery authority requires its resume preparation")
+    require(not (resume_prepared is not None and (not (stage_terminal or outcome is not None))), "Resume closure requires terminal staging")
     resolution = dict(retrieved_root=retrieved_root, supplied=supplied, locations=locations)
     if continuation_receipt is not None:
         resolution["continuation_receipt"] = continuation_receipt
@@ -163,8 +159,7 @@ def accept_run_workflow(profile, repo_root, run_id, attempt_id, *, supplied=None
     identity = {"run_id": run_id, "attempt_id": attempt_id, "spec_identity": spec.identity}
     automatic = diagnose or stage_terminal or outcome is not None or strict_inputs is not None
     if physical_observation is not None:
-        if physical_runs is not None:
-            raise ValueError("Use either physical_runs or one physical_observation")
+        require(physical_runs is None, "Use either physical_runs or one physical_observation")
         from .experiment_allocation import current_physical_allocation_records
         physical_runs = current_physical_allocation_records(resolved, retention, physical_observation)
     physical_costs = None
@@ -256,8 +251,7 @@ def accept_run_workflow(profile, repo_root, run_id, attempt_id, *, supplied=None
             original = next((dependency for dependency in native[arm_id]["dependencies"]
                 if Path(dependency["local_path"]).resolve() == provenance_path.resolve()), None)
             if original is not None:
-                if original["verified_sha256"] != original_digest:
-                    raise ValueError("Native qualification provenance changed during verification")
+                require(original['verified_sha256'] == original_digest, "Native qualification provenance changed during verification")
             else:
                 # A separate proof root must also bind the actual output metadata.
                 native[arm_id]["dependencies"].append({"path": provenance_path.name,
@@ -353,8 +347,7 @@ def accept_run_workflow(profile, repo_root, run_id, attempt_id, *, supplied=None
         result["replay_readiness"] = result["strict_validation"].get("replay_readiness", "VERIFIED" if result["strict_validation"]["status"] == "VERIFIED" else "BLOCKED")
         return result
     elif execute and automatic:
-        if locations is None:
-            raise ValueError("Use --stage-terminal with explicit --outcome/--decision-ref, or reviewed --locations")
+        require(locations is not None, "Use --stage-terminal with explicit --outcome/--decision-ref, or reviewed --locations")
         closed = accept_workflow(spec, supplied=resolved["outputs"], locations=resolved["locations"],
             execute=True, execution_root=execution_root, _retention=retention,
             target_identities=resolved.get("target_identities"), _reports=result["arms"], **options)
@@ -511,8 +504,7 @@ def inspect_run_strict_evidence(repo_root, resolved, inputs, *, require_finalize
             index = _json(root / "research_memory/derived/trajectory_index.json")
             references = [entry for entry in index["trajectories"]
                 if reference_id in entry["result_evidence_ids"]]
-            if len(references) != 1:
-                raise ValueError("Strict retained reference requires one accepted canonical trajectory")
+            require(len(references) == 1, "Strict retained reference requires one accepted canonical trajectory")
             reference_directory = current_finalized_directory(root, references[0]["record_path"])
             verified_receipt(reference_directory)
             reference_trajectory = validate_trajectory(_json(reference_directory / "trajectory.json"))
@@ -587,6 +579,5 @@ def _resume_output(repo_root, run, output):
     protected = (checkout, *(run / name for name in ("inputs", "prepared", "operations")))
     if any(path.is_relative_to(root) or root.is_relative_to(path) for root in protected):
         raise ValueError("Resume output must be outside the checkout and original frozen run records")
-    if path.exists():
-        raise ValueError("Resume output requires a fresh destination")
+    require(not path.exists(), "Resume output requires a fresh destination")
     return path

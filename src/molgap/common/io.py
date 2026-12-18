@@ -72,25 +72,31 @@ def atomic_torch_save(value: object, path: Path) -> None:
     os.replace(temporary, path)
 
 
+_WIN_RESERVED = frozenset({"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(10)),
+                           *(f"LPT{i}" for i in range(10))})
+
+
 def _safe_local(path):
+    """Reject unsafe paths; every call re-checks each ancestor, never cached."""
     if type(path) is not type(Path()) or not path.is_absolute() or ".." in path.parts:
         raise ValueError("Expected absolute concrete local Path without traversal")
     if str(path).startswith(("\\\\", "//")):
         raise ValueError("Network paths are forbidden")
-    for part in (path, *path.parents):
-        if part != Path(part.anchor) and (
-                ":" in part.name or part.name.endswith((".", " "))
-                or any(ord(c) < 32 for c in part.name)
-                or part.name.split(".")[0].upper() in {
-                    "CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(10)),
-                    *(f"LPT{i}" for i in range(10))}):
+    cur = str(path)
+    while True:
+        head, name = os.path.split(cur)
+        if name and (":" in name or name.endswith((".", " ")) or any(ord(c) < 32 for c in name)
+                     or name.split(".")[0].upper() in _WIN_RESERVED):
             raise ValueError("Unsafe local path component")
         try:
-            info = part.lstat()
+            info = Path(cur).lstat()
         except FileNotFoundError:
-            continue
-        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+            info = None
+        if info is not None and (stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400):
             raise ValueError("Symlink/junction/reparse paths are forbidden")
+        if not name:
+            break
+        cur = head
 
 
 def replace_retrying(source, target) -> None:

@@ -10,6 +10,7 @@ from typing import Any
 
 from .trace import FIELDS, NUMBERS, atomic_write, canonicalize_trace, file_digest, json_bytes
 from .paths import repo_local_path
+from molgap.common.spec import require
 
 
 def recover_trace(sources: list[str | Path], spec: dict[str, Any], output: str | Path,
@@ -20,12 +21,9 @@ def recover_trace(sources: list[str | Path], spec: dict[str, Any], output: str |
     target = repo_local_path(repo_root, output)
     sources = [repo_local_path(repo_root, source) for source in sources]
     mapping = spec["field_mapping"]
-    if not isinstance(mapping, dict) or set(mapping) - set(FIELDS):
-        raise ValueError("recovery mapping uses unknown canonical fields")
-    if any(not isinstance(value, str) or not value for value in mapping.values()):
-        raise ValueError("source columns must be explicit names")
-    if target.exists():
-        raise ValueError("recovery never overwrites a retained artifact")
+    require(not (not isinstance(mapping, dict) or set(mapping) - set(FIELDS)), "recovery mapping uses unknown canonical fields")
+    require(not any(not isinstance(value, str) or not value for value in mapping.values()), "source columns must be explicit names")
+    require(not target.exists(), "recovery never overwrites a retained artifact")
     result = {"trajectory_id": spec["trajectory_id"], "run_id": spec["run_id"],
         "metric_semantics": spec["metric_semantics"], "device_time_semantics": spec.get("device_time_semantics"),
         "observations": [], "provenance": []}
@@ -43,8 +41,7 @@ def recover_trace(sources: list[str | Path], spec: dict[str, Any], output: str |
                 rows = rows[spec["rows_key"]]
         else:
             raise ValueError("recovery supports explicit CSV, JSON and JSONL records only")
-        if not isinstance(rows, list) or any(not isinstance(r, dict) for r in rows):
-            raise ValueError("source must contain an ordered record array")
+        require(not (not isinstance(rows, list) or any(not isinstance(r, dict) for r in rows)), "source must contain an ordered record array")
         offset = len(result["observations"])
         recovered = set()
         for row in rows:
@@ -59,8 +56,7 @@ def recover_trace(sources: list[str | Path], spec: dict[str, Any], output: str |
                 observation[field] = value
                 recovered.add(field)
             result["observations"].append(observation)
-        if file_digest(path) != digest:
-            raise ValueError("recovery source changed while reading")
+        require(file_digest(path) == digest, "recovery source changed while reading")
         result["provenance"].append({"source": str(path.resolve()), "sha256": digest, "field_mapping": mapping,
             "first_sequence": offset, "row_count": len(rows), "recovered_fields": sorted(recovered),
             "missing_fields": sorted(set(FIELDS) - recovered)})

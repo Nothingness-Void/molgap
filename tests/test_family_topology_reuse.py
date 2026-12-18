@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 from torch_geometric.data import Batch, Data
+from test_family_training_session import assert_equal as assert_tree_equal
 
 from molgap import gptrans_bond_local as local
 from molgap.gptrans import OGBGPTransTiny
@@ -34,34 +35,6 @@ def synthetic_batch(empty=False):
         graphs.append(Data(x=torch.zeros(nodes, 9, dtype=torch.long), edge_index=edge,
                            edge_attr=torch.zeros(edge.shape[1], 3, dtype=torch.long)))
     return Batch.from_data_list(graphs)
-
-
-class RebuiltMaskLayout:
-    """Test-only oracle for the previous per-mixer mask expression."""
-    def __init__(self, layout):
-        self.layout = layout
-
-    def __getattr__(self, name):
-        return getattr(self.layout, name)
-
-    @property
-    def key_padding_mask(self):
-        return ~self.layout.valid.unsqueeze(1)
-
-
-def assert_tree_equal(left, right):
-    if isinstance(left, torch.Tensor):
-        assert torch.equal(left, right)
-    elif isinstance(left, dict):
-        assert left.keys() == right.keys()
-        for key in left:
-            assert_tree_equal(left[key], right[key])
-    elif isinstance(left, (tuple, list)):
-        assert len(left) == len(right)
-        for a, b in zip(left, right):
-            assert_tree_equal(a, b)
-    else:
-        assert left == right
 
 
 class RepeatedTargetsGPTrans(local.BondLocalGPTrans):

@@ -4,6 +4,8 @@ import ast
 import json
 from pathlib import Path
 
+from test_v5_common import assignment_literal
+
 from test_edge_conditioned_r6_contract import encoder_config, qm9_source
 
 
@@ -92,17 +94,6 @@ def test_r8_local_acceptance_imports_no_model_runtime() -> None:
     source = ACCEPTANCE.read_text(encoding="utf-8")
     assert '"model_inference_executed": False' in source
     assert '"test_role_read": False' in source
-
-
-def assignment_literal(path: Path, name: str):
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(
-            isinstance(target, ast.Name) and target.id == name
-            for target in node.targets
-        ):
-            return ast.literal_eval(node.value)
-    raise AssertionError(f"Missing assignment {name} in {path}")
 
 
 def test_r8_gpu_contract_is_frozen_and_validation_only() -> None:
