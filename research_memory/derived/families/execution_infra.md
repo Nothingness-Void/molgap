@@ -7,7 +7,7 @@ TB-family-topology-t4-100k-gptrans_local-s42 | INCONCLUSIVE | family-topology-t4
 TB-family-session-speed-20261014 | NO_TRAIN | shared-family-execution | reviewed-metric-prefix-layout-transport-distance | null | -
 Open (ACTIVE) 0: -
 Reopen: Separately authorized profiler-off same-source equivalence and throughput test / Separately authorized representative data/runtime/platform test / Separately authorized repeated profiler-off same-runtime old/new execution control; no automatic ret
-src (src/molgap/): experiment_execution.py, family_model_ops.py, family_training_core.py, family_training_data.py, family_training_device_inputs.py, family_training_kernel.py, family_training_loaders.py, family_training_outputs.py, family_training_policy.py, family_training_recipe.py, +6 more
+src (src/molgap/): experiment_execution.py, family_model_ops.py, family_recipe_run.py, family_training_core.py, family_training_data.py, family_training_device_inputs.py, family_training_kernel.py, family_training_loaders.py, family_training_outputs.py, family_training_policy.py, +7 more
 Experiments: family_100k_operator_profile, family_checkpoint_efficiency, family_session_execution_speed, family_topology_t4_100k, local_k1_ten_epoch_flow
 
 ## Closed (5)
@@ -35,6 +35,7 @@ Separately authorized repeated profiler-off same-runtime old/new execution contr
 ## src
 src/molgap/experiment_execution.py
 src/molgap/family_model_ops.py
+src/molgap/family_recipe_run.py
 src/molgap/family_training_core.py
 src/molgap/family_training_data.py
 src/molgap/family_training_device_inputs.py

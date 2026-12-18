@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1779,
+  "ambiguous_historical_role_record_count": 1783,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -11249,6 +11249,34 @@
       "role_name": "train_window",
       "semantics": "coarse_historical",
       "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-polar-h-replicate-500k-20261216-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-polar-h-replicate-500k-20261216-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-polar-h-replicate-500k-20261216-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-polar-h-replicate-500k-20261216-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
     },
     {
       "evidence_id": "pcqm-ppgn-500k-20261203-s42-closure",
@@ -23314,6 +23342,7 @@
       "pcqm-matched-500k-v4-three-arm",
       "pcqm-pairnorm-prediction-router-500k-20261027",
       "pcqm-pairnorm-residual-2d-p0-20261122",
+      "pcqm-polar-h-replicate-500k-20261216-dev",
       "pcqm-ppgn-500k-20261203-s42-closure",
       "pcqm-r1-valpath-t4x2-100k-20261203-s42-pass60-dev",
       "pcqm-r2-ezstereo-t4x2-100k-20261203-s42-pass60-dev",
@@ -23707,6 +23736,7 @@
       "pcqm-matched-500k-v4-three-arm",
       "pcqm-pairnorm-prediction-router-500k-20261027",
       "pcqm-pairnorm-residual-2d-p0-20261122",
+      "pcqm-polar-h-replicate-500k-20261216-dev",
       "pcqm-ppgn-500k-20261203-s42-closure",
       "pcqm-r1-valpath-t4x2-100k-20261203-s42-pass60-dev",
       "pcqm-r2-ezstereo-t4x2-100k-20261203-s42-pass60-dev",
