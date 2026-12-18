@@ -6,9 +6,15 @@ A platform is one directory, `platforms/<name>/`. Shared code (`src/molgap/*.py`
 ## 1. Files in your directory
 | File | Required | Purpose |
 |---|---|---|
-| `platform.json` | yes | The descriptor. Plain data. Makes the platform exist. `name` must equal the directory name. |
+| `platform.json` | for execution | Registers an execution platform. Monitors can stand alone. `name` must equal the directory name. |
 | `adapter.py` | to submit | Command line with three verbs: `submit`, `status`, `retrieve`. Runs as a subprocess, prints ONE JSON line. |
 | anything else | no | Your scripts, README, monitors. Put your own tests in `tests/test_<name>_*.py` and skip them when the directory is absent. |
+
+### Resource monitors and accounts
+
+- Change hardware limits in `platforms/<name>/resources.json` only. Supply `gpu`, `gpus`, `vram_gb`, `wall_cap_h` and `internet`. Use `null` for unknowns and a zero wall cap for unlimited time.
+- For live state set `"monitor": true` and implement `collect(alert)` in the same directory's `resource_monitor.py`. Return `([alert(rule, target, detail), ...], state)`. Set `opt_in` to the help text for a probe that must wait for `--<name>`. A platform with `"quota": true` supplies `quota_hours()` for routing. Return the best available hours or `None`.
+- Machine profiles map accounts to absolute paths under `<name>_credentials`. Shared code exposes `paths.credentials[name]` without opening a key. The platform owns file validation and account selection. For Kaggle edit defaults in `platform.json` under `accounts`, and selection rules in `molgap/kaggle_credentials.py`. A missing file explicitly bound to a receipt is an error.
 
 ## 2. `platform.json` fields (all optional except `name`)
 ```json
@@ -58,10 +64,10 @@ if __name__ == "__main__": raise SystemExit(main())
 Rules: exactly one stdout line of JSON (`ok`, `state`, `next` always); dry run is the default and must change nothing; arm states are `COMPLETE`, `PAUSED`, `FAILED`, `UNKNOWN`; never touch paths with protected markers (`adapter_core._has_protected_path`).
 
 ## 4. Check it works
-1. `python -m molgap.experiment_cli --repo-root . whoami` lists your name under `adapters`.
-2. `python -m molgap.experiment_cli --repo-root . submit --experiment experiments/<q>` (no `--execute`) prints `"state":"DRY_RUN"`.
-3. Test: copy `tests/test_platform_registry.py::test_fake_platform_listed_and_dry_run`; it builds a temp repo that holds only `platforms/fakeplat/{platform.json,adapter.py}` and one experiment, and asserts both lines above. Run `python scripts/acceptance_matrix.py` (PASS 8) and the tests that touch your platform.
+1. `.venv\Scripts\python.exe platforms/local/run.py -- --repo-root . whoami` lists your name under `adapters`.
+2. `.venv\Scripts\python.exe platforms/local/run.py -- --repo-root . submit --experiment experiments/<q>` (no `--execute`) prints `"state":"DRY_RUN"`.
+3. Test: copy `tests/test_platform_registry.py::test_fake_platform_listed_and_dry_run`; it builds a temp repo that holds only `platforms/fakeplat/{platform.json,adapter.py}` and one experiment, and asserts both lines above. Run `.venv\Scripts\python.exe scripts/acceptance_matrix.py` and the tests that touch your platform.
 4. Removal test: `git rm -r platforms/<name>` in a scratch clone; the full suite must still pass.
 
 ## 5. What you must not do
-No platform name in `src/molgap/*.py` logic (a guard test enforces it; platform implementation modules such as `src/molgap/<name>_*.py` are allowed and are yours). No edits under `experiments/` or research-memory records.
+No platform name in `src/molgap/*.py` logic. Put implementation modules in `platforms/<name>/molgap/`. No edits under `experiments/` or research-memory records.

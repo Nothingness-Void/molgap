@@ -22,10 +22,11 @@ from molgap.experiment_launch import (_safe_local, build_launch_receipt, canonic
                                 publish_immutable_bytes, reconcile_platform_response)
 from molgap.experiment_package import read_packaged_text, verify_experiment_source_package
 from molgap.experiment_spec import ExperimentSpec
+from molgap.kaggle_credentials import read_credentials
 from molgap.common.kaggle import (
     dataset_status as _dataset_status, dataset_details as _dataset_details,
     kernel_source as _kernel_source, platform_error_details,
-    _credentials, connect_kaggle, quota_seconds, _quota,
+    connect_kaggle, quota_seconds, _quota,
 )
 from molgap.kaggle_accelerator_push import (ReleaseRecheckError, _verify_release_report,
                                      push_kernel_with_accelerator)
@@ -227,7 +228,7 @@ def submit_prepared_workflow(prepared, credentials, output, *, authority_ref,
     elif (recovery_authority is not None or recovery_authority_sha256 is not None
           or source_version != 1 or kernel_version != 1):
         raise ValueError("Continuation arguments require a prepared resume workflow")
-    values = _credentials(credentials)
+    values = read_credentials(credentials)
     package, kernel, staged = prepared / "package", prepared / "kernel", prepared / "source_dataset"
     if continuation:
         package = Path(report["original_prepared"]) / "package"

@@ -59,3 +59,26 @@ def backend(name, repo_root=None):
     if not module:
         raise ValueError("No registered local workflow preparation adapter for this platform")
     return import_module(module)
+
+
+def resource_monitor(name):
+    return import_module(f"platforms.{name}.resource_monitor")
+
+
+def collect_resources(facts_by_name, enabled):
+    def alert(rule, target, detail):
+        return {"rule": rule, "target": target, "detail": str(detail)[:200]}
+
+    alerts, state = [], {}
+    for name, facts in facts_by_name.items():
+        if not facts.get("monitor"):
+            continue
+        if facts.get("opt_in") and name not in enabled:
+            state[name] = f"not asked: {facts['opt_in']}; add --{name}"
+            continue
+        try:
+            found, state[name] = resource_monitor(name).collect(alert)
+        except Exception as error:
+            found, state[name] = [alert("source_error", name, f"{type(error).__name__}: {error}")], None
+        alerts += found
+    return {"alerts": alerts, **state}

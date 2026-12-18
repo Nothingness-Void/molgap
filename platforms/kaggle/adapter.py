@@ -124,7 +124,7 @@ def _remote_resume_problem(owner: str, slug: str, arm_ids: list[str]) -> str | N
 def _kernel_is_absent(owner: str, slug: str) -> bool:
     """True only when Kaggle itself says this kernel does not exist (a lost first push left no kernel, so a new push is safe)."""
     from molgap.common.kaggle import connect_kaggle, kernel_source
-    from molgap.kaggle_unified import resolve_owner_credentials
+    from molgap.kaggle_credentials import resolve_owner_credentials
     return kernel_source(connect_kaggle(resolve_owner_credentials(owner, None, profile_path=None, key_dir=None)), f"{owner}/{slug}") is None
 
 

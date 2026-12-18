@@ -267,7 +267,7 @@ def _retrieve_all_arms(argv, *, status_only=False):
     from molgap.experiment_run import _original_run, RunReconciliationRequired
     from molgap.experiment_run_acceptance import _continuation_options
     from molgap.kaggle_submission import connect_kaggle
-    from molgap.common.paths import CredentialBindingError
+    from molgap.kaggle_credentials import CredentialBindingError, receipt_credential
 
     parser = _FiniteParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--all-arms", action="store_true", help="Fetch manifests, all arms and execution costs")
@@ -322,7 +322,7 @@ def _retrieve_all_arms(argv, *, status_only=False):
                     or not version.isascii() or not version.isdecimal() or int(version) < 1):
                 raise ValueError("A reconciled numeric Kaggle version is required")
             stage = "credentials"
-            credentials = (args.credentials or paths.kaggle_credential(context.account)) if (args.execute or status_only) else None
+            credentials = (args.credentials or receipt_credential(paths, context.account)) if (args.execute or status_only) else None
             pinned = prepared.parent / "operations/remote_manifest" / ("version" + version)
             destination = paths.artifact_root / "retrieved" / args.run_id / args.attempt_id / ("version" + version)
             if args.paused:

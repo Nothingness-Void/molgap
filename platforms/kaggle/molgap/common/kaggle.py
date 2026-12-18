@@ -68,10 +68,11 @@ def platform_error_details(error, *, stage, endpoint_class):
 
 
 def api_for_credentials(path: Path):
+    from ..kaggle_credentials import read_credentials
+    credentials = read_credentials(path)
     from kaggle.api.kaggle_api_extended import KaggleApi
     from kagglesdk import KaggleClient
 
-    credentials = json.loads(Path(path).read_text(encoding="utf-8"))
     owner, key = credentials["username"], credentials["key"]
 
     class ExplicitAccountApi(KaggleApi):
@@ -92,24 +93,9 @@ def api_for_credentials(path: Path):
     return api
 
 
-def _credentials(path):
-    from .io import _safe_local
-    from .spec import _unique_object
-    path = Path(path).absolute()
-    _safe_local(path)
-    if any((parent / ".git").exists() for parent in path.parents):
-        raise ValueError("Keep Kaggle credentials outside Git checkouts")
-    value = json.loads(path.read_bytes(), object_pairs_hook=_unique_object,
-                       parse_constant=lambda _: (_ for _ in ()).throw(ValueError("Nonfinite JSON")))
-    if type(value) is not dict or not all(type(value.get(key)) is str and value[key] for key in ("username", "key")):
-        raise ValueError("Kaggle credential file is incomplete")
-    return value
-
-
 def connect_kaggle(credentials):
     """Authenticate the exact requested account without global SDK login state."""
     from ..kaggle_credentials import api_for_credentials
-    _credentials(credentials)
     return api_for_credentials(credentials)
 
 

@@ -27,6 +27,11 @@
   "execution_format": "molgap-kaggle-two-phase-pair-v2",
   "allocation_format": "molgap-kaggle-allocation-entry-v1",
   "device_model": "T4",
+  "accounts": {
+    "kaggle1": ".kaggle1_default/kaggle.json",
+    "kaggle2": ".kaggle2_cli/kaggle.json",
+    "kaggle3": ".kaggle3_cli/kaggle.json"
+  },
   "credential_glob": ".kaggle*_cli/kaggle.json",
   "image_file": "image_packages.txt",
   "image_env": "D:/molgap-envs/kaggle-image",

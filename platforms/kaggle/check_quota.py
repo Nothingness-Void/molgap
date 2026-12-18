@@ -4,22 +4,13 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
-import os
 from pathlib import Path
 import requests
 import sys
 
-# The venv's editable .pth holds a non-ASCII path that Windows decodes wrongly.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from molgap.common.kaggle import quota_seconds  # noqa: E402
-
-
-DEFAULT_KEY_DIR = Path(os.environ.get("MOLGAP_KAGGLE_KEY_DIR", "D:/\u4e0b\u8f7d/Key"))
-DEFAULT_ACCOUNTS = (
-    ("kaggle1", ".kaggle1_default/kaggle.json"),
-    ("kaggle2", ".kaggle2_cli/kaggle.json"),
-    ("kaggle3", ".kaggle3_cli/kaggle.json"),
-)
+from molgap.kaggle_credentials import DEFAULT_KEY_DIR, _resolve_targets, read_credentials
 QUOTA_URL = "https://www.kaggle.com/api/v1/kernels/quota"
 
 
@@ -72,11 +63,8 @@ def parse_quota_payload(label: str, username: str, payload: dict, *, now: dateti
 
 
 def fetch_account_quota(label: str, cred_path: Path, *, session: requests.Session | None = None, timeout=(10, 20)) -> dict:
-    raw = json.loads(Path(cred_path).read_text(encoding="utf-8"))
-    username = raw.get("username", "")
-    key = raw.get("key", "")
-    if not username or not key:
-        raise ValueError(f"Incomplete credentials for {label}")
+    raw = read_credentials(cred_path)
+    username, key = raw["username"], raw["key"]
     http = session or requests.Session()
     response = http.get(QUOTA_URL, auth=(username, key), headers={"User-Agent": "kaggle-api/molgap"}, timeout=timeout)
     response.raise_for_status()
@@ -107,39 +95,25 @@ def format_table(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def _resolve_targets(cred_args: list[str] | None, key_dir: Path) -> list[tuple[str, Path]]:
-    if cred_args:
-        targets = []
-        for item in cred_args:
-            if "=" in item:
-                label, path_str = item.split("=", 1)
-                targets.append((label.strip(), Path(path_str.strip())))
-            else:
-                p = Path(item.strip())
-                targets.append((p.parent.name, p))
-        return targets
-    return [(label, key_dir / rel) for label, rel in DEFAULT_ACCOUNTS]
+def quota_rows(credentials=None, key_dir=DEFAULT_KEY_DIR):
+    results = []
+    with requests.Session() as session:
+        for label, path in _resolve_targets(credentials, key_dir):
+            try:
+                results.append(fetch_account_quota(label, path, session=session))
+            except Exception as exc:
+                results.append({"account": label, "error": type(exc).__name__})
+    return results
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(
-        description=__doc__,
-        epilog="With no flags, scans all configured accounts in --key-dir. Read-only; never prints keys or submits work; failed queries do not mean zero quota.",
-    )
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Failed queries do not mean zero quota.")
     parser.add_argument("--key-dir", type=Path, default=DEFAULT_KEY_DIR, help="Directory containing Kaggle key subfolders")
     parser.add_argument("--credentials", action="append", help="Optional label=path/to/kaggle.json override (repeatable)")
     parser.add_argument("--json", action="store_true", help="Output machine-readable JSON (recommended for agents)")
     args = parser.parse_args(argv)
 
-    targets = _resolve_targets(args.credentials, args.key_dir)
-    results = []
-    with requests.Session() as session:
-        for label, path in targets:
-            try:
-                results.append(fetch_account_quota(label, path, session=session))
-            except Exception as exc:
-                results.append({"account": label, "error": type(exc).__name__})
-
+    results = quota_rows(args.credentials, args.key_dir)
     if args.json:
         print(json.dumps({"accounts": results, "observed_at": datetime.now(timezone.utc).isoformat()}, ensure_ascii=False, indent=2))
     else:

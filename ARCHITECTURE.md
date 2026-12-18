@@ -20,7 +20,8 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 |---|---|
 | `platforms/local/run.py` | Selected-checkout launcher (uses worktree `src/` with primary `.venv`) |
 | `platforms/local/accept_run.py` | Local acceptance & `--closure-input` wrapper over `accept-workflow` |
-| `platforms/local/resources.py`, `platforms/PLATFORM_FACTS.json` | One read-only call reports local and installed Kaggle state, alerts first. Exit 3 still returns JSON. IMS requires `--ims`. The facts file supplies hard limits for `route`. |
+| `platforms/local/resources.py` | Run once for JSON with alerts first (exit 3 on alerts). Each platform owns its limits in `resources.json` and probes in `resource_monitor.py`. IMS requires `--ims`. |
+| `platforms/kaggle/molgap/kaggle_credentials.py` | Select accounts for submission, monitoring and receipt retrieval. Edit default account paths only in `platforms/kaggle/platform.json` under `accounts`. |
 | `platforms/local/local_sched.py` | Local job scheduler: durable priority queue for the one GPU and the CPU/RAM budget, per-job RAM/wall/VRAM limits, survives agent sessions (`gpu_lock.py` is its card-lock library) |
 | `platforms/local/infra_budget.py` | Standalone infra size check against `docs/operations/INFRA_BUDGET.json` |
 | `platforms/local/reclaim_storage.py` | Automatic closed-experiment & host-cache storage reclamation (receipted; invoked by closure gate and RML closure) |

@@ -27,9 +27,8 @@ import time
 from . import kaggle_image as package_check
 from .training_logging import _log_summary, _scalars
 
-DEFAULT_PROFILE = Path("D:/molgap-machine-profile.json")
-DEFAULT_KEY_DIR = Path(os.environ.get("MOLGAP_KAGGLE_KEY_DIR", "D:/\u4e0b\u8f7d/Key"))
-DEFAULT_KEY_FILES = (".kaggle1_default/kaggle.json", ".kaggle2_cli/kaggle.json", ".kaggle3_cli/kaggle.json")
+from .kaggle_credentials import DEFAULT_PROFILE, resolve_owner_credentials, read_credentials
+
 LAYOUT_MANIFEST, METADATA_FILE = "_dataset_layout.json", "dataset-metadata.json"
 ACCELERATOR = "NvidiaTeslaT4"
 _FIXED_500K = {"ref": "pcqm4mv2-ogb-fixed-500k-scnet-v1", "witness": "manifest.json",
@@ -71,27 +70,6 @@ def _clean_rel(raw: str, label: str) -> str:
     if not text or ":" in text or not parts or any(part in {"", ".", ".."} for part in parts):
         raise ValueError(f"Unsafe {label}: {raw!r}")
     return "/".join(parts)
-
-
-def resolve_owner_credentials(owner: str, explicit: Path | None = None, *, profile_path: Path | None = DEFAULT_PROFILE,
-                              key_dir: Path | None = None) -> Path:
-    """Return a credential file whose username equals owner; never returns or prints the key."""
-    if explicit is not None:
-        if json.loads(Path(explicit).read_text(encoding="utf-8")).get("username") != owner:
-            raise ValueError(f"Credential username does not match requested owner {owner!r}")
-        return Path(explicit)
-    profile = json.loads(Path(profile_path).read_text(encoding="utf-8")) if profile_path and Path(profile_path).is_file() else {}
-    mapped = (profile.get("kaggle_credentials") or {}).get(owner)
-    candidates = ([Path(mapped)] if isinstance(mapped, str) and mapped else [])
-    candidates += [(key_dir or DEFAULT_KEY_DIR) / rel for rel in DEFAULT_KEY_FILES]
-    for path in candidates:
-        try:
-            raw = json.loads(path.expanduser().read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if raw.get("username") == owner and isinstance(raw.get("key"), str) and raw["key"]:
-            return path.expanduser()
-    raise ValueError(f"No Kaggle credential file found for owner {owner!r}; pass --credentials")
 
 
 # ---------------------------------------------------------------- private dataset upload
@@ -634,7 +612,7 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
     if min_quota_hours > 0 and not receipt.get("cpu"):  # a CPU job draws no GPU quota
         import requests
         from .common.kaggle import _quota
-        http, values = requests.Session(), json.loads(cred.read_text(encoding="utf-8"))
+        http, values = requests.Session(), read_credentials(cred)
         http.auth = (values["username"], values["key"])
         plan["quota"] = _quota(http, min_quota_hours)
     for ref, arms in sorted(uploads.items()):

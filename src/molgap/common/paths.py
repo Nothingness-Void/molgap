@@ -1,25 +1,12 @@
 """One portable relative-path check, reused by descriptors and transport."""
-from pathlib import PureWindowsPath
+from pathlib import Path, PureWindowsPath
 from typing import Any
 from .spec import _text
 
 
-class CredentialBindingError(ValueError):
-    """The machine profile cannot supply the platform credential file of a receipt account."""
-
-
-def _username(file):
-    import json
-    try:
-        return json.loads(file.read_text(encoding="utf-8")).get("username")
-    except (OSError, ValueError, AttributeError):
-        return None
-
-
 class MachinePaths:
     """Machine-local locations, never scientific identities or role authority."""
-    def __init__(self, *, python, data_root, artifact_root, scratch_root, kaggle_credentials=None):
-        from pathlib import Path
+    def __init__(self, *, python, data_root, artifact_root, scratch_root, **groups):
         from .io import _safe_local
         from .spec import _identifier
         self.python = Path(python)
@@ -35,50 +22,38 @@ class MachinePaths:
             raise ValueError("Data, artifact and scratch roots must be separate")
         if not self.python.is_file():
             raise ValueError("Configured dependency interpreter is missing")
-        # Account slug -> credential path; paths only, never read here.
-        self.kaggle_credentials = {k: Path(v) for k, v in (kaggle_credentials or {}).items()}
-        for account, path in self.kaggle_credentials.items():
-            _identifier(account, "credential account")
-            _safe_local(path)
-            if not path.is_absolute():
-                raise ValueError("kaggle_credentials paths must be absolute")
-
-    def kaggle_credential(self, account):
-        path = self.kaggle_credentials.get(account)
-        if path is None:  # derive from the key folder of the other entries; match the username field only
-            from ..platform_registry import field_union
-            pattern, = field_union("credential_glob")
-            found = [f for r in {p.parent.parent for p in self.kaggle_credentials.values()}
-                     for f in sorted(r.glob(pattern)) if _username(f) == account]
-            if not found:
-                raise CredentialBindingError("Machine profile has no kaggle_credentials entry for receipt account "
-                    + account + f"; add it or pass --credentials. Searched {pattern} beside: "
-                    + ", ".join(sorted({str(p.parent.parent) for p in self.kaggle_credentials.values()})))
-            path = found[0]
-        if not path.is_file():
-            raise CredentialBindingError("kaggle_credentials file mapped for account " + account
-                                         + " does not exist; fix the profile entry")
-        return path
+        # <platform>_credentials remains readable when that plugin is uninstalled.
+        self.credentials = {}
+        for field, entries in groups.items():
+            name = field.removesuffix("_credentials")
+            if name == field or not name:
+                raise ValueError(f"Unknown machine profile field: {field}")
+            _identifier(name, "credential platform")
+            if type(entries) is not dict:
+                raise ValueError(f"{field} must map account slugs to paths")
+            paths = self.credentials[name] = {}
+            for account, raw in entries.items():
+                _identifier(account, "credential account")
+                if not isinstance(raw, (str, Path)) or not Path(raw).is_absolute():
+                    raise ValueError(f"{field} paths must be absolute")
+                paths[account] = Path(raw)
+                _safe_local(paths[account])
 
     @classmethod
     def from_file(cls, path):
         import json
-        from pathlib import Path
         from .io import _safe_local
         from .spec import _object, _unique_object
         path = Path(path).absolute()
         _safe_local(path)
         value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
-        extra = value.pop("kaggle_credentials", None)
-        if extra is not None and not (type(extra) is dict and all(type(v) is str for v in extra.values())):
-            raise ValueError("kaggle_credentials must map account slugs to path strings")
+        groups = {k: value.pop(k) for k in list(value) if k.endswith("_credentials")} if type(value) is dict else {}
         _object(value, "format python data_root artifact_root scratch_root", "machine profile")
         if value.pop("format") != "molgap-machine-paths-v1":
             raise ValueError("Unknown machine profile")
-        return cls(**value, kaggle_credentials=extra)
+        return cls(**value, **groups)
 
     def outside_checkout(self, repo_root):
-        from pathlib import Path
         from .io import _safe_local
         root = Path(repo_root).absolute()
         _safe_local(root)

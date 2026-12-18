@@ -273,13 +273,13 @@ def fetch_live_snapshot(
     scan_limit: int = 12,
     read_timeout: float = 2.5,
 ) -> dict:
-    from check_quota import DEFAULT_ACCOUNTS, fetch_account_quota, _resolve_targets
+    from check_quota import fetch_account_quota, _resolve_targets, read_credentials
     import check_logs
     from check_logs import _discover_recent_bound, _query_scheduler, _resolve_target, inspect_kernel
 
     runs_dir = check_logs.ARTIFACTS_RUNS_DIR
     t0 = time.monotonic()
-    cred_targets = _resolve_targets(cred_overrides, key_dir) if cred_overrides else [(lbl, key_dir / rel) for lbl, rel in DEFAULT_ACCOUNTS]
+    cred_targets = _resolve_targets(cred_overrides, key_dir)
 
     def _fetch_one(item: tuple[str, Path]) -> tuple[dict, tuple[str, Path] | None]:
         lbl, p = item
@@ -293,7 +293,7 @@ def fetch_live_snapshot(
         quota_res = list(pool.map(_fetch_one, cred_targets))
 
     accounts_rows = [r for r, _ in quota_res]
-    accounts_map = {u: (p, json.loads(p.read_text(encoding="utf-8"))) for _, pair in quota_res if pair for u, p in [pair]}
+    accounts_map = {u: (p, read_credentials(p)) for _, pair in quota_res if pair for u, p in [pair]}
 
     raw_targets = ([_resolve_target(t, attempt_id, runs_dir) for t in explicit_targets]
                    if explicit_targets else _discover_recent_bound(runs_dir, scan_limit))
