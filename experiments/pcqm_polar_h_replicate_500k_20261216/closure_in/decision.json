@@ -1,0 +1,35 @@
+{
+ "decision_ref": "experiments/pcqm_polar_h_replicate_500k_20261216/decision.md",
+ "evidence_id": "pcqm-polar-h-replicate-500k-20261216-dev",
+ "facts": {
+  "ci_meV": null,
+  "effect_meV": null,
+  "failure_mode": "below_gate",
+  "search_terms": [
+   "polar-h",
+   "hydrogen-nodes",
+   "replication",
+   "500k",
+   "c1",
+   "block-bootstrap",
+   "not-replicated"
+  ],
+  "source": "experiments/pcqm_polar_h_replicate_500k_20261216/result.json"
+ },
+ "finalized_at": "2026-12-19T01:28:24+09:00",
+ "next_allowed_actions": [],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A new reason to reopen: a pre-registered larger-scale polar-H test with a larger planned effect than the 1.3-1.8 meV seen here."
+ ],
+ "scope": "Whole-chain polar-H replication at 500K on Kaggle T4x2: four independently retrained heavy/polar pairs (init seeds 43-46), dev rows 500,000-549,999 and sel rows 600,000-649,999, final EMA, block_bootstrap_widest; rule needed 3 of 4 pairs with CI upper below 0, got 2 of 4.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "within_registered_budget",
+  "comparison_status": "preregistered_rule_not_met",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+  "transfer_status": "not_tested"
+ }
+}

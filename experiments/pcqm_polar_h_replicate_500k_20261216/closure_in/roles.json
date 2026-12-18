@@ -1,0 +1,9 @@
+{
+ "events": [],
+ "role_use": {
+  "official_validation": "untouched",
+  "tail_holdout_v1": "untouched",
+  "test_challenge": "untouched",
+  "test_dev": "untouched"
+ }
+}

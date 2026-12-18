@@ -1,0 +1,35 @@
+{
+  "acceptance_ref": "experiments/pcqm_polar_h_replicate_500k_20261216/rml_closure/acceptance.json",
+  "action_id": "polar-h-replicate-kaggle-pair",
+  "artifact_hashes": {
+    "experiments/pcqm_polar_h_replicate_500k_20261216/decision.md": "2a92f4b813f4197409ecdb2876d763c2a88a1e56e5e092588ce6a9ebe74a6d9c",
+    "experiments/pcqm_polar_h_replicate_500k_20261216/evidence/pair_run.json": "616c929359e3d86acd0901869a614a5b84273458a6ae0abb5c56a12415dfe6e2",
+    "experiments/pcqm_polar_h_replicate_500k_20261216/result.json": "b734ff0761580b5d9a1a51731e2b9c0323591219e987099f1a83d239ae849d63",
+    "experiments/pcqm_polar_h_replicate_500k_20261216/rml_closure/acceptance.json": "b7bf8da00384e6fde6114d2d2a832442af0467a925cbd523881f00a3d04d52f0"
+  },
+  "finalized_at": "2026-12-19T01:28:24+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-polar-h-replicate-500k-20261216-0.json",
+        "sha256": "eb4536665dd2d218b5d2b042b3fe3d4710281f5cc84d9448fcd183c288e58f1d"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "15c440391807e89df60cd2322a0144a9f4099a4de6ee80d2085f706bcc0600cb"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "63beb1095257e7ba31d078239ecde4f83083e6bb8bf0cae41cf607d4d2f55058"
+      }
+    ],
+    "roles": []
+  },
+  "run_id": "pcqm-polar-h-replicate-500k-20261216",
+  "trajectory_id": "T-pcqm-polar-h-replicate-500k-20261216"
+}

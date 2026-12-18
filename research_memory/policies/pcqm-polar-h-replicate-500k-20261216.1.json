@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "RUN_POLAR_H_REPLICATE",
+    "field": "paired_heldout_gate_frozen",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "DEFER",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-polar-h-replicate-500k-20261216-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-polar-h-replicate-500k-20261216",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "paired_heldout_gate_frozen"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1",
+  "created_from_source_digest": "c80a3734b0bd552788653cf3a78a7076ff53526d4f35a56d347f87d57ca05c75"
+}

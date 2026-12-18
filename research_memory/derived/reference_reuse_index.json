@@ -7705,6 +7705,26 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "preregistered_rule_not_met",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-polar-h-replicate-500k-20261216-dev",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Whole-chain polar-H replication at 500K on Kaggle T4x2: four independently retrained heavy/polar pairs (init seeds 43-46), dev rows 500,000-549,999 and sel rows 600,000-649,999, final EMA, block_bootstrap_widest; rule needed 3 of 4 pairs with CI upper below 0, got 2 of 4.",
+      "source_envelope": "experiments/pcqm_polar_h_replicate_500k_20261216/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "same_kernel_paired_pass60_dev_rows_single_seed",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
