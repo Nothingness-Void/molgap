@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import importlib
 import sys
 
@@ -66,3 +67,14 @@ def test_shared_validator_rejects_escape_and_overloaded_acceptance(tmp_path):
     overloaded["accepted"] = True
     with pytest.raises(ValueError, match="separate outcome dimensions"):
         validate_v5_evidence_envelope(overloaded)
+
+
+def assignment_literal(path, name):
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == name
+            for target in node.targets
+        ):
+            return ast.literal_eval(node.value)
+    raise AssertionError(f"Missing assignment {name} in {path}")

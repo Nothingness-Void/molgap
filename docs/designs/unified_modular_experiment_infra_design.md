@@ -1,7 +1,8 @@
 # MolGap 统一开放封闭实验基建
 
+> 历史设计稿，保留当时的目录和命令。现行入口见[实验速查](../operations/EXPERIMENT_QUICKSTART.md)和[平台接入指南](../../platforms/ADD_A_PLATFORM.md)。
+
 *   **Author:** Nothingness-Void
-*   **Status:** Proposed（EGM 审查后修订版）
 *   **Date:** 2026-12-09
 
 --------------------------------------------------------------------------------

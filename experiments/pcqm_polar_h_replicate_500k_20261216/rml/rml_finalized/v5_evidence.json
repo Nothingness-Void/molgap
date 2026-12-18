@@ -1,0 +1,62 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_polar_h_replicate_500k_20261216/evidence/pair_run.json",
+      "name": "pair_run.json",
+      "sha256": "616c929359e3d86acd0901869a614a5b84273458a6ae0abb5c56a12415dfe6e2"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_polar_h_replicate_500k_20261216/decision.md",
+      "name": "decision.md",
+      "sha256": "2a92f4b813f4197409ecdb2876d763c2a88a1e56e5e092588ce6a9ebe74a6d9c"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_polar_h_replicate_500k_20261216/result.json",
+      "name": "result.json",
+      "sha256": "b734ff0761580b5d9a1a51731e2b9c0323591219e987099f1a83d239ae849d63"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_polar_h_replicate_500k_20261216/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "b7bf8da00384e6fde6114d2d2a832442af0467a925cbd523881f00a3d04d52f0"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_polar_h_replicate_500k_20261216/decision.md",
+      "experiments/pcqm_polar_h_replicate_500k_20261216/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-polar-h-replicate-500k-20261216-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "Whole-chain polar-H replication at 500K on Kaggle T4x2: four independently retrained heavy/polar pairs (init seeds 43-46), dev rows 500,000-549,999 and sel rows 600,000-649,999, final EMA, block_bootstrap_widest; rule needed 3 of 4 pairs with CI upper below 0, got 2 of 4.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-19",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "within_registered_budget",
+    "comparison_status": "preregistered_rule_not_met",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Whole-chain polar-H replication at 500K on Kaggle T4x2: four independently retrained heavy/polar pairs (init seeds 43-46), dev rows 500,000-549,999 and sel rows 600,000-649,999, final EMA, block_bootstrap_widest; rule needed 3 of 4 pairs with CI upper below 0, got 2 of 4.",
+  "track": "B"
+}

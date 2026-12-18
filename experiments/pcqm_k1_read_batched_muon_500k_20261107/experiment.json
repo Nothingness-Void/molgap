@@ -114,5 +114,9 @@
       "cleanup_reserve_seconds": 180,
       "pause_after_step": 234360
     }
+  },
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "molgap-k1-read-batched-muon-500k-20261107-s42"
   }
 }

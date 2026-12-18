@@ -106,5 +106,9 @@
       "cleanup_reserve_seconds": 180,
       "pause_after_step": 156240
     }
+  },
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "molgap-k1-line-graph-bond-500k-20261118-s42"
   }
 }

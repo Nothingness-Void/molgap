@@ -14,6 +14,7 @@ from .backtest import BOUND_REPLAY_INTERVENTIONS, _comparison_key, build_screeni
 from .trace import load_canonical_trace, json_bytes, trace_digest, validate_manifest_trace
 from .schemas import validate_trace_manifest
 from .paired import accepted_reference_evidence, pair_binding, terminal_reference_evidence
+from molgap.common.spec import require
 
 
 def _terminal_label(trajectory: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any] | None:
@@ -59,10 +60,8 @@ def _canonical_reference_manifest(root: Path, path: Path, manifest: dict[str, An
     if manifest["comparison_role"] != "reference" or not binding_path.is_file():
         return manifest
     binding = load_json_object(binding_path)
-    if binding.get("format") != "molgap-rml-reference-trace-migration-v1":
-        raise ValueError("unsupported reference trace migration")
-    if resolve_repo_pointer(root, binding["original_manifest_ref"]) != path.resolve():
-        raise ValueError("migration does not bind its original manifest")
+    require(binding.get("format") == "molgap-rml-reference-trace-migration-v1", "unsupported reference trace migration")
+    require(resolve_repo_pointer(root, binding["original_manifest_ref"]) == path.resolve(), "migration does not bind its original manifest")
     verify_bound_artifact(root, binding["original_manifest_ref"], binding["original_manifest_sha256"])
     verify_bound_artifact(root, binding["canonical_manifest_ref"], binding["canonical_manifest_sha256"])
     migrated = validate_trace_manifest(load_json_object(resolve_repo_pointer(root, binding["canonical_manifest_ref"])))
@@ -123,8 +122,7 @@ def replay_manifests(root: Path, records: dict[str, list]) -> list[dict[str, Any
             identity = {**comparison["matched_fields"],
                 **{key: values[side] for key, values in comparison["mismatched_fields"].items()}}
             eid = comparison[side + "_id"]
-            if eid in identities and identities[eid] != identity:
-                raise ValueError("Conflicting strict replay identities for accepted evidence")
+            require(not (eid in identities and identities[eid] != identity), "Conflicting strict replay identities for accepted evidence")
             identities[eid] = identity
         projection = BOUND_REPLAY_INTERVENTIONS.get(comparison.get("experiment_purpose"))
         declared = comparison.get("declared_intervention_fields", [])
@@ -240,10 +238,8 @@ def build_replay_pool(root: Path, records: dict[str, list], *, manifests=None) -
             # New bound artifacts are strict: corruption is an error, not a
             # historical capability exclusion that could hide tampering.
             canonical = load_canonical_trace(artifact)
-            if trace_digest(artifact) != manifest["trace_artifact_sha256"]:
-                raise ValueError("canonical trace digest mismatch")
-            if (canonical["trajectory_id"], canonical["run_id"]) != identity:
-                raise ValueError("canonical trace identity mismatch")
+            require(trace_digest(artifact) == manifest["trace_artifact_sha256"], "canonical trace digest mismatch")
+            require((canonical["trajectory_id"], canonical["run_id"]) == identity, "canonical trace identity mismatch")
         evidence_path = resolve_repo_pointer(root, manifest["terminal_evidence_ref"])
         evidence = evidence_by_path.get(evidence_path)
         if evidence is None or evidence["evidence_id"] not in trajectory["result"]["evidence_ids"]:
@@ -268,8 +264,7 @@ def build_replay_pool(root: Path, records: dict[str, list], *, manifests=None) -
                              "reasons": ["no_observed_cross_run_axis"]})
             continue
         expected = manifest["exposure"]["optimizer_steps" if axis == "optimizer_step" else "sample_presentations"]
-        if observations[-1][axis] > expected:
-            raise ValueError("trace exceeds manifest terminal exposure")
+        require(not (observations[-1][axis] > expected), "trace exceeds manifest terminal exposure")
         costs = [c for _, c in records["costs"] if c["trajectory_id"] == identity[0] and c["run_id"] == identity[1]]
         hardware = sorted({c["hardware"] for c in costs})
         measurement_complete = bool(costs) and all(c["measurement"]["device_hours"]["status"] == "measured" for c in costs)
@@ -342,20 +337,14 @@ def _action_replay(root: Path, trajectory: dict[str, Any]) -> dict[str, Any] | N
         result[kind] = load_json_object(resolve_repo_pointer(root, binding[kind + "_ref"]))
     from .plan import resolve_decision_state
     state = resolve_decision_state(root, trajectory).get("decision_state")
-    if state is None:
-        raise ValueError("action replay requires a frozen decision state")
+    require(state is not None, "action replay requires a frozen decision state")
     for kind, document in result.items():
-        if document.get("trajectory_id") != trajectory["trajectory_id"]:
-            raise ValueError("action replay trajectory mismatch")
-    if not set(result["inputs"]["evidence_ids"]) <= set(state["known_evidence_ids"]):
-        raise ValueError("action inputs contain future evidence")
-    if result["inputs"].get("state_timestamp") != state["state_timestamp"]:
-        raise ValueError("action inputs do not belong to frozen decision time")
-    if state.get("action_inputs_sha256") != binding["inputs_sha256"]:
-        raise ValueError("action input digest was not frozen prospectively")
+        require(document.get("trajectory_id") == trajectory["trajectory_id"], "action replay trajectory mismatch")
+    require(set(result["inputs"]["evidence_ids"]) <= set(state["known_evidence_ids"]), "action inputs contain future evidence")
+    require(result["inputs"].get("state_timestamp") == state["state_timestamp"], "action inputs do not belong to frozen decision time")
+    require(state.get("action_inputs_sha256") == binding["inputs_sha256"], "action input digest was not frozen prospectively")
     if not set(result["truth"]["evidence_ids"]) <= set(trajectory["result"]["evidence_ids"]):
         raise ValueError("action truth evidence is not a frozen trajectory result")
-    if result["truth"].get("policy_type") != result["inputs"].get("policy_type"):
-        raise ValueError("action truth/input policy types differ")
+    require(result["truth"].get("policy_type") == result["inputs"].get("policy_type"), "action truth/input policy types differ")
     result["bindings"] = binding
     return result

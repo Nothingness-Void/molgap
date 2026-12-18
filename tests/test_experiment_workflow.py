@@ -21,7 +21,6 @@ from molgap import experiment_prospective as prospective
 from molgap import experiment_preflight as preflight
 from molgap import experiment_source_inventory as source_inventory
 from molgap import experiment_workflow as workflow
-from molgap import kaggle_workflow as kaggle_backend
 from molgap.experiment_execution import (
     build_family_recipe,
     training_adapter,
@@ -273,6 +272,8 @@ def test_family_recipe_builder_and_validator_are_metadata_only(mode):
 
 @pytest.fixture
 def workflow_case(tmp_path, monkeypatch):
+    if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file():
+        pytest.skip("This fixture stages a two-device kernel with the Kaggle workflow")
     # These orchestration fixtures deliberately omit scientific policy/hypothesis.
     # Real RML read-only validation has separate plan/prospective regression tests.
     monkeypatch.setattr(workflow, "check_prospective", lambda *_: {"status": "synthetic"})
@@ -581,6 +582,7 @@ def _write_strict_retained_reference_plan(repo: Path, spec: ExperimentSpec,
 
 
 def test_stage_acceptance_inputs_preserves_plan_and_all_pinned_bytes(workflow_case, tmp_path, monkeypatch):
+    from molgap import kaggle_workflow as kaggle_backend
     from molgap.experiment_family_workflow import TargetIdentityBinding
 
     repo, spec = workflow_case["repo"], workflow_case["spec"]
@@ -649,6 +651,7 @@ def test_stage_acceptance_inputs_preserves_plan_and_all_pinned_bytes(workflow_ca
 def test_worker_validates_staged_binding_before_dispatch(
     workflow_case, tmp_path, monkeypatch, phase, binding_mode
 ):
+    from molgap import kaggle_workflow as kaggle_backend
     import molgap.experiment_execution as execution
     from molgap.experiment_family_workflow import TargetIdentityBinding
     from molgap.experiment_training_worker import main
@@ -701,6 +704,7 @@ def test_worker_validates_staged_binding_before_dispatch(
 def test_prepare_workflow_packages_then_releases_then_plans_synthetic_candidates(
     workflow_case, tmp_path, monkeypatch,
 ):
+    from molgap import kaggle_workflow as kaggle_backend
     import molgap.experiment_package as package_owner
 
     repo, spec, plan = workflow_case["repo"], workflow_case["spec"], workflow_case["plan"]
@@ -1024,6 +1028,7 @@ def _mock_pair_runtime_source(monkeypatch, spec):
 def test_pair_runtime_preflight_failure_terminates_peer_and_never_starts_training(
     tmp_path, monkeypatch,
 ):
+    pytest.importorskip("molgap.kaggle_pair_runtime", reason="Kaggle plugin is not installed")
     from molgap import kaggle_pair_runtime as pair_runtime
 
     spec = _candidate_pair_spec()
@@ -1137,6 +1142,7 @@ def test_pair_runtime_preflight_failure_terminates_peer_and_never_starts_trainin
 def test_pair_runtime_train_failure_drains_peer_and_freezes_per_worker_wall(
     tmp_path, monkeypatch,
 ):
+    pytest.importorskip("molgap.kaggle_pair_runtime", reason="Kaggle plugin is not installed")
     from molgap import kaggle_pair_runtime as pair_runtime
 
     spec = _candidate_pair_spec()
@@ -1243,6 +1249,7 @@ def test_pair_runtime_train_failure_drains_peer_and_freezes_per_worker_wall(
 
 @pytest.mark.parametrize("budget", [1, 32400])
 def test_pair_runtime_budget_terminates_workers_without_claiming_endpoint(tmp_path, monkeypatch, budget):
+    pytest.importorskip("molgap.kaggle_pair_runtime", reason="Kaggle plugin is not installed")
     from molgap import kaggle_pair_runtime as pair_runtime
 
     spec = _candidate_pair_spec()
@@ -1294,6 +1301,7 @@ def test_pair_runtime_budget_terminates_workers_without_claiming_endpoint(tmp_pa
 
 @pytest.mark.parametrize("budget", [0, -1, True, "32400", float("inf"), float("nan")])
 def test_pair_runtime_rejects_invalid_budget_before_launch(tmp_path, monkeypatch, budget):
+    pytest.importorskip("molgap.kaggle_pair_runtime", reason="Kaggle plugin is not installed")
     from molgap import kaggle_pair_runtime as pair_runtime
     launch = tmp_path / "launch.json"
     _write_json(launch, {})

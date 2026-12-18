@@ -15,7 +15,7 @@ from molgap.common.declarations import (
     ExecutionProfile, ExecutionQuestion, build_execution_proposal, comparison_base,
 )
 from molgap.common.identity import validate_execution_identity
-from molgap.common import kaggle, transport
+from molgap.common import transport
 
 
 def _arguments():
@@ -122,16 +122,22 @@ def test_common_identity_cannot_rewrite_away_a_mismatch(defect):
     assert trajectory == before
 
 
-def test_compatibility_paths_use_common_objects():
-    from molgap import kaggle_output_retrieval, kaggle_submission
+@pytest.fixture
+def kaggle():
+    if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file():
+        pytest.skip("SDK tests need the Kaggle plugin")
+    from molgap.common import kaggle
+    return kaggle
+
+
+def test_compatibility_paths_use_common_objects(kaggle):
+    from molgap import kaggle_output_retrieval
     assert kaggle_output_retrieval._download_selected is transport.download_pinned_files
-    assert kaggle_submission._dataset_status is kaggle.dataset_status
-    assert kaggle_submission._dataset_details is kaggle.dataset_details
-    assert kaggle_submission._kernel_source is kaggle.kernel_source
+
 
 
 @pytest.mark.parametrize("value", ["ready", "READY", "processing"])
-def test_sdk_status_uses_real_positional_signature(value):
+def test_sdk_status_uses_real_positional_signature(kaggle, value):
     class Api:
         def dataset_status(self, ref, /):
             assert ref == "owner/source"
@@ -140,12 +146,12 @@ def test_sdk_status_uses_real_positional_signature(value):
 
 
 @pytest.mark.parametrize("value", [None, "", {}, {"status": "ready"}, 1])
-def test_malformed_sdk_status_is_not_a_ready_source(value):
+def test_malformed_sdk_status_is_not_a_ready_source(kaggle, value):
     with pytest.raises(ValueError):
         kaggle.dataset_status(NS(dataset_status=lambda _: value), "owner/source")
 
 
-def test_unknown_sdk_state_never_leaks_a_signed_url_or_retries():
+def test_unknown_sdk_state_never_leaks_a_signed_url_or_retries(kaggle):
     calls = []
     def fail(ref):
         calls.append(ref)
@@ -170,7 +176,7 @@ def test_installed_sdk_status_signature_without_import_authentication():
     assert [a.arg for a in method.args.args] == ["self", "dataset"]
 
 
-def test_explicit_account_client_ignores_global_oauth_without_environment_changes(tmp_path, monkeypatch):
+def test_explicit_account_client_ignores_global_oauth_without_environment_changes(kaggle, tmp_path, monkeypatch):
     import os
     before = dict(os.environ)
     clients = []

@@ -26,20 +26,19 @@ from .roles import validate_observed_role_truth
 from molgap.v5_common import validate_v5_evidence_envelope
 from .schemas import validate_cost_event, validate_role_event, validate_trace_manifest, validate_trajectory
 from .trace import atomic_write, file_digest, json_bytes, load_canonical_trace, sync_directory, validate_manifest_trace
+from molgap.common.spec import require
 
 FINALIZER_VERSION = "2"
 
 
 def _local(root: Path, pointer: str) -> Path:
     path = resolve_repo_pointer(root, pointer)
-    if path is None:
-        raise ValueError(f"finalize requires retained local metadata: {pointer}")
+    require(path is not None, f"finalize requires retained local metadata: {pointer}")
     return path
 
 
 def _bindings(root: Path, bindings: dict[str, str]) -> None:
-    if not isinstance(bindings, dict) or not bindings:
-        raise ValueError("terminal package requires explicit artifact_hashes")
+    require(not (not isinstance(bindings, dict) or not bindings), "terminal package requires explicit artifact_hashes")
     for pointer, digest in bindings.items():
         verify_bound_artifact(root, pointer, digest)
 
@@ -52,8 +51,7 @@ def prospective_bytes(directory: Path, receipt: dict[str, Any] | None = None) ->
     root = next(parent for parent in directory.parents if (parent / "experiments").is_dir())
     path = repo_local_path(root, receipt["prospective_ref"])
     raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != receipt["prospective_sha256"]:
-        raise ValueError("prospective input changed after finalization")
+    require(hashlib.sha256(raw).hexdigest() == receipt["prospective_sha256"], "prospective input changed after finalization")
     return raw
 
 
@@ -65,22 +63,18 @@ def load_terminal_input(directory: Path) -> dict[str, Any]:
     bindings = package.pop("published_components")
     package["format"] = "molgap-rml-terminal-package-v1"
     for key, entries in bindings.items():
-        if key not in {"evidence", "decision", "costs", "roles"}:
-            raise ValueError("unsupported terminal component")
+        require(key in {"evidence", "decision", "costs", "roles"}, "unsupported terminal component")
         values = []
         for binding in entries:
             path = repo_local_path(directory, binding["ref"])
-            if file_digest(path) != binding["sha256"]:
-                raise ValueError("terminal component hash mismatch")
+            require(file_digest(path) == binding["sha256"], "terminal component hash mismatch")
             value = load_json_object(path)
             if key == "decision":
                 value = value["decision"]
             values.append(value)
-        if key in {"evidence", "decision"} and len(values) != 1:
-            raise ValueError("terminal input requires one evidence and decision")
+        require(not (key in {"evidence", "decision"} and len(values) != 1), "terminal input requires one evidence and decision")
         package[key] = values[0] if key in {"evidence", "decision"} else values
-    if not {"evidence", "decision"} <= package.keys():
-        raise ValueError("incomplete terminal components")
+    require({"evidence", "decision"} <= package.keys(), "incomplete terminal components")
     return package
 
 
@@ -91,28 +85,22 @@ def verified_receipt(directory: Path) -> dict[str, Any]:
 
 def _verified_receipt(directory: Path) -> dict[str, Any]:
     receipt = load_json_object(repo_local_path(directory, "finalization.json"))
-    if receipt.get("format") not in {"molgap-rml-finalization-v1", "molgap-rml-finalization-v2"}:
-        raise ValueError("unsupported finalization receipt")
+    require(receipt.get("format") in {"molgap-rml-finalization-v1", "molgap-rml-finalization-v2"}, "unsupported finalization receipt")
     actual_files = {p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file()}
-    if actual_files != set(receipt["published_hashes"]) | {"finalization.json"}:
-        raise ValueError("finalized directory inventory differs from receipt")
-    if not set(receipt["replacements"]) <= set(receipt["published_hashes"]):
-        raise ValueError("replacement is not a published record")
+    require(actual_files == set(receipt["published_hashes"]) | {"finalization.json"}, "finalized directory inventory differs from receipt")
+    require(set(receipt["replacements"]) <= set(receipt["published_hashes"]), "replacement is not a published record")
     for relative, digest in receipt["published_hashes"].items():
         path = repo_local_path(directory, relative)
-        if file_digest(path) != digest:
-            raise ValueError(f"finalized package changed: {relative}")
+        require(file_digest(path) == digest, f"finalized package changed: {relative}")
     required = {"trajectory.json", "v5_evidence.json", "terminal_input.json"}
     if receipt["format"] == "molgap-rml-finalization-v1":
         required.add("prospective_snapshot.json")
-    if not required <= set(receipt["published_hashes"]):
-        raise ValueError("incomplete finalization publication")
+    require(required <= set(receipt["published_hashes"]), "incomplete finalization publication")
     source_digest = hashlib.sha256(json_bytes({"trajectory_sha256": hashlib.sha256(prospective_bytes(directory,
         receipt)).hexdigest(), "terminal": load_terminal_input(directory),
         "trace_sha256": file_digest(directory / "trace.json") if "trace.json" in receipt["published_hashes"] else None,
         })).hexdigest()
-    if source_digest != receipt["source_artifact_digest"]:
-        raise ValueError("finalization source digest mismatch")
+    require(source_digest == receipt["source_artifact_digest"], "finalization source digest mismatch")
     return receipt
 
 
@@ -121,8 +109,7 @@ def _qualification_amendment(root: Path, previous: Path, frozen_bytes: bytes,
     """Requalification may add proof, never revise the accepted scientific result."""
     receipt = verified_receipt(previous)
     old = load_terminal_input(previous)
-    if prospective_bytes(previous, receipt) != frozen_bytes:
-        raise ValueError("qualification revision changed the original prospective bytes")
+    require(prospective_bytes(previous, receipt) == frozen_bytes, "qualification revision changed the original prospective bytes")
     for field in ("trajectory_id", "run_id", "action_id", "decision", "acceptance_ref", "roles", "costs", "role_use"):
         if package.get(field) != old.get(field):
             raise ValueError("qualification revision changed accepted " + field)
@@ -141,8 +128,7 @@ def _qualification_amendment(root: Path, previous: Path, frozen_bytes: bytes,
                 for field in (old_manifest.keys() | new_manifest.keys()) - {"backtest_eligibility"}):
             raise ValueError("qualification revision changed accepted trace semantics")
     old_trace = (previous / "trace.json").read_bytes() if receipt["trace_status"] == "available" else None
-    if trace_bytes != old_trace:
-        raise ValueError("qualification revision changed accepted trace bytes")
+    require(trace_bytes == old_trace, "qualification revision changed accepted trace bytes")
 
 
 def current_finalized_directory(repo_root: str | Path, trajectory_or_directory: str | Path) -> Path:
@@ -160,8 +146,7 @@ def current_finalized_directory(repo_root: str | Path, trajectory_or_directory: 
     original = repo_local_path(root, owner / "rml_finalized")
     revisions = sorted((owner / "qualification_revisions").glob("*/rml_finalized"))
     if not original.is_dir():
-        if revisions:
-            raise ValueError("qualification revision has no original finalization")
+        require(not revisions, "qualification revision has no original finalization")
         return original
     initial = verified_receipt(original)
     frozen = prospective_bytes(original, initial)
@@ -182,17 +167,14 @@ def current_finalized_directory(repo_root: str | Path, trajectory_or_directory: 
             raise ValueError("qualification revision changed its prospective identity")
         _qualification_amendment(root, parent.parent, frozen, package,
             (directory / "trace.json").read_bytes() if receipt["trace_status"] == "available" else None)
-        if parent.parent in children:
-            raise ValueError("qualification finalization fork requires explicit reconciliation")
+        require(parent.parent not in children, "qualification finalization fork requires explicit reconciliation")
         children[parent.parent] = directory
     current, visited = original, {original}
     while current in children:
         current = children[current]
-        if current in visited:
-            raise ValueError("qualification finalization chain contains a cycle")
+        require(current not in visited, "qualification finalization chain contains a cycle")
         visited.add(current)
-    if visited != directories:
-        raise ValueError("qualification finalization chain has an unreachable revision")
+    require(visited == directories, "qualification finalization chain has an unreachable revision")
     return current
 
 
@@ -244,16 +226,14 @@ def _validate_staged(root: Path, staging: Path, destination: Path) -> list[str]:
         if validator:
             validator(record)
         if field:
-            if record[field] in ids[field]:
-                raise ValueError(f"staged package duplicates {field}: {record[field]}")
+            require(record[field] not in ids[field], f"staged package duplicates {field}: {record[field]}")
             ids[field].add(record[field])
 
     def pointer(value: str) -> None:
         prefix = destination.relative_to(root).as_posix() + "/"
         if value.startswith(prefix):
             relative = value[len(prefix):]
-            if relative not in receipt["published_hashes"]:
-                raise ValueError("staged pointer does not name a published artifact")
+            require(relative in receipt["published_hashes"], "staged pointer does not name a published artifact")
         else:
             resolve_repo_pointer(root, value)
 
@@ -262,8 +242,7 @@ def _validate_staged(root: Path, staging: Path, destination: Path) -> list[str]:
         pointer(value)
     state = trajectory["state_at_start"]
     bundle_id = trajectory.get("reference_bundle_id")
-    if bundle_id is not None and bundle_id not in bundle_ids:
-        raise ValueError("staged trajectory references unknown reference bundle")
+    require(not (bundle_id is not None and bundle_id not in bundle_ids), "staged trajectory references unknown reference bundle")
     for field, values in (
         ("trajectory_id", state["parent_trajectory_ids"] + state.get("prior_trajectory_ids", [])),
         ("evidence_id", state["reference_ids"] + state["prior_evidence_ids"] +
@@ -271,15 +250,13 @@ def _validate_staged(root: Path, staging: Path, destination: Path) -> list[str]:
         ("cost_event_id", [trajectory["hypothesis"]["expected_native_cost_ref"]] +
          [c for a in trajectory["actions"] for c in a["cost_event_ids"]]),
     ):
-        if not set(values) <= ids[field]:
-            raise ValueError(f"unresolved staged {field} references")
+        require(set(values) <= ids[field], f"unresolved staged {field} references")
     if "trace_manifest.json" in records:
         manifest = records["trace_manifest.json"]
         validate_manifest_trace(manifest, records["trace.json"])
         for field in ("trace_artifact_ref", "terminal_evidence_ref", "contract_ref", "presentation_semantics_ref"):
             pointer(manifest[field])
-        if manifest["reference_id"] is not None and manifest["reference_id"] not in ids["evidence_id"]:
-            raise ValueError("unresolved trace reference")
+        require(not (manifest["reference_id"] is not None and manifest["reference_id"] not in ids["evidence_id"]), "unresolved trace reference")
     return unreadable
 
 
@@ -290,8 +267,7 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
     if trajectory_path.is_dir():
         trajectory_path = repo_local_path(root, trajectory_path / "trajectory.json")
     trajectory_path.relative_to(root / "experiments")
-    if "rml_finalized" in trajectory_path.relative_to(root).parts:
-        raise ValueError("pass the original prospective trajectory, not its finalized overlay")
+    require("rml_finalized" not in trajectory_path.relative_to(root).parts, "pass the original prospective trajectory, not its finalized overlay")
     frozen_bytes = trajectory_path.read_bytes()
     from .plan import resolve_decision_state
     frozen_raw = json.loads(frozen_bytes)
@@ -305,12 +281,9 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
     if source.is_dir():
         source = repo_local_path(root, source / "terminal.json")
     package = load_json_object(source)
-    if package.get("format") != "molgap-rml-terminal-package-v1":
-        raise ValueError("unsupported terminal package")
-    if package.get("closure_blockers"):
-        raise ValueError("terminal package has unresolved closure blockers")
-    if package.get("trajectory_id") != frozen["trajectory_id"]:
-        raise ValueError("terminal trajectory identity mismatch")
+    require(package.get("format") == "molgap-rml-terminal-package-v1", "unsupported terminal package")
+    require(not package.get("closure_blockers"), "terminal package has unresolved closure blockers")
+    require(package.get("trajectory_id") == frozen["trajectory_id"], "terminal trajectory identity mismatch")
     if not isinstance(package.get("finalized_at"), str) or not package["finalized_at"]:
         raise ValueError("explicit terminal finalization timestamp required")
     trace_bytes = None
@@ -318,8 +291,7 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
         trace_path = bound_artifact_path(root, trace)
         canonical = load_canonical_trace(trace_path)
         trace_bytes = trace_path.read_bytes()
-        if (canonical["trajectory_id"], canonical["run_id"]) != (frozen["trajectory_id"], package.get("run_id")):
-            raise ValueError("trace run identity mismatch")
+        require((canonical["trajectory_id"], canonical["run_id"]) == (frozen["trajectory_id"], package.get("run_id")), "trace run identity mismatch")
     _bindings(root, package.get("artifact_hashes"))
     digest = hashlib.sha256(json_bytes({"trajectory_sha256": hashlib.sha256(frozen_bytes).hexdigest(),
         "terminal": package,
@@ -331,69 +303,54 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
         if not isinstance(supersedes, str) or supersedes not in package["artifact_hashes"]:
             raise ValueError("qualification revision requires a hash-bound superseded receipt")
         old_receipt = repo_local_path(root, supersedes)
-        if old_receipt.name != "finalization.json":
-            raise ValueError("qualification revision must supersede an exact finalization receipt")
+        require(old_receipt.name == "finalization.json", "qualification revision must supersede an exact finalization receipt")
         previous = old_receipt.parent
         current = current_finalized_directory(root, trajectory_path)
         destination = repo_local_path(root, trajectory_path.parent /
             "qualification_revisions" / digest / "rml_finalized")
         if destination.is_dir():
             receipt = verified_receipt(destination)
-            if receipt["source_artifact_digest"] != digest:
-                raise ValueError("FINALIZATION_CONFLICT: immutable qualification inputs changed")
+            require(receipt["source_artifact_digest"] == digest, "FINALIZATION_CONFLICT: immutable qualification inputs changed")
             return {**verified_receipt(current), "status": "ALREADY_FINALIZED"}
-        if current != previous:
-            raise ValueError("qualification revision must supersede the unique current finalization")
+        require(current == previous, "qualification revision must supersede the unique current finalization")
         _qualification_amendment(root, previous, frozen_bytes, package, trace_bytes)
     else:
         destination = original_destination
         if destination.exists():
             receipt = verified_receipt(destination)
-            if receipt["source_artifact_digest"] != digest:
-                raise ValueError("FINALIZATION_CONFLICT: immutable terminal inputs changed")
+            require(receipt["source_artifact_digest"] == digest, "FINALIZATION_CONFLICT: immutable terminal inputs changed")
             return {**verified_receipt(current_finalized_directory(root, trajectory_path)),
                     "status": "ALREADY_FINALIZED"}
-    if frozen["decision"]["outcome"] != "ACTIVE":
-        raise ValueError("cannot finalize an already terminal trajectory")
+    require(frozen["decision"]["outcome"] == "ACTIVE", "cannot finalize an already terminal trajectory")
     run_id = package["run_id"]
     actions = {row["action_id"]: row for row in frozen["actions"]}
     action_id = package["action_id"]
-    if action_id not in actions or run_id not in actions[action_id]["run_ids"]:
-        raise ValueError("terminal run/action was not frozen in trajectory")
+    require(not (action_id not in actions or run_id not in actions[action_id]["run_ids"]), "terminal run/action was not frozen in trajectory")
     evidence = copy.deepcopy(package["evidence"])
     validate_v5_evidence_envelope(evidence, repo_root=root)
     # Acceptance is consumed as recorded, never recomputed from predictions.
     acceptance_ref = package["acceptance_ref"]
     acceptance = load_json_object(_local(root, acceptance_ref))
-    if acceptance_ref not in package["artifact_hashes"]:
-        raise ValueError("acceptance metadata must be hash bound")
+    require(acceptance_ref in package["artifact_hashes"], "acceptance metadata must be hash bound")
     if acceptance.get("evidence_id") != evidence["evidence_id"] or acceptance.get("outcome") != evidence["outcome"]:
         raise ValueError("acceptance/evidence outcome binding mismatch")
-    if acceptance.get("run_id") != run_id:
-        raise ValueError("acceptance run mismatch")
+    require(acceptance.get("run_id") == run_id, "acceptance run mismatch")
     for artifact in evidence["artifacts"]:
-        if artifact.get("sha256") is None:
-            raise ValueError("new finalization evidence requires artifact hashes")
-        if package["artifact_hashes"].get(artifact["locator"]) != artifact["sha256"]:
-            raise ValueError("evidence artifact is not in verified input bindings")
+        require(artifact.get("sha256") is not None, "new finalization evidence requires artifact hashes")
+        require(package["artifact_hashes"].get(artifact["locator"]) == artifact["sha256"], "evidence artifact is not in verified input bindings")
     for pointer in evidence["authority"]["pointers"]:
-        if pointer not in package["artifact_hashes"]:
-            raise ValueError("unbound evidence authority")
+        require(pointer in package["artifact_hashes"], "unbound evidence authority")
     prefix = destination.relative_to(root).as_posix()
     updated = copy.deepcopy(frozen)
     updated["decision"] = copy.deepcopy(package["decision"])
-    if updated["decision"]["outcome"] == "ACTIVE":
-        raise ValueError("terminal decision is still ACTIVE")
-    if updated["decision"] != acceptance.get("trajectory_decision"):
-        raise ValueError("terminal decision must match retained acceptance metadata")
-    if updated["decision"]["decision_ref"] not in package["artifact_hashes"]:
-        raise ValueError("terminal decision authority must be bound")
+    require(updated["decision"]["outcome"] != "ACTIVE", "terminal decision is still ACTIVE")
+    require(updated["decision"] == acceptance.get("trajectory_decision"), "terminal decision must match retained acceptance metadata")
+    require(updated["decision"]["decision_ref"] in package["artifact_hashes"], "terminal decision authority must be bound")
     comparison_ref = package.get("comparison_readiness_ref")
     comparison = None
     if comparison_ref is not None:
         from molgap.v5_common import validate_comparison_readiness
-        if comparison_ref not in package["artifact_hashes"]:
-            raise ValueError("terminal comparison metadata must be hash bound")
+        require(comparison_ref in package["artifact_hashes"], "terminal comparison metadata must be hash bound")
         comparison = validate_comparison_readiness(load_json_object(_local(root, comparison_ref)),
             evidence_verifier=lambda pointer, sha: verify_bound_artifact(root, pointer, sha))
         if comparison.get("reference_id") not in frozen["state_at_start"]["reference_ids"]:
@@ -414,28 +371,23 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
     replacements = {"trajectory.json": trajectory_path.relative_to(root).as_posix()}
     original_evidence = repo_local_path(root, trajectory_path.parent / "v5_evidence.json")
     if original_evidence.is_file():
-        if load_json_object(original_evidence)["evidence_id"] != evidence["evidence_id"]:
-            raise ValueError("existing evidence has a different identity")
+        require(load_json_object(original_evidence)["evidence_id"] == evidence["evidence_id"], "existing evidence has a different identity")
         replacements["v5_evidence.json"] = original_evidence.relative_to(root).as_posix()
     for kind, validator, id_field in (("costs", validate_cost_event, "cost_event_id"),
                                        ("roles", validate_role_event, "role_event_id")):
         events = package.get(kind, [])
-        if not isinstance(events, list):
-            raise ValueError(f"{kind} must be an array of observed events")
+        require(isinstance(events, list), f"{kind} must be an array of observed events")
         for event in events:
             validator(event)
             if (event["trajectory_id"], event["action_id"], event["run_id"]) != (frozen["trajectory_id"], action_id,
                     run_id):
                 raise ValueError(f"{kind} event identity mismatch")
             pointer = event["evidence_ref"]
-            if pointer not in package["artifact_hashes"]:
-                raise ValueError(f"{kind} event source is not bound")
+            require(pointer in package["artifact_hashes"], f"{kind} event source is not bound")
             observed = load_json_object(_local(root, pointer))
-            if event not in observed.get(kind, []):
-                raise ValueError(f"{kind} event absent from observed source metadata")
+            require(event in observed.get(kind, []), f"{kind} event absent from observed source metadata")
             relative = f"{kind}/{event[id_field]}.json"
-            if relative in files:
-                raise ValueError("duplicate terminal event")
+            require(relative not in files, "duplicate terminal event")
             files[relative] = json_bytes(event)
             for old in repo_local_path(root, trajectory_path.parent / kind).glob("*.json"):
                 old = repo_local_path(root, old)
@@ -472,16 +424,14 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
                 paired["spec_identity"], paired["logical_run_id"], frozen["state_at_start"]["source_commit"]
             ):
                 raise ValueError("same-run observation differs from frozen prospective identity")
-            if manifest["comparison_role"] != paired["comparison_role"]:
-                raise ValueError("trace role differs from frozen same-run arm role")
+            require(manifest["comparison_role"] == paired["comparison_role"], "trace role differs from frozen same-run arm role")
             if paired["comparison_role"] == "reference":
                 if manifest["reference_id"] != evidence["evidence_id"] or evidence["outcome"]["execution_status"] != "complete":
                     raise ValueError("same-run reference trace must bind its complete accepted evidence")
             else:
                 reference_id = (accepted_reference_evidence(root, frozen)[0] if eligible
                                 else terminal_reference_evidence(root, frozen)[0])
-                if manifest["reference_id"] != reference_id:
-                    raise ValueError("same-run candidate trace does not bind its accepted control")
+                require(manifest["reference_id"] == reference_id, "same-run candidate trace does not bind its accepted control")
                 if eligible and (comparison is None or not comparison["strict_ready"]
                                  or comparison["reference_id"] != reference_id):
                     raise ValueError("replay-eligible candidate trace requires strict V5 comparison")
@@ -493,20 +443,16 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
                 reference_terminal = load_terminal_input(current_finalized_directory(root, reference_path))
                 reference_observation = validate_pair_observation(reference_terminal.get("same_run_observation"))
                 if reference_observation != observation:
-                    if eligible:
-                        raise ValueError("same-run candidate and control have different observed platform jobs")
+                    require(not eligible, "same-run candidate and control have different observed platform jobs")
                     candidate_origin = (validate_terminal_continuation(root, package)
                         if package.get("continuation_ref") is not None else observation)
                     reference_origin = (validate_terminal_continuation(root, reference_terminal)
                         if reference_terminal.get("continuation_ref") is not None else reference_observation)
-                    if candidate_origin != reference_origin:
-                        raise ValueError("same-run candidate and control have different observed platform jobs")
+                    require(candidate_origin == reference_origin, "same-run candidate and control have different observed platform jobs")
         elif eligible and (comparison is None or not comparison["strict_ready"]):
             raise ValueError("new eligible trace requires existing strict V5 comparison acceptance")
-        if (manifest["trajectory_id"], manifest["run_id"]) != (frozen["trajectory_id"], run_id):
-            raise ValueError("manifest identity mismatch")
-        if manifest["contract_ref"] not in frozen["state_at_start"]["contract_refs"]:
-            raise ValueError("manifest contract not frozen")
+        require((manifest["trajectory_id"], manifest["run_id"]) == (frozen["trajectory_id"], run_id), "manifest identity mismatch")
+        require(manifest["contract_ref"] in frozen["state_at_start"]["contract_refs"], "manifest contract not frozen")
         if (paired is None
                 and manifest["reference_id"] is not None
                 and manifest["reference_id"] not in frozen["state_at_start"]["reference_ids"]):
@@ -571,8 +517,7 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
         atomic_write(staging / "finalization.json", json_bytes(receipt))
         _validate_staged(root, staging, destination)
         _bindings(root, package["artifact_hashes"])
-        if trajectory_path.read_bytes() != frozen_bytes:
-            raise ValueError("prospective trajectory changed during finalization")
+        require(trajectory_path.read_bytes() == frozen_bytes, "prospective trajectory changed during finalization")
         # Rename cannot overwrite a nonempty committed directory: competing
         # writers either publish once or fail without a partial visible state.
         lock = None
@@ -602,8 +547,7 @@ def legacy_terminal(root: str | Path, trajectory: str, action_id: str, run_id: s
     from .schemas import CLOSURE_FACTS_FORMAT, TRAJECTORY_OUTCOMES, validate_closure_facts
     root = Path(root).resolve()
     traj = load_json_object(repo_local_path(root, trajectory))
-    if not any(a["action_id"] == action_id and run_id in a["run_ids"] for a in traj["actions"]):
-        raise ValueError("action_id/run_id is not frozen in the trajectory")
+    require(any(a["action_id"] == action_id and run_id in a["run_ids"] for a in traj["actions"]), "action_id/run_id is not frozen in the trajectory")
     dec, declared = load_json_object(Path(decision_file)), load_json_object(Path(roles_file))
     absent = [k for k in ("evidence_id", "scope", "v5_outcome", "finalized_at", "outcome", "facts", "next_allowed_actions",
               "reopen_conditions", "decision_ref") if k not in dec]

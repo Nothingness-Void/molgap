@@ -128,5 +128,9 @@
   "same_run": {
     "reference_arm_id": "bond_local",
     "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"
+  },
+  "submit": {
+    "owner": "nvoid912",
+    "slug": "molgap-gptrans-bondlocal-pairnorm-100k-s42"
   }
 }

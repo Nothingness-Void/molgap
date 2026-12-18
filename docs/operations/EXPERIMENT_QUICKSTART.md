@@ -26,8 +26,10 @@ commit the inputs ([format](#supply-one-human-input)), then follow the
 [lifecycle map](LIFECYCLE_MAP.md#commands).
 
 **Submit** (under existing user authority). Use `cli submit` (dry-run, then `--execute`); it calls the platform adapter.
-Kaggle: pair any two scripts with `platforms/kaggle/pair.py` ([Kaggle skill](../../skills/kaggle-molgap-workloads/SKILL.md)); `cli submit`
-cannot pass `--new-push`, so resume a paused pair run with `pair.py push --execute --new-push`. `submit_workflow.py`,
+One entry for every platform: `cli submit --experiment experiments/<q>` (`--dry-run` is the default and writes the submit file to a temp folder; `--execute` submits).
+Local queues the job in `local_sched`; Kaggle builds `pair.json` from the config's `submit` field and calls `pair.py`; IMS reads the experiment's own
+`run_spec.json` / `serial_spec.json`. `--resume` works on all three: the adapter reads the pause markers itself (none: BLOCKED); Kaggle adds `--new-push`.
+Pairing two hand-written scripts still uses `platforms/kaggle/pair.py` ([Kaggle skill](../../skills/kaggle-molgap-workloads/SKILL.md)). `submit_workflow.py`,
 `retrieve_family_outputs.py` and the rows marked "frozen" below serve only the registered family `gptrans_t/2`.
 
 **Wait and retrieve.** `check_logs.py --run-id $runId --tail 5` reads the live progress of a run-keyed run (a pair kernel

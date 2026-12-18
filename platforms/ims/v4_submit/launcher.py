@@ -16,6 +16,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 
+def _need(ok, exc, *args):
+    if not ok:
+        raise exc(*args)
+
+
 BOUNDARY = Path("/lustre/home/users/sm2/chou")
 INFRA_ROOT = BOUNDARY / "molgap-v4-submit"
 RUN_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{2,63}$")
@@ -41,6 +46,14 @@ WALL_MARGIN_S = 120
 # The manual never mentions mem=, so chain mode sets none. Decimal GB (the smaller reading) keeps the gate conservative.
 MEM_PER_CORE_BYTES = 1_875_000_000
 GPU_CORES_PER_GPU = 16
+# Named execution policies (chain mode only for the non-default one): the precision each declares. Its worker is platforms/ims/fast_recipe_run.py.
+EXECUTION_POLICIES = {"fp32_deterministic": "fp32", "fast_amp_nondeterministic": "amp-fp16"}
+POLICY_WORKER = "platforms/ims/fast_recipe_run.py"
+# A CPU-only test runtime built in here, because the registry files on IMS are read-only to us. It has no torch, no fixed dataset and no GPU.
+CPU_RUNTIME_ID = "ims-cpu-stdlib-v1"
+CPU_RUNTIME = {"python": "/lustre/home/users/sm2/chou/molgap/.venv/bin/python", "pythonpath": ["{code_root}/src"], "packages": {},
+               "accelerator": None, "queue": "H", "kind": "cpu"}
+NO_DATASET = "none"
 
 
 def sha256_file(path: Path) -> str:
@@ -65,26 +78,22 @@ def atomic_json(path: Path, payload: dict) -> None:
 def load_json(path: Path) -> dict:
     with path.open("r", encoding="utf-8") as handle:
         value = json.load(handle)
-    if not isinstance(value, dict):
-        raise TypeError(f"Expected JSON object: {path}")
+    _need(isinstance(value, dict), TypeError, f"Expected JSON object: {path}")
     return value
 
 
 def require_below(path: Path, root: Path, *, resolve: bool = True) -> Path:
     candidate = path.resolve() if resolve else Path(os.path.abspath(path))
     root = root.resolve()
-    if candidate == root or root not in candidate.parents:
-        raise RuntimeError(f"Path escapes authorized root: {candidate}")
+    _need(candidate != root and root in candidate.parents, RuntimeError, f"Path escapes authorized root: {candidate}")
     return candidate
 
 
 def walltime_seconds(value: str) -> int:
     match = WALLTIME.fullmatch(value)
-    if not match:
-        raise ValueError(f"Invalid walltime: {value}")
+    _need(match, ValueError, f"Invalid walltime: {value}")
     hours, minutes, seconds = map(int, match.groups())
-    if minutes >= 60 or seconds >= 60:
-        raise ValueError(f"Invalid walltime: {value}")
+    _need(minutes < 60 and seconds < 60, ValueError, f"Invalid walltime: {value}")
     return hours * 3600 + minutes * 60 + seconds
 
 
@@ -101,10 +110,7 @@ def maintenance_guard(train_seconds: int, now: datetime | None = None) -> None:
     now = now or datetime.now(ZoneInfo("Asia/Tokyo"))
     protected_start, first_monday = maintenance_window(now)
     projected = now + timedelta(seconds=int(train_seconds * 1.25))
-    if now >= protected_start or projected >= first_monday:
-        raise RuntimeError(
-            "IMS maintenance guard: submission would enter the Sunday/first-Monday window"
-        )
+    _need(now < protected_start and projected < first_monday, RuntimeError, "IMS maintenance guard: submission would enter the Sunday/first-Monday window")
 
 
 def _registry_paths(base: Path) -> tuple[Path, Path]:
@@ -115,32 +121,40 @@ def validate_registries(base: Path) -> tuple[dict, dict]:
     dataset_path, runtime_path = _registry_paths(base)
     datasets = load_json(dataset_path)
     runtimes = load_json(runtime_path)
-    if datasets.get("boundary") != str(BOUNDARY):
-        raise RuntimeError("Dataset registry boundary changed")
+    _need(datasets.get("boundary") == str(BOUNDARY), RuntimeError, "Dataset registry boundary changed")
     fixed_root = require_below(Path(datasets["fixed_root"]), BOUNDARY)
     acceptance = fixed_root / datasets["acceptance"]["path"]
-    if sha256_file(acceptance) != datasets["acceptance"]["sha256"]:
-        raise RuntimeError("Fixed dataset acceptance identity changed")
+    _need(sha256_file(acceptance) == datasets["acceptance"]["sha256"], RuntimeError, "Fixed dataset acceptance identity changed")
     accepted = load_json(acceptance)
-    if accepted.get("status") != "accepted" or not accepted.get("verify_content"):
-        raise RuntimeError("Fixed dataset root is not content-accepted")
+    _need(accepted.get("status") == "accepted" and accepted.get("verify_content"), RuntimeError, "Fixed dataset root is not content-accepted")
     for identity, item in datasets["datasets"].items():
         manifest = fixed_root / item["manifest"]
-        if sha256_file(manifest) != item["manifest_sha256"]:
-            raise RuntimeError(f"Dataset manifest identity changed: {identity}")
+        _need(sha256_file(manifest) == item["manifest_sha256"], RuntimeError, f"Dataset manifest identity changed: {identity}")
         payload = load_json(manifest)
-        if payload.get("status") != "complete":
-            raise RuntimeError(f"Dataset manifest is incomplete: {identity}")
-        if payload.get("identity", {}).get("name") != identity:
-            raise RuntimeError(f"Dataset identity mismatch: {identity}")
+        _need(payload.get("status") == "complete", RuntimeError, f"Dataset manifest is incomplete: {identity}")
+        _need(payload.get("identity", {}).get("name") == identity, RuntimeError, f"Dataset identity mismatch: {identity}")
         for role in (
             "official_validation_role_read",
             "test_dev_role_read",
             "test_challenge_role_read",
         ):
-            if payload.get(role) is not False:
-                raise RuntimeError(f"Sealed-role flag changed in {identity}: {role}")
-    return datasets, runtimes
+            _need(payload.get(role) is False, RuntimeError, f"Sealed-role flag changed in {identity}: {role}")
+    return datasets, with_builtin_runtimes(runtimes)
+
+
+def with_builtin_runtimes(runtimes: dict) -> dict:
+    runtimes["runtimes"].setdefault(CPU_RUNTIME_ID, CPU_RUNTIME)
+    return runtimes
+
+
+def is_cpu(spec: dict, runtimes: dict) -> bool:
+    return runtimes["runtimes"].get(spec.get("runtime_id"), {}).get("kind") == "cpu"
+
+
+def require_policy_worker(spec: dict, code_root: Path) -> None:
+    """A non-default execution policy needs its worker in the frozen source; accepting the contract alone would run another precision."""
+    if spec.get("contract", {}).get("execution_policy", "fp32_deterministic") != "fp32_deterministic" and not (code_root / POLICY_WORKER).is_file():
+        raise RuntimeError(f"Execution policy {spec['contract']['execution_policy']} needs {POLICY_WORKER}, which this source does not contain")
 
 
 def is_chain(spec: dict) -> bool:
@@ -154,99 +168,84 @@ def stage_names(spec: dict) -> tuple[str, ...]:
 
 def cell_environment(spec: dict, output_root: Path) -> dict[str, str]:
     env = spec.get("environment", {})
-    if not isinstance(env, dict) or set(env) - {"MOLGAP_CELL_CACHE", "MOLGAP_CELL_WORKERS"}:
-        raise RuntimeError("Only the DeMol cell cache and worker environment keys are supported")
+    _need(isinstance(env, dict) and not (set(env) - {"MOLGAP_CELL_CACHE", "MOLGAP_CELL_WORKERS"}), RuntimeError, "Only the DeMol cell cache and worker environment keys are supported")
     resolved = {}
     if "MOLGAP_CELL_CACHE" in env:
         cache = env["MOLGAP_CELL_CACHE"]
-        if not isinstance(cache, str) or not cache.startswith("{output_root}/"):
-            raise RuntimeError("MOLGAP_CELL_CACHE must be below {output_root}")
+        _need(isinstance(cache, str) and cache.startswith("{output_root}/"), RuntimeError, "MOLGAP_CELL_CACHE must be below {output_root}")
         resolved["MOLGAP_CELL_CACHE"] = str(require_below(output_root / cache.removeprefix("{output_root}/"), output_root))
     if "MOLGAP_CELL_WORKERS" in env:
         workers = env["MOLGAP_CELL_WORKERS"]
-        if type(workers) is not int or not 1 <= workers <= spec["resources"]["ncpus"]:
-            raise RuntimeError("MOLGAP_CELL_WORKERS must be within the allocated CPU count")
+        _need(type(workers) is int and 1 <= workers <= spec["resources"]["ncpus"], RuntimeError, "MOLGAP_CELL_WORKERS must be within the allocated CPU count")
         resolved["MOLGAP_CELL_WORKERS"] = str(workers)
     return resolved
 
 
 def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
-    if spec.get("format") != "molgap-ims-v4-run-v1":
-        raise RuntimeError("Unsupported run spec")
-    if not RUN_ID.fullmatch(str(spec.get("run_id", ""))):
-        raise RuntimeError("Unsafe run_id")
+    _need(spec.get("format") == "molgap-ims-v4-run-v1", RuntimeError, "Unsupported run spec")
+    _need(RUN_ID.fullmatch(str(spec.get("run_id", ""))), RuntimeError, "Unsafe run_id")
     chain = is_chain(spec)
-    if spec.get("mode") not in (None, "serial_chain"):
-        raise RuntimeError("Unknown run mode")
+    _need(spec.get("mode") in (None, "serial_chain"), RuntimeError, "Unknown run mode")
+    _need(spec.get("runtime_id") in runtimes["runtimes"], RuntimeError, "Unknown runtime identity")
+    cpu = is_cpu(spec, runtimes)
+    _need(not cpu or not chain, RuntimeError, "The CPU runtime runs single-recipe jobs only")
     ids = spec.get("dataset_ids") if chain else [spec.get("dataset_id")]
-    if chain == ("dataset_id" in spec) or not isinstance(ids, list) or not ids or any(i not in datasets["datasets"] for i in ids):
-        raise RuntimeError("Unknown fixed dataset identity")
-    if spec.get("runtime_id") not in runtimes["runtimes"]:
-        raise RuntimeError("Unknown runtime identity")
+    known = [NO_DATASET] if cpu else [i for i in (ids if isinstance(ids, list) else []) if i in datasets["datasets"]]
+    if chain == ("dataset_id" in spec) or not isinstance(ids, list) or not ids or (ids != known if cpu else len(known) != len(ids)):
+        raise RuntimeError("Unknown fixed dataset identity" if not cpu else "The CPU runtime takes dataset_id none")
     source = spec.get("source", {})
-    if not COMMIT.fullmatch(str(source.get("commit", ""))):
-        raise RuntimeError("Source commit must be a full SHA1")
-    if not SHA256.fullmatch(str(source.get("archive_sha256", ""))):
-        raise RuntimeError("Source archive SHA256 is invalid")
+    _need(COMMIT.fullmatch(str(source.get("commit", ""))), RuntimeError, "Source commit must be a full SHA1")
+    _need(SHA256.fullmatch(str(source.get("archive_sha256", ""))), RuntimeError, "Source archive SHA256 is invalid")
     contract = spec.get("contract", {})
-    if contract.get("physical_batch_per_device") not in (128, 256, 512, 1024):
-        raise RuntimeError("V4 requires physical batch in {128, 256, 512, 1024}")
-    if (contract.get("precision"), contract.get("tf32")) not in (("fp32", False), ("bf16", True)):
-        raise RuntimeError("V4 requires strict (fp32, tf32=False) or accelerated (bf16, tf32=True)")
-    if contract.get("tail_batch_policy") != "drop_last":
-        raise RuntimeError("V4 requires drop_last")
-    if not SHA256.fullmatch(str(contract.get("sha256", ""))):
-        raise RuntimeError("Contract SHA256 is invalid")
+    policy = contract.get("execution_policy", "fp32_deterministic")
+    if cpu:  # a CPU test job has no batch or precision contract, and runs only the stdlib test script
+        _need("execution_policy" not in contract and "precision" not in contract and not any(s.get("entrypoint") != "platforms/cpu_test_job.py" for s in spec.get("stages", {}).values()), RuntimeError, "A CPU test job takes no execution_policy or precision and runs only platforms/cpu_test_job.py")
+    else:
+        _need(contract.get("physical_batch_per_device") in (128, 256, 512, 1024), RuntimeError, "V4 requires physical batch in {128, 256, 512, 1024}")
+        if policy == "fp32_deterministic":
+            _need((contract.get("precision"), contract.get("tf32")) in (("fp32", False), ("bf16", True)), RuntimeError, "V4 requires strict (fp32, tf32=False) or accelerated (bf16, tf32=True)")
+        elif not chain or contract.get("precision") != EXECUTION_POLICIES.get(policy) or contract.get("tf32") is not False:
+            raise RuntimeError("A named execution_policy needs chain mode, the precision it declares and tf32 off")
+    _need(contract.get("tail_batch_policy") == "drop_last", RuntimeError, "V4 requires drop_last")
+    _need(SHA256.fullmatch(str(contract.get("sha256", ""))), RuntimeError, "Contract SHA256 is invalid")
     sealed = spec.get("sealed_roles", {})
     required_sealed = {
         "official_validation_read",
         "test_dev_read",
         "test_challenge_read",
     }
-    if set(sealed) != required_sealed or any(value is not False for value in sealed.values()):
-        raise RuntimeError("Sealed evaluation roles must remain unread")
+    _need(set(sealed) == required_sealed and not any(value is not False for value in sealed.values()), RuntimeError, "Sealed evaluation roles must remain unread")
     resources = spec.get("resources", {})
     runtime = runtimes["runtimes"][spec["runtime_id"]]
-    if resources.get("queue") != runtime["queue"] or resources.get("queue") != "H":
-        raise RuntimeError("Only the frozen H-queue runtime is supported")
-    if not chain and (resources.get("ngpus") != 1 or resources.get("ncpus") not in (8, 16)):
+    _need(resources.get("queue") == runtime["queue"] and resources.get("queue") == "H", RuntimeError, "Only the frozen H-queue runtime is supported")
+    if cpu:  # core job on queue H: no GPU, a few cores, short walltime
+        _need(resources.get("ngpus") == 0 and resources.get("ncpus") in (1, 2, 4) and walltime_seconds(resources["train_walltime"]) <= 3600, RuntimeError, "CPU runtime: ngpus 0, ncpus 1/2/4, train walltime at most one hour")
+    elif not chain and (resources.get("ngpus") != 1 or resources.get("ncpus") not in (8, 16)):
         raise RuntimeError("Unsupported IMS resource request")
-    if resources.get("ompthreads") not in (4, 8):
-        raise RuntimeError("Unsupported OMP thread count")
-    if resources["ompthreads"] > resources["ncpus"]:
-        raise RuntimeError("OMP threads exceed allocated CPUs")
+    _need(resources.get("ompthreads") in (1, 2, 4) if cpu else (4, 8), RuntimeError, "Unsupported OMP thread count")
+    _need(resources["ompthreads"] <= resources["ncpus"], RuntimeError, "OMP threads exceed allocated CPUs")
     if chain:
-        if resources.get("ngpus") not in (1, 2, 3) or resources.get("ncpus") not in (8, 16, 32, 48) or resources["ncpus"] > GPU_CORES_PER_GPU * resources["ngpus"]:
-            raise RuntimeError("Chain resources: ngpus 1-3, ncpus 8/16/32/48, at most 16 cores per GPU")
+        _need(resources.get("ngpus") in (1, 2, 3) and resources.get("ncpus") in (8, 16, 32, 48) and resources["ncpus"] <= GPU_CORES_PER_GPU * resources["ngpus"], RuntimeError, "Chain resources: ngpus 1-3, ncpus 8/16/32/48, at most 16 cores per GPU")
         args_cpu = spec.get("stages", {}).get("train", {}).get("args", [])
-        if args_cpu.count("--cpus") != 1 or args_cpu[args_cpu.index("--cpus") + 1:args_cpu.index("--cpus") + 2] != [str(resources["ncpus"])]:
-            raise RuntimeError("Chain train args must pass --cpus equal to resources.ncpus")
-        if not spec["run_id"][0].isalpha():
-            raise RuntimeError("Chain run_id must start with a letter (it becomes the PBS job name)")
+        _need(args_cpu.count("--cpus") == 1 and args_cpu[args_cpu.index("--cpus") + 1:args_cpu.index("--cpus") + 2] == [str(resources["ncpus"])], RuntimeError, "Chain train args must pass --cpus equal to resources.ncpus")
+        _need(spec["run_id"][0].isalpha(), RuntimeError, "Chain run_id must start with a letter (it becomes the PBS job name)")
         args = spec.get("stages", {}).get("train", {}).get("args", [])
+        _need(policy == "fp32_deterministic" or args.count("--execution-policy") == 1 and args[args.index("--execution-policy") + 1:args.index("--execution-policy") + 2] == [policy], RuntimeError, "Chain train args must pass --execution-policy equal to contract.execution_policy")
         for flag, token in (("--wall-s", "{train_wall_s}"), ("--memory-limit-bytes", "{mem_bytes}")):
-            if args.count(flag) != 1 or args[args.index(flag) + 1:args.index(flag) + 2] != [token]:
-                raise RuntimeError(f"Chain train args must pass {flag} {token}; do not type the number")
-    if not chain and any(token in arg for stage in spec.get("stages", {}).values() for arg in stage.get("args", []) for token in ("{mem_bytes}", "{train_wall_s}")):
-        raise RuntimeError("{mem_bytes} and {train_wall_s} exist only in chain mode")
-    if not chain and walltime_seconds(resources["preflight_walltime"]) > 3600:
-        raise RuntimeError("Preflight walltime exceeds one hour")
-    if walltime_seconds(resources["train_walltime"]) > 24 * 3600:
-        raise RuntimeError("Training walltime exceeds 24 hours")
+            _need(args.count(flag) == 1 and args[args.index(flag) + 1:args.index(flag) + 2] == [token], RuntimeError, f"Chain train args must pass {flag} {token}; do not type the number")
+    _need(chain or not any(token in arg for stage in spec.get("stages", {}).values() for arg in stage.get("args", []) for token in ("{mem_bytes}", "{train_wall_s}")), RuntimeError, "{mem_bytes} and {train_wall_s} exist only in chain mode")
+    _need(chain or walltime_seconds(resources["preflight_walltime"]) <= 3600, RuntimeError, "Preflight walltime exceeds one hour")
+    _need(walltime_seconds(resources["train_walltime"]) <= 24 * 3600, RuntimeError, "Training walltime exceeds 24 hours")
     cell_environment(spec, INFRA_ROOT / "output")
-    if set(spec.get("stages", {})) != set(stage_names(spec)):
-        raise RuntimeError("Run stages do not match the run mode")
+    _need(set(spec.get("stages", {})) == set(stage_names(spec)), RuntimeError, "Run stages do not match the run mode")
     for stage_name in stage_names(spec):
         stage = spec["stages"][stage_name]
         entrypoint = Path(stage.get("entrypoint", ""))
-        if entrypoint.is_absolute() or ".." in entrypoint.parts:
-            raise RuntimeError(f"Unsafe {stage_name} entrypoint")
-        if not isinstance(stage.get("args"), list) or not all(
+        _need(not entrypoint.is_absolute() and ".." not in entrypoint.parts, RuntimeError, f"Unsafe {stage_name} entrypoint")
+        _need(isinstance(stage.get("args"), list) and all(
             isinstance(item, str) for item in stage["args"]
-        ):
-            raise RuntimeError(f"Invalid {stage_name} arguments")
-        if not isinstance(stage.get("required_outputs"), list):
-            raise RuntimeError(f"Missing {stage_name} required outputs")
+        ), RuntimeError, f"Invalid {stage_name} arguments")
+        _need(isinstance(stage.get("required_outputs"), list), RuntimeError, f"Missing {stage_name} required outputs")
 
 
 def safe_extract(archive_path: Path, output: Path) -> None:
@@ -254,10 +253,8 @@ def safe_extract(archive_path: Path, output: Path) -> None:
     with tarfile.open(archive_path, "r:gz") as archive:
         for member in archive.getmembers():
             target = Path(os.path.abspath(output / member.name))
-            if output not in target.parents:
-                raise RuntimeError(f"Unsafe source archive member: {member.name}")
-            if member.issym() or member.islnk() or member.isdev():
-                raise RuntimeError(f"Unsupported source archive member: {member.name}")
+            _need(output in target.parents, RuntimeError, f"Unsafe source archive member: {member.name}")
+            _need(not member.issym() and not member.islnk() and not member.isdev(), RuntimeError, f"Unsupported source archive member: {member.name}")
         archive.extractall(output)
 
 
@@ -265,8 +262,9 @@ def render_pbs(run_root: Path, stage: str, spec: dict, runtime: dict) -> str:
     resources = spec["resources"]
     walltime = resources[f"{stage}_walltime"]
     launcher = run_root / "infrastructure" / "launcher.py"
+    gpus = f":ngpus={resources['ngpus']}" if resources["ngpus"] else ""
     return f"""#!/bin/bash
-#PBS -l select=1:ncpus={resources['ncpus']}:mpiprocs=1:ompthreads={resources['ompthreads']}:ngpus={resources['ngpus']}
+#PBS -l select=1:ncpus={resources['ncpus']}:mpiprocs=1:ompthreads={resources['ompthreads']}{gpus}
 #PBS -l walltime={walltime}
 #PBS -j oe
 #PBS -o {run_root}/logs/{stage}.stdout.log
@@ -285,11 +283,9 @@ def stage_run(inbox: Path, infrastructure: Path) -> Path:
     spec = load_json(inbox / "run_spec.json")
     validate_spec(spec, datasets, runtimes)
     run_root = infrastructure / "runs" / spec["run_id"]
-    if run_root.exists():
-        raise FileExistsError(f"Run identity already exists: {run_root}")
+    _need(not run_root.exists(), FileExistsError, f"Run identity already exists: {run_root}")
     archive = inbox / "source.tar.gz"
-    if sha256_file(archive) != spec["source"]["archive_sha256"]:
-        raise RuntimeError("Source archive identity changed")
+    _need(sha256_file(archive) == spec["source"]["archive_sha256"], RuntimeError, "Source archive identity changed")
     staging_parent = infrastructure / "runs"
     staging_parent.mkdir(parents=True, exist_ok=True)
     staging = staging_parent / f".{spec['run_id']}.staging-{os.getpid()}"
@@ -299,12 +295,11 @@ def stage_run(inbox: Path, infrastructure: Path) -> Path:
         code = staging / "code"
         safe_extract(archive, code)
         contract = require_below(code / spec["contract"]["path"], code)
-        if sha256_file(contract) != spec["contract"]["sha256"]:
-            raise RuntimeError("Scientific contract identity changed")
+        _need(sha256_file(contract) == spec["contract"]["sha256"], RuntimeError, "Scientific contract identity changed")
+        require_policy_worker(spec, code)
         for stage in spec["stages"].values():
             entrypoint = require_below(code / stage["entrypoint"], code)
-            if not entrypoint.is_file():
-                raise FileNotFoundError(entrypoint)
+            _need(entrypoint.is_file(), FileNotFoundError, entrypoint)
         (staging / "logs").mkdir()
         if not is_chain(spec):
             (staging / "output" / "preflight").mkdir(parents=True)
@@ -329,7 +324,8 @@ def stage_run(inbox: Path, infrastructure: Path) -> Path:
                 "source_commit": spec["source"]["commit"],
                 "source_archive_sha256": spec["source"]["archive_sha256"],
                 "contract_sha256": spec["contract"]["sha256"],
-                **({"dataset_ids": spec["dataset_ids"],
+                **({"dataset_id": NO_DATASET} if is_cpu(spec, runtimes) else
+                   {"dataset_ids": spec["dataset_ids"],
                     "dataset_manifest_sha256s": {i: datasets["datasets"][i]["manifest_sha256"] for i in spec["dataset_ids"]}}
                    if is_chain(spec) else
                    {"dataset_id": spec["dataset_id"],
@@ -357,8 +353,7 @@ def stage_run(inbox: Path, infrastructure: Path) -> Path:
 
 def parse_job_id(output: str) -> str:
     matches = re.findall(r"\b\d+(?:\.[A-Za-z0-9_-]+)?\b", output)
-    if not matches:
-        raise RuntimeError(f"Could not parse jsub output: {output!r}")
+    _need(matches, RuntimeError, f"Could not parse jsub output: {output!r}")
     return matches[-1]
 
 
@@ -388,8 +383,7 @@ def _resume_locked(run_root: Path, spec: dict) -> dict:
     submission = observed["submission"]
     status = {stage: (record or {}).get("status") for stage, record in observed["stages"].items()}
     expected = {"train": "paused"} if is_chain(spec) else {"preflight": "complete", "train": "paused"}
-    if not submission or submission.get("status") != "submitted" or status != expected:
-        raise RuntimeError("Resume requires an exact paused run with a bound submission")
+    _need(submission and submission.get("status") == "submitted" and status == expected, RuntimeError, "Resume requires an exact paused run with a bound submission")
     maintenance_guard(walltime_seconds(spec["resources"]["train_walltime"]))
     submission.update(status="resume_submitting")
     atomic_json(run_root / "submission.json", submission)
@@ -398,7 +392,7 @@ def _resume_locked(run_root: Path, spec: dict) -> dict:
     try:
         resumed = subprocess.run(
             ["jsub", "-q", spec["resources"]["queue"], "-N", spec["run_id"][:15], str(run_root / "train.pbs")],
-            check=True, capture_output=True, text=True,
+            check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         job = parse_job_id(resumed.stdout + resumed.stderr)
     except BaseException as error:
@@ -420,7 +414,7 @@ def submit_chain(inbox: Path, infrastructure: Path) -> dict:
     try:
         training = subprocess.run(
             ["jsub", "-q", spec["resources"]["queue"], "-N", spec["run_id"][:15], str(run_root / "train.pbs")],
-            check=True, capture_output=True, text=True,
+            check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         job = parse_job_id(training.stdout + training.stderr)
     except BaseException as error:
@@ -437,21 +431,18 @@ def submit_run(inbox: Path, infrastructure: Path, *, resume=False) -> dict:
     inbox = require_below(inbox, infrastructure)
     requested = load_json(inbox / "run_spec.json")
     run_id = str(requested.get("run_id", ""))
-    if not RUN_ID.fullmatch(run_id):
-        raise ValueError("Unsafe run ID")
+    _need(RUN_ID.fullmatch(run_id), ValueError, "Unsafe run ID")
     existing = require_below(infrastructure / "runs" / run_id, infrastructure)
     if existing.exists():
         spec = load_json(require_below(existing / "run_spec.json", existing))
-        if requested != spec:
-            raise ValueError("Requested IMS spec differs from the staged run")
+        _need(requested == spec, ValueError, "Requested IMS spec differs from the staged run")
         if resume:
             return resume_run(existing, spec)
         submission = inspect_run(existing, spec)["submission"]
         if submission and submission.get("status") == "submitted":
             return submission
         raise FileExistsError(f"Run identity already exists and requires reconciliation: {existing}")
-    if resume:
-        raise FileNotFoundError(f"No staged run to resume: {existing}")
+    _need(not resume, FileNotFoundError, f"No staged run to resume: {existing}")
     if is_chain(requested):
         return submit_chain(inbox, infrastructure)
     run_root = stage_run(inbox, infrastructure)
@@ -470,7 +461,7 @@ def submit_run(inbox: Path, infrastructure: Path, *, resume=False) -> dict:
     try:
         preflight = subprocess.run(
             ["jsub", "-q", queue, "-N", f"{name}-pre", str(run_root / "preflight.pbs")],
-            check=True, capture_output=True, text=True,
+            check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         preflight_job = parse_job_id(preflight.stdout + preflight.stderr)
     except BaseException as error:
@@ -485,7 +476,7 @@ def submit_run(inbox: Path, infrastructure: Path, *, resume=False) -> dict:
         training = subprocess.run(
             ["jsub", "-q", queue, "-N", name, "-W", f"depend=afterok:{preflight_job}",
              str(run_root / "train.pbs")],
-            check=True, capture_output=True, text=True,
+            check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         training_job = parse_job_id(training.stdout + training.stderr)
     except BaseException as error:
@@ -504,8 +495,7 @@ def expand_args(values: list[str], context: dict[str, str]) -> list[str]:
     expanded = []
     for value in values:
         names = set(re.findall(r"\{([a-z_]+)\}", value))
-        if not names.issubset(PLACEHOLDERS):
-            raise RuntimeError(f"Unknown command placeholder: {sorted(names)}")
+        _need(names.issubset(PLACEHOLDERS), RuntimeError, f"Unknown command placeholder: {sorted(names)}")
         expanded.append(value.format(**context))
     return expanded
 
@@ -517,7 +507,7 @@ def worker(run_root: Path, stage_name: str) -> None:
     validate_spec(spec, datasets, runtimes)
     dataset_root = Path(datasets["fixed_root"])
     first_id = spec["dataset_ids"][0] if is_chain(spec) else spec["dataset_id"]  # a chain's recipes name their own manifests
-    dataset_manifest = dataset_root / datasets["datasets"][first_id]["manifest"]
+    dataset_manifest = "" if first_id == NO_DATASET else dataset_root / datasets["datasets"][first_id]["manifest"]
     context = {
         "code_root": str(run_root / "code"),
         "dataset_root": str(dataset_root),
@@ -554,8 +544,7 @@ def worker(run_root: Path, stage_name: str) -> None:
     )
     if stage_name == "train":
         environment.update(cell_environment(spec, require_below(run_root / "output", run_root)))
-    if stage_name not in spec["stages"]:
-        raise RuntimeError(f"Run has no {stage_name} stage")
+    _need(stage_name in spec["stages"], RuntimeError, f"Run has no {stage_name} stage")
     stage = spec["stages"][stage_name]
     entrypoint = require_below(run_root / "code" / stage["entrypoint"], run_root / "code")
     command = [runtime["python"], "-u", str(entrypoint)] + expand_args(stage["args"], context)
@@ -574,8 +563,7 @@ def worker(run_root: Path, stage_name: str) -> None:
         outputs = {}
         for relative in stage["required_outputs"]:
             output = require_below(run_root / "output" / relative, run_root / "output")
-            if not output.is_file():
-                raise FileNotFoundError(f"Required output missing: {output}")
+            _need(output.is_file(), FileNotFoundError, f"Required output missing: {output}")
             outputs[relative] = sha256_file(output)
         atomic_json(status_path, {"status": "complete", "stage": stage_name, "outputs_sha256": outputs})
     except SystemExit:

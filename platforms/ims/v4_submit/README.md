@@ -179,3 +179,8 @@ root acceptance) and the decoded-row identity, which each child still checks.
 Local rehearsal: `platforms/ims/family_serial_rehearsal.py` (record beside it).
 A committed experiment's own chain: `python platforms/ims/family_serial_rehearsal.py spec --repo <worktree> --run-spec <repo-relative run_spec.json> --fixed-root <local root> --work <scratch> [--max-steps 20] [--items a,b] [--force-gates]`
 (validates the spec, runs every locally rehearsable item N real steps, then a one-pass chain with kill and resume, and checks the real spec; record in `<scratch>/spec_rehearsal_record.json`).
+
+## CPU test job and execution policy
+
+`runtime_id` `ims-cpu-stdlib-v1` (built into `launcher.py`; the IMS registry files are not edited) runs a stdlib-only core job on queue H: `dataset_id` `none`, `ngpus` 0, `ncpus` 1/2/4, train walltime at most one hour, no batch or precision contract, single recipe only. The spec must also carry `"cpu_test": true`, and the unified entry needs `--cpu-test`; the adapter refuses either alone. Example: `experiments/infra_cpu_test_ims_20261217/`.
+`contract.execution_policy` `fast_amp_nondeterministic` (precision `amp-fp16`, tf32 off, chain mode, `--execution-policy` in the train args) passes validation, but staging refuses a source without `platforms/ims/fast_recipe_run.py`.

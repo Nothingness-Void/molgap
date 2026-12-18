@@ -11,10 +11,19 @@ import json
 import math
 from pathlib import Path
 
+from .common.spec import require, require_dict
+from .common.io import read_memo
+from . import comparison_readiness as _comparison_owner
+from .comparison_readiness import (
+    CAUSAL_REQUIRED_ROLE_KINDS, REQUIRED_REFERENCE_ARTIFACTS, ROLE_EVENT_KINDS, _validate_intervention_scope,
+    reference_bundle_digest, target_transform_asset_digest,
+    validate_comparison_prelaunch, validate_comparison_readiness, validate_reference_bundle,
+    validate_target_transform_asset)
 from .experiment_family_artifacts import artifact_adapter
 from .experiment_launch import _safe_local, read_launch_receipt, publish_immutable_bytes, build_launch_receipt
-from .experiment_spec import ExperimentSpec, _digest, _identifier, _text
-from .research_memory.paths import repo_local_path
+from .experiment_spec import ExperimentSpec, TERMINAL_PROTOCOL, _canonical, _digest, _identifier, _text, _unique_object
+from .research_memory import paths as _rml_paths
+from .research_memory.paths import artifact_locator, repo_local_path, verify_bound_artifact
 from .research_memory.trace import (
     RMLTraceRecorder, file_digest, json_bytes, validate_canonical_trace,
 )
@@ -22,14 +31,12 @@ from .screen_policy import canonical_fingerprint
 
 
 OUTPUT_FORMAT = "molgap-family-output-v1"
-ROLES = frozenset({"predictions", "selected_model", "resume", "trace", "contract"})
+ROLES = frozenset("predictions selected_model resume trace contract".split())
 # Optional sixth role: files the frozen worker opened from the dataset (see run_screen_arm).
 DATA_OPEN_FILE = "data_open_provenance.json"
 DATA_OPEN_FORMAT = "molgap-data-open-record-v1"
-EXPECTED = frozenset({"epochs", "optimizer_steps", "sample_presentations",
-                      "development_rows", "source_idx_sha256", "target_sha256", "precision"})
-EXPECTED_FAMILY = frozenset({"completed_passes", "next_batch", "optimizer_steps", "sample_presentations",
-                            "development_rows", "source_idx_sha256", "target_sha256", "precision"})
+EXPECTED = frozenset("epochs optimizer_steps sample_presentations development_rows source_idx_sha256 target_sha256 precision".split())
+EXPECTED_FAMILY = (EXPECTED - {"epochs"}) | {"completed_passes", "next_batch"}
 
 
 def _json(path: Path) -> dict:
@@ -38,7 +45,6 @@ def _json(path: Path) -> dict:
 
 def _verify_canonical_output(root, spec, context, package, observed, output_dir):
     """Bind accepted evidence to this observed run without relying on artifact names."""
-    from .research_memory.paths import bound_artifact_path, verify_bound_artifact
     expected = {"schema": "molgap-same-run-observation-v1", "spec_identity": spec.identity,
         "logical_run_id": context.logical_run_id, "platform_name": context.platform,
         "platform_run_reference": context.run_reference,
@@ -46,40 +52,32 @@ def _verify_canonical_output(root, spec, context, package, observed, output_dir)
         "source_commit": context.source_commit, "source_package_sha256": context.source_archive_sha256}
     if (package.get("same_run_observation") is not None
             or spec.to_dict()["prospective"].get("same_run_replay") is not None):
-        if package.get("same_run_observation") != expected:
-            raise ValueError("Canonical qualification differs from the observed run context")
+        require(package.get("same_run_observation") == expected, "Canonical qualification differs from the observed run context")
     else:
         contexts = [item for item in package["evidence"]["artifacts"] if item["name"] == "trace_context"]
-        if len(contexts) != 1:
-            raise ValueError("Canonical qualification requires one bound trace context")
+        require(len(contexts) == 1, "Canonical qualification requires one bound trace context")
         item = contexts[0]
         verify_bound_artifact(root, item["locator"], item["sha256"])
-        _check_context(_json(bound_artifact_path(root, item["locator"]))["context"], context)
-    artifacts = {(bound_artifact_path(root, item["locator"]).resolve(), item["sha256"])
+        _check_context(_json(_rml_paths.bound_artifact_path(root, item["locator"]))["context"], context)
+    artifacts = {(_rml_paths.bound_artifact_path(root, item["locator"]).resolve(), item["sha256"])
                  for item in package["evidence"]["artifacts"]}
     for item in observed["artifacts"].values():
-        path = (bound_artifact_path(root, item["locator"]) if "locator" in item
+        path = (_rml_paths.bound_artifact_path(root, item["locator"]) if "locator" in item
                 else _artifact_path(Path(output_dir), item["path"]))
-        if (path.resolve(), item["sha256"]) not in artifacts:
-            raise ValueError("Canonical qualification differs from the observed output artifacts")
+        require((path.resolve(), item["sha256"]) in artifacts, "Canonical qualification differs from the observed output artifacts")
 
 
 def same_run_comparison_scope(configuration, arm_id, reference_id, *, declared_fields=None):
     """Read the intervention group declared before training, never infer it from results."""
-    from .comparison_readiness import _validate_intervention_scope
     shared = configuration.get("shared", {})
     arms = configuration.get("arms")
-    if (type(shared) is not dict or type(arms) is not list
-            or any(type(item) is not dict for item in arms)):
-        raise ValueError("Same-run comparison requires frozen scientific arm declarations")
+    require(type(shared) is dict and type(arms) is list and not any(type(item) is not dict for item in arms), "Same-run comparison requires frozen scientific arm declarations")
     selected = [item for item in arms if item.get("arm_id") == arm_id]
     references = [item for item in arms if item.get("arm_id") == reference_id]
-    if len(selected) != 1 or len(references) != 1:
-        raise ValueError("Same-run comparison requires exact frozen arm identities")
+    require(len(selected) == 1 and len(references) == 1, "Same-run comparison requires exact frozen arm identities")
     candidate, reference = ({**shared, **selected[0]}, {**shared, **references[0]})
     purpose = candidate.get("purpose", "architecture_comparison")
-    if purpose != reference.get("purpose", "architecture_comparison"):
-        raise ValueError("Same-run arms declare different comparison purposes")
+    require(purpose == reference.get("purpose", "architecture_comparison"), "Same-run arms declare different comparison purposes")
     # Frozen single-Addon screens used this name before the common taxonomy.
     if purpose == "single_module_ablation":
         purpose = "mechanism_comparison"
@@ -88,8 +86,7 @@ def same_run_comparison_scope(configuration, arm_id, reference_id, *, declared_f
                "optimizer_comparison": ["optimizer_identity", "optimizer_mode", "optimizer_fused"],
                "ema_comparison": ["ema_enabled", "ema_decay", "ema_update_frequency", "weight_semantics", "evaluation_weight_source"],
                "initialization_comparison": ["initialization_identity"], "diagnostic": []}
-    if purpose not in allowed:
-        raise ValueError("Unsupported same-run scientific comparison purpose: " + str(purpose))
+    require(purpose in allowed, "Unsupported same-run scientific comparison purpose: " + str(purpose))
     question = configuration.get("question", {})
     group = question.get("changed_mechanism") if type(question) is dict else None
     if group is None:
@@ -103,8 +100,7 @@ def same_run_comparison_scope(configuration, arm_id, reference_id, *, declared_f
              "mechanism_id": group if purpose == "mechanism_comparison" else None,
              "declared_intervention_fields": default_fields if declared_fields is None else declared_fields}
     _validate_intervention_scope(**scope, require_nonempty=True)
-    if set(scope["declared_intervention_fields"]) - set(allowed[purpose]):
-        raise ValueError("Same-run declaration exceeds supported scientific changes")
+    require(not (set(scope["declared_intervention_fields"]) - set(allowed[purpose])), "Same-run declaration exceeds supported scientific changes")
     return scope
 
 
@@ -114,8 +110,7 @@ def _frozen_same_run_scopes(resolved):
     pair = declaration["prospective"]["same_run_replay"]
     reference = pair["reference_arm_id"]
     binding = resolved["target_identities"][reference]
-    if binding.package_dir is None:
-        raise ValueError("Same-run strict scope requires the frozen source package")
+    require(binding.package_dir is not None, "Same-run strict scope requires the frozen source package")
     manifest = _json(binding.package_dir / "package_manifest.json")
     source = manifest.get("configuration_source")
     if source is None:
@@ -124,13 +119,10 @@ def _frozen_same_run_scopes(resolved):
             "intervention_group_id": "architecture-config", "mechanism_id": None,
             "declared_intervention_fields": ["architecture_config_identity"]}
             for arm in declaration["arms"] if arm["arm_id"] != reference}
-    if source.get("compiler") != "molgap-scientific-experiment-v1":
-        raise ValueError("Unknown frozen scientific comparison compiler")
-    if source.get("path") not in manifest["relative_allowlist"]:
-        raise ValueError("Scientific comparison source is absent from the frozen package")
+    require(source.get("compiler") == "molgap-scientific-experiment-v1", "Unknown frozen scientific comparison compiler")
+    require(source.get("path") in manifest["relative_allowlist"], "Scientific comparison source is absent from the frozen package")
     configuration = binding._pinned_json(source["path"], source["sha256"], label="scientific scope")
-    if configuration.get("format") != source["compiler"]:
-        raise ValueError("Frozen scientific comparison format differs")
+    require(configuration.get("format") == source["compiler"], "Frozen scientific comparison format differs")
     return {arm["arm_id"]: same_run_comparison_scope(configuration, arm["arm_id"], reference)
             for arm in declaration["arms"] if arm["arm_id"] != reference}
 
@@ -138,38 +130,33 @@ def _frozen_same_run_scopes(resolved):
 def validate_initialization_peer(arm, reference, contract, reference_contract):
     """A declared warm-start comparison changes only its frozen initial state."""
     for key in ("family", "base", "addons", "addon_semantics", "data"):
-        if arm[key] != reference[key]:
-            raise ValueError("Initialization peers differ outside initial state: " + key)
+        require(arm[key] == reference[key], "Initialization peers differ outside initial state: " + key)
     for key in ("sampler", "transform", "objective", "overrides"):
-        if arm["training"][key] != reference["training"][key]:
-            raise ValueError("Initialization peers differ outside initial state: " + key)
-    if ({k: v for k, v in arm["initialization"].items() if k != "state_sha256"}
-            != {k: v for k, v in reference["initialization"].items() if k != "state_sha256"}):
-        raise ValueError("Initialization comparison must retain initialization kind and seed")
-    if arm["initialization"]["state_sha256"] == reference["initialization"]["state_sha256"]:
-        raise ValueError("Initialization comparison requires distinct initial states")
+        require(arm["training"][key] == reference["training"][key], "Initialization peers differ outside initial state: " + key)
+    require({k: v for k, v in arm["initialization"].items() if k != "state_sha256"} == {k: v for k, v in reference["initialization"].items() if k != "state_sha256"}, "Initialization comparison must retain initialization kind and seed")
+    require(arm["initialization"]["state_sha256"] != reference["initialization"]["state_sha256"], "Initialization comparison requires distinct initial states")
     fixed = []
     for side, recipe in ((arm, contract), (reference, reference_contract)):
-        if recipe.get("initialization_sha256") != side["initialization"]["state_sha256"]:
-            raise ValueError("Initialization contract differs from frozen Spec")
+        require(recipe.get("initialization_sha256") == side["initialization"]["state_sha256"], "Initialization contract differs from frozen Spec")
         fixed.append({k: v for k, v in recipe.items()
                       if k not in {"initialization_sha256", "initial_development_check"}})
-    if fixed[0] != fixed[1]:
-        raise ValueError("Initialization peers differ outside initial state: recipe")
+    require(fixed[0] == fixed[1], "Initialization peers differ outside initial state: recipe")
+
+
+def _block(arm_id, exc, blockers, requirements):
+    blockers.append(arm_id + ": " + str(exc))
+    requirements[arm_id] = {"required_evidence": ["target_transform_asset"], "blockers": [str(exc)]}
 
 
 def resolve_strict_target_transforms(repo_root, resolved, strict_inputs=None):
     """Resolve retained target proof without reading training graphs or models."""
-    from .comparison_readiness import target_transform_asset_digest, validate_target_transform_asset
     from .family_training_runner import read_recipe
-    from .research_memory.paths import artifact_locator, bound_artifact_path
     root = Path(repo_root).resolve()
     declaration = resolved["spec"].to_dict()
     requirements, blockers = {}, []
     if strict_inputs is None:
         strict_inputs = {}
-    if type(strict_inputs) is not dict or set(strict_inputs) - set(resolved["outputs"]):
-        raise ValueError("Strict inputs must name only frozen run arms")
+    require(type(strict_inputs) is dict and (not set(strict_inputs) - set(resolved["outputs"])), "Strict inputs must name only frozen run arms")
     # Resolve every transform before publishing any qualification metadata.
     for arm_id, item in sorted(resolved["outputs"].items()):
         try:
@@ -183,49 +170,50 @@ def resolve_strict_target_transforms(repo_root, resolved, strict_inputs=None):
                    else entry["reference_artifacts"]["target_manifest"])
             targets = target_binding._pinned_json(pin["path"], pin["sha256"])
             supplied = strict_inputs.get(arm_id, {})
-            if type(supplied) is not dict:
-                raise ValueError("Strict arm inputs must be an object")
+            require(type(supplied) is dict, "Strict arm inputs must be an object")
             asset = supplied.get("target_transform_asset")
             expected_transform = {"format": "molgap-target-transform-asset-v1",
                 "asset_id": arm["training"]["transform"]["sha256"], "target_identity": arm["data"]["target"],
                 "mean": recipe.target_mean_eV, "std": recipe.target_std_eV, "ddof": 1,
                 "variance_convention": "sample", "source_row_manifest_sha256": role_by_name["train"]["membership_sha256"]}
             if asset is not None:
-                if type(asset) is not dict or set(asset) != {"path", "sha256"}:
-                    raise ValueError("Target transform evidence requires path and sha256")
+                require(type(asset) is dict and set(asset) == {"path", "sha256"}, "Target transform evidence requires path and sha256")
                 _digest(asset["sha256"], "target transform evidence digest")
-                path = bound_artifact_path(root, asset["path"])
+                path = _rml_paths.bound_artifact_path(root, asset["path"])
                 _safe_local(path)
                 raw = path.read_bytes()
-                if hashlib.sha256(raw).hexdigest() != asset["sha256"]:
-                    raise ValueError("Target transform evidence file hash mismatch")
+                require(hashlib.sha256(raw).hexdigest() == asset["sha256"], "Target transform evidence file hash mismatch")
                 transform = validate_target_transform_asset(_json_bytes(raw))
-                if any(transform.get(key) != value for key, value in expected_transform.items()):
-                    raise ValueError("Target transform evidence differs from frozen normalization/train identity")
+                require(not any(transform.get(key) != value for key, value in expected_transform.items()), "Target transform evidence differs from frozen normalization/train identity")
             else:
-                if "training_float32_target_sha256" not in targets:
-                    raise ValueError("Frozen training_float32_target_sha256 is missing; supply a hash-bound "
+                require("training_float32_target_sha256" in targets, "Frozen training_float32_target_sha256 is missing; supply a hash-bound "
                         "target_transform_asset from retained ordered training-label evidence")
                 _digest(targets.get("training_float32_target_sha256"), "training_float32_target_sha256")
                 transform = {**expected_transform, "target_sha256": targets["training_float32_target_sha256"]}
                 transform["asset_sha256"] = target_transform_asset_digest(transform)
                 validate_target_transform_asset(transform)
-            if (not math.isfinite(transform["mean"]) or not math.isfinite(transform["std"])
-                    or transform["std"] <= 0):
-                raise ValueError("Target transform normalization must be finite with positive std")
+            require(math.isfinite(transform["mean"]) and math.isfinite(transform["std"]) and transform["std"] > 0, "Target transform normalization must be finite with positive std")
             if "training_float32_target_sha256" in targets:
                 _digest(targets["training_float32_target_sha256"], "training_float32_target_sha256")
-                if transform["target_sha256"] != targets["training_float32_target_sha256"]:
-                    raise ValueError("Target transform evidence differs from frozen training targets")
+                require(transform["target_sha256"] == targets["training_float32_target_sha256"], "Target transform evidence differs from frozen training targets")
             requirements[arm_id] = {"transform": transform, "targets": targets}
             if asset is not None:
                 requirements[arm_id]["supplemental_binding"] = {
                     "ref": artifact_locator(root, path), "sha256": asset["sha256"]}
         except (ValueError, TypeError, KeyError, OSError, StopIteration) as exc:
-            blockers.append(arm_id + ": " + str(exc))
-            requirements[arm_id] = {"required_evidence": ["target_transform_asset"], "blockers": [str(exc)]}
+            _block(arm_id, exc, blockers, requirements)
     return {"status": "BLOCKED" if blockers else "VERIFIED", "blockers": blockers,
             "arms": requirements}
+
+
+def _readiness_side(identity, bindings, role_plan, roles, trace_fields, terminal_complete):
+    """One observed-evidence side of a strict comparison, for candidates and retained references."""
+    return {"comparison_identity": identity, "artifacts": {k: "complete" for k in bindings if k != "source_config"},
+            "prediction_status": "complete", "row_alignment_status": "aligned", "runtime_certificate_status": "accepted",
+            "role_status": "complete", "role_applicability_plan": role_plan,
+            "observed_role_event_kinds": sorted({event["access_kind"] for event in roles}),
+            "trace_status": "complete", "trace_field_availability": trace_fields,
+            "stochasticity_status": "unavailable", "terminal_complete": terminal_complete, "artifact_bindings": bindings}
 
 
 def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_reports, *, reports, strict_inputs=None,
@@ -237,11 +225,7 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
     """
     import copy
     import numpy as np
-    from .comparison_readiness import (CAUSAL_REQUIRED_ROLE_KINDS, ROLE_EVENT_KINDS,
-        assess_comparison_readiness, reference_bundle_digest, validate_comparison_prelaunch,
-        validate_comparison_readiness, validate_reference_bundle)
     from .experiment_attribution import _load_arm_artifacts, _compare_paired_errors, _retained_reference
-    from .research_memory.paths import artifact_locator, bound_artifact_path, verify_bound_artifact
     from .research_memory.roles import validate_observed_role_truth
     from .family_training_runner import read_recipe, comparison_objective_identity
     from .family_training_recipe import optimizer_identity
@@ -251,11 +235,9 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
     declaration = resolved["spec"].to_dict()
     pair = declaration["prospective"].get("same_run_replay")
     plan_entries = {e["arm_id"]: e for e in resolved.get("acceptance_plan", {}).get("arms", [])}
-    if pair is None and resolved.get("acceptance_plan", {}).get("format") != "molgap-family-acceptance-plan-v1":
-        raise ValueError("Automatic strict comparison requires same-run or retained-reference acceptance bindings")
+    require(pair is not None or resolved.get("acceptance_plan", {}).get("format") == "molgap-family-acceptance-plan-v1", "Automatic strict comparison requires same-run or retained-reference acceptance bindings")
     reference_id = pair["reference_arm_id"] if pair is not None else None
-    if any(native_reports[arm]["status"] != "VERIFIED" for arm in locations):
-        raise ValueError("Every same-run arm requires independently reverified native proof")
+    require(not any(native_reports[arm]["status"] != "VERIFIED" for arm in locations), "Every same-run arm requires independently reverified native proof")
     packages, finalized = {}, {}
     for arm_id, loc in locations.items():
         current = current_finalized_directory(root, loc["trajectory"])
@@ -274,7 +256,7 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
                 candidate["evidence"]["artifacts"] = accepted["evidence"]["artifacts"] + [
                     item for item in candidate["evidence"]["artifacts"]
                     if item not in accepted["evidence"]["artifacts"]]
-                trace = bound_artifact_path(root, candidate["trace_manifest"]["trace_artifact_ref"])
+                trace = _rml_paths.bound_artifact_path(root, candidate["trace_manifest"]["trace_artifact_ref"])
                 _qualification_amendment(root, current, prospective_bytes(current, receipt),
                     candidate, trace.read_bytes())
                 accepted.update({key: value for key, value in candidate.items() if key not in accepted})
@@ -295,16 +277,13 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
             _bindings(root, package["artifact_hashes"])
             if arm_id != reference_id:
                 pointer = package.get("comparison_readiness_ref")
-                if pointer not in package["artifact_hashes"]:
-                    raise ValueError("Canonical qualification has no bound strict comparison")
+                require(pointer in package["artifact_hashes"], "Canonical qualification has no bound strict comparison")
                 comparison = _json(repo_local_path(root, pointer))
                 validate_comparison_readiness(comparison,
                     evidence_verifier=lambda ref, sha: verify_bound_artifact(root, ref, sha))
                 expected_ref = (packages[reference_id]["evidence"]["evidence_id"] if reference_id is not None
-                                else _json(bound_artifact_path(root, plan_entries[arm_id]["reference_bundle"]["path"]))["reference_id"])
-                if (comparison["candidate_id"] != package["evidence"]["evidence_id"]
-                        or comparison["reference_id"] != expected_ref):
-                    raise ValueError("Canonical strict comparison differs from the accepted pair")
+                                else _json(_rml_paths.bound_artifact_path(root, plan_entries[arm_id]["reference_bundle"]["path"]))["reference_id"])
+                require(comparison["candidate_id"] == package["evidence"]["evidence_id"] and comparison["reference_id"] == expected_ref, "Canonical strict comparison differs from the accepted pair")
                 comparisons[arm_id] = comparison
             reused[arm_id] = {**locations[arm_id],
                 "terminal": (finalized[arm_id] / "terminal_input.json").relative_to(root).as_posix(),
@@ -322,8 +301,8 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
     else:
         scopes = {}
         for arm_id, entry in plan_entries.items():
-            pre = validate_comparison_prelaunch(_json(bound_artifact_path(root, entry["comparison_prelaunch"]["path"])))
-            ref_b = validate_reference_bundle(_json(bound_artifact_path(root, entry["reference_bundle"]["path"])))
+            pre = validate_comparison_prelaunch(_json(_rml_paths.bound_artifact_path(root, entry["comparison_prelaunch"]["path"])))
+            ref_b = validate_reference_bundle(_json(_rml_paths.bound_artifact_path(root, entry["reference_bundle"]["path"])))
             retained_refs[arm_id] = (entry, pre, ref_b)
             scopes[arm_id] = {k: pre[k] for k in ("experiment_purpose", "intervention_group_id", "mechanism_id", "declared_intervention_fields")}
     retained_recipes = {arm_id: read_recipe(Path(item["output_dir"]) / "training_contract.json", _frozen_read=True)
@@ -343,11 +322,9 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
         try:
             verify_bound_artifact(root, asset["ref"], asset["sha256"])
             accepted_hash = packages[arm_id]["artifact_hashes"].get(asset["ref"])
-            if accepted_hash is not None and accepted_hash != asset["sha256"]:
-                raise ValueError("Target transform evidence cannot replace an accepted binding")
+            require(accepted_hash is None or accepted_hash == asset["sha256"], "Target transform evidence cannot replace an accepted binding")
         except (ValueError, OSError) as exc:
-            binding_blockers.append(arm_id + ": " + str(exc))
-            binding_requirements[arm_id] = {"required_evidence": ["target_transform_asset"], "blockers": [str(exc)]}
+            _block(arm_id, exc, binding_blockers, binding_requirements)
     if binding_blockers:
         return {"status": "BLOCKED", "arms": binding_requirements, "blockers": binding_blockers, "executed": False}
     adapter_sha256 = file_digest(Path(__file__))
@@ -364,7 +341,7 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
         return path.relative_to(root).as_posix()
 
     def binding(pointer):
-        path = bound_artifact_path(root, pointer)
+        path = _rml_paths.bound_artifact_path(root, pointer)
         return {"ref": pointer, "sha256": file_digest(path)}
 
     loaded, sides, bundles = {}, {}, {}
@@ -374,9 +351,8 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
         for pointer, sha in package["artifact_hashes"].items():
             verify_bound_artifact(root, pointer, sha)
         validate_observed_role_truth([package["role_use"]], package["roles"])
-        if not any(event["measurement"]["device_hours"]["status"] == "measured"
-                   for event in package["costs"]):
-            raise ValueError("Strict family comparison requires observed native device cost")
+        require(any(event["measurement"]["device_hours"]["status"] == "measured"
+                   for event in package["costs"]), "Strict family comparison requires observed native device cost")
         data = _load_arm_artifacts(Path(item["output_dir"]), context=ctx, expected=item["expected"],
             target_identity=resolved.get("target_identities", {}).get(arm_id), _inspection=reports[arm_id])
         loaded[arm_id] = data
@@ -413,13 +389,11 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
         need_init = (any(scope["experiment_purpose"] == "initialization_comparison" for scope in scopes.values())
                      or (arm_id in retained_refs and "initialization_identity" in retained_refs[arm_id][2]["comparison_identity"]))
         if need_init:
-            if recipe.initialization_sha256 != arm["initialization"]["state_sha256"]:
-                raise ValueError("Observed recipe initialization differs from frozen Spec")
+            require(recipe.initialization_sha256 == arm["initialization"]["state_sha256"], "Observed recipe initialization differs from frozen Spec")
             comparison_identity["initialization_identity"] = canonical_fingerprint(arm["initialization"])
         certificates = [entry["local_path"] for entry in native_reports[arm_id]["dependencies"]
                         if entry["path"] == "runtime_certificate.json"]
-        if len(certificates) != 1:
-            raise ValueError("Native qualification requires one exact retained certificate")
+        require(len(certificates) == 1, "Native qualification requires one exact retained certificate")
         bindings = {"checkpoint": binding(artifact_locator(root, Path(item["output_dir"]) / "selected_model.pt")),
             "runtime_certificate": binding(artifact_locator(root, Path(certificates[0]))),
             "prediction_manifest": binding(publish(arm_id, "prediction_manifest.json", {"prediction_sha256": data["hashes"]["development_predictions_sha256"],
@@ -445,12 +419,9 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
             bundle[name + "_ref"] = bindings[name]["ref"]
         validate_reference_bundle(bundle)
         bundles[arm_id] = bundle
-        sides[arm_id] = {"comparison_identity": comparison_identity, "artifacts": {k: "complete" for k in bindings if k != "source_config"},
-            "prediction_status": "complete", "row_alignment_status": "aligned", "runtime_certificate_status": "accepted",
-            "role_status": "complete", "role_applicability_plan": {kind: "applicable" if kind in CAUSAL_REQUIRED_ROLE_KINDS else "not_applicable" for kind in ROLE_EVENT_KINDS},
-            "observed_role_event_kinds": sorted({event["access_kind"] for event in package["roles"]}),
-            "trace_status": "complete", "trace_field_availability": package["trace_manifest"]["trace_fields"],
-            "stochasticity_status": "unavailable", "terminal_complete": data["manifest"]["progress"]["status"] == "complete", "artifact_bindings": bindings}
+        sides[arm_id] = _readiness_side(comparison_identity, bindings,
+            {kind: "applicable" if kind in CAUSAL_REQUIRED_ROLE_KINDS else "not_applicable" for kind in ROLE_EVENT_KINDS},
+            package["roles"], package["trace_manifest"]["trace_fields"], data["manifest"]["progress"]["status"] == "complete")
     bundle_ref = None
     if reference_id is not None:
         reference_bundle = bundles[reference_id]
@@ -462,8 +433,7 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
         if arm_id in appended:
             asset = appended[arm_id]
             verify_bound_artifact(root, asset["ref"], asset["sha256"])
-            if asset["ref"] in package["artifact_hashes"] and package["artifact_hashes"][asset["ref"]] != asset["sha256"]:
-                raise ValueError("Target transform evidence cannot replace an accepted binding")
+            require(asset["ref"] not in package["artifact_hashes"] or package["artifact_hashes"][asset["ref"]] == asset["sha256"], "Target transform evidence cannot replace an accepted binding")
             package["artifact_hashes"][asset["ref"]] = asset["sha256"]
             artifact = {"name": "target_transform_evidence", "locator": asset["ref"], "sha256": asset["sha256"],
                 "availability": "machine_local_verified" if asset["ref"].startswith("external://") else "durable_local_verified"}
@@ -478,24 +448,18 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
                 item = resolved["outputs"][arm_id]
                 left = _retained_reference(entry, repo_root=root, candidate=loaded[arm_id],
                     inputs={**item, "context": resolved["contexts"][arm_id], "target_identity": resolved.get("target_identities", {}).get(arm_id)})
-                if "canonical_trace_sha256" not in left["hashes"] or not left["trace"].get("observations"):
-                    raise ValueError("Strict retained reference requires its verified canonical trace")
+                require("canonical_trace_sha256" in left["hashes"] and left["trace"].get("observations"), "Strict retained reference requires its verified canonical trace")
                 ref_eid, arm_bundle_ref, ref_key = ref_b["reference_id"], entry["reference_bundle"]["path"], ref_b["reference_id"]
                 ref_bindings = {k: {"ref": v["path"], "sha256": v["sha256"]} for k, v in entry["reference_artifacts"].items() if k != "predictions"}
                 ref_bindings["source_config"] = binding(ref_b["contract_ref"])
                 for p in ref_bindings.values(): verify_bound_artifact(root, p["ref"], p["sha256"])
-                ref_roles = _json(bound_artifact_path(root, entry["reference_artifacts"]["role_history"]["path"]))
-                ref_tm = _json(bound_artifact_path(root, entry["reference_artifacts"]["trace_manifest"]["path"]))
-                ref_side = {"comparison_identity": ref_b["comparison_identity"], "artifacts": {k: "complete" for k in ref_bindings if k != "source_config"},
-                    "prediction_status": "complete", "row_alignment_status": "aligned", "runtime_certificate_status": "accepted",
-                    "role_status": "complete", "role_applicability_plan": pre["role_applicability_plan"],
-                    "observed_role_event_kinds": sorted({ev["access_kind"] for ev in ref_roles["roles"]}),
-                    "trace_status": "complete", "trace_field_availability": ref_tm["trace_fields"], "stochasticity_status": "unavailable",
-                    "terminal_complete": True, "artifact_bindings": ref_bindings,
-                    "reference_bundle_id": ref_b["reference_bundle_id"], "reference_bundle_sha256": reference_bundle_digest(ref_b)}
+                ref_roles = _json(_rml_paths.bound_artifact_path(root, entry["reference_artifacts"]["role_history"]["path"]))
+                ref_tm = _json(_rml_paths.bound_artifact_path(root, entry["reference_artifacts"]["trace_manifest"]["path"]))
+                ref_side = {**_readiness_side(ref_b["comparison_identity"], ref_bindings, pre["role_applicability_plan"],
+                                              ref_roles["roles"], ref_tm["trace_fields"], True),
+                            "reference_bundle_id": ref_b["reference_bundle_id"], "reference_bundle_sha256": reference_bundle_digest(ref_b)}
             right = loaded[arm_id]
-            if not np.array_equal(left["source_idx"], right["source_idx"]) or not np.array_equal(left["target_eV"], right["target_eV"]):
-                raise ValueError("Strict comparison predictions/targets are not aligned")
+            require(np.array_equal(left["source_idx"], right["source_idx"]) and np.array_equal(left["target_eV"], right["target_eV"]), "Strict comparison predictions/targets are not aligned")
             cached = (_paired_cache or {}).get(arm_id, {})
             paired = cached.get("paired", {})
             if not (cached.get("reference_id") == ref_key
@@ -509,7 +473,7 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
             paired_ref = publish(arm_id, "paired_analysis.json", paired)
             sides[arm_id]["artifacts"]["paired_analysis"] = "complete"
             sides[arm_id]["artifact_bindings"]["paired_analysis"] = binding(paired_ref)
-            comparison = assess_comparison_readiness(candidate_id=package["evidence"]["evidence_id"], candidate=sides[arm_id],
+            comparison = _comparison_owner.assess_comparison_readiness(candidate_id=package["evidence"]["evidence_id"], candidate=sides[arm_id],
                 reference_id=ref_eid, reference=ref_side, **scopes[arm_id])
             validate_comparison_readiness(comparison, evidence_verifier=lambda pointer, sha: verify_bound_artifact(root, pointer, sha))
             comparisons[arm_id] = comparison
@@ -522,7 +486,7 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
             package["artifact_hashes"][comparison_ref] = file_digest(root / comparison_ref)
         else:
             arm_bundle_ref = bundle_ref
-        package["artifact_hashes"][arm_bundle_ref] = file_digest(bound_artifact_path(root, arm_bundle_ref))
+        package["artifact_hashes"][arm_bundle_ref] = file_digest(_rml_paths.bound_artifact_path(root, arm_bundle_ref))
         if package["trace_manifest"].get("reference_id") is not None:
             eligible = arm_id == reference_id or comparisons[arm_id]["strict_ready"]
             package["trace_manifest"]["backtest_eligibility"] = {"eligible": eligible,
@@ -542,32 +506,62 @@ def _json_bytes(raw: bytes) -> dict:
     def unique(pairs):
         result = {}
         for key, value in pairs:
-            if key in result:
-                raise ValueError(f"Duplicate JSON key: {key}")
+            require(key not in result, f"Duplicate JSON key: {key}")
             result[key] = value
         return result
     value = json.loads(raw, object_pairs_hook=unique,
                        parse_constant=lambda _: (_ for _ in ()).throw(ValueError("Nonfinite JSON")))
-    if type(value) is not dict:
-        raise ValueError("Expected JSON object")
+    require(type(value) is dict, "Expected JSON object")
     return value
 
 
 def _positive(value, label):
-    if type(value) is not int or value <= 0:
-        raise ValueError(f"{label}: expected positive integer")
+    require(type(value) is int and (not value <= 0), f"{label}: expected positive integer")
 
 
 def _artifact_path(root: Path, value: str) -> Path:
-    if type(value) is not str or "\\" in value or ":" in value or value.startswith("/"):
-        raise ValueError("Expected relative POSIX artifact path")
-    if any(part in {"", ".", ".."} for part in value.split("/")):
-        raise ValueError("Invalid artifact path")
+    require(type(value) is str and "\\" not in value and (":" not in value) and (not value.startswith("/")), "Expected relative POSIX artifact path")
+    require(not any((part in {"", ".", ".."} for part in value.split("/"))), "Invalid artifact path")
     _safe_local((root / value).absolute())
     path = repo_local_path(root, value)
-    if not path.is_file():
-        raise ValueError(f"Missing artifact: {value}")
+    require(path.is_file(), f"Missing artifact: {value}")
     return path
+
+
+def _pinned_pointer(pointer, message="Expected pinned repository artifact"):
+    require_dict(pointer, message, exact_keys=("path", "sha256"))
+    _digest(pointer["sha256"], "plan artifact digest")
+
+
+def _pin(repo_root, pointer, *, external=False, metadata_only=False):
+    """Resolve one pinned plan pointer to its verified file; external custody is opt-in."""
+    _pinned_pointer(pointer)
+    name = pointer["path"]
+    if external and type(name) is str and name.startswith("external://"):
+        if metadata_only:
+            return name  # Other-host reference custody is not a worker input.
+        path = _rml_paths.bound_artifact_path(Path(repo_root).resolve(), name)
+        _safe_local(path)
+        require(path.is_file(), "Missing artifact: " + name)
+    else:
+        path = _artifact_path(Path(repo_root).absolute(), name)
+    require(file_digest(path) == pointer["sha256"], "Plan artifact hash mismatch")
+    return path
+
+
+def _check_expected(expected, shapes=None, message="Incomplete terminal expectations"):
+    """Frozen terminal expectations: counters, digests and precision."""
+    require(type(expected) is dict and set(expected) in (shapes or (EXPECTED, EXPECTED_FAMILY)), message)
+    for key in ("optimizer_steps", "sample_presentations", "development_rows"):
+        _positive(expected[key], key)
+    if "epochs" in expected:
+        _positive(expected["epochs"], "epochs")
+    else:
+        for key in ("completed_passes", "next_batch"):
+            require(type(expected[key]) is int and expected[key] >= 0, "Invalid shared terminal counter: " + key)
+    for key in ("source_idx_sha256", "target_sha256"):
+        _digest(expected[key], key)
+    require(expected["precision"] in {"fp32", "fp16", "bf16"}, "Unsupported precision")
 
 
 @dataclass(frozen=True)
@@ -598,8 +592,7 @@ class RunContext:
         if self.platform_version is not None:
             _text(self.platform_version, "platform_version")
         import re
-        if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", self.source_commit):
-            raise ValueError("Expected full source commit")
+        require(re.fullmatch('[0-9a-f]{40}|[0-9a-f]{64}', self.source_commit), "Expected full source commit")
         if any(c in self.run_reference for c in "?@#") or self.account != self.run_reference.split("/")[0]:
             raise ValueError("Run reference/account mismatch or credential-bearing reference")
 
@@ -617,51 +610,42 @@ class RunContext:
         """
         receipt = build_launch_receipt(spec, Path(package_dir), expected_package_identity=expected_package_identity,
             **({"_verification": _verification} if _verification is not None else {}))
+        arm = next((a for a in spec.to_dict()["arms"] if a["arm_id"] == arm_id), None)
+        require(arm is not None, "Unknown producer arm")
+        return cls._of(spec, arm, receipt["binding"], account, run_reference, None)
+
+    @classmethod
+    def _of(cls, spec, arm, binding, account, run_reference, platform_version):
         declaration = spec.to_dict()
-        arm = next((a for a in declaration["arms"] if a["arm_id"] == arm_id), None)
-        if arm is None:
-            raise ValueError("Unknown producer arm")
-        binding = receipt["binding"]
-        return cls(declaration["experiment_id"], declaration["logical_run_id"], arm_id,
+        return cls(declaration["experiment_id"], declaration["logical_run_id"], arm["arm_id"],
                    canonical_fingerprint(arm), spec.identity, arm["family"]["name"],
                    arm["family"]["version"], binding["source_commit"], binding["source_archive_sha256"],
-                   binding["package_identity"], arm["training"]["recipe"]["sha256"], declaration["platform"]["name"], account,
-                   run_reference, None)
+                   binding["package_identity"], arm["training"]["recipe"]["sha256"], declaration["platform"]["name"],
+                   account, run_reference, platform_version)
+
     @classmethod
     def from_launch(cls, spec: ExperimentSpec, receipt_path: Path, package_dir: Path,
                     *, expected_package_identity: str, arm_id: str, _verification=None) -> RunContext:
         receipt = read_launch_receipt(Path(receipt_path).absolute(), spec, Path(package_dir),
                                       expected_package_identity=expected_package_identity,
                                       **({"_verification": _verification} if _verification is not None else {}))
-        if receipt["submission_state"] not in {"ACCEPTED", "RECONCILED_EXISTING"}:
-            raise ValueError("RunContext requires a reconciled observed launch")
+        require(receipt["submission_state"] in {"ACCEPTED", "RECONCILED_EXISTING"}, "RunContext requires a reconciled observed launch")
         runs = receipt["physical_runs"]["value"]
-        if runs is None:
-            raise ValueError("Missing physical arm mapping")
+        require(runs is not None, "Missing physical arm mapping")
         run = next((item for item in runs if arm_id in item["arm_ids"]), None)
-        if run is None or run["platform_version"]["value"] is None:
-            raise ValueError("Missing exact physical run/version")
-        declaration = spec.to_dict()
-        arm = next(item for item in declaration["arms"] if item["arm_id"] == arm_id)
-        binding = receipt["binding"]
+        require(run is not None and run["platform_version"]["value"] is not None, "Missing exact physical run/version")
+        arm = next(item for item in spec.to_dict()["arms"] if item["arm_id"] == arm_id)
         reference = run["canonical_reference"]
-        return cls(declaration["experiment_id"], declaration["logical_run_id"], arm_id,
-                   canonical_fingerprint(arm), spec.identity, arm["family"]["name"],
-                   arm["family"]["version"], binding["source_commit"],
-                   binding["source_archive_sha256"], binding["package_identity"], arm["training"]["recipe"]["sha256"],
-                   declaration["platform"]["name"], reference.split("/")[0], reference,
-                   run["platform_version"]["value"])
+        return cls._of(spec, arm, receipt["binding"], reference.split("/")[0], reference, run["platform_version"]["value"])
 
 
 def _check_context(observed: dict, expected: RunContext) -> None:
-    if type(observed) is not dict or set(observed) != set(expected.to_dict()):
-        raise ValueError("Output context missing identity fields")
+    require(type(observed) is dict and set(observed) == set(expected.to_dict()), "Output context missing identity fields")
     values = expected.to_dict()
     for key, value in observed.items():
         if key == "platform_version" and value is None:
             continue  # Missing producer observation is retained, never backfilled.
-        if value != values[key]:
-            raise ValueError("Output context/source/arm mismatch: " + key)
+        require(value == values[key], "Output context/source/arm mismatch: " + key)
 
 
 class StageRecorder:
@@ -688,8 +672,7 @@ class StageRecorder:
                 epoch_or_pass: int | float, **fields) -> None:
         _positive(optimizer_step, "optimizer_step")
         _positive(sample_presentations, "sample_presentations")
-        if isinstance(epoch_or_pass, bool) or not isinstance(epoch_or_pass, (int, float)) or not math.isfinite(epoch_or_pass) or epoch_or_pass < 0:
-            raise ValueError("Invalid epoch_or_pass")
+        require(_finite_number(epoch_or_pass), "Invalid epoch_or_pass")
         self.recorder.append_observation(optimizer_step=optimizer_step,
             sample_presentations=sample_presentations, epoch_or_pass=epoch_or_pass, **fields)
 
@@ -717,16 +700,13 @@ def write_output_manifest(output_dir: Path, context: RunContext, *, adapter: str
                 roles = roles | ({model_role, pred_role} if "predictions" in artifacts else {model_role})
         if "trace_context" in artifacts:
             roles = roles | {"trace_context"}
-            if artifacts["trace_context"] != artifacts["trace"] + ".context.json":
-                raise ValueError("Trace companion must bind the declared trace")
+            require(artifacts["trace_context"] == artifacts["trace"] + ".context.json", "Trace companion must bind the declared trace")
         if "data_open" in artifacts:
             roles = roles | {"data_open"}
-    if set(artifacts) != roles:
-        raise ValueError("Output requires exactly predictions/selected_model/resume/trace/contract")
+    require(set(artifacts) == roles, "Output requires exactly predictions/selected_model/resume/trace/contract")
     entries = {role: {"path": name, "sha256": file_digest(_artifact_path(root, name))}
                for role, name in artifacts.items()}
-    if len({item["path"].casefold() for item in entries.values()}) != len(roles):
-        raise ValueError("Artifact roles must bind distinct files")
+    require(len({item["path"].casefold() for item in entries.values()}) == len(roles), "Artifact roles must bind distinct files")
     return _publish(root / "output_manifest.json", {
         "format": OUTPUT_FORMAT, "context": context.to_dict(), "adapter": adapter,
         "artifacts": entries, "progress": progress, "runtime": runtime, "costs": costs,
@@ -741,8 +721,7 @@ def write_selected_state(path: Path, context: RunContext, *, model_state: dict,
     _safe_local(Path(path).absolute())
     _positive(epoch, "epoch")
     _positive(optimizer_step, "optimizer_step")
-    if weights not in {"live", "ema"} or isinstance(development_mae_eV, bool) or not isinstance(development_mae_eV, (float, int)) or not math.isfinite(development_mae_eV) or development_mae_eV < 0:
-        raise ValueError("Invalid selected weight/metric semantics")
+    require(weights in {"live", "ema"} and _finite_number(development_mae_eV), "Invalid selected weight/metric semantics")
     assert_finite_state_dict(model_state, label="selected_model")
     atomic_torch_save(Path(path), {"context": context.to_dict(), "model": model_state,
         "epoch": epoch, "optimizer_step": optimizer_step, "weights": weights,
@@ -765,18 +744,12 @@ def write_resume_state(path: Path, context: RunContext, *, adapter: str, model_s
     state = {"context": context.to_dict(), "model": model_state, "optimizer": optimizer_state,
              "rng_state": tensor_safe_rng_state(rng_state), "cursor": cursor, "optimizer_step": optimizer_step,
              "sample_presentations": sample_presentations}
-    if scheduler_state is not None:
-        state["scheduler"] = scheduler_state
-    if ema_state is not None:
-        state["ema"] = ema_state
-    if auxiliary_ema_state is not None:
-        state["auxiliary_ema"] = auxiliary_ema_state
+    state.update({key: value for key, value in (("scheduler", scheduler_state), ("ema", ema_state),
+                                                ("auxiliary_ema", auxiliary_ema_state)) if value is not None})
     if owner_state is not None:
-        if type(owner_state) is not dict or not owner_state:
-            raise ValueError("Owner checkpoint state must be a nonempty mapping")
+        require(type(owner_state) is dict and owner_state, "Owner checkpoint state must be a nonempty mapping")
         state["owner_state"] = owner_state
-    if any(not isinstance(state.get(key), dict) or not state[key] for key in profile.resume_keys):
-        raise ValueError("Incomplete checkpoint/resume state")
+    require(not any((not isinstance(state.get(key), dict) or not state[key] for key in profile.resume_keys)), "Incomplete checkpoint/resume state")
     _finite_tree(state, "resume")
     atomic_torch_save(Path(path), state)
     return Path(path)
@@ -795,17 +768,13 @@ def tensor_safe_rng_state(state: dict) -> dict:
 
 def _validate_rng_state(state):
     import torch
-    if not isinstance(state, dict) or not {"python", "numpy", "torch", "cuda"} <= set(state):
-        raise ValueError("Incomplete Python/NumPy/Torch/CUDA RNG resume state")
+    require(isinstance(state, dict) and {"python", "numpy", "torch", "cuda"} <= set(state), "Incomplete Python/NumPy/Torch/CUDA RNG resume state")
     for value in (state["torch"], *state["cuda"]):
-        if not isinstance(value, torch.Tensor) or value.dtype != torch.uint8 or value.ndim != 1 or not len(value):
-            raise ValueError("Invalid torch/CUDA RNG state")
+        require(isinstance(value, torch.Tensor) and value.dtype == torch.uint8 and (value.ndim == 1) and len(value), "Invalid torch/CUDA RNG state")
     python = state["python"]
     numpy = state["numpy"]
-    if not isinstance(python, tuple) or len(python) != 3 or not isinstance(python[1], tuple):
-        raise ValueError("Invalid Python RNG state")
-    if not isinstance(numpy, tuple) or len(numpy) != 5 or not isinstance(numpy[1], list) or not numpy[1] or any(type(n) is not int or not 0 <= n < 2**32 for n in numpy[1]):
-        raise ValueError("Invalid tensor-safe NumPy RNG state")
+    require(isinstance(python, tuple) and len(python) == 3 and isinstance(python[1], tuple), "Invalid Python RNG state")
+    require(isinstance(numpy, tuple) and len(numpy) == 5 and isinstance(numpy[1], list) and numpy[1] and not any(type(n) is not int or not 0 <= n < 2**32 for n in numpy[1]), "Invalid tensor-safe NumPy RNG state")
 
 
 def _finite_tree(value, label):
@@ -854,8 +823,7 @@ def _validate_development_semantics(contract: dict, semantics: dict) -> None:
             continue  # The selected metric still requires an observation below.
         expected = {"metric": "MAE", "unit": "eV", "target": "Gap",
                     "role_identity": role, "weights": weights, "direction": "minimize"}
-        if definition != expected:
-            raise ValueError("Development metric semantics disagree with the frozen Gap MAE contract: " + field)
+        require(definition == expected, "Development metric semantics disagree with the frozen Gap MAE contract: " + field)
 
 
 class FamilyOutputSession:
@@ -875,12 +843,10 @@ class FamilyOutputSession:
         _safe_local(self.root)
         _safe_local(Path(contract).absolute())
         artifact_adapter(adapter, (context.family_name, context.family_version))
-        if normalized_source_sha256(Path(contract)) != context.training_recipe_sha256:
-            raise ValueError("Session contract/Spec recipe mismatch")
+        require(normalized_source_sha256(Path(contract)) == context.training_recipe_sha256, "Session contract/Spec recipe mismatch")
         contract_record = _json(Path(contract))
         self.expected = contract_record.get("acceptance_requirements")
-        if not isinstance(self.expected, dict) or set(self.expected) != EXPECTED:
-            raise ValueError("Owning recipe lacks frozen acceptance_requirements")
+        require(isinstance(self.expected, dict) and set(self.expected) == EXPECTED, "Owning recipe lacks frozen acceptance_requirements")
         _validate_development_semantics(contract_record, metric_semantics)
         self.root.mkdir(parents=True, exist_ok=True)
         publish_immutable_bytes(self.root / "training_contract.json", _payload(Path(contract)))
@@ -922,8 +888,7 @@ class FamilyOutputSession:
         import time
         rows = [row for row in self.stage.recorder.record["observations"]
                 if row["event"] == "observation"]
-        if not rows:
-            raise ValueError("Cannot complete a session without observed training work")
+        require(rows, "Cannot complete a session without observed training work")
         progress = {"epochs": len(rows), "optimizer_steps": rows[-1]["optimizer_step"],
                     "sample_presentations": rows[-1]["sample_presentations"]}
         costs = observed_costs if observed_costs is not None else [
@@ -944,15 +909,12 @@ class FamilyOutputSession:
 def tensor_digest(tensor, *, role: str) -> str:
     """Canonical row/target identity: little-endian int64 or float64 CPU bytes."""
     import torch
-    if not isinstance(tensor, torch.Tensor) or tensor.ndim != 1:
-        raise ValueError("Expected one-dimensional tensor")
+    require(isinstance(tensor, torch.Tensor) and tensor.ndim == 1, "Expected one-dimensional tensor")
     if role == "source_idx":
-        if tensor.dtype != torch.int64:
-            raise ValueError("source_idx must be int64")
+        require(tensor.dtype == torch.int64, "source_idx must be int64")
         array = tensor.detach().cpu().contiguous().numpy().astype("<i8", copy=False)
     elif role == "target":
-        if not tensor.is_floating_point() or not torch.isfinite(tensor).all():
-            raise ValueError("target must be finite floating point")
+        require(tensor.is_floating_point() and torch.isfinite(tensor).all(), "target must be finite floating point")
         array = tensor.detach().cpu().double().contiguous().numpy().astype("<f8", copy=False)
     else:
         raise ValueError("Unknown digest role")
@@ -961,47 +923,40 @@ def tensor_digest(tensor, *, role: str) -> str:
 
 def _runtime(runtime: dict, context: RunContext, precision: str):
     required = {"platform", "account", "precision", "source_commit", "source_archive_sha256"}
-    if type(runtime) is not dict or not required <= set(runtime) or set(runtime) - required - {"runtime_certificate_id"}:
-        raise ValueError("Runtime requires explicit platform/account/precision/source identity")
+    require(type(runtime) is dict and required <= set(runtime) and not (set(runtime) - required - {"runtime_certificate_id"}), "Runtime requires explicit platform/account/precision/source identity")
     for key in required - {"precision"}:
-        if runtime[key] != getattr(context, key):
-            raise ValueError(f"Runtime identity mismatch: {key}")
-    if runtime["precision"] != precision:
-        raise ValueError("Runtime precision mismatch")
+        require(runtime[key] == getattr(context, key), f"Runtime identity mismatch: {key}")
+    require(runtime["precision"] == precision, "Runtime precision mismatch")
     if "runtime_certificate_id" in runtime:
         _digest(runtime["runtime_certificate_id"], "runtime.runtime_certificate_id")
 
 
+def _finite_number(value, *, minimum=0):
+    """A real, finite, non-boolean number at or above ``minimum``."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= minimum
+
+
 def _costs(costs):
-    if type(costs) is not list or not costs:
-        raise ValueError("Missing native cost observations")
+    require(type(costs) is list and costs, "Missing native cost observations")
     seen = set()
     for cost in costs:
         required = {"metric", "unit", "value", "status", "semantics", "hardware"}
-        if type(cost) is not dict or not required <= set(cost) or set(cost) - required - {"scope", "reason"}:
-            raise ValueError("Cost requires native metric/unit/status/semantics/hardware")
-        if cost["metric"] in seen:
-            raise ValueError("Duplicate native cost metric")
+        require(type(cost) is dict and required <= set(cost) and not (set(cost) - required - {"scope", "reason"}), "Cost requires native metric/unit/status/semantics/hardware")
+        require(cost["metric"] not in seen, "Duplicate native cost metric")
         seen.add(cost["metric"])
+        require(cost["status"] in {"missing", "measured", "estimated"}, "Unknown cost status")
         if cost["status"] == "missing":
-            if cost["value"] is not None:
-                raise ValueError("Missing cost must remain null")
-        elif cost["status"] in {"measured", "estimated"}:
-            if isinstance(cost["value"], bool) or not isinstance(cost["value"], (int, float)) or not math.isfinite(cost["value"]) or cost["value"] < 0:
-                raise ValueError("Invalid native cost")
+            require(cost["value"] is None, "Missing cost must remain null")
         else:
-            raise ValueError("Unknown cost status")
-        allowed = {("wall_seconds", "seconds", "process_wall"),
-                   ("device_seconds", "seconds", "allocated_device"),
-                   ("device_seconds", "seconds", "device_busy")}
-        if (cost["metric"], cost["unit"], cost["semantics"]) not in allowed:
-            raise ValueError("Unsupported or conflated native cost semantics")
+            require(_finite_number(cost["value"]), "Invalid native cost")
+        require((cost["metric"], cost["unit"], cost["semantics"]) in {
+            ("wall_seconds", "seconds", "process_wall"), ("device_seconds", "seconds", "allocated_device"),
+            ("device_seconds", "seconds", "device_busy")}, "Unsupported or conflated native cost semantics")
         _text(cost["hardware"], "cost.hardware")
         if "scope" in cost:
             _text(cost["scope"], "cost.scope")
         if "reason" in cost:
-            if cost["status"] == "measured" and cost["reason"] is not None:
-                raise ValueError("Measured cost cannot have a missing/estimate reason")
+            require(cost["status"] != "measured" or cost["reason"] is None, "Measured cost cannot have a missing/estimate reason")
             if cost["status"] != "measured":
                 _text(cost["reason"], "cost.reason")
 
@@ -1022,8 +977,7 @@ class TargetIdentityBinding:
         root = Path(repo_root).absolute()
         path = _artifact_path(root, plan_path)
         _digest(plan_sha256, "acceptance plan digest")
-        if file_digest(path) != plan_sha256:
-            raise ValueError("Target identity acceptance plan hash mismatch")
+        require(file_digest(path) == plan_sha256, "Target identity acceptance plan hash mismatch")
         report = check_acceptance_plan(spec, root, _json(path), external_metadata_only=True)
         if report["status"] != "ACCEPTANCE_INPUTS_AVAILABLE":
             raise ValueError("Target identity acceptance plan is blocked: " + "; ".join(
@@ -1035,15 +989,10 @@ class TargetIdentityBinding:
                             package_dir: Path, plan_path: str, *, _verification=None):
         """Bind encoding metadata already verified by the original run resolver."""
         from .experiment_package import read_packaged_text
-        from .experiment_spec import _unique_object, _canonical
         raw = read_packaged_text(package_dir, plan_path, _verification=_verification)
         plan = json.loads(raw, object_pairs_hook=_unique_object)
         _canonical(plan)
-        if (plan.get("format") not in {"molgap-family-acceptance-plan-v1", "molgap-family-same-run-acceptance-plan-v1"}
-                or plan.get("spec_identity") != spec.identity
-                or [entry.get("arm_id") for entry in plan.get("arms", [])] !=
-                   [arm["arm_id"] for arm in spec.to_dict()["arms"]]):
-            raise ValueError("Frozen target identity plan/Spec mismatch")
+        require(plan.get("format") in {"molgap-family-acceptance-plan-v1", "molgap-family-same-run-acceptance-plan-v1"} and plan.get("spec_identity") == spec.identity and [entry.get("arm_id") for entry in plan.get("arms", [])] == [arm["arm_id"] for arm in spec.to_dict()["arms"]], "Frozen target identity plan/Spec mismatch")
         return cls(Path(repo_root).absolute(), plan_path,
                    hashlib.sha256(raw.encode()).hexdigest(), Path(package_dir).absolute(), _verification)
 
@@ -1051,18 +1000,15 @@ class TargetIdentityBinding:
         _digest(digest, "target identity metadata digest")
         if self.package_dir is not None:
             from .experiment_package import read_packaged_text
-            from .experiment_spec import _unique_object, _canonical
             inventory = _json(self.package_dir / "package_manifest.json")
             if name in inventory["relative_allowlist"]:
                 raw = read_packaged_text(self.package_dir, name, _verification=self._verification)
-                if hashlib.sha256(raw.encode()).hexdigest() != digest:
-                    raise ValueError("Target identity " + label + " hash mismatch")
+                require(hashlib.sha256(raw.encode()).hexdigest() == digest, "Target identity " + label + " hash mismatch")
                 result = json.loads(raw, object_pairs_hook=_unique_object)
                 _canonical(result)
                 return result
         path = _artifact_path(self.repo_root, name)
-        if file_digest(path) != digest:
-            raise ValueError("Target identity " + label + " hash mismatch")
+        require(file_digest(path) == digest, "Target identity " + label + " hash mismatch")
         return _json(path)
 
     def digest(self, target, *, context: RunContext, expected: dict) -> tuple[str, dict]:
@@ -1070,27 +1016,21 @@ class TargetIdentityBinding:
 
         _digest(self.plan_sha256, "acceptance plan digest")
         plan = self._pinned_json(self.plan_path, self.plan_sha256, label="acceptance plan")
-        if plan.get("format") not in {"molgap-family-acceptance-plan-v1", "molgap-family-same-run-acceptance-plan-v1"} or plan.get("spec_identity") != context.spec_identity:
-            raise ValueError("Target identity plan/Spec mismatch")
+        require(plan.get("format") in {"molgap-family-acceptance-plan-v1", "molgap-family-same-run-acceptance-plan-v1"} and plan.get("spec_identity") == context.spec_identity, "Target identity plan/Spec mismatch")
         entries = [entry for entry in plan["arms"] if entry["arm_id"] == context.arm_id]
-        if len(entries) != 1:
-            raise ValueError("Target identity plan requires one matching arm")
+        require(len(entries) == 1, "Target identity plan requires one matching arm")
         entry = entries[0]
-        if entry["expected"] != expected or entry["contract"]["sha256"] != context.training_recipe_sha256:
-            raise ValueError("Target identity plan/frozen expectations mismatch")
+        require(entry["expected"] == expected and entry["contract"]["sha256"] == context.training_recipe_sha256, "Target identity plan/frozen expectations mismatch")
         pointer = (entry["target_manifest"] if plan["format"] == "molgap-family-same-run-acceptance-plan-v1"
                    else entry["reference_artifacts"]["target_manifest"])
-        if set(pointer) != {"path", "sha256"}:
-            raise ValueError("Target identity requires a pinned manifest")
+        require(set(pointer) == {"path", "sha256"}, "Target identity requires a pinned manifest")
         _digest(pointer["sha256"], "target manifest digest")
         manifest = self._pinned_json(pointer["path"], pointer["sha256"], label="manifest")
-        if manifest.get("development_target_sha256") != expected["target_sha256"]:
-            raise ValueError("Target identity manifest/frozen target mismatch")
+        require(manifest.get("development_target_sha256") == expected["target_sha256"], "Target identity manifest/frozen target mismatch")
         encoding = manifest.get("target_encoding")
         if encoding == "little-endian-float32-contiguous-raw-bytes":
             # Requiring the original dtype prevents a lossy cast hiding changes.
-            if target.dtype != torch.float32 or not torch.isfinite(target).all():
-                raise ValueError("Pinned float32 targets require finite original float32 tensors")
+            require(target.dtype == torch.float32 and torch.isfinite(target).all(), "Pinned float32 targets require finite original float32 tensors")
             data = target.detach().cpu().contiguous().numpy().astype("<f4", copy=False).tobytes()
             digest = hashlib.sha256(data).hexdigest()
         elif encoding == "little-endian-float64-contiguous-raw-bytes":
@@ -1104,51 +1044,38 @@ class TargetIdentityBinding:
 def _inspect_predictions(path, *, context, expected, target_identity):
     import torch
     payload = torch.load(path, map_location="cpu", weights_only=True)
-    if type(payload) is not dict or not {"source_idx", "target_eV", "prediction_eV", "context"} <= payload.keys():
-        raise ValueError("Unsupported predictions payload")
+    require(type(payload) is dict and {"source_idx", "target_eV", "prediction_eV", "context"} <= payload.keys(), "Unsupported predictions payload")
     _check_context(payload["context"], context)
-    if any(value is True for key, value in payload.items() if key in {"official_validation_used", "test_dev_used", "test_challenge_used"}):
-        raise ValueError("Protected role consumption declared")
+    require(not any(value is True for key, value in payload.items() if key in {"official_validation_used", "test_dev_used", "test_challenge_used"}), "Protected role consumption declared")
     tensors = [payload[key] for key in ("source_idx", "target_eV", "prediction_eV")]
-    if any(not isinstance(t, torch.Tensor) or t.ndim != 1 or len(t) != expected["development_rows"] for t in tensors):
-        raise ValueError("Prediction/target/row shape mismatch")
+    require(not any(not isinstance(t, torch.Tensor) or t.ndim != 1 or len(t) != expected["development_rows"] for t in tensors), "Prediction/target/row shape mismatch")
     idx, target, prediction = tensors
-    if idx.dtype != torch.int64 or len(torch.unique(idx)) != len(idx):
-        raise ValueError("Invalid or duplicate source rows")
-    if not prediction.is_floating_point() or not torch.isfinite(prediction).all():
-        raise ValueError("Nonfinite or nonfloating predictions")
-    if tensor_digest(idx, role="source_idx") != expected["source_idx_sha256"]:
-        raise ValueError("Development row identity mismatch")
+    require(idx.dtype == torch.int64 and len(torch.unique(idx)) == len(idx), "Invalid or duplicate source rows")
+    require(prediction.is_floating_point() and torch.isfinite(prediction).all(), "Nonfinite or nonfloating predictions")
+    require(tensor_digest(idx, role="source_idx") == expected["source_idx_sha256"], "Development row identity mismatch")
     observed = {}
     if target_identity is None:
         target_sha256 = tensor_digest(target, role="target")
     else:
-        if not isinstance(target_identity, TargetIdentityBinding):
-            raise ValueError("Expected explicit pinned target identity binding")
+        require(isinstance(target_identity, TargetIdentityBinding), "Expected explicit pinned target identity binding")
         target_sha256, observed["target_identity"] = target_identity.digest(
             target, context=context, expected=expected)
-    if target_sha256 != expected["target_sha256"]:
-        raise ValueError("Development target identity mismatch")
+    require(target_sha256 == expected["target_sha256"], "Development target identity mismatch")
     observed["development_mae_eV"] = (prediction.double() - target.double()).abs().mean().item()
     return observed
 
 
 def _inspect_selected_state(state, *, rows, trace, profile, observed):
     step, epoch = state.get("optimizer_step"), state.get("epoch")
-    if type(epoch) is not int or not 1 <= epoch <= len(rows) or type(step) is not int or step not in {r["optimizer_step"] for r in rows}:
-        raise ValueError("Selected endpoint is outside the retained trace")
-    if state.get("weights") not in {"live", "ema"} or (state["weights"] == "ema" and not profile.ema_required):
-        raise ValueError("Unsupported selected weight semantics")
+    require(type(epoch) is int and 1 <= epoch <= len(rows) and type(step) is int and step in {r["optimizer_step"] for r in rows}, "Selected endpoint is outside the retained trace")
+    require(state.get("weights") in {"live", "ema"} and (state["weights"] != "ema" or profile.ema_required), "Unsupported selected weight semantics")
     selected = rows[epoch - 1]
-    if selected["optimizer_step"] != step:
-        raise ValueError("Selected epoch/step disagree")
+    require(selected["optimizer_step"] == step, "Selected epoch/step disagree")
     metric = "ema_dev_metric" if state["weights"] == "ema" else "live_dev_metric"
     semantics = trace["metric_semantics"][metric]
-    if not semantics or semantics.get("unit") != "eV" or semantics.get("weights") != state["weights"]:
-        raise ValueError("Selected development metric semantics missing or mismatched")
+    require(semantics and semantics.get("unit") == "eV" and semantics.get("weights") == state["weights"], "Selected development metric semantics missing or mismatched")
     for value in (state.get("development_mae_eV"), selected[metric]):
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not math.isclose(value, observed["development_mae_eV"], rel_tol=1e-6, abs_tol=1e-8):
-            raise ValueError("Selected trace/checkpoint/prediction metric mismatch")
+        require(not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value) and math.isclose(value, observed["development_mae_eV"], rel_tol=1e-6, abs_tol=1e-8), "Selected trace/checkpoint/prediction metric mismatch")
     observed.update(selected_epoch=epoch, selected_optimizer_step=step, selected_weights=state["weights"])
 
 
@@ -1177,94 +1104,66 @@ def inspect_output(output_dir: Path, *, context: RunContext, expected: dict,
         return inspect_session_output(root, context=context, expected=expected, target_identity=target_identity)
     blockers, observed = [], {}
     try:
-        if type(expected) is not dict or set(expected) != EXPECTED:
-            raise ValueError("Missing or unknown acceptance expectations")
-        for key in ("epochs", "optimizer_steps", "sample_presentations", "development_rows"):
-            _positive(expected[key], key)
-        for key in ("source_idx_sha256", "target_sha256"):
-            _digest(expected[key], key)
-        if expected["precision"] not in {"fp32", "fp16", "bf16"}:
-            raise ValueError("Unsupported precision")
+        _check_expected(expected, (EXPECTED,), "Missing or unknown acceptance expectations")
         manifest = _json(_artifact_path(root, "output_manifest.json"))
-        if set(manifest) != {"format", "context", "adapter", "artifacts", "progress", "runtime", "costs"} or manifest["format"] != OUTPUT_FORMAT:
-            raise ValueError("Unsupported output manifest")
+        require(set(manifest) == {"format", "context", "adapter", "artifacts", "progress", "runtime", "costs"} and manifest["format"] == OUTPUT_FORMAT, "Unsupported output manifest")
         _check_context(manifest["context"], context)
         observed["producer_platform_version"] = manifest["context"]["platform_version"]
         profile = artifact_adapter(manifest["adapter"], (context.family_name, context.family_version))
         artifacts = manifest["artifacts"]
-        if type(artifacts) is not dict or set(artifacts) != ROLES:
-            raise ValueError("Missing or unknown artifact roles")
+        require(type(artifacts) is dict and set(artifacts) == ROLES, "Missing or unknown artifact roles")
         paths = {}
         for role, entry in artifacts.items():
-            if type(entry) is not dict or set(entry) != {"path", "sha256"}:
-                raise ValueError("Invalid artifact binding")
+            require(type(entry) is dict and set(entry) == {"path", "sha256"}, "Invalid artifact binding")
             _digest(entry["sha256"], role + ".sha256")
             paths[role] = _artifact_path(root, entry["path"])
-            if file_digest(paths[role]) != entry["sha256"]:
-                raise ValueError(f"Artifact hash mismatch: {role}")
-        if len(set(paths.values())) != len(ROLES):
-            raise ValueError("Artifact roles alias each other")
-        if artifacts["contract"]["sha256"] != context.training_recipe_sha256:
-            raise ValueError("Acceptance contract is not pinned by the Spec recipe")
+            require(file_digest(paths[role]) == entry["sha256"], f"Artifact hash mismatch: {role}")
+        require(len(set(paths.values())) == len(ROLES), "Artifact roles alias each other")
+        require(artifacts["contract"]["sha256"] == context.training_recipe_sha256, "Acceptance contract is not pinned by the Spec recipe")
         contract = _json(paths["contract"])
-        if contract.get("acceptance_requirements") != expected:
-            raise ValueError("Supplied expectations disagree with the frozen recipe contract")
+        require(contract.get("acceptance_requirements") == expected, "Supplied expectations disagree with the frozen recipe contract")
         _development_role(contract)
         _runtime(manifest["runtime"], context, expected["precision"])
         _costs(manifest["costs"])
         progress = manifest["progress"]
-        if type(progress) is not dict or set(progress) != {"epochs", "optimizer_steps", "sample_presentations"}:
-            raise ValueError("Missing explicit progress counters")
+        require(type(progress) is dict and set(progress) == {"epochs", "optimizer_steps", "sample_presentations"}, "Missing explicit progress counters")
         for key, value in progress.items():
-            if type(value) is not int or value != expected[key]:
-                raise ValueError(f"Progress mismatch: {key}")
+            require(type(value) is int and value == expected[key], f"Progress mismatch: {key}")
         observed.update(_inspect_predictions(paths["predictions"], context=context,
             expected=expected, target_identity=target_identity))
         trace = validate_canonical_trace(_json(paths["trace"]))
         _validate_development_semantics(contract, trace["metric_semantics"])
         rows = [r for r in trace["observations"] if r["event"] == "observation"]
-        if not rows or any(r["optimizer_step"] is None or r["sample_presentations"] is None or r["epoch_or_pass"] is None for r in rows):
-            raise ValueError("Trace missing observed exposure/epoch counters")
+        require(rows and not any(r["optimizer_step"] is None or r["sample_presentations"] is None or r["epoch_or_pass"] is None for r in rows), "Trace missing observed exposure/epoch counters")
         last = rows[-1]
-        if last["optimizer_step"] != progress["optimizer_steps"] or last["sample_presentations"] != progress["sample_presentations"]:
-            raise ValueError("Trace/terminal exposure mismatch")
-        if len(rows) != progress["epochs"]:
-            raise ValueError("Protocol requires one observation per completed epoch")
-        if [r["epoch_or_pass"] for r in rows] != list(range(1, progress["epochs"] + 1)):
-            raise ValueError("Trace epochs must be one-based contiguous completed epochs")
+        require(last["optimizer_step"] == progress["optimizer_steps"] and last["sample_presentations"] == progress["sample_presentations"], "Trace/terminal exposure mismatch")
+        require(len(rows) == progress["epochs"], "Protocol requires one observation per completed epoch")
+        require([r["epoch_or_pass"] for r in rows] == list(range(1, progress["epochs"] + 1)), "Trace epochs must be one-based contiguous completed epochs")
         expected_run = context.logical_run_id + ":" + context.arm_id + ":downstream"
-        if trace["run_id"] != expected_run:
-            raise ValueError("Trace arm/stage identity mismatch")
+        require(trace["run_id"] == expected_run, "Trace arm/stage identity mismatch")
         for role in ("selected_model", "resume"):
             state = torch.load(paths[role], map_location="cpu", weights_only=True)
-            if type(state) is not dict:
-                raise ValueError(f"{role} context identity mismatch")
+            require(type(state) is dict, f"{role} context identity mismatch")
             _check_context(state.get("context"), context)
-            if not isinstance(state.get("model"), dict) or not state["model"] or not all(isinstance(t, torch.Tensor) for t in state["model"].values()):
-                raise ValueError(f"{role}: missing tensor model state")
+            require(isinstance(state.get("model"), dict) and state["model"] and all(isinstance(t, torch.Tensor) for t in state["model"].values()), f"{role}: missing tensor model state")
             assert_finite_state_dict(state["model"], label=role)
             if role == "selected_model":
                 _inspect_selected_state(state, rows=rows, trace=trace, profile=profile, observed=observed)
             else:
-                if any(not isinstance(state.get(key), dict) or not state[key] for key in profile.resume_keys):
-                    raise ValueError("Incomplete checkpoint/resume state")
+                require(not any(not isinstance(state.get(key), dict) or not state[key] for key in profile.resume_keys), "Incomplete checkpoint/resume state")
                 if profile.ema_required:
                     assert_finite_state_dict(state["ema"], label="resume.ema")
                 optimizer = state["optimizer"]
-                if not isinstance(optimizer.get("state"), dict) or not isinstance(optimizer.get("param_groups"), list) or not optimizer["param_groups"]:
-                    raise ValueError("Incomplete optimizer resume state")
+                require(isinstance(optimizer.get("state"), dict) and isinstance(optimizer.get("param_groups"), list) and optimizer["param_groups"], "Incomplete optimizer resume state")
                 _validate_rng_state(state["rng_state"])
                 _finite_tree(state, "resume")
                 cursor = state.get("cursor")
-                if type(cursor) is not dict or set(cursor) != {"epoch", "next_batch", "sampler_order_sha256"}:
-                    raise ValueError("Missing acknowledged sampler cursor")
-                if type(cursor["epoch"]) is not int or cursor["epoch"] != progress["epochs"] or type(cursor["next_batch"]) is not int or cursor["next_batch"] < 0:
-                    raise ValueError("Resume cursor/epoch mismatch")
+                require(type(cursor) is dict and set(cursor) == {"epoch", "next_batch", "sampler_order_sha256"}, "Missing acknowledged sampler cursor")
+                require(type(cursor["epoch"]) is int and cursor["epoch"] == progress["epochs"] and type(cursor["next_batch"]) is int and cursor["next_batch"] >= 0, "Resume cursor/epoch mismatch")
                 _digest(cursor["sampler_order_sha256"], "resume.sampler_order_sha256")
                 _positive(state.get("optimizer_step"), "resume.optimizer_step")
                 _positive(state.get("sample_presentations"), "resume.sample_presentations")
-                if state.get("optimizer_step") != progress["optimizer_steps"] or state.get("sample_presentations") != progress["sample_presentations"]:
-                    raise ValueError("Resume/terminal exposure mismatch")
+                require(state.get("optimizer_step") == progress["optimizer_steps"] and state.get("sample_presentations") == progress["sample_presentations"], "Resume/terminal exposure mismatch")
         observed.update(progress=progress, costs=manifest["costs"], artifacts=artifacts)
     except (ValueError, TypeError, KeyError, OSError, RuntimeError, EOFError) as exc:
         blockers.append(str(exc))
@@ -1279,93 +1178,54 @@ def _check_same_run_acceptance_plan(spec: ExperimentSpec, repo_root: Path, plan:
     """Check frozen peer/target availability, never certify a future reference."""
     declaration = spec.to_dict()
     pair = declaration["prospective"].get("same_run_replay")
-    if pair is None:
-        raise ValueError("Same-run acceptance requires a prospective Spec pair")
+    require(pair is not None, "Same-run acceptance requires a prospective Spec pair")
     arms = {arm["arm_id"]: arm for arm in declaration["arms"]}
-    if (type(plan) is not dict or set(plan) not in (
-            {"format", "spec_identity", "arms"}, {"format", "spec_identity", "arms", "comparison_source"})
-            or plan["spec_identity"] != spec.identity):
-        raise ValueError("Acceptance plan/Spec mismatch")
+    require(type(plan) is dict and set(plan) in (
+            {"format", "spec_identity", "arms"}, {"format", "spec_identity", "arms", "comparison_source"}) and plan["spec_identity"] == spec.identity, "Acceptance plan/Spec mismatch")
     entries = plan["arms"]
-    if type(entries) is not list or [entry.get("arm_id") for entry in entries] != list(arms):
-        raise ValueError("Acceptance plan requires exactly all Spec arms in order")
-    if set(arms) != {pair["reference_arm_id"], *pair["candidate_arm_ids"]}:
-        raise ValueError("Same-run acceptance cannot include unbound arms")
+    require(type(entries) is list and [entry.get("arm_id") for entry in entries] == list(arms), "Acceptance plan requires exactly all Spec arms in order")
+    require(set(arms) == {pair["reference_arm_id"], *pair["candidate_arm_ids"]}, "Same-run acceptance cannot include unbound arms")
     reference = arms[pair["reference_arm_id"]]
     configuration = None
     if "comparison_source" in plan:
-        source = plan["comparison_source"]
-        if type(source) is not dict or set(source) != {"path", "sha256"}:
-            raise ValueError("Expected pinned scientific comparison source")
+        source = require_dict(plan["comparison_source"], "Expected pinned scientific comparison source", exact_keys=("path", "sha256"))
         _digest(source["sha256"], "comparison source digest")
         path = _artifact_path(Path(repo_root).absolute(), source["path"])
-        if file_digest(path) != source["sha256"]:
-            raise ValueError("Scientific comparison source hash mismatch")
+        require(file_digest(path) == source["sha256"], "Scientific comparison source hash mismatch")
         configuration = _json(path)
-        if (configuration.get("format") != "molgap-scientific-experiment-v1"
-                or configuration.get("logical_run_id") != declaration["logical_run_id"]
-                or configuration.get("same_run", {}).get("reference_arm_id") != pair["reference_arm_id"]):
-            raise ValueError("Scientific comparison source differs from frozen run")
+        require(configuration.get("format") == "molgap-scientific-experiment-v1" and configuration.get("logical_run_id") == declaration["logical_run_id"] and configuration.get("same_run", {}).get("reference_arm_id") == pair["reference_arm_id"], "Scientific comparison source differs from frozen run")
     initialization_pair = configuration is not None and all(
         same_run_comparison_scope(configuration, candidate, pair["reference_arm_id"])["experiment_purpose"]
         == "initialization_comparison" for candidate in pair["candidate_arm_ids"])
-    if initialization_pair and len(arms) != 2:
-        raise ValueError("Initialization comparison requires one exact same-run pair")
+    require(not initialization_pair or len(arms) == 2, "Initialization comparison requires one exact same-run pair")
     results, contracts, expectations = [], [], []
+    pinned = lambda pointer: _json(_pin(repo_root, pointer))
     for entry in entries:
         blockers = []
         try:
-            if set(entry) != {"arm_id", "adapter", "expected", "contract", "target_manifest"}:
-                raise ValueError("Missing or unknown same-run acceptance fields")
+            require(set(entry) == {"arm_id", "adapter", "expected", "contract", "target_manifest"}, "Missing or unknown same-run acceptance fields")
             arm = arms[entry["arm_id"]]
             artifact_adapter(entry["adapter"], (arm["family"]["name"], arm["family"]["version"]))
             for key in ("family", "base", "data", *(("initialization",) if not initialization_pair else ())):
-                if arm[key] != reference[key]:
-                    raise ValueError("Same-run peer identity differs: " + key)
+                require(arm[key] == reference[key], "Same-run peer identity differs: " + key)
             if initialization_pair:
-                if arm["addons"] != reference["addons"] or arm["training"]["objective"] != reference["training"]["objective"]:
-                    raise ValueError("Initialization comparison must retain architecture and loss")
-                if arm is not reference and arm["initialization"] == reference["initialization"]:
-                    raise ValueError("Initialization comparison requires distinct initial states")
+                require(arm["addons"] == reference["addons"] and arm["training"]["objective"] == reference["training"]["objective"], "Initialization comparison must retain architecture and loss")
+                require(arm is reference or arm["initialization"] != reference["initialization"], "Initialization comparison requires distinct initial states")
             for key in ("sampler", "transform", "overrides"):
-                if arm["training"][key] != reference["training"][key]:
-                    raise ValueError("Same-run peer training identity differs: " + key)
+                require(arm["training"][key] == reference["training"][key], "Same-run peer training identity differs: " + key)
             expected = entry["expected"]
-            if type(expected) is not dict or set(expected) not in (EXPECTED, EXPECTED_FAMILY):
-                raise ValueError("Incomplete terminal expectations")
-            for key in ("optimizer_steps", "sample_presentations", "development_rows"):
-                _positive(expected[key], key)
-            if "epochs" in expected:
-                _positive(expected["epochs"], "epochs")
-            else:
-                for key in ("completed_passes", "next_batch"):
-                    if type(expected[key]) is not int or expected[key] < 0:
-                        raise ValueError("Invalid shared terminal counter: " + key)
-            for key in ("source_idx_sha256", "target_sha256"):
-                _digest(expected[key], key)
-            if expected["precision"] not in {"fp32", "fp16", "bf16"}:
-                raise ValueError("Unsupported precision")
-            def pinned(pointer):
-                if type(pointer) is not dict or set(pointer) != {"path", "sha256"}:
-                    raise ValueError("Expected pinned repository artifact")
-                _digest(pointer["sha256"], "plan artifact digest")
-                path = _artifact_path(Path(repo_root).absolute(), pointer["path"])
-                if file_digest(path) != pointer["sha256"]:
-                    raise ValueError("Plan artifact hash mismatch")
-                return _json(path)
+            _check_expected(expected)
+
             contract = pinned(entry["contract"])
-            if initialization_pair and contract.get("initialization_sha256") != arm["initialization"]["state_sha256"]:
-                raise ValueError("Initialization contract differs from frozen Spec")
-            if entry["contract"]["sha256"] != arm["training"]["recipe"]["sha256"] or contract.get("acceptance_requirements") != expected:
-                raise ValueError("Acceptance expectations are not pinned by the owning Spec recipe")
+            require(not initialization_pair or contract.get("initialization_sha256") == arm["initialization"]["state_sha256"], "Initialization contract differs from frozen Spec")
+            require(entry["contract"]["sha256"] == arm["training"]["recipe"]["sha256"] and contract.get("acceptance_requirements") == expected, "Acceptance expectations are not pinned by the owning Spec recipe")
             _development_role(contract)
             target = pinned(entry["target_manifest"])
             if require_training_targets:
                 _digest(target.get("training_float32_target_sha256"), "training_float32_target_sha256")
-            if target.get("development_target_sha256") != expected["target_sha256"] or target.get("target_encoding") not in {
+            require(target.get("development_target_sha256") == expected["target_sha256"] and target.get("target_encoding") in {
                 "little-endian-float32-contiguous-raw-bytes", "little-endian-float64-contiguous-raw-bytes"
-            }:
-                raise ValueError("Target encoding/identity differs from frozen expectations")
+            }, "Target encoding/identity differs from frozen expectations")
             contracts.append(contract)
             expectations.append(expected)
         except (ValueError, TypeError, KeyError, OSError) as exc:
@@ -1406,12 +1266,10 @@ def acceptance_dependency_pins(plan: dict) -> dict[str, str]:
                 name = value["path"]
                 _digest(value["sha256"], "acceptance dependency digest")
                 if type(name) is str and name.startswith("external://"):
-                    from .research_memory.paths import bound_artifact_path
-                    bound_artifact_path(Path.cwd(), name)
+                    _rml_paths.bound_artifact_path(Path.cwd(), name)
                     return
                 validate_relative_path(name)
-                if pins.setdefault(name, value["sha256"]) != value["sha256"]:
-                    raise ValueError("Conflicting acceptance artifact pins")
+                require(pins.setdefault(name, value["sha256"]) == value["sha256"], "Conflicting acceptance artifact pins")
             else:
                 for child in value.values():
                     collect(child)
@@ -1430,85 +1288,45 @@ def check_acceptance_plan(spec: ExperimentSpec, repo_root: Path, plan: dict, *,
     The owning contract still provides comparison_prelaunch and reference_bundle.
     A passing plan only checks availability and schemas, not trainer execution.
     """
-    from .comparison_readiness import validate_comparison_prelaunch, validate_reference_bundle, reference_bundle_digest
     if type(plan) is dict and plan.get("format") == "molgap-family-same-run-acceptance-plan-v1":
         return _check_same_run_acceptance_plan(spec, repo_root, plan,
                                                require_training_targets=require_training_targets)
     declaration = spec.to_dict()
     expected_arms = {a["arm_id"]: a for a in declaration["arms"]}
     results = []
-    if type(plan) is not dict or set(plan) != {"format", "spec_identity", "arms"} or plan["format"] != "molgap-family-acceptance-plan-v1" or plan["spec_identity"] != spec.identity:
-        raise ValueError("Acceptance plan/spec mismatch")
+    pinned = lambda pointer: _pin(repo_root, pointer, external=True, metadata_only=external_metadata_only)
+    require(type(plan) is dict and set(plan) == {"format", "spec_identity", "arms"} and plan["format"] == "molgap-family-acceptance-plan-v1" and plan["spec_identity"] == spec.identity, "Acceptance plan/spec mismatch")
     entries = plan["arms"]
-    if type(entries) is not list or [e.get("arm_id") for e in entries] != list(expected_arms):
-        raise ValueError("Acceptance plan requires exactly all Spec arms in order")
+    require(type(entries) is list and [e.get("arm_id") for e in entries] == list(expected_arms), "Acceptance plan requires exactly all Spec arms in order")
     for entry in entries:
         blockers = []
         try:
-            if set(entry) != {"arm_id", "adapter", "expected", "contract", "comparison_prelaunch", "reference_bundle", "reference_artifacts"}:
-                raise ValueError("Missing or unknown acceptance plan fields")
+            require(set(entry) == {"arm_id", "adapter", "expected", "contract", "comparison_prelaunch", "reference_bundle", "reference_artifacts"}, "Missing or unknown acceptance plan fields")
             arm = expected_arms[entry["arm_id"]]
             artifact_adapter(entry["adapter"], (arm["family"]["name"], arm["family"]["version"]))
-            if type(entry["expected"]) is not dict or set(entry["expected"]) not in (EXPECTED, EXPECTED_FAMILY):
-                raise ValueError("Incomplete terminal expectations")
-            for key in ("optimizer_steps", "sample_presentations", "development_rows"):
-                _positive(entry["expected"][key], key)
-            if "epochs" in entry["expected"]:
-                _positive(entry["expected"]["epochs"], "epochs")
-            else:
-                for key in ("completed_passes", "next_batch"):
-                    if type(entry["expected"][key]) is not int or entry["expected"][key] < 0:
-                        raise ValueError("Invalid shared terminal counter: " + key)
-            for key in ("source_idx_sha256", "target_sha256"):
-                _digest(entry["expected"][key], key)
-            if entry["expected"]["precision"] not in {"fp32", "fp16", "bf16"}:
-                raise ValueError("Unsupported precision")
-            from .research_memory.paths import bound_artifact_path
-            def pinned(pointer):
-                if type(pointer) is not dict or set(pointer) != {"path", "sha256"}:
-                    raise ValueError("Expected pinned repository artifact")
-                _digest(pointer["sha256"], "plan artifact digest")
-                if type(pointer["path"]) is str and pointer["path"].startswith("external://"):
-                    if external_metadata_only:
-                        return pointer["path"]  # Other-host reference custody is not a worker input.
-                    path = bound_artifact_path(Path(repo_root).resolve(), pointer["path"])
-                    _safe_local(path)
-                    if not path.is_file():
-                        raise ValueError("Missing artifact: " + pointer["path"])
-                else:
-                    path = _artifact_path(Path(repo_root).absolute(), pointer["path"])
-                if file_digest(path) != pointer["sha256"]:
-                    raise ValueError("Plan artifact hash mismatch")
-                return path
+            _check_expected(entry["expected"])
+
             contract_path = pinned(entry["contract"])
             contract_record = _json(contract_path)
-            if entry["contract"]["sha256"] != arm["training"]["recipe"]["sha256"] or contract_record.get("acceptance_requirements") != entry["expected"]:
-                raise ValueError("Acceptance expectations are not pinned by the owning Spec recipe")
+            require(entry["contract"]["sha256"] == arm["training"]["recipe"]["sha256"] and contract_record.get("acceptance_requirements") == entry["expected"], "Acceptance expectations are not pinned by the owning Spec recipe")
             _development_role(contract_record)
             comparison = validate_comparison_prelaunch(_json(pinned(entry["comparison_prelaunch"])))
-            if not comparison["prelaunch_ready"]:
-                raise ValueError("Owning comparison prelaunch is blocked")
+            require(comparison["prelaunch_ready"], "Owning comparison prelaunch is blocked")
             bundle = validate_reference_bundle(_json(pinned(entry["reference_bundle"])))
-            if comparison["reference_bundle_id"] != bundle["reference_bundle_id"] or comparison["reference_bundle_sha256"] != reference_bundle_digest(bundle):
-                raise ValueError("Comparison/reference bundle mismatch")
+            require(comparison["reference_bundle_id"] == bundle["reference_bundle_id"] and comparison["reference_bundle_sha256"] == reference_bundle_digest(bundle), "Comparison/reference bundle mismatch")
             predictions = bundle["prediction_manifest"]
-            if predictions["source_idx_sha256"] != entry["expected"]["source_idx_sha256"] or predictions["target_sha256"] != entry["expected"]["target_sha256"] or predictions["row_count"] != entry["expected"]["development_rows"]:
-                raise ValueError("Reference/expected development identity mismatch")
+            require(predictions["source_idx_sha256"] == entry["expected"]["source_idx_sha256"] and predictions["target_sha256"] == entry["expected"]["target_sha256"] and predictions["row_count"] == entry["expected"]["development_rows"], "Reference/expected development identity mismatch")
             bindings = entry["reference_artifacts"]
-            from .comparison_readiness import REQUIRED_REFERENCE_ARTIFACTS
-            if type(bindings) is not dict or set(bindings) != REQUIRED_REFERENCE_ARTIFACTS | {"predictions"}:
-                raise ValueError("Incomplete retained reference artifacts")
+            require(type(bindings) is dict and set(bindings) == REQUIRED_REFERENCE_ARTIFACTS | {"predictions"}, "Incomplete retained reference artifacts")
             for pointer in bindings.values():
                 pinned(pointer)
-            if bindings["predictions"]["sha256"] != predictions["prediction_sha256"]:
-                raise ValueError("Retained reference prediction hash mismatch")
+            require(bindings["predictions"]["sha256"] == predictions["prediction_sha256"], "Retained reference prediction hash mismatch")
             owners = {"runtime_certificate": "runtime_certificate_ref", "row_manifest": "row_manifest_ref",
                       "target_manifest": "target_manifest_ref", "trace_manifest": "trace_manifest_ref",
                       "role_history": "role_history_ref", "target_transform_asset": "target_transform_asset_ref",
                       "cost_records": "cost_records_ref", "acceptance": "acceptance_ref", "decision": "decision_ref"}
             for artifact, field in owners.items():
-                if bindings[artifact]["path"] != bundle[field] and bound_artifact_path(Path(repo_root).resolve(), bindings[artifact]["path"]) != bound_artifact_path(Path(repo_root).resolve(), bundle[field]):
-                    raise ValueError("Reference artifact/owner pointer mismatch: " + artifact)
+                require(bindings[artifact]["path"] == bundle[field] or _rml_paths.bound_artifact_path(Path(repo_root).resolve(), bindings[artifact]["path"]) == _rml_paths.bound_artifact_path(Path(repo_root).resolve(), bundle[field]), "Reference artifact/owner pointer mismatch: " + artifact)
         except (ValueError, TypeError, KeyError, OSError) as exc:
             blockers.append(str(exc))
         results.append({"arm_id": entry["arm_id"], "status": "BLOCKED" if blockers else "AVAILABLE", "blockers": blockers})
@@ -1524,11 +1342,9 @@ def close_verified_outputs(repo_root: Path, spec: ExperimentSpec, descriptor, *,
     paths and SHA must agree with the inspected raw files before any RML write.
     """
     from .experiment_terminal import execute_terminal_descriptor, translate_terminal_descriptor
-    if type(execute) is not bool:
-        raise ValueError("Expected explicit boolean execution switch")
+    require(type(execute) is bool, "Expected explicit boolean execution switch")
     arms = spec.to_dict()["arms"]
-    if set(outputs) != {a["arm_id"] for a in arms}:
-        raise ValueError("Closure requires independent output inputs for every arm")
+    require(set(outputs) == {a["arm_id"] for a in arms}, "Closure requires independent output inputs for every arm")
     # Execution translates immediately before the RML transaction. A dry run
     # needs the same binding checks here, without a second full artifact scan.
     if not execute:
@@ -1542,29 +1358,21 @@ def close_verified_outputs(repo_root: Path, spec: ExperimentSpec, descriptor, *,
             continue
         ctx = item["context"]
         expected_arm = next(a for a in arms if a["arm_id"] == ctx.arm_id)
-        if ctx.spec_identity != spec.identity or ctx.arm_identity != canonical_fingerprint(expected_arm):
-            raise ValueError("Verified output/Spec mismatch")
+        require(ctx.spec_identity == spec.identity and ctx.arm_identity == canonical_fingerprint(expected_arm), "Verified output/Spec mismatch")
         identity = arm["observed"]["identity"]
         for key, value in (("source_commit", ctx.source_commit), ("source_package_sha256", ctx.source_archive_sha256)):
-            if identity[key]["value"] != value:
-                raise ValueError("Descriptor/verified source identity mismatch")
-        if identity["platform"]["run_reference"]["value"] != ctx.run_reference:
-            raise ValueError("Descriptor/verified physical run mismatch")
+            require(identity[key]["value"] == value, "Descriptor/verified source identity mismatch")
+        require(identity["platform"]["run_reference"]["value"] == ctx.run_reference, "Descriptor/verified physical run mismatch")
         for role, output_role in (("predictions", "predictions"), ("checkpoint", "selected_model"), ("trace", "trace")):
             binding = arm["observed"]["artifacts"][role]
             checked = report["observed"]["artifacts"][output_role]
-            if binding["sha256"] != checked["sha256"]:
-                raise ValueError("Descriptor/verified artifact mismatch: " + role)
+            require(binding["sha256"] == checked["sha256"], "Descriptor/verified artifact mismatch: " + role)
             inspected_path = _artifact_path(Path(item["output_dir"]).absolute(), checked["path"])
-            from .research_memory.paths import bound_artifact_path
-            if bound_artifact_path(repo_root, binding["locator"]) != inspected_path:
-                raise ValueError("Descriptor/verified artifact path mismatch: " + role)
-            if role == "trace" and ("trace" not in arm or bound_artifact_path(repo_root, arm["trace"]) != inspected_path):
-                raise ValueError("Descriptor closure trace differs from the inspected trace")
+            require(_rml_paths.bound_artifact_path(repo_root, binding["locator"]) == inspected_path, "Descriptor/verified artifact path mismatch: " + role)
+            require(role != "trace" or "trace" in arm and _rml_paths.bound_artifact_path(repo_root, arm["trace"]) == inspected_path, "Descriptor closure trace differs from the inspected trace")
         pass_counter = "completed_passes" if "completed_passes" in report["observed"]["progress"] else "epochs"
         for field, counter in (("epoch", pass_counter), ("step", "optimizer_steps"), ("samples", "sample_presentations")):
-            if arm["observed"]["progress"][field]["value"] != report["observed"]["progress"][counter]:
-                raise ValueError("Descriptor/verified progress mismatch")
+            require(arm["observed"]["progress"][field]["value"] == report["observed"]["progress"][counter], "Descriptor/verified progress mismatch")
     if any(r["status"] == "BLOCKED" for r in reports.values()):
         return {"status": "BLOCKED", "arms": reports, "executed": False}
     if not execute:
@@ -1575,16 +1383,15 @@ def close_verified_outputs(repo_root: Path, spec: ExperimentSpec, descriptor, *,
             "arms": reports, "results": results, "executed": True, "closure_complete": complete}
 
 
+@read_memo()
 def prepare_terminal_outputs(spec: ExperimentSpec, repo_root: Path, supplied: dict, *,
                              receipt_path: Path, package_dir: Path,
                              expected_package_identity: str, _verification=None) -> dict:
     """Confine CLI output inputs in the owning core, keeping CLI dispatch thin."""
-    if type(supplied) is not dict or set(supplied) != {a["arm_id"] for a in spec.to_dict()["arms"]}:
-        raise ValueError("Expected every independent Spec arm")
+    require(type(supplied) is dict and set(supplied) == {a["arm_id"] for a in spec.to_dict()["arms"]}, "Expected every independent Spec arm")
     outputs = {}
     for arm_id, item in supplied.items():
-        if type(item) is not dict or set(item) != {"output_dir", "expected"}:
-            raise ValueError("Expected per-arm output_dir/expected inputs")
+        require(type(item) is dict and set(item) == {"output_dir", "expected"}, "Expected per-arm output_dir/expected inputs")
         output_dir = Path(item["output_dir"])
         output_dir = output_dir if output_dir.is_absolute() else Path(repo_root) / output_dir
         _safe_local(output_dir.absolute())
@@ -1604,32 +1411,27 @@ def build_verified_terminal_descriptor(repo_root: Path, spec: ExperimentSpec, *,
     Scientific acceptance/V5/cost/role records remain the owning pipeline inputs;
     this helper neither invents nor rewrites their decisions.
     """
-    from .experiment_terminal import TerminalDescriptor, translate_terminal_descriptor
-    from .experiment_spec import TERMINAL_PROTOCOL
+    from .experiment_terminal import translate_terminal_descriptor
     root = Path(repo_root).resolve()
     declaration = spec.to_dict()
     ids = {a["arm_id"] for a in declaration["arms"]}
-    if set(outputs) != ids or set(locations) != ids:
-        raise ValueError("Descriptor requires every independently inspected arm")
+    require(set(outputs) == ids and set(locations) == ids, "Descriptor requires every independently inspected arm")
     entries = []
     fact = lambda value: {"value": value, "missing_reason": None}
     for arm in declaration["arms"]:
         arm_id = arm["arm_id"]
         item = outputs[arm_id]
         ctx = item["context"]
-        if ctx.spec_identity != spec.identity or ctx.arm_identity != canonical_fingerprint(arm):
-            raise ValueError("Output/Spec arm binding mismatch")
+        require(ctx.spec_identity == spec.identity and ctx.arm_identity == canonical_fingerprint(arm), "Output/Spec arm binding mismatch")
         report = inspect_terminal_output(item) if _reports is None else _reports[arm_id]
         if report["status"] != "MECHANICALLY_VERIFIED":
             raise ValueError("Output inspection blocked: " + "; ".join(report["blockers"]))
         where = locations[arm_id]
-        if set(where) != {"trajectory_id", "run_id", "trajectory", "terminal", "trace"}:
-            raise ValueError("Expected existing per-arm trajectory/terminal/trace locations")
+        require(set(where) == {"trajectory_id", "run_id", "trajectory", "terminal", "trace"}, "Expected existing per-arm trajectory/terminal/trace locations")
         observation = report["observed"]
         def binding(role):
             entry = observation["artifacts"][role]
             path = _artifact_path(Path(item["output_dir"]).absolute(), entry["path"])
-            from .research_memory.paths import artifact_locator
             relative = artifact_locator(root, path)
             return {"status": "available", "locator": relative, "sha256": entry["sha256"], "missing_reason": None}
         progress = observation["progress"]
@@ -1654,15 +1456,18 @@ def build_verified_terminal_descriptor(repo_root: Path, spec: ExperimentSpec, *,
                     "progress": {"epoch": fact(progress["completed_passes"] if "completed_passes" in progress else progress["epochs"]), "step": fact(progress["optimizer_steps"]),
                                  "samples": fact(progress["sample_presentations"])},
                     "costs": costs, "missing_evidence": missing}}
-        from .research_memory.paths import bound_artifact_path
-        if bound_artifact_path(root, where["trace"]) != bound_artifact_path(root, entry["observed"]["artifacts"]["trace"]["locator"]):
-            raise ValueError("Descriptor closure trace differs from the inspected trace")
+        require(_rml_paths.bound_artifact_path(root, where["trace"]) == _rml_paths.bound_artifact_path(root, entry["observed"]["artifacts"]["trace"]["locator"]), "Descriptor closure trace differs from the inspected trace")
         entries.append(entry)
-    descriptor = TerminalDescriptor(spec, {"schema_version": TERMINAL_PROTOCOL,
-        "spec_identity": spec.identity, "experiment_id": declaration["experiment_id"],
-        "logical_run_id": declaration["logical_run_id"], "arms": entries})
+    descriptor = _descriptor(spec, entries)
     translate_terminal_descriptor(root, spec, descriptor)
     return descriptor
+
+
+def _descriptor(spec, entries):
+    from .experiment_terminal import TerminalDescriptor
+    declaration = spec.to_dict()
+    return TerminalDescriptor(spec, {"schema_version": TERMINAL_PROTOCOL, "spec_identity": spec.identity,
+        "experiment_id": declaration["experiment_id"], "logical_run_id": declaration["logical_run_id"], "arms": entries})
 
 
 def terminal_attempt_id(spec, arm_id, platform_version):
@@ -1677,8 +1482,7 @@ def terminal_attempt_id(spec, arm_id, platform_version):
 def _terminal_identity(spec, context):
     """One translator owns identity fields for complete and incomplete runs."""
     arm = next(a for a in spec.to_dict()["arms"] if a["arm_id"] == context.arm_id)
-    if context.spec_identity != spec.identity or context.arm_identity != canonical_fingerprint(arm):
-        raise ValueError("Terminal context/Spec mismatch")
+    require(context.spec_identity == spec.identity and context.arm_identity == canonical_fingerprint(arm), "Terminal context/Spec mismatch")
     fact = lambda value: {"value": value, "missing_reason": None}
     return {
         "experiment_id": context.experiment_id, "logical_run_id": context.logical_run_id,
@@ -1704,29 +1508,21 @@ def build_incomplete_terminal_descriptor(spec: ExperimentSpec, *, contexts: dict
     inputs. Missing progress/cost/artifacts stay unknown; zero requires an
     explicit observation. This never fabricates acceptance or finalizes RML.
     """
-    from .experiment_terminal import TerminalDescriptor
-    from .experiment_spec import TERMINAL_PROTOCOL
     ids = {a["arm_id"] for a in spec.to_dict()["arms"]}
-    if any(set(mapping) != ids for mapping in (contexts, locations, observations)):
-        raise ValueError("Incomplete closure requires every independent arm")
+    require(not any((set(mapping) != ids for mapping in (contexts, locations, observations))), "Incomplete closure requires every independent arm")
     entries = []
     fact = lambda value, reason: {"value": value, "missing_reason": reason if value is None else None}
     for arm in spec.to_dict()["arms"]:
         arm_id = arm["arm_id"]
         observed, where = observations[arm_id], locations[arm_id]
-        if type(observed) is not dict or not {"status", "exit_reason"} <= set(observed) or set(observed) - {"status", "exit_reason", "progress", "costs", "artifacts", "missing_evidence"}:
-            raise ValueError("Expected terminal status/exit_reason and optional observed progress/cost/artifacts")
-        if observed["status"] not in {"failed", "cancelled", "interrupted"}:
-            raise ValueError("Complete runs require independently verified family outputs")
-        if set(where) not in ({"trajectory_id", "run_id", "trajectory", "terminal"},
-                              {"trajectory_id", "run_id", "trajectory", "terminal", "trace"}):
-            raise ValueError("Expected existing canonical terminal locations")
+        require(type(observed) is dict and {"status", "exit_reason"} <= set(observed) and not (set(observed) - {"status", "exit_reason", "progress", "costs", "artifacts", "missing_evidence"}), "Expected terminal status/exit_reason and optional observed progress/cost/artifacts")
+        require(observed["status"] in {"failed", "cancelled", "interrupted"}, "Complete runs require independently verified family outputs")
+        require(set(where) in ({"trajectory_id", "run_id", "trajectory", "terminal"},
+                              {"trajectory_id", "run_id", "trajectory", "terminal", "trace"}), "Expected existing canonical terminal locations")
         progress = observed.get("progress", {})
-        if type(progress) is not dict or set(progress) - {"epoch", "step", "samples"}:
-            raise ValueError("Unsupported observed progress counters")
+        require(type(progress) is dict and (not set(progress) - {"epoch", "step", "samples"}), "Unsupported observed progress counters")
         artifacts = observed.get("artifacts", {})
-        if type(artifacts) is not dict or set(artifacts) - {"metrics", "predictions", "checkpoint", "trace"}:
-            raise ValueError("Unsupported terminal artifact roles")
+        require(type(artifacts) is dict and not (set(artifacts) - {"metrics", "predictions", "checkpoint", "trace"}), "Unsupported terminal artifact roles")
         missing_artifact = {"status": "missing", "locator": None, "sha256": None,
                             "missing_reason": "Not retained for this incomplete attempt"}
         costs = observed.get("costs", [{"metric": "wall_seconds", "unit": "seconds", "value": None,
@@ -1740,39 +1536,29 @@ def build_incomplete_terminal_descriptor(spec: ExperimentSpec, *, contexts: dict
                 "progress": {key: fact(progress.get(key), "Progress counter not retained")
                              for key in ("epoch", "step", "samples")},
                 "costs": costs, "missing_evidence": observed.get("missing_evidence", ["incomplete_attempt"])} })
-    declaration = spec.to_dict()
-    return TerminalDescriptor(spec, {"schema_version": TERMINAL_PROTOCOL,
-        "spec_identity": spec.identity, "experiment_id": declaration["experiment_id"],
-        "logical_run_id": declaration["logical_run_id"], "arms": entries})
+    return _descriptor(spec, entries)
 
 
 def incomplete_observations_from_execution(spec: ExperimentSpec, state: dict) -> dict:
     """Translate retained failed orchestration facts; no scientific disposition."""
     ids = {a["arm_id"] for a in spec.to_dict()["arms"]}
-    if (state.get("format") != "molgap-kaggle-two-phase-pair-v2" or
-        state.get("spec_identity") != spec.identity or state.get("status") != "failed" or
-        type(state.get("arms")) is not dict or set(state["arms"]) != ids):
-        raise ValueError("Expected the exact failed execution state for every arm")
+    from .platform_registry import get
     declaration = spec.to_dict()
+    platform = get(declaration["platform"]["name"])
+    require("execution_format" in platform and state.get("format") == platform["execution_format"] and state.get("spec_identity") == spec.identity and state.get("status") == "failed" and type(state.get("arms")) is dict and set(state["arms"]) == ids, "Expected the exact failed execution state for every arm")
+    model = platform["device_model"]
     hardware = state.get("hardware")
     count = declaration["platform"]["device_count"]
-    if (declaration["platform"]["name"] != "kaggle" or type(hardware) is not list or
-        len(hardware) != count or any(type(name) is not str or "T4" not in name for name in hardware)):
-        raise ValueError("Missing matching observed T4 allocation")
+    require(type(hardware) is list and len(hardware) == count and not any(type(name) is not str or model not in name for name in hardware), f"Missing matching observed {model} allocation")
     devices = [arm.get("device") for arm in state["arms"].values()]
-    if (any(type(device) is not int or not 0 <= device < count for device in devices) or
-        len(set(devices)) != len(devices)):
-        raise ValueError("Missing distinct observed arm device assignment")
+    require(not any(type(device) is not int or not 0 <= device < count for device in devices) and len(set(devices)) == len(devices), "Missing distinct observed arm device assignment")
     observations = {}
     for arm_id, arm in state["arms"].items():
-        if type(arm.get("training_started")) is not bool:
-            raise ValueError("Training-start state is unknown")
+        require(type(arm.get("training_started")) is bool, "Training-start state is unknown")
         status = arm.get("terminal_status")
-        if status not in {"failed", "cancelled", "interrupted"}:
-            raise ValueError("Completed/unknown arms require their owning artifact inspection")
+        require(status in {"failed", "cancelled", "interrupted"}, "Completed/unknown arms require their owning artifact inspection")
         seconds = arm.get("worker_wall_seconds")
-        if type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds < 0:
-            raise ValueError("Missing retained worker allocation window")
+        require(type(seconds) in (float, int) and _finite_number(seconds), "Missing retained worker allocation window")
         observations[arm_id] = {"status": status, "exit_reason": arm["exit_reason"],
             "progress": {key: None if arm["training_started"] else 0 for key in ("epoch", "step", "samples")},
             "costs": [{"metric": "wall_seconds", "unit": "seconds", "value": seconds,

@@ -26,6 +26,9 @@ class DependencyClosure:
 
 
 def _module(path: str) -> str | None:
+    parts = path.split("/")
+    if parts[0] == "platforms" and parts[2:3] == ["molgap"]:
+        path = "src/" + "/".join(parts[2:])
     if not path.startswith("src/molgap/") or not path.endswith(".py"):
         return None
     name = path[4:-3].replace("/", ".")
@@ -38,7 +41,10 @@ def _module_path(root: Path, name: str) -> str | None:
     base = "src/" + name.replace(".", "/")
     # Match Python's FileFinder: a package wins over a same-named module.
     candidates = (base + "/__init__.py", base + ".py")
-    return next((path for path in candidates if (root / path).is_file()), None)
+    for path in candidates:
+        if (root / path).is_file():
+            return path
+    return next((p.relative_to(root).as_posix() for p in sorted(root.glob("platforms/*/" + base[4:] + ".py")) if p.is_file()), None)
 
 
 def _package_paths(root: Path, name: str):

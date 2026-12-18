@@ -1,0 +1,11 @@
+{
+ "owner": "nothingnessvoid",
+ "slug": "molgap-cpu-test-single-20261217",
+ "title": "MolGap CPU test single 20261217",
+ "wall_cap_hours": 0.3,
+ "slack_seconds": 60,
+ "startup_seconds": 60,
+ "lanes": [
+  "experiments/infra_cpu_test_single_20261217/arm_a/arm.json"
+ ]
+}

@@ -106,5 +106,9 @@
       "cleanup_reserve_seconds": 180,
       "pause_after_step": 156240
     }
+  },
+  "submit": {
+    "owner": "nvoid912",
+    "slug": "molgap-k1-rrwp-mixer-500k-20261118-s42"
   }
 }

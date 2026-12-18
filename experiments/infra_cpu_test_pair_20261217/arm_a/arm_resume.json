@@ -1,0 +1,22 @@
+{
+ "arm_id": "arm_a",
+ "entry": "platforms/cpu_test_job.py",
+ "args": [
+  "--out",
+  "{arm_out}",
+  "--steps",
+  "300",
+  "--step-seconds",
+  "0.2",
+  "--pause-after-seconds",
+  "25",
+  "--wall-seconds",
+  "{wall_seconds}",
+  "--ready-file",
+  "{ready_file}"
+ ],
+ "est_hours": 0.03,
+ "resume": {
+  "kernel": "molgap-cpu-test-pair-20261217"
+ }
+}

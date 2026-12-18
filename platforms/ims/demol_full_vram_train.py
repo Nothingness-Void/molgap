@@ -18,6 +18,11 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+
+def _need(ok, exc, *args):
+    if not ok:
+        raise exc(*args)
+
 PAUSED_EXIT = 2  # Matches v4_submit/launcher.py's train pause status.
 TAIL_START = 3_250_000
 
@@ -94,19 +99,16 @@ class VRAMCellStore:
         self.device = device
         t0 = time.perf_counter()
         raw_paths = sorted(cache_dir.glob("*.pt"))
-        if not raw_paths:
-            raise FileNotFoundError(f"No cell cache .pt shards found in {cache_dir}")
+        _need(raw_paths, FileNotFoundError, f"No cell cache .pt shards found in {cache_dir}")
 
         meta = []
         for path in raw_paths:
             st = torch.load(path, map_location="cpu", weights_only=False)
             src = st["values"]["source_idx"].reshape(-1)
             n_g = int(st["ptrs"]["node_ptr"].numel() - 1)
-            if int(src.numel()) != n_g or n_g <= 0:
-                raise RuntimeError(f"Shard row mismatch in {path}")
+            _need(int(src.numel()) == n_g and n_g > 0, RuntimeError, f"Shard row mismatch in {path}")
             lo, hi = int(src.min().item()), int(src.max().item())
-            if hi >= TAIL_START:
-                raise RuntimeError(f"Refusing shard {path}: source_idx {hi} >= tail_holdout {TAIL_START}")
+            _need(hi < TAIL_START, RuntimeError, f"Refusing shard {path}: source_idx {hi} >= tail_holdout {TAIL_START}")
             counts = {g: int(st["ptrs"][g][-1].item()) for g in self.GROUPS}
             meta.append((lo, hi, n_g, path, str(st["sha256"]), counts))
             del src, st
@@ -115,11 +117,9 @@ class VRAMCellStore:
         meta.sort(key=lambda item: item[0])
         cursor_src = 0
         for lo, hi, n_g, path, _, _ in meta:
-            if lo != cursor_src or hi != cursor_src + n_g - 1:
-                raise RuntimeError(f"Non-contiguous source_idx in {path}: [{lo}, {hi}] expected start {cursor_src}")
+            _need(lo == cursor_src and hi == cursor_src + n_g - 1, RuntimeError, f"Non-contiguous source_idx in {path}: [{lo}, {hi}] expected start {cursor_src}")
             cursor_src += n_g
-        if cursor_src != expected_rows:
-            raise RuntimeError(f"Cell cache has {cursor_src} rows, expected {expected_rows}")
+        _need(cursor_src == expected_rows, RuntimeError, f"Cell cache has {cursor_src} rows, expected {expected_rows}")
 
         self.num_graphs = cursor_src
         self.shards_sha256 = _sha256_bytes(",".join(m[4] for m in meta).encode("utf-8"))
@@ -142,8 +142,7 @@ class VRAMCellStore:
         row = 0
         for _, _, ng, path, expected_sha, _ in meta:
             st = torch.load(path, map_location="cpu", weights_only=False)
-            if tensor_digest_fn({**st["values"], **st["ptrs"]}) != expected_sha:
-                raise RuntimeError(f"Corrupt cell cache shard: {path}")
+            _need(tensor_digest_fn({**st["values"], **st["ptrs"]}) == expected_sha, RuntimeError, f"Corrupt cell cache shard: {path}")
             v = st["values"]
             for g in self.GROUPS:
                 loc = st["ptrs"][g]
@@ -321,8 +320,7 @@ def main() -> None:
     ema_decay = float(cfg["ema_decay"])
     aux_ema_decay = float(cfg["aux_ema_decay"])
     precision = str(cfg["precision"])
-    if precision not in ("bf16", "fp32"):
-        raise ValueError(f"Unsupported precision: {precision}")
+    _need(precision in ("bf16", "fp32"), ValueError, f"Unsupported precision: {precision}")
     amp_ctx = (lambda: torch.amp.autocast("cuda", dtype=torch.bfloat16)) if (precision == "bf16" and device.type == "cuda") else nullcontext
 
     steps_per_pass = train_rows // batch_size
@@ -358,8 +356,7 @@ def main() -> None:
                 checkpoint.seek(0)
             saved = torch.load(checkpoint, map_location=device, weights_only=True)
         _drop_file_cache(resume_path)
-        if saved.get("config_sha256") != cfg_sha:
-            raise RuntimeError("Checkpoint config_sha256 differs from current config")
+        _need(saved.get("config_sha256") == cfg_sha, RuntimeError, "Checkpoint config_sha256 differs from current config")
         model.load_state_dict(saved["model"])
         optimizer.load_state_dict(saved["optimizer"])
         for dst, src in zip(ema_params, saved["ema_params"]):
@@ -445,8 +442,7 @@ def main() -> None:
             abs_err_gpu = abs_err_gpu + loss.detach().to(torch.float64) * (std_ev * batch_size)
             if global_step % 50 == 0 or b == steps_per_pass - 1:
                 loss_val = float(loss.detach().item())
-                if not math.isfinite(loss_val):
-                    raise RuntimeError(f"Non-finite loss {loss_val} at pass {pass_idx + 1} step {global_step}")
+                _need(math.isfinite(loss_val), RuntimeError, f"Non-finite loss {loss_val} at pass {pass_idx + 1} step {global_step}")
             seen_rows += batch_size
 
         if device.type == "cuda":

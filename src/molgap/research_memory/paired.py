@@ -10,6 +10,7 @@ from typing import Any
 from molgap.evidence_pointers import load_json_object
 
 from .paths import resolve_repo_pointer
+from molgap.common.spec import require
 
 
 PAIR_SCHEMA = "molgap-same-run-replay-binding-v1"
@@ -26,10 +27,8 @@ def validate_pair_binding(value: Any) -> dict[str, str]:
     if binding["schema"] != PAIR_SCHEMA or not isinstance(binding["spec_identity"], str) or not _SHA256.fullmatch(binding["spec_identity"]):
         raise ValueError("invalid same-run replay binding identity")
     for field in ("logical_run_id", "arm_id", "reference_arm_id", "reference_trajectory_id", "reference_trajectory_ref"):
-        if not isinstance(binding[field], str) or not binding[field].strip():
-            raise ValueError(f"missing same-run replay binding {field}")
-    if binding["comparison_role"] not in {"candidate", "reference"}:
-        raise ValueError("same-run replay binding role must be candidate or reference")
+        require(not (not isinstance(binding[field], str) or not binding[field].strip()), f"missing same-run replay binding {field}")
+    require(binding["comparison_role"] in {"candidate", "reference"}, "same-run replay binding role must be candidate or reference")
     if binding["comparison_role"] == "reference" and (binding["arm_id"] != binding["reference_arm_id"]):
         raise ValueError("same-run reference arm identity mismatch")
     pointer = binding["reference_trajectory_ref"]
@@ -48,19 +47,15 @@ def pair_binding(trajectory: Mapping[str, Any]) -> dict[str, str] | None:
 def validate_pair_observation(value: Any) -> dict[str, str]:
     required = {"schema", "spec_identity", "logical_run_id", "platform_name", "platform_run_reference", "attempt_id",
         "source_commit", "source_package_sha256"}
-    if not isinstance(value, Mapping) or set(value) != required:
-        raise ValueError("same-run observation fields are incomplete or unknown")
+    require(not (not isinstance(value, Mapping) or set(value) != required), "same-run observation fields are incomplete or unknown")
     observation = dict(value)
-    if observation["schema"] != PAIR_OBSERVATION_SCHEMA:
-        raise ValueError("unsupported same-run observation schema")
+    require(observation["schema"] == PAIR_OBSERVATION_SCHEMA, "unsupported same-run observation schema")
     for field in ("spec_identity", "source_package_sha256"):
-        if not isinstance(observation[field], str) or not _SHA256.fullmatch(observation[field]):
-            raise ValueError(f"invalid same-run observation {field}")
+        require(not (not isinstance(observation[field], str) or not _SHA256.fullmatch(observation[field])), f"invalid same-run observation {field}")
     if not isinstance(observation["source_commit"], str) or not _COMMIT.fullmatch(observation["source_commit"]):
         raise ValueError("invalid same-run observation source_commit")
     for field in ("logical_run_id", "platform_name", "platform_run_reference", "attempt_id"):
-        if not isinstance(observation[field], str) or not observation[field].strip():
-            raise ValueError(f"missing same-run observation {field}")
+        require(not (not isinstance(observation[field], str) or not observation[field].strip()), f"missing same-run observation {field}")
     return observation
 
 
@@ -72,8 +67,7 @@ def validate_terminal_continuation(root: Path, terminal: Mapping[str, Any], *,
 
     pointer = terminal.get("continuation_ref")
     bindings = terminal.get("artifact_hashes", {})
-    if not isinstance(pointer, str) or pointer not in bindings:
-        raise ValueError("different platform jobs require a bound continuation record")
+    require(not (not isinstance(pointer, str) or pointer not in bindings), "different platform jobs require a bound continuation record")
     verify_bound_artifact(root, pointer, bindings[pointer])
     path = bound_artifact_path(root, pointer)
     record = load_json_object(path)
@@ -89,11 +83,9 @@ def validate_terminal_continuation(root: Path, terminal: Mapping[str, Any], *,
         raise ValueError("invalid terminal continuation record")
     origin = validate_pair_observation(record["origin"])
     continued = validate_pair_observation(record["continued"])
-    if continued != validate_pair_observation(terminal.get("same_run_observation")):
-        raise ValueError("continuation terminal job mismatch")
+    require(continued == validate_pair_observation(terminal.get("same_run_observation")), "continuation terminal job mismatch")
     for key in ("spec_identity", "logical_run_id", "source_commit", "source_package_sha256", "platform_name"):
-        if origin[key] != continued[key]:
-            raise ValueError("continuation changed frozen training identity")
+        require(origin[key] == continued[key], "continuation changed frozen training identity")
     retained = {}
     for key in ("source_trace", "continued_trace", "source_context", resume_key,
                 "continued_manifest", "checkpoint", "authority", *sorted(optional & record.keys())):
@@ -105,8 +97,7 @@ def validate_terminal_continuation(root: Path, terminal: Mapping[str, Any], *,
     source = load_canonical_trace(retained["source_trace"])
     final = load_canonical_trace(retained["continued_trace"])
     for key in ("trajectory_id", "run_id", "metric_semantics"):
-        if source[key] != final[key]:
-            raise ValueError("continuation trace identity changed")
+        require(source[key] == final[key], "continuation trace identity changed")
     before, after = source["observations"], final["observations"]
     if not before or len(after) <= len(before) or after[:len(before)] != before:
         raise ValueError("continuation must preserve an exact retained trace prefix")
@@ -116,17 +107,14 @@ def validate_terminal_continuation(root: Path, terminal: Mapping[str, Any], *,
     if manifest.get("format") != "molgap-family-output-v1" or manifest["artifacts"]["trace"]["sha256"] != record["continued_trace"]["sha256"]:
         raise ValueError("continuation output/trace binding mismatch")
     context = load_json_object(retained["source_context"])["context"]
-    if ({k: v for k, v in context.items() if k != "platform_version"}
-            != {k: v for k, v in manifest["context"].items() if k != "platform_version"}):
-        raise ValueError("continuation output context changed")
+    require({k: v for k, v in context.items() if k != "platform_version"} == {k: v for k, v in manifest["context"].items() if k != "platform_version"},
+            "continuation output context changed")
     for field, observed_field in (("spec_identity", "spec_identity"), ("logical_run_id", "logical_run_id"),
             ("source_commit", "source_commit"), ("source_archive_sha256", "source_package_sha256"),
             ("platform", "platform_name")):
-        if context[field] != origin[observed_field]:
-            raise ValueError("continuation observation/output identity mismatch")
+        require(context[field] == origin[observed_field], "continuation observation/output identity mismatch")
     for observation in (origin, continued):
-        if observation["platform_run_reference"].partition("@")[0] != context["run_reference"]:
-            raise ValueError("continuation observation/output run mismatch")
+        require(observation["platform_run_reference"].partition("@")[0] == context["run_reference"], "continuation observation/output run mismatch")
     for observed, identity in ((context, origin), (manifest["context"], continued)):
         version = observed.get("platform_version")
         if version is not None and not identity["attempt_id"].endswith("-v" + str(version)):
@@ -154,8 +142,7 @@ def validate_terminal_continuation(root: Path, terminal: Mapping[str, Any], *,
                and a.get("sha256") == record["continued_trace"]["sha256"]
                for a in terminal["evidence"]["artifacts"]):
         raise ValueError("continuation trace is absent from accepted evidence")
-    if terminal["trace_manifest"]["trace_artifact_ref"] != record["continued_trace"]["path"]:
-        raise ValueError("continuation manifest selects a different trace")
+    require(terminal["trace_manifest"]["trace_artifact_ref"] == record["continued_trace"]["path"], "continuation manifest selects a different trace")
     if require_strict:
         if resume_key != "resume_bundle" or not strict_fields <= retained.keys():
             raise ValueError("strict continuation requires a verified bundle, receipts, package and native qualification")
@@ -164,8 +151,7 @@ def validate_terminal_continuation(root: Path, terminal: Mapping[str, Any], *,
         from molgap.experiment_package import read_packaged_text, verify_experiment_source_package
         from molgap.family_training_runner import inspect_retained_native_qualification
         package_dir = retained["source_package"].parent
-        if retained["source_package"].name != "package_manifest.json":
-            raise ValueError("strict continuation source package must bind its manifest")
+        require(retained["source_package"].name == "package_manifest.json", "strict continuation source package must bind its manifest")
         package = verify_experiment_source_package(package_dir)
         spec = ExperimentSpec.from_frozen_json((package_dir / "experiment_spec.json").read_text(encoding="utf-8"))
         receipt_contexts = []
@@ -210,15 +196,12 @@ def validate_terminal_continuation(root: Path, terminal: Mapping[str, Any], *,
             # while checking that its checkpoint and proof bytes are unchanged.
             from .trace import file_digest
             native, verified_checkpoint = _native_verification
-            if verified_checkpoint != checkpoint_sha:
-                raise ValueError("Cached continuation proof belongs to another checkpoint")
+            require(verified_checkpoint == checkpoint_sha, "Cached continuation proof belongs to another checkpoint")
             dependencies = {Path(item["local_path"]).resolve(): item for item in native["dependencies"]}
             required = {retained["native_certificate"].resolve(), retained["actual_resume_certificate"].resolve()}
-            if not required <= dependencies.keys():
-                raise ValueError("Cached continuation proof omits native/resume certificates")
+            require(required <= dependencies.keys(), "Cached continuation proof omits native/resume certificates")
             for path, item in dependencies.items():
-                if file_digest(path) != item.get("verified_sha256"):
-                    raise ValueError("Continuation proof dependency changed after verification")
+                require(file_digest(path) == item.get("verified_sha256"), "Continuation proof dependency changed after verification")
         if native["status"] != "VERIFIED":
             raise ValueError("strict continuation native qualification is incomplete: " + str(native))
         if "recovery_repair" in retained:
@@ -236,12 +219,10 @@ def validate_terminal_continuation(root: Path, terminal: Mapping[str, Any], *,
                 raise ValueError("strict continuation repair exceeds the reviewed infrastructure scope")
             for name, pins in repair["files"].items():
                 original = read_packaged_text(package_dir, name).encode("utf-8")
-                if hashlib.sha256(original).hexdigest() != pins["original_sha256"]:
-                    raise ValueError("strict continuation repair original source mismatch")
+                require(hashlib.sha256(original).hexdigest() == pins["original_sha256"], "strict continuation repair original source mismatch")
                 matches = [pointer for pointer, digest in bindings.items()
                            if pointer.endswith("/" + name) and digest == pins["repaired_sha256"]]
-                if len(matches) != 1:
-                    raise ValueError("strict continuation repaired source is not independently bound")
+                require(len(matches) == 1, "strict continuation repaired source is not independently bound")
                 verify_bound_artifact(root, matches[0], pins["repaired_sha256"])
     return origin
 
@@ -286,8 +267,7 @@ def build_terminal_continuation(root: Path, *, package_dir: Path, origin_receipt
             "source_commit": context.source_commit, "source_package_sha256": context.source_archive_sha256}
 
     context_entries = [path for path in checked["sidecars"]["context"] if "context" in load_json_object(path)]
-    if len(context_entries) != 1:
-        raise ValueError("Continuation requires a unique retained source context")
+    require(len(context_entries) == 1, "Continuation requires a unique retained source context")
     record = {"format": "molgap-terminal-continuation-v1", "origin": observation(origin_receipt),
         "continued": observation(continued_receipt), "source_trace": pin(checked["artifacts"]["trace"]),
         "continued_trace": pin(repo_local_path(continued_output, manifest["artifacts"]["trace"]["path"])),
@@ -299,8 +279,7 @@ def build_terminal_continuation(root: Path, *, package_dir: Path, origin_receipt
         "native_certificate": pin(native_root / "runtime_certificate.json"),
         "actual_resume_certificate": pin(actual_resume_root / "actual_resume_certificate.json")}
     if recovery_repair is not None:
-        if repair_source_root is None:
-            raise ValueError("Repair evidence requires its retained source root")
+        require(repair_source_root is not None, "Repair evidence requires its retained source root")
         record["recovery_repair"] = pin(recovery_repair)
         for name in load_json_object(recovery_repair)["files"]:
             pin(repair_source_root / name)
@@ -315,42 +294,35 @@ def build_terminal_continuation(root: Path, *, package_dir: Path, origin_receipt
 def reference_trajectory(root: Path, trajectory: Mapping[str, Any]) -> dict[str, Any]:
     """Resolve the frozen peer without using a later, unbound reference name."""
     binding = pair_binding(trajectory)
-    if binding is None:
-        raise ValueError("trajectory has no same-run replay binding")
+    require(binding is not None, "trajectory has no same-run replay binding")
     from .schemas import validate_trajectory
 
     path = resolve_repo_pointer(root, binding["reference_trajectory_ref"])
-    if path is None or not path.is_file():
-        raise ValueError("same-run reference trajectory is not locally retained")
+    require(not (path is None or not path.is_file()), "same-run reference trajectory is not locally retained")
     reference = validate_trajectory(load_json_object(path))
     other = pair_binding(reference)
-    if other is None or other["comparison_role"] != "reference":
-        raise ValueError("same-run peer is not a frozen reference arm")
+    require(not (other is None or other["comparison_role"] != "reference"), "same-run peer is not a frozen reference arm")
     if reference["trajectory_id"] != binding["reference_trajectory_id"] or (
         other["spec_identity"], other["logical_run_id"], other["reference_trajectory_ref"], other["arm_id"]
     ) != (binding["spec_identity"], binding["logical_run_id"], binding["reference_trajectory_ref"], binding["reference_arm_id"]):
         raise ValueError("same-run peer binding differs from frozen candidate binding")
-    if reference["state_at_start"]["source_commit"] != trajectory["state_at_start"]["source_commit"]:
-        raise ValueError("same-run peer source commit differs")
+    require(reference["state_at_start"]["source_commit"] == trajectory["state_at_start"]["source_commit"], "same-run peer source commit differs")
     return reference
 
 
 def terminal_reference_evidence(root: Path, trajectory: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
     """Bind a completed same-run control, including one excluded from trace replay."""
     binding = pair_binding(trajectory)
-    if binding is None:
-        raise ValueError("trajectory has no same-run replay binding")
+    require(binding is not None, "trajectory has no same-run replay binding")
     reference = reference_trajectory(root, trajectory)
     reference_path = resolve_repo_pointer(root, binding["reference_trajectory_ref"])
     assert reference_path is not None
     from .finalize import (current_finalized_directory, verified_receipt, prospective_bytes, load_terminal_input)
     destination = current_finalized_directory(root, reference_path)
 
-    if not (destination / "finalization.json").is_file():
-        raise ValueError("same-run reference is not yet terminally accepted")
+    require((destination / "finalization.json").is_file(), "same-run reference is not yet terminally accepted")
     verified_receipt(destination)
-    if prospective_bytes(destination) != reference_path.read_bytes():
-        raise ValueError("same-run reference prospective snapshot changed")
+    require(prospective_bytes(destination) == reference_path.read_bytes(), "same-run reference prospective snapshot changed")
     finalized = load_json_object(destination / "trajectory.json")
     if (finalized["trajectory_id"] != reference["trajectory_id"]
             or finalized["state_at_start"] != reference["state_at_start"]
@@ -378,8 +350,7 @@ def accepted_reference_evidence(root: Path, trajectory: Mapping[str, Any]) -> tu
     from .finalize import current_finalized_directory
     destination = current_finalized_directory(root, reference_path)
     manifest_path = destination / "trace_manifest.json"
-    if not manifest_path.is_file():
-        raise ValueError("same-run reference has no canonical trace manifest")
+    require(manifest_path.is_file(), "same-run reference has no canonical trace manifest")
     manifest = load_json_object(manifest_path)
     if manifest["comparison_role"] != "reference" or manifest["reference_id"] != evidence_id or (
         not manifest["backtest_eligibility"]["eligible"] or manifest["backtest_eligibility"]["exclusion_reasons"]

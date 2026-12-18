@@ -1,0 +1,99 @@
+{
+ "manifest_geometry_sha_fixed_equals_store": {
+  "0000": true,
+  "0010": true
+ },
+ "file_sha256": {
+  "fixed_0010": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+  "store_topology_0010": "3879dc27106034c27c893bac7d182d54fbbe93906efb83108e9dac541e0894ae",
+  "store_topology_0012": "6d4f10a5606487146fcebb2ae193e1fdb984bbdd9a13bc426b6c49d0349f04b9",
+  "fixed_0000": "8cc4c6373c22c8f72ac302f514bb657c5b40a9a1c620c6228b760380ebec705e",
+  "store_topology_0000": "86487c2e844de8f3b5dab5ba20bf25a351e454c81543c98d98ec7816ee74962e"
+ },
+ "file_sha256_matches_manifest": {
+  "fixed_0010": true,
+  "store_topology_0010": true,
+  "store_topology_0012": true,
+  "fixed_0000": true,
+  "store_topology_0000": true
+ },
+ "fixed_manifest_sha256_equals_FIXED_SHA_used_by_every_family": true,
+ "tensors_store_vs_fixed_0010": {
+  "fields_compared": [
+   "edge_attr",
+   "edge_index",
+   "random_walk_pe",
+   "smiles_sanitized",
+   "source_idx",
+   "split_code",
+   "x",
+   "y"
+  ],
+  "only_in_fixed": [
+   "mmff_converged"
+  ],
+  "only_in_store": [],
+  "equal": {
+   "edge_attr": true,
+   "edge_index": true,
+   "random_walk_pe": true,
+   "smiles_sanitized": true,
+   "source_idx": true,
+   "split_code": true,
+   "x": true,
+   "y": true
+  },
+  "slices_equal": true,
+  "all_equal": true
+ },
+ "tensors_store_vs_fixed_0000": {
+  "fields_compared": [
+   "edge_attr",
+   "edge_index",
+   "random_walk_pe",
+   "smiles_sanitized",
+   "source_idx",
+   "split_code",
+   "x",
+   "y"
+  ],
+  "only_in_fixed": [
+   "mmff_converged"
+  ],
+  "only_in_store": [],
+  "equal": {
+   "edge_attr": true,
+   "edge_index": true,
+   "random_walk_pe": true,
+   "smiles_sanitized": true,
+   "source_idx": true,
+   "split_code": true,
+   "x": true,
+   "y": true
+  },
+  "slices_equal": true,
+  "all_equal": true
+ },
+ "model_batches_equal_first_256_dev": true,
+ "labels": {
+  "dev": {
+   "rows": 50000,
+   "first_row": 500000,
+   "max_abs_diff_eV": 4.7639105460461906e-07,
+   "equal_after_float32_cast": true,
+   "source_idx_is_arange": true,
+   "file_sha256": "1a37dc5d458396b590044d978526822e6d1cb35df223de913a837dc7277d64c1",
+   "nonfinite_csv": 0
+  },
+  "sel": {
+   "rows": 50000,
+   "first_row": 600000,
+   "max_abs_diff_eV": 4.7639105460461906e-07,
+   "equal_after_float32_cast": true,
+   "source_idx_is_arange": true,
+   "file_sha256": "6d4f10a5606487146fcebb2ae193e1fdb984bbdd9a13bc426b6c49d0349f04b9",
+   "nonfinite_csv": 0
+  }
+ },
+ "pass": true
+}

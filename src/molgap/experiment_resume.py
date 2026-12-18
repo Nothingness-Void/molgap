@@ -27,6 +27,7 @@ from typing import Any, Mapping
 from .experiment_launch import _safe_local, publish_immutable_bytes
 from .common.io import copy_immutable_file
 from .training_reproducibility import safe_cpu_torch_load, sha256_file
+from .common.spec import require
 
 
 RESUME_BUNDLE_FORMAT = "molgap-resume-bundle-v1"
@@ -46,15 +47,13 @@ def _strict_json(path: Path) -> dict:
     def unique(pairs):
         value = {}
         for key, item in pairs:
-            if key in value:
-                raise ValueError(f"Duplicate JSON key: {key}")
+            require(key not in value, f"Duplicate JSON key: {key}")
             value[key] = item
         return value
 
     value = json.loads(path.read_bytes(), object_pairs_hook=unique,
                        parse_constant=lambda _: (_ for _ in ()).throw(ValueError("Nonfinite JSON")))
-    if type(value) is not dict:
-        raise ValueError("Expected a JSON object")
+    require(type(value) is dict, "Expected a JSON object")
     return value
 
 
@@ -62,15 +61,13 @@ def _strict_json_bytes(raw: bytes) -> dict:
     def unique(pairs):
         value = {}
         for key, item in pairs:
-            if key in value:
-                raise ValueError(f"Duplicate JSON key: {key}")
+            require(key not in value, f"Duplicate JSON key: {key}")
             value[key] = item
         return value
 
     value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
                        parse_constant=lambda _: (_ for _ in ()).throw(ValueError("Nonfinite JSON")))
-    if type(value) is not dict:
-        raise ValueError("Expected a JSON object")
+    require(type(value) is dict, "Expected a JSON object")
     return value
 
 
@@ -79,30 +76,24 @@ def _json_bytes(value: Any) -> bytes:
 
 
 def _digest(value: Any, label: str) -> str:
-    if type(value) is not str or not _DIGEST.fullmatch(value):
-        raise ValueError(f"{label} must be a lowercase SHA256")
+    require(not (type(value) is not str or not _DIGEST.fullmatch(value)), f"{label} must be a lowercase SHA256")
     return value
 
 
 def _commit(value: Any, label: str) -> str:
-    if type(value) is not str or not _COMMIT.fullmatch(value):
-        raise ValueError(f"{label} must be a full source commit")
+    require(not (type(value) is not str or not _COMMIT.fullmatch(value)), f"{label} must be a full source commit")
     return value
 
 
 def _text(value: Any, label: str) -> str:
-    if type(value) is not str or not value:
-        raise ValueError(f"{label} must be nonempty text")
+    require(not (type(value) is not str or not value), f"{label} must be nonempty text")
     return value
 
 
 def _relative(value: Any, label: str = "artifact path") -> str:
-    if (type(value) is not str or not value or value.startswith("/")
-            or "\\" in value or ":" in value):
-        raise ValueError(f"Unsafe {label}")
+    require(not (type(value) is not str or not value or value.startswith('/') or ('\\' in value) or (':' in value)), f"Unsafe {label}")
     parts = value.split("/")
-    if any(part in {"", ".", ".."} for part in parts):
-        raise ValueError(f"Unsafe {label}")
+    require(not any((part in {'', '.', '..'} for part in parts)), f"Unsafe {label}")
     return value
 
 
@@ -111,8 +102,7 @@ def _path(path: Path | str, label: str, *, regular: bool = False) -> Path:
     if not value.is_absolute():
         value = value.absolute()
     _safe_local(value)
-    if regular and (not value.exists() or not stat.S_ISREG(value.stat().st_mode)):
-        raise ValueError(f"{label} must be a regular file")
+    require(not (regular and (not value.exists() or not stat.S_ISREG(value.stat().st_mode))), f"{label} must be a regular file")
     return value
 
 
@@ -123,16 +113,14 @@ def _context_dict(context: Any) -> dict:
         value = dict(context)
     else:
         raise TypeError("context must be RunContext or a mapping")
-    if type(value) is not dict:
-        raise ValueError("context must serialize to an object")
+    require(type(value) is dict, "context must serialize to an object")
     required = {
         "experiment_id", "logical_run_id", "arm_id", "arm_identity",
         "spec_identity", "family_name", "family_version", "source_commit",
         "source_archive_sha256", "package_identity", "training_recipe_sha256",
         "platform", "account", "run_reference", "platform_version",
     }
-    if set(value) != required:
-        raise ValueError("context has missing or unknown identity fields")
+    require(set(value) == required, "context has missing or unknown identity fields")
     for key in ("experiment_id", "logical_run_id", "arm_id", "family_name",
                 "family_version", "platform", "account", "run_reference"):
         _text(value[key], "context." + key)
@@ -161,22 +149,15 @@ def _load_trajectory(value: Any) -> tuple[dict, bytes, str | None]:
 
 def _prospective_attempt(trajectory: dict, context: dict, *, run_id=None,
                          action_id=None, attempt_id=None) -> dict:
-    if trajectory.get("trajectory_id") is None:
-        raise ValueError("Prospective trajectory has no trajectory_id")
-    if trajectory.get("record_mode") not in {"prospective", "prospective_partial"}:
-        raise ValueError("Resume requires an active prospective trajectory")
-    if trajectory.get("decision", {}).get("outcome") not in {None, "ACTIVE"}:
-        raise ValueError("Resume trajectory is terminal")
+    require(trajectory.get('trajectory_id') is not None, "Prospective trajectory has no trajectory_id")
+    require(trajectory.get('record_mode') in {'prospective', 'prospective_partial'}, "Resume requires an active prospective trajectory")
+    require(trajectory.get('decision', {}).get('outcome') in {None, 'ACTIVE'}, "Resume trajectory is terminal")
     state = trajectory.get("state_at_start")
-    if type(state) is not dict:
-        raise ValueError("Prospective trajectory has no state_at_start")
-    if state.get("source_commit") not in {None, context["source_commit"]}:
-        raise ValueError("Prospective trajectory/source commit mismatch")
-    if state.get("source_config_identity") not in {None, context["arm_identity"]}:
-        raise ValueError("Prospective trajectory/arm identity mismatch")
+    require(type(state) is dict, "Prospective trajectory has no state_at_start")
+    require(state.get('source_commit') in {None, context['source_commit']}, "Prospective trajectory/source commit mismatch")
+    require(state.get('source_config_identity') in {None, context['arm_identity']}, "Prospective trajectory/arm identity mismatch")
     actions = trajectory.get("actions")
-    if type(actions) is not list or not actions:
-        raise ValueError("Prospective trajectory has no actions")
+    require(not (type(actions) is not list or not actions), "Prospective trajectory has no actions")
     candidates = []
     for action in actions:
         if type(action) is not dict:
@@ -196,11 +177,9 @@ def _prospective_attempt(trajectory: dict, context: dict, *, run_id=None,
         if len(attempts) != 1:
             continue
         candidates.append(action)
-    if len(candidates) != 1:
-        raise ValueError("Resume requires one exact prospective action/run/attempt")
+    require(len(candidates) == 1, "Resume requires one exact prospective action/run/attempt")
     action = candidates[0]
-    if action.get("source_commit") not in {None, context["source_commit"]}:
-        raise ValueError("Prospective action/source commit mismatch")
+    require(action.get('source_commit') in {None, context['source_commit']}, "Prospective action/source commit mismatch")
     resolved_run = run_id or action["run_ids"][0]
     resolved_attempt = attempt_id or action["attempt_ids"][0]
     _text(action.get("action_id"), "prospective action_id")
@@ -212,8 +191,7 @@ def _prospective_attempt(trajectory: dict, context: dict, *, run_id=None,
 
 def _artifact_pointer(bundle_root: Path, pointer: dict, label: str, *, required=True) -> Path | None:
     if pointer is None:
-        if required:
-            raise ValueError(f"Missing resume artifact: {label}")
+        require(not required, f"Missing resume artifact: {label}")
         return None
     if type(pointer) is not dict or set(pointer) != {"path", "sha256", "restore_path", "required"}:
         raise ValueError(f"Invalid resume artifact pointer: {label}")
@@ -225,8 +203,7 @@ def _artifact_pointer(bundle_root: Path, pointer: dict, label: str, *, required=
             or (not required and pointer["required"] is not False)):
         raise ValueError(f"Invalid required flag: {label}")
     resolved = _path(bundle_root / path, label, regular=True)
-    if sha256_file(resolved) != pointer["sha256"]:
-        raise ValueError(f"Resume artifact hash mismatch: {label}")
+    require(sha256_file(resolved) == pointer['sha256'], f"Resume artifact hash mismatch: {label}")
     return resolved
 
 
@@ -251,16 +228,14 @@ def _sidecar_paths(source: Path) -> dict[str, list[Path]]:
 
 def _find_required(source: Path) -> tuple[Path, Path, Path | None, Path | None]:
     checkpoint = source / "last_checkpoint.pt"
-    if not checkpoint.is_file():
-        raise ValueError("Incomplete output has no last_checkpoint.pt")
+    require(checkpoint.is_file(), "Incomplete output has no last_checkpoint.pt")
     historical = source / "trace.json"
     canonical = source / "canonical_trace.json"
     # Historical GPTrans outputs retain ``trace.json`` beside a normalized
     # canonical trace.  Prefer the trainer-native trace whenever both exist;
     # K1 only writes the canonical name.
     trace = historical if historical.is_file() else canonical if canonical.is_file() else None
-    if trace is None:
-        raise ValueError("Incomplete output has no retained trace")
+    require(trace is not None, "Incomplete output has no retained trace")
     selected = source / "selected_model.pt"
     if not selected.is_file():
         selected = source / "best_model.pt"
@@ -296,8 +271,7 @@ def _native_cursor(checkpoint: dict, trace: dict) -> dict:
 
 
 def _reject_completed(source: Path) -> None:
-    if (source / "output_manifest.json").is_file():
-        raise ValueError("Completed family output cannot be exported as a resume bundle")
+    require(not (source / 'output_manifest.json').is_file(), "Completed family output cannot be exported as a resume bundle")
     completion = source / "completion_manifest.json"
     if completion.is_file() and _strict_json(completion).get("complete") is True:
         raise ValueError("Completed GPTrans output cannot be exported as a resume bundle")
@@ -327,8 +301,7 @@ def create_resume_bundle(source_dir: Path | str, context: Any, trajectory: Any,
     fall back to the normal verified copy.
     """
     source = _path(source_dir, "source output")
-    if not source.is_dir():
-        raise ValueError("source output must be a directory")
+    require(source.is_dir(), "source output must be a directory")
     context_value = _context_dict(context)
     bundle = _path(output, "resume bundle")
     if bundle == source or bundle.resolve().is_relative_to(source.resolve()) or source.resolve().is_relative_to(bundle.resolve()):
@@ -345,8 +318,7 @@ def create_resume_bundle(source_dir: Path | str, context: Any, trajectory: Any,
     trajectory_value, trajectory_bytes, trajectory_source = _load_trajectory(trajectory)
     attempt = _prospective_attempt(trajectory_value, context_value, run_id=run_id,
                                    action_id=action_id, attempt_id=attempt_id)
-    if trajectory_value["trajectory_id"] is None:
-        raise ValueError("Missing trajectory identity")
+    require(trajectory_value['trajectory_id'] is not None, "Missing trajectory identity")
     # A raw GPTrans checkpoint uses zero-based ``epoch`` while FamilyOutput
     # checkpoints use a one-based cursor.  Owners re-check the exact scheme;
     # this transport stores the observed raw identity without inventing work.
@@ -364,8 +336,7 @@ def create_resume_bundle(source_dir: Path | str, context: Any, trajectory: Any,
     for decay in (.999, .9999):
         _, _, model_role, pred_role, model_file, pred_file, _ = aux_ema_names(decay)
         aux_m, aux_p = source / model_file, source / pred_file
-        if aux_m.is_file() != aux_p.is_file():
-            raise ValueError("Auxiliary EMA model and development predictions must be retained together")
+        require(aux_m.is_file() == aux_p.is_file(), "Auxiliary EMA model and development predictions must be retained together")
         if aux_m.is_file():
             for item in (aux_m, aux_p): _path(item, "source artifact", regular=True)
             artifact_sources[model_role] = (aux_m, model_file, True)
@@ -436,8 +407,7 @@ def create_resume_bundle(source_dir: Path | str, context: Any, trajectory: Any,
     sources = {item.name: item for role, (item, _, _) in artifact_sources.items() if role != "trajectory"}
     for paths in sidecars.values():
         for item in paths:
-            if item.name in sources and item != sources[item.name]:
-                raise ValueError("Resume bundle artifact paths alias each other")
+            require(not (item.name in sources and item != sources[item.name]), "Resume bundle artifact paths alias each other")
             sources[item.name] = item
     copies = []
     for pointer in [*pointers.values(), *(item for group in sidecar_pointers.values() for item in group)]:
@@ -449,11 +419,9 @@ def create_resume_bundle(source_dir: Path | str, context: Any, trajectory: Any,
     for path, digest in [(path, hashlib.sha256(payload).hexdigest()) for path, payload in metadata] + [
             (path, digest) for path, _, digest in copies]:
         _safe_local(path.absolute())
-        if path.as_posix().casefold() in seen:
-            raise ValueError("Resume bundle artifact paths alias each other")
+        require(path.as_posix().casefold() not in seen, "Resume bundle artifact paths alias each other")
         seen.add(path.as_posix().casefold())
-        if path.exists() and (not path.is_file() or sha256_file(path) != digest):
-            raise ValueError("Resume bundle publication conflict; refusing overwrite")
+        require(not (path.exists() and (not path.is_file() or sha256_file(path) != digest)), "Resume bundle publication conflict; refusing overwrite")
     for path, source_path, digest in copies:
         retained = shared.get(digest)
         if retained is None:
@@ -482,14 +450,12 @@ def _share_bundle_file(source, destination, digest):
     _safe_local(destination.absolute())
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
-        if sha256_file(destination) != digest:
-            raise ValueError("Resume bundle sharing conflict")
+        require(sha256_file(destination) == digest, "Resume bundle sharing conflict")
         return
     try:
         os.link(source, destination)
     except FileExistsError:
-        if sha256_file(destination) != digest:
-            raise ValueError("Concurrent resume bundle sharing conflict")
+        require(sha256_file(destination) == digest, "Concurrent resume bundle sharing conflict")
         return
     except OSError as exc:
         if exc.errno not in {errno.EXDEV, errno.EPERM, errno.EACCES, errno.ENOTSUP,
@@ -509,11 +475,9 @@ def prune_duplicate_resume_bundles(parent, newest, *, keep_count, context):
     trace, cost segment or sidecar. The successfully published newest bundle
     must independently verify before any duplicate can be removed.
     """
-    if type(keep_count) is not int or keep_count < 1:
-        raise ValueError("Expected a positive retained bundle count")
+    require(not (type(keep_count) is not int or keep_count < 1), "Expected a positive retained bundle count")
     parent, newest = _path(parent, "chunk parent"), _path(newest, "newest chunk")
-    if newest.parent != parent or not re.fullmatch(r"pass_[0-9]+", newest.name):
-        raise ValueError("Newest chunk must be a direct pass child")
+    require(not (newest.parent != parent or not re.fullmatch('pass_[0-9]+', newest.name)), "Newest chunk must be a direct pass child")
     latest = validate_resume_bundle(newest, context=context)
     candidates, unverified = [], []
     for folder in parent.iterdir():
@@ -521,26 +485,22 @@ def prune_duplicate_resume_bundles(parent, newest, *, keep_count, context):
             continue
         try:
             _safe_local(folder.absolute())
-            if not folder.is_dir():
-                raise ValueError("Chunk is not a regular directory")
+            require(folder.is_dir(), "Chunk is not a regular directory")
             manifest = _strict_json(folder / RESUME_BUNDLE_FILE)
             for key in ("format", "status", "source", "spec", "arm", "trajectory", "run"):
-                if manifest[key] != latest["manifest"][key]:
-                    raise ValueError("Chunk owner/attempt identity differs")
+                require(manifest[key] == latest['manifest'][key], "Chunk owner/attempt identity differs")
             pointers = _bundle_pointers(manifest)
             for pointer in pointers:
                 _relative(pointer["path"])
                 _relative(pointer["restore_path"], "retained restore path")
                 _digest(pointer["sha256"], "retained artifact")
-                if type(pointer["required"]) is not bool:
-                    raise ValueError("Invalid retained artifact requirement")
+                require(type(pointer['required']) is bool, "Invalid retained artifact requirement")
         except (OSError, ValueError, TypeError, KeyError) as exc:
             unverified.append({"chunk": folder.name, "reason": str(exc)})
             continue
         candidates.append((folder, manifest))
     candidates.sort(key=lambda item: int(item[0].name[5:]), reverse=True)
-    if not candidates or candidates[0][0] != newest:
-        raise ValueError("Retention requires the newest published pass")
+    require(not (not candidates or candidates[0][0] != newest), "Retention requires the newest published pass")
     retained, retained_artifacts = [], set()
     removed, unique = [], []
     for folder, manifest in candidates:
@@ -575,12 +535,10 @@ def prune_duplicate_resume_bundles(parent, newest, *, keep_count, context):
                         actual.add(path.relative_to(folder).as_posix())
                     else:
                         raise ValueError("Chunk contains a non-regular entry; preserving it")
-            if actual != expected or directories != expected_directories:
-                raise ValueError("Chunk contains unlisted evidence; preserving it")
+            require(not (actual != expected or directories != expected_directories), "Chunk contains unlisted evidence; preserving it")
             # A failed recursive removal may leave a partial package. Subsequent
             # calls preserve/report it, rather than failing the next checkpoint.
-            if folder.resolve().parent != parent.resolve():
-                raise ValueError("Chunk retention escaped its parent")
+            require(folder.resolve().parent == parent.resolve(), "Chunk retention escaped its parent")
             shutil.rmtree(folder)
             removed.append(folder.name)
         except (OSError, ValueError, TypeError, KeyError, RuntimeError, EOFError) as exc:
@@ -594,57 +552,46 @@ def _bundle_root(path: Path | str, *, expected_manifest_sha256=None) -> tuple[Pa
     candidate = _path(path, "resume bundle")
     root = candidate if candidate.is_dir() else candidate.parent
     manifest_path = candidate / RESUME_BUNDLE_FILE if candidate.is_dir() else candidate
-    if not manifest_path.is_file():
-        raise ValueError("Resume bundle manifest is missing")
+    require(manifest_path.is_file(), "Resume bundle manifest is missing")
     raw = manifest_path.read_bytes()
     manifest_sha256 = hashlib.sha256(raw).hexdigest()
     if expected_manifest_sha256 is not None:
         _digest(expected_manifest_sha256, "resume manifest digest")
-        if manifest_sha256 != expected_manifest_sha256:
-            raise ValueError("Resume manifest bytes differ from the frozen launch")
+        require(manifest_sha256 == expected_manifest_sha256, "Resume manifest bytes differ from the frozen launch")
     manifest = _strict_json_bytes(raw)
     return root, manifest_path, manifest, manifest_sha256
 
 
 def _validate_manifest(root: Path, manifest: dict) -> dict[str, Any]:
-    if set(manifest) != _ROOT_KEYS or manifest.get("format") != RESUME_BUNDLE_FORMAT:
-        raise ValueError("Unsupported resume bundle manifest")
-    if manifest.get("status") != "incomplete":
-        raise ValueError("Completed resume bundles are not restorable")
+    require(not (set(manifest) != _ROOT_KEYS or manifest.get('format') != RESUME_BUNDLE_FORMAT), "Unsupported resume bundle manifest")
+    require(manifest.get('status') == 'incomplete', "Completed resume bundles are not restorable")
     source = manifest["source"]
-    if type(source) is not dict or set(source) != {"commit", "archive_sha256", "package_identity"}:
-        raise ValueError("Invalid resume source identity")
+    require(not (type(source) is not dict or set(source) != {'commit', 'archive_sha256', 'package_identity'}), "Invalid resume source identity")
     _commit(source["commit"], "source.commit")
     _digest(source["archive_sha256"], "source.archive_sha256")
     _digest(source["package_identity"], "source.package_identity")
     spec = manifest["spec"]
-    if type(spec) is not dict or set(spec) != {"identity"}:
-        raise ValueError("Invalid resume Spec identity")
+    require(not (type(spec) is not dict or set(spec) != {'identity'}), "Invalid resume Spec identity")
     _digest(spec["identity"], "spec.identity")
     arm = manifest["arm"]
-    if type(arm) is not dict or set(arm) != {"id", "identity", "family", "recipe_sha256"}:
-        raise ValueError("Invalid resume arm identity")
+    require(not (type(arm) is not dict or set(arm) != {'id', 'identity', 'family', 'recipe_sha256'}), "Invalid resume arm identity")
     _text(arm["id"], "arm.id")
     _digest(arm["identity"], "arm.identity")
     _digest(arm["recipe_sha256"], "arm.recipe_sha256")
-    if type(arm["family"]) is not dict or set(arm["family"]) != {"name", "version"}:
-        raise ValueError("Invalid resume family")
+    require(not (type(arm['family']) is not dict or set(arm['family']) != {'name', 'version'}), "Invalid resume family")
     _text(arm["family"]["name"], "arm.family.name")
     _text(arm["family"]["version"], "arm.family.version")
     trajectory = manifest["trajectory"]
-    if type(trajectory) is not dict or set(trajectory) != {"id", "sha256", "source_path"}:
-        raise ValueError("Invalid resume trajectory identity")
+    require(not (type(trajectory) is not dict or set(trajectory) != {'id', 'sha256', 'source_path'}), "Invalid resume trajectory identity")
     _text(trajectory["id"], "trajectory.id")
     _digest(trajectory["sha256"], "trajectory.sha256")
     if trajectory["source_path"] is not None:
         _text(trajectory["source_path"], "trajectory.source_path")
     run = manifest["run"]
-    if type(run) is not dict or set(run) != {"logical_run_id", "action_id", "run_id", "attempt_id"}:
-        raise ValueError("Invalid resume prospective attempt")
+    require(not (type(run) is not dict or set(run) != {'logical_run_id', 'action_id', 'run_id', 'attempt_id'}), "Invalid resume prospective attempt")
     for key in run:
         _text(run[key], "run." + key)
-    if type(manifest["cursor"]) is not dict:
-        raise ValueError("Invalid resume cursor")
+    require(type(manifest['cursor']) is dict, "Invalid resume cursor")
     from .family_training_recipe import AUX_EMA_ROLES
     artifacts = manifest["artifacts"]
     base_roles = set(_REQUIRED_ARTIFACTS) | set(_OPTIONAL_ARTIFACTS)
@@ -653,8 +600,7 @@ def _validate_manifest(root: Path, manifest: dict) -> dict[str, Any]:
         for pair_roles in AUX_EMA_ROLES.values():
             if any(r in artifacts for r in pair_roles):
                 extra_roles.update(pair_roles)
-    if type(artifacts) is not dict or set(artifacts) != base_roles | extra_roles:
-        raise ValueError("Resume bundle lacks explicit artifact roles")
+    require(not (type(artifacts) is not dict or set(artifacts) != base_roles | extra_roles), "Resume bundle lacks explicit artifact roles")
     pointers: dict[str, Path | None] = {}
     for role in _REQUIRED_ARTIFACTS:
         pointers[role] = _artifact_pointer(root, artifacts[role], role, required=True)
@@ -662,23 +608,20 @@ def _validate_manifest(root: Path, manifest: dict) -> dict[str, Any]:
         pointers[role] = _artifact_pointer(root, artifacts[role], role, required=False)
     for role in sorted(extra_roles):
         pointers[role] = _artifact_pointer(root, artifacts[role], role, required=True)
-    if (pointers["selected_model"] is None) != (pointers["predictions"] is None):
-        raise ValueError("Selected model and predictions must be retained together")
+    require((pointers['selected_model'] is None) == (pointers['predictions'] is None), "Selected model and predictions must be retained together")
     checkpoint_payload = safe_cpu_torch_load(pointers["checkpoint"])
     trace_payload = _strict_json(pointers["trace"])
     expected_cursor = _native_cursor(checkpoint_payload, trace_payload)
     # Older bundles also embedded partial-pass state in their cursor. Compare
     # the same metadata projection while the artifact SHA binds the full state.
-    if _native_cursor({"cursor": manifest["cursor"]}, {}) != expected_cursor:
-        raise ValueError("Resume manifest cursor/checkpoint/trace mismatch")
+    require(_native_cursor({'cursor': manifest['cursor']}, {}) == expected_cursor, "Resume manifest cursor/checkpoint/trace mismatch")
     all_bundle_paths = {pointers[role].as_posix().casefold() for role in pointers if pointers[role] is not None}
     all_restore = {manifest["artifacts"][role]["restore_path"].casefold()
                    for role in pointers if pointers[role] is not None}
     sidecars: dict[str, list[Path]] = {}
     for group in ("runtime", "provenance", "context", "cost_segments"):
         entries = manifest[group]
-        if type(entries) is not list:
-            raise ValueError(f"Resume {group} must be a list")
+        require(type(entries) is list, f"Resume {group} must be a list")
         sidecars[group] = []
         for index, entry in enumerate(entries):
             item = _artifact_pointer(root, entry, f"{group}[{index}]", required=True)
@@ -686,29 +629,24 @@ def _validate_manifest(root: Path, manifest: dict) -> dict[str, Any]:
             sidecars[group].append(item)
             bundle_key = item.as_posix().casefold()
             restore_key = entry["restore_path"].casefold()
-            if bundle_key in all_bundle_paths or restore_key in all_restore:
-                raise ValueError("Resume sidecar aliases a primary artifact")
+            require(not (bundle_key in all_bundle_paths or restore_key in all_restore), "Resume sidecar aliases a primary artifact")
             all_bundle_paths.add(bundle_key)
             all_restore.add(restore_key)
     trajectory_file = pointers["trajectory"]
     assert trajectory_file is not None
     trajectory_value = _strict_json(trajectory_file)
-    if trajectory_value.get("trajectory_id") != trajectory["id"]:
-        raise ValueError("Resume trajectory identity mismatch")
+    require(trajectory_value.get('trajectory_id') == trajectory['id'], "Resume trajectory identity mismatch")
     attempt = _prospective_attempt(trajectory_value, {
         "source_commit": source["commit"], "arm_identity": arm["identity"]},
         run_id=run["run_id"], action_id=run["action_id"], attempt_id=run["attempt_id"])
-    if attempt != {key: run[key] for key in ("action_id", "run_id", "attempt_id")}:
-        raise ValueError("Resume prospective attempt mismatch")
+    require(attempt == {key: run[key] for key in ('action_id', 'run_id', 'attempt_id')}, "Resume prospective attempt mismatch")
     return {"manifest": manifest, "root": root, "artifacts": pointers,
             "sidecars": sidecars, "trajectory": trajectory_value}
 
 
 def _same_context(expected: dict, observed: dict) -> None:
-    if type(observed) is not dict:
-        raise ValueError("Resume context sidecar is not an object")
-    if observed != expected:
-        raise ValueError("Resume context identity mismatch")
+    require(type(observed) is dict, "Resume context sidecar is not an object")
+    require(observed == expected, "Resume context identity mismatch")
 
 
 def validate_resume_bundle(path: Path | str, spec=None, *, arm_id: str | None = None,
@@ -720,8 +658,7 @@ def validate_resume_bundle(path: Path | str, spec=None, *, arm_id: str | None = 
     checked = _validate_manifest(root, manifest)
     context_value = _context_dict(context) if context is not None else None
     arm_name = arm_id or manifest["arm"]["id"]
-    if arm_name != manifest["arm"]["id"]:
-        raise ValueError("Resume arm identity mismatch")
+    require(arm_name == manifest['arm']['id'], "Resume arm identity mismatch")
     if context_value is not None:
         expected = {"source_commit": context_value["source_commit"],
                     "source_archive_sha256": context_value["source_archive_sha256"],
@@ -737,14 +674,11 @@ def validate_resume_bundle(path: Path | str, spec=None, *, arm_id: str | None = 
                     "arm_id": manifest["arm"]["id"],
                     "arm_identity": manifest["arm"]["identity"],
                     "training_recipe_sha256": manifest["arm"]["recipe_sha256"]}
-        if observed != expected:
-            raise ValueError("Resume source/Spec/arm/recipe identity mismatch")
+        require(observed == expected, "Resume source/Spec/arm/recipe identity mismatch")
     if trajectory is not None:
         value, raw, _ = _load_trajectory(trajectory)
-        if hashlib.sha256(raw).hexdigest() != manifest["trajectory"]["sha256"]:
-            raise ValueError("Resume prospective trajectory bytes changed")
-        if value != checked["trajectory"]:
-            raise ValueError("Resume prospective trajectory changed")
+        require(hashlib.sha256(raw).hexdigest() == manifest['trajectory']['sha256'], "Resume prospective trajectory bytes changed")
+        require(value == checked['trajectory'], "Resume prospective trajectory changed")
     # Context sidecars are checked generically where their format is the
     # RunContext object; owners validate family-specific provenance fields.
     if context_value is not None:
@@ -767,25 +701,19 @@ def validate_resume_bundle(path: Path | str, spec=None, *, arm_id: str | None = 
     from .experiment_execution import training_adapter
     declaration = spec.to_dict()
     arm = next((item for item in declaration.get("arms", []) if item.get("arm_id") == arm_name), None)
-    if arm is None:
-        raise ValueError("Resume arm is absent from Spec")
-    if spec.identity != manifest["spec"]["identity"]:
-        raise ValueError("Resume Spec identity mismatch")
+    require(arm is not None, "Resume arm is absent from Spec")
+    require(spec.identity == manifest['spec']['identity'], "Resume Spec identity mismatch")
     from .screen_policy import canonical_fingerprint
     expected_arm_identity = canonical_fingerprint(arm)
-    if expected_arm_identity != manifest["arm"]["identity"]:
-        raise ValueError("Resume Spec arm identity mismatch")
-    if arm["training"]["recipe"]["sha256"] != manifest["arm"]["recipe_sha256"]:
-        raise ValueError("Resume Spec recipe identity mismatch")
+    require(expected_arm_identity == manifest['arm']['identity'], "Resume Spec arm identity mismatch")
+    require(arm['training']['recipe']['sha256'] == manifest['arm']['recipe_sha256'], "Resume Spec recipe identity mismatch")
     expected_family = (arm["family"]["name"], arm["family"]["version"])
-    if (manifest["arm"]["family"]["name"], manifest["arm"]["family"]["version"]) != expected_family:
-        raise ValueError("Resume family identity mismatch")
+    require((manifest['arm']['family']['name'], manifest['arm']['family']['version']) == expected_family, "Resume family identity mismatch")
     prospective = declaration.get("prospective", {}).get("arms", [])
     binding = next((item for item in prospective if item.get("arm_id") == arm_name), None)
     if binding is None or binding.get("trajectory_id") != manifest["trajectory"]["id"]:
         raise ValueError("Resume prospective trajectory is not bound to this Spec arm")
-    if context_value is not None and context_value["arm_identity"] != manifest["arm"]["identity"]:
-        raise ValueError("Resume context arm identity mismatch")
+    require(not (context_value is not None and context_value['arm_identity'] != manifest['arm']['identity']), "Resume context arm identity mismatch")
     adapter = training_adapter(arm)
     from .experiment_retention import validate_allocation_ledger
     for path in checked["sidecars"]["cost_segments"]:
@@ -802,8 +730,7 @@ def validate_resume_bundle(path: Path | str, spec=None, *, arm_id: str | None = 
                         bundle_root=root, artifacts=checked["artifacts"],
                         sidecars=checked["sidecars"], trajectory=checked["trajectory"],
                         context=context_value, **target_options)
-    if type(owner_report) is not dict:
-        raise ValueError("Family resume validator must return a mapping")
+    require(type(owner_report) is dict, "Family resume validator must return a mapping")
     return {"status": "RESUME_VERIFIED", "manifest": manifest,
             "manifest_path": manifest_path, "manifest_sha256": manifest_sha256, "root": root,
             "artifacts": checked["artifacts"], "sidecars": checked["sidecars"],
@@ -824,19 +751,16 @@ def restore_resume_bundle(path: Path | str, output: Path | str, spec=None, *,
 
 def _restore_verified_bundle(checked, output, *, expected_manifest_sha256):
     """Reuse same-call validation while checking each copied byte before publication."""
-    if expected_manifest_sha256 != checked["manifest_sha256"]:
-        raise ValueError("Resume manifest differs from the verified bundle")
+    require(expected_manifest_sha256 == checked['manifest_sha256'], "Resume manifest differs from the verified bundle")
     _, _, manifest, _ = _bundle_root(checked["manifest_path"],
         expected_manifest_sha256=expected_manifest_sha256)
-    if manifest != checked["manifest"]:
-        raise ValueError("Resume manifest changed after validation")
+    require(manifest == checked['manifest'], "Resume manifest changed after validation")
     destination = _path(output, "resume output")
     bundle_root = checked["root"]
     if destination == bundle_root or destination.resolve().is_relative_to(bundle_root.resolve()):
         raise ValueError("Restored output must be outside the resume bundle")
     destination.mkdir(parents=True, exist_ok=True)
-    if any(destination.iterdir()):
-        raise ValueError("Resume restore requires a fresh output directory")
+    require(not any(destination.iterdir()), "Resume restore requires a fresh output directory")
     # ``checked.artifacts`` stores resolved source Paths; use the manifest
     # pointers for exact restore destinations rather than source basenames.
     copies: list[tuple[Path, Path, str]] = []
@@ -853,20 +777,16 @@ def _restore_verified_bundle(checked, output, *, expected_manifest_sha256):
     for source, target, _ in copies:
         _safe_local(target.absolute())
         key = target.as_posix().casefold()
-        if key in targets:
-            raise ValueError("Resume restore destinations alias each other")
+        require(key not in targets, "Resume restore destinations alias each other")
         targets.add(key)
-        if target.exists():
-            raise ValueError("Resume restore conflict; refusing overwrite")
+        require(not target.exists(), "Resume restore conflict; refusing overwrite")
     for source, target, digest in copies:
         target.parent.mkdir(parents=True, exist_ok=True)
         temporary = target.with_name("." + target.name + ".resume.tmp")
-        if temporary.exists():
-            raise ValueError("Resume restore temporary conflict")
+        require(not temporary.exists(), "Resume restore temporary conflict")
         try:
             shutil.copyfile(source, temporary)
-            if sha256_file(temporary) != digest:
-                raise ValueError("Resume bundle bytes changed during restoration")
+            require(sha256_file(temporary) == digest, "Resume bundle bytes changed during restoration")
             try:
                 os.link(temporary, target)
             except FileExistsError as exc:

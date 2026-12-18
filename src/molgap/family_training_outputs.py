@@ -17,6 +17,7 @@ from .research_memory.trace import atomic_write, file_digest, json_bytes, sync_d
 from .family_training_recipe import AUX_EMA_FILES, AUX_EMA_ROLES, aux_ema_names
 from .family_training_session import validate_session_resume
 from .training_reproducibility import atomic_torch_save
+from .common.spec import require
 
 
 _COMMIT_FILES = {"selected_model.pt", "development_predictions.pt", *AUX_EMA_FILES, "canonical_trace.json", "last_checkpoint.pt"}
@@ -33,8 +34,7 @@ def _recover_commit(root, context, *, _published_hashes=None):
         raise ValueError("Retained session contract differs from context")
     if companion.exists():
         _check_context(_json(_artifact_path(root, companion.name)).get("context"), context)
-    if journal.exists() and not journal.is_file():
-        raise ValueError("Session commit journal is not a file")
+    require(not (journal.exists() and (not journal.is_file())), "Session commit journal is not a file")
     if not journal.exists():
         if not companion.exists() and any(
                 (root / name).exists() or (root / "session_pending" / name).exists()
@@ -42,8 +42,7 @@ def _recover_commit(root, context, *, _published_hashes=None):
             raise ValueError("Pending session artifact identity is unavailable; preserve for reconciliation")
         return
     record = _json(_artifact_path(root, journal.name))
-    if set(record) != {"format", "context", "entries"} or record["format"] != "molgap-session-commit-v1":
-        raise ValueError("Invalid session commit journal")
+    require(not (set(record) != {'format', 'context', 'entries'} or record['format'] != 'molgap-session-commit-v1'), "Invalid session commit journal")
     _check_context(record["context"], context)
     entries = record["entries"]
     if (type(entries) is not list or not entries or any(type(entry) is not dict for entry in entries)
@@ -59,8 +58,7 @@ def _recover_commit(root, context, *, _published_hashes=None):
         for path in (root / entry["name"], root / "session_pending" / entry["name"],
                      root / "session_pending" / (entry["name"] + ".previous")):
             _safe_local(path.absolute())
-            if path.exists() and not path.is_file():
-                raise ValueError("Session commit artifact is not a file")
+            require(not (path.exists() and (not path.is_file())), "Session commit artifact is not a file")
     # Publication of the last checkpoint is the commit point. If absent/old,
     # restore the preceding selected/trace/checkpoint bundle using retained bytes.
     if _published_hashes is not None:
@@ -79,11 +77,9 @@ def _recover_commit(root, context, *, _published_hashes=None):
         backup = root / "session_pending" / (entry["name"] + ".previous")
         observed = observed_hashes[entry["name"]]
         if committed:
-            if observed != entry["next_sha256"]:
-                raise ValueError("Committed session bundle is incomplete; manual reconciliation required")
+            require(observed == entry['next_sha256'], "Committed session bundle is incomplete; manual reconciliation required")
         elif entry["previous_sha256"] is None:
-            if observed not in (None, entry["next_sha256"]):
-                raise ValueError("Unbound session artifact during rollback")
+            require(observed in (None, entry['next_sha256']), "Unbound session artifact during rollback")
         elif observed != entry["previous_sha256"]:
             if observed not in (None, entry["next_sha256"]) or not backup.is_file() or file_digest(backup) != entry["previous_sha256"]:
                 raise ValueError("Previous session bundle is unavailable; manual reconciliation required")
@@ -125,8 +121,7 @@ class SessionOutputs:
         self.bounded_pair = False
         self.pending_pass = None
         _safe_local(self.root)
-        if normalized_source_sha256(Path(contract)) != context.training_recipe_sha256:
-            raise ValueError("Session contract differs from the frozen Spec")
+        require(normalized_source_sha256(Path(contract)) == context.training_recipe_sha256, "Session contract differs from the frozen Spec")
         record, self.recipe = read_recipe(contract)
         from .family_training_policy import mode_policy
         self.policy = mode_policy(self.recipe.family, self.recipe.mode)
@@ -134,8 +129,7 @@ class SessionOutputs:
         self.bounded_pair = self.policy.process_timing
         self.expected = record["acceptance_requirements"]
         self.root.mkdir(parents=True, exist_ok=True)
-        if train_role_identity != record["train_role_identity"]:
-            raise ValueError("Training metric role differs from frozen contract")
+        require(train_role_identity == record['train_role_identity'], "Training metric role differs from frozen contract")
         _recover_commit(self.root, self.context)
         publish_immutable_bytes(self.root / "training_contract.json", _payload(Path(contract)))
         self.pending = self.root / "session_pending"
@@ -276,8 +270,7 @@ class SessionOutputs:
         fields = {"live_train_metric": metrics["normalized_train_gap_mae"]}
         used = metrics.get("learning_rates_used")
         if used is not None:
-            if not used or len(set(used)) != 1:
-                raise ValueError("Canonical family trace requires one uniform LR across parameter groups")
+            require(not (not used or len(set(used)) != 1), "Canonical family trace requires one uniform LR across parameter groups")
             fields["learning_rate"] = used[0]
         if metrics["development"] is not None:
             fields["ema_dev_metric" if self.recipe.selection.endswith("ema") else "live_dev_metric"] = metrics["development"]["mae_eV"]
@@ -303,8 +296,7 @@ class SessionOutputs:
         if state["cursor"]["selected_step"] is not None:
             selected = torch.load(_artifact_path(self.root, "selected_model.pt"), map_location="cpu", weights_only=True)
             _check_context(selected.get("context"), self.context)
-            if selected.get("optimizer_step") != state["cursor"]["selected_step"]:
-                raise ValueError("Retained selected endpoint differs from resume history")
+            require(selected.get('optimizer_step') == state['cursor']['selected_step'], "Retained selected endpoint differs from resume history")
         for decay in self.recipe.auxiliary_ema_decays:
             label, _, _, _, model_file, _, _ = aux_ema_names(decay)
             astep = state["cursor"]["auxiliary_selections"][label]["selected_step"]
@@ -316,8 +308,7 @@ class SessionOutputs:
         return state
 
     def complete(self, progress, *, runtime, costs, target_identity=None):
-        if progress.status != "complete":
-            raise ValueError("Partial work is not a terminal endpoint")
+        require(progress.status == 'complete', "Partial work is not a terminal endpoint")
         rows = [row for row in self.stage.recorder.record["observations"] if row["event"] == "observation"]
         if not rows or rows[-1]["optimizer_step"] != progress.optimizer_step:
             self.stage.observe(optimizer_step=progress.optimizer_step, sample_presentations=progress.sample_presentations,
@@ -358,25 +349,19 @@ def inspect_session_output(root, *, context, expected, target_identity=None):
             raise ValueError("Unsupported session output manifest")
         _check_context(manifest["context"], context)
         profile = artifact_adapter(manifest["adapter"], (context.family_name, context.family_version))
-        if profile.protocol != "family-session":
-            raise ValueError("Not a shared-session output profile")
+        require(profile.protocol == 'family-session', "Not a shared-session output profile")
         artifacts, paths = manifest["artifacts"], {}
-        if type(artifacts) is not dict:
-            raise ValueError("Invalid session artifact roles")
+        require(type(artifacts) is dict, "Invalid session artifact roles")
         for role, entry in artifacts.items():
-            if type(entry) is not dict or set(entry) != {"path", "sha256"}:
-                raise ValueError("Invalid artifact pointer")
+            require(not (type(entry) is not dict or set(entry) != {'path', 'sha256'}), "Invalid artifact pointer")
             _digest(entry["sha256"], role)
             paths[role] = _artifact_path(root, entry["path"])
             if file_digest(paths[role]) != entry["sha256"]:
                 raise ValueError("Artifact hash mismatch: " + role)
-        if len({path.as_posix().casefold() for path in paths.values()}) != len(paths):
-            raise ValueError("Artifact roles alias each other")
-        if artifacts["contract"]["sha256"] != context.training_recipe_sha256:
-            raise ValueError("Unpinned session contract")
+        require(len({path.as_posix().casefold() for path in paths.values()}) == len(paths), "Artifact roles alias each other")
+        require(artifacts['contract']['sha256'] == context.training_recipe_sha256, "Unpinned session contract")
         contract, recipe = read_recipe(paths["contract"], _frozen_read=True)
-        if expected != contract["acceptance_requirements"]:
-            raise ValueError("Expectations differ from the frozen contract")
+        require(expected == contract['acceptance_requirements'], "Expectations differ from the frozen contract")
         roles = ROLES if recipe.dataset.development else ROLES - {"predictions"}
         for decay in recipe.auxiliary_ema_decays:
             model_role, pred_role = AUX_EMA_ROLES[decay]
@@ -388,34 +373,28 @@ def inspect_session_output(root, *, context, expected, target_identity=None):
         if "data_open" in paths:
             roles = roles | {"data_open"}
             _check_context(_json(paths["data_open"]).get("context"), context)
-        if set(paths) != roles:
-            raise ValueError("Artifact roles differ from selected data roles")
+        require(set(paths) == roles, "Artifact roles differ from selected data roles")
         _runtime(manifest["runtime"], context, "fp32")
         _costs(manifest["costs"])
         state = torch.load(paths["resume"], map_location="cpu", weights_only=True)
-        if type(state) is not dict:
-            raise ValueError("Invalid resume payload")
+        require(type(state) is dict, "Invalid resume payload")
         _check_context(state.pop("context"), context)
         state.setdefault("ema", None)
         progress = validate_session_resume(recipe, state)
         actual = {"optimizer_steps": progress.optimizer_step, "sample_presentations": progress.sample_presentations,
             "completed_passes": progress.pass_index, "next_batch": progress.next_batch, "status": progress.status}
-        if progress.status != "complete" or manifest["progress"] != actual:
-            raise ValueError("Missing complete acknowledged endpoint")
+        require(not (progress.status != 'complete' or manifest['progress'] != actual), "Missing complete acknowledged endpoint")
         trace = validate_canonical_trace(_json(paths["trace"]))
-        if trace["run_id"] != context.logical_run_id + ":" + context.arm_id + ":downstream":
-            raise ValueError("Trace run/stage identity mismatch")
+        require(trace['run_id'] == context.logical_run_id + ':' + context.arm_id + ':downstream', "Trace run/stage identity mismatch")
         companion = _json(_artifact_path(root, artifacts["trace"]["path"] + ".context.json"))
         _check_context(companion.get("context"), context)
-        if companion.get("stage_id") != "downstream":
-            raise ValueError("Trace context stage mismatch")
+        require(companion.get('stage_id') == 'downstream', "Trace context stage mismatch")
         rows = [row for row in trace["observations"] if row["event"] == "observation"]
         expected_steps = list(range(recipe.loop_plan.steps_per_pass, recipe.optimizer_steps + 1,
                                     recipe.loop_plan.steps_per_pass))
         if recipe.optimizer_steps % recipe.loop_plan.steps_per_pass:
             expected_steps.append(recipe.optimizer_steps)
-        if [row["optimizer_step"] for row in rows] != expected_steps:
-            raise ValueError("Trace is missing complete-pass or partial-terminal exposure")
+        require([row['optimizer_step'] for row in rows] == expected_steps, "Trace is missing complete-pass or partial-terminal exposure")
         per_pass = recipe.loop_plan.steps_per_pass * recipe.batch_size if recipe.drop_last else recipe.train_rows
         for row in rows:
             passes, offset = divmod(row["optimizer_step"], recipe.loop_plan.steps_per_pass)
@@ -423,8 +402,7 @@ def inspect_session_output(root, *, context, expected, target_identity=None):
                     or row["epoch_or_pass"] != row["optimizer_step"] / recipe.loop_plan.steps_per_pass):
                 raise ValueError("Trace sample/pass exposure mismatch")
         selected = torch.load(paths["selected_model"], map_location="cpu", weights_only=True)
-        if type(selected) is not dict:
-            raise ValueError("Invalid selected payload")
+        require(type(selected) is dict, "Invalid selected payload")
         _check_context(selected.get("context"), context)
         _finite_tree(selected, "selected")
         if (not isinstance(selected.get("model"), dict) or not selected["model"] or
@@ -442,8 +420,7 @@ def inspect_session_output(root, *, context, expected, target_identity=None):
             key = "ema_dev_metric" if weights in {"ema", "clean-ema"} else "live_dev_metric"
             definition = {"metric": "MAE", "unit": "eV", "target": "Gap",
                 "role_identity": contract["development_role_identity"], "weights": weights, "direction": "minimize"}
-            if trace["metric_semantics"][key] != definition:
-                raise ValueError("Selected development metric role/weight semantics differ")
+            require(trace['metric_semantics'][key] == definition, "Selected development metric role/weight semantics differ")
             values = [row[key] for row in rows]
             if any(type(value) not in (int, float) or not math.isfinite(value) for value in values):
                 raise ValueError("Development trace lacks selected-weight observations")
@@ -458,8 +435,7 @@ def inspect_session_output(root, *, context, expected, target_identity=None):
                 raise ValueError("Final-only output fabricated development evidence")
             final = (state["cursor"]["weight_state"]["clean"]["model"] if selected["weights"] == "clean-ema"
                      else state["ema"] if selected["weights"] == "ema" else state["model"])
-            if state_dict_sha256(selected["model"]) != state_dict_sha256(final):
-                raise ValueError("Final selected weights differ from the resume endpoint")
+            require(state_dict_sha256(selected['model']) == state_dict_sha256(final), "Final selected weights differ from the resume endpoint")
         aux_observed = {}
         for decay in recipe.auxiliary_ema_decays:
             label, _, model_role, pred_role, _, _, metric_name = aux_ema_names(decay)

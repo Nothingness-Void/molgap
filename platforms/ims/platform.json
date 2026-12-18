@@ -1,0 +1,1 @@
+{"remote_scheme":"ims","name":"ims","layout_files":["serial_spec.json","run_spec.json"],"test_support_files":["platforms/ims/platform.json","platforms/ims/v4_submit/launcher.py","platforms/ims/v4_submit/submit_from_windows.py","platforms/ims/run_family_training.py","platforms/ims/check_queue.py","platforms/dashboard_core.py"]}

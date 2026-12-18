@@ -18,3 +18,7 @@ testpaths = ["tests"]
 pythonpath = ["src", "."]
 tmp_path_retention_count = 1
 tmp_path_retention_policy = "failed"
+markers = [
+    "acceptance: platform x experiment submit matrix (dry-run); xfail(strict) cells name the pitfall",
+    "infra_fast: infra tests that touch no data and no network; target under 5 minutes",
+]

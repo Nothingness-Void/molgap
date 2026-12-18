@@ -48,20 +48,21 @@ def test_test_inventory_keeps_worker_boundary_and_rejects_payloads(tmp_path, mon
     from molgap.experiment_package import _name
     tracked = {*inventory._TEST_SUPPORT_FILES, "tests/conftest.py", "tests/test_data_namespace.py",
         "src/molgap/__init__.py", "src/molgap/data/loader.py", "src/molgap/local_runtime.py", "src/molgap/local_training.py",
-        "src/molgap/kaggle_credentials.py", "src/molgap/archive/old.py",
+        "src/molgap/archive/old.py",
         "research_memory/schemas/decision-state-v2.schema.json",
         "research_memory/policies/fixture-policy.1.json",
         "tests/cache.npz", "tests/data/manifest.json", "credentials.json", "data/weights.pt"}
     monkeypatch.setattr("molgap.v4_bundle._tracked_paths", lambda root: tracked)
     names = set(inventory.testing_source_files(tmp_path))
     assert {"tests/conftest.py", "tests/test_data_namespace.py", "pyproject.toml",
-            "src/molgap/local_runtime.py", "src/molgap/local_training.py", "src/molgap/kaggle_credentials.py",
+            "src/molgap/local_runtime.py", "src/molgap/local_training.py",
             "research_memory/schemas/decision-state-v2.schema.json",
             "research_memory/policies/fixture-policy.1.json"} <= names
     assert not {"tests/cache.npz", "tests/data/manifest.json", "credentials.json",
                 "data/weights.pt", "src/molgap/archive/old.py"} & names
     runtime = set(inventory.runtime_source_files(tmp_path))
-    assert not {"src/molgap/local_runtime.py", "src/molgap/local_training.py", "src/molgap/kaggle_credentials.py"} & runtime
+    assert not {"src/molgap/local_runtime.py", "src/molgap/local_training.py"} & runtime
+    assert not inventory._HOST_ONLY.intersection(runtime)
     assert not any(path.startswith("tests/") for path in runtime)
     for unsafe in ("tests/secret.py", "tests/credentials/helper.py", "tests/auth_token.py",
                    "tests/checkpoint.pt", "tests/data/manifest.json", "src/molgap/other_credentials.py"):
@@ -145,7 +146,8 @@ else:
     # Exercise the extracted package once, without recursively running its
     # package-distribution test or selecting unrelated whole files.
     args=['--scope','runtime','--','-q']
-    args += ['tests/test_ims_v4_submit.py::test_windows_packager_fills_source_and_contract_hashes[observed]']
+    if (root / 'platforms/ims/v4_submit/submit_from_windows.py').exists():
+        args += ['tests/test_ims_v4_submit.py::test_windows_packager_fills_source_and_contract_hashes[observed]']
 code=local_testing.main(args)
 assert code==0,code
 for name,module in list(sys.modules.items()):

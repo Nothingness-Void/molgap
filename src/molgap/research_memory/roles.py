@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from typing import Any
+from molgap.common.spec import require
 
 TERMINAL_AUDIT_ROLES = ("official_validation", "test_dev", "test_challenge")
 PROTECTED_ROLES = (*TERMINAL_AUDIT_ROLES, "tail_holdout_v1")
@@ -23,20 +24,16 @@ def validate_observed_role_truth(declarations: list[dict[str, str]], role_events
         "used": {"training_membership", "metric_computed", "selection_used", "external_submission"},
         **{kind: {kind} for kind in ROLE_ACCESS_KINDS}}
     for declaration in declarations:
-        if not isinstance(declaration, dict):
-            raise ValueError("role_use must be an explicit role-to-state mapping")
+        require(isinstance(declaration, dict), "role_use must be an explicit role-to-state mapping")
         for role, state in declaration.items():
-            if not isinstance(role, str) or not role or not isinstance(state, str):
-                raise ValueError("invalid terminal role declaration")
+            require(not (not isinstance(role, str) or not role or not isinstance(state, str)), "invalid terminal role declaration")
             events = observed.get(role, [])
             if state in {"untouched", "not_applicable"}:
-                if events:
-                    raise ValueError(f"role declared {state} but observed access exists: {role}")
+                require(not events, f"role declared {state} but observed access exists: {role}")
             elif state in requirements:
                 matched = any(event["access_kind"] in requirements[state] or (state in {"used",
                     "selection_used"} and event["selection_used"]) for event in events)
-                if not matched:
-                    raise ValueError(f"role declared {state} without matching observed event: {role}")
+                require(matched, f"role declared {state} without matching observed event: {role}")
             elif state not in {"unknown", "unavailable"}:
                 raise ValueError(f"unsupported terminal role declaration: {role}={state}")
 

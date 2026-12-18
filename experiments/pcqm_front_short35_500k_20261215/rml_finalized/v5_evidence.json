@@ -1,0 +1,56 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_front_short35_500k_20261215/evidence/result.json",
+      "name": "result.json",
+      "sha256": "9c2bd61ac486f1bc658ff66eb51c9cc984fb3bd3e79d2ea174c42f541ff75dae"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_front_short35_500k_20261215/decision.md",
+      "name": "decision.md",
+      "sha256": "d0e1e48b86d906487d2b0967865b8b23dff610485c72313da6dd3b148785b52f"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_front_short35_500k_20261215/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "654ecf2f5601986d02f783b7564c1b213c4c638e0704c09622f670f4bfa28717"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_front_short35_500k_20261215/decision.md",
+      "experiments/pcqm_front_short35_500k_20261215/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-front-short35-500k-20261215-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "local 500K two-stage gap, dev and sel blocks, one run per chain",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-16",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_full_scale_nomination",
+    "comparison_status": "paired_dev_non_strict",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "replication_running_on_kaggle"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "local 500K two-stage gap, dev and sel blocks, one run per chain",
+  "track": "B"
+}

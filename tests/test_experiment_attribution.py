@@ -17,22 +17,6 @@ from test_family_training_runner import contract_file, context
 from test_family_training_session import SyntheticKernel, events, make_session
 
 
-class _ToyBackbone(torch.nn.Module):
-    def __init__(self) -> None:
-        super().__init__()
-        self.embed = torch.nn.Embedding(32, 8)
-        self.local_blocks = torch.nn.ModuleList([torch.nn.Linear(8, 8)])
-        self.head = torch.nn.Linear(8, 1)
-
-    def forward(self, batch):
-        h = self.embed(batch.x[:, 0])
-        h = self.local_blocks[0](h)
-        # Pool by source_idx/batch
-        out = torch.zeros(batch.num_graphs, h.shape[-1], dtype=h.dtype, device=h.device)
-        out.index_add_(0, batch.batch, h)
-        return self.head(out).squeeze(-1)
-
-
 def _write_native_arm(arm_dir, *, arm_id, family="gptrans_t", weights="live"):
     """Use the actual shared output writer/inspector, with tiny CPU-only updates."""
     from molgap.family_training_loaders import FamilyLoaders
@@ -187,9 +171,9 @@ def test_diagnose_rejects_selection_mismatch_and_wrong_curve_metric(native_pair,
         analyze_family_pair(*native_pair, primary_metric="ema_dev_metric", n_bootstrap=10)
 
 
-def test_leak_guard_block_ci_is_wider_on_clustered_rows_and_folds_must_follow_blocks():
+def test_leak_guard_block_ci_is_wider_on_clustered_rows():
     import numpy as np
-    from molgap.router import assert_block_folds, assert_disjoint_split
+    from molgap.router import assert_disjoint_split
     rng = np.random.default_rng(0)
     rows = np.arange(50_000)
     delta = np.repeat(rng.normal(0, 1.0, 50), 1000) + rng.normal(0, 0.3, 50_000)  # one shared shift per 1000-row block
@@ -198,9 +182,6 @@ def test_leak_guard_block_ci_is_wider_on_clustered_rows_and_folds_must_follow_bl
     wide = _compare_paired_errors(base, delta, n_bootstrap=400, rows=rows)
     assert wide["ci_method"].startswith("block_widest") and narrow["ci_method"] == "molecule"
     assert wide["upper_95_eV"] - wide["lower_95_eV"] > 3 * (narrow["upper_95_eV"] - narrow["lower_95_eV"])
-    with pytest.raises(ValueError):
-        assert_block_folds(rows, rng.integers(0, 2, 50_000))
-    assert_block_folds(rows, (rows // 1000) % 2)
     with pytest.raises(ValueError):
         assert_disjoint_split(np.arange(0, 500_000), np.arange(500_000, 550_000))
     with pytest.raises(ValueError):

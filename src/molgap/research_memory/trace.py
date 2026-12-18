@@ -15,6 +15,7 @@ from molgap.common.io import replace_retrying
 
 from .paths import file_digest  # noqa: F401  re-exported for existing callers
 from .schemas import validate_id
+from molgap.common.spec import require
 
 TRACE_FORMAT = "molgap-trace-v1"
 METRICS = ("live_train_metric", "live_dev_metric", "ema_dev_metric")
@@ -59,11 +60,9 @@ def validate_canonical_trace(record: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(record, dict) or set(record) - {"schema", "trajectory_id", "run_id", "metric_semantics",
             "device_time_semantics", "observations", "provenance"}:
         raise ValueError("unknown canonical trace top-level fields")
-    if record.get("schema") != TRACE_FORMAT:
-        raise ValueError("unsupported canonical trace schema")
+    require(record.get("schema") == TRACE_FORMAT, "unsupported canonical trace schema")
     for field in ("trajectory_id", "run_id"):
-        if not isinstance(record.get(field), str) or not record[field].strip():
-            raise ValueError(f"missing trace {field}")
+        require(not (not isinstance(record.get(field), str) or not record[field].strip()), f"missing trace {field}")
     validate_id(record["trajectory_id"], "trace.trajectory_id")
     semantics = record.get("metric_semantics")
     if not isinstance(semantics, dict) or not set(METRICS) <= set(semantics) or set(semantics) - set(METRICS) - set(AUX_METRICS):
@@ -82,8 +81,7 @@ def validate_canonical_trace(record: dict[str, Any]) -> dict[str, Any]:
         if definition["weights"] not in allowed: raise ValueError("live/EMA weight semantics mismatch")
         if definition["direction"] not in {"minimize", "maximize"}: raise ValueError("invalid metric direction")
     rows = record.get("observations")
-    if not isinstance(rows, list):
-        raise ValueError("observations must be ordered array")
+    require(isinstance(rows, list), "observations must be ordered array")
     last: dict[str, float] = {}
     checkpoints: set[str] = set()
     terminal_count = 0
@@ -91,8 +89,7 @@ def validate_canonical_trace(record: dict[str, Any]) -> dict[str, Any]:
     for index, row in enumerate(rows):
         if not isinstance(row, dict) or isinstance(row.get("sequence"), bool) or not isinstance(row.get("sequence"), int) or row.get("sequence") != index:
             raise ValueError("observation sequence must be contiguous and ordered")
-        if set(row) != {*all_fields, "sequence", "event"}:
-            raise ValueError("unknown or missing canonical observation fields")
+        require(set(row) == {*all_fields, "sequence", "event"}, "unknown or missing canonical observation fields")
         terminal_count += row.get("event") == "terminal"
         if terminal_count > 1: raise ValueError("duplicate terminal event")
         if terminal or row.get("event") not in {"observation", "checkpoint", "resume", "terminal"}:
@@ -104,28 +101,22 @@ def validate_canonical_trace(record: dict[str, Any]) -> dict[str, Any]:
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
                 raise ValueError(f"non-finite/non-numeric {field}")
             if field not in all_metrics and value < 0: raise ValueError(f"negative {field}")
-            if field in {"optimizer_step", "sample_presentations"} and not isinstance(value, int):
-                raise ValueError(f"{field} must be integer")
+            require(not (field in {"optimizer_step", "sample_presentations"} and not isinstance(value, int)), f"{field} must be integer")
             if field in {"optimizer_step", "sample_presentations", "cumulative_wall_time_seconds",
                          "cumulative_device_time_seconds"}:
-                if value < last.get(field, 0):
-                    raise ValueError(f"non-monotonic {field}")
+                require(not (value < last.get(field, 0)), f"non-monotonic {field}")
                 if field in {"optimizer_step", "sample_presentations"} and value == last.get(field):
                     raise ValueError(f"duplicate x-axis observation: {field}")
                 last[field] = value
-            if field in all_metrics and semantics[field] is None:
-                raise ValueError(f"observed metric without semantics: {field}")
+            require(not (field in all_metrics and semantics[field] is None), f"observed metric without semantics: {field}")
             if "device_time_seconds" in field and record.get("device_time_semantics") != "sum_over_devices":
                 raise ValueError("observed device time requires sum_over_devices semantics")
         checkpoint = row["checkpoint_identity"]
-        if checkpoint is not None and (not isinstance(checkpoint, str) or not checkpoint.strip()):
-            raise ValueError("invalid checkpoint identity")
+        require(not (checkpoint is not None and (not isinstance(checkpoint, str) or not checkpoint.strip())), "invalid checkpoint identity")
         if checkpoint is not None:
-            if checkpoint in checkpoints:
-                raise ValueError("duplicate checkpoint identity")
+            require(checkpoint not in checkpoints, "duplicate checkpoint identity")
             checkpoints.add(checkpoint)
-        if row["event"] in {"checkpoint", "resume"} and checkpoint is None:
-            raise ValueError("checkpoint/resume requires observed checkpoint identity")
+        require(not (row["event"] in {"checkpoint", "resume"} and checkpoint is None), "checkpoint/resume requires observed checkpoint identity")
     return record
 
 
@@ -158,13 +149,11 @@ def trace_digest(trace: dict[str, Any] | str | Path) -> str:
 
 def validate_manifest_trace(manifest: dict[str, Any], trace: dict[str, Any]) -> None:
     validate_canonical_trace(trace)
-    if any(manifest[k] != trace[k] for k in ("trajectory_id", "run_id")):
-        raise ValueError("manifest/canonical trace identity mismatch")
+    require(not any(manifest[k] != trace[k] for k in ("trajectory_id", "run_id")), "manifest/canonical trace identity mismatch")
     for axis, exposure in (("optimizer_step", "optimizer_steps"), ("sample_presentations", "sample_presentations")):
         observed = [r[axis] for r in trace["observations"] if r[axis] is not None]
         terminal = manifest["exposure"].get(exposure)
-        if observed and terminal is not None and max(observed) > terminal:
-            raise ValueError("observations exceed manifest exposure")
+        require(not (observed and terminal is not None and max(observed) > terminal), "observations exceed manifest exposure")
     for field, declared in manifest.get("trace_fields", {}).items():
         if not declared and any(r[field] is not None for r in trace["observations"]):
             raise ValueError(f"manifest declares observed field unavailable: {field}")
@@ -185,8 +174,7 @@ class RMLTraceRecorder:
         if self.path.exists():
             existing = load_canonical_trace(self.path)
             for key in ("trajectory_id", "run_id", "metric_semantics", "device_time_semantics"):
-                if existing.get(key) != self.record.get(key):
-                    raise ValueError(f"resume identity mismatch: {key}")
+                require(existing.get(key) == self.record.get(key), f"resume identity mismatch: {key}")
             self.record = existing
         else:
             self.flush()
@@ -196,8 +184,7 @@ class RMLTraceRecorder:
 
     def append_observation(self, *, event: str = "observation", **fields: Any) -> None:
         aux = tuple(name for name in AUX_METRICS if name in self.record["metric_semantics"])
-        if set(fields) - set(FIELDS) - set(aux):
-            raise ValueError("unknown observation fields")
+        require(not (set(fields) - set(FIELDS) - set(aux)), "unknown observation fields")
         candidate = copy.deepcopy(self.record)
         candidate["observations"].append({"sequence": len(candidate["observations"]), "event": event, **fields})
         candidate = canonicalize_trace(candidate)

@@ -1,0 +1,30 @@
+{
+ "format": "molgap-scientific-experiment-v1",
+ "experiment_id": "infra_cpu_test_single_20261217",
+ "logical_run_id": "infra-cpu-test-single-20261217",
+ "attempt_id": "v1",
+ "cpu_test": true,
+ "profile": {
+  "owner": "desktop",
+  "track": "B",
+  "platform": "kaggle",
+  "hardware": "CPU only",
+  "estimated_wall_hours": 0.1
+ },
+ "authority": {
+  "account": "nothingnessvoid"
+ },
+ "kaggle": {
+  "kernel": "nothingnessvoid/molgap-cpu-test-single-20261217",
+  "title": "MolGap CPU test single 20261217"
+ },
+ "arms": [
+  {
+   "arm_id": "arm_a"
+  }
+ ],
+ "submit": {
+  "owner": "nothingnessvoid",
+  "slug": "molgap-cpu-test-single-20261217"
+ }
+}

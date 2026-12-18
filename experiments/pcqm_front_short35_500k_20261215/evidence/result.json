@@ -1,0 +1,60 @@
+{
+ "dev": {
+  "mae_meV": 91.212,
+  "short35_minus_baseline60": {
+   "delta_meV": -0.464,
+   "ci95": [
+    -1.152,
+    0.263
+   ]
+  },
+  "polar_minus_short35": {
+   "delta_meV": -1.8,
+   "ci95": [
+    -3.558,
+    -0.322
+   ]
+  },
+  "polar_minus_baseline60": {
+   "delta_meV": -2.264,
+   "ci95": [
+    -4.229,
+    -0.534
+   ]
+  }
+ },
+ "sel": {
+  "mae_meV": 108.379,
+  "short35_minus_baseline60": {
+   "delta_meV": -1.167,
+   "ci95": [
+    -2.449,
+    0.058
+   ]
+  },
+  "polar_minus_short35": {
+   "delta_meV": -2.623,
+   "ci95": [
+    -3.684,
+    -1.514
+   ]
+  },
+  "polar_minus_baseline60": {
+   "delta_meV": -3.79,
+   "ci95": [
+    -5.327,
+    -2.542
+   ]
+  }
+ },
+ "rules": {
+  "schedule_non_inferior": true,
+  "accuracy_gain": false,
+  "polar_h_supported": true,
+  "polar_h_no_independent_evidence": false,
+  "share_of_polar_gain_recovered": [
+   0.205,
+   0.308
+  ]
+ }
+}

@@ -18,12 +18,12 @@ from molgap.v5_common import (reference_bundle_digest, validate_comparison_prela
 from .discovery import DiscoveredRecords, discover_records, walk_experiments
 from .schemas import (validate_id, validate_cost_event, validate_ready_package, validate_role_event,
     validate_trace_manifest, validate_trajectory)
+from molgap.common.spec import require
 
 
 def _validate_pointers(root: Path, pointers: Iterable[str]) -> None:
     for pointer in pointers:
-        if not isinstance(pointer, str) or not pointer.strip():
-            raise ValueError("record pointer must be non-empty text")
+        require(not (not isinstance(pointer, str) or not pointer.strip()), "record pointer must be non-empty text")
         resolve_repo_pointer(root, pointer)
 
 
@@ -93,8 +93,7 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
 
     def unique(kind: str, value: str, path: Path) -> None:
         prior = ids[kind].get(value)
-        if prior is not None:
-            raise ValueError(f"duplicate {kind} {value}: {prior} and {path}")
+        require(prior is None, f"duplicate {kind} {value}: {prior} and {path}")
         ids[kind][value] = path
 
     for path in discovered.evidence:
@@ -180,12 +179,9 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
             )
         transform = target_transform_by_path[transform_path]
         identity = record["comparison_identity"]
-        if identity["target_transform_identity"] != transform["asset_id"]:
-            raise ValueError(f"{path}:target-transform identity does not match asset_id")
-        if identity["target_transform_asset_sha256"] != transform["asset_sha256"]:
-            raise ValueError(f"{path}:target-transform SHA does not match validated asset")
-        if identity["target_identity"] != transform["target_identity"]:
-            raise ValueError(f"{path}:target identity does not match transform asset")
+        require(identity["target_transform_identity"] == transform["asset_id"], f"{path}:target-transform identity does not match asset_id")
+        require(identity["target_transform_asset_sha256"] == transform["asset_sha256"], f"{path}:target-transform SHA does not match validated asset")
+        require(identity["target_identity"] == transform["target_identity"], f"{path}:target identity does not match transform asset")
 
     trajectory_by_id = {record["trajectory_id"]: record for _, record in records["trajectories"]}
     evidence_ids = {record["evidence_id"] for _, record in records["evidence"]}
@@ -193,8 +189,7 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
         record in records["trajectories"]}
     def require_ids(path: Path, field: str, values: Iterable[str], known: set[str]) -> None:
         missing = sorted(set(values) - known)
-        if missing:
-            raise ValueError(f"{path}:{field} contains missing IDs: {missing}")
+        require(not missing, f"{path}:{field} contains missing IDs: {missing}")
 
     cost_ids = {record["cost_event_id"] for _, record in records["costs"]}
     reference_bundles_by_id = {record["reference_bundle_id"]: record for _, record in records["reference_bundles"]}
@@ -204,24 +199,18 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
         if bundle_id is not None and bundle_id not in reference_bundle_ids:
             raise ValueError(f"{path}:reference_bundle_id references missing ID: {bundle_id}")
         if record["prelaunch_ready"]:
-            if bundle_id is None:
-                raise ValueError(f"{path}:ready prelaunch has no reference bundle")
+            require(bundle_id is not None, f"{path}:ready prelaunch has no reference bundle")
             bundle = reference_bundles_by_id[bundle_id]
-            if record.get("reference_id") != bundle["reference_id"]:
-                raise ValueError(f"{path}:prelaunch reference identity differs from bundle")
-            if record.get("reference_bundle_sha256") != reference_bundle_digest(bundle):
-                raise ValueError(f"{path}:prelaunch reference bundle SHA differs")
+            require(record.get("reference_id") == bundle["reference_id"], f"{path}:prelaunch reference identity differs from bundle")
+            require(record.get("reference_bundle_sha256") == reference_bundle_digest(bundle), f"{path}:prelaunch reference bundle SHA differs")
     for path, record in records["comparison_readiness"]:
         if not record["strict_ready"]:
             continue
         bundle_id = record.get("reference_bundle_id")
-        if bundle_id not in reference_bundles_by_id:
-            raise ValueError(f"{path}:strict readiness references missing bundle ID: {bundle_id}")
+        require(bundle_id in reference_bundles_by_id, f"{path}:strict readiness references missing bundle ID: {bundle_id}")
         bundle = reference_bundles_by_id[bundle_id]
-        if record.get("reference_id") != bundle["reference_id"]:
-            raise ValueError(f"{path}:strict readiness reference identity differs from bundle")
-        if record.get("reference_bundle_sha256") != reference_bundle_digest(bundle):
-            raise ValueError(f"{path}:strict readiness reference bundle SHA differs")
+        require(record.get("reference_id") == bundle["reference_id"], f"{path}:strict readiness reference identity differs from bundle")
+        require(record.get("reference_bundle_sha256") == reference_bundle_digest(bundle), f"{path}:strict readiness reference bundle SHA differs")
         bundle_binding_refs = {"runtime_certificate": "runtime_certificate_ref", "row_manifest": "row_manifest_ref",
             "target_manifest": "target_manifest_ref", "trace_manifest": "trace_manifest_ref",
             "role_history": "role_history_ref", "target_transform_asset": "target_transform_asset_ref",
@@ -236,8 +225,7 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
         if (reference_bundle_id is not None and reference_bundle_id not in reference_bundle_ids):
             raise ValueError(f"{path}:reference_bundle_id references missing ID: " f"{reference_bundle_id}")
         missing_parents = sorted(set(record["state_at_start"]["parent_trajectory_ids"]) - set(trajectory_by_id))
-        if missing_parents:
-            raise ValueError(f"{path}:state_at_start.parent_trajectory_ids contains missing IDs: " f"{missing_parents}")
+        require(not missing_parents, f"{path}:state_at_start.parent_trajectory_ids contains missing IDs: " f"{missing_parents}")
         require_ids(path, "state_at_start.prior_trajectory_ids",
             record["state_at_start"].get("prior_trajectory_ids", []), set(trajectory_by_id))
         require_ids(path, "hypothesis.supporting_evidence_ids", record["hypothesis"]["supporting_evidence_ids"],
@@ -264,8 +252,7 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
     for kind in ("costs", "roles"):
         for path, record in records[kind]:
             trajectory_id = record["trajectory_id"]
-            if trajectory_id not in trajectory_by_id:
-                raise ValueError(f"{path}:trajectory_id references missing ID: {trajectory_id}")
+            require(trajectory_id in trajectory_by_id, f"{path}:trajectory_id references missing ID: {trajectory_id}")
             if record["action_id"] not in action_ids[trajectory_id]:
                 raise ValueError(
                     f"{path}:action_id references missing action: "
@@ -282,17 +269,12 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
             raise ValueError(f"{path}:reference_id references missing ID: {record['reference_id']}")
     for path, record in records["ready"]:
         trajectory_id = record["trajectory_id"]
-        if trajectory_id not in trajectory_by_id:
-            raise ValueError(f"{path}:trajectory_id references missing ID: {trajectory_id}")
+        require(trajectory_id in trajectory_by_id, f"{path}:trajectory_id references missing ID: {trajectory_id}")
         trajectory = trajectory_by_id[trajectory_id]
-        if trajectory["record_mode"] != "prospective":
-            raise ValueError(f"{path}:trajectory_id must reference a prospective trajectory")
-        if trajectory["owner"] != "server":
-            raise ValueError(f"{path}:trajectory_id must reference a server-owned trajectory")
-        if trajectory["decision"]["outcome"] != "READY_FOR_DESKTOP":
-            raise ValueError(f"{path}:trajectory decision is not READY_FOR_DESKTOP")
-        if trajectory["decision"].get("final") is not True:
-            raise ValueError(f"{path}:trajectory decision is not final")
+        require(trajectory["record_mode"] == "prospective", f"{path}:trajectory_id must reference a prospective trajectory")
+        require(trajectory["owner"] == "server", f"{path}:trajectory_id must reference a server-owned trajectory")
+        require(trajectory["decision"]["outcome"] == "READY_FOR_DESKTOP", f"{path}:trajectory decision is not READY_FOR_DESKTOP")
+        require(trajectory["decision"].get("final") is True, f"{path}:trajectory decision is not final")
         if record["candidate_evidence_id"] not in evidence_ids:
             raise ValueError(
                 f"{path}:candidate_evidence_id references missing ID: "
@@ -303,32 +285,25 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
         require_ids(path, "qualification_500k_evidence_ids", record["qualification_500k_evidence_ids"], evidence_ids)
         require_ids(path, "native_cost_event_ids", record["native_cost_event_ids"], cost_ids)
         readiness = trajectory.get("readiness")
-        if not isinstance(readiness, Mapping):
-            raise ValueError(f"{path}:trajectory has no readiness block")
+        require(isinstance(readiness, Mapping), f"{path}:trajectory has no readiness block")
         exact_fields = {"candidate_evidence_id": "candidate_evidence_id",
             "candidate_contract_identity": "candidate_contract_identity",
             "reference_contract_identity": "reference_contract_identity",
             "source_config_identity": "source_config_identity", "funnel_requires_500k": "funnel_requires_500k"}
         for package_field, readiness_field in exact_fields.items():
-            if record[package_field] != readiness.get(readiness_field):
-                raise ValueError(f"{path}:{package_field} does not match trajectory readiness")
+            require(record[package_field] == readiness.get(readiness_field), f"{path}:{package_field} does not match trajectory readiness")
         list_fields = ("qualification_100k_evidence_ids", "qualification_500k_evidence_ids", "role_history_refs",
             "native_cost_event_ids")
         for field in list_fields:
-            if sorted(record[field]) != sorted(readiness.get(field, [])):
-                raise ValueError(f"{path}:{field} does not match trajectory readiness")
-        if record["reference_ids"] != [readiness.get("compatible_reference_id")]:
-            raise ValueError(f"{path}:reference_ids do not match trajectory readiness")
-        if record["comparison_refs"] != [readiness.get("paired_comparison_ref")]:
-            raise ValueError(f"{path}:comparison_refs do not match trajectory readiness")
+            require(sorted(record[field]) == sorted(readiness.get(field, [])), f"{path}:{field} does not match trajectory readiness")
+        require(record["reference_ids"] == [readiness.get("compatible_reference_id")], f"{path}:reference_ids do not match trajectory readiness")
+        require(record["comparison_refs"] == [readiness.get("paired_comparison_ref")], f"{path}:comparison_refs do not match trajectory readiness")
         candidate = next(value for _,
             value in records["evidence"] if value["evidence_id"] == record["candidate_evidence_id"])
         reference = next(value for _,
             value in records["evidence"] if value["evidence_id"] == record["reference_ids"][0])
-        if candidate.get("legacy_contract") != record["candidate_contract_identity"]:
-            raise ValueError(f"{path}:candidate contract identity mismatch")
-        if reference.get("legacy_contract") != record["reference_contract_identity"]:
-            raise ValueError(f"{path}:reference contract identity mismatch")
+        require(candidate.get("legacy_contract") == record["candidate_contract_identity"], f"{path}:candidate contract identity mismatch")
+        require(reference.get("legacy_contract") == record["reference_contract_identity"], f"{path}:reference contract identity mismatch")
         cost_by_id = {value["cost_event_id"]: value for _, value in records["costs"]}
         if not any(
             cost_by_id[cost_id]["measurement"][unit]["status"] == "measured"

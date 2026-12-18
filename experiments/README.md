@@ -2,6 +2,22 @@
 
 [C1 capacity 500K](pcqm_c1_capacity_500k_local_20261214/protocol.md) | [Decision](pcqm_c1_capacity_500k_local_20261214/decision.md)
 
+Local runs closed 2026-12-17
+- `infra_cpu_test_pair_20261217/`, `infra_cpu_test_single_20261217/`, `infra_cpu_test_family_20261217/`, `infra_cpu_test_ims_20261217/`, `infra_cpu_test_ims2_20261217/` — CPU-only route tests (no science): they prove submit, pause, resume, retrieve and close on Kaggle and IMS; see `protocol.md` in each
+- `pcqm_c1_indep_m2_500k_20261216/` — a separate M2 pretraining for C1 ensemble members, pass
+
+Local runs closed 2026-12-16
+- `pcqm_front_short35_500k_20261215/` — 35-pass distance front against 60
+- `pcqm_stage1_ceiling_push_20261211/` — distance-front ceiling push
+- `pcqm_acc1_ensemble_20261212/` — equal-weight heterogeneous ensemble
+- `pcqm_stage1_electronic_aux_20261212/` — electronic summaries, negative
+- `pcqm_c1_graph_speed_20261212/` — static graph step, stopped
+- `pcqm_stage1_speedup_20261212/` — speed-up code, inconclusive
+
+Local Stage 1 diagnostics (2026-12-11)
+- `pcqm_stage1_diag_d1d5_20261211/` — D1–D5 zero-training checks
+- `pcqm_stage1_rotdiag_local_20261211/` — rotatable-pair error attribution
+
 [GPTrans triplet-return normalization100K](pcqm_gptrans_triplet_norm_100k_20261104/decision.md)
 is closed without adoption. Both candidates miss the3meV gate against retained
 PairNorm; both strict replay entries are complete with no exclusions.
@@ -228,6 +244,7 @@ Experiment CLIs resolve paths from the [stage roots](../src/molgap/constants.py)
 - [pcqm_hardmol_backbone_100k_20261203](pcqm_hardmol_backbone_100k_20261203/decision.md)
 - [pcqm_ims_newroutes_100k_20261128](pcqm_ims_newroutes_100k_20261128/decision.md)
 - [pcqm_k1_devinput_speed_pair2_20261110](pcqm_k1_devinput_speed_pair2_20261110/decision.md)
+- [pcqm_polar_h_replicate_500k_20261216](pcqm_polar_h_replicate_500k_20261216/decision.md)
 - [pcqm_ppgn_sswl_500k_20261203](pcqm_ppgn_sswl_500k_20261203/decision.md)
 - [pcqm_rank1_valence_paths_100k_20261203](pcqm_rank1_valence_paths_100k_20261203/decision.md)
 - [pcqm_rank2_ez_stereo_100k_20261203](pcqm_rank2_ez_stereo_100k_20261203/decision.md)

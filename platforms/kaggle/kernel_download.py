@@ -72,13 +72,13 @@ def retrieve_kernels(argv):
     """Status, or parallel download of one or more kernels with sha256 manifests."""
     from concurrent.futures import ThreadPoolExecutor
     import json
-    from molgap.kaggle_unified import resolve_owner_credentials
+    from molgap.kaggle_credentials import DEFAULT_PROFILE, resolve_owner_credentials
     parser = _FiniteParser(allow_abbrev=False)
     parser.add_argument("--kernel", action="append", default=[], help="owner/slug (repeatable)")
     parser.add_argument("--stage-dir", type=Path, help="Staged bundle: its push receipt names the kernel and version (overrides --kernel and --version)")
     parser.add_argument("--version", type=int, help="Expect this version (single --kernel); it must be the latest, as Kaggle lists files for no other")
     parser.add_argument("--credentials", type=Path, help="Explicit kaggle.json (auto-resolved by owner when omitted)")
-    parser.add_argument("--profile", type=Path, default=Path("D:/molgap-machine-profile.json"))
+    parser.add_argument("--profile", type=Path, default=DEFAULT_PROFILE)
     parser.add_argument("--key-dir", type=Path)
     parser.add_argument("--destination", type=Path, help="New/empty dir (single --kernel only)")
     parser.add_argument("--destination-root", type=Path, help="Parent dir for parallel multi-kernel download (<root>/<slug>)")

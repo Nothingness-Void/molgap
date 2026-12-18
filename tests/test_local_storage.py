@@ -738,57 +738,99 @@ def test_local_scheduler_orders_chains_limits_and_cancels_real_jobs(tmp_path, mo
     for jid in (late, slow):
         ls.cmd_request(argparse.Namespace(id=jid, verb="cancel"))
     settle(late, slow)
+    # neither a shorter follow-up nor a held job may keep the card from the job ahead of it
+    parked = submit("parked", "pass", "--gpu", "--priority=9")
+    ls.cmd_request(argparse.Namespace(id=parked, verb="hold"))
+    first = submit("first", "pass", "--gpu", "--est-min=280")
+    follow_up = submit("follow", "pass", "--gpu", "--est-min=120", f"--after={first}")
+    settle(first, follow_up)
+    assert state(follow_up)["state"] == "DONE" and state(parked)["state"] == "QUEUED"
+    ls.cmd_request(argparse.Namespace(id=parked, verb="cancel"))
+    settle(parked)
 
 
 def test_resources_route_rejects_only_on_hard_limits_and_survives_a_broken_tool(tmp_path, monkeypatch, capsys):
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platforms" / "local"))
     import resources as res
-    for facts in json.loads(res.FACTS.read_text(encoding="utf-8"))["platforms"].values():
+    for facts in res.FACTS.values():
         assert {"gpu", "gpus", "vram_gb", "wall_cap_h", "internet"} <= set(facts)  # the real file carries every key route reads
     small = {"gpu": "x", "gpus": 1, "vram_gb": 8, "wall_cap_h": 0, "internet": True}
-    kaggle = {"gpu": "y", "gpus": 2, "vram_gb": 16, "wall_cap_h": 11, "internet": True}
+    sandbox = {"gpu": "y", "gpus": 2, "vram_gb": 16, "wall_cap_h": 11, "internet": True}
     dark = {"gpu": "z", "gpus": None, "vram_gb": None, "wall_cap_h": None, "internet": False}
-    (tmp_path / "facts.json").write_text(json.dumps({"platforms": {"small": small, "kaggle": kaggle, "dark": dark}}))
-    monkeypatch.setattr(res, "FACTS", tmp_path / "facts.json")
-    monkeypatch.setattr(res, "quota_rows", lambda: [{"account": "k1", "remaining_hours": 5.0}, {"account": "k2", "error": "no key"}])
+    monkeypatch.setattr(res, "FACTS", {"small": dict(small, monitor=True), "sandbox": dict(sandbox, monitor=True, quota=True),
+                                      "dark": dict(dark, monitor=True, opt_in="live")})
+    provider = SimpleNamespace(quota_hours=lambda: 5.0)
+    monkeypatch.setitem(sys.modules, "platforms.sandbox.resource_monitor", provider)
+    monkeypatch.setitem(sys.modules, "platforms.small.resource_monitor", SimpleNamespace(collect=lambda alert: ([], {"gpu": "fine"})))
+    monkeypatch.setitem(sys.modules, "platforms.dark.resource_monitor", SimpleNamespace(collect=lambda alert: ([], {"live": True})))
 
     def route(*flags):
         assert res.main(["route", *flags]) == 0
         return {line.split()[0]: line for line in capsys.readouterr().out.splitlines()}
 
     out = route("--hours", "4", "--gpus", "2")
-    assert "REJECT" in out["small"] and "OK" in out["kaggle"] and "unchecked: gpus, vram_gb, wall_cap_h" in out["dark"]
-    assert "capped at 11 h" in route("--hours", "12")["kaggle"]
-    assert "5.0 h of quota" in route("--hours", "12", "--resumable")["kaggle"]  # resumable pays one capped run; quota is short
+    assert "REJECT" in out["small"] and "OK" in out["sandbox"] and "unchecked: gpus, vram_gb, wall_cap_h" in out["dark"]
+    assert "capped at 11 h" in route("--hours", "12")["sandbox"]
+    assert "5.0 h of quota" in route("--hours", "12", "--resumable")["sandbox"]  # resumable pays one capped run; quota is short
     out = route("--hours", "1", "--internet")
     assert "REJECT" in out["dark"] and "OK" in out["small"]
 
     def broken():
         raise TimeoutError("slow")
 
-    monkeypatch.setattr(res, "quota_rows", broken)
-    assert "OK" in route("--hours", "20", "--resumable")["kaggle"] and "unchecked: quota" in route("--hours", "1")["kaggle"]
-    monkeypatch.setattr(res, "SOURCES", {"local": lambda: ([], {"gpu": "fine"}), "kaggle": broken})
+    provider.quota_hours = broken
+    assert "OK" in route("--hours", "20", "--resumable")["sandbox"] and "unchecked: quota" in route("--hours", "1")["sandbox"]
+    provider.collect = lambda alert: broken()
     assert res.main([]) == 3
     state = json.loads(capsys.readouterr().out)
-    assert state["local"] == {"gpu": "fine"} and state["kaggle"] is None and "not asked" in state["ims"]
-    assert [(a["rule"], a["target"]) for a in state["alerts"]] == [("source_error", "kaggle")]
+    assert state["small"] == {"gpu": "fine"} and state["sandbox"] is None and "not asked" in state["dark"]
+    assert [(a["rule"], a["target"]) for a in state["alerts"]] == [("source_error", "sandbox")]
+    assert res.main(["--dark"]) == 3
+    assert json.loads(capsys.readouterr().out)["dark"] == {"live": True}
+
+
+def test_monitor_needs_only_its_own_directory(tmp_path):
+    import os
+    import subprocess
+    import sys
+    root = Path(__file__).resolve().parents[1]
+    local = tmp_path / "platforms/local"
+    local.mkdir(parents=True)
+    cli = local / "resources.py"
+    cli.write_bytes((root / "platforms/local/resources.py").read_bytes())
+    plugin = tmp_path / "platforms/demo"
+    plugin.mkdir()
+    facts = plugin / "resources.json"
+    facts.write_text('{"monitor":true}')
+    (plugin / "resource_monitor.py").write_text('def collect(alert): return [], {"ok": True}')
+
+    def snapshot():
+        return json.loads(subprocess.check_output([sys.executable, str(cli)], cwd=tmp_path,
+                          env={**os.environ, "PYTHONPATH": str(root / "src")}))
+
+    assert snapshot() == {"alerts": [], "demo": {"ok": True}}
+    facts.unlink()
+    assert snapshot() == {"alerts": []}
 
 
 def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeypatch, capsys):
     """A fixture machine with every problem at once; then each problem is removed and its alert goes."""
+    if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/check_logs.py").is_file():
+        pytest.skip("Kaggle check_logs integration is absent from this isolated checkout")
     import sys
     import time
     from datetime import datetime, timedelta, timezone
     sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "platforms" / name) for name in ("local", "kaggle")]
-    import check_logs
-    import resources as res
+    import resources as cli
+    from platforms.kaggle import resource_monitor as cloud
+    from platforms.local import resource_monitor as res
+    check_logs = cloud.check_logs
     ls = res.local_sched
     art, trees, queue, staged = tmp_path / "art", tmp_path / "trees", tmp_path / "sched", tmp_path / "staged"
     (tmp_path / "profile.json").write_text(json.dumps({"artifact_root": str(staged)}))  # pairs live where pair.py stages
     monkeypatch.delenv("MOLGAP_ARTIFACT_ROOT", raising=False)
-    monkeypatch.setattr(res, "PROFILE", tmp_path / "profile.json")
+    monkeypatch.setattr(cloud, "DEFAULT_PROFILE", tmp_path / "profile.json")
     for module, name, value in ((res, "ART", art), (res, "TREES", trees), (ls, "ROOT", queue), (res.gpu_lock, "jobs", lambda: []),
                                 (res.gpu_lock, "used_mib", lambda: 100), (res.gpu_lock, "holder", lambda: None)):
         monkeypatch.setattr(module, name, value)
@@ -796,7 +838,10 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
     waiters = [SimpleNamespace(info={"name": "bash.exe"}, as_dict=lambda attrs: {"cmdline": ["bash", "x-wait.sh"]})]
     monkeypatch.setattr(res.psutil, "process_iter", lambda attrs=None: list(waiters))
     quota = [{"account": "k1", "remaining_hours": 5.0}, {"account": "k2", "error": "HTTPError"}]
-    monkeypatch.setattr(res, "quota_rows", lambda: quota)
+    monkeypatch.setattr(cloud.check_quota, "quota_rows", lambda: quota)
+    if (Path(__file__).resolve().parents[1] / "platforms/colab/resource_monitor.py").is_file():  # no live Colab call in a fixture machine
+        from platforms.colab import resource_monitor as colab
+        monkeypatch.setattr(colab, "_scan", lambda: ([{"id": "z", "balance": 50.0, "rate_hourly": 0.0, "gpus": [], "active": [], "error": None}], 6.77))
     statuses = {"o/slow": ("RUNNING", ""), "o/bad": ("ERROR", "out of memory"), "o/lost": ("COMPLETE", "")}
     monkeypatch.setattr(check_logs, "_load_accounts", lambda key_dir, overrides: {})
     monkeypatch.setattr(check_logs, "_query_scheduler", lambda ref, accounts: statuses[ref])  # an old stage must not ask
@@ -814,7 +859,7 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
         return capsys.readouterr().out.strip()
 
     def run():
-        code = res.main([])
+        code = cli.main([])
         state = json.loads(capsys.readouterr().out)
         return code, sorted((a["rule"], a["target"]) for a in state["alerts"]), state
 
@@ -846,7 +891,7 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
     assert code == 0 and found == []
 
     started = []  # a status look starts the daemon only when work is pending
-    monkeypatch.setattr(ls, "ensure_daemon", lambda: started.append(1))
+    monkeypatch.setattr(ls, "ensure_daemon", lambda wait=True: started.append(1))
     monkeypatch.setattr(sys, "argv", ["x", "status"])
     assert ls.main() == 0 and not started
     submit("more")
@@ -855,6 +900,8 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
 
 
 def test_dashboard_adds_this_machine_in_live_mode_only(tmp_path, monkeypatch):
+    if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/dashboard.py").is_file():
+        pytest.skip("Kaggle dashboard is absent from this isolated checkout")
     import subprocess
     import sys
     import types
@@ -879,3 +926,18 @@ def test_dashboard_adds_this_machine_in_live_mode_only(tmp_path, monkeypatch):
     state._machine_at -= 61
     assert "unavailable" in state.get()["machine"]
     assert "renderMachine(d.machine)" in state.page and 'id="machine"' in state.page
+
+
+def test_reclaim_guards_fail_closed_and_closed_slugs_match_one_way(tmp_path):
+    """N5: no worktree list means no deletion; a short directory name must not match a longer closed slug."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("reclaim_storage_n5", Path(__file__).resolve().parents[1] / "platforms/local/reclaim_storage.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    fake = tmp_path / "not_a_repo"
+    (fake / ".git").mkdir(parents=True)  # git cannot list worktrees here
+    with pytest.raises(RuntimeError):
+        mod._active_worktree_guards(fake, set())
+    closed = {"demo-closed-100k-20261201"}
+    assert mod._slug_matches("pcqm_demo_closed_100k_20261201_extra", closed)
+    assert not mod._slug_matches("pcqm_demo", closed)

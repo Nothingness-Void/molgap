@@ -53,9 +53,9 @@ def launch_local(repo_root, module, arguments=(), *, python=None, package_identi
         _digest(package_identity, "package_identity")
     # -I ignores inherited PYTHONPATH and user-site state. The dependency
     # environment and its .pth files are not installed, edited or removed.
-    command = [str(interpreter), "-I", "-c", _BOOTSTRAP, str(source), str(entry),
+    command = [str(interpreter), "-I", "-X", "utf8", "-c", _BOOTSTRAP, str(source), str(entry),
                package_identity or "", kind, *map(str, arguments)]
-    environment = os.environ.copy()
+    environment = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}  # -I drops the variable; -X utf8 sets the mode, the variable reaches grandchildren
     if scratch_root is not None:
         scratch = Path(scratch_root).absolute()
         _safe_local(scratch)

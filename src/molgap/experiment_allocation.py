@@ -102,12 +102,14 @@ def aggregate_physical_allocation_costs(records):
             raise ValueError("Physical allocation differs from its retained launch receipt")
         observation = _bound_json(record["observation"])
         execution = _bound_json(record["execution_report"])
+        from .platform_registry import get
+        descriptor = get(platform)
         spec_identity = receipt["binding"].get("spec_identity")
         if (type(spec_identity) is not str or not spec_identity
-                or execution.get("format") != "molgap-kaggle-two-phase-pair-v2"
+                or execution.get("format") != descriptor["execution_format"]
                 or execution.get("spec_identity") != spec_identity):
             raise ValueError("Physical allocation runtime report differs from receipt Spec")
-        if (observation.get("format") != "molgap-kaggle-allocation-entry-v1"
+        if (observation.get("format") != descriptor["allocation_format"]
                 or observation.get("status") not in {"running", "complete", "failed"}):
             raise ValueError("Physical allocation requires a retained entry observation")
         start = _timestamp(observation.get("wall_start_utc"), "entry wall_start_utc")

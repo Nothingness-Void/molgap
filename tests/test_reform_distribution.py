@@ -40,9 +40,11 @@ def test_committed_distribution_imports_actual_families_and_resumes_without_host
         target=repository/source.relative_to(ROOT)
         target.parent.mkdir(parents=True,exist_ok=True)
         target.write_bytes(source.read_bytes().replace(b"\r\n",b"\n"))
-    entry=repository/"platforms/kaggle/run_experiment.py"
-    entry.parent.mkdir(parents=True,exist_ok=True)
-    entry.write_bytes((ROOT/"platforms/kaggle/run_experiment.py").read_bytes().replace(b"\r\n",b"\n"))
+    from molgap.platform_registry import field_union
+    for name in field_union("worker_source_files"):
+        entry=repository/name
+        entry.parent.mkdir(parents=True,exist_ok=True)
+        entry.write_bytes((ROOT/name).read_bytes().replace(b"\r\n",b"\n"))
     for arguments in (("init",),("config","user.email","fixture@example.invalid"),
                       ("config","user.name","Distribution fixture"),("config","core.autocrlf","false"),
                       ("add","."),("-c","commit.gpgsign=false","commit","-m","Frozen migration source")):
@@ -92,8 +94,8 @@ print(json.dumps({"molgap_module":molgap.__file__,"sandbox":results,"native_qual
     environment={**os.environ,"PYTHONPATH":str(ROOT/"src"),"CUDA_VISIBLE_DEVICES":"-1",
                  "OMP_NUM_THREADS":"1","MKL_NUM_THREADS":"1"}
     started=perf_counter()
-    result=subprocess.run([sys.executable,"-I","-c",program,str(extracted/"src"),str(driver)],
-        cwd=driver,env=environment,capture_output=True,text=True,timeout=180)
+    result=subprocess.run([sys.executable,"-X","utf8","-I","-c",program,str(extracted/"src"),str(driver)],  # -I drops PYTHONUTF8; the parent reads UTF-8
+        cwd=driver,env=environment,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=180)
     measurements["isolated_cpu_seconds"]=perf_counter()-started
     assert result.returncode==0,result.stdout+result.stderr
     summary=json.loads(result.stdout.splitlines()[-1])

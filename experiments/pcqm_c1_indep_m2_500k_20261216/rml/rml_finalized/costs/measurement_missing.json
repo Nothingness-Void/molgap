@@ -1,0 +1,30 @@
+{
+  "action_id": "local-jobs-5060",
+  "attempt_id": "unknown",
+  "category": "other",
+  "cost_event_id": "cost-finalize-8981aa8f832e25511c1fe8f7",
+  "evidence_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/rml/rml_finalized/v5_evidence.json",
+  "hardware": "unknown",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "unknown",
+  "run_id": "pcqm-c1-indep-m2-500k-20261216-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42"
+}

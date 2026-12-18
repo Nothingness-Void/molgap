@@ -110,5 +110,9 @@
       "cleanup_reserve_seconds": 180,
       "pause_after_step": 156240
     }
+  },
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "molgap-gptrans-real-tri-pair-500k-20261118-s42"
   }
 }

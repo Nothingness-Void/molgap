@@ -55,10 +55,10 @@ class BondLocalGPTrans(OGBGPTransTiny):
         return self.readout(torch.cat((node[:, 0], pair[:, :, 0, 0]), -1))
 
 
-def make_bond_local_model():
-    """Construct the retained seed42 shape; the family loader supplies frozen tensors."""
+def make_bond_local_model(seed=42):
+    """Construct the retained shape (seed 42 is bit-identical to the old fixed backbone); the family loader supplies frozen tensors."""
     with torch.random.fork_rng(devices=[]):
-        torch.random.default_generator.manual_seed(42)
+        torch.random.default_generator.manual_seed(seed)
         model = OGBGPTransTiny()
         with torch.no_grad():
             model.in_degree_encoder.weight.mul_(.0897)
@@ -71,8 +71,8 @@ def make_bond_local_model():
 
 
 def construct_family_model(recipe, state):
-    """Keep the retained architecture; the shared kernel loads frozen tensors."""
-    return make_bond_local_model()
+    """Keep the retained architecture; the backbone init follows the experiment seed (U6)."""
+    return make_bond_local_model(recipe.seed)
 
 
 def policy(mode):

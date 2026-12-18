@@ -71,6 +71,7 @@ from molgap.research_memory import saved_analysis
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ADAPTERS = sorted((REPO_ROOT / "platforms").glob("*/adapter.py"))
+AVAILABLE_ADAPTERS = {p.parent.name for p in ADAPTERS}
 
 
 def _contract_spec(base_payload, platform_name="kaggle", arms=("ref", "cand"), final_weight="selected_model.pt",
@@ -112,7 +113,8 @@ def test_shared_platform_adapter_contract(adapter: Path, tmp_path: Path, payload
     before = sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*"))
     rc1, line1, sub = _run_adapter(adapter, ["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path)])
     rc2, line2, _ = _run_adapter(adapter, ["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path)])
-    assert rc1 == rc2 == 0 and line1 == line2 and sub["state"] == "DRY_RUN"
+    assert rc1 == rc2 == 0 and sub["state"] == "DRY_RUN"
+    assert {k: v for k, v in json.loads(line1).items() if k != "artifact"} == {k: v for k, v in json.loads(line2).items() if k != "artifact"}  # local: each dry-run writes its own job file
     assert set(sub) >= {"ok", "state", "next", "job", "arms", "receipt"} and sub["arms"] == ["ref", "cand"]
     rc_s, _, st = _run_adapter(adapter, ["status", "--experiment", exp_rel, "--repo-root", str(tmp_path)])
     assert rc_s == 0 and st["state"] in {"RUNNING", "PAUSED", "COMPLETE", "FAILED", "UNKNOWN"} and set(st["arms"]) == {"ref", "cand"}
@@ -130,6 +132,8 @@ def test_shared_platform_adapter_contract(adapter: Path, tmp_path: Path, payload
 
 def test_kaggle_single_arm_requires_allow_idle_gpu(tmp_path: Path, payload):
     kaggle = REPO_ROOT / "platforms/kaggle/adapter.py"
+    if not kaggle.is_file():
+        pytest.skip("Kaggle adapter is absent from this isolated checkout")
     exp_rel = _write_contract_exp(tmp_path, payload, platform_name="kaggle", arms=("solo",))
     rc, _, data = _run_adapter(kaggle, ["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path)])
     assert rc == 1 and data["state"] == "BLOCKED"
@@ -174,16 +178,18 @@ def test_protected_roles_reclaim_alignment_and_fold_job_state(capsys, monkeypatc
     monkeypatch.setattr(cli, "_local_gpu_preflight", lambda probe=None: (True, {"available": True, "util_pct": 5.0, "free_mib": 7000.0}))
     code = cli.main(["whoami", "--repo-root", str(REPO_ROOT)])
     out = capsys.readouterr().out
-    assert code == 0 and len(out.splitlines()) == 1 and {"kaggle", "ims", "local"} <= set(json.loads(out)["adapters"])
+    assert code == 0 and len(out.splitlines()) == 1 and AVAILABLE_ADAPTERS <= set(json.loads(out)["adapters"])
     exp_rel = _write_contract_exp(tmp_path, payload, platform_name="local")
     (tmp_path / "platforms/local").mkdir(parents=True)
     (tmp_path / "platforms/local/adapter.py").write_text((REPO_ROOT / "platforms/local/adapter.py").read_text(encoding="utf-8"), encoding="utf-8")
     shutil.copy(REPO_ROOT / "platforms/adapter_core.py", tmp_path / "platforms/adapter_core.py")
+    for f in (REPO_ROOT / "platforms").glob("*.py"): shutil.copy(f, tmp_path / "platforms" / f.name)  # the scheduler module imports its helpers
+    for f in (REPO_ROOT / "platforms/local").glob("*.py"): shutil.copy(f, tmp_path / "platforms/local" / f.name)
     monkeypatch.setattr(cli, "_local_gpu_preflight", lambda probe=None, device_count=1: (False, {"available": True, "util_pct": 85.0, "free_mib": 2000.0}))
-    assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path)]) == 1
+    assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--execute"]) == 1
     assert json.loads(capsys.readouterr().out)["reason"] == "gpu_busy"
     monkeypatch.setattr(cli, "_local_gpu_preflight", lambda probe=None, device_count=1: (False, {"available": False, "error": "FileNotFoundError"}))
-    assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path)]) == 1
+    assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--execute"]) == 1
     assert json.loads(capsys.readouterr().out)["reason"] == "gpu_probe_failed"
     cpu_spec = _contract_spec(payload, platform_name="local")
     cpu_spec["platform"]["accelerator"] = "CPU"
@@ -193,7 +199,7 @@ def test_protected_roles_reclaim_alignment_and_fold_job_state(capsys, monkeypatc
 
 
 def test_stage1_hardening_confinement_precedence_remote_and_local_exec(tmp_path: Path, payload):
-    assert {"ims", "kaggle", "local"} <= {p.parent.name for p in ADAPTERS}
+    assert {"local"} <= AVAILABLE_ADAPTERS
     bad_cross = _contract_spec(payload)
     bad_cross["contract"]["arms"]["cand"]["entry"] = "experiments/other_q/train.py"
     with pytest.raises(ValueError, match="one experiments/<q>/"):
@@ -278,8 +284,7 @@ def _retrieve_args(tmp_path, exp_rel, dest="got"):
 def test_stage2_retrieve_dry_run_then_execute_builds_evidence_pack(capsys, tmp_path, payload, monkeypatch):
     exp_rel = _retrieved_exp(tmp_path, payload, monkeypatch)
     args = _retrieve_args(tmp_path, exp_rel)
-    pack_path = tmp_path / exp_rel / "evidence_pack.json"
-    assert cli.main(args) == 0 and json.loads(capsys.readouterr().out)["state"] == "DRY_RUN" and not pack_path.exists()
+    assert cli.main(args) == 0 and json.loads(capsys.readouterr().out)["state"] == "DRY_RUN" and not list(tmp_path.rglob("evidence_pack*.json"))
     probed = []
     monkeypatch.setattr(shutil, "disk_usage", lambda path: probed.append(Path(path)) or SimpleNamespace(free=0))
     assert cli.main([*args, "--execute"]) == 1 and json.loads(capsys.readouterr().out)["reason"] == "low_disk"
@@ -287,7 +292,9 @@ def test_stage2_retrieve_dry_run_then_execute_builds_evidence_pack(capsys, tmp_p
     monkeypatch.setattr(shutil, "disk_usage", lambda path: SimpleNamespace(free=1 << 40))
     assert cli.main([*args, "--execute"]) == 0
     out = capsys.readouterr().out
-    assert len(out.splitlines()) == 1 and json.loads(out)["evidence_pack"] == f"{exp_rel}/evidence_pack.json"
+    pack_path = Path(json.loads(out)["evidence_pack"])
+    assert len(out.splitlines()) == 1 and pack_path.name == "evidence_pack.json" and pack_path.is_relative_to(tmp_path / "got")
+    assert not (tmp_path / exp_rel / "evidence_pack.json").exists()  # the git tree stays clean
     assert "KEEP or STOP" in json.loads(out)["next"]
     pack = json.loads(pack_path.read_text(encoding="utf-8"))
     assert pack["pack"] == 1 and pack["pairs_note"] is None and pack["protected_paths_checked"] > 0
@@ -298,17 +305,25 @@ def test_stage2_retrieve_dry_run_then_execute_builds_evidence_pack(capsys, tmp_p
     assert pack["rml_baselines"] == [{"line": "T-x | CLOSED | f | m | null | -", "comparable": "unchecked"}]
 
 
+def test_family_completion_manifest_ends_retrieval(tmp_path):
+    arm = tmp_path / "demol_cpu"
+    arm.mkdir()
+    (arm / "completion_manifest.json").write_text('{"format":"molgap-ims-family-recipe-run-v1","status":"COMPLETE","optimizer_steps":8}')
+    pack = cli.build_evidence_pack(tmp_path, "experiments/q", tmp_path, {"arms": [{"arm_id": arm.name}]})
+    assert pack["arms"][arm.name]["state"] == "COMPLETE"
+
+
 def test_stage2_paused_retrieve_leaves_canonical_pack_for_the_terminal_run(capsys, tmp_path, payload, monkeypatch):
     exp_rel = _retrieved_exp(tmp_path, payload, monkeypatch, pause_cand=True)
     exp_dir = tmp_path / exp_rel
     assert cli.main([*_retrieve_args(tmp_path, exp_rel, "got1"), "--execute"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["evidence_pack"].endswith("evidence_pack_paused.json") and "cand" in out["next"] and "resume" in out["next"]
-    assert (exp_dir / "evidence_pack_paused.json").is_file() and not (exp_dir / "evidence_pack.json").exists()
+    assert Path(out["evidence_pack"]).is_file() and not list(tmp_path.rglob("evidence_pack.json")) and not list(exp_dir.glob("evidence_pack*"))
     (exp_dir / "cand" / "completion.json").write_text(json.dumps({"status": "COMPLETE"}), encoding="utf-8")
     assert cli.main([*_retrieve_args(tmp_path, exp_rel, "got2"), "--execute"]) == 0
-    assert json.loads(capsys.readouterr().out)["evidence_pack"].endswith("/evidence_pack.json")
-    assert json.loads((exp_dir / "evidence_pack.json").read_text(encoding="utf-8"))["arms"]["cand"]["state"] == "COMPLETE"
+    final = Path(json.loads(capsys.readouterr().out)["evidence_pack"])
+    assert final.name == "evidence_pack.json" and json.loads(final.read_text(encoding="utf-8"))["arms"]["cand"]["state"] == "COMPLETE"
 
 
 def test_stage2_retrieve_rejects_protected_destination_and_foreign_root(capsys, tmp_path, payload, monkeypatch):
@@ -516,6 +531,7 @@ def _inprocess_local_adapter(request, monkeypatch):
     """Close runs call the local adapter ~4x each; run the repo's own adapter in-process (same argv, same JSON line)."""
     if "close" not in request.node.name:
         return
+    monkeypatch.setenv("MOLGAP_VAULT_AUTOREFRESH", "0")  # close refreshes the real vault otherwise
     import contextlib, io
     from types import SimpleNamespace
     real, loaded = cli._run_adapter, {}
@@ -663,7 +679,7 @@ def test_stage3_close_merges_branch_and_resumes_from_real_postconditions(capsys,
     put(status="PARTIAL")  # an unrecognized reclaim status is a failure
     code, out = _close(capsys, tmp_path, "KEEP", *branch)
     assert code == 1 and out["state"] == "CLOSED_RECLAIM_FAILED" and "reclaim_storage.py" in out["next"] and not wt.exists()
-    assert out["steps_skipped"] == [] and out["steps_run"] == ["rml_terminal", "git", "gate"]
+    assert out["steps_skipped"] == [] and out["steps_run"] == ["rml_terminal", "refresh", "git", "gate"]
     assert (tmp_path / "clean_env.txt").read_text(encoding="utf-8") == "unset" and (tmp_path / EXP / "experiment.json").is_file()
     put(status="CLEAN", low_disk_warning=True)
     _sh(tmp_path, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
@@ -730,7 +746,7 @@ def test_stage3_close_inconclusive_archive_conflict_and_inprogress_guard(capsys,
     noop.unlink()
     _sh(tmp_path, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
     code, out = _close(capsys, tmp_path, "INCONCLUSIVE", *route)
-    assert out["state"] == "PUSH_PENDING" and "--route archive" in out["next"] and out["steps_run"] == ["rml_terminal", "git", "gate"]
+    assert out["state"] == "PUSH_PENDING" and "--route archive" in out["next"] and out["steps_run"] == ["rml_terminal", "refresh", "git", "gate"]
     argv = json.loads((tmp_path / "gate_argv.json").read_text(encoding="utf-8"))
     assert {"--no-reclaim", "--require-archived"} <= set(argv) and (tmp_path / "clean_env.txt").read_text(encoding="utf-8") == "0"
     _sh(tmp_path, "remote", "set-url", "origin", str(remote))
@@ -759,7 +775,10 @@ def test_stage3_close_inconclusive_archive_conflict_and_inprogress_guard(capsys,
 def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(capsys, tmp_path, payload, monkeypatch):
     import importlib.util
     load_mod = lambda rel, name: (spec := importlib.util.spec_from_file_location(name, REPO_ROOT / rel)) and (mod := importlib.util.module_from_spec(spec)) and (spec.loader.exec_module(mod) or mod)
-    k_mod, i_mod = load_mod("platforms/kaggle/adapter.py", "k_adp"), load_mod("platforms/ims/adapter.py", "i_adp")
+    kaggle_adapter = REPO_ROOT / "platforms/kaggle/adapter.py"
+    if not kaggle_adapter.is_file():
+        pytest.skip("Kaggle adapter is absent from this isolated checkout")
+    k_mod = load_mod("platforms/kaggle/adapter.py", "k_adp")
     # Bug 1: legacy kernel lookup via receipt + scheduler_status mapping
     art = tmp_path / "arts"
     rec = art / "runs/lrid-vram/v1/operations/launch_receipt.json"
@@ -768,11 +787,6 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
     prof = tmp_path / "profile.json"
     prof.write_text(json.dumps({"artifact_root": str(art)}), encoding="utf-8")
     assert k_mod._resolve_kaggle_kernel({"logical_run_id": "lrid-vram", "attempt_id": "v1", "machine_profile": str(prof)}, tmp_path, ["c"]) == ("acct1", "real-slug")
-    # Bug 2: IMS inspect_run stages + paused-with-unstarted-downstream + NOT_STAGED
-    assert i_mod._parse_ims_remote_status({"status": "NOT_STAGED"}, ["a"], "r1")[0] == "UNKNOWN"
-    assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"prep": {"status": "completed"}, "train": {"status": "paused"}, "eval": None}}, ["a"], "r1")[0] == "PAUSED"
-    assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"prep": {"status": "completed"}, "train": None}}, ["a"], "r1")[0] == "RUNNING"
-    assert i_mod._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"train": {"status": "completed"}}}, ["a"], "r1")[0] == "COMPLETE"
     # Bugs 4 & 5: output_manifest.json + PAUSED.json + nested experiment/<arm>/ + canonical_trace.json + _count_arm_files
     ret = tmp_path / "ret"
     for aid, status in (("control", "complete"), ("cand", "complete")):
@@ -795,7 +809,7 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
     (leg_wt / ".git").mkdir(parents=True)
     (leg_wt / "experiments/leg").mkdir(parents=True)
     (leg_wt / "experiments/leg/experiment.json").write_text(json.dumps(legacy_spec), encoding="utf-8")
-    assert cli._load_validated_spec(leg_wt, "experiments/leg")[2].resolve() == (REPO_ROOT / "platforms/kaggle/adapter.py").resolve()
+    assert cli._load_validated_spec(leg_wt, "experiments/leg")[2].resolve() == kaggle_adapter.resolve()
     # Real-world Bug 6: slimmed archive branch STOP closure runs from molgap-desktop & replay_pool.json > 2MB allowed
     repo = tmp_path / "slim_repo"
     repo.mkdir()
@@ -855,7 +869,24 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
     assert v1_pack["arms"]["control"]["log_best_dev_mae"] == {"key": "best_development_mae_eV", "value": 0.0977, "unit": "eV"}
 
 
+def test_ims_remote_status_handles_stages_and_submit_unknown():
+    adapter = REPO_ROOT / "platforms/ims/adapter.py"
+    if not adapter.is_file():
+        pytest.skip("IMS adapter is absent from this isolated checkout")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ims_status_plugin", adapter)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module._parse_ims_remote_status({"status": "NOT_STAGED"}, ["a"], "r1")[0] == "UNKNOWN"
+    assert module._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"prep": {"status": "completed"}, "train": {"status": "paused"}, "eval": None}}, ["a"], "r1")[0] == "PAUSED"
+    assert module._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"prep": {"status": "completed"}, "train": None}}, ["a"], "r1")[0] == "RUNNING"
+    assert module._parse_ims_remote_status({"submission": {"status": "submitted"}, "stages": {"train": {"status": "completed"}}}, ["a"], "r1")[0] == "COMPLETE"
+    uncertain = {"submission": {"status": "submit_unknown"}, "stages": {"train": {"status": "failed"}}}
+    assert module._parse_ims_remote_status(uncertain, ["a"], "r1")[0] == "UNKNOWN"
+
+
 def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, payload, monkeypatch, capsys):
+    if not (REPO_ROOT / "platforms/colab/adapter.py").is_file(): pytest.skip("colab adapter absent")
     spec_mod = importlib.util.spec_from_file_location("colab_adapter", REPO_ROOT / "platforms/colab/adapter.py")
     colab = importlib.util.module_from_spec(spec_mod)
     spec_mod.loader.exec_module(colab)
@@ -871,10 +902,16 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
     for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
         subprocess.run(["git", "-C", str(repo), *cmd], check=True)
+    (tmp_path / "art").mkdir()
     monkeypatch.setenv("MOLGAP_ARTIFACT_ROOT", str(tmp_path / "art"))
-    calls, mode = [], {"submit": "ok", "stop": True}
+    calls, scans, mode = [], [], {"submit": "ok", "stop": True}
+    rows = [{"id": "a", "balance": 90.0, "active": [{"name": "x", "accelerator": "T4"}], "error": None},
+            {"id": "b", "balance": 20.0, "active": [], "error": None}, {"id": "c", "balance": None, "active": [], "error": "token expired"}]
 
     def fake_bridge(op, body):
+        if op == "accounts":
+            scans.append(body)
+            return {"ok": True, "accounts": rows, "a100_cu_per_hour": 6.77}
         calls.append((op, body))
         if op == "submit":
             assert sorted(q.name for q in Path(body["local_dir"]).iterdir()) == ["cfg_ref.json", "experiment.json", "train_ref.py"]
@@ -903,9 +940,11 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
         return rc, data
 
     base = ["--experiment", exp_rel, "--repo-root", str(repo)]
-    assert run("submit", *base, "--allow-idle-gpu")[1]["state"] == "DRY_RUN" and not calls
+    assert run("submit", *base, "--allow-idle-gpu")[1]["state"] == "DRY_RUN" and not calls and not scans
     rc, data = run("submit", *base, "--execute", "--allow-idle-gpu")
     assert data["state"] == "COMPLETE" and calls[0][1]["accelerator"] == "L4" and calls[0][1]["auto_stop"] is True
+    # blank account: the idle account with CU left wins over the richer busy one, and the receipt keeps it
+    assert calls[0][1]["account"] == "b" and json.loads(Path(data["receipt"]).read_text(encoding="utf-8"))["account"] == "b"
     assert calls[0][1]["remote_root"] == "/content/molgap_runs/synth_q"
     assert (tmp_path / "got" / "ref" / "completion.json").is_file()
     # bridge dies before its finally: parent-side stop runs; unconfirmed stop is never ok
@@ -926,13 +965,217 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     dest = tmp_path / "ret"
     assert run("retrieve", *base[:2], "--repo-root", str(repo), "--destination", str(dest), "--execute")[0] == 0
     assert (dest / "w.pt").read_bytes() == b"abc" and calls[-1][0] == "stop"
+    assert calls[-2][1]["account"] == calls[-1][1]["account"] == "b"  # retrieve and stop follow the receipt
     spec["contract"]["submit"]["session"] = "bad"
     (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
     bad_dest = tmp_path / "bad_ret"
     rc, data = run("retrieve", *base, "--destination", str(bad_dest), "--execute")
     assert rc == 1 and not bad_dest.exists() and "may still be running" in data["next"]
     # remote status: unlistable files on an active runtime are UNKNOWN, not RUNNING
-    assert run("status", *base, "--remote")[1]["state"] == "UNKNOWN"
+    assert run("status", *base, "--remote")[1]["state"] == "UNKNOWN" and calls[-1][1]["account"] == "b"
+    spec["contract"]["submit"]["account"] = "a"  # an account written in the contract is never replaced
+    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
+    n = len(scans)
+    run("status", *base, "--remote")
+    assert calls[-1][1]["account"] == "a" and len(scans) == n
+    rows[:] = [rows[2]]
+    spec["contract"]["submit"]["account"] = "auto"
+    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
+    assert run("submit", *base, "--execute")[1]["state"] == "BLOCKED"  # no readable account: nothing is created
     spec["contract"]["submit"]["remote_root"] = "/tmp/x"
     with pytest.raises(ValueError, match="remote_root"):
         colab._colab_cfg(spec, exp_rel, "synth_q")
+
+
+def test_colab_monitor_reports_accounts_and_quota_hours(monkeypatch):
+    if not (REPO_ROOT / "platforms/colab/resource_monitor.py").is_file(): pytest.skip("colab platform absent")
+    monkeypatch.syspath_prepend(str(REPO_ROOT))
+    monitor = importlib.import_module("platforms.colab.resource_monitor")
+    facts = json.loads((REPO_ROOT / "platforms/colab/resources.json").read_text(encoding="utf-8"))
+    assert (facts["gpus"], facts["vram_gb"], facts["wall_cap_h"], facts["monitor"], facts["quota"]) == (1, 80, None, True, True) and "opt_in" not in facts
+    alert = lambda rule, target, detail: (rule, target, str(detail))
+    rows = [{"id": "a", "balance": 90.0, "rate_hourly": 5.3, "gpus": ["T4"], "error": None, "active": [{"name": "r1", "accelerator": "A100"}]},
+            {"id": "b", "balance": 6.77, "rate_hourly": 0.0, "gpus": [], "error": None, "active": []},
+            {"id": "c", "balance": None, "rate_hourly": None, "gpus": [], "error": "token expired", "active": []}]
+    reply = {"ok": True, "accounts": rows, "a100_cu_per_hour": 6.77}
+    monkeypatch.setattr(monitor.adapter, "_bridge", lambda op, body: reply)
+    alerts, state = monitor.collect(alert)
+    assert [a[:2] for a in alerts] == [("quota_unreadable", "c"), ("colab_runtime_active", "a")] and "r1 (A100)" in alerts[1][2]
+    assert state["balance_cu"] == 96.77 and state["active_instances"] == 1 and "token" not in json.dumps(state).lower().replace("token expired", "")
+    assert monitor.quota_hours() == pytest.approx(1.0)  # the idle account b, at the dearer A100 rate
+    rows[:] = [{**rows[1], "balance": 3.0}]
+    assert [a[0] for a in monitor.collect(alert)[0]] == ["low_balance"]
+    reply.update(ok=False, error="uv missing")
+    with pytest.raises(RuntimeError, match="uv missing"):  # the registry turns this into a source_error alert
+        monitor.collect(alert)
+    with pytest.raises(RuntimeError):
+        monitor.quota_hours()
+
+
+def test_close_refuses_while_another_checkout_names_the_worktree(capsys, tmp_path, payload, monkeypatch):
+    """U10: no other checkout may name, by absolute path, the worktree close is about to remove."""
+    remote, wt = _close_repo(tmp_path, payload, shim=monkeypatch, branch="codex/exp/q")
+    other = tmp_path.parent / f"{tmp_path.name}_other"
+    _sh(tmp_path, "worktree", "add", "-q", "-b", "other", str(other))
+    (other / "train.py").write_text(f'import sys\nsys.path.insert(0, "{wt.as_posix()}")\n', encoding="utf-8")  # untracked, like the acc1 case
+    for execute in (False, True):
+        out = _close(capsys, tmp_path, "KEEP", "--branch", "codex/exp/q", execute=execute)[1]
+        assert out["state"] == "BLOCKED" and "train.py" in str(out["referenced_by"]) and wt.exists()
+    (other / "train.py").unlink()
+    assert _close(capsys, tmp_path, "KEEP", "--branch", "codex/exp/q", execute=False)[1]["state"] == "DRY_RUN"
+
+
+def test_close_refuses_a_decision_edited_after_publish(capsys, tmp_path, payload):
+    """W5: the hash RML recorded for decision.md must still match it, LF or CRLF."""
+    from molgap.research_memory.paths import file_digest
+    _close_repo(tmp_path, payload)
+    decision = tmp_path / EXP / "decision.md"
+    decision.write_bytes(b"verdict\nline two\n")
+    (tmp_path / EXP / "rml_finalized/finalization.json").write_text(json.dumps({"input_artifact_hashes": {f"{EXP}/decision.md": file_digest(decision)}}), encoding="utf-8")
+    assert _close(capsys, tmp_path, "KEEP", execute=False)[1]["steps"]["frozen"] is True
+    _sh(tmp_path, "add", "-f", f"{EXP}/decision.md")
+    _sh(tmp_path, "commit", "-q", "-m", "decision")  # the CRLF tolerance holds only for the committed file
+    decision.write_bytes(b"verdict\r\nline two\r\n")  # a Windows checkout of the same text is not drift
+    assert _close(capsys, tmp_path, "KEEP", execute=False)[1]["state"] == "DRY_RUN"
+    decision.write_bytes(b"verdict changed\n")
+    for execute in (False, True):
+        out = _close(capsys, tmp_path, "KEEP", execute=execute)[1]
+        assert out["state"] == "BLOCKED" and out["changed"] == [f"{EXP}/decision.md"]
+
+
+def test_close_accepts_a_hand_queued_layout(capsys, tmp_path):
+    """Task 7: no experiment.json, only decision.md and the RML records a scheduler-queued run leaves; close runs without arms or an adapter."""
+    _git_repo(tmp_path)
+    (tmp_path / EXP / "rml/rml_finalized").mkdir(parents=True)
+    (tmp_path / EXP / "decision.md").write_text("decision\n", encoding="utf-8")
+    record = f"{EXP}/rml/rml_finalized/trajectory.json"
+    (tmp_path / record).write_text(json.dumps(_trajectory("POSITIVE_UNDER_CONTRACT")), encoding="utf-8")
+    (tmp_path / "research_memory/derived").mkdir(parents=True)
+    (tmp_path / "research_memory/derived/trajectory_index.json").write_text(json.dumps({"trajectories": [
+        {"trajectory_id": TID, "outcome": "POSITIVE_UNDER_CONTRACT", "decision_ref": f"{EXP}/decision.md", "record_path": record}]}), encoding="utf-8")
+    (tmp_path / "CURRENT_STATE.md").write_text("synth_q: closed\n", encoding="utf-8")
+    (tmp_path / "gate_out.json").write_text(json.dumps({"ok": True, "gates": [], "reclaim": None}), encoding="utf-8")
+    _sh(tmp_path, "add", "-A")
+    _sh(tmp_path, "commit", "-q", "-m", "experiment")
+    _sh(tmp_path, "push", "-q")
+    code, out = _close(capsys, tmp_path, "KEEP", execute=False)
+    assert (code, out["state"], out["steps"]["published"]) == (0, "DRY_RUN", True)
+    code, out = _close(capsys, tmp_path, "KEEP")
+    assert (code, out["state"]) == (0, "CLOSED")
+
+
+def test_close_merges_into_the_branch_it_is_told_to(capsys, tmp_path):
+    """A route test closes into its own branch: --target-branch replaces the fixed molgap-desktop."""
+    _git_repo(tmp_path, "infra-scratch")
+    (tmp_path / EXP / "rml/rml_finalized").mkdir(parents=True)
+    (tmp_path / EXP / "decision.md").write_text("decision\n", encoding="utf-8")
+    record = f"{EXP}/rml/rml_finalized/trajectory.json"
+    (tmp_path / record).write_text(json.dumps(_trajectory("POSITIVE_UNDER_CONTRACT")), encoding="utf-8")
+    (tmp_path / "research_memory/derived").mkdir(parents=True)
+    (tmp_path / "research_memory/derived/trajectory_index.json").write_text(json.dumps({"trajectories": [
+        {"trajectory_id": TID, "outcome": "POSITIVE_UNDER_CONTRACT", "decision_ref": f"{EXP}/decision.md", "record_path": record}]}), encoding="utf-8")
+    (tmp_path / "CURRENT_STATE.md").write_text("synth_q: closed\n", encoding="utf-8")
+    (tmp_path / "gate_out.json").write_text(json.dumps({"ok": True, "gates": [], "reclaim": None}), encoding="utf-8")
+    _sh(tmp_path, "add", "-A")
+    _sh(tmp_path, "commit", "-q", "-m", "experiment")
+    _sh(tmp_path, "push", "-q")
+    code, out = _close(capsys, tmp_path, "KEEP", "--target-branch", "infra-scratch", execute=False)
+    assert (code, out["state"], out["steps"]["published"]) == (0, "DRY_RUN", True)
+    code, out = _close(capsys, tmp_path, "KEEP", "--target-branch", "infra-scratch")
+    assert (code, out["state"]) == (0, "CLOSED")
+
+
+def test_close_a_pair_experiment_waits_for_its_kernel_verdict(capsys, tmp_path):
+    """Task 7: a pair experiment (pair.json, rml/trajectory.json still ACTIVE, no experiment.json) closes from the retrieve folder; a paused arm blocks."""
+    _git_repo(tmp_path)
+    (tmp_path / EXP / "rml").mkdir(parents=True)
+    (tmp_path / EXP / "decision.md").write_text("decision\n", encoding="utf-8")
+    (tmp_path / EXP / "pair.json").write_text("{}", encoding="utf-8")
+    (tmp_path / EXP / "rml/trajectory.json").write_text(json.dumps(_trajectory("ACTIVE")), encoding="utf-8")
+    (tmp_path / "CURRENT_STATE.md").write_text("synth_q: closed\n", encoding="utf-8")
+    _sh(tmp_path, "add", "-A")
+    _sh(tmp_path, "commit", "-q", "-m", "experiment")
+    run = tmp_path.parent / f"{tmp_path.name}_dest/run1"
+    run.mkdir(parents=True)
+    inputs = tmp_path.parent / f"{tmp_path.name}_inputs"
+    inputs.mkdir()
+    for name, outcome in (("trajectory", "ACTIVE"), ("terminal", "POSITIVE_UNDER_CONTRACT")):
+        (inputs / f"{name}.json").write_text(json.dumps(_trajectory(outcome)), encoding="utf-8")
+    for status in ({"a": {"complete": True}, "b": {"paused": True}}, {"a": {"complete": True}, "b": {"complete": True}}):
+        (run / "status.json").write_text(json.dumps({"status": status}), encoding="utf-8")
+        code, out = _close(capsys, tmp_path, "KEEP", "--retrieved-root", str(run.parent), execute=False)
+        assert (code, out["state"]) == ((1, "BLOCKED") if "paused" in json.dumps(status) else (0, "DRY_RUN"))
+    assert out["pending"][0] == "rml_terminal"
+
+
+def test_close_accepts_the_pair_retrieve_destination(capsys, tmp_path, payload):
+    """U4: pair.py retrieve --destination D leaves <run>/status.json beside <run>/<arm>/; close takes D as is."""
+    _close_repo(tmp_path, payload)
+    run = tmp_path.parent / f"{tmp_path.name}_dest/run1"
+    shutil.copytree(_retrieved(tmp_path), run)
+    (run / "status.json").write_text(json.dumps({"status": {"ref": {"complete": True}, "cand": {"complete": True}}}), encoding="utf-8")
+    assert cli._pair_run_folder(run.parent) == run and cli._pair_run_folder(run) == run
+    code, out = _close(capsys, tmp_path, "KEEP", "--retrieved-root", str(run.parent), execute=False)
+    assert (code, out["state"]) == (0, "DRY_RUN")
+
+
+def test_vault_refresh_runs_from_the_primary_checkout(tmp_path, monkeypatch):
+    """U12: a refresh started inside a temporary worktree must link the vault to the primary checkout."""
+    import subprocess
+    from molgap.research_memory import pipeline
+    _git_repo(tmp_path)
+    wt = tmp_path.parent / f"{tmp_path.name}_wt"
+    _sh(tmp_path, "worktree", "add", "-q", "-b", "b", str(wt))
+    vault = tmp_path.parent / f"{tmp_path.name}_vault"
+    (vault / "_scripts").mkdir(parents=True)
+    (vault / "_scripts/refresh_vault.py").write_text("", encoding="utf-8")
+    monkeypatch.setenv("MOLGAP_VAULT_ROOT", str(vault))
+    monkeypatch.delenv("MOLGAP_VAULT_AUTOREFRESH", raising=False)
+    real, seen = subprocess.run, []
+    monkeypatch.setattr(pipeline.subprocess, "run", lambda cmd, **kw: real(cmd, **kw) if cmd[0] == "git" else seen.append(kw["env"]["MOLGAP_REPO_ROOT"]))
+    assert pipeline.refresh_vault(wt).startswith("ok")
+    assert [Path(p).resolve() for p in seen] == [tmp_path.resolve()]
+
+
+def test_gate_accepts_hand_queued_layout(tmp_path, monkeypatch):
+    """U13: records in rml/rml_finalized and no train_config.json are a layout, not three false failures."""
+    import importlib.util
+    from types import SimpleNamespace
+    spec = importlib.util.spec_from_file_location("gate_u13", REPO_ROOT / "platforms/local/close_experiment_gate.py")
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    exp = tmp_path / "experiments/q"
+    (exp / "evidence").mkdir(parents=True)
+    (exp / "rml/rml_finalized").mkdir(parents=True)
+    (exp / "decision.md").write_text("decision\n", encoding="utf-8")
+    (exp / "evidence/result.json").write_text("{}", encoding="utf-8")
+    record = "experiments/q/rml/rml_finalized/trajectory.json"
+    (tmp_path / record).write_text(json.dumps({"trajectory_id": "T-q"}), encoding="utf-8")
+    index = tmp_path / "research_memory/derived/trajectory_index.json"
+    index.parent.mkdir(parents=True)
+    index.write_text(json.dumps({"trajectories": [{"trajectory_id": "T-q", "record_path": record}]}), encoding="utf-8")
+    monkeypatch.setattr(gate, "run", lambda *a, **k: (0, ""))  # the frozen check itself is not under test
+    args, meta = SimpleNamespace(verdict=None), gate.manual_layout(exp)
+    assert meta["trajectory_id"] == "T-q"
+    assert gate.gate_evidence(args, tmp_path, exp, meta)[0] == [] and gate.gate_rml(args, tmp_path, exp, meta)[0] == []
+    index.write_text(json.dumps({"trajectories": []}), encoding="utf-8")  # an unindexed record is still a real failure
+    assert gate.gate_rml(args, tmp_path, exp, meta)[0]
+    (exp / "decision.md").unlink()
+    assert gate.gate_evidence(args, tmp_path, exp, meta)[0] == ["decision.md"]
+
+
+def test_reindex_lists_missing_experiments_and_is_idempotent(tmp_path, capsys):
+    """W6: the index command names every unindexed folder once; a longer name is not hidden by a shorter indexed one."""
+    from molgap import experiment_cli as cli
+    for name, entry in (("pcqm_x", "README.md"), ("pcqm_x_long", "decision.md"), ("pcqm_b", "decision.md"), ("_hidden", "README.md"), ("empty", None)):
+        (tmp_path / "experiments" / name).mkdir(parents=True)
+        entry and (tmp_path / "experiments" / name / entry).write_text("x\n", encoding="utf-8")
+    index = tmp_path / "experiments/README.md"
+    index.write_text("# Experiments\n\n## Additional experiment records\n\n- [pcqm_x](pcqm_x/README.md)\n- [pcqm_z](pcqm_z/decision.md)\n\ntail text\n", encoding="utf-8")
+    run = lambda *extra: (cli.main(["reindex", "--repo-root", str(tmp_path), *extra]), json.loads(capsys.readouterr().out))  # noqa: E731
+    code, out = run()
+    assert code == 0 and out["state"] == "DRY_RUN" and out["added"] == ["pcqm_b", "pcqm_x_long"] and "pcqm_b" not in index.read_text(encoding="utf-8")
+    assert run("--execute")[1]["added"] == ["pcqm_b", "pcqm_x_long"]
+    text = index.read_text(encoding="utf-8")
+    assert text.index("(pcqm_b/") < text.index("(pcqm_x/") < text.index("(pcqm_x_long/") < text.index("(pcqm_z/") < text.index("tail text")
+    assert run("--execute")[1]["added"] == [] and index.read_text(encoding="utf-8") == text

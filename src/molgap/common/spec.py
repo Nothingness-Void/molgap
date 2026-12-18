@@ -101,35 +101,49 @@ def validate_addon_config(contract: AddonContract, config: dict, *, name="addon"
             raise ValueError("Unsupported reviewed addon configuration field kind")
 
 
-def _object(value, fields: str, path: str) -> dict:
-    if type(value) is not dict or set(value) != set(fields.split()):
-        raise ValueError(f"{path}: expected exactly fields [{fields}]")
+def require(condition, message: str) -> None:
+    """One-line fail-closed assertion shared by every validator."""
+    if not condition:
+        raise ValueError(message)
+
+
+def require_dict(value, message: str, *, exact_keys=None, required_keys=None, allowed_keys=None) -> dict:
+    """Return ``value`` when it is a plain dict whose key set satisfies the given constraints."""
+    keys = set(value) if type(value) is dict else set()
+    require(type(value) is dict and (exact_keys is None or keys == set(exact_keys))
+            and (required_keys is None or set(required_keys) <= keys)
+            and (allowed_keys is None or keys <= set(allowed_keys)), message)
     return value
 
 
+def _object(value, fields: str, path: str) -> dict:
+    return require_dict(value, f"{path}: expected exactly fields [{fields}]", exact_keys=fields.split())
+
+
 def _text(value, path: str) -> None:
-    if type(value) is not str or not value.strip() or value != value.strip():
-        raise ValueError(f"{path}: expected nonempty trimmed string")
+    require(type(value) is str and value != "" and value == value.strip(), f"{path}: expected nonempty trimmed string")
 
 
 def _digest(value, path: str) -> None:
-    if type(value) is not str or not re.fullmatch(r"[0-9a-f]{64}", value):
-        raise ValueError(f"{path}: expected lowercase SHA-256")
+    require(type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value), f"{path}: expected lowercase SHA-256")
 
 
 def _identifier(value, path: str) -> None:
-    if type(value) is not str or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", value):
-        raise ValueError(f"{path}: expected safe identity")
+    require(type(value) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", value), f"{path}: expected safe identity")
 
 
 def _integer(value, path: str, minimum: int = 1) -> None:
-    if type(value) is not int or value < minimum:
-        raise ValueError(f"{path}: expected integer >= {minimum}")
+    require(type(value) is int and value >= minimum, f"{path}: expected integer >= {minimum}")
 
 
 def _choice(value, choices, path: str) -> None:
-    if type(value) is not str or value not in choices:
-        raise ValueError(f"{path}: unsupported value {value!r}")
+    require(type(value) is str and value in choices, f"{path}: unsupported value {value!r}")
+
+
+def _each(check, mapping: dict, fields, path: str) -> None:
+    """Apply one leaf check to several named fields of ``mapping``."""
+    for field in fields.split() if isinstance(fields, str) else fields:
+        check(mapping[field], f"{path}.{field}")
 
 
 def _reference(value, path: str, *, name: str | None = None) -> None:
@@ -137,13 +151,11 @@ def _reference(value, path: str, *, name: str | None = None) -> None:
     _text(value["name"], path + ".name")
     _choice(value["version"], ("1",), path + ".version")
     _digest(value["sha256"], path + ".sha256")
-    if name is not None and value["name"] != name:
-        raise ValueError(f"{path}: expected {name}")
+    require(name is None or value["name"] == name, f"{path}: expected {name}")
 
 
 def _list(value, path: str, *, nonempty: bool = True) -> None:
-    if type(value) is not list or (nonempty and not value):
-        raise ValueError(f"{path}: expected {'nonempty ' if nonempty else ''}array")
+    require(type(value) is list and (value or not nonempty), f"{path}: expected {'nonempty ' if nonempty else ''}array")
 
 
 def _repo_path(value, path: str, *, output: bool = False) -> None:
@@ -158,8 +170,7 @@ def _repo_path(value, path: str, *, output: bool = False) -> None:
                 or PureWindowsPath(part).is_reserved()):
             raise ValueError(f"{path}: unsafe path component")
     if output:
-        if len(parts) < 2 or parts[0] != "experiments":
-            raise ValueError(f"{path}: output must be below experiments/")
+        require(len(parts) >= 2 and parts[0] == "experiments", f"{path}: output must be below experiments/")
     elif not value.endswith(".json"):
         raise ValueError(f"{path}: expected JSON plan input")
 
@@ -168,8 +179,7 @@ def _addon_declaration(addon):
     _object(addon, "name version config source_sha256", "addon")
     _text(addon["name"], "addon.name")
     _text(addon["version"], "addon.version")
-    if type(addon["config"]) is not dict:
-        raise ValueError("addon.config: expected an object")
+    require(type(addon["config"]) is dict, "addon.config: expected an object")
     _digest(addon["source_sha256"], "addon.source_sha256")
 
 
@@ -181,8 +191,7 @@ def _arm(arm: dict, *, families, addons, _frozen=False) -> None:
     _text(family["name"], "family.name")
     _text(family["version"], "family.version")
     contract = families.get((family["name"], family["version"]))
-    if contract is None:
-        raise ValueError("Unknown family/version")
+    require(contract is not None, "Unknown family/version")
     _reference(arm["base"], "base")
     init = _object(arm["initialization"], "kind seed state_sha256", "initialization")
     _choice(init["kind"], ("random", "frozen_state"), "initialization.kind")
@@ -200,8 +209,7 @@ def _arm(arm: dict, *, families, addons, _frozen=False) -> None:
     for role in data["roles"]:
         _object(role, "role membership_sha256 row_order_sha256 usage_sha256", "data.role")
         _choice(role["role"], (*contract.roles, *contract.optional_roles), "data.role.role")
-        for field in ("membership_sha256", "row_order_sha256", "usage_sha256"):
-            _digest(role[field], "data.role." + field)
+        _each(_digest, role, "membership_sha256 row_order_sha256 usage_sha256", "data.role")
         roles.append(role["role"])
     if (len(set(roles)) != len(roles) or not set(contract.roles) <= set(roles)
             or not set(roles) <= set(contract.roles + contract.optional_roles)):
@@ -230,8 +238,7 @@ def _arm(arm: dict, *, families, addons, _frozen=False) -> None:
             # Artifact identity survives retirement of its executable catalog entry.
             continue
         extension = addons.get((addon["name"], addon["version"]))
-        if extension is None:
-            raise ValueError("Unknown addon/version")
+        require(extension is not None, "Unknown addon/version")
         if extension.family != contract.name or extension.exclusive_group in groups:
             raise ValueError("Incompatible addon combination/family")
         groups.add(extension.exclusive_group)
@@ -250,47 +257,39 @@ def _thin_arm(arm: dict) -> None:
     if "notes" in arm:
         _text(arm["notes"], "arm.notes")
     if "data" in arm:
-        if type(arm["data"]) is not dict:
-            raise ValueError("arm.data: expected an object")
-        if "target" in arm["data"]:
-            raise ValueError("arm.data.target: forbidden when contract block owns targets")
+        require(type(arm["data"]) is dict, "arm.data: expected an object")
+        require("target" not in arm["data"], "arm.data.target: forbidden when contract block owns targets")
 
 
 def _validate_contract(contract: dict, arm_ids: list[str]) -> None:
     from ..research_memory.roles import PROTECTED_ROLES
     if type(contract) is not dict or "arms" not in contract or not set(contract) <= {"arms", "task", "submit"}:
         raise ValueError("contract: expected arms and optional task/submit")
-    if "submit" in contract and type(contract["submit"]) is not dict:
-        raise ValueError("contract.submit: expected an object")
+    require("submit" not in contract or type(contract["submit"]) is dict, "contract.submit: expected an object")
     if "task" in contract:
         task = _object(contract["task"], "task_id targets metric selection_split comparability_key scale_bucket", "contract.task")
         _identifier(task["task_id"], "contract.task.task_id")
         _list(task["targets"], "contract.task.targets")
         for item in task["targets"]:
             _text(item, "contract.task.targets")
-        for field in ("metric", "selection_split", "scale_bucket"):
-            _text(task[field], "contract.task." + field)
+        _each(_text, task, "metric selection_split scale_bucket", "contract.task")
         if "_".join(task["selection_split"].lower().replace("-", " ").split()) in PROTECTED_ROLES:
             raise ValueError(f"contract.task.selection_split: protected role {task['selection_split']!r}")
-        if type(task["comparability_key"]) is not dict:
-            raise ValueError("contract.task.comparability_key: expected an object")
+        require(type(task["comparability_key"]) is dict, "contract.task.comparability_key: expected an object")
     arms = contract["arms"]
-    if type(arms) is not dict or set(arms) != set(arm_ids):
-        raise ValueError("contract.arms: keys must match spec arms exactly")
+    require(type(arms) is dict and set(arms) == set(arm_ids), "contract.arms: keys must match spec arms exactly")
     exp_dirs = set()
     for arm_id, cfg in arms.items():
         _object(cfg, "entry config outputs", f"contract.arms.{arm_id}")
         for key in ("entry", "config"):
             _repo_path(cfg[key], f"contract.arms.{arm_id}.{key}", output=True)
             parts = cfg[key].split("/")
-            if len(parts) < 3:
-                raise ValueError(f"contract.arms.{arm_id}.{key}: expected path below experiments/<q>/")
+            require(len(parts) >= 3, f"contract.arms.{arm_id}.{key}: expected path below experiments/<q>/")
             exp_dirs.add(parts[1])
         outputs = _object(cfg["outputs"], "final_weight predictions metrics resume_checkpoint", f"contract.arms.{arm_id}.outputs")
         for key, name in outputs.items():
             _text(name, f"contract.arms.{arm_id}.outputs.{key}")
-            if "/" in name or "\\" in name:
-                raise ValueError(f"contract.arms.{arm_id}.outputs.{key}: expected basename")
+            require("/" not in name and "\\" not in name, f"contract.arms.{arm_id}.outputs.{key}: expected basename")
         fw = outputs["final_weight"].lower()
         if not any(t in fw for t in FINAL_WEIGHT_TOKENS) or not fw.endswith(FINAL_WEIGHT_EXTS) or "prediction" in fw or "oof" in fw:
             raise ValueError(f"contract.arms.{arm_id}.outputs.final_weight: unsafe weight filename {outputs['final_weight']!r}")
@@ -313,25 +312,21 @@ def validate_experiment_spec(payload: dict, *, families, addons, _frozen=False) 
     for arm in spec["arms"]:
         _thin_arm(arm) if has_contract else _arm(arm, families=families, addons=addons, _frozen=_frozen)
     ids = [arm["arm_id"] for arm in spec["arms"]]
-    if len(ids) != len(set(ids)):
-        raise ValueError("Duplicate arm_id")
+    require(len(ids) == len(set(ids)), "Duplicate arm_id")
     if has_contract:
         _validate_contract(spec["contract"], ids)
     platform = _object(spec["platform"], "name accelerator device_count cpu_cores memory_gib atomic_checkpoints retrievable_chunks", "platform")
     _identifier(platform["name"], "platform.name")
     _text(platform["accelerator"], "platform.accelerator")
-    for field in ("device_count", "cpu_cores", "memory_gib"):
-        _integer(platform[field], "platform." + field)
+    _each(_integer, platform, "device_count cpu_cores memory_gib", "platform")
     # Device count declares resources; runner/platform gates must verify arm,
     # process and visible-device isolation before execution.
     for field in ("atomic_checkpoints", "retrievable_chunks"):
-        if platform[field] is not True:
-            raise ValueError("Durability requirements cannot be disabled")
+        require(platform[field] is True, "Durability requirements cannot be disabled")
     if spec["schema_version"] == SCHEMA_VERSION:
         prospective = _object(spec["prospective"], "trajectory_id hypothesis cheapest_falsifier stop_rule budget_sha256", "prospective")
         _identifier(prospective["trajectory_id"], "prospective.trajectory_id")
-        for field in ("hypothesis", "cheapest_falsifier", "stop_rule"):
-            _text(prospective[field], "prospective." + field)
+        _each(_text, prospective, "hypothesis cheapest_falsifier stop_rule", "prospective")
         _digest(prospective["budget_sha256"], "prospective.budget_sha256")
     else:
         prospective = spec["prospective"]
@@ -343,18 +338,15 @@ def validate_experiment_spec(payload: dict, *, families, addons, _frozen=False) 
         outputs = set()
         for entry in prospective["arms"]:
             _object(entry, "arm_id trajectory_id plan_spec_ref plan_spec_sha256 output", "prospective.arm")
-            for field in ("arm_id", "trajectory_id"):
-                _identifier(entry[field], "prospective.arm." + field)
+            _each(_identifier, entry, "arm_id trajectory_id", "prospective.arm")
             _digest(entry["plan_spec_sha256"], "prospective.arm.plan_spec_sha256")
             _repo_path(entry["plan_spec_ref"], "prospective.arm.plan_spec_ref")
             _repo_path(entry["output"], "prospective.arm.output", output=True)
             mapped_ids.append(entry["arm_id"])
-            if entry["trajectory_id"] in trajectory_ids:
-                raise ValueError("Duplicate prospective trajectory_id")
+            require(entry["trajectory_id"] not in trajectory_ids, "Duplicate prospective trajectory_id")
             trajectory_ids.add(entry["trajectory_id"])
             output_key = entry["output"].casefold()
-            if output_key in outputs:
-                raise ValueError("Duplicate prospective output")
+            require(output_key not in outputs, "Duplicate prospective output")
             outputs.add(output_key)
         if len(mapped_ids) != len(set(mapped_ids)) or set(mapped_ids) != set(ids):
             raise ValueError("Prospective arm mapping must match spec arms exactly once")
@@ -389,8 +381,7 @@ def _canonical(value: dict) -> str:
 def _unique_object(pairs) -> dict:
     result = {}
     for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Duplicate JSON field: {key}")
+        require(key not in result, f"Duplicate JSON field: {key}")
         result[key] = value
     return result
 
@@ -440,8 +431,7 @@ class ExperimentSpec:
 
 # Training schedule spec: torch-free here, re-exported by family_training_recipe.
 def _recipe_integer(value, name, minimum=1):
-    if type(value) is not int or value < minimum:
-        raise ValueError("Invalid integer: " + name)
+    require(type(value) is int and value >= minimum, "Invalid integer: " + name)
 
 
 def _recipe_number(value, name, minimum=0):
@@ -465,8 +455,7 @@ class ScheduleSpec:
         _recipe_number(self.minimum_lr, "schedule.minimum_lr")
         _recipe_integer(self.warmup_units, "schedule.warmup_units", 0)
         _recipe_integer(self.reference_epochs, "schedule.reference_epochs")
-        if self.kind.startswith("cosine_") and self.warmup_units != 0:
-            raise ValueError("Cosine schedule has no warmup")
+        require(not self.kind.startswith("cosine_") or self.warmup_units == 0, "Cosine schedule has no warmup")
         if self.kind == "warmup_cosine_epoch" and not 0 < self.warmup_units < self.total_units:
             raise ValueError("Epoch warmup must leave a cosine tail")
         if self.kind == "four_stage_warmup_cosine_step" and (
@@ -480,17 +469,14 @@ class ScheduleSpec:
 
     def pre_update_lr(self, unit, peak_lr):
         """Exact existing GPTrans warmup/cosine policies, parameterized by budget."""
-        if type(unit) is not int:
-            raise ValueError("Schedule unit must be an exact integer")
+        require(type(unit) is int, "Schedule unit must be an exact integer")
         if self.kind == "warmup_cosine_epoch":
-            if not 0 <= unit < self.total_units:
-                raise ValueError("Epoch is outside the frozen schedule")
+            require(0 <= unit < self.total_units, "Epoch is outside the frozen schedule")
             if unit < self.warmup_units:
                 return peak_lr * float(unit + 1) / self.warmup_units
             progress = float(unit - self.warmup_units) / max(1, self.total_units - self.warmup_units - 1)
         elif self.kind == "four_stage_warmup_cosine_step":
-            if not 1 <= unit <= self.total_units:
-                raise ValueError("Step is outside the frozen schedule")
+            require(1 <= unit <= self.total_units, "Step is outside the frozen schedule")
             warmup_steps = math.ceil(self.total_units * 4 / self.reference_epochs)
             if unit <= warmup_steps:
                 stage = min(4, math.ceil(unit * self.reference_epochs / self.total_units))

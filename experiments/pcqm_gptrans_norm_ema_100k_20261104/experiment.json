@@ -124,5 +124,9 @@
   "same_run": {
     "reference_arm_id": "uniform_wd_multi_ema",
     "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"
+  },
+  "submit": {
+    "owner": "nothingnessvoid",
+    "slug": "molgap-gptrans-norm-ema-100k-20261104-s42"
   }
 }

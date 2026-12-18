@@ -18,6 +18,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "src"))
+from molgap.closure_prep import is_cpu_test  # noqa: E402
 VAULT = Path(os.environ.get("MOLGAP_VAULT_ROOT") or "D:/molgap-artifacts/molgap-vault")
 ARTIFACTS = VAULT.parent
 REQUIRED = ("batch_size", "passes", "precision", "platform", "wall_hours", "verdict")
@@ -39,6 +41,19 @@ def resolve(repo, exp):
     return next((r for r in load_experiments(exp.parent.parent, ARTIFACTS) if r["experiment"] == exp.name), None)
 
 
+def manual_layout(exp):
+    """U13: a hand-queued experiment has no train_config.json; its records are rml*/rml_finalized and rml_closure."""
+    ids = []
+    for path in (exp / "rml_closure/terminal.json", *sorted(exp.glob("rml*/rml_finalized/trajectory.json"), reverse=True)):
+        try:
+            tid = json.loads(path.read_text(encoding="utf-8")).get("trajectory_id")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(tid, str) and tid not in ids:
+            ids.append(tid)
+    return {"trajectory_ids": ids, "trajectory_id": ids[0], "sha": None, "checkpoint": None, "verdict": None, "manual": True} if ids else None
+
+
 def gate_evidence(a, repo, exp, meta):
     miss = []
     if not (exp / "decision.md").is_file():
@@ -47,6 +62,8 @@ def gate_evidence(a, repo, exp, meta):
         miss.append("evidence/*.json")
     if meta is None:
         return miss + ["train_config.json/run_spec.json/evidence/tail_eval.json (nothing to resolve)"], "write the experiment evidence files"
+    if meta.get("manual"):  # the scheduler layout keeps its numbers in evidence/ and the closure records, not train_config.json
+        return miss, "write decision.md and evidence/*.json (or rml_closure/)"
     if a.verdict and meta["verdict"] and a.verdict != meta["verdict"]:
         miss.append(f"verdict mismatch: --verdict {a.verdict} vs recorded {meta['verdict']}")
     need = list(REQUIRED) + (["checkpoint_sha256"] if meta["sha"] or meta["checkpoint"] else [])
@@ -60,7 +77,8 @@ def gate_rml(a, repo, exp, meta):
     miss = []
     tid = (meta or {}).get("trajectory_id")
     rows = json.loads((repo / "research_memory/derived/trajectory_index.json").read_text(encoding="utf-8"))["trajectories"]
-    row = next((r for r in rows if r["trajectory_id"] == tid), None) if tid else None
+    wanted = (meta or {}).get("trajectory_ids") or [tid]  # a hand-queued experiment may hold several; the indexed one counts
+    row = next((r for t in wanted if t for r in rows if r["trajectory_id"] == t), None)
     if row is None:
         miss.append(f"no finalized trajectory in trajectory_index.json for {tid!r} (terminal.json missing?)")
     elif not (repo / row["record_path"]).is_file() or "rml_finalized" not in row["record_path"]:
@@ -80,10 +98,10 @@ def gate_git(a, repo, exp, meta):
     if a.require_merged or a.require_archived:
         rel = exp.relative_to(repo).as_posix()
         _, commit = git(repo, "log", "-1", "--format=%H", "--", rel)
-        target, flag = ("molgap-desktop", a.require_merged) if a.require_merged else ("archive", a.require_archived)
+        target, flag = (a.target_branch, a.require_merged) if a.require_merged else ("archive", a.require_archived)
         if not commit or git(repo, "merge-base", "--is-ancestor", commit, target)[0]:
             miss.append(f"commit {commit[:9] or '(none)'} of {rel} is not reachable from {target}")
-        if a.require_merged:
+        if a.require_merged and not is_cpu_test(exp):  # a route test is not project state
             state = (repo / "CURRENT_STATE.md").read_text(encoding="utf-8", errors="replace")
             keys = [exp.name, (meta or {}).get("trajectory_id") or exp.name]
             if not any(k in state for k in keys):
@@ -133,6 +151,7 @@ def main(argv=None):
     ap.add_argument("--require-merged", action="store_true", help="default for KEEP; KEEP: commit on molgap-desktop and CURRENT_STATE.md names it")
     ap.add_argument("--require-archived", action="store_true", help="default for STOP; STOP: commit reachable from archive")
     ap.add_argument("--branch", help="experiment branch whose worktree must be gone")
+    ap.add_argument("--target-branch", default="molgap-desktop", help="branch a KEEP closure must be reachable from")
     ap.add_argument("--allow-dirty-paths", nargs="*", default=[], help="path prefixes ignored by the clean-tree check")
     ap.add_argument("--report-budget-only", action="store_true", help="report infra_budget.py but do not fail on it")
     ap.add_argument("--no-reclaim", action="store_true", help="skip automatic post-closure storage reclamation")
@@ -140,7 +159,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     repo = Path(a.repo_root).resolve()
     exp = (repo / a.experiment).resolve() if not Path(a.experiment).is_absolute() else Path(a.experiment)
-    meta = resolve(repo, exp) if exp.is_dir() else None
+    meta = (resolve(repo, exp) or manual_layout(exp)) if exp.is_dir() else None
     if meta and meta["sha"] and not a.model_id:
         a.model_id = [meta["sha"]]
     verdict = (meta or {}).get("verdict") or a.verdict  # the bare command checks what the verdict requires

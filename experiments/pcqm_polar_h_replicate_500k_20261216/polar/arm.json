@@ -31,7 +31,8 @@
    "M1_molmean/final_ema.pt",
    "C1_exrbf_frozen/last_checkpoint.pt",
    "C1_exrbf_frozen/train_log.jsonl"
-  ]
+  ],
+  "kernel": "kaseichou/molgap-polar-h-replicate-500k-s43"
  },
  "stages": [
   {

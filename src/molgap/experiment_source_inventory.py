@@ -3,6 +3,7 @@
 Explicit tracked paths; update once when an adapter gains a dependency.
 This is not runtime dependency discovery. Extra addon paths remain explicit.
 """
+from .platform_registry import field_union
 
 COMMON_SOURCE_FILES = (
     'src/molgap/family_training_state.py',
@@ -33,7 +34,6 @@ COMMON_SOURCE_FILES = (
     "src/molgap/common/__init__.py",
     "src/molgap/common/declarations.py",
     "src/molgap/common/identity.py",
-    'platforms/kaggle/run_experiment.py',
     'src/molgap/__init__.py',
     'src/molgap/comparison_readiness.py',
     'src/molgap/constants.py',
@@ -76,8 +76,6 @@ COMMON_SOURCE_FILES = (
     'src/molgap/packed_graph_dataset.py',
     'src/molgap/pcqm_fixed_records.py',
     'src/molgap/pcqm_wedge.py',
-    'src/molgap/kaggle_pair_runtime.py',
-    'src/molgap/kaggle_workflow.py',
     'src/molgap/research_memory/__init__.py',
     'src/molgap/research_memory/backtest.py',
     'src/molgap/research_memory/cards.py',
@@ -106,6 +104,8 @@ COMMON_SOURCE_FILES = (
     'src/molgap/v4_bundle.py',
     'src/molgap/v4_runtime.py',
     'src/molgap/v5_common.py',
+    'src/molgap/platform_registry.py',
+    *field_union("worker_source_files"),
 )
 
 # The retained shared-session implementation needs these family owners. A new
@@ -172,13 +172,11 @@ SHARED_SOURCE_FILES = _all_registered_sources()
 
 # This is a distribution boundary, not an experiment-specific dependency list.
 # Host credentials, controllers and retrieval never belong to worker payloads.
-_HOST_ONLY = frozenset({"src/molgap/common/kaggle.py", "src/molgap/common/transport.py",
-    "src/molgap/kaggle_credentials.py",
-    "src/molgap/local_runtime.py", "src/molgap/local_training.py", "src/molgap/experiment_input.py", "src/molgap/kaggle_accelerator_push.py",
+_HOST_ONLY = frozenset({"src/molgap/common/transport.py",
+    "src/molgap/local_runtime.py", "src/molgap/local_training.py", "src/molgap/experiment_input.py",
     "src/molgap/artifact_inventory.py", "src/molgap/experiment_run.py", "src/molgap/experiment_timings.py",
-    "src/molgap/kaggle_output_retrieval.py", "src/molgap/kaggle_submission.py",
-    "src/molgap/kaggle_workflow.py", "src/molgap/server_control.py", "src/molgap/server_acceptance.py",
-    "src/molgap/experiment_attribution.py"})
+    "src/molgap/server_control.py", "src/molgap/server_acceptance.py",
+    "src/molgap/experiment_attribution.py", *field_union("host_only_files")})
 
 
 def runtime_source_files(repo_root, records=()):
@@ -196,8 +194,7 @@ def runtime_source_files(repo_root, records=()):
     names = {p for p in tracked if p.startswith("src/molgap/") and p.endswith(".py")
              and not p.startswith("src/molgap/archive/")
              and p not in _HOST_ONLY}
-    if "platforms/kaggle/run_experiment.py" in tracked:
-        names.add("platforms/kaggle/run_experiment.py")
+    names.update(p for p in field_union("worker_source_files") if p in tracked and p not in _HOST_ONLY)
     names.update(records)
     if names - tracked:
         raise ValueError("Runtime distribution has untracked record/source inputs")
@@ -211,19 +208,14 @@ _TEST_SUPPORT_FILES = frozenset({
     "experiments/.gitattributes",
     "research_memory/policies/.gitattributes",
     "pyproject.toml",
-    "platforms/local/run.py",
-    "platforms/local/accept_run.py",
-    "platforms/local/train.py",
-    "platforms/kaggle/run_experiment.py",
-    "platforms/kaggle/submit_workflow.py",
-    "platforms/kaggle/retrieve_family_outputs.py",
-    "platforms/ims/v4_submit/launcher.py",
-    "platforms/ims/v4_submit/submit_from_windows.py",
-    "platforms/ims/run_family_training.py", "platforms/ims/check_queue.py",
+    "platforms/adapter_core.py",
     "research_memory/policies/family-session-speed.1.json",
     "experiments/pcqm_gptrans_t_100k_v4/training_contract.json",
     "docs/operations/EXPERIMENT_ADDON_GUIDE.md",
     "docs/operations/EXPERIMENT_CLI.md",
+    *field_union("test_support_files"),
+    *field_union("host_only_files"),
+    *field_union("worker_source_files"),
 })
 _TEST_METADATA_PREFIXES = ("research_memory/schemas/", "research_memory/policies/")
 

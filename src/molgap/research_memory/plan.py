@@ -19,6 +19,7 @@ from .discovery import DiscoveredRecords, discover_records
 from .paired import pair_binding
 from .schemas import validate_cost_event, validate_id, validate_trajectory
 from .trace import atomic_write, file_digest, json_bytes, sync_directory
+from molgap.common.spec import require
 
 
 @dataclass(frozen=True)
@@ -82,13 +83,10 @@ def resolve_decision_state(repo_root: str | Path, trajectory: dict[str, Any]) ->
     if snapshot.get("schema") != "molgap-decision-knowledge-v1" or set(snapshot) != _SHARED_FIELDS | {"schema"}:
         raise ValueError("unsupported shared decision knowledge snapshot")
     common = {key: snapshot[key] for key in _SHARED_FIELDS}
-    if any(key in state and state[key] != value for key, value in common.items()):
-        raise ValueError("decision state overrides frozen shared knowledge")
-    if hashlib.sha256(json_bytes(common["policy_snapshot"])).hexdigest() != common["policy_sha256"]:
-        raise ValueError("decision policy snapshot hash mismatch")
+    require(not any(key in state and state[key] != value for key, value in common.items()), "decision state overrides frozen shared knowledge")
+    require(hashlib.sha256(json_bytes(common["policy_snapshot"])).hexdigest() == common["policy_sha256"], "decision policy snapshot hash mismatch")
     policy = common["policy_snapshot"]
-    if (policy["policy_id"], policy["version"]) != (state["policy_id"], state["policy_version"]):
-        raise ValueError("decision policy differs from shared snapshot")
+    require((policy["policy_id"], policy["version"]) == (state["policy_id"], state["policy_version"]), "decision policy differs from shared snapshot")
     record["decision_state"] = {**common, **state}
     validate_decision_state(record["decision_state"])
     return record
@@ -97,13 +95,10 @@ def resolve_decision_state(repo_root: str | Path, trajectory: dict[str, Any]) ->
 def validate_decision_state(state: dict[str, Any]) -> None:
     if state.get("schema") == "molgap-decision-state-v2":
         from .schemas import SHA256_PATTERN
-        if not isinstance(state.get("snapshot_ref"), str) or not state["snapshot_ref"]:
-            raise ValueError("decision state requires shared snapshot_ref")
-        if not SHA256_PATTERN.fullmatch(str(state.get("snapshot_sha256", ""))):
-            raise ValueError("decision state requires shared snapshot_sha256")
+        require(not (not isinstance(state.get("snapshot_ref"), str) or not state["snapshot_ref"]), "decision state requires shared snapshot_ref")
+        require(SHA256_PATTERN.fullmatch(str(state.get("snapshot_sha256", ""))), "decision state requires shared snapshot_sha256")
         if "known_evidence_ids" not in state:
-            if _SHARED_FIELDS & state.keys():
-                raise ValueError("compact decision state cannot override shared knowledge")
+            require(not (_SHARED_FIELDS & state.keys()), "compact decision state cannot override shared knowledge")
             # Validate arm fields structurally; repository readers validate the resolved view.
             probe = {**state, "known_trajectory_ids": [], "known_evidence_ids": state.get("active_reference_ids", []),
                      "source_commit": "shared-snapshot"}
@@ -117,16 +112,12 @@ def validate_decision_state(state: dict[str, Any]) -> None:
         values = state.get(key)
         if not isinstance(values, list) or any(not isinstance(v, str) or not v for v in values):
             raise ValueError(f"decision_state.{key} must be a string array")
-        if len(set(values)) != len(values):
-            raise ValueError(f"duplicate decision_state.{key}")
+        require(len(set(values)) == len(values), f"duplicate decision_state.{key}")
     for key in ("chosen_action", "policy_id", "policy_version", "budget_snapshot_ref",
                 "state_timestamp", "source_commit"):
-        if not isinstance(state.get(key), str) or not state[key]:
-            raise ValueError(f"missing decision_state.{key}")
-    if state["chosen_action"] not in state["available_actions"]:
-        raise ValueError("chosen action unavailable at decision time")
-    if not set(state["active_reference_ids"]) <= set(state["known_evidence_ids"]):
-        raise ValueError("reference unknown at decision time")
+        require(not (not isinstance(state.get(key), str) or not state[key]), f"missing decision_state.{key}")
+    require(state["chosen_action"] in state["available_actions"], "chosen action unavailable at decision time")
+    require(set(state["active_reference_ids"]) <= set(state["known_evidence_ids"]), "reference unknown at decision time")
 
 
 def _prepare_plan(repo_root: str | Path, spec: dict[str, Any], output: str | Path,
@@ -136,29 +127,25 @@ def _prepare_plan(repo_root: str | Path, spec: dict[str, Any], output: str | Pat
     root = Path(repo_root).resolve()
     destination = repo_local_path(root, output)
     destination.relative_to(root / "experiments")
-    if destination.exists():
-        raise ValueError("plan output must be a new experiment directory")
+    require(not destination.exists(), "plan output must be a new experiment directory")
     trajectory = _prepare_trajectory(spec)
-    if pair_binding(trajectory) is not None and _snapshot is None:
-        raise ValueError("same-run replay must be planned in one frozen multi-arm batch")
+    require(not (pair_binding(trajectory) is not None and _snapshot is None), "same-run replay must be planned in one frozen multi-arm batch")
     # Ownership is scientific provenance, never inferred from the compute host.
     if trajectory.get("owner") not in {"desktop", "server"} or trajectory["record_mode"] != "prospective":
         raise ValueError("plan requires an explicit desktop/server owner and prospective mode")
     if trajectory["decision"]["outcome"] != "ACTIVE" or trajectory["result"]["evidence_ids"]:
         raise ValueError("new plan must be ACTIVE with no terminal evidence")
     commit = (_snapshot.commit if _snapshot is not None else
-              subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip())
+              subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True, encoding="utf-8", errors="replace").strip())
     discovered = _snapshot.discovered if _snapshot is not None else discover_records(root)
     known_trajectories = (_snapshot.known_trajectories if _snapshot is not None else
                           sorted(load_json_object(p)["trajectory_id"] for p in discovered.trajectories))
     known_evidence = (_snapshot.known_evidence if _snapshot is not None else
                       sorted(load_json_object(p)["evidence_id"] for p in discovered.evidence))
-    if trajectory["trajectory_id"] in known_trajectories:
-        raise ValueError("trajectory ID already exists")
+    require(trajectory["trajectory_id"] not in known_trajectories, "trajectory ID already exists")
     existing_hypothesis_ids = (_snapshot.existing_hypothesis_ids if _snapshot is not None else
                                {load_json_object(p)["hypothesis"]["hypothesis_id"] for p in discovered.trajectories})
-    if trajectory["hypothesis"]["hypothesis_id"] in existing_hypothesis_ids:
-        raise ValueError("hypothesis ID already exists")
+    require(trajectory["hypothesis"]["hypothesis_id"] not in existing_hypothesis_ids, "hypothesis ID already exists")
     state = trajectory["state_at_start"]
     state["source_commit"] = commit
     decision_state = copy.deepcopy(spec["decision_state"])
@@ -167,43 +154,35 @@ def _prepare_plan(repo_root: str | Path, spec: dict[str, Any], output: str | Pat
         role_snapshot_refs=state["role_snapshot_refs"], source_commit=commit)
     validate_decision_state(decision_state)
     for field in ("parent_trajectory_ids", "prior_trajectory_ids"):
-        if not set(state.get(field, [])) <= set(known_trajectories):
-            raise ValueError("plan references unknown prior trajectories")
+        require(set(state.get(field, [])) <= set(known_trajectories), "plan references unknown prior trajectories")
     for values in (state["prior_evidence_ids"], trajectory["hypothesis"]["supporting_evidence_ids"]):
-        if not set(values) <= set(known_evidence):
-            raise ValueError("plan references unknown evidence")
+        require(set(values) <= set(known_evidence), "plan references unknown evidence")
     policies = _snapshot.policies if _snapshot is not None else load_policy_registry(root)
     policy = next((p for p in policies if (p["policy_id"], p["version"]) ==
                    (decision_state["policy_id"], decision_state["policy_version"])), None)
-    if policy is None:
-        raise ValueError("plan requires a registered explicit policy version")
+    require(policy is not None, "plan requires a registered explicit policy version")
     pointers = _source_pointers(root, trajectory, discovered)
     if _snapshot is not None:
-        if not set(pointers) <= set(_snapshot.source_hashes):
-            raise ValueError("plan source is absent from the frozen batch snapshot")
+        require(set(pointers) <= set(_snapshot.source_hashes), "plan source is absent from the frozen batch snapshot")
         bindings = dict(_snapshot.source_hashes)
     else:
         bindings = {}
         for pointer in sorted(set(pointers)):
             path = resolve_repo_pointer(root, pointer)
-            if path is None:
-                raise ValueError("planning state requires locally frozen bindings")
+            require(path is not None, "planning state requires locally frozen bindings")
             bindings[pointer] = file_digest(path)
     decision_state["source_hashes"] = bindings
     decision_state["policy_sha256"] = hashlib.sha256(json_bytes(policy)).hexdigest()
     if spec.get("action_inputs_ref") is not None:
         action_path = resolve_repo_pointer(root, spec["action_inputs_ref"])
-        if action_path is None:
-            raise ValueError("action inputs must be retained locally")
+        require(action_path is not None, "action inputs must be retained locally")
         action_inputs = load_json_object(action_path)
         if action_inputs.get("trajectory_id") != trajectory["trajectory_id"] or action_inputs.get("state_timestamp") != decision_state["state_timestamp"]:
             raise ValueError("action input identity differs from prospective decision state")
-        if not set(action_inputs["evidence_ids"]) <= set(known_evidence):
-            raise ValueError("action input uses unknown evidence")
+        require(set(action_inputs["evidence_ids"]) <= set(known_evidence), "action input uses unknown evidence")
         if _snapshot is not None:
             digest = _snapshot.source_hashes.get(spec["action_inputs_ref"])
-            if digest is None or file_digest(action_path) != digest:
-                raise ValueError("action inputs changed since the frozen batch snapshot")
+            require(not (digest is None or file_digest(action_path) != digest), "action inputs changed since the frozen batch snapshot")
             decision_state["action_inputs_sha256"] = digest
             decision_state["source_hashes"][spec["action_inputs_ref"]] = digest
         else:
@@ -227,19 +206,15 @@ def _prepare_plan(repo_root: str | Path, spec: dict[str, Any], output: str | Pat
         event = copy.deepcopy(event)
         event.setdefault("trajectory_id", trajectory["trajectory_id"])
         validate_cost_event(event)
-        if event["trajectory_id"] != trajectory["trajectory_id"] or event["action_id"] not in action_ids:
-            raise ValueError("plan cost identity mismatch")
-        if event["cost_event_id"] in cost_ids | existing_cost_ids:
-            raise ValueError("duplicate plan cost ID")
-        if any(m["status"] == "measured" for m in event["measurement"].values()):
-            raise ValueError("prospective cost cannot be measured")
+        require(not (event["trajectory_id"] != trajectory["trajectory_id"] or event["action_id"] not in action_ids), "plan cost identity mismatch")
+        require(event["cost_event_id"] not in cost_ids | existing_cost_ids, "duplicate plan cost ID")
+        require(not any(m["status"] == "measured" for m in event["measurement"].values()), "prospective cost cannot be measured")
         resolve_repo_pointer(root, event["evidence_ref"])
         cost_ids.add(event["cost_event_id"])
         files[f"costs/{event['cost_event_id']}.json"] = json_bytes(event)
     required_costs = {trajectory["hypothesis"]["expected_native_cost_ref"]}
     required_costs.update(c for a in trajectory["actions"] for c in a["cost_event_ids"])
-    if not required_costs <= cost_ids:
-        raise ValueError("plan spec must supply its referenced prospective cost events")
+    require(required_costs <= cost_ids, "plan spec must supply its referenced prospective cost events")
     return {"trajectory_id": trajectory["trajectory_id"], "destination": destination,
             "files": files, "source_hashes": bindings}
 
@@ -248,8 +223,7 @@ def _publish_plan(repo_root: str | Path, prepared: dict) -> dict[str, Any]:
     """Publish previously validated bytes, rechecking the frozen source set."""
     root = Path(repo_root).resolve()
     destination = prepared["destination"]
-    if destination.exists():
-        raise ValueError("plan output must be a new experiment directory")
+    require(not destination.exists(), "plan output must be a new experiment directory")
     staging_root = repo_local_path(root, "research_memory/.staging")
     staging_root.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix="plan-", dir=staging_root))
@@ -257,8 +231,7 @@ def _publish_plan(repo_root: str | Path, prepared: dict) -> dict[str, Any]:
         for name, data in prepared["files"].items():
             atomic_write(staging / name, data)
         for pointer, digest in prepared["source_hashes"].items():
-            if file_digest(resolve_repo_pointer(root, pointer)) != digest:
-                raise ValueError("decision source changed during planning")
+            require(file_digest(resolve_repo_pointer(root, pointer)) == digest, "decision source changed during planning")
         destination.parent.mkdir(parents=True, exist_ok=True)
         replace_retrying(staging, destination)
         sync_directory(destination.parent)
@@ -272,8 +245,7 @@ def _publish_plan(repo_root: str | Path, prepared: dict) -> dict[str, Any]:
 def plan(repo_root: str | Path, spec: dict[str, Any], output: str | Path,
          *, _snapshot: _PlanningSnapshot | None = None, validate_only: bool = False) -> dict[str, Any]:
     if _snapshot is None:
-        if pair_binding(_prepare_trajectory(spec)) is not None:
-            raise ValueError("same-run replay must be planned in one frozen multi-arm batch")
+        require(pair_binding(_prepare_trajectory(spec)) is None, "same-run replay must be planned in one frozen multi-arm batch")
         root = Path(repo_root).resolve()
         destination = repo_local_path(root, output)
         relative_output = destination.relative_to(root).as_posix()
@@ -282,8 +254,7 @@ def plan(repo_root: str | Path, spec: dict[str, Any], output: str | Path,
     if validate_only:
         root = Path(repo_root).resolve()
         for pointer, digest in prepared["source_hashes"].items():
-            if file_digest(resolve_repo_pointer(root, pointer)) != digest:
-                raise ValueError("decision source changed during planning validation")
+            require(file_digest(resolve_repo_pointer(root, pointer)) == digest, "decision source changed during planning validation")
         return {"trajectory_id": prepared["trajectory_id"], "status": "VALIDATED",
                 "path": prepared["destination"].relative_to(root).as_posix()}
     return _publish_plan(repo_root, prepared)
@@ -293,8 +264,7 @@ def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *, validate_on
     """Publish independent prospective plans against one pre-publication snapshot."""
     from .policy import load_policy_registry
 
-    if not isinstance(plans, list) or not plans:
-        raise ValueError("plans must be a non-empty array")
+    require(not (not isinstance(plans, list) or not plans), "plans must be a non-empty array")
     root = Path(repo_root).resolve()
     experiment_root = root / "experiments"
     prepared = []
@@ -313,10 +283,8 @@ def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *, validate_on
             raise ValueError(f"batch item {index + 1} output must be under experiments") from exc
         if not relative.parts:
             raise ValueError(f"batch item {index + 1} output must be a new experiment directory")
-        if destination in destinations:
-            raise ValueError(f"duplicate batch output: {output}")
-        if destination.exists():
-            raise ValueError(f"batch output already exists: {output}")
+        require(destination not in destinations, f"duplicate batch output: {output}")
+        require(not destination.exists(), f"batch output already exists: {output}")
         destinations.add(destination)
         spec = copy.deepcopy(item["spec"])
         prepared.append((spec, destination.relative_to(root), _prepare_trajectory(spec)))
@@ -329,14 +297,11 @@ def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *, validate_on
             groups.setdefault((binding["spec_identity"], binding["logical_run_id"]), []).append((trajectory, output, binding))
         for group in groups.values():
             references = [row for row in group if row[2]["comparison_role"] == "reference"]
-            if len(references) != 1 or len(group) < 2:
-                raise ValueError("same-run replay batch requires one reference and at least one candidate")
-            if len({binding["arm_id"] for _, _, binding in group}) != len(group):
-                raise ValueError("same-run replay batch repeats an arm identity")
+            require(not (len(references) != 1 or len(group) < 2), "same-run replay batch requires one reference and at least one candidate")
+            require(len({binding["arm_id"] for _, _, binding in group}) == len(group), "same-run replay batch repeats an arm identity")
             reference, reference_output, ref_binding = references[0]
             expected_ref = (reference_output / "trajectory.json").as_posix()
-            if ref_binding["reference_trajectory_ref"] != expected_ref:
-                raise ValueError("same-run reference path differs from batch output")
+            require(ref_binding["reference_trajectory_ref"] == expected_ref, "same-run reference path differs from batch output")
             for trajectory, _, binding in group:
                 if (binding["reference_trajectory_id"], binding["reference_trajectory_ref"], binding["reference_arm_id"]) != (
                     reference["trajectory_id"], expected_ref, ref_binding["arm_id"]
@@ -374,11 +339,10 @@ def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *, validate_on
         elif item_policy_key != policy_key:
             raise ValueError("batch plans must use the same policy version")
 
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True, encoding="utf-8", errors="replace").strip()
     policies = load_policy_registry(root)
     policy = next((p for p in policies if (p["policy_id"], p["version"]) == policy_key), None)
-    if policy is None:
-        raise ValueError("batch plans require a registered explicit policy version")
+    require(policy is not None, "batch plans require a registered explicit policy version")
     pointers = set()
     for spec, _, trajectory in prepared:
         pointers.update(_source_pointers(root, trajectory, discovered))
@@ -387,8 +351,7 @@ def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *, validate_on
     bindings = {}
     for pointer in sorted(pointers):
         path = resolve_repo_pointer(root, pointer)
-        if path is None:
-            raise ValueError("planning state requires locally frozen bindings")
+        require(path is not None, "planning state requires locally frozen bindings")
         bindings[pointer] = file_digest(path)
     shared_bytes = json_bytes({"schema": "molgap-decision-knowledge-v1", "known_trajectory_ids": known_trajectories,
         "known_evidence_ids": known_evidence, "source_commit": commit, "source_hashes": bindings,
@@ -419,15 +382,13 @@ def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *, validate_on
         # after all deep validation so mutations in any arm are still rejected.
         try:
             for pointer, digest in snapshot.source_hashes.items():
-                if file_digest(resolve_repo_pointer(root, pointer)) != digest:
-                    raise ValueError("decision source changed during planning validation")
+                require(file_digest(resolve_repo_pointer(root, pointer)) == digest, "decision source changed during planning validation")
         except Exception as exc:
             raise PlanBatchError(0, len(prepared), [], exc) from exc
     if not validate_only:
         # One immutable knowledge/policy document serves the whole question.
         if shared_path.exists():
-            if shared_path.read_bytes() != shared_bytes:
-                raise ValueError("shared decision snapshot changed")
+            require(shared_path.read_bytes() == shared_bytes, "shared decision snapshot changed")
         else:
             atomic_write(shared_path, shared_bytes)
     for index, item in enumerate(validated):

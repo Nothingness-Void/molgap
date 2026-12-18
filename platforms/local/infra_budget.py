@@ -1,6 +1,6 @@
 """Report infrastructure size against docs/operations/INFRA_BUDGET.json.
 
-Exit 1 when any metric exceeds its limit. Standalone: no experiment flow calls it.
+Exit 1 when any metric exceeds its limit. Used by the closure gate.
 """
 import json
 import re
@@ -24,9 +24,16 @@ def metrics():
     kaggle_docs = [ROOT / "platforms/kaggle/README.md", ROOT / "skills/kaggle-molgap-workloads/SKILL.md"]
     texts = {path: read(path) for path in src}
     lines = lambda paths: sum(len(read(p).splitlines()) for p in paths)
+    all_tests = (ROOT / "tests").rglob("*.py")
+    archive = (ROOT / "archive").rglob("*.py")
+    scripts = (ROOT / "scripts").rglob("*.py")
+    src_lines = sum(len(t.splitlines()) for t in texts.values())
+    platforms_lines = lines(platforms)
+    test_lines = lines(sorted(all_tests))
+    archive_lines = lines(archive)
     return {
         "src_py_files": len(src),
-        "src_py_lines": sum(len(t.splitlines()) for t in texts.values()),
+        "src_py_lines": src_lines,
         "research_memory_lines": sum(len(t.splitlines()) for p, t in texts.items()
                                      if "research_memory" in p.relative_to(ROOT / "src/molgap").parts[:1]),
         "src_hashlib_files": sum("hashlib" in t for t in texts.values()),
@@ -36,8 +43,12 @@ def metrics():
         "format_version_strings": len(set(VERSION.findall("\n".join(texts.values())))),
         "docs_operations_files": len(docs),
         "docs_operations_lines": lines(docs),
-        "platforms_py_lines": lines(platforms),
-        "kaggle_doc_lines": lines(kaggle_docs),
+        "platforms_py_lines": platforms_lines,
+        "core_plus_platforms_lines": src_lines + platforms_lines,
+        "active_test_lines": test_lines,
+        "archive_py_lines": archive_lines,
+        "total_py_lines": src_lines + platforms_lines + test_lines + archive_lines + lines(scripts),
+        "kaggle_doc_lines": lines(p for p in kaggle_docs if p.is_file()),
         "kaggle_test_lines": lines(sorted((ROOT / "tests").glob("test_kaggle_*.py"))),
     }
 

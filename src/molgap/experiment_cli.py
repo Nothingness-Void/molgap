@@ -10,6 +10,9 @@ import re
 import shutil
 import sys
 
+from . import platform_registry as _reg
+from .common.spec import require
+from .closure_prep import is_cpu_test
 from .experiment_launch import (
     _safe_local, build_launch_receipt, canonical_json,
     reconcile_platform_response, write_launch_receipt,
@@ -83,6 +86,11 @@ def _local(value: str) -> Path:
     _safe_local(path)
     return path
 
+def _json(path: Path):
+    """Strict canonical JSON loader owned by the family workflow (imported lazily)."""
+    from .experiment_family_workflow import _json as load
+    return load(path)
+
 def _read(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -90,10 +98,15 @@ def _bindings(values, local=False):
     result = {}
     for entry in values:
         arm, separator, value = entry.partition("=")
-        if not separator or not arm or not value or arm in result:
-            raise ValueError("Expected unique ARM=VALUE bindings")
+        require(separator and arm and value and (arm not in result), "Expected unique ARM=VALUE bindings")
         result[arm] = _local(value) if local else value
     return result
+
+def _add(command, flags: str, **kwargs):
+    """Add several flags that share one configuration."""
+    for flag in flags.split():
+        command.add_argument(flag, **kwargs)
+
 
 def _parser() -> argparse.ArgumentParser:
     parser = _Parser(
@@ -108,188 +121,153 @@ def _parser() -> argparse.ArgumentParser:
         help="One text line per family/addon: id, runnable_via_compiler, reason, purpose")
     freeze = commands.add_parser("freeze-input", help="Freeze editable experiment.json, protocol.md and decision.md to HEAD")
     freeze.add_argument("--experiment", required=True, type=_local, help="Path to editable experiment.json")
-    freeze.add_argument("--repo-root", required=True, type=_local)
+    _add(freeze, "--repo-root", required=True, type=_local)
     locate = commands.add_parser("locate-run", help="Resolve a frozen local run's files and SHA-256 without network access")
-    locate.add_argument("--profile", required=True, type=_local)
-    locate.add_argument("--repo-root", required=True, type=_local)
-    locate.add_argument("--run-id", required=True)
-    locate.add_argument("--attempt-id", required=True)
+    _add(locate, "--profile --repo-root", required=True, type=_local)
+    _add(locate, "--run-id --attempt-id", required=True)
     draft = commands.add_parser("draft-role-audit", description="Draft observed protected-role audit records for a run.")
-    for flag in ("--profile", "--repo-root", "--output-dir"):
-        draft.add_argument(flag, required=True, type=_local)
-    draft.add_argument("--run-id", required=True)
-    draft.add_argument("--attempt-id", required=True)
-    draft.add_argument("--retrieved-root", type=_local)
-    draft.add_argument("--continuation-receipt", type=_local)
+    _add(draft, "--profile --repo-root --output-dir", required=True, type=_local)
+    _add(draft, "--run-id --attempt-id", required=True)
+    _add(draft, "--retrieved-root --continuation-receipt", type=_local)
     draft.add_argument("--protected-role-use", action="append", default=[], metavar="ROLE=STATE", help=_ROLE_HELP)
     closure = commands.add_parser("draft-closure", help="Draft closure_input.draft.json, facts and role audit under experiments/<exp>/")
-    for flag in ("--profile", "--repo-root"):
-        closure.add_argument(flag, required=True, type=_local)
+    _add(closure, "--profile --repo-root", required=True, type=_local)
     closure.add_argument("--output-dir", type=_local, help="Must be under experiments/<experiment>/ (default: audit_closure; repo-root path exits 2)")
-    closure.add_argument("--run-id", required=True)
-    closure.add_argument("--attempt-id", required=True)
-    closure.add_argument("--retrieved-root", type=_local)
-    closure.add_argument("--continuation-receipt", type=_local)
+    _add(closure, "--run-id --attempt-id", required=True)
+    _add(closure, "--retrieved-root --continuation-receipt", type=_local)
     closure.add_argument("--resume-prepared", type=_local, help="Resolve the bound successor receipt")
     closure.add_argument("--protected-role-use", action="append", default=[], metavar="ROLE=STATE", help=_ROLE_HELP)
     imported = commands.add_parser("import-closure", help="Import one closed experiment's evidence into the checked-out parent branch")
-    imported.add_argument("--repo-root", required=True, type=_local)
+    _add(imported, "--repo-root", required=True, type=_local)
     imported.add_argument("--experiment", required=True, help="directory name under experiments/")
-    imported.add_argument("--source-branch", required=True)
+    _add(imported, "--source-branch", required=True)
     imported.add_argument("--apply", action="store_true", help="default: list the paths only")
     imported.add_argument("--baseline-receipt", type=_local, default=_DEFAULT_RECEIPT)
     diagnose = commands.add_parser("diagnose", help="Compare control vs candidate predictions and curves (read-only)")
-    diagnose.add_argument("--control", type=_local)
-    diagnose.add_argument("--candidate", type=_local)
-    diagnose.add_argument("--run-id")
-    diagnose.add_argument("--attempt-id")
-    diagnose.add_argument("--profile", type=_local)
-    diagnose.add_argument("--repo-root", type=_local, default=Path.cwd())
-    diagnose.add_argument("--retrieved-root", type=_local)
-    diagnose.add_argument("--outputs", type=_local)
-    diagnose.add_argument("--output", type=_local)
-    diagnose.add_argument("--threshold-ev", type=float)
-    diagnose.add_argument("--noninferiority-margin-ev", type=float)
-    diagnose.add_argument("--bootstrap-samples", type=int)
-    diagnose.add_argument("--seed", type=int, default=42)
-    diagnose.add_argument("--verbose", action="store_true")
-    for name in ("validate-spec", "package", "preflight",
-                 "launch-receipt", "terminal", "plan-prospective", "check-release",
-                 "check-acceptance", "inspect-output", "accept-terminal",
-                 "prepare-workflow", "prepare-family-training", "accept-workflow", "build-terminal", "prepare-release", "check-preparation",
-                 "workflow-info", "check-workflow", "build-resume", "prepare-resume", "source-dependencies"):
-        extra = {"help": _LOOP_HELP[name]} if name in _LOOP_HELP else {}
-        command = commands.add_parser(name, description=_LOOP_DESC[name], **extra)
+    _add(diagnose, "--control --candidate", type=_local)
+    _add(diagnose, "--run-id --attempt-id")
+    _add(diagnose, "--profile", type=_local)
+    _add(diagnose, "--repo-root", type=_local, default=Path.cwd())
+    _add(diagnose, "--retrieved-root --outputs --output", type=_local)
+    _add(diagnose, "--threshold-ev --noninferiority-margin-ev", type=float)
+    _add(diagnose, "--bootstrap-samples", type=int)
+    _add(diagnose, "--seed", type=int, default=42)
+    _add(diagnose, "--verbose", action="store_true")
+    for name in _LOOP_DESC:
+        command = commands.add_parser(name, description=_LOOP_DESC[name], **({"help": _LOOP_HELP[name]} if name in _LOOP_HELP else {}))
         by_run = name in {"inspect-output", "accept-workflow", "build-resume", "prepare-resume", "build-terminal"}
         if by_run:
             identity = command.add_mutually_exclusive_group(required=True)
-            identity.add_argument("--spec", type=_local)
-            identity.add_argument("--run-id")
-            command.add_argument("--profile", type=_local)
-            command.add_argument("--attempt-id")
+            _add(identity, "--spec", type=_local)
+            _add(identity, "--run-id")
+            _add(command, "--profile", type=_local)
+            _add(command, "--attempt-id")
         else:
-            command.add_argument("--spec", required=True, type=_local)
+            _add(command, "--spec", required=True, type=_local)
         if name == "inspect-output":
-            command.add_argument("--repo-root", type=_local)
+            _add(command, "--repo-root", type=_local)
         if name in {"package", "terminal", "plan-prospective", "check-acceptance", "accept-terminal", "prepare-workflow", "prepare-family-training", "accept-workflow", "prepare-release", "check-preparation", "build-terminal", "build-resume", "prepare-resume", "source-dependencies", "check-workflow"}:
-            command.add_argument("--repo-root", required=True, type=_local)
+            _add(command, "--repo-root", required=True, type=_local)
         if name in {"package", "preflight", "prepare-workflow", "prepare-family-training", "prepare-release", "build-resume", "prepare-resume"}:
-            command.add_argument("--output", required=True, type=_local)
+            _add(command, "--output", required=True, type=_local)
         if name in {"preflight", "launch-receipt", "check-release", "inspect-output", "accept-terminal", "accept-workflow", "build-terminal", "build-resume", "prepare-resume"}:
-            command.add_argument("--package", required=not by_run, type=_local)
-            command.add_argument("--expected-package-identity", required=not by_run)
+            _add(command, "--package", required=not by_run, type=_local)
+            _add(command, "--expected-package-identity", required=not by_run)
         if name in {"build-resume", "prepare-resume"}:
-            command.add_argument("--prepared", type=_local)
-            command.add_argument("--receipt", type=_local)
+            _add(command, "--prepared --receipt", type=_local)
             if name == "build-resume":
-                command.add_argument("--arm", required=True)
-                command.add_argument("--source-output", required=True, type=_local)
-                command.add_argument("--recovery-repair", type=_local,
-                    help="Pinned repair declaration (commit/files), retaining the original package")
+                _add(command, "--arm", required=True)
+                _add(command, "--source-output", required=True, type=_local)
+                _add(command, "--recovery-repair", type=_local, help="Pinned repair declaration (commit/files), retaining the original package")
             else:
                 source = command.add_mutually_exclusive_group(required=True)
-                source.add_argument("--resume-plan", type=_local)
-                source.add_argument("--paused-root", type=_local, help="Retrieved version directory containing every paused arm")
-                command.add_argument("--pause-after-step", type=int)
-                command.add_argument("--allocation-wall-limit-seconds", type=int)
-                command.add_argument("--cleanup-reserve-seconds", type=int)
+                _add(source, "--resume-plan", type=_local)
+                _add(source, "--paused-root", type=_local, help="Retrieved version directory containing every paused arm")
+                _add(command, "--pause-after-step --allocation-wall-limit-seconds --cleanup-reserve-seconds", type=int)
         elif name in {"prepare-release", "check-preparation"}:
-            command.add_argument("--workflow", required=True, type=_local)
+            _add(command, "--workflow", required=True, type=_local)
         elif name == "build-terminal":
-            command.add_argument("--receipt", type=_local)
+            _add(command, "--receipt", type=_local)
             source = command.add_mutually_exclusive_group(required=True)
-            source.add_argument("--observations", type=_local)
-            source.add_argument("--execution-state", type=_local)
-            command.add_argument("--locations", type=_local)
-            command.add_argument("--output", required=True, type=_local)
-            command.add_argument("--retrieved-root", type=_local)
-            command.add_argument("--outcome", choices=_OUTCOMES)
-            command.add_argument("--decision-ref", type=_local)
+            _add(source, "--observations --execution-state", type=_local)
+            _add(command, "--locations", type=_local)
+            _add(command, "--output", required=True, type=_local)
+            _add(command, "--retrieved-root", type=_local)
+            _add(command, "--outcome", choices=_OUTCOMES)
+            _add(command, "--decision-ref", type=_local)
         elif name in {"prepare-workflow", "prepare-family-training", "check-workflow"}:
-            command.add_argument("--plan", required=True, type=_local)
+            _add(command, "--plan", required=True, type=_local)
             if name == "prepare-family-training":
-                command.add_argument("--auto-dependencies", action="store_true")
+                _add(command, "--auto-dependencies", action="store_true")
         elif name == "accept-workflow":
-            command.add_argument("--receipt", type=_local)
-            command.add_argument("--outputs", type=_local)
-            command.add_argument("--locations", type=_local)
-            command.add_argument("--retrieved-root", type=_local)
-            command.add_argument("--diagnose", action="store_true")
-            command.add_argument("--stage-terminal", action="store_true")
+            _add(command, "--receipt --outputs --locations --retrieved-root", type=_local)
+            _add(command, "--diagnose --stage-terminal", action="store_true")
             outcomes = command.add_mutually_exclusive_group()
-            outcomes.add_argument("--outcome", choices=_OUTCOMES)
-            outcomes.add_argument("--arm-outcome", action="append", metavar="ARM=OUTCOME",
+            _add(outcomes, "--outcome", choices=_OUTCOMES)
+            _add(outcomes, "--arm-outcome", action="append", metavar="ARM=OUTCOME",
                 help="Per-arm terminal outcome; repeat per arm. Valid OUTCOME: " + "|".join(_OUTCOMES))
             decisions = command.add_mutually_exclusive_group()
-            decisions.add_argument("--decision-ref", type=_local)
-            decisions.add_argument("--arm-decision-ref", action="append", metavar="ARM=PATH",
+            _add(decisions, "--decision-ref", type=_local)
+            _add(decisions, "--arm-decision-ref", action="append", metavar="ARM=PATH",
                 help="Per-arm repository-local decision path; repeat for each arm")
-            command.add_argument("--arm-facts-ref", action="append", metavar="ARM=PATH",
+            _add(command, "--arm-facts-ref", action="append", metavar="ARM=PATH",
                 help="Optional per-arm closure_facts JSON, hash-bound into the decision")
-            command.add_argument("--role-audit", help="relative paths resolve against --repo-root")
-            command.add_argument("--output", type=_local, help="Optional diagnostic JSON file or report directory")
-            command.add_argument("--bootstrap-samples", type=int)
-            command.add_argument("--seed", type=int, default=42)
-            command.add_argument("--execute", action="store_true")
-            command.add_argument("--execution-root", type=_local)
-            command.add_argument("--continuation-receipt", type=_local)
-            command.add_argument("--resume-prepared", type=_local,
-                help="Existing prepare-resume directory; derive continuation evidence from its pins")
-            command.add_argument("--resume-authority", type=_local,
-                help="Explicit recovery decision/authority retained for this continuation")
-            command.add_argument("--strict", action="store_true",
-                help="Recheck retained native, strict comparison and canonical replay evidence")
-            command.add_argument("--dry-run", action="store_true",
+            _add(command, "--role-audit", help="relative paths resolve against --repo-root")
+            _add(command, "--output", type=_local, help="Optional diagnostic JSON file or report directory")
+            _add(command, "--bootstrap-samples", type=int)
+            _add(command, "--seed", type=int, default=42)
+            _add(command, "--execute", action="store_true")
+            _add(command, "--execution-root --continuation-receipt", type=_local)
+            _add(command, "--resume-prepared", type=_local, help="Existing prepare-resume directory; derive continuation evidence from its pins")
+            _add(command, "--resume-authority", type=_local, help="Explicit recovery decision/authority retained for this continuation")
+            _add(command, "--strict", action="store_true", help="Recheck retained native, strict comparison and canonical replay evidence")
+            _add(command, "--dry-run", action="store_true",
                 help="With --strict: read-only recheck; no closure, and new strict_qualification records are removed")
-            command.add_argument("--strict-inputs", type=_local,
-                help="Per-arm local proof/comparison locations; recheck existing strict owners")
-            command.add_argument("--physical-runs", type=_local,
-                help="Hash-bound physical allocation records; count each job/version once")
-            command.add_argument("--physical-observation", type=_local,
-                help="Observed entry for this one job/version; requires --execution-root")
+            _add(command, "--strict-inputs", type=_local, help="Per-arm local proof/comparison locations; recheck existing strict owners")
+            _add(command, "--physical-runs", type=_local, help="Hash-bound physical allocation records; count each job/version once")
+            _add(command, "--physical-observation", type=_local, help="Observed entry for this one job/version; requires --execution-root")
         elif name == "check-acceptance":
-            command.add_argument("--plan", required=True, type=_local)
+            _add(command, "--plan", required=True, type=_local)
         elif name in {"inspect-output", "accept-terminal"}:
-            command.add_argument("--receipt", required=not by_run, type=_local)
+            _add(command, "--receipt", required=not by_run, type=_local)
             if name == "inspect-output":
-                command.add_argument("--arm", required=True)
-                command.add_argument("--artifact-root", required=True, type=_local)
-                command.add_argument("--expectations", required=True, type=_local)
+                _add(command, "--arm", required=True)
+                _add(command, "--artifact-root --expectations", required=True, type=_local)
             else:
-                command.add_argument("--descriptor", required=True, type=_local)
-                command.add_argument("--outputs", required=True, type=_local)
-                command.add_argument("--execute", action="store_true")
+                _add(command, "--descriptor --outputs", required=True, type=_local)
+                _add(command, "--execute", action="store_true")
         elif name == "package":
             source = command.add_mutually_exclusive_group(required=True)
-            source.add_argument("--allowlist", nargs="+", action="extend")
-            source.add_argument("--auto-dependencies", action="store_true")
+            _add(source, "--allowlist", nargs="+", action="extend")
+            _add(source, "--auto-dependencies", action="store_true")
         elif name == "source-dependencies":
-            command.add_argument("--extra-source", action="append", default=[])
-            command.add_argument("--strict-dynamic", action="store_true")
+            _add(command, "--extra-source", action="append", default=[])
+            _add(command, "--strict-dynamic", action="store_true")
         elif name == "check-release":
-            command.add_argument("--dataset-manifest", action="append", default=[], metavar="ARM=LOCAL_MANIFEST")
-            command.add_argument("--recipe-file", required=True, action="append", metavar="ARM=PACKAGED_PATH")
-            command.add_argument("--initial-state", action="append", default=[], metavar="ARM=LOCAL_PATH")
-            command.add_argument("--required-module", required=True, action="append")
-            command.add_argument("--pickle-input", action="append", default=[], type=_local)
-            command.add_argument("--entry-script", type=_local)
-            command.add_argument("--input-root", type=_local)
-            command.add_argument("--output-report", type=_local)
+            _add(command, "--dataset-manifest", action="append", default=[], metavar="ARM=LOCAL_MANIFEST")
+            _add(command, "--recipe-file", required=True, action="append", metavar="ARM=PACKAGED_PATH")
+            _add(command, "--initial-state", action="append", default=[], metavar="ARM=LOCAL_PATH")
+            _add(command, "--required-module", required=True, action="append")
+            _add(command, "--pickle-input", action="append", default=[], type=_local)
+            _add(command, "--entry-script --input-root --output-report", type=_local)
         elif name == "preflight":
-            command.add_argument("--shard-root", required=True, type=_local)
-            command.add_argument("--expected-shard-manifest-sha256", required=True)
-            command.add_argument("--mode", choices=(LOADER_MODE, MODEL_MODE), default=LOADER_MODE)
+            _add(command, "--shard-root", required=True, type=_local)
+            _add(command, "--expected-shard-manifest-sha256", required=True)
+            _add(command, "--mode", choices=(LOADER_MODE, MODEL_MODE), default=LOADER_MODE)
         elif name == "launch-receipt":
-            command.add_argument("--output-dir", required=True, type=_local)
-            command.add_argument("--response", type=_local)
+            _add(command, "--output-dir", required=True, type=_local)
+            _add(command, "--response", type=_local)
         elif name == "terminal":
-            command.add_argument("--descriptor", required=True, type=_local)
-            command.add_argument("--execute", action="store_true")
+            _add(command, "--descriptor", required=True, type=_local)
+            _add(command, "--execute", action="store_true")
     who = commands.add_parser("whoami", help="read-only: environment, disk, GPU, adapters", description="One-line environment, disk, GPU, and adapter summary.")
     who.add_argument("--profile", type=_local, default=Path("D:/molgap-machine-profile.json"))
     sub = commands.add_parser("submit", help="validate and submit; dry-run unless --execute; refuses finished experiments", description="Validate spec and submit via platform adapter (dry-run by default).")
     sub.add_argument("--experiment", required=True)
     sub.add_argument("--allow-idle-gpu", action="store_true")
+    sub.add_argument("--cpu-test", action="store_true", help="route test on CPU only; accepted only for a config with top-level cpu_test true, which in turn needs this flag")
+    sub.add_argument("--dry-run", action="store_true", help="explicit form of the default: validate only, submit nothing")
+    sub.add_argument("--resume", action="store_true", help="continue a paused run on any platform; the adapter reads the pause markers itself")
     st = commands.add_parser("status", help="read-only: arm states (local unless --remote)", description="Query arm statuses via platform adapter and fold job state.")
     st.add_argument("--experiment", required=True)
     st.add_argument("--retrieved-root", type=_local)
@@ -306,7 +284,10 @@ def _parser() -> argparse.ArgumentParser:
         close.add_argument(flag, type=_local)
     close.add_argument("--baseline-receipt", type=_local, default=_DEFAULT_RECEIPT)
     close.add_argument("--remote", default="origin")
-    for command, executes in ((who, 0), (sub, 1), (st, 0), (ret, 1), (close, 1)):
+    close.add_argument("--target-branch", default="molgap-desktop", help="branch a KEEP closure merges into (route tests close into a scratch clone's branch)")
+    reindex = commands.add_parser("reindex", help="list unindexed experiment folders in experiments/README.md; --rml also rebuilds RML derived files and the vault", description="Add each experiments/<q>/ the index does not name (dry-run unless --execute). --rml rebuilds research_memory/derived and refreshes the vault from the primary checkout.")
+    reindex.add_argument("--rml", action="store_true")
+    for command, executes in ((who, 0), (sub, 1), (st, 0), (ret, 1), (close, 1), (reindex, 1)):
         command.add_argument("--repo-root", type=_local, default=Path.cwd())
         command.add_argument("--verbose", action="store_true")
         if executes: command.add_argument("--execute", action="store_true")
@@ -314,6 +295,19 @@ def _parser() -> argparse.ArgumentParser:
         commands.choices[name].add_argument("--verbose", action="store_true",
             help="Print the full owner report rather than its summary")
     return parser
+
+def _resume_options(args) -> dict:
+    """Options shared by the run-keyed and spec-keyed forms of build-resume / prepare-resume."""
+    if args.command == "build-resume":
+        return dict(arm_id=args.arm, source_output=args.source_output,
+                    recovery_repair=_json(args.recovery_repair) if args.recovery_repair else None)
+    return dict(plan=_json(args.resume_plan) if args.resume_plan is not None else None,
+                paused_root=args.paused_root, pause_after_step=args.pause_after_step,
+                allocation_wall_limit_seconds=args.allocation_wall_limit_seconds,
+                cleanup_reserve_seconds=args.cleanup_reserve_seconds)
+
+def _resume_code(args, result: dict) -> int:
+    return 0 if args.command == "build-resume" or result["status"] == "RESUME_INPUTS_PREPARED" else 1
 
 def _dispatch(args) -> tuple[dict, int]:
     if args.command == "diagnose":
@@ -326,14 +320,12 @@ def _dispatch(args) -> tuple[dict, int]:
             if args.threshold_ev is not None or args.noninferiority_margin_ev is not None:
                 raise ValueError("Run diagnosis uses the frozen comparison policy")
             from .experiment_attribution import diagnose_run
-            from .experiment_family_workflow import _json
             result = diagnose_run(args.profile, args.repo_root, args.run_id, args.attempt_id,
                 retrieved_root=args.retrieved_root,
                 supplied=_json(args.outputs) if args.outputs is not None else None,
                 output=args.output, n_bootstrap=args.bootstrap_samples or 0, seed=args.seed)
             return result, 1 if result.get("status") in {"BLOCKED", "INSUFFICIENT_EVIDENCE"} else 0
-        if not args.control or not args.candidate:
-            raise ValueError("Directory diagnosis requires --control and --candidate")
+        require(args.control and args.candidate, "Directory diagnosis requires --control and --candidate")
         if any(value is not None for value in (args.profile, args.attempt_id, args.retrieved_root, args.outputs)):
             raise ValueError("Run lookup options require --run-id")
         result = analyze_family_pair(
@@ -357,7 +349,7 @@ def _dispatch(args) -> tuple[dict, int]:
             continuation_receipt=args.continuation_receipt), 0
     if args.command == "import-closure":
         import re, subprocess
-        git = lambda *a: subprocess.run(["git", "-C", str(args.repo_root), *a], capture_output=True, text=True, check=True).stdout.split(chr(10))
+        git = lambda *a: subprocess.run(["git", "-C", str(args.repo_root), *a], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout.split(chr(10))
         scope = ("--", "experiments/" + args.experiment, "research_memory/policies", "audit_closure/decision.md")  # last: old root pointer
         changed = lambda *dots: {p for p in git("diff", "--name-only", "--diff-filter=ACMR", *dots, *scope) if p}
         # Changed on the source branch and still different here.
@@ -454,6 +446,14 @@ def _dispatch(args) -> tuple[dict, int]:
         return _cmd_retrieve(args)
     if args.command == "close":
         return _cmd_close(args)
+    if args.command == "reindex":
+        added = _reindex(args.repo_root, args.execute)
+        if args.rml and args.execute:
+            from .research_memory.compiler import rebuild_research_memory
+            from .research_memory.pipeline import refresh_vault
+            rebuild_research_memory(args.repo_root)
+            return {"ok": True, "state": "REINDEXED", "added": added, "vault": refresh_vault(args.repo_root), "next": ""}, 0
+        return {"ok": True, "state": "REINDEXED" if args.execute else "DRY_RUN", "added": added, "next": "" if args.execute or not added else "rerun with --execute"}, 0
     if args.command in {"inspect-output", "accept-workflow", "build-resume", "prepare-resume", "build-terminal"}:
         frozen = (args.package, args.expected_package_identity, args.receipt)
         if args.command in {"build-resume", "prepare-resume"}:
@@ -465,7 +465,6 @@ def _dispatch(args) -> tuple[dict, int]:
                 raise ValueError("--run-id resolves the original package/receipt/preparation; do not override them")
             from .experiment_run import (RunReconciliationRequired, inspect_run_output,
                 accept_run_workflow, build_run_resume, prepare_run_resume)
-            from .experiment_family_workflow import _json
             original = (args.profile, args.repo_root, args.run_id, args.attempt_id)
             try:
                 if args.command == "build-terminal":
@@ -537,37 +536,26 @@ def _dispatch(args) -> tuple[dict, int]:
                         from .experiment_terminal_staging import fill_status_placeholder
                         result["status_md"] = fill_status_placeholder(args.repo_root, args.run_id)
                     return result, 0 if result["status"] in _SUCCESS else 1
-                if args.command == "build-resume":
-                    return build_run_resume(*original, arm_id=args.arm,
-                        source_output=args.source_output, output=args.output,
-                        recovery_repair=_json(args.recovery_repair) if args.recovery_repair else None), 0
-                result = prepare_run_resume(*original, output=args.output,
-                    plan=_json(args.resume_plan) if args.resume_plan is not None else None,
-                    paused_root=args.paused_root, pause_after_step=args.pause_after_step,
-                    allocation_wall_limit_seconds=args.allocation_wall_limit_seconds,
-                    cleanup_reserve_seconds=args.cleanup_reserve_seconds)
-                return result, 0 if result["status"] == "RESUME_INPUTS_PREPARED" else 1
+                resume = build_run_resume if args.command == "build-resume" else prepare_run_resume
+                result = resume(*original, output=args.output, **_resume_options(args))
+                return result, _resume_code(args, result)
             except RunReconciliationRequired as exc:
                 return {"status": "RECONCILIATION_REQUIRED", "reason": str(exc),
                         "executed": False, "network_accessed": False}, 1
-        if args.profile is not None or args.attempt_id is not None:
-            raise ValueError("--profile and --attempt-id require --run-id")
+        require(args.profile is None and args.attempt_id is None, "--profile and --attempt-id require --run-id")
         if args.command == "accept-workflow":
             if any((args.retrieved_root, args.diagnose, args.stage_terminal, args.outcome, args.arm_outcome,
                     args.decision_ref, args.arm_decision_ref, args.arm_facts_ref, args.role_audit, args.output, args.strict_inputs,
                     args.strict, args.continuation_receipt, args.physical_runs, args.physical_observation,
                     args.resume_prepared, args.resume_authority)):
                 raise ValueError("Automatic acceptance requires --run-id")
-            if args.outputs is None:
-                raise ValueError("Explicit Spec acceptance requires --outputs")
-            if args.execute and args.locations is None:
-                raise ValueError("Terminal execution requires --locations")
+            require(args.outputs is not None, "Explicit Spec acceptance requires --outputs")
+            require(not args.execute or args.locations is not None, "Terminal execution requires --locations")
         if any(value is None for value in frozen):
             raise ValueError("--spec requires --package, --expected-package-identity, --receipt and, for recovery, --prepared")
     raw = _read(args.spec)
     spec = (ExperimentSpec.from_frozen_json if args.command == "terminal" else ExperimentSpec.from_json)(raw)
-    if raw != spec.to_json():
-        raise ValueError("Expected canonical ExperimentSpec JSON bytes (no newline)")
+    require(raw == spec.to_json(), "Expected canonical ExperimentSpec JSON bytes (no newline)")
     if args.command == "validate-spec":
         return {"spec_identity": spec.identity, "spec": spec.to_dict()}, 0
     if args.command == "workflow-info":
@@ -575,7 +563,6 @@ def _dispatch(args) -> tuple[dict, int]:
         return workflow_capabilities(spec), 0
     if args.command == "check-workflow":
         from .experiment_workflow import check_workflow_readiness
-        from .experiment_family_workflow import _json
         result = check_workflow_readiness(spec, args.repo_root, _json(args.plan))
         return result, 0 if result["status"] == "WORKFLOW_INPUTS_READY" else 1
     if args.command == "source-dependencies":
@@ -586,22 +573,14 @@ def _dispatch(args) -> tuple[dict, int]:
                 "submitted": False, "execution_qualification": "NOT_EVALUATED"}, 0
     if args.command in {"build-resume", "prepare-resume"}:
         from .experiment_workflow_resume import build_workflow_resume, prepare_resumed_workflow
-        from .experiment_family_workflow import _json
         options = dict(spec=spec, repo_root=args.repo_root, prepared=args.prepared,
                        package_dir=args.package, expected_package_identity=args.expected_package_identity,
                        receipt_path=args.receipt, output=args.output)
-        if args.command == "build-resume":
-            return build_workflow_resume(**options, arm_id=args.arm, source_output=args.source_output,
-                recovery_repair=_json(args.recovery_repair) if args.recovery_repair else None), 0
-        result = prepare_resumed_workflow(**options,
-            plan=_json(args.resume_plan) if args.resume_plan is not None else None,
-            paused_root=args.paused_root, pause_after_step=args.pause_after_step,
-            allocation_wall_limit_seconds=args.allocation_wall_limit_seconds,
-            cleanup_reserve_seconds=args.cleanup_reserve_seconds)
-        return result, 0 if result["status"] == "RESUME_INPUTS_PREPARED" else 1
+        resume = build_workflow_resume if args.command == "build-resume" else prepare_resumed_workflow
+        result = resume(**options, **_resume_options(args))
+        return result, _resume_code(args, result)
     if args.command == "prepare-family-training":
         from .experiment_workflow import prepare_family_training
-        from .experiment_family_workflow import _json
         plan = _json(args.plan)
         if args.auto_dependencies:
             from .experiment_source_inventory import registered_source_files
@@ -610,9 +589,8 @@ def _dispatch(args) -> tuple[dict, int]:
         result = prepare_family_training(spec, args.repo_root, plan, args.output)
         return result, 0 if result["status"] == "SOURCE_INPUTS_PREPARED" else 1
     if args.command == "build-terminal":
-        if args.locations is None:
-            raise ValueError("Explicit Spec terminal descriptor requires --locations")
-        from .experiment_family_workflow import (RunContext, _json, build_incomplete_terminal_descriptor,
+        require(args.locations is not None, "Explicit Spec terminal descriptor requires --locations")
+        from .experiment_family_workflow import (RunContext, build_incomplete_terminal_descriptor,
                                                  incomplete_observations_from_execution)
         from .experiment_launch import publish_immutable_bytes
         contexts = {arm["arm_id"]: RunContext.from_launch(spec, args.receipt, args.package,
@@ -626,7 +604,6 @@ def _dispatch(args) -> tuple[dict, int]:
         return {"status": "DESCRIPTOR_BUILT", "descriptor": descriptor.to_dict(), "executed": False}, 0
     if args.command in {"prepare-workflow", "accept-workflow"}:
         from .experiment_workflow import prepare_workflow, accept_workflow
-        from .experiment_family_workflow import _json
         if args.command == "prepare-workflow":
             result = prepare_workflow(spec, args.repo_root, _json(args.plan), args.output)
             return result, 0 if result["status"] == "PREPARED_FOR_PLATFORM" else 1
@@ -638,7 +615,7 @@ def _dispatch(args) -> tuple[dict, int]:
         return result, 0 if result["status"] in _SUCCESS else 1
     if args.command in {"check-acceptance", "inspect-output", "accept-terminal"}:
         from .experiment_family_workflow import (
-            RunContext, _json, check_acceptance_plan, inspect_output, close_verified_outputs,
+            RunContext, check_acceptance_plan, inspect_output, close_verified_outputs,
             prepare_terminal_outputs,
         )
         if args.command == "check-acceptance":
@@ -655,8 +632,7 @@ def _dispatch(args) -> tuple[dict, int]:
             expected_package_identity=args.expected_package_identity)
         descriptor_raw = _read(args.descriptor)
         descriptor = TerminalDescriptor.from_json(spec, descriptor_raw)
-        if descriptor_raw != descriptor.to_json():
-            raise ValueError("Expected canonical TerminalDescriptor JSON")
+        require(descriptor_raw == descriptor.to_json(), "Expected canonical TerminalDescriptor JSON")
         result = close_verified_outputs(args.repo_root, spec, descriptor, outputs=outputs, execute=args.execute)
         return result, 0 if result["status"] in _SUCCESS else 1
     if args.command == "plan-prospective":
@@ -712,8 +688,7 @@ def _dispatch(args) -> tuple[dict, int]:
         return result, 1 if result["submission_state"] == "REJECTED" else 0
     raw = _read(args.descriptor)
     descriptor = TerminalDescriptor.from_json(spec, raw)
-    if raw != descriptor.to_json():
-        raise ValueError("Expected canonical TerminalDescriptor JSON bytes (no newline)")
+    require(raw == descriptor.to_json(), "Expected canonical TerminalDescriptor JSON bytes (no newline)")
     if args.execute:
         results = execute_terminal_descriptor(args.repo_root, spec, descriptor)
         results = [{key: value for key, value in row.items() if key != "candidate_policy_deltas"} for row in results]
@@ -812,8 +787,7 @@ def _local_gpu_preflight(probe=None, device_count: int = 1) -> tuple[bool, dict]
             if proc.returncode != 0 or not proc.stdout.strip():
                 return False, {"available": False, "error": f"nvidia_smi_rc_{proc.returncode}"}
             readings = [tuple(float(p.strip()) for p in ln.split(",")) for ln in proc.stdout.strip().splitlines() if ln.strip()]
-        if any(len(r) != 2 for r in readings):
-            raise ValueError("malformed_gpu_row")
+        require(not any((len(r) != 2 for r in readings)), "malformed_gpu_row")
         checked = [(float(u), float(m)) for u, m in readings[:need]]
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired, ValueError, TypeError) as exc:
         return False, {"available": False, "error": type(exc).__name__}
@@ -831,8 +805,7 @@ def _cmd_whoami(repo_root: Path, profile: Path) -> tuple[dict, int]:
         buf = ctypes.create_unicode_buffer(64)
         g_fs = buf.value if ctypes.windll.kernel32.GetVolumeInformationW("G:\\", None, 0, None, None, None, buf, 64) else None
     _, gpu = _local_gpu_preflight()
-    plat_dir = repo_root / "platforms"
-    adapters = sorted(p.parent.name for p in plat_dir.glob("*/adapter.py")) if plat_dir.is_dir() else []
+    adapters = sorted(n for n in _reg.all_platforms(repo_root) if _adapter_path(repo_root, n, False) is not None)
     low = free.get("D", TIER1_LOW_DISK_WARN_GB) < TIER1_LOW_DISK_WARN_GB
     return {"ok": not low, "state": "LOW_DISK" if low else "OK", "next": "reclaim_storage" if low else "",
             "profile": str(profile) if profile.is_file() else None, "free_gb": free, "g_fs": g_fs,
@@ -847,6 +820,24 @@ def _exp_rel(experiment: str) -> str:
     return exp_rel
 
 
+def _hand_queued_spec(repo: Path, exp_rel: str) -> dict | None:
+    """A scheduler-queued experiment has no experiment.json: decision.md plus RML records (rml*/trajectory.json, finalized or not; rml_closure/terminal.json). A pair experiment is also this layout: pair.json, no experiment.json."""
+    exp = repo / exp_rel
+    if (exp / "experiment.json").exists() or not (exp / "decision.md").is_file(): return None
+    ids = []
+    for path in (exp / "rml_closure/terminal.json", *sorted(exp.glob("rml*/rml_finalized/trajectory.json"), reverse=True), *sorted(exp.glob("rml*/trajectory.json"), reverse=True)):
+        try: tid = json.loads(path.read_text(encoding="utf-8")).get("trajectory_id")
+        except (OSError, ValueError, AttributeError): continue
+        if isinstance(tid, str) and tid not in ids: ids.append(tid)
+    return {"trajectory_id": ids[0], "trajectory_ids": ids, "arms": [], "hand_queued": True} if ids else None
+
+
+def _adapter_path(repo_root: Path, name: str, required: bool = True) -> Path | None:
+    found = next((a for r in (repo_root, Path(__file__).resolve().parents[2]) if (a := r / "platforms" / name / "adapter.py").is_file()), None)
+    if found or not required: return found
+    raise ValueError(f"No adapter found for platform {name!r}")
+
+
 def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, Path]:
     from .common.spec import _identifier
     from .experiment_spec import ExperimentSpec
@@ -857,6 +848,7 @@ def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, P
     _safe_local(exp_dir)
     if not exp_dir.resolve().is_relative_to(exp_root): raise ValueError("experiment: path escapes experiments/")
     spec_path = exp_dir / "experiment.json"
+    if not spec_path.is_file() and (own := next((n for n, d in _reg.all_platforms(repo_root).items() if any((exp_dir / f).is_file() for f in d.get("layout_files", ()))), None)): return {"name": own}, exp_rel, _adapter_path(repo_root, own)
     if not spec_path.is_file():
         raise ValueError(f"{exp_rel} has no experiment.json: " + ("legacy-layout archived evidence, read-only (not submittable; start a modular experiment, see LIFECYCLE_MAP.md)" if exp_dir.is_dir() else "experiment directory not found"))
     _safe_local(spec_path)
@@ -865,8 +857,7 @@ def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, P
     if isinstance(raw, dict) and "schema_version" not in raw and "contract" not in raw and isinstance(raw.get("format"), str) and isinstance(raw.get("profile"), dict) and isinstance(raw.get("arms"), list) and raw["arms"]:
         pname = raw["profile"].get("platform"); _identifier(pname, "profile.platform")
         for arm in raw["arms"]:
-            if not isinstance(arm, dict):
-                raise ValueError("arms: expected object entries")
+            require(isinstance(arm, dict), "arms: expected object entries")
             _identifier(arm.get("arm_id"), "arm.arm_id")
         plat_info = {"name": pname, "accelerator": str(raw["profile"].get("hardware", "")), "device_count": 1}
     else:
@@ -877,11 +868,7 @@ def _load_validated_spec(repo_root: Path, experiment: str) -> tuple[dict, str, P
                     if not cfg[key].startswith(exp_rel + "/"):
                         raise ValueError(f"contract.arms.{aid}.{key}: must live under {exp_rel}/")
         plat_info = spec["platform"]
-    adapter = repo_root / "platforms" / plat_info["name"] / "adapter.py"
-    if not adapter.is_file() and (repo_root / ".git").exists():
-        adapter = Path(__file__).resolve().parents[2] / "platforms" / plat_info["name"] / "adapter.py"
-    if not adapter.is_file(): raise ValueError(f"No adapter found for platform {plat_info['name']!r}")
-    return plat_info, exp_rel, adapter
+    return plat_info, exp_rel, _adapter_path(repo_root, plat_info["name"])
 
 
 def _run_adapter(adapter: Path, verb: str, repo_root: Path, exp_rel: str, extra: list[str]) -> tuple[dict, int]:
@@ -917,15 +904,16 @@ def _terminal_reason(repo_root: Path, exp_rel: str, adapter: Path) -> str | None
 def _cmd_submit(args) -> tuple[dict, int]:
     import shutil
     from .local_storage import TIER1_LOW_DISK_WARN_GB
+    if args.dry_run and args.execute: raise ValueError("--dry-run and --execute are exclusive")
     plat, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
     if reason := _terminal_reason(args.repo_root, exp_rel, adapter): return {"ok": False, "state": "TERMINAL", "reason": reason, "next": "none: experiment is finished; use status or retrieve, or open a new experiments/<q> to rerun"}, 1
     if args.execute and Path("D:/").exists() and shutil.disk_usage("D:/").free / (1 << 30) < TIER1_LOW_DISK_WARN_GB:
         return {"ok": False, "state": "BLOCKED", "reason": "low_disk", "next": "reclaim_storage"}, 1
-    if plat["name"] == "local" and str(plat.get("accelerator", "")).lower() != "cpu":
+    if args.execute and _reg.flag(plat["name"], "local_gpu", args.repo_root) and str(plat.get("accelerator", "")).lower() != "cpu":
         ok_gpu, gpu = _local_gpu_preflight(device_count=int(plat.get("device_count", 1)))
         if not ok_gpu:
             return {"ok": False, "state": "BLOCKED", "reason": "gpu_busy" if gpu.get("available") else "gpu_probe_failed", "gpu": gpu, "next": ""}, 1
-    return _run_adapter(adapter, "submit", args.repo_root, exp_rel, (["--execute"] if args.execute else []) + (["--allow-idle-gpu"] if args.allow_idle_gpu else []))
+    return _run_adapter(adapter, "submit", args.repo_root, exp_rel, (["--execute"] if args.execute else []) + (["--allow-idle-gpu"] if args.allow_idle_gpu else []) + (["--resume"] if args.resume else []) + (["--cpu-test"] if args.cpu_test else []))
 
 
 def _cmd_status(args) -> tuple[dict, int]:
@@ -975,8 +963,7 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
         nonlocal checked
         checked += 1
         path = _refuse_protected(path)
-        if not path.resolve().is_relative_to(root):
-            raise ValueError(f"Refusing path outside the retrieved root: {path}")
+        require(path.resolve().is_relative_to(root), f"Refusing path outside the retrieved root: {path}")
         return path
 
     def record(path: Path):
@@ -1001,7 +988,7 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
         outputs = {"predictions": "development_predictions.pt", "metrics": "train_log.jsonl",
                    "final_weight": "selected_model.pt", **(contract_arms.get(aid, {}).get("outputs") or {})}
         events = []
-        for name in ("completion.json", "output_manifest.json"):
+        for name in ("completion.json", "output_manifest.json", "completion_manifest.json"):
             if (rec := record(arm_dir / name)) is not None:
                 st_raw = str(rec.get("status") or ((rec.get("progress") or {}).get("status") if isinstance(rec.get("progress"), dict) else "") or "").upper()
                 st = "COMPLETE" if st_raw in {"COMPLETE", "COMPLETED", "OK"} else ("FAILED" if st_raw in {"FAILED", "ERROR"} else None)
@@ -1018,7 +1005,7 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
         if log.is_file():
             row["curve"] = {"path": str(log), "digest": file_digest(log)}
             try:
-                from .kaggle_unified import _log_summary
+                from .training_logging import _log_summary
                 best = {k: v["min"] for k, v in _log_summary(log)["best"].items() if k.startswith(("dev_", "val_", "development_", "best_development_")) and "mae" in k.lower() and "train" not in k.lower()}
                 if best: key = min(best, key=best.get); row["log_best_dev_mae"] = {"key": key, "value": best[key], "unit": "eV" if key.endswith("_eV") else "as_logged"}
             except (ValueError, KeyError, OSError): pass
@@ -1079,18 +1066,23 @@ def _cmd_retrieve(args) -> tuple[dict, int]:
         return data, code
     if not Path(str(data.get("root"))).resolve().is_relative_to(destination.resolve()):
         return {"ok": False, "state": "BLOCKED", "reason": "root_outside_destination", "next": ""}, 1
-    spec = json.loads((args.repo_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
-    pack = build_evidence_pack(args.repo_root, exp_rel, Path(data["root"]), spec)
+    if not (args.repo_root / exp_rel / "experiment.json").is_file():  # a spec-only experiment: the run's own completion file says whether it finished
+        done = next(iter(Path(data["root"]).glob("*/completion.json")), None)
+        status = str((json.loads(done.read_text(encoding="utf-8")) if done else {}).get("status", "")).upper()
+        pack = {"experiment": exp_rel, "root": str(data["root"]), "arms": {a: {"state": "COMPLETE" if status in {"COMPLETE", "COMPLETED"} else "PAUSED", **row} for a, row in data["arms"].items()}}
+    else:
+        spec = json.loads((args.repo_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
+        pack = build_evidence_pack(args.repo_root, exp_rel, Path(data["root"]), spec)
     pending = sorted(a for a, row in pack["arms"].items() if row["state"] not in {"COMPLETE", "FAILED"})
     # Only a terminal run may lock the canonical pack; a paused snapshot stays replaceable.
     name = "evidence_pack_paused.json" if pending else "evidence_pack.json"
-    target = repo_local_path(args.repo_root, args.repo_root / exp_rel / name)
+    target = Path(data["root"]) / name  # beside the retrieved files, so the git tree stays clean
     if pending:
         _atomic(target, pack)
     else:
         publish_immutable_bytes(target, canonical_json(pack).encode("utf-8"))
     return {"ok": True, "state": "RETRIEVED", "root": data["root"], "arms": data["arms"],
-            "evidence_pack": f"{exp_rel}/{name}",
+            "evidence_pack": str(target),
             "next": (f"arms not terminal ({','.join(pending)}): resume or wait, then rerun retrieve --execute" if pending else
                      "review evidence_pack.json and give verdict KEEP or STOP")}, 0
 
@@ -1161,8 +1153,7 @@ def _rml_is_finalized(repo_root: Path, exp_rel: str, spec: dict, verdict: str) -
         return False
     try:
         rows = json.loads(index.read_text(encoding="utf-8"))["trajectories"]
-        if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
-            raise ValueError("trajectories")
+        require(isinstance(rows, list) and all((isinstance(r, dict) for r in rows)), "trajectories")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise RuntimeError("malformed research_memory/derived/trajectory_index.json") from exc
     tid, root, found = spec.get("trajectory_id"), repo_root.resolve(), []
@@ -1198,12 +1189,10 @@ def _verified_a2_allow_dirty_paths(repo_root: Path, baseline_receipt: Path) -> l
 
 def _raw_entries(text: str) -> list[tuple[str, str, str, str]]:
     tokens, rows = text.split("\0")[:-1], []
-    if (text and not text.endswith("\0")) or len(tokens) % 2:
-        raise ValueError("truncated diff output")
+    require((not text or text.endswith("\x00")) and (not len(tokens) % 2), "truncated diff output")
     for meta, path in zip(tokens[::2], tokens[1::2]):
         n, fields = len(meta) - len(meta.lstrip(":")), meta.lstrip(":").split()
-        if not n or len(fields) != 2 * n + 3 or not path:
-            raise ValueError(f"unreadable diff record {meta!r}")
+        require(n and len(fields) == 2 * n + 3 and path, f"unreadable diff record {meta!r}")
         rows.append((fields[-1], fields[n], fields[2 * n + 1], path))
     return rows
 
@@ -1229,7 +1218,7 @@ def validate_push_allowlist(repo_root: Path, exp_rel: str, target_branch: str, r
         return [str(exc) if str(exc).startswith("cannot diff") else f"cannot diff {span}: {exc}"]
     violations, objects = [], {}
     for status, mode, oid, path in entries:
-        if path != "CURRENT_STATE.md" and not path.startswith((f"{exp_rel}/", "research_memory/")):
+        if path not in ("CURRENT_STATE.md", _INDEX) and not path.startswith((f"{exp_rel}/", "research_memory/")):
             violations.append(f"outside allowlist: {path}")
         if path.lower().endswith(CLOSURE_FORBIDDEN_SUFFIXES):
             violations.append(f"forbidden suffix: {path}")
@@ -1278,6 +1267,9 @@ def _rml_inputs_blocker(args, exp_rel: str, spec: dict, verdict: str) -> str | N
 
 def _arms_and_weights(args, exp_rel: str, adapter: Path, spec: dict, root: Path):
     from .common.spec import DEFAULT_CONTRACT_OUTPUTS, FINAL_WEIGHT_EXTS, FINAL_WEIGHT_TOKENS
+    if spec.get("hand_queued"):  # no arms or adapter: the scheduler kept the weights; a retrieved pair run says per arm whether the kernel paused
+        paused = [a for a, v in _pair_status(args.retrieved_root).items() if isinstance(v, dict) and v.get("paused") and not v.get("complete")]
+        return _stop("BLOCKED", "a pair arm is paused: resume it (pair.py push), retrieve again, then rerun close", arms=paused) if paused else None
     raw = spec.get("arms")
     ids = [a.get("arm_id") if isinstance(a, dict) else None for a in raw] if isinstance(raw, list) else []
     if not ids or not all(isinstance(i, str) and i for i in ids) or len(set(ids)) != len(ids):
@@ -1302,9 +1294,10 @@ def _arms_and_weights(args, exp_rel: str, adapter: Path, spec: dict, root: Path)
         weight = next(filter(None, (_confined_file(f, declared["final_weight"]) for f in folders)), None)
         named = any(any(t in n for t in FINAL_WEIGHT_TOKENS) and n.endswith(FINAL_WEIGHT_EXTS) and "prediction" not in n and "oof" not in n
                     for f in folders for n in (p.name.lower() for p in f.iterdir() if p.is_file() and not p.is_symlink()))
-        if not folders or _disposable(weight.parent if weight else out) or not (weight if aid in contract else named): unprotected.append(aid)
+        record = spec.get("cpu_test") is True and any(_confined_file(f, "completion.json") for f in folders)  # a route test's 8 weights are not worth keeping: its completion.json digest is the record
+        if not folders or not record and (_disposable(weight.parent if weight else out) or not (weight if aid in contract else named)): unprotected.append(aid)
         if states[aid] == "FAILED" and not any(_confined_file(f, n) for f in folders for n in ("completion.json", declared["metrics"])): unexplained.append(aid)
-    if unprotected: return _stop("BLOCKED", "retrieve the final weight (selected_model/best_model/ema) outside cleanup scopes before close: cleanup could delete the run's only weights", arms=unprotected)
+    if unprotected: return _stop("BLOCKED", "retrieve the final weight (selected_model/best_model/ema) outside cleanup scopes before close: cleanup could delete the run's only weights; none was found for the arms listed (a cpu_test arm needs only its completion.json)", arms=unprotected)
     if unexplained: return _stop("BLOCKED", "FAILED arms need retrieved failure evidence (completion.json or the metrics log)", arms=unexplained)
     return None
 
@@ -1315,7 +1308,7 @@ def _close_preconditions(args, exp_rel: str, adapter: Path, spec: dict, spec_roo
         blocked[0]["next"] = f"RML already finalized this experiment (not an open run); weights are absent here. Do not retrieve again; check the rest with close_experiment_gate.py --experiment {exp_rel} --verdict {args.verdict} --no-reclaim"
     if blocked: return blocked
     name = exp_rel.split("/")[1]
-    if args.verdict == "KEEP" and not _mentions_state(spec_root if (spec_root / "CURRENT_STATE.md").is_file() else args.repo_root, (name, spec.get("trajectory_id"))):
+    if args.verdict == "KEEP" and not is_cpu_test(spec_root / exp_rel) and not _mentions_state(spec_root if (spec_root / "CURRENT_STATE.md").is_file() else args.repo_root, (name, spec.get("trajectory_id"))):  # a route test is not project state
         return _stop("BLOCKED", f"CURRENT_STATE.md must mention {name} or its trajectory id")
     blocker = None if _rml_is_finalized(args.repo_root, exp_rel, spec, args.verdict) else _rml_inputs_blocker(args, exp_rel, spec, args.verdict)
     return _stop("BLOCKED", blocker) if blocker else None
@@ -1342,7 +1335,7 @@ def _status_entries(repo: Path, *paths: str) -> list[tuple[str, str]]:
 
 def _repo_guards_blocker(repo: Path, exp_rel: str, branch: str | None, allow_derived: bool):
     allowed = (f"{exp_rel}/", "research_memory/derived/") if allow_derived else (f"{exp_rel}/",)
-    unrelated = [p for p in _gitx(repo, "diff", "--cached", "-z", "--name-only", "--no-renames").split("\0") if p and p != "CURRENT_STATE.md" and not p.startswith(allowed)]
+    unrelated = [p for p in _gitx(repo, "diff", "--cached", "-z", "--name-only", "--no-renames").split("\0") if p and p not in ("CURRENT_STATE.md", _INDEX) and not p.startswith(allowed)]
     if unrelated: return _stop("BLOCKED", "unstage unrelated files before running close", staged=unrelated)
     rml_dirty = [p for _, p in _status_entries(repo, "research_memory") if not (allow_derived and p.startswith("research_memory/derived/"))]
     if rml_dirty: return _stop("BLOCKED", "clear unrelated uncommitted research_memory changes before running close", files=rml_dirty)
@@ -1353,7 +1346,7 @@ def _repo_guards_blocker(repo: Path, exp_rel: str, branch: str | None, allow_der
 
 def _close_git_state(repo: Path, exp_rel: str, target: str, branch: str | None) -> dict:
     commit = _gitx(repo, "log", "-1", "--format=%H", "--", exp_rel).strip()
-    state = {"dirty": [p for _, p in _status_entries(repo, exp_rel, "research_memory/derived", "CURRENT_STATE.md")],
+    state = {"dirty": [p for _, p in _status_entries(repo, exp_rel, "research_memory/derived", "CURRENT_STATE.md", _INDEX)],
              "unmerged": bool(commit and not _is_ancestor(repo, commit, target)) or bool(branch and not _is_ancestor(repo, branch, target)),
              "worktree": _branch_worktree(repo, branch)}
     return {**state, "done": not any(state.values())}
@@ -1365,8 +1358,89 @@ def _quote(value) -> str:
     return shlex.quote(text) if sys.platform != "win32" else text if re.fullmatch(r"[A-Za-z0-9_@%+=:,./\\-]+", text) else "'" + text.replace("'", "''") + "'"
 
 
+# W6: one command lists every experiment folder in experiments/README.md, so nobody edits the index by hand.
+HEADING = "## Additional experiment records"
+ENTRY_FILES = ("decision.md", "README.md", "protocol.md")
+
+
+def _missing_index_entries(repo: Path) -> dict[str, str]:
+    """Experiment folder -> entry file, for each folder the index does not name; folders with no entry file are skipped."""
+    if not (repo / _INDEX).is_file(): return {}
+    index = (repo / _INDEX).read_text(encoding="utf-8")
+    found = {}
+    for folder in sorted((repo / "experiments").iterdir()):
+        entry = next((n for n in ENTRY_FILES if (folder / n).is_file()), None)
+        if folder.is_dir() and not folder.name.startswith("_") and entry and not re.search(rf"(?<![\w/.-]){re.escape(folder.name)}/", index):
+            found[folder.name] = entry
+    return found
+
+
+def _reindex(repo: Path, write: bool) -> list[str]:
+    """Add the missing folders to the sorted bullet list under HEADING; return what was (or would be) added."""
+    missing = _missing_index_entries(repo)
+    if missing and write:
+        path = repo / "experiments/README.md"
+        lines = path.read_text(encoding="utf-8").split("\n")
+        start = next(i for i, line in enumerate(lines) if line.strip() == HEADING) + 1
+        while lines[start].strip() == "":
+            start += 1
+        end = start
+        while end < len(lines) and lines[end].startswith("- ["):
+            end += 1
+        added = [f"- [{name}]({name}/{entry})" for name, entry in missing.items()]
+        lines[start:end] = sorted({*lines[start:end], *added}, key=lambda line: line.split("](")[0])
+        path.write_text("\n".join(lines), encoding="utf-8", newline="")
+    return sorted(missing)
+
+
+_INDEX = "experiments/README.md"  # the close commit may touch this one file beside the experiment, RML and state
+
+
+def _decision_drift(repo: Path, exp_rel: str) -> list[str]:
+    """W5: inputs a published record hashed (decision.md, protocol, closure) that changed since, or a missing preregistered record. LF/CRLF-safe."""
+    from .research_memory.paths import verify_bound_artifact
+    drift = []
+    for fin in sorted((repo / exp_rel).glob("**/rml_finalized/finalization.json")):
+        try: rec = json.loads(fin.read_text(encoding="utf-8"))
+        except (OSError, ValueError): continue
+        for rel, digest in sorted((rec.get("input_artifact_hashes") or {}).items()):
+            try: verify_bound_artifact(repo, rel, digest)
+            except ValueError: drift.append(rel)
+        if rec.get("prospective_ref") and not (repo / rec["prospective_ref"]).is_file(): drift.append(rec["prospective_ref"])
+    return sorted(set(drift))
+
+
+def _path_references(repo: Path, victim: Path | None, exp_rel: str) -> list[str]:
+    """U10: scripts and configs in every checkout (also untracked) that spell the absolute path of the worktree about to be removed."""
+    if victim is None: return []
+    spell = str(victim.resolve())
+    needles = {spell, spell.replace("\\", "/"), spell.replace("\\", "\\\\")}
+    skip = (f":(exclude){exp_rel}", ":(exclude)research_memory", ":(exclude,glob)**/evidence/**", ":(exclude,glob)**/rml*/**")
+    found = []
+    for line in _gitx(repo, "worktree", "list", "--porcelain").splitlines():
+        if not line.startswith("worktree ") or Path(line[9:]).resolve() == victim.resolve(): continue
+        out = _git(Path(line[9:]), "grep", "-l", "-I", "-F", "-i", "--untracked", *[x for n in sorted(needles) for x in ("-e", n)], "--", *skip)
+        found += [f"{line[9:]}: {name}" for name in out.stdout.splitlines()]
+    return found
+
+
+def _pair_status(run: Path | None) -> dict:
+    try: return json.loads((run / "status.json").read_text(encoding="utf-8")).get("status") or {}
+    except (OSError, ValueError, AttributeError, TypeError): return {}
+
+
+def _pair_run_folder(base: Path | None) -> Path | None:
+    """U4: `pair.py retrieve --destination D` keeps <run>/status.json (per-arm verdicts) beside <run>/<arm>/; accept D or the run folder."""
+    def verdict(path):
+        try: return isinstance(json.loads(path.read_text(encoding="utf-8")).get("status"), dict)
+        except (OSError, ValueError, AttributeError): return False
+    hits = [p.parent for p in sorted(base.glob("*/status.json")) if verdict(p)] if base and base.is_dir() and not verdict(base / "status.json") else []
+    return hits[0] if len(hits) == 1 else base
+
+
 def _cmd_close(args) -> tuple[dict, int]:
     locks: list[Path] = []
+    args.retrieved_root = _pair_run_folder(args.retrieved_root)
     try:
         if args.execute:
             lock = _git_path(args.repo_root, "molgap_close.lock")
@@ -1388,13 +1462,14 @@ def _in_git_op(repo: Path) -> bool:
 def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     import subprocess
     repo, verdict, locks = args.repo_root, args.verdict, ([] if locks is None else locks)
-    target = "molgap-desktop" if verdict == "KEEP" else "archive"
+    home = getattr(args, "target_branch", "molgap-desktop")
+    target = home if verdict == "KEEP" else "archive"
     if (verdict == "INCONCLUSIVE" and args.route != "archive") or (verdict == "KEEP" and args.route):
         return _stop("BLOCKED", "INCONCLUSIVE closes only with an explicit --route archive; KEEP takes no --route")
     if _in_git_op(repo):
         return _stop("BLOCKED", "finish or abort the in-progress git operation before running close")
     slim_arch = target == "archive" and _git(repo, "cat-file", "-e", "archive:ARCHIVE_INDEX.md").returncode == 0 and _git(repo, "cat-file", "-e", "archive:research_memory/derived/trajectory_index.json").returncode != 0
-    work_branch = "molgap-desktop" if slim_arch else target
+    work_branch = home if slim_arch else target
     if _gitx(repo, "branch", "--show-current").strip() != work_branch:
         return _stop("BLOCKED", f"git switch {work_branch} in --repo-root, then rerun close")
     arch_wt = None
@@ -1411,7 +1486,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     if branch:
         if branch == target or branch == work_branch or _git(repo, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode:
             return _stop("BLOCKED", f"--branch must be an existing branch other than {target}")
-        if _git(repo, "cat-file", "-e", f"{branch}:{exp_rel}/experiment.json").returncode:
+        if all(_git(repo, "cat-file", "-e", f"{branch}:{exp_rel}/{n}").returncode for n in ("experiment.json", "decision.md")):
             return _stop("BLOCKED", f"branch {branch} does not hold {exp_rel}/experiment.json")
         if not _is_ancestor(repo, branch, target):
             if not _gitx(repo, "diff", "--name-only", f"{target}...{branch}", "--", exp_rel).strip():
@@ -1420,18 +1495,24 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
             if wt: spec_root = Path(wt)
             elif not (repo / exp_rel / "experiment.json").is_file() or _git(repo, "diff", "--quiet", target, branch, "--", f"{exp_rel}/experiment.json").returncode:
                 return _stop("BLOCKED", f"checkout {branch} in a worktree (or update {target}) so close can validate the branch spec")
-    if slim_arch and not (repo / exp_rel / "experiment.json").is_file():
-        return _stop("BLOCKED", f"import {exp_rel} into molgap-desktop first (import-closure --apply) before closing STOP/INCONCLUSIVE")
-    _, exp_rel, adapter = _load_validated_spec(spec_root, args.experiment)
-    spec = json.loads((spec_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
+    if slim_arch and not (repo / exp_rel / "experiment.json").is_file() and not _hand_queued_spec(repo, exp_rel):
+        return _stop("BLOCKED", f"import {exp_rel} into {home} first (import-closure --apply) before closing STOP/INCONCLUSIVE")
+    spec = _hand_queued_spec(spec_root, exp_rel)
+    if spec: adapter = None
+    else:
+        _, exp_rel, adapter = _load_validated_spec(spec_root, args.experiment)
+        spec = json.loads((spec_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
     blocked = _close_preconditions(args, exp_rel, adapter, spec, spec_root)
     rml_done = False if blocked else _rml_is_finalized(repo, exp_rel, spec, verdict)
     allow_derived = rml_done and any("rml_finalized" in Path(p).parts for _, p in _status_entries(repo, exp_rel))
     blocked = blocked or _repo_guards_blocker(repo, exp_rel, branch, allow_derived)
     if blocked: return blocked
+    refs, drift = _path_references(repo, Path(wt) if (wt := _branch_worktree(repo, branch)) else None, exp_rel), _decision_drift(repo, exp_rel) if rml_done else []
+    if refs: return _stop("BLOCKED", "another checkout still names this worktree by absolute path (U10); repoint those files before close removes it", referenced_by=refs)
+    if drift: return _stop("BLOCKED", "decision or input files changed after RML published their hashes (W5); restore them, or republish with rml terminal-pipeline, then rerun close", changed=drift)
     head, allow, marker_path = _gitx(repo, "rev-parse", "--verify", "HEAD").strip(), _verified_a2_allow_dirty_paths(repo, args.baseline_receipt), _git_path(repo, "molgap_close_gate.json")
     opts = (("--experiment", exp_rel), ("--verdict", verdict), ("--route", args.route), ("--branch", branch), ("--retrieved-root", args.retrieved_root),
-            ("--trajectory", args.trajectory), ("--terminal", args.terminal), ("--remote", None if args.remote == "origin" else args.remote),
+            ("--trajectory", args.trajectory), ("--terminal", args.terminal), ("--remote", None if args.remote == "origin" else args.remote), ("--target-branch", None if home == "molgap-desktop" else home),
             ("--baseline-receipt", None if args.baseline_receipt == _DEFAULT_RECEIPT else args.baseline_receipt), ("--repo-root", None if repo == Path.cwd() else repo))
     argv = ["close", *[str(x) for flag, value in opts if value for x in (flag, value)], "--execute"]
     again = {"next": " ".join(_quote(x) for x in argv), "next_argv": argv}
@@ -1460,7 +1541,8 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
             violations += [f"uncommitted path overlaps {branch}: {p}" for p in git_state["dirty"] if p in touched]
         violations = list(dict.fromkeys(violations))
         shown = violations if len(violations) <= 50 else [*violations[:50], f"... (+{len(violations) - 50} more)"]
-        return {"ok": not violations, "state": "DRY_RUN", "verdict": verdict, "target_branch": target, "pending": waiting, "violations": shown, **again}, 1 if violations else 0
+        steps = {"retrieved": True, "published": rml_done, "frozen": rml_done, "refreshed": exp_rel.split("/")[1] not in _missing_index_entries(repo), "merged": git_state["done"], "cleaned": cached}  # fixed order, each from real state
+        return {"ok": not violations, "state": "DRY_RUN", "verdict": verdict, "target_branch": target, "pending": waiting, "steps": steps, "violations": shown, **again}, 1 if violations else 0
     skipped, ran = [], []
     if rml_done: skipped.append("rml_terminal")
     else:
@@ -1469,14 +1551,22 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
                               capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, check=False)
         if proc.returncode or not _rml_is_finalized(repo, exp_rel, spec, verdict):
             return _stop("RML_FAILED", "fix the terminal-pipeline error, then rerun close", detail=(proc.stdout + proc.stderr)[-400:])
-        ran.append("rml_terminal"); git_state = _close_git_state(repo, exp_rel, target, branch)
+        ran.append("rml_terminal")
+        drift = _decision_drift(repo, exp_rel)
+        if drift: return _stop("BLOCKED", "decision or input files differ from the hashes RML just published (W5); fix them and rerun close", changed=drift)
+    vault, unindexed = None, (repo / exp_rel).is_dir() and exp_rel.split("/")[1] in _missing_index_entries(repo)
+    if "rml_terminal" in ran or unindexed:  # step 4: index and vault, from the primary checkout (U12), before the merge
+        from .research_memory.pipeline import refresh_vault
+        _reindex(repo, True) if unindexed else None
+        vault = refresh_vault(repo)  # never raises; its status is reported
+        ran.append("refresh"); git_state = _close_git_state(repo, exp_rel, target, branch)
     if git_state["done"]: skipped.append("git")
     else:
         blocked = _repo_guards_blocker(repo, exp_rel, branch, allow_derived or ("rml_terminal" in ran))
         if blocked: return blocked
         wt = git_state["worktree"]
         if git_state["dirty"]:
-            scope = (exp_rel, "research_memory/derived", "CURRENT_STATE.md")
+            scope = (exp_rel, "research_memory/derived", "CURRENT_STATE.md", _INDEX)
             paths = [p for p in scope if (repo / p).exists() or any(d == p or d.startswith(p + "/") for d in git_state["dirty"])]
             for step in (("add", "--", *paths), ("commit", "-m", f"Close {exp_rel} ({verdict})", "--", *paths)):
                 done = _git(repo, *step)
@@ -1504,9 +1594,12 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
         if not _close_git_state(repo, exp_rel, target, branch)["done"]:
             return _stop("BLOCKED", "git state is still not closed after the commit and merge step; inspect it and rerun close")
         ran.append("git"); head = _gitx(repo, "rev-parse", "--verify", "HEAD").strip()
-    _, _, adapter = _load_validated_spec(repo, args.experiment)
-    spec = json.loads((repo / exp_rel / "experiment.json").read_text(encoding="utf-8"))
-    if verdict == "KEEP" and not _mentions_state(repo, (exp_rel.split("/")[1], spec.get("trajectory_id"))):
+    spec = _hand_queued_spec(repo, exp_rel)
+    if spec: adapter = None
+    else:
+        _, _, adapter = _load_validated_spec(repo, args.experiment)
+        spec = json.loads((repo / exp_rel / "experiment.json").read_text(encoding="utf-8"))
+    if verdict == "KEEP" and not is_cpu_test(repo / exp_rel) and not _mentions_state(repo, (exp_rel.split("/")[1], spec.get("trajectory_id"))):
         return _stop("BLOCKED", f"CURRENT_STATE.md on {target} must mention {exp_rel.split('/')[1]} or its trajectory id")
     blocked = _arms_and_weights(args, exp_rel, adapter, spec, repo)
     if blocked: return blocked
@@ -1517,7 +1610,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
         gate_py = repo / "platforms/local/close_experiment_gate.py"
         if not gate_py.is_file() and (repo / ".git").exists(): gate_py = Path(__file__).resolve().parents[2] / "platforms/local/close_experiment_gate.py"
         gate = subprocess.run([sys.executable, str(gate_py), "--experiment", exp_rel, "--verdict", verdict,
-                               "--require-merged" if verdict == "KEEP" else "--require-archived", *(["--branch", branch] if branch else []),
+                               "--require-merged" if verdict == "KEEP" else "--require-archived", *(["--branch", branch] if branch else []), "--target-branch", home,
                                *(["--no-reclaim"] if verdict == "INCONCLUSIVE" else []), *(["--allow-dirty-paths", *allow] if allow else []),
                                "--repo-root", str(repo), "--json"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
         try: data = json.loads(gate.stdout)
@@ -1558,7 +1651,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
         if _git(repo, "-c", "push.followTags=false", "push", "--no-follow-tags", *atomic, *leases, args.remote, *specs).returncode:
             return pending()
         ran.append("push")
-    return {"ok": True, "state": "CLOSED", "verdict": verdict, "target_branch": target, "steps_skipped": skipped, "steps_run": ran, "reclaim": reclaim, "next": "", **low}, 0
+    return {"ok": True, "state": "CLOSED", "verdict": verdict, "target_branch": target, "steps_skipped": skipped, "steps_run": ran, "reclaim": reclaim, "vault": vault, "next": "", **low}, 0
 
 
 if __name__ == "__main__":

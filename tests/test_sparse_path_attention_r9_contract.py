@@ -4,6 +4,8 @@ import ast
 import json
 from pathlib import Path
 
+from test_v5_common import assignment_literal
+
 from test_edge_conditioned_r6_contract import encoder_config, qm9_source
 
 
@@ -18,17 +20,6 @@ RUNNER = (
 )
 METADATA = RUNNER.with_name("kernel-metadata.json")
 ACCEPTANCE = EXPERIMENT / "accept_sparse_path_attention_r9.py"
-
-
-def assignment_literal(path: Path, name: str):
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(
-            isinstance(target, ast.Name) and target.id == name
-            for target in node.targets
-        ):
-            return ast.literal_eval(node.value)
-    raise AssertionError(f"Missing assignment {name} in {path}")
 
 
 def test_r9_changes_attention_without_replacing_bond_edges() -> None:

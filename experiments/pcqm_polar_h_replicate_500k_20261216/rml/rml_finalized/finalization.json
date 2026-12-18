@@ -1,0 +1,29 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-da0ebb0b7fa5b376e64e14e81499b52af4de1d7392d9b6c78c31bab569ecb0c2",
+  "finalized_at": "2026-12-19T01:28:24+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_polar_h_replicate_500k_20261216/decision.md": "2a92f4b813f4197409ecdb2876d763c2a88a1e56e5e092588ce6a9ebe74a6d9c",
+    "experiments/pcqm_polar_h_replicate_500k_20261216/evidence/pair_run.json": "616c929359e3d86acd0901869a614a5b84273458a6ae0abb5c56a12415dfe6e2",
+    "experiments/pcqm_polar_h_replicate_500k_20261216/result.json": "b734ff0761580b5d9a1a51731e2b9c0323591219e987099f1a83d239ae849d63",
+    "experiments/pcqm_polar_h_replicate_500k_20261216/rml_closure/acceptance.json": "b7bf8da00384e6fde6114d2d2a832442af0467a925cbd523881f00a3d04d52f0"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_polar_h_replicate_500k_20261216/rml/trajectory.json",
+  "prospective_sha256": "16a9e0a37e567295648a1d13c36cd4f153beb9ed0b23f3c964e0e58ddd52e86a",
+  "published_hashes": {
+    "costs/cost-pcqm-polar-h-replicate-500k-20261216-0.json": "eb4536665dd2d218b5d2b042b3fe3d4710281f5cc84d9448fcd183c288e58f1d",
+    "terminal_input.json": "e056d76e3931ddf6f9a685d98f99bbf5c2d083aa5e4ae3faa851b0be196e27fd",
+    "trajectory.json": "15c440391807e89df60cd2322a0144a9f4099a4de6ee80d2085f706bcc0600cb",
+    "v5_evidence.json": "63beb1095257e7ba31d078239ecde4f83083e6bb8bf0cae41cf607d4d2f55058"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_polar_h_replicate_500k_20261216/rml/trajectory.json"
+  },
+  "role_status": "unavailable",
+  "source_artifact_digest": "da0ebb0b7fa5b376e64e14e81499b52af4de1d7392d9b6c78c31bab569ecb0c2",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-polar-h-replicate-500k-20261216"
+}

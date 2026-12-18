@@ -1,0 +1,10 @@
+{
+  "gpu": "1 GPU per runtime, up to A100 80 GB (T4/L4/G4/A100 or TPU), paid by compute units",
+  "gpus": 1,
+  "vram_gb": 80,
+  "wall_cap_h": null,
+  "internet": true,
+  "source": "platforms/colab/adapter.py and .agents/plugins/colab-monitor/server/assets/pricing_catalog.json (A100 40/80 GB; the run cap depends on the plan and is unknown)",
+  "monitor": true,
+  "quota": true
+}

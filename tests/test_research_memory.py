@@ -33,6 +33,8 @@ def compiled_payloads():
         return MappingProxyType(compile_research_memory(REPO_ROOT))
     except ValueError as error:
         missing = str(error).partition("required repository pointer is missing: ")[2]
+        if missing == "platforms/ims/v4_submit/dataset_registry.json" and not (REPO_ROOT / "platforms/ims").exists():
+            pytest.skip(f"historical evidence requires the uninstalled IMS registry: {missing}")
         if not missing or subprocess.run(["git", "check-ignore", "-q", missing], cwd=REPO_ROOT).returncode:
             raise  # only a git-ignored file (model weights) may be absent from a checkout
         pytest.skip(f"this checkout lacks an uncommitted artifact: {missing}")
@@ -725,6 +727,16 @@ def test_prospective_missing_hypothesis_field_is_rejected():
         validate_trajectory(trajectory)
 
 
+def test_hand_added_cpu_test_flag_is_checked_as_a_normal_trajectory():
+    trajectory, _, _ = _ready_fixture()
+    trajectory["hypothesis"]["supporting_evidence_ids"] = []
+    with pytest.raises(ValueError, match="supporting evidence"):
+        validate_trajectory({**trajectory, "cpu_test": True})
+    trajectory["trajectory_id"] = "T-cpu-test-infra-cpu-test-x"  # the id closure_prep writes
+    trajectory["hypothesis"]["related_closed_family_ids"], trajectory["state_at_start"]["prior_evidence_ids"] = [], []
+    validate_trajectory({**trajectory, "cpu_test": True})
+
+
 @pytest.mark.parametrize("value", ["bad id", "../x", "a/b", "a\\b", "x\ny", " C:"])
 def test_malformed_ids_are_rejected(value):
     with pytest.raises(ValueError):
@@ -972,3 +984,39 @@ def test_crlf_tolerance_needs_head_roles_normalize_and_closure_numbers_are_finit
         with pytest.raises(ValueError, match="closure facts"):
             validate_closure_facts({**facts, **bad})
     assert validate_closure_facts({**facts, "effect_meV": -1.5, "ci_meV": [-2, 0.5]})["effect_meV"] == -1.5
+
+
+def test_rml_git_helpers_decode_utf8_in_a_chinese_path(tmp_path, monkeypatch):
+    """N1: git prints UTF-8; a console-code-page decode made the root and log text mojibake, so queries saw nothing."""
+    from molgap.research_memory import cards
+    from molgap.research_memory.cli import _root
+    repo = tmp_path / "中文仓库"
+    repo.mkdir()
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)  # noqa: E731
+    git("init", "-q")
+    git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "--allow-empty", "-m", "研究记录")
+    monkeypatch.chdir(repo)
+    assert _root(None) == repo.resolve()
+    assert cards._git(repo, "log", "-1", "--format=%s").strip() == "研究记录"
+
+
+def test_archived_records_skip_artifact_checks_and_are_listed(tmp_path):
+    """U11: an archived record's missing files are skipped and named; any other missing file still fails."""
+    from molgap.research_memory.paths import resolve_repo_pointer, tolerate_archived_records, verify_bound_artifact
+    from molgap.research_memory.portability import missing_locally_claimed_artifacts
+    (tmp_path / "research_memory").mkdir()
+    (tmp_path / "research_memory/archived_artifacts.json").write_text(json.dumps({"archived": ["experiments/old/"]}), encoding="utf-8")
+    gone, other = "experiments/old/w.pt", "experiments/new/w.pt"
+    claim = lambda loc: {"artifacts": [{"availability": "local", "locator": loc}]}  # noqa: E731
+    records = {"evidence": [(tmp_path / "e.json", claim(gone)), (tmp_path / "f.json", claim(other))]}
+    for check in (lambda p: resolve_repo_pointer(tmp_path, p), lambda p: verify_bound_artifact(tmp_path, p, "0" * 64)):
+        with pytest.raises(ValueError):
+            check(gone)  # never tolerated outside the check's own scope
+    with tolerate_archived_records() as skipped:
+        assert resolve_repo_pointer(tmp_path, gone) == (tmp_path / gone).resolve()
+        verify_bound_artifact(tmp_path, gone, "0" * 64)
+        for check in (lambda p: resolve_repo_pointer(tmp_path, p), lambda p: verify_bound_artifact(tmp_path, p, "0" * 64)):
+            with pytest.raises(ValueError):
+                check(other)  # not registered
+        assert [m.split(": ")[1] for m in missing_locally_claimed_artifacts(tmp_path, records)] == [other]
+    assert set(skipped) == {gone}

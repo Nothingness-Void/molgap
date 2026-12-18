@@ -98,7 +98,7 @@ def main():
         try:
             names = [name.strip() for name in subprocess.check_output(
                 ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
-                text=True, timeout=10).splitlines() if name.strip()]
+                text=True, encoding="utf-8", errors="replace", timeout=10).splitlines() if name.strip()]
             if names:
                 observation.update(observed_gpu_count=len(names), gpu_count_source="nvidia-smi")
         except (OSError, subprocess.SubprocessError):

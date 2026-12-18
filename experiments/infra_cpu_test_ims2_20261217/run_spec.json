@@ -1,0 +1,28 @@
+{
+  "format": "molgap-ims-v4-run-v1",
+  "run_id": "cputest-ims2-20261217",
+  "cpu_test": true,
+  "model_id": "cpu-test-job",
+  "dataset_id": "none",
+  "runtime_id": "ims-cpu-stdlib-v1",
+  "source": {"commit": "filled-by-submit-helper", "archive_sha256": "filled-by-submit-helper"},
+  "contract": {
+    "path": "experiments/infra_cpu_test_ims2_20261217/protocol.md",
+    "sha256": "filled-by-submit-helper",
+    "tail_batch_policy": "drop_last"
+  },
+  "resources": {"queue": "H", "ncpus": 1, "ompthreads": 1, "ngpus": 0, "preflight_walltime": "00:05:00", "train_walltime": "00:20:00"},
+  "stages": {
+    "preflight": {
+      "entrypoint": "platforms/cpu_test_job.py",
+      "args": ["--phase", "preflight", "--out", "{preflight_output}"],
+      "required_outputs": ["preflight/preflight.json"]
+    },
+    "train": {
+      "entrypoint": "platforms/cpu_test_job.py",
+      "args": ["--phase", "train", "--out", "{training_output}", "--steps", "300", "--step-seconds", "0.2", "--pause-after-seconds", "25"],
+      "required_outputs": ["training/completion.json"]
+    }
+  },
+  "sealed_roles": {"official_validation_read": false, "test_dev_read": false, "test_challenge_read": false}
+}

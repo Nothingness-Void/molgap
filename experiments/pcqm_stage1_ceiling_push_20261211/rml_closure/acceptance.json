@@ -1,0 +1,45 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [],
+  "evidence_id": "pcqm-stage1-ceiling-push-20261211-dev",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_full_scale_nomination",
+    "comparison_status": "paired_dev_non_strict",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "POSITIVE_UNDER_CONTRACT",
+    "transfer_status": "fine_front_replicated_two_seeds"
+  },
+  "role_use": {
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [],
+  "run_id": "molgap-stage1-ceiling-w1-500k-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_stage1_ceiling_push_20261211/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "distance front",
+        "fine bins",
+        "cross-fit",
+        "label floor",
+        "soup",
+        "500k"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A new prospective trajectory."
+    ]
+  }
+}

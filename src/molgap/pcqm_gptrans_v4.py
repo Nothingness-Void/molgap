@@ -245,7 +245,7 @@ def _target_stats(shards) -> tuple[float, float]:
     values = torch.cat([shard._data.y.view(-1).double() for shard in shards])
     if values.numel() != TRAIN_ROWS or not bool(torch.isfinite(values).all()):
         raise RuntimeError("Training targets are incomplete or non-finite")
-    # SCNet's frozen PyTorch predates the ``correction`` keyword overload.
+    # The frozen PyTorch version predates the ``correction`` keyword overload.
     return float(values.mean()), float(sample_std_compat(values).clamp_min(1e-6))
 
 
@@ -500,7 +500,7 @@ def _gpu_utilization_percent() -> float | None:
             ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits", "--id=0"],
             check=True,
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             timeout=5,
         )
         return float(result.stdout.strip().splitlines()[0])

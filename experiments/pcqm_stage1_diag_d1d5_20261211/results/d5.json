@@ -1,0 +1,32 @@
+{
+ "dev_molecules": 50000,
+ "mae_meV": {
+  "k1": 93.57077263832092,
+  "k8_all_m1_dropout": 91.22299314379693,
+  "k8_last2_dropout": 91.38157640337944,
+  "k8_sample_no_dropout": 91.32343657195568
+ },
+ "k8_gain_all_meV": 2.3477794945239907,
+ "kept_share": {
+  "k8_all_m1_dropout": 1.0,
+  "k8_last2_dropout": 0.9324539378794318,
+  "k8_sample_no_dropout": 0.957217690846593
+ },
+ "paired_se_vs_all_meV": {
+  "k1": 0.1842925509277535,
+  "k8_all_m1_dropout": 0.0,
+  "k8_last2_dropout": 0.08418430843544018,
+  "k8_sample_no_dropout": 0.0840753157389158
+ },
+ "m1_time_share": 0.5026310558225056,
+ "m1_seconds": 5.671892500009562,
+ "m3_seconds": 5.61251269999957,
+ "m1_tail_share_of_m1": 0.17787411092441427,
+ "k8_speedup_if_trunk_cached": 1.5663491885657788,
+ "k8_speedup_if_one_m1_pass": 1.785083685281497,
+ "cloud_reference_meV": {
+  "k1": 93.571,
+  "k8_all_m1_dropout": 91.159
+ },
+ "seconds": 415.50697480000053
+}
