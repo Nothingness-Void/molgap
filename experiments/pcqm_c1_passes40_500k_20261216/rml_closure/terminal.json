@@ -1,0 +1,132 @@
+{
+  "acceptance_ref": "experiments/pcqm_c1_passes40_500k_20261216/rml_closure/acceptance.json",
+  "action_id": "c1-passes40-kaggle-pairs",
+  "artifact_hashes": {
+    "experiments/pcqm_c1_passes40_500k_20261216/decision.md": "c564b74d2f2c8f739f5af772664ac766a20f06e54161e49ed376ce9f8cb6d1f3",
+    "experiments/pcqm_c1_passes40_500k_20261216/evidence/pair_run.json": "354b91d12a212faa58d12a86d23c9d4db3c30091a2a80f484c160f7962ad3f20",
+    "experiments/pcqm_c1_passes40_500k_20261216/result.json": "833ac56bce6f5a449a2064e3f94ba6e5613179ba01059790a9fd9b4faa36cc25",
+    "experiments/pcqm_c1_passes40_500k_20261216/rml_closure/acceptance.json": "2a65231f380e0af6348c09b028c3f2f752f9441f5aed6b081ed713a759eb3e98"
+  },
+  "costs": [
+    {
+      "action_id": "c1-passes40-kaggle-pairs",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-c1-passes40-500k-20261216-0",
+      "evidence_ref": "experiments/pcqm_c1_passes40_500k_20261216/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 17.039
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 17.039
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-c1-passes40-500k-20261216",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-c1-passes40-500k-20261216"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_c1_passes40_500k_20261216/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "endpoint_regression",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "c1",
+        "back-end-passes",
+        "40-vs-20",
+        "500k",
+        "not-pass",
+        "block-bootstrap"
+      ],
+      "source": "experiments/pcqm_c1_passes40_500k_20261216/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Other learning rates for the longer run, with a new pre-registered rule."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_passes40_500k_20261216/evidence/pair_run.json",
+        "name": "pair_run.json",
+        "sha256": "354b91d12a212faa58d12a86d23c9d4db3c30091a2a80f484c160f7962ad3f20"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_passes40_500k_20261216/decision.md",
+        "name": "decision.md",
+        "sha256": "c564b74d2f2c8f739f5af772664ac766a20f06e54161e49ed376ce9f8cb6d1f3"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_passes40_500k_20261216/result.json",
+        "name": "result.json",
+        "sha256": "833ac56bce6f5a449a2064e3f94ba6e5613179ba01059790a9fd9b4faa36cc25"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_passes40_500k_20261216/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "2a65231f380e0af6348c09b028c3f2f752f9441f5aed6b081ed713a759eb3e98"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_c1_passes40_500k_20261216/decision.md",
+        "experiments/pcqm_c1_passes40_500k_20261216/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-c1-passes40-500k-20261216-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "C1 back-end passes, 40 versus 20, on both fronts (heavy-atom and polar-H), two seeds, Kaggle T4, dev rows 501,000-549,999 (49,000), final EMA, block_bootstrap_widest; the rule needed both seeds negative with CI upper below 0 and mean <= -1.0 meV; none met it.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-19",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "within_registered_budget",
+      "comparison_status": "preregistered_rule_not_met",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "C1 back-end passes, 40 versus 20, on both fronts (heavy-atom and polar-H), two seeds, Kaggle T4, dev rows 501,000-549,999 (49,000), final EMA, block_bootstrap_widest; the rule needed both seeds negative with CI upper below 0 and mean <= -1.0 meV; none met it.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-19T01:31:46+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [],
+  "run_id": "pcqm-c1-passes40-500k-20261216",
+  "trajectory_id": "T-pcqm-c1-passes40-500k-20261216"
+}

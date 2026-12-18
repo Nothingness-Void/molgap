@@ -1,0 +1,9 @@
+{
+ "owner": "nvoid912",
+ "slug": "molgap-c1-passes40-500k-s43",
+ "wall_cap_hours": 10.25,
+ "lanes": [
+  "experiments/pcqm_c1_passes40_500k_20261216/heavy43/arm.json",
+  "experiments/pcqm_c1_passes40_500k_20261216/polar43/arm.json"
+ ]
+}

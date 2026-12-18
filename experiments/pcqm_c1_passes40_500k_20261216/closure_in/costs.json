@@ -1,0 +1,28 @@
+{
+ "events": [
+  {
+   "attempt_id": "v1",
+   "category": "training",
+   "hardware": "T4",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 17.039
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "measured",
+     "value": 17.039
+    }
+   },
+   "platform": "KAGGLE"
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1783,
+  "ambiguous_historical_role_record_count": 1787,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -5155,6 +5155,34 @@
     },
     {
       "evidence_id": "pcqm-c1-indep-m2-500k-20261216-v1-superseded",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-passes40-500k-20261216-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-passes40-500k-20261216-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-passes40-500k-20261216-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-passes40-500k-20261216-dev",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -23187,6 +23215,7 @@
       "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
       "pcqm-c1-indep-m2-500k-20261216-dev",
       "pcqm-c1-indep-m2-500k-20261216-v1-superseded",
+      "pcqm-c1-passes40-500k-20261216-dev",
       "pcqm-c2-xtb-diagnostic-20261123",
       "pcqm-c3-checkpoint-space-20261123",
       "pcqm-c3-full-tail-20261123",
@@ -23581,6 +23610,7 @@
       "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
       "pcqm-c1-indep-m2-500k-20261216-dev",
       "pcqm-c1-indep-m2-500k-20261216-v1-superseded",
+      "pcqm-c1-passes40-500k-20261216-dev",
       "pcqm-c2-xtb-diagnostic-20261123",
       "pcqm-c3-checkpoint-space-20261123",
       "pcqm-c3-full-tail-20261123",

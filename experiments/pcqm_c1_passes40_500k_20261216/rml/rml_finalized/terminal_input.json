@@ -1,0 +1,35 @@
+{
+  "acceptance_ref": "experiments/pcqm_c1_passes40_500k_20261216/rml_closure/acceptance.json",
+  "action_id": "c1-passes40-kaggle-pairs",
+  "artifact_hashes": {
+    "experiments/pcqm_c1_passes40_500k_20261216/decision.md": "c564b74d2f2c8f739f5af772664ac766a20f06e54161e49ed376ce9f8cb6d1f3",
+    "experiments/pcqm_c1_passes40_500k_20261216/evidence/pair_run.json": "354b91d12a212faa58d12a86d23c9d4db3c30091a2a80f484c160f7962ad3f20",
+    "experiments/pcqm_c1_passes40_500k_20261216/result.json": "833ac56bce6f5a449a2064e3f94ba6e5613179ba01059790a9fd9b4faa36cc25",
+    "experiments/pcqm_c1_passes40_500k_20261216/rml_closure/acceptance.json": "2a65231f380e0af6348c09b028c3f2f752f9441f5aed6b081ed713a759eb3e98"
+  },
+  "finalized_at": "2026-12-19T01:31:46+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-c1-passes40-500k-20261216-0.json",
+        "sha256": "26ead98b5d6e7d7c14d92ab23bb1ababebb900d200408bb83ad16313a5f8237c"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "7e4fdca0656f4fef9ddd76270f34db586628bb959d3ab473c687fa225de5a3ef"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "567599f3cf09ce3b870690ccccaf8e9080d3ca8df8ed29b719084aa95e0aabed"
+      }
+    ],
+    "roles": []
+  },
+  "run_id": "pcqm-c1-passes40-500k-20261216",
+  "trajectory_id": "T-pcqm-c1-passes40-500k-20261216"
+}

@@ -1,0 +1,34 @@
+{
+ "decision_ref": "experiments/pcqm_c1_passes40_500k_20261216/decision.md",
+ "evidence_id": "pcqm-c1-passes40-500k-20261216-dev",
+ "facts": {
+  "ci_meV": null,
+  "effect_meV": null,
+  "failure_mode": "endpoint_regression",
+  "search_terms": [
+   "c1",
+   "back-end-passes",
+   "40-vs-20",
+   "500k",
+   "not-pass",
+   "block-bootstrap"
+  ],
+  "source": "experiments/pcqm_c1_passes40_500k_20261216/result.json"
+ },
+ "finalized_at": "2026-12-19T01:31:46+09:00",
+ "next_allowed_actions": [],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "Other learning rates for the longer run, with a new pre-registered rule."
+ ],
+ "scope": "C1 back-end passes, 40 versus 20, on both fronts (heavy-atom and polar-H), two seeds, Kaggle T4, dev rows 501,000-549,999 (49,000), final EMA, block_bootstrap_widest; the rule needed both seeds negative with CI upper below 0 and mean <= -1.0 meV; none met it.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "within_registered_budget",
+  "comparison_status": "preregistered_rule_not_met",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+  "transfer_status": "not_tested"
+ }
+}
