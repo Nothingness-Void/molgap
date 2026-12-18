@@ -302,6 +302,7 @@ def test_missing_pickled_class_is_detected_without_unpickling(release, tmp_path)
 @pytest.mark.parametrize("failure", ["binding", "read_sharing"])
 def test_stale_release_report_blocks_push_before_network(release, tmp_path, monkeypatch, failure):
     import json
+    pytest.importorskip("molgap.kaggle_accelerator_push", reason="Kaggle plugin is not installed")
     from molgap import kaggle_accelerator_push
     spec, package, options = release
     kernel = tmp_path / "kernel"

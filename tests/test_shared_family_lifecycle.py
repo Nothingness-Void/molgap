@@ -134,7 +134,7 @@ def test_shared_package_imports_in_isolation_without_host_training_paths(tmp_pat
     from molgap.source_dependencies import discover_source_dependencies
     root = Path(__file__).resolve().parents[1]
     closure = discover_source_dependencies(root, ["src/molgap/family_training_runner.py",
-        "src/molgap/common/runtime.py", "src/molgap/common/kaggle.py", "src/molgap/common/transport.py",
+        "src/molgap/common/runtime.py", "src/molgap/common/transport.py",
         "src/molgap/substrate_scale_addon.py"])
     source_root = tmp_path / "repo"
     for name in closure.source_files:
@@ -160,7 +160,7 @@ def test_shared_package_imports_in_isolation_without_host_training_paths(tmp_pat
     result = subprocess.run([sys.executable, "-I", "-c",
         "import sys; sys.path.insert(0, sys.argv[1]); "
         "from molgap.family_training_runner import read_recipe; "
-        "from molgap.common import runtime, kaggle, transport; "
+        "from molgap.common import runtime, transport; "
         "from molgap.substrate_scale_addon import SlotScale; "
         "assert runtime.FamilyTrainingState.__module__ == 'molgap.family_training_state'; "
         "from pathlib import Path; "

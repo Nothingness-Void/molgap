@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "a5bfb3ef5460641edf310ecbb2d9f807ab6430a53e9fad3b8811d66c3dc6f5a2",
+  "source_digest": "9e83f4457da75aeb4e74b2b9600424ec3a2f63b9e338b7c29092c6f7a8e39320",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -119,6 +119,38 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-c1-capacity-500k-local-20261214-s43"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md",
+      "family_id": "pcqm-c1-indep-m2-500k",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_indep_m2_500k_20261216/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-c1-indep-m2-500k-20261216-v1-superseded"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md",
+      "family_id": "pcqm-c1-indep-m2-500k",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_indep_m2_500k_20261216/rml_v2/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-c1-indep-m2-500k-20261216-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42-v2"
     },
     {
       "completeness_status": "complete",
@@ -1355,6 +1387,24 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-fast-engine-500k-ims-20261125"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_front_short35_500k_20261215/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_front_short35_500k_20261215/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-front-short35-500k-20261215-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-front-short35-500k-20261215"
     },
     {
       "completeness_status": "complete",
@@ -3518,22 +3568,6 @@
     },
     {
       "completeness_status": "complete",
-      "decision_ref": "experiments/pcqm_polar_h_replicate_500k_20261216/decision.md",
-      "family_id": "pcqm-tgt-neural-dist-500k",
-      "outcome": "ACTIVE",
-      "owner": "desktop",
-      "parent_trajectory_ids": [
-        "T-pcqm-tgt-stage3-exrbf-500k-20261206"
-      ],
-      "ready_package_ids": [],
-      "record_mode": "prospective",
-      "record_path": "experiments/pcqm_polar_h_replicate_500k_20261216/rml/trajectory.json",
-      "result_evidence_ids": [],
-      "track": "B",
-      "trajectory_id": "T-pcqm-polar-h-replicate-500k-20261216"
-    },
-    {
-      "completeness_status": "complete",
       "decision_ref": "experiments/pcqm_ppgn_sswl_500k_20261203/decision.md",
       "family_id": "independent-ppgn",
       "outcome": "NEGATIVE_UNDER_CONTRACT",
@@ -3733,6 +3767,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-sswl-x-full-bf16-ims-20261204-s42"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_stage1_ceiling_push_20261211/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_stage1_ceiling_push_20261211/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-stage1-ceiling-push-20261211-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-stage1-ceiling-push-20261211"
     },
     {
       "completeness_status": "complete",

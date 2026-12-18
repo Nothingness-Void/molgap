@@ -20,7 +20,7 @@ codes.
 & $python platforms/kaggle/pair.py push $pair --execute                # clean committed tree, quota and owner check, one push
 & $python platforms/kaggle/pair.py status $pair [--remote]
 & $python platforms/kaggle/pair.py retrieve $pair --destination $out   # latest version only; writes _summary.json
-& $python platforms/kaggle/pair.py close --retrieved $out --judgement $j [--execute]   # the closure package; checks only without --execute
+& $python platforms/kaggle/pair.py close --retrieved $out --judgement $j [--execute]   # the closure package; checks only without --execute (a cpu_test experiment: --experiment experiments/<q> instead of --judgement)
 ```
 
 - Read `plan` before `push`. A lane that ends early leaves its card idle; lanes with different comparability keys are not comparable. Two lanes by default; one lane needs an
@@ -31,7 +31,7 @@ codes.
 - `pair.py` exits 0 ok, 1 push or verification failure, 2 blocked or invalid input. Inside the kernel a lane script that exits 2, or exits 0 leaving `PAUSED.json` /
   `pause_receipt.json`, has paused, not failed; finished stages (`stage_<name>.done`) are skipped next time. Resume: read `status`, then `push --execute --new-push` (or push at a
   new commit). `resume.required_files` (default `last_checkpoint.pt`, `train_log.jsonl`) are restored for each stage.
-- `cli submit | status | retrieve --experiment experiments/<q>` validates `experiment.json` and calls the same adapter, but cannot pass `--new-push`. `upload-dataset` is always
+- `cli submit | status | retrieve --experiment experiments/<q>` validates `experiment.json`, builds the pair file from its `submit` field (`platforms/kaggle/lanes.py`) and calls the same adapter; `submit --resume` checks local pause markers in dry runs and remote output with `--execute`, then adds `--new-push`. `upload-dataset` is always
   private.
 
 ## Rules that stop real losses
@@ -57,4 +57,4 @@ Run-keyed (frozen-route) runs use `accept_run.py --diagnose`, `draft-closure`, `
 
 Input authoring: "Supply one human input" in `docs/operations/EXPERIMENT_QUICKSTART.md`. Account keys and legacy direct CLI: [account and CLI](references/account-and-cli.md).
 Acquisition: [acquisition](references/acquisition-acceptance.md). Legacy GPU/3D/evaluation: [GPU guidance](references/gpu-training-evaluation.md). The registered-family route
-(`submit_workflow.py`, `retrieve_family_outputs.py`, `gptrans_t/2` only) is frozen; its manuals are in git tag `pre-kaggle-reform-20261215`.
+(`submit_workflow.py`, `retrieve_family_outputs.py`, `gptrans_t/2` only) is frozen on git branch `archive` (`archive/gptrans_t2/`); manuals: git tag `pre-kaggle-reform-20261215`.

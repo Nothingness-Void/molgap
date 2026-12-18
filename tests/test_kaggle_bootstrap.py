@@ -147,7 +147,7 @@ def test_entry_finally_measures_complete_window(entry, monkeypatch, failure):
 def test_early_failure_keeps_unknown_gpu_cost_null(entry, monkeypatch, metadata):
     def query(*args, **kwargs):
         assert args[0] == ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"]
-        assert kwargs == {"text": True, "timeout": 10}
+        assert kwargs == {"text": True, "timeout": 10, "encoding": "utf-8", "errors": "replace"}
         if isinstance(metadata, Exception):
             raise metadata
         return metadata

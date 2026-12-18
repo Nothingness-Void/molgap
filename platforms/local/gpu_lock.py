@@ -29,10 +29,25 @@ FREE_MIB = int(os.environ.get("MOLGAP_GPU_FREE_MIB", "3000"))
 def used_mib() -> int | None:
     try:
         out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-                             capture_output=True, text=True, timeout=20).stdout.strip().splitlines()
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20).stdout.strip().splitlines()
         return int(out[0]) if out else None
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
+
+
+def compute_apps() -> list[tuple[int, int | None]]:
+    """(pid, MiB) of every compute process nvidia-smi names; WDDM often prints [N/A] for the memory, a failed query gives []."""
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, encoding="utf-8", timeout=20).stdout.strip().splitlines()
+    except (OSError, subprocess.SubprocessError):
+        return []
+    apps = []
+    for line in out:
+        pid, _, mib = (x.strip() for x in line.partition(","))
+        if pid.isdigit():
+            apps.append((int(pid), int(mib) if mib.isdigit() else None))
+    return apps
 
 
 def jobs() -> list[dict]:

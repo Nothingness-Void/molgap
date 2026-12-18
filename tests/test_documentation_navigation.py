@@ -37,6 +37,12 @@ def _read(relative: str) -> str:
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
+def _removed_plugin(target):
+    parts = target.relative_to(ROOT).parts
+    return (len(parts) > 1 and parts[0] == "platforms" and parts[1] in {"ims", "kaggle", "colab"}
+            and not (ROOT / "platforms" / parts[1]).exists())
+
+
 def _anchors(text: str) -> set[str]:
     headings = re.findall(r"^#{1,6}\s+(.+)$", text, re.MULTILINE)
     return {
@@ -53,6 +59,8 @@ def test_local_navigation_links_resolve(relative):
         path, _, anchor = unquote(link).partition("#")
         target = ((ROOT / relative).parent / path).resolve() if path else ROOT / relative
         assert target.is_relative_to(ROOT), (relative, link)
+        if _removed_plugin(target):
+            continue
         # A block may intentionally point to its thin CLI directory.
         assert target.is_file() or target.is_dir(), (relative, link)
         if anchor:
@@ -120,7 +128,7 @@ def test_lifecycle_map_commands_exist():
     text = _read("docs/operations/LIFECYCLE_MAP.md")
     for row in re.findall(r"^\| (?:Research|Plan|Propose|Accept|Archive) \| ([^|]+)\|", text, re.MULTILINE):
         script = re.match(r"`(platforms/[^`\s]+\.py)`", row)
-        if script:
+        if script and not _removed_plugin(ROOT / script[1]):
             source = _read(script[1])
             assert all(flag in source for flag in re.findall(r"--[a-z][a-z-]*", row)), row
     named = set(re.findall(r"`(?:rml |cli )?([a-z][a-z-]+)", text))
@@ -154,3 +162,25 @@ def test_docs_are_undated_and_current_state_ids_are_open():
             # An id missing here is allowed only when another branch owns the record.
             assert index.get(tid, "ACTIVE") == "ACTIVE", (tid, index.get(tid))
             assert tid in index or "`codex/exp/" in row, f"unknown trajectory id {tid}"
+
+
+def test_infrastructure_caps_only_decrease_with_a_reason():
+    path = "docs/operations/INFRA_BUDGET.json"
+    current = json.loads((ROOT / path).read_bytes())
+    revisions = subprocess.check_output(
+        ["git", "log", "-2", "--format=%H", "--", path], cwd=ROOT, text=True).split()
+    for rev in revisions:
+        previous = json.loads(subprocess.check_output(["git", "show", f"{rev}:{path}"], cwd=ROOT))
+        if previous != current:
+            break
+    limits = current["limits"]
+    assert previous["limits"].keys() <= limits.keys()  # new caps may be added, none removed
+    assert all(current["reasons"][k].strip() for k in limits)
+    if "reasons" not in previous:
+        # One authorized reset from the pre-plugin budget, identified by its exact Git blob.
+        assert subprocess.check_output(["git", "rev-parse", f"{rev}:{path}"], cwd=ROOT, text=True).strip() == "f010134e29a3dd241747b1210bd6bf8dd0e19a5a"
+        return
+    for key, old in previous["limits"].items():
+        assert limits[key] <= old, key
+        if limits[key] != old:
+            assert current["reasons"][key].strip() != previous["reasons"][key].strip(), key

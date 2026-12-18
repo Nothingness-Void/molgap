@@ -1,0 +1,36 @@
+{
+ "arm_id": "demol_cpu",
+ "entry": "platforms/ims/family_recipe_run.py",
+ "args": [
+  "--recipe",
+  "{source}/experiments/infra_cpu_test_family_20261217/recipe.json",
+  "--input-root",
+  "{dataset:fixed}",
+  "--output",
+  "{arm_out}",
+  "--phase",
+  "train",
+  "--no-preflight-receipt",
+  "--source-commit",
+  "6de6106b0a7e764ddbc4bcc75386e33e573d45e3",
+  "--cpus",
+  "4",
+  "--accelerator",
+  "cpu",
+  "--training-workers",
+  "0",
+  "--wall-s",
+  "{wall_seconds}",
+  "--max-steps",
+  "4"
+ ],
+ "extra_source_files": [
+  "experiments/infra_cpu_test_family_20261217/recipe.json",
+  "src/molgap/demol_cin.py"
+ ],
+ "data_preset": "pcqm100k",
+ "est_hours": 0.1,
+ "resume": {
+  "kernel": "molgap-cpu-test-family-20261217"
+ }
+}

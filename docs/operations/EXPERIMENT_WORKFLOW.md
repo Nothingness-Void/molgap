@@ -48,8 +48,8 @@ under the workload skill; neither this local workflow nor the CLI submits.
 | Shared preparation | `experiment_workflow.prepare_family_training`; `prepare-family-training` in the local CLI | Stage source/init and prospective identity for any declared platform; skills supply remote release and submission. |
 | Legacy comparison lifecycle | `experiment_workflow.py`; `prepare-workflow` / `accept-workflow` in the local CLI | Reuse package, release-check, prospective-planning, family-output inspection and existing terminal closure owners. |
 | Family execution | `experiment_execution.py`; `experiment_training_worker.py` | Static family/addon-to-trainer dispatch and one isolated subprocess per arm/phase. No caller-selected import or callback. |
-| Platform preparation | Static platform registry in `experiment_workflow.py`; `kaggle_workflow.py` | Platform-owned plan validation, input staging/freezing and final release binding. Kaggle is the only registered preparation adapter in this entry point. |
-| Kaggle runtime | `platforms/kaggle/run_experiment.py`; `kaggle_pair_runtime.py` | Verify the frozen launch/package and observed T4 allocation; preflight every arm before spawning any training arm. |
+| Platform preparation | `src/molgap/platform_registry.py` and `platforms/<name>/platform.json` | Each registered `workflow_module` owns plan validation, input staging and release binding. Kaggle uses `platforms/kaggle/molgap/kaggle_workflow.py`. |
+| Kaggle runtime | `platforms/kaggle/run_experiment.py`; `platforms/kaggle/molgap/kaggle_pair_runtime.py` | Verify the frozen launch/package and observed T4 allocation; preflight every arm before spawning any training arm. |
 | Platform operations | Platform workload skills and existing adapters | Publish, submit, reconcile exact jobs and retrieve durable outputs; no training-loop duplication. |
 
 The all-arm barrier runs the registered preflight phase for every assigned arm.
@@ -166,8 +166,8 @@ acceptance schemas remain with their owners; see [Spec](EXPERIMENT_SPEC.md),
 
 The workflow plan is ordinary UTF-8 JSON with exactly these top-level fields:
 `format`, `spec_identity`, `source_files`, `arms`, `acceptance_plan`, `kaggle`.
-The current static platform registry accepts only the `kaggle` platform key;
-this does not claim that the same entry point supports IMS or SCNet. `source_files`
+The frozen input key stays `kaggle` for compatibility. The registry selects the
+preparation module from the platform descriptor. `source_files`
 adds repository-relative POSIX extras to the reviewed bootstrap and family
 registrations; arm recipe paths are included automatically. Every Spec arm
 appears exactly once. `recipe` is a repository-relative POSIX path pinned by
@@ -280,7 +280,7 @@ blocked arm blocks closure for the whole workflow.
 
 For failed, cancelled or interrupted work, use the CLI's incomplete-terminal
 path with actual scheduler observations and existing canonical per-arm
-locations. `kaggle_pair_runtime.py` retains `pair_state.json`; the CLI can
+locations. `platforms/kaggle/molgap/kaggle_pair_runtime.py` retains `pair_state.json`; the CLI can
 translate that state when every arm is incomplete. Formal progress is zero only
 when the runtime recorded that training never started; counters after training
 starts remain unknown if they were not retained. Mixed complete/incomplete

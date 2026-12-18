@@ -169,6 +169,17 @@ def test_two_stage_lane_pairs_with_a_one_stage_lane_and_resumes_on_its_card(tmp_
         run("r5", strict)  # a resume with nothing to resume from stops before any GPU worker
 
 
+def test_a_fixed_dataset_brings_what_its_shards_pickle_and_what_the_image_lacks(tmp_path: Path) -> None:
+    for rel, text in {"exp/train.py": "", "src/molgap/__init__.py": "", "src/molgap/pcqm_wedge.py": "import torch_geometric\n", "src/molgap/training_reproducibility.py": ""}.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8")
+    manifest = {"owner": "owner", "slug": "fixed-probe", "data_preset": "pcqm500k", "arms": [{"arm_id": n, "entry": "exp/train.py"} for n in "ab"]}
+    receipt = ku.stage_dual_t4_bundle(manifest, tmp_path / "stage", repo_root=tmp_path, allow_dirty=True, check_imports=False)
+    packed = runpy.run_path(str(tmp_path / "stage" / "kernel" / "kernel.py"), run_name="probe")["RELEASE"]
+    assert "src/molgap/pcqm_wedge.py" in receipt["embedded_files"]  # nothing in the lane named it
+    assert [p["module"] for p in packed["pip_packages"]] == ["torch_geometric"]
+
+
 class _DatasetApi:
     def __init__(self, flatten=False):
         self.flatten, self.staged = flatten, {}
@@ -338,7 +349,7 @@ def test_no_new_file_pushes_kernels_on_its_own() -> None:
     found = subprocess.run(["git", "-C", str(Path(__file__).resolve().parents[1]), "grep", "--untracked", "-lE", r"kernels/push|kernels push|kernels_push|dataset_create_new|dataset_create_version|push_kernel_with_accelerator\(|kaggle_accelerator_push import",
                             "--", "src", "platforms", "experiments"], capture_output=True, text=True).stdout.split()
     legacy = {"experiments/pcqm_route_b/kaggle/archive/submit_wave1_when_ready.ps1", "experiments/pcqm_stage1b_matched_500k_20261202/submit.py",
-              "experiments/pcqm_stage1b_matched_500k_20261202/transfer.py", "src/molgap/kaggle_accelerator_push.py", "src/molgap/kaggle_submission.py", "src/molgap/kaggle_unified.py"}
+              "experiments/pcqm_stage1b_matched_500k_20261202/transfer.py", "platforms/kaggle/molgap/kaggle_accelerator_push.py", "platforms/kaggle/molgap/kaggle_unified.py"}
     extra = {name for name in found if name.endswith((".py", ".ps1", ".sh", ".bat"))} - legacy
     assert not extra, f"push through platforms/kaggle/pair.py instead: {sorted(extra)}"
 
@@ -388,6 +399,8 @@ def test_retrieved_pair_run_reads_terminal_and_closes_with_staged_files(tmp_path
     (run / "A/B/selected_model.pt").unlink()
     verdict(A={}, B={})
     assert cli._arms_and_weights(SimpleNamespace(retrieved_root=run), "experiments/q", adapter, spec, repo)[0]["arms"] == ["A"]  # no retained weight
+    (run / "A/B/completion.json").write_text("{}", encoding="utf-8")
+    assert cli._arms_and_weights(SimpleNamespace(retrieved_root=run), "experiments/q", adapter, {**spec, "cpu_test": True}, repo) is None  # a route test keeps only its completion record
 
 
 def test_pair_close_writes_a_closure_package_the_terminal_pipeline_accepts(tmp_path: Path, monkeypatch, capsys) -> None:
@@ -438,6 +451,7 @@ def test_pair_close_writes_a_closure_package_the_terminal_pipeline_accepts(tmp_p
     assert "positive outcome" in close(outcome="POSITIVE_UNDER_CONTRACT")[1] and "failure_mode" in close()[1]  # an unfinished arm
     assert "KEEP needs" in close(verdict="KEEP", facts={**facts, "failure_mode": "paused"})[1]  # unfinished weights are never kept
     kernel()
+    assert "KEEP needs" in close(verdict="KEEP", outcome="INFRASTRUCTURE_ONLY")[1]  # only a cpu_test experiment may keep an infrastructure-only outcome
     code, out = close("--execute")
     made = json.loads(out)
     assert code == 0 and (exp / "train_config.json").is_file() and (exp / "evidence/pair_run.json").is_file() and "--route archive" in made["next"] and "only with the user's yes" in made["next"]

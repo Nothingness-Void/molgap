@@ -17,7 +17,15 @@ def terminal_handoff(result: dict[str, Any]) -> dict[str, Any]:
         "pipeline_status": "CANONICAL_FINALIZED"}
 
 
+def primary_checkout(root: Path) -> Path:
+    """U12: a linked worktree is temporary; the vault must link to the primary checkout that outlives it."""
+    done = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True, encoding="utf-8")
+    common = Path(done.stdout.strip()) if done.returncode == 0 and done.stdout.strip() else None
+    return common.parent if common and common.name == ".git" else root
+
+
 def refresh_vault(root: Path) -> str:
+    root = primary_checkout(root)
     script = Path(os.environ.get("MOLGAP_VAULT_ROOT") or "D:/molgap-artifacts/molgap-vault") / "_scripts/refresh_vault.py"
     if os.environ.get("MOLGAP_VAULT_AUTOREFRESH") == "0" or not script.is_file(): return "skipped"
     start, status = time.monotonic(), "ok"

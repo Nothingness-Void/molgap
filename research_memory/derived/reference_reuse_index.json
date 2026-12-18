@@ -4015,6 +4015,46 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "paired_dev_non_strict",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-indep-m2-500k-20261216-dev",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "local 500K, C1 ensemble member diversity, dev rows [501000,550000), one M2-prime and one C1-prime run",
+      "source_envelope": "experiments/pcqm_c1_indep_m2_500k_20261216/rml_v2/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "not_compared",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-indep-m2-500k-20261216-v1-superseded",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "superseded registration, never trained",
+      "source_envelope": "experiments/pcqm_c1_indep_m2_500k_20261216/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "locally_retained_hash_verified",
         "machine_local_verified"
       ],
@@ -5292,6 +5332,26 @@
       "source_envelope": "experiments/pcqm_fast_engine_500k_ims_20261125/prospective/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "paired_dev_non_strict",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-front-short35-500k-20261215-dev",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "local 500K two-stage gap, dev and sel blocks, one run per chain",
+      "source_envelope": "experiments/pcqm_front_short35_500k_20261215/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "replication_running_on_kaggle",
       "used_by_trajectory_ids": []
     },
     {
@@ -8055,6 +8115,26 @@
       "source_envelope": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_transferred",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "paired_dev_non_strict",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-stage1-ceiling-push-20261211-dev",
+      "role_use": {
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "500K distance front and frozen-front back half, dev rows",
+      "source_envelope": "experiments/pcqm_stage1_ceiling_push_20261211/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "fine_front_replicated_two_seeds",
       "used_by_trajectory_ids": []
     },
     {

@@ -10,27 +10,12 @@ from pathlib import Path
 import sys
 import requests
 
-sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "src")]
-from check_quota import DEFAULT_ACCOUNTS, DEFAULT_KEY_DIR  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from molgap.kaggle_credentials import DEFAULT_KEY_DIR, _load_accounts  # noqa: E402
 from molgap.common.kaggle import connect_kaggle  # noqa: E402
 
 ARTIFACTS_RUNS_DIR = Path(os.environ.get("MOLGAP_ARTIFACT_ROOT", "D:/molgap-artifacts")) / "runs"
 STREAM_URL = "https://www.kaggle.com/api/v1/kernels/logs/stream/"
-
-
-def _load_accounts(key_dir: Path, cred_overrides: list[str] | None) -> dict[str, tuple[Path, dict]]:
-    accounts: dict[str, tuple[Path, dict]] = {}
-    candidates = [Path(p.strip()) for p in (cred_overrides or ())]
-    if not candidates:
-        candidates = [key_dir / rel for _, rel in DEFAULT_ACCOUNTS]
-    for path in candidates:
-        if not path.is_file():
-            continue
-        raw = json.loads(path.read_text(encoding="utf-8"))
-        user = raw.get("username")
-        if isinstance(user, str) and user and isinstance(raw.get("key"), str):
-            accounts[user] = (path, raw)
-    return accounts
 
 
 def _resolve_target(target: str, attempt: str, runs_dir: Path) -> tuple[str, str]:

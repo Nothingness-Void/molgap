@@ -1,0 +1,1 @@
+{"name":"local","test_support_files":["platforms/local/run.py","platforms/local/accept_run.py","platforms/local/train.py"],"local_gpu":true}

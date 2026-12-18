@@ -1,0 +1,26 @@
+{
+ "variant": "T12b (tblite missing)",
+ "molecules": 300,
+ "skipped_all_cis": 0,
+ "flips": {
+  "from_trans": 144,
+  "from_gauche": 156
+ },
+ "max_dihedral_set_error_deg": 5.684341886080802e-14,
+ "median_abs_delta_pred_meV": {
+  "value": 25.059223175048828,
+  "ci95": [
+   21.040678024291992,
+   30.023813247680664
+  ]
+ },
+ "mean_abs_delta_pred_meV": {
+  "value": 55.03641128540039,
+  "ci95": [
+   45.93942600488663,
+   65.3361531496048
+  ]
+ },
+ "rho": "not available without T10",
+ "seconds": 15.457810899999458
+}

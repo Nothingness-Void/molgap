@@ -14,6 +14,7 @@ import numpy as np
 
 from .paths import file_digest
 from .roles import PROTECTED_ROLES
+from molgap.common.spec import require
 OPS = ("paired", "ensemble-curve", "residual-corr", "summary", "floor")
 _MEV = 1000.0
 
@@ -39,8 +40,7 @@ def load_aligned(paths):
             raise ValueError(f"{path}: source_idx or targets differ from the first file")
         names.append(name)
         errors.append(pred - target)
-    if len(names) < 2:
-        raise ValueError("Need at least two prediction files")
+    require(not (len(names) < 2), "Need at least two prediction files")
     return names, np.stack(errors), ids
 
 
@@ -88,8 +88,7 @@ def _floor(errors):
 def run(op, paths, *, role_id, n_bootstrap=2000, seed=42, pairs=None):
     if not role_id or "_".join(str(role_id).lower().replace("-", " ").split()) in PROTECTED_ROLES:
         raise ValueError("Refusing protected or missing role: pass an unprotected --role-id")
-    if op not in OPS:
-        raise ValueError(f"Unknown op {op!r}")
+    require(op in OPS, f"Unknown op {op!r}")
     names, errors, ids = load_aligned(paths)
     files = dict(paths) if isinstance(paths, dict) else {str(p): p for p in paths}
     singles = {n: _mae(e) for n, e in zip(names, errors)}

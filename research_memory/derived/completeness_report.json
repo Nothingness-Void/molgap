@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 411,
+    "trajectories_total": 414,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 400,
-    "with_incomplete_native_measurement": 360,
+    "with_cost_event": 403,
+    "with_incomplete_native_measurement": 363,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 226,
+      "count": 229,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -24,6 +24,8 @@
         "T-pcqm-c1-capacity-500k-local-20261214-ncl",
         "T-pcqm-c1-capacity-500k-local-20261214-s42",
         "T-pcqm-c1-capacity-500k-local-20261214-s43",
+        "T-pcqm-c1-indep-m2-500k-20261216-s42",
+        "T-pcqm-c1-indep-m2-500k-20261216-s42-v2",
         "T-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
         "T-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
         "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt",
@@ -81,6 +83,7 @@
         "T-pcqm-ds-d8-d8-residual-lgbm",
         "T-pcqm-fast-engine-200ep-ims-20261126",
         "T-pcqm-fast-engine-500k-ims-20261125",
+        "T-pcqm-front-short35-500k-20261215",
         "T-pcqm-gptrans-dft-distance-aux-20261121",
         "T-pcqm-gptrans-dft-input-p1-20261123",
         "T-pcqm-gptrans-l20-200ep-ims-20261127",
@@ -102,7 +105,6 @@
         "T-pcqm-k1-devinput-speed-pair2-20261110-s42-muon_on",
         "T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_bn",
         "T-pcqm-k1-line-graph-bond-500k-20261118-s42-muon_line_graph",
-        "T-pcqm-polar-h-replicate-500k-20261216",
         "T-pcqm-ppgn-500k-20261203-s42",
         "T-pcqm-r1-valpath-t4x2-100k-20261203-s42",
         "T-pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
@@ -113,6 +115,7 @@
         "T-pcqm-sswl-500k-20261203-s42",
         "T-pcqm-sswl-scale-500k-20261203-s42",
         "T-pcqm-sswl-x-full-bf16-ims-20261204-s42",
+        "T-pcqm-stage1-ceiling-push-20261211",
         "T-pcqm-stage1b-matched-500k-20261202",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
@@ -279,7 +282,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 360,
+      "count": 363,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -288,6 +291,8 @@
         "T-pcqm-c1-capacity-500k-local-20261214-ncl",
         "T-pcqm-c1-capacity-500k-local-20261214-s42",
         "T-pcqm-c1-capacity-500k-local-20261214-s43",
+        "T-pcqm-c1-indep-m2-500k-20261216-s42",
+        "T-pcqm-c1-indep-m2-500k-20261216-s42-v2",
         "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt",
         "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm",
         "T-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
@@ -365,6 +370,7 @@
         "T-pcqm-ds-d8-d8-residual-lgbm",
         "T-pcqm-fast-engine-200ep-ims-20261126",
         "T-pcqm-fast-engine-500k-ims-20261125",
+        "T-pcqm-front-short35-500k-20261215",
         "T-pcqm-gated-chebyshev-100k-20261126-s42-chebyshev4",
         "T-pcqm-gated-chebyshev-100k-20261126-s42-local_filter",
         "T-pcqm-geco-2d-100k-20261128-s42-geco_2d",
@@ -500,7 +506,6 @@
         "T-pcqm-k1-tail-regularization-500k-s42-tail_wd1e3",
         "T-pcqm-k1-wd5e2-100k-s42-wd5e2_i43",
         "T-pcqm-k1-wd5e2-100k-s42-wd5e2_i44",
-        "T-pcqm-polar-h-replicate-500k-20261216",
         "T-pcqm-ppgn-500k-20261203-s42",
         "T-pcqm-r1-valpath-t4x2-100k-20261203-s42",
         "T-pcqm-r2-ezstereo-t4x2-100k-20261203-s42",
@@ -513,6 +518,7 @@
         "T-pcqm-sswl-500k-20261203-s42",
         "T-pcqm-sswl-scale-500k-20261203-s42",
         "T-pcqm-sswl-x-full-bf16-ims-20261204-s42",
+        "T-pcqm-stage1-ceiling-push-20261211",
         "T-pcqm-stage1b-matched-500k-20261202",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
@@ -664,10 +670,12 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 82,
+      "count": 85,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
+        "T-pcqm-c1-indep-m2-500k-20261216-s42",
+        "T-pcqm-c1-indep-m2-500k-20261216-s42-v2",
         "T-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
         "T-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
         "T-pcqm-demol-capacity-depth-500k-20261130-s42-control",
@@ -688,6 +696,7 @@
         "T-pcqm-ds-d7-k1-s45",
         "T-pcqm-ds-d7-k1-s46",
         "T-pcqm-ds-d8-d8-residual-lgbm",
+        "T-pcqm-front-short35-500k-20261215",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-pair_update_norm",
         "T-pcqm-gptrans-real-tri-late3-100k-20261118-s42-real_tri_late3",
         "T-pcqm-gptrans-real-tri-vread-100k-20261118-s42-pair_update_norm",
@@ -700,7 +709,7 @@
         "T-pcqm-gptrans-triplet-norm-100k-20261104-s42-v2-separate_norm",
         "T-pcqm-grit-spse-100k-20261118-s42-grit_spse",
         "T-pcqm-grit-spse-100k-20261118-s42-pair_update_norm",
-        "T-pcqm-polar-h-replicate-500k-20261216",
+        "T-pcqm-stage1-ceiling-push-20261211",
         "T-pcqm-tgt-m1-full-hreg-ims-20261205",
         "TB-edgestate-rich-full-v1",
         "TB-family-checkpoint-efficiency-20261013",
@@ -753,9 +762,8 @@
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 12,
+      "count": 11,
       "items": [
-        "T-pcqm-polar-h-replicate-500k-20261216",
         "TB-gptrans-100k-transfer-control-local-20260925",
         "TB-gptrans-centered-logits-100k-s42",
         "TB-gptrans-frozen-transfer-probe-100k-to-500k",

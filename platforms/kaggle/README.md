@@ -1,7 +1,6 @@
 # Kaggle Adapter
 
-Kaggle is the server-side queue: submit through `pair.py` (or `cli submit`), check the remote state, never start a local slot-trigger
-process. One route serves every model script; the procedure is in the [skill](../../skills/kaggle-molgap-workloads/SKILL.md).
+Kaggle is the server-side queue: submit through `pair.py` (or `cli submit`), check the remote state, never start a local slot-trigger process. One route serves every model script; the procedure is in the [skill](../../skills/kaggle-molgap-workloads/SKILL.md).
 
 ## Commands (all read-only except `pair.py push` and `upload-dataset`; each has `--help`)
 
@@ -21,9 +20,10 @@ Do not hand-poll `kaggle.exe` or write scratch status scripts. A queue response 
 - Clean committed checkout only; the packaged source is exactly what runs.
 - Credentials come from the machine profile by the pair's `owner`; a key with another username is rejected.
 - Quota at least the run's wall cap (default 11 h; `--min-quota-hours 0` skips). A live version of the same pair blocks a new push.
-- Every imported module and `{source}` path is packed or listed in `pip_packages`; checked before upload against the local venv, not the Kaggle image.
+- Every imported module and `{source}` path is packed or listed in `pip_packages`; the isolated import check uses the image package list before upload.
 - The push intent is written just before the POST. A timeout or lost response is `PUSH_STATE_UNKNOWN`, also for an earlier commit: read `status`, never push again blind.
-- Retrieval needs the pushed version to still be the latest on Kaggle; Kaggle lists files only for the latest version.
+- Exit 2 pauses a lane. Check remote status before resuming. A live version blocks another push. The lane's `resume` key restores `last_checkpoint.pt` and `train_log.jsonl` per stage by default and skips completed stages.
+- Retrieve while the pushed version is still the latest on Kaggle. Review `_summary.json` and the version pin before closing.
 
 ## Accounts
 
@@ -40,5 +40,4 @@ Its batch API did not allocate TPU v5e-8 despite correct metadata; TPU stays gat
 
 ## Frozen route
 
-`submit_workflow.py` and `retrieve_family_outputs.py` serve only the registered family `gptrans_t/2` (last used 2026-11-30). New work does not
-use them; their old manuals are in git tag `pre-kaggle-reform-20261215`. Retrieved outputs and acceptance evidence live in `platforms/_records/kaggle/`.
+For gptrans_t/2 only, the frozen submit and retrieval scripts live on git branch `archive` (`archive/gptrans_t2/`). Historical evidence stays in `platforms/_records/kaggle/`.

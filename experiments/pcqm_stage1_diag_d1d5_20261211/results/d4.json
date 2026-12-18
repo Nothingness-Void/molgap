@@ -1,0 +1,52 @@
+{
+ "dev_molecules": 50000,
+ "arms": {
+  "pred_m1": {
+   "mae_meV": 91.67569631099701,
+   "gain_meV": 0.0,
+   "gain_se_meV": 0.0,
+   "share_of_spd34_gain": 0.0
+  },
+  "true_spd34": {
+   "mae_meV": 66.94522989749909,
+   "gain_meV": 24.730466413497926,
+   "gain_se_meV": 0.35997208841865846,
+   "share_of_spd34_gain": 1.0000000000000002
+  },
+  "true_rigid": {
+   "mae_meV": 88.8456011533737,
+   "gain_meV": 2.830095157623291,
+   "gain_se_meV": 0.12625834874900316,
+   "share_of_spd34_gain": 0.11443759734667282
+  },
+  "true_rotatable": {
+   "mae_meV": 74.06929562568665,
+   "gain_meV": 17.606400685310362,
+   "gain_se_meV": 0.30618960846012294,
+   "share_of_spd34_gain": 0.7119316065830754
+  },
+  "true_rest": {
+   "mae_meV": 87.38887402057648,
+   "gain_meV": 4.286822290420532,
+   "gain_se_meV": 0.1552813593939099,
+   "share_of_spd34_gain": 0.17334174854384382
+  },
+  "true_rotatable_spd3": {
+   "mae_meV": 81.09671140670777,
+   "gain_meV": 10.578984904289246,
+   "gain_se_meV": 0.2125642726316904,
+   "share_of_spd34_gain": 0.4277713459749074
+  },
+  "true_rotatable_spd4": {
+   "mae_meV": 82.9926259994507,
+   "gain_meV": 8.683070311546325,
+   "gain_se_meV": 0.19596653605078052,
+   "share_of_spd34_gain": 0.35110823089074833
+  }
+ },
+ "reference": {
+  "pred_m1": 91.6757,
+  "true_spd34": 66.9452
+ },
+ "seconds": 73.78802859999996
+}

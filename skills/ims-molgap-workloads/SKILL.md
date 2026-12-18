@@ -88,6 +88,7 @@ Add --retrieve-to DIR to the original --spec or --payload to fetch completed
 V4 outputs with worker digests. Use the owning experiment's retrieval entry
 for older runs without worker digests (pass `--to DIR/training`; scorers read `DIR/training/<item>`), and its
 acceptance entry for closeout. `run.py --script` also runs committed `experiments/<name>/*.py` scripts.
+Legacy closure of a retrieved run (no strict acceptance): `platforms/ims/close.py --experiment experiments/<q> --retrieved DIR --judgement J [--execute]`, then the `cli close` line it prints; a `cpu_test` experiment needs no judgement.
 
 ## Scientific and hardware boundaries
 

@@ -1,0 +1,110 @@
+{
+  "actions": [
+    {
+      "action_id": "local-jobs-5060",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-c1-indep-m2-500k-20261216-local-5060-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_c1_indep_m2_500k_20261216/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-c1-indep-m2-500k-20261216-s42"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md",
+    "next_allowed_actions": [
+      "Queue job 1 and job 2 on the local scheduler below every queued job",
+      "Score the gate once"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_C1_INDEP_M2_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/protocol.md",
+    "chosen_action": "RUN_C1_INDEP_M2_500K",
+    "policy_id": "pcqm-c1-indep-m2-500k-20261216",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_indep_m2_500k_20261216/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/rml_decision_snapshots/2a7776b2ef33d8d8fb2a13fdcc550a2c1e99cca97c0ef7f0d84ded4692b6a6df.json",
+    "snapshot_sha256": "2a7776b2ef33d8d8fb2a13fdcc550a2c1e99cca97c0ef7f0d84ded4692b6a6df",
+    "state_timestamp": "2026-12-16T04:10:00+00:00"
+  },
+  "family_id": "pcqm-c1-indep-m2-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The C1 recipe, not the M2 init seed, fixes what a back learns",
+      "The frozen M1 front and the fine front limit member diversity",
+      "T4 against RTX 5060 and nondeterministic kernels add some difference on their own"
+    ],
+    "changed_mechanism": "independent-pretraining: M2 backbone init seed 42->43, then the same C1 recipe with M2' as the only change",
+    "cheapest_falsifier": "One M2' run and one C1' run, scored once on dev rows [501000,550000): pair gain over c1@fine + c1@fine_s43 >= 1.0 meV with a row-block CI below 0, and residual correlation with c1@fine <= 0.93.",
+    "decision_changed_if_negative": "End the line: the shared M2 init is not the bottleneck (read with the control limit stated in protocol.md).",
+    "decision_changed_if_positive": "Independent pretraining becomes a source of ensemble members; the user decides the next step.",
+    "expected_native_cost_ref": "cost-pcqm-c1-indep-m2-500k-20261216-local-5060-planned",
+    "hypothesis_id": "H-pcqm-c1-indep-m2-500k-20261216-s42",
+    "observed_deficiency": "C1 backs that share M2 and differ only in batch order have residual correlation 0.991-0.992, so a second C1 member adds almost nothing to an ensemble.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-pairnorm-init-noise-500k",
+      "pcqm-tgt-sub20m-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-tgt-sub20m-500k-20261208-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At 500K rows, is the diversity of C1 ensemble members limited by the one pretrained M2 init that every C1 back starts from?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_c1_indep_m2_500k_20261216/protocol.md",
+      "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+      "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+      "experiments/pcqm_c1_indep_m2_500k_20261216/train_m2_seed43.py",
+      "experiments/pcqm_c1_indep_m2_500k_20261216/train_c1_seed43.py",
+      "experiments/pcqm_c1_indep_m2_500k_20261216/score_gate.py"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-tgt-sub20m-500k-20261208-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-tgt-sub20m-500k-20261208"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_indep_m2_500k_20261216/protocol.md"
+    ],
+    "source_commit": "e98d250ef0e04b4364b09250ee7f5b203cd07861",
+    "source_config_identity": "experiments/pcqm_c1_indep_m2_500k_20261216/protocol.md"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-c1-indep-m2-500k-20261216-s42"
+}

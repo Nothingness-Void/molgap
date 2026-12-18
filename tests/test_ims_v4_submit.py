@@ -191,7 +191,7 @@ def test_windows_packager_fills_source_and_contract_hashes(tmp_path, monkeypatch
             launcher.atomic_json(run_root / "output/train/stage_status.json", {"status": "complete"})
             return subprocess.CompletedProcess(command, 0, stdout="102.ccpbs1", stderr="")
         assert state["status"] == stage + "_submitting"
-        assert command[0] == "jsub" and kwargs == dict(check=True, capture_output=True, text=True)
+        assert command[0] == "jsub" and kwargs == dict(check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
         calls.append(stage)
         if stage == "training":
             assert state["preflight_job"] == "100.ccpbs1"
@@ -493,3 +493,134 @@ def test_dashboard_empty_live_queue_keeps_cached_jobs(tmp_path, monkeypatch):
     assert "jobinfo -c is empty" in snapshot["notes"][0]
     assert dashboard._jobinfo_issue("JOBINFO_M", "gpu 123 model Run 16+1 sm2/ew6 100 200\nconnection failed")
     assert dashboard._jobinfo_issue("JOBINFO_M", "<html>502 Bad Gateway</html>")
+
+
+def test_ims_run_gone_from_the_queue_is_unknown_not_cancelled():
+    """N3: a run that left the live queue is not provably cancelled."""
+    run = {"run_id": "r", "training_job": "123.host", "mtime_utc": 1.0, "serial_order": ["i1"],
+           "items": {"i1": {"status": "RUNNING"}}, "stage_train_status": "running"}
+    out = dashboard._enrich_chou_runs([run], [], live_queue=True, now_epoch=10_000.0)[0]
+    assert out["items"][0]["status"] == "UNKNOWN" and out["stage_train_status"] == "unknown"
+    live = dashboard._enrich_chou_runs([run], [{"job_id": "123"}], live_queue=True, now_epoch=10_000.0)[0]
+    assert live["items"][0]["status"] == "RUNNING"
+
+
+# --- CPU test runtime (no GPU, no dataset) and the amp-fp16 execution policy ---
+
+def cpu_spec():
+    spec = valid_spec()
+    spec.update(dataset_id="none", runtime_id=launcher.CPU_RUNTIME_ID, cpu_test=True)
+    spec["contract"] = {"path": "p.md", "sha256": "c" * 64, "tail_batch_policy": "drop_last"}
+    spec["resources"] = {"queue": "H", "ncpus": 1, "ompthreads": 1, "ngpus": 0, "preflight_walltime": "00:05:00", "train_walltime": "00:20:00"}
+    for stage in spec["stages"].values():
+        stage["entrypoint"] = "platforms/cpu_test_job.py"
+    return spec
+
+
+CPU_RUNTIMES = launcher.with_builtin_runtimes({"runtimes": {"ims-a100-torch271-v1": {"queue": "H"}}})
+
+
+def test_cpu_runtime_validates_and_pbs_has_no_ngpus():
+    spec = cpu_spec()
+    launcher.validate_spec(spec, DATASETS, CPU_RUNTIMES)
+    pbs = launcher.render_pbs(Path("/lustre/home/users/sm2/chou/x"), "train", spec, CPU_RUNTIMES["runtimes"][launcher.CPU_RUNTIME_ID])
+    assert "ngpus" not in pbs and "select=1:ncpus=1:mpiprocs=1:ompthreads=1\n" in pbs
+    assert "ngpus=1" in launcher.render_pbs(Path("/x"), "train", valid_spec(), RUNTIMES["runtimes"]["ims-a100-torch271-v1"] | {"python": "p"})
+
+
+@pytest.mark.parametrize("edit", [
+    lambda s: s["resources"].update(ngpus=1), lambda s: s["resources"].update(ncpus=8),
+    lambda s: s["resources"].update(train_walltime="02:00:00"), lambda s: s.update(dataset_id="ogb-train-100k"),
+    lambda s: s.update(mode="serial_chain"), lambda s: s["contract"].update(execution_policy="fast_amp_nondeterministic"),
+    lambda s: s["stages"]["train"].update(entrypoint="platforms/ims/fast_recipe_run.py"),
+])
+def test_cpu_runtime_limits(edit):
+    spec = cpu_spec()
+    edit(spec)
+    with pytest.raises(RuntimeError):
+        launcher.validate_spec(spec, DATASETS, CPU_RUNTIMES)
+
+
+def test_gpu_runtime_still_refuses_no_dataset_and_zero_gpus():
+    for edit in (lambda s: s.update(dataset_id="none"), lambda s: s["resources"].update(ngpus=0)):
+        spec = valid_spec()
+        edit(spec)
+        with pytest.raises(RuntimeError):
+            launcher.validate_spec(spec, DATASETS, RUNTIMES)
+
+
+def test_real_fast_engine_specs_pass_amp_fp16_and_bad_precision_fails():
+    runtimes = {"runtimes": {"ims-a100-torch271-v1": {"queue": "H"}}}
+    datasets = {"datasets": {"ogb-train-500k-scnet-v1": {}}}
+    for name in ("pcqm_fast_engine_500k_ims_20261125", "pcqm_fast_engine_200ep_ims_20261126"):
+        spec = json.loads((ROOT / "experiments" / name / "run_spec.json").read_text(encoding="utf-8"))
+        spec["source"] = {"commit": "a" * 40, "archive_sha256": "b" * 64}
+        spec["contract"]["sha256"] = "c" * 64
+        launcher.validate_spec(spec, datasets, runtimes)
+        for field, value in (("precision", "fp16"), ("tf32", True), ("execution_policy", "other")):
+            bad = json.loads(json.dumps(spec))
+            bad["contract"][field] = value
+            with pytest.raises(RuntimeError):
+                launcher.validate_spec(bad, datasets, runtimes)
+        with pytest.raises(RuntimeError, match="fast_recipe_run"):  # this tree has no fast worker, so staging must refuse
+            launcher.require_policy_worker(spec, ROOT)
+    plain = valid_spec()
+    plain["contract"]["precision"] = "amp-fp16"  # amp-fp16 without the named policy and chain mode stays refused
+    with pytest.raises(RuntimeError):
+        launcher.validate_spec(plain, DATASETS, RUNTIMES)
+
+
+def test_cpu_job_local_rehearsal_submit_pause_resume_complete(tmp_path, monkeypatch, capsys):
+    """The whole IMS route on this machine: stage, submit (fake jsub), preflight, train pauses (exit 2), resume, train completes, worker hashes."""
+    infra = tmp_path / "chou" / "molgap-v4-submit"
+    (infra / "inbox" / "r1").mkdir(parents=True)
+    for name in ("dataset_registry.json", "runtime_registry.json"):
+        (infra / name).write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(launcher, "BOUNDARY", tmp_path / "chou")
+    monkeypatch.setattr(launcher, "INFRA_ROOT", infra)
+    runtime = dict(launcher.CPU_RUNTIME, python=sys.executable)
+    monkeypatch.setattr(launcher, "validate_registries", lambda base: ({"fixed_root": str(tmp_path)}, {"runtimes": {launcher.CPU_RUNTIME_ID: runtime}}))
+    monkeypatch.setattr(launcher, "maintenance_guard", lambda *a, **k: None)
+    src = tmp_path / "src"
+    for rel in ("platforms/cpu_test_job.py", "experiments/infra_cpu_test_ims_20261217/protocol.md"):
+        (src / rel).parent.mkdir(parents=True, exist_ok=True)
+        (src / rel).write_bytes((ROOT / rel).read_bytes())
+    inbox = infra / "inbox" / "r1"
+    archive = inbox / "source.tar.gz"
+    with tarfile.open(archive, "w:gz") as handle:
+        handle.add(src / "platforms", arcname="platforms")
+        handle.add(src / "experiments", arcname="experiments")
+    spec = json.loads((ROOT / "experiments/infra_cpu_test_ims_20261217/run_spec.json").read_text(encoding="utf-8"))
+    spec["source"] = {"commit": "a" * 40, "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest()}
+    spec["contract"]["sha256"] = hashlib.sha256((ROOT / spec["contract"]["path"]).read_bytes()).hexdigest()
+    spec["stages"]["train"]["args"][spec["stages"]["train"]["args"].index("--step-seconds") + 1] = "0.01"
+    spec["stages"]["train"]["args"][spec["stages"]["train"]["args"].index("--pause-after-seconds") + 1] = "0.5"
+    (inbox / "run_spec.json").write_text(json.dumps(spec), encoding="utf-8")
+    real_run, jobs = subprocess.run, []
+
+    def fake_run(command, *a, **k):
+        if command[0] == "jsub":
+            jobs.append(command)
+            return subprocess.CompletedProcess(command, 0, stdout=f"{len(jobs)}.ccpbs1\n", stderr="")
+        return real_run(command, *a, **k)
+
+    monkeypatch.setattr(launcher.subprocess, "run", fake_run)
+    submission = launcher.submit_run(inbox, infra)
+    assert submission["status"] == "submitted" and "-W" in jobs[1] and not any("ngpus" in c for c in jobs[0])
+    run_root = infra / "runs" / spec["run_id"]
+    assert "ngpus" not in (run_root / "train.pbs").read_text(encoding="utf-8")
+    launcher.worker(run_root, "preflight")
+    with pytest.raises(SystemExit) as paused:
+        launcher.worker(run_root, "train")
+    assert paused.value.code == launcher.PAUSED_EXIT
+    state = launcher.inspect_run(run_root, spec)
+    assert {k: v["status"] for k, v in state["stages"].items()} == {"preflight": "complete", "train": "paused"}
+    assert (run_root / "output/training/pause_receipt.json").is_file()
+    resumed = launcher.submit_run(inbox, infra, resume=True)
+    assert len(resumed["resume_jobs"]) == 1 and len(jobs) == 3
+    launcher.worker(run_root, "train")
+    final = launcher.inspect_run(run_root, spec)
+    assert final["stages"]["train"]["status"] == "complete" and set(final["stages"]["train"]["outputs_sha256"]) == {"training/completion.json"}
+    done = json.loads((run_root / "output/training/completion.json").read_text(encoding="utf-8"))
+    assert done["status"] == "COMPLETE" and done["steps"] == 300
+    print(json.dumps({"jobs": [" ".join(c) for c in jobs], "preflight": final["stages"]["preflight"]["status"], "train": final["stages"]["train"], "completion": done}, indent=1))

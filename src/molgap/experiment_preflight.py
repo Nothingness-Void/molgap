@@ -5,6 +5,7 @@ only in a fresh -I -S interpreter after installing the unpacked-source guard.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import importlib
 import importlib.abc
@@ -22,19 +23,29 @@ import sys
 import sysconfig
 import tarfile
 import tempfile
+from contextvars import ContextVar
 
 __all__ = ["run_experiment_preflight", "validate_real_shard_manifest"]
+
+
+def require(condition, message):
+    # Self-contained: this file is copied alone into the isolated worker.
+    if not condition:
+        raise ValueError(message)
+
 
 MANIFEST_FORMAT = "molgap-real-shard-preflight-manifest-v1"
 REPORT_FORMAT = "molgap-experiment-preflight-v1"
 LOADER_MODE = "loader-only-v1"
 MODEL_MODE = "gptrans-model-smoke-v1"
-MODEL_CHECKS = ("forward_checked", "backward_checked", "optimizer_step_checked",
-                "checkpoint_roundtrip_checked")
-CHECKS = (
-    "package_verified", "shard_verified", "loader_batch_built", "forward_checked",
-    "backward_checked", "optimizer_step_checked", "checkpoint_roundtrip_checked",
-)
+MODEL_CHECKS = ("forward_checked", "backward_checked", "optimizer_step_checked", "checkpoint_roundtrip_checked")
+CHECKS = ("package_verified", "shard_verified", "loader_batch_built", *MODEL_CHECKS)
+# Observation fields shared by the worker response and every per-arm report.
+OBSERVATIONS = {"shard_verified": False, "loader_batch_built": False, **{key: False for key in MODEL_CHECKS},
+                "initial_state_checked": False, "initial_state_sha256": None, "normalized_gap_l1": None,
+                "import_origins": {}, "batches": {}, "device": None, "scope": None, "error": None}
+TOPOLOGY_FAMILIES = {("neural_atom_k1", "1"), ("edge_state_gps", "1")}
+RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(10)), *(f"LPT{i}" for i in range(10))}
 LIMITATIONS = [
     "CPU diagnostic only; loader-only is the default and model smoke is opt-in.",
     "Frozen loader worker count is set to zero for isolated CPU inspection.",
@@ -65,42 +76,37 @@ def _file_sha(path):
 def _unique(pairs):
     result = {}
     for key, value in pairs:
-        if key in result:
-            raise ValueError("Duplicate JSON key")
+        require(key not in result, "Duplicate JSON key")
         result[key] = value
     return result
 
 
 def _load(raw):
     result = json.loads(raw, object_pairs_hook=_unique)
-    if type(result) is not dict or _canonical(result) != raw:
-        raise ValueError("Expected canonical JSON object (no newline or duplicate keys)")
+    require(type(result) is dict and _canonical(result) == raw,
+            "Expected canonical JSON object (no newline or duplicate keys)")
     return result
 
 
 def _fields(value, names):
-    if type(value) is not dict or set(value) != set(names.split()):
-        raise ValueError("Unexpected manifest fields")
+    require(type(value) is dict and set(value) == set(names.split()), "Unexpected manifest fields")
 
 
 def _digest(value):
-    if type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None:
-        raise ValueError("Expected lowercase SHA256")
+    require(type(value) is str and re.fullmatch('[0-9a-f]{64}', value) is not None, "Expected lowercase SHA256")
+
+
+def _family(arm):
+    return (arm["family"]["name"], arm["family"]["version"]) if arm else None
 
 
 def _relative(name):
-    if (type(name) is not str or not name or "\\" in name or ":" in name
-            or PurePosixPath(name).is_absolute()):
-        raise ValueError("Unsafe relative path")
+    require(type(name) is str and name and "\\" not in name and ":" not in name
+            and not PurePosixPath(name).is_absolute(), "Unsafe relative path")
     for part in name.split("/"):
-        if (part in {"", ".", ".."} or part.endswith((".", " "))
-                or any(ord(c) < 32 for c in part)
-                or any(c in part for c in '<>"|?*')
-                or part.split(".")[0].upper() in {
-                    "CON", "PRN", "AUX", "NUL",
-                    *(f"COM{i}" for i in range(10)), *(f"LPT{i}" for i in range(10)),
-                }):
-            raise ValueError("Unsafe relative path component")
+        require(not (part in {"", ".", ".."} or part.endswith((".", " "))
+                     or any(ord(c) < 32 or c in '<>"|?*' for c in part)
+                     or part.split(".")[0].upper() in RESERVED_NAMES), "Unsafe relative path component")
     return name
 
 
@@ -110,22 +116,20 @@ def _no_links(path):
             info = part.lstat()
         except FileNotFoundError:
             continue
-        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
-            raise ValueError("Symlink/junction/reparse paths are forbidden")
+        require(not (stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400),
+                "Symlink/junction/reparse paths are forbidden")
 
 
 def _regular(path):
     _no_links(path)
-    if not stat.S_ISREG(path.stat().st_mode):
-        raise ValueError("Expected regular file")
+    require(stat.S_ISREG(path.stat().st_mode), "Expected regular file")
     return path
 
 
 def _under(root, name):
     path = root / _relative(name)
     _no_links(path)
-    if not path.resolve().is_relative_to(root.resolve()):
-        raise ValueError("Path escaped root")
+    require(path.resolve().is_relative_to(root.resolve()), "Path escaped root")
     return path
 
 
@@ -168,32 +172,27 @@ def validate_real_shard_manifest(spec, manifest_path, expected_sha256):
         raise TypeError("Expected exactly ExperimentSpec")
     _digest(expected_sha256)
     raw = _regular(Path(manifest_path).absolute()).read_bytes()
-    if _sha(raw) != expected_sha256:
-        raise ValueError("Shard manifest digest mismatch")
+    require(_sha(raw) == expected_sha256, "Shard manifest digest mismatch")
     manifest = _load(raw)
     _fields(manifest, "format spec_identity arms")
-    if manifest["format"] != MANIFEST_FORMAT or manifest["spec_identity"] != spec.identity:
-        raise ValueError("Shard manifest format/spec identity mismatch")
-    if type(manifest["arms"]) is not list:
-        raise ValueError("Expected manifest arms array")
+    require(manifest["format"] == MANIFEST_FORMAT and manifest["spec_identity"] == spec.identity,
+            "Shard manifest format/spec identity mismatch")
+    require(type(manifest["arms"]) is list, "Expected manifest arms array")
     arms = {arm["arm_id"]: arm for arm in spec.to_dict()["arms"]}
     seen = set()
     for entry in manifest["arms"]:
         _fields(entry, "arm_id arm_identity data kind fixed_manifest files")
         arm_id = entry["arm_id"]
-        if type(arm_id) is not str or arm_id not in arms or arm_id in seen:
-            raise ValueError("Unknown or duplicate shard arm")
+        require(type(arm_id) is str and arm_id in arms and (arm_id not in seen), "Unknown or duplicate shard arm")
         seen.add(arm_id)
         arm = arms[arm_id]
-        if entry["arm_identity"] != canonical_fingerprint(arm) or entry["data"] != arm["data"]:
-            raise ValueError("Shard arm/data identity mismatch")
-        if entry["kind"] != "real-packed-pcqm":
-            raise ValueError("Only explicitly authorized real packed shards are supported")
+        require(entry["arm_identity"] == canonical_fingerprint(arm) and entry["data"] == arm["data"],
+                "Shard arm/data identity mismatch")
+        require(entry["kind"] == "real-packed-pcqm", "Only explicitly authorized real packed shards are supported")
         _fields(entry["fixed_manifest"], "path sha256")
         _relative(entry["fixed_manifest"]["path"])
         _digest(entry["fixed_manifest"]["sha256"])
-        if type(entry["files"]) is not list or not entry["files"]:
-            raise ValueError("Missing real shard files")
+        require(type(entry["files"]) is list and entry["files"], "Missing real shard files")
         roles = {role["role"] for role in arm["data"]["roles"]}
         paths = {entry["fixed_manifest"]["path"].casefold()}
         observed_roles = set()
@@ -201,19 +200,15 @@ def validate_real_shard_manifest(spec, manifest_path, expected_sha256):
             _fields(item, "path sha256 bytes role")
             name = _relative(item["path"])
             _digest(item["sha256"])
-            if type(item["bytes"]) is not int or item["bytes"] <= 0:
-                raise ValueError("Invalid shard byte count")
-            if type(item["role"]) is not str or item["role"] not in roles & {"train", "development"}:
-                raise ValueError("Protected or undeclared role")
-            if name.casefold() in paths:
-                raise ValueError("Duplicate/case-colliding shard path")
+            require(type(item["bytes"]) is int and (not item["bytes"] <= 0), "Invalid shard byte count")
+            require(type(item["role"]) is str and item["role"] in roles & {"train", "development"},
+                    "Protected or undeclared role")
+            require(name.casefold() not in paths, "Duplicate/case-colliding shard path")
             paths.add(name.casefold())
             observed_roles.add(item["role"])
-        if observed_roles != roles:
-            raise ValueError("Incomplete authorized role coverage")
-        if (arm["family"]["name"], arm["family"]["version"]) in {
-                ("neural_atom_k1", "1"), ("edge_state_gps", "1")} and len(entry["files"]) != len(roles):
-            raise ValueError("Select exactly one topology shard per role")
+        require(observed_roles == roles, "Incomplete authorized role coverage")
+        require(_family(arm) not in TOPOLOGY_FAMILIES or len(entry["files"]) == len(roles),
+                "Select exactly one topology shard per role")
     return manifest
 
 
@@ -225,15 +220,13 @@ def _unpack(package, root, *, archive_bytes=None):
     with tarfile.open(mode="r:gz", **archive_args) as archive:
         for member in archive:
             name = _relative(member.name)
-            if (member.type not in {tarfile.REGTYPE, tarfile.AREGTYPE}
-                    or member.sparse is not None or member.linkname or name.casefold() in seen):
-                raise ValueError("Unsafe or duplicate archive member")
+            require(member.type in {tarfile.REGTYPE, tarfile.AREGTYPE} and member.sparse is None
+                    and not member.linkname and name.casefold() not in seen, "Unsafe or duplicate archive member")
             seen.add(name.casefold())
             target = _under(root, name)
             target.parent.mkdir(parents=True, exist_ok=True)
             stream = archive.extractfile(member)
-            if stream is None:
-                raise ValueError("Missing archive member stream")
+            require(stream is not None, "Missing archive member stream")
             with stream, target.open("xb") as handle:
                 shutil.copyfileobj(stream, handle)
 
@@ -248,10 +241,8 @@ def _stage_files(entry, root, destination):
         target.parent.mkdir(parents=True, exist_ok=True)
         with source.open("rb") as src, target.open("xb") as dst:
             shutil.copyfileobj(src, dst)
-        if _file_sha(target) != item["sha256"]:
-            raise ValueError("Real shard file hash mismatch")
-        if "bytes" in item and target.stat().st_size != item["bytes"]:
-            raise ValueError("Real shard file size mismatch")
+        require(_file_sha(target) == item["sha256"], "Real shard file hash mismatch")
+        require("bytes" not in item or target.stat().st_size == item["bytes"], "Real shard file size mismatch")
 
 
 class _PackageOnly(importlib.abc.MetaPathFinder):
@@ -306,7 +297,6 @@ def _exact_state(left, right):
 
 
 def _diagnostic_roundtrip(runtime, model, optimizer, scheduler, path, loader_generator):
-    import copy
     import random
     import numpy as np
     import torch
@@ -322,8 +312,7 @@ def _diagnostic_roundtrip(runtime, model, optimizer, scheduler, path, loader_gen
     expected = snapshot()
     runtime.atomic_torch_save(path, expected)
     loaded = runtime.torch_load_compat(path, map_location="cpu", weights_only=False)
-    if not _exact_state(expected, loaded):
-        raise ValueError("Diagnostic checkpoint serialized state mismatch")
+    require(_exact_state(expected, loaded), "Diagnostic checkpoint serialized state mismatch")
     # Exercise restoration rather than loading over an already identical state.
     with torch.no_grad():
         for value in model.state_dict().values():
@@ -342,20 +331,16 @@ def _diagnostic_roundtrip(runtime, model, optimizer, scheduler, path, loader_gen
     optimizer.load_state_dict(loaded["optimizer"])
     scheduler.load_state_dict(loaded["scheduler"])
     runtime.restore_rng_state(loaded["rng"], loader_generator=loader_generator)
-    if not _exact_state(expected, snapshot()):
-        raise ValueError("Diagnostic checkpoint restored state mismatch")
+    require(_exact_state(expected, snapshot()), "Diagnostic checkpoint restored state mismatch")
 
 
 def _smoke_variant(arm):
-    if arm["family"] != {"name": "gptrans_t", "version": "1"}:
-        raise ValueError("Unsupported model smoke family/version")
-    if arm["initialization"]["kind"] != "random":
-        raise ValueError("Model smoke v1 requires declared random initialization")
+    require(arm["family"] == {"name": "gptrans_t", "version": "1"}, "Unsupported model smoke family/version")
+    require(arm["initialization"]["kind"] == "random", "Model smoke v1 requires declared random initialization")
     names = tuple((a["name"], a["version"]) for a in arm["addons"])
     dispatch = {(): "reference", (("pair_prenorm", "1"),): "pair_prenorm",
                 (("centered_logits", "1"),): "centered_logits"}
-    if names not in dispatch:
-        raise ValueError("Unsupported model smoke addon dispatch")
+    require(names in dispatch, "Unsupported model smoke addon dispatch")
     return dispatch[names]
 
 
@@ -368,8 +353,7 @@ def _model_smoke(runtime, arm, batch, stats, path, generator, result):
     model = runtime._make_model(variant=variant).to("cpu")
     observed = runtime.model_state_sha256(model)
     result["initial_state_sha256"] = observed
-    if observed != arm["initialization"]["state_sha256"]:
-        raise ValueError("Declared random initial state hash mismatch")
+    require(observed == arm["initialization"]["state_sha256"], "Declared random initial state hash mismatch")
     result["initial_state_checked"] = True
     optimizer = runtime.make_adamw_compat(
         model.parameters(), lr=runtime.LEARNING_RATE,
@@ -379,25 +363,21 @@ def _model_smoke(runtime, arm, batch, stats, path, generator, result):
     model.train()
     optimizer.zero_grad(set_to_none=True)
     mean, std = stats
-    if not math.isfinite(mean) or not math.isfinite(std) or std <= 0:
-        raise ValueError("Invalid real training target statistics")
+    require(math.isfinite(mean) and math.isfinite(std) and (not std <= 0), "Invalid real training target statistics")
     execution = importlib.import_module("molgap.gptrans_execution_backend")
     execution.bind_model_layout(model)
     prediction = execution.prepared_forward(model, batch)
     target = (batch.y.view(-1).float() - mean) / std
-    if prediction.shape != target.shape or not bool(torch.isfinite(prediction).all()):
-        raise ValueError("Nonfinite or incorrectly shaped model output")
+    require(prediction.shape == target.shape and bool(torch.isfinite(prediction).all()),
+            "Nonfinite or incorrectly shaped model output")
     loss = functional.l1_loss(prediction, target)
-    if not bool(torch.isfinite(loss)):
-        raise ValueError("Nonfinite normalized-gap-L1")
+    require(bool(torch.isfinite(loss)), "Nonfinite normalized-gap-L1")
     result.update(forward_checked=True, normalized_gap_l1=float(loss.detach()))
     loss.backward()
     gradients = [p.grad for p in model.parameters() if p.grad is not None]
-    if not gradients or not all(bool(torch.isfinite(g).all()) for g in gradients):
-        raise ValueError("Missing or nonfinite gradients")
+    require(gradients and all((bool(torch.isfinite(g).all()) for g in gradients)), "Missing or nonfinite gradients")
     norm = torch.nn.utils.clip_grad_norm_(model.parameters(), runtime.GRADIENT_CLIP)
-    if not bool(torch.isfinite(norm)):
-        raise ValueError("Nonfinite gradient norm")
+    require(bool(torch.isfinite(norm)), "Nonfinite gradient norm")
     result["backward_checked"] = True
     optimizer.step()
     runtime.assert_finite_state_dict(model.state_dict(), label="diagnostic model")
@@ -408,30 +388,54 @@ def _model_smoke(runtime, arm, batch, stats, path, generator, result):
     result["checkpoint_roundtrip_checked"] = True
 
 
+def _error(exc):
+    return {"type": type(exc).__name__, "message": str(exc)}
+
+
+def _abs(path):
+    return str(Path(path).absolute()) if path else None
+
+
+def _dependency_paths():
+    return sorted({sysconfig.get_path("purelib"), sysconfig.get_path("platlib")})
+
+
+def _run_worker(workspace, request, timeout, check):
+    """Copy only this infrastructure bootstrap, never host family source, and run it isolated."""
+    bootstrap = workspace / "bootstrap.py"
+    shutil.copyfile(Path(__file__), bootstrap)
+    request_path, response_path = workspace / "request.json", workspace / "response.json"
+    _atomic(request_path, request)
+    env = {key: value for key, value in os.environ.items() if not key.upper().startswith("PYTHON")}
+    env.update(CUDA_VISIBLE_DEVICES="", HIP_VISIBLE_DEVICES="", ROCR_VISIBLE_DEVICES="")
+    with (workspace / "worker.log").open("wb") as log:
+        child = subprocess.run([sys.executable, "-I", "-S", str(bootstrap), str(request_path), str(response_path)],
+                               cwd=workspace, env=env, stdout=log, stderr=log, timeout=timeout, check=check)
+    return child, response_path
+
+
 def _worker(request):
     root = Path(request["source_root"])
     if any(name == "molgap" or name.startswith("molgap.") for name in sys.modules):
         raise ImportError("Bootstrap already imported host molgap")
     sys.path[:] = [str(root / "src"), *request["dependency_paths"], *sys.path]
     sys.meta_path.insert(0, _PackageOnly(root))
-    result = {"status": "LOADER_FAILED", "shard_verified": False,
-              "loader_batch_built": False, "import_origins": {}, "batches": {},
-              "device": None, "scope": None, "error": None, **{key: False for key in MODEL_CHECKS},
-              "initial_state_checked": False, "initial_state_sha256": None,
-              "normalized_gap_l1": None}
+    result = {"status": "LOADER_FAILED", **copy.deepcopy(OBSERVATIONS)}
+
+    def fixed_manifest():
+        entry, data_root = request["entry"], Path(request["data_root"])
+        return entry, data_root, _under(data_root, entry["fixed_manifest"]["path"])
+
     try:
         arm = request["arm"]
-        family = (arm["family"]["name"], arm["family"]["version"]) if arm else ("gptrans_t", "1")
-        if family in {("neural_atom_k1", "1"), ("edge_state_gps", "1")}:
-            if request["mode"] != LOADER_MODE:
-                raise ValueError("K1/EdgeState support is loader-only")
+        family = _family(arm) or ("gptrans_t", "1")
+        if family in TOPOLOGY_FAMILIES:
+            require(request["mode"] == LOADER_MODE, "K1/EdgeState support is loader-only")
             topology = importlib.import_module("molgap.pcqm_topology")
             result["import_origins"] = _origins(root)
-            entry = request["entry"]
-            data_root = Path(request["data_root"])
-            fixed = _under(data_root, entry["fixed_manifest"]["path"])
-            if _file_sha(fixed) != entry["fixed_manifest"]["sha256"]:
-                raise ValueError("Frozen topology manifest bytes changed after staging")
+            entry, data_root, fixed = fixed_manifest()
+            require(_file_sha(fixed) == entry["fixed_manifest"]["sha256"],
+                    "Frozen topology manifest bytes changed after staging")
             result["batches"] = topology.inspect_selected_topology_shards(data_root, entry, arm)
             result["import_origins"] = _origins(root)
             result.update(status="PARTIAL_LOADER_VERIFIED_ONLY", shard_verified=True,
@@ -442,41 +446,35 @@ def _worker(request):
         if (not all(callable(getattr(runtime, name, None)) for name in (
                 "validate_fixed_assets", "_load_datasets", "_training_loader", "_development_loader"))
                 or not isinstance(getattr(runtime, "MANIFEST_SHA256", None), str)):
-            result["status"] = "UNSUPPORTED_FAMILY_PREFLIGHT"
-            result["error"] = {"type": "UnsupportedLoader", "message": "Frozen GPTrans loader contract absent"}
+            result.update(status="UNSUPPORTED_FAMILY_PREFLIGHT",
+                          error={"type": "UnsupportedLoader", "message": "Frozen GPTrans loader contract absent"})
             return result
-        entry = request["entry"]
-        data_root = Path(request["data_root"])
-        fixed = _under(data_root, entry["fixed_manifest"]["path"])
+        entry, data_root, fixed = fixed_manifest()
         # Pinned frozen reference bytes prevent a synthetic pickle becoming a
         # real-shard observation merely by labeling it "real" in a manifest.
-        if _file_sha(fixed) != runtime.MANIFEST_SHA256:
-            raise ValueError("Not the frozen real PCQM manifest")
-        records = json.loads(fixed.read_bytes())["geometry_shards"]
+        require(_file_sha(fixed) == runtime.MANIFEST_SHA256, "Not the frozen real PCQM manifest")
         declared = [{"file": f["path"], "sha256": f["sha256"], "bytes": f["bytes"], "role": f["role"]}
                     for f in entry["files"]]
-        actual = [{key: row[key] for key in ("file", "sha256", "bytes", "role")} for row in records]
-        if declared != actual:
-            raise ValueError("Authorized shard list differs from frozen manifest")
+        actual = [{key: row[key] for key in ("file", "sha256", "bytes", "role")}
+                  for row in json.loads(fixed.read_bytes())["geometry_shards"]]
+        require(declared == actual, "Authorized shard list differs from frozen manifest")
         assets = runtime.validate_fixed_assets(data_root, fixed, verify_content=True)
         result["shard_verified"] = True
         runtime.LOADER_WORKERS = 0
         train_batch = stats = generator = None
         for role, paths in (("train", assets.train_paths), ("development", assets.development_paths)):
             graphs, shards = runtime._load_datasets(paths)
-            expected_rows = runtime.TRAIN_ROWS if role == "train" else runtime.DEVELOPMENT_ROWS
-            if len(graphs) != expected_rows:
-                raise ValueError("Frozen loader row count mismatch")
+            require(len(graphs) == (runtime.TRAIN_ROWS if role == "train" else runtime.DEVELOPMENT_ROWS),
+                    "Frozen loader row count mismatch")
             loader = (runtime._training_loader(graphs, epoch=0) if role == "train"
                       else runtime._development_loader(graphs))
             batch = next(iter(loader))
             import torch
-            if (int(batch.num_graphs) != runtime.PHYSICAL_BATCH
-                    or batch.x.ndim != 2 or batch.x.shape[1] != 9
-                    or batch.edge_attr.ndim != 2 or batch.edge_attr.shape[1] != 3
-                    or batch.y.numel() != batch.num_graphs
-                    or not bool(torch.isfinite(batch.y).all()) or batch.x.device.type != "cpu"):
-                raise ValueError("Invalid real loader batch")
+            require(int(batch.num_graphs) == runtime.PHYSICAL_BATCH
+                    and batch.x.ndim == 2 and batch.x.shape[1] == 9
+                    and batch.edge_attr.ndim == 2 and batch.edge_attr.shape[1] == 3
+                    and batch.y.numel() == batch.num_graphs and bool(torch.isfinite(batch.y).all())
+                    and batch.x.device.type == "cpu", "Invalid real loader batch")
             result["batches"][role] = {"graphs": int(batch.num_graphs), "rows": len(graphs),
                                        "device": str(batch.x.device)}
             result["device"] = str(batch.x.device)
@@ -486,8 +484,7 @@ def _worker(request):
                 generator = getattr(loader, "generator", None)
             del batch, loader, graphs, shards
         result["import_origins"] = _origins(root)
-        result.update(status="LOADER_VERIFIED_ONLY", loader_batch_built=True,
-                      scope="complete-frozen-shards")
+        result.update(status="LOADER_VERIFIED_ONLY", loader_batch_built=True, scope="complete-frozen-shards")
         if request["mode"] == MODEL_MODE:
             result["status"] = "MODEL_SMOKE_FAILED"
             _model_smoke(runtime, request["arm"], train_batch, stats,
@@ -495,87 +492,70 @@ def _worker(request):
             result["import_origins"] = _origins(root)
             result["status"] = "MODEL_SMOKE_VERIFIED_ONLY"
     except Exception as exc:
-        result["error"] = {"type": type(exc).__name__, "message": str(exc)}
+        result["error"] = _error(exc)
     return result
 
 
+WORKER_STATUSES = {"LOADER_VERIFIED_ONLY", "PARTIAL_LOADER_VERIFIED_ONLY", "LOADER_FAILED",
+                   "UNSUPPORTED_FAMILY_PREFLIGHT", "MODEL_SMOKE_FAILED", "MODEL_SMOKE_VERIFIED_ONLY"}
+RECEIPT_FIELDS = {"graphs", "rows", "device", "shard", "sha256", "source_idx_min", "source_idx_max"}
+
+
+def _check_worker_result(result, *, mode, arm, entry):
+    """Reject any worker response that claims more (or other) than the request allows."""
+    status = result["status"]
+    require(status in WORKER_STATUSES, "Invalid worker status")
+    require(all(type(result[key]) is bool for key in (
+        "shard_verified", "loader_batch_built", "initial_state_checked", *MODEL_CHECKS)), "Invalid worker observations")
+    loaded = (result["shard_verified"] and result["loader_batch_built"] and result["error"] is None
+              and result["device"] == "cpu")
+    if status == "PARTIAL_LOADER_VERIFIED_ONLY":
+        family = _family(arm)
+        roles = {"train"} if family == ("neural_atom_k1", "1") else {"train", "development"}
+        require(family in TOPOLOGY_FAMILIES and mode == LOADER_MODE and loaded
+                and set(result["batches"]) == roles and "molgap.pcqm_topology" in result["import_origins"]
+                and result["scope"] == "selected-topology-shards", "Incomplete partial topology loader observations")
+        selected = {item["role"]: item for item in entry["files"]}
+        for role, seen in result["batches"].items():
+            require(type(seen) is dict and set(seen) == RECEIPT_FIELDS
+                    and type(seen["graphs"]) is int and seen["graphs"] == 128
+                    and type(seen["rows"]) is int and seen["rows"] >= 128 and seen["device"] == "cpu"
+                    and seen["shard"] == selected[role]["path"] and seen["sha256"] == selected[role]["sha256"]
+                    and type(seen["source_idx_min"]) is int and type(seen["source_idx_max"]) is int
+                    and seen["source_idx_min"] >= 0
+                    and seen["source_idx_max"] - seen["source_idx_min"] + 1 == seen["rows"],
+                    "Invalid selected topology batch receipt")
+    elif status in {"LOADER_VERIFIED_ONLY", "MODEL_SMOKE_VERIFIED_ONLY"}:
+        require(loaded and set(result["batches"]) == {"train", "development"}
+                and "molgap.pcqm_gptrans_v4" in result["import_origins"]
+                and result["scope"] == "complete-frozen-shards", "Incomplete worker observations")
+    else:
+        require(not result["loader_batch_built"] or status == "MODEL_SMOKE_FAILED",
+                "Failed worker claimed completed loader observation")
+    require(mode != LOADER_MODE or not (any(result[key] for key in MODEL_CHECKS)
+                                        or result["initial_state_checked"]
+                                        or result["initial_state_sha256"] is not None
+                                        or result["normalized_gap_l1"] is not None
+                                        or status.startswith("MODEL_")), "Loader-only worker claimed model observations")
+    require(mode != MODEL_MODE or status not in {"LOADER_VERIFIED_ONLY", "PARTIAL_LOADER_VERIFIED_ONLY"},
+            "Explicit model smoke request returned only loader observations")
+    if status == "MODEL_SMOKE_VERIFIED_ONLY":
+        require(mode == MODEL_MODE and all(result[key] for key in MODEL_CHECKS) and result["initial_state_checked"]
+                and result["initial_state_sha256"] == arm["initialization"]["state_sha256"]
+                and type(result["normalized_gap_l1"]) in (float, int) and math.isfinite(result["normalized_gap_l1"]),
+                "Incomplete model smoke observations")
+
+
 def _launch(source_root, data_root, entry, timeout_seconds, workspace, *, mode=LOADER_MODE, arm=None):
-    # Copy only this infrastructure bootstrap, never host family source.
-    bootstrap = workspace / "bootstrap.py"
-    shutil.copyfile(Path(__file__), bootstrap)
     request = {"source_root": str(source_root), "data_root": str(data_root), "entry": entry,
                "mode": mode, "arm": arm, "checkpoint_path": str(workspace / "diagnostic.pt"),
-               "dependency_paths": sorted({sysconfig.get_path("purelib"), sysconfig.get_path("platlib")})}
-    request_path = workspace / "request.json"
-    response_path = workspace / "response.json"
-    _atomic(request_path, request)
-    env = {key: value for key, value in os.environ.items()
-           if not key.upper().startswith("PYTHON")}
-    env.update(CUDA_VISIBLE_DEVICES="", HIP_VISIBLE_DEVICES="", ROCR_VISIBLE_DEVICES="")
-    with (workspace / "worker.log").open("wb") as log:
-        child = subprocess.run([sys.executable, "-I", "-S", str(bootstrap),
-                                str(request_path), str(response_path)],
-                               cwd=workspace, env=env, stdout=log, stderr=log,
-                               timeout=timeout_seconds, check=False)
+               "dependency_paths": _dependency_paths()}
+    child, response_path = _run_worker(workspace, request, timeout_seconds, False)
     if child.returncode != 0:
         raise RuntimeError(f"Isolated loader exited {child.returncode}")
     result = _load(_regular(response_path).read_bytes())
-    _fields(result, "status shard_verified loader_batch_built import_origins batches device scope error "
-            "forward_checked backward_checked optimizer_step_checked checkpoint_roundtrip_checked "
-            "initial_state_checked initial_state_sha256 normalized_gap_l1")
-    if result["status"] not in {"LOADER_VERIFIED_ONLY", "PARTIAL_LOADER_VERIFIED_ONLY", "LOADER_FAILED", "UNSUPPORTED_FAMILY_PREFLIGHT",
-                               "MODEL_SMOKE_FAILED", "MODEL_SMOKE_VERIFIED_ONLY"}:
-        raise ValueError("Invalid worker status")
-    if any(type(result[key]) is not bool for key in (
-            "shard_verified", "loader_batch_built", "initial_state_checked", *MODEL_CHECKS)):
-        raise ValueError("Invalid worker observations")
-    if result["status"] == "PARTIAL_LOADER_VERIFIED_ONLY":
-        family = (arm["family"]["name"], arm["family"]["version"]) if arm else None
-        expected_roles = {"train"} if family == ("neural_atom_k1", "1") else {"train", "development"}
-        if (family not in {("neural_atom_k1", "1"), ("edge_state_gps", "1")}
-                or mode != LOADER_MODE or not result["shard_verified"]
-                or not result["loader_batch_built"] or result["error"] is not None
-                or set(result["batches"]) != expected_roles
-                or "molgap.pcqm_topology" not in result["import_origins"]
-                or result["device"] != "cpu" or result["scope"] != "selected-topology-shards"):
-            raise ValueError("Incomplete partial topology loader observations")
-        selected = {item["role"]: item for item in entry["files"]}
-        for role, observed in result["batches"].items():
-            if (type(observed) is not dict or set(observed) != {
-                    "graphs", "rows", "device", "shard", "sha256", "source_idx_min", "source_idx_max"}
-                    or type(observed["graphs"]) is not int or observed["graphs"] != 128
-                    or type(observed["rows"]) is not int or observed["rows"] < 128
-                    or observed["device"] != "cpu"
-                    or observed["shard"] != selected[role]["path"]
-                    or observed["sha256"] != selected[role]["sha256"]
-                    or type(observed["source_idx_min"]) is not int
-                    or type(observed["source_idx_max"]) is not int
-                    or observed["source_idx_min"] < 0
-                    or observed["source_idx_max"] - observed["source_idx_min"] + 1 != observed["rows"]):
-                raise ValueError("Invalid selected topology batch receipt")
-    elif result["status"] in {"LOADER_VERIFIED_ONLY", "MODEL_SMOKE_VERIFIED_ONLY"}:
-        if (not result["shard_verified"] or not result["loader_batch_built"] or result["error"] is not None
-                or set(result["batches"]) != {"train", "development"}
-                or "molgap.pcqm_gptrans_v4" not in result["import_origins"]
-                or result["device"] != "cpu" or result["scope"] != "complete-frozen-shards"):
-            raise ValueError("Incomplete worker observations")
-    elif result["loader_batch_built"] and result["status"] != "MODEL_SMOKE_FAILED":
-        raise ValueError("Failed worker claimed completed loader observation")
-    if mode == LOADER_MODE and (any(result[key] for key in MODEL_CHECKS)
-                               or result["initial_state_checked"]
-                               or result["initial_state_sha256"] is not None
-                               or result["normalized_gap_l1"] is not None
-                               or result["status"].startswith("MODEL_")):
-        raise ValueError("Loader-only worker claimed model observations")
-    if mode == MODEL_MODE and result["status"] in {"LOADER_VERIFIED_ONLY", "PARTIAL_LOADER_VERIFIED_ONLY"}:
-        raise ValueError("Explicit model smoke request returned only loader observations")
-    if result["status"] == "MODEL_SMOKE_VERIFIED_ONLY":
-        if (mode != MODEL_MODE or not all(result[key] for key in MODEL_CHECKS)
-                or not result["initial_state_checked"]
-                or result["initial_state_sha256"] != arm["initialization"]["state_sha256"]
-                or type(result["normalized_gap_l1"]) not in (float, int)
-                or not math.isfinite(result["normalized_gap_l1"])):
-            raise ValueError("Incomplete model smoke observations")
+    _fields(result, "status " + " ".join(OBSERVATIONS))
+    _check_worker_result(result, mode=mode, arm=arm, entry=entry)
     for name in result["import_origins"].values():
         _regular(_under(source_root, name))
     return result
@@ -586,12 +566,8 @@ def _blank(spec, arm, package_identity, manifest_digest):
     return {"format": REPORT_FORMAT, "spec_identity": spec.identity,
             "package_identity": package_identity, "shard_manifest_sha256": manifest_digest,
             "arm_id": arm["arm_id"], "arm_identity": canonical_fingerprint(arm),
-            "status": "NOT_RUN", **{key: False for key in CHECKS},
-            "requested_device": "cpu", "device": None, "scope": None,
-            "initial_state_checked": False, "initial_state_sha256": None,
-            "normalized_gap_l1": None,
-            "import_origins": {}, "batches": {}, "error": None,
-            "limitations": list(LIMITATIONS), "missing_evidence": list(CHECKS)}
+            "status": "NOT_RUN", **{key: False for key in CHECKS}, "requested_device": "cpu",
+            **copy.deepcopy(OBSERVATIONS), "limitations": list(LIMITATIONS), "missing_evidence": list(CHECKS)}
 
 
 def run_experiment_preflight(spec, package_dir, output_root, *, expected_package_identity,
@@ -610,38 +586,30 @@ def run_experiment_preflight(spec, package_dir, output_root, *, expected_package
     if type(spec) is not ExperimentSpec:
         raise TypeError("Expected exactly ExperimentSpec")
     rebuilt = ExperimentSpec.from_json(spec.to_json())
-    if rebuilt.to_json() != spec.to_json() or rebuilt.identity != spec.identity:
-        raise ValueError("Invalid spec identity")
+    require(rebuilt.to_json() == spec.to_json() and rebuilt.identity == spec.identity, "Invalid spec identity")
     spec = rebuilt
-    if mode not in (LOADER_MODE, MODEL_MODE):
-        raise ValueError("Unsupported preflight mode/version")
+    require(mode in (LOADER_MODE, MODEL_MODE), "Unsupported preflight mode/version")
     _digest(expected_package_identity)
-    if type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
-        raise ValueError("Invalid timeout")
+    require(type(timeout_seconds) in (int, float) and math.isfinite(timeout_seconds) and timeout_seconds > 0,
+            "Invalid timeout")
     output = Path(output_root).absolute()
     _no_links(output)
-    if output.exists() or not output.parent.is_dir() or ".." in output.parts:
-        raise ValueError("Output must be new, with an existing parent and no traversal")
+    require(not output.exists() and output.parent.is_dir() and ".." not in output.parts,
+            "Output must be new, with an existing parent and no traversal")
     for supplied in (package_dir, shard_root):
         if supplied is not None:
             path = Path(supplied).resolve()
-            if output.resolve().is_relative_to(path) or path.is_relative_to(output.resolve()):
-                raise ValueError("Output overlaps an input root")
+            require(not (output.resolve().is_relative_to(path) or path.is_relative_to(output.resolve())),
+                    "Output overlaps an input root")
     arms = spec.to_dict()["arms"]
     for arm in arms:
         _relative(arm["arm_id"])
-        if arm["arm_id"].casefold() == "preflight.json":
-            raise ValueError("Arm ID collides with summary path")
-    if len({a["arm_id"].casefold() for a in arms}) != len(arms):
-        raise ValueError("Case-colliding arm IDs")
+        require(arm["arm_id"].casefold() != "preflight.json", "Arm ID collides with summary path")
+    require(len({a["arm_id"].casefold() for a in arms}) == len(arms), "Case-colliding arm IDs")
     output.mkdir(exist_ok=False)
-    reports = [_blank(spec, arm, None, None) for arm in arms]
-    for report in reports:
-        report["mode"] = mode
+    reports = [{**_blank(spec, arm, None, None), "mode": mode} for arm in arms]
     (output / "arms").mkdir()
-    package_error = None
-    manifest_error = None
-    manifest = None
+    package_error = manifest_error = manifest = None
     with tempfile.TemporaryDirectory(prefix="molgap-preflight-") as temporary:
         workspace = Path(temporary)
         snapshot = workspace / "package"
@@ -649,49 +617,45 @@ def run_experiment_preflight(spec, package_dir, output_root, *, expected_package
         try:
             source = Path(package_dir).absolute()
             _no_links(source)
-            if {p.name for p in source.iterdir()} != SIDECARS:
-                raise ValueError("Package sidecar set mismatch")
+            require({p.name for p in source.iterdir()} == SIDECARS, "Package sidecar set mismatch")
             for name in SIDECARS:
                 shutil.copyfile(_regular(source / name), snapshot / name)
             receipt = verify_experiment_source_package(snapshot)
-            if receipt["spec_identity"] != spec.identity or receipt["package_identity"] != expected_package_identity:
-                raise ValueError("Pinned package/spec identity mismatch")
+            require(receipt["spec_identity"] == spec.identity
+                    and receipt["package_identity"] == expected_package_identity,
+                    "Pinned package/spec identity mismatch")
             for report in reports:
                 report.update(package_verified=True, package_identity=receipt["package_identity"])
         except Exception as exc:
-            package_error = {"type": type(exc).__name__, "message": str(exc)}
+            package_error = _error(exc)
         if shard_manifest is not None:
             try:
                 manifest = validate_real_shard_manifest(spec, shard_manifest, expected_shard_manifest_sha256)
                 for report in reports:
                     report["shard_manifest_sha256"] = expected_shard_manifest_sha256
             except Exception as exc:
-                manifest_error = {"type": type(exc).__name__, "message": str(exc)}
+                manifest_error = _error(exc)
         entries = {entry["arm_id"]: entry for entry in manifest["arms"]} if manifest else {}
         for index, (arm, report) in enumerate(zip(arms, reports)):
+            name, family = arm["family"]["name"], _family(arm)
             if package_error:
                 report.update(status="PACKAGE_INVALID", error=package_error)
             elif manifest_error:
                 report.update(status="SHARD_MANIFEST_INVALID", error=manifest_error)
-            elif ((arm["family"]["name"], arm["family"]["version"]) not in {
-                    ("gptrans_t", "1"), ("neural_atom_k1", "1"), ("edge_state_gps", "1")}
-                  or (mode == MODEL_MODE and arm["family"]["name"] != "gptrans_t")):
+            elif (family not in TOPOLOGY_FAMILIES | {("gptrans_t", "1")}
+                  or (mode == MODEL_MODE and name != "gptrans_t")):
                 report["status"] = "UNSUPPORTED_FAMILY_PREFLIGHT"
-                report["limitations"].append(
-                    f"No {mode} support for {arm['family']['name']} in this boundary."
-                )
+                report["limitations"].append(f"No {mode} support for {name} in this boundary.")
             elif arm["arm_id"] not in entries or shard_root is None:
                 report["status"] = "MISSING_REAL_SHARD"
             else:
                 stage = workspace / f"arm-{index}"
-                stage.mkdir()
                 source_root, data_root = stage / "source", stage / "data"
-                source_root.mkdir()
-                data_root.mkdir()
+                for directory in (stage, source_root, data_root):
+                    directory.mkdir()
                 try:
                     _unpack(snapshot, source_root)
-                    module = ("pcqm_gptrans_v4" if arm["family"]["name"] == "gptrans_t"
-                              else "pcqm_topology")
+                    module = "pcqm_gptrans_v4" if name == "gptrans_t" else "pcqm_topology"
                     if not (source_root / f"src/molgap/{module}.py").is_file():
                         report["status"] = "UNSUPPORTED_FAMILY_PREFLIGHT"
                     else:
@@ -700,39 +664,66 @@ def run_experiment_preflight(spec, package_dir, output_root, *, expected_package
                         report.update(_launch(source_root, data_root, entry, timeout_seconds, stage,
                                               mode=mode, arm=arm))
                 except FileNotFoundError as exc:
-                    report.update(status="MISSING_REAL_SHARD", error={"type": type(exc).__name__, "message": str(exc)})
+                    report.update(status="MISSING_REAL_SHARD", error=_error(exc))
                 except Exception as exc:
-                    report.update(status="PREFLIGHT_FAILED", error={"type": type(exc).__name__, "message": str(exc)})
+                    report.update(status="PREFLIGHT_FAILED", error=_error(exc))
             report["missing_evidence"] = [key for key in CHECKS if not report[key]]
             directory = output / "arms" / arm["arm_id"]
             directory.mkdir()
             _atomic(directory / "preflight.json", report)
     statuses = {r["status"] for r in reports}
-    status = next(iter(statuses)) if len(statuses) == 1 else "MIXED_NONPASS"
     summary = {"format": REPORT_FORMAT, "spec_identity": spec.identity,
                "expected_package_identity": expected_package_identity,
                "expected_shard_manifest_sha256": expected_shard_manifest_sha256,
                "package_identity": reports[0]["package_identity"],
                "shard_manifest_sha256": reports[0]["shard_manifest_sha256"],
-               "status": status, "mode": mode, "requested_device": "cpu", "arms": reports,
-               "limitations": list(LIMITATIONS),
+               "status": next(iter(statuses)) if len(statuses) == 1 else "MIXED_NONPASS",
+               "mode": mode, "requested_device": "cpu", "arms": reports, "limitations": list(LIMITATIONS),
                "missing_evidence": sorted({item for r in reports for item in r["missing_evidence"]})}
     _atomic(output / "preflight_summary.json", summary)
     return summary
 
 
 def _release_error(check, item, error):
-    record = {"check": check, "item": item, "message": str(error), "error_type": type(error).__name__}
-    for name in ("errno", "winerror"):
-        value = getattr(error, name, None)
-        if isinstance(value, int):
-            record[name] = value
+    def codes(exc):
+        return {n: getattr(exc, n) for n in ("errno", "winerror") if isinstance(getattr(exc, n, None), int)}
+
+    record = {"check": check, "item": item, "message": str(error), "error_type": type(error).__name__, **codes(error)}
     cleanup = getattr(error, "cleanup_error", None)
     if isinstance(cleanup, OSError):
-        record["cleanup_error"] = {"error_type": type(cleanup).__name__,
-            **{name: getattr(cleanup, name) for name in ("errno", "winerror")
-               if isinstance(getattr(cleanup, name, None), int)}}
+        record["cleanup_error"] = {"error_type": type(cleanup).__name__, **codes(cleanup)}
     return record
+
+
+def _check_dataset_mounts(data, root, item):
+    """Resolve one packaged dataset manifest in the flat and nested mount layouts."""
+    selection = data.DatasetSelection(**json.loads(Path(item["recipe_path"]).read_bytes())["dataset"])
+    source_manifest = _regular(Path(item["path"]))
+    require(_file_sha(source_manifest) == selection.manifest_sha256, "Release dataset manifest differs from frozen recipe")
+    layouts = {"flat": Path(selection.manifest), "nested": Path("datasets/release-owner") / selection.manifest}
+    for relative in layouts.values():
+        with tempfile.TemporaryDirectory(dir=root.parent, prefix="dataset-mount-") as temporary:
+            target = Path(temporary) / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source_manifest, target)
+            require(data.resolve_training_manifest(Path(temporary), selection) == target.resolve(),
+                    "Packaged loader resolved a different dataset mount")
+    return {"manifest_sha256": selection.manifest_sha256, "declared_path": selection.manifest,
+            "layouts": list(layouts), "scope": "metadata_only_no_shard_decode"}
+
+
+def _check_output_io(trainer, root):
+    # Exercise the actual packaged trainer's writer, not the bootstrap's
+    # own JSON helper. Timing arrays are persisted after its first epoch.
+    with tempfile.TemporaryDirectory(dir=root.parent, prefix="output-io-") as temporary:
+        path = Path(temporary) / "nested" / "fixture.json"
+        record = {"epoch": 1, "optimizer_steps": 1, "sample_presentations": 1, "train_seconds": 1.0,
+                  "development_seconds": 1.0, "epoch_pipeline_seconds": 2.0, "scope": "CPU release fixture"}
+        for payload, label in ((record, "object"), ([record], "timing array")):
+            trainer.atomic_json(path, payload)
+            require(json.loads(path.read_text(encoding="utf-8")) == payload,
+                    f"Packaged {label} writer changed payload")
+    return {"object_roundtrip": True, "timing_array_roundtrip": True, "device": "cpu"}
 
 
 def _release_imports(request):
@@ -752,62 +743,27 @@ def _release_imports(request):
                 value = getattr(value, part)
         except Exception as exc:
             errors.append(_release_error("pickle_symbol", f"{module}.{symbol}", exc))
-    dataset_checks = {}
+    dataset_checks, initialization_checks, output_io_checks = {}, {}, {}
     for item in request.get("dataset_manifests", []):
         try:
-            data = importlib.import_module("molgap.family_training_data")
-            record = json.loads(Path(item["recipe_path"]).read_bytes())
-            selection = data.DatasetSelection(**record["dataset"])
-            source_manifest = _regular(Path(item["path"]))
-            if _file_sha(source_manifest) != selection.manifest_sha256:
-                raise ValueError("Release dataset manifest differs from frozen recipe")
-            layouts = {"flat": Path(selection.manifest),
-                       "nested": Path("datasets/release-owner") / selection.manifest}
-            for name, relative in layouts.items():
-                with tempfile.TemporaryDirectory(dir=root.parent, prefix="dataset-mount-") as temporary:
-                    mounted = Path(temporary)
-                    target = mounted / relative
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(source_manifest, target)
-                    resolved = data.resolve_training_manifest(mounted, selection)
-                    if resolved != target.resolve():
-                        raise ValueError("Packaged loader resolved a different dataset mount")
-            dataset_checks[item["arm_id"]] = {
-                "manifest_sha256": selection.manifest_sha256,
-                "declared_path": selection.manifest,
-                "layouts": list(layouts), "scope": "metadata_only_no_shard_decode"}
+            dataset_checks[item["arm_id"]] = _check_dataset_mounts(
+                importlib.import_module("molgap.family_training_data"), root, item)
         except Exception as exc:
             errors.append(_release_error("dataset_mount_resolution", item["arm_id"], exc))
-    initialization_checks, output_io_checks = {}, {}
     for item in request.get("initializations", []):
         try:
-            if item["family"] != ["gptrans_t", "2"]:
-                raise ValueError("Unsupported family initialization check")
+            require(item["family"] == ["gptrans_t", "2"], "Unsupported family initialization check")
             trainer = importlib.import_module("molgap.family_training_runner")
             _, recipe = trainer.read_recipe(Path(item["recipe_path"]))
             factory = importlib.import_module("molgap.family_training_kernel")
-            model, initialization = factory.load_family_model(recipe, Path(item["path"]))
+            _, initialization = factory.load_family_model(recipe, Path(item["path"]))
             initialization_checks[item["arm_id"]] = {"state_sha256": initialization["state_sha256"],
                 "tensor_count": initialization["tensor_count"], "device": "cpu"}
         except Exception as exc:
             errors.append(_release_error("family_initialization", item["arm_id"], exc))
             continue
         try:
-            # Exercise the actual packaged trainer's writer, not the bootstrap's
-            # own JSON helper. Timing arrays are persisted after its first epoch.
-            with tempfile.TemporaryDirectory(dir=root.parent, prefix="output-io-") as temporary:
-                path = Path(temporary) / "nested" / "fixture.json"
-                record = {"epoch": 1, "optimizer_steps": 1, "sample_presentations": 1,
-                          "train_seconds": 1.0, "development_seconds": 1.0,
-                          "epoch_pipeline_seconds": 2.0, "scope": "CPU release fixture"}
-                trainer.atomic_json(path, record)
-                if json.loads(path.read_text(encoding="utf-8")) != record:
-                    raise ValueError("Packaged object writer changed payload")
-                trainer.atomic_json(path, [record])
-                if json.loads(path.read_text(encoding="utf-8")) != [record]:
-                    raise ValueError("Packaged timing array writer changed payload")
-            output_io_checks[item["arm_id"]] = {
-                "object_roundtrip": True, "timing_array_roundtrip": True, "device": "cpu"}
+            output_io_checks[item["arm_id"]] = _check_output_io(trainer, root)
         except Exception as exc:
             errors.append(_release_error("family_output_io", item["arm_id"], exc))
     return {"errors": errors, "import_origins": _origins(root), "dataset_checks": dataset_checks,
@@ -815,21 +771,17 @@ def _release_imports(request):
 
 
 def _run_release_import_worker(workspace, request):
-    bootstrap = workspace / "bootstrap.py"
-    shutil.copyfile(Path(__file__), bootstrap)
-    request_path, response_path = workspace / "request.json", workspace / "response.json"
-    _atomic(request_path, request)
-    env = {key: value for key, value in os.environ.items()
-           if not key.upper().startswith("PYTHON")}
-    env.update(CUDA_VISIBLE_DEVICES="", HIP_VISIBLE_DEVICES="", ROCR_VISIBLE_DEVICES="")
-    with (workspace / "worker.log").open("wb") as log:
-        subprocess.run([sys.executable, "-I", "-S", str(bootstrap), str(request_path), str(response_path)],
-            cwd=workspace, env=env, stdout=log, stderr=log, timeout=60, check=True)
+    _, response_path = _run_worker(workspace, request, 60, True)
     return _load(response_path.read_bytes())
 
 
-def _recheck_cached_dataset_mounts(package_bytes, recipe_files, dataset_manifests,
-                                   arm_ids):
+def _import_request(source, modules=(), pickle_globals=(), initializations=(), dataset_manifests=()):
+    return {"mode": "release-imports", "source_root": str(source), "modules": sorted(modules),
+            "pickle_globals": sorted(pickle_globals), "initializations": list(initializations),
+            "dataset_manifests": list(dataset_manifests), "dependency_paths": _dependency_paths()}
+
+
+def _recheck_cached_dataset_mounts(package_bytes, recipe_files, dataset_manifests, arm_ids):
     """Re-run only the packaged manifest resolver for each cached use."""
     if not arm_ids:
         return {}, []
@@ -843,26 +795,18 @@ def _recheck_cached_dataset_mounts(package_bytes, recipe_files, dataset_manifest
             bindings = []
             for arm_id in arm_ids:
                 try:
-                    if arm_id not in dataset_manifests or arm_id not in recipe_files:
-                        raise ValueError("Current dataset manifest or recipe binding is missing")
+                    require(arm_id in dataset_manifests and arm_id in recipe_files,
+                            "Current dataset manifest or recipe binding is missing")
                     recipe_path = _under(source, _relative(recipe_files[arm_id]))
-                    recipe = json.loads(_regular(recipe_path).read_bytes())
-                    if recipe.get("format") != "molgap-family-training-recipe-v1":
-                        raise ValueError("Packaged recipe no longer declares a family dataset")
-                    bindings.append({"arm_id": arm_id,
-                        "path": str(_regular(Path(dataset_manifests[arm_id]).absolute())),
-                        "recipe_path": str(recipe_path)})
+                    require(json.loads(_regular(recipe_path).read_bytes()).get("format")
+                            == "molgap-family-training-recipe-v1", "Packaged recipe no longer declares a family dataset")
+                    bindings.append({"arm_id": arm_id, "path": str(_regular(Path(dataset_manifests[arm_id]).absolute())),
+                                     "recipe_path": str(recipe_path)})
                 except Exception as exc:
                     errors.append(_release_error("dataset_mount_resolution", arm_id, exc))
             checks = {}
             if bindings:
-                result = _run_release_import_worker(workspace, {
-                    "mode": "release-imports", "source_root": str(source),
-                    "modules": [], "pickle_globals": [], "initializations": [],
-                    "dataset_manifests": bindings,
-                    "dependency_paths": sorted({
-                        sysconfig.get_path("purelib"), sysconfig.get_path("platlib")}),
-                })
+                result = _run_release_import_worker(workspace, _import_request(source, dataset_manifests=bindings))
                 checks = result["dataset_checks"]
                 errors.extend(result["errors"])
             return checks, errors
@@ -870,12 +814,8 @@ def _recheck_cached_dataset_mounts(package_bytes, recipe_files, dataset_manifest
         return {}, errors + [_release_error("dataset_mount_resolution", arm_id, exc) for arm_id in arm_ids]
 
 
-from contextlib import contextmanager
-from contextvars import ContextVar
-
 _ACTIVE_CONTENT_VERIFICATION: ContextVar["_ReleaseContentVerification | None"] = ContextVar(
-    "_ACTIVE_CONTENT_VERIFICATION", default=None
-)
+    "_ACTIVE_CONTENT_VERIFICATION", default=None)
 
 
 class _ReleaseContentVerification:
@@ -883,15 +823,6 @@ class _ReleaseContentVerification:
 
     def __init__(self):
         self.results = {}
-
-
-@contextmanager
-def _shared_release_verification():
-    token = _ACTIVE_CONTENT_VERIFICATION.set(_ReleaseContentVerification())
-    try:
-        yield _ACTIVE_CONTENT_VERIFICATION.get()
-    finally:
-        _ACTIVE_CONTENT_VERIFICATION.reset(token)
 
 
 def _release_content_key(package_bytes, recipe_files, initial_states,
@@ -916,8 +847,6 @@ def check_release_inputs(spec, package_dir, *, expected_package_identity,
                          pickle_inputs=(), entry_script=None, input_root=None,
                          launch_config=None, kernel_metadata=None, dataset_manifests=None,
                          _verification=None, _content_verification=None):
-    if _content_verification is None:
-        _content_verification = _ACTIVE_CONTENT_VERIFICATION.get()
     """Collect source/recipe/serialization/init defects before platform publication.
 
     Only caller-selected trusted training shards are inspected. Pickle opcodes
@@ -931,24 +860,24 @@ def check_release_inputs(spec, package_dir, *, expected_package_identity,
     from .experiment_package import _read_verified_package
     from .v4_runtime import inspect_frozen_state_artifact
 
+    if _content_verification is None:
+        _content_verification = _ACTIVE_CONTENT_VERIFICATION.get()
     package = Path(package_dir).absolute()
     package_bytes, manifest = _read_verified_package(package, _verification=_verification)
-    if manifest["package_identity"] != expected_package_identity or manifest["spec_identity"] != spec.identity:
-        raise ValueError("Pinned package/Spec identity mismatch")
+    require(manifest["package_identity"] == expected_package_identity and manifest["spec_identity"] == spec.identity,
+            "Pinned package/Spec identity mismatch")
     arms = {a["arm_id"]: a for a in spec.to_dict()["arms"]}
     errors, checked = [], {}
+    workflow = launch_config is not None or kernel_metadata is not None
+    final_release = launch_config is not None or entry_script is not None
     inputs = {"package": str(package), "recipe_files": dict(recipe_files),
-              "initial_states": {k: str(Path(v).absolute()) for k, v in initial_states.items()},
-              "required_modules": list(required_modules),
-              "pickle_inputs": [str(Path(p).absolute()) for p in pickle_inputs],
-              "entry_script": str(Path(entry_script).absolute()) if entry_script else None,
-              "input_root": str(Path(input_root).absolute()) if input_root else None}
-    if launch_config is not None or kernel_metadata is not None:
-        inputs.update(launch_config=str(Path(launch_config).absolute()) if launch_config else None,
-                      kernel_metadata=str(Path(kernel_metadata).absolute()) if kernel_metadata else None)
+              "initial_states": {k: _abs(v) for k, v in initial_states.items()},
+              "required_modules": list(required_modules), "pickle_inputs": [_abs(p) for p in pickle_inputs],
+              "entry_script": _abs(entry_script), "input_root": _abs(input_root)}
+    if workflow:
+        inputs.update(launch_config=_abs(launch_config), kernel_metadata=_abs(kernel_metadata))
     if dataset_manifests is not None:
-        inputs["dataset_manifests"] = {arm: str(Path(path).absolute())
-                                      for arm, path in dataset_manifests.items()}
+        inputs["dataset_manifests"] = {arm: _abs(path) for arm, path in dataset_manifests.items()}
 
     def check(kind, item, operation):
         try:
@@ -957,43 +886,36 @@ def check_release_inputs(spec, package_dir, *, expected_package_identity,
             errors.append(_release_error(kind, item, exc))
 
     modules = set(required_modules)
-    family_initializations = []
-    inspected_initializations = {}
-    dataset_bindings = []
-    pickle_globals = set()
+    family_initializations, dataset_bindings, pickle_globals, inspected_initializations = [], [], set(), {}
     if not modules:
         errors.append({"check": "import", "item": "required_modules", "message": "Declare the family loader/trainer modules"})
     memo = _content_verification
     if memo is not None and type(memo) is not _ReleaseContentVerification:
         raise TypeError("Expected caller-owned release content verification")
-    key = (_release_content_key(package_bytes, recipe_files, initial_states,
-        required_modules, pickle_inputs, dataset_manifests,
-        final_release=launch_config is not None or entry_script is not None) if memo is not None else None)
+    key = (_release_content_key(package_bytes, recipe_files, initial_states, required_modules, pickle_inputs,
+                                dataset_manifests, final_release=final_release) if memo is not None else None)
     cached = memo.results.get(key) if memo is not None else None
     if cached is not None:
-        from copy import deepcopy
-        checked = deepcopy(cached)
-        cached_mounts = [arm_id for arm_id in arms
-                         if f"dataset_mount_resolution:{arm_id}" in checked]
+        checked = copy.deepcopy(cached)
+        cached_mounts = [arm_id for arm_id in arms if f"dataset_mount_resolution:{arm_id}" in checked]
         if cached_mounts:
             mount_checks, mount_errors = _recheck_cached_dataset_mounts(
                 package_bytes, recipe_files, dataset_manifests or {}, cached_mounts)
             for arm_id in cached_mounts:
-                check_name = f"dataset_mount_resolution:{arm_id}"
                 if arm_id in mount_checks:
-                    checked[check_name] = mount_checks[arm_id]
+                    checked[f"dataset_mount_resolution:{arm_id}"] = mount_checks[arm_id]
                 else:
-                    checked.pop(check_name, None)
+                    checked.pop(f"dataset_mount_resolution:{arm_id}", None)
             errors.extend(mount_errors)
             if not mount_errors:
-                memo.results[key] = deepcopy(checked)
+                memo.results[key] = copy.deepcopy(checked)
         # Content equivalence never authorizes a different mounted location.
         if input_root:
             for arm_id, supplied in initial_states.items():
-                def mounted(p=Path(supplied).absolute()):
-                    if not p.resolve().is_relative_to(Path(input_root).resolve()):
-                        raise ValueError("Initialization is outside the staged input root")
-                    return checked.get(f"initialization:{arm_id}")
+                def mounted(p=Path(supplied).absolute(), a=arm_id):
+                    require(p.resolve().is_relative_to(Path(input_root).resolve()),
+                            "Initialization is outside the staged input root")
+                    return checked.get(f"initialization:{a}")
                 check("initialization", arm_id, mounted)
     else:
         with tempfile.TemporaryDirectory(prefix="molgap-release-") as temporary:
@@ -1001,113 +923,104 @@ def check_release_inputs(spec, package_dir, *, expected_package_identity,
             source = workspace / "source"
             source.mkdir()
             _unpack(package, source, archive_bytes=package_bytes["source.tar.gz"])
+
+            def recipe_path(arm_id):
+                return _under(source, _relative(recipe_files[arm_id]))
+
             for path in source.rglob("*.py"):
                 check("syntax", path.relative_to(source).as_posix(),
                       lambda p=path: bool(ast.parse(p.read_bytes(), filename=str(p))))
             for arm_id, arm in arms.items():
                 def recipe(a=arm_id, declaration=arm):
-                    if a not in recipe_files:
-                        raise ValueError("Missing packaged recipe binding")
-                    p = _under(source, _relative(recipe_files[a]))
-                    observed = _file_sha(_regular(p))
-                    if observed != declaration["training"]["recipe"]["sha256"]:
-                        raise ValueError(f"Recipe SHA differs from packaged LF bytes: {observed}")
+                    require(a in recipe_files, "Missing packaged recipe binding")
+                    observed = _file_sha(_regular(recipe_path(a)))
+                    require(observed == declaration["training"]["recipe"]["sha256"],
+                            f"Recipe SHA differs from packaged LF bytes: {observed}")
                     return observed
                 check("recipe", arm_id, recipe)
+
                 def dataset_binding(a=arm_id):
                     if a not in recipe_files:
                         return None  # The recipe check already records this defect.
-                    recipe_path = _under(source, _relative(recipe_files[a]))
-                    record = json.loads(_regular(recipe_path).read_bytes())
+                    record = json.loads(_regular(recipe_path(a)).read_bytes())
                     if record.get("format") != "molgap-family-training-recipe-v1":
                         return None
                     supplied = (dataset_manifests or {}).get(a)
                     if supplied is None:
-                        if launch_config is not None or entry_script is not None:
-                            raise ValueError("Final family release requires a pinned dataset manifest binding")
+                        require(not final_release, "Final family release requires a pinned dataset manifest binding")
                         return None  # Platform-neutral source preparation is not a final release.
                     path = _regular(Path(supplied).absolute())
-                    if _file_sha(path) != record["dataset"]["manifest_sha256"]:
-                        raise ValueError("Release dataset manifest differs from frozen recipe")
+                    require(_file_sha(path) == record["dataset"]["manifest_sha256"],
+                            "Release dataset manifest differs from frozen recipe")
                     modules.add("molgap.family_training_data")
-                    dataset_bindings.append({"arm_id": a, "path": str(path), "recipe_path": str(recipe_path)})
+                    dataset_bindings.append({"arm_id": a, "path": str(path), "recipe_path": str(recipe_path(a))})
                     return _file_sha(path)
                 check("dataset_manifest", arm_id, dataset_binding)
                 if arm["initialization"]["state_sha256"] is not None:
                     def initialization(a=arm_id, declaration=arm):
-                        if a not in initial_states:
-                            raise ValueError("Missing frozen initialization artifact; a constructor seed is insufficient")
+                        require(a in initial_states,
+                                "Missing frozen initialization artifact; a constructor seed is insufficient")
                         p = _regular(Path(initial_states[a]).absolute())
                         state_key = (p.resolve(), declaration["initialization"]["state_sha256"])
                         if state_key not in inspected_initializations:
-                            inspected_initializations[state_key] = inspect_frozen_state_artifact(p,
-                                expected_state_sha256=state_key[1])
-                        result = inspected_initializations[state_key]
-                        if input_root and not p.resolve().is_relative_to(Path(input_root).resolve()):
-                            raise ValueError("Initialization is outside the staged input root")
-                        if (declaration["family"]["name"], declaration["family"]["version"]) in {
-                                ("gptrans_t", "2"),}:
+                            inspected_initializations[state_key] = inspect_frozen_state_artifact(
+                                p, expected_state_sha256=state_key[1])
+                        require(not input_root or p.resolve().is_relative_to(Path(input_root).resolve()),
+                                "Initialization is outside the staged input root")
+                        family = [declaration["family"]["name"], declaration["family"]["version"]]
+                        if family == ["gptrans_t", "2"]:
                             modules.update({"molgap.family_training_runner", "molgap.v4_runtime"})
-                            family_initializations.append({"arm_id": a,
-                                "family": [declaration["family"]["name"], declaration["family"]["version"]], "path": str(p),
-                                "recipe_path": str(_under(source, _relative(recipe_files[a])))})
-                        return result
+                            family_initializations.append({"arm_id": a, "family": family, "path": str(p),
+                                                           "recipe_path": str(recipe_path(a))})
+                        return inspected_initializations[state_key]
                     check("initialization", arm_id, initialization)
             for kind, supplied in (("recipe", recipe_files), ("initialization", initial_states),
                                    ("dataset_manifest", dataset_manifests or {})):
-                for unknown in set(supplied) - set(arms):
-                    errors.append({"check": kind, "item": unknown, "message": "Unknown arm"})
+                errors.extend({"check": kind, "item": unknown, "message": "Unknown arm"}
+                              for unknown in set(supplied) - set(arms))
             for path in pickle_inputs:
                 def serialization(p=Path(path).absolute()):
                     with zipfile.ZipFile(_regular(p)) as archive:
                         members = [m for m in archive.infolist() if m.filename.endswith("/data.pkl")]
-                        if len(members) != 1 or members[0].file_size > 128 * 1024 * 1024:
-                            raise ValueError("Expected one bounded PyTorch data.pkl")
-                        globals_seen = []
+                        require(len(members) == 1 and members[0].file_size <= 128 * 1024 * 1024,
+                                "Expected one bounded PyTorch data.pkl")
+                        globals_seen = set()
                         for opcode, arg, _ in pickletools.genops(archive.read(members[0])):
-                            if opcode.name == "STACK_GLOBAL":
-                                raise ValueError("STACK_GLOBAL dependency inspection unsupported; use owning loader preflight")
+                            require(opcode.name != "STACK_GLOBAL",
+                                    "STACK_GLOBAL dependency inspection unsupported; use owning loader preflight")
                             if opcode.name == "GLOBAL":
                                 name, symbol = arg.split(" ", 1)
                                 if name == "molgap" or name.startswith("molgap."):
                                     modules.add(name)
                                     pickle_globals.add((name, symbol))
-                                    globals_seen.append(f"{name}.{symbol}")
-                        return {"file_sha256": _file_sha(p), "globals": sorted(set(globals_seen))}
+                                    globals_seen.add(f"{name}.{symbol}")
+                        return {"file_sha256": _file_sha(p), "globals": sorted(globals_seen)}
                 check("pickle_dependencies", str(path), serialization)
             for name in sorted(modules):
                 def present(n=name):
-                    if not re.fullmatch(r"molgap(?:\.[A-Za-z_]\w*)*", n):
-                        raise ValueError("Only selected molgap modules are supported")
+                    require(re.fullmatch(r"molgap(?:\.[A-Za-z_]\w*)*", n), "Only selected molgap modules are supported")
                     base = source / "src" / Path(*n.split("."))
-                    if not base.with_suffix(".py").is_file() and not (base / "__init__.py").is_file():
-                        raise ValueError("Required module is absent from frozen source package")
+                    require(base.with_suffix(".py").is_file() or (base / "__init__.py").is_file(),
+                            "Required module is absent from frozen source package")
                     return True
                 check("module", name, present)
             if not any(e["check"] in {"syntax", "module"} for e in errors):
                 def imports():
-                    result = _run_release_import_worker(workspace, {
-                        "mode": "release-imports", "source_root": str(source),
-                        "modules": sorted(modules), "pickle_globals": sorted(pickle_globals),
-                        "initializations": family_initializations, "dataset_manifests": dataset_bindings,
-                        "dependency_paths": sorted({
-                            sysconfig.get_path("purelib"), sysconfig.get_path("platlib")}),
-                    })
+                    result = _run_release_import_worker(workspace, _import_request(
+                        source, modules, pickle_globals, family_initializations, dataset_bindings))
                     errors.extend(result["errors"])
-                    for arm_id, dataset_report in result.get("dataset_checks", {}).items():
-                        checked[f"dataset_mount_resolution:{arm_id}"] = dataset_report
-                    for arm_id, state_report in result.get("initialization_checks", {}).items():
-                        checked[f"family_initialization:{arm_id}"] = state_report
-                    for arm_id, io_report in result.get("output_io_checks", {}).items():
-                        checked[f"family_output_io:{arm_id}"] = io_report
+                    for field, kind in (("dataset_checks", "dataset_mount_resolution"),
+                                        ("initialization_checks", "family_initialization"),
+                                        ("output_io_checks", "family_output_io")):
+                        for arm_id, report in result.get(field, {}).items():
+                            checked[f"{kind}:{arm_id}"] = report
                     return result["import_origins"]
                 check("clean_import", "package", imports)
         if memo is not None and not errors:
-            from copy import deepcopy
-            memo.results[key] = deepcopy(checked)
+            memo.results[key] = copy.deepcopy(checked)
     if entry_script:
         check("entry_script", "kernel", lambda: _file_sha(_regular(Path(entry_script).absolute())))
-    if launch_config is not None or kernel_metadata is not None:
+    if workflow:
         check("workflow", "launch", lambda: check_workflow_binding(spec,
             launch_config=launch_config, kernel_metadata=kernel_metadata, entry_script=entry_script,
             package_dir=package, expected_package_identity=expected_package_identity,
@@ -1119,10 +1032,9 @@ def check_release_inputs(spec, package_dir, *, expected_package_identity,
             # Every uploaded sidecar, including the package manifest the worker
             # restores, must be the frozen package bytes.
             for name in sorted(set(package_bytes) - {"source.tar.gz"}):
-                if _regular(root / name).read_bytes() != package_bytes[name]:
-                    raise ValueError(f"Staged sidecar differs: {name}")
-            if _file_sha(_regular(root / "source_payload.bin")) != manifest["archive_sha256"]:
-                raise ValueError("Staged source_payload.bin differs from frozen archive")
+                require(_regular(root / name).read_bytes() == package_bytes[name], f"Staged sidecar differs: {name}")
+            require(_file_sha(_regular(root / "source_payload.bin")) == manifest["archive_sha256"],
+                    "Staged source_payload.bin differs from frozen archive")
             return True
         check("input_layout", "mount", layout)
     return {"status": "RELEASE_INPUTS_FAILED" if errors else "LOCAL_RELEASE_INPUTS_VERIFIED",
@@ -1139,48 +1051,43 @@ def check_workflow_binding(spec, *, launch_config, kernel_metadata, entry_script
                            manifest=None, staged_root=None):
     """Bind final configuration, per-arm prospective bytes and platform metadata."""
     import ast
-    if any(value is None for value in (launch_config, kernel_metadata, entry_script)):
-        raise ValueError("Workflow release requires launch, metadata and entry together")
+    require(not any(value is None for value in (launch_config, kernel_metadata, entry_script)),
+            "Workflow release requires launch, metadata and entry together")
     launch_path, metadata_path, entry_path = [
         _regular(Path(value).absolute()) for value in (launch_config, kernel_metadata, entry_script)]
     launch, metadata = _load(launch_path.read_bytes()), _load(metadata_path.read_bytes())
     if "resume" in launch:
         from .experiment_launch_config import validate_launch_config
-        validate_launch_config(spec, launch_path, manifest=manifest,
-            staged_root=staged_root, package_dir=package_dir,
-            expected_package_identity=expected_package_identity,
-            input_root=input_root, recipe_files=recipe_files,
-            initial_states=initial_states)
-    if (launch.get("spec_identity") != spec.identity or
-        launch.get("run_reference") != metadata.get("id") or
-        launch.get("account") != metadata["id"].split("/")[0] or
-        launch.get("dataset_sources") != metadata.get("dataset_sources") or
-        launch.get("accelerator") != "NvidiaTeslaT4" or
-        launch.get("device_count") != spec.to_dict()["platform"]["device_count"] or
-        metadata.get("enable_gpu") is not True or metadata.get("enable_tpu") is not False):
-        raise ValueError("Workflow launch/platform metadata mismatch")
+        validate_launch_config(spec, launch_path, manifest=manifest, staged_root=staged_root,
+                               package_dir=package_dir, expected_package_identity=expected_package_identity,
+                               input_root=input_root, recipe_files=recipe_files, initial_states=initial_states)
+    require(launch.get("spec_identity") == spec.identity
+            and launch.get("run_reference") == metadata.get("id")
+            and launch.get("account") == metadata["id"].split("/")[0]
+            and launch.get("dataset_sources") == metadata.get("dataset_sources")
+            and launch.get("accelerator") == "NvidiaTeslaT4"
+            and launch.get("device_count") == spec.to_dict()["platform"]["device_count"]
+            and metadata.get("enable_gpu") is True and metadata.get("enable_tpu") is False,
+            "Workflow launch/platform metadata mismatch")
     arms = {arm["arm_id"] for arm in spec.to_dict()["arms"]}
     pins = launch.get("prospective_sha256")
-    if type(pins) is not dict or set(pins) != arms:
-        raise ValueError("Workflow requires every published prospective record digest")
+    require(type(pins) is dict and set(pins) == arms, "Workflow requires every published prospective record digest")
     for arm_id, digest in pins.items():
         _digest(digest)
         path = _regular(launch_path.parent / "prospective" / arm_id / "trajectory.json")
-        if _file_sha(path) != digest:
-            raise ValueError("Published prospective record changed after preparation")
+        require(_file_sha(path) == digest, "Published prospective record changed after preparation")
     if "target_identity" in launch:
         from .experiment_family_workflow import TargetIdentityBinding
         binding = launch["target_identity"]
-        if type(binding) is not dict or set(binding) != {"plan_path", "plan_sha256"}:
-            raise ValueError("Expected explicit producer target identity binding")
+        require(type(binding) is dict and set(binding) == {"plan_path", "plan_sha256"},
+                "Expected explicit producer target identity binding")
         TargetIdentityBinding.from_acceptance_plan(spec, launch_path.parent / "acceptance",
             binding["plan_path"], plan_sha256=binding["plan_sha256"])
-    tree = ast.parse(entry_path.read_bytes())
-    pins_in_entry = [node.value.value for node in tree.body if isinstance(node, ast.Assign)
-        and any(isinstance(target, ast.Name) and target.id == "EXPECTED_LAUNCH_SHA256" for target in node.targets)
-        and isinstance(node.value, ast.Constant)]
-    if pins_in_entry != [_file_sha(launch_path)]:
-        raise ValueError("Entrypoint does not pin the prepared launch bytes")
+    pins_in_entry = [node.value.value for node in ast.parse(entry_path.read_bytes()).body
+                     if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant)
+                     and any(isinstance(target, ast.Name) and target.id == "EXPECTED_LAUNCH_SHA256"
+                             for target in node.targets)]
+    require(pins_in_entry == [_file_sha(launch_path)], "Entrypoint does not pin the prepared launch bytes")
     return {"launch_sha256": _file_sha(launch_path), "metadata_sha256": _file_sha(metadata_path),
             "prospective_sha256": pins, "run_reference": metadata["id"]}
 

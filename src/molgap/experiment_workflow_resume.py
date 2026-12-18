@@ -18,7 +18,9 @@ from .experiment_launch_config import validate_launch_config, RECOVERY_REPAIR_PA
 from .experiment_package import _PackageVerification, verify_experiment_source_package, read_packaged_text
 from .experiment_preflight import check_release_inputs, _atomic
 from .experiment_resume import RESUME_BUNDLE_FILE, create_resume_bundle, validate_resume_bundle
+from . import platform_registry as reg
 from .experiment_workflow import _platform_adapter, _path
+from .common.spec import require
 
 
 RESUME_PLAN_FORMAT = "molgap-workflow-resume-v1"
@@ -39,8 +41,7 @@ def _runner_repair_ast(raw, *, original=False):
         calls = [node for node in ast.walk(probe) if isinstance(node, ast.Call)
             and ast.dump(node, include_attributes=False) == ast.dump(ast.parse(
                 "session.load_state_dict(retained)", mode="eval").body, include_attributes=False)]
-        if len(calls) != 1:
-            raise ValueError("Expected exactly one retained-state scratch-probe restore")
+        require(len(calls) == 1, "Expected exactly one retained-state scratch-probe restore")
         calls[0].args = [ast.parse("copy.deepcopy(retained)", mode="eval").body]
     return ast.dump(tree, include_attributes=False)
 
@@ -86,8 +87,7 @@ def resolve_terminal_resume(resolved, prepared, authority=None, *, strict_inputs
     prepared = _path(root, str(prepared))
     authority = _path(root, str(authority)) if authority is not None else None
     _safe_local(prepared)
-    if authority is not None and not authority.is_file():
-        raise ValueError("Continuation requires the explicit retained recovery authority")
+    require(not (authority is not None and (not authority.is_file())), "Continuation requires the explicit retained recovery authority")
     report = _json(prepared / "workflow_report.json")
     if (report.get("format") != "molgap-workflow-recovery-preparation-v1"
             or report.get("status") not in {"RESUME_INPUTS_PREPARED", "PREPARED_FOR_PLATFORM"}
@@ -114,8 +114,7 @@ def resolve_terminal_resume(resolved, prepared, authority=None, *, strict_inputs
     repair = report.get("recovery_repair")
     if repair is not None:
         repair_path = repo_local_path(launch_path.parent, "recovery_repair.json")
-        if file_digest(repair_path) != repair.get("manifest_sha256"):
-            raise ValueError("Prepared recovery repair differs from its retained pin")
+        require(file_digest(repair_path) == repair.get('manifest_sha256'), "Prepared recovery repair differs from its retained pin")
     result = {}
     for arm_id, item in resolved["outputs"].items():
         binding = launch["resume"][arm_id]
@@ -167,8 +166,7 @@ def _original(spec, repo_root, prepared, package_dir, expected_package_identity,
         yield _check_original(spec, root, prepared, package, expected_package_identity, receipt_path,
                               _verification=_verification, recovery_repair=recovery_repair)
         return
-    if staged != prepared / "source_dataset":
-        raise ValueError("Retired recovery inputs must belong to the original source stage")
+    require(staged == prepared / 'source_dataset', "Retired recovery inputs must belong to the original source stage")
     # Retirement preserves the upload's exact bytes and their durable owners.
     # An arbitrary absent input is never permission to regenerate initialization.
     operations = Path(receipt_path).absolute().parent
@@ -226,12 +224,10 @@ def _check_frozen_release_bytes(frozen, inputs, package, verification):
     """Resume needs the released bytes, not today's verifier agreeing with yesterday's report."""
     from .training_reproducibility import sha256_file
     checks = frozen["checks"]
-    if frozen["errors"] or frozen["status"] != "LOCAL_RELEASE_INPUTS_VERIFIED":
-        raise ValueError("The frozen release report did not pass verification")
+    require(not (frozen['errors'] or frozen['status'] != 'LOCAL_RELEASE_INPUTS_VERIFIED'), "The frozen release report did not pass verification")
 
     def same(label, observed, recorded):
-        if observed != recorded:
-            raise ValueError(f"Original release input changed: {label}")
+        require(observed == recorded, f"Original release input changed: {label}")
 
     same("source archive", sha256_file(package / "source.tar.gz"), frozen["source_archive_sha256"])
     launch = checks["workflow:launch"]
@@ -259,16 +255,13 @@ def _check_original(spec, repo_root, prepared, package_dir, expected_package_ide
     manifest = verify_experiment_source_package(package, _verification=_verification)
     if manifest["package_identity"] != expected_package_identity or manifest["spec_identity"] != spec.identity:
         raise ValueError("Recovery package identity mismatch")
-    if "src/molgap/experiment_resume.py" not in manifest["relative_allowlist"]:
-        raise ValueError("Original frozen package predates portable recovery support")
+    require('src/molgap/experiment_resume.py' in manifest['relative_allowlist'], "Original frozen package predates portable recovery support")
     _, repairs = _repair_payloads(spec, root, package, manifest, recovery_repair)
     frozen_release = _json(prepared / "release_report.json")
     release = frozen_release if release is None else release
     inputs = release["inputs"]
-    if inputs["pickle_inputs"]:
-        raise ValueError("Recovery of extra pickled input staging requires the owning preparation adapter")
-    if Path(inputs["package"]).resolve() != package.resolve():
-        raise ValueError("Recovery release points to another package")
+    require(not inputs['pickle_inputs'], "Recovery of extra pickled input staging requires the owning preparation adapter")
+    require(Path(inputs['package']).resolve() == package.resolve(), "Recovery release points to another package")
     _check_frozen_release_bytes(frozen_release, inputs, package, _verification)
     staged = Path(inputs["launch_config"]).parent
     validate_launch_config(spec, Path(inputs["launch_config"]), manifest=manifest,
@@ -313,8 +306,7 @@ def _check_original(spec, repo_root, prepared, package_dir, expected_package_ide
 def _unchanged_prospectives(spec, repo_root, trajectories):
     for binding in spec.to_dict()["prospective"]["arms"]:
         path = _artifact_path(Path(repo_root).absolute(), binding["output"] + "/trajectory.json")
-        if path.read_bytes() != trajectories[binding["arm_id"]]:
-            raise ValueError("Canonical prospective trajectory changed during recovery preparation")
+        require(path.read_bytes() == trajectories[binding['arm_id']], "Canonical prospective trajectory changed during recovery preparation")
 
 
 def build_workflow_resume(spec, repo_root, prepared, package_dir, expected_package_identity,
@@ -325,12 +317,10 @@ def build_workflow_resume(spec, repo_root, prepared, package_dir, expected_packa
                    expected_package_identity, receipt_path, _verification=verification,
                    recovery_repair=recovery_repair) as original:
         manifest, _, _, contexts, trajectories, target_identity = original
-        if arm_id not in contexts:
-            raise ValueError("Unknown recovery arm")
+        require(arm_id in contexts, "Unknown recovery arm")
         output = Path(output).absolute()
         _safe_local(output)
-        if output.exists():
-            raise ValueError("Resume export requires a fresh destination")
+        require(not output.exists(), "Resume export requires a fresh destination")
         bundle = create_resume_bundle(Path(source_output), contexts[arm_id], trajectories[arm_id], output)
         checked = validate_resume_bundle(output, spec, arm_id=arm_id,
                                         context=contexts[arm_id], trajectory=trajectories[arm_id],
@@ -350,8 +340,7 @@ def prepare_resumed_workflow(spec, repo_root, prepared, package_dir, expected_pa
     verification = _verification or _PackageVerification()
     output = Path(output).absolute()
     _safe_local(output)
-    if output.exists():
-        raise ValueError("Resume preparation requires a fresh output directory")
+    require(not output.exists(), "Resume preparation requires a fresh output directory")
     overrides = {key: value for key, value in (
         ("pause_after_step", pause_after_step), ("allocation_wall_limit_seconds", allocation_wall_limit_seconds),
         ("cleanup_reserve_seconds", cleanup_reserve_seconds)) if value is not None}
@@ -420,9 +409,9 @@ def prepare_resumed_workflow(spec, repo_root, prepared, package_dir, expected_pa
                 _verification=verification)
             repair, payloads = _repair_payloads(spec, repo_root, package_dir, manifest, plan.get("recovery_repair"))
             if repair is not None:
-                if spec.to_dict()["platform"]["name"] != "kaggle":
-                    raise ValueError("Infrastructure recovery repair supports only the reviewed Kaggle bootstrap")
-                entry = subprocess.run(["git", "show", repair["commit"] + ":platforms/kaggle/run_experiment.py"],
+                bootstrap = reg.get(spec.to_dict()["platform"]["name"]).get("bootstrap_entry")
+                require(bootstrap, "Infrastructure recovery repair supports only a platform with a reviewed bootstrap")
+                entry = subprocess.run(["git", "show", repair["commit"] + ":" + bootstrap],
                     cwd=repo_root, check=True, capture_output=True).stdout.decode()
                 marker = "EXPECTED_RECOVERY_REPAIR_SHA256 = None"
                 if entry.count(marker) != 1 or entry.count("EXPECTED_LAUNCH_SHA256 = None") != 1:
@@ -438,8 +427,7 @@ def prepare_resumed_workflow(spec, repo_root, prepared, package_dir, expected_pa
             if "target_identity" in launch:
                 # Retain the original acceptance-input copy and binding on recovery.
                 source = staged_original / "acceptance"
-                if not source.is_dir():
-                    raise ValueError("Original same-run acceptance inputs are missing")
+                require(source.is_dir(), "Original same-run acceptance inputs are missing")
                 shutil.copytree(source, stage["input_root"] / "acceptance")
                 stage["launch"]["target_identity"] = launch["target_identity"]
             stage["launch"]["resume"] = {}

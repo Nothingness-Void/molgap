@@ -8,8 +8,10 @@ from typing import Any
 from urllib.parse import urlparse
 
 
+from .platform_registry import field_union
+
 ALLOWED_REMOTE_SCHEMES = frozenset(
-    {"external", "git", "https", "http", "ims", "kaggle", "scnet"}
+    {"external", "git", "https", "http", *field_union("remote_scheme")}
 )
 
 def load_json_object(path: Path) -> dict[str, Any]:

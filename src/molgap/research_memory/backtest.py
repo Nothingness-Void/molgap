@@ -8,6 +8,7 @@ from collections import defaultdict
 from typing import Any
 
 from molgap.comparison_readiness import INTERVENTION_FIELDS_BY_PURPOSE
+from molgap.common.spec import require
 
 
 BASE_COMPARABILITY_FIELDS = ("scientific_contract", "dataset_identity", "row_split_identity", "optimizer_identity",
@@ -27,8 +28,7 @@ def _comparison_key(trace: dict[str, Any]) -> str:
     scope_fields = {key for key in identity if key.startswith("bound_") and key.endswith("_intervention")}
     supported = {key: (purpose, field, format_name)
                  for purpose, (field, key, format_name) in BOUND_REPLAY_INTERVENTIONS.items()}
-    if len(scope_fields) > 1 or scope_fields - supported.keys():
-        raise ValueError("Replay requires one supported bound intervention")
+    require(not (len(scope_fields) > 1 or scope_fields - supported.keys()), "Replay requires one supported bound intervention")
     intervention_field = intervention_key = None
     intervention_fields = set()
     if scope_fields:

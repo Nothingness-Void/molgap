@@ -3,9 +3,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone, timedelta
-from functools import lru_cache
-from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 import json
 import math
 import os
@@ -15,8 +13,11 @@ import subprocess
 import sys
 import threading
 import time
-from urllib.parse import parse_qs, urlparse
 import webbrowser
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import dashboard_core
+from dashboard_core import DashboardSnapshot, atomic_snapshot, dashboard_layout, dashboard_english, DASHBOARD_UI
 
 JST = timezone(timedelta(hours=9))
 REMOTE_BOUNDARY = "/lustre/home/users/sm2/chou"
@@ -1121,56 +1122,19 @@ def compact_snapshot(snap: dict) -> dict:
     return out
 
 
-def atomic_snapshot(path: Path, data: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    with tmp.open("w", encoding="utf-8") as fh:
-        json.dump(data, fh, allow_nan=False)
-        fh.flush()
-        os.fsync(fh.fileno())
-    os.replace(tmp, path)
-
-
-class SnapshotState:
-    """HTTP reader has no connection settings or collection capability."""
-    min_interval = 90
-
-    def __init__(self, path: Path, stale_after: float = 240, *, full: bool = False):
-        self.path, self.stale_after = path, stale_after
-        self.full = full
-
-    def get(self, *, force=False) -> dict:
-        try:
-            envelope = json.loads(self.path.read_text(encoding="utf-8"))
-            snap = envelope["snapshot"]
-            failure = envelope.get("failure")
-            if failure not in {None, "ssh_timeout", "ssh", "partial", "scheduler", "parse", "collector"}:
-                raise ValueError("invalid failure")
-            if self.full:
-                if envelope.get("full") is not True:
-                    raise ValueError("expected full snapshot")
-                error = envelope.get("error") or failure
-                stamp = snap.get("fetched_at_epoch") if isinstance(snap, dict) else None
-                if type(stamp) not in (float, int) or not math.isfinite(stamp) or stamp > time.time() + 60:
-                    return {"stale": True, "error": error or "尚无采集数据"}
-                stale = bool(failure) or time.time() - stamp > self.stale_after
-                return {**snap, "available": True, "stale": stale,
-                        "error": error or ("后台采集超时" if stale else snap.get("error"))}
-            if snap is None:
-                return {"public": True, "available": False, "stale": True, "failure": failure or "never_succeeded"}
-            if snap.get("public") is not True or not isinstance(snap["chou_runs"], list):
-                raise ValueError("not a public snapshot")
-            stamp = snap["fetched_at_epoch"]
-            if type(stamp) not in (float, int) or not math.isfinite(stamp) or stamp > time.time() + 60:
-                raise ValueError("invalid timestamp")
-            # Reapply the allowlist even if an operator points at a wrong file.
-            clean = public_snapshot({**snap, "jobs": [{**j, "is_chou": True} for j in snap["jobs"]]})
-            return {**clean, "available": True, "stale": bool(failure) or time.time() - stamp > self.stale_after,
-                    "failure": failure or ("collector_overdue" if time.time() - stamp > self.stale_after else None), "last_success_epoch": stamp}
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            if self.full:
-                return {"stale": True, "error": "尚无可读快照，等待后台采集"}
-            return {"public": True, "available": False, "stale": True, "failure": "snapshot_unreadable"}
+class SnapshotState(DashboardSnapshot):
+    def public(self, snap, failure):
+        if snap is None:
+            return {"public": True, "available": False, "stale": True, "failure": failure or "never_succeeded"}
+        if snap.get("public") is not True or not isinstance(snap["chou_runs"], list):
+            raise ValueError("not a public snapshot")
+        stamp = snap["fetched_at_epoch"]
+        if type(stamp) not in (float, int) or not math.isfinite(stamp) or stamp > time.time() + 60:
+            raise ValueError("invalid timestamp")
+        # Reapply the allowlist even if an operator points at a wrong file.
+        clean = public_snapshot({**snap, "jobs": [{**j, "is_chou": True} for j in snap["jobs"]]})
+        return {**clean, "available": True, "stale": bool(failure) or time.time() - stamp > self.stale_after,
+                "failure": failure or ("collector_overdue" if time.time() - stamp > self.stale_after else None), "last_success_epoch": stamp}
 
 
 def collect_once(path: Path, *, full: bool = False, **connection) -> bool:
@@ -1239,94 +1203,6 @@ class MonitorState:
             return payload
 
 
-DASHBOARD_UI = r"""
-let dashboardReading = {at: null, maxAge: 0, warning: ''};
-function dashboardAge() {
-  const {at, maxAge, warning} = dashboardReading;
-  if (!Number.isFinite(at)) return warning || '尚无快照';
-  const seconds = Math.max(0, Math.floor(Date.now() / 1000 - at));
-  const age = seconds < 60 ? `${seconds} 秒` : seconds < 3600
-    ? `${Math.floor(seconds / 60)} 分钟` : `${Math.floor(seconds / 3600)} 小时`;
-  const prefix = warning || (seconds > maxAge ? '快照已过期' : '');
-  return `${prefix ? prefix + ' · ' : ''}采集于 ${age}前`;
-}
-function updateDashboardAge() {
-  document.getElementById('dataAge').textContent = dashboardAge();
-}
-function dashboardObserved(at, maxAge, warning = '') {
-  dashboardReading = {at, maxAge, warning};
-  updateDashboardAge();
-}
-function dashboardFetchFailed() {
-  dashboardReading.warning = dashboardReading.at ? '刷新失败，显示上次数据' : '刷新失败，暂无快照';
-  updateDashboardAge();
-}
-setInterval(updateDashboardAge, 1000);
-
-function dashboardMatches(query, ...fields) {
-  const text = fields.filter(v => v != null).join(' ').toLowerCase();
-  return query.trim().toLowerCase().split(/\s+/).every(term => text.includes(term));
-}
-function bindDashboardSummary(makeLines) {
-  document.getElementById('copySummary').onclick = async () => {
-    const feedback = document.getElementById('summaryFeedback');
-    const lines = makeLines();
-    if (!lines.length) { feedback.textContent = '暂无可复制数据'; return; }
-    try {
-      await navigator.clipboard.writeText([...lines, dashboardAge()].join('\n'));
-      feedback.textContent = '已复制摘要';
-    } catch {
-      feedback.textContent = '复制失败，请检查浏览器剪贴板权限';
-    }
-  };
-}
-"""
-
-@lru_cache(maxsize=1)
-def dashboard_english():
-    path = Path(__file__).with_name("dashboard") / "en.json"
-    if not path.is_file():
-        return None, {}
-    terms = json.loads(path.read_text(encoding="utf-8"))
-    pattern = re.compile("|".join(map(re.escape, sorted(terms, key=len, reverse=True))))
-    return pattern, terms
-
-
-def dashboard_layout(page: str, english: bool) -> str:
-    pattern, terms = dashboard_english()
-    if english and pattern:
-        page = pattern.sub(lambda m: terms[m[0]], page)
-        page = re.sub(r'<html lang="[^"]+"', '<html lang="en"', page, count=1)
-        page = page.replace("'zh-CN'", "'en-US'")
-    if pattern:
-        active = 'en' if english else 'zh'
-        links = ''.join(f'<a href="?lang={code}"{" aria-current=page" if active == code else ""}>{label}</a>'
-                        for code, label in (("zh", "中文"), ("en", "EN")))
-        page = page.replace("<!-- dashboard-language -->", f'<nav class="dash-language" aria-label="Language">{links}</nav>')
-    return page.replace("</style>", """
-    .dash-language { display:inline-flex; gap:2px; padding:2px; border:1px solid var(--border,#394957);
-      border-radius:8px; vertical-align:middle; font:600 12px system-ui; }
-    .dash-language a { padding:5px 8px; color:inherit; text-decoration:none; border-radius:5px; }
-    .dash-language [aria-current] { color:var(--text,#edf5fa); background:var(--panel3,#344655); }
-    .controls { gap:8px; }
-    input[type=search] { max-width:100%; padding:7px 10px; border:1px solid var(--border,#394957);
-      border-radius:7px; background:var(--panel2,#172531); color:var(--text,#edf5fa); font:inherit; }
-    .grid4 .card, .grid3 .card { box-shadow:none; padding:14px; }
-    .kpi-val { font-variant-numeric:tabular-nums; }
-    #kpiGrid .card:first-child { border-top:2px solid var(--ok); }
-    #kpiGrid .card:nth-child(2) { border-top:2px solid var(--accent); }
-    #dataAge { font-variant-numeric:tabular-nums; }
-    @media (max-width:640px) {
-      .wrap { padding:12px 12px 28px; }
-      .grid4, .grid3 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-      .kpi-top { align-items:flex-start; gap:3px; flex-wrap:wrap; }
-      .grid4 .card, .grid3 .card { min-width:0; padding:10px; overflow-wrap:anywhere; }
-      .grid4 .donut { display:none; }
-      .kpi-val { font-size:26px; }
-    }
-    </style>""", 1)
-
-
 HTML_PAGE = r"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -1334,84 +1210,24 @@ HTML_PAGE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>分子研 IMS/RCCS 队列与实验看板</title>
 <style>
-  :root {
-    --bg:#090e17; --bg-grad:radial-gradient(1100px 420px at 15% -10%, rgba(56,189,248,.11), transparent 60%), radial-gradient(900px 380px at 85% -12%, rgba(34,197,94,.08), transparent 60%);
-    --panel:#111827; --panel2:#182235; --panel3:#0c1320; --border:#24324a;
-    --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e;
-    --warn:#f59e0b; --bad:#ef4444; --chip:#1e293b; --shadow:0 8px 24px rgba(0,0,0,.28);
-  }
-  html[data-theme="light"] {
-    --bg:#f3f6fb; --bg-grad:radial-gradient(1000px 400px at 15% -10%, rgba(2,132,199,.08), transparent 60%), radial-gradient(800px 360px at 85% -12%, rgba(22,163,74,.06), transparent 60%);
-    --panel:#ffffff; --panel2:#f8fafc; --panel3:#f1f5f9; --border:#e2e8f0;
-    --text:#0f172a; --muted:#64748b; --accent:#0284c7; --ok:#16a34a;
-    --warn:#d97706; --bad:#dc2626; --chip:#f1f5f9; --shadow:0 6px 18px rgba(15,23,42,.06);
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); background-image:var(--bg-grad); color:var(--text); line-height:1.5; min-height:100vh; }
-  .wrap { max-width:1360px; margin:0 auto; padding:20px 22px 48px; }
-  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:16px; }
   h1 { margin:0; font-size:21px; font-weight:700; letter-spacing:.2px; display:flex; align-items:center; gap:10px; }
-  .logo-dot { width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px var(--accent); display:inline-block; }
-  .pill { font-size:12px; padding:2px 10px; border-radius:999px; font-weight:600; background:var(--chip); border:1px solid var(--border); color:var(--muted); display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
-  .pill.ok { color:#4ade80; border-color:rgba(34,197,94,.38); background:rgba(34,197,94,.12); }
-  .pill.info { color:#38bdf8; border-color:rgba(56,189,248,.4); background:rgba(56,189,248,.12); }
-  .pill.warn { color:#fbbf24; border-color:rgba(245,158,11,.42); background:rgba(245,158,11,.12); }
-  .pill.bad { color:#f87171; border-color:rgba(239,68,68,.42); background:rgba(239,68,68,.12); }
-  html[data-theme="light"] .pill.ok { color:#15803d; }
-  html[data-theme="light"] .pill.info { color:#0369a1; }
-  html[data-theme="light"] .pill.warn { color:#b45309; }
-  html[data-theme="light"] .pill.bad { color:#b91c1c; }
-  .pulse { width:7px; height:7px; border-radius:50%; background:currentColor; animation:pulse 1.8s infinite; }
-  @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.4; transform:scale(.8); } }
-  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:9px; font-size:13px; color:var(--muted); }
   select, button { background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:7px 12px; font-size:13px; cursor:pointer; transition:border-color .15s, background .15s; }
   select:hover, button:hover { border-color:var(--accent); }
-  button.primary { background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff; border-color:#0ea5e9; font-weight:600; }
-  button.primary:disabled { opacity:.55; cursor:not-allowed; }
-  .banner-err { background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.42); color:var(--bad); padding:10px 14px; border-radius:10px; margin-bottom:14px; display:none; font-size:13px; }
-  .hero { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:var(--panel); border:1px solid var(--border); border-left:4px solid var(--ok); border-radius:12px; padding:12px 16px; margin-bottom:16px; box-shadow:var(--shadow); font-size:13.5px; }
-  .hero.tight { border-left-color:var(--warn); }
   .grid4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); gap:14px; margin-bottom:18px; }
-  .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }
-  .kpi-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .kpi-title { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.35px; }
   .kpi-val { font-size:28px; font-weight:700; margin:6px 0 4px; font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
-  .kpi-sub { font-size:12px; color:var(--muted); }
   .slots { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
   .slot-dot { width:10px; height:10px; border-radius:3px; background:var(--ok); box-shadow:0 0 6px rgba(34,197,94,.45); }
   .slot-dot.dim { background:var(--chip); border:1px solid var(--border); box-shadow:none; }
-  .bar { height:8px; background:var(--panel3); border-radius:999px; overflow:hidden; margin-top:9px; border:1px solid var(--border); display:flex; }
-  .bar-seg-a { height:100%; background:linear-gradient(90deg,#0284c7,#38bdf8); transition:width .35s; }
-  .bar-seg-b { height:100%; background:#f59e0b; transition:width .35s; }
-  .bar-ok { height:100%; background:linear-gradient(90deg,#38bdf8,#22c55e); transition:width .35s; }
   .donut-wrap { display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .donut svg { transform:rotate(-90deg); display:block; }
-  .sec-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:20px 0 10px; }
-  .sec-head h2 { margin:0; font-size:16px; font-weight:700; }
-  .run-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:14px; box-shadow:var(--shadow); }
-  .run-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:14px; }
-  .run-meta { display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12.5px; color:var(--muted); margin-top:4px; }
   .chain { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:9px; margin-bottom:14px; }
   .step { padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--panel2); font-size:12px; cursor:pointer; user-select:none; transition:transform .12s, border-color .15s, box-shadow .15s, background .15s; }
-  .step:hover { transform:translateY(-1px); border-color:var(--accent); }
-  .step.COMPLETE { border-color:rgba(34,197,94,.42); background:rgba(34,197,94,.08); }
-  .step.RUNNING { border-color:rgba(56,189,248,.65); background:rgba(56,189,248,.11); }
   .step.NOT_STARTED { opacity:.76; }
   .step.selected { border-color:var(--accent); box-shadow:0 0 0 2px rgba(56,189,248,.48), 0 4px 12px rgba(56,189,248,.14); }
   .step.COMPLETE.selected { border-color:var(--ok); box-shadow:0 0 0 2px rgba(34,197,94,.52), 0 4px 12px rgba(34,197,94,.16); }
   .step.NOT_STARTED.selected { opacity:1; }
   .spot { display:grid; grid-template-columns:1.08fr 1.12fr; gap:16px; background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
-  @media (max-width:940px) { .spot { grid-template-columns:1fr; } }
-  .spot-metrics { display:grid; grid-template-columns:repeat(3,minmax(108px,1fr)); gap:9px; margin-top:12px; }
-  @media (max-width:640px) { .spot-metrics { grid-template-columns:repeat(2,minmax(110px,1fr)); } }
-  .mini-stat { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:8px 10px; }
-  .mini-stat .k { font-size:11px; color:var(--muted); }
-  .mini-stat .v { font-size:16px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; }
-  .mini-stat .s { font-size:11px; color:var(--muted); margin-top:2px; font-variant-numeric:tabular-nums; }
-  .chart-box { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; position:relative; display:flex; flex-direction:column; justify-content:space-between; }
-  .chart-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin-bottom:4px; }
-  .legend { display:inline-flex; gap:10px; align-items:center; font-size:11px; }
-  .lg-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:4px; }
   .pred-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); margin-top:18px; }
   .pred-top { display:grid; grid-template-columns:1.15fr 1.25fr; gap:16px; align-items:start; margin-top:12px; }
   @media (max-width:960px) { .pred-top { grid-template-columns:1fr; } }
@@ -1427,27 +1243,12 @@ HTML_PAGE = r"""<!doctype html>
   .owner-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
   .owner-chip { background:var(--panel2); border:1px solid var(--border); color:var(--muted); padding:4px 10px; border-radius:999px; font-size:12px; cursor:pointer; }
   .owner-chip.active { border-color:var(--accent); color:var(--accent); background:rgba(56,189,248,.12); font-weight:600; }
-  .tooltip { position:absolute; pointer-events:none; background:var(--panel3); color:var(--text); border:1px solid var(--accent); border-radius:8px; padding:6px 9px; font-size:11.5px; box-shadow:var(--shadow); display:none; z-index:10; white-space:nowrap; }
-  .tabs { display:flex; flex-wrap:wrap; gap:6px; border-bottom:1px solid var(--border); margin:20px 0 12px; padding-bottom:8px; }
-  .tab-btn { background:transparent; border:1px solid transparent; color:var(--muted); padding:7px 14px; border-radius:9px; font-weight:600; font-size:13px; }
-  .tab-btn.active { background:var(--panel); border-color:var(--border); color:var(--accent); box-shadow:var(--shadow); }
-  .tab-pane { display:none; }
-  .tab-pane.active { display:block; }
-  table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
-  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); }
-  th { color:var(--muted); font-weight:600; font-size:12px; background:var(--panel2); }
   tr.chou-row { background:rgba(56,189,248,.07); }
   tr.other-row td { color:var(--muted); }
-  .mono { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
   .split2 { display:grid; grid-template-columns:1.35fr 1fr; gap:14px; }
   @media (max-width:980px) { .split2 { grid-template-columns:1fr; } }
   pre { background:var(--panel3); border:1px solid var(--border); border-radius:10px; padding:12px 14px; overflow:auto; font-size:12px; color:var(--text); max-height:360px; margin:0; }
   details { margin-top:10px; }
-  summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
-  .toast { position:fixed; right:20px; bottom:20px; background:var(--panel2); color:var(--text); border:1px solid var(--accent); padding:9px 14px; border-radius:10px; font-size:13px; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); transition:opacity .2s, transform .2s; pointer-events:none; z-index:50; }
-  .toast.show { opacity:1; transform:translateY(0); }
-  .skel { background:linear-gradient(90deg,var(--panel) 25%,var(--panel2) 50%,var(--panel) 75%); background-size:200% 100%; animation:shim 1.4s infinite; border-radius:12px; height:112px; border:1px solid var(--border); }
-  @keyframes shim { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
 </style>
 </head>
 <body>
@@ -1475,19 +1276,16 @@ HTML_PAGE = r"""<!doctype html>
       <!-- dashboard-language -->
     </div>
   </header>
-
   <div id="errBox" class="banner-err"></div>
   <div class="grid4" id="kpiGrid">
     <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
   </div>
   <div id="heroBar" class="hero" style="display:none"></div>
-
   <div class="sec-head">
     <h2>个人 V4 实验进度</h2>
     <span style="font-size:12px;color:var(--muted)" id="chouSub"></span>
   </div>
   <div id="chouRuns"><div class="skel" style="height:190px"></div></div>
-
   <div class="pred-card" id="waitPredictor">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
       <div>
@@ -1542,14 +1340,12 @@ HTML_PAGE = r"""<!doctype html>
       <div style="overflow:auto;margin-top:10px"><table id="waitHistTbl"></table></div>
     </details>
   </div>
-
   <div class="tabs" role="tablist">
     <button class="tab-btn active" data-tab="jobs">作业列表 <span id="tabJobsCnt"></span></button>
     <button class="tab-btn" data-tab="queue">Queue H 全队列与配额</button>
     <button class="tab-btn" data-tab="history">历史 V4 记录 <span id="tabHistCnt"></span></button>
     <button class="tab-btn" data-tab="raw">原始调度输出</button>
   </div>
-
   <div id="tab-jobs" class="tab-pane active">
     <div class="owner-bar">
       <label>搜索作业 <input id="jobSearch" type="search" placeholder="Job ID 或名称"></label>
@@ -1562,7 +1358,6 @@ HTML_PAGE = r"""<!doctype html>
     <div id="ownerBar" class="owner-bar"></div>
     <div class="card" style="padding:0;overflow:auto"><table id="jobsTbl"></table></div>
   </div>
-
   <div id="tab-queue" class="tab-pane">
     <div class="split2">
       <div class="card" style="padding:14px 16px;overflow:auto">
@@ -1575,11 +1370,9 @@ HTML_PAGE = r"""<!doctype html>
       </div>
     </div>
   </div>
-
   <div id="tab-history" class="tab-pane">
     <div id="pastRuns"></div>
   </div>
-
   <div id="tab-raw" class="tab-pane">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -1590,45 +1383,10 @@ HTML_PAGE = r"""<!doctype html>
     </div>
   </div>
 </div>
-
 <div id="toast" class="toast"></div>
-
 <script>
-const $ = id => document.getElementById(id);
 let timerId = null, tickId = null, nextAt = 0, cooldownUntil = 0;
-
-function showToast(msg) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2600);
-}
-function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('ims_theme', theme);
-  $('themeBtn').textContent = theme === 'light' ? '🌙 深色' : '☀️ 浅色';
-}
-applyTheme(localStorage.getItem('ims_theme') || 'dark');
-$('themeBtn').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
-
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    $('tab-' + btn.dataset.tab).classList.add('active');
-  };
-});
-
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-}
-function fmtNum(v) { return v == null ? '-' : Number(v).toLocaleString(); }
-function fmtDur(sec) {
-  if (sec == null || sec < 0) return '-';
-  const s = Math.round(sec), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-  return h > 0 ? `${h}h ${String(m).padStart(2,'0')}m` : `${m}m ${String(r).padStart(2,'0')}s`;
-}
+initDashboardChrome('ims');
 function fmtEtaClock(baseEpochSec, etaSec) {
   if (!baseEpochSec || etaSec == null || etaSec < 0) return '-';
   const d = new Date((baseEpochSec + etaSec) * 1000);
@@ -1651,7 +1409,6 @@ function parseElapsedSec(txt) {
   if (parts.length === 3) return days * 86400 + parts[0] * 3600 + parts[1] * 60 + parts[2];
   return null;
 }
-function fmtMae(v) { return typeof v === 'number' ? (v * 1000).toFixed(2) + ' meV' : '-'; }
 function fmtSci(v) { return typeof v === 'number' ? (v === 0 ? '0' : v.toExponential(1)) : '-'; }
 function fmtGb(bytes) { return typeof bytes === 'number' ? (bytes / (1024 ** 3)).toFixed(2) + ' GB' : '-'; }
 function fmtJstClockRange(baseEpochSec, minH, maxH) {
@@ -1675,7 +1432,6 @@ function nextFirstMondayMaintEpoch(nowEpochSec) {
   }
   return null;
 }
-
 function buildChartHtml(item, idx) {
   const pts = (item.curve || []).filter(p => typeof p.train_mae_eV === 'number' || typeof p.dev_mae_eV === 'number');
   if (pts.length < 2) return '<div class="chart-box" style="color:var(--muted);display:flex;align-items:center;justify-content:center;min-height:150px">暂无足够 Epoch 点绘制收敛曲线</div>';
@@ -1709,10 +1465,8 @@ function buildChartHtml(item, idx) {
     return `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3"/>
             <text x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${v}</text>`;
   }).join('');
-
   let bestDevK = null;
   devPts.forEach(k => { if (!bestDevK || k.p.dev_mae_eV < bestDevK.p.dev_mae_eV) bestDevK = k; });
-
   const dots = mapped.map((k, i) => {
     const isLast = i === mapped.length - 1;
     const isBestDev = bestDevK && k === bestDevK;
@@ -1746,7 +1500,6 @@ function buildChartHtml(item, idx) {
     <div class="tooltip"></div>
   </div>`;
 }
-
 function bindChartTooltips() {
   document.querySelectorAll('.chart-box').forEach(box => {
     const tip = box.querySelector('.tooltip');
@@ -1768,22 +1521,18 @@ function bindChartTooltips() {
     });
   });
 }
-
 let latestSnap = null;
 const selectedItemByRun = {};
 let selectedOwnerFilter = 'ALL';
-
 function runIsActive(r) {
   return Boolean(r.live_job || r.stage_train_status === 'running' ||
     (!r.stage_train_status && r.items?.some(i => i.status === 'RUNNING')));
 }
-
 function runStatusLabel(status) {
   return status?.toUpperCase() === 'UNKNOWN'
     ? (document.documentElement.lang === 'en' ? 'Unknown (not in queue)' : '未知(队列中已无)')
     : status;
 }
-
 function renderRunsSection(d) {
   const runs = d.chou_runs || [];
   const activeRuns = runs.filter(runIsActive);
@@ -1791,7 +1540,6 @@ function renderRunsSection(d) {
   $('chouSub').textContent = `在跑 ${activeRuns.length} 项 · 历史 ${pastRuns.length} 项 · 点击任意子任务卡片切换查看全部数据`;
   $('tabHistCnt').textContent = `(${pastRuns.length})`;
   let chartIdx = 0;
-
   const renderRun = (r, isActive) => {
     const live = r.live_job;
     const elSec = live ? parseElapsedSec(live.elapsed) : null;
@@ -1800,7 +1548,6 @@ function renderRunsSection(d) {
     const badge = live
       ? `<span class="pill ${live.status === 'Run' ? 'ok' : 'warn'}">${live.status === 'Run' ? '<span class="pulse"></span>' : ''}${esc(live.status)} · Job ${esc(r.job_id)} · ${esc(live.node_or_reason)} · ${esc(live.elapsed)}</span>`
       : `<span class="pill">${r.job_id ? `Job ${esc(r.job_id)} · ` : ''}${esc(runStatusLabel(r.stage_train_status || r.submission_status) || '已完成/历史')}</span>`;
-
     const items = r.items || [];
     const chosenId = selectedItemByRun[r.run_id];
     const cur = items.find(it => it.item_id === chosenId)
@@ -1809,7 +1556,6 @@ function renderRunsSection(d) {
       || items.find(it => it.last_log || it.completion_manifest)
       || items[0];
     const curId = cur ? cur.item_id : null;
-
     const stepsHtml = items.map(it => {
       const icon = it.status === 'COMPLETE' ? '✓' : (it.status === 'RUNNING' ? '●' : '○');
       const ll = it.last_log || {};
@@ -1828,7 +1574,6 @@ function renderRunsSection(d) {
         <div style="color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${maeTxt} · ${sub}</div>
       </div>`;
     }).join('');
-
     let spotHtml = '';
     if (cur) {
       const ll = cur.last_log || {};
@@ -1855,7 +1600,6 @@ function renderRunsSection(d) {
       const rssVal = cur.peak_rss_bytes ? fmtGb(cur.peak_rss_bytes) : (live && live.used_mem_mb != null ? `${fmtNum(live.used_mem_mb)} MB (Live)` : '-');
       const selInfo = (cm && cm.selection) ? (cm.selection.selected_checkpoint || cm.selection.best_checkpoint || (cm.selection.best_epoch != null ? `Ep ${cm.selection.best_epoch}` : '已归档')) : (ll.lr != null ? `LR ${fmtSci(ll.lr)}` : '-');
       const cid = chartIdx++;
-
       if (hasData) {
         spotHtml = `
           <div class="spot">
@@ -1884,7 +1628,6 @@ function renderRunsSection(d) {
         spotHtml = `<div class="spot" style="grid-template-columns:1fr"><div style="color:var(--muted);font-size:13px">聚焦子项：<b class="mono" style="color:var(--text)">${esc(cur.item_id)}</b> · 状态 <b>${esc(runStatusLabel(cur.status))}</b>${cur.total_passes ? ` · 计划 ${cur.total_passes} Epochs` : ''}${cur.status === 'UNKNOWN' ? '' : ' · 尚未产生训练日志（排队或等待前置完成）。'}</div></div>`;
       }
     }
-
     const forceOpenHist = Boolean(!isActive && chosenId);
     return `<div class="run-card" data-run-card="${esc(r.run_id)}">
       <div class="run-head">
@@ -1898,12 +1641,10 @@ function renderRunsSection(d) {
       ${isActive ? spotHtml : `<details${forceOpenHist ? ' open' : ''}><summary>查看子项完整数据、日志与曲线 (${esc(curId || '-')})</summary><div style="margin-top:10px">${spotHtml}</div></details>`}
     </div>`;
   };
-
   $('chouRuns').innerHTML = activeRuns.length ? activeRuns.map(r => renderRun(r, true)).join('')
     : '<div class="card" style="color:var(--muted)">目前没有运行中的 V4 任务。已结束任务在历史记录中。</div>';
   $('pastRuns').innerHTML = pastRuns.length ? pastRuns.map(r => renderRun(r, false)).join('')
     : '<div class="card" style="color:var(--muted)">暂无历史记录。</div>';
-
   document.querySelectorAll('.step[data-run][data-item]').forEach(el => {
     const activate = () => {
       selectedItemByRun[el.dataset.run] = el.dataset.item;
@@ -1914,7 +1655,6 @@ function renderRunsSection(d) {
   });
   bindChartTooltips();
 }
-
 function matchingImsJobs(jobs) {
   const status = $('jobStatus').value;
   const query = $('jobSearch').value;
@@ -1923,14 +1663,12 @@ function matchingImsJobs(jobs) {
   $('jobMatches').textContent = `${shown.length} / ${jobs.length} 项`;
   return shown;
 }
-
 function renderPublicJobs(d) {
   const shown = matchingImsJobs(d.jobs || []);
   $('jobsTbl').innerHTML = `<thead><tr><th>Job ID</th><th>状态</th><th>资源</th></tr></thead><tbody>` +
     (shown.length ? shown.map(j => `<tr><td class="mono">${esc(j.job_id || '-')}</td><td><span class="pill ${j.status==='Run'?'ok':'warn'}">${esc(j.status)}</span></td><td>${j.cpus ?? '-'} CPU + ${j.gpus ?? 0} A100</td></tr>`).join('')
       : `<tr><td colspan="3" style="color:var(--muted)">${!d.available ? '暂无快照数据' : (d.jobs.length ? '没有匹配作业' : '本人当前无在跑或排队作业')}</td></tr>`) + `</tbody>`;
 }
-
 function renderJobsSection(d) {
   const jobs = d.jobs || [];
   $('tabJobsCnt').textContent = `(${jobs.length})`;
@@ -1944,17 +1682,14 @@ function renderJobsSection(d) {
   });
   const owners = Object.values(byOwner).sort((a, b) => (b.isChou - a.isChou) || (b.gpus - a.gpus) || (b.jobs - a.jobs));
   if (selectedOwnerFilter !== 'ALL' && !byOwner[selectedOwnerFilter]) selectedOwnerFilter = 'ALL';
-
   $('ownerBar').innerHTML = owners.length ? (
     `<span style="font-size:12px;color:var(--muted)">按文件夹归属筛选：</span>` +
     `<button class="owner-chip${selectedOwnerFilter==='ALL'?' active':''}" data-owner="ALL">全部 (${jobs.length})</button>` +
     owners.map(o => `<button class="owner-chip${selectedOwnerFilter===o.owner?' active':''}" data-owner="${esc(o.owner)}">${o.isChou ? '本人 ' : ''}${esc(o.owner)} · ${o.jobs} 作业${o.gpus ? ` (${o.gpus} GPU)` : ` (${o.cpus} CPU)`}</button>`).join('')
   ) : '';
-
   document.querySelectorAll('.owner-chip[data-owner]').forEach(btn => {
     btn.onclick = () => { selectedOwnerFilter = btn.dataset.owner; renderJobsSection(latestSnap); };
   });
-
   const ownerJobs = selectedOwnerFilter === 'ALL' ? jobs : jobs.filter(j => (j.owner || (j.is_chou ? 'chou' : 'sm2')) === selectedOwnerFilter);
   const shown = matchingImsJobs(ownerJobs);
   $('jobsTbl').innerHTML = `<thead><tr><th>Job ID</th><th>名称</th><th>状态</th><th>资源</th><th>已运行</th><th>节点 / 原因</th><th>内存使用</th><th>归属 (Workdir)</th><th>Workdir</th></tr></thead><tbody>` +
@@ -1969,14 +1704,12 @@ function renderJobsSection(d) {
       return `<tr class="${cls}"><td class="mono">${esc(j.job_id)}</td><td class="mono">${esc(j.name)}</td><td><span class="pill ${j.status==='Run'?'ok':'warn'}">${esc(j.status)}</span></td><td>${res}</td><td class="mono">${esc(j.elapsed)}</td><td class="mono">${esc(j.node_or_reason)}</td><td>${mem}</td><td>${badge}</td><td class="mono" style="font-size:12px">${esc(j.workdir)}</td></tr>`;
     }).join('') : `<tr><td colspan="9" style="color:var(--muted)">当前过滤条件下无在跑或排队作业</td></tr>`) + `</tbody>`;
 }
-
 function renderWaitPredictor(d) {
   if (!d) return;
   const reqGpu = Number($('predGpu').value);
   const reqCpu = Number($('predCpu').value);
   const wallH = Number($('predWall').value);
   const isOverWeek = wallH > 168;
-
   const s = d.summary || {};
   const qs = d.queue_status || {};
   const gPool = isOverWeek ? (s.gpu_over_week || {}) : (s.gpu_within_week || {});
@@ -1984,7 +1717,6 @@ function renderWaitPredictor(d) {
     ? ((qs.over_week || []).find(r => r.job_type === 'cpu') || {})
     : ((qs.within_week || []).find(r => r.job_type === 'cpu') || {});
   const pool = reqGpu > 0 ? gPool : cpuPool;
-
   // https://ccportal.ims.ac.jp/manual/queues — ordinary core, vnode, and GPU jobs.
   const validShape = reqGpu ? reqCpu <= 16 * reqGpu : reqCpu < 64 || reqCpu % 64 === 0;
   const rate = reqGpu ? reqCpu + 60 * reqGpu : reqCpu < 64 ? reqCpu : 45 * reqCpu / 64;
@@ -1999,18 +1731,15 @@ function renderWaitPredictor(d) {
   }
   const freeG = gPool.free_gpus ?? 0, waitJobs = pool.jobs_waiting ?? 0, reqPoolG = gPool.req_gpus ?? 0;
   const freeC = pool.free_cores ?? 0, reqPoolC = pool.req_cores ?? 0;
-
   const ugRows = (d.user_group_stat && d.user_group_stat.rows) || [];
   const ugMap = Object.fromEntries(ugRows.map(r => [r.metric, r]));
   const gGpu = (ugMap.GPUs && ugMap.GPUs.group) || {};
   const group = d.user_group_stat?.group || '组';
   const gRun = gGpu.run ?? 0, gLim = gGpu.limit ?? 6, gHeadroom = Math.max(0, gLim - gRun), gQueue = gGpu.queue ?? 0;
-
   const nowEpoch = d.fetched_at_epoch || (Date.now() / 1000);
   const maintEpoch = nextFirstMondayMaintEpoch(nowEpoch);
   const hoursToMaint = maintEpoch ? (maintEpoch - nowEpoch) / 3600 : 9999;
   const maintJst = maintEpoch ? new Date(maintEpoch * 1000).toLocaleString('zh-CN', {timeZone:'Asia/Tokyo', month:'2-digit', day:'2-digit', hour12:false, hour:'2-digit', minute:'2-digit'}) : '-';
-
   const hist = d.queue_wait_history || [];
   const histGpu = hist.filter(h => (h.gpus || 0) > 0);
   const medWait = arr => {
@@ -2021,10 +1750,8 @@ function renderWaitPredictor(d) {
   const initWaits = histGpu.filter(h => h.kind === 'initial');
   const resWaits = histGpu.filter(h => h.kind === 'resume');
   const medInit = medWait(initWaits), medRes = medWait(resWaits);
-
   let minH = 0.05, maxH = 0.5, cls = '', badgeTxt = '建议提交', tipTxt = '';
   const pressure = reqGpu > 0 ? (reqPoolG / Math.max(1, freeG)) : (reqPoolC / Math.max(1, freeC));
-
   if (Number.isFinite(gGpu.limit) && reqGpu > gLim) {
     cls = 'bad'; minH = 999; maxH = 999;
     badgeTxt = `组并发上限 ${gLim} A100`;
@@ -2066,7 +1793,6 @@ function renderWaitPredictor(d) {
       (reqGpu === 1 ? 2 : reqGpu === 2 ? 0.5 : -2) +
       (pressure <= 1.0 ? 1 : pressure <= 2.0 ? 0 : -1.5) +
       (gQueue > 0 ? -1.5 : 0);
-
     if (backfillScore >= 5) {
       cls = ''; minH = 0.03; maxH = 0.75;
       badgeTxt = '极佳窗口 · 高概率回填秒排';
@@ -2087,7 +1813,6 @@ function renderWaitPredictor(d) {
         : `${reqGpu} 卡或 ${wallH}h 申请较难吃到短空隙回填（当前队列 ${waitJobs} 作业共申请 ${reqPoolG} 卡）；建议拆为 <=16h serial_chain + 1~2 卡以显著缩短等卡时间。`;
     }
   }
-
   // Compare only first submissions with the same resources and requested walltime.
   const similar = hist.filter(h => h.kind === 'initial' && h.gpus === reqGpu && h.cpus === reqCpu &&
     typeof h.walltime === 'string' && /^\d+:\d{2}:\d{2}$/.test(h.walltime) &&
@@ -2104,7 +1829,6 @@ function renderWaitPredictor(d) {
   const fmtSpan = h => h >= 999 ? '不可行' : (h < 1 ? `${Math.max(1, Math.round(h * 60))} 分钟` : `${h.toFixed(h < 10 ? 1 : 0)} 小时`);
   const rangeStr = maxH >= 999 ? '超出组上限，无法调度' : `${fmtSpan(minH)} ~ ${fmtSpan(maxH)}`;
   const startClock = maxH >= 999 ? '-' : fmtJstClockRange(nowEpoch, minH, maxH);
-
   const resEl = $('predResult');
   resEl.className = 'pred-res' + (cls ? ' ' + cls : '');
   resEl.innerHTML = `
@@ -2114,19 +1838,16 @@ function renderWaitPredictor(d) {
     </div>
     <div style="font-size:12.5px;margin-top:6px;color:var(--text)">预计开工窗口：<b class="mono">${esc(startClock)}</b></div>
     <div style="font-size:12px;color:var(--muted);margin-top:6px">${esc(tipTxt)}</div>`;
-
   $('predFactors').innerHTML = `
     <div class="pred-f"><div style="color:var(--muted)">组并发余量</div><div style="font-weight:700;margin-top:2px">已跑 ${gRun}/${gLim} · 组排队 ${gQueue} · 可再用 ${gHeadroom}</div></div>
     <div class="pred-f"><div style="color:var(--muted)">② ${isOverWeek ? '>1周' : '1周内'} 池供需与碎片</div><div style="font-weight:700;margin-top:2px">空闲 ${freeG} 卡 (${fmtNum(freeC)} 核) / 等待 ${waitJobs} 作业 (${reqPoolG} 卡)</div></div>
     <div class="pred-f"><div style="color:var(--muted)">③ 月度维护窗口校验</div><div style="font-weight:700;margin-top:2px">下次 ${esc(maintJst)} JST · 距今 ${hoursToMaint.toFixed(0)} 小时</div></div>
     <div class="pred-f"><div style="color:var(--muted)">历史实测参考</div><div style="font-weight:700;margin-top:2px">首次中位 ${medInit!=null?fmtDur(medInit):'-'} (${initWaits.length}) · 续跑中位 ${medRes!=null?fmtDur(medRes):'-'} (${resWaits.length})</div></div>`;
-
   $('waitHistSummary').textContent = `查看历史排队记录 (${hist.length})`;
   $('waitHistTbl').innerHTML = `<thead><tr><th>Run ID</th><th>类型</th><th>Job ID</th><th>资源 / 墙钟</th><th>提交时刻 (JST)</th><th>上卡开跑 (JST)</th><th>实测排队</th></tr></thead><tbody>` +
     (hist.length ? hist.map(h => `<tr><td class="mono">${esc(h.run_id)}</td><td><span class="pill ${h.kind==='resume'?'info':''}">${h.kind==='resume'?'续跑':'首次'}</span></td><td class="mono">${esc(h.job_id||'-')}</td><td class="mono">${h.gpus ?? '-'}g ${h.cpus ?? '-'}c / ${esc(h.walltime||'-')}</td><td class="mono">${esc(h.submitted_jst||'-')}</td><td class="mono">${esc(h.started_jst||'-')}</td><td><b>${esc(fmtDur(h.wait_s))}</b></td></tr>`).join('')
       : `<tr><td colspan="7" style="color:var(--muted)">暂无足够历史排队时间记录</td></tr>`) + `</tbody>`;
 }
-
 function render(d) {
   const stale = d.stale && !d.v4_runs_current;
   dashboardObserved(d.last_success_epoch ?? d.fetched_at_epoch, 240,
@@ -2177,28 +1898,23 @@ function render(d) {
   const errBox = $('errBox');
   if (d.error) { errBox.style.display = 'block'; errBox.textContent = '拉取提示: ' + d.error; }
   else { errBox.style.display = 'none'; }
-
   const pill = $('connPill');
   pill.className = 'pill ' + (d.error ? 'warn' : 'ok');
   pill.innerHTML = `<span class="pulse"></span>${stale ? '显示旧快照' : d.error ? '部分数据' : d.cached ? '缓存命中' : '实时在线'}`;
   $('metaLine').textContent = `本地刷新 ${d.fetched_at_jst || '-'} · 调度器 ${d.scheduler_timestamp || '-'} · SSH 耗时 ${d.ssh_latency_ms ?? '-'} ms · 边界 ${d.remote_root || '-'}`;
-
   const s = d.summary || {};
   const g1 = s.gpu_within_week || {}, g2 = s.gpu_over_week || {};
   const ugRows = (d.user_group_stat && d.user_group_stat.rows) || [];
   const ugMap = Object.fromEntries(ugRows.map(r => [r.metric, r]));
   const gGpu = (ugMap.GPUs && ugMap.GPUs.group) || {};
   const gp = d.points?.group || {};
-
   const free1w = g1.free_gpus, wait1w = g1.jobs_waiting;
   const gRun = gGpu.run, gLim = gGpu.limit;
   const gHeadroom = Number.isFinite(gRun) && Number.isFinite(gLim) ? Math.max(0, gLim - gRun) : null;
   const runs = d.chou_runs || [];
   const activeRuns = runs.filter(runIsActive);
-
   let qVerdict = free1w == null ? '暂无队列数据' : free1w > 0 ? '有空闲卡，开工仍取决于任务规模' : '一周内池暂无空闲 A100';
   if (gHeadroom === 0) qVerdict = `组 GPU 已满 (${gRun}/${gLim})`;
-
   const hero = $('heroBar');
   hero.style.display = 'flex';
   hero.className = 'hero' + ((free1w === 0 || gHeadroom === 0) ? ' tight' : '');
@@ -2209,17 +1925,14 @@ function render(d) {
   }).join('；') : '暂无运行中的 V4 实验';
   hero.innerHTML = `<div><b>排队结论：</b>${esc(qVerdict)} · 组可再用 <b>${gHeadroom ?? '-'}</b> A100</div>
                     <div class="pill info">在跑：${esc(curSummary)}</div>`;
-
   const ringPct = gLim > 0 ? Math.min(1, gRun / gLim) : 0;
   const circ = 2 * Math.PI * 24;
   const dash = (circ * ringPct).toFixed(1);
-
   const settled = gp.ended_job ?? gp.total_use ?? 0;
   const runningPt = gp.running_job ?? 0;
   const limitPt = gp.limit || 1;
   const pctEnded = Math.min(100, (settled / limitPt) * 100);
   const pctRun = Math.min(100 - pctEnded, (runningPt / limitPt) * 100);
-
   $('kpiGrid').innerHTML = `
     <div class="card">
       <div class="kpi-top"><span class="kpi-title">空闲 A100</span><span class="pill" title="申请时长不超过 7 天">≤7d</span></div>
@@ -2250,11 +1963,9 @@ function render(d) {
       <div class="kpi-sub">组用 ${fmtNum(gp.total_use)} / ${fmtNum(gp.limit)}</div>
       <div class="bar"><div class="bar-seg-a" style="width:${pctEnded.toFixed(2)}%"></div><div class="bar-seg-b" style="width:${pctRun.toFixed(2)}%"></div></div>
     </div>`;
-
   renderRunsSection(d);
   renderJobsSection(d);
   renderWaitPredictor(d);
-
   const qs = d.queue_status || {};
   const qRows = [
     ...(qs.within_week || []).map(r => ({...r, grp: '1 周内'})),
@@ -2263,22 +1974,18 @@ function render(d) {
   ];
   $('queueTbl').innerHTML = `<thead><tr><th>时段</th><th>类型</th><th>空闲核 (GPU)</th><th>排队作业</th><th>申请核 (GPU)</th></tr></thead><tbody>` +
     qRows.map(r => `<tr${r.job_type==='gpu'?' class="chou-row"':''}><td>${esc(r.grp)}</td><td class="mono"><b>${esc(r.job_type)}</b></td><td>${fmtNum(r.free_cores)}${r.free_gpus!=null?` <b>(${r.free_gpus} GPU)</b>`:''}</td><td>${r.jobs_waiting ?? '-'}</td><td>${fmtNum(r.req_cores)}${r.req_gpus!=null?` <b>(${r.req_gpus} GPU)</b>`:''}</td></tr>`).join('') + `</tbody>`;
-
   $('ugTbl').innerHTML = `<thead><tr><th>资源项</th><th>${esc(d.user_group_stat?.user||'sm2')} (Run/Q/H/Lim)</th><th>${esc(d.user_group_stat?.group||'ew6')} (Run/Q/H/Lim)</th></tr></thead><tbody>` +
     ugRows.map(r => {
       const f = x => `${x.run} / ${x.queue} / ${x.hold} / ${x.limit ?? '-'}`;
       return `<tr><td class="mono"><b>${esc(r.metric)}</b></td><td class="mono">${f(r.user)}</td><td class="mono">${f(r.group)}</td></tr>`;
     }).join('') + `</tbody>`;
-
   const raw = d.raw || {};
   $('rawBox').textContent = ['--- jobinfo -c ---', raw.jobinfo_c, '--- jobinfo -m ---', raw.jobinfo_m, '--- jobinfo -w ---', raw.jobinfo_w, '--- jobinfo -s ---', raw.jobinfo_s, '--- showlim -c ---', raw.showlim_c].join('\n');
 }
-
 function _fmtWall(sec) {
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
   return `${h}h${String(m).padStart(2,'0')}m`;
 }
-
 async function pull(force) {
   const btn = $('refreshBtn');
   if (force && Date.now() < cooldownUntil) {
@@ -2304,12 +2011,10 @@ async function pull(force) {
     btn.disabled = false; btn.textContent = '立即刷新';
   }
 }
-
 $('copyRawBtn').onclick = async () => {
   try { await navigator.clipboard.writeText($('rawBox').textContent); showToast('已复制原始调度输出'); }
   catch { showToast('复制失败，请手动选中复制'); }
 };
-
 $('predGpu').onchange = () => {
   const g = Number($('predGpu').value);
   const rec = {0:'16', 1:'16', 2:'32', 4:'64'}[g];
@@ -2318,7 +2023,6 @@ $('predGpu').onchange = () => {
 };
 $('predCpu').onchange = () => renderWaitPredictor(latestSnap);
 $('predWall').onchange = () => renderWaitPredictor(latestSnap);
-
 function updateImsJobs() {
   if (!latestSnap) return;
   if (latestSnap.public) renderPublicJobs(latestSnap);
@@ -2336,7 +2040,6 @@ bindDashboardSummary(() => {
   lines.push(`组剩余点数 ${fmtNum(d.points?.group?.remaining)}`);
   return lines;
 });
-
 function setupTimer() {
   clearInterval(timerId); clearInterval(tickId);
   const sec = Number($('autoSec').value);
@@ -2348,7 +2051,6 @@ function setupTimer() {
     $('countdown').textContent = `${rem}s`;
   }, 1000);
 }
-
 $('refreshBtn').onclick = () => pull(true);
 $('autoSec').onchange = setupTimer;
 pull(false);
@@ -2359,47 +2061,7 @@ pull(false);
 
 
 def make_handler(state: MonitorState):
-    class Handler(BaseHTTPRequestHandler):
-        def log_message(self, format: str, *args) -> None:
-            return
-
-        def _send(self, code: int, content_type: str, body: bytes) -> None:
-            self.send_response(code)
-            self.send_header("Content-Type", content_type)
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def do_GET(self) -> None:
-            parsed = urlparse(self.path)
-            if parsed.path in {"/", "/index.html"}:
-                page = getattr(state, "page", HTML_PAGE)
-                if isinstance(state, SnapshotState):
-                    if not state.full:
-                        # Keep the same page; replace account labels consistently in JS and DOM.
-                        page = page.replace("chou", "own").replace("sm2", "account").replace("ew6", "group")
-                        page = page.replace("d.own_runs", "d.chou_runs")
-                    page = page.replace("'实时在线'", "'后台快照'").replace('立即刷新', '刷新快照')
-                    page = page.replace("本地刷新", "采集时间")
-                    page = page.replace("pull(false);", "pull(false); setInterval(() => pull(false), 30000);")
-                    page = page.replace("() => pull(true)", "() => pull(false)")
-                    page = page.replace("$('autoSec').onchange = setupTimer;", "$('autoSec').closest('label').style.display = 'none';")
-                    page = page.replace("<script>", "<script>\ndocument.querySelectorAll('[data-local-only]').forEach(el => el.remove());", 1)
-                if 'id="dataAge"' in page:
-                    page = page.replace("<script>", "<script>\n" + DASHBOARD_UI, 1)
-                    page = dashboard_layout(page, parse_qs(parsed.query).get("lang") == ["en"])
-                self._send(HTTPStatus.OK, "text/html; charset=utf-8", page.encode("utf-8"))
-                return
-            if parsed.path == "/api/status":
-                qs = parse_qs(parsed.query)
-                force = qs.get("refresh", ["0"])[0] in {"1", "true", "yes"}
-                payload = state.get(force=force)
-                self._send(HTTPStatus.OK, "application/json; charset=utf-8", json.dumps(payload, ensure_ascii=False).encode("utf-8"))
-                return
-            self._send(HTTPStatus.NOT_FOUND, "text/plain; charset=utf-8", b"Not Found")
-
-    return Handler
+    return dashboard_core.make_handler(state, HTML_PAGE)
 
 
 def serve_web(state: MonitorState, *, port: int, open_browser: bool, explicit_port: bool) -> None:

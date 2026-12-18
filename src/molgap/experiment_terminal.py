@@ -22,6 +22,7 @@ from .screen_policy import canonical_fingerprint
 from .research_memory.paths import bound_artifact_path, repo_local_path, verify_bound_artifact
 from .research_memory.schemas import validate_id, validate_trajectory
 from .research_memory.trace import FIELDS, validate_canonical_trace
+from .common.spec import require
 
 
 _TOP = frozenset({"schema_version", "spec_identity", "experiment_id", "logical_run_id", "arms"})
@@ -42,14 +43,12 @@ def _fact(value: Any, label: str, validator) -> None:
     if value["value"] is None:
         _text(value["missing_reason"], label + ".missing_reason")
     else:
-        if value["missing_reason"] is not None:
-            raise ValueError(f"{label}: observed value cannot have missing_reason")
+        require(value['missing_reason'] is None, f"{label}: observed value cannot have missing_reason")
         validator(value["value"], label)
 
 
 def _matches(value: Any, expected: Any, label: str) -> None:
-    if _canonical(value) != _canonical(expected):
-        raise ValueError(f"{label}: identity mismatch")
+    require(_canonical(value) == _canonical(expected), f"{label}: identity mismatch")
 
 
 def _commit(value: Any, label: str) -> None:
@@ -58,13 +57,11 @@ def _commit(value: Any, label: str) -> None:
 
 
 def _progress(value: Any, label: str) -> None:
-    if type(value) is not int or value < 0:
-        raise ValueError(f"{label}: expected nonnegative integer")
+    require(not (type(value) is not int or value < 0), f"{label}: expected nonnegative integer")
 
 
 def _status(value: Any, label: str) -> None:
-    if type(value) is not str or value not in {"complete", "failed", "cancelled", "interrupted"}:
-        raise ValueError(f"{label}: unsupported terminal status")
+    require(not (type(value) is not str or value not in {'complete', 'failed', 'cancelled', 'interrupted'}), f"{label}: unsupported terminal status")
 
 
 def _observed(arm: dict, expected: dict, declaration: dict, spec_identity: str) -> None:
@@ -112,11 +109,9 @@ def _observed(arm: dict, expected: dict, declaration: dict, spec_identity: str) 
         if artifact["status"] == "available":
             _artifact_locator(artifact["locator"])
             _digest(artifact["sha256"], label + ".sha256")
-            if artifact["missing_reason"] is not None:
-                raise ValueError(f"{label}: available artifact cannot have missing_reason")
+            require(artifact['missing_reason'] is None, f"{label}: available artifact cannot have missing_reason")
         elif artifact["status"] == "missing":
-            if artifact["sha256"] is not None:
-                raise ValueError(f"{label}: missing artifact must have null sha256")
+            require(artifact['sha256'] is None, f"{label}: missing artifact must have null sha256")
             _text(artifact["missing_reason"], label + ".missing_reason")
         else:
             raise ValueError(f"{label}: unsupported artifact status")
@@ -125,20 +120,17 @@ def _observed(arm: dict, expected: dict, declaration: dict, spec_identity: str) 
     for field, value in progress.items():
         _fact(value, "observed.progress." + field, _progress)
     costs = observed["costs"]
-    if type(costs) is not list or not costs:
-        raise ValueError("observed.costs: expected nonempty array; declare missing measurements")
+    require(not (type(costs) is not list or not costs), "observed.costs: expected nonempty array; declare missing measurements")
     seen = set()
     for cost in costs:
         _fields(cost, frozenset({"metric", "unit", "value", "status", "reason"}), frozenset(), "observed.cost")
         _identifier(cost["metric"], "observed.cost.metric")
-        if cost["metric"] in seen:
-            raise ValueError("duplicate cost metric")
+        require(cost['metric'] not in seen, "duplicate cost metric")
         seen.add(cost["metric"])
         if cost["unit"] is not None:
             _text(cost["unit"], "observed.cost.unit")
         if cost["status"] == "measurement_missing":
-            if cost["value"] is not None:
-                raise ValueError("missing cost measurement must have null value")
+            require(cost['value'] is None, "missing cost measurement must have null value")
             _text(cost["reason"], "observed.cost.reason")
         elif cost["status"] in ("measured", "estimated"):
             _text(cost["unit"], "observed.cost.unit")
@@ -152,28 +144,22 @@ def _observed(arm: dict, expected: dict, declaration: dict, spec_identity: str) 
         else:
             raise ValueError("unsupported cost status")
     reasons = observed["missing_evidence"]
-    if type(reasons) is not list:
-        raise ValueError("missing_evidence must be an array of reasons")
+    require(type(reasons) is list, "missing_evidence must be an array of reasons")
     for reason in reasons:
         _text(reason, "missing_evidence reason")
 
 
 def _validate(spec: ExperimentSpec, payload: dict) -> dict:
-    if type(spec) is not ExperimentSpec:
-        raise ValueError("a validated ExperimentSpec is required")
+    require(type(spec) is ExperimentSpec, "a validated ExperimentSpec is required")
     _fields(payload, _TOP, frozenset(), "descriptor")
-    if payload["schema_version"] != TERMINAL_PROTOCOL:
-        raise ValueError("unsupported terminal descriptor protocol")
+    require(payload['schema_version'] == TERMINAL_PROTOCOL, "unsupported terminal descriptor protocol")
     declaration = spec.to_dict()
     _digest(payload["spec_identity"], "spec_identity")
-    if payload["spec_identity"] != spec.identity:
-        raise ValueError("descriptor spec identity mismatch")
+    require(payload['spec_identity'] == spec.identity, "descriptor spec identity mismatch")
     for field in ("experiment_id", "logical_run_id"):
-        if payload[field] != declaration[field]:
-            raise ValueError(f"descriptor {field} mismatch")
+        require(payload[field] == declaration[field], f"descriptor {field} mismatch")
     arms = payload["arms"]
-    if type(arms) is not list or not arms:
-        raise ValueError("descriptor arms must be a nonempty array")
+    require(not (type(arms) is not list or not arms), "descriptor arms must be a nonempty array")
     expected = {arm["arm_id"]: arm for arm in declaration["arms"]}
     prospective = ({entry["arm_id"]: entry for entry in declaration["prospective"]["arms"]}
                    if declaration["schema_version"] == SCHEMA_VERSION_V2 else None)
@@ -184,28 +170,23 @@ def _validate(spec: ExperimentSpec, payload: dict) -> dict:
         _fields(arm, _ARM, _OPTIONAL, "descriptor arm")
         _identifier(arm["arm_id"], "arm_id")
         key = arm["arm_id"]
-        if key not in expected or key in seen:
-            raise ValueError("unknown or duplicate descriptor arm")
+        require(not (key not in expected or key in seen), "unknown or duplicate descriptor arm")
         seen.add(key)
         _digest(arm["arm_identity"], "arm_identity")
-        if arm["arm_identity"] != canonical_fingerprint(expected[key]):
-            raise ValueError("descriptor arm identity mismatch")
+        require(arm['arm_identity'] == canonical_fingerprint(expected[key]), "descriptor arm identity mismatch")
         _observed(arm, expected[key], declaration, spec.identity)
         for field in ("trajectory_id", "run_id"):
             validate_id(arm[field], field)
         if prospective is not None and arm["trajectory_id"] != prospective[key]["trajectory_id"]:
             raise ValueError("descriptor prospective trajectory identity mismatch")
-        if arm["trajectory_id"] in trajectories:
-            raise ValueError("duplicate trajectory identity; expected 1:1 mapping")
+        require(arm['trajectory_id'] not in trajectories, "duplicate trajectory identity; expected 1:1 mapping")
         trajectories.add(arm["trajectory_id"])
         for field in ("trajectory", "terminal", *sorted(_OPTIONAL & arm.keys())):
             (_artifact_locator if field in {"trace", "trace_source"} else _path)(arm[field])
         for field in ("trajectory", "terminal"):
-            if arm[field] in inputs:
-                raise ValueError("duplicate trajectory/terminal path; expected 1:1 mapping")
+            require(arm[field] not in inputs, "duplicate trajectory/terminal path; expected 1:1 mapping")
             inputs.add(arm[field])
-    if seen != expected.keys():
-        raise ValueError("missing descriptor arms")
+    require(seen == expected.keys(), "missing descriptor arms")
     return payload
 
 
@@ -231,8 +212,7 @@ class TerminalDescriptor:
 
 def _read(path: Path) -> dict:
     value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
-    if type(value) is not dict:
-        raise ValueError(f"metadata must be a JSON object: {path}")
+    require(type(value) is dict, f"metadata must be a JSON object: {path}")
     # Reject non-standard NaN/Infinity even in fields owned by downstream RML.
     _canonical(value)
     return value
@@ -250,14 +230,12 @@ def _recovery(value: dict, arm: dict) -> dict:
         "trajectory_id", "run_id", "rows_key", "field_mapping", "device_time_semantics",
     }), "recovery_spec")
     for field in ("trajectory_id", "run_id"):
-        if field in value and value[field] != arm[field]:
-            raise ValueError(f"recovery {field} mismatch")
+        require(not (field in value and value[field] != arm[field]), f"recovery {field} mismatch")
     if "rows_key" in value:
         _text(value["rows_key"], "recovery rows_key")
     if "field_mapping" in value:
         mapping = value["field_mapping"]
-        if type(mapping) is not dict or mapping.keys() - set(FIELDS):
-            raise ValueError("recovery mapping uses unknown canonical fields")
+        require(not (type(mapping) is not dict or mapping.keys() - set(FIELDS)), "recovery mapping uses unknown canonical fields")
         for column in mapping.values():
             _text(column, "recovery source column")
     semantics = value["metric_semantics"]
@@ -267,8 +245,7 @@ def _recovery(value: dict, arm: dict) -> dict:
                 _fields(definition, frozenset({
                     "metric", "unit", "target", "role_identity", "weights", "direction",
                 }), frozenset(), "recovery metric semantics")
-    if value.get("device_time_semantics") not in (None, "sum_over_devices"):
-        raise ValueError("unsupported recovery device time semantics")
+    require(value.get('device_time_semantics') in (None, 'sum_over_devices'), "unsupported recovery device time semantics")
     # Reuse the trace validator for semantics without recovering observations or
     # supplying this temporary validation envelope as evidence to the closure.
     validate_canonical_trace({
@@ -287,8 +264,7 @@ def translate_terminal_descriptor(
     object. All other explicit paths retain their original spelling. Omitted
     optional fields stay omitted. This is not a terminal acceptance dry run.
     """
-    if type(descriptor) is not TerminalDescriptor:
-        raise ValueError("a validated TerminalDescriptor is required")
+    require(type(descriptor) is TerminalDescriptor, "a validated TerminalDescriptor is required")
     payload = _validate(spec, descriptor.to_dict())
     root = Path(repo_root).resolve()
     declaration = spec.to_dict()
@@ -308,18 +284,15 @@ def translate_terminal_descriptor(
                  for field in ("trajectory", "terminal", *sorted(_OPTIONAL & arm.keys()))}
         for field, path in paths.items():
             if field == "canonical_trace_output":
-                if path in outputs:
-                    raise ValueError("duplicate canonical trace output")
+                require(path not in outputs, "duplicate canonical trace output")
                 outputs.add(path)
             else:
                 if not path.is_file():
                     raise ValueError(f"missing descriptor input file: {arm[field]}")
-                if field in {"trajectory", "terminal"} and path in inputs:
-                    raise ValueError("aliased trajectory/terminal mapping")
+                require(not (field in {'trajectory', 'terminal'} and path in inputs), "aliased trajectory/terminal mapping")
                 inputs.add(path)
         destination = repo_local_path(root, paths["trajectory"].parent / "rml_finalized")
-        if destination in destinations:
-            raise ValueError("trajectories share an RML finalization directory")
+        require(destination not in destinations, "trajectories share an RML finalization directory")
         destinations.add(destination)
         resolved.append(paths)
         for artifact in arm["observed"]["artifacts"].values():
@@ -331,8 +304,7 @@ def translate_terminal_descriptor(
                 if not artifact_path.is_file():
                     raise ValueError(f"missing available artifact: {artifact['locator']}")
                 verify_bound_artifact(root, artifact["locator"], artifact["sha256"])
-    if outputs & inputs:
-        raise ValueError("canonical trace output aliases an input")
+    require(not outputs & inputs, "canonical trace output aliases an input")
 
     translated = []
     for arm, paths in zip(payload["arms"], resolved):
@@ -340,8 +312,7 @@ def translate_terminal_descriptor(
         terminal = _read(paths["terminal"])
         if trajectory["record_mode"] != "prospective" or trajectory["owner"] not in {"desktop", "server"}:
             raise ValueError("closure requires a desktop/server prospective trajectory")
-        if terminal.get("format") != "molgap-rml-terminal-package-v1":
-            raise ValueError("unsupported existing RML terminal package")
+        require(terminal.get('format') == 'molgap-rml-terminal-package-v1', "unsupported existing RML terminal package")
         if trajectory["trajectory_id"] != arm["trajectory_id"] or terminal.get("trajectory_id") != arm["trajectory_id"]:
             raise ValueError("trajectory/terminal identity mismatch")
         if (v2 and trajectory["state_at_start"]["source_config_identity"]
@@ -375,16 +346,14 @@ def translate_terminal_descriptor(
                     "source_commit": observed["source_commit"]["value"],
                     "source_package_sha256": observed["source_package_sha256"]["value"],
                 }
-                if observation != expected_observation:
-                    raise ValueError("same-run terminal observation differs from descriptor evidence")
+                require(observation == expected_observation, "same-run terminal observation differs from descriptor evidence")
                 if terminal.get("continuation_ref") is not None:
                     validate_terminal_continuation(root, terminal, require_strict=True)
                 # Replay eligibility binds the current physical attempt across
                 # arms. The continuation validator's origin is useful for
                 # custody, but cannot stand in for this observed job identity.
                 paired_observations.append(observation)
-        if terminal.get("run_id") != arm["run_id"]:
-            raise ValueError("terminal run identity mismatch")
+        require(terminal.get('run_id') == arm['run_id'], "terminal run identity mismatch")
         if not any(action["action_id"] == terminal.get("action_id") and arm["run_id"] in action["run_ids"]
                    for action in trajectory["actions"]):
             raise ValueError("terminal run/action was not frozen in trajectory")
@@ -396,8 +365,7 @@ def translate_terminal_descriptor(
             # Continuation preserves the prospective action, rather than editing
             # its original attempt after training. Retained state and an exact
             # trace prefix must independently bind the physical successor.
-            if terminal.get("continuation_ref") is None:
-                raise ValueError("observed attempt identity mismatch with frozen action")
+            require(terminal.get('continuation_ref') is not None, "observed attempt identity mismatch with frozen action")
             origin = validate_terminal_continuation(root, terminal)
             continued = validate_pair_observation(terminal.get("same_run_observation"))
             expected_continued = {
@@ -413,12 +381,10 @@ def translate_terminal_descriptor(
                     or continued != expected_continued):
                 raise ValueError("continuation attempt identity mismatch with frozen action or descriptor")
         commit = identity["source_commit"]["value"]
-        if commit is not None and commit != action["source_commit"]:
-            raise ValueError("observed source commit identity mismatch with frozen action")
+        require(not (commit is not None and commit != action['source_commit']), "observed source commit identity mismatch with frozen action")
         if "trace" in paths:
             trace = validate_canonical_trace(_read(paths["trace"]))
-            if any(trace[field] != arm[field] for field in ("trajectory_id", "run_id")):
-                raise ValueError("trace identity mismatch")
+            require(not any((trace[field] != arm[field] for field in ('trajectory_id', 'run_id'))), "trace identity mismatch")
         item = {"arm_identifier": arm["arm_id"], "trajectory": arm["trajectory"], "terminal": arm["terminal"]}
         item.update({field: arm[field] for field in sorted(_OPTIONAL & arm.keys())})
         if "recovery_spec" in paths:

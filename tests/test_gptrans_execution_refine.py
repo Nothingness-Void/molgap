@@ -33,19 +33,6 @@ def _strict_algorithms(monkeypatch):
         torch.use_deterministic_algorithms(enabled, warn_only=warn_only)
 
 
-def _synthetic_padding_batch():
-    from torch_geometric.data import Batch, Data
-    graphs = []
-    for index, nodes in enumerate((1, 3, 7, 9)):
-        source = torch.arange(nodes - 1, dtype=torch.long)
-        target = source + 1
-        edges = torch.stack((torch.cat((source, target)), torch.cat((target, source))))
-        graphs.append(Data(x=torch.zeros(nodes, 9, dtype=torch.long), edge_index=edges,
-            edge_attr=torch.zeros(edges.shape[1], 3, dtype=torch.long),
-            y=torch.tensor([float(index)]), source_idx=torch.tensor([index])))
-    return Batch.from_data_list(graphs)
-
-
 class _EchoBlock(torch.nn.Module):
     def forward(self, node, pair, padding):
         return node, pair

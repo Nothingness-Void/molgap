@@ -31,23 +31,24 @@ def dump(path, value):
                                ensure_ascii=True).encode())
 
 
-@pytest.fixture
-def repo(tmp_path):
-    root = tmp_path / "repo"
-    root.mkdir()
+def _build_repo(root):
     git(root, "init")
     git(root, "config", "user.email", "synthetic@example.invalid")
     git(root, "config", "user.name", "Synthetic fixture")
     git(root, "config", "core.autocrlf", "false")
     (root / ".gitattributes").write_bytes(b"* -text -filter -ident -working-tree-encoding\n")
-    (root / "src").mkdir()
+    (root / "src" / "molgap").mkdir(parents=True)
     (root / "src" / "example.py").write_bytes(b"VALUE = 1\r\n")
-    (root / "src" / "molgap").mkdir()
     (root / "src" / "molgap" / "packed_graph_dataset.py").write_bytes(b"VALUE = 2\r\n")
     (root / "README.md").write_bytes(b"Synthetic source\n")
     git(root, "add", ".")
     git(root, "-c", "commit.gpgsign=false", "commit", "-m", "Synthetic source")
-    return root
+
+
+@pytest.fixture
+def repo(tmp_path):
+    from conftest import copy_template
+    return copy_template("package_repo", _build_repo, tmp_path / "repo")
 
 
 @pytest.fixture
@@ -152,16 +153,6 @@ def test_reviewed_python_io_owner_roundtrip(repo, payload, tmp_path, name):
     assert manifest["relative_allowlist"] == [name]
 
 
-@pytest.mark.parametrize("state", ["dirty", "staged"])
-def test_reviewed_dataset_source_still_requires_committed_bytes(repo, payload, tmp_path, state):
-    name = "src/molgap/packed_graph_dataset.py"
-    (repo / name).write_bytes(b"changed\n")
-    if state == "staged":
-        git(repo, "add", name)
-    with pytest.raises(RuntimeError):
-        build_experiment_source_package(ExperimentSpec(payload), repo, [name], tmp_path / "bad")
-
-
 @pytest.mark.parametrize("sidecar", [
     "experiment_spec.json", "SOURCE_FILES.json", "source.tar.gz",
     "SOURCE_COMMIT.txt", "SOURCE_ARCHIVE_SHA256.txt", "package_manifest.json",
@@ -224,9 +215,10 @@ def test_invalid_paths_rejected(repo, payload, tmp_path, names):
         build_experiment_source_package(ExperimentSpec(payload), repo, names, tmp_path / "bad")
 
 
-@pytest.mark.parametrize("state", ["untracked", "dirty", "staged"])
-def test_uncommitted_source_rejected(repo, payload, tmp_path, state):
-    name = "new.py" if state == "untracked" else "src/example.py"
+@pytest.mark.parametrize("name, state", [
+    ("new.py", "untracked"), ("src/example.py", "dirty"), ("src/example.py", "staged"),
+    ("src/molgap/packed_graph_dataset.py", "dirty"), ("src/molgap/packed_graph_dataset.py", "staged")])
+def test_uncommitted_source_rejected(repo, payload, tmp_path, name, state):
     (repo / name).write_bytes(b"changed\n")
     if state == "staged":
         git(repo, "add", name)

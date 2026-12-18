@@ -1,0 +1,265 @@
+{
+ "train_paths": 10526535,
+ "full_keys": 13204,
+ "dev_pairs": 918510,
+ "max_entropy_bits": 4.169925001442312,
+ "alpha": 2.0,
+ "cells": {
+  "aromatic_double|any": {
+   "pairs": 334215,
+   "mae_mode": 0.14780564908979682,
+   "mae_median": 0.14484367134688664,
+   "nll": 0.9674597511550973,
+   "torsion_entropy_given_key_bits": 0.5000164950062963,
+   "torsion_entropy_pooled_bits": 0.9884384632421805,
+   "median_full_key_support": 160082.0
+  },
+  "aromatic_double|unique": {
+   "pairs": 245042,
+   "mae_mode": 0.1471173854950172,
+   "mae_median": 0.16753730780431195,
+   "nll": 0.9816524386699657,
+   "torsion_entropy_given_key_bits": 0.4505804697182011,
+   "torsion_entropy_pooled_bits": 0.6046205667232608,
+   "median_full_key_support": 58946.0
+  },
+  "aromatic_double|multi": {
+   "pairs": 89173,
+   "mae_mode": 0.14969695573858055,
+   "mae_median": 0.08248293362582304,
+   "nll": 0.9284591059595967,
+   "torsion_entropy_given_key_bits": 0.6358636966104305,
+   "torsion_entropy_pooled_bits": 0.007723228069217393,
+   "median_full_key_support": 1556092.0
+  },
+  "ring_single|any": {
+   "pairs": 169671,
+   "mae_mode": 0.2997544583082478,
+   "mae_median": 0.27382295485811675,
+   "nll": 1.8759987414042214,
+   "torsion_entropy_given_key_bits": 3.1816356609841474,
+   "torsion_entropy_pooled_bits": 3.8192144293190147,
+   "median_full_key_support": 33999.0
+  },
+  "ring_single|unique": {
+   "pairs": 118902,
+   "mae_mode": 0.3483236460623113,
+   "mae_median": 0.3243262790684561,
+   "nll": 1.9763571894223124,
+   "torsion_entropy_given_key_bits": 3.242231647085312,
+   "torsion_entropy_pooled_bits": 3.6707780565108825,
+   "median_full_key_support": 26472.0
+  },
+  "ring_single|multi": {
+   "pairs": 50769,
+   "mae_mode": 0.18600446200472268,
+   "mae_median": 0.15554317280099983,
+   "nll": 1.6409572754260235,
+   "torsion_entropy_given_key_bits": 3.0397186655853665,
+   "torsion_entropy_pooled_bits": 3.217238637419569,
+   "median_full_key_support": 90081.0
+  },
+  "amide|any": {
+   "pairs": 11900,
+   "mae_mode": 0.44807501894914253,
+   "mae_median": 0.4109228631593695,
+   "nll": 1.2811003110709953,
+   "torsion_entropy_given_key_bits": 2.176949919882808,
+   "torsion_entropy_pooled_bits": 1.9929220112701393,
+   "median_full_key_support": 7105.0
+  },
+  "amide|unique": {
+   "pairs": 11900,
+   "mae_mode": 0.44807501894914253,
+   "mae_median": 0.4109228631593695,
+   "nll": 1.2811003110709953,
+   "torsion_entropy_given_key_bits": 2.176949919882808,
+   "torsion_entropy_pooled_bits": 1.9929220112701393,
+   "median_full_key_support": 7105.0
+  },
+  "amide|multi": {
+   "pairs": 0
+  },
+  "rot_sp3_sp3|any": {
+   "pairs": 158382,
+   "mae_mode": 0.3639862732621155,
+   "mae_median": 0.31586959609474885,
+   "nll": 1.6283914165239077,
+   "torsion_entropy_given_key_bits": 2.721679623521205,
+   "torsion_entropy_pooled_bits": 2.9214448954656755,
+   "median_full_key_support": 13746.0
+  },
+  "rot_sp3_sp3|unique": {
+   "pairs": 158382,
+   "mae_mode": 0.3639862732621155,
+   "mae_median": 0.31586959609474885,
+   "nll": 1.6283914165239077,
+   "torsion_entropy_given_key_bits": 2.721679623521205,
+   "torsion_entropy_pooled_bits": 2.9214448954656755,
+   "median_full_key_support": 13746.0
+  },
+  "rot_sp3_sp3|multi": {
+   "pairs": 0
+  },
+  "rot_sp2_sp3|any": {
+   "pairs": 159661,
+   "mae_mode": 0.2839410082742881,
+   "mae_median": 0.23760527389284025,
+   "nll": 1.9617600516241862,
+   "torsion_entropy_given_key_bits": 3.6771550836390356,
+   "torsion_entropy_pooled_bits": 4.036854097769707,
+   "median_full_key_support": 24457.0
+  },
+  "rot_sp2_sp3|unique": {
+   "pairs": 159661,
+   "mae_mode": 0.2839410082742881,
+   "mae_median": 0.23760527389284025,
+   "nll": 1.9617600516241862,
+   "torsion_entropy_given_key_bits": 3.6771550836390356,
+   "torsion_entropy_pooled_bits": 4.036854097769707,
+   "median_full_key_support": 24457.0
+  },
+  "rot_sp2_sp3|multi": {
+   "pairs": 0
+  },
+  "single_sp2_sp2|any": {
+   "pairs": 78494,
+   "mae_mode": 0.35817936884620666,
+   "mae_median": 0.32671961008654915,
+   "nll": 1.6087866755088172,
+   "torsion_entropy_given_key_bits": 2.875013104900113,
+   "torsion_entropy_pooled_bits": 3.2041572928634263,
+   "median_full_key_support": 27818.0
+  },
+  "single_sp2_sp2|unique": {
+   "pairs": 78494,
+   "mae_mode": 0.35817936884620666,
+   "mae_median": 0.32671961008654915,
+   "nll": 1.6087866755088172,
+   "torsion_entropy_given_key_bits": 2.875013104900113,
+   "torsion_entropy_pooled_bits": 3.2041572928634263,
+   "median_full_key_support": 27818.0
+  },
+  "single_sp2_sp2|multi": {
+   "pairs": 0
+  },
+  "other|any": {
+   "pairs": 6187,
+   "mae_mode": 0.04876406973064573,
+   "mae_median": 0.04677169464970357,
+   "nll": 0.5573927125135744,
+   "torsion_entropy_given_key_bits": 3.402147910981406,
+   "torsion_entropy_pooled_bits": 3.7915731723306703,
+   "median_full_key_support": 4071.0
+  },
+  "other|unique": {
+   "pairs": 6187,
+   "mae_mode": 0.04876406973064573,
+   "mae_median": 0.04677169464970357,
+   "nll": 0.5573927125135744,
+   "torsion_entropy_given_key_bits": 3.402147910981406,
+   "torsion_entropy_pooled_bits": 3.7915731723306703,
+   "median_full_key_support": 4071.0
+  },
+  "other|multi": {
+   "pairs": 0
+  },
+  "rigid|any": {
+   "pairs": 515786,
+   "mae_mode": 0.20471784118153646,
+   "mae_median": 0.19341107409764463,
+   "nll": 1.2735654649153743,
+   "torsion_entropy_given_key_bits": 1.4208412426083215,
+   "torsion_entropy_pooled_bits": 2.453720964713874,
+   "median_full_key_support": 58946.0
+  },
+  "rigid|unique": {
+   "pairs": 375844,
+   "mae_mode": 0.22029993631949896,
+   "mae_median": 0.22484515459706225,
+   "nll": 1.3058183531332213,
+   "torsion_entropy_given_key_bits": 1.3884076127569693,
+   "torsion_entropy_pooled_bits": 2.078868441883383,
+   "median_full_key_support": 39193.0
+  },
+  "rigid|multi": {
+   "pairs": 139942,
+   "mae_mode": 0.1628688111188508,
+   "mae_median": 0.10898816638428405,
+   "nll": 1.1869434749527583,
+   "torsion_entropy_given_key_bits": 1.5079486526628563,
+   "torsion_entropy_pooled_bits": 1.9147602663175554,
+   "median_full_key_support": 1556092.0
+  },
+  "rotatable|any": {
+   "pairs": 318043,
+   "mae_mode": 0.3238026910005297,
+   "mae_median": 0.2765800662290422,
+   "nll": 1.7957460498557067,
+   "torsion_entropy_given_key_bits": 3.201338560953794,
+   "torsion_entropy_pooled_bits": 3.743304513873832,
+   "median_full_key_support": 15274.0
+  },
+  "rotatable|unique": {
+   "pairs": 318043,
+   "mae_mode": 0.3238026910005297,
+   "mae_median": 0.2765800662290422,
+   "nll": 1.7957460498557067,
+   "torsion_entropy_given_key_bits": 3.201338560953794,
+   "torsion_entropy_pooled_bits": 3.743304513873832,
+   "median_full_key_support": 15274.0
+  },
+  "rotatable|multi": {
+   "pairs": 0
+  },
+  "rest|any": {
+   "pairs": 84681,
+   "mae_mode": 0.33557273387935493,
+   "mae_median": 0.3062659339040789,
+   "nll": 1.5319692731511272,
+   "torsion_entropy_given_key_bits": 2.913526857043155,
+   "torsion_entropy_pooled_bits": 3.2609852789376372,
+   "median_full_key_support": 23972.0
+  },
+  "rest|unique": {
+   "pairs": 84681,
+   "mae_mode": 0.33557273387935493,
+   "mae_median": 0.3062659339040789,
+   "nll": 1.5319692731511272,
+   "torsion_entropy_given_key_bits": 2.913526857043155,
+   "torsion_entropy_pooled_bits": 3.2609852789376372,
+   "median_full_key_support": 23972.0
+  },
+  "rest|multi": {
+   "pairs": 0
+  },
+  "all|any": {
+   "pairs": 918510,
+   "mae_mode": 0.2580161461096548,
+   "mae_median": 0.23261367194384638,
+   "nll": 1.4781988087672533,
+   "torsion_entropy_given_key_bits": 2.1749721928805075,
+   "torsion_entropy_pooled_bits": 3.2316033642245854,
+   "median_full_key_support": 28285.0
+  },
+  "all|unique": {
+   "pairs": 778568,
+   "mae_mode": 0.2751181954531715,
+   "mae_median": 0.2548344676855366,
+   "nll": 1.530549860858617,
+   "torsion_entropy_given_key_bits": 2.2948648782530627,
+   "torsion_entropy_pooled_bits": 3.186082029630033,
+   "median_full_key_support": 24923.0
+  },
+  "all|multi": {
+   "pairs": 139942,
+   "mae_mode": 0.1628688111188508,
+   "mae_median": 0.10898816638428405,
+   "nll": 1.1869434749527583,
+   "torsion_entropy_given_key_bits": 1.5079486526628563,
+   "torsion_entropy_pooled_bits": 1.9147602663175554,
+   "median_full_key_support": 1556092.0
+  }
+ },
+ "seconds": 54.475723699999435
+}

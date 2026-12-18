@@ -1,0 +1,24 @@
+{
+ "molecules": 291,
+ "failed": 9,
+ "runs_per_molecule": 5,
+ "molecules_with_identical_coordinates": 17,
+ "random": true,
+ "pairs": 1378,
+ "q": {
+  "value": 0.1055878084179971,
+  "ci95": [
+   0.08667650473772293,
+   0.12523863679750036
+  ]
+ },
+ "f_seed": {
+  "value": 0.055921070314069676,
+  "ci95": [
+   0.04539935368687763,
+   0.06712509705369919
+  ],
+  "share_of_draws_above_q_half": 0.0
+ },
+ "seconds": 193.14889729999777
+}

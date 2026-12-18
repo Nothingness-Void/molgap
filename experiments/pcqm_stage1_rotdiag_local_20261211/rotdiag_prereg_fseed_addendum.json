@@ -1,0 +1,12 @@
+{
+ "written": "2026-12-11, after openbabel-wheel 3.1.1.23 was installed, before any f_seed number was computed; rotdiag_prereg.json is unchanged",
+ "molecules": "the T3 300 (cache/t3_rows.npy)",
+ "pairs": "the same rotatable sp3-sp3 SPD3 pairs as T3",
+ "generator": "obabel -ismi -osdf --gen3d (default level), 5 independent processes per molecule, run round by round over all molecules, sequentially",
+ "input": "dataset SMILES, so that stereo marks are kept; heavy atoms of the output must match the fixed atom order or the run counts as failed",
+ "failed": "a molecule with any failed run (error exit, atom mismatch, or all-zero coordinates) is dropped and counted",
+ "random_check": "random only if heavy-atom coordinates differ between rounds; if identical, f_seed is not computed",
+ "q": "mean disagreement of the |phi| valley over the 10 run pairs, pooled over torsion pairs",
+ "f_seed": "(1-sqrt(1-2q))/2, NaN if q>0.5; molecule bootstrap 10000, seed 0",
+ "use": "informational only; it enters no rule"
+}

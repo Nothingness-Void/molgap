@@ -1,0 +1,568 @@
+{
+ "version": 1,
+ "back_c1": {
+  "path": "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt",
+  "sha256": "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263",
+  "size": 23665935
+ },
+ "recorded_dir": "D:\\molgap-artifacts\\stage1-ceiling-push-20261211\\scores",
+ "excluded": "teacher (3.25M rows), m1_full, foldB, c1_crossfit, c1_control, c1_mirror_*, n250k, n100k",
+ "members": [
+  {
+   "name": "c1@m1_molmean",
+   "front": {
+    "path": "D:/molgap-artifacts/tgt-neural-dist-500k-20261204/retrieved_stage1_v2/tgt_m1_500k/M1_molmean/final_ema.pt",
+    "sha256": "cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f",
+    "size": 23651135,
+    "name": "m1_molmean",
+    "arch": "base",
+    "identity_arm": "M1_molmean",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/tgt-neural-dist-500k-20261204/retrieved_stage1_v2/tgt_m1_500k/M1_molmean/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": "c1_m1_500k.npy",
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "m1_molmean|C1"
+  },
+  {
+   "name": "c1@m1_softbin",
+   "front": {
+    "path": "D:/molgap-artifacts/tgt-neural-dist-500k-20261204/retrieved_stage1_v2/tgt_m1_500k/M1_softbin/final_ema.pt",
+    "sha256": "4af65eecac2570c75d5fd15058914b03873d06af10f088841cdaa81403d02995",
+    "size": 23651135,
+    "name": "m1_softbin",
+    "arch": "base",
+    "identity_arm": "M1_softbin",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/tgt-neural-dist-500k-20261204/retrieved_stage1_v2/tgt_m1_500k/M1_softbin/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": null,
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "m1_softbin|C1"
+  },
+  {
+   "name": "c1@base",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle2/molgap-s1-ceiling-w1-kaggle2/base/final_ema.pt",
+    "sha256": "e614fb8e7d16ef26b00d5480fb7a9e0fff7d7ff6949433d65f1df414fe076de3",
+    "size": 23652863,
+    "name": "base",
+    "arch": "base",
+    "identity_arm": "base",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle2/molgap-s1-ceiling-w1-kaggle2/base/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": "c1_base.npy",
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "base|C1"
+  },
+  {
+   "name": "c1@recycle",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle2/molgap-s1-ceiling-w1-kaggle2/recycle/final_ema.pt",
+    "sha256": "987617778f90d80f32d73fffa30f77d122c39e420fcffd22529900a694b76843",
+    "size": 23679055,
+    "name": "recycle",
+    "arch": "recycle",
+    "identity_arm": "recycle",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle2/molgap-s1-ceiling-w1-kaggle2/recycle/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": "c1_recycle.npy",
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "recycle|C1"
+  },
+  {
+   "name": "c1@tri",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle1/molgap-s1-ceiling-w1-kaggle1/tri/final_ema.pt",
+    "sha256": "d125a6be163e833a53ae59d9a1b25c0ed8ddeb43e522fe5e557503509161d514",
+    "size": 23811711,
+    "name": "tri",
+    "arch": "tri",
+    "identity_arm": "tri",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle1/molgap-s1-ceiling-w1-kaggle1/tri/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": null,
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "tri|C1"
+  },
+  {
+   "name": "c1@tri_recycle",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle1/molgap-s1-ceiling-w1-kaggle1/tri_recycle/final_ema.pt",
+    "sha256": "44657f1f03036022abc748e7be56a8ee52e89b0ad7864821e9b5841a64c0a4cb",
+    "size": 23837903,
+    "name": "tri_recycle",
+    "arch": "tri_recycle",
+    "identity_arm": "tri_recycle",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle1/molgap-s1-ceiling-w1-kaggle1/tri_recycle/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": null,
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "tri_recycle|C1"
+  },
+  {
+   "name": "c1@l1head",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle3/molgap-s1-ceiling-w1-kaggle3/l1head/final_ema.pt",
+    "sha256": "db6cb1360fa8cba6438fa11f523e0b14368b7518e47c855e02e7b47d696f9b43",
+    "size": 23672407,
+    "name": "l1head",
+    "arch": "l1head",
+    "identity_arm": "l1head",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle3/molgap-s1-ceiling-w1-kaggle3/l1head/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": "c1_l1head.npy",
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "l1head|C1"
+  },
+  {
+   "name": "c1@reg",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle3/molgap-s1-ceiling-w1-kaggle3/reg/final_ema.pt",
+    "sha256": "598e5c3f5362a97aef89728120da11deaffa1e4fd21c889f8207e5cf7448159e",
+    "size": 23652863,
+    "name": "reg",
+    "arch": "reg",
+    "identity_arm": "reg",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/w1_kaggle3/molgap-s1-ceiling-w1-kaggle3/reg/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": "c1_reg.npy",
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "reg|C1"
+  },
+  {
+   "name": "c1@fine",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/local/fine/fine/final_ema.pt",
+    "sha256": "03903760f38673858f5c68d480260c0f1d5d0ec46ef5a3699bccce18ed321103",
+    "size": 23750335,
+    "name": "fine",
+    "arch": "fine",
+    "identity_arm": "fine",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/local/fine/fine/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": "c1_fine.npy",
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "fine|C1"
+  },
+  {
+   "name": "c1@half",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/local/half/half/final_ema.pt",
+    "sha256": "198a7d5a2c8325b75c80d382507a2b1d4d772c833340d7f0e01ffc3b682026ea",
+    "size": 12090399,
+    "name": "half",
+    "arch": "half",
+    "identity_arm": "half",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/local/half/half/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": null,
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "half|C1"
+  },
+  {
+   "name": "c1@half_fine",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/local/half_fine/half_fine/final_ema.pt",
+    "sha256": "2887a450dbe99a8dcf7290727cb9a4548d1ba45a2605df575b1b4928ff5b5bde",
+    "size": 12187871,
+    "name": "half_fine",
+    "arch": "half_fine",
+    "identity_arm": "half_fine",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/local/half_fine/half_fine/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": null,
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "half_fine|C1"
+  },
+  {
+   "name": "c1@base_s43",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/retrieved_w2/molgap-s1-ceiling-w2-seed43/molgap-s1-ceiling-w2-seed43/base/final_ema.pt",
+    "sha256": "a1904a6ff1a0badb79a8f8a990f6ccf2d860708e189916528dcd3c6554cbc08a",
+    "size": 23652863,
+    "name": "base_s43",
+    "arch": "base",
+    "identity_arm": "base",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/retrieved_w2/molgap-s1-ceiling-w2-seed43/molgap-s1-ceiling-w2-seed43/base/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": null,
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "base_s43|C1"
+  },
+  {
+   "name": "c1@fine_s43",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/retrieved_w2/molgap-s1-ceiling-w2-seed43/molgap-s1-ceiling-w2-seed43/fine/final_ema.pt",
+    "sha256": "9024144be8fd9254205430f2aed72ad594b508e532f1447b7a6a958eebd05efa",
+    "size": 23750335,
+    "name": "fine_s43",
+    "arch": "fine",
+    "identity_arm": "fine",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/retrieved_w2/molgap-s1-ceiling-w2-seed43/molgap-s1-ceiling-w2-seed43/fine/final_ema.pt"
+   },
+   "back": {
+    "kind": "c1",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-stage3-exrbf-500k-20261206/kaggle_output/tgt_m3_exrbf_500k/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "845b624a08285b79e43619a310c49c5bcaadaf360f653fbbf51344f3d4bcc263"
+    ]
+   },
+   "reference": null,
+   "secondary": false,
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000)",
+   "pair": "fine_s43|C1"
+  },
+  {
+   "name": "soup@fine",
+   "front": {
+    "path": "D:/molgap-artifacts/stage1-ceiling-push-20261211/local/fine/fine/final_ema.pt",
+    "sha256": "03903760f38673858f5c68d480260c0f1d5d0ec46ef5a3699bccce18ed321103",
+    "size": 23750335,
+    "name": "fine",
+    "arch": "fine",
+    "identity_arm": "fine",
+    "identity_rows": null,
+    "ckpt": "D:/molgap-artifacts/stage1-ceiling-push-20261211/local/fine/fine/final_ema.pt"
+   },
+   "back": {
+    "kind": "soup",
+    "ckpts": [
+     "D:/molgap-artifacts/stage1-ceiling-push-20261211/retrieved_w2/molgap-s1-ceiling-w2-c1fine/molgap-s1-ceiling-w2-c1fine/s42/C1_exrbf_frozen/final_ema.pt",
+     "D:/molgap-artifacts/stage1-ceiling-push-20261211/retrieved_w2/molgap-s1-ceiling-w2-c1fine/molgap-s1-ceiling-w2-c1fine/s43/C1_exrbf_frozen/final_ema.pt",
+     "D:/molgap-artifacts/stage1-ceiling-push-20261211/retrieved_w2/molgap-s1-ceiling-w2-c1fine/molgap-s1-ceiling-w2-c1fine/s44/C1_exrbf_frozen/final_ema.pt",
+     "D:/molgap-artifacts/stage1-ceiling-push-20261211/retrieved_w2/molgap-s1-ceiling-w2-c1fine/molgap-s1-ceiling-w2-c1fine/s45/C1_exrbf_frozen/final_ema.pt"
+    ],
+    "sha256": [
+     "b08f69ec4f51d8f2db191aa61473a85ac632d70cfbabb6dd767d3211f679160c",
+     "ecb590dd0e6c8f71902e4d35027dea720c38a82f0a09b765156966d1b024ee6f",
+     "880fbcb29f32db6a596daee6ed18fc5c6d163d1774d8909ae2ad1402551464dd",
+     "f6fb55832751597dba1506666e0c0557a2fd329f07b0d8e69d9f6bf1f0f281e3"
+    ]
+   },
+   "reference": "c1fine_soup.npy",
+   "secondary": false,
+   "pair": "fine|C1",
+   "rows_evidence": "front+back trained by the 500K engine on Cohort role=train = fixed shards 0000-0009 = source_idx [0,500000); checkpoint identity has rows=null, dev_rows=null (full cohort); never saw [500000,550000) or [600000,650000); soup = mean of float tensors of 4 C1-on-fine seeds (c1_soup.py)"
+  },
+  {
+   "name": "u1_unified",
+   "family": "sub20m",
+   "spec": {
+    "arm": "U1_unified_loop",
+    "back_ckpt": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/resume2/sub20m_500k/U1_unified_loop/final_ema.pt",
+    "front_ckpt": null
+   },
+   "front": {
+    "name": "u1_unified",
+    "arch": "U1_unified_loop",
+    "ckpt": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/resume2/sub20m_500k/U1_unified_loop/final_ema.pt",
+    "sha256": "7608eb9d60ce2b5e6bcc4948fcef9ed7feadb535afaef31b1bf0fa3a223e7eb9"
+   },
+   "back": {
+    "kind": "U1_unified_loop",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/resume2/sub20m_500k/U1_unified_loop/final_ema.pt"
+    ],
+    "sha256": [
+     "7608eb9d60ce2b5e6bcc4948fcef9ed7feadb535afaef31b1bf0fa3a223e7eb9"
+    ]
+   },
+   "reference": {
+    "file": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/resume2/sub20m_500k/U1_unified_loop/dev_predictions.npz",
+    "key": "pred_k1_eV"
+   },
+   "secondary": false,
+   "pair": "U1_unified_loop|U1_unified_loop",
+   "rows_evidence": "train_sub20m.py:328 load_data -> engine.py:219-225 Cohort role=train (sidecar.py:82 FIXED_SHA, :84 first_shard 0, :97 source_idx order) = fixed shards 0000-0009 = [0,500000); identity rows=null; inference pure 2D (to_device_pure2d)",
+   "original_dev_mae_meV": 92.68972466945648
+  },
+  {
+   "name": "s3_smallA_bigB",
+   "family": "sub20m",
+   "spec": {
+    "arm": "S3_smallA_bigB",
+    "back_ckpt": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/wave2_s3/sub20m_500k/S3_smallA_bigB/final_ema.pt",
+    "front_ckpt": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave1/wave1b/sub20m_500k/S1_smallA/final_ema.pt"
+   },
+   "front": {
+    "name": "s3_smallA_bigB",
+    "arch": "S3_smallA_bigB",
+    "ckpt": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave1/wave1b/sub20m_500k/S1_smallA/final_ema.pt",
+    "sha256": "89a18405fd2981cf9968a09d2d40ac3de5c3721cc649b75f85fba260c3be0485"
+   },
+   "back": {
+    "kind": "S3_smallA_bigB",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/wave2_s3/sub20m_500k/S3_smallA_bigB/final_ema.pt"
+    ],
+    "sha256": [
+     "fd4d59c4125180b11f75cf8f228ade37de53bd23e57e5e087c865575bd2b0546"
+    ]
+   },
+   "reference": {
+    "file": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/wave2_s3/sub20m_500k/S3_smallA_bigB/dev_predictions.npz",
+    "key": "pred_k1_eV"
+   },
+   "secondary": false,
+   "pair": "S3_smallA_bigB|S3_smallA_bigB",
+   "rows_evidence": "train_sub20m.py:328 load_data -> engine.py:219-225 Cohort role=train (sidecar.py:82 FIXED_SHA, :84 first_shard 0, :97 source_idx order) = fixed shards 0000-0009 = [0,500000); identity rows=null; inference pure 2D (to_device_pure2d)",
+   "original_dev_mae_meV": 91.45022467613221
+  },
+  {
+   "name": "s3_smallA_bigB_sigma020",
+   "family": "sub20m",
+   "spec": {
+    "arm": "S3_smallA_bigB_sigma020",
+    "back_ckpt": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/wave2_s3/sub20m_500k/S3_smallA_bigB_sigma020/final_ema.pt",
+    "front_ckpt": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave1/wave1b/sub20m_500k/S1_smallA/final_ema.pt"
+   },
+   "front": {
+    "name": "s3_smallA_bigB_sigma020",
+    "arch": "S3_smallA_bigB_sigma020",
+    "ckpt": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave1/wave1b/sub20m_500k/S1_smallA/final_ema.pt",
+    "sha256": "89a18405fd2981cf9968a09d2d40ac3de5c3721cc649b75f85fba260c3be0485"
+   },
+   "back": {
+    "kind": "S3_smallA_bigB_sigma020",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/wave2_s3/sub20m_500k/S3_smallA_bigB_sigma020/final_ema.pt"
+    ],
+    "sha256": [
+     "2c20572c3c72fb04833e82b5647c876e7956f4d48cd170f63175590ec22c4a2f"
+    ]
+   },
+   "reference": {
+    "file": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/wave2_s3/sub20m_500k/S3_smallA_bigB_sigma020/dev_predictions.npz",
+    "key": "pred_k1_eV"
+   },
+   "secondary": false,
+   "pair": "S3_smallA_bigB_sigma020|S3_smallA_bigB_sigma020",
+   "rows_evidence": "train_sub20m.py:328 load_data -> engine.py:219-225 Cohort role=train (sidecar.py:82 FIXED_SHA, :84 first_shard 0, :97 source_idx order) = fixed shards 0000-0009 = [0,500000); identity rows=null; inference pure 2D (to_device_pure2d)",
+   "original_dev_mae_meV": 91.87340044975281
+  },
+  {
+   "name": "s3_A1_M2",
+   "family": "sub20m",
+   "spec": {
+    "arm": "S3_A1_M2",
+    "back_ckpt": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/wave2_s3_a1/sub20m_500k/S3_A1_M2/final_ema.pt",
+    "front_ckpt": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave1/wave1a/sub20m_500k/A1_bigA_tri/final_ema.pt"
+   },
+   "front": {
+    "name": "s3_A1_M2",
+    "arch": "S3_A1_M2",
+    "ckpt": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave1/wave1a/sub20m_500k/A1_bigA_tri/final_ema.pt",
+    "sha256": "b33b6a1b9219d88fa4d8202fb696a8b221544ad9b1e6f2413c34edc5a74c1ba8"
+   },
+   "back": {
+    "kind": "S3_A1_M2",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/wave2_s3_a1/sub20m_500k/S3_A1_M2/final_ema.pt"
+    ],
+    "sha256": [
+     "b05e14e1fe7489a3f27e3a65325e516a092131eeca8fee44985cd88278ffc754"
+    ]
+   },
+   "reference": {
+    "file": "D:/molgap-artifacts/tgt-sub20m-500k-20261208/retrieved_wave2/wave2_s3_a1/sub20m_500k/S3_A1_M2/dev_predictions.npz",
+    "key": "pred_k1_eV"
+   },
+   "secondary": false,
+   "pair": "S3_A1_M2|S3_A1_M2",
+   "rows_evidence": "train_sub20m.py:328 load_data -> engine.py:219-225 Cohort role=train (sidecar.py:82 FIXED_SHA, :84 first_shard 0, :97 source_idx order) = fixed shards 0000-0009 = [0,500000); identity rows=null; inference pure 2D (to_device_pure2d)",
+   "original_dev_mae_meV": 93.12936941623688
+  },
+  {
+   "name": "d3full_s42@m1_molmean",
+   "family": "d3",
+   "spec": {
+    "back_ckpt": "D:/molgap-artifacts/tgt-demol-3d-500k-20261205/stage3_kaggle_output/tgt_demol3d_s3_500k/seed42/D3_full/final_ema.pt"
+   },
+   "front": {
+    "name": "m1_molmean",
+    "arch": "base",
+    "ckpt": "D:/molgap-artifacts/tgt-neural-dist-500k-20261204/retrieved_stage1_v2/tgt_m1_500k/M1_molmean/final_ema.pt",
+    "sha256": "cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f"
+   },
+   "back": {
+    "kind": "D3_full",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-demol-3d-500k-20261205/stage3_kaggle_output/tgt_demol3d_s3_500k/seed42/D3_full/final_ema.pt"
+    ],
+    "sha256": [
+     "7127d5b406065a4db76c63fed006b8440df5b026ea047a6b3189cd6482122077"
+    ]
+   },
+   "reference": {
+    "file": "D:/molgap-artifacts/tgt-demol-3d-500k-20261205/stage3_kaggle_output/tgt_demol3d_s3_500k/seed42/D3_full/dev_predictions.npz",
+    "key": "k1_single"
+   },
+   "secondary": false,
+   "pair": "m1_molmean|D3_full",
+   "rows_evidence": "stage3_train.py load_data -> D3 engine.py:229-233 Cohort role=train (D3 sidecar.py:81 FIXED_SHA, :95-96 role/limit, :117 source_idx order) = [0,500000); stage 2 uses the same load_data; inference to_device_pure2d (eval_gates.py:152,184,199)"
+  },
+  {
+   "name": "d3full_s43@m1_molmean",
+   "family": "d3",
+   "spec": {
+    "back_ckpt": "D:/molgap-artifacts/tgt-demol-3d-500k-20261205/stage3_kaggle_output/tgt_demol3d_s3_500k/seed43/D3_full/final_ema.pt"
+   },
+   "front": {
+    "name": "m1_molmean",
+    "arch": "base",
+    "ckpt": "D:/molgap-artifacts/tgt-neural-dist-500k-20261204/retrieved_stage1_v2/tgt_m1_500k/M1_molmean/final_ema.pt",
+    "sha256": "cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f"
+   },
+   "back": {
+    "kind": "D3_full",
+    "ckpts": [
+     "D:/molgap-artifacts/tgt-demol-3d-500k-20261205/stage3_kaggle_output/tgt_demol3d_s3_500k/seed43/D3_full/final_ema.pt"
+    ],
+    "sha256": [
+     "6b9ce494bb00907d44f59d7e05a3cb0721c7a8cffc0194c2cae81d3b5e6231d3"
+    ]
+   },
+   "reference": {
+    "file": "D:/molgap-artifacts/tgt-demol-3d-500k-20261205/stage3_kaggle_output/tgt_demol3d_s3_500k/seed43/D3_full/dev_predictions.npz",
+    "key": "k1_single"
+   },
+   "secondary": false,
+   "pair": "m1_molmean|D3_full",
+   "rows_evidence": "stage3_train.py load_data -> D3 engine.py:229-233 Cohort role=train (D3 sidecar.py:81 FIXED_SHA, :95-96 role/limit, :117 source_idx order) = [0,500000); stage 2 uses the same load_data; inference to_device_pure2d (eval_gates.py:152,184,199)"
+  }
+ ]
+}

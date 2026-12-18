@@ -58,14 +58,6 @@ def block_bootstrap_widest(delta, rows, *, sizes=(1000, 2000, 5000), **kwargs) -
     return {**out, "ci_method": "block_widest_" + "_".join(map(str, boots))}
 
 
-def assert_block_folds(rows, fold, block_rows: int = 1000) -> None:
-    """Raise if a row block spans two folds (random or interleaved folds leak near neighbours)."""
-    order = np.argsort(np.asarray(rows).reshape(-1) // block_rows, kind="stable")
-    block, fold = (np.asarray(rows).reshape(-1) // block_rows)[order], np.asarray(fold).reshape(-1)[order]
-    if ((block[1:] == block[:-1]) & (fold[1:] != fold[:-1])).any():
-        raise ValueError(f"A block of {block_rows} rows spans two folds; use whole-block folds")
-
-
 def assert_disjoint_split(train_rows, eval_rows, gap: int = 1000, tail_start: int = 3_250_000) -> None:
     """Raise on overlap, tail-holdout rows, or evaluation rows within `gap` rows of a training row."""
     train, held = np.unique(np.asarray(train_rows, dtype=np.int64)), np.unique(np.asarray(eval_rows, dtype=np.int64))

@@ -25,6 +25,7 @@ from typing import Any
 from .common.io import _safe_local
 from .router import block_bootstrap_widest, paired_bootstrap_mean
 from .training_reproducibility import atomic_json, sha256_file
+from .common.spec import require
 
 ATTRIBUTION_FORMAT = "molgap-family-attribution-v1"
 PRIMARY_METRICS = {
@@ -64,12 +65,9 @@ def _compare_paired_errors(
     import numpy as np
     base = np.asarray(baseline_abs_error, dtype=np.float64).reshape(-1)
     cand = np.asarray(candidate_abs_error, dtype=np.float64).reshape(-1)
-    if base.size != cand.size or base.size == 0:
-        raise ValueError("Paired error arrays must be non-empty and identical length")
-    if not np.isfinite(base).all() or not np.isfinite(cand).all():
-        raise ValueError("Paired errors must be finite")
-    if type(n_bootstrap) is not int or n_bootstrap < 0:
-        raise ValueError("Bootstrap samples must be a nonnegative integer")
+    require(not (base.size != cand.size or base.size == 0), "Paired error arrays must be non-empty and identical length")
+    require(not (not np.isfinite(base).all() or not np.isfinite(cand).all()), "Paired errors must be finite")
+    require(not (type(n_bootstrap) is not int or n_bootstrap < 0), "Bootstrap samples must be a nonnegative integer")
     for value in (threshold_eV, noninferiority_margin_eV):
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
             raise ValueError("Comparison margins must be finite and nonnegative")
@@ -162,10 +160,8 @@ def _load_arm_artifacts(arm_dir: Path, *, context=None, expected=None,
     contract_raw = _json_bytes(contract_bytes)
     recipe = _recipe_configuration(contract_raw, _frozen_read=True)
     _check_context(manifest["context"], context)
-    if INTERFACES.get(recipe.family) != (context.family_name, context.family_version):
-        raise ValueError("Output family differs from its executable contract")
-    if not recipe.dataset.development:
-        raise ValueError("Attribution requires explicitly selected development outputs")
+    require(INTERFACES.get(recipe.family) == (context.family_name, context.family_version), "Output family differs from its executable contract")
+    require(recipe.dataset.development, "Attribution requires explicitly selected development outputs")
     acceptance = _inspection if _inspection is not None else inspect_output(root, context=context,
         expected=expected if expected is not None else contract_raw["acceptance_requirements"],
         target_identity=target_identity)
@@ -668,21 +664,17 @@ def _analyze_loaded_pair(ctrl, cand, *, output_dir=None, primary_metric=None,
     c_rec = ctrl["recipe"]
     x_rec = cand["recipe"]
     for field in (("dataset", "seed", "target_mean_eV", "target_std_eV") if compare_recipes else ()):
-        if c_rec.get(field) != x_rec.get(field):
-            raise ValueError(f"Control and candidate recipe mismatch on frozen field '{field}'")
+        require(c_rec.get(field) == x_rec.get(field), f"Control and candidate recipe mismatch on frozen field '{field}'")
     if ctrl["contract"]["development_role_identity"] != cand["contract"]["development_role_identity"]:
         raise ValueError("Control and candidate development role identities differ")
-    if ctrl["selection_weights"] != cand["selection_weights"]:
-        raise ValueError("Control and candidate selection weights differ")
-    if not np.array_equal(ctrl["source_idx"], cand["source_idx"]):
-        raise ValueError("Control and candidate development_predictions.pt source_idx are not aligned")
+    require(ctrl['selection_weights'] == cand['selection_weights'], "Control and candidate selection weights differ")
+    require(np.array_equal(ctrl['source_idx'], cand['source_idx']), "Control and candidate development_predictions.pt source_idx are not aligned")
     if not np.allclose(ctrl["target_eV"], cand["target_eV"], rtol=0.0, atol=1e-7):
         raise ValueError("Control and candidate development_predictions.pt target_eV differ")
 
     weights_mode = ctrl["selection_weights"]
     metric_key = primary_metric or PRIMARY_METRICS[weights_mode]
-    if metric_key != PRIMARY_METRICS[weights_mode]:
-        raise ValueError("Primary curve metric must match the selected prediction weights")
+    require(metric_key == PRIMARY_METRICS[weights_mode], "Primary curve metric must match the selected prediction weights")
 
     target = ctrl["target_eV"]
     ctrl_pred = ctrl["prediction_eV"]
@@ -815,8 +807,7 @@ def _retained_reference(entry, *, repo_root, candidate, inputs):
     from .research_memory.paths import bound_artifact_path
 
     def pinned(pointer):
-        if type(pointer) is not dict or set(pointer) != {"path", "sha256"}:
-            raise ValueError("Retained reference requires a frozen path/hash pointer")
+        require(not (type(pointer) is not dict or set(pointer) != {'path', 'sha256'}), "Retained reference requires a frozen path/hash pointer")
         path = bound_artifact_path(Path(repo_root).resolve(), pointer["path"])
         _safe_local(path)
         if sha256_file(path) != pointer["sha256"]:
@@ -828,8 +819,7 @@ def _retained_reference(entry, *, repo_root, candidate, inputs):
     pointer = entry["reference_artifacts"]["predictions"]
     path = pinned(pointer)
     manifest = bundle["prediction_manifest"]
-    if pointer["sha256"] != manifest["prediction_sha256"]:
-        raise ValueError("Retained reference prediction/bundle hash mismatch")
+    require(pointer['sha256'] == manifest['prediction_sha256'], "Retained reference prediction/bundle hash mismatch")
     expected = inputs["expected"]
     for bundle_key, expected_key in (("source_idx_sha256", "source_idx_sha256"),
                                       ("target_sha256", "target_sha256"),
@@ -849,17 +839,14 @@ def _retained_reference(entry, *, repo_root, candidate, inputs):
     if any(not isinstance(t, torch.Tensor) or t.ndim != 1 or len(t) != manifest["row_count"] for t in tensors):
         raise ValueError("Retained reference prediction/target/row shape mismatch")
     idx, target, prediction = tensors
-    if idx.dtype != torch.int64 or len(torch.unique(idx)) != len(idx):
-        raise ValueError("Retained reference has invalid or duplicate source rows")
+    require(not (idx.dtype != torch.int64 or len(torch.unique(idx)) != len(idx)), "Retained reference has invalid or duplicate source rows")
     if any(not t.is_floating_point() or not torch.isfinite(t).all() for t in (target, prediction)):
         raise ValueError("Retained reference predictions and targets must be finite floating tensors")
-    if tensor_digest(idx, role="source_idx") != manifest["source_idx_sha256"]:
-        raise ValueError("Retained reference row identity mismatch")
+    require(tensor_digest(idx, role='source_idx') == manifest['source_idx_sha256'], "Retained reference row identity mismatch")
     binding = inputs.get("target_identity")
     target_hash = (binding.digest(target, context=inputs["context"], expected=expected)[0]
                    if binding is not None else tensor_digest(target, role="target"))
-    if target_hash != manifest["target_sha256"]:
-        raise ValueError("Retained reference target identity mismatch")
+    require(target_hash == manifest['target_sha256'], "Retained reference target identity mismatch")
     if any(payload.get(key) is True for key in ("official_validation_used", "test_dev_used", "test_challenge_used")):
         raise ValueError("Retained reference declares protected role consumption")
     reference = {
@@ -991,17 +978,14 @@ def diagnose_run(profile, repo_root, run_id, attempt_id, *, retrieved_root=None,
     from .experiment_run import resolve_run_acceptance_inputs
     from .experiment_family_workflow import inspect_terminal_output
 
-    if type(n_bootstrap) is not int or n_bootstrap < 0:
-        raise ValueError("Bootstrap samples must be a nonnegative integer")
+    require(not (type(n_bootstrap) is not int or n_bootstrap < 0), "Bootstrap samples must be a nonnegative integer")
     if resolved is None:
-        if reports is not None:
-            raise ValueError("Cached inspections require their independently resolved run inputs")
+        require(reports is None, "Cached inspections require their independently resolved run inputs")
         resolved = resolve_run_acceptance_inputs(profile, repo_root, run_id, attempt_id,
             retrieved_root=retrieved_root, supplied=supplied)
     spec = resolved["spec"]
     declaration = spec.to_dict()
-    if declaration["logical_run_id"] != run_id:
-        raise ValueError("Diagnosis run identity differs from frozen inputs")
+    require(declaration['logical_run_id'] == run_id, "Diagnosis run identity differs from frozen inputs")
     pair = declaration["prospective"].get("same_run_replay")
     report = {"format": ATTRIBUTION_FORMAT, "status": "INSUFFICIENT_EVIDENCE",
         "run_id": run_id, "attempt_id": attempt_id, "spec_identity": spec.identity,

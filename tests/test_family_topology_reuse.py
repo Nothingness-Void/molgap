@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 from torch_geometric.data import Batch, Data
+from test_family_training_session import assert_equal as assert_tree_equal
 
 from molgap import gptrans_bond_local as local
 from molgap.gptrans import OGBGPTransTiny
@@ -34,34 +35,6 @@ def synthetic_batch(empty=False):
         graphs.append(Data(x=torch.zeros(nodes, 9, dtype=torch.long), edge_index=edge,
                            edge_attr=torch.zeros(edge.shape[1], 3, dtype=torch.long)))
     return Batch.from_data_list(graphs)
-
-
-class RebuiltMaskLayout:
-    """Test-only oracle for the previous per-mixer mask expression."""
-    def __init__(self, layout):
-        self.layout = layout
-
-    def __getattr__(self, name):
-        return getattr(self.layout, name)
-
-    @property
-    def key_padding_mask(self):
-        return ~self.layout.valid.unsqueeze(1)
-
-
-def assert_tree_equal(left, right):
-    if isinstance(left, torch.Tensor):
-        assert torch.equal(left, right)
-    elif isinstance(left, dict):
-        assert left.keys() == right.keys()
-        for key in left:
-            assert_tree_equal(left[key], right[key])
-    elif isinstance(left, (tuple, list)):
-        assert len(left) == len(right)
-        for a, b in zip(left, right):
-            assert_tree_equal(a, b)
-    else:
-        assert left == right
 
 
 class RepeatedTargetsGPTrans(local.BondLocalGPTrans):
@@ -158,3 +131,17 @@ def test_retained_local_model_parameter_identity_is_unchanged(monkeypatch):
     assert sum(parameter.numel() for parameter in model.parameters()) == 5_871_201
     assert state_dict_sha256(model.state_dict()) == (
         "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b")
+
+
+def test_bond_local_backbone_init_follows_the_experiment_seed():
+    """U6: seed 42 is bit-identical to the old fixed backbone; any other seed now changes the init."""
+    from types import SimpleNamespace
+    from molgap.gptrans_bond_local import construct_family_model
+    from molgap.gptrans_bond_pair_norm import construct_family_model as pair_norm
+    from molgap.v4_runtime import state_dict_sha256
+    digest = lambda build, seed: state_dict_sha256(build(SimpleNamespace(seed=seed), None).state_dict())  # noqa: E731
+    old_seed42 = "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b"  # the pinned hash of the old fixed backbone
+    assert digest(construct_family_model, 42) == old_seed42
+    assert digest(construct_family_model, 43) != old_seed42
+    assert digest(construct_family_model, 43) == digest(construct_family_model, 43)
+    assert digest(pair_norm, 43) != digest(pair_norm, 42)

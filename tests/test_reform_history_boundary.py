@@ -16,6 +16,8 @@ from molgap.experiment_spec import ExperimentSpec
 from test_experiment_package import git, payload, repo
 
 
+from molgap.platform_registry import field_union
+
 ACTIVE = (
     "src/molgap/__init__.py",
     "src/molgap/packed_graph_dataset.py",
@@ -27,7 +29,7 @@ ACTIVE = (
     "src/molgap/v4_runtime.py",
     "src/molgap/archive_tools.py",
     "src/molgap/archive_v2/__init__.py",
-    "platforms/kaggle/run_experiment.py",
+    *field_union("bootstrap_entry"),
 )
 ARCHIVED = (
     "src/molgap/archive/__init__.py",
@@ -39,13 +41,12 @@ ARCHIVED = (
     "src/molgap/archive/retained/nested_helper.py",
 )
 HOST_ONLY = (
-    "src/molgap/common/kaggle.py",
-    "src/molgap/kaggle_credentials.py",
+    "platforms/kaggle/molgap/common/kaggle.py",
+    "platforms/kaggle/molgap/kaggle_credentials.py",
     "src/molgap/common/transport.py",
     "src/molgap/local_runtime.py",
     "src/molgap/server_control.py",
-    "src/molgap/kaggle_submission.py",
-    "src/molgap/kaggle_output_retrieval.py",
+    "platforms/kaggle/molgap/kaggle_output_retrieval.py",
 )
 
 

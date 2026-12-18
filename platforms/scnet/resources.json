@@ -1,0 +1,8 @@
+{
+  "gpu": "Hygon DCU (not CUDA), 16 CPU cores per job",
+  "gpus": null,
+  "vram_gb": null,
+  "wall_cap_h": null,
+  "internet": false,
+  "source": "docs/operations/scnet_dcu.md (compute nodes have no internet)"
+}

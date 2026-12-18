@@ -61,5 +61,9 @@
     {"arm_id": "baseline"},
     {"arm_id": "initial_residual", "model": {"family": "neural_atom_k1", "version": "3", "addons": ["k1_initial_residual"]}}
   ],
-  "same_run": {"reference_arm_id": "baseline", "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"}
+  "same_run": {"reference_arm_id": "baseline", "target_manifest_ref": "experiments/pcqm_k1_slot_width96/reference_binding/target_manifest.json"},
+  "submit": {
+    "owner": "nvoid912",
+    "slug": "molgap-k1-initial-residual-100k-s42"
+  }
 }

@@ -22,6 +22,8 @@ from .screen_policy import canonical_fingerprint
 from .training_reproducibility import atomic_json, atomic_torch_save
 from .v4_runtime import normalized_source_sha256, state_dict_sha256
 from .experiment_execution import shared_training_adapters
+from .platform_registry import flag  # empty on a worker (no platforms/ tree): only a local run gets the watchdog
+from .common.spec import require
 
 
 INTERFACES = {name: adapter.family for name, adapter in shared_training_adapters().items()}
@@ -77,8 +79,7 @@ def _recipe_configuration(record, *, _frozen_read=False):
         raise ValueError("Expected a positive explicit resume_keep_count")
     if "logging" in record:
         from .training_logging import TrainingLogPolicy
-        if record["logging"] is None:
-            raise ValueError("Explicit logging configuration must be an object")
+        require(record['logging'] is not None, "Explicit logging configuration must be an object")
         TrainingLogPolicy.from_dict(record["logging"])
     if "profiling" in record:
         raise RuntimeError("Family execution profiling archived at git tag pre-infra-slim-20261209")
@@ -155,15 +156,12 @@ def build_screen_recipe(mode, *, configuration, family, source_idx_sha256=None,
 
 def read_recipe(path, *, _frozen_read=False):
     record = _json(Path(path))
-    if not METADATA <= set(record):
-        raise ValueError("Shared contract lacks frozen acceptance/role bindings")
+    require(METADATA <= set(record), "Shared contract lacks frozen acceptance/role bindings")
     recipe = _recipe_configuration(record, _frozen_read=_frozen_read)
     requirements = record["acceptance_requirements"]
-    if type(requirements) is not dict:
-        raise ValueError("Invalid shared acceptance requirements")
+    require(type(requirements) is dict, "Invalid shared acceptance requirements")
     expected = _requirements(recipe, requirements.get("source_idx_sha256"), requirements.get("target_sha256"))
-    if requirements != expected:
-        raise ValueError("Acceptance counters differ from the executable recipe")
+    require(requirements == expected, "Acceptance counters differ from the executable recipe")
     _text(record["train_role_identity"], "train_role_identity")
     if recipe.dataset.development:
         _text(record["development_role_identity"], "development_role_identity")
@@ -187,14 +185,12 @@ def validate_screen_recipe(spec, arm_id, record):
     if arm["base"] != bindings["base"] or any(arm["training"][key] != bindings[key] for key in ("sampler", "transform", "objective")):
         raise ValueError("Shared base/sampler/normalization/objective binding differs from Spec")
     roles = {role["role"]: role for role in arm["data"]["roles"]}
-    if set(roles) != ({"train", "development"} if recipe.dataset.development else {"train"}):
-        raise ValueError("Selected roles differ from the executable recipe")
+    require(set(roles) == ({'train', 'development'} if recipe.dataset.development else {'train'}), "Selected roles differ from the executable recipe")
     if any(record.get(role + "_role_identity") != value["usage_sha256"] for role, value in roles.items()):
         raise ValueError("Contract role usage identity differs from Spec")
     if recipe.mode == "composed":
         from .experiment_execution import _addon_function
-        if list(recipe.addons) != arm["addons"]:
-            raise ValueError("Recipe addon order/configuration differs from Spec")
+        require(list(recipe.addons) == arm['addons'], "Recipe addon order/configuration differs from Spec")
         for addon in recipe.addons:
             _addon_function(adapter, addon)
     elif recipe.mode != "reference":
@@ -224,8 +220,7 @@ def _loaded_source(package_dir):
         import json
         import re
         raw = Path(repair_path).read_bytes()
-        if hashlib.sha256(raw).hexdigest() != os.environ.get("MOLGAP_RECOVERY_REPAIR_SHA256"):
-            raise ValueError("Recovery repair attestation hash mismatch")
+        require(hashlib.sha256(raw).hexdigest() == os.environ.get('MOLGAP_RECOVERY_REPAIR_SHA256'), "Recovery repair attestation hash mismatch")
         repair = json.loads(raw)
         manifest = _json(Path(package_dir) / "package_manifest.json")
         allowed = {"src/molgap/experiment_resume.py", "src/molgap/common/io.py",
@@ -362,12 +357,10 @@ def _bootstrap(*, spec, package_dir, expected_package_identity, arm_id, mode, re
     from .v4_runtime import inspect_frozen_state_artifact
     record, recipe = read_recipe(recipe_path)
     validate_screen_recipe(spec, arm_id, record)
-    if recipe.mode != mode:
-        raise ValueError("Executable mode differs from recipe")
+    require(recipe.mode == mode, "Executable mode differs from recipe")
     context = RunContext.for_training(spec, package_dir, expected_package_identity=expected_package_identity,
         arm_id=arm_id, account=account, run_reference=run_reference)
-    if normalized_source_sha256(Path(recipe_path)) != context.training_recipe_sha256:
-        raise ValueError("Recipe bytes differ from Spec")
+    require(normalized_source_sha256(Path(recipe_path)) == context.training_recipe_sha256, "Recipe bytes differ from Spec")
     trajectory = validate_staged_trajectory(spec, arm_id, Path(prospective_root or input_root))
     if trajectory["trajectory_id"] != trajectory_id or trajectory["state_at_start"]["source_commit"] != context.source_commit:
         raise ValueError("Prospective trajectory/source mismatch")
@@ -395,8 +388,7 @@ def _bootstrap(*, spec, package_dir, expected_package_identity, arm_id, mode, re
         start = data.train_source_start if role["role"] == "train" else data.development_source_start
         rows = data.train_rows if role["role"] == "train" else data.development_rows
         digest = tensor_digest(torch.arange(start, start + rows), role="source_idx")
-        if role["row_order_sha256"] != digest or role["membership_sha256"] != digest:
-            raise ValueError("Decoded role membership/order differs from Spec")
+        require(not (role['row_order_sha256'] != digest or role['membership_sha256'] != digest), "Decoded role membership/order differs from Spec")
     if data.train_rows != recipe.train_rows or (not training_only and data.development_rows != recipe.development_rows):
         raise ValueError("Decoded view counts differ from recipe")
     _assert_target_statistics(recipe, data)
@@ -494,8 +486,7 @@ def run_screen_preflight(**options):
             memory_fill_proof = proof
         else:
             proofs.append(proof)
-    if len({proof["state_fingerprint"] for proof in proofs}) != 1:
-        raise ValueError("Native optimizer/EMA/schedule/RNG repeat or serialized resume differs")
+    require(len({proof['state_fingerprint'] for proof in proofs}) == 1, "Native optimizer/EMA/schedule/RNG repeat or serialized resume differs")
     if memory_fill_proof is not None:
         _verify_memory_fill_proof(output, probe, memory_fill_proof, proofs[0]["state_fingerprint"], provenance)
     execution_proof = None
@@ -563,14 +554,12 @@ def validate_screen_resume(*, spec, arm_id, manifest, bundle_root, artifacts, si
     # The session validator still rejects a missing EMA state for EMA-enabled recipes.
     saved.setdefault("ema", None)
     progress = validate_session_resume(recipe, saved)
-    if progress.status == "complete" or progress.optimizer_step >= recipe.optimizer_steps:
-        raise ValueError("Completed shared session cannot be resumed")
+    require(not (progress.status == 'complete' or progress.optimizer_step >= recipe.optimizer_steps), "Completed shared session cannot be resumed")
     trace = validate_canonical_trace(_json(artifacts["trace"]))
     observations = [r for r in trace["observations"] if r["event"] == "observation"]
     if len(observations) != progress.pass_index or any(r["optimizer_step"] > progress.optimizer_step for r in observations):
         raise ValueError("Resume trace/cursor mismatch")
-    if trace["trajectory_id"] != trajectory["trajectory_id"]:
-        raise ValueError("Resume trace/trajectory identity mismatch")
+    require(trace['trajectory_id'] == trajectory['trajectory_id'], "Resume trace/trajectory identity mismatch")
     if recipe.auxiliary_ema_decays:
         from .family_training_recipe import aux_ema_names
         from .family_training_outputs import _assert_model_schema
@@ -613,8 +602,7 @@ def run_screen_resume_preflight(*, resume_output, **options):
     _check_context(retained.pop("context"), context)
     retained.setdefault("ema", None)
     progress = validate_session_resume(recipe, retained)
-    if progress.status == "complete":
-        raise ValueError("Cannot resume a completed shared session")
+    require(progress.status != 'complete', "Cannot resume a completed shared session")
     if mode_policy(recipe.family, recipe.mode).qualify_resources is not None:
         resource = _json(output / "resource_qualification.json")
         qualified = mode_policy(recipe.family, recipe.mode).refresh_resources(resource, progress.pass_index)
@@ -655,26 +643,22 @@ def _actual_resume_proofs(recipe, data, tuning, initial_state, retained, output,
         session.load_state_dict(copy.deepcopy(retained))
         endpoint = session.run(should_pause=lambda: True)
         observed = torch.load(output / (label + ".pt"), map_location="cpu", weights_only=True)
-        if endpoint.optimizer_step != progress.optimizer_step + 1:
-            raise ValueError("Actual resume proof did not advance exactly one scratch update")
+        require(endpoint.optimizer_step == progress.optimizer_step + 1, "Actual resume proof did not advance exactly one scratch update")
         proofs.append({"path": label + ".pt", "sha256": normalized_file_sha(output / (label + ".pt")),
                        "state_fingerprint": _state_fingerprint(observed)})
-    if proofs[0]["state_fingerprint"] != proofs[1]["state_fingerprint"]:
-        raise ValueError("Actual resume next-step repeats differ")
+    require(proofs[0]['state_fingerprint'] == proofs[1]['state_fingerprint'], "Actual resume next-step repeats differ")
     return proofs
 
 
 def _verify_profile_proof(root, probe, profile_proof, *, required):
-    if required and profile_proof is None:
-        raise ValueError("Native profiling proof is required by the frozen recipe")
+    require(not (required and profile_proof is None), "Native profiling proof is required by the frozen recipe")
     if profile_proof is None:
         return
     if (type(profile_proof) is not dict or set(profile_proof) != {"report", "sha256"}
             or profile_proof["report"] != "profile_qualification/profile.json"):
         raise ValueError("Malformed native profiling proof")
     profile_path = _artifact_path(root, profile_proof["report"])
-    if normalized_file_sha(profile_path) != profile_proof["sha256"]:
-        raise ValueError("Native profiler report changed")
+    require(normalized_file_sha(profile_path) == profile_proof['sha256'], "Native profiler report changed")
     report = _json(profile_path)
     if (report.get("status") != "COMPLETE" or report.get("device_events_observed") is not True
             or report.get("captured_updates") != 2 or report.get("recipe_identity") != probe.identity
@@ -709,8 +693,7 @@ def _verify_memory_fill_proof(root, probe, proof, expected_fingerprint, provenan
         raise ValueError("Native safety-fill execution observations are incomplete")
     state = retained["state"]
     progress = validate_session_resume(probe, state)
-    if progress.status != "complete" or len(state["rng_state"]["cuda"]) != 1:
-        raise ValueError("Safety-fill reference is not a complete isolated-GPU proof")
+    require(not (progress.status != 'complete' or len(state['rng_state']['cuda']) != 1), "Safety-fill reference is not a complete isolated-GPU proof")
     fingerprint = _state_fingerprint(state)
     if fingerprint != proof["state_fingerprint"] or fingerprint != expected_fingerprint:
         raise ValueError("Native safety-fill reference differs from accelerated execution")
@@ -723,8 +706,7 @@ def _verify_preflight(directory, recipe, provenance, *, profiling_required=False
     certificate = _json(_artifact_path(root, "runtime_certificate.json"))
     if saved != provenance or certificate.get("provenance_sha256") != canonical_fingerprint(provenance):
         raise ValueError("Native preflight source/recipe/data/runtime/device identity differs")
-    if certificate.get("status") != "accepted":
-        raise ValueError("Native preflight certificate is not accepted")
+    require(certificate.get('status') == 'accepted', "Native preflight certificate is not accepted")
     resource_required = "resource_qualification_sha256" in certificate
     if not recipe._frozen_read or recipe.mode in MODES[recipe.family]:
         resource_required |= mode_policy(recipe.family, recipe.mode).qualify_resources is not None
@@ -750,16 +732,12 @@ def _verify_preflight(directory, recipe, provenance, *, profiling_required=False
     fingerprints = []
     for proof in proofs:
         state = load_proof(root, proof)
-        if validate_session_resume(probe, state).status != "complete":
-            raise ValueError("Incomplete native proof endpoint")
-        if len(state["rng_state"]["cuda"]) != 1:
-            raise ValueError("CPU-only proof cannot qualify native training")
+        require(validate_session_resume(probe, state).status == 'complete', "Incomplete native proof endpoint")
+        require(len(state['rng_state']['cuda']) == 1, "CPU-only proof cannot qualify native training")
         fingerprint = _state_fingerprint(state)
-        if fingerprint != proof["state_fingerprint"]:
-            raise ValueError("Native proof tensor identity mismatch")
+        require(fingerprint == proof['state_fingerprint'], "Native proof tensor identity mismatch")
         fingerprints.append(fingerprint)
-    if len(set(fingerprints)) != 1:
-        raise ValueError("Native repeat/resume proof differs")
+    require(len(set(fingerprints)) == 1, "Native repeat/resume proof differs")
     if recipe.family == "gptrans_t":
         _verify_memory_fill_proof(root, probe, certificate.get("memory_fill_proof"), fingerprints[0], provenance)
     if recipe.k1_execution is not None or certificate.get("execution_proof") is not None:
@@ -803,14 +781,12 @@ def inspect_retained_native_qualification(directory, *, recipe_path, provenance,
         storage = next((item for (directory, _), item in storages.items()
                         if directory == str(base) and name in item["members"]), None)
         if storage is not None and name in storage["members"]:
-            if digest != storage["members"][name]["sha256"]:
-                raise ValueError("Native proof member hash differs from certificate")
+            require(digest == storage['members'][name]['sha256'], "Native proof member hash differs from certificate")
             name, digest = storage["path"], storage["sha256"]
         path = repo_local_path(base, name)
         _safe_local(path)
         key = str(path)
-        if key in dependencies and dependencies[key]["sha256"] not in {None, digest}:
-            raise ValueError("Conflicting native proof dependency hashes")
+        require(not (key in dependencies and dependencies[key]['sha256'] not in {None, digest}), "Conflicting native proof dependency hashes")
         if digest is not None:
             _digest(digest, "native proof dependency.sha256")
         present = path.is_file()
@@ -851,8 +827,7 @@ def inspect_retained_native_qualification(directory, *, recipe_path, provenance,
             if actual_storage is not None:
                 # Both packs may share a directory; add() selects by member.
                 for proof in actual.get("proofs", []):
-                    if proof["sha256"] != actual_storage["members"][proof["path"]]["sha256"]:
-                        raise ValueError("Actual resume proof storage binding differs")
+                    require(proof['sha256'] == actual_storage['members'][proof['path']]['sha256'], "Actual resume proof storage binding differs")
                 storages[(str(resume_root), actual_storage["path"])] = actual_storage
             for proof in actual.get("proofs", []):
                 add(proof["path"], proof["sha256"], base=resume_root)
@@ -902,8 +877,7 @@ def inspect_retained_native_qualification(directory, *, recipe_path, provenance,
                     or fingerprint != proof.get("state_fingerprint")):
                 raise ValueError("Actual native resume proof state/cursor differs")
             fingerprints.append(fingerprint)
-        if len(set(fingerprints)) != 1:
-            raise ValueError("Actual native resume next-step repeats differ")
+        require(len(set(fingerprints)) == 1, "Actual native resume next-step repeats differ")
     return {**result, "status": "VERIFIED", "blockers": []}
 
 
@@ -925,8 +899,7 @@ def _begin_cost_interval(root, context, *, had_checkpoint):
     if marker.is_file():
         interval = _json(_artifact_path(root, marker.name))
         _check_context(interval.get("context"), context)
-        if interval.get("status") not in {"running", "closed"}:
-            raise ValueError("Invalid native cost invocation marker")
+        require(interval.get('status') in {'running', 'closed'}, "Invalid native cost invocation marker")
         if interval["status"] == "running":
             prior = None
     atomic_json(marker, {"context": context.to_dict(), "status": "running", "prior_wall_seconds": prior})
@@ -934,13 +907,10 @@ def _begin_cost_interval(root, context, *, had_checkpoint):
 
 
 def _finish_cost_interval(root, context, prior, elapsed):
-    if type(elapsed) not in (int, float) or not math.isfinite(elapsed) or elapsed < 0:
-        raise ValueError("Invalid invocation elapsed cost")
-    if prior is not None and (type(prior) not in (int, float) or not math.isfinite(prior) or prior < 0):
-        raise ValueError("Invalid prior invocation cost")
+    require(not (type(elapsed) not in (int, float) or not math.isfinite(elapsed) or elapsed < 0), "Invalid invocation elapsed cost")
+    require(not (prior is not None and (type(prior) not in (int, float) or not math.isfinite(prior) or prior < 0)), "Invalid prior invocation cost")
     total = prior + elapsed if prior is not None else None
-    if total is not None and not math.isfinite(total):
-        raise ValueError("Cumulative invocation cost overflow")
+    require(not (total is not None and (not math.isfinite(total))), "Cumulative invocation cost overflow")
     atomic_json(root / "allocation_costs.json", {"context": context.to_dict(), "wall_seconds": total,
         "current_invocation_seconds": elapsed, "checkpoint_sha256": normalized_file_sha(_artifact_path(root, "last_checkpoint.pt"))})
     atomic_json(root / "invocation_cost_state.json", {"context": context.to_dict(), "status": "closed",
@@ -952,8 +922,7 @@ def _resume_trajectory(recipe, context, options):
     """Chunk retention is explicit recipe/policy, never an experiment-name lookup."""
     if not recipe.resume_chunks and mode_policy(recipe.family, recipe.mode).segment_passes is None:
         return None
-    if options.get("prospective_root") is None:
-        raise ValueError("Resume chunks require the verified staged prospective root")
+    require(options.get('prospective_root') is not None, "Resume chunks require the verified staged prospective root")
     return _artifact_path(Path(options["prospective_root"]),
         "prospective/" + context.arm_id + "/trajectory.json").read_bytes()
 
@@ -978,8 +947,7 @@ def run_screen_arm(*, output, preflight_dir=None, target_identity=None, pause_af
         context = RunContext.for_training(options["spec"], options["package_dir"],
             expected_package_identity=options["expected_package_identity"], arm_id=options["arm_id"],
             account=options["account"], run_reference=options["run_reference"])
-        if normalized_source_sha256(Path(options["recipe_path"])) != context.training_recipe_sha256:
-            raise ValueError("Recipe bytes differ from Spec")
+        require(normalized_source_sha256(Path(options['recipe_path'])) == context.training_recipe_sha256, "Recipe bytes differ from Spec")
         return inspect_output(root, context=context, expected=record["acceptance_requirements"], target_identity=target_identity)
     record, recipe, data, tuning, context, provenance, _ = _bootstrap(cost_root=root, **options)
     certificate = _verify_preflight(preflight_dir or output, recipe, provenance,
@@ -1037,8 +1005,7 @@ def run_screen_arm(*, output, preflight_dir=None, target_identity=None, pause_af
                         or any(not value.is_floating_point() or not torch.isfinite(value).all() for value in vectors[1:])):
                     raise ValueError("Initial predictor requires finite, equally shaped development vectors")
                 mae = view["mae_eV"]
-                if type(mae) not in (int, float) or not math.isfinite(mae) or mae < 0:
-                    raise ValueError("Initial predictor requires finite nonnegative MAE")
+                require(not (type(mae) not in (int, float) or not math.isfinite(mae) or mae < 0), "Initial predictor requires finite nonnegative MAE")
                 recomputed = float((view["prediction_eV"] - view["target_eV"]).abs().mean())
                 if not math.isfinite(recomputed) or abs(recomputed - mae) > check["mae_tolerance_eV"]:
                     raise ValueError("Initial predictor retained MAE differs from prediction bytes")
@@ -1063,7 +1030,7 @@ def run_screen_arm(*, output, preflight_dir=None, target_identity=None, pause_af
         stop_pass = ((session.progress.pass_index // segment + 1) * segment) if bounded else None
         acknowledged_step = [session.progress.optimizer_step]
         pause_reason = [None]
-        watchdog = make_local_vram_watchdog() if context.platform == "local" else None
+        watchdog = make_local_vram_watchdog() if flag(context.platform, "local_gpu") else None
         def should_pause():
             # The loop calls this after every acknowledged update, before its
             # checkpoint callback refreshes session.progress.

@@ -1,6 +1,8 @@
 """Thin IMS platform adapter implementing the subprocess JSON contract."""
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import json
 import os
 import subprocess
@@ -8,6 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import submit_latency
 from adapter_core import _count_arm_files, _emit, _find_arm_dir, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, run_adapter
 
 
@@ -29,7 +32,7 @@ def _bound_ims_spec(repo_root: Path, exp_rel: str, exp_dir: Path, ims_spec_rel: 
         return None
     if require_tracked:
         tr = subprocess.run(["git", "-C", str(repo_root), "ls-files", "--error-unmatch", "--", norm],
-                            capture_output=True, text=True, check=False)
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
         if tr.returncode != 0:
             return None
     try:
@@ -41,29 +44,123 @@ def _bound_ims_spec(repo_root: Path, exp_rel: str, exp_dir: Path, ims_spec_rel: 
     return p
 
 
+def _ims_target(spec: dict, exp_rel: str, exp_dir: Path) -> tuple[str | None, str | None]:
+    """(repo-relative run spec, its run_id). A directory with serial_spec.json or run_spec.json submits through run_spec.json."""
+    if "ims" not in spec:
+        cfg = (spec.get("contract") or {}).get("submit") or {}
+        return cfg.get("ims_spec"), cfg.get("run_id") or spec.get("logical_run_id")
+    try:
+        return f"{exp_rel}/run_spec.json", json.loads((exp_dir / "run_spec.json").read_text(encoding="utf-8")).get("run_id")
+    except (OSError, ValueError):
+        return None, None
+
+
+def _load_launcher():
+    path = Path(__file__).resolve().parent / "v4_submit/launcher.py"
+    sys.path.insert(0, str(path.parent))
+    try:
+        mod_spec = importlib.util.spec_from_file_location("ims_launcher_dry", path)
+        mod = importlib.util.module_from_spec(mod_spec)
+        mod_spec.loader.exec_module(mod)
+        return mod
+    finally:
+        sys.path.remove(str(path.parent))
+
+
+def _cpu_gate(data: dict, cpu_test: bool) -> None:
+    """A CPU test job needs the cpu runtime AND "cpu_test": true in its spec AND --cpu-test; any one missing is refused."""
+    launcher = _load_launcher()
+    is_cpu = data.get("runtime_id") == launcher.CPU_RUNTIME_ID
+    if is_cpu != cpu_test or is_cpu != (data.get("cpu_test") is True):
+        raise RuntimeError("a CPU test job needs the cpu runtime, cpu_test true in run_spec.json, and --cpu-test together")
+
+
+def _filled_run_spec(repo_root: Path, run_spec: Path, cpu_test: bool = False) -> Path:
+    """What submit_from_windows would freeze, written to a temp file and checked by the launcher; the repository is not touched."""
+    base = repo_root if subprocess.run(["git", "-C", str(repo_root), "rev-parse", "--verify", "HEAD"], capture_output=True).returncode == 0 \
+        else Path(__file__).resolve().parents[2]  # a repository with no commit yet: use this checkout's HEAD
+    commit = subprocess.run(["git", "-C", str(base), "rev-parse", "HEAD"], capture_output=True, text=True, encoding="utf-8", check=True).stdout.strip()
+    digest = hashlib.sha256()
+    with subprocess.Popen(["git", "-C", str(base), "archive", "--format=tar.gz", commit], stdout=subprocess.PIPE) as proc:
+        for block in iter(lambda: proc.stdout.read(1 << 20), b""):
+            digest.update(block)
+    if proc.returncode:
+        raise RuntimeError("git archive failed")
+    data = json.loads(run_spec.read_text(encoding="utf-8"))
+    _cpu_gate(data, cpu_test)
+    contract = (repo_root / str((data.get("contract") or {}).get("path", ""))).resolve()
+    if not contract.is_file() or not contract.is_relative_to(repo_root.resolve()):
+        raise RuntimeError("contract.path is not a file inside the repository")
+    data["source"] = {"commit": commit, "archive_sha256": digest.hexdigest()}
+    data["contract"]["sha256"] = hashlib.sha256(contract.read_bytes()).hexdigest()
+    launcher, base_dir = _load_launcher(), Path(__file__).resolve().parent / "v4_submit"
+    launcher.validate_spec(data, launcher.load_json(base_dir / "dataset_registry.json"), launcher.with_builtin_runtimes(launcher.load_json(base_dir / "runtime_registry.json")))
+    launcher.require_policy_worker(data, repo_root)
+    out = Path(tempfile.mkdtemp(prefix="molgap-ims-dry-")) / "run_spec.json"
+    out.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return out
+
+
+def _check_serial(repo_root: Path, serial: Path) -> None:
+    data = json.loads(serial.read_text(encoding="utf-8"))
+    if data.get("format") != "molgap-ims-family-serial-v1" or not data.get("items"):
+        raise RuntimeError("not a serial spec")
+    for item in data["items"]:
+        recipe = (repo_root / item["recipe"]).resolve()
+        if not recipe.is_file() or not recipe.is_relative_to(repo_root.resolve()) or hashlib.sha256(recipe.read_bytes()).hexdigest() != item["recipe_sha256"]:
+            raise RuntimeError(f"recipe {item['recipe']} is missing or changed")
+
+
+def _dry_artifact(repo_root: Path, exp_dir: Path, spec: dict, cpu_test: bool = False) -> Path:
+    """The file the real submit would send: a serial chain is its serial_spec.json (recipe hashes checked), a run is its filled run_spec.json."""
+    if spec["ims"]["kind"] == "serial":
+        if cpu_test:
+            raise RuntimeError("--cpu-test runs single-recipe jobs only")
+        _check_serial(repo_root, exp_dir / "serial_spec.json")
+        return exp_dir / "serial_spec.json"
+    return _filled_run_spec(repo_root, exp_dir / "run_spec.json", cpu_test)
+
+
 def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
-    submit_cfg = (spec.get("contract") or {}).get("submit") or {}
-    ims_spec_rel = submit_cfg.get("ims_spec")
-    job = submit_cfg.get("run_id") or spec.get("logical_run_id")
-    # submit_from_windows.py has no dry-run flag; dry-run validates inputs and echoes the plan only.
+    ims_spec_rel, job = _ims_target(spec, exp_rel, exp_dir)
+    resume = getattr(args, "resume", False)
+    cpu_test = bool(getattr(args, "cpu_test", False))
+    blocked = lambda why: _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None, "next": why}, 1)
+    if resume and not args.execute and "PAUSED" not in {_read_arm_state(_find_arm_dir(exp_dir, a, len(arm_ids)), args.repo_root)["state"] for a in arm_ids}:
+        return blocked("no pause marker in this experiment: nothing to resume")
+    # submit_from_windows.py has no dry-run flag; dry-run builds and checks the artifact locally and never contacts IMS.
     if not args.execute:
-        return _emit({"ok": True, "state": "DRY_RUN", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": f"CONFIRM_IMS -> submit --experiment {exp_rel} --execute"}, 0)
+        extra = {}
+        if "ims" in spec:
+            try:
+                extra["artifact"] = str(_dry_artifact(args.repo_root, exp_dir, spec, cpu_test))
+            except (RuntimeError, ValueError, OSError, KeyError, subprocess.SubprocessError) as exc:
+                return blocked(f"submit artifact rejected: {exc}")
+        return _emit({"ok": True, "state": "DRY_RUN", "job": job, "arms": arm_ids, "receipt": None, **extra,
+                      "next": f"CONFIRM_IMS -> submit --experiment {exp_rel}{' --resume' if resume else ''} --execute"}, 0)
     st = subprocess.run(["git", "-C", str(args.repo_root), "status", "--porcelain"],
                         capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
-    tracked_spec = subprocess.run(["git", "-C", str(args.repo_root), "ls-files", "--error-unmatch", "--", f"{exp_rel}/experiment.json"],
-                                  capture_output=True, text=True, check=False).returncode == 0
-    if st.returncode != 0 or st.stdout.strip() or not tracked_spec:
-        return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": "commit experiment.json and run --execute from a clean git worktree"}, 1)
     script = _ims_submit_script(args.repo_root)
     bound = _bound_ims_spec(args.repo_root, exp_rel, exp_dir, ims_spec_rel, job, require_tracked=True)
-    if not script.is_file() or bound is None:
-        return _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": f"provide committed contract.submit.ims_spec under {exp_rel}/ matching run_id"}, 1)
-    proc = subprocess.run([sys.executable, str(script), "--repo", str(args.repo_root), "--spec", str(bound)],
-                          capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+    if st.returncode != 0 or st.stdout.strip() or not script.is_file() or bound is None:
+        return blocked(f"commit {ims_spec_rel or 'the IMS run spec'} under {exp_rel}/ and run --execute from a clean git worktree")
+    try:
+        _cpu_gate(json.loads(bound.read_text(encoding="utf-8")), cpu_test)
+    except (RuntimeError, ValueError, OSError) as exc:
+        return blocked(str(exc))
+    cmd = [sys.executable, str(script), "--repo", str(args.repo_root), "--spec", str(bound)]
+    if resume:  # the remote must really be paused before a resume is sent
+        probe = subprocess.run([*cmd, "--status"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+        try:
+            folded = _parse_ims_remote_status(json.loads(probe.stdout), arm_ids, job)[0] if probe.returncode == 0 else None
+        except ValueError:
+            folded = None
+        if folded != "PAUSED":
+            return blocked(f"remote IMS state is {folded or 'unreadable'}, not PAUSED")
+        cmd.append("--resume")
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     if proc.returncode == 0:
+        submit_latency.record("ims", exp_rel)
         return _emit({"ok": True, "state": "SUBMITTED", "job": job, "arms": arm_ids, "receipt": None,
                       "next": f"status --experiment {exp_rel} --remote"}, 0)
     return _emit({"ok": False, "state": "RECONCILE", "job": job, "arms": arm_ids, "receipt": None,
@@ -116,11 +213,10 @@ def _parse_ims_remote_status(payload: object, arm_ids: list[str], job: str | Non
 
 def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     if args.remote:
-        submit_cfg = (spec.get("contract") or {}).get("submit") or {}
-        job = submit_cfg.get("run_id") or spec.get("logical_run_id")
+        ims_spec_rel, job = _ims_target(spec, exp_rel, exp_dir)
         unknown_arms = {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids}
         script = _ims_submit_script(args.repo_root)
-        bound = _bound_ims_spec(args.repo_root, exp_rel, exp_dir, submit_cfg.get("ims_spec"), job)
+        bound = _bound_ims_spec(args.repo_root, exp_rel, exp_dir, ims_spec_rel, job)
         if not script.is_file() or bound is None:
             return _emit({"ok": False, "state": "UNKNOWN", "arms": unknown_arms,
                           "next": f"set contract.submit.ims_spec under {exp_rel}/ for --remote status"}, 1)
@@ -134,6 +230,8 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         if not mapped or mapped == "UNKNOWN":
             nxt = "IMS run is NOT_STAGED" if isinstance(payload, dict) and str(payload.get("status", "")).upper() == "NOT_STAGED" else "could not parse structured IMS remote status"
             return _emit({"ok": False, "state": "UNKNOWN", "arms": arms or unknown_arms, "next": nxt}, 1)
+        if mapped != "UNKNOWN":
+            submit_latency.mark_started("ims", exp_rel)
         return _emit({"ok": True, "state": mapped, "arms": arms, "next": ""}, 0)
     base = args.retrieved_root if args.retrieved_root else exp_dir
     if (args.retrieved_root and _has_protected_path(base)) or _is_reparse(base):
@@ -156,10 +254,9 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
     if dest.exists() and any(dest.iterdir()):
         return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms,
                       "next": "destination must be new or empty"}, 1)
-    submit_cfg = (spec.get("contract") or {}).get("submit") or {}
-    job = submit_cfg.get("run_id") or spec.get("logical_run_id")
+    ims_spec_rel, job = _ims_target(spec, exp_rel, exp_dir)
     script = _ims_submit_script(args.repo_root)
-    bound = _bound_ims_spec(args.repo_root, exp_rel, exp_dir, submit_cfg.get("ims_spec"), job)
+    bound = _bound_ims_spec(args.repo_root, exp_rel, exp_dir, ims_spec_rel, job)
     if not script.is_file() or bound is None:
         return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms, "next": ""}, 1)
     dest.parent.mkdir(parents=True, exist_ok=True)

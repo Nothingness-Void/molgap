@@ -4,6 +4,8 @@ import ast
 import json
 from pathlib import Path
 
+from test_v5_common import assignment_literal
+
 from test_edge_conditioned_r6_contract import encoder_config
 
 
@@ -24,17 +26,6 @@ ACCEPTANCE = (
     / "top20_architecture_qm9"
     / "accept_edge_state_jk_readout_r5.py"
 )
-
-
-def assignment_literal(path: Path, name: str):
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(
-            isinstance(target, ast.Name) and target.id == name
-            for target in node.targets
-        ):
-            return ast.literal_eval(node.value)
-    raise AssertionError(f"Missing assignment {name} in {path}")
 
 
 def test_r5_model_and_config_are_sparse_identity_initialized() -> None:

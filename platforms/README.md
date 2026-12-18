@@ -18,16 +18,18 @@ For the stable V5 machine topology, desktop offline behavior, and evidence
 handoff boundary, read the [V5 common contract](../docs/operations/MOLGAP_COMMON_DIRECTION_V5_FINAL.md)
 and [desktop handoff](../docs/operations/DESKTOP_AGENT_HANDOFF_V5_FINAL.md).
 
+To add a platform (one directory, `platform.json` descriptor, no shared-code edits) read [ADD_A_PLATFORM](ADD_A_PLATFORM.md).
+
 | Platform | Path | Role |
 |---|---|---|
-| Local | `local/` | Selected-checkout entry; no environment installation or platform submission |
+| Local | `local/` | Selected-checkout launcher, local submission, scheduler and resource summary |
 | Kaggle | `kaggle/` | Read-only monitors (`check_quota.py`, `check_logs.py`, `dashboard.py`, `open_kaggle_dashboard.bat`), `pair.py` (any two experiments on one dual-T4 kernel) |
 | SCNet | `scnet/` | Slurm job files, DCU environment checks, storage migration |
 | Colab | `colab/` | Drive-backed resumable notebooks for graph construction, GPU training, and fusion |
 | IMS | `ims/` | Read-only monitor (`check_queue.py`, `open_ims_dashboard.bat`), shared-cluster CPU/NVIDIA A100 queue adapters, bounded arrays, staged handoffs |
 | — | `_records/` | Retrieved outputs, staging payloads, acceptance records |
 
-`local/resources.py` prints every platform's live state as one JSON, alerts first; `PLATFORM_FACTS.json` holds each platform's hard limits.
+Run `.venv\Scripts\python.exe platforms/local/resources.py` once from the checkout for installed monitors. Read the JSON even on exit 3. Each alert names its target, such as a job ID for `job_failed` or a kernel for `push_unconfirmed`. The same report includes the state of every default source. IMS requires `--ims` after [REMOTE_HANDOFF](REMOTE_HANDOFF.md). For scheduling, append `route --hours H` to check platform limits. Each platform owns its [limits and probes](ADD_A_PLATFORM.md#resource-monitors-and-accounts).
 
 The complete 2026-08-25 IMS experiment-record snapshot and its remote/local
 SHA-256 verification are indexed in `_records/ims/README.md`.

@@ -36,12 +36,12 @@ def _tracked_paths(repo_root: Path) -> set[str]:
 def _assert_clean_paths(repo_root: Path, names: list[str]) -> str:
     result = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=repo_root, check=True,
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     commit = result.stdout.strip()
     status = subprocess.run(
         ["git", "status", "--porcelain=v1", "-z", "--untracked-files=no"],
-        cwd=repo_root, check=True, capture_output=True, text=True,
+        cwd=repo_root, check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     rows = status.stdout.split("\0")
     changed, index = set(), 0

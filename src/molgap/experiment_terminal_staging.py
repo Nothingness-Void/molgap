@@ -13,6 +13,7 @@ from pathlib import Path
 import sys
 
 from .common.io import publish_immutable_bytes
+from .platform_registry import PLAN_KEY
 from .experiment_family_workflow import _artifact_path, _check_context, _json, _runtime, inspect_terminal_output, terminal_attempt_id
 from .research_memory.paths import artifact_locator, bound_artifact_path, repo_local_path, verify_bound_artifact
 from .research_memory.roles import TERMINAL_AUDIT_ROLES as PROTECTED_ROLES, validate_observed_role_truth
@@ -20,11 +21,12 @@ from .research_memory.schemas import (CLOSURE_FACTS_FORMAT, TRAJECTORY_OUTCOMES,
     validate_cost_event, validate_role_event, validate_trajectory)
 from .research_memory.trace import file_digest, json_bytes, load_canonical_trace
 from .screen_policy import canonical_fingerprint
+from .common.spec import require
 
 
 DATA_OPEN_BOUNDARY = (
     "This record covers only Python-level file opens in the training main process. It does not "
-    "cover native code or child processes, nor network access (the Kaggle kernel has internet), "
+    "cover native code or child processes, nor network access (the kernel has internet), "
     "nor opens of files outside the directory that holds the frozen dataset manifest. "
     "'untouched' means that process did not open protected-role files through Python; it does not "
     "prove the data was unreachable.")
@@ -108,13 +110,10 @@ def _roles(root, audit_ref, context, where, action_id):
     audit = _json(audit_path)
     if isinstance(audit, dict) and "context" not in audit:
         audit = audit.get(context.arm_id)
-    if not isinstance(audit, dict):
-        raise ValueError("Observed role audit requires an audit object for the frozen arm")
-    if audit.get("context") != context.to_dict():
-        raise ValueError("Observed role audit differs from the frozen run/source/attempt context")
+    require(isinstance(audit, dict), "Observed role audit requires an audit object for the frozen arm")
+    require(audit.get('context') == context.to_dict(), "Observed role audit differs from the frozen run/source/attempt context")
     role_use, events = audit.get("role_use"), audit.get("roles")
-    if not isinstance(role_use, dict) or not isinstance(events, list):
-        raise ValueError("Role audit requires observed role_use and existing-schema roles")
+    require(not (not isinstance(role_use, dict) or not isinstance(events, list)), "Role audit requires observed role_use and existing-schema roles")
     for role in PROTECTED_ROLES:
         if role_use.get(role) not in {"untouched", "consumed", "not_applicable", "unknown"}:
             raise ValueError("Role audit lacks explicit protected-role truth: " + role)
@@ -143,8 +142,7 @@ def _protected_roles_from_data_open(output_dir, artifacts, context, dataset, sel
     entry = artifacts["data_open"]
     try:
         path = _artifact_path(output_dir, entry["path"])
-        if file_digest(path) != entry["sha256"]:
-            raise ValueError("Retained data-open record differs from its output manifest digest")
+        require(file_digest(path) == entry['sha256'], "Retained data-open record differs from its output manifest digest")
         record = _json(path)
         _check_context(record.get("context"), context)
         if record.get("format") != DATA_OPEN_FORMAT or record.get("dataset_manifest_sha256") != dataset:
@@ -192,9 +190,11 @@ def _protected_roles_from_frozen_inputs(package_dir, contract, dataset, data_roo
     """
     from .experiment_package import read_packaged_text
     from .family_training_data import DatasetSelection, resolve_pinned_manifest
-    from .kaggle_fixed_mirror import FIXED_MIRRORS, sha256_file
     if package_dir is None:
         return None
+    from .training_reproducibility import sha256_file
+    from .platform_registry import field_union
+    from importlib import import_module
     package = Path(package_dir)
 
     def unverified(reason):
@@ -223,11 +223,12 @@ def _protected_roles_from_frozen_inputs(package_dir, contract, dataset, data_roo
                 or {item["role"] for item in manifest["geometry_shards"]} - {"train", "development"}
                 or any(manifest.get(role + "_role_read") is not False for role in PROTECTED_ROLES)):
             return unverified("pinned dataset manifest does not declare only train/development with protected reads False")
-        mirror = next((item for item in FIXED_MIRRORS.values() if item["manifest_sha256"] == dataset), None)
+        mirror = next((item for module in field_union("fixed_mirror_module")
+                       for item in import_module(module).FIXED_MIRRORS.values() if item["manifest_sha256"] == dataset), None)
         metadata_path = package.parent / "kernel" / "kernel-metadata.json"
         run = package.parent.parent
         plan = _json(run / "inputs" / "workflow_plan.json")
-        source_id = (plan.get("platform") or plan["kaggle"])["source_dataset"]
+        source_id = (plan.get("platform") or plan[PLAN_KEY])["source_dataset"]
         journal = run / "operations" / "submission_state.json"
         if journal.is_file() and _json(journal)["binding"]["dataset"] != source_id:
             return unverified("the submission journal binds a different source dataset than the frozen plan")
@@ -241,7 +242,7 @@ def _protected_roles_from_frozen_inputs(package_dir, contract, dataset, data_roo
                 or sorted(sources) != sorted([mounted, source_id])):
             return unverified("kernel mounts are not exactly the source dataset and the fixed mirror")
         metadata_sha = sha256_file(metadata_path)
-        # A staged release records the kernel metadata hash; legacy Kaggle-route runs have no such record.
+        # A staged release records the kernel metadata hash; legacy runs have no such record.
         staging = package.parent / "release" / "staging.json"
         if staging.is_file() and _json(staging).get("kernel_metadata_sha256") != metadata_sha:
             return unverified("kernel-metadata.json differs from the hash recorded at release staging")
@@ -283,8 +284,7 @@ def draft_role_audit(spec_arm, context, where, action_id, output_dir, evidence_r
             raise ValueError("Output manifest lacks the " + name + " artifact needed for a role audit")
         if file_digest(_artifact_path(output_dir, artifacts[name]["path"])) != artifacts[name]["sha256"]:
             raise ValueError("Retained " + name + " differs from its output manifest digest")
-    if artifacts["contract"]["sha256"] != context.training_recipe_sha256:
-        raise ValueError("Retained training contract differs from the frozen recipe identity")
+    require(artifacts['contract']['sha256'] == context.training_recipe_sha256, "Retained training contract differs from the frozen recipe identity")
     contract = _json(_artifact_path(output_dir, artifacts["contract"]["path"]))
     if partial:
         trace = load_canonical_trace(_artifact_path(output_dir, artifacts["trace"]["path"]))
@@ -294,8 +294,7 @@ def draft_role_audit(spec_arm, context, where, action_id, output_dir, evidence_r
     roles = {item["role"]: item for item in spec_arm["data"]["roles"]}
     if set(roles) != {"train", "development"} or not contract["dataset"]["development"]:
         raise ValueError("Role audit drafting covers only train and development session screens")
-    if not contract["selection"].startswith("best-development"):
-        raise ValueError("Role audit drafting needs development-based selection in the training contract")
+    require(contract['selection'].startswith('best-development'), "Role audit drafting needs development-based selection in the training contract")
     train, development = roles["train"]["membership_sha256"], roles["development"]["membership_sha256"]
     dataset = spec_arm["data"]["dataset"]["sha256"]
     derived = _protected_roles_from_data_open(output_dir, artifacts, context, dataset, set(roles))
@@ -457,8 +456,7 @@ def _diagnostic_binding(root, resolved, report):
         publish_immutable_bytes(summary, json_bytes(report))
     path = Path(summary)
     path = path if path.is_absolute() else root / path
-    if canonical_fingerprint(_json(path)) != canonical_fingerprint(report):
-        raise ValueError("Retained diagnostic summary differs from the supplied report")
+    require(canonical_fingerprint(_json(path)) == canonical_fingerprint(report), "Retained diagnostic summary differs from the supplied report")
     # An explicit working report may be replaced by a later analysis. Bind one
     # immutable shared copy for terminal evidence, rather than that mutable name.
     identity = canonical_fingerprint({key: value for key, value in report.items() if key != "written_files"})
@@ -510,12 +508,10 @@ def stage_verified_terminal_packages(profile, repo_root, run_id, attempt_id, *,
         for arm_id, item in resolved["outputs"].items()}
     locations = locations if locations is not None else resolved["locations"]
     arm_ids = {arm["arm_id"] for arm in spec.to_dict()["arms"]}
-    if set(outputs) != arm_ids or set(locations) != arm_ids:
-        raise ValueError("Terminal staging requires every independent frozen arm")
+    require(not (set(outputs) != arm_ids or set(locations) != arm_ids), "Terminal staging requires every independent frozen arm")
     if reports is None:
         reports = {arm_id: inspect_terminal_output(item) for arm_id, item in outputs.items()}
-    if set(reports) != arm_ids:
-        raise ValueError("Terminal staging requires every independent mechanical report")
+    require(set(reports) == arm_ids, "Terminal staging requires every independent mechanical report")
     report_status = "INCOMPLETE_OBSERVED" if _incomplete else "MECHANICALLY_VERIFIED"
     if any(report["status"] != report_status for report in reports.values()):
         return {"status": "BLOCKED", "arms": reports, "paths": {}, "locations": {},
@@ -528,8 +524,7 @@ def stage_verified_terminal_packages(profile, repo_root, run_id, attempt_id, *,
         arm = next(arm for arm in spec.to_dict()["arms"] if arm["arm_id"] == arm_id)
         if context.spec_identity != spec.identity or context.arm_identity != canonical_fingerprint(arm):
             raise ValueError("Terminal context differs from the frozen Spec arm")
-        if report.get("context") != context.to_dict():
-            raise ValueError("Mechanical report context differs from the frozen launch")
+        require(report.get('context') == context.to_dict(), "Mechanical report context differs from the frozen launch")
         from .research_memory.plan import resolve_decision_state
         trajectory_path = repo_local_path(root, where["trajectory"])
         trajectory = validate_trajectory(resolve_decision_state(root, _json(trajectory_path)))
@@ -540,8 +535,7 @@ def stage_verified_terminal_packages(profile, repo_root, run_id, attempt_id, *,
         if trajectory["trajectory_id"] != where["trajectory_id"] or trajectory["record_mode"] != "prospective":
             raise ValueError("Terminal staging requires the owning prospective trajectory")
         actions = [action for action in trajectory["actions"] if where["run_id"] in action["run_ids"]]
-        if len(actions) != 1:
-            raise ValueError("Terminal run must bind exactly one frozen prospective action")
+        require(len(actions) == 1, "Terminal run must bind exactly one frozen prospective action")
         action = actions[0]
         observed_attempt = terminal_attempt_id(spec, arm_id, context.platform_version)
         continuation = None
@@ -723,8 +717,7 @@ def stage_incomplete_run(profile, repo_root, run_id, attempt_id, *, retrieved_ro
         raise ValueError("Incomplete run staging requires --retrieved-root, --execution-state, --outcome and --decision-ref")
     resolved = resolve_run_acceptance_inputs(profile, repo_root, run_id, attempt_id, retrieved_root=retrieved_root)
     root, spec = Path(repo_root).resolve(), resolved["spec"]
-    if len(spec.to_dict()["arms"]) != 1:
-        raise ValueError("Partial run staging currently requires one failed arm; mixed arm outcomes need separate dispositions")
+    require(len(spec.to_dict()['arms']) == 1, "Partial run staging currently requires one failed arm; mixed arm outcomes need separate dispositions")
     execution_state = Path(execution_state).resolve()
     context = next(iter(resolved["contexts"].values()))
     retention_path = execution_state.parent / "execution_retention.json"
@@ -750,8 +743,7 @@ def stage_incomplete_run(profile, repo_root, run_id, attempt_id, *, retrieved_ro
             ("contract", "training_contract.json"), ("trace", "canonical_trace.json"),
             ("trace_context", "canonical_trace.json.context.json"), ("data_open", "data_open_provenance.json"))}
         trace = load_canonical_trace(directory / "canonical_trace.json")
-        if (trace["trajectory_id"], trace["run_id"]) != (where["trajectory_id"], where["run_id"]):
-            raise ValueError("Partial trace differs from the frozen run")
+        require((trace['trajectory_id'], trace['run_id']) == (where['trajectory_id'], where['run_id']), "Partial trace differs from the frozen run")
         observation = observations[arm_id]
         observation["costs"] = [{"metric": metric, "unit": "seconds", "value": ledger[key],
             "status": "measured", "reason": None} for metric, key in (
@@ -797,8 +789,7 @@ def clean_unclosed_staging(repo_root, apply=False, run_id=None):
     other record in the experiment names one of its files (a hash-bound file).
     """
     import shutil
-    if apply and not run_id:
-        raise ValueError("--apply needs an explicit --run-id: it removes only that run's staging")
+    require(not (apply and (not run_id)), "--apply needs an explicit --run-id: it removes only that run's staging")
     root, rows = Path(repo_root).resolve(), []
     for staging in sorted(root.glob(f"experiments/*/runs/{run_id or '*'}/*/*/terminal_staging")):
         arm, experiment = staging.parent, staging.parents[4]
