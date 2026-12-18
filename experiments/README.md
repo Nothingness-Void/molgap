@@ -209,6 +209,7 @@ Experiment CLIs resolve paths from the [stage roots](../src/molgap/constants.py)
 
 - [pcqm_beyond_tgt_coord3d_500k_20261210](pcqm_beyond_tgt_coord3d_500k_20261210/decision.md)
 - [pcqm_bridge_forest_diag_20261129](pcqm_bridge_forest_diag_20261129/decision.md)
+- [pcqm_c1_passes40_500k_20261216](pcqm_c1_passes40_500k_20261216/decision.md)
 - [pcqm_cutlass_gt_100k_20261118](pcqm_cutlass_gt_100k_20261118/decision.md)
 - [pcqm_cutlass_gt_500k_20261118](pcqm_cutlass_gt_500k_20261118/decision.md)
 - [pcqm_demol_capacity_depth_500k_20261130](pcqm_demol_capacity_depth_500k_20261130/decision.md)

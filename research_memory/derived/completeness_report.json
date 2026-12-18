@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 415,
+    "trajectories_total": 416,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 404,
-    "with_incomplete_native_measurement": 364,
+    "with_cost_event": 405,
+    "with_incomplete_native_measurement": 365,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 230,
+      "count": 231,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -26,6 +26,7 @@
         "T-pcqm-c1-capacity-500k-local-20261214-s43",
         "T-pcqm-c1-indep-m2-500k-20261216-s42",
         "T-pcqm-c1-indep-m2-500k-20261216-s42-v2",
+        "T-pcqm-c1-passes40-500k-20261216",
         "T-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
         "T-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
         "T-pcqm-cutlass-gt-500k-20261118-s42-cutlass_gt",
@@ -283,7 +284,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 364,
+      "count": 365,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -294,6 +295,7 @@
         "T-pcqm-c1-capacity-500k-local-20261214-s43",
         "T-pcqm-c1-indep-m2-500k-20261216-s42",
         "T-pcqm-c1-indep-m2-500k-20261216-s42-v2",
+        "T-pcqm-c1-passes40-500k-20261216",
         "T-pcqm-cutlass-gt-100k-20261118-r2-s42-cutlass_gt",
         "T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm",
         "T-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
@@ -672,12 +674,13 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 86,
+      "count": 87,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
         "T-pcqm-c1-indep-m2-500k-20261216-s42",
         "T-pcqm-c1-indep-m2-500k-20261216-s42-v2",
+        "T-pcqm-c1-passes40-500k-20261216",
         "T-pcqm-cutlass-gt-100k-20261118-s42-cutlass_gt",
         "T-pcqm-cutlass-gt-100k-20261118-s42-pair_update_norm",
         "T-pcqm-demol-capacity-depth-500k-20261130-s42-control",

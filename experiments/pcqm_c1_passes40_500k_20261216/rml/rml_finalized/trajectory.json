@@ -1,0 +1,124 @@
+{
+  "actions": [
+    {
+      "action_id": "c1-passes40-kaggle-pairs",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-c1-passes40-kaggle-planned",
+        "cost-pcqm-c1-passes40-500k-20261216-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_c1_passes40_500k_20261216/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-c1-passes40-500k-20261216"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_c1_passes40_500k_20261216/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "endpoint_regression",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "c1",
+        "back-end-passes",
+        "40-vs-20",
+        "500k",
+        "not-pass",
+        "block-bootstrap"
+      ],
+      "source": "experiments/pcqm_c1_passes40_500k_20261216/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Other learning rates for the longer run, with a new pre-registered rule."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_C1_PASSES40",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_c1_passes40_500k_20261216/protocol.md",
+    "chosen_action": "RUN_C1_PASSES40",
+    "policy_id": "pcqm-c1-passes40-500k-20261216",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_passes40_500k_20261216/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_c1_passes40_500k_20261216/rml_decision_snapshots/56a3300909cfb58b0fa214e2a7b04162feab1d3f8545175372211529c58fc752.json",
+    "snapshot_sha256": "56a3300909cfb58b0fa214e2a7b04162feab1d3f8545175372211529c58fc752",
+    "state_timestamp": "2026-12-16T14:00:00+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Batch-order noise.",
+      "Longer training only increases memorisation."
+    ],
+    "changed_mechanism": "C1 back end trained 40 passes instead of 20, same front, same recipe.",
+    "cheapest_falsifier": "Paired 40 vs 20 passes on the same card and front.",
+    "decision_changed_if_negative": "Keep 20 passes; do not spend more on back-end length.",
+    "decision_changed_if_positive": "Use 40 back-end passes in the next C1 recipe.",
+    "expected_native_cost_ref": "cost-c1-passes40-kaggle-planned",
+    "hypothesis_id": "H-pcqm-c1-passes40-500k",
+    "observed_deficiency": "C1 trains only 20 passes; whether that is enough was never tested.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does a 40-pass C1 back end beat the 20-pass one on the same frozen front?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-c1-passes40-500k-20261216-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_c1_passes40_500k_20261216/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_c1_passes40_500k_20261216/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_c1_passes40_500k_20261216/protocol.md",
+      "experiments/pcqm_c1_passes40_500k_20261216/back_passes.py",
+      "experiments/pcqm_c1_passes40_500k_20261216/pair_s42.json",
+      "experiments/pcqm_c1_passes40_500k_20261216/pair_s43.json"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_passes40_500k_20261216/protocol.md"
+    ],
+    "source_commit": "0b00ca078e3951a3f9529b4c751fb3693995b2fc",
+    "source_config_identity": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-c1-passes40-500k-20261216"
+}
