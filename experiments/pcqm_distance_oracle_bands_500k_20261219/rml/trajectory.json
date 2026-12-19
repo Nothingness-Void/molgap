@@ -1,0 +1,103 @@
+{
+  "actions": [
+    {
+      "action_id": "local-oracle-bands",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-distance-oracle-bands-500k-20261219-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_distance_oracle_bands_500k_20261219/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-distance-oracle-bands-500k-20261219-s42"
+      ],
+      "source_commit": "f8b7ac6945bb17d2f6fbcef872e0ec105cbef486",
+      "type": "evaluation"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_distance_oracle_bands_500k_20261219/decision.md",
+    "next_allowed_actions": [
+      "Register terminal record"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "REGISTER_COMPLETED_RUN",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_distance_oracle_bands_500k_20261219/protocol.md",
+    "chosen_action": "REGISTER_COMPLETED_RUN",
+    "policy_id": "pcqm-distance-oracle-bands-500k-20261219",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_distance_oracle_bands_500k_20261219/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_distance_oracle_bands_500k_20261219/rml_decision_snapshots/845a31e760c38b22aa57a205f9e415da880a3706016591bd7243325a4bce9328.json",
+    "snapshot_sha256": "845a31e760c38b22aa57a205f9e415da880a3706016591bd7243325a4bce9328",
+    "state_timestamp": "2026-12-19T06:30:00+00:00"
+  },
+  "family_id": "pcqm-distance-oracle-bands-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The M2 oracle back was trained on noisy true distances, so M1 expected distances are off-distribution for it.",
+      "C1 never saw one-hot true-distance inputs, so substitution is off-distribution for C1."
+    ],
+    "changed_mechanism": "No model change. Replace predicted distance features by true distances on near pairs, far pairs, all pairs, or hop and rotatable-bond bands, and read the MAE change.",
+    "cheapest_falsifier": "Frozen branch rule in protocol.md on recovery R_near and R_far (C1 and M2), dev only, one pass.",
+    "decision_changed_if_negative": "None registered.",
+    "decision_changed_if_positive": "None registered; the branch names which route to test next, with its own gate.",
+    "expected_native_cost_ref": "cost-pcqm-distance-oracle-bands-500k-20261219-planned",
+    "hypothesis_id": "H-pcqm-distance-oracle-bands-500k-20261219",
+    "observed_deficiency": "C1 (pure 2D, expected-RBF distance input) scores dev 91.676 meV; the same family fed true DFT distances (M2 oracle) scores 56.931 meV. Which pairs and which molecules carry the 35 meV gap was not measured.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Where does the 500K C1 to true-distance gap come from: near (1-3 hop) or far (>3 hop) pairs, and which rotatable-bond bands? Inference only on dev rows [501000, 550000). Registered after the run; protocol.md froze the reading rule before any number.",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_distance_oracle_bands_500k_20261219/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_distance_oracle_bands_500k_20261219/protocol.md",
+      "experiments/pcqm_distance_oracle_bands_500k_20261219/oracle_bands.py",
+      "experiments/pcqm_distance_oracle_bands_500k_20261219/analyze.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_distance_oracle_bands_500k_20261219/protocol.md"
+    ],
+    "source_commit": "f8b7ac6945bb17d2f6fbcef872e0ec105cbef486",
+    "source_config_identity": "experiments/pcqm_distance_oracle_bands_500k_20261219/oracle_bands.py"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-distance-oracle-bands-500k-20261219"
+}

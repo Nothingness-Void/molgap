@@ -5270,6 +5270,27 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_reading_rule_applied_dev_only",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-distance-oracle-bands-500k-20261219-diagnostic",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Inference-only true-distance substitution on dev rows [501000, 550000) (49,000) with the 500K C1 final_ema (sha 845b624a), M1 front (cf926dfe), M2 oracle back (00165a4e) and M3 (02fd7b77); by hop band and rotatable-bond band; local RTX 5060, final run about 289 s. No training. Registered after the run; protocol.md froze the reading rule before any number (commit 23100ffe3). Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_distance_oracle_bands_500k_20261219/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "durable_ims_verified",
         "local_external_verified"
       ],

@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "f97cda5019ddd2f58a42901c91c0c0ba8d8d19a5eea2ce95a85488c58fcfe8eb",
+  "source_digest": "0a63634315a78c99c52eef18cfdc6c6e43aa0c0ec857fc8f1caa13bd1af84570",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -781,6 +781,24 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd010"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_distance_oracle_bands_500k_20261219/decision.md",
+      "family_id": "pcqm-distance-oracle-bands-500k",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_distance_oracle_bands_500k_20261219/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-distance-oracle-bands-500k-20261219-diagnostic"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-distance-oracle-bands-500k-20261219"
     },
     {
       "completeness_status": "complete",
