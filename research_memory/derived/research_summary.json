@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 417,
+      "trajectories_total": 418,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 406,
-      "with_incomplete_native_measurement": 366,
+      "with_cost_event": 407,
+      "with_incomplete_native_measurement": 367,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -4863,6 +4863,56 @@
           "unknown_records": 0
         }
       },
+      "Tesla T4x2 FP32/noTF32, one arm per device": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 2
+        }
+      },
       "Tesla T4x2 FP32/noTF32, one arm per device, single forward": {
         "cpu_hours": {
           "estimated": {
@@ -6064,17 +6114,17 @@
         }
       }
     },
-    "unknown_events": 949
+    "unknown_events": 951
   },
   "evidence": {
-    "validated": 406,
+    "validated": 407,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 232,
+      "count": 233,
       "severity": "INFO"
     },
     {
@@ -6084,7 +6134,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 366,
+      "count": 367,
       "severity": "WARN"
     },
     {
@@ -6104,18 +6154,18 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1792,
-    "explicit_events": 1465,
+    "coarse_historical": 1797,
+    "explicit_events": 1468,
     "repeatedly_selected": 55
   },
-  "source_digest": "750e048ea6194f41b68af2d71ca2bf8c9ac277bc9daed92787bc64bfddc39b5a",
+  "source_digest": "f97cda5019ddd2f58a42901c91c0c0ba8d8d19a5eea2ce95a85488c58fcfe8eb",
   "trajectories": {
-    "count": 417,
+    "count": 418,
     "outcomes": {
       "CLOSED": 91,
       "INCONCLUSIVE": 40,
       "INFRASTRUCTURE_ONLY": 13,
-      "NEGATIVE_UNDER_CONTRACT": 122,
+      "NEGATIVE_UNDER_CONTRACT": 123,
       "NO_TRAIN": 102,
       "POSITIVE_BELOW_GATE": 16,
       "POSITIVE_UNDER_CONTRACT": 23,

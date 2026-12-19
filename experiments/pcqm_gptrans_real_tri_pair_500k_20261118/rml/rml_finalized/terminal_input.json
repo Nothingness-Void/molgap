@@ -1,0 +1,47 @@
+{
+  "acceptance_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml_closure/acceptance.json",
+  "action_id": "kaggle-t4x2-pair-500k",
+  "artifact_hashes": {
+    "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/decision.md": "583f080b9ee94a91d151eb19e9dc8d732689c0a67b3980ee69f88123d2988fdd",
+    "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/evidence/dev_analysis.json": "327168b68c58e89bf0d6633fd17fc822869f445c401a1246ec27369133084bb9",
+    "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml_closure/acceptance.json": "09aa8510ac5a44625ad0e789c2c860d62dd5cd8d72c4dcfb110a35d7da55cc8a"
+  },
+  "finalized_at": "2026-12-19T13:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-gptrans-real-tri-pair-500k-20261118-s42-0.json",
+        "sha256": "f96b8d83a78422ac23fdda10783f8a7ea886ed6c16a84657f2b71842d59a7d0a"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "de4b0ed559b0541b5d28acba9aa1c30c0d2e241d73ba351c80ff98d6f65c6a27"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "6f692004aad3ac7eb950fdec07a1a97f397aeecfbb4a88d5b67789b547ccf14f"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-gptrans-real-tri-pair-500k-20261118-s42-development-prediction_input.json",
+        "sha256": "da3b04825a442f0572d1182841f9db462bc4322462ba40dc8ffb43481677e959"
+      },
+      {
+        "ref": "roles/role-pcqm-gptrans-real-tri-pair-500k-20261118-s42-development-labels_read.json",
+        "sha256": "c280de8479768104bf73ef341963be1b4cd7a1af91b5bf9d26fd4f2b4e7d8367"
+      },
+      {
+        "ref": "roles/role-pcqm-gptrans-real-tri-pair-500k-20261118-s42-development-metric_computed.json",
+        "sha256": "74c6e7bc9cc11f4da547d96d2ac196aba5fa34178a098f5d5b5cc8402cb58e50"
+      }
+    ]
+  },
+  "run_id": "pcqm-gptrans-real-tri-pair-500k-20261118-s42",
+  "trajectory_id": "T-pcqm-gptrans-real-tri-pair-500k-20261118-s42"
+}

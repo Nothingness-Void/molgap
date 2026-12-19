@@ -1,0 +1,40 @@
+{
+ "evidence_id": "pcqm-gptrans-real-tri-pair-500k-20261118-s42-terminal",
+ "scope": "Fixed same-job 500K pair (pair_update_norm control vs real_tri_pair), seed 42, shared gptrans.pt init, 60 passes (234,360 steps) over two Kaggle T4x2 sessions (v1 to pass 40, v2 to pass 60), internal development role (50,000 rows), selected EMA, paired 2000-resample bootstrap. real_tri_pair - pair_update_norm = -0.657 meV, 95% CI [-1.179, -0.116] (100.622 vs 101.279 meV selected; pass-60 101.169 vs 101.482): favorable direction but below the -3.0 meV material gate. pair_update_norm is the CLOSED same-job reference. No tail holdout, official validation or test read.",
+ "legacy_contract": "pcqm-gptrans-real-tri-pair-500k-20261118-v1",
+ "finalized_at": "2026-12-19T13:00:00+09:00",
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "decision_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "preregistered_rule_not_met",
+  "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+  "transfer_status": "not_tested",
+  "budget_decision": "within_registered_budget",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A new pre-registered contract with a different mechanism or scale and user authority; no retry of this mechanism at 500K."
+ ],
+ "facts": {
+  "effect_meV": -0.6572149801254272,
+  "ci_meV": [
+   -1.1785577795505524,
+   -0.11565050077438413
+  ],
+  "failure_mode": "below_gate",
+  "source": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/evidence/dev_analysis.json",
+  "search_terms": [
+   "gptrans",
+   "real-atom triangle pair",
+   "triangle multiplicative update",
+   "500k",
+   "kaggle t4x2",
+   "same-job pair",
+   "below-gate",
+   "internal development"
+  ]
+ }
+}
