@@ -1,0 +1,91 @@
+{
+ "rows": 49000,
+ "mae_meV": {
+  "original": 92.00515824191424,
+  "control": 91.71959528387809,
+  "control_thr": 91.73199303052863
+ },
+ "anchor_49k_meV": 92.005,
+ "original_reproduces_anchor": true,
+ "control_vs_original": {
+  "diff_meV": -0.2855629580361502,
+  "ci95": [
+   -0.7868350812367031,
+   0.28216675921362255
+  ]
+ },
+ "control_thr_vs_original": {
+  "diff_meV": -0.2731652113856102,
+  "ci95": [
+   -0.5066741118625719,
+   -0.00041414280327004433
+  ]
+ },
+ "by_rotatable_band": {
+  "0": {
+   "molecules": 1938,
+   "original_mae": 74.98479504580345,
+   "control_minus_original": 0.012243495267980239,
+   "control_thr_minus_original": 0.06515015266505066,
+   "control_ci95": [
+    -0.5045043094439597,
+    0.5509027313053684
+   ]
+  },
+  "1-2": {
+   "molecules": 13100,
+   "original_mae": 74.72702285715641,
+   "control_minus_original": -0.6529406554826344,
+   "control_thr_minus_original": -0.5458620486368659,
+   "control_ci95": [
+    -1.0461867349547016,
+    -0.2513006549712864
+   ]
+  },
+  "3-4": {
+   "molecules": 19904,
+   "original_mae": 93.08195543562293,
+   "control_minus_original": -0.2785464119872863,
+   "control_thr_minus_original": -0.22704242893353918,
+   "control_ci95": [
+    -0.7291117141845868,
+    0.16962031887133855
+   ]
+  },
+  "5-7": {
+   "molecules": 12858,
+   "original_mae": 107.11494680140025,
+   "control_minus_original": 0.09032227718954343,
+   "control_thr_minus_original": -0.08898392159750793,
+   "control_ci95": [
+    -0.916876802996695,
+    1.2929512854958138
+   ]
+  },
+  ">=8": {
+   "molecules": 1200,
+   "original_mae": 128.3508288860321,
+   "control_minus_original": -0.8999719222386678,
+   "control_thr_minus_original": -0.581129789352417,
+   "control_ci95": [
+    -3.4066372976774164,
+    3.0269345312180604
+   ]
+  }
+ },
+ "stats": {
+  "eligible_pairs": 2700266,
+  "pairs": 4988273,
+  "near_mass_shift_abs": {
+   "control": 129530.11776733398,
+   "control_thr": 64269.82021331787
+  },
+  "applied_pairs": {
+   "control": 2700266,
+   "control_thr": 1128574
+  },
+  "mol_with_eligible": 48996
+ },
+ "seconds": 81.7508795261383,
+ "vram_peak_gb": 0.3670016
+}

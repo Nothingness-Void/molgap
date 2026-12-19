@@ -4471,6 +4471,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rule_applied_screen_and_control_only_dev",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-direction-disagreement-500k-20261219-diagnostic",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Cross-fit calibration screen of directional disagreement for near/far distance-peak mass (3-class Brier on pairs 3 to 6 bonds apart; two frozen 250K fronts, front A scored on rows [250000,500000), front B on rows [0,250000); scaffold-group test split, graphs of the front's own training half dropped; DFT distance labels of those training-range rows used only as pair labels), plus one control-only dev micro-test (Amendment 2): the control calibrator alone applied to the frozen 500K M1 front and C1 back (K=1) on dev rows [501000,550000), 49,000 molecules, scored once. No backbone training. Local RTX 5060 and CPU, scheduler jobs dd-*. Registered after the run; protocol.md froze the rules before any result (protocol b0affe955, Amendment 1 c23a2a9bf, Amendment 2 7383d5c39). Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_direction_disagreement_500k_20261219/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "not_applicable",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

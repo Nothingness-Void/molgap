@@ -1,0 +1,33 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-8fccd5605ce9c2ee58b24daba863274649e1b41b307077df56a2aad9bcf1d75d",
+  "finalized_at": "2026-12-19T19:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_direction_disagreement_500k_20261219/decision.md": "dd41e1ce489498815742889e0e0dacd3d5fec1a795e786dd6b1c8efd7e6da223",
+    "experiments/pcqm_direction_disagreement_500k_20261219/evidence_tracked/result_snapshot.json": "6694cf94d78d8109353c8fc88dd254990e17d179a08260337893709b30017537",
+    "experiments/pcqm_direction_disagreement_500k_20261219/final_result.json": "8d24df72bc224f0ca9068031c552d8c77aea63ae577ce467a45c76e0f6b43e6a",
+    "experiments/pcqm_direction_disagreement_500k_20261219/rml_closure/acceptance.json": "eeb0e3155585709dfc81a3e7da047fb93cfe3546a203b4b324b6400cdb28fd9b"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_direction_disagreement_500k_20261219/rml/trajectory.json",
+  "prospective_sha256": "f510142527c6204137e7d0fd7da7e212798b636241396c054d625003825b8067",
+  "published_hashes": {
+    "costs/cost-pcqm-direction-disagreement-500k-20261219-s42-0.json": "265bdb83076562b43ffefc62a64f4ce1ef64668a3deea1083190951f635c9c3a",
+    "roles/role-pcqm-direction-disagreement-500k-20261219-s42-development-labels_read.json": "e8488467fef75e6b04e8a2b17202c880a506ef0af325bed0c5597fe9002b8120",
+    "roles/role-pcqm-direction-disagreement-500k-20261219-s42-development-metric_computed.json": "3204d83d121d671f22d2ead9eb391284da90662547697a26338bf815bee1de1f",
+    "roles/role-pcqm-direction-disagreement-500k-20261219-s42-development-prediction_input.json": "10132d636d1fb8c8849ee512c3fa5a0e1b86101d9c3ce0a3bebb204a194c27c3",
+    "roles/role-pcqm-direction-disagreement-500k-20261219-s42-official_train_prefix_0_500000-prediction_input.json": "7fa58f57f6847488402a7cba8eabfb6af4cf9285b5446e49200ddc3bdfa5ff77",
+    "terminal_input.json": "0b291621c8a3dbeb9e490a2610782741c4985422157a300d321fd5668f497d67",
+    "trajectory.json": "45ac528d31e537f7d8b0d5c2963ad765013fa8669605660e5bfc0147326453f1",
+    "v5_evidence.json": "d0a4c03d3f708bca5f3581f03b5c374d90ada658f3880c39f042315a7e04245a"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_direction_disagreement_500k_20261219/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "8fccd5605ce9c2ee58b24daba863274649e1b41b307077df56a2aad9bcf1d75d",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-direction-disagreement-500k-20261219"
+}

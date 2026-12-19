@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 420,
+      "trajectories_total": 421,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 409,
-      "with_incomplete_native_measurement": 369,
+      "with_cost_event": 410,
+      "with_incomplete_native_measurement": 370,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -74,7 +74,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 7
+          "unknown_records": 8
         },
         "device_hours": {
           "estimated": {
@@ -86,7 +86,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 7
+          "unknown_records": 8
         },
         "queue_hours": {
           "estimated": {
@@ -98,7 +98,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 7
+          "unknown_records": 8
         },
         "wall_hours": {
           "estimated": {
@@ -110,7 +110,57 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 7
+          "unknown_records": 8
+        }
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32, inference and CPU calibrator fits (scheduler jobs 1219-175529-dd-groups through 1219-185511-dd-final-control; wall is the sum of every dd-* job that started, including 3 failed smokes; device hours are the GPU-job share)": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 0.1959
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 0.5299
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
         }
       },
       "1x NVIDIA GeForce RTX 5060 8 GB, fp32, inference only (scheduler job 1219-145853-oracle-bands-full)": {
@@ -6214,17 +6264,17 @@
         }
       }
     },
-    "unknown_events": 955
+    "unknown_events": 957
   },
   "evidence": {
-    "validated": 409,
+    "validated": 410,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 235,
+      "count": 236,
       "severity": "INFO"
     },
     {
@@ -6234,7 +6284,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 369,
+      "count": 370,
       "severity": "WARN"
     },
     {
@@ -6254,18 +6304,18 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1808,
-    "explicit_events": 1475,
+    "coarse_historical": 1814,
+    "explicit_events": 1479,
     "repeatedly_selected": 55
   },
-  "source_digest": "d9b15cc7129c48b8b9379ee856c93d60f1863dbcb918c492a977fcab66f1a834",
+  "source_digest": "a3248bb3aedcd8bf36cde35180e955f0d72818ae28147780e2212212ca5838be",
   "trajectories": {
-    "count": 420,
+    "count": 421,
     "outcomes": {
       "CLOSED": 91,
       "INCONCLUSIVE": 40,
       "INFRASTRUCTURE_ONLY": 13,
-      "NEGATIVE_UNDER_CONTRACT": 123,
+      "NEGATIVE_UNDER_CONTRACT": 124,
       "NO_TRAIN": 104,
       "POSITIVE_BELOW_GATE": 16,
       "POSITIVE_UNDER_CONTRACT": 23,
