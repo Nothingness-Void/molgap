@@ -1,0 +1,9 @@
+{
+  "member": 2,
+  "backbone_init_seed": 44,
+  "store": "pcqm_325m_minustail_store.pt",
+  "manifest": "bundle_manifest.json",
+  "m1": "m1_final_ema.pt",
+  "data_root": "/content/data",
+  "output_root": "member2"
+}
