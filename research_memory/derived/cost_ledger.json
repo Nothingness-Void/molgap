@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
-  "estimated_event_count": 311,
-  "event_count": 1009,
+  "estimated_event_count": 313,
+  "event_count": 1012,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,7 +11,7 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 946,
+  "measurement_missing_event_count": 949,
   "not_applicable_event_count": 164,
   "retry_event_ids": [],
   "totals_by_category": {
@@ -4110,6 +4110,54 @@
         "not_applicable_records": 0,
         "unknown_records": 2
       },
+      "Colab GPU (L4 for stage 2; A100-SXM4-80GB recorded for stage 3):cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "Colab GPU (L4 for stage 2; A100-SXM4-80GB recorded for stage 3):device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "Colab GPU (L4 for stage 2; A100-SXM4-80GB recorded for stage 3):queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "Colab GPU (L4 for stage 2; A100-SXM4-80GB recorded for stage 3):wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
       "Hygon DCU:cpu_hours": {
         "estimated": {
           "known_records": 0,
@@ -4493,6 +4541,54 @@
         },
         "not_applicable_records": 0,
         "unknown_records": 1
+      },
+      "NVIDIA A100-SXM4-80GB (stage 3, per run_provenance; first M3 passes on L4 per supervisor log):cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA A100-SXM4-80GB (stage 3, per run_provenance; first M3 passes on L4 per supervisor log):device_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 5.16
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "NVIDIA A100-SXM4-80GB (stage 3, per run_provenance; first M3 passes on L4 per supervisor log):queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA A100-SXM4-80GB (stage 3, per run_provenance; first M3 passes on L4 per supervisor log):wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 5.16
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
       },
       "NVIDIA A100-SXM4-80GB AMP FP16:cpu_hours": {
         "estimated": {
@@ -4924,6 +5020,54 @@
           "known_total": 0.41058879243003
         },
         "not_applicable_records": 1,
+        "unknown_records": 0
+      },
+      "NVIDIA L4 (stage 2, per run_provenance):cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA L4 (stage 2, per run_provenance):device_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 14.11
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "NVIDIA L4 (stage 2, per run_provenance):queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA L4 (stage 2, per run_provenance):wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 14.11
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
         "unknown_records": 0
       },
       "NVIDIA L4 + Local RTX 5060 FP32:cpu_hours": {
@@ -8629,6 +8773,56 @@
         "unknown_records": 0
       }
     },
+    "Colab GPU (L4 for stage 2; A100-SXM4-80GB recorded for stage 3)": {
+      "cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      }
+    },
     "Desktop CPU and one RTX 5060 for frozen inference only": {
       "cpu_hours": {
         "estimated": {
@@ -9429,6 +9623,56 @@
         "unknown_records": 0
       }
     },
+    "NVIDIA A100-SXM4-80GB (stage 3, per run_provenance; first M3 passes on L4 per supervisor log)": {
+      "cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "device_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 5.16
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 5.16
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      }
+    },
     "NVIDIA A100-SXM4-80GB AMP FP16": {
       "cpu_hours": {
         "estimated": {
@@ -9824,6 +10068,56 @@
         "measured": {
           "known_records": 1,
           "known_total": 1.453769
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      }
+    },
+    "NVIDIA L4 (stage 2, per run_provenance)": {
+      "cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "device_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 14.11
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 14.11
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -36310,6 +36604,152 @@
         "estimated": {
           "known_records": 1,
           "known_total": 3.75
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      }
+    },
+    "T-pcqm-tgt-325m-s2s3-colab-20261207": {
+      "Colab GPU (L4 for stage 2; A100-SXM4-80GB recorded for stage 3):cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "Colab GPU (L4 for stage 2; A100-SXM4-80GB recorded for stage 3):device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "Colab GPU (L4 for stage 2; A100-SXM4-80GB recorded for stage 3):queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "Colab GPU (L4 for stage 2; A100-SXM4-80GB recorded for stage 3):wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA A100-SXM4-80GB (stage 3, per run_provenance; first M3 passes on L4 per supervisor log):cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA A100-SXM4-80GB (stage 3, per run_provenance; first M3 passes on L4 per supervisor log):device_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 5.16
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "NVIDIA A100-SXM4-80GB (stage 3, per run_provenance; first M3 passes on L4 per supervisor log):queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA A100-SXM4-80GB (stage 3, per run_provenance; first M3 passes on L4 per supervisor log):wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 5.16
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "NVIDIA L4 (stage 2, per run_provenance):cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA L4 (stage 2, per run_provenance):device_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 14.11
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "NVIDIA L4 (stage 2, per run_provenance):queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "NVIDIA L4 (stage 2, per run_provenance):wall_hours": {
+        "estimated": {
+          "known_records": 1,
+          "known_total": 14.11
         },
         "measured": {
           "known_records": 0,

@@ -1,0 +1,36 @@
+{
+  "rows": 3250000,
+  "batch_size": 1024,
+  "seed": 42,
+  "weight_decay": 0.05,
+  "clip": 1.0,
+  "min_lr": 0.000001,
+  "ema_decay": 0.996,
+  "tf32": true,
+  "norm": [
+    5.69484785548952,
+    1.1609073178422544
+  ],
+  "stage2": {
+    "passes": 50,
+    "lr": 0.002,
+    "warmup_passes": 2,
+    "lambda_denoise": 1.0,
+    "noise_sigma": 0.15,
+    "noise_nu": 1.0,
+    "noise_normalize": true
+  },
+  "stage3_m3": {
+    "passes": 20,
+    "lr": 0.00055,
+    "warmup_passes": 0,
+    "lambda_denoise": 0.5,
+    "train_dist_mode": "sample"
+  },
+  "stage3_c1": {
+    "passes": 20,
+    "lr": 0.00055,
+    "warmup_passes": 0,
+    "lambda_denoise": 0.5
+  }
+}

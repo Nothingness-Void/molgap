@@ -1,0 +1,33 @@
+{
+ "format": "molgap-tgt-325m-wall-clock-derivation-v1",
+ "status": "estimated",
+ "source": "supervisor.log (git-ignored, kept at D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207/supervisor.log), file mtimes of completion_manifest.json (JST, UTC+9, consistent with the supervisor's 08:45Z stage-2 completion line), run_provenance.json device field",
+ "stage2_m2": {
+  "hardware": "NVIDIA L4 (run_provenance.json device)",
+  "session1_utc": [
+   "2026-12-06T17:52:44Z",
+   "2026-12-06T21:00:02Z"
+  ],
+  "session1_end": "connection lost; resumed from pass-10 checkpoint",
+  "session2_utc": [
+   "2026-12-06T21:45:39Z",
+   "2026-12-07T08:45:11Z"
+  ],
+  "wall_hours_estimated": 14.11
+ },
+ "stage3": {
+  "hardware": "NVIDIA A100-SXM4-80GB (run_provenance.json device for stage3_m3 and stage3_c1). The supervisor log shows M3 launched on an L4 session at 2026-12-07T08:46:15Z (2 passes at ~1326 s each by 09:51Z); the log ends there. The later runtime change is not recorded in the retained files.",
+  "span_utc": [
+   "2026-12-07T08:46:15Z",
+   "2026-12-07T13:56Z"
+  ],
+  "span_end_basis": "stage3_c1 completion_manifest.json mtime 2026-12-07 22:56 JST",
+  "m3_complete_mtime": "2026-12-07 21:32 JST",
+  "wall_hours_estimated_upper_bound": 5.16,
+  "final_pass_wall_seconds": {
+   "stage3_m3": 521.24,
+   "stage3_c1": 519.11
+  }
+ },
+ "measured_totals": "none: the retained files give no summed device time"
+}

@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1787,
+  "ambiguous_historical_role_record_count": 1792,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -12119,6 +12119,41 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-tgt-demol-3d-500k-20261205-dev",
       "role_identity": null,
       "role_name": "development",
@@ -12511,7 +12546,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1462,
+  "explicit_role_event_count": 1465,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -22739,6 +22774,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-tgt-325m-s2s3-colab-20261207-s42-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tgt-325m-s2s3-colab-20261207-s42-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-tgt-325m-s2s3-colab-20261207-s42-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
       }
     ],
     "pcqm4mv2-ogb-official-train:fda4bdc512ba78a641299fe0805b4b426ca4acb23c1bdd573791d0d66a685ccb:alignment_500k": [
@@ -23393,6 +23449,7 @@
       "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
       "pcqm-stage1-ceiling-push-20261211-dev",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
+      "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
       "pcqm-tgt-demol-3d-500k-20261205-dev",
       "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
       "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
@@ -23788,6 +23845,7 @@
       "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
       "pcqm-stage1-ceiling-push-20261211-dev",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
+      "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
       "pcqm-tgt-demol-3d-500k-20261205-dev",
       "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
       "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
@@ -39836,6 +39894,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-tgt-325m-s2s3-colab-20261207-s42-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tgt-325m-s2s3-colab-20261207-s42-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-tgt-325m-s2s3-colab-20261207-s42-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
       }
     ],
     "pcqm4mv2-ogb-official-train:fda4bdc512ba78a641299fe0805b4b426ca4acb23c1bdd573791d0d66a685ccb:dev_replay_128": [

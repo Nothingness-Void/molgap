@@ -1,0 +1,492 @@
+{
+  "format": "molgap-tgt-tail-holdout-eval-v1",
+  "role": "tail_holdout_v1",
+  "arm": "stage3_m3",
+  "rows": [
+    3250000,
+    3378606
+  ],
+  "row_count": 128606,
+  "tail_source_idx_sha256": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+  "source_idx_sha256": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+  "topology_shards": [
+    "D:\\molgap-data\\pcqm_full_train_v1\\store\\topology\\train\\train_shard_0065.pt",
+    "D:\\molgap-data\\pcqm_full_train_v1\\store\\topology\\train\\train_shard_0066.pt",
+    "D:\\molgap-data\\pcqm_full_train_v1\\store\\topology\\train\\train_shard_0067.pt"
+  ],
+  "protected_roles_read": {
+    "official_validation": false,
+    "test_dev": false,
+    "test_challenge": false
+  },
+  "checkpoint_sha256": {
+    "m1": "e8fbc0b7f22d5aa1be2e288ca099b71062e015bedbd4617200fa678bd5bdfb70",
+    "stage3_m3": "d8792dc5ea97a2257f80bfc7a246a758eb0d44ae36d3c2714eb952ce05f6ff47"
+  },
+  "checkpoint_paths": {
+    "m1": "D:\\molgap-artifacts\\tgt-m1-full-hreg-ims-20261205\\retrieved\\final_ema.pt",
+    "stage3_m3": "D:\\molgap-artifacts\\tgt-325m-s2s3-colab-20261207\\stage3_m3\\final_ema.pt"
+  },
+  "m1_weight_sha256": "edd65201781b2d34ce45d6d27cf419a9923b0153cafb7c7acf3fb94b21b8eaf2",
+  "m1_weight_sha256_after": "edd65201781b2d34ce45d6d27cf419a9923b0153cafb7c7acf3fb94b21b8eaf2",
+  "m1_unchanged": true,
+  "train_rows": 3250000,
+  "norm": [
+    5.69484785548952,
+    1.1609073178422544
+  ],
+  "tf32": false,
+  "autocast": false,
+  "pure_2d": true,
+  "pos_stripped": true,
+  "seed": 0,
+  "k_list": [
+    1,
+    8,
+    32
+  ],
+  "primary_k": 8,
+  "batch_size": 256,
+  "latency_scope": "pair indexing, inference and draw aggregation",
+  "environment": {
+    "python": "3.10.6",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5060"
+  },
+  "script_sha256": "c65e0ae387f577ee827a8b554be1b8fb7640b18f83cb094699a61cb9956e4cbc",
+  "chemistry": {
+    "raw_csv": "D:\\molgap-data\\ogb_pcqm4mv2_raw\\extracted\\pcqm4m-v2\\raw\\data.csv.gz",
+    "hard10_basis": {
+      "baseline_absolute_error": "gptrans_levers_c_l20_s42"
+    },
+    "invalid_smiles": 1
+  },
+  "baselines": {
+    "gptrans_levers_c_l20_s42": {
+      "path": "D:\\molgap-artifacts\\tail_eval_full_levers_20261116\\preds\\gptrans_levers_c_l20_s42_tail_holdout_v1.pt",
+      "sha256": "13189175392f644480245bfed49649661b5f0824324c2990d87fbad70a5c3553",
+      "alignment": "ordered_truth"
+    },
+    "gptrans_minus_tail_s42": {
+      "path": "D:\\molgap-artifacts\\tail_eval_full_minus_tail_20261115\\preds\\gptrans_minus_tail_s42_tail_holdout_v1.pt",
+      "sha256": "fb172dbdaa7cc62ceca8c7d0dd73ad15431a7b2ae6d67850050f4c986c5391b5",
+      "alignment": "ordered_truth"
+    },
+    "gptrans_minus_tail_s43": {
+      "path": "D:\\molgap-artifacts\\tail_eval_full_minus_tail_20261115\\preds\\gptrans_minus_tail_s43_tail_holdout_v1.pt",
+      "sha256": "38add7b00b8e806834b516edb81427c1f321aa748459ab49478a0b38a0d96671",
+      "alignment": "ordered_truth"
+    },
+    "gptrans_minus_tail_s44": {
+      "path": "D:\\molgap-artifacts\\tail_eval_full_levers_20261116\\preds\\gptrans_minus_tail_s44_tail_holdout_v1.pt",
+      "sha256": "697a415a2b6cb1b8194e1d028656bdd29973117afd10c55a80c9edc5d8a941bf",
+      "alignment": "ordered_truth"
+    },
+    "gptrans_minus_tail_s45": {
+      "path": "D:\\molgap-artifacts\\tail_eval_full_levers_20261116\\preds\\gptrans_minus_tail_s45_tail_holdout_v1.pt",
+      "sha256": "42e99f42d99520963293b292f1656ff602213cbdaaa253431a9e5bd3f6ae6cf7",
+      "alignment": "ordered_truth"
+    }
+  },
+  "results": {
+    "k1": {
+      "mae_ev": 0.08493351547329255,
+      "mae_meV": 84.93351547329254,
+      "mae_float64_ev": 0.08493351547329255,
+      "method": "expected_distance",
+      "latency_ms_per_mol": 0.3588877672896718,
+      "predictions": "D:\\molgap-artifacts\\tgt-325m-s2s3-colab-20261207\\tail_eval\\preds\\stage3_m3_tail_holdout_v1_k1.pt",
+      "slices": {
+        "cooh": {
+          "mae_ev": 0.13736927589583478,
+          "mae_meV": 137.3692758958348,
+          "mae_float64_ev": 0.13736927589583478,
+          "rows": 8613
+        },
+        "tertiary_amine": {
+          "mae_ev": 0.12082051368275128,
+          "mae_meV": 120.82051368275128,
+          "mae_float64_ev": 0.12082051368275128,
+          "rows": 6772
+        },
+        "non_aromatic": {
+          "mae_ev": 0.11271109892496951,
+          "mae_meV": 112.71109892496952,
+          "mae_float64_ev": 0.11271109892496951,
+          "rows": 54851
+        },
+        "ring_ge7": {
+          "mae_ev": 0.11958741915520048,
+          "mae_meV": 119.58741915520048,
+          "mae_float64_ev": 0.11958741915520048,
+          "rows": 4743
+        },
+        "hard10": {
+          "mae_ev": 0.32849706361447845,
+          "mae_meV": 328.49706361447846,
+          "mae_float64_ev": 0.32849706361447845,
+          "rows": 12861
+        }
+      },
+      "blends": {
+        "gptrans_levers_c_l20_s42": {
+          "mae_ev": 0.08209384001014358,
+          "mae_meV": 82.09384001014358,
+          "mae_float64_ev": 0.08209384001014358,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.04817061510238,
+          "residual_pearson_r": 0.860220788564706,
+          "delta_mae_meV": -4.954330604958789,
+          "paired_bootstrap_ci95_meV": [
+            -5.165663098682447,
+            -4.753560831013778
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s42": {
+          "mae_ev": 0.08257995767911173,
+          "mae_meV": 82.57995767911173,
+          "mae_float64_ev": 0.08257995767911173,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.94092014159668,
+          "residual_pearson_r": 0.8623343331824188,
+          "delta_mae_meV": -5.360962462484927,
+          "paired_bootstrap_ci95_meV": [
+            -5.566485988175281,
+            -5.154467840206789
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s43": {
+          "mae_ev": 0.08245035743628286,
+          "mae_meV": 82.45035743628286,
+          "mae_float64_ev": 0.08245035743628286,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.84585080733464,
+          "residual_pearson_r": 0.8626936662894049,
+          "delta_mae_meV": -5.395493371051783,
+          "paired_bootstrap_ci95_meV": [
+            -5.606027533911606,
+            -5.190473085369065
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s44": {
+          "mae_ev": 0.08251180259913135,
+          "mae_meV": 82.51180259913136,
+          "mae_float64_ev": 0.08251180259913135,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.89138413888419,
+          "residual_pearson_r": 0.8637281687521737,
+          "delta_mae_meV": -5.379581539752837,
+          "paired_bootstrap_ci95_meV": [
+            -5.587407198029373,
+            -5.177874351468515
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s45": {
+          "mae_ev": 0.08260103101746327,
+          "mae_meV": 82.60103101746327,
+          "mae_float64_ev": 0.08260103101746327,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 88.07512720483085,
+          "residual_pearson_r": 0.8562318608705223,
+          "delta_mae_meV": -5.474096187367576,
+          "paired_bootstrap_ci95_meV": [
+            -5.702960634241115,
+            -5.257978838346069
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        }
+      }
+    },
+    "k8": {
+      "mae_ev": 0.08305204677462769,
+      "mae_meV": 83.05204677462768,
+      "mae_float64_ev": 0.08305204677462769,
+      "method": "m1_dropout_lhs",
+      "latency_ms_per_mol": 2.752145822125231,
+      "predictions": "D:\\molgap-artifacts\\tgt-325m-s2s3-colab-20261207\\tail_eval\\preds\\stage3_m3_tail_holdout_v1_k8.pt",
+      "k8_distance_spread_A": 0.2098388130515671,
+      "slices": {
+        "cooh": {
+          "mae_ev": 0.135210022927161,
+          "mae_meV": 135.210022927161,
+          "mae_float64_ev": 0.135210022927161,
+          "rows": 8613
+        },
+        "tertiary_amine": {
+          "mae_ev": 0.1188369724157993,
+          "mae_meV": 118.8369724157993,
+          "mae_float64_ev": 0.1188369724157993,
+          "rows": 6772
+        },
+        "non_aromatic": {
+          "mae_ev": 0.11155456962199639,
+          "mae_meV": 111.5545696219964,
+          "mae_float64_ev": 0.11155456962199639,
+          "rows": 54851
+        },
+        "ring_ge7": {
+          "mae_ev": 0.1181998911875098,
+          "mae_meV": 118.1998911875098,
+          "mae_float64_ev": 0.1181998911875098,
+          "rows": 4743
+        },
+        "hard10": {
+          "mae_ev": 0.3283373949668815,
+          "mae_meV": 328.3373949668815,
+          "mae_float64_ev": 0.3283373949668815,
+          "rows": 12861
+        }
+      },
+      "blends": {
+        "gptrans_levers_c_l20_s42": {
+          "mae_ev": 0.08167892288835309,
+          "mae_meV": 81.67892288835309,
+          "mae_float64_ev": 0.08167892288835309,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.04817061510238,
+          "residual_pearson_r": 0.8789996010114135,
+          "delta_mae_meV": -5.3692477267492915,
+          "paired_bootstrap_ci95_meV": [
+            -5.571459663464319,
+            -5.174360080932182
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s42": {
+          "mae_ev": 0.0821595427136133,
+          "mae_meV": 82.15954271361329,
+          "mae_float64_ev": 0.0821595427136133,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.94092014159668,
+          "residual_pearson_r": 0.880193548109143,
+          "delta_mae_meV": -5.781377427983377,
+          "paired_bootstrap_ci95_meV": [
+            -5.97841189553321,
+            -5.589852222199996
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s43": {
+          "mae_ev": 0.08206987632748339,
+          "mae_meV": 82.06987632748339,
+          "mae_float64_ev": 0.08206987632748339,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.84585080733464,
+          "residual_pearson_r": 0.8803547565269065,
+          "delta_mae_meV": -5.7759744798512545,
+          "paired_bootstrap_ci95_meV": [
+            -5.9732134361968585,
+            -5.581599103304155
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s44": {
+          "mae_ev": 0.08210231860158154,
+          "mae_meV": 82.10231860158154,
+          "mae_float64_ev": 0.08210231860158154,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.89138413888419,
+          "residual_pearson_r": 0.880840908757075,
+          "delta_mae_meV": -5.789065537302646,
+          "paired_bootstrap_ci95_meV": [
+            -5.98698822144495,
+            -5.600841031550361
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s45": {
+          "mae_ev": 0.0822036043048172,
+          "mae_meV": 82.2036043048172,
+          "mae_float64_ev": 0.0822036043048172,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 88.07512720483085,
+          "residual_pearson_r": 0.8740945579787048,
+          "delta_mae_meV": -5.8715229000136535,
+          "paired_bootstrap_ci95_meV": [
+            -6.077772381337331,
+            -5.666330081061788
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        }
+      }
+    },
+    "k32": {
+      "mae_ev": 0.08300368030103275,
+      "mae_meV": 83.00368030103274,
+      "mae_float64_ev": 0.08300368030103275,
+      "method": "m1_dropout_lhs",
+      "latency_ms_per_mol": 10.980594284868411,
+      "predictions": "D:\\molgap-artifacts\\tgt-325m-s2s3-colab-20261207\\tail_eval\\preds\\stage3_m3_tail_holdout_v1_k32.pt",
+      "slices": {
+        "cooh": {
+          "mae_ev": 0.13509947197263308,
+          "mae_meV": 135.0994719726331,
+          "mae_float64_ev": 0.13509947197263308,
+          "rows": 8613
+        },
+        "tertiary_amine": {
+          "mae_ev": 0.11889512067890631,
+          "mae_meV": 118.89512067890631,
+          "mae_float64_ev": 0.11889512067890631,
+          "rows": 6772
+        },
+        "non_aromatic": {
+          "mae_ev": 0.1115238478464008,
+          "mae_meV": 111.52384784640081,
+          "mae_float64_ev": 0.1115238478464008,
+          "rows": 54851
+        },
+        "ring_ge7": {
+          "mae_ev": 0.11805343404553646,
+          "mae_meV": 118.05343404553646,
+          "mae_float64_ev": 0.11805343404553646,
+          "rows": 4743
+        },
+        "hard10": {
+          "mae_ev": 0.32827167284856196,
+          "mae_meV": 328.27167284856193,
+          "mae_float64_ev": 0.32827167284856196,
+          "rows": 12861
+        }
+      },
+      "blends": {
+        "gptrans_levers_c_l20_s42": {
+          "mae_ev": 0.08165865718700588,
+          "mae_meV": 81.65865718700587,
+          "mae_float64_ev": 0.08165865718700588,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.04817061510238,
+          "residual_pearson_r": 0.8793504279765548,
+          "delta_mae_meV": -5.389513428096495,
+          "paired_bootstrap_ci95_meV": [
+            -5.589644600808638,
+            -5.198740991979499
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s42": {
+          "mae_ev": 0.08214326956941909,
+          "mae_meV": 82.14326956941909,
+          "mae_float64_ev": 0.08214326956941909,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.94092014159668,
+          "residual_pearson_r": 0.8809873141546946,
+          "delta_mae_meV": -5.797650572177572,
+          "paired_bootstrap_ci95_meV": [
+            -5.995039820571494,
+            -5.607891943805087
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s43": {
+          "mae_ev": 0.08204741158552921,
+          "mae_meV": 82.0474115855292,
+          "mae_float64_ev": 0.08204741158552921,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.84585080733464,
+          "residual_pearson_r": 0.8805870149187881,
+          "delta_mae_meV": -5.798439221805435,
+          "paired_bootstrap_ci95_meV": [
+            -5.996825246079038,
+            -5.606766270620953
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s44": {
+          "mae_ev": 0.0820914181490573,
+          "mae_meV": 82.09141814905729,
+          "mae_float64_ev": 0.0820914181490573,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.89138413888419,
+          "residual_pearson_r": 0.8813571148168123,
+          "delta_mae_meV": -5.799965989826894,
+          "paired_bootstrap_ci95_meV": [
+            -5.999294124550213,
+            -5.605652156379171
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "gptrans_minus_tail_s45": {
+          "mae_ev": 0.08218317871167914,
+          "mae_meV": 82.18317871167915,
+          "mae_float64_ev": 0.08218317871167914,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 88.07512720483085,
+          "residual_pearson_r": 0.8748566587355492,
+          "delta_mae_meV": -5.891948493151706,
+          "paired_bootstrap_ci95_meV": [
+            -6.096576901825395,
+            -5.687621620383196
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "updated_utc": "2026-12-07T09:51:48Z",
+  "state": "running",
+  "session": "l4-c1fd5",
+  "hardware": "L4",
+  "stage": "stage3_m3",
+  "completed_passes": 2,
+  "total_passes": 20,
+  "pass_wall_seconds": 1326.4516586600002,
+  "train_loss": 0.5435528067439153,
+  "gap_l1": 0.08370896093163123,
+  "gpu": "98 %, 14648 MiB, 23034 MiB, 76, 72.68 W",
+  "alive": true
+}

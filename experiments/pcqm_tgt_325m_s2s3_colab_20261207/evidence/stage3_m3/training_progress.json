@@ -1,0 +1,17 @@
+{
+  "status": "complete",
+  "completed_passes": 20,
+  "optimizer_steps": 63480,
+  "rows": 3250000,
+  "lr": 1e-06,
+  "train_loss": 0.4985565107421875,
+  "gap_l1": 0.06684404660151555,
+  "denoise_ce": 0.8634249286264273,
+  "grad_norm": 0.3136740786602314,
+  "pass_wall_seconds": 521.2393953320006,
+  "m1_unchanged": true,
+  "rng_sha256": {
+    "cpu": "c3f90698a5db03d11afb4dff059af0a11fddb9f1061bf9959273df1e293c8c20",
+    "cuda": "4dda810b7cedebca4df4c92af1e9079fb0291cbbc91522fb083ce38a7eb0285e"
+  }
+}

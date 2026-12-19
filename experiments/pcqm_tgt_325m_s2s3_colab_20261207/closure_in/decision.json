@@ -1,0 +1,37 @@
+{
+ "evidence_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
+ "scope": "Full-scale (3,250,000 rows) two-stage run, seed 42: stage 2 M2 pretraining (50 passes) then stage 3 M3 and C1 back ends (20 passes each) on the frozen full-scale M1 front; all stages COMPLETE. Registered after the run. Tail holdout v1 (128,606 rows) scored once on 2026-12-07 before registration (C1 K=8 81.249, M3 K=32 83.004 meV); no rule was frozen first, so no pass/fail. Official validation, test and development untouched.",
+ "legacy_contract": "pcqm-tgt-325m-s2s3-colab-20261207-retrospective-v1",
+ "finalized_at": "2026-12-19T12:25:23+09:00",
+ "outcome": "INCONCLUSIVE",
+ "decision_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "no_preregistered_rule",
+  "scientific_status": "INCONCLUSIVE",
+  "transfer_status": "not_tested",
+  "budget_decision": "no_registered_budget",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A new pre-registered contract with a second seed or an independent member and a fresh evaluation route that does not reuse the tail for selection; needs user approval for Colab hours."
+ ],
+ "facts": {
+  "effect_meV": null,
+  "ci_meV": null,
+  "failure_mode": "comparator_missing",
+  "source": null,
+  "search_terms": [
+   "full-scale",
+   "two-stage",
+   "c1",
+   "m3",
+   "tgt",
+   "3.25m",
+   "retrospective",
+   "tail-scored-once"
+  ]
+ }
+}

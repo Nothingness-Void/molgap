@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "c8007df2de41be9c6a736f55f803f9a84e5563e4c9b6f7a486780d1416c118f7",
+  "source_digest": "750e048ea6194f41b68af2d71ca2bf8c9ac277bc9daed92787bc64bfddc39b5a",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3867,6 +3867,24 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/decision.md",
+      "family_id": "tgt-neural-dist-full",
+      "outcome": "INCONCLUSIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
     },
     {
       "completeness_status": "complete",

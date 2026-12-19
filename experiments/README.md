@@ -312,3 +312,4 @@ freezes the single-seed protocol before any result: both members train on rows
 [GPT-T multi-hop edge](pcqm_gptrans_multihop_edge_20261112/README.md)
 closed FAIL at the 500K tail gate (E2, candidate mean 107.801 meV vs 104.94);
 only the closure record is on this branch, the evidence is on its experiment branch.
+- [pcqm_tgt_325m_s2s3_colab_20261207](pcqm_tgt_325m_s2s3_colab_20261207/decision.md)

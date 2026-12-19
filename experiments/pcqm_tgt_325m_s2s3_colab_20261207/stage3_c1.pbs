@@ -1,0 +1,18 @@
+#!/bin/bash
+#PBS -N TGTS3C1
+#PBS -l select=1:ncpus=8:mpiprocs=1:ompthreads=1:ngpus=1
+#PBS -l walltime=08:00:00
+#PBS -j oe
+set -euo pipefail
+cd /lustre/home/users/sm2/chou/molgap-tgt-325m-s3-20261207
+source ims_env.sh
+mkdir -p "$root/output/stage3_c1"
+test "$(realpath -e "$root/output/stage3_c1")" = "$root/output/stage3_c1"
+exec "$python" -u "$experiment/train_325m_tgt.py" \
+    --stage stage3_c1 \
+    --store "$store_pt" \
+    --manifest "$manifest_json" \
+    --m1 "$m1_ckpt" \
+    --m2 "$m2_ckpt" \
+    --output "$root/output/stage3_c1" \
+    --wall-seconds 27600

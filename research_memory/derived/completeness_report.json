@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 416,
+    "trajectories_total": 417,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 405,
-    "with_incomplete_native_measurement": 365,
+    "with_cost_event": 406,
+    "with_incomplete_native_measurement": 366,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 231,
+      "count": 232,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -121,6 +121,7 @@
         "T-pcqm-stage1b-matched-500k-20261202",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
+        "T-pcqm-tgt-325m-s2s3-colab-20261207",
         "T-pcqm-tgt-demol-3d-500k-20261205",
         "T-pcqm-tgt-m1-full-hreg-ims-20261205",
         "T-pcqm-tgt-neural-dist-500k-20261204",
@@ -284,7 +285,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 365,
+      "count": 366,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -526,6 +527,7 @@
         "T-pcqm-stage1b-matched-500k-20261202",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-pair_update_norm",
         "T-pcqm-tb-eigengnn-100k-20261118-s42-tb_eigengnn",
+        "T-pcqm-tgt-325m-s2s3-colab-20261207",
         "T-pcqm-tgt-demol-3d-500k-20261205",
         "T-pcqm-tgt-m1-full-hreg-ims-20261205",
         "T-pcqm-tgt-neural-dist-500k-20261204",

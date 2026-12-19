@@ -1,0 +1,30 @@
+{
+  "action_id": "colab-325m-s2s3",
+  "attempt_id": "v1",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-tgt-325m-s2s3-colab-20261207-planned",
+  "evidence_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md",
+  "hardware": "Colab GPU (L4 for stage 2; A100-SXM4-80GB recorded for stage 3)",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "colab",
+  "run_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+}

@@ -1,0 +1,61 @@
+{
+  "attempt_id": "v1",
+  "decision_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/decision.md",
+  "experiment_id": "pcqm_tgt_325m_s2s3_colab_20261207",
+  "format": "molgap-scientific-experiment-v1",
+  "logical_run_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42",
+  "machine_profile": "D:/molgap-machine-profile.json",
+  "arms": [
+    {
+      "arm_id": "stage2_m2"
+    },
+    {
+      "arm_id": "stage3_m3"
+    },
+    {
+      "arm_id": "stage3_c1"
+    }
+  ],
+  "monitor_paths": [
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/wall_clock_derivation.json"
+  ],
+  "platform": {
+    "colab": {
+      "gpu": "NVIDIA L4 (stage 2); NVIDIA A100-SXM4-80GB (stage 3, per run_provenance)",
+      "entry": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_325m_tgt.py",
+      "submitted": true
+    }
+  },
+  "profile": {
+    "cheapest_falsifier": "None frozen before the tail was scored; registered after the run.",
+    "hardware": "Colab L4 / A100",
+    "owner": "desktop",
+    "platform": "colab",
+    "track": "B"
+  },
+  "question": {
+    "action": "REGISTER_COMPLETED_RUN",
+    "alternatives": [
+      "One seed",
+      "No pre-registered rule"
+    ],
+    "changed_mechanism": "scale-only-325m-two-stage",
+    "closed_families": ["pcqm-tgt-neural-dist-500k"],
+    "deficiency": "Two-stage recipe not shown at 3.25M rows.",
+    "negative_decision": "None registered.",
+    "policy_id": "pcqm-tgt-325m-s2s3-colab-20261207",
+    "positive_decision": "None registered.",
+    "question": "Does the 500K two-stage recipe train at 3.25M rows on one Colab GPU?",
+    "supporting_evidence": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-tgt-m1-full-hreg-ims-20261205-delivered"
+    ]
+  },
+  "seeds": [
+    42
+  ],
+  "shared": {
+    "purpose": "retrospective_registration",
+    "recipe_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_config.json"
+  }
+}

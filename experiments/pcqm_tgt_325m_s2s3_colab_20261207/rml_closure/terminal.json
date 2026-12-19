@@ -1,0 +1,310 @@
+{
+  "acceptance_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml_closure/acceptance.json",
+  "action_id": "colab-325m-s2s3",
+  "artifact_hashes": {
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/decision.md": "eaae9b0385a4c3b62ea9e0ebab03e1d8393d6a33eac5cdcb5222523e75ee086a",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/checkpoint_hash_verification.json": "61cacca6003c2117cb61d60fdfed90658772b1516f0872fd5a130561f6edffcd",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage2_m2/completion_manifest.json": "0dc349f1a52d0b2ee1e82b68b6e75340d87ddf397007e20a3c8c1d1b90856b6b",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage2_m2/in_sample_sanity.json": "83e86b4ef2dced0d843379311727d8ba100893dea337db68721c047b11a34c20",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage2_m2/run_provenance.json": "93f28b7c8e8d6645b8f824bc9ae44c3dcd02f24e15c98b91e1bef831fb1391bb",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage2_m2/training_progress.json": "e850dd6f8429fdc92b7bdaf7510b4c3788b931a82b556fb88ed2ad46f5685919",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_c1/completion_manifest.json": "76f08422b1386e6c32fe0fbe0dc51f8cf4dbbf4aacea12c52fb461a9f6bd2426",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_c1/in_sample_sanity.json": "e5ebfbc89b8935ca8195931a71d6e7910cca279f58441bde866d3aa3c415cacd",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_c1/run_provenance.json": "816c0a0c4d388f02ea03e831e43f0e412723b4ea540d5236c1e74180972b51f2",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_c1/training_progress.json": "fb680c19a06d4cf3db64b93e45078d4669fa9a433c1fd6bd2a77db9b5819c5ab",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_m3/completion_manifest.json": "e9085b9a4e2e9ec4a29372ab1b09affad5b4a8a089a691e752336cca195c87af",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_m3/in_sample_sanity.json": "95fff19097dacb4bfb19d9fbddb9a9f3e8a416303193cf4ca0e884867a09f25b",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_m3/run_provenance.json": "eeb0352fd1e231ae6aa392d5f6d6511127817d9415c8f9db8fdeddf4f2452fd8",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_m3/training_progress.json": "92e0a53499fc4107a842846b469b15e463ca8fc2886d540a01ef58de660f2106",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/supervisor_status.json": "6e8236054040fc7ad728eab54326acdf89f14564dec29e60cbd4aad07ae6a538",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/tail_eval/stage3_c1_tail_holdout_v1.json": "13d6711efe629827dd8cdab236c0d79ef306b95a87da0e237408558f06ee759b",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/tail_eval/stage3_m3_tail_holdout_v1.json": "6a4e94f12c62ece060587c650eb286ef26ccf30b06ae82fccdba845939055299",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/wall_clock_derivation.json": "ec48144ccf78610ab30a37a2fd277cede9f03be282238fe4353c255008d1838b",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml_closure/acceptance.json": "bf75ffab3f77d108b0fb3f189074f89b262416927168f9ad5455e3f6ce411ebf"
+  },
+  "costs": [
+    {
+      "action_id": "colab-325m-s2s3",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-tgt-325m-s2s3-colab-20261207-s42-0",
+      "evidence_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml_closure/acceptance.json",
+      "hardware": "NVIDIA L4 (stage 2, per run_provenance)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 14.11
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "estimated",
+          "value": 14.11
+        }
+      },
+      "platform": "colab",
+      "run_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+    },
+    {
+      "action_id": "colab-325m-s2s3",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-tgt-325m-s2s3-colab-20261207-s42-1",
+      "evidence_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml_closure/acceptance.json",
+      "hardware": "NVIDIA A100-SXM4-80GB (stage 3, per run_provenance; first M3 passes on L4 per supervisor log)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 5.16
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "estimated",
+          "value": 5.16
+        }
+      },
+      "platform": "colab",
+      "run_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "comparator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "full-scale",
+        "two-stage",
+        "c1",
+        "m3",
+        "tgt",
+        "3.25m",
+        "retrospective",
+        "tail-scored-once"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "A new pre-registered contract with a second seed or an independent member and a fresh evaluation route that does not reuse the tail for selection; needs user approval for Colab hours."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/checkpoint_hash_verification.json",
+        "name": "checkpoint_hash_verification.json",
+        "sha256": "61cacca6003c2117cb61d60fdfed90658772b1516f0872fd5a130561f6edffcd"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage2_m2/completion_manifest.json",
+        "name": "completion_manifest.json",
+        "sha256": "0dc349f1a52d0b2ee1e82b68b6e75340d87ddf397007e20a3c8c1d1b90856b6b"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage2_m2/in_sample_sanity.json",
+        "name": "in_sample_sanity.json",
+        "sha256": "83e86b4ef2dced0d843379311727d8ba100893dea337db68721c047b11a34c20"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage2_m2/run_provenance.json",
+        "name": "run_provenance.json",
+        "sha256": "93f28b7c8e8d6645b8f824bc9ae44c3dcd02f24e15c98b91e1bef831fb1391bb"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage2_m2/training_progress.json",
+        "name": "training_progress.json",
+        "sha256": "e850dd6f8429fdc92b7bdaf7510b4c3788b931a82b556fb88ed2ad46f5685919"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_c1/completion_manifest.json",
+        "name": "completion_manifest.json",
+        "sha256": "76f08422b1386e6c32fe0fbe0dc51f8cf4dbbf4aacea12c52fb461a9f6bd2426"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_c1/in_sample_sanity.json",
+        "name": "in_sample_sanity.json",
+        "sha256": "e5ebfbc89b8935ca8195931a71d6e7910cca279f58441bde866d3aa3c415cacd"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_c1/run_provenance.json",
+        "name": "run_provenance.json",
+        "sha256": "816c0a0c4d388f02ea03e831e43f0e412723b4ea540d5236c1e74180972b51f2"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_c1/training_progress.json",
+        "name": "training_progress.json",
+        "sha256": "fb680c19a06d4cf3db64b93e45078d4669fa9a433c1fd6bd2a77db9b5819c5ab"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_m3/completion_manifest.json",
+        "name": "completion_manifest.json",
+        "sha256": "e9085b9a4e2e9ec4a29372ab1b09affad5b4a8a089a691e752336cca195c87af"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_m3/in_sample_sanity.json",
+        "name": "in_sample_sanity.json",
+        "sha256": "95fff19097dacb4bfb19d9fbddb9a9f3e8a416303193cf4ca0e884867a09f25b"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_m3/run_provenance.json",
+        "name": "run_provenance.json",
+        "sha256": "eeb0352fd1e231ae6aa392d5f6d6511127817d9415c8f9db8fdeddf4f2452fd8"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/stage3_m3/training_progress.json",
+        "name": "training_progress.json",
+        "sha256": "92e0a53499fc4107a842846b469b15e463ca8fc2886d540a01ef58de660f2106"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/supervisor_status.json",
+        "name": "supervisor_status.json",
+        "sha256": "6e8236054040fc7ad728eab54326acdf89f14564dec29e60cbd4aad07ae6a538"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/tail_eval/stage3_c1_tail_holdout_v1.json",
+        "name": "stage3_c1_tail_holdout_v1.json",
+        "sha256": "13d6711efe629827dd8cdab236c0d79ef306b95a87da0e237408558f06ee759b"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/tail_eval/stage3_m3_tail_holdout_v1.json",
+        "name": "stage3_m3_tail_holdout_v1.json",
+        "sha256": "6a4e94f12c62ece060587c650eb286ef26ccf30b06ae82fccdba845939055299"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/evidence/wall_clock_derivation.json",
+        "name": "wall_clock_derivation.json",
+        "sha256": "ec48144ccf78610ab30a37a2fd277cede9f03be282238fe4353c255008d1838b"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/decision.md",
+        "name": "decision.md",
+        "sha256": "eaae9b0385a4c3b62ea9e0ebab03e1d8393d6a33eac5cdcb5222523e75ee086a"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "bf75ffab3f77d108b0fb3f189074f89b262416927168f9ad5455e3f6ce411ebf"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_tgt_325m_s2s3_colab_20261207/decision.md",
+        "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-tgt-325m-s2s3-colab-20261207-retrospective-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-19",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_registered_budget",
+      "comparison_status": "no_preregistered_rule",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "INCONCLUSIVE",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "untouched",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "consumed",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Full-scale (3,250,000 rows) two-stage run, seed 42: stage 2 M2 pretraining (50 passes) then stage 3 M3 and C1 back ends (20 passes each) on the frozen full-scale M1 front; all stages COMPLETE. Registered after the run. Tail holdout v1 (128,606 rows) scored once on 2026-12-07 before registration (C1 K=8 81.249, M3 K=32 83.004 meV); no rule was frozen first, so no pass/fail. Official validation, test and development untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-19T12:25:23+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "colab-325m-s2s3",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-tgt-325m-s2s3-colab-20261207-s42-tail_holdout_v1-prediction_input",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "colab-325m-s2s3",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-tgt-325m-s2s3-colab-20261207-s42-tail_holdout_v1-labels_read",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "colab-325m-s2s3",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-tgt-325m-s2s3-colab-20261207-s42-tail_holdout_v1-metric_computed",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+    }
+  ],
+  "run_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42",
+  "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+}
