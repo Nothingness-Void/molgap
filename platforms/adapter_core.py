@@ -208,16 +208,18 @@ def _git_clean_head(repo_root: Path) -> str | None:
     return hd.stdout.strip() if hd.returncode == 0 and hd.stdout.strip() else None
 
 
-def run_adapter(doc: str, submit, status, retrieve, argv=None) -> int:
+def run_adapter(doc: str, submit, status, retrieve, argv=None, extend=None) -> int:
     """The command line every platform adapter shares: parse, check the experiment, call the platform's three handlers.
 
-    Each handler takes (args, exp_rel, exp_dir, spec, arm_ids) and returns the exit code."""
+    Each handler takes (args, exp_rel, exp_dir, spec, arm_ids) and returns the exit code.
+    extend(sub, parsers) may add flags or verbs and returns {verb: handler} for the verbs it added."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = _JsonArgumentParser(description=doc)
     sub = ap.add_subparsers(dest="verb", required=True)
+    parsers = {}
     for name in ("submit", "status", "retrieve"):
-        p = sub.add_parser(name)
+        p = parsers[name] = sub.add_parser(name)
         p.add_argument("--experiment", required=True)
         p.add_argument("--repo-root", type=Path, required=True)
         if name == "submit":
@@ -231,10 +233,11 @@ def run_adapter(doc: str, submit, status, retrieve, argv=None) -> int:
         else:
             p.add_argument("--destination", type=Path, required=True)
             p.add_argument("--execute", action="store_true")
+    handlers = {"submit": submit, "status": status, "retrieve": retrieve, **(extend(sub, parsers) if extend else {})}
     try:
         args = ap.parse_args(argv)
         args.repo_root = args.repo_root.resolve()
-        return {"submit": submit, "status": status, "retrieve": retrieve}[args.verb](
+        return handlers[args.verb](
             args, *_safe_experiment(args.repo_root, args.experiment))
     except SystemExit as exc:
         if exc.code == 0:
