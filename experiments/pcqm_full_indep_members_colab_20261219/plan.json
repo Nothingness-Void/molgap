@@ -29,7 +29,7 @@
    ]
   },
   "state_at_start": {
-   "source_commit": "637f165740dd64490e906256e300856bdd62f2ec",
+   "source_commit": "71a7f5cef6c31a1bf6f22cc06db0497dee5f29fb",
    "source_config_identity": "experiments/pcqm_full_indep_members_colab_20261219/protocol.md",
    "contract_refs": [
     "experiments/pcqm_full_indep_members_colab_20261219/protocol.md",

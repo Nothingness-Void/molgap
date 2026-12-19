@@ -5,6 +5,7 @@
 - Evidence without trajectory: 0
 
 ## Trajectories
+- ACTIVE: 1
 - CLOSED: 91
 - INCONCLUSIVE: 41
 - INFRASTRUCTURE_ONLY: 13
@@ -25,9 +26,9 @@
 - Repeatedly selected role identities: 55
 
 ## Cost
-- Native cost: 508 hardware/unit rows over 127 hardware ids; per-row totals are in `research_summary.json` under `cost.totals_by_hardware`
-- Measurement-missing cost events: 959
-- Cost-event coverage: 411/422 trajectories; incomplete native measurement=371
+- Native cost: 512 hardware/unit rows over 128 hardware ids; per-row totals are in `research_summary.json` under `cost.totals_by_hardware`
+- Measurement-missing cost events: 960
+- Cost-event coverage: 412/423 trajectories; incomplete native measurement=372
 
 ## Screening Backtest
 - Status: available
@@ -35,9 +36,9 @@
 - Excluded traces: 63
 
 ## Memory Gaps
-- [INFO] trace_unavailable_for_backtest: 237
+- [INFO] trace_unavailable_for_backtest: 238
 - [WARN] historical_partial_record: 24
-- [WARN] incomplete_native_cost_measurement: 371
+- [WARN] incomplete_native_cost_measurement: 372
 - [WARN] missing_cost_event: 11
-- [WARN] missing_explicit_role_identity: 87
-- [WARN] trajectory_without_v5_evidence: 11
+- [WARN] missing_explicit_role_identity: 88
+- [WARN] trajectory_without_v5_evidence: 12

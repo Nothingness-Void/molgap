@@ -1,0 +1,30 @@
+{
+  "action_id": "colab-members-a100-l4",
+  "attempt_id": "v1",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-full-indep-members-colab-20261219-colab-planned",
+  "evidence_ref": "experiments/pcqm_full_indep_members_colab_20261219/protocol.md",
+  "hardware": "Colab A100 (preferred) or L4; planned about 120 CU for both members on A100, cap 230 CU",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "colab",
+  "run_id": "pcqm-full-indep-members-colab-20261219-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-full-indep-members-colab-20261219-s42"
+}

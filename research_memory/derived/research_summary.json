@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 422,
+      "trajectories_total": 423,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 411,
-      "with_incomplete_native_measurement": 371,
+      "with_cost_event": 412,
+      "with_incomplete_native_measurement": 372,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -1511,6 +1511,56 @@
           },
           "not_applicable_records": 0,
           "unknown_records": 0
+        }
+      },
+      "Colab A100 (preferred) or L4; planned about 120 CU for both members on A100, cap 230 CU": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
         }
       },
       "Colab A100 allocation unmeasured (NVIDIA A100-SXM4-40GB)": {
@@ -6364,7 +6414,7 @@
         }
       }
     },
-    "unknown_events": 959
+    "unknown_events": 960
   },
   "evidence": {
     "validated": 411,
@@ -6374,7 +6424,7 @@
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 237,
+      "count": 238,
       "severity": "INFO"
     },
     {
@@ -6384,7 +6434,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 371,
+      "count": 372,
       "severity": "WARN"
     },
     {
@@ -6394,12 +6444,12 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 87,
+      "count": 88,
       "severity": "WARN"
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 11,
+      "count": 12,
       "severity": "WARN"
     }
   ],
@@ -6408,10 +6458,11 @@
     "explicit_events": 1483,
     "repeatedly_selected": 55
   },
-  "source_digest": "579d6810e3488a64f50c690145c4dccaae83f886d7933c96584eaf43c48579eb",
+  "source_digest": "32563c32fa7143f9895c1c9e27d117600836fa5bb702f2c61e1cb929e9efa93a",
   "trajectories": {
-    "count": 422,
+    "count": 423,
     "outcomes": {
+      "ACTIVE": 1,
       "CLOSED": 91,
       "INCONCLUSIVE": 41,
       "INFRASTRUCTURE_ONLY": 13,
