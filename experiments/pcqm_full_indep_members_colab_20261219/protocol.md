@@ -117,3 +117,13 @@ mixed parallel 17:39, mixed sequential 12-21 11:48, L4 parallel 22:03, L4 sequen
 The registered Colab adapter cannot yet carry this run (see the report that accompanies this protocol): it uploads only git-tracked files, so the store, M1 and
 any resume checkpoint cannot reach the VM; it runs the entry as one blocking call and downloads only at the end; job, session and receipt are keyed by the
 experiment directory, so two members cannot run in parallel; there is no `--gpu` or `--account` override. None of this changes the rule above.
+
+## Amendment 1 (2026-12-19, before any training and before any member tail read; no rule changes)
+
+- Found while building the code: at the current HEAD the registered trainer and scorer cannot build a model. `models.bare_backbone()` calls
+  `construct_family_model(None, None)`, which since U6 (3d2333038) reads `recipe.seed` and fails on None. `tgt_compat.py` replaces the builder
+  with `construct_family_model(SimpleNamespace(seed=N), None)`. `verify_local.py` shows that N = 42 gives the same weights as the pre-U6 builder.
+  The scorer is therefore run as `eval_member_tail.py`, which applies `tgt_compat.install(42)` and calls the registered
+  `eval_tail_holdout_tgt.main` with the arguments in scoring item 1, unchanged. Weights load with `strict=True`, so the builder cannot change a prediction.
+- Budget figures in this file use a 2.55 L4/A100 ratio (rounded); with the measured 2.54 the A100 stage 2 estimate is 5.38 h and the A100-all member estimate 59.9 CU. Conclusions are the same.
+- Inputs, caps and commands for the Colab driver are in `colab_job.json`.
