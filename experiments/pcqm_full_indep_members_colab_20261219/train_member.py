@@ -20,9 +20,11 @@ HERE = Path(__file__).resolve().parent
 BUNDLE = HERE / "colab_code.tar.gz"
 if BUNDLE.is_file():  # Colab: the code bundle carries molgap and the registered files
     unpacked = Path(os.environ.get("MEMBER_CODE_DIR", "/content/molgap_code"))
-    if not unpacked.is_dir():
+    if not unpacked.is_dir():  # extract beside, then rename, so an interrupted extract is never half-used
+        part = unpacked.with_name(unpacked.name + ".part")
         with tarfile.open(BUNDLE) as archive:
-            archive.extractall(unpacked, filter="data")
+            archive.extractall(part, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+        part.rename(unpacked)
     sys.path[:0] = [str(unpacked), str(unpacked / "experiments" / HERE.name)]
     HERE = unpacked / "experiments" / HERE.name
 else:
