@@ -1,0 +1,129 @@
+{
+  "actions": [
+    {
+      "action_id": "local-duplicate-graph-floor",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-duplicate-graph-floor-20261219-planned",
+        "cost-pcqm-duplicate-graph-floor-20261219-s42-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_duplicate_graph_floor_20261219/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-duplicate-graph-floor-20261219-s42"
+      ],
+      "source_commit": "ae14c8c2d1c4bf897b1d75b63dfc7a625baf6dc7",
+      "type": "evaluation"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_duplicate_graph_floor_20261219/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "duplicate graph",
+        "label ambiguity",
+        "label floor",
+        "same graph different label",
+        "irreducible error",
+        "rotatable bonds",
+        "c1 error",
+        "insufficient n"
+      ],
+      "source": "experiments/pcqm_duplicate_graph_floor_20261219/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "A separately frozen analysis with its own gate that has enough flexible duplicated molecules to judge the band with 8 or more rotatable bonds, or that measures label noise on non-duplicated molecules. Any tail, official validation or test read needs explicit authority."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "REGISTER_COMPLETED_RUN",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_duplicate_graph_floor_20261219/protocol.md",
+    "chosen_action": "REGISTER_COMPLETED_RUN",
+    "policy_id": "pcqm-duplicate-graph-floor-20261219",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_duplicate_graph_floor_20261219/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_duplicate_graph_floor_20261219/rml_decision_snapshots/697a890b6e65c6e40411fe4728a25f27dc1c80363f674eacbc019a45f7c48a35.json",
+    "snapshot_sha256": "697a890b6e65c6e40411fe4728a25f27dc1c80363f674eacbc019a45f7c48a35",
+    "state_timestamp": "2026-12-19T11:00:00+00:00"
+  },
+  "family_id": "pcqm-duplicate-graph-floor",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Duplicated molecules may be inherently noisier or more conformer sensitive than other molecules, so the floor on duplicates may not transfer to the other 97% of rows.",
+      "Duplicates under-represent flexible molecules in the dev block, so the band >=8 has too few molecules to judge."
+    ],
+    "changed_mechanism": "No model change. Group rows [0,550000) by canonical SMILES (key B stereo kept, primary; key A stereo stripped), take the floor as the mean absolute deviation from the group median label, and compare with C1 K=1 out-of-sample error on the same dev-block molecules by rotatable-bond band (0, 1-2, 3-4, 5-7, >=8). Add a selection-bias check and a DFT geometry swap check between members of one group.",
+    "cheapest_falsifier": "Frozen rule in protocol.md: ratio R of floor to C1 error in bands 3-4, 5-7 and >=8 on key B dev molecules; all three at least 0.50 is AMBIGUITY_DOMINATED, all three below 0.25 is MODEL_ERROR_DOMINATED, otherwise MIXED; a band with fewer than 30 dev molecules gives INSUFFICIENT_N.",
+    "decision_changed_if_negative": "None registered; a low ratio would leave room for distance-readout gains.",
+    "decision_changed_if_positive": "None registered; a high ratio would bound what a 2D readout can gain.",
+    "expected_native_cost_ref": "cost-pcqm-duplicate-graph-floor-20261219-planned",
+    "hypothesis_id": "H-pcqm-duplicate-graph-floor-20261219",
+    "observed_deficiency": "Two molecules with the same 2D graph but different Gap labels cannot both be scored by any 2D predictor. How much of C1's error on flexible molecules is this label ambiguity, and not model error, was not measured.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-distance-oracle-bands-500k-20261219-diagnostic"
+    ]
+  },
+  "owner": "desktop",
+  "question": "How much of the C1 error on same-graph molecules is label ambiguity? Floor = label dispersion of same-graph groups in rows [0,550000), compared with C1 K=1 out-of-sample error on the dev-block molecules of those groups, by rotatable-bond band. CPU only, no training. Registered after the run; protocol.md froze the rule before any group was computed (commit ae14c8c2d).",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-duplicate-graph-floor-20261219-diagnostic"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_duplicate_graph_floor_20261219/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_duplicate_graph_floor_20261219/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_duplicate_graph_floor_20261219/protocol.md",
+      "experiments/pcqm_duplicate_graph_floor_20261219/canon.py",
+      "experiments/pcqm_duplicate_graph_floor_20261219/analyze.py",
+      "experiments/pcqm_duplicate_graph_floor_20261219/swap.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-distance-oracle-bands-500k-20261219-diagnostic"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-tgt-neural-dist-500k-20261204",
+      "T-pcqm-distance-oracle-bands-500k-20261219"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_duplicate_graph_floor_20261219/protocol.md"
+    ],
+    "source_commit": "b7bbc6cb4b17fa400d7c63a7839921101fa86588",
+    "source_config_identity": "experiments/pcqm_duplicate_graph_floor_20261219/analyze.py"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-duplicate-graph-floor-20261219"
+}

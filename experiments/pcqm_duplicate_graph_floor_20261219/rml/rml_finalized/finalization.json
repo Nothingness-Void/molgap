@@ -1,0 +1,33 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-08e1b38ebeba09d4eb1d155e98dfdb4f030b50e26d95f319eb58b8bf28b1150e",
+  "finalized_at": "2026-12-19T20:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_duplicate_graph_floor_20261219/decision.md": "1d0b40ef2611e0d1236adea89b4edb75261825b52229ba87e3c70b71a37b9230",
+    "experiments/pcqm_duplicate_graph_floor_20261219/evidence_tracked/result_snapshot.json": "d94b724bb0794564cf0ca7483a449b54b1fdfec9a58cbba68cd3aaa8a08c172b",
+    "experiments/pcqm_duplicate_graph_floor_20261219/result.json": "d94b724bb0794564cf0ca7483a449b54b1fdfec9a58cbba68cd3aaa8a08c172b",
+    "experiments/pcqm_duplicate_graph_floor_20261219/rml_closure/acceptance.json": "ce8b1d0603c8973fecf952ece7bda971996d9e0816ef0d281cc7452c3c73ec57"
+  },
+  "outcome": "INCONCLUSIVE",
+  "prospective_ref": "experiments/pcqm_duplicate_graph_floor_20261219/rml/trajectory.json",
+  "prospective_sha256": "77c22e2dfb9f0990b7633cb6679b694ff76adf6a8bdda256ffed7b51de47ff4b",
+  "published_hashes": {
+    "costs/cost-pcqm-duplicate-graph-floor-20261219-s42-0.json": "03fd00f90043b249120ef8109c60767b97dfe793b3419fbb3444f87169901d60",
+    "roles/role-pcqm-duplicate-graph-floor-20261219-s42-development-labels_read.json": "e43872590f82304d864e28e0d6f365749cf1eaae08650ba19e5efa8e4f5ae03b",
+    "roles/role-pcqm-duplicate-graph-floor-20261219-s42-development-metric_computed.json": "7c988c969715d8fd06aee9d252bc82538c5911b43708a6d4ab6bd710a020503c",
+    "roles/role-pcqm-duplicate-graph-floor-20261219-s42-development-prediction_input.json": "dd929a63bd2ebbbdaa23b498810e7913d2355158c8dfa43540f32d2278868fcb",
+    "roles/role-pcqm-duplicate-graph-floor-20261219-s42-official_train_prefix_0_500000-labels_read.json": "f1734f0f74e8fe1ddea5c1d0441093def707c058b2e39b3c1895f4ba27f1442a",
+    "terminal_input.json": "7e3b3434e9b5dbab43a3312a3ed9dc7355f446d19f60e8c412809f6ecb7b9748",
+    "trajectory.json": "b7761b0a3ca211fdfbe0a4e42dcb146997857a49f9f2bdf19d0f1aac44650376",
+    "v5_evidence.json": "bcf53d6b0955813febc1e28bc14b146f5500abbb94a522281c64ecdfec99de33"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_duplicate_graph_floor_20261219/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "08e1b38ebeba09d4eb1d155e98dfdb4f030b50e26d95f319eb58b8bf28b1150e",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-duplicate-graph-floor-20261219"
+}

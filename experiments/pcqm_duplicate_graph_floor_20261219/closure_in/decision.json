@@ -1,0 +1,37 @@
+{
+ "evidence_id": "pcqm-duplicate-graph-floor-20261219-diagnostic",
+ "scope": "CPU label-structure analysis of rows [0,550000) of the OGB PCQM4Mv2 training table (labels read for grouping only, no model selection): same-graph groups by canonical SMILES (key B stereo kept primary, key A stereo stripped), label-dispersion floor by rotatable-bond band, compared with stored C1 K=1 out-of-sample errors on dev block [501000,550000) from the oracle-bands evidence file, plus a selection-bias check and a DFT geometry swap check between group members. No training, no model run, no GPU. Registered after the run; protocol.md froze the rule before any group was computed (commit ae14c8c2d). Tail holdout v1, official validation and test untouched.",
+ "legacy_contract": "pcqm-duplicate-graph-floor-20261219-protocol-v1",
+ "finalized_at": "2026-12-19T20:00:00+09:00",
+ "outcome": "INCONCLUSIVE",
+ "decision_ref": "experiments/pcqm_duplicate_graph_floor_20261219/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "frozen_rule_applied_dev_block_only",
+  "scientific_status": "INSUFFICIENT_N_BAND_GE8_HAS_5_DEV_MOLECULES_BANDS_3_4_AND_5_7_RATIO_0.62_AND_0.61",
+  "transfer_status": "not_tested",
+  "budget_decision": "no_spend",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A separately frozen analysis with its own gate that has enough flexible duplicated molecules to judge the band with 8 or more rotatable bonds, or that measures label noise on non-duplicated molecules. Any tail, official validation or test read needs explicit authority."
+ ],
+ "facts": {
+  "effect_meV": null,
+  "ci_meV": null,
+  "failure_mode": "discriminator_missing",
+  "source": "experiments/pcqm_duplicate_graph_floor_20261219/result.json",
+  "search_terms": [
+   "duplicate graph",
+   "label ambiguity",
+   "label floor",
+   "same graph different label",
+   "irreducible error",
+   "rotatable bonds",
+   "c1 error",
+   "insufficient n"
+  ]
+ }
+}

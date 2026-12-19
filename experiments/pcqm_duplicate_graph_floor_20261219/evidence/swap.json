@@ -1,0 +1,342 @@
+{
+ "B_kept": {
+  "skipped": 0,
+  "groups_compared": {
+   "0": 494,
+   "all": 7581,
+   ">=8": 71,
+   "3-4": 2968,
+   "1-2": 2741,
+   "5-7": 1307
+  },
+  "seconds": 2.2259602546691895,
+  "by_band": {
+   "0": {
+    "3": {
+     "groups": 483,
+     "mean_abs_diff_best_automorphism_A": 0.05234611274429864,
+     "mean_abs_diff_identity_order_A": 0.05367400105925442,
+     "frac_pairs_diff_gt_0p5A": 0.035499350853670696
+    },
+    "4-6": {
+     "groups": 456,
+     "mean_abs_diff_best_automorphism_A": 0.10245379321432574,
+     "mean_abs_diff_identity_order_A": 0.10076850006621772,
+     "frac_pairs_diff_gt_0p5A": 0.06841179622891239
+    },
+    "1-2": {
+     "groups": 494,
+     "mean_abs_diff_best_automorphism_A": 0.006091697068236481,
+     "mean_abs_diff_identity_order_A": 0.005831919604794473,
+     "frac_pairs_diff_gt_0p5A": 0.0
+    },
+    "7+": {
+     "groups": 113,
+     "mean_abs_diff_best_automorphism_A": 0.17248987470984262,
+     "mean_abs_diff_identity_order_A": 0.1833778052678099,
+     "frac_pairs_diff_gt_0p5A": 0.12172095624039514
+    }
+   },
+   "1-2": {
+    "3": {
+     "groups": 2741,
+     "mean_abs_diff_best_automorphism_A": 0.08286401096781146,
+     "mean_abs_diff_identity_order_A": 0.09712671518839819,
+     "frac_pairs_diff_gt_0p5A": 0.07117601875658806
+    },
+    "4-6": {
+     "groups": 2719,
+     "mean_abs_diff_best_automorphism_A": 0.21604492089242364,
+     "mean_abs_diff_identity_order_A": 0.24949213916163593,
+     "frac_pairs_diff_gt_0p5A": 0.16073865879680663
+    },
+    "1-2": {
+     "groups": 2741,
+     "mean_abs_diff_best_automorphism_A": 0.006622205921507395,
+     "mean_abs_diff_identity_order_A": 0.006879886580276321,
+     "frac_pairs_diff_gt_0p5A": 0.0
+    },
+    "7+": {
+     "groups": 1697,
+     "mean_abs_diff_best_automorphism_A": 0.40236694325305733,
+     "mean_abs_diff_identity_order_A": 0.4320046677849815,
+     "frac_pairs_diff_gt_0p5A": 0.28033572975264026
+    }
+   },
+   "3-4": {
+    "3": {
+     "groups": 2968,
+     "mean_abs_diff_best_automorphism_A": 0.13659867812074752,
+     "mean_abs_diff_identity_order_A": 0.15818385215366104,
+     "frac_pairs_diff_gt_0p5A": 0.12720506032372944
+    },
+    "4-6": {
+     "groups": 2968,
+     "mean_abs_diff_best_automorphism_A": 0.3506934241773667,
+     "mean_abs_diff_identity_order_A": 0.394790376732638,
+     "frac_pairs_diff_gt_0p5A": 0.2678139354539324
+    },
+    "1-2": {
+     "groups": 2968,
+     "mean_abs_diff_best_automorphism_A": 0.00887292665629012,
+     "mean_abs_diff_identity_order_A": 0.009393342479587955,
+     "frac_pairs_diff_gt_0p5A": 8.21773716389455e-06
+    },
+    "7+": {
+     "groups": 2671,
+     "mean_abs_diff_best_automorphism_A": 0.7007867444561758,
+     "mean_abs_diff_identity_order_A": 0.7481156687740583,
+     "frac_pairs_diff_gt_0p5A": 0.46572232810293474
+    }
+   },
+   "5-7": {
+    "3": {
+     "groups": 1307,
+     "mean_abs_diff_best_automorphism_A": 0.18218606997036546,
+     "mean_abs_diff_identity_order_A": 0.20301381623139605,
+     "frac_pairs_diff_gt_0p5A": 0.17655540626230432
+    },
+    "4-6": {
+     "groups": 1307,
+     "mean_abs_diff_best_automorphism_A": 0.47569022253779647,
+     "mean_abs_diff_identity_order_A": 0.5132148882387771,
+     "frac_pairs_diff_gt_0p5A": 0.36888504239281844
+    },
+    "1-2": {
+     "groups": 1307,
+     "mean_abs_diff_best_automorphism_A": 0.010651385563313001,
+     "mean_abs_diff_identity_order_A": 0.011128248215622449,
+     "frac_pairs_diff_gt_0p5A": 0.0
+    },
+    "7+": {
+     "groups": 1285,
+     "mean_abs_diff_best_automorphism_A": 1.0313977361892275,
+     "mean_abs_diff_identity_order_A": 1.0650308783901594,
+     "frac_pairs_diff_gt_0p5A": 0.6139593477371043
+    }
+   },
+   ">=8": {
+    "3": {
+     "groups": 71,
+     "mean_abs_diff_best_automorphism_A": 0.22083320067933118,
+     "mean_abs_diff_identity_order_A": 0.22670992105071183,
+     "frac_pairs_diff_gt_0p5A": 0.21643508758474092
+    },
+    "4-6": {
+     "groups": 71,
+     "mean_abs_diff_best_automorphism_A": 0.5937958069958947,
+     "mean_abs_diff_identity_order_A": 0.6063207715198817,
+     "frac_pairs_diff_gt_0p5A": 0.4504054770857409
+    },
+    "1-2": {
+     "groups": 71,
+     "mean_abs_diff_best_automorphism_A": 0.012462971260620308,
+     "mean_abs_diff_identity_order_A": 0.012727092978590444,
+     "frac_pairs_diff_gt_0p5A": 0.0
+    },
+    "7+": {
+     "groups": 71,
+     "mean_abs_diff_best_automorphism_A": 1.530104482861262,
+     "mean_abs_diff_identity_order_A": 1.534465341684474,
+     "frac_pairs_diff_gt_0p5A": 0.766387983034656
+    }
+   },
+   "all": {
+    "3": {
+     "groups": 7570,
+     "mean_abs_diff_best_automorphism_A": 0.1204272990594645,
+     "mean_abs_diff_identity_order_A": 0.137881163737089,
+     "frac_pairs_diff_gt_0p5A": 0.11042392075539079
+    },
+    "4-6": {
+     "groups": 7521,
+     "mean_abs_diff_best_automorphism_A": 0.3109812226730841,
+     "mean_abs_diff_identity_order_A": 0.34724374353600485,
+     "frac_pairs_diff_gt_0p5A": 0.23630201995169176
+    },
+    "1-2": {
+     "groups": 7581,
+     "mean_abs_diff_best_automorphism_A": 0.00821815631040546,
+     "mean_abs_diff_identity_order_A": 0.008585881483448701,
+     "frac_pairs_diff_gt_0p5A": 3.21728583332529e-06
+    },
+    "7+": {
+     "groups": 5837,
+     "mean_abs_diff_best_automorphism_A": 0.686670029513689,
+     "mean_abs_diff_identity_order_A": 0.7248315415278779,
+     "frac_pairs_diff_gt_0p5A": 0.44145620154976406
+    }
+   }
+  }
+ },
+ "A_stripped": {
+  "skipped": 0,
+  "groups_compared": {
+   "0": 984,
+   "all": 14394,
+   "3-4": 5541,
+   ">=8": 121,
+   "1-2": 5339,
+   "5-7": 2409
+  },
+  "seconds": 3.5021862983703613,
+  "by_band": {
+   "0": {
+    "3": {
+     "groups": 971,
+     "mean_abs_diff_best_automorphism_A": 0.11049156200081398,
+     "mean_abs_diff_identity_order_A": 0.05364995596479777,
+     "frac_pairs_diff_gt_0p5A": 0.08985432320712104
+    },
+    "4-6": {
+     "groups": 929,
+     "mean_abs_diff_best_automorphism_A": 0.2291898679738622,
+     "mean_abs_diff_identity_order_A": 0.10370905896314014,
+     "frac_pairs_diff_gt_0p5A": 0.18281036877256515
+    },
+    "1-2": {
+     "groups": 984,
+     "mean_abs_diff_best_automorphism_A": 0.010829739581311521,
+     "mean_abs_diff_identity_order_A": 0.005912252288868499,
+     "frac_pairs_diff_gt_0p5A": 3.629500580720093e-05
+    },
+    "7+": {
+     "groups": 205,
+     "mean_abs_diff_best_automorphism_A": 0.3582338181645155,
+     "mean_abs_diff_identity_order_A": 0.20146928465817504,
+     "frac_pairs_diff_gt_0p5A": 0.2658247225800353
+    }
+   },
+   "1-2": {
+    "3": {
+     "groups": 5339,
+     "mean_abs_diff_best_automorphism_A": 0.12567640399286797,
+     "mean_abs_diff_identity_order_A": 0.0941519878546269,
+     "frac_pairs_diff_gt_0p5A": 0.11215366287649374
+    },
+    "4-6": {
+     "groups": 5317,
+     "mean_abs_diff_best_automorphism_A": 0.32066743714093476,
+     "mean_abs_diff_identity_order_A": 0.2448533496461897,
+     "frac_pairs_diff_gt_0p5A": 0.24443134292643126
+    },
+    "1-2": {
+     "groups": 5339,
+     "mean_abs_diff_best_automorphism_A": 0.009818145249016735,
+     "mean_abs_diff_identity_order_A": 0.006627285893341847,
+     "frac_pairs_diff_gt_0p5A": 4.355837039424681e-06
+    },
+    "7+": {
+     "groups": 3229,
+     "mean_abs_diff_best_automorphism_A": 0.5696867690627639,
+     "mean_abs_diff_identity_order_A": 0.4245180008404808,
+     "frac_pairs_diff_gt_0p5A": 0.3915214776586452
+    }
+   },
+   "3-4": {
+    "3": {
+     "groups": 5541,
+     "mean_abs_diff_best_automorphism_A": 0.16117650018702742,
+     "mean_abs_diff_identity_order_A": 0.15282612832415576,
+     "frac_pairs_diff_gt_0p5A": 0.1510613990163127
+    },
+    "4-6": {
+     "groups": 5541,
+     "mean_abs_diff_best_automorphism_A": 0.4112904771883485,
+     "mean_abs_diff_identity_order_A": 0.38486232666747683,
+     "frac_pairs_diff_gt_0p5A": 0.31376850902529585
+    },
+    "1-2": {
+     "groups": 5541,
+     "mean_abs_diff_best_automorphism_A": 0.010464389579165782,
+     "mean_abs_diff_identity_order_A": 0.00906363948094975,
+     "frac_pairs_diff_gt_0p5A": 0.0
+    },
+    "7+": {
+     "groups": 4977,
+     "mean_abs_diff_best_automorphism_A": 0.8165375472936145,
+     "mean_abs_diff_identity_order_A": 0.7305275428695149,
+     "frac_pairs_diff_gt_0p5A": 0.5299578182781415
+    }
+   },
+   "5-7": {
+    "3": {
+     "groups": 2409,
+     "mean_abs_diff_best_automorphism_A": 0.1967833283640121,
+     "mean_abs_diff_identity_order_A": 0.20139104788157983,
+     "frac_pairs_diff_gt_0p5A": 0.189974111923299
+    },
+    "4-6": {
+     "groups": 2409,
+     "mean_abs_diff_best_automorphism_A": 0.5040132273211216,
+     "mean_abs_diff_identity_order_A": 0.5090882874828727,
+     "frac_pairs_diff_gt_0p5A": 0.3886934730104876
+    },
+    "1-2": {
+     "groups": 2409,
+     "mean_abs_diff_best_automorphism_A": 0.011542317634213187,
+     "mean_abs_diff_identity_order_A": 0.010929455568894384,
+     "frac_pairs_diff_gt_0p5A": 0.0
+    },
+    "7+": {
+     "groups": 2378,
+     "mean_abs_diff_best_automorphism_A": 1.068545629767563,
+     "mean_abs_diff_identity_order_A": 1.0605885331026852,
+     "frac_pairs_diff_gt_0p5A": 0.6382274494477398
+    }
+   },
+   ">=8": {
+    "3": {
+     "groups": 121,
+     "mean_abs_diff_best_automorphism_A": 0.22774638511502177,
+     "mean_abs_diff_identity_order_A": 0.2268693354313395,
+     "frac_pairs_diff_gt_0p5A": 0.22301473441174452
+    },
+    "4-6": {
+     "groups": 121,
+     "mean_abs_diff_best_automorphism_A": 0.5736267316455314,
+     "mean_abs_diff_identity_order_A": 0.6077010946481356,
+     "frac_pairs_diff_gt_0p5A": 0.4478230576786584
+    },
+    "1-2": {
+     "groups": 121,
+     "mean_abs_diff_best_automorphism_A": 0.012325852267513406,
+     "mean_abs_diff_identity_order_A": 0.012735236623224669,
+     "frac_pairs_diff_gt_0p5A": 0.0
+    },
+    "7+": {
+     "groups": 121,
+     "mean_abs_diff_best_automorphism_A": 1.3902306206647521,
+     "mean_abs_diff_identity_order_A": 1.5406209606943386,
+     "frac_pairs_diff_gt_0p5A": 0.7200343012481805
+    }
+   },
+   "all": {
+    "3": {
+     "groups": 14381,
+     "mean_abs_diff_best_automorphism_A": 0.15109943437764092,
+     "mean_abs_diff_identity_order_A": 0.1355573629165347,
+     "frac_pairs_diff_gt_0p5A": 0.13960785650289628
+    },
+    "4-6": {
+     "groups": 14317,
+     "mean_abs_diff_best_automorphism_A": 0.3827927208124885,
+     "mean_abs_diff_identity_order_A": 0.3442566233218862,
+     "frac_pairs_diff_gt_0p5A": 0.29326065222463465
+    },
+    "1-2": {
+     "groups": 14394,
+     "mean_abs_diff_best_automorphism_A": 0.01044571315797257,
+     "mean_abs_diff_identity_order_A": 0.008378210428011583,
+     "frac_pairs_diff_gt_0p5A": 4.096852832275537e-06
+    },
+    "7+": {
+     "groups": 10910,
+     "mean_abs_diff_best_automorphism_A": 0.796157955599946,
+     "mean_abs_diff_identity_order_A": 0.7180637125382023,
+     "frac_pairs_diff_gt_0p5A": 0.5097292398072171
+    }
+   }
+  }
+ }
+}

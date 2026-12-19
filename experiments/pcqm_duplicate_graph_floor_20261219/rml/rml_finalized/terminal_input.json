@@ -1,0 +1,52 @@
+{
+  "acceptance_ref": "experiments/pcqm_duplicate_graph_floor_20261219/rml_closure/acceptance.json",
+  "action_id": "local-duplicate-graph-floor",
+  "artifact_hashes": {
+    "experiments/pcqm_duplicate_graph_floor_20261219/decision.md": "1d0b40ef2611e0d1236adea89b4edb75261825b52229ba87e3c70b71a37b9230",
+    "experiments/pcqm_duplicate_graph_floor_20261219/evidence_tracked/result_snapshot.json": "d94b724bb0794564cf0ca7483a449b54b1fdfec9a58cbba68cd3aaa8a08c172b",
+    "experiments/pcqm_duplicate_graph_floor_20261219/result.json": "d94b724bb0794564cf0ca7483a449b54b1fdfec9a58cbba68cd3aaa8a08c172b",
+    "experiments/pcqm_duplicate_graph_floor_20261219/rml_closure/acceptance.json": "ce8b1d0603c8973fecf952ece7bda971996d9e0816ef0d281cc7452c3c73ec57"
+  },
+  "finalized_at": "2026-12-19T20:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-duplicate-graph-floor-20261219-s42-0.json",
+        "sha256": "03fd00f90043b249120ef8109c60767b97dfe793b3419fbb3444f87169901d60"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "b7761b0a3ca211fdfbe0a4e42dcb146997857a49f9f2bdf19d0f1aac44650376"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "bcf53d6b0955813febc1e28bc14b146f5500abbb94a522281c64ecdfec99de33"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-duplicate-graph-floor-20261219-s42-development-prediction_input.json",
+        "sha256": "dd929a63bd2ebbbdaa23b498810e7913d2355158c8dfa43540f32d2278868fcb"
+      },
+      {
+        "ref": "roles/role-pcqm-duplicate-graph-floor-20261219-s42-development-labels_read.json",
+        "sha256": "e43872590f82304d864e28e0d6f365749cf1eaae08650ba19e5efa8e4f5ae03b"
+      },
+      {
+        "ref": "roles/role-pcqm-duplicate-graph-floor-20261219-s42-development-metric_computed.json",
+        "sha256": "7c988c969715d8fd06aee9d252bc82538c5911b43708a6d4ab6bd710a020503c"
+      },
+      {
+        "ref": "roles/role-pcqm-duplicate-graph-floor-20261219-s42-official_train_prefix_0_500000-labels_read.json",
+        "sha256": "f1734f0f74e8fe1ddea5c1d0441093def707c058b2e39b3c1895f4ba27f1442a"
+      }
+    ]
+  },
+  "run_id": "pcqm-duplicate-graph-floor-20261219-s42",
+  "trajectory_id": "T-pcqm-duplicate-graph-floor-20261219"
+}
