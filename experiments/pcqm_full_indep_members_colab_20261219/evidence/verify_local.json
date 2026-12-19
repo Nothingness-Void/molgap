@@ -10,6 +10,10 @@
    "sidecar.py": "364db4f2"
   }
  },
+ "scorer_equals_registered_tail_report": {
+  "ok": true,
+  "detail": "c65e0ae387f5"
+ },
  "member1_json": {
   "ok": true,
   "detail": {
@@ -61,10 +65,6 @@
   "detail": null
  },
  "zip_size_and_sha_recorded": {
-  "ok": true,
-  "detail": null
- },
- "store_pt_sha": {
   "ok": true,
   "detail": null
  },

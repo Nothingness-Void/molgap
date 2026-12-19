@@ -97,6 +97,9 @@ def main(argv=None):
     check("trainer_files_equal_registered_hashes", current == recorded and recorded == manifest2["identity"]["source_sha256"],
           {k: v[:8] for k, v in current.items()})
 
+    scorer = json.loads((ARTIFACTS / "tail_eval" / "stage3_c1_tail_holdout_v1.json").read_bytes())["script_sha256"]
+    check("scorer_equals_registered_tail_report", sha(REGISTERED / "eval_tail_holdout_tgt.py") == scorer, scorer[:12])
+
     # 2. Member config = registered config + backbone_init_seed, nothing else
     for number, seed in ((1, 43), (2, 44)):
         member = json.loads((HERE / f"member{number}.json").read_bytes())

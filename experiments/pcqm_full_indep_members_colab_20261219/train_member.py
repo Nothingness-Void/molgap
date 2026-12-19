@@ -113,7 +113,7 @@ def main(argv=None):
             torch.cuda.empty_cache()
             if code != 0:
                 atomic_marker(root / "PAUSED.json", {"status": "PAUSED", "stage": stage, "device": device,
-                                                     "reason": "segment_limit", "member": config["member"]})
+                                                     "reason": "timeout", "member": config["member"]})
                 return code
         manifests = {directory: json.loads((root / directory / "completion_manifest.json").read_bytes())
                      for _, directory in STAGES}
