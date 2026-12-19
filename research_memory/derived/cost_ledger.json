@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
   "estimated_event_count": 313,
-  "event_count": 1022,
+  "event_count": 1024,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,7 +11,7 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 959,
+  "measurement_missing_event_count": 961,
   "not_applicable_event_count": 165,
   "retry_event_ids": [],
   "totals_by_category": {
@@ -4168,7 +4168,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 5
+        "unknown_records": 6
       },
       "1x NVIDIA GeForce RTX 5060 8 GB, fp32:device_hours": {
         "estimated": {
@@ -4180,7 +4180,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 5
+        "unknown_records": 6
       },
       "1x NVIDIA GeForce RTX 5060 8 GB, fp32:queue_hours": {
         "estimated": {
@@ -4192,7 +4192,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 5
+        "unknown_records": 6
       },
       "1x NVIDIA GeForce RTX 5060 8 GB, fp32:wall_hours": {
         "estimated": {
@@ -4204,7 +4204,55 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 5
+        "unknown_records": 6
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1219-191143-cip-chirality-smoke, 1219-191520-cip-chirality-score-self, 1219-191657-cip-chirality-s42 (35-pass front then 20-pass C1), 1220-030158-cip-chirality-score; wall is the sum of all four, all GPU jobs:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1219-191143-cip-chirality-smoke, 1219-191520-cip-chirality-score-self, 1219-191657-cip-chirality-s42 (35-pass front then 20-pass C1), 1220-030158-cip-chirality-score; wall is the sum of all four, all GPU jobs:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 3.2899
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1219-191143-cip-chirality-smoke, 1219-191520-cip-chirality-score-self, 1219-191657-cip-chirality-s42 (35-pass front then 20-pass C1), 1220-030158-cip-chirality-score; wall is the sum of all four, all GPU jobs:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1219-191143-cip-chirality-smoke, 1219-191520-cip-chirality-score-self, 1219-191657-cip-chirality-s42 (35-pass front then 20-pass C1), 1220-030158-cip-chirality-score; wall is the sum of all four, all GPU jobs:wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 3.2899
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
       },
       "2x Tesla T4 FP32:cpu_hours": {
         "estimated": {
@@ -7870,7 +7918,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 8
+        "unknown_records": 9
       },
       "device_hours": {
         "estimated": {
@@ -7882,7 +7930,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 8
+        "unknown_records": 9
       },
       "queue_hours": {
         "estimated": {
@@ -7894,7 +7942,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 8
+        "unknown_records": 9
       },
       "wall_hours": {
         "estimated": {
@@ -7906,7 +7954,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 8
+        "unknown_records": 9
       }
     },
     "1x NVIDIA GeForce RTX 5060 8 GB, fp32, inference and CPU calibrator fits (scheduler jobs 1219-175529-dd-groups through 1219-185511-dd-final-control; wall is the sum of every dd-* job that started, including 3 failed smokes; device hours are the GPU-job share)": {
@@ -8107,6 +8155,56 @@
         },
         "not_applicable_records": 0,
         "unknown_records": 1
+      }
+    },
+    "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1219-191143-cip-chirality-smoke, 1219-191520-cip-chirality-score-self, 1219-191657-cip-chirality-s42 (35-pass front then 20-pass C1), 1220-030158-cip-chirality-score; wall is the sum of all four, all GPU jobs": {
+      "cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 3.2899
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 3.2899
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
       }
     },
     "2x Tesla T4": {
@@ -15136,6 +15234,104 @@
         "measured": {
           "known_records": 1,
           "known_total": 17.039
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      }
+    },
+    "T-pcqm-cip-chirality-500k-20261219": {
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32:wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1219-191143-cip-chirality-smoke, 1219-191520-cip-chirality-score-self, 1219-191657-cip-chirality-s42 (35-pass front then 20-pass C1), 1220-030158-cip-chirality-score; wall is the sum of all four, all GPU jobs:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1219-191143-cip-chirality-smoke, 1219-191520-cip-chirality-score-self, 1219-191657-cip-chirality-s42 (35-pass front then 20-pass C1), 1220-030158-cip-chirality-score; wall is the sum of all four, all GPU jobs:device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 3.2899
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1219-191143-cip-chirality-smoke, 1219-191520-cip-chirality-score-self, 1219-191657-cip-chirality-s42 (35-pass front then 20-pass C1), 1220-030158-cip-chirality-score; wall is the sum of all four, all GPU jobs:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1219-191143-cip-chirality-smoke, 1219-191520-cip-chirality-score-self, 1219-191657-cip-chirality-s42 (35-pass front then 20-pass C1), 1220-030158-cip-chirality-score; wall is the sum of all four, all GPU jobs:wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 1,
+          "known_total": 3.2899
         },
         "not_applicable_records": 0,
         "unknown_records": 0

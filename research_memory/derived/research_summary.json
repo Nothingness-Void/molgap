@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 422,
+      "trajectories_total": 423,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 411,
-      "with_incomplete_native_measurement": 371,
+      "with_cost_event": 412,
+      "with_incomplete_native_measurement": 372,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -74,7 +74,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 8
+          "unknown_records": 9
         },
         "device_hours": {
           "estimated": {
@@ -86,7 +86,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 8
+          "unknown_records": 9
         },
         "queue_hours": {
           "estimated": {
@@ -98,7 +98,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 8
+          "unknown_records": 9
         },
         "wall_hours": {
           "estimated": {
@@ -110,7 +110,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 8
+          "unknown_records": 9
         }
       },
       "1x NVIDIA GeForce RTX 5060 8 GB, fp32, inference and CPU calibrator fits (scheduler jobs 1219-175529-dd-groups through 1219-185511-dd-final-control; wall is the sum of every dd-* job that started, including 3 failed smokes; device hours are the GPU-job share)": {
@@ -311,6 +311,56 @@
           },
           "not_applicable_records": 0,
           "unknown_records": 1
+        }
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1219-191143-cip-chirality-smoke, 1219-191520-cip-chirality-score-self, 1219-191657-cip-chirality-s42 (35-pass front then 20-pass C1), 1220-030158-cip-chirality-score; wall is the sum of all four, all GPU jobs": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 3.2899
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 3.2899
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
         }
       },
       "2x Tesla T4": {
@@ -6364,17 +6414,17 @@
         }
       }
     },
-    "unknown_events": 959
+    "unknown_events": 961
   },
   "evidence": {
-    "validated": 411,
+    "validated": 412,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 237,
+      "count": 238,
       "severity": "INFO"
     },
     {
@@ -6384,7 +6434,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 371,
+      "count": 372,
       "severity": "WARN"
     },
     {
@@ -6404,18 +6454,18 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1820,
-    "explicit_events": 1483,
+    "coarse_historical": 1826,
+    "explicit_events": 1489,
     "repeatedly_selected": 55
   },
-  "source_digest": "579d6810e3488a64f50c690145c4dccaae83f886d7933c96584eaf43c48579eb",
+  "source_digest": "e3e65229a6a7755000a99f164f28de5e268033994964147a1547383e92ab5f91",
   "trajectories": {
-    "count": 422,
+    "count": 423,
     "outcomes": {
       "CLOSED": 91,
       "INCONCLUSIVE": 41,
       "INFRASTRUCTURE_ONLY": 13,
-      "NEGATIVE_UNDER_CONTRACT": 124,
+      "NEGATIVE_UNDER_CONTRACT": 125,
       "NO_TRAIN": 104,
       "POSITIVE_BELOW_GATE": 16,
       "POSITIVE_UNDER_CONTRACT": 23,

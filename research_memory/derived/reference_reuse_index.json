@@ -4214,6 +4214,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rule_applied_matched_control_single_seed",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-cip-chirality-500k-20261219-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Local replacement of the RDKit CW/CCW chiral tag (atom feature column 1) by the CIP R/S label in the 500K front M1 (35 passes) and the frozen-front C1 back (20 passes), seed 42, matched against the seed-42 short35 control (front-short35-20261215). Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap; chiral-marked and non-chiral subsets reported. Local RTX 5060, scheduler jobs cip-chirality-*. Registered after the run; protocol.md froze the rule at 7a109c5e0 before any training. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_cip_chirality_500k_20261219/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "cross_job_frozen_reference_single_seed",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

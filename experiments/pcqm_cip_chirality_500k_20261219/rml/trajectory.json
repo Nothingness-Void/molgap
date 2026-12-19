@@ -1,0 +1,79 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "trajectory_id": "T-pcqm-cip-chirality-500k-20261219",
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "question": "Does replacing the SMILES-order-dependent RDKit CW/CCW chiral tag by the order-independent CIP R/S label, in the 500K front M1 and the C1 back, lower the C1 dev error (matched 35-pass seed-42 control), especially on chiral-marked molecules?",
+  "state_at_start": {
+    "source_commit": "5f967e394",
+    "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+    "contract_refs": [
+      "experiments/pcqm_cip_chirality_500k_20261219/protocol.md"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_cip_chirality_500k_20261219/protocol.md",
+    "role_snapshot_refs": [
+      "experiments/pcqm_cip_chirality_500k_20261219/protocol.md"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-front-short35-500k-20261215"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": [
+      "T-pcqm-front-short35-500k-20261215"
+    ]
+  },
+  "actions": [
+    {
+      "action_id": "cip-chirality-local-chain",
+      "type": "training",
+      "source_commit": "5f967e394",
+      "run_ids": [
+        "cip-chirality-20261219"
+      ],
+      "attempt_ids": [
+        "v1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_cip_chirality_500k_20261219/protocol.md"
+      ],
+      "cost_event_ids": [
+        "cost-cip-chirality-rtx5060-planned"
+      ]
+    }
+  ],
+  "hypothesis": {
+    "hypothesis_id": "H-pcqm-cip-chirality-500k",
+    "observed_deficiency": "Chiral-marked molecules carry +14.4 meV [12.0, 16.9] extra gap error; a random-order SMILES rewrite changes 51.3% of the CW/CCW tags while CIP R/S labels stay 100% identical (mining findings 9 and 11).",
+    "changed_mechanism": "Atom feature column 1 (CW/CCW tag) replaced by CIP R/S (same embedding slots) in front and back; one seed, local.",
+    "alternative_explanations": [
+      "The tag is order-noise the network already ignores; effect only on a small subset (about 2.5 meV expected overall at best).",
+      "M2 pretrained with the tag mismatches the new slot meaning.",
+      "Seed noise of a single run."
+    ],
+    "cheapest_falsifier": "One 35-pass front plus the 20-pass frozen-front C1 with CIP labels, paired against the seed-42 short35 control on dev rows [501000, 550000), chiral subset reported separately.",
+    "decision_changed_if_positive": "Replicate with a second init and consider an M2 pretrained on CIP.",
+    "decision_changed_if_negative": "Close the CIP-for-tag swap at 500K without a CIP-pretrained M2; chirality is not an input-side lever.",
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "expected_native_cost_ref": "cost-cip-chirality-rtx5060-planned"
+  },
+  "result": {
+    "evidence_refs": [],
+    "evidence_ids": []
+  },
+  "decision": {
+    "decision_ref": "experiments/pcqm_cip_chirality_500k_20261219/decision.md",
+    "outcome": "ACTIVE",
+    "next_allowed_actions": [],
+    "reopen_conditions": []
+  }
+}

@@ -1,0 +1,35 @@
+{
+ "swap_test": {
+  "molecules": 200,
+  "raw_tag_molecules_with_any_feature_difference": 124,
+  "molecules_differing_in_other_8_columns": 0,
+  "cip_swapped_molecules_with_any_feature_difference": 0,
+  "smiles2graph_tag_vs_cache_mismatch": 0,
+  "cip_vs_cache_mismatch": 0
+ },
+ "init": {
+  "init_bit_identical": true,
+  "parameters": 5883745,
+  "control_parameters": 5883745,
+  "keys_and_shapes_equal_control": true
+ },
+ "cohort_alignment": [
+  {
+   "role": "train",
+   "rows": 500000,
+   "atoms": 6961327,
+   "tagged": 391602,
+   "cip_labelled": 390853,
+   "changed": 210116
+  },
+  {
+   "role": "development",
+   "rows": 50000,
+   "atoms": 731067,
+   "tagged": 41135,
+   "cip_labelled": 41089,
+   "changed": 22839
+  }
+ ],
+ "ok": true
+}
