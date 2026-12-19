@@ -68,6 +68,10 @@
   "ok": true,
   "detail": null
  },
+ "store_pt_sha": {
+  "ok": true,
+  "detail": null
+ },
  "global_rng_untouched": {
   "ok": true,
   "detail": null

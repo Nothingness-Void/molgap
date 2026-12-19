@@ -5,32 +5,144 @@
   "protocol": "experiments/pcqm_full_indep_members_colab_20261219/protocol.md",
   "note": "Spec for the infrastructure that will drive Colab. The registered adapter cannot carry it as is (untracked inputs, blocking entry, no resume, one receipt per directory, no --gpu/--account); see the report. Nothing here starts a runtime.",
   "members": {
-    "member1": {"config": "experiments/pcqm_full_indep_members_colab_20261219/member1.json", "backbone_init_seed": 43, "account": "A (571.66 CU as reported by the lead, unverified)", "session": "molgap-fim-m1", "remote_root": "/content/molgap_runs/fim/member1"},
-    "member2": {"config": "experiments/pcqm_full_indep_members_colab_20261219/member2.json", "backbone_init_seed": 44, "account": "B (199.99 CU as reported by the lead, unverified)", "session": "molgap-fim-m2", "remote_root": "/content/molgap_runs/fim/member2"}
+    "member1": {
+      "config": "experiments/pcqm_full_indep_members_colab_20261219/member1.json",
+      "backbone_init_seed": 43,
+      "account": "A (571.66 CU as reported by the lead, unverified)",
+      "session": "molgap-fim-m1",
+      "remote_root": "/content/molgap_runs/fim/member1"
+    },
+    "member2": {
+      "config": "experiments/pcqm_full_indep_members_colab_20261219/member2.json",
+      "backbone_init_seed": 44,
+      "account": "B (199.99 CU as reported by the lead, unverified)",
+      "session": "molgap-fim-m2",
+      "remote_root": "/content/molgap_runs/fim/member2"
+    }
   },
   "entry": "python experiments/pcqm_full_indep_members_colab_20261219/train_member.py --config <member config> --gpu <A100|L4>",
-  "gpu": {"preferred": "A100", "fallback": ["L4"], "forbidden": ["T4"], "high_mem": false,
-          "note": "peak 11.0 GB; standard A100 (5.3 CU/h) is enough unless RAM fails; budget is written at the dearer 6.77",
-          "retry_a100_minutes": [0, 5, 15], "hardware_changes_rule": false},
-  "packages": ["torch_geometric"],
+  "gpu": {
+    "preferred": "A100",
+    "fallback": [
+      "L4"
+    ],
+    "forbidden": [
+      "T4"
+    ],
+    "high_mem": false,
+    "note": "peak 11.0 GB; standard A100 (5.3 CU/h) is enough unless RAM fails; budget is written at the dearer 6.77",
+    "retry_a100_minutes": [
+      0,
+      5,
+      15
+    ],
+    "hardware_changes_rule": false
+  },
+  "packages": [
+    "torch_geometric"
+  ],
   "inputs_outward": [
-    {"name": "store_zip", "local": "D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207/kaggle_dataset/pcqm_325m_minustail_store.zip", "bytes": 601159284, "sha256": "b0f0283c53a11eaa0678e7598060fc11358478eea8427cc05306a83cd4bfdf79", "remote": "/content/data/pcqm_325m_minustail_store.zip", "unzip_to": "/content/data/pcqm_325m_minustail_store.pt", "unzipped_sha256": "d091751905a60b30eb34805c9971f992fcd003dc8482e1957958f9c2dc759219", "unzipped_bytes": 1695093129, "note": "alternative: pull the Kaggle dataset nothingnessvoid/molgap-pcqm-325m-minustail-tgt-v1 on the VM, which needs a Kaggle credential on the VM (what the 12-07 run did)"},
-    {"name": "bundle_manifest", "local": "D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207/kaggle_dataset/bundle_manifest.json", "bytes": 879, "sha256": "c5adba8af89580907abf76e96de96abacf908f99fb84e6afd61b4e7ddfaecdc2", "remote": "/content/data/bundle_manifest.json"},
-    {"name": "m1", "local": "D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207/kaggle_dataset/m1_final_ema.pt", "bytes": 23651711, "sha256": "e8fbc0b7f22d5aa1be2e288ca099b71062e015bedbd4617200fa678bd5bdfb70", "remote": "/content/data/m1_final_ema.pt"},
-    {"name": "code_bundle", "build": "platforms/local/run.py --script experiments/pcqm_full_indep_members_colab_20261219/build_colab_bundle.py -- --output <path>", "approx_bytes": 1100000, "remote": "<remote_root>/experiments/pcqm_full_indep_members_colab_20261219/colab_code.tar.gz", "note": "gitignored (experiments/**/*.tar.gz): not uploaded by a tracked-files-only submit"}
+    {
+      "name": "store_zip",
+      "local": "D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207/kaggle_dataset/pcqm_325m_minustail_store.zip",
+      "bytes": 601159284,
+      "sha256": "b0f0283c53a11eaa0678e7598060fc11358478eea8427cc05306a83cd4bfdf79",
+      "remote": "/content/data/pcqm_325m_minustail_store.zip",
+      "unzip_to": "/content/data/pcqm_325m_minustail_store.pt",
+      "unzipped_sha256": "d091751905a60b30eb34805c9971f992fcd003dc8482e1957958f9c2dc759219",
+      "unzipped_bytes": 1695093129,
+      "note": "alternative: pull the Kaggle dataset nothingnessvoid/molgap-pcqm-325m-minustail-tgt-v1 on the VM, which needs a Kaggle credential on the VM (what the 12-07 run did)"
+    },
+    {
+      "name": "bundle_manifest",
+      "local": "D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207/kaggle_dataset/bundle_manifest.json",
+      "bytes": 879,
+      "sha256": "c5adba8af89580907abf76e96de96abacf908f99fb84e6afd61b4e7ddfaecdc2",
+      "remote": "/content/data/bundle_manifest.json"
+    },
+    {
+      "name": "m1",
+      "local": "D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207/kaggle_dataset/m1_final_ema.pt",
+      "bytes": 23651711,
+      "sha256": "e8fbc0b7f22d5aa1be2e288ca099b71062e015bedbd4617200fa678bd5bdfb70",
+      "remote": "/content/data/m1_final_ema.pt"
+    },
+    {
+      "name": "code_bundle",
+      "build": "platforms/local/run.py --script experiments/pcqm_full_indep_members_colab_20261219/build_colab_bundle.py -- --output <path>",
+      "approx_bytes": 1100000,
+      "remote": "<remote_root>/experiments/pcqm_full_indep_members_colab_20261219/colab_code.tar.gz",
+      "note": "gitignored (experiments/**/*.tar.gz): not uploaded by a tracked-files-only submit"
+    }
   ],
   "resume_inputs_outward": "after a lost VM: stage2_m2/last_checkpoint.pt (94.8 MB) or stage3_c1/last_checkpoint.pt plus stage2_m2/final_ema.pt (23.7 MB) from the last pull, placed under <remote_root>/<stage dir>/ before the same command is rerun",
   "stages": {
-    "stage2_m2": {"passes": 50, "l4_segments": ["--stop-after-pass 25", "(none)"], "a100_segments": ["(none)"], "pull_after_passes": [10, 20, 30, 40, 50]},
-    "stage3_c1": {"passes": 20, "segments": ["(none)"], "pull_after_passes": [10, 20]}
+    "stage2_m2": {
+      "passes": 50,
+      "l4_segments": [
+        "--stop-after-pass 25",
+        "(none)"
+      ],
+      "a100_segments": [
+        "(none)"
+      ],
+      "pull_after_passes": [
+        10,
+        20,
+        30,
+        40,
+        50
+      ]
+    },
+    "stage3_c1": {
+      "passes": 20,
+      "segments": [
+        "(none)"
+      ],
+      "pull_after_passes": [
+        10,
+        20
+      ]
+    }
   },
   "durable_pull": "download <remote_root> (about 0.2 GB per pull: last_checkpoint.pt, final_ema.pt, progress files) to D:/molgap-artifacts/full-indep-members-20261219/<member>/ before any runtime stop",
-  "markers": {"complete": "<remote_root>/completion.json", "paused": "<remote_root>/PAUSED.json", "failed": "<remote_root>/FAILED.json"},
-  "budget_cu": {"per_member_cap": 100, "total_cap": 230, "a100_rate": 6.77, "a100_standard_rate": 5.3, "l4_rate": 1.54,
-                "per_member_estimate": {"a100_all": 59.7, "l4_all": 34.7, "mixed": 46.0}, "both_members_a100_upper": 145.0, "worst_planned_both": 171.3},
+  "markers": {
+    "complete": "<remote_root>/completion.json",
+    "paused": "<remote_root>/PAUSED.json",
+    "failed": "<remote_root>/FAILED.json"
+  },
+  "budget_cu": {
+    "per_member_cap": 100,
+    "total_cap": 230,
+    "a100_rate": 6.77,
+    "a100_standard_rate": 5.3,
+    "l4_rate": 1.54,
+    "per_member_estimate": {
+      "a100_all": 59.7,
+      "l4_all": 34.7,
+      "mixed": 46.0
+    },
+    "both_members_a100_upper": 145.0,
+    "worst_planned_both": 171.3
+  },
   "local_after_retrieval": {
     "smoke_gpu_via_scheduler": "see report",
     "tail_score_each_final_ema_once": "platforms/local/run.py --script experiments/pcqm_full_indep_members_colab_20261219/eval_member_tail.py -- --arm stage3_c1 --m1 D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207/kaggle_dataset/m1_final_ema.pt --checkpoint <member>/stage3_c1/final_ema.pt --data-root D:/molgap-data/pcqm_full_train_v1 --k-list 1,8 --batch-size 256 --seed 0 --out <report.json> --save-predictions <dir>",
     "verdict": "platforms/local/run.py --script experiments/pcqm_full_indep_members_colab_20261219/score_ensemble.py -- --registered D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207/tail_eval/preds/stage3_c1_tail_holdout_v1_k8.pt --member1 <dir>/stage3_c1_tail_holdout_v1_k8.pt --member2 <dir>/stage3_c1_tail_holdout_v1_k8.pt --out <verdict.json>"
+  },
+  "adapter_gaps_blocking_a_real_submit": [
+    "strict spec: an experiment.json with a contract block fails `expected exactly fields [schema_version experiment_id logical_run_id arms platform prospective evidence terminal_protocol]`, so a TGT experiment cannot name entry/config for the adapter; without a contract block the adapter defaults to T4, timeout 1800 and blocks with 'contract.arms.member1 needs entry and config'",
+    "submit uploads git-tracked files of the experiment directory only: no store, no M1, no code bundle (gitignored), no resume checkpoint",
+    "arms run one after another in one runtime on one account, each as one blocking call; no detached run, no mid-run pull (retrieve stops the runtime unless stop_after_retrieve is false, and needs a new destination each time); --resume is ignored by the Colab handler",
+    "job, session and receipt are keyed by the experiment directory name: two members in parallel on two accounts collide; no --gpu or --account override",
+    "no Colab account is connected to the plugin in the agent environment (resources.py alert source_error: no Colab account is connected to the colab-monitor plugin)",
+    "Drive checkpointing is not verified: the 12-07 run used a Kaggle dataset pulled on the VM, not Drive"
+  ],
+  "entry_commands_when_unblocked": {
+    "member1_A100": "python experiments/pcqm_full_indep_members_colab_20261219/train_member.py --config experiments/pcqm_full_indep_members_colab_20261219/member1.json --gpu A100",
+    "member1_L4": "python experiments/pcqm_full_indep_members_colab_20261219/train_member.py --config experiments/pcqm_full_indep_members_colab_20261219/member1.json --gpu L4 --stop-after-pass 25",
+    "member2_A100": "python experiments/pcqm_full_indep_members_colab_20261219/train_member.py --config experiments/pcqm_full_indep_members_colab_20261219/member2.json --gpu A100",
+    "member2_L4": "python experiments/pcqm_full_indep_members_colab_20261219/train_member.py --config experiments/pcqm_full_indep_members_colab_20261219/member2.json --gpu L4 --stop-after-pass 25",
+    "note": "L4 stage 2 runs as two segments: first with --stop-after-pass 25 (exit 2, PAUSED.json), then the same command without it; C1 follows in the second segment. Same output root resumes."
   }
 }
