@@ -215,7 +215,7 @@ def run_adapter(doc: str, submit, status, retrieve, argv=None, extend=None) -> i
     extend(sub, parsers) may add flags or verbs and returns {verb: handler} for the verbs it added."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    ap = _JsonArgumentParser(description=doc)
+    ap = _JsonArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="verb", required=True)
     parsers = {}
     for name in ("submit", "status", "retrieve"):

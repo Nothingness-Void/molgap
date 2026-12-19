@@ -2,6 +2,16 @@
 
 Dry-run and local status run in the caller's Python with no network. Remote verbs re-exec this file
 (hidden ``_bridge`` verb) under the colab-monitor plugin's own Python, which owns the Colab client.
+
+Long jobs (submit --detach, status, retrieve --keep-running|--wait, stop) read experiments/<q>/colab_job.json, one --arm per call:
+  format "molgap-colab-job-spec-v1"; members {arm: {config, session, account (plugin id or "auto"), remote_root}};
+  entry   command run with cwd remote_root; {arm} {gpu} {config} {remote_root} are filled in; no other {..} or <..> may remain
+  gpu {preferred, fallback[], forbidden[], high_mem}; packages[]; budget_cu {per_member_cap}: the account must hold at least that
+  inputs_outward[] {name, local, bytes?, sha256?, remote}: local files sent in 16 MiB pieces, sha256 checked on the VM (--input NAME=PATH sets a built file)
+  setup[] shell commands after the upload; verify[] {path, sha256} checked after setup; remote paths start with /content/ ({remote_root} allowed)
+  outputs[] paths below remote_root pulled by retrieve ({arm} allowed; required: no outputs, no run); resume_files[] sent by --resume-from DIR
+The entry runs in a background wrapper; <remote_root>/.job/ holds job.log and exit_code. Exit 0 plus completion.json is COMPLETE, 2 or PAUSED.json is PAUSED,
+anything else or FAILED.json is FAILED. Only a local `retrieve --wait HOURS` (or a later retrieve/stop) ends the runtime: an unpolled finished VM keeps burning CU.
 """
 from __future__ import annotations
 
@@ -9,6 +19,7 @@ import hashlib
 import json
 import os
 import posixpath
+import re
 import shlex
 import shutil
 import subprocess
@@ -36,7 +47,7 @@ VM_SRC = (Path(__file__).parent / "vm_helper.py").read_text(encoding="utf-8")
 # --- Colab specifics -------------------------------------------------------------------------
 
 def _clean_remote(path, what: str) -> str:
-    if (not isinstance(path, str) or not path.startswith("/content/") or "\\" in path or ":" in path
+    if (not isinstance(path, str) or not path.startswith("/content/") or "\\" in path or ":" in path or re.search(r"[{}<>]", path)
             or posixpath.normpath(path) != path or ".." in path.split("/")):
         raise ValueError(f"{what} must be a clean POSIX path under /content: {path!r}")
     return path
@@ -205,8 +216,8 @@ def _start(engine, p: dict) -> dict:
             if not p["resume"]:
                 raise RuntimeError("a runtime with this session already exists: use --resume to reuse it, or stop it first")
         else:
-            engine.create_runtime(accelerator=p["accelerator"], name=p["session"], high_mem=p["high_mem"], packages=p["packages"], account=p["account"])
             out["created"] = True
+            engine.create_runtime(accelerator=p["accelerator"], name=p["session"], high_mem=p["high_mem"], packages=p["packages"], account=p["account"])
         if _vm(engine, p, "probe", root=root)["running"]:
             raise RuntimeError("the entry is still running on this runtime")
         engine.upload_file(p["local_dir"], f"{root}/{p['exp_rel']}", session=p["session"], auto_create=False, account=p["account"])
@@ -221,9 +232,10 @@ def _start(engine, p: dict) -> dict:
         out.update(_vm(engine, p, "launch", root=root, cmd=p["entry"]))
     except Exception as exc:
         out["error"] = str(exc)[:300]
-    if not out["ok"] and out["created"] and p["auto_stop"]:  # a start that failed must not leave a staged VM burning CU
+    if not out["ok"] and out["created"] and p["auto_stop"]:  # a start that failed (even inside create_runtime) must not leave a VM burning CU
         try:
-            engine.stop_runtime(p["session"], account=p["account"])
+            if p["session"] in engine.sync_sessions(account=p["account"])[0]:
+                engine.stop_runtime(p["session"], account=p["account"])
             out["stopped"] = True
         except Exception as exc:
             out["stop_error"] = str(exc)[:200]
@@ -413,6 +425,8 @@ def _job_cfg(job: dict, job_name: str, arm_ids: list[str], args) -> dict:
     cfg["accelerator"] = cfg["accelerator"] or allowed[0]
     if cfg["accelerator"] not in allowed or cfg["accelerator"] in [str(x).upper() for x in g.get("forbidden", [])]:
         raise ValueError(f"gpu {cfg['accelerator']} is not allowed by colab_job.json (allowed: {allowed})")
+    if not job.get("outputs") and getattr(args, "verb", "") in ("submit", "retrieve"):
+        raise ValueError("colab_job.json needs outputs: without them nothing is pulled and a finished VM would be stopped with its results on it")
     cfg["dirs"] = ["", arm]
     rels = [*(_fmt(o, arm=arm) for o in job.get("outputs", [])), ".job/job.log", ".job/exit_code", *(f"{d}/{m}".lstrip("/") for d in cfg["dirs"] for m in MARKERS)]
     if any(not isinstance(r, str) or r.startswith("/") or "\\" in r or ".." in r.split("/") for r in rels):
@@ -462,7 +476,10 @@ def _detach_submit(args, exp_rel: str, exp_dir: Path, arm_ids: list[str]) -> int
     root, arm = cfg["remote_root"], cfg["arm"]
     inputs = _job_inputs(job, cfg, args)
     fill = {"remote_root": root, "arm": arm, "gpu": cfg["accelerator"], "config": str(job["members"][arm].get("config", ""))}
-    entry = _fmt(job["entry"], **fill) + "".join(" " + shlex.quote(t) for t in shlex.split(args.entry_args or ""))
+    entry = _fmt(job["entry"], **fill)
+    if re.search(r"\{\w+\}|<[\w|. -]+>", entry):
+        raise ValueError(f"entry still has an unfilled placeholder: {entry}")
+    entry += "".join(" " + shlex.quote(t) for t in shlex.split(args.entry_args or ""))
     view = {"job": exp_dir.name, "arms": [arm], "gpu": cfg["accelerator"], "session": cfg["session"], "account": cfg["account"] or "auto", "entry": entry,
             "inputs": {i["name"]: {"bytes": i["bytes"], "sha256": i["sha256"]} for i in inputs}}
     nxt = f"submit --experiment {exp_rel} --arm {arm} --detach --execute"

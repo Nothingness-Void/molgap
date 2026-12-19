@@ -61,7 +61,7 @@ def manifest(root, rels):
     out, seen = [], set()
     for rel in rels:
         p = os.path.join(root, rel)
-        files = [p] if os.path.isfile(p) else [os.path.join(b, n) for b, _, ns in os.walk(p) for n in ns] if os.path.isdir(p) else []
+        files = [p] if os.path.isfile(p) else [os.path.join(b, n) for b, _, ns in os.walk(p) for n in ns if not n.endswith((".tmp", ".part"))] if os.path.isdir(p) else []
         for f in files:
             r = os.path.relpath(f, root).replace(os.sep, "/")
             if r not in seen:

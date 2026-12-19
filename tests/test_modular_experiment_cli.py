@@ -1011,6 +1011,15 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     assert data["state"] == "DRY_RUN" and data["gpu"] == "A100" and data["inputs"]["store"]["sha256"] == digest and data["entry"] == "echo member1 A100 m1.json" and not calls
     assert run("submit", *sub, "--gpu", "T4")[1]["error"].startswith("gpu T4 is not allowed")
     assert run("submit", *job, "--detach")[1]["error"].startswith("--arm must be one of")  # two members: no guessing
+    original = json.loads((jq / "colab_job.json").read_text(encoding="utf-8"))
+    for bad, why in (({"outputs": []}, "needs outputs"), ({"entry": "python t.py --config <member config> --gpu <A100|L4>"}, "unfilled placeholder"),
+                     ({"inputs_outward": [{"name": "code", "local": str(store), "remote": "<remote_root>/x"}]}, "clean POSIX path"),
+                     ({"members": {"member1": {"config": "m1.json", "account": "A (571.66 CU)"}}}, "registered id")):
+        (jq / "colab_job.json").write_text(json.dumps({**original, **bad}), encoding="utf-8")  # each of these would waste an upload or lose the results
+        assert why in run("submit", *sub)[1]["error"]
+        if why == "needs outputs":
+            assert why in run("retrieve", *job, "--arm", "member1", "--destination", str(tmp_path / "x"), "--execute")[1]["error"]
+    (jq / "colab_job.json").write_text(json.dumps(original, indent=None), encoding="utf-8")
     assert "below the job's cap" in run("submit", *sub, "--execute")[1]["next"] and not calls  # auto-pick takes the idle account b with 20 CU
     rc, data = run("submit", *sub, "--execute", "--gpu", "L4", "--account", "a", "--session", "s-x", "--entry-args", "--stop-after-pass 25")
     start = calls[-1][1]
@@ -1062,6 +1071,8 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
         def create_runtime(self, **kw):
             self.log.append(("create", kw["accelerator"]))
             self.sessions.add(kw["name"])
+            if kw["name"] == "s3":
+                raise RuntimeError("bootstrap broke after the VM was assigned")
         def upload_file(self, local, remote, **kw):
             self.log.append(("code", remote))
         def upload_bytes(self, name, data, remote_dir="", **kw):
@@ -1102,6 +1113,8 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     done()
     out = colab._start(eng, {**pl, "session": "s2", "inputs": [{**pl["inputs"][0], "sha256": "0" * 64}]})  # corrupt upload: fail, stop the VM we made
     assert not out["ok"] and "sha256 mismatch" in out["error"] and out["stopped"] and ("stop", "s2") in eng.log
+    out = colab._start(eng, {**pl, "session": "s3"})  # create_runtime raised after assigning: the VM is stopped anyway
+    assert not out["ok"] and out["stopped"] and ("stop", "s3") in eng.log
     ckpt = vm / "content/runs/m1/member1/last_checkpoint.pt"
     ckpt.parent.mkdir(parents=True)
     ckpt.write_bytes(b"checkpoint!")
