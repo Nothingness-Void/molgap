@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "REGISTER_COMPLETED_RUN",
+    "field": "run_completed_before_registration",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "NO_TRAIN",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-same-axis-bound-500k-20261219-protocol-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-same-axis-bound-500k-20261219",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "run_completed_before_registration"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1",
+  "created_from_source_digest": "dfb796644989c1ec97bf4ec42f4d85e2edb7d7a34084a21f447db1c21724ced2"
+}

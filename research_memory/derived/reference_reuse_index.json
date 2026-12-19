@@ -7976,6 +7976,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rule_applied_bound_not_effect",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-same-axis-bound-500k-20261219-diagnostic",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Inference-only same-axis near/far coupling upper bound for the frozen 500K C1 back with the frozen 500K M1 front (C1 sha 845b624a, M1 cf926dfe): one group of two pairs across one non-ring rotatable bond per molecule, four back runs per group, on TRAIN_A rows [400000,420000), TRAIN_B rows [460000,480000) and DEV rows [500000,550000) (training rows with zeroed labels and zeroed coordinates; no Gap label read for the bound; the only label path is the harness check against the stored oracle-bands predictions on dev). Local RTX 5060, full run about 6.5 min. No training. Registered after the run; protocol.md froze the rule before any bound number (commit 3c6bdbd09; addendum 1 06ba7f375 before any bound number). Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_same_axis_bound_500k_20261219/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "descriptive_no_frozen_reference",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

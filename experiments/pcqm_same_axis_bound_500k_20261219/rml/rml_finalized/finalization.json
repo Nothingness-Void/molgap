@@ -1,0 +1,33 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-9abc988262f4037eb7e1f7465fcf0045a25b12c556d6cc6a9722274ff3a202b7",
+  "finalized_at": "2026-12-19T18:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_same_axis_bound_500k_20261219/decision.md": "ca293f743c584531ef079c13d21c2a6c2cdbb6a3ae53e9bc6087cd6588c6f91f",
+    "experiments/pcqm_same_axis_bound_500k_20261219/evidence_tracked/result_snapshot.json": "aafc05e90e233e3ab2d8e11e89d6bdc091b060bd4cee087e2566b9421fb8f633",
+    "experiments/pcqm_same_axis_bound_500k_20261219/result.json": "aafc05e90e233e3ab2d8e11e89d6bdc091b060bd4cee087e2566b9421fb8f633",
+    "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json": "3494da75ba920384d5ae14627f1a3cc3c71b57acb75f0200b0bd89b6a241097d"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_same_axis_bound_500k_20261219/rml/trajectory.json",
+  "prospective_sha256": "f85b82f7bc2bec3838e74da6a75f87b59f8c5cc350ab9f65c2386e54a197ecfa",
+  "published_hashes": {
+    "costs/cost-pcqm-same-axis-bound-500k-20261219-s42-0.json": "42c3371cf7674878514c7e9ab2df2e53ddf220b4de8b4ec09943caf343ce8225",
+    "roles/role-pcqm-same-axis-bound-500k-20261219-s42-development-labels_read.json": "f40341f45f922f572cde411e7aefdb432681dc45fe3a8348a6df6626c157148e",
+    "roles/role-pcqm-same-axis-bound-500k-20261219-s42-development-metric_computed.json": "86e48ecc6f48a43e5024672588fd6d81e21b86b18b4ee907e2eb5b846fdca1e2",
+    "roles/role-pcqm-same-axis-bound-500k-20261219-s42-development-prediction_input.json": "bb420008c97371f5e6bd461a1012fbd443e310ccae17c00cb6b0eca91cca8e2d",
+    "roles/role-pcqm-same-axis-bound-500k-20261219-s42-official_train_prefix_0_500000-prediction_input.json": "ccfb55ad902cf398e75e2ada01d0e46d8c97ac50bdbe47224261d4a1665a48c8",
+    "terminal_input.json": "748a0eb104628f570eebdc77ccaa25ac0ed69190e1b20dd9c89d4499cee14e89",
+    "trajectory.json": "fd85cf912985910088e1d6c7dcb36184033f512e335e01aebf9ee6faaf7ec692",
+    "v5_evidence.json": "75b8ae88e9acfea5cd2cc41cda1fcd8356aa49bf82f565f89a8f04db6cdd883c"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_same_axis_bound_500k_20261219/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "9abc988262f4037eb7e1f7465fcf0045a25b12c556d6cc6a9722274ff3a202b7",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+}

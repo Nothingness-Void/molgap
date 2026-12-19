@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1802,
+  "ambiguous_historical_role_record_count": 1808,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -11769,6 +11769,48 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-same-axis-bound-500k-20261219-diagnostic",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-same-axis-bound-500k-20261219-diagnostic",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-same-axis-bound-500k-20261219-diagnostic",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-same-axis-bound-500k-20261219-diagnostic",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-same-axis-bound-500k-20261219-diagnostic",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-same-axis-bound-500k-20261219-diagnostic",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-scaffold-interleave-diag-20261129-closure",
       "role_identity": null,
       "role_name": "official_validation",
@@ -12616,7 +12658,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1471,
+  "explicit_role_event_count": 1475,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -20976,6 +21018,27 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-spectralpath-gramnet-gate2a-v2-500k-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -21110,6 +21173,15 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "TB-gptrans-pair-norm-500k-s42"
+      }
+    ],
+    "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:official_train_prefix_0_500000": [
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:71ff36858679d5872e01695c9ecfaca477f2504776bcad8594e39c09e10db8e6:train_window": [
@@ -23550,6 +23622,7 @@
       "pcqm-residual-block-transfer-20261123",
       "pcqm-residual-spread-fit-20261123",
       "pcqm-route-b-four-encoder-specialist",
+      "pcqm-same-axis-bound-500k-20261219-diagnostic",
       "pcqm-scaffold-interleave-diag-20261129-closure",
       "pcqm-scale-fit-retained-diagnostic-20261001",
       "pcqm-scale-transfer-attribution-no-train",
@@ -23948,6 +24021,7 @@
       "pcqm-residual-block-transfer-20261123",
       "pcqm-residual-spread-fit-20261123",
       "pcqm-route-b-four-encoder-specialist",
+      "pcqm-same-axis-bound-500k-20261219-diagnostic",
       "pcqm-scaffold-interleave-diag-20261129-closure",
       "pcqm-scale-fit-retained-diagnostic-20261001",
       "pcqm-scale-transfer-attribution-no-train",
@@ -30042,6 +30116,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-distance-oracle-bands-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
       },
       {
         "access_kind": "labels_read",
@@ -38885,6 +38980,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-distance-oracle-bands-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
       },
       {
         "access_kind": "labels_read",

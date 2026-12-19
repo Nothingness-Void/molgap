@@ -1,0 +1,16 @@
+{
+ "events": [
+  {
+   "attempt_id": "v1",
+   "platform": "local",
+   "hardware": "1x NVIDIA GeForce RTX 5060 8 GB, fp32, inference only (scheduler job 1219-180110-sab-full)",
+   "category": "inference",
+   "measurement": {
+    "wall_hours": {"status": "measured", "value": 0.1083},
+    "device_hours": {"status": "measurement_missing", "value": null},
+    "cpu_hours": {"status": "measurement_missing", "value": null},
+    "queue_hours": {"status": "measurement_missing", "value": null}
+   }
+  }
+ ]
+}
