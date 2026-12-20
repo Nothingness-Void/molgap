@@ -4,10 +4,12 @@
   "compare_key": "c1-heavy35-m2sigma015-s42-20p-k1-49k",
   "est_hours": 3.1,
   "pythonpath": [
+    "experiments/pcqm_c1_indep_m2_500k_20261216",
     "experiments/pcqm_tgt_neural_dist_500k_20261204",
     "experiments/pcqm_tgt_stage3_exrbf_500k_20261206"
   ],
   "extra_source_files": [
+    "experiments/pcqm_c1_indep_m2_500k_20261216/indep_common.py",
     "experiments/pcqm_c1_aux_timing_500k_20261220/schedules.py",
     "experiments/pcqm_tgt_neural_dist_500k_20261204/sidecar.py",
     "experiments/pcqm_tgt_neural_dist_500k_20261204/noise.py",

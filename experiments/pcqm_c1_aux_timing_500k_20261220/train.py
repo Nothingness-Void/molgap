@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 
 import exrbf_train as owner
+from indep_common import patch_backbone
 import numpy as np
 import torch
 from engine import atomic_json_write, install_stop
@@ -65,6 +66,7 @@ def main():
                 "schedule_sha256": sha256_file(Path(__file__).with_name("schedules.py")),
                 "init_file_sha256": INIT_SHA}
     torch.manual_seed(cfg["seed"])
+    patch_backbone(cfg["seed"])
     m1 = owner.rt.accepted_model("m1", args.m1)
     m2 = owner.rt.accepted_model("m2", args.m2)
     task = owner.ExpectedTask(cfg, owner.rt.normalization(train), dev_batches, m1, m2,
