@@ -6732,6 +6732,27 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rule_applied_dev_only",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Inference-only sweep on dev rows [501000, 550000) (49,000): the frozen 500K C1 back (sha 845b624a) reads (1-q)*predicted + q*true-distance feature rows from the frozen M1 front (sha cf926dfe), q in 0, 0.25, 0.5, 1, K=1, plus per-hop-band and distance-level secondary arms; row-level bootstrap. CPU, 8 threads, fp32, resumed over several scheduler jobs. No training. Plan registered before any run (protocol 819fdc6a6, plan f11df7728). Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_interp_dist_diag_20261220/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "consumed_role_paired_bn_state_diagnostic",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

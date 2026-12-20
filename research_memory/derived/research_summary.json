@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 425,
+      "trajectories_total": 426,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 414,
-      "with_incomplete_native_measurement": 374,
+      "with_cost_event": 415,
+      "with_incomplete_native_measurement": 375,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -61,6 +61,56 @@
           },
           "not_applicable_records": 0,
           "unknown_records": 0
+        }
+      },
+      "1x NVIDIA GeForce RTX 5060 8 GB or CPU (at most 8 threads), fp32, inference only": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
         }
       },
       "1x NVIDIA GeForce RTX 5060 8 GB, fp32": {
@@ -1014,6 +1064,56 @@
         }
       },
       "CPU only": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        }
+      },
+      "CPU only, 8 threads, fp32, inference only (scheduler jobs 1220-214212-interp-smoke through 1221-000557-interp-full-cpu; resumed across 5 full-run jobs)": {
         "cpu_hours": {
           "estimated": {
             "known_records": 0,
@@ -6564,17 +6664,17 @@
         }
       }
     },
-    "unknown_events": 966
+    "unknown_events": 968
   },
   "evidence": {
-    "validated": 414,
+    "validated": 415,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 240,
+      "count": 241,
       "severity": "INFO"
     },
     {
@@ -6584,7 +6684,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 374,
+      "count": 375,
       "severity": "WARN"
     },
     {
@@ -6604,19 +6704,19 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1838,
-    "explicit_events": 1498,
+    "coarse_historical": 1843,
+    "explicit_events": 1501,
     "repeatedly_selected": 55
   },
-  "source_digest": "6189ba1099ff2ca1db8a2cd158313d3528b68ed697bfbba6e5cff1c52882f7f3",
+  "source_digest": "cfbb43bbb1d344dd16f19324db80b12ee0ba1373270133fde97a54d5bb68f2bb",
   "trajectories": {
-    "count": 425,
+    "count": 426,
     "outcomes": {
       "CLOSED": 91,
       "INCONCLUSIVE": 41,
       "INFRASTRUCTURE_ONLY": 13,
       "NEGATIVE_UNDER_CONTRACT": 127,
-      "NO_TRAIN": 104,
+      "NO_TRAIN": 105,
       "POSITIVE_BELOW_GATE": 16,
       "POSITIVE_UNDER_CONTRACT": 23,
       "STOP_FOR_COST": 10

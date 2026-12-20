@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1838,
+  "ambiguous_historical_role_record_count": 1843,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -9501,6 +9501,41 @@
       "state": "prediction_input"
     },
     {
+      "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-k1-500k-bn-calibration-20261007",
       "role_identity": null,
       "role_name": "internal_development",
@@ -12868,7 +12903,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1498,
+  "explicit_role_event_count": 1501,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -21312,6 +21347,27 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -23938,6 +23994,7 @@
       "pcqm-h1-heldout-budget-100k-20261122",
       "pcqm-hardmol-backbone-100k-20261203-s42-closure",
       "pcqm-input-pipeline-local-20261013",
+      "pcqm-interp-dist-diag-20261220-diagnostic",
       "pcqm-k1-500k-bn-calibration-20261007",
       "pcqm-k1-500k-bottleneck-diagnostic-20261007",
       "pcqm-k1-bn-mechanism-a100-20261008",
@@ -24342,6 +24399,7 @@
       "pcqm-h1-heldout-budget-100k-20261122",
       "pcqm-hardmol-backbone-100k-20261203-s42-closure",
       "pcqm-input-pipeline-local-20261013",
+      "pcqm-interp-dist-diag-20261220-diagnostic",
       "pcqm-k1-500k-bn-calibration-20261007",
       "pcqm-k1-500k-bottleneck-diagnostic-20261007",
       "pcqm-k1-bn-mechanism-a100-20261008",
@@ -30581,6 +30639,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
       },
       {
         "access_kind": "labels_read",
@@ -39529,6 +39608,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
       },
       {
         "access_kind": "labels_read",
