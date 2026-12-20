@@ -1,0 +1,28 @@
+{
+ "events": [
+  {
+   "attempt_id": "v1",
+   "platform": "local",
+   "hardware": "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1221-033926-muon-c1-smoke, 1221-034105-muon-c1-s42 (20-pass C1); wall is the sum, both GPU jobs",
+   "category": "training",
+   "measurement": {
+    "wall_hours": {
+     "status": "measured",
+     "value": 1.6668
+    },
+    "device_hours": {
+     "status": "measured",
+     "value": 1.6668
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  }
+ ]
+}
