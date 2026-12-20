@@ -1,0 +1,176 @@
+{
+  "acceptance_ref": "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json",
+  "action_id": "local-conformer-response-a0",
+  "artifact_hashes": {
+    "experiments/pcqm_conformer_response_a0_20261220/decision.md": "b6dcee2110c6d09e5cc96acb8f1e8bec5382d3af419aca893f9b84a2c9a83546",
+    "experiments/pcqm_conformer_response_a0_20261220/evidence_tracked/posthoc_snapshot.json": "80af9c3b12835f7b96e7afd5a00acfaf6e1a87d7fcb9d83643520f961695cfe2",
+    "experiments/pcqm_conformer_response_a0_20261220/evidence_tracked/result_snapshot.json": "735904109fb7fe5cbd8b92a55e5a61ddd85e3ad8978d9d9f773d1f99d464bd55",
+    "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json": "6c3185423d93f1f121f216dda6138f8dd7405bcf58969de3ca5145a97b2985cd"
+  },
+  "costs": [
+    {
+      "action_id": "local-conformer-response-a0",
+      "attempt_id": "v1",
+      "category": "other",
+      "cost_event_id": "cost-pcqm-conformer-response-a0-20261220-s0-0",
+      "evidence_ref": "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json",
+      "hardware": "CPU only, at most 4 threads, no GPU (canon 49 s, groups 10 s, frozen fit 385 s, post-hoc probes about 110 s)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.154
+        }
+      },
+      "platform": "local",
+      "run_id": "pcqm-conformer-response-a0-20261220-s0",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_conformer_response_a0_20261220/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "conformer response",
+        "signed delta gap",
+        "same graph conformers",
+        "chemical environment",
+        "position shuffle",
+        "scaffold cross validation",
+        "3-hop environment",
+        "tree probe"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with its own gate: a nonlinear readout (a post-hoc tree probe saw -3.1 meV from true versus shuffled 3-hop positions) on a data source outside rows [0,500000). Any dev, tail, official validation or test read needs explicit authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_conformer_response_a0_20261220/evidence_tracked/posthoc_snapshot.json",
+        "name": "posthoc_snapshot.json",
+        "sha256": "80af9c3b12835f7b96e7afd5a00acfaf6e1a87d7fcb9d83643520f961695cfe2"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_conformer_response_a0_20261220/evidence_tracked/result_snapshot.json",
+        "name": "result_snapshot.json",
+        "sha256": "735904109fb7fe5cbd8b92a55e5a61ddd85e3ad8978d9d9f773d1f99d464bd55"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_conformer_response_a0_20261220/decision.md",
+        "name": "decision.md",
+        "sha256": "b6dcee2110c6d09e5cc96acb8f1e8bec5382d3af419aca893f9b84a2c9a83546"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "6c3185423d93f1f121f216dda6138f8dd7405bcf58969de3ca5145a97b2985cd"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_conformer_response_a0_20261220/decision.md",
+        "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-conformer-response-a0-20261220-protocol-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-20",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_rule_applied_cross_validation_only",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "STOP_NOT_ABOVE_ZERO_COMBINED_MINUS_ZERO_PLUS_0.11_MEV_MINUS_BASELINE_PLUS_2.43_MEV",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "untouched",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "CPU-only response diagnostic on same-graph conformer groups in training rows [0,500000): 5,659 effective groups (11,713 members, 6,610 pairs, 1,880 scaffold clusters) from raw-string groups with valid DFT geometry and differing Gap labels. Six frozen readouts of the signed Gap difference (zero, 7 hop classes, hop count only, plus 3-hop environment, plus 3-hop and 4-6-hop environment, and the combined model with positions shuffled) on 5 scaffold folds, scaffold-block bootstrap. Post-hoc tree-model probe reported separately and not part of the verdict. No model scores, no GPU, development block, tail holdout v1, official validation and test untouched. Plan registered before any group or model (protocol 7315081e5, scripts 54dbc3121, plan dbc4316c8).",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-20T11:00:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "local-conformer-response-a0",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-conformer-response-a0-20261220-s0",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-conformer-response-a0",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-conformer-response-a0-20261220-s0",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "local-conformer-response-a0",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-metric_computed",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-conformer-response-a0-20261220-s0",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+    }
+  ],
+  "run_id": "pcqm-conformer-response-a0-20261220-s0",
+  "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+}

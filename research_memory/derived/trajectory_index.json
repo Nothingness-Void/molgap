@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "a99a98f530708558dda36a9d5348e9326e1b6cc5638691a653b6c4c5cd3d9747",
+  "source_digest": "6189ba1099ff2ca1db8a2cd158313d3528b68ed697bfbba6e5cff1c52882f7f3",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -187,6 +187,24 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_conformer_response_a0_20261220/decision.md",
+      "family_id": "pcqm-conformer-response-a0",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-distance-oracle-bands-500k-20261219"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_conformer_response_a0_20261220/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-conformer-response-a0-20261220-diagnostic"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
     },
     {
       "completeness_status": "complete",

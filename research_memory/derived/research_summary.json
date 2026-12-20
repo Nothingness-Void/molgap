@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 424,
+      "trajectories_total": 425,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 413,
-      "with_incomplete_native_measurement": 373,
+      "with_cost_event": 414,
+      "with_incomplete_native_measurement": 374,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -1061,6 +1061,106 @@
           },
           "not_applicable_records": 0,
           "unknown_records": 1
+        }
+      },
+      "CPU only, at most 4 threads, no GPU": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        }
+      },
+      "CPU only, at most 4 threads, no GPU (canon 49 s, groups 10 s, frozen fit 385 s, post-hoc probes about 110 s)": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 0.154
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
         }
       },
       "CPU only, no GPU (canonical-key step canon.py took 71 s; the other scripts' wall time was not logged)": {
@@ -6464,17 +6564,17 @@
         }
       }
     },
-    "unknown_events": 964
+    "unknown_events": 966
   },
   "evidence": {
-    "validated": 413,
+    "validated": 414,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 239,
+      "count": 240,
       "severity": "INFO"
     },
     {
@@ -6484,7 +6584,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 373,
+      "count": 374,
       "severity": "WARN"
     },
     {
@@ -6504,18 +6604,18 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1832,
-    "explicit_events": 1495,
+    "coarse_historical": 1838,
+    "explicit_events": 1498,
     "repeatedly_selected": 55
   },
-  "source_digest": "a99a98f530708558dda36a9d5348e9326e1b6cc5638691a653b6c4c5cd3d9747",
+  "source_digest": "6189ba1099ff2ca1db8a2cd158313d3528b68ed697bfbba6e5cff1c52882f7f3",
   "trajectories": {
-    "count": 424,
+    "count": 425,
     "outcomes": {
       "CLOSED": 91,
       "INCONCLUSIVE": 41,
       "INFRASTRUCTURE_ONLY": 13,
-      "NEGATIVE_UNDER_CONTRACT": 126,
+      "NEGATIVE_UNDER_CONTRACT": 127,
       "NO_TRAIN": 104,
       "POSITIVE_BELOW_GATE": 16,
       "POSITIVE_UNDER_CONTRACT": 23,

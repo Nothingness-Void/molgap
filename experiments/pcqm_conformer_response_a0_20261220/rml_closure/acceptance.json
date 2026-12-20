@@ -1,0 +1,120 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "local-conformer-response-a0",
+      "attempt_id": "v1",
+      "category": "other",
+      "cost_event_id": "cost-pcqm-conformer-response-a0-20261220-s0-0",
+      "evidence_ref": "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json",
+      "hardware": "CPU only, at most 4 threads, no GPU (canon 49 s, groups 10 s, frozen fit 385 s, post-hoc probes about 110 s)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.154
+        }
+      },
+      "platform": "local",
+      "run_id": "pcqm-conformer-response-a0-20261220-s0",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+    }
+  ],
+  "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_rule_applied_cross_validation_only",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "STOP_NOT_ABOVE_ZERO_COMBINED_MINUS_ZERO_PLUS_0.11_MEV_MINUS_BASELINE_PLUS_2.43_MEV",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "untouched",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "local-conformer-response-a0",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-conformer-response-a0-20261220-s0",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-conformer-response-a0",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-conformer-response-a0-20261220-s0",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "local-conformer-response-a0",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-metric_computed",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-conformer-response-a0-20261220-s0",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+    }
+  ],
+  "run_id": "pcqm-conformer-response-a0-20261220-s0",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_conformer_response_a0_20261220/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "conformer response",
+        "signed delta gap",
+        "same graph conformers",
+        "chemical environment",
+        "position shuffle",
+        "scaffold cross validation",
+        "3-hop environment",
+        "tree probe"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with its own gate: a nonlinear readout (a post-hoc tree probe saw -3.1 meV from true versus shuffled 3-hop positions) on a data source outside rows [0,500000). Any dev, tail, official validation or test read needs explicit authority."
+    ]
+  }
+}

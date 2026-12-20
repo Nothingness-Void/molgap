@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1832,
+  "ambiguous_historical_role_record_count": 1838,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -5491,6 +5491,48 @@
     },
     {
       "evidence_id": "pcqm-cip-chirality-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -12826,7 +12868,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1495,
+  "explicit_role_event_count": 1498,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -21450,6 +21492,27 @@
         "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
       },
       {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+      },
+      {
         "access_kind": "prediction_input",
         "role_event_id": "role-pcqm-direction-disagreement-500k-20261219-s42-official_train_prefix_0_500000-prediction_input",
         "selection_used": false,
@@ -23771,6 +23834,7 @@
       "pcqm-chemical-aux-cpu-fixtures-inconclusive-20260930",
       "pcqm-chemical-aux-fixed-cache-no-train-20260930",
       "pcqm-cip-chirality-500k-20261219-dev",
+      "pcqm-conformer-response-a0-20261220-diagnostic",
       "pcqm-cutlass-gt-500k-20261118-closure",
       "pcqm-delta-gap-mmp-diag-20261124",
       "pcqm-demol-cin-500k-chain-20261128-j1",
@@ -24174,6 +24238,7 @@
       "pcqm-chemical-aux-cpu-fixtures-inconclusive-20260930",
       "pcqm-chemical-aux-fixed-cache-no-train-20260930",
       "pcqm-cip-chirality-500k-20261219-dev",
+      "pcqm-conformer-response-a0-20261220-diagnostic",
       "pcqm-cutlass-gt-500k-20261118-closure",
       "pcqm-delta-gap-mmp-diag-20261124",
       "pcqm-demol-cin-500k-chain-20261128-j1",
@@ -39645,6 +39710,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
       },
       {
         "access_kind": "prediction_input",
