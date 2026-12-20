@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1849,
+  "ambiguous_historical_role_record_count": 1855,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -7380,6 +7380,48 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-duplicate-graph-floor-20261219-diagnostic",
       "role_identity": null,
       "role_name": "development",
@@ -12945,7 +12987,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1507,
+  "explicit_role_event_count": 1508,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -21640,6 +21682,13 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-dup-floor-train-rows-20261221-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-duplicate-graph-floor-20261219-s42-official_train_prefix_0_500000-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -24016,6 +24065,7 @@
       "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
       "pcqm-distance-angle-triangle-500k-20260911",
       "pcqm-distance-oracle-bands-500k-20261219-diagnostic",
+      "pcqm-dup-floor-train-rows-20261221-diagnostic",
       "pcqm-duplicate-graph-floor-20261219-diagnostic",
       "pcqm-expert-oracle-feasibility-no-train-20260930",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
@@ -24422,6 +24472,7 @@
       "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
       "pcqm-distance-angle-triangle-500k-20260911",
       "pcqm-distance-oracle-bands-500k-20261219-diagnostic",
+      "pcqm-dup-floor-train-rows-20261221-diagnostic",
       "pcqm-duplicate-graph-floor-20261219-diagnostic",
       "pcqm-expert-oracle-feasibility-no-train-20260930",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
@@ -39966,6 +40017,13 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-direction-disagreement-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-dup-floor-train-rows-20261221-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
       },
       {
         "access_kind": "labels_read",

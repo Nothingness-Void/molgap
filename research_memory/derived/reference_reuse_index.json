@@ -5359,6 +5359,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rule_applied_train_rows_only",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_use": {
+        "development": "untouched",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "CPU label-structure analysis of TRAIN rows [0,500000)+[550000,3250000) of the OGB PCQM4Mv2 training table (3,199,969 parsed rows; dev rows 500000-549999 skipped before parsing, tail holdout v1 and later rows never read): same-graph groups by canonical isomeric SMILES (key B), in-sample median floor and leave-one-out median error by rotatable-bond band with a 10,000-draw bootstrap over groups, divided by recorded accepted-C1 dev errors from the earlier tracked result (all dev molecules primary, duplicate dev molecules secondary). No training, no model run, no GPU. Plan registered before the run; protocol.md froze the rule (commit eddc28958). Official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_dup_floor_train_rows_20261221/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "frozen_rule_applied_dev_block_only",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

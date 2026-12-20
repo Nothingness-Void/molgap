@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "9bb8de11c1f924222683eec5a57541e1884a7094f2231a02bacde1de82194ae2",
+  "source_digest": "794153687fc21774a4fd4236747361b85a757a17360b70ae0dc9a7ef1cfd50eb",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -1445,6 +1445,24 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-ds-d8-d8-residual-lgbm"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_dup_floor_train_rows_20261221/decision.md",
+      "family_id": "pcqm-dup-floor-train-rows-20261221",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-duplicate-graph-floor-20261219"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_dup_floor_train_rows_20261221/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-dup-floor-train-rows-20261221-diagnostic"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
     },
     {
       "completeness_status": "complete",

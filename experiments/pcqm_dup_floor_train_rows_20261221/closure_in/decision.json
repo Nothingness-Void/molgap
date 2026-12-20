@@ -1,0 +1,37 @@
+{
+ "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+ "scope": "CPU label-structure analysis of TRAIN rows [0,500000)+[550000,3250000) of the OGB PCQM4Mv2 training table (3,199,969 parsed rows; dev rows 500000-549999 skipped before parsing, tail holdout v1 and later rows never read): same-graph groups by canonical isomeric SMILES (key B), in-sample median floor and leave-one-out median error by rotatable-bond band with a 10,000-draw bootstrap over groups, divided by recorded accepted-C1 dev errors from the earlier tracked result (all dev molecules primary, duplicate dev molecules secondary). No training, no model run, no GPU. Plan registered before the run; protocol.md froze the rule (commit eddc28958). Official validation and test untouched.",
+ "legacy_contract": "pcqm-dup-floor-train-rows-20261221-protocol-v1",
+ "finalized_at": "2026-12-21T13:00:00+09:00",
+ "outcome": "NO_TRAIN",
+ "decision_ref": "experiments/pcqm_dup_floor_train_rows_20261221/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "frozen_rule_applied_train_rows_only",
+  "scientific_status": "NOISE_FLOOR_CONFIRMED_ON_DUPLICATES_RATIO_0.70_AND_0.73_VS_ALL_DEV_C1_0.46_AND_0.55_VS_DUPLICATE_DEV_C1",
+  "transfer_status": "not_tested",
+  "budget_decision": "no_spend",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A separately frozen analysis that measures label noise on molecules WITHOUT duplicates (for example conformer-sensitivity from two ETKDG conformers) before generalising the floor beyond the 6% of rows that have a duplicate. Any tail, official validation or test read needs explicit authority."
+ ],
+ "facts": {
+  "effect_meV": null,
+  "ci_meV": null,
+  "failure_mode": "discriminator_missing",
+  "source": "experiments/pcqm_dup_floor_train_rows_20261221/result.json",
+  "search_terms": [
+   "duplicate graph",
+   "label ambiguity",
+   "label floor",
+   "same graph different label",
+   "irreducible error",
+   "rotatable bonds",
+   "c1 error",
+   "train rows"
+  ]
+ }
+}

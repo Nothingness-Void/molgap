@@ -1,0 +1,94 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "local-dup-floor-train-rows",
+      "attempt_id": "v1",
+      "category": "other",
+      "cost_event_id": "cost-pcqm-dup-floor-train-rows-20261221-s42-0",
+      "evidence_ref": "experiments/pcqm_dup_floor_train_rows_20261221/rml_closure/acceptance.json",
+      "hardware": "CPU only, 4 worker processes (keys stage 110 s, analysis 17 s), no GPU",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.0353
+        }
+      },
+      "platform": "local",
+      "run_id": "pcqm-dup-floor-train-rows-20261221-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
+    }
+  ],
+  "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_rule_applied_train_rows_only",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "NOISE_FLOOR_CONFIRMED_ON_DUPLICATES_RATIO_0.70_AND_0.73_VS_ALL_DEV_C1_0.46_AND_0.55_VS_DUPLICATE_DEV_C1",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "untouched",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-dup-floor-train-rows",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_dup_floor_train_rows_20261221/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-dup-floor-train-rows-20261221-s42-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-dup-floor-train-rows-20261221-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
+    }
+  ],
+  "run_id": "pcqm-dup-floor-train-rows-20261221-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_dup_floor_train_rows_20261221/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "duplicate graph",
+        "label ambiguity",
+        "label floor",
+        "same graph different label",
+        "irreducible error",
+        "rotatable bonds",
+        "c1 error",
+        "train rows"
+      ],
+      "source": "experiments/pcqm_dup_floor_train_rows_20261221/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A separately frozen analysis that measures label noise on molecules WITHOUT duplicates (for example conformer-sensitivity from two ETKDG conformers) before generalising the floor beyond the 6% of rows that have a duplicate. Any tail, official validation or test read needs explicit authority."
+    ]
+  }
+}
