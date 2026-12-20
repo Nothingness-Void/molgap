@@ -1,0 +1,50 @@
+{
+ "trajectory": "experiments/pcqm_c1_lambda_denoise_500k_20261219/trajectory.json",
+ "action_id": "c1-lambda-denoise-pair",
+ "run_id": "molgap-c1-lambda-denoise-500k-s42",
+ "evidence_id": "pcqm-c1-lambda-denoise-500k-20261219-dev",
+ "decision_ref": "experiments/pcqm_c1_lambda_denoise_500k_20261219/decision.md",
+ "verdict": "STOP",
+ "gate": {"batch_size": 256, "passes": 20, "precision": "fp32"},
+ "finalized_at": "2026-12-21T12:00:00+09:00",
+ "scope": "Stage 3 distance denoising weight 0.5 (control lambda050) against 0.1 (candidate lambda010) in the frozen-front C1 fine-tune, 35-pass front and accepted M2 seed 42, 20 passes, 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-c1-lambda-denoise-500k-s42, version 2), seed 42 only. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap (49 blocks, 2000 draws, seed 0). Control 91.517 meV, candidate 91.033 meV, effect -0.483 [-0.884, -0.056]. The CI excludes 0 but the effect is under half of the -1.0 meV the frozen rule requires, so the replication gate is not met. Registered after the run; protocol.md froze the rule at bc581d6be before training. Tail holdout v1, official validation and test untouched.",
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_rule_applied_one_init",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NEGATIVE_BELOW_GATE_CI_EXCLUDES_ZERO_EFFECT_UNDER_HALF_REQUIRED",
+  "transfer_status": "not_tested"
+ },
+ "facts": {
+  "effect_meV": -0.4832299193557428,
+  "ci_meV": [-0.8836075684245751, -0.05560681503646238],
+  "failure_mode": "below_gate",
+  "search_terms": ["denoising weight", "lambda_denoise", "stage 3", "C1", "500k", "kaggle t4x2", "below-gate"],
+  "source": "experiments/pcqm_c1_lambda_denoise_500k_20261219/result.json"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A separately frozen experiment with a different denoising weight (for example 0) or another init, with its own gate and user authority; no retry of 0.5 against 0.1 at 500K seed 42. Any tail, official validation or test read needs explicit authority."
+ ],
+ "roles": {
+  "role_use": {
+   "development": "consumed",
+   "official_train_prefix_0_500000": "read",
+   "official_validation": "untouched",
+   "tail_holdout_v1": "untouched",
+   "test_challenge": "untouched",
+   "test_dev": "untouched"
+  },
+  "events": [
+   {"access_kind":"prediction_input","dataset_identity":"pcqm4mv2-ogb-fixed-500k-scnet-v1","role_name":"development","row_manifest_hash":"630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751","selection_used":false},
+   {"access_kind":"labels_read","dataset_identity":"pcqm4mv2-ogb-fixed-500k-scnet-v1","role_name":"development","row_manifest_hash":"630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751","selection_used":false},
+   {"access_kind":"metric_computed","dataset_identity":"pcqm4mv2-ogb-fixed-500k-scnet-v1","role_name":"development","row_manifest_hash":"630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751","selection_used":false},
+   {"access_kind":"prediction_input","dataset_identity":"pcqm4mv2-ogb-fixed-500k-scnet-v1","role_name":"official_train_prefix_0_500000","row_manifest_hash":"630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751","selection_used":false},
+   {"access_kind":"labels_read","dataset_identity":"pcqm4mv2-ogb-fixed-500k-scnet-v1","role_name":"official_train_prefix_0_500000","row_manifest_hash":"630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751","selection_used":false},
+   {"access_kind":"training_membership","dataset_identity":"pcqm4mv2-ogb-fixed-500k-scnet-v1","role_name":"official_train_prefix_0_500000","row_manifest_hash":"630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751","selection_used":false}
+  ]
+ }
+}
