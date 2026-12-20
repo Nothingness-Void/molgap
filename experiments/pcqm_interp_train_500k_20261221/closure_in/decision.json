@@ -1,0 +1,39 @@
+{
+ "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+ "scope": "Training-time interpolation of the C1 pair feature row toward the true DFT row (q=0 p .8, q=1 p .1, q~U[.4,.6] p .1) in the 500K frozen-front C1 back, 20 passes, seed 42 chain, matched against front-short35-20261215. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, row-level paired bootstrap 10,000 seed 0. Local RTX 5060 jobs interp-train-*. s43 not run by the frozen early-stop rule. Plan registered before training; protocol.md froze the rule at 319ff36e6. Tail holdout v1, official validation and test untouched.",
+ "legacy_contract": "pcqm-interp-train-500k-20261221-v1",
+ "finalized_at": "2026-12-21T12:30:00+09:00",
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "decision_ref": "experiments/pcqm_interp_train_500k_20261221/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "frozen_rule_applied_matched_control_single_seed_early_stop",
+  "scientific_status": "NULL_PAIRED_DELTA_MINUS_0.403_MEV_BELOW_GATE_S43_NOT_RUN",
+  "transfer_status": "not_tested",
+  "budget_decision": "no_spend",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A separately frozen experiment with its own gate, e.g. a denoise loss masked on q>0 samples or a second chain; any tail, official validation or test read needs explicit authority."
+ ],
+ "facts": {
+  "effect_meV": -0.403,
+  "ci_meV": [
+   -0.594,
+   -0.224
+  ],
+  "failure_mode": "below_gate",
+  "source": "experiments/pcqm_interp_train_500k_20261221/result.json",
+  "search_terms": [
+   "interpolated distance",
+   "mixed distance input",
+   "true distance training",
+   "DFT distance auxiliary input",
+   "Uni-Mol+ q mix",
+   "pair feature row",
+   "dev paired delta"
+  ]
+ }
+}
