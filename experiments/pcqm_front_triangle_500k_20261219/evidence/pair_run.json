@@ -1,0 +1,227 @@
+{
+ "provenance": {
+  "datasets": {
+   "fixed": {
+    "ref": "kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "witness": "manifest.json",
+    "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+   },
+   "fronts": {
+    "ref": "kaseichou/molgap-c1-fronts-500k-v1",
+    "witness": "m2_heavy.pt",
+    "witness_digest": "00165a4ebf9dfad9b41bc61e38769d4bd91c3b24867e9035ab50093829616e68"
+   },
+   "sidecar": {
+    "ref": "kaseichou/molgap-tgt-dft-sidecar-500k-v1",
+    "witness": "sidecar_manifest.json",
+    "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"
+   }
+  },
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "owner": "kaseichou",
+  "run_name": "molgap-front-triangle-500k",
+  "slug": "molgap-front-triangle-500k",
+  "source_commit": "6643b176c2bf8f911c84b2833e36d0aa08b0e6b2",
+  "source_dirty": false
+ },
+ "retrieval": {
+  "files": [
+   {
+    "bytes": 236628,
+    "path": "_kernel_log.json",
+    "sha256": "e355c03884749c78f69cf496e4809f9674a8a13609adc6150f18cb34a8cd387a"
+   },
+   {
+    "bytes": 11145,
+    "path": "molgap-front-triangle-500k/run_provenance.json",
+    "sha256": "d197937df6cdbbc6edb58e4cd0b88ae95d0e2d8803309fd4ef310036fb066b53",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 257,
+    "path": "molgap-front-triangle-500k/status.json",
+    "sha256": "901f3cfa5d7a817badbfcd20c6d9b5dce50b40826ad5fcc0079de8e731e83967",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-front-triangle-500k/tri_s42/A/M1_molmean/completion.json",
+    "sha256": "fafcb9de28ea03120fde79b94765c9ce7066696b22eeeb2f50705832d9662548",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23942863,
+    "path": "molgap-front-triangle-500k/tri_s42/A/M1_molmean/final_ema.pt",
+    "sha256": "ea76e4c77244586f0fe7dcf2aada991b6e3e98113572e7c8c8b744259c29ee03",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1277,
+    "path": "molgap-front-triangle-500k/tri_s42/A/M1_molmean/gate1.json",
+    "sha256": "80d17a6bc183e9dc337f08807c041cea354d41866b1f91c47db8b49c7ed121be",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 93672058,
+    "path": "molgap-front-triangle-500k/tri_s42/A/M1_molmean/last_checkpoint.pt",
+    "sha256": "a5d38ba147c3a1984f141b9046c62b1e0783e36ea3d1eeb5dd39d4d14967351d",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 84667,
+    "path": "molgap-front-triangle-500k/tri_s42/A/M1_molmean/train_log.jsonl",
+    "sha256": "4860ad7a985b275451a368d98e35d31d823d35ae64a1a888e5fe51f597043f0b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-front-triangle-500k/tri_s42/B/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2282533,
+    "path": "molgap-front-triangle-500k/tri_s42/B/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "465da4116b9a06f81065ba13908623a785a9553fe2dbec5438210f8337c2f16e",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23665935,
+    "path": "molgap-front-triangle-500k/tri_s42/B/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "6032b6ca9350e5e4df0cee2155fafa6aedf4645441b07710fa4db9064bc584c3",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1974,
+    "path": "molgap-front-triangle-500k/tri_s42/B/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "85676ff3703dbfc8d0190fcf7ccc4514bf67ff5c2e59d04e212e55dd0c84ee06",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762412,
+    "path": "molgap-front-triangle-500k/tri_s42/B/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "ce438a83c323f6d1d0ca4de73f588bf687bd522278361dafd3ff24ba3b47a20b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9704,
+    "path": "molgap-front-triangle-500k/tri_s42/B/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "640cc110e7ffe59bba858d6671fc2c6f277908a5a17aebeb731568efd08b48a2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-front-triangle-500k/tri_s42/stage_A.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-front-triangle-500k/tri_s42/stage_B.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-front-triangle-500k/tri_s43/A/M1_molmean/completion.json",
+    "sha256": "fafcb9de28ea03120fde79b94765c9ce7066696b22eeeb2f50705832d9662548",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23942863,
+    "path": "molgap-front-triangle-500k/tri_s43/A/M1_molmean/final_ema.pt",
+    "sha256": "5837e41f2b6a2a7407cc775ba786cce821715aaadae5c6dd5683e2487c3e4097",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1285,
+    "path": "molgap-front-triangle-500k/tri_s43/A/M1_molmean/gate1.json",
+    "sha256": "383ce1145bdb9b4b1540ccdfe4c3f4b84a4aff950b3b8b48dae2324436a4d0b9",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 93672058,
+    "path": "molgap-front-triangle-500k/tri_s43/A/M1_molmean/last_checkpoint.pt",
+    "sha256": "2e62ad5fc9c913070aa80a419fd20d2cf59253f5d376f3716974009b21abc845",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 84655,
+    "path": "molgap-front-triangle-500k/tri_s43/A/M1_molmean/train_log.jsonl",
+    "sha256": "edf585e350eb6fb7a133dd8a0e26fe66978c361537e12349ea7a4df2235bd490",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-front-triangle-500k/tri_s43/B/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2282687,
+    "path": "molgap-front-triangle-500k/tri_s43/B/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "1e973e462e98464f0b708dabeb57321dcdef1ea0d5bade1f688a19c3cffad238",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23665935,
+    "path": "molgap-front-triangle-500k/tri_s43/B/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "985d1dfa4f0f4dc1fbf370cd59439be275e88e614c87bb80314ec9061140e6cf",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1975,
+    "path": "molgap-front-triangle-500k/tri_s43/B/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "4f5c378e36a9db81fa2d07ba3859a6c7fdf1fdd9a53a65debc7f9a66feebf803",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762412,
+    "path": "molgap-front-triangle-500k/tri_s43/B/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "219646b213f395041c55c823057ee3a4cb0292c9210b1b3940cf8dd1861839e3",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9690,
+    "path": "molgap-front-triangle-500k/tri_s43/B/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "e723c1fe77e14420880aee421dc0c14346c697651d31582e03aff056749efbc5",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-front-triangle-500k/tri_s43/stage_A.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-front-triangle-500k/tri_s43/stage_B.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   }
+  ],
+  "kernel": "kaseichou/molgap-front-triangle-500k",
+  "scheduler_status": "COMPLETE",
+  "total_bytes": 477095213,
+  "version": 1
+ },
+ "status": {
+  "elapsed_s": 29845.76410651207,
+  "paused": false,
+  "status": {
+   "tri_s42": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   },
+   "tri_s43": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   }
+  }
+ }
+}

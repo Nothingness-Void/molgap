@@ -5463,6 +5463,28 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_matched_controls_two_inits",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-front-triangle-500k-20261219-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Triangle multiplicative update (hidden 32, after every second block, +70,080 parameters) in the 500K distance front M1, 35-pass front then the unchanged 20-pass C1, two init seeds (42, 43) in one Kaggle dual-T4 kernel (kaseichou/molgap-front-triangle-500k). Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap, against reused matched controls (control35_s42 local RTX 5060, control35_s43 T4) and control60_s42. Gate B (control minus 3.0 meV, matched bar 88.490 / 88.547) failed in both seeds: 91.474 and 91.256 meV. Mechanism check (report only): 3-hop and 4-6-hop front MAE below both controls in both seeds. Registered after the run; protocol.md froze the rule at 6643b176c before training. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_front_triangle_500k_20261219/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "committed_metadata_verified"
       ],
       "comparison_status": "legacy_pair_endpoint_recomputed_strict_component_comparison_not_available",
