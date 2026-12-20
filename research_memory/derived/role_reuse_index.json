@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1843,
+  "ambiguous_historical_role_record_count": 1849,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -9536,6 +9536,48 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-k1-500k-bn-calibration-20261007",
       "role_identity": null,
       "role_name": "internal_development",
@@ -12903,7 +12945,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1501,
+  "explicit_role_event_count": 1507,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -21368,6 +21410,27 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -21602,6 +21665,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
       },
       {
         "access_kind": "prediction_input",
@@ -23995,6 +24079,7 @@
       "pcqm-hardmol-backbone-100k-20261203-s42-closure",
       "pcqm-input-pipeline-local-20261013",
       "pcqm-interp-dist-diag-20261220-diagnostic",
+      "pcqm-interp-train-500k-20261221-dev",
       "pcqm-k1-500k-bn-calibration-20261007",
       "pcqm-k1-500k-bottleneck-diagnostic-20261007",
       "pcqm-k1-bn-mechanism-a100-20261008",
@@ -24400,6 +24485,7 @@
       "pcqm-hardmol-backbone-100k-20261203-s42-closure",
       "pcqm-input-pipeline-local-20261013",
       "pcqm-interp-dist-diag-20261220-diagnostic",
+      "pcqm-interp-train-500k-20261221-dev",
       "pcqm-k1-500k-bn-calibration-20261007",
       "pcqm-k1-500k-bottleneck-diagnostic-20261007",
       "pcqm-k1-bn-mechanism-a100-20261008",
@@ -30660,6 +30746,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
       },
       {
         "access_kind": "labels_read",
@@ -39632,6 +39739,27 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -39866,6 +39994,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
       },
       {
         "access_kind": "prediction_input",

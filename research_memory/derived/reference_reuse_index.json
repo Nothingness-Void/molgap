@@ -6753,6 +6753,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rule_applied_matched_control_single_seed_early_stop",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Training-time interpolation of the C1 pair feature row toward the true DFT row (q=0 p .8, q=1 p .1, q~U[.4,.6] p .1) in the 500K frozen-front C1 back, 20 passes, seed 42 chain, matched against front-short35-20261215. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, row-level paired bootstrap 10,000 seed 0. Local RTX 5060 jobs interp-train-*. s43 not run by the frozen early-stop rule. Plan registered before training; protocol.md froze the rule at 319ff36e6. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_interp_train_500k_20261221/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "consumed_role_paired_bn_state_diagnostic",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
