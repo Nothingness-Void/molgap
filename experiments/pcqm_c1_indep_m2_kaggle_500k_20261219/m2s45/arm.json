@@ -32,7 +32,8 @@
    "C1_exrbf_frozen/last_checkpoint.pt",
    "C1_exrbf_frozen/train_log.jsonl",
    "C1_exrbf_frozen/final_ema.pt"
-  ]
+  ],
+  "kernel": "nothingnessvoid/molgap-c1-indep-m2-slot2-500k"
  },
  "stages": [
   {
