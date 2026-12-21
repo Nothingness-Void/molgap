@@ -1,0 +1,36 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-fd81ec5eb8a8af039caac33658732afed34990053737ecc0154e5a88aedfd2fc",
+  "finalized_at": "2026-12-21T12:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_c1_lambda_denoise_500k_20261219/decision.md": "9186a802747d0a200fc9f9dcf2d77faf709a08811a481f5b9d481b01ed18da78",
+    "experiments/pcqm_c1_lambda_denoise_500k_20261219/evidence/pair_run.json": "b7867a3231edb879ea85dbf9f85b850221c7ce13bc54b020bcb792c34350ed5e",
+    "experiments/pcqm_c1_lambda_denoise_500k_20261219/result.json": "3d70de1ce23937a94a682e98c8c4563a180fd1ce804325d6b3961c10d783d097",
+    "experiments/pcqm_c1_lambda_denoise_500k_20261219/rml_closure/acceptance.json": "cfdbde2050fbabd2a18147a228abcf0ba1ad82322c70e58e12b13e764dfde830"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_c1_lambda_denoise_500k_20261219/trajectory.json",
+  "prospective_sha256": "eea6804aa8991b415323d274d9f0fada78abd99abccf09417edb9924a3d712e0",
+  "published_hashes": {
+    "costs/cost-molgap-c1-lambda-denoise-500k-s42-0.json": "46247b6021a949292c4101504e03a9582fd230dc2f6c02fb4d0024fa9e89e6d5",
+    "costs/cost-molgap-c1-lambda-denoise-500k-s42-1.json": "4a1bf63d95c002f184162d1fdcc77d5e9bc1ee6a7a385ad44ce6d2e232b75d4a",
+    "roles/role-molgap-c1-lambda-denoise-500k-s42-development-labels_read.json": "edd7ca1daefa4c118afa0c380c4e79b4c4b2d37d1196d85ffef2314d2d2952a0",
+    "roles/role-molgap-c1-lambda-denoise-500k-s42-development-metric_computed.json": "bf530dfbe98999ec0bfaf30acb6d1df5eb8ff7ca705ce619c54e104779b3916c",
+    "roles/role-molgap-c1-lambda-denoise-500k-s42-development-prediction_input.json": "0eafe023b06e5eb0894389a6baaabc34903676aedd896be276c95554d1090487",
+    "roles/role-molgap-c1-lambda-denoise-500k-s42-official_train_prefix_0_500000-labels_read.json": "ee5bbbd322d7b9342750ca4cfd7944e32f275ad2d5322943e3eb45ac931e465d",
+    "roles/role-molgap-c1-lambda-denoise-500k-s42-official_train_prefix_0_500000-prediction_input.json": "724a5784ba280c051ce23c7ed94917e4d1fa3cc9ceaa30de2f760e200bbb2684",
+    "roles/role-molgap-c1-lambda-denoise-500k-s42-official_train_prefix_0_500000-training_membership.json": "a2d6520d10c1f2150c6d0961026e221a9dc01cb41c9b3fa635cbb69d5573584e",
+    "terminal_input.json": "932edb06718f32a110e7cba440b210fdf44925f2937d1ed23229b034e3481cd4",
+    "trajectory.json": "77eb5e53d1b836b7553c8292c022db453bc3483a8d7cec0ca23f8c165497a8c3",
+    "v5_evidence.json": "8a24e6594bbdf3094c5e38e6e96a46f04a02d89ae6480673085362e5d0d41f99"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_c1_lambda_denoise_500k_20261219/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "fd81ec5eb8a8af039caac33658732afed34990053737ecc0154e5a88aedfd2fc",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+}

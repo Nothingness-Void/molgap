@@ -4079,6 +4079,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rule_applied_one_init",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-lambda-denoise-500k-20261219-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Stage 3 distance denoising weight 0.5 (control lambda050) against 0.1 (candidate lambda010) in the frozen-front C1 fine-tune, 35-pass front and accepted M2 seed 42, 20 passes, 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-c1-lambda-denoise-500k-s42, version 2), seed 42 only. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap (49 blocks, 2000 draws, seed 0). Control 91.517 meV, candidate 91.033 meV, effect -0.483 [-0.884, -0.056]. The CI excludes 0 but the effect is under half of the -1.0 meV the frozen rule requires, so the replication gate is not met. Registered after the run; protocol.md froze the rule at bc581d6be before training. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_c1_lambda_denoise_500k_20261219/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "preregistered_rule_not_met",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
