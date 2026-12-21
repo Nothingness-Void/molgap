@@ -1,0 +1,40 @@
+{
+ "decision_ref": "experiments/pcqm_front_triangle_500k_20261219/decision.md",
+ "evidence_id": "pcqm-front-triangle-500k-20261219-dev",
+ "facts": {
+  "ci_meV": [
+   -1.287,
+   0.919
+  ],
+  "effect_meV": -0.15376,
+  "failure_mode": "below_gate",
+  "search_terms": [
+   "triangle multiplicative update",
+   "distance front",
+   "3-hop",
+   "4-6-hop",
+   "mechanism check",
+   "500k",
+   "kaggle t4x2",
+   "below-gate"
+  ],
+  "source": "experiments/pcqm_front_triangle_500k_20261219/result.json"
+ },
+ "finalized_at": "2026-12-20T18:30:00+09:00",
+ "legacy_contract": "pcqm-front-triangle-500k-20261219-protocol-v1",
+ "next_allowed_actions": [],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A separately frozen experiment with a different placement (every block), wider hidden size or triplet attention, with its own gate and user authority; no retry of this design at 500K. Any tail, official validation or test read needs explicit authority."
+ ],
+ "scope": "Triangle multiplicative update (hidden 32, after every second block, +70,080 parameters) in the 500K distance front M1, 35-pass front then the unchanged 20-pass C1, two init seeds (42, 43) in one Kaggle dual-T4 kernel (kaseichou/molgap-front-triangle-500k). Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap, against reused matched controls (control35_s42 local RTX 5060, control35_s43 T4) and control60_s42. Gate B (control minus 3.0 meV, matched bar 88.490 / 88.547) failed in both seeds: 91.474 and 91.256 meV. Mechanism check (report only): 3-hop and 4-6-hop front MAE below both controls in both seeds. Registered after the run; protocol.md froze the rule at 6643b176c before training. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_rule_applied_matched_controls_two_inits",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NEGATIVE_GATE_B_FAILED_BOTH_SEEDS_MECHANISM_EXPLAINED",
+  "transfer_status": "not_tested"
+ }
+}

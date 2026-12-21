@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "32563c32fa7143f9895c1c9e27d117600836fa5bb702f2c61e1cb929e9efa93a",
+  "source_digest": "c1042b041ac43f648efd510b0c0615b1d6b7164ff2fd6f37d56d0423060d3431",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -169,6 +169,42 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-c1-passes40-500k-20261216"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_cip_chirality_500k_20261219/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-front-short35-500k-20261215"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_cip_chirality_500k_20261219/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-cip-chirality-500k-20261219-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_conformer_response_a0_20261220/decision.md",
+      "family_id": "pcqm-conformer-response-a0",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-distance-oracle-bands-500k-20261219"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_conformer_response_a0_20261220/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-conformer-response-a0-20261220-diagnostic"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
     },
     {
       "completeness_status": "complete",
@@ -1412,6 +1448,24 @@
     },
     {
       "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_dup_floor_train_rows_20261221/decision.md",
+      "family_id": "pcqm-dup-floor-train-rows-20261221",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-duplicate-graph-floor-20261219"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_dup_floor_train_rows_20261221/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-dup-floor-train-rows-20261221-diagnostic"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
+    },
+    {
+      "completeness_status": "complete",
       "decision_ref": "experiments/pcqm_duplicate_graph_floor_20261219/decision.md",
       "family_id": "pcqm-duplicate-graph-floor",
       "outcome": "INCONCLUSIVE",
@@ -1480,19 +1534,21 @@
     },
     {
       "completeness_status": "complete",
-      "decision_ref": "experiments/pcqm_full_indep_members_colab_20261219/decision.md",
-      "family_id": "tgt-neural-dist-full",
-      "outcome": "ACTIVE",
+      "decision_ref": "experiments/pcqm_front_triangle_500k_20261219/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [
-        "T-pcqm-tgt-325m-s2s3-colab-20261207"
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206"
       ],
       "ready_package_ids": [],
       "record_mode": "prospective",
-      "record_path": "experiments/pcqm_full_indep_members_colab_20261219/rml/trajectory.json",
-      "result_evidence_ids": [],
+      "record_path": "experiments/pcqm_front_triangle_500k_20261219/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-front-triangle-500k-20261219-dev"
+      ],
       "track": "B",
-      "trajectory_id": "T-pcqm-full-indep-members-colab-20261219-s42"
+      "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
     },
     {
       "completeness_status": "complete",
@@ -2535,6 +2591,42 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-hardmol-backbone-100k-20261203-s42"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_interp_dist_diag_20261220/decision.md",
+      "family_id": "pcqm-interp-dist-diag",
+      "outcome": "NO_TRAIN",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-distance-oracle-bands-500k-20261219"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_interp_dist_diag_20261220/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-interp-dist-diag-20261220-diagnostic"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_interp_train_500k_20261221/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-interp-dist-diag-20261220"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_interp_train_500k_20261221/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-interp-train-500k-20261221-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-interp-train-500k-20261221"
     },
     {
       "completeness_status": "complete",
@@ -3671,6 +3763,24 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-k1-wd5e2-100k-s42-wd5e2_i44"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_muon_c1_500k_20261221/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-interp-train-500k-20261221"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_muon_c1_500k_20261221/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-muon-c1-500k-20261221-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
     },
     {
       "completeness_status": "complete",

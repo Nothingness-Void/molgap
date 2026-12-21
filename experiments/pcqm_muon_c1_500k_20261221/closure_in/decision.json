@@ -1,0 +1,38 @@
+{
+ "evidence_id": "pcqm-muon-c1-500k-20261221-dev",
+ "scope": "K1 batched Muon (2D Linear weights outside head and the gap readout) instead of AdamW in the 500K frozen-front C1 back, 20 passes, seed 42 chain, same lr 2.75e-4 and wd 0.05, matched against front-short35-20261215. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, row-level paired bootstrap 10,000 seed 0. Local RTX 5060 jobs muon-c1-*. One seed only; no PASS possible. Plan registered before training; protocol.md froze the rule at 2c2f832e4 (readout fix B1 before any run). Tail holdout v1, official validation and test untouched.",
+ "legacy_contract": "pcqm-muon-c1-500k-20261221-v1",
+ "finalized_at": "2026-12-21T12:30:00+09:00",
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "decision_ref": "experiments/pcqm_muon_c1_500k_20261221/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "frozen_rule_applied_matched_control_single_seed",
+  "scientific_status": "NULL_PAIRED_DELTA_MINUS_0.231_MEV_BELOW_GATE_ONE_SEED",
+  "transfer_status": "not_tested",
+  "budget_decision": "no_spend",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A separately frozen experiment with its own gate, e.g. Muon with a different lr or on the whole network, or a second chain; any tail, official validation or test read needs explicit authority."
+ ],
+ "facts": {
+  "effect_meV": -0.231,
+  "ci_meV": [
+   -0.396,
+   -0.062
+  ],
+  "failure_mode": "below_gate",
+  "source": "experiments/pcqm_muon_c1_500k_20261221/result.json",
+  "search_terms": [
+   "Muon optimizer",
+   "Muon C1 back",
+   "optimizer swap fine-tune",
+   "orthogonalized update",
+   "AdamW to Muon",
+   "dev paired delta"
+  ]
+ }
+}

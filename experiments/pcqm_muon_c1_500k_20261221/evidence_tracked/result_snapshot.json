@@ -1,0 +1,48 @@
+{
+ "rows": "[501000, 550000)",
+ "n": 49000,
+ "metric": "C1 dev K=1 final EMA Gap MAE, meV; delta = arm - matched control",
+ "bootstrap": "row-level paired, 10000 resamples, seed 0",
+ "seeds": {
+  "42": {
+   "arm_mae_meV": 91.25950246197837,
+   "control_mae_meV": 91.4901897785615,
+   "delta_meV": -0.23068731658312738,
+   "report_only_k8_mae_meV": {
+    "arm": 90.99168185737669,
+    "control": 91.24734788950609
+   },
+   "arm_file": "D:\\molgap-artifacts\\muon-c1-20261221\\s42",
+   "control_file": "D:\\molgap-artifacts\\front-short35-20261215\\c1\\C1_exrbf_frozen\\dev_predictions.npz",
+   "bands_report_only": {
+    "diameter<=3": {
+     "n": 81,
+     "delta_meV": 0.16908292417173032
+    },
+    "diameter 4-6": {
+     "n": 7067,
+     "delta_meV": -0.31596773902479586
+    },
+    "diameter 7-9": {
+     "n": 31251,
+     "delta_meV": -0.261219439439852
+    },
+    "diameter>=10": {
+     "n": 10601,
+     "delta_meV": -0.08688439918952037
+    }
+   },
+   "ci95": [
+    -0.39559722798211233,
+    -0.06207909608373844
+   ]
+  }
+ },
+ "mean_delta_meV": -0.23068731658312738,
+ "mean_ci95": [
+  -0.39559722798211233,
+  -0.06207909608373844
+ ],
+ "outcome": "NULL",
+ "note": "s42 delta above -1.0 meV"
+}

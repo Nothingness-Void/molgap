@@ -1,0 +1,16 @@
+{
+ "events": [
+  {
+   "attempt_id": "v1",
+   "platform": "local",
+   "hardware": "CPU only, 4 worker processes (keys stage 110 s, analysis 17 s), no GPU",
+   "category": "other",
+   "measurement": {
+    "wall_hours": {"status": "measured", "value": 0.0353},
+    "device_hours": {"status": "not_applicable", "value": null},
+    "cpu_hours": {"status": "measurement_missing", "value": null},
+    "queue_hours": {"status": "not_applicable", "value": null}
+   }
+  }
+ ]
+}

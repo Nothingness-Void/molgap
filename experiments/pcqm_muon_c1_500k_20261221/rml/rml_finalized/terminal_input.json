@@ -1,0 +1,60 @@
+{
+  "acceptance_ref": "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json",
+  "action_id": "local-muon-c1",
+  "artifact_hashes": {
+    "experiments/pcqm_muon_c1_500k_20261221/decision.md": "9c55f4c108064cffb4d2f6b7d331ad87a4a7cfcbe65b4fba1fb5ff631f502398",
+    "experiments/pcqm_muon_c1_500k_20261221/evidence_tracked/result_snapshot.json": "1e0682c0df084d185af7c85308da63907437b6ebd4a99cfa6dd2b405cb8630d2",
+    "experiments/pcqm_muon_c1_500k_20261221/result.json": "1e0682c0df084d185af7c85308da63907437b6ebd4a99cfa6dd2b405cb8630d2",
+    "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json": "0fc7f96517873fdd04852263f868bfca7c21d0d5e5e381e5efec4638c50d1204"
+  },
+  "finalized_at": "2026-12-21T12:30:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-muon-c1-500k-20261221-s42-0.json",
+        "sha256": "5cb9f50cd7e2f99e7b8d530e5d6be367a392b7e472b36f63d9959d13cdf71d5c"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "f0473fb00f56b25d484f1e1efaf6cb367cd0142316dcbb7d2afaacdbf1017bb7"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "1745b83ce8275c99ad1b92762134952b7997b23d11505d0c3b1aa373fcc3f0f1"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-muon-c1-500k-20261221-s42-development-prediction_input.json",
+        "sha256": "ef1d31e104aa29766fb582c9e3c70483fac70c656bf950a7b843689661387587"
+      },
+      {
+        "ref": "roles/role-pcqm-muon-c1-500k-20261221-s42-development-labels_read.json",
+        "sha256": "197341451513539b906f04af9a6ba5c521280af646b41eefe521ee287ddc15f3"
+      },
+      {
+        "ref": "roles/role-pcqm-muon-c1-500k-20261221-s42-development-metric_computed.json",
+        "sha256": "efce71ebd8d6d84c29755cebc301202886af162c0bd522e8addb48061208c376"
+      },
+      {
+        "ref": "roles/role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "95183bfbc898fbe2ec618a334cadf808b27304f0def672f9e2584a0d2f1d6b4a"
+      },
+      {
+        "ref": "roles/role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-labels_read.json",
+        "sha256": "5bcd93e791bd79e6b6010eb2fe9157c8527533a15ba52ee0d0df65df0ab6ecc1"
+      },
+      {
+        "ref": "roles/role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-training_membership.json",
+        "sha256": "deb2b21bcad39638ad927af7817f4848940833f23fe5f41852c7121676fae94e"
+      }
+    ]
+  },
+  "run_id": "pcqm-muon-c1-500k-20261221-s42",
+  "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+}

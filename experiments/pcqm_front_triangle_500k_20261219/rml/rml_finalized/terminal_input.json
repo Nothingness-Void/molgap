@@ -1,0 +1,67 @@
+{
+  "acceptance_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+  "action_id": "front-triangle-kaggle-pair",
+  "artifact_hashes": {
+    "experiments/pcqm_front_triangle_500k_20261219/decision.md": "846eeefd73a3e0dfb2bbd82f362ae8728fcf42f1973ccf84cf322664e35cdcb0",
+    "experiments/pcqm_front_triangle_500k_20261219/evidence/bench_every1_local.json": "40519ce296d71820522989c8fb640f991fc40504f175356615faa225cadc7d95",
+    "experiments/pcqm_front_triangle_500k_20261219/evidence/bench_every2_local.json": "6f8e60c32df35bb5f3d78896ed9c7a3b5fdbb718edec4f38d774d9cbb8d0bfc0",
+    "experiments/pcqm_front_triangle_500k_20261219/evidence/pair_run.json": "a3406c5c5e310181c54350130c0591019615e5326e55c54fceff12855255c684",
+    "experiments/pcqm_front_triangle_500k_20261219/evidence/score_harness_check_STANDIN.json": "9076b0ecccf8b22865816ebfd042d5d3617074a9fbaf014ecdfb36585cf0b6c2",
+    "experiments/pcqm_front_triangle_500k_20261219/result.json": "9cc5b53cc30ab10f1bfd004aa8824d3520af10e11c77197c6c7208704869bbd2",
+    "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json": "28bd098c7d50cf034cfcb999244c1df3f7cbd3cc25e77e7c8c5e0824364bfe1b"
+  },
+  "finalized_at": "2026-12-20T18:30:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-front-triangle-500k-20261219-0.json",
+        "sha256": "d49ce2ba2933d6c19809c1dc93380bf0fd391ffb9a5d28f078fb80acc6ad69b1"
+      },
+      {
+        "ref": "costs/cost-pcqm-front-triangle-500k-20261219-1.json",
+        "sha256": "ca7d16b72cd74b96d2b5e69afef0417d9a3882433a523419185b48f5cf6ab186"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "4972ee1a3079918c1652d570963eba33569ddc91c124b96bcd972de11cc54a0e"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "b7ace9a2eb6ca8833f478d61c78c6794e05948f5b0512218d0e595e17c6a64fb"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-front-triangle-500k-20261219-development-prediction_input.json",
+        "sha256": "4dac4a635ce1c6e04521d9b1f38e50f595e6542fc85d5f6ef2cc0252762319b6"
+      },
+      {
+        "ref": "roles/role-pcqm-front-triangle-500k-20261219-development-labels_read.json",
+        "sha256": "5d4018c3cce46ebf6fd56d07eb245543f832be8cf74c43de6d51ffe8fbc7a3b3"
+      },
+      {
+        "ref": "roles/role-pcqm-front-triangle-500k-20261219-development-metric_computed.json",
+        "sha256": "46cd94fc568239cebdfd6192f12c7c6434eb7f64503ce595c1009bc3616eebdf"
+      },
+      {
+        "ref": "roles/role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "aae0c4d62d94e46c81b8c9248338aee8064dd0306ec3d84487942b3f6e7fec47"
+      },
+      {
+        "ref": "roles/role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-labels_read.json",
+        "sha256": "5fa46fea4136d3eba171c73c23343c4d01ffaecdbe4c46b956ef79b591306ed2"
+      },
+      {
+        "ref": "roles/role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-training_membership.json",
+        "sha256": "5013868214651b81e238a0dffca9c28990510ff943ffa9b0b1458a990872baae"
+      }
+    ]
+  },
+  "run_id": "pcqm-front-triangle-500k-20261219",
+  "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+}

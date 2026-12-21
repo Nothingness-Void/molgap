@@ -1,0 +1,63 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_interp_dist_diag_20261220/evidence_tracked/result_snapshot.json",
+      "name": "result_snapshot.json",
+      "sha256": "f4c52f70354f912a6a52a6941f43dc6f01b154a196705633331de524494a3969"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_interp_dist_diag_20261220/decision.md",
+      "name": "decision.md",
+      "sha256": "3e715fb6c4f0af79a8c695ad7ba774e4681e38b6cc839d43a9208933fad36ea7"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_interp_dist_diag_20261220/result.json",
+      "name": "result.json",
+      "sha256": "f4c52f70354f912a6a52a6941f43dc6f01b154a196705633331de524494a3969"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_interp_dist_diag_20261220/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "4bdecb66b1f62c31d115ae398aa7a19c3b81dcca72b18b4a7adfb5988d3937e5"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_interp_dist_diag_20261220/decision.md",
+      "experiments/pcqm_interp_dist_diag_20261220/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-interp-dist-diag-20261220-protocol-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-21",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_rule_applied_dev_only",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "PROCEED_TO_TRAINING_ARMS_D25_11.48_MEV_IS_0.42_OF_D1_27.24_G0_PASSED",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Inference-only sweep on dev rows [501000, 550000) (49,000): the frozen 500K C1 back (sha 845b624a) reads (1-q)*predicted + q*true-distance feature rows from the frozen M1 front (sha cf926dfe), q in 0, 0.25, 0.5, 1, K=1, plus per-hop-band and distance-level secondary arms; row-level bootstrap. CPU, 8 threads, fp32, resumed over several scheduler jobs. No training. Plan registered before any run (protocol 819fdc6a6, plan f11df7728). Tail holdout v1, official validation and test untouched.",
+  "track": "B"
+}
