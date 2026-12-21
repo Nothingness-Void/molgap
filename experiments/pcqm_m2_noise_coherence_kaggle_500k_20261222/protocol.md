@@ -51,8 +51,8 @@ meV; 95 % interval from `molgap.router.block_bootstrap_widest` with row blocks o
   fragment-coherent noise is a lead.
 
 Threshold source: 91.78 and 92.22 are the best and the mean of the four stage-C (C1 seed 43) members; the four stage-B
-(C1 seed 42) members, the real comparators, give 91.90 and 92.27. The numbers stay as frozen. The scorer prints both
-versions of the verdict.
+(C1 seed 42) members, the real comparators, give 91.90 and 92.27 (so 91.40 and 92.27 as thresholds). The numbers above are
+the frozen ones; OPEN before the push: confirm them or switch to the stage-B pair. The scorer prints both verdicts.
 
 ## Limits
 

@@ -31,10 +31,14 @@
    "nu3_vs_torsion": true,
    "member_vs_nu3_cfg": true
   },
-  "init_seed_hashes": {
-   "42": "2f16e9ab94fc30bbfd09649bd9fb0393afe76f7bbb17d9aeef84f9c1b2983b25",
-   "44": "175c4549415f0cf806a715a3f6e3c076728e57086db3edb1ddbb531ef240a07b"
+  "backbone_hashes": {
+   "42": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+   "44": "ff9496504ff111e0fb94b23a2d62930ebb1d0c027cdd06a0df9697b760d1728b",
+   "44_again": "ff9496504ff111e0fb94b23a2d62930ebb1d0c027cdd06a0df9697b760d1728b"
   },
-  "init_seed_changes_weights": true
+  "backbone_42_differs_from_44": true,
+  "backbone_44_repeatable": true,
+  "m2_model_hash_seed44_main_order": "7600d331bae088067f770efca93ffd24d1b123e24182b147b41c1513da7a0938",
+  "matches_smoke_M2_INIT_hash": true
  }
 }

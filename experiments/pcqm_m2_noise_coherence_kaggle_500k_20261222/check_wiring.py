@@ -82,14 +82,25 @@ def wiring(out):
                              next_step_differs=not torch.equal(dT, taskT.distances(batch, 8)))
     result["identity_differs"] = dict(member_vs_nu3=old.identity() != task3.identity(), nu3_vs_torsion=task3.identity() != taskT.identity(),
                                       member_vs_nu3_cfg=cfg != loaded3)
-    # 3. init seed reaches the backbone
+    # 3. init seed reaches the backbone (hash the backbone alone: the heads draw from the global generator)
+    import models
     hashes = {}
-    for seed in (42, 44):
+    for label, seed in (("42", 42), ("44", 44), ("44_again", 44)):
         chain.INIT_SEED = seed
         chain.patch(None)
-        hashes[seed] = stage2_train.weight_hash(stage2_train.TGTNet("m2"))
-    result["init_seed_hashes"] = hashes
-    result["init_seed_changes_weights"] = hashes[42] != hashes[44]
+        hashes[label] = stage2_train.weight_hash(models.bare_backbone())
+    result["backbone_hashes"] = hashes
+    result["backbone_42_differs_from_44"] = hashes["42"] != hashes["44"]
+    result["backbone_44_repeatable"] = hashes["44"] == hashes["44_again"]
+    # same order as stage2_train.main: torch.manual_seed(cfg seed 42), then TGTNet("m2") with INIT_SEED 44
+    torch.manual_seed(42)
+    chain.INIT_SEED = 44
+    chain.patch(None)
+    result["m2_model_hash_seed44_main_order"] = stage2_train.weight_hash(stage2_train.TGTNet("m2"))
+    smoke = HERE / "evidence" / "smoke.json"
+    if smoke.is_file():
+        logged = [line for run_ in json.loads(smoke.read_text())["smoke"] for line in run_["lines"] if line.startswith("M2_INIT")]
+        result["matches_smoke_M2_INIT_hash"] = all(result["m2_model_hash_seed44_main_order"] in line for line in logged) and bool(logged)
     out["wiring"] = result
 
 

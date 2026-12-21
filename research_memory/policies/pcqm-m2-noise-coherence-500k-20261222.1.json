@@ -18,7 +18,7 @@
     "assumptions": [],
     "kind": "measured_only"
   },
-  "created_from_source_digest": "06dda89e1c498b1d684c2e7ca777ac78dfa4704dfc9e33914c533bc2fd82aa4d",
+  "created_from_source_digest": "6c6307369dacb1c25dd601ae7a122bf2d3493e0967247e806e3aa1678fbbc8b5",
   "early_stop_rule": null,
   "observation_point": null,
   "policy_id": "pcqm-m2-noise-coherence-500k-20261222",
