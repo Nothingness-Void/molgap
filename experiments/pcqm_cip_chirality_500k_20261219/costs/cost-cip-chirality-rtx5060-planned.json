@@ -1,0 +1,30 @@
+{
+ "action_id": "cip-chirality-local-chain",
+ "attempt_id": "v1",
+ "category": "training",
+ "cost_event_id": "cost-cip-chirality-rtx5060-planned",
+ "evidence_ref": "experiments/pcqm_cip_chirality_500k_20261219/protocol.md",
+ "hardware": "1x NVIDIA GeForce RTX 5060 8 GB, fp32",
+ "measurement": {
+  "cpu_hours": {
+   "status": "measurement_missing",
+   "value": null
+  },
+  "device_hours": {
+   "status": "measurement_missing",
+   "value": null
+  },
+  "queue_hours": {
+   "status": "measurement_missing",
+   "value": null
+  },
+  "wall_hours": {
+   "status": "measurement_missing",
+   "value": null
+  }
+ },
+ "platform": "local",
+ "run_id": "cip-chirality-20261219",
+ "schema": "molgap-cost-event-v1",
+ "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+}

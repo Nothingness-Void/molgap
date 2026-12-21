@@ -1,0 +1,78 @@
+{
+  "format": "molgap-tgt-tail-holdout-eval-v1",
+  "role": "tail_holdout_v1",
+  "arm": "stage3_c1",
+  "rows": [
+    3250000,
+    3378606
+  ],
+  "row_count": 128606,
+  "tail_source_idx_sha256": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+  "source_idx_sha256": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+  "topology_shards": [
+    "D:\\molgap-data\\pcqm_full_train_v1\\store\\topology\\train\\train_shard_0065.pt",
+    "D:\\molgap-data\\pcqm_full_train_v1\\store\\topology\\train\\train_shard_0066.pt",
+    "D:\\molgap-data\\pcqm_full_train_v1\\store\\topology\\train\\train_shard_0067.pt"
+  ],
+  "protected_roles_read": {
+    "official_validation": false,
+    "test_dev": false,
+    "test_challenge": false
+  },
+  "checkpoint_sha256": {
+    "m1": "e8fbc0b7f22d5aa1be2e288ca099b71062e015bedbd4617200fa678bd5bdfb70",
+    "stage3_c1": "ff85f81267de57f5391eec845efc3a4c8965d94c354c83a48dd1b8b3d6d58926"
+  },
+  "checkpoint_paths": {
+    "m1": "D:\\molgap-artifacts\\tgt-325m-s2s3-colab-20261207\\kaggle_dataset\\m1_final_ema.pt",
+    "stage3_c1": "D:\\molgap-artifacts\\full-indep-members-20261219\\member1\\stage3_c1\\final_ema.pt"
+  },
+  "m1_weight_sha256": "edd65201781b2d34ce45d6d27cf419a9923b0153cafb7c7acf3fb94b21b8eaf2",
+  "m1_weight_sha256_after": "edd65201781b2d34ce45d6d27cf419a9923b0153cafb7c7acf3fb94b21b8eaf2",
+  "m1_unchanged": true,
+  "train_rows": 3250000,
+  "norm": [
+    5.69484785548952,
+    1.1609073178422544
+  ],
+  "tf32": false,
+  "autocast": false,
+  "pure_2d": true,
+  "pos_stripped": true,
+  "seed": 0,
+  "k_list": [
+    1,
+    8
+  ],
+  "primary_k": 8,
+  "batch_size": 256,
+  "latency_scope": "pair indexing, inference and draw aggregation",
+  "environment": {
+    "python": "3.10.6",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5060"
+  },
+  "script_sha256": "c65e0ae387f577ee827a8b554be1b8fb7640b18f83cb094699a61cb9956e4cbc",
+  "chemistry": null,
+  "baselines": {},
+  "results": {
+    "k1": {
+      "mae_ev": 0.08143208230853205,
+      "mae_meV": 81.43208230853205,
+      "mae_float64_ev": 0.08143208230853205,
+      "method": "expected_rbf",
+      "latency_ms_per_mol": 0.38573566085958105,
+      "predictions": "D:\\molgap-artifacts\\full-indep-members-20261219\\tail_eval\\member1_preds\\stage3_c1_tail_holdout_v1_k1.pt"
+    },
+    "k8": {
+      "mae_ev": 0.08133431376088042,
+      "mae_meV": 81.33431376088042,
+      "mae_float64_ev": 0.08133431376088042,
+      "method": "m1_dropout_expected_rbf",
+      "latency_ms_per_mol": 2.967664004002598,
+      "predictions": "D:\\molgap-artifacts\\full-indep-members-20261219\\tail_eval\\member1_preds\\stage3_c1_tail_holdout_v1_k8.pt"
+    }
+  }
+}

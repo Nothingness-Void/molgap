@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "RUN_CPU_DIAGNOSTIC",
+    "field": "cpu_only_train_rows_only",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "NO_TRAIN",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-conformer-response-a0-20261220-protocol-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-conformer-response-a0-20261220",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "cpu_only_train_rows_only"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1",
+  "created_from_source_digest": "2a765c11bf1582d3fe9f0166a80de8d472bba3a26b41484ecabe0dfbbc72f7dc"
+}

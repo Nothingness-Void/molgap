@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "RUN_MUON_C1_500K",
+    "field": "paired_heldout_gate_frozen",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "DEFER",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-muon-c1-500k-20261221-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "created_from_source_digest": "d1e6025fc5c9215bcb15ca200dcfd3d6df8762836603af2de6d9bf3290e5e4f9",
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-muon-c1-500k-20261221",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "paired_heldout_gate_frozen"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1"
+}

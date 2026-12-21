@@ -1,0 +1,32 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-69c1b3131249ad4f6587aabd95be4aa0611b51c543d5a0e202105cc14c2f0a9d",
+  "finalized_at": "2026-12-20T11:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_conformer_response_a0_20261220/decision.md": "b6dcee2110c6d09e5cc96acb8f1e8bec5382d3af419aca893f9b84a2c9a83546",
+    "experiments/pcqm_conformer_response_a0_20261220/evidence_tracked/posthoc_snapshot.json": "80af9c3b12835f7b96e7afd5a00acfaf6e1a87d7fcb9d83643520f961695cfe2",
+    "experiments/pcqm_conformer_response_a0_20261220/evidence_tracked/result_snapshot.json": "735904109fb7fe5cbd8b92a55e5a61ddd85e3ad8978d9d9f773d1f99d464bd55",
+    "experiments/pcqm_conformer_response_a0_20261220/rml_closure/acceptance.json": "6c3185423d93f1f121f216dda6138f8dd7405bcf58969de3ca5145a97b2985cd"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_conformer_response_a0_20261220/rml/trajectory.json",
+  "prospective_sha256": "b7bf51ce5e18282e0ff9f5d4c27c3776d06b7c39faf9b8a54a74008589042035",
+  "published_hashes": {
+    "costs/cost-pcqm-conformer-response-a0-20261220-s0-0.json": "03a5201eaf63d1aaecd1f9d98090e0a361903d5a6294c0265b3516c5a0f3a106",
+    "roles/role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-labels_read.json": "935ac0b1e37fe0701f0ed0394b182500d07538b79d8cdbfb5e1f26b95fc3f351",
+    "roles/role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-metric_computed.json": "8f97322392d5eea46d749004c2af09cc3a15444b24fb4bf9d82fc5480d20c745",
+    "roles/role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-prediction_input.json": "132ee0b124a223e702300a45c8f3bbaccd026510716995e4327adad874b7396b",
+    "terminal_input.json": "6744bc4d4dd1110d8141a2c263587010ae2aa883aa43b9d0998c284276d54799",
+    "trajectory.json": "dfc622943e23d7d7a7d06cc96764220b6e2510beeef4802a6b5b4f9ccec7cfd9",
+    "v5_evidence.json": "478851371863e0676f64282c9123acd90f2d908f9ea5528d83929f3e3dcc2daf"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_conformer_response_a0_20261220/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "69c1b3131249ad4f6587aabd95be4aa0611b51c543d5a0e202105cc14c2f0a9d",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+}

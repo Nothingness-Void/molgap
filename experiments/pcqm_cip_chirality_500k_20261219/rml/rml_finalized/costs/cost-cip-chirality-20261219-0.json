@@ -1,0 +1,30 @@
+{
+  "action_id": "cip-chirality-local-chain",
+  "attempt_id": "v1",
+  "category": "training",
+  "cost_event_id": "cost-cip-chirality-20261219-0",
+  "evidence_ref": "experiments/pcqm_cip_chirality_500k_20261219/rml_closure/acceptance.json",
+  "hardware": "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1219-191143-cip-chirality-smoke, 1219-191520-cip-chirality-score-self, 1219-191657-cip-chirality-s42 (35-pass front then 20-pass C1), 1220-030158-cip-chirality-score; wall is the sum of all four, all GPU jobs",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measured",
+      "value": 3.2899
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 3.2899
+    }
+  },
+  "platform": "local",
+  "run_id": "cip-chirality-20261219",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+}

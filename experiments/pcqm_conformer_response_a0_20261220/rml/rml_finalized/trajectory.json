@@ -1,0 +1,128 @@
+{
+  "actions": [
+    {
+      "action_id": "local-conformer-response-a0",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-conformer-response-a0-20261220-planned",
+        "cost-pcqm-conformer-response-a0-20261220-s0-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_conformer_response_a0_20261220/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-conformer-response-a0-20261220-s0"
+      ],
+      "source_commit": "ae14c8c2d1c4bf897b1d75b63dfc7a625baf6dc7",
+      "type": "evaluation"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_conformer_response_a0_20261220/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "conformer response",
+        "signed delta gap",
+        "same graph conformers",
+        "chemical environment",
+        "position shuffle",
+        "scaffold cross validation",
+        "3-hop environment",
+        "tree probe"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with its own gate: a nonlinear readout (a post-hoc tree probe saw -3.1 meV from true versus shuffled 3-hop positions) on a data source outside rows [0,500000). Any dev, tail, official validation or test read needs explicit authority."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_CPU_DIAGNOSTIC",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_conformer_response_a0_20261220/protocol.md",
+    "chosen_action": "RUN_CPU_DIAGNOSTIC",
+    "policy_id": "pcqm-conformer-response-a0-20261220",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_conformer_response_a0_20261220/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_conformer_response_a0_20261220/rml_decision_snapshots/e05664228f624829573851391453f2da404f839aede2aa7e1a5ecbb3f4ee43f6.json",
+    "snapshot_sha256": "e05664228f624829573851391453f2da404f839aede2aa7e1a5ecbb3f4ee43f6",
+    "state_timestamp": "2026-12-20T09:00:00+00:00"
+  },
+  "family_id": "pcqm-conformer-response-a0",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Few effective groups and noisy labels (single DFT conformer per label) can hide a real response.",
+      "Linear sums of d and d^2 over pairs may not capture torsion-dependent conjugation, so a null is a null for this readout family only.",
+      "Signed differences do not fix absolute Gap; a pass would not show an absolute gain."
+    ],
+    "changed_mechanism": "No model change. Fit a small antisymmetric linear response (ridge-penalised L1) from per-member distance sums, by environment of the changed atom pairs, to the signed Delta-Gap between members of same-graph groups; compare to zero, hop-only, 7-category and 3-hop-environment readouts and to a position-shuffled control, on scaffold folds.",
+    "cheapest_falsifier": "Frozen verdict rule in protocol.md: the combined readout must beat zero and hop-only, beat the strongest conventional baseline by >=10% with a scaffold-block interval below zero, and beat its own position-shuffled twin.",
+    "decision_changed_if_negative": "The chemical-environment response route is dropped for same-graph signed differences; no 2D training is proposed.",
+    "decision_changed_if_positive": "Permits registering a separate 2D-transfer test (enriched 100K arms); nothing is trained here.",
+    "expected_native_cost_ref": "cost-pcqm-conformer-response-a0-20261220-planned",
+    "hypothesis_id": "H-pcqm-conformer-response-a0-20261220",
+    "observed_deficiency": "True distances at 3 and 4-6 hops would recover 16-19 meV of the frozen backend's error, and same-graph conformers carry signed Gap differences of tens of meV. Whether the chemical position of a geometry change adds information beyond its size and hop count is not measured.",
+    "related_closed_family_ids": [
+      "pcqm-distance-oracle-bands-500k",
+      "pcqm-duplicate-graph-floor"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-distance-oracle-bands-500k-20261219-diagnostic",
+      "pcqm-duplicate-graph-floor-20261219-diagnostic"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Given the size of a conformer pair's geometry change and its topological hop, does knowing WHERE (local chemical environment of the changed atom pairs) the change happens lower the cross-scaffold signed Delta-Gap error of same-graph members? Rows [0,500000) only, CPU only, no model scores. Plan registered before any group or model was built; protocol.md froze the verdict rule.",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-conformer-response-a0-20261220-diagnostic"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_conformer_response_a0_20261220/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_conformer_response_a0_20261220/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_conformer_response_a0_20261220/protocol.md",
+      "experiments/pcqm_conformer_response_a0_20261220/canon.py",
+      "experiments/pcqm_conformer_response_a0_20261220/groups.py",
+      "experiments/pcqm_conformer_response_a0_20261220/fit.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-distance-oracle-bands-500k-20261219"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-distance-oracle-bands-500k-20261219-diagnostic",
+      "pcqm-duplicate-graph-floor-20261219-diagnostic"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-distance-oracle-bands-500k-20261219",
+      "T-pcqm-duplicate-graph-floor-20261219"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_conformer_response_a0_20261220/protocol.md"
+    ],
+    "source_commit": "57176bc9970d5a24e75738afe073f90667f8b763",
+    "source_config_identity": "experiments/pcqm_conformer_response_a0_20261220/fit.py"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+}

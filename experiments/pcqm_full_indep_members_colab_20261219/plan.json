@@ -1,0 +1,130 @@
+{
+ "trajectory": {
+  "schema": "molgap-trajectory-v1",
+  "trajectory_id": "T-pcqm-full-indep-members-colab-20261219-s42",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "family_id": "tgt-neural-dist-full",
+  "question": "At 3.25M rows, does an equal-weight ensemble of the registered C1 and two independent-M2 C1 members beat the registered C1 alone on the tail holdout by at least 1.5 meV?",
+  "hypothesis": {
+   "hypothesis_id": "H-pcqm-full-indep-members-colab-20261219-s42",
+   "supporting_evidence_ids": [
+    "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
+    "pcqm-c1-indep-m2-500k-20261216-dev"
+   ],
+   "observed_deficiency": "The full-scale C1 is one model; C1 members that share one M2 are almost identical (residual correlation 0.98), so a same-M2 second member adds little. At 500K an independent M2 gave a pair gain of -1.51 meV; full scale is untested.",
+   "alternative_explanations": [
+    "The 500K gain came from the platform change (RTX 5060 against T4) or a second pretraining, not the init seed",
+    "Full-scale members are more alike than 500K ones because the frozen M1 front fixes more of what C1 learns",
+    "Tail MAE of one registered checkpoint was read with no frozen rule, so 81.249 may sit above or below that checkpoint's true level"
+   ],
+   "changed_mechanism": "independent-pretraining-full-scale: M2 backbone init seed 42 to 43 and 44, then the registered C1 recipe on the same frozen M1",
+   "cheapest_falsifier": "Score each member's final C1 EMA on the tail once; equal-weight 3-model ensemble (registered C1 K=8 + 2 members) at or below 79.75 meV, with each member within 2.0 meV of 81.249; above 80.75 meV is NULL; a member outside the band is INVALID.",
+   "decision_changed_if_positive": "Independently pretrained members become the route for full-scale ensembles; the user decides the next step and cost.",
+   "decision_changed_if_negative": "End the line: independent pretraining per member is not worth its cost at full scale.",
+   "expected_native_cost_ref": "cost-pcqm-full-indep-members-colab-20261219-colab-planned",
+   "related_closed_family_ids": [
+    "pcqm-c1-indep-m2-500k"
+   ]
+  },
+  "state_at_start": {
+   "source_commit": "71a7f5cef6c31a1bf6f22cc06db0497dee5f29fb",
+   "source_config_identity": "experiments/pcqm_full_indep_members_colab_20261219/protocol.md",
+   "contract_refs": [
+    "experiments/pcqm_full_indep_members_colab_20261219/protocol.md",
+    "experiments/pcqm_full_indep_members_colab_20261219/train_member.py",
+    "experiments/pcqm_full_indep_members_colab_20261219/tgt_compat.py",
+    "experiments/pcqm_full_indep_members_colab_20261219/score_ensemble.py",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_config.json",
+    "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_325m_tgt.py"
+   ],
+   "budget_snapshot_ref": "experiments/pcqm_full_indep_members_colab_20261219/protocol.md",
+   "role_snapshot_refs": [
+    "experiments/pcqm_full_indep_members_colab_20261219/protocol.md"
+   ],
+   "prior_trajectory_ids": [
+    "T-pcqm-tgt-325m-s2s3-colab-20261207",
+    "T-pcqm-c1-indep-m2-500k-20261216-s42-v2"
+   ],
+   "prior_evidence_ids": [
+    "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
+    "pcqm-c1-indep-m2-500k-20261216-dev"
+   ],
+   "reference_ids": [],
+   "parent_trajectory_ids": [
+    "T-pcqm-tgt-325m-s2s3-colab-20261207"
+   ]
+  },
+  "actions": [
+   {
+    "action_id": "colab-members-a100-l4",
+    "type": "training",
+    "source_commit": "0000000000000000000000000000000000000000",
+    "run_ids": [
+     "pcqm-full-indep-members-colab-20261219-s42"
+    ],
+    "attempt_ids": [
+     "v1"
+    ],
+    "evidence_refs": [
+     "experiments/pcqm_full_indep_members_colab_20261219/protocol.md"
+    ],
+    "cost_event_ids": [
+     "cost-pcqm-full-indep-members-colab-20261219-colab-planned"
+    ]
+   }
+  ],
+  "decision": {
+   "outcome": "ACTIVE",
+   "decision_ref": "experiments/pcqm_full_indep_members_colab_20261219/decision.md",
+   "next_allowed_actions": [
+    "Train member 1 and member 2 on Colab under the frozen protocol",
+    "Score each final C1 EMA on the tail once",
+    "Run score_ensemble.py once"
+   ],
+   "reopen_conditions": []
+  }
+ },
+ "decision_state": {
+  "available_actions": [
+   "RUN_FULL_INDEP_MEMBERS_COLAB",
+   "NO_TRAIN"
+  ],
+  "chosen_action": "RUN_FULL_INDEP_MEMBERS_COLAB",
+  "policy_id": "pcqm-full-indep-members-colab-20261219",
+  "policy_version": "1",
+  "state_timestamp": "2026-12-19T12:30:00+00:00"
+ },
+ "costs": [
+  {
+   "schema": "molgap-cost-event-v1",
+   "cost_event_id": "cost-pcqm-full-indep-members-colab-20261219-colab-planned",
+   "action_id": "colab-members-a100-l4",
+   "run_id": "pcqm-full-indep-members-colab-20261219-s42",
+   "attempt_id": "v1",
+   "platform": "colab",
+   "hardware": "Colab A100 (preferred) or L4; planned about 120 CU for both members on A100, cap 230 CU",
+   "category": "training",
+   "evidence_ref": "experiments/pcqm_full_indep_members_colab_20261219/protocol.md",
+   "measurement": {
+    "device_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "wall_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "cpu_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "queue_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    }
+   }
+  }
+ ]
+}

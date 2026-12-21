@@ -1,0 +1,42 @@
+{
+ "evidence_id": "pcqm-full-indep-members-colab-20261219-s42-terminal",
+ "scope": "Full-scale (3,250,000 rows) independent-M2 C1 ensemble test under frozen prospective protocol.md: two new members (backbone_init_seed 43 and 44) trained on Colab NVIDIA L4 (50 Stage 2 M2 passes + 20 Stage 3 C1 passes each, sharing frozen full M1 e8fbc0b7) and scored once offline on local RTX 5060 against tail_holdout_v1 (128,606 rows, pure 2D, K=8 expected-RBF). Equal-weight 3-model ensemble with registered C1 (81.2486 meV) reached 79.2013 meV (delta -2.0473 meV, 95% paired bootstrap CI [-2.1919, -1.9076] meV), passing the frozen ADOPT threshold (<= 79.75 meV) with both singles inside [79.249, 83.249] meV (81.3343 and 81.4077 meV). Development, official validation and test untouched.",
+ "legacy_contract": "pcqm-full-indep-members-colab-20261219-v1",
+ "finalized_at": "2026-12-21T12:20:00+09:00",
+ "outcome": "POSITIVE_UNDER_CONTRACT",
+ "decision_ref": "experiments/pcqm_full_indep_members_colab_20261219/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "frozen_rule_applied_three_model_ensemble",
+  "scientific_status": "ADOPT_ENSEMBLE3_79.201_MEV_DELTA_MINUS_2.047_MEV",
+  "transfer_status": "full_scale_direct",
+  "budget_decision": "within_cap_127_of_230_cu",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [
+  "Adopt independent-M2 pretraining as the full-scale Track B C1 ensemble route; any additional members or official-validation read requires user approval."
+ ],
+ "reopen_conditions": [
+  "A separately registered experiment with user budget approval to test additional full-scale members, independent M1 fronts, or an authorized official-validation read."
+ ],
+ "facts": {
+  "effect_meV": -2.0473149581183385,
+  "ci_meV": [
+   -2.191904600412304,
+   -1.9075614055789214
+  ],
+  "failure_mode": null,
+  "source": "experiments/pcqm_full_indep_members_colab_20261219/evidence/tail_eval/verdict.json",
+  "search_terms": [
+   "full-scale",
+   "independent-pretraining",
+   "c1-ensemble",
+   "backbone-init-seed",
+   "three-model",
+   "tail-holdout",
+   "3.25m",
+   "adopt"
+  ]
+ }
+}

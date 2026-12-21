@@ -1,0 +1,138 @@
+{
+  "actions": [
+    {
+      "action_id": "front-triangle-kaggle-pair",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-front-triangle-500k-20261219-0",
+        "cost-pcqm-front-triangle-500k-20261219-1",
+        "cost-pcqm-front-triangle-500k-20261219-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_front_triangle_500k_20261219/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-front-triangle-500k-20261219"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_front_triangle_500k_20261219/decision.md",
+    "facts": {
+      "ci_meV": [
+        -1.287,
+        0.919
+      ],
+      "effect_meV": -0.15376,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "triangle multiplicative update",
+        "distance front",
+        "3-hop",
+        "4-6-hop",
+        "mechanism check",
+        "500k",
+        "kaggle t4x2",
+        "below-gate"
+      ],
+      "source": "experiments/pcqm_front_triangle_500k_20261219/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with a different placement (every block), wider hidden size or triplet attention, with its own gate and user authority; no retry of this design at 500K. Any tail, official validation or test read needs explicit authority."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_FRONT_TRIANGLE_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_front_triangle_500k_20261219/protocol.md",
+    "chosen_action": "RUN_FRONT_TRIANGLE_500K",
+    "policy_id": "pcqm-front-triangle-500k-20261219",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_front_triangle_500k_20261219/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_decision_snapshots/fc5dce5c6f3d489e75858345256a485241fa201c41a62ba4d4f673b03ecfe702.json",
+    "snapshot_sha256": "fc5dce5c6f3d489e75858345256a485241fa201c41a62ba4d4f673b03ecfe702",
+    "state_timestamp": "2026-12-19T07:00:00+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The gain, if any, is a platform or kernel-nondeterminism effect: the seed-42 control trained on the local GPU, F_tri trains on a T4",
+      "A better mode distance does not change the C1 input, which uses the full probability vector",
+      "The front already fits the train rows it feeds to C1; a tighter front widens the train-dev exposure gap and hurts C1"
+    ],
+    "changed_mechanism": "triangle-multiplicative-update-out-in-every-second-block-in-m1-front: +70,080 parameters, hidden 32, zero-init output, 35-pass front then the unchanged 20-pass C1",
+    "cheapest_falsifier": "Two init seeds (42, 43): C1 dev K=1 on rows [501000,550000) must be <= control - 3.0 meV against both the 60-pass control (89.005) and the matched 35-pass control (88.490 / 88.547) in both seeds.",
+    "decision_changed_if_negative": "Close triangle update in M1 at 500K for this placement; the 3-hop and 4-6-hop loss needs another route.",
+    "decision_changed_if_positive": "Triangle update joins the front recipe; test every-block placement and triplet attention, then ask about full scale. Tag explained or PASS_B_UNEXPLAINED decides how the mechanism is described.",
+    "expected_native_cost_ref": "cost-pcqm-front-triangle-500k-20261219-planned",
+    "hypothesis_id": "H-pcqm-front-triangle-500k-20261219",
+    "observed_deficiency": "The distance oracle puts the recoverable C1 loss in 3-hop (16.1 meV) and 4-6-hop (18.6 meV) pairs of flexible molecules; M1 has no triplet update and its expected-distance error is 0.131 A at 3 hops and 0.286 A at 4-6 hops.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k",
+      "pcqm-gptrans-real-tri-pair-500k-20261118",
+      "pcqm-tgt-sub20m-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does a triangle multiplicative update on the pair state of the 500K distance front M1 lower the gap error of the unchanged C1 back, and through lower 3-hop and 4-6-hop distance error?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-front-triangle-500k-20261219-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_front_triangle_500k_20261219/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_front_triangle_500k_20261219/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_front_triangle_500k_20261219/protocol.md",
+      "experiments/pcqm_front_triangle_500k_20261219/tri_model.py",
+      "experiments/pcqm_front_triangle_500k_20261219/tri_chain.py",
+      "experiments/pcqm_front_triangle_500k_20261219/score_tri.py",
+      "experiments/pcqm_front_triangle_500k_20261219/pair.json"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-front-short35-500k-20261215",
+      "T-pcqm-polar-h-replicate-500k-20261216",
+      "T-pcqm-gptrans-real-tri-pair-500k-20261118-s42",
+      "T-pcqm-tgt-sub20m-500k-20261208"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_front_triangle_500k_20261219/protocol.md"
+    ],
+    "source_commit": "ede666f84b225377367119ba57ec9952d0db9850",
+    "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+}

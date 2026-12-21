@@ -1,0 +1,30 @@
+{
+  "action_id": "local-dup-floor-train-rows",
+  "attempt_id": "v1",
+  "category": "other",
+  "cost_event_id": "cost-pcqm-dup-floor-train-rows-20261221-planned",
+  "evidence_ref": "experiments/pcqm_dup_floor_train_rows_20261221/protocol.md",
+  "hardware": "CPU only (4 worker processes), no GPU",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "local",
+  "run_id": "pcqm-dup-floor-train-rows-20261221-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
+}
