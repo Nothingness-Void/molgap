@@ -1,0 +1,73 @@
+{
+ "smoke": [
+  {
+   "label": "nu3: fresh 20 steps",
+   "returncode": 0,
+   "lines": [
+    "NOISE_RECIPE {\"arm\": \"M2_nu3\", \"noise_type\": \"smooth\", \"noise_nu\": 3.0, \"noise_sigma\": 0.218}",
+    "M2_INIT {\"init_seed\": 44, \"weight_sha256\": \"7600d331bae088067f770efca93ffd24d1b123e24182b147b41c1513da7a0938\", \"noise\": \"smooth\"}",
+    "TRAIN_LOG {\"epoch\": 1, \"lr\": 0.001, \"train_seconds\": 3.0436333999969065, \"graphs\": 2560, \"grad_norm\": 7.796808242797852, \"train_gap_l1\": 1.136392307281494, \"train_denoise_ce\": 3.973012924194336, \"dev_clean_dft_mae_meV\": 1067.0619010925293, \"dev_clean_pass\": false, \"eval_seconds\": 0.36975900002289563, \"rss_gb\": 2.65283584, \"vram_peak_gb\": 2.147992064, \"vram_used_gb\": 3.5323904, \"disk_free_gb\": 99.047436288, \"pass_seconds\": 3.558123299968429}",
+    "TRAIN_LOG {\"epoch\": 2, \"lr\": 0.001, \"train_seconds\": 0.9727005999884568, \"graphs\": 2560, \"grad_norm\": 7.089835166931152, \"train_gap_l1\": 0.7048783302307129, \"train_denoise_ce\": 3.6337730407714846, \"dev_clean_dft_mae_meV\": 765.4286623001099, \"dev_clean_pass\": false, \"eval_seconds\": 0.2911930999835022, \"rss_gb\": 2.636664832, \"vram_peak_gb\": 2.172461056, \"vram_used_gb\": 3.555459072, \"disk_free_gb\": 98.952679424, \"pass_seconds\": 1.402792499982752}",
+    "GATE2 {\"arm\": \"M2_nu3\", \"clean_dft_mae_meV\": 765.4287219047546, \"zero_distance_mae_meV\": 765.4046416282654, \"shuffled_distance_mae_meV\": 765.4260993003845, \"clean_pass\": false, \"usage_margin_meV\": -0.024080276489257812, \"usage_pass\": false, \"pass\": false}"
+   ],
+   "expect_fail": false,
+   "stderr_tail": []
+  },
+  {
+   "label": "tors: fresh 20 steps",
+   "returncode": 0,
+   "lines": [
+    "NOISE_RECIPE {\"arm\": \"M2_tors\", \"noise_type\": \"torsion\", \"noise_tau_deg\": 23.0}",
+    "M2_INIT {\"init_seed\": 44, \"weight_sha256\": \"7600d331bae088067f770efca93ffd24d1b123e24182b147b41c1513da7a0938\", \"noise\": \"torsion\"}",
+    "TRAIN_LOG {\"epoch\": 1, \"lr\": 0.001, \"train_seconds\": 2.7761244000284933, \"graphs\": 2560, \"grad_norm\": 7.796706199645996, \"train_gap_l1\": 1.1363814353942872, \"train_denoise_ce\": 3.972978210449219, \"dev_clean_dft_mae_meV\": 1067.0193433761597, \"dev_clean_pass\": false, \"eval_seconds\": 0.34747320000315085, \"rss_gb\": 2.664189952, \"vram_peak_gb\": 2.147992064, \"vram_used_gb\": 3.5323904, \"disk_free_gb\": 98.92900864, \"pass_seconds\": 3.261511300050188}",
+    "TRAIN_LOG {\"epoch\": 2, \"lr\": 0.001, \"train_seconds\": 1.0136375000001863, \"graphs\": 2560, \"grad_norm\": 6.984973430633545, \"train_gap_l1\": 0.7048967361450196, \"train_denoise_ce\": 3.6334693908691404, \"dev_clean_dft_mae_meV\": 766.2345170974731, \"dev_clean_pass\": false, \"eval_seconds\": 0.29239010001765564, \"rss_gb\": 2.6481664, \"vram_peak_gb\": 2.172461056, \"vram_used_gb\": 3.555459072, \"disk_free_gb\": 98.834251776, \"pass_seconds\": 1.4719286000472493}",
+    "GATE2 {\"arm\": \"M2_tors\", \"clean_dft_mae_meV\": 766.2345170974731, \"zero_distance_mae_meV\": 766.1829590797424, \"shuffled_distance_mae_meV\": 766.2273645401001, \"clean_pass\": false, \"usage_margin_meV\": -0.05155801773071289, \"usage_pass\": false, \"pass\": false}"
+   ],
+   "expect_fail": false,
+   "stderr_tail": []
+  },
+  {
+   "label": "nu3: resume, same flags",
+   "returncode": 0,
+   "lines": [
+    "NOISE_RECIPE {\"arm\": \"M2_nu3\", \"noise_type\": \"smooth\", \"noise_nu\": 3.0, \"noise_sigma\": 0.218}",
+    "M2_INIT {\"init_seed\": 44, \"weight_sha256\": \"7600d331bae088067f770efca93ffd24d1b123e24182b147b41c1513da7a0938\", \"noise\": \"smooth\"}",
+    "GATE2 {\"arm\": \"M2_nu3\", \"clean_dft_mae_meV\": 765.4287815093994, \"zero_distance_mae_meV\": 765.4045224189758, \"shuffled_distance_mae_meV\": 765.4261589050293, \"clean_pass\": false, \"usage_margin_meV\": -0.024259090423583984, \"usage_pass\": false, \"pass\": false}"
+   ],
+   "expect_fail": false,
+   "stderr_tail": []
+  },
+  {
+   "label": "tors: resume, tau 24 (must refuse)",
+   "returncode": 1,
+   "lines": [
+    "NOISE_RECIPE {\"arm\": \"M2_tors\", \"noise_type\": \"torsion\", \"noise_tau_deg\": 24.0}",
+    "M2_INIT {\"init_seed\": 44, \"weight_sha256\": \"7600d331bae088067f770efca93ffd24d1b123e24182b147b41c1513da7a0938\", \"noise\": \"torsion\"}",
+    "    raise ValueError(\"Checkpoint training identity changed\")",
+    "ValueError: Checkpoint training identity changed"
+   ],
+   "expect_fail": true,
+   "stderr_tail": [
+    "    eng = Engine(task, cfg, args.out / (args.arm or \"M2\"))",
+    "  File \"D:\\molgap-worktrees\\m2-noise-coherence-20261222\\experiments\\pcqm_tgt_neural_dist_500k_20261204\\engine.py\", line 85, in __init__",
+    "    self.resume()",
+    "  File \"D:\\molgap-worktrees\\m2-noise-coherence-20261222\\experiments\\pcqm_tgt_neural_dist_500k_20261204\\engine.py\", line 95, in resume",
+    "    raise ValueError(\"Checkpoint training identity changed\")",
+    "ValueError: Checkpoint training identity changed"
+   ]
+  },
+  {
+   "label": "member recipe: fresh 20 steps",
+   "returncode": 0,
+   "lines": [
+    "NOISE_RECIPE {\"arm\": \"M2_sigma015\"}",
+    "M2_INIT {\"init_seed\": 44, \"weight_sha256\": \"7600d331bae088067f770efca93ffd24d1b123e24182b147b41c1513da7a0938\", \"noise\": \"member recipe\"}",
+    "TRAIN_LOG {\"epoch\": 1, \"lr\": 0.001, \"train_seconds\": 2.561579699977301, \"graphs\": 2560, \"grad_norm\": 7.796821117401123, \"train_gap_l1\": 1.1363969802856446, \"train_denoise_ce\": 3.9730289459228514, \"dev_clean_dft_mae_meV\": 1067.0948028564453, \"dev_clean_pass\": false, \"eval_seconds\": 0.34330189996398985, \"rss_gb\": 2.602786816, \"vram_peak_gb\": 2.147992064, \"vram_used_gb\": 3.5323904, \"disk_free_gb\": 98.810535936, \"pass_seconds\": 3.036796999978833}",
+    "TRAIN_LOG {\"epoch\": 2, \"lr\": 0.001, \"train_seconds\": 0.9788526999764144, \"graphs\": 2560, \"grad_norm\": 7.09000301361084, \"train_gap_l1\": 0.7048785209655761, \"train_denoise_ce\": 3.633905792236328, \"dev_clean_dft_mae_meV\": 765.4837965965271, \"dev_clean_pass\": false, \"eval_seconds\": 0.29189900000346825, \"rss_gb\": 2.586599424, \"vram_peak_gb\": 2.172461056, \"vram_used_gb\": 3.555459072, \"disk_free_gb\": 98.715779072, \"pass_seconds\": 1.4211112999473698}",
+    "GATE2 {\"arm\": \"M2_sigma015\", \"clean_dft_mae_meV\": 765.4837965965271, \"zero_distance_mae_meV\": 765.4900550842285, \"shuffled_distance_mae_meV\": 765.4882669448853, \"clean_pass\": false, \"usage_margin_meV\": 0.004470348358154297, \"usage_pass\": false, \"pass\": false}"
+   ],
+   "expect_fail": false,
+   "stderr_tail": []
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "molecules": 20000,
+ "tau_deg": 40.0,
+ "max_abs_change_A": {
+  "bond": 5.4836273193359375e-06,
+  "spd2": 4.291534423828125e-06,
+  "spd3_moved": 1.1447017192840576,
+  "nonfinite": 0
+ },
+ "rdkit": {
+  "compared": 20000,
+  "agree": 20000,
+  "skipped_atom_order": 0,
+  "disagree_examples": []
+ },
+ "rotatable_histogram": [
+  2165,
+  3386,
+  4246,
+  3856,
+  2898,
+  1717,
+  1004,
+  451,
+  165,
+  64,
+  27,
+  14,
+  4,
+  3
+ ],
+ "seconds": 6.103832721710205
+}

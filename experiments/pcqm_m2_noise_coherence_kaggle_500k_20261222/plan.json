@@ -1,0 +1,129 @@
+{
+  "trajectory": {
+    "schema": "molgap-trajectory-v1",
+    "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222",
+    "record_mode": "prospective",
+    "track": "B",
+    "owner": "desktop",
+    "family_id": "pcqm-m2-noise-coherence-500k",
+    "question": "At 500K rows on Kaggle T4, does pretraining M2 on fragment-coherent noise (smooth nu 3 A, or random torsions) give a better C1 back end than the member noise (smooth nu 1 A)?",
+    "hypothesis": {
+      "hypothesis_id": "H-pcqm-m2-noise-coherence-kaggle-500k-20261222",
+      "supporting_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+      ],
+      "observed_deficiency": "The front M1's distance errors are fragment-sized twists across rotatable bonds, but M2 pretrains on near-independent atom jitter (nu 1 A), so the back end never sees noise of that shape.",
+      "alternative_explanations": [
+        "Any gain is init-seed or GPU noise: members span 91.90-93.23 meV at stage B",
+        "A larger nu or a torsion noise of equal pair-distance strength still makes M2 pretraining easier or harder in other ways",
+        "The one frozen M1 front limits what the back end can use"
+      ],
+      "changed_mechanism": "pretraining-noise-coherence: M2 noise is smooth nu 3 A (sigma 0.218) or random torsions about rotatable bonds (tau 23 deg); both equal the member recipe in >=4-hop distance change within 5 %",
+      "cheapest_falsifier": "Point estimate <= 91.28 meV with a 95 % upper bound < 0 against each of the four existing members, scored once on dev rows [501000,550000); KILL at >= 92.22 meV or no gain against the paired control m2s44.",
+      "decision_changed_if_positive": "M2 pretraining noise becomes fragment-coherent for new back ends; the user decides the next step.",
+      "decision_changed_if_negative": "End the noise-shape line for M2.",
+      "expected_native_cost_ref": "cost-pcqm-m2-noise-coherence-kaggle-500k-20261222-planned",
+      "related_closed_family_ids": [
+        "pcqm-c1-indep-m2-500k",
+        "pcqm-tgt-neural-dist-500k"
+      ]
+    },
+    "state_at_start": {
+      "source_commit": "4bd560d0f",
+      "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+      "contract_refs": [
+        "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/protocol.md",
+        "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/noise_chain.py",
+        "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/coherent_noise.py",
+        "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/pair.json"
+      ],
+      "budget_snapshot_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/protocol.md",
+      "role_snapshot_refs": [
+        "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/protocol.md"
+      ],
+      "prior_trajectory_ids": [
+        "T-pcqm-tgt-neural-dist-500k-20261204",
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+        "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      ],
+      "prior_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+      ],
+      "reference_ids": [],
+      "parent_trajectory_ids": []
+    },
+    "actions": [
+      {
+        "action_id": "kaggle2-two-lanes",
+        "type": "training",
+        "source_commit": "0000000000000000000000000000000000000000",
+        "run_ids": [
+          "pcqm-m2-noise-coherence-kaggle-500k-20261222"
+        ],
+        "attempt_ids": [
+          "v1"
+        ],
+        "evidence_refs": [
+          "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/protocol.md"
+        ],
+        "cost_event_ids": [
+          "cost-pcqm-m2-noise-coherence-kaggle-500k-20261222-planned"
+        ]
+      }
+    ],
+    "decision": {
+      "outcome": "ACTIVE",
+      "decision_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/decision.md",
+      "next_allowed_actions": [
+        "Push the pair once",
+        "Score dev once"
+      ],
+      "reopen_conditions": []
+    }
+  },
+  "decision_state": {
+    "available_actions": [
+      "RUN_M2_NOISE_COHERENCE_500K",
+      "NO_TRAIN"
+    ],
+    "chosen_action": "RUN_M2_NOISE_COHERENCE_500K",
+    "policy_id": "pcqm-m2-noise-coherence-500k-20261222",
+    "policy_version": "1",
+    "state_timestamp": "2026-12-21T17:00:00+00:00"
+  },
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-pcqm-m2-noise-coherence-kaggle-500k-20261222-planned",
+      "action_id": "kaggle2-two-lanes",
+      "run_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222",
+      "attempt_id": "v1",
+      "platform": "kaggle",
+      "hardware": "2x Tesla T4 (one dual-T4 kernel), fp32",
+      "category": "training",
+      "evidence_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/protocol.md",
+      "measurement": {
+        "device_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "wall_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "cpu_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "queue_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        }
+      }
+    }
+  ]
+}

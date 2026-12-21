@@ -1,0 +1,8 @@
+{
+ "smooth_nu1": 0.9531799994874746,
+ "smooth_nu3": 0.9518124999885913,
+ "torsion": 5.010943749948638,
+ "unit": "ms per batch of 256 (dense positions + noise + cdist)",
+ "step_budget_ms": 8.5,
+ "seconds": 5.629225730895996
+}
