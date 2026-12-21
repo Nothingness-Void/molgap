@@ -858,7 +858,7 @@
     "TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback",
     "TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence"
   ],
-  "policy_sha256": "18f25c117b81a70913d6b57c3a902b02a002703aa27bb8eabad6112047f5f87a",
+  "policy_sha256": "d7deadbebfb63de464b872f1bff0408fd455b4ba0bbb95c4edfe5b5af3f4b101",
   "policy_snapshot": {
     "action_rule": {
       "action": "RUN_M2_NOISE_COHERENCE_500K",
@@ -879,7 +879,7 @@
       "assumptions": [],
       "kind": "measured_only"
     },
-    "created_from_source_digest": "6c6307369dacb1c25dd601ae7a122bf2d3493e0967247e806e3aa1678fbbc8b5",
+    "created_from_source_digest": "e96dde5231712f84d236eaf8d25693f7490de7db90ebf584c6944c2647c83432",
     "early_stop_rule": null,
     "observation_point": null,
     "policy_id": "pcqm-m2-noise-coherence-500k-20261222",
@@ -893,13 +893,13 @@
     "version": "1"
   },
   "schema": "molgap-decision-knowledge-v1",
-  "source_commit": "3419804ff72593459ac7a375b437171cbddcc439",
+  "source_commit": "efe660fd7ab42649abb86e6aa3cc86a4b0d8cc70",
   "source_hashes": {
     "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/coherent_noise.py": "fa8d45b3c16d9274eb1c3968dc0c5a250074d3d50d4abd79673e5ea17f64b3f1",
     "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/decision.md": "ef049fac42033264ded37f72d67f141227782c0ebf2bcaf188fe6a3090b78b1a",
     "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/noise_chain.py": "da5004c34e31df38ade28fc0bcc999d7c9f19888e5f32a964e9c0d45e4c7a6e7",
     "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/pair.json": "c6fe1be8ee1c5de2d6f867a7a24860ee441cd5cde471898257e4cf7aa7e6203a",
-    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/protocol.md": "6c6307369dacb1c25dd601ae7a122bf2d3493e0967247e806e3aa1678fbbc8b5",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/protocol.md": "e96dde5231712f84d236eaf8d25693f7490de7db90ebf584c6944c2647c83432",
     "experiments\\family_100k_operator_profile\\rml\\gptrans_local\\rml_finalized\\trajectory.json": "878de31611335b015ec1ae5e3f717b640e8b4ba0b2c30c2f3826f314566beb42",
     "experiments\\family_100k_operator_profile\\rml\\gptrans_local\\rml_finalized\\v5_evidence.json": "85167a8795eb1c83964aefd563270ad3dd2212c6452795baaf66550e57b141de",
     "experiments\\family_100k_operator_profile\\rml\\k1_mean2\\rml_finalized\\trajectory.json": "7a05d9969293935fefe087682aafe57c58609152455eb64250d83f24463f5ffc",

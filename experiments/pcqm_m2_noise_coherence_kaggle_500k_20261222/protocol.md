@@ -42,17 +42,16 @@ meV; 95 % interval from `molgap.router.block_bootstrap_widest` with row blocks o
 
 - INVALID (not a kill): the lane's M2 gate-2 clean-distance MAE is outside [55, 60] meV, or the C1 stage did not finish
   20 passes, or the frozen M1 changed. A lane not finished is INCOMPLETE: resume, do not judge.
-- PASS: point estimate <= 91.28 meV (best existing member 91.78 minus 0.5) AND the interval upper end of delta < 0
+- PASS: point estimate <= 91.40 meV (best existing stage-B member 91.90 minus 0.5) AND the interval upper end of delta < 0
   against EACH of the four members `m2s42`..`m2s45`.
-- KILL: point estimate >= 92.22 meV (mean of the four members) OR (delta against `m2s44` > -0.5 meV AND its interval
+- KILL: point estimate >= 92.27 meV (mean of the four stage-B members, 92.266) OR (delta against `m2s44` > -0.5 meV AND its interval
   includes 0).
 - INCONCLUSIVE: anything else.
 - Secondary (reported, not a gate): `tors` minus `nu3` <= -0.5 meV with an interval that excludes 0 means
   fragment-coherent noise is a lead.
 
-Threshold source: 91.78 and 92.22 are the best and the mean of the four stage-C (C1 seed 43) members; the four stage-B
-(C1 seed 42) members, the real comparators, give 91.90 and 92.27 (so 91.40 and 92.27 as thresholds). The numbers above are
-the frozen ones; OPEN before the push: confirm them or switch to the stage-B pair. The scorer prints both verdicts.
+Thresholds were set on the four stage-B (C1 seed 42) members, recomputed from their saved dev predictions; the earlier
+91.28 / 92.22 came from stage-C (C1 seed 43) members. The scorer prints the stage-C verdict as report-only.
 
 ## Limits
 
@@ -60,7 +59,9 @@ the frozen ones; OPEN before the push: confirm them or switch to the stage-B pai
    `m2s42`..`m2s45` span 91.90-93.23 meV (stage B), so a gap under about 1 meV against one member is not a signal.
 2. The two lanes also differ from the members in platform account only; GPU kernels are not deterministic.
 3. One frozen front. A gain says nothing about independent fronts.
-4. `tau` and `sigma` were matched on pair distance change, not on how hard the task is for M2; the audit numbers above
+4. Torsion strength by atom count is not matched: the >=4-hop change is 0.82 (<= 12 atoms), 0.95 (13-16) and 1.08 (17-20) of
+   the member recipe's, because one tau cannot fit all three. The pooled ratio is 0.97.
+5. `tau` and `sigma` were matched on pair distance change, not on how hard the task is for M2; the audit numbers above
    are the only claim of equal strength.
 
 ## Platform notes

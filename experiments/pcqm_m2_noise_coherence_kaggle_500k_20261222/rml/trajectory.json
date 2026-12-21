@@ -41,8 +41,8 @@
       "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/protocol.md"
     ],
     "schema": "molgap-decision-state-v2",
-    "snapshot_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_decision_snapshots/0d1fa3954efda5cbf1b2c710aca1771ff4065eeb8024b7956984c83da6d04d6c.json",
-    "snapshot_sha256": "0d1fa3954efda5cbf1b2c710aca1771ff4065eeb8024b7956984c83da6d04d6c",
+    "snapshot_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_decision_snapshots/916df2a567a8f9fd905f6219c1f9315308021675494b0100258700eef37184ce.json",
+    "snapshot_sha256": "916df2a567a8f9fd905f6219c1f9315308021675494b0100258700eef37184ce",
     "state_timestamp": "2026-12-21T17:00:00+00:00"
   },
   "family_id": "pcqm-m2-noise-coherence-500k",
@@ -53,7 +53,7 @@
       "The one frozen M1 front limits what the back end can use"
     ],
     "changed_mechanism": "pretraining-noise-coherence: M2 noise is smooth nu 3 A (sigma 0.218) or random torsions about rotatable bonds (tau 23 deg); both equal the member recipe in >=4-hop distance change within 5 %",
-    "cheapest_falsifier": "Point estimate <= 91.28 meV with a 95 % upper bound < 0 against each of the four existing members, scored once on dev rows [501000,550000); KILL at >= 92.22 meV or no gain against the paired control m2s44.",
+    "cheapest_falsifier": "Point estimate <= 91.40 meV with a 95 % upper bound < 0 against each of the four existing members, scored once on dev rows [501000,550000); KILL at >= 92.27 meV or no gain against the paired control m2s44.",
     "decision_changed_if_negative": "End the noise-shape line for M2.",
     "decision_changed_if_positive": "M2 pretraining noise becomes fragment-coherent for new back ends; the user decides the next step.",
     "expected_native_cost_ref": "cost-pcqm-m2-noise-coherence-kaggle-500k-20261222-planned",
@@ -100,7 +100,7 @@
     "role_snapshot_refs": [
       "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/protocol.md"
     ],
-    "source_commit": "3419804ff72593459ac7a375b437171cbddcc439",
+    "source_commit": "efe660fd7ab42649abb86e6aa3cc86a4b0d8cc70",
     "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json"
   },
   "track": "B",

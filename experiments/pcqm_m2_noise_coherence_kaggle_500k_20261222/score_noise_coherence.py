@@ -32,7 +32,8 @@ MEMBERS = {  # the four existing members, C1 seed 42 (stage B), K=1 final EMA
     "m2s42": S1 / "m2s42/B/C1_exrbf_frozen/dev_predictions.npz", "m2s43": S1 / "m2s43/B/C1_exrbf_frozen/dev_predictions.npz",
     "m2s44": S2 / "m2s44/B/C1_exrbf_frozen/dev_predictions.npz", "m2s45": S2 / "m2s45/B/C1_exrbf_frozen/dev_predictions.npz"}
 CONTROL = "m2s44"  # same init seed (44) and C1 seed (42) as both new lanes
-PASS_MEV, KILL_MEV, MARGIN_MEV, LEAD_MEV = 91.28, 92.22, -0.5, -0.5  # protocol.md, frozen
+PASS_MEV, KILL_MEV, MARGIN_MEV, LEAD_MEV = 91.40, 92.27, -0.5, -0.5  # protocol.md, frozen (stage-B members)
+STAGE_C_REPORT_ONLY = (91.28, 92.22)  # earlier thresholds from stage-C members; printed only
 GATE2_BAND_MEV = (55.0, 60.0)
 M1_SHA256 = "39c5563bb4ea14b9c3f380e04ba595b3a5de2eade5af4fda55c46c4be8f95732"
 
@@ -107,7 +108,7 @@ def main(argv=None):
                   members_mae_meV={k: float(v.mean()) for k, v in members.items()},
                   member_best_mean_stage_B_meV=[float(best_b), mean_b],
                   thresholds_frozen=dict(pass_le=PASS_MEV, kill_ge=KILL_MEV, margin=MARGIN_MEV),
-                  thresholds_from_stage_B_members_report_only=dict(pass_le=float(best_b) - 0.5, kill_ge=mean_b), lanes={})
+                  thresholds_stage_C_report_only=dict(pass_le=STAGE_C_REPORT_ONLY[0], kill_ge=STAGE_C_REPORT_ONLY[1]), lanes={})
     for lane in LANES:
         entry = dict(notes[lane])
         if lane in lanes:
@@ -116,8 +117,7 @@ def main(argv=None):
             entry.update(point_mae_meV=point, vs_members=vs)
             if entry["status"] in ("OK", "DIRECT"):
                 entry["verdict"] = judge(point, vs, (PASS_MEV, KILL_MEV))
-                entry["verdict_with_stage_B_thresholds_report_only"] = judge(
-                    point, vs, (float(best_b) - 0.5, mean_b))
+                entry["verdict_with_stage_C_thresholds_report_only"] = judge(point, vs, STAGE_C_REPORT_ONLY)
             else:
                 entry["verdict"] = "INVALID"
         else:
