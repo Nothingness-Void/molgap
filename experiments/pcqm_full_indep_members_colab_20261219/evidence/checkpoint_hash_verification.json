@@ -1,0 +1,82 @@
+{
+  "format": "molgap-checkpoint-hash-verification-v1",
+  "verified_at": "2026-12-21T12:20:00+09:00",
+  "shared_inputs": {
+    "m1_final_ema": {
+      "path": "D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207/kaggle_dataset/m1_final_ema.pt",
+      "bytes": 23651711,
+      "sha256": "e8fbc0b7f22d5aa1be2e288ca099b71062e015bedbd4617200fa678bd5bdfb70"
+    },
+    "registered_c1_tail_k8_preds": {
+      "path": "D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207/tail_eval/preds/stage3_c1_tail_holdout_v1_k8.pt",
+      "bytes": 3089026,
+      "sha256": "9e2126bd482305bb2ec799a33457b1b6a636b3d65feaefb05d592d795279170c"
+    }
+  },
+  "members": {
+    "member1": {
+      "stage2_final_ema": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/member1/stage2_m2/final_ema.pt",
+        "bytes": 23665551,
+        "sha256": "8e6f91e316b61da745c810180112a2456fd706c2b3ce30d4eb1a471504d668f7"
+      },
+      "stage2_selected_model": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/member1/stage2_m2/selected_model.pt",
+        "bytes": 23667316,
+        "sha256": "311488d050a3e9ac3d61b2fe8fcd56ed1bf77a1c9e4b3b8576237d6729f6547a"
+      },
+      "stage3_final_ema": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/member1/stage3_c1/final_ema.pt",
+        "bytes": 23665871,
+        "sha256": "ff85f81267de57f5391eec845efc3a4c8965d94c354c83a48dd1b8b3d6d58926"
+      },
+      "stage3_selected_model": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/member1/stage3_c1/selected_model.pt",
+        "bytes": 23667636,
+        "sha256": "3eb3c5144466b4874f4d33d36aa103167a04b286e762157f7ee776b2a74a6517"
+      },
+      "tail_k1_preds": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/tail_eval/member1_preds/stage3_c1_tail_holdout_v1_k1.pt",
+        "bytes": 3089026,
+        "sha256": "1a3ad408c1e360225ac84fd099c9edaca6753d9045faafb663040ac4bb046485"
+      },
+      "tail_k8_preds": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/tail_eval/member1_preds/stage3_c1_tail_holdout_v1_k8.pt",
+        "bytes": 3089026,
+        "sha256": "8c5990605e111bb1174aded790940c7647e9158632543ae51d68b8bd4959ba10"
+      }
+    },
+    "member2": {
+      "stage2_final_ema": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/member2/stage2_m2/final_ema.pt",
+        "bytes": 23665551,
+        "sha256": "2ac5d726514fbbebb298975935b0eccee593acabc7b11ebc5287c82ddf78c2d5"
+      },
+      "stage2_selected_model": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/member2/stage2_m2/selected_model.pt",
+        "bytes": 23667316,
+        "sha256": "e2369e9ba5a2ec87a63ef385cab903914be498b00f6a78514a1def8cb4816f36"
+      },
+      "stage3_final_ema": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/member2/stage3_c1/final_ema.pt",
+        "bytes": 23665871,
+        "sha256": "86048a4f98efd927f1f1b25d94962c08631887d689a46e4b34dc96973b843ee5"
+      },
+      "stage3_selected_model": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/member2/stage3_c1/selected_model.pt",
+        "bytes": 23667636,
+        "sha256": "f0790a2c9253e76c2809ccf53aeca48102a23262d08037285d29825ff1b1abf1"
+      },
+      "tail_k1_preds": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/tail_eval/member2_preds/stage3_c1_tail_holdout_v1_k1.pt",
+        "bytes": 3089026,
+        "sha256": "6711e0a564aa0a48538db5861c4f6f3ed65a331f56595f44c1e8fa83c8aa0bcf"
+      },
+      "tail_k8_preds": {
+        "path": "D:/molgap-artifacts/full-indep-members-20261219/tail_eval/member2_preds/stage3_c1_tail_holdout_v1_k8.pt",
+        "bytes": 3089026,
+        "sha256": "7b76569aa4e311cd648b9a12eb15b2d49bc69d6f1d6882d60219d54e1c89b9ef"
+      }
+    }
+  }
+}

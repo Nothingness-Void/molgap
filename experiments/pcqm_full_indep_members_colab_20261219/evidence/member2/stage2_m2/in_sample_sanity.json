@@ -1,0 +1,10 @@
+{
+  "scope": "in_sample_train_sanity_only",
+  "rows": 10000,
+  "tf32": false,
+  "scored_rows": 10000,
+  "clean_dft_mae_meV": 38.861686849594115,
+  "zero_distance_mae_meV": 569.6106459975242,
+  "shuffled_distance_mae_meV": 526.2036759853363,
+  "usage_margin_meV": 487.3419891357422
+}

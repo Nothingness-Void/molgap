@@ -1,0 +1,76 @@
+{
+ "events": [
+  {
+   "attempt_id": "v1",
+   "platform": "colab",
+   "hardware": "NVIDIA L4 (member 1: stage 2 50 passes 13.6111h + stage 3 C1 20 passes 7.2292h, ~64 CU incl. segment overhead)",
+   "category": "training",
+   "measurement": {
+    "wall_hours": {
+     "status": "measured",
+     "value": 20.8403
+    },
+    "device_hours": {
+     "status": "measured",
+     "value": 20.8403
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  },
+  {
+   "attempt_id": "v1",
+   "platform": "colab",
+   "hardware": "NVIDIA L4 (member 2: stage 2 50 passes 13.6136h + stage 3 C1 20 passes 7.3065h, 63.05 CU measured balance delta)",
+   "category": "training",
+   "measurement": {
+    "wall_hours": {
+     "status": "measured",
+     "value": 20.9201
+    },
+    "device_hours": {
+     "status": "measured",
+     "value": 20.9201
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  },
+  {
+   "attempt_id": "v1",
+   "platform": "local",
+   "hardware": "NVIDIA GeForce RTX 5060 (offline tail_holdout_v1 K=1,8 scoring for member 1 + member 2 + ensemble verdict)",
+   "category": "evaluation",
+   "measurement": {
+    "wall_hours": {
+     "status": "measured",
+     "value": 0.2611
+    },
+    "device_hours": {
+     "status": "measured",
+     "value": 0.2611
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  }
+ ]
+}

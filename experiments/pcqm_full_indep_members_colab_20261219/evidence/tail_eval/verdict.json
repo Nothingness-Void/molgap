@@ -1,0 +1,36 @@
+{
+ "format": "molgap-full-indep-members-verdict-v1",
+ "verdict": "ADOPT",
+ "ensemble3_mae_meV": 79.20130241383082,
+ "member_mae_meV": {
+  "member1": 81.33431376088042,
+  "member2": 81.4077460044962
+ },
+ "registered_mae_meV": 81.24861737194917,
+ "reference_constant_meV": 81.249,
+ "thresholds": {
+  "adopt_max": 79.75,
+  "limited_max": 80.75,
+  "sanity_band": 2.0
+ },
+ "report_only": {
+  "members_only_ensemble_mae_meV": 79.7956601636181,
+  "ensemble3_minus_registered_meV": -2.0473149581183385,
+  "paired_bootstrap_ci95_meV": [
+   -2.191904600412304,
+   -1.9075614055789214
+  ],
+  "draws": 2000,
+  "seed": 0
+ },
+ "weights": [
+  0.3333333333333333,
+  0.3333333333333333,
+  0.3333333333333333
+ ],
+ "inputs": {
+  "registered": "D:\\molgap-artifacts\\tgt-325m-s2s3-colab-20261207\\tail_eval\\preds\\stage3_c1_tail_holdout_v1_k8.pt",
+  "member1": "D:\\molgap-artifacts\\full-indep-members-20261219\\tail_eval\\member1_preds\\stage3_c1_tail_holdout_v1_k8.pt",
+  "member2": "D:\\molgap-artifacts\\full-indep-members-20261219\\tail_eval\\member2_preds\\stage3_c1_tail_holdout_v1_k8.pt"
+ }
+}
