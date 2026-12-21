@@ -5529,6 +5529,27 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_three_model_ensemble",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-full-indep-members-colab-20261219-s42-terminal",
+      "role_use": {
+        "development": "untouched",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Full-scale (3,250,000 rows) independent-M2 C1 ensemble test under frozen prospective protocol.md: two new members (backbone_init_seed 43 and 44) trained on Colab NVIDIA L4 (50 Stage 2 M2 passes + 20 Stage 3 C1 passes each, sharing frozen full M1 e8fbc0b7) and scored once offline on local RTX 5060 against tail_holdout_v1 (128,606 rows, pure 2D, K=8 expected-RBF). Equal-weight 3-model ensemble with registered C1 (81.2486 meV) reached 79.2013 meV (delta -2.0473 meV, 95% paired bootstrap CI [-2.1919, -1.9076] meV), passing the frozen ADOPT threshold (<= 79.75 meV) with both singles inside [79.249, 83.249] meV (81.3343 and 81.4077 meV). Development, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_full_indep_members_colab_20261219/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "full_scale_direct",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "committed_metadata_verified"
       ],
       "comparison_status": "legacy_pair_endpoint_recomputed_strict_component_comparison_not_available",

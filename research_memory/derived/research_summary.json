@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 429,
+      "trajectories_total": 430,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 418,
-      "with_incomplete_native_measurement": 378,
+      "with_cost_event": 419,
+      "with_incomplete_native_measurement": 379,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -2063,6 +2063,56 @@
           "unknown_records": 0
         }
       },
+      "Colab A100 (preferred) or L4; planned about 120 CU for both members on A100, cap 230 CU": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        }
+      },
       "Colab A100 allocation unmeasured (NVIDIA A100-SXM4-40GB)": {
         "cpu_hours": {
           "estimated": {
@@ -3163,6 +3213,56 @@
           "unknown_records": 9
         }
       },
+      "NVIDIA GeForce RTX 5060 (offline tail_holdout_v1 K=1,8 scoring for member 1 + member 2 + ensemble verdict)": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 0.2611
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 0.2611
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
       "NVIDIA GeForce RTX 5060 FP32": {
         "cpu_hours": {
           "estimated": {
@@ -3408,6 +3508,106 @@
           "measured": {
             "known_records": 1,
             "known_total": 1.453769
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
+      "NVIDIA L4 (member 1: stage 2 50 passes 13.6111h + stage 3 C1 20 passes 7.2292h, ~64 CU incl. segment overhead)": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 20.8403
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 20.8403
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
+      "NVIDIA L4 (member 2: stage 2 50 passes 13.6136h + stage 3 C1 20 passes 7.3065h, 63.05 CU measured balance delta)": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 20.9201
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 1,
+            "known_total": 20.9201
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -6914,17 +7114,17 @@
         }
       }
     },
-    "unknown_events": 974
+    "unknown_events": 978
   },
   "evidence": {
-    "validated": 418,
+    "validated": 419,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 244,
+      "count": 245,
       "severity": "INFO"
     },
     {
@@ -6934,7 +7134,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 378,
+      "count": 379,
       "severity": "WARN"
     },
     {
@@ -6954,13 +7154,13 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1861,
-    "explicit_events": 1514,
+    "coarse_historical": 1866,
+    "explicit_events": 1517,
     "repeatedly_selected": 55
   },
-  "source_digest": "c1042b041ac43f648efd510b0c0615b1d6b7164ff2fd6f37d56d0423060d3431",
+  "source_digest": "17a8debe4897fcf6ede7e522a65f970970e087d811ca2232919ed2ee98a8b679",
   "trajectories": {
-    "count": 429,
+    "count": 430,
     "outcomes": {
       "CLOSED": 91,
       "INCONCLUSIVE": 41,
@@ -6968,7 +7168,7 @@
       "NEGATIVE_UNDER_CONTRACT": 129,
       "NO_TRAIN": 106,
       "POSITIVE_BELOW_GATE": 16,
-      "POSITIVE_UNDER_CONTRACT": 23,
+      "POSITIVE_UNDER_CONTRACT": 24,
       "STOP_FOR_COST": 10
     }
   },

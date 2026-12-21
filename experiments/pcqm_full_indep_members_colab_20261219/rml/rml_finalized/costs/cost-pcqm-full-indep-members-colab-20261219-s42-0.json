@@ -1,0 +1,30 @@
+{
+  "action_id": "colab-members-a100-l4",
+  "attempt_id": "v1",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-full-indep-members-colab-20261219-s42-0",
+  "evidence_ref": "experiments/pcqm_full_indep_members_colab_20261219/rml_closure/acceptance.json",
+  "hardware": "NVIDIA L4 (member 1: stage 2 50 passes 13.6111h + stage 3 C1 20 passes 7.2292h, ~64 CU incl. segment overhead)",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measured",
+      "value": 20.8403
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 20.8403
+    }
+  },
+  "platform": "colab",
+  "run_id": "pcqm-full-indep-members-colab-20261219-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-full-indep-members-colab-20261219-s42"
+}

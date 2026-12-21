@@ -52,7 +52,7 @@
    "attempt_id": "v1",
    "platform": "local",
    "hardware": "NVIDIA GeForce RTX 5060 (offline tail_holdout_v1 K=1,8 scoring for member 1 + member 2 + ensemble verdict)",
-   "category": "evaluation",
+   "category": "inference",
    "measurement": {
     "wall_hours": {
      "status": "measured",
