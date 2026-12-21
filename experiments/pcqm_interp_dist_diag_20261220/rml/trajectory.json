@@ -1,0 +1,102 @@
+{
+  "actions": [
+    {
+      "action_id": "local-interp-dist-diag",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-interp-dist-diag-20261220-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_interp_dist_diag_20261220/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-interp-dist-diag-20261220-s42"
+      ],
+      "source_commit": "819fdc6a6cce088feb8f4de73ea059d22ff8b59d",
+      "type": "evaluation"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_interp_dist_diag_20261220/decision.md",
+    "next_allowed_actions": [
+      "Register terminal record"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_INFERENCE_DIAGNOSTIC",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_interp_dist_diag_20261220/protocol.md",
+    "chosen_action": "RUN_INFERENCE_DIAGNOSTIC",
+    "policy_id": "pcqm-interp-dist-diag-20261220",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_interp_dist_diag_20261220/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_interp_dist_diag_20261220/rml_decision_snapshots/63335110cb2dce2697f25fdccc391cc6cb500e588d64f1ecfd869178fd1bd06e.json",
+    "snapshot_sha256": "63335110cb2dce2697f25fdccc391cc6cb500e588d64f1ecfd869178fd1bd06e",
+    "state_timestamp": "2026-12-20T10:00:00+00:00"
+  },
+  "family_id": "pcqm-interp-dist-diag",
+  "hypothesis": {
+    "alternative_explanations": [
+      "C1 never saw entropy 0 / std 0 rows, so a low response may reflect the off-distribution input rather than a missing gradient for a trained back.",
+      "The mixed rows are not realisable distributions of any front; a trained back may behave differently."
+    ],
+    "changed_mechanism": "No model change. Feed the frozen C1 the row (1-q)*x_pred + q*x_true, with x the 66-vector (expected RBF, entropy, std), q in 0, 0.25, 0.5, 1; read dev Gap MAE.",
+    "cheapest_falsifier": "Frozen rule in protocol.md: G0 (q=0 within 0.10 meV, q=1 within 0.50 meV of the oracle numbers) then KILL_INTERPOLATION if D25 < 0.15 * D1.",
+    "decision_changed_if_negative": "Interpolation training is closed: the frozen back has no response at q=0.25 to exploit.",
+    "decision_changed_if_positive": "Permits preparing interpolation training arms (no improvement claim).",
+    "expected_native_cost_ref": "cost-pcqm-interp-dist-diag-20261220-planned",
+    "hypothesis_id": "H-pcqm-interp-dist-diag-20261220",
+    "observed_deficiency": "C1 scores dev 92.005 meV with predicted distances and 64.767 meV with true distances on every pair. How the score moves between the two inputs is not measured.",
+    "related_closed_family_ids": [
+      "pcqm-distance-oracle-bands-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-distance-oracle-bands-500k-20261219-diagnostic"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does the frozen 500K C1 back respond to partly improved distance inputs? Mix its Expected-RBF feature row with the true-distance row at weight q in {0, 0.25, 0.5, 1}, inference only, dev rows [501000,550000), K=1. Plan registered before any run; protocol.md froze gate G0 and the decision rule.",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_interp_dist_diag_20261220/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_interp_dist_diag_20261220/protocol.md",
+      "experiments/pcqm_interp_dist_diag_20261220/qsweep.py",
+      "experiments/pcqm_interp_dist_diag_20261220/score.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-distance-oracle-bands-500k-20261219"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-distance-oracle-bands-500k-20261219-diagnostic",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-distance-oracle-bands-500k-20261219",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_interp_dist_diag_20261220/protocol.md"
+    ],
+    "source_commit": "819fdc6a6cce088feb8f4de73ea059d22ff8b59d",
+    "source_config_identity": "experiments/pcqm_interp_dist_diag_20261220/qsweep.py"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+}

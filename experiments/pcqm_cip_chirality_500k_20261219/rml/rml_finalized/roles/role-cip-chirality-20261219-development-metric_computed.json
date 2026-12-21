@@ -1,0 +1,13 @@
+{
+  "access_kind": "metric_computed",
+  "action_id": "cip-chirality-local-chain",
+  "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+  "evidence_ref": "experiments/pcqm_cip_chirality_500k_20261219/rml_closure/acceptance.json",
+  "role_event_id": "role-cip-chirality-20261219-development-metric_computed",
+  "role_name": "development",
+  "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+  "run_id": "cip-chirality-20261219",
+  "schema": "molgap-role-event-v1",
+  "selection_used": false,
+  "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+}

@@ -1,0 +1,35 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-cdf8da13cbf86b996699d51ca11004f8aa3cd20d4c091300ee22f9ee40dcdbf1",
+  "finalized_at": "2026-12-20T03:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_cip_chirality_500k_20261219/decision.md": "09f27837d499f3e2768cf5426e7abaef3f65084c1bec23c8db3a714d7a92dc43",
+    "experiments/pcqm_cip_chirality_500k_20261219/evidence_tracked/result_snapshot.json": "426b8d350a5e8ce84fbb0653c0f1bedde437cee0275ffd0b3280b8c76ccf61be",
+    "experiments/pcqm_cip_chirality_500k_20261219/result.json": "426b8d350a5e8ce84fbb0653c0f1bedde437cee0275ffd0b3280b8c76ccf61be",
+    "experiments/pcqm_cip_chirality_500k_20261219/rml_closure/acceptance.json": "35ffd971d96af308017325b569623bf1bde3db7d1e6eb011912664b5f788ef35"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_cip_chirality_500k_20261219/rml/trajectory.json",
+  "prospective_sha256": "8fd30760835d5a06ce0f0fc8e9a692811dad7082a618167dff8822cee1a24358",
+  "published_hashes": {
+    "costs/cost-cip-chirality-20261219-0.json": "7e274fbf4fed26782cc68e5878ee8b40d9e19bbcbd272a18cb7028058fb9932b",
+    "roles/role-cip-chirality-20261219-development-labels_read.json": "d15ef44d7367b94e1293e79aaaf66260a71d1ad18bd1c79121888dc8fdb7c96e",
+    "roles/role-cip-chirality-20261219-development-metric_computed.json": "23e1650e3b6320d3f66cc702f5e2b6b48d48305fe8738fd5be4d1efc2a402d15",
+    "roles/role-cip-chirality-20261219-development-prediction_input.json": "479fa0facea10ad349582b6044078c658dbc98fcf1996d8fd01811ee7982ce15",
+    "roles/role-cip-chirality-20261219-official_train_prefix_0_500000-labels_read.json": "26a68a1b241a258c6a7463c8bfaeb99f823eff9c9978c21d82876ad14566aa69",
+    "roles/role-cip-chirality-20261219-official_train_prefix_0_500000-prediction_input.json": "710d69f891b60f6aa636ed57b3ef0229c34bab7c1dbd26c753d5018759484ff2",
+    "roles/role-cip-chirality-20261219-official_train_prefix_0_500000-training_membership.json": "3d395dc617ffa040c799584b053a5632292b26d03a377894a4cdd81e66665837",
+    "terminal_input.json": "1fefb4d665fd8ecda1e54d9d412fde46ac0b923b464665efa78d10d50c34d9c2",
+    "trajectory.json": "47bfd266a8aad0e168d613965c2b9906b28cc14bf03fdc786af6960708350c95",
+    "v5_evidence.json": "dce1776fea1101e7cb1f4d8ab9b89243e3891b7542952734e7964b7ebade8247"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_cip_chirality_500k_20261219/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "cdf8da13cbf86b996699d51ca11004f8aa3cd20d4c091300ee22f9ee40dcdbf1",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+}

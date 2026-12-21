@@ -1,0 +1,48 @@
+{
+ "rows": "[501000, 550000)",
+ "n": 49000,
+ "metric": "C1 dev K=1 final EMA Gap MAE, meV; delta = arm - matched control",
+ "bootstrap": "row-level paired, 10000 resamples, seed 0",
+ "seeds": {
+  "42": {
+   "arm_mae_meV": 91.08704714629116,
+   "control_mae_meV": 91.4901897785615,
+   "delta_meV": -0.40314263227034586,
+   "report_only_k8_mae_meV": {
+    "arm": 90.80523231625557,
+    "control": 91.24734788950609
+   },
+   "arm_file": "D:\\molgap-artifacts\\interp-train-20261221\\s42",
+   "control_file": "D:\\molgap-artifacts\\front-short35-20261215\\c1\\C1_exrbf_frozen\\dev_predictions.npz",
+   "bands_report_only": {
+    "diameter<=3": {
+     "n": 81,
+     "delta_meV": -2.2477632687415605
+    },
+    "diameter 4-6": {
+     "n": 7067,
+     "delta_meV": -0.5536858391454774
+    },
+    "diameter 7-9": {
+     "n": 31251,
+     "delta_meV": -0.311424665758352
+    },
+    "diameter>=10": {
+     "n": 10601,
+     "delta_meV": -0.5590689653451123
+    }
+   },
+   "ci95": [
+    -0.5938870067499121,
+    -0.22438355976221513
+   ]
+  }
+ },
+ "mean_delta_meV": -0.40314263227034586,
+ "mean_ci95": [
+  -0.5938870067499121,
+  -0.22438355976221513
+ ],
+ "outcome": "NULL",
+ "note": "s42 delta above -1.0 meV: s43 is not run (early-stop rule); INSUFFICIENT for PASS"
+}

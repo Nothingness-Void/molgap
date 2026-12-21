@@ -1,0 +1,66 @@
+{
+  "acceptance_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+  "action_id": "c1-aux-off-500k",
+  "artifact_hashes": {
+    "experiments/pcqm_c1_aux_timing_500k_20261220/decision.md": "f949c6c385816700727dbd3bd68dc1c2dba0cef906043e37f06a8752a3e72550",
+    "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/pair_run.json": "f56fdaaf82a7fe17ed337661c07f31ccb19815accb38f583fca1dad9026480d0",
+    "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/pair_run_timing.json": "3e2f00ce712b50f05e41101405a50828609740c7be7cfce645f81ba3f1036365",
+    "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/result_timing.json": "1a0a3bf5d9585fa3f3e172ea10660e60d4d29a4a17fcabea383600d5fc9c163c",
+    "experiments/pcqm_c1_aux_timing_500k_20261220/result_off.json": "91642f4fff8a5d19b766c2efba5659d2ca1518f74d6612bd5ac8c99357990265",
+    "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json": "438eaf085469b610ed4309f693b14d887afc50279cff444c99b8560254f437ad"
+  },
+  "finalized_at": "2026-12-21T12:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-molgap-c1-aux-off-500k-s42-0.json",
+        "sha256": "a36c5cf06f5a46fe76e918d866001b611cf7745a23baa004e7e505b6dedb3187"
+      },
+      {
+        "ref": "costs/cost-molgap-c1-aux-off-500k-s42-1.json",
+        "sha256": "d1d5040332eff8336f08b2a01043c0644e20baf74567792f1d43fd3ca0795c9d"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "212ff77356b2a696b2d0f2c8cf1ad7d2b50f10a5b72fcc47730c3f2b561bcb15"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "99dc22beddcbee7f8e968c4cee041afcd291685506d226366d525ef0a33d57d4"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-molgap-c1-aux-off-500k-s42-development-prediction_input.json",
+        "sha256": "1ba50232620d0a7d11ffd0c2fb5d75852e9406dd574e7fc276782d1e7e0d6961"
+      },
+      {
+        "ref": "roles/role-molgap-c1-aux-off-500k-s42-development-labels_read.json",
+        "sha256": "7b1b13539c2c097689d18f99c649a6cd75c2f7cb6d895bdcded9b3c0e237892f"
+      },
+      {
+        "ref": "roles/role-molgap-c1-aux-off-500k-s42-development-metric_computed.json",
+        "sha256": "5d322823c9e6b2f8398c05373e042a96321f8dac9acb4c5ff3fa83eebfcd07f0"
+      },
+      {
+        "ref": "roles/role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "26b526bbd43506552108d8414af1c67916ab4f20fb17a0620329ca1a6dd6644b"
+      },
+      {
+        "ref": "roles/role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-labels_read.json",
+        "sha256": "992dd38be62c640303a9e7d0e267b9f582ef9c19ac1ca9ca6e409251f4585074"
+      },
+      {
+        "ref": "roles/role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-training_membership.json",
+        "sha256": "21209bc79bc1c5217dc6d1f0bf61a6e929b1fd71585277dc79e67fbd6031fd96"
+      }
+    ]
+  },
+  "run_id": "molgap-c1-aux-off-500k-s42",
+  "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+}

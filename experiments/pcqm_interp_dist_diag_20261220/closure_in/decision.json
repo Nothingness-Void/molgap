@@ -1,0 +1,37 @@
+{
+ "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+ "scope": "Inference-only sweep on dev rows [501000, 550000) (49,000): the frozen 500K C1 back (sha 845b624a) reads (1-q)*predicted + q*true-distance feature rows from the frozen M1 front (sha cf926dfe), q in 0, 0.25, 0.5, 1, K=1, plus per-hop-band and distance-level secondary arms; row-level bootstrap. CPU, 8 threads, fp32, resumed over several scheduler jobs. No training. Plan registered before any run (protocol 819fdc6a6, plan f11df7728). Tail holdout v1, official validation and test untouched.",
+ "legacy_contract": "pcqm-interp-dist-diag-20261220-protocol-v1",
+ "finalized_at": "2026-12-21T01:00:00+09:00",
+ "outcome": "NO_TRAIN",
+ "decision_ref": "experiments/pcqm_interp_dist_diag_20261220/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "frozen_rule_applied_dev_only",
+  "scientific_status": "PROCEED_TO_TRAINING_ARMS_D25_11.48_MEV_IS_0.42_OF_D1_27.24_G0_PASSED",
+  "transfer_status": "not_tested",
+  "budget_decision": "no_spend",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A separately frozen training experiment (interpolation arms) with its own gate; the diagnostic only shows that a frozen back responds to partly improved distance features (42% of the true-distance gain at q=0.25). Any tail, official validation or test read needs explicit authority."
+ ],
+ "facts": {
+  "effect_meV": null,
+  "ci_meV": null,
+  "failure_mode": "discriminator_missing",
+  "source": "experiments/pcqm_interp_dist_diag_20261220/result.json",
+  "search_terms": [
+   "interpolated distance",
+   "q sweep",
+   "frozen back response",
+   "c1 expected rbf",
+   "true distance mixing",
+   "hop band",
+   "inference only",
+   "dev only"
+  ]
+ }
+}

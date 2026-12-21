@@ -1,0 +1,127 @@
+{
+ "trajectory": {
+  "schema": "molgap-trajectory-v1",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "trajectory_id": "T-pcqm-interp-dist-diag-20261220",
+  "family_id": "pcqm-interp-dist-diag",
+  "question": "Does the frozen 500K C1 back respond to partly improved distance inputs? Mix its Expected-RBF feature row with the true-distance row at weight q in {0, 0.25, 0.5, 1}, inference only, dev rows [501000,550000), K=1. Plan registered before any run; protocol.md froze gate G0 and the decision rule.",
+  "state_at_start": {
+   "source_commit": "819fdc6a6cce088feb8f4de73ea059d22ff8b59d",
+   "source_config_identity": "experiments/pcqm_interp_dist_diag_20261220/qsweep.py",
+   "contract_refs": [
+    "experiments/pcqm_interp_dist_diag_20261220/protocol.md",
+    "experiments/pcqm_interp_dist_diag_20261220/qsweep.py",
+    "experiments/pcqm_interp_dist_diag_20261220/score.py"
+   ],
+   "budget_snapshot_ref": "experiments/pcqm_interp_dist_diag_20261220/protocol.md",
+   "role_snapshot_refs": [
+    "experiments/pcqm_interp_dist_diag_20261220/protocol.md"
+   ],
+   "prior_trajectory_ids": [
+    "T-pcqm-distance-oracle-bands-500k-20261219",
+    "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+   ],
+   "prior_evidence_ids": [
+    "pcqm-distance-oracle-bands-500k-20261219-diagnostic",
+    "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+   ],
+   "reference_ids": [],
+   "parent_trajectory_ids": [
+    "T-pcqm-distance-oracle-bands-500k-20261219"
+   ]
+  },
+  "actions": [
+   {
+    "action_id": "local-interp-dist-diag",
+    "type": "evaluation",
+    "source_commit": "819fdc6a6cce088feb8f4de73ea059d22ff8b59d",
+    "run_ids": [
+     "pcqm-interp-dist-diag-20261220-s42"
+    ],
+    "attempt_ids": [
+     "v1"
+    ],
+    "evidence_refs": [
+     "experiments/pcqm_interp_dist_diag_20261220/protocol.md"
+    ],
+    "cost_event_ids": [
+     "cost-pcqm-interp-dist-diag-20261220-planned"
+    ]
+   }
+  ],
+  "hypothesis": {
+   "hypothesis_id": "H-pcqm-interp-dist-diag-20261220",
+   "observed_deficiency": "C1 scores dev 92.005 meV with predicted distances and 64.767 meV with true distances on every pair. How the score moves between the two inputs is not measured.",
+   "changed_mechanism": "No model change. Feed the frozen C1 the row (1-q)*x_pred + q*x_true, with x the 66-vector (expected RBF, entropy, std), q in 0, 0.25, 0.5, 1; read dev Gap MAE.",
+   "alternative_explanations": [
+    "C1 never saw entropy 0 / std 0 rows, so a low response may reflect the off-distribution input rather than a missing gradient for a trained back.",
+    "The mixed rows are not realisable distributions of any front; a trained back may behave differently."
+   ],
+   "cheapest_falsifier": "Frozen rule in protocol.md: G0 (q=0 within 0.10 meV, q=1 within 0.50 meV of the oracle numbers) then KILL_INTERPOLATION if D25 < 0.15 * D1.",
+   "decision_changed_if_positive": "Permits preparing interpolation training arms (no improvement claim).",
+   "decision_changed_if_negative": "Interpolation training is closed: the frozen back has no response at q=0.25 to exploit.",
+   "supporting_evidence_ids": [
+    "pcqm-distance-oracle-bands-500k-20261219-diagnostic"
+   ],
+   "related_closed_family_ids": [
+    "pcqm-distance-oracle-bands-500k"
+   ],
+   "expected_native_cost_ref": "cost-pcqm-interp-dist-diag-20261220-planned"
+  },
+  "result": {
+   "evidence_refs": [],
+   "evidence_ids": []
+  },
+  "decision": {
+   "decision_ref": "experiments/pcqm_interp_dist_diag_20261220/decision.md",
+   "outcome": "ACTIVE",
+   "next_allowed_actions": [
+    "Register terminal record"
+   ],
+   "reopen_conditions": []
+  }
+ },
+ "decision_state": {
+  "available_actions": [
+   "RUN_INFERENCE_DIAGNOSTIC",
+   "NO_TRAIN"
+  ],
+  "chosen_action": "RUN_INFERENCE_DIAGNOSTIC",
+  "policy_id": "pcqm-interp-dist-diag-20261220",
+  "policy_version": "1",
+  "state_timestamp": "2026-12-20T10:00:00+00:00"
+ },
+ "costs": [
+  {
+   "schema": "molgap-cost-event-v1",
+   "cost_event_id": "cost-pcqm-interp-dist-diag-20261220-planned",
+   "action_id": "local-interp-dist-diag",
+   "run_id": "pcqm-interp-dist-diag-20261220-s42",
+   "attempt_id": "v1",
+   "platform": "local",
+   "hardware": "1x NVIDIA GeForce RTX 5060 8 GB or CPU (at most 8 threads), fp32, inference only",
+   "category": "inference",
+   "evidence_ref": "experiments/pcqm_interp_dist_diag_20261220/protocol.md",
+   "measurement": {
+    "device_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "wall_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "cpu_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "queue_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    }
+   }
+  }
+ ]
+}

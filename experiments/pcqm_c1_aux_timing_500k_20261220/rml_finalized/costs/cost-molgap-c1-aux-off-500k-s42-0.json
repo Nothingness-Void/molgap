@@ -1,0 +1,30 @@
+{
+  "action_id": "c1-aux-off-500k",
+  "attempt_id": "molgap-c1-aux-off-500k-s42-v2",
+  "category": "training",
+  "cost_event_id": "cost-molgap-c1-aux-off-500k-s42-0",
+  "evidence_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+  "hardware": "T4",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 2.57742702835136
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 2.57742702835136
+    }
+  },
+  "platform": "KAGGLE",
+  "run_id": "molgap-c1-aux-off-500k-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+}

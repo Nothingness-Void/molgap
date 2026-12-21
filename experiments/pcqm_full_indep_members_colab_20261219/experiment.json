@@ -1,0 +1,42 @@
+{
+  "attempt_id": "v1",
+  "decision_ref": "experiments/pcqm_full_indep_members_colab_20261219/decision.md",
+  "experiment_id": "pcqm_full_indep_members_colab_20261219",
+  "format": "molgap-scientific-experiment-v1",
+  "logical_run_id": "pcqm-full-indep-members-colab-20261219-s42",
+  "machine_profile": "D:/molgap-machine-profile.json",
+  "arms": [
+    {"arm_id": "member1"},
+    {"arm_id": "member2"}
+  ],
+  "platform": {
+    "colab": {
+      "gpu": "NVIDIA A100 (preferred), NVIDIA L4 (fallback); never T4",
+      "entry": "experiments/pcqm_full_indep_members_colab_20261219/train_member.py",
+      "submitted": false
+    }
+  },
+  "profile": {
+    "cheapest_falsifier": "Equal-weight three-model ensemble (registered C1 K=8 plus two independent-M2 members) tail MAE above 80.75 meV, or a member outside 81.249 +- 2.0 meV.",
+    "hardware": "Colab A100 / L4",
+    "owner": "desktop",
+    "platform": "colab",
+    "track": "B"
+  },
+  "question": {
+    "action": "RUN_FULL_INDEP_MEMBERS_COLAB",
+    "alternatives": ["NO_TRAIN"],
+    "changed_mechanism": "independent-pretraining-full-scale: M2 backbone init seed 42 to 43 and 44, then the registered C1 recipe",
+    "closed_families": [],
+    "deficiency": "The full-scale C1 is one seed on one M2; a same-M2 second member adds almost nothing, and independent pretraining was shown only at 500K.",
+    "negative_decision": "End the line: independent pretraining per member is not worth its cost at full scale.",
+    "policy_id": "pcqm-full-indep-members-colab-20261219",
+    "positive_decision": "Independently pretrained members become the full-scale ensemble route; the user decides the next step.",
+    "question": "Does an equal-weight ensemble of the registered full-scale C1 and two independent-M2 C1 members beat the registered C1 by 1.5 meV on the tail holdout?",
+    "supporting_evidence": [
+      "pcqm-c1-indep-m2-500k-20261216",
+      "pcqm-tgt-325m-s2s3-colab-20261207"
+    ]
+  },
+  "seeds": [42]
+}

@@ -1,0 +1,150 @@
+{
+  "acceptance_ref": "experiments/pcqm_dup_floor_train_rows_20261221/rml_closure/acceptance.json",
+  "action_id": "local-dup-floor-train-rows",
+  "artifact_hashes": {
+    "experiments/pcqm_dup_floor_train_rows_20261221/decision.md": "691855ca2757542bd31f74991e93a9b48885ff2d1a489736a9c9ba862da7ca62",
+    "experiments/pcqm_dup_floor_train_rows_20261221/evidence_tracked/result_snapshot.json": "7e6bc20862c82150ad54eab0349b37654b6e3b3bbe520c0e7977ae33a669de58",
+    "experiments/pcqm_dup_floor_train_rows_20261221/result.json": "7e6bc20862c82150ad54eab0349b37654b6e3b3bbe520c0e7977ae33a669de58",
+    "experiments/pcqm_dup_floor_train_rows_20261221/rml_closure/acceptance.json": "6c364843bb929a07215b98006a10adfa22a2d61a365f9a37d2baac6a03c259af"
+  },
+  "costs": [
+    {
+      "action_id": "local-dup-floor-train-rows",
+      "attempt_id": "v1",
+      "category": "other",
+      "cost_event_id": "cost-pcqm-dup-floor-train-rows-20261221-s42-0",
+      "evidence_ref": "experiments/pcqm_dup_floor_train_rows_20261221/rml_closure/acceptance.json",
+      "hardware": "CPU only, 4 worker processes (keys stage 110 s, analysis 17 s), no GPU",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "not_applicable",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.0353
+        }
+      },
+      "platform": "local",
+      "run_id": "pcqm-dup-floor-train-rows-20261221-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_dup_floor_train_rows_20261221/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "discriminator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "duplicate graph",
+        "label ambiguity",
+        "label floor",
+        "same graph different label",
+        "irreducible error",
+        "rotatable bonds",
+        "c1 error",
+        "train rows"
+      ],
+      "source": "experiments/pcqm_dup_floor_train_rows_20261221/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A separately frozen analysis that measures label noise on molecules WITHOUT duplicates (for example conformer-sensitivity from two ETKDG conformers) before generalising the floor beyond the 6% of rows that have a duplicate. Any tail, official validation or test read needs explicit authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_dup_floor_train_rows_20261221/evidence_tracked/result_snapshot.json",
+        "name": "result_snapshot.json",
+        "sha256": "7e6bc20862c82150ad54eab0349b37654b6e3b3bbe520c0e7977ae33a669de58"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_dup_floor_train_rows_20261221/decision.md",
+        "name": "decision.md",
+        "sha256": "691855ca2757542bd31f74991e93a9b48885ff2d1a489736a9c9ba862da7ca62"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_dup_floor_train_rows_20261221/result.json",
+        "name": "result.json",
+        "sha256": "7e6bc20862c82150ad54eab0349b37654b6e3b3bbe520c0e7977ae33a669de58"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_dup_floor_train_rows_20261221/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "6c364843bb929a07215b98006a10adfa22a2d61a365f9a37d2baac6a03c259af"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_dup_floor_train_rows_20261221/decision.md",
+        "experiments/pcqm_dup_floor_train_rows_20261221/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-dup-floor-train-rows-20261221-protocol-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-21",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_rule_applied_train_rows_only",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "NOISE_FLOOR_CONFIRMED_ON_DUPLICATES_RATIO_0.70_AND_0.73_VS_ALL_DEV_C1_0.46_AND_0.55_VS_DUPLICATE_DEV_C1",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "untouched",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "CPU label-structure analysis of TRAIN rows [0,500000)+[550000,3250000) of the OGB PCQM4Mv2 training table (3,199,969 parsed rows; dev rows 500000-549999 skipped before parsing, tail holdout v1 and later rows never read): same-graph groups by canonical isomeric SMILES (key B), in-sample median floor and leave-one-out median error by rotatable-bond band with a 10,000-draw bootstrap over groups, divided by recorded accepted-C1 dev errors from the earlier tracked result (all dev molecules primary, duplicate dev molecules secondary). No training, no model run, no GPU. Plan registered before the run; protocol.md froze the rule (commit eddc28958). Official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-21T13:00:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-dup-floor-train-rows",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_dup_floor_train_rows_20261221/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-dup-floor-train-rows-20261221-s42-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-dup-floor-train-rows-20261221-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
+    }
+  ],
+  "run_id": "pcqm-dup-floor-train-rows-20261221-s42",
+  "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
+}

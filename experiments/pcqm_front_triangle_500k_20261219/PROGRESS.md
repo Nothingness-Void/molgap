@@ -1,0 +1,2 @@
+- 12-20: Kaggle kernel COMPLETE (both lanes exit 0, 8.29 h). Scored (job 1220-171920-tri-score): verdict NEGATIVE by frozen Gate B (seed 42: 91.474 vs matched 91.490; seed 43: 91.256 vs matched 91.547; bars 88.490 / 88.547). Mechanism check: 3-hop and 4-6-hop front MAE below both controls in both seeds. decision.md written.
+- 12-20: RML registered after the run (NEGATIVE_UNDER_CONTRACT, below_gate, T-pcqm-front-triangle-500k-20261219): closure_in/, rml_closure/, rml/rml_finalized/, evidence/pair_run.json, evidence_tracked/result_snapshot.json. Not pushed.

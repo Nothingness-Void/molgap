@@ -1,0 +1,30 @@
+{
+  "action_id": "local-conformer-response-a0",
+  "attempt_id": "v1",
+  "category": "other",
+  "cost_event_id": "cost-pcqm-conformer-response-a0-20261220-planned",
+  "evidence_ref": "experiments/pcqm_conformer_response_a0_20261220/protocol.md",
+  "hardware": "CPU only, at most 4 threads, no GPU",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "local",
+  "run_id": "pcqm-conformer-response-a0-20261220-s0",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+}
