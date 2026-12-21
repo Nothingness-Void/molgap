@@ -32,7 +32,7 @@ MEMBERS = {  # the four existing members, C1 seed 42 (stage B), K=1 final EMA
     "m2s42": S1 / "m2s42/B/C1_exrbf_frozen/dev_predictions.npz", "m2s43": S1 / "m2s43/B/C1_exrbf_frozen/dev_predictions.npz",
     "m2s44": S2 / "m2s44/B/C1_exrbf_frozen/dev_predictions.npz", "m2s45": S2 / "m2s45/B/C1_exrbf_frozen/dev_predictions.npz"}
 CONTROL = "m2s44"  # same init seed (44) and C1 seed (42) as both new lanes
-PASS_MEV, KILL_MEV, MARGIN_MEV, LEAD_MEV = 91.40, 92.27, -0.5, -0.5  # protocol.md, frozen (stage-B members)
+PASS_MEV, KILL_MEV, MARGIN_MEV, LEAD_MEV = 91.40, 92.27, -0.5, -0.5  # protocol.md, frozen (stage-B members; KILL 92.266 rounded up to 92.27)
 STAGE_C_REPORT_ONLY = (91.28, 92.22)  # earlier thresholds from stage-C members; printed only
 GATE2_BAND_MEV = (55.0, 60.0)
 M1_SHA256 = "39c5563bb4ea14b9c3f380e04ba595b3a5de2eade5af4fda55c46c4be8f95732"

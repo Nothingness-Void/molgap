@@ -41,8 +41,8 @@
       "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/protocol.md"
     ],
     "schema": "molgap-decision-state-v2",
-    "snapshot_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_decision_snapshots/916df2a567a8f9fd905f6219c1f9315308021675494b0100258700eef37184ce.json",
-    "snapshot_sha256": "916df2a567a8f9fd905f6219c1f9315308021675494b0100258700eef37184ce",
+    "snapshot_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_decision_snapshots/2a03c2fbb82c217217daec3cca164d51dac06ef0ad7293870fbdbbc00ac27af2.json",
+    "snapshot_sha256": "2a03c2fbb82c217217daec3cca164d51dac06ef0ad7293870fbdbbc00ac27af2",
     "state_timestamp": "2026-12-21T17:00:00+00:00"
   },
   "family_id": "pcqm-m2-noise-coherence-500k",
@@ -100,7 +100,7 @@
     "role_snapshot_refs": [
       "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/protocol.md"
     ],
-    "source_commit": "efe660fd7ab42649abb86e6aa3cc86a4b0d8cc70",
+    "source_commit": "e7bf8546213d765da84859e6b0379c21d148d8fc",
     "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json"
   },
   "track": "B",
