@@ -1,0 +1,139 @@
+{
+  "actions": [
+    {
+      "action_id": "kaggle1-two-slots",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-c1-indep-m2-kaggle-500k-20261219-0",
+        "cost-pcqm-c1-indep-m2-kaggle-500k-20261219-1",
+        "cost-pcqm-c1-indep-m2-kaggle-500k-20261219-2",
+        "cost-pcqm-c1-indep-m2-kaggle-500k-20261219-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-c1-indep-m2-kaggle-500k-20261219"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/decision.md",
+    "facts": {
+      "ci_meV": [
+        -1.6302815738026382,
+        -1.2441513853062087
+      ],
+      "effect_meV": -1.4431969930931017,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "independent M2",
+        "ensemble diversity",
+        "residual correlation",
+        "C1",
+        "500k",
+        "kaggle t4x2",
+        "same platform"
+      ],
+      "source": "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/result.json"
+    },
+    "next_allowed_actions": [
+      "Use independent M2 pretraining as a validated source of C1 ensemble diversity"
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Test independent M1 fronts in addition to independent M2 starts under a separately frozen protocol."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_C1_INDEP_M2_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/protocol.md",
+    "chosen_action": "RUN_C1_INDEP_M2_500K",
+    "policy_id": "pcqm-c1-indep-m2-500k-20261216",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/rml_decision_snapshots/734cdd0b5db5dd739045a11bf41816e0e322aea07a2a94fc72cbb8a12d792b6d.json",
+    "snapshot_sha256": "734cdd0b5db5dd739045a11bf41816e0e322aea07a2a94fc72cbb8a12d792b6d",
+    "state_timestamp": "2026-12-18T17:30:00+00:00"
+  },
+  "family_id": "pcqm-c1-indep-m2-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The gain came from the platform difference between control and candidate, not from the M2 start",
+      "GPU kernel nondeterminism makes members differ as much as a new init does",
+      "The one frozen M1 front limits member diversity"
+    ],
+    "changed_mechanism": "independent-pretraining: M2 backbone init seed 42/43/44/45, same C1 recipe, same frozen M1, all on Kaggle T4",
+    "cheapest_falsifier": "Six cross-M2 pairs against four same-M2 control pairs, scored once on dev rows [501000,550000): gap <= -1.0 meV with a CI upper end < 0 and residual correlation 0.015 lower.",
+    "decision_changed_if_negative": "End the line: a separate pretraining per ensemble member is not worth its cost.",
+    "decision_changed_if_positive": "Independent pretraining becomes a source of ensemble members; the user decides the next step.",
+    "expected_native_cost_ref": "cost-pcqm-c1-indep-m2-kaggle-500k-20261219-planned",
+    "hypothesis_id": "H-pcqm-c1-indep-m2-kaggle-500k-20261219",
+    "observed_deficiency": "The local single-M2 run gave -1.51 meV for an independent M2 member, but its controls ran on another platform and only one M2 was tried.",
+    "related_closed_family_ids": [
+      "pcqm-gptrans-pairnorm-init-noise-500k",
+      "pcqm-tgt-sub20m-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-tgt-sub20m-500k-20261208-dev",
+      "pcqm-c1-indep-m2-500k-20261216-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At 500K rows on Kaggle T4, do C1 members trained from four independent M2 starts differ more, and pair better, than members that share one M2?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/protocol.md",
+      "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/indep_m2_chain.py",
+      "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/pair_slot1.json",
+      "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/pair_slot2.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-tgt-sub20m-500k-20261208-dev",
+      "pcqm-c1-indep-m2-500k-20261216-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-tgt-sub20m-500k-20261208",
+      "T-pcqm-c1-indep-m2-500k-20261216-s42",
+      "T-pcqm-c1-indep-m2-500k-20261216-s42-v2"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/protocol.md"
+    ],
+    "source_commit": "4399041c82d33c209b316750b78cc0d17db88e74",
+    "source_config_identity": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+}
