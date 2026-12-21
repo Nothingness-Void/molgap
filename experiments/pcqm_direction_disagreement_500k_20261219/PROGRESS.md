@@ -1,0 +1,12 @@
+# PROGRESS
+- Worktree D:/molgap-worktrees/direction-disagreement-20261219, branch codex/exp/pcqm_direction_disagreement_500k_20261219.
+- Facts (a)-(d) verified; protocol.md written (frozen at its commit). groups.py CPU job 1219-175529-dd-groups submitted.
+- Amendment 1 committed (c23a2a9bf). Front CE check (smoke, 2K rows): A own-half 0.733 vs other half 1.079; B own-half 0.665 vs other half 1.192 -> cross-fit ranges confirmed. Swap + head-average tests pass (diff 0.0).
+- groups.py done (job 1219-175529-dd-groups): 9 unparsable SMILES, 485,685 unique graphs, 98,525 scaffold groups, 29,937 acyclic.
+- Smoke extraction (job 1219-180551) + smoke screen run end to end (pipeline check only). Full extraction job 1219-180616-dd-extract-full submitted.
+- Full extraction job 1219-180616-dd-extract-full DONE (A 12.66M, B 12.91M eligible pairs; 137 s). Full screening job 1219-180859-dd-screen DONE: verdict STOP_BRIER_NOT_BETTER (candidate - control Brier +3.3e-5 [+0.5e-5,+6.0e-5] half A, +4.0e-5 [-0.2e-5,+7.8e-5] half B). Dev rows never read.
+- Post-hoc supplementary (not gating): extract.py --vec-subsample 0.25 (job 1219-181551-dd-extract-vec) and screen_vec.py (32-channel vectors), job 1219-181814 was cancelled while waiting for RAM; 1219-182655 ran.
+- Supplementary screen_vec DONE (job 1219-182655-dd-screen-vec); result.json and decision.md written. Verdict STOP_BRIER_NOT_BETTER; final_score.py never run, dev rows never read.
+- Advisor caught a feature deviation (window-sum instead of per-bin sum). Fixed in common.py; reran extraction (1219-183526), screening (1219-183812), vec extraction (1219-183534) and screen_vec (1219-184639). Verdict unchanged: STOP_BRIER_NOT_BETTER. First-run files kept as *_windowsum*. G2 now reported as not_evaluated.
+- Amendment 2 committed (7383d5c39) before scoring. fit_control job 1219-185424, dev scoring job 1219-185511-dd-final-control: control 91.720 vs original 92.005 (-0.286 [-0.787,+0.282]) -> NULL. result.json, decision.md updated.
+- RML registered 2026-12-19 after the run (NEGATIVE_UNDER_CONTRACT, T-pcqm-direction-disagreement-500k-20261219): plan.json, closure_in/, rml/, rml_closure/, evidence_tracked/result_snapshot.json, policy under research_memory/policies.

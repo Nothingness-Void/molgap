@@ -1,0 +1,30 @@
+{
+  "action_id": "front-triangle-kaggle-pair",
+  "attempt_id": "molgap-front-triangle-500k-v1",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-front-triangle-500k-20261219-1",
+  "evidence_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+  "hardware": "T4",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 8.290490029586685
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "not_applicable",
+      "value": null
+    }
+  },
+  "platform": "KAGGLE",
+  "run_id": "pcqm-front-triangle-500k-20261219",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+}

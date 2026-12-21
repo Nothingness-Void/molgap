@@ -1,0 +1,9 @@
+{
+ "owner": "kaseichou",
+ "slug": "molgap-front-triangle-500k",
+ "wall_cap_hours": 10.5,
+ "lanes": [
+  "experiments/pcqm_front_triangle_500k_20261219/tri_s42/arm.json",
+  "experiments/pcqm_front_triangle_500k_20261219/tri_s43/arm.json"
+ ]
+}

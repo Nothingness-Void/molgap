@@ -1,0 +1,82 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_front_triangle_500k_20261219/evidence/bench_every1_local.json",
+      "name": "bench_every1_local.json",
+      "sha256": "40519ce296d71820522989c8fb640f991fc40504f175356615faa225cadc7d95"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_front_triangle_500k_20261219/evidence/bench_every2_local.json",
+      "name": "bench_every2_local.json",
+      "sha256": "6f8e60c32df35bb5f3d78896ed9c7a3b5fdbb718edec4f38d774d9cbb8d0bfc0"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_front_triangle_500k_20261219/evidence/pair_run.json",
+      "name": "pair_run.json",
+      "sha256": "a3406c5c5e310181c54350130c0591019615e5326e55c54fceff12855255c684"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_front_triangle_500k_20261219/evidence/score_harness_check_STANDIN.json",
+      "name": "score_harness_check_STANDIN.json",
+      "sha256": "9076b0ecccf8b22865816ebfd042d5d3617074a9fbaf014ecdfb36585cf0b6c2"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_front_triangle_500k_20261219/decision.md",
+      "name": "decision.md",
+      "sha256": "846eeefd73a3e0dfb2bbd82f362ae8728fcf42f1973ccf84cf322664e35cdcb0"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_front_triangle_500k_20261219/result.json",
+      "name": "result.json",
+      "sha256": "9cc5b53cc30ab10f1bfd004aa8824d3520af10e11c77197c6c7208704869bbd2"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "28bd098c7d50cf034cfcb999244c1df3f7cbd3cc25e77e7c8c5e0824364bfe1b"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_front_triangle_500k_20261219/decision.md",
+      "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-front-triangle-500k-20261219-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-front-triangle-500k-20261219-protocol-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-20",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_rule_applied_matched_controls_two_inits",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "NEGATIVE_GATE_B_FAILED_BOTH_SEEDS_MECHANISM_EXPLAINED",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Triangle multiplicative update (hidden 32, after every second block, +70,080 parameters) in the 500K distance front M1, 35-pass front then the unchanged 20-pass C1, two init seeds (42, 43) in one Kaggle dual-T4 kernel (kaseichou/molgap-front-triangle-500k). Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap, against reused matched controls (control35_s42 local RTX 5060, control35_s43 T4) and control60_s42. Gate B (control minus 3.0 meV, matched bar 88.490 / 88.547) failed in both seeds: 91.474 and 91.256 meV. Mechanism check (report only): 3-hop and 4-6-hop front MAE below both controls in both seeds. Registered after the run; protocol.md froze the rule at 6643b176c before training. Tail holdout v1, official validation and test untouched.",
+  "track": "B"
+}

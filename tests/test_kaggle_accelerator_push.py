@@ -9,11 +9,8 @@ from molgap import kaggle_accelerator_push
 
 
 class _Response:
-    def raise_for_status(self) -> None:
-        return None
-
-    def json(self) -> dict:
-        return {"error": None, "invalidDatasetSources": []}
+    def raise_for_status(self) -> None: return None
+    def json(self) -> dict: return {"error": None, "invalidDatasetSources": []}
 
 
 @pytest.mark.parametrize("response_payload", [
@@ -43,14 +40,10 @@ def test_push_kernel_sends_machine_shape_without_exposing_key(tmp_path: Path, mo
     monkeypatch.setattr(_Response, "json", lambda self: response_payload)
     result = push()
 
-    assert result["status"] == "submitted"
-    assert captured["json"]["machineShape"] == "NvidiaTeslaT4"
-    assert captured["json"]["enableTpu"] is False
-    assert captured["json"]["enableGpu"] is True
-    assert "secret-value" not in json.dumps(result)
-    assert result["kernel"] == response_payload.get("ref")
-    assert result["requested_kernel"] == "owner/kernel"
-    assert result["reconciliation_required"] is ("ref" not in response_payload)
+    assert result["status"] == "submitted" and captured["json"]["machineShape"] == "NvidiaTeslaT4"
+    assert captured["json"]["enableTpu"] is False and captured["json"]["enableGpu"] is True
+    assert "secret-value" not in json.dumps(result) and result["kernel"] == response_payload.get("ref")
+    assert result["requested_kernel"] == "owner/kernel" and result["reconciliation_required"] is ("ref" not in response_payload)
     assert events == ["before_post", "post"]
 
     if "ref" not in response_payload:
@@ -85,11 +78,7 @@ def test_observed_identity_uses_the_actual_slug_and_never_guesses_a_conflict():
 
 def test_push_kernel_rejects_unverified_tpu_batch_path(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="executed both script and notebook"):
-        kaggle_accelerator_push.push_kernel_with_accelerator(
-            package_dir=tmp_path,
-            credential_path=tmp_path / "kaggle.json",
-            accelerator="TpuV5E8",
-        )
+        kaggle_accelerator_push.push_kernel_with_accelerator(package_dir=tmp_path, credential_path=tmp_path / "kaggle.json", accelerator="TpuV5E8")
 
 
 # --- Unified model-agnostic Dual-T4 engine (molgap.kaggle_unified)
@@ -257,7 +246,8 @@ def test_unified_submit_checks_quota_by_default_and_pushes_a_stage_once(tmp_path
     cred = tmp_path / "kaggle.json"
     cred.write_text(json.dumps({"username": "owner", "key": "k"}), encoding="utf-8")
     quota, posts, live, lose, uploads = [], [], {"status": "KernelWorkerStatus.RUNNING"}, [], []
-    monkeypatch.setattr(common, "dataset_status", lambda _api, _ref: None)
+    missing_ds: set[str] = set()
+    monkeypatch.setattr(common, "dataset_status", lambda _api, ref: None if ref == "owner/b-resume" or ref in missing_ds else {"status": "ready"})
     monkeypatch.setattr(ku, "upload_private_dataset", lambda **kw: uploads.append(kw) or ({}, 0))
     monkeypatch.setattr(common, "_quota", lambda _http, hours: quota.append(hours) or {})
     monkeypatch.setattr(common, "kernel_source", lambda _api, _ref: SimpleNamespace() if posts else None)  # exists after a push
@@ -274,7 +264,12 @@ def test_unified_submit_checks_quota_by_default_and_pushes_a_stage_once(tmp_path
         return ku.submit_dual_t4_bundle(tmp_path / stage, credentials=cred, execute=True, _api_for=lambda _o: api,
                                         _push=push, **options)
     resume = {"dataset": "owner/b-resume", "local_dir": str(tmp_path), "required_files": ["B/last_checkpoint.pt"], "optional_files": []}
+    _stage(tmp_path, "s_bad_rk", _arm("a", resume={"kernel": "owner/unified-probe"}), _arm("b"))
+    assert submit("s_bad_rk")[1] == 2 and not posts  # premature resume.kernel blocked before POST
     _stage(tmp_path, "s1", _arm("a"), _arm("b", resume=resume))
+    missing_ds.add("owner/unified-ckpts")
+    assert submit("s1")[1] == 2 and not posts  # missing mounted dataset blocked before POST
+    missing_ds.clear()
     assert ku.submit_dual_t4_bundle(tmp_path / "s1")[0]["min_quota_hours"] == 11.0  # default: the kernel's wall cap
     result, code = submit("s1")
     assert (result["status"], code, quota, len(posts)) == ("SUBMITTED", 0, [11.0], 1)
@@ -365,6 +360,9 @@ def test_a_lost_push_at_an_earlier_commit_blocks_the_next_push(tmp_path: Path) -
     assert pair.unconfirmed(new, "k") == lost and pair.unconfirmed(lost, "k") is None  # its own record is the push gate's business
     (lost / "push_intent.json").write_text(json.dumps({"state": "SUBMITTED"}), encoding="utf-8")
     assert pair.unconfirmed(new, "k") is None
+    real_pair = Path(__file__).resolve().parents[1] / "experiments/pcqm_c1_passes40_500k_20261216/pair_s42.json"
+    if real_pair.is_file():  # regression guard: real training closure must never pull unbundled lazy deps (e.g. torch_cluster)
+        assert pair.main(["plan", str(real_pair), "--repo-root", str(real_pair.parents[2])]) == 0
 
 
 def test_retrieved_pair_run_reads_terminal_and_closes_with_staged_files(tmp_path: Path) -> None:

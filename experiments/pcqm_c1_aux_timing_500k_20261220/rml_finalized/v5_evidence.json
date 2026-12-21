@@ -1,0 +1,76 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/pair_run.json",
+      "name": "pair_run.json",
+      "sha256": "f56fdaaf82a7fe17ed337661c07f31ccb19815accb38f583fca1dad9026480d0"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/pair_run_timing.json",
+      "name": "pair_run_timing.json",
+      "sha256": "3e2f00ce712b50f05e41101405a50828609740c7be7cfce645f81ba3f1036365"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/result_timing.json",
+      "name": "result_timing.json",
+      "sha256": "1a0a3bf5d9585fa3f3e172ea10660e60d4d29a4a17fcabea383600d5fc9c163c"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/decision.md",
+      "name": "decision.md",
+      "sha256": "f949c6c385816700727dbd3bd68dc1c2dba0cef906043e37f06a8752a3e72550"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/result_off.json",
+      "name": "result_off.json",
+      "sha256": "91642f4fff8a5d19b766c2efba5659d2ca1518f74d6612bd5ac8c99357990265"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "438eaf085469b610ed4309f693b14d887afc50279cff444c99b8560254f437ad"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_c1_aux_timing_500k_20261220/decision.md",
+      "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-c1-aux-timing-500k-20261220-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-c1-aux-timing-500k-20261220-protocol-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-21",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_rule_applied_same_kernel_pairs_single_seed",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "NULL_BOTH_CONTRASTS_DELTA_NEAR_ZERO_CI_CROSSES_ZERO",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_train_prefix_0_500000": "consumed",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Two same-kernel contrasts on the frozen-front C1 stage (Stage 3 distance CE weight, M1 35-pass EMA and accepted M2 50-pass EMA reused, seed 42, 20 passes, 39,080 updates, 500K rows [0,500000)): removal (never minus always; kaseichou/molgap-c1-aux-off-500k-s42) and timing (early minus late; nvoid912/molgap-c1-aux-timing-500k-s42), each one Kaggle dual-T4 kernel, version 2. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap. Frozen rule (delta <= -1.0 meV, upper bound < 0) failed in both: removal -0.0104 [-0.7711,+0.7176], timing -0.0041 [-0.4676,+0.5365]. Terminal keyed on the removal action (primary screen); the timing result is bound as evidence. Registered after the run; protocol.md froze the rule before training. Tail holdout v1, official validation and test untouched.",
+  "track": "B"
+}

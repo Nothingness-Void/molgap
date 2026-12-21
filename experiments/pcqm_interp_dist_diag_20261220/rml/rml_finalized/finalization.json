@@ -1,0 +1,32 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-897b174b8ea77c45e42f6448bb985d85152b62c9046434406815996e01e64e5e",
+  "finalized_at": "2026-12-21T01:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_interp_dist_diag_20261220/decision.md": "3e715fb6c4f0af79a8c695ad7ba774e4681e38b6cc839d43a9208933fad36ea7",
+    "experiments/pcqm_interp_dist_diag_20261220/evidence_tracked/result_snapshot.json": "f4c52f70354f912a6a52a6941f43dc6f01b154a196705633331de524494a3969",
+    "experiments/pcqm_interp_dist_diag_20261220/result.json": "f4c52f70354f912a6a52a6941f43dc6f01b154a196705633331de524494a3969",
+    "experiments/pcqm_interp_dist_diag_20261220/rml_closure/acceptance.json": "4bdecb66b1f62c31d115ae398aa7a19c3b81dcca72b18b4a7adfb5988d3937e5"
+  },
+  "outcome": "NO_TRAIN",
+  "prospective_ref": "experiments/pcqm_interp_dist_diag_20261220/rml/trajectory.json",
+  "prospective_sha256": "f6bfd58ccfbe632223180a0cfb2d9f72178cd1d473b8db90846cac1683401fbf",
+  "published_hashes": {
+    "costs/cost-pcqm-interp-dist-diag-20261220-s42-0.json": "c2ab9248f57ece35c8590469b5363ac3b3227d4d5dbda5ec62087a3a8c1bbe08",
+    "roles/role-pcqm-interp-dist-diag-20261220-s42-development-labels_read.json": "9b7903f23a0b0b0572ab644d205a3bae65c592b0542c76480926942fdfc9ffbf",
+    "roles/role-pcqm-interp-dist-diag-20261220-s42-development-metric_computed.json": "1e2ddc519907940feeefbca90aaeda80bdd358e0ef16a9fe69b9103bb1e514fe",
+    "roles/role-pcqm-interp-dist-diag-20261220-s42-development-prediction_input.json": "6dfa2bee5d07c6740dc9f631660cac0e605fe8d04ddbc703beec9e4771f61ee9",
+    "terminal_input.json": "476e35a703112cf76ae2aad9586b7c6840a15032bb09dc8147a4793ad187a09a",
+    "trajectory.json": "30afeb8d16fb00a7808c3e3d1cb3e0a6e410673db7f316768268bc833994626c",
+    "v5_evidence.json": "5ceb086956de10b9df82362666c2b222180e11ceab9a715c4c355bc2b30805a0"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_interp_dist_diag_20261220/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "897b174b8ea77c45e42f6448bb985d85152b62c9046434406815996e01e64e5e",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+}

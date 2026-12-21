@@ -1,0 +1,9 @@
+{
+  "owner": "kaseichou",
+  "slug": "molgap-c1-aux-off-500k-s42",
+  "wall_cap_hours": 6,
+  "lanes": [
+    {"arm": "experiments/pcqm_c1_aux_timing_500k_20261220/arm.json", "id": "always"},
+    {"arm": "experiments/pcqm_c1_aux_timing_500k_20261220/arm.json", "id": "never"}
+  ]
+}

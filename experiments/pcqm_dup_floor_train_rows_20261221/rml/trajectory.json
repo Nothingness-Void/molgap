@@ -1,0 +1,101 @@
+{
+  "actions": [
+    {
+      "action_id": "local-dup-floor-train-rows",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-dup-floor-train-rows-20261221-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_dup_floor_train_rows_20261221/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-dup-floor-train-rows-20261221-s42"
+      ],
+      "source_commit": "eddc289582f630eb3c29ac1cb27a53a346564ee6",
+      "type": "evaluation"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_dup_floor_train_rows_20261221/decision.md",
+    "next_allowed_actions": [
+      "Register terminal record"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_LABEL_ANALYSIS",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_dup_floor_train_rows_20261221/protocol.md",
+    "chosen_action": "RUN_LABEL_ANALYSIS",
+    "policy_id": "pcqm-dup-floor-train-rows-20261221",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_dup_floor_train_rows_20261221/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_dup_floor_train_rows_20261221/rml_decision_snapshots/058a487070d80bc41cce564b4542c602f288b02fb121b6b0091fde836def246a.json",
+    "snapshot_sha256": "058a487070d80bc41cce564b4542c602f288b02fb121b6b0091fde836def246a",
+    "state_timestamp": "2026-12-21T12:00:00+00:00"
+  },
+  "family_id": "pcqm-dup-floor-train-rows-20261221",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Duplicate-graph molecules are 3-6% of rows and were harder for C1 than other molecules of their band, so the floor on duplicates may not transfer to the other 94-97% of molecules.",
+      "The in-sample floor of a pair (range/2) is optimistic for the model (a fresh draw is farther from the median); the LOO error (the range) is pessimistic."
+    ],
+    "changed_mechanism": "No model change. Group TRAIN rows [0,500000)+[550000,3250000) by canonical isomeric SMILES (key B), take in-sample median floor and leave-one-out median error by rotatable-bond band with a 10,000-draw bootstrap over groups, and divide by the recorded accepted-C1 dev error of the band (all dev molecules primary, duplicate dev molecules secondary).",
+    "cheapest_falsifier": "Frozen rule in protocol.md: at least 300 differing-label groups in bands 3-4 and 5-7, then ratio floor/C1 error at least 0.5 with lower CI at least 0.4 in both bands is NOISE_FLOOR_CONFIRMED; an upper CI below 0.4 in either band is NOISE_FLOOR_REFUTED; else PARTIAL.",
+    "decision_changed_if_negative": "Label ambiguity does not explain most of C1's error; room remains for model gains.",
+    "decision_changed_if_positive": "Bounds what any 2D-only readout can gain on duplicate-graph molecules; no training decision.",
+    "expected_native_cost_ref": "cost-pcqm-dup-floor-train-rows-20261221-planned",
+    "hypothesis_id": "H-pcqm-dup-floor-train-rows-20261221",
+    "observed_deficiency": "The earlier same-graph floor (rows [0,550000)) was INSUFFICIENT_N: bands with 8 or more rotatable bonds had 5 dev molecules, and the 3-4 and 5-7 bands rested on dev-block duplicates only. Whether label ambiguity is about 60% of C1's error on flexible molecules is unsettled.",
+    "related_closed_family_ids": [
+      "pcqm-duplicate-graph-floor"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-duplicate-graph-floor-20261219-diagnostic"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Is about 60% of C1's error on flexible molecules (3-7 rotatable bonds) same-graph label ambiguity? Floor = label dispersion of same-graph (stereo kept) groups in TRAIN rows [0,500000)+[550000,3250000), no dev row, no tail row; compared with the recorded accepted-C1 dev errors by rotatable-bond band. CPU only, no training. Plan registered before the run; protocol.md froze the rule (commit eddc28958).",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_dup_floor_train_rows_20261221/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_dup_floor_train_rows_20261221/protocol.md",
+      "experiments/pcqm_dup_floor_train_rows_20261221/dupfloor.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-duplicate-graph-floor-20261219"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-duplicate-graph-floor-20261219-diagnostic",
+      "pcqm-distance-oracle-bands-500k-20261219-diagnostic"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-duplicate-graph-floor-20261219",
+      "T-pcqm-distance-oracle-bands-500k-20261219"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_dup_floor_train_rows_20261221/protocol.md"
+    ],
+    "source_commit": "591a2642e2b8640a3e069b5bbc322bb3dc56c9aa",
+    "source_config_identity": "experiments/pcqm_dup_floor_train_rows_20261221/dupfloor.py"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
+}

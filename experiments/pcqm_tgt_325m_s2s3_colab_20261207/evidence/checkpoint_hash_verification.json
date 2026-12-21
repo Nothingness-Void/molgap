@@ -1,0 +1,17 @@
+{
+ "format": "molgap-tgt-325m-evidence-verification-v1",
+ "verified_on": "2026-12-19",
+ "method": "sha256sum of each file under D:/molgap-artifacts/tgt-325m-s2s3-colab-20261207 compared with that stage's completion_manifest.json artifacts map; all matched",
+ "matched": {
+  "stage2_m2/final_ema.pt": "b69484a484974ba4a0cb89a523a32a8b4f8304edd2e73a926bd79bc6691056f6",
+  "stage2_m2/selected_model.pt": "9d76031859ba8497b49bc2a508b0fb7c8fbbacbf05d56a85524b2f58bfba1ec9",
+  "stage3_m3/final_ema.pt": "d8792dc5ea97a2257f80bfc7a246a758eb0d44ae36d3c2714eb952ce05f6ff47",
+  "stage3_m3/selected_model.pt": "e25db233c5dd1fc15ba2a46205fa580e188045a982b14d69817f9c116aea35d7",
+  "stage3_c1/final_ema.pt": "808c39dda59efea9432d7d1131724e779e58f9c698b75653666d785fe4648ee7",
+  "stage3_c1/selected_model.pt": "bf621584f730b8de6ab9c6cee9f14bd94a00845b407c978b799a545ac710fee3",
+  "pcqm_325m_minustail_store.pt": "d091751905a60b30eb34805c9971f992fcd003dc8482e1957958f9c2dc759219"
+ },
+ "tail_eval_checkpoint_binding": "stage3_c1 and stage3_m3 tail summaries record the same final_ema.pt sha256 as above",
+ "checkpoints_in_repo": false,
+ "note": "Checkpoints stay under D:/molgap-artifacts; only hashes are retained here."
+}

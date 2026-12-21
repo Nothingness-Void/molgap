@@ -1,0 +1,52 @@
+{
+ "events": [
+  {
+   "attempt_id": "molgap-c1-aux-off-500k-s42-v2",
+   "category": "training",
+   "hardware": "T4",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 2.57742702835136
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "measured",
+     "value": 2.57742702835136
+    }
+   },
+   "platform": "KAGGLE"
+  },
+  {
+   "attempt_id": "molgap-c1-aux-off-500k-s42-v2",
+   "category": "training",
+   "hardware": "T4",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 2.57742702835136
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "not_applicable",
+     "value": null
+    }
+   },
+   "platform": "KAGGLE"
+  }
+ ]
+}

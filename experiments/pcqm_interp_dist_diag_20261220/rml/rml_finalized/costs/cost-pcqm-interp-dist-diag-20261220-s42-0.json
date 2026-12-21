@@ -1,0 +1,30 @@
+{
+  "action_id": "local-interp-dist-diag",
+  "attempt_id": "v1",
+  "category": "inference",
+  "cost_event_id": "cost-pcqm-interp-dist-diag-20261220-s42-0",
+  "evidence_ref": "experiments/pcqm_interp_dist_diag_20261220/rml_closure/acceptance.json",
+  "hardware": "CPU only, 8 threads, fp32, inference only (scheduler jobs 1220-214212-interp-smoke through 1221-000557-interp-full-cpu; resumed across 5 full-run jobs)",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "local",
+  "run_id": "pcqm-interp-dist-diag-20261220-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+}

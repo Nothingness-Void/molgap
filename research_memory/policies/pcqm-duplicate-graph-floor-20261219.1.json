@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "REGISTER_COMPLETED_RUN",
+    "field": "run_completed_before_registration",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "NO_TRAIN",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-duplicate-graph-floor-20261219-protocol-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-duplicate-graph-floor-20261219",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "run_completed_before_registration"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1",
+  "created_from_source_digest": "57432e52ba60902d14184239a8a658a88b0d4955aa0f852b3c606b281cd8647b"
+}

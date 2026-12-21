@@ -1,0 +1,64 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_dup_floor_train_rows_20261221/evidence_tracked/result_snapshot.json",
+      "name": "result_snapshot.json",
+      "sha256": "7e6bc20862c82150ad54eab0349b37654b6e3b3bbe520c0e7977ae33a669de58"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_dup_floor_train_rows_20261221/decision.md",
+      "name": "decision.md",
+      "sha256": "691855ca2757542bd31f74991e93a9b48885ff2d1a489736a9c9ba862da7ca62"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_dup_floor_train_rows_20261221/result.json",
+      "name": "result.json",
+      "sha256": "7e6bc20862c82150ad54eab0349b37654b6e3b3bbe520c0e7977ae33a669de58"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_dup_floor_train_rows_20261221/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "6c364843bb929a07215b98006a10adfa22a2d61a365f9a37d2baac6a03c259af"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_dup_floor_train_rows_20261221/decision.md",
+      "experiments/pcqm_dup_floor_train_rows_20261221/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "pcqm-dup-floor-train-rows-20261221-protocol-v1",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-21",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_rule_applied_train_rows_only",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "NOISE_FLOOR_CONFIRMED_ON_DUPLICATES_RATIO_0.70_AND_0.73_VS_ALL_DEV_C1_0.46_AND_0.55_VS_DUPLICATE_DEV_C1",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "untouched",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "CPU label-structure analysis of TRAIN rows [0,500000)+[550000,3250000) of the OGB PCQM4Mv2 training table (3,199,969 parsed rows; dev rows 500000-549999 skipped before parsing, tail holdout v1 and later rows never read): same-graph groups by canonical isomeric SMILES (key B), in-sample median floor and leave-one-out median error by rotatable-bond band with a 10,000-draw bootstrap over groups, divided by recorded accepted-C1 dev errors from the earlier tracked result (all dev molecules primary, duplicate dev molecules secondary). No training, no model run, no GPU. Plan registered before the run; protocol.md froze the rule (commit eddc28958). Official validation and test untouched.",
+  "track": "B"
+}

@@ -1,0 +1,28 @@
+{
+ "events": [
+  {
+   "attempt_id": "v1",
+   "platform": "local",
+   "hardware": "CPU only, at most 4 threads, no GPU (canon 49 s, groups 10 s, frozen fit 385 s, post-hoc probes about 110 s)",
+   "category": "other",
+   "measurement": {
+    "wall_hours": {
+     "status": "measured",
+     "value": 0.154
+    },
+    "device_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  }
+ ]
+}

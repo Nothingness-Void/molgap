@@ -1,0 +1,30 @@
+{
+  "action_id": "local-oracle-bands",
+  "attempt_id": "v1",
+  "category": "inference",
+  "cost_event_id": "cost-pcqm-distance-oracle-bands-500k-20261219-s42-0",
+  "evidence_ref": "experiments/pcqm_distance_oracle_bands_500k_20261219/rml_closure/acceptance.json",
+  "hardware": "1x NVIDIA GeForce RTX 5060 8 GB, fp32, inference only (scheduler job 1219-145853-oracle-bands-full)",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 0.0803
+    }
+  },
+  "platform": "local",
+  "run_id": "pcqm-distance-oracle-bands-500k-20261219-s42",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-distance-oracle-bands-500k-20261219"
+}

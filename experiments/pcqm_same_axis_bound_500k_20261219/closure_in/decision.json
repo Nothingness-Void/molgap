@@ -1,0 +1,37 @@
+{
+ "evidence_id": "pcqm-same-axis-bound-500k-20261219-diagnostic",
+ "scope": "Inference-only same-axis near/far coupling upper bound for the frozen 500K C1 back with the frozen 500K M1 front (C1 sha 845b624a, M1 cf926dfe): one group of two pairs across one non-ring rotatable bond per molecule, four back runs per group, on TRAIN_A rows [400000,420000), TRAIN_B rows [460000,480000) and DEV rows [500000,550000) (training rows with zeroed labels and zeroed coordinates; no Gap label read for the bound; the only label path is the harness check against the stored oracle-bands predictions on dev). Local RTX 5060, full run about 6.5 min. No training. Registered after the run; protocol.md froze the rule before any bound number (commit 3c6bdbd09; addendum 1 06ba7f375 before any bound number). Tail holdout v1, official validation and test untouched.",
+ "legacy_contract": "pcqm-same-axis-bound-500k-20261219-protocol-v1",
+ "finalized_at": "2026-12-19T18:30:00+09:00",
+ "outcome": "NO_TRAIN",
+ "decision_ref": "experiments/pcqm_same_axis_bound_500k_20261219/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "frozen_rule_applied_bound_not_effect",
+  "scientific_status": "STOP_BOUND_BELOW_1MEV_TRAIN_A_0.106_TRAIN_B_0.139_MEV",
+  "transfer_status": "not_tested",
+  "budget_decision": "no_spend",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A separately frozen experiment with its own gate that bounds several groups per molecule, 4-6 hop-only coupling or a back retrained for conditional near/far inputs. Any tail, official validation or test read needs explicit authority."
+ ],
+ "facts": {
+  "effect_meV": null,
+  "ci_meV": null,
+  "failure_mode": "below_gate",
+  "source": "experiments/pcqm_same_axis_bound_500k_20261219/result.json",
+  "search_terms": [
+   "same axis coupling",
+   "near far joint",
+   "interaction bound",
+   "rotatable bond",
+   "c1 back",
+   "upper bound",
+   "inference only",
+   "stop below 1 meV"
+  ]
+ }
+}

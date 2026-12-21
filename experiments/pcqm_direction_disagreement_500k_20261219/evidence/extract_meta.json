@@ -1,0 +1,36 @@
+{
+ "gpu": "NVIDIA GeForce RTX 5060",
+ "torch": "2.7.1+cu128",
+ "fronts": {
+  "A": "6ac11ec26129439d2b2e897e34b5e5b80881e51cfeeb1521f512c58ab9a2cc26",
+  "B": "2b3e610ee29cd25edbb522eeb6136e23ac69b3de96186692438c763924a64016"
+ },
+ "rows_limit": 0,
+ "front_A_ce_own_half": 0.73325727891922,
+ "front_A_ce_eval_half": 1.0790604810714721,
+ "swap_test_max_float_diff": 0.0,
+ "counts_A": {
+  "valid_molecules": 250000,
+  "pairs_3": 4524809,
+  "pairs_4_6": 8160073,
+  "elig_3": 4523124,
+  "elig_4_6": 8141515,
+  "contested_3": 1044793,
+  "contested_4_6": 3213980
+ },
+ "seconds_A": 68.18612456321716,
+ "front_B_ce_own_half": 0.6650716333389283,
+ "front_B_ce_eval_half": 1.1920904445648193,
+ "counts_B": {
+  "valid_molecules": 249999,
+  "pairs_3": 4539360,
+  "pairs_4_6": 8377722,
+  "elig_3": 4539335,
+  "elig_4_6": 8370400,
+  "contested_3": 1241187,
+  "contested_4_6": 3775869
+ },
+ "seconds_B": 68.38480114936829,
+ "seconds_total": 142.34799313545227,
+ "vram_peak_gb": 0.289406976
+}

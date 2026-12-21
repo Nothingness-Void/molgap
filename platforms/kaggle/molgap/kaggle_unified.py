@@ -581,9 +581,16 @@ def submit_dual_t4_bundle(stage_dir: Path, *, credentials: Path | None = None, p
         who, credentials if who == owner else None, profile_path=profile_path, key_dir=key_dir)))
     cred = resolve_owner_credentials(owner, credentials, profile_path=profile_path, key_dir=key_dir)
     api = connect(owner)  # never start a second run beside a live one, from this or any other stage dir
-    if kernel_source(api, receipt["kernel"]) is not None and (
+    existing = kernel_source(api, receipt["kernel"])
+    if existing is not None and (
             live := str(api.kernels_status(receipt["kernel"]).status).split(".")[-1]) not in {"COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED"}:
         return {"status": "BLOCKED", "reason": f"{receipt['kernel']} is {live}, not finished; wait for it", **plan}, 2
+    if bad_rk := [a["resume"]["source"] for a in receipt["arms"] if a["resume"].get("mode") == "kernel"
+                  and (existing if a["resume"]["source"] == receipt["kernel"] else kernel_source(api, a["resume"]["source"])) is None]:
+        return {"status": "BLOCKED", "reason": f"resume kernel not found on Kaggle (remove resume.kernel on first push): {bad_rk}", **plan}, 2
+    meta_ds = json.loads((stage_dir / "kernel" / "kernel-metadata.json").read_text(encoding="utf-8")).get("dataset_sources") or []
+    if bad_ds := [ref for ref in meta_ds if ref not in uploads and dataset_status(api, ref) is None]:
+        return {"status": "BLOCKED", "reason": f"dataset source not found on Kaggle: {bad_ds}", **plan}, 2
     if min_quota_hours > 0 and not receipt.get("cpu"):  # a CPU job draws no GPU quota
         import requests
         from .common.kaggle import _quota

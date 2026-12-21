@@ -1,0 +1,128 @@
+{
+  "actions": [
+    {
+      "action_id": "local-direction-disagreement",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-direction-disagreement-500k-20261219-planned",
+        "cost-pcqm-direction-disagreement-500k-20261219-s42-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_direction_disagreement_500k_20261219/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-direction-disagreement-500k-20261219-s42"
+      ],
+      "source_commit": "b0affe9552d156e813767668a7990fb8315378c2",
+      "type": "evaluation"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_direction_disagreement_500k_20261219/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.7868350812367031,
+        0.28216675921362255
+      ],
+      "effect_meV": -0.2855629580361502,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "directional disagreement",
+        "near far peak",
+        "pair readings",
+        "calibration",
+        "brier",
+        "scaffold cross fit",
+        "distance head",
+        "dev micro test"
+      ],
+      "source": "experiments/pcqm_direction_disagreement_500k_20261219/final_result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with its own gate: calibration fit on the frozen 500K front's own held-out outputs, a back trained with calibrated inputs, or a head trained to read single directions. Any tail, official validation or test read needs explicit authority."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "REGISTER_COMPLETED_RUN",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_direction_disagreement_500k_20261219/protocol.md",
+    "chosen_action": "REGISTER_COMPLETED_RUN",
+    "policy_id": "pcqm-direction-disagreement-500k-20261219",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_direction_disagreement_500k_20261219/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_direction_disagreement_500k_20261219/rml_decision_snapshots/335e7168b6693529e55e670da1ec0e592e539aa83569e49ff4dd1ecbdb069005.json",
+    "snapshot_sha256": "335e7168b6693529e55e670da1ec0e592e539aa83569e49ff4dd1ecbdb069005",
+    "state_timestamp": "2026-12-19T10:30:00+00:00"
+  },
+  "family_id": "pcqm-direction-disagreement-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The head was trained only on the averaged vector, so single-direction vectors are out of its range; the disagreement feature partly measures head misbehaviour (total variation median 0.52, 90th percentile 0.92).",
+      "Calibrators were fit on out-of-sample outputs of 250K-row fronts, while the final target is the in-sample-sharper 500K front M1 and its back C1; the gate failure at the screen means the 500K combination was never tested for the direction arm."
+    ],
+    "changed_mechanism": "No backbone change. Run the frozen head on each ordered vector, take the per-bin absolute difference of the two distributions (swap-invariant), and give its window sums to a gradient-boosted 3-class calibrator (near window, far window, elsewhere); compare with a control calibrator that gets three redundant transforms of the original probabilities instead. Cross-fit on two frozen 250K fronts. A control-only dev micro-test (Amendment 2) was added after the direction verdict.",
+    "cheapest_falsifier": "Gate G1 in protocol.md: candidate minus control Brier below zero with the 95% CI upper end below zero in both halves, and the same sign on the strict unseen-scaffold slice. Otherwise STOP_BRIER_NOT_BETTER and no dev scoring of the direction arm.",
+    "decision_changed_if_negative": "The direction route closes. Amendment 2 allows one control-only dev micro-test; rule PROMOTE_FOR_REPLICATION / BELOW_BAR / WORSE / NULL.",
+    "decision_changed_if_positive": "Final stage in protocol.md: refit on both halves and score the direction arm on dev rows [501000,550000); promotion bar 1.0 meV against both the control and the original.",
+    "expected_native_cost_ref": "cost-pcqm-direction-disagreement-500k-20261219-planned",
+    "hypothesis_id": "H-pcqm-direction-disagreement-500k-20261219",
+    "observed_deficiency": "The distance head averages the two ordered pair vectors (i to j, j to i) before it predicts the 64-bin distribution, so any disagreement between the two readings is discarded. Whether that disagreement helps decide how much probability goes to the near versus the far distance peak was not measured.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does the directional disagreement of the two readings of an atom pair (i to j, j to i) help allocate probability between the near and far distance peaks? Cross-fit calibration screen on 500K train rows (two 250K front halves), then a control-only dev micro-test. Registered after the run; protocol.md froze the rules before any result (protocol b0affe955, Amendment 1 c23a2a9bf, Amendment 2 7383d5c39, each committed before the result it governs).",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-direction-disagreement-500k-20261219-diagnostic"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_direction_disagreement_500k_20261219/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_direction_disagreement_500k_20261219/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_direction_disagreement_500k_20261219/protocol.md",
+      "experiments/pcqm_direction_disagreement_500k_20261219/screen.py",
+      "experiments/pcqm_direction_disagreement_500k_20261219/final_score.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_direction_disagreement_500k_20261219/protocol.md"
+    ],
+    "source_commit": "002e06431e49c66c1f0fa7ec1f3d90c24015fbfa",
+    "source_config_identity": "experiments/pcqm_direction_disagreement_500k_20261219/screen.py"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-direction-disagreement-500k-20261219"
+}

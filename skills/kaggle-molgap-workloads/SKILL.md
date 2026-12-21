@@ -36,8 +36,7 @@ codes.
 
 ## Rules that stop real losses
 
-- Credentials must belong to the pair's `owner`; quota must cover the run's wall cap (default 11 h). Both are checked before the push. A queue response or a successful push is
-  not training acceptance.
+- Credentials must belong to the pair's `owner`; quota, `resume.kernel` existence, and mounted datasets are checked before the push (omit `resume.kernel` on initial push; keep local smoke checks to 20-50 steps, not a full pass). A queue response or push is not acceptance.
 - Fixed PCQM 100K/500K datasets are read-only on every account, Colab and the school server: mount them, never recreate or re-export them. Tail-holdout rows and official
   valid/test data never go to Kaggle.
 - No hand-run `kaggle.exe` loops or scratch status scripts; run the one-line monitor, retrieve, upload and push commands yourself, not through a cold-start agent.

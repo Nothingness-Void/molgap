@@ -1,0 +1,49 @@
+{
+  "acceptance_ref": "experiments/pcqm_distance_oracle_bands_500k_20261219/rml_closure/acceptance.json",
+  "action_id": "local-oracle-bands",
+  "artifact_hashes": {
+    "experiments/pcqm_distance_oracle_bands_500k_20261219/decision.md": "fe82cf6818e2d52dd388a826461dfbc57cdd4a59c3566cd65a7c2159755a8ebe",
+    "experiments/pcqm_distance_oracle_bands_500k_20261219/evidence/oracle_bands_preds.npz": "eca6b7ca154139e23a6fa5c8a2234e91ee0ea01e9994b350b9c9c5dccd30141e",
+    "experiments/pcqm_distance_oracle_bands_500k_20261219/evidence_tracked/result_snapshot.json": "66dd8c64cfeb3e5b483173678c970af4e88624127b2df85b3d7c021ba5665e15",
+    "experiments/pcqm_distance_oracle_bands_500k_20261219/result.json": "66dd8c64cfeb3e5b483173678c970af4e88624127b2df85b3d7c021ba5665e15",
+    "experiments/pcqm_distance_oracle_bands_500k_20261219/rml_closure/acceptance.json": "3d8077d88747c2843566b65b2bf30674cfd8bf841e5a4be8474281448184302b"
+  },
+  "finalized_at": "2026-12-19T15:30:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-distance-oracle-bands-500k-20261219-s42-0.json",
+        "sha256": "4327d1a13b6a4910ab32db25b691f1afced1646f4b5dba953a4a2d0c486ba4ef"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "c0b8759947fef50c90691e6730a397f63f188e9fed07c1ce9e7ea5a6958c3058"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "bf9e596f75c9c9b84f888c31e2f88aacde708fa7a17d535d3b45502e13c4f2e2"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-distance-oracle-bands-500k-20261219-s42-development-prediction_input.json",
+        "sha256": "c0171cce6dd5e64cdabb09df463fd8383ff2be9feb78fe4d851dba0718b3af15"
+      },
+      {
+        "ref": "roles/role-pcqm-distance-oracle-bands-500k-20261219-s42-development-labels_read.json",
+        "sha256": "9fe9b74a852a0a9876d80dd558e322e71ba95cc4244cf749de8493bc01c21db8"
+      },
+      {
+        "ref": "roles/role-pcqm-distance-oracle-bands-500k-20261219-s42-development-metric_computed.json",
+        "sha256": "b49fa2f88ec51823aeed39fff83b8a22f417172904c8d40ed3620f8428a4cc15"
+      }
+    ]
+  },
+  "run_id": "pcqm-distance-oracle-bands-500k-20261219-s42",
+  "trajectory_id": "T-pcqm-distance-oracle-bands-500k-20261219"
+}

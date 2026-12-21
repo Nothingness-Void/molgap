@@ -1,0 +1,116 @@
+{
+  "trajectory": {
+    "schema": "molgap-trajectory-v1",
+    "record_mode": "prospective",
+    "track": "B",
+    "owner": "desktop",
+    "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219",
+    "family_id": "pcqm-same-axis-bound-500k",
+    "question": "Does the frozen 500K C1 back respond to same-axis near/far coupling of two distances enough to be worth learning? Upper bound |I|*max(pq-L,U-pq) on one group per molecule (TRAIN_A, TRAIN_B, DEV), inference only, no Gap labels. Registered after the run; protocol.md froze the rule before any bound number.",
+    "state_at_start": {
+      "source_commit": "0278adf571e636838660a9aca273ad612b1f25d4",
+      "source_config_identity": "experiments/pcqm_same_axis_bound_500k_20261219/bound.py",
+      "contract_refs": [
+        "experiments/pcqm_same_axis_bound_500k_20261219/protocol.md",
+        "experiments/pcqm_same_axis_bound_500k_20261219/bound.py",
+        "experiments/pcqm_same_axis_bound_500k_20261219/analyze.py"
+      ],
+      "budget_snapshot_ref": "experiments/pcqm_same_axis_bound_500k_20261219/protocol.md",
+      "role_snapshot_refs": [
+        "experiments/pcqm_same_axis_bound_500k_20261219/protocol.md"
+      ],
+      "prior_trajectory_ids": [
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+        "T-pcqm-tgt-neural-dist-500k-20261204"
+      ],
+      "prior_evidence_ids": [
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+      ],
+      "reference_ids": [],
+      "parent_trajectory_ids": [
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+      ]
+    },
+    "actions": [
+      {
+        "action_id": "local-same-axis-bound",
+        "type": "evaluation",
+        "source_commit": "0278adf571e636838660a9aca273ad612b1f25d4",
+        "run_ids": [
+          "pcqm-same-axis-bound-500k-20261219-s42"
+        ],
+        "attempt_ids": [
+          "v1"
+        ],
+        "evidence_refs": [
+          "experiments/pcqm_same_axis_bound_500k_20261219/protocol.md"
+        ],
+        "cost_event_ids": [
+          "cost-pcqm-same-axis-bound-500k-20261219-planned"
+        ]
+      }
+    ],
+    "hypothesis": {
+      "hypothesis_id": "H-pcqm-same-axis-bound-500k-20261219",
+      "observed_deficiency": "The C1 back receives near/far distance probabilities as independent features per pair. Whether two pairs across one rotatable bond carry a coupling that the back would react to was not measured.",
+      "changed_mechanism": "No model change. Run the frozen C1 back four times with near/far conditional expected-distance features for two pairs on one non-ring rotatable bond; interaction I = g11 - g10 - g01 + g00; per-molecule upper bound |I| * max(pq - L, U - pq).",
+      "alternative_explanations": [
+        "Several groups per molecule, 4-6 hop-only or retrained back readouts are not bounded by one group of fixed scenarios.",
+        "C1 never saw conditional near/far inputs, so scenario features are off-distribution for it."
+      ],
+      "cheapest_falsifier": "Frozen rule in protocol.md: all-molecule mean bound on TRAIN_A and TRAIN_B, both below 1.0 meV stops.",
+      "decision_changed_if_positive": "None registered; a learned dependence would need its own gate.",
+      "decision_changed_if_negative": "The single-group four-scenario version stops; nothing learned is built.",
+      "supporting_evidence_ids": [
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev"
+      ],
+      "related_closed_family_ids": [
+        "pcqm-tgt-neural-dist-500k"
+      ],
+      "expected_native_cost_ref": "cost-pcqm-same-axis-bound-500k-20261219-planned"
+    },
+    "result": {
+      "evidence_refs": [],
+      "evidence_ids": []
+    },
+    "decision": {
+      "decision_ref": "experiments/pcqm_same_axis_bound_500k_20261219/decision.md",
+      "outcome": "ACTIVE",
+      "next_allowed_actions": [
+        "Register terminal record"
+      ],
+      "reopen_conditions": []
+    }
+  },
+  "decision_state": {
+    "available_actions": [
+      "REGISTER_COMPLETED_RUN",
+      "NO_TRAIN"
+    ],
+    "chosen_action": "REGISTER_COMPLETED_RUN",
+    "policy_id": "pcqm-same-axis-bound-500k-20261219",
+    "policy_version": "1",
+    "state_timestamp": "2026-12-19T09:30:00+00:00"
+  },
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-pcqm-same-axis-bound-500k-20261219-planned",
+      "action_id": "local-same-axis-bound",
+      "run_id": "pcqm-same-axis-bound-500k-20261219-s42",
+      "attempt_id": "v1",
+      "platform": "local",
+      "hardware": "1x NVIDIA GeForce RTX 5060 8 GB, fp32",
+      "category": "inference",
+      "evidence_ref": "experiments/pcqm_same_axis_bound_500k_20261219/protocol.md",
+      "measurement": {
+        "device_hours": {"value": null, "status": "measurement_missing"},
+        "wall_hours": {"value": null, "status": "measurement_missing"},
+        "cpu_hours": {"value": null, "status": "measurement_missing"},
+        "queue_hours": {"value": null, "status": "measurement_missing"}
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "acceptance_ref": "experiments/pcqm_direction_disagreement_500k_20261219/rml_closure/acceptance.json",
+  "action_id": "local-direction-disagreement",
+  "artifact_hashes": {
+    "experiments/pcqm_direction_disagreement_500k_20261219/decision.md": "dd41e1ce489498815742889e0e0dacd3d5fec1a795e786dd6b1c8efd7e6da223",
+    "experiments/pcqm_direction_disagreement_500k_20261219/evidence_tracked/result_snapshot.json": "6694cf94d78d8109353c8fc88dd254990e17d179a08260337893709b30017537",
+    "experiments/pcqm_direction_disagreement_500k_20261219/final_result.json": "8d24df72bc224f0ca9068031c552d8c77aea63ae577ce467a45c76e0f6b43e6a",
+    "experiments/pcqm_direction_disagreement_500k_20261219/rml_closure/acceptance.json": "eeb0e3155585709dfc81a3e7da047fb93cfe3546a203b4b324b6400cdb28fd9b"
+  },
+  "finalized_at": "2026-12-19T19:30:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-direction-disagreement-500k-20261219-s42-0.json",
+        "sha256": "265bdb83076562b43ffefc62a64f4ce1ef64668a3deea1083190951f635c9c3a"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "45ac528d31e537f7d8b0d5c2963ad765013fa8669605660e5bfc0147326453f1"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "d0a4c03d3f708bca5f3581f03b5c374d90ada658f3880c39f042315a7e04245a"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-direction-disagreement-500k-20261219-s42-development-prediction_input.json",
+        "sha256": "10132d636d1fb8c8849ee512c3fa5a0e1b86101d9c3ce0a3bebb204a194c27c3"
+      },
+      {
+        "ref": "roles/role-pcqm-direction-disagreement-500k-20261219-s42-development-labels_read.json",
+        "sha256": "e8488467fef75e6b04e8a2b17202c880a506ef0af325bed0c5597fe9002b8120"
+      },
+      {
+        "ref": "roles/role-pcqm-direction-disagreement-500k-20261219-s42-development-metric_computed.json",
+        "sha256": "3204d83d121d671f22d2ead9eb391284da90662547697a26338bf815bee1de1f"
+      },
+      {
+        "ref": "roles/role-pcqm-direction-disagreement-500k-20261219-s42-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "7fa58f57f6847488402a7cba8eabfb6af4cf9285b5446e49200ddc3bdfa5ff77"
+      }
+    ]
+  },
+  "run_id": "pcqm-direction-disagreement-500k-20261219-s42",
+  "trajectory_id": "T-pcqm-direction-disagreement-500k-20261219"
+}

@@ -1,0 +1,28 @@
+{
+ "events": [
+  {
+   "attempt_id": "v1",
+   "platform": "local",
+   "hardware": "1x NVIDIA GeForce RTX 5060 8 GB, fp32, inference and CPU calibrator fits (scheduler jobs 1219-175529-dd-groups through 1219-185511-dd-final-control; wall is the sum of every dd-* job that started, including 3 failed smokes; device hours are the GPU-job share)",
+   "category": "inference",
+   "measurement": {
+    "wall_hours": {
+     "status": "measured",
+     "value": 0.5299
+    },
+    "device_hours": {
+     "status": "measured",
+     "value": 0.1959
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  }
+ ]
+}

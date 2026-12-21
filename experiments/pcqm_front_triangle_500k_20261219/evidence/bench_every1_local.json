@@ -1,0 +1,29 @@
+{
+ "n_batches": 1954,
+ "sampled": 60,
+ "peak_batch": {
+  "graphs": 256,
+  "nodes": 18
+ },
+ "max_nodes_any_batch": 20,
+ "control": {
+  "params": 5883745,
+  "step_s": 0.08136173833336216,
+  "pass_s_est": 158.98083670338966,
+  "frozen_forward_s": 0.030801375000252543,
+  "frozen_forward_pass_s_est": 60.18588675049347,
+  "peak_batch_vram_gb": 2.036048896,
+  "reserved_gb_after": 2.53755392
+ },
+ "F_tri": {
+  "params": 6023905,
+  "step_s": 0.1943035383335276,
+  "pass_s_est": 379.6691139037129,
+  "frozen_forward_s": 0.07810246000008192,
+  "frozen_forward_pass_s_est": 152.61220684016007,
+  "peak_batch_vram_gb": 5.480364032,
+  "reserved_gb_after": 6.023020544
+ },
+ "front_ratio": 2.388143890650551,
+ "c1_added_s_per_pass": 92.4263200896666
+}

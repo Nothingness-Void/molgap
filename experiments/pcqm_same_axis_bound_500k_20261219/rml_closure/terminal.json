@@ -1,0 +1,189 @@
+{
+  "acceptance_ref": "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json",
+  "action_id": "local-same-axis-bound",
+  "artifact_hashes": {
+    "experiments/pcqm_same_axis_bound_500k_20261219/decision.md": "ca293f743c584531ef079c13d21c2a6c2cdbb6a3ae53e9bc6087cd6588c6f91f",
+    "experiments/pcqm_same_axis_bound_500k_20261219/evidence_tracked/result_snapshot.json": "aafc05e90e233e3ab2d8e11e89d6bdc091b060bd4cee087e2566b9421fb8f633",
+    "experiments/pcqm_same_axis_bound_500k_20261219/result.json": "aafc05e90e233e3ab2d8e11e89d6bdc091b060bd4cee087e2566b9421fb8f633",
+    "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json": "3494da75ba920384d5ae14627f1a3cc3c71b57acb75f0200b0bd89b6a241097d"
+  },
+  "costs": [
+    {
+      "action_id": "local-same-axis-bound",
+      "attempt_id": "v1",
+      "category": "inference",
+      "cost_event_id": "cost-pcqm-same-axis-bound-500k-20261219-s42-0",
+      "evidence_ref": "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json",
+      "hardware": "1x NVIDIA GeForce RTX 5060 8 GB, fp32, inference only (scheduler job 1219-180110-sab-full)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.1083
+        }
+      },
+      "platform": "local",
+      "run_id": "pcqm-same-axis-bound-500k-20261219-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_same_axis_bound_500k_20261219/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "same axis coupling",
+        "near far joint",
+        "interaction bound",
+        "rotatable bond",
+        "c1 back",
+        "upper bound",
+        "inference only",
+        "stop below 1 meV"
+      ],
+      "source": "experiments/pcqm_same_axis_bound_500k_20261219/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NO_TRAIN",
+    "reopen_conditions": [
+      "A separately frozen experiment with its own gate that bounds several groups per molecule, 4-6 hop-only coupling or a back retrained for conditional near/far inputs. Any tail, official validation or test read needs explicit authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_same_axis_bound_500k_20261219/evidence_tracked/result_snapshot.json",
+        "name": "result_snapshot.json",
+        "sha256": "aafc05e90e233e3ab2d8e11e89d6bdc091b060bd4cee087e2566b9421fb8f633"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_same_axis_bound_500k_20261219/decision.md",
+        "name": "decision.md",
+        "sha256": "ca293f743c584531ef079c13d21c2a6c2cdbb6a3ae53e9bc6087cd6588c6f91f"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_same_axis_bound_500k_20261219/result.json",
+        "name": "result.json",
+        "sha256": "aafc05e90e233e3ab2d8e11e89d6bdc091b060bd4cee087e2566b9421fb8f633"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "3494da75ba920384d5ae14627f1a3cc3c71b57acb75f0200b0bd89b6a241097d"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_same_axis_bound_500k_20261219/decision.md",
+        "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-same-axis-bound-500k-20261219-diagnostic",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-same-axis-bound-500k-20261219-protocol-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-19",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_rule_applied_bound_not_effect",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "STOP_BOUND_BELOW_1MEV_TRAIN_A_0.106_TRAIN_B_0.139_MEV",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Inference-only same-axis near/far coupling upper bound for the frozen 500K C1 back with the frozen 500K M1 front (C1 sha 845b624a, M1 cf926dfe): one group of two pairs across one non-ring rotatable bond per molecule, four back runs per group, on TRAIN_A rows [400000,420000), TRAIN_B rows [460000,480000) and DEV rows [500000,550000) (training rows with zeroed labels and zeroed coordinates; no Gap label read for the bound; the only label path is the harness check against the stored oracle-bands predictions on dev). Local RTX 5060, full run about 6.5 min. No training. Registered after the run; protocol.md froze the rule before any bound number (commit 3c6bdbd09; addendum 1 06ba7f375 before any bound number). Tail holdout v1, official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-19T18:30:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "local-same-axis-bound",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-same-axis-bound-500k-20261219-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-same-axis-bound",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-same-axis-bound-500k-20261219-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "local-same-axis-bound",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-same-axis-bound-500k-20261219-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "local-same-axis-bound",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-same-axis-bound-500k-20261219-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+    }
+  ],
+  "run_id": "pcqm-same-axis-bound-500k-20261219-s42",
+  "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+}

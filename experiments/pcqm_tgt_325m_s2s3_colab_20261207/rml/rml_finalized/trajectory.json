@@ -1,0 +1,127 @@
+{
+  "actions": [
+    {
+      "action_id": "colab-325m-s2s3",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-tgt-325m-s2s3-colab-20261207-planned",
+        "cost-pcqm-tgt-325m-s2s3-colab-20261207-s42-0",
+        "cost-pcqm-tgt-325m-s2s3-colab-20261207-s42-1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-tgt-325m-s2s3-colab-20261207-s42"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "comparator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "full-scale",
+        "two-stage",
+        "c1",
+        "m3",
+        "tgt",
+        "3.25m",
+        "retrospective",
+        "tail-scored-once"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "A new pre-registered contract with a second seed or an independent member and a fresh evaluation route that does not reuse the tail for selection; needs user approval for Colab hours."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "REGISTER_COMPLETED_RUN",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md",
+    "chosen_action": "REGISTER_COMPLETED_RUN",
+    "policy_id": "pcqm-tgt-325m-s2s3-colab-20261207",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml_decision_snapshots/1243fb18aff26dc682705184840eef1aa8414a426e3eef67e58df4ae37d33608.json",
+    "snapshot_sha256": "1243fb18aff26dc682705184840eef1aa8414a426e3eef67e58df4ae37d33608",
+    "state_timestamp": "2026-12-19T09:00:00+00:00"
+  },
+  "family_id": "tgt-neural-dist-full",
+  "hypothesis": {
+    "alternative_explanations": [
+      "One seed with a fixed backbone init gives no variance estimate.",
+      "Tail holdout was read before any rule was frozen."
+    ],
+    "changed_mechanism": "Scale only: same two-stage recipe at 3,250,000 rows on the frozen full-scale M1 front.",
+    "cheapest_falsifier": "None was frozen before the tail was scored; the registered question is mechanical (does the run complete).",
+    "decision_changed_if_negative": "None registered.",
+    "decision_changed_if_positive": "None registered.",
+    "expected_native_cost_ref": "cost-pcqm-tgt-325m-s2s3-colab-20261207-planned",
+    "hypothesis_id": "H-pcqm-tgt-325m-s2s3-colab-20261207",
+    "observed_deficiency": "The two-stage recipe was only run at 500K rows; whether it trains at 3.25M rows was not shown.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does the 500K two-stage recipe (M2 pretrain, then M3 and C1 back ends on the frozen full-scale M1 front) train at 3.25M rows on one Colab GPU? Registered after the run; the tail holdout was scored once before registration, so no frozen rule exists.",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md",
+      "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_config.json",
+      "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_325m_tgt.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-m1-full-hreg-ims-20261205",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-tgt-neural-dist-500k-20261204"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md"
+    ],
+    "source_commit": "16c237213130c99fd233e9a33122eb031f7a91e4",
+    "source_config_identity": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207"
+}

@@ -1,0 +1,40 @@
+{
+ "evidence_id": "pcqm-cip-chirality-500k-20261219-dev",
+ "scope": "Local replacement of the RDKit CW/CCW chiral tag (atom feature column 1) by the CIP R/S label in the 500K front M1 (35 passes) and the frozen-front C1 back (20 passes), seed 42, matched against the seed-42 short35 control (front-short35-20261215). Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap; chiral-marked and non-chiral subsets reported. Local RTX 5060, scheduler jobs cip-chirality-*. Registered after the run; protocol.md froze the rule at 7a109c5e0 before any training. Tail holdout v1, official validation and test untouched.",
+ "legacy_contract": "pcqm-cip-chirality-500k-20261219-protocol-v1",
+ "finalized_at": "2026-12-20T03:30:00+09:00",
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "decision_ref": "experiments/pcqm_cip_chirality_500k_20261219/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "frozen_rule_applied_matched_control_single_seed",
+  "scientific_status": "NULL_PAIRED_DELTA_MINUS_0.389_MEV_CI_CROSSES_ZERO",
+  "transfer_status": "not_tested",
+  "budget_decision": "no_spend",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A separately frozen experiment with its own gate: an M2 pretrained with CIP labels, or CIP in the front with the back keeping the tags, with a second init. Any tail, official validation or test read needs explicit authority."
+ ],
+ "facts": {
+  "effect_meV": -0.389,
+  "ci_meV": [
+   -1.13,
+   0.288
+  ],
+  "failure_mode": "below_gate",
+  "source": "experiments/pcqm_cip_chirality_500k_20261219/result.json",
+  "search_terms": [
+   "chirality",
+   "CIP R/S",
+   "chiral tag",
+   "stereocentre",
+   "atom feature",
+   "order independent",
+   "smiles atom order",
+   "dev paired delta"
+  ]
+ }
+}

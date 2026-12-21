@@ -1,0 +1,26 @@
+{
+ "backbone_init_seed": 44,
+ "device": "NVIDIA L4",
+ "member": 2,
+ "stages": {
+  "stage2_m2": {
+   "artifacts": {
+    "final_ema.pt": "2ac5d726514fbbebb298975935b0eccee593acabc7b11ebc5287c82ddf78c2d5",
+    "in_sample_sanity.json": "18e4a81c15b6e5f5fc881731b2ad2778f8a69c6497a998a85be3b34e893b7311",
+    "run_provenance.json": "f3f556ce62565949d68c9f968fc8c6cb3547e069bb4f783d6b9005801278160b",
+    "selected_model.pt": "e2369e9ba5a2ec87a63ef385cab903914be498b00f6a78514a1def8cb4816f36"
+   },
+   "completed_passes": 50
+  },
+  "stage3_c1": {
+   "artifacts": {
+    "final_ema.pt": "86048a4f98efd927f1f1b25d94962c08631887d689a46e4b34dc96973b843ee5",
+    "in_sample_sanity.json": "ce63b36069ee5a169a1c9c4b34f6484e057f3b7da48f0c3d55d03a160bf035a3",
+    "run_provenance.json": "fe53e0d484649a99ca9f4576d0f3ec12f94604acc9d150b514d70aaaf65ec15a",
+    "selected_model.pt": "f0790a2c9253e76c2809ccf53aeca48102a23262d08037285d29825ff1b1abf1"
+   },
+   "completed_passes": 20
+  }
+ },
+ "status": "COMPLETE"
+}

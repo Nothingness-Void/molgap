@@ -1,0 +1,75 @@
+{
+  "arm_id": "lambda050",
+  "entry": "experiments/pcqm_c1_lambda_denoise_500k_20261219/train.py",
+  "data_preset": "pcqm500k-dft",
+  "compare_key": "molgap-c1-lambda-denoise-500k-s42",
+  "est_hours": 3.1,
+  "pythonpath": [
+    "experiments/pcqm_c1_indep_m2_500k_20261216",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204",
+    "experiments/pcqm_tgt_stage3_exrbf_500k_20261206"
+  ],
+  "extra_source_files": [
+    "experiments/pcqm_c1_indep_m2_500k_20261216/indep_common.py",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/sidecar.py",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/noise.py",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/models.py",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/engine.py",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/eval_gates.py",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/stage1_train.py",
+    "experiments/pcqm_tgt_neural_dist_500k_20261204/stage2_train.py",
+    "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/exrbf_train.py",
+    "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/infer_diag.py",
+    "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/runtime.py",
+    "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+    "src/molgap/pcqm_wedge.py"
+  ],
+  "pip_packages": [
+    {
+      "module": "torch_geometric",
+      "spec": "torch-geometric==2.6.1"
+    },
+    {
+      "module": "ogb",
+      "spec": "ogb==1.3.6"
+    }
+  ],
+  "resume": {
+    "required_files": [
+      "last_checkpoint.pt",
+      "train_log.jsonl"
+    ]
+  },
+  "datasets": {
+    "init": {
+      "ref": "c1-lambda-denoise-500k-s42-init-v1",
+      "witness": "front35/final_ema.pt",
+      "witness_digest": "f00ebc9888203c730f9dafc8402f1b7000b010ac661bdf2d955e3fa21c196e2f"
+    }
+  },
+  "args": [
+    "--lambda-denoise",
+    "0.5",
+    "--m1",
+    "{dataset:init}/front35/final_ema.pt",
+    "--m2",
+    "{dataset:init}/m2/final_ema.pt",
+    "--fixed",
+    "{dataset:fixed}",
+    "--sidecar-dir",
+    "{dataset:sidecar}",
+    "--dev-dir",
+    "{dataset:sidecar}",
+    "--train-manifest",
+    "{dataset:sidecar}/train_manifest.json",
+    "--dev-manifest",
+    "{dataset:sidecar}/dev_manifest.json",
+    "--out",
+    "{arm_out}",
+    "--wall-seconds",
+    "{wall_seconds}",
+    "--ready-file",
+    "{ready_file}"
+  ]
+}

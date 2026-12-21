@@ -1,0 +1,11 @@
+{
+  "logical_run_id": "molgap-c1-lambda-denoise-500k-s42",
+  "arms": [
+    {
+      "arm_id": "lambda050"
+    },
+    {
+      "arm_id": "lambda010"
+    }
+  ]
+}

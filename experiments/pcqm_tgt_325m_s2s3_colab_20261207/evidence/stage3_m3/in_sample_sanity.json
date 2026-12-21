@@ -1,0 +1,9 @@
+{
+  "scope": "in_sample_train_sanity_only",
+  "rows": 10000,
+  "tf32": false,
+  "k1_mae_meV": 73.89845061898231,
+  "k8_mae_meV": 72.85321102440358,
+  "k8_method": "lhs",
+  "m1_unchanged": true
+}

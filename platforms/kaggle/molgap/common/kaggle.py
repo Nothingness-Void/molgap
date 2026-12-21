@@ -17,8 +17,8 @@ def platform_error_details(error, *, stage, endpoint_class):
     def request_id(value):
         return value if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9._:/=;+\-]{1,256}", value) else None
 
-    details = {"error_type": label(type(error).__name__, "Exception"),
-               "stage": label(stage, "unknown"), "endpoint_class": label(endpoint_class, "other_http")}
+    details = {"error_type": label(type(error).__name__, "Exception"), "stage": label(stage, "unknown"),
+               "endpoint_class": label(endpoint_class, "other_http")}
     response = getattr(error, "response", None)
     if response is not None:
         url = getattr(response, "url", None)
@@ -36,15 +36,10 @@ def platform_error_details(error, *, stage, endpoint_class):
             details["http_status"] = value
             break
     headers = getattr(response, "headers", None)
-    if headers is not None:
-        for name in ("X-Request-Id", "X-Kaggle-Request-Id", "X-Goog-Request-Id",
-                     "X-GUploader-UploadID", "X-Cloud-Trace-Context"):
-            value = request_id(headers.get(name))
-            if value is None:
-                value = request_id(headers.get(name.lower()))
-            if value is not None:
-                details["request_id"] = value
-                break
+    for name in ("X-Request-Id", "X-Kaggle-Request-Id", "X-Goog-Request-Id", "X-GUploader-UploadID", "X-Cloud-Trace-Context"):
+        if headers is not None and (value := request_id(headers.get(name)) or request_id(headers.get(name.lower()))) is not None:
+            details["request_id"] = value
+            break
     if details.get("http_status") == 200:
         content = getattr(response, "content", None)
         if isinstance(content, (bytes, str)) and len(content) <= 16 * 1024:
@@ -132,8 +127,6 @@ def is_not_found(error):
 def owned_absence(api, ref, kind, error):
     """Resolve a private 403 through a complete authenticated target-owner listing."""
     status = getattr(getattr(error, "response", None), "status_code", None)
-    if status != 403:
-        return False
     owner = api.get_config_value(api.CONFIG_NAME_USER)
     if status != 403 or ref.split("/")[0] != owner:
         return False

@@ -1,0 +1,127 @@
+{
+  "trajectory": {
+    "schema": "molgap-trajectory-v1",
+    "record_mode": "prospective",
+    "track": "B",
+    "owner": "desktop",
+    "trajectory_id": "T-pcqm-tgt-325m-s2s3-colab-20261207",
+    "family_id": "tgt-neural-dist-full",
+    "question": "Does the 500K two-stage recipe (M2 pretrain, then M3 and C1 back ends on the frozen full-scale M1 front) train at 3.25M rows on one Colab GPU? Registered after the run; the tail holdout was scored once before registration, so no frozen rule exists.",
+    "state_at_start": {
+      "source_commit": "0000000000000000000000000000000000000000",
+      "source_config_identity": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_config.json",
+      "contract_refs": [
+        "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md",
+        "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_config.json",
+        "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_325m_tgt.py"
+      ],
+      "budget_snapshot_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md",
+      "role_snapshot_refs": [
+        "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md"
+      ],
+      "prior_trajectory_ids": [
+        "T-pcqm-tgt-m1-full-hreg-ims-20261205",
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+        "T-pcqm-tgt-neural-dist-500k-20261204"
+      ],
+      "prior_evidence_ids": [
+        "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+      ],
+      "reference_ids": [],
+      "parent_trajectory_ids": [
+        "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+      ]
+    },
+    "actions": [
+      {
+        "action_id": "colab-325m-s2s3",
+        "type": "training",
+        "source_commit": "0000000000000000000000000000000000000000",
+        "run_ids": [
+          "pcqm-tgt-325m-s2s3-colab-20261207-s42"
+        ],
+        "attempt_ids": [
+          "v1"
+        ],
+        "evidence_refs": [
+          "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md"
+        ],
+        "cost_event_ids": [
+          "cost-pcqm-tgt-325m-s2s3-colab-20261207-planned"
+        ]
+      }
+    ],
+    "hypothesis": {
+      "hypothesis_id": "H-pcqm-tgt-325m-s2s3-colab-20261207",
+      "observed_deficiency": "The two-stage recipe was only run at 500K rows; whether it trains at 3.25M rows was not shown.",
+      "changed_mechanism": "Scale only: same two-stage recipe at 3,250,000 rows on the frozen full-scale M1 front.",
+      "alternative_explanations": [
+        "One seed with a fixed backbone init gives no variance estimate.",
+        "Tail holdout was read before any rule was frozen."
+      ],
+      "cheapest_falsifier": "None was frozen before the tail was scored; the registered question is mechanical (does the run complete).",
+      "decision_changed_if_positive": "None registered.",
+      "decision_changed_if_negative": "None registered.",
+      "supporting_evidence_ids": [
+        "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+      ],
+      "related_closed_family_ids": ["pcqm-tgt-neural-dist-500k"],
+      "expected_native_cost_ref": "cost-pcqm-tgt-325m-s2s3-colab-20261207-planned"
+    },
+    "result": {
+      "evidence_refs": [],
+      "evidence_ids": []
+    },
+    "decision": {
+      "decision_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/decision.md",
+      "outcome": "ACTIVE",
+      "next_allowed_actions": [
+        "Register terminal record"
+      ],
+      "reopen_conditions": []
+    }
+  },
+  "decision_state": {
+    "available_actions": [
+      "REGISTER_COMPLETED_RUN",
+      "NO_TRAIN"
+    ],
+    "chosen_action": "REGISTER_COMPLETED_RUN",
+    "policy_id": "pcqm-tgt-325m-s2s3-colab-20261207",
+    "policy_version": "1",
+    "state_timestamp": "2026-12-19T09:00:00+00:00"
+  },
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-pcqm-tgt-325m-s2s3-colab-20261207-planned",
+      "action_id": "colab-325m-s2s3",
+      "run_id": "pcqm-tgt-325m-s2s3-colab-20261207-s42",
+      "attempt_id": "v1",
+      "platform": "colab",
+      "hardware": "Colab GPU (L4 for stage 2; A100-SXM4-80GB recorded for stage 3)",
+      "category": "training",
+      "evidence_ref": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/protocol.md",
+      "measurement": {
+        "device_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "wall_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "cpu_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "queue_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        }
+      }
+    }
+  ]
+}

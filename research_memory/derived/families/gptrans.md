@@ -1,7 +1,7 @@
 # gptrans (GPT-T, GPTrans, GPT-T pair transformer)
 
 ## Quick answer
-Last closed (of 120, 25 are CLOSED reference arms):
+Last closed (of 121, 25 are CLOSED reference arms):
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
@@ -10,7 +10,7 @@ Reopen: Recover the original local-001 test-runner receipt/logs from pre-existin
 src (src/molgap/): gptrans.py, gptrans_adapter.py, gptrans_bond_local.py, gptrans_bond_pair_norm.py, gptrans_execution_backend.py, gptrans_execution_hotpath.py, gptrans_execution_tuning.py, gptrans_memory.py, gptrans_variants.py, models/gptrans.py, +1 more
 Experiments: pcqm_gptrans_100k_transfer_control, pcqm_gptrans_500k_frozen_readout, pcqm_gptrans_bondlocal_pairnorm_100k, pcqm_gptrans_bondlocal_pairnorm_lr_500k, pcqm_gptrans_centered_logits_100k, pcqm_gptrans_centered_logits_100k_kaggle1_pair, pcqm_gptrans_chemical_aux, pcqm_gptrans_conditional_flow_history, pcqm_gptrans_dft_distance_aux_20261121, pcqm_gptrans_dft_input_p1_20261123, +45 more
 
-## Closed (120)
+## Closed (121)
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback | NEGATIVE_UNDER_CONTRACT | gptrans-conditional-relation-flow | - | null (see experiments/pcqm_gptrans_conditional_flow_history/sources/joint_decision.md) | -
 TC-gptrans-flow-ablation-100k-s42 | NEGATIVE_UNDER_CONTRACT | gptrans-propagation-flow | independently-remove-direct-pair-to-node | null (see experiments/pcqm_gptrans_flow_ablation_100k/decision.md) | -
@@ -99,6 +99,7 @@ T-pcqm-gptrans-real-tri-vread-100k-20261118-r2-s42-real_tri_vread | POSITIVE_BEL
 T-pcqm-gptrans-real-tri-vread-100k-20261118-r2-s42-pair_update_norm | CLOSED | pcqm-gptrans-real-tri-vread-100k-20261118 | gptrans-real-atom-triangle-pair-plus-l12-virtual-pair-readout | null | -
 T-pcqm-gptrans-real-tri-rcdrop-100k-20261118-s42-real_tri_rcdrop | POSITIVE_BELOW_GATE | pcqm-gptrans-real-tri-rcdrop-100k-20261118 | gptrans-real-atom-triangle-pair-post-gate-row-col-dropout-p20 | -1.00 | -
 T-pcqm-gptrans-real-tri-rcdrop-100k-20261118-s42-pair_update_norm | CLOSED | pcqm-gptrans-real-tri-rcdrop-100k-20261118 | gptrans-real-atom-triangle-pair-post-gate-row-col-dropout-p20 | null | -
+T-pcqm-gptrans-real-tri-pair-500k-20261118-s42 | NEGATIVE_UNDER_CONTRACT | pcqm-gptrans-real-tri-pair-500k-20261118 | gptrans-real-atom-asymmetric-low-rank-triangle-pair-update | -0.66 | below_gate
 T-pcqm-gptrans-real-tri-pair-100k-20261118-s42-real_tri_pair | POSITIVE_BELOW_GATE | pcqm-gptrans-real-tri-pair-100k-20261118 | gptrans-real-atom-asymmetric-low-rank-triangle-pair-update | -1.67 | below_gate
 T-pcqm-gptrans-real-tri-pair-100k-20261118-s42-pair_update_norm | CLOSED | pcqm-gptrans-real-tri-pair-100k-20261118 | gptrans-real-atom-asymmetric-low-rank-triangle-pair-update | null | -
 T-pcqm-gptrans-real-tri-p2n-100k-20261118-s42-real_tri_p2n | POSITIVE_BELOW_GATE | pcqm-gptrans-real-tri-p2n-100k-20261118 | pre-gpa-real-atom-triangle-plus-pair-to-node-vector-feedback | -2.59 | below_gate
@@ -153,6 +154,7 @@ New user authority for another distance-head arm or for coordinates beyond row 4
 Explicit user authority for P2 or P6, for a 100K companion pair, or for a tail, official-valid or test read.
 A new question with its own frozen decision; any official valid or test read needs explicit user authority.
 A new frozen question plus explicit user authority.
+A new pre-registered contract with a different mechanism or scale and user authority; no retry of this mechanism at 500K.
 A separately authorized, preregistered question.
 A separately authorized question supported by new evidence.
 a separate training prospective and explicit launch authorization

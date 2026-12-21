@@ -1,0 +1,52 @@
+{
+ "events": [
+  {
+   "attempt_id": "v1",
+   "platform": "colab",
+   "hardware": "NVIDIA L4 (stage 2, per run_provenance)",
+   "category": "training",
+   "measurement": {
+    "wall_hours": {
+     "status": "estimated",
+     "value": 14.11
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 14.11
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  },
+  {
+   "attempt_id": "v1",
+   "platform": "colab",
+   "hardware": "NVIDIA A100-SXM4-80GB (stage 3, per run_provenance; first M3 passes on L4 per supervisor log)",
+   "category": "training",
+   "measurement": {
+    "wall_hours": {
+     "status": "estimated",
+     "value": 5.16
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 5.16
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "events": [
+  {
+   "attempt_id": "v1",
+   "platform": "local",
+   "hardware": "CPU only, 8 threads, fp32, inference only (scheduler jobs 1220-214212-interp-smoke through 1221-000557-interp-full-cpu; resumed across 5 full-run jobs)",
+   "category": "inference",
+   "measurement": {
+    "wall_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  }
+ ]
+}

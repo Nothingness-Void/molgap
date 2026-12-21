@@ -1,0 +1,136 @@
+{
+  "actions": [
+    {
+      "action_id": "colab-members-a100-l4",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-full-indep-members-colab-20261219-colab-planned",
+        "cost-pcqm-full-indep-members-colab-20261219-s42-0",
+        "cost-pcqm-full-indep-members-colab-20261219-s42-1",
+        "cost-pcqm-full-indep-members-colab-20261219-s42-2"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_full_indep_members_colab_20261219/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-full-indep-members-colab-20261219-s42"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_full_indep_members_colab_20261219/decision.md",
+    "facts": {
+      "ci_meV": [
+        -2.191904600412304,
+        -1.9075614055789214
+      ],
+      "effect_meV": -2.0473149581183385,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "full-scale",
+        "independent-pretraining",
+        "c1-ensemble",
+        "backbone-init-seed",
+        "three-model",
+        "tail-holdout",
+        "3.25m",
+        "adopt"
+      ],
+      "source": "experiments/pcqm_full_indep_members_colab_20261219/evidence/tail_eval/verdict.json"
+    },
+    "next_allowed_actions": [
+      "Adopt independent-M2 pretraining as the full-scale Track B C1 ensemble route; any additional members or official-validation read requires user approval."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately registered experiment with user budget approval to test additional full-scale members, independent M1 fronts, or an authorized official-validation read."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_FULL_INDEP_MEMBERS_COLAB",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_full_indep_members_colab_20261219/protocol.md",
+    "chosen_action": "RUN_FULL_INDEP_MEMBERS_COLAB",
+    "policy_id": "pcqm-full-indep-members-colab-20261219",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_full_indep_members_colab_20261219/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_full_indep_members_colab_20261219/rml_decision_snapshots/33976449344a5ee281933c87f909a20eda5f130ccc4979b4a85ef30fc6bb1abf.json",
+    "snapshot_sha256": "33976449344a5ee281933c87f909a20eda5f130ccc4979b4a85ef30fc6bb1abf",
+    "state_timestamp": "2026-12-19T12:30:00+00:00"
+  },
+  "family_id": "tgt-neural-dist-full",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The 500K gain came from the platform change (RTX 5060 against T4) or a second pretraining, not the init seed",
+      "Full-scale members are more alike than 500K ones because the frozen M1 front fixes more of what C1 learns",
+      "Tail MAE of one registered checkpoint was read with no frozen rule, so 81.249 may sit above or below that checkpoint's true level"
+    ],
+    "changed_mechanism": "independent-pretraining-full-scale: M2 backbone init seed 42 to 43 and 44, then the registered C1 recipe on the same frozen M1",
+    "cheapest_falsifier": "Score each member's final C1 EMA on the tail once; equal-weight 3-model ensemble (registered C1 K=8 + 2 members) at or below 79.75 meV, with each member within 2.0 meV of 81.249; above 80.75 meV is NULL; a member outside the band is INVALID.",
+    "decision_changed_if_negative": "End the line: independent pretraining per member is not worth its cost at full scale.",
+    "decision_changed_if_positive": "Independently pretrained members become the route for full-scale ensembles; the user decides the next step and cost.",
+    "expected_native_cost_ref": "cost-pcqm-full-indep-members-colab-20261219-colab-planned",
+    "hypothesis_id": "H-pcqm-full-indep-members-colab-20261219-s42",
+    "observed_deficiency": "The full-scale C1 is one model; C1 members that share one M2 are almost identical (residual correlation 0.98), so a same-M2 second member adds little. At 500K an independent M2 gave a pair gain of -1.51 meV; full scale is untested.",
+    "related_closed_family_ids": [
+      "pcqm-c1-indep-m2-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
+      "pcqm-c1-indep-m2-500k-20261216-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At 3.25M rows, does an equal-weight ensemble of the registered C1 and two independent-M2 C1 members beat the registered C1 alone on the tail holdout by at least 1.5 meV?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-full-indep-members-colab-20261219-s42-terminal"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_full_indep_members_colab_20261219/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_full_indep_members_colab_20261219/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_full_indep_members_colab_20261219/protocol.md",
+      "experiments/pcqm_full_indep_members_colab_20261219/train_member.py",
+      "experiments/pcqm_full_indep_members_colab_20261219/tgt_compat.py",
+      "experiments/pcqm_full_indep_members_colab_20261219/score_ensemble.py",
+      "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_config.json",
+      "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_325m_tgt.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-325m-s2s3-colab-20261207"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
+      "pcqm-c1-indep-m2-500k-20261216-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-325m-s2s3-colab-20261207",
+      "T-pcqm-c1-indep-m2-500k-20261216-s42-v2"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_full_indep_members_colab_20261219/protocol.md"
+    ],
+    "source_commit": "71a7f5cef6c31a1bf6f22cc06db0497dee5f29fb",
+    "source_config_identity": "experiments/pcqm_full_indep_members_colab_20261219/protocol.md"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-full-indep-members-colab-20261219-s42"
+}

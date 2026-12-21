@@ -1,0 +1,37 @@
+{
+ "evidence_id": "pcqm-distance-oracle-bands-500k-20261219-diagnostic",
+ "scope": "Inference-only true-distance substitution on dev rows [501000, 550000) (49,000) with the 500K C1 final_ema (sha 845b624a), M1 front (cf926dfe), M2 oracle back (00165a4e) and M3 (02fd7b77); by hop band and rotatable-bond band; local RTX 5060, final run about 289 s. No training. Registered after the run; protocol.md froze the reading rule before any number (commit 23100ffe3). Tail holdout v1, official validation and test untouched.",
+ "legacy_contract": "pcqm-distance-oracle-bands-500k-20261219-protocol-v1",
+ "finalized_at": "2026-12-19T15:30:00+09:00",
+ "outcome": "NO_TRAIN",
+ "decision_ref": "experiments/pcqm_distance_oracle_bands_500k_20261219/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "frozen_reading_rule_applied_dev_only",
+  "scientific_status": "NEAR_RANGE_MISSING_LITERAL_BRANCH_M2_CONFIRMER_OFF_DISTRIBUTION",
+  "transfer_status": "not_tested",
+  "budget_decision": "no_spend",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A separately frozen training or readout experiment that targets 3-hop and 4-6-hop distance quality for flexible molecules, with its own gate; the Opus adjudicator rules how far to trust the M2 confirmer. Any tail, official validation or test read needs explicit authority."
+ ],
+ "facts": {
+  "effect_meV": null,
+  "ci_meV": null,
+  "failure_mode": "discriminator_missing",
+  "source": "experiments/pcqm_distance_oracle_bands_500k_20261219/result.json",
+  "search_terms": [
+   "distance oracle",
+   "true distance substitution",
+   "hop band",
+   "rotatable bonds",
+   "c1 expected rbf",
+   "m2 oracle",
+   "inference only",
+   "dev only"
+  ]
+ }
+}

@@ -1,0 +1,31 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-5426983cf33890ebf840757964ac100355052954abb829f79057decbfb0028d9",
+  "finalized_at": "2026-12-19T13:00:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/decision.md": "583f080b9ee94a91d151eb19e9dc8d732689c0a67b3980ee69f88123d2988fdd",
+    "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/evidence/dev_analysis.json": "327168b68c58e89bf0d6633fd17fc822869f445c401a1246ec27369133084bb9",
+    "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml_closure/acceptance.json": "09aa8510ac5a44625ad0e789c2c860d62dd5cd8d72c4dcfb110a35d7da55cc8a"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml/trajectory.json",
+  "prospective_sha256": "49ed4f126e5dbf3fe9a5ab05b2f020457ad7bff4410475652b292c8454788e9e",
+  "published_hashes": {
+    "costs/cost-pcqm-gptrans-real-tri-pair-500k-20261118-s42-0.json": "f96b8d83a78422ac23fdda10783f8a7ea886ed6c16a84657f2b71842d59a7d0a",
+    "roles/role-pcqm-gptrans-real-tri-pair-500k-20261118-s42-development-labels_read.json": "c280de8479768104bf73ef341963be1b4cd7a1af91b5bf9d26fd4f2b4e7d8367",
+    "roles/role-pcqm-gptrans-real-tri-pair-500k-20261118-s42-development-metric_computed.json": "74c6e7bc9cc11f4da547d96d2ac196aba5fa34178a098f5d5b5cc8402cb58e50",
+    "roles/role-pcqm-gptrans-real-tri-pair-500k-20261118-s42-development-prediction_input.json": "da3b04825a442f0572d1182841f9db462bc4322462ba40dc8ffb43481677e959",
+    "terminal_input.json": "2faafccb4be34630bc2e008cb021ea816627b055caf50b61a54e797df1300e90",
+    "trajectory.json": "de4b0ed559b0541b5d28acba9aa1c30c0d2e241d73ba351c80ff98d6f65c6a27",
+    "v5_evidence.json": "6f692004aad3ac7eb950fdec07a1a97f397aeecfbb4a88d5b67789b547ccf14f"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "5426983cf33890ebf840757964ac100355052954abb829f79057decbfb0028d9",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-gptrans-real-tri-pair-500k-20261118-s42"
+}

@@ -1,0 +1,129 @@
+{
+  "actions": [
+    {
+      "action_id": "local-interp-train",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-interp-train-500k-20261221-planned",
+        "cost-pcqm-interp-train-500k-20261221-s42-0"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_interp_train_500k_20261221/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-interp-train-500k-20261221-s42",
+        "pcqm-interp-train-500k-20261221-s43"
+      ],
+      "source_commit": "319ff36e6e51a3dcf4efb100a0047eea8661d2f8",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_interp_train_500k_20261221/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.594,
+        -0.224
+      ],
+      "effect_meV": -0.403,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "interpolated distance",
+        "mixed distance input",
+        "true distance training",
+        "DFT distance auxiliary input",
+        "Uni-Mol+ q mix",
+        "pair feature row",
+        "dev paired delta"
+      ],
+      "source": "experiments/pcqm_interp_train_500k_20261221/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with its own gate, e.g. a denoise loss masked on q>0 samples or a second chain; any tail, official validation or test read needs explicit authority."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_INTERP_TRAIN_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_interp_train_500k_20261221/protocol.md",
+    "chosen_action": "RUN_INTERP_TRAIN_500K",
+    "policy_id": "pcqm-interp-train-500k-20261221",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_interp_train_500k_20261221/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_interp_train_500k_20261221/rml_decision_snapshots/220871dde72e7f8ab2d8af2876444767d53a1c1d373142704627609713c667e4.json",
+    "snapshot_sha256": "220871dde72e7f8ab2d8af2876444767d53a1c1d373142704627609713c667e4",
+    "state_timestamp": "2026-12-21T09:00:00+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The back already gets the robustness benefit from the noisy M2 pretraining, so the mix adds nothing.",
+      "Rows with entropy 0 and std 0 shift what C1 learns about entropy and std at q=0 inputs; any change comes from that, not from interpolation.",
+      "The s43 control trained on a T4 and the arm on the 5060: platform noise (about 0.4 meV) sits inside that delta."
+    ],
+    "changed_mechanism": "Training-time interpolation of the 66-number pair feature row toward the true DFT row, per molecule q in {0 (.8), 1 (.1), U[.4,.6] (.1)}; inference unchanged (pure 2D, q=0).",
+    "cheapest_falsifier": "Frozen rule in protocol.md: s42 delta above -1.0 meV stops the experiment (NULL, s43 not run); PASS needs both seeds <= -3.0 meV and the CI upper bound of the two-seed mean < -1.5 meV.",
+    "decision_changed_if_negative": "Close interpolation training at 500K: the back gets the robustness from M2 pretraining and the single-model line is on a plateau.",
+    "decision_changed_if_positive": "Interpolated-distance training enters the C1 recipe; replicate at another scale before any claim.",
+    "expected_native_cost_ref": "cost-pcqm-interp-train-500k-20261221-planned",
+    "hypothesis_id": "H-pcqm-interp-train-500k-20261221",
+    "observed_deficiency": "C1 scores 91.49 meV (dev, 49,000 rows) with predicted distances; the diagnostic shows it gains 0.42 of the full oracle gain from a q=0.25 mix at inference, so the back responds to better distances but never trained on mixed inputs.",
+    "related_closed_family_ids": [
+      "pcqm-distance-oracle-bands-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-distance-oracle-bands-500k-20261219-diagnostic"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does a C1 back trained on interpolated distance inputs, x=(1-q)*x_pred+q*x_true with q=0 (p .8), 1 (p .1), U[.4,.6] (p .1), lower the pure-2D dev gap error against the matched control (same frozen 35-pass front, same M2, 20 passes), in seeds 42 and 43? Plan registered before any training; protocol.md froze the rule.",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-interp-train-500k-20261221-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_interp_train_500k_20261221/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_interp_train_500k_20261221/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_interp_train_500k_20261221/protocol.md",
+      "experiments/pcqm_interp_train_500k_20261221/interp_train.py",
+      "experiments/pcqm_interp_train_500k_20261221/score_interp.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-interp-dist-diag-20261220"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-distance-oracle-bands-500k-20261219-diagnostic",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-interp-dist-diag-20261220",
+      "T-pcqm-distance-oracle-bands-500k-20261219",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_interp_train_500k_20261221/protocol.md"
+    ],
+    "source_commit": "319ff36e6e51a3dcf4efb100a0047eea8661d2f8",
+    "source_config_identity": "experiments/pcqm_interp_train_500k_20261221/interp_train.py"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+}

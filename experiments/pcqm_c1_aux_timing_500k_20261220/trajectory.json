@@ -1,0 +1,106 @@
+{
+  "schema": "molgap-trajectory-v1",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220",
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "question": "Is Stage 3 distance CE necessary after pretraining, and does its placement in the first versus last ten passes matter for single-forward C1 Gap MAE?",
+  "state_at_start": {
+    "source_commit": "fc433e122aad2bcbbc08000ec26147516cd44ef7",
+    "source_config_identity": "experiments/pcqm_c1_aux_timing_500k_20261220/arm.json",
+    "contract_refs": [
+      "experiments/pcqm_c1_aux_timing_500k_20261220/protocol.md",
+      "experiments/pcqm_c1_aux_timing_500k_20261220/pair_off.json",
+      "experiments/pcqm_c1_aux_timing_500k_20261220/pair_timing.json",
+      "experiments/pcqm_c1_aux_timing_500k_20261220/arm.json",
+      "experiments/pcqm_c1_aux_timing_500k_20261220/schedules.py",
+      "experiments/pcqm_c1_aux_timing_500k_20261220/train.py",
+      "experiments/pcqm_c1_aux_timing_500k_20261220/score_pair.py"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/protocol.md",
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_aux_timing_500k_20261220/protocol.md"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-front-short35-500k-20261215"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-front-short35-500k-20261215-dev"
+    ],
+    "reference_ids": [],
+    "parent_trajectory_ids": [
+      "T-pcqm-front-short35-500k-20261215"
+    ]
+  },
+  "actions": [
+    {
+      "action_id": "c1-aux-off-500k",
+      "type": "training",
+      "source_commit": "fc433e122aad2bcbbc08000ec26147516cd44ef7",
+      "run_ids": [
+        "molgap-c1-aux-off-500k-s42"
+      ],
+      "attempt_ids": [
+        "v1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_c1_aux_timing_500k_20261220/protocol.md",
+        "experiments/pcqm_c1_aux_timing_500k_20261220/pair_off.json"
+      ],
+      "cost_event_ids": [
+        "cost-c1-aux-off-500k-t4-planned"
+      ]
+    },
+    {
+      "action_id": "c1-aux-timing-500k",
+      "type": "training",
+      "source_commit": "fc433e122aad2bcbbc08000ec26147516cd44ef7",
+      "run_ids": [
+        "molgap-c1-aux-timing-500k-s42"
+      ],
+      "attempt_ids": [
+        "v1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_c1_aux_timing_500k_20261220/protocol.md",
+        "experiments/pcqm_c1_aux_timing_500k_20261220/pair_timing.json"
+      ],
+      "cost_event_ids": [
+        "cost-c1-aux-timing-500k-t4-planned"
+      ]
+    }
+  ],
+  "hypothesis": {
+    "hypothesis_id": "H-pcqm-c1-aux-timing-500k-20261220",
+    "observed_deficiency": "Fixed CE supervision continues fitting one DFT conformation throughout Gap fine-tuning, even after M2 pretraining.",
+    "changed_mechanism": "Switch only the CE coefficient between 0.5 and 0 for each half of the 20 passes.",
+    "alternative_explanations": [
+      "CE may prevent forgetting throughout fine-tuning.",
+      "A timing effect can reflect the cosine learning rate rather than negative transfer."
+    ],
+    "cheapest_falsifier": "Pair always vs never, and late vs early on the same frozen front and back initialization.",
+    "decision_changed_if_positive": "Replicate removal or test an early-only schedule directly against stock, according to the passing contrast.",
+    "decision_changed_if_negative": "Stop the failed contrast without another seed.",
+    "supporting_evidence_ids": [
+      "pcqm-front-short35-500k-20261215-dev"
+    ],
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "expected_native_cost_ref": "cost-c1-aux-off-500k-t4-planned"
+  },
+  "result": {
+    "evidence_refs": [],
+    "evidence_ids": []
+  },
+  "decision": {
+    "decision_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/decision.md",
+    "outcome": "ACTIVE",
+    "next_allowed_actions": [
+      "c1-aux-off-500k",
+      "c1-aux-timing-500k"
+    ],
+    "reopen_conditions": []
+  }
+}

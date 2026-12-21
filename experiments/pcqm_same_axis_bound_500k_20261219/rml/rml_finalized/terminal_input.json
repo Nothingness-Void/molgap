@@ -1,0 +1,52 @@
+{
+  "acceptance_ref": "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json",
+  "action_id": "local-same-axis-bound",
+  "artifact_hashes": {
+    "experiments/pcqm_same_axis_bound_500k_20261219/decision.md": "ca293f743c584531ef079c13d21c2a6c2cdbb6a3ae53e9bc6087cd6588c6f91f",
+    "experiments/pcqm_same_axis_bound_500k_20261219/evidence_tracked/result_snapshot.json": "aafc05e90e233e3ab2d8e11e89d6bdc091b060bd4cee087e2566b9421fb8f633",
+    "experiments/pcqm_same_axis_bound_500k_20261219/result.json": "aafc05e90e233e3ab2d8e11e89d6bdc091b060bd4cee087e2566b9421fb8f633",
+    "experiments/pcqm_same_axis_bound_500k_20261219/rml_closure/acceptance.json": "3494da75ba920384d5ae14627f1a3cc3c71b57acb75f0200b0bd89b6a241097d"
+  },
+  "finalized_at": "2026-12-19T18:30:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-same-axis-bound-500k-20261219-s42-0.json",
+        "sha256": "42c3371cf7674878514c7e9ab2df2e53ddf220b4de8b4ec09943caf343ce8225"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "fd85cf912985910088e1d6c7dcb36184033f512e335e01aebf9ee6faaf7ec692"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "75b8ae88e9acfea5cd2cc41cda1fcd8356aa49bf82f565f89a8f04db6cdd883c"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-same-axis-bound-500k-20261219-s42-development-prediction_input.json",
+        "sha256": "bb420008c97371f5e6bd461a1012fbd443e310ccae17c00cb6b0eca91cca8e2d"
+      },
+      {
+        "ref": "roles/role-pcqm-same-axis-bound-500k-20261219-s42-development-labels_read.json",
+        "sha256": "f40341f45f922f572cde411e7aefdb432681dc45fe3a8348a6df6626c157148e"
+      },
+      {
+        "ref": "roles/role-pcqm-same-axis-bound-500k-20261219-s42-development-metric_computed.json",
+        "sha256": "86e48ecc6f48a43e5024672588fd6d81e21b86b18b4ee907e2eb5b846fdca1e2"
+      },
+      {
+        "ref": "roles/role-pcqm-same-axis-bound-500k-20261219-s42-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "ccfb55ad902cf398e75e2ada01d0e46d8c97ac50bdbe47224261d4a1665a48c8"
+      }
+    ]
+  },
+  "run_id": "pcqm-same-axis-bound-500k-20261219-s42",
+  "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+}

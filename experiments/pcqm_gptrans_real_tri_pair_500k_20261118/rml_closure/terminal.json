@@ -1,0 +1,171 @@
+{
+  "acceptance_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml_closure/acceptance.json",
+  "action_id": "kaggle-t4x2-pair-500k",
+  "artifact_hashes": {
+    "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/decision.md": "583f080b9ee94a91d151eb19e9dc8d732689c0a67b3980ee69f88123d2988fdd",
+    "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/evidence/dev_analysis.json": "327168b68c58e89bf0d6633fd17fc822869f445c401a1246ec27369133084bb9",
+    "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml_closure/acceptance.json": "09aa8510ac5a44625ad0e789c2c860d62dd5cd8d72c4dcfb110a35d7da55cc8a"
+  },
+  "costs": [
+    {
+      "action_id": "kaggle-t4x2-pair-500k",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-gptrans-real-tri-pair-500k-20261118-s42-0",
+      "evidence_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml_closure/acceptance.json",
+      "hardware": "Tesla T4x2 FP32/noTF32, one arm per device",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measurement_missing",
+          "value": null
+        }
+      },
+      "platform": "kaggle",
+      "run_id": "pcqm-gptrans-real-tri-pair-500k-20261118-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-gptrans-real-tri-pair-500k-20261118-s42"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/decision.md",
+    "facts": {
+      "ci_meV": [
+        -1.1785577795505524,
+        -0.11565050077438413
+      ],
+      "effect_meV": -0.6572149801254272,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "gptrans",
+        "real-atom triangle pair",
+        "triangle multiplicative update",
+        "500k",
+        "kaggle t4x2",
+        "same-job pair",
+        "below-gate",
+        "internal development"
+      ],
+      "source": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/evidence/dev_analysis.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A new pre-registered contract with a different mechanism or scale and user authority; no retry of this mechanism at 500K."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/evidence/dev_analysis.json",
+        "name": "dev_analysis.json",
+        "sha256": "327168b68c58e89bf0d6633fd17fc822869f445c401a1246ec27369133084bb9"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/decision.md",
+        "name": "decision.md",
+        "sha256": "583f080b9ee94a91d151eb19e9dc8d732689c0a67b3980ee69f88123d2988fdd"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "09aa8510ac5a44625ad0e789c2c860d62dd5cd8d72c4dcfb110a35d7da55cc8a"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/decision.md",
+        "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-gptrans-real-tri-pair-500k-20261118-s42-terminal",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-gptrans-real-tri-pair-500k-20261118-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-19",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "within_registered_budget",
+      "comparison_status": "preregistered_rule_not_met",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "NEGATIVE_UNDER_CONTRACT",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Fixed same-job 500K pair (pair_update_norm control vs real_tri_pair), seed 42, shared gptrans.pt init, 60 passes (234,360 steps) over two Kaggle T4x2 sessions (v1 to pass 40, v2 to pass 60), internal development role (50,000 rows), selected EMA, paired 2000-resample bootstrap. real_tri_pair - pair_update_norm = -0.657 meV, 95% CI [-1.179, -0.116] (100.622 vs 101.279 meV selected; pass-60 101.169 vs 101.482): favorable direction but below the -3.0 meV material gate. pair_update_norm is the CLOSED same-job reference. No tail holdout, official validation or test read.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-19T13:00:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-t4x2-pair-500k",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-gptrans-real-tri-pair-500k-20261118-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-gptrans-real-tri-pair-500k-20261118-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-gptrans-real-tri-pair-500k-20261118-s42"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-t4x2-pair-500k",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-gptrans-real-tri-pair-500k-20261118-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-gptrans-real-tri-pair-500k-20261118-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-gptrans-real-tri-pair-500k-20261118-s42"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "kaggle-t4x2-pair-500k",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-gptrans-real-tri-pair-500k-20261118-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+      "run_id": "pcqm-gptrans-real-tri-pair-500k-20261118-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": true,
+      "trajectory_id": "T-pcqm-gptrans-real-tri-pair-500k-20261118-s42"
+    }
+  ],
+  "run_id": "pcqm-gptrans-real-tri-pair-500k-20261118-s42",
+  "trajectory_id": "T-pcqm-gptrans-real-tri-pair-500k-20261118-s42"
+}

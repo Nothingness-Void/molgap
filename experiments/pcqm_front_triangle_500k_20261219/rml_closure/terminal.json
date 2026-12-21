@@ -1,0 +1,269 @@
+{
+  "acceptance_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+  "action_id": "front-triangle-kaggle-pair",
+  "artifact_hashes": {
+    "experiments/pcqm_front_triangle_500k_20261219/decision.md": "846eeefd73a3e0dfb2bbd82f362ae8728fcf42f1973ccf84cf322664e35cdcb0",
+    "experiments/pcqm_front_triangle_500k_20261219/evidence/bench_every1_local.json": "40519ce296d71820522989c8fb640f991fc40504f175356615faa225cadc7d95",
+    "experiments/pcqm_front_triangle_500k_20261219/evidence/bench_every2_local.json": "6f8e60c32df35bb5f3d78896ed9c7a3b5fdbb718edec4f38d774d9cbb8d0bfc0",
+    "experiments/pcqm_front_triangle_500k_20261219/evidence/pair_run.json": "a3406c5c5e310181c54350130c0591019615e5326e55c54fceff12855255c684",
+    "experiments/pcqm_front_triangle_500k_20261219/evidence/score_harness_check_STANDIN.json": "9076b0ecccf8b22865816ebfd042d5d3617074a9fbaf014ecdfb36585cf0b6c2",
+    "experiments/pcqm_front_triangle_500k_20261219/result.json": "9cc5b53cc30ab10f1bfd004aa8824d3520af10e11c77197c6c7208704869bbd2",
+    "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json": "28bd098c7d50cf034cfcb999244c1df3f7cbd3cc25e77e7c8c5e0824364bfe1b"
+  },
+  "costs": [
+    {
+      "action_id": "front-triangle-kaggle-pair",
+      "attempt_id": "molgap-front-triangle-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-front-triangle-500k-20261219-0",
+      "evidence_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 8.290490029586685
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 8.290490029586685
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-front-triangle-500k-20261219",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+    },
+    {
+      "action_id": "front-triangle-kaggle-pair",
+      "attempt_id": "molgap-front-triangle-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-front-triangle-500k-20261219-1",
+      "evidence_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 8.290490029586685
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "not_applicable",
+          "value": null
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-front-triangle-500k-20261219",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_front_triangle_500k_20261219/decision.md",
+    "facts": {
+      "ci_meV": [
+        -1.287,
+        0.919
+      ],
+      "effect_meV": -0.15376,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "triangle multiplicative update",
+        "distance front",
+        "3-hop",
+        "4-6-hop",
+        "mechanism check",
+        "500k",
+        "kaggle t4x2",
+        "below-gate"
+      ],
+      "source": "experiments/pcqm_front_triangle_500k_20261219/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with a different placement (every block), wider hidden size or triplet attention, with its own gate and user authority; no retry of this design at 500K. Any tail, official validation or test read needs explicit authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_triangle_500k_20261219/evidence/bench_every1_local.json",
+        "name": "bench_every1_local.json",
+        "sha256": "40519ce296d71820522989c8fb640f991fc40504f175356615faa225cadc7d95"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_triangle_500k_20261219/evidence/bench_every2_local.json",
+        "name": "bench_every2_local.json",
+        "sha256": "6f8e60c32df35bb5f3d78896ed9c7a3b5fdbb718edec4f38d774d9cbb8d0bfc0"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_triangle_500k_20261219/evidence/pair_run.json",
+        "name": "pair_run.json",
+        "sha256": "a3406c5c5e310181c54350130c0591019615e5326e55c54fceff12855255c684"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_triangle_500k_20261219/evidence/score_harness_check_STANDIN.json",
+        "name": "score_harness_check_STANDIN.json",
+        "sha256": "9076b0ecccf8b22865816ebfd042d5d3617074a9fbaf014ecdfb36585cf0b6c2"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_triangle_500k_20261219/decision.md",
+        "name": "decision.md",
+        "sha256": "846eeefd73a3e0dfb2bbd82f362ae8728fcf42f1973ccf84cf322664e35cdcb0"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_triangle_500k_20261219/result.json",
+        "name": "result.json",
+        "sha256": "9cc5b53cc30ab10f1bfd004aa8824d3520af10e11c77197c6c7208704869bbd2"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "28bd098c7d50cf034cfcb999244c1df3f7cbd3cc25e77e7c8c5e0824364bfe1b"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_front_triangle_500k_20261219/decision.md",
+        "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-front-triangle-500k-20261219-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-front-triangle-500k-20261219-protocol-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-20",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_rule_applied_matched_controls_two_inits",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "NEGATIVE_GATE_B_FAILED_BOTH_SEEDS_MECHANISM_EXPLAINED",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Triangle multiplicative update (hidden 32, after every second block, +70,080 parameters) in the 500K distance front M1, 35-pass front then the unchanged 20-pass C1, two init seeds (42, 43) in one Kaggle dual-T4 kernel (kaseichou/molgap-front-triangle-500k). Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap, against reused matched controls (control35_s42 local RTX 5060, control35_s43 T4) and control60_s42. Gate B (control minus 3.0 meV, matched bar 88.490 / 88.547) failed in both seeds: 91.474 and 91.256 meV. Mechanism check (report only): 3-hop and 4-6-hop front MAE below both controls in both seeds. Registered after the run; protocol.md froze the rule at 6643b176c before training. Tail holdout v1, official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-20T18:30:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "front-triangle-kaggle-pair",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-triangle-500k-20261219",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "front-triangle-kaggle-pair",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-triangle-500k-20261219",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "front-triangle-kaggle-pair",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-triangle-500k-20261219",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "front-triangle-kaggle-pair",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-triangle-500k-20261219",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "front-triangle-kaggle-pair",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-triangle-500k-20261219",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "front-triangle-kaggle-pair",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_triangle_500k_20261219/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-triangle-500k-20261219",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+    }
+  ],
+  "run_id": "pcqm-front-triangle-500k-20261219",
+  "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+}
