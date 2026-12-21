@@ -1,0 +1,40 @@
+{
+ "decision_ref": "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/decision.md",
+ "evidence_id": "pcqm-c1-indep-m2-kaggle-500k-20261219-dev",
+ "facts": {
+  "ci_meV": [
+   -1.6302815738026382,
+   -1.2441513853062087
+  ],
+  "effect_meV": -1.4431969930931017,
+  "failure_mode": null,
+  "search_terms": [
+   "independent M2",
+   "ensemble diversity",
+   "residual correlation",
+   "C1",
+   "500k",
+   "kaggle t4x2",
+   "same platform"
+  ],
+  "source": "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/result.json"
+ },
+ "finalized_at": "2026-12-21T14:55:00+09:00",
+ "next_allowed_actions": [
+  "Use independent M2 pretraining as a validated source of C1 ensemble diversity"
+ ],
+ "outcome": "POSITIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "Test independent M1 fronts in addition to independent M2 starts under a separately frozen protocol."
+ ],
+ "scope": "Same-platform 500K Kaggle dual-T4 test of four independent M2 starts (seeds 42, 43, 44, 45), each training Stage A M2_sigma015 (50 passes) + Stage B C1 (20 passes, seed 42) + Stage C C1 (20 passes, seed 43) over the same frozen M1 front (m1_heavy.pt). Scored once on dev rows [501000,550000) (49,000 rows), K=1 final EMA, widest row-block bootstrap (1000/2000/5000). Valid=true (all 8 finished 20 passes, max single-member deviation 0.990 <= 1.5 meV). G1=PASS: 6 cross-M2 pairs mean 90.484 vs 4 same-M2 control pairs mean 91.928, delta -1.443 meV [-1.630, -1.244], all 6 cross pairs beat control mean. G2=PASS: cross residual corr 0.9532 vs control 0.9916 (delta -0.0383 <= -0.015). Report-only 4-member ensemble: 89.535 meV (K=1), 89.153 meV (K=8). Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "validated_for_ensemble_members",
+  "comparison_status": "frozen_rule_applied_four_inits_same_platform",
+  "execution_status": "complete",
+  "full_handoff_status": "confirmed_at_full_scale_colab_20261219",
+  "scientific_status": "POSITIVE_VALID_G1_G2_PASS",
+  "transfer_status": "confirmed_by_full_scale_colab_20261219"
+ }
+}
