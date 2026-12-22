@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "dc699bbea7ec925feacbdbdcae49aa3b6b2095c75d42dd9a69bbea98b17f9ee2",
+  "source_digest": "46f33c7d5c28a9b485833a085741ff7b18600bd9afa79801d45f35a89af25b26",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -51,6 +51,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_back_front_pair_500k_20261223/decision.md",
+      "family_id": "pcqm-back-front-pair-500k",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_back_front_pair_500k_20261223/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-back-front-pair-kaggle-500k-20261223-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
     },
     {
       "completeness_status": "complete",

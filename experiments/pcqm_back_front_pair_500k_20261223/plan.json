@@ -1,0 +1,137 @@
+{
+ "trajectory": {
+  "schema": "molgap-trajectory-v1",
+  "trajectory_id": "T-pcqm-back-front-pair-500k-20261223",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "family_id": "pcqm-back-front-pair-500k",
+  "question": "At 500K: does a DeMol3D back end fed Expected-RBF distances beat the stored GPT-T C1, and is C1 behind a half-size front non-inferior within 0.5 meV?",
+  "hypothesis": {
+   "hypothesis_id": "H-pcqm-back-front-pair-500k-20261223",
+   "supporting_evidence_ids": [
+    "pcqm-tgt-demol-3d-500k-20261205-dev",
+    "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+    "pcqm-stage1-ceiling-push-20261211-dev",
+    "pcqm-tgt-sub20m-500k-20261208-dev"
+   ],
+   "observed_deficiency": "DeMol3D was only finetuned on sampled distances (K=1 95.245 meV against C1 91.676). The C1 front is 5.87M parameters although a 3.00M front matched its distance error; no C1 was trained behind that front.",
+   "alternative_explanations": [
+    "One seed per arm; dev-row intervals exclude seed and GPU noise",
+    "The DeMol3D arm also differs from C1 in backbone, pretraining and denoise weight",
+    "Better front distance error need not carry to the gap"
+   ],
+   "changed_mechanism": "expected-RBF distance input on the DeMol3D back end; half-size distance front under an unchanged C1",
+   "cheapest_falsifier": "Dev [501000,550000) K=1: DeMol3D arm not <= -1.0 meV with upper end < 0; half-front upper end not < +0.5 meV.",
+   "decision_changed_if_positive": "Second seed for DeMol3D back; use the half front in the two-stage pipeline.",
+   "decision_changed_if_negative": "Keep C1 as the 500K back end and M1 as its front.",
+   "expected_native_cost_ref": "cost-pcqm-back-front-pair-kaggle-500k-20261223-planned",
+   "related_closed_family_ids": [
+    "tgt-demol-3d-500k",
+    "pcqm-tgt-neural-dist-500k",
+    "pcqm-tgt-sub20m-500k"
+   ]
+  },
+  "state_at_start": {
+   "source_commit": "d84ac8840",
+   "source_config_identity": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+   "contract_refs": [
+    "experiments/pcqm_back_front_pair_500k_20261223/protocol.md",
+    "experiments/pcqm_back_front_pair_500k_20261223/demol_exrbf.py",
+    "experiments/pcqm_back_front_pair_500k_20261223/half_c1.py",
+    "experiments/pcqm_back_front_pair_500k_20261223/score.py",
+    "experiments/pcqm_back_front_pair_500k_20261223/pair.json",
+    "experiments/pcqm_back_front_pair_500k_20261223/demol3d_exrbf/arm.json",
+    "experiments/pcqm_back_front_pair_500k_20261223/half_front/arm.json"
+   ],
+   "budget_snapshot_ref": "experiments/pcqm_back_front_pair_500k_20261223/protocol.md",
+   "role_snapshot_refs": [
+    "experiments/pcqm_back_front_pair_500k_20261223/protocol.md"
+   ],
+   "prior_trajectory_ids": [
+    "T-pcqm-tgt-demol-3d-500k-20261205",
+    "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+    "T-pcqm-stage1-ceiling-push-20261211",
+    "T-pcqm-tgt-sub20m-500k-20261208"
+   ],
+   "prior_evidence_ids": [
+    "pcqm-tgt-demol-3d-500k-20261205-dev",
+    "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+    "pcqm-stage1-ceiling-push-20261211-dev",
+    "pcqm-tgt-sub20m-500k-20261208-dev"
+   ],
+   "reference_ids": [],
+   "parent_trajectory_ids": []
+  },
+  "actions": [
+   {
+    "action_id": "kaggle-two-lanes",
+    "type": "training",
+    "source_commit": "0000000000000000000000000000000000000000",
+    "run_ids": [
+     "pcqm-back-front-pair-kaggle-500k-20261223"
+    ],
+    "attempt_ids": [
+     "v1"
+    ],
+    "evidence_refs": [
+     "experiments/pcqm_back_front_pair_500k_20261223/protocol.md"
+    ],
+    "cost_event_ids": [
+     "cost-pcqm-back-front-pair-kaggle-500k-20261223-planned"
+    ]
+   }
+  ],
+  "decision": {
+   "outcome": "ACTIVE",
+   "decision_ref": "experiments/pcqm_back_front_pair_500k_20261223/decision.md",
+   "next_allowed_actions": [
+    "Push the pair once",
+    "Score dev once"
+   ],
+   "reopen_conditions": []
+  }
+ },
+ "decision_state": {
+  "available_actions": [
+   "RUN_BACK_FRONT_PAIR_500K",
+   "NO_TRAIN"
+  ],
+  "chosen_action": "RUN_BACK_FRONT_PAIR_500K",
+  "policy_id": "pcqm-back-front-pair-500k-20261223",
+  "policy_version": "1",
+  "state_timestamp": "2026-12-22T19:17:19+00:00"
+ },
+ "costs": [
+  {
+   "schema": "molgap-cost-event-v1",
+   "cost_event_id": "cost-pcqm-back-front-pair-kaggle-500k-20261223-planned",
+   "trajectory_id": "T-pcqm-back-front-pair-500k-20261223",
+   "action_id": "kaggle-two-lanes",
+   "run_id": "pcqm-back-front-pair-kaggle-500k-20261223",
+   "attempt_id": "v1",
+   "platform": "kaggle",
+   "hardware": "2x Tesla T4 (one dual-T4 kernel), fp32",
+   "category": "training",
+   "evidence_ref": "experiments/pcqm_back_front_pair_500k_20261223/protocol.md",
+   "measurement": {
+    "device_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "wall_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "cpu_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "queue_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    }
+   }
+  }
+ ]
+}

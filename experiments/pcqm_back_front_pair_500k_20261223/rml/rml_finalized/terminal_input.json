@@ -1,0 +1,64 @@
+{
+  "acceptance_ref": "experiments/pcqm_back_front_pair_500k_20261223/rml_closure/acceptance.json",
+  "action_id": "kaggle-two-lanes",
+  "artifact_hashes": {
+    "experiments/pcqm_back_front_pair_500k_20261223/decision.md": "c0e67404c1680cd3fa43a5a305e27e12d683bf8a0e7d193e911f913223c193e4",
+    "experiments/pcqm_back_front_pair_500k_20261223/evidence/pair_run.json": "cf7ee573055e392ff15882b8211a0f119c64f3b26b3725dacdd804394ded6c4e",
+    "experiments/pcqm_back_front_pair_500k_20261223/result.json": "a111fa06afa705e4ce770f30736a3bbb6b998bcb0174e796e1ee3f36d10fe1a9",
+    "experiments/pcqm_back_front_pair_500k_20261223/rml_closure/acceptance.json": "430b636b72c721a90b547f9266abcbcc32105f06d963908f5b9f5473b25b42ce"
+  },
+  "finalized_at": "2026-12-23T07:43:02+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-back-front-pair-kaggle-500k-20261223-0.json",
+        "sha256": "c79a78012aceb46523d04306f70b14108a020f8eaecdd0e07cd85e995b898032"
+      },
+      {
+        "ref": "costs/cost-pcqm-back-front-pair-kaggle-500k-20261223-1.json",
+        "sha256": "c91c8306a534bb8cc39ab43215800d356dd59aca10b5b89dfe6d66e228bc2277"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "d3f89d84b90271f1249f6c893dddef7c85a0e383a8d38e85fa5a7db11eab6318"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "9397bf71138a6b03f6a69d096f29b85fd75e11a4ce26166950029ac3363118d2"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-back-front-pair-kaggle-500k-20261223-development-prediction_input.json",
+        "sha256": "6e4c9baec63adb6448ae0a32aca405361fd03495bf308a9e0bb2782d3cb73c11"
+      },
+      {
+        "ref": "roles/role-pcqm-back-front-pair-kaggle-500k-20261223-development-labels_read.json",
+        "sha256": "53232276f7d203ef326a1b1adf3c1c8b6c398904ac481a8908a1338c2958d656"
+      },
+      {
+        "ref": "roles/role-pcqm-back-front-pair-kaggle-500k-20261223-development-metric_computed.json",
+        "sha256": "fe1564e7b17f3801195aab3e99e0df167ad3b65caefb68cd9ba0316289592b46"
+      },
+      {
+        "ref": "roles/role-pcqm-back-front-pair-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "a836eda003dcca0daffd5b1fa9d4b5127f8759ce1d838ba5218c701f6bdfb8ae"
+      },
+      {
+        "ref": "roles/role-pcqm-back-front-pair-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read.json",
+        "sha256": "db1c6bcdb688c214d5ee056f94bc0723dd9a4489dcdf9d32bce36dcbd4bb6291"
+      },
+      {
+        "ref": "roles/role-pcqm-back-front-pair-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership.json",
+        "sha256": "72a37b100144241a2ee94e4abc5ed183b8b3fd9adc59990223ef48fb27e4d285"
+      }
+    ]
+  },
+  "run_id": "pcqm-back-front-pair-kaggle-500k-20261223",
+  "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+}

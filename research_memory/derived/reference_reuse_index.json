@@ -3912,6 +3912,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rules_applied_one_seed_stored_control",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-back-front-pair-kaggle-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Non-inferiority only, no accuracy gain; the DeMol3D arm failed its gate. Two 500K back-end questions on one Kaggle dual-T4 kernel (nothingnessvoid/molgap-back-front-pair-500k v1), seed 42, 20 passes, batch 256, FP32, control the stored C1 (92.005 meV), dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap. half_front (unchanged C1 behind a 3.00M front instead of the 5.87M M1): 91.549 meV, -0.456 [-1.403, +0.490], NON_INFERIOR by 0.010 meV under the +0.5 margin. demol3d_exrbf (DeMol3D stage-2 back with Expected-RBF input): 93.069 meV, +1.064 [+0.018, +2.040], DOES_NOT_BEAT_C1. effect_meV and ci_meV are half_front's. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_back_front_pair_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "preregistered_kill_gate_triggered",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

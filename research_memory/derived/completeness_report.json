@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 438,
+    "trajectories_total": 439,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 427,
-    "with_incomplete_native_measurement": 387,
+    "with_cost_event": 428,
+    "with_incomplete_native_measurement": 388,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,11 +15,12 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 253,
+      "count": 254,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
+        "T-pcqm-back-front-pair-500k-20261223",
         "T-pcqm-beyond-tgt-coord3d-500k-20261210",
         "T-pcqm-c1-addons-500k-20261222",
         "T-pcqm-c1-aux-timing-500k-20261220",
@@ -306,11 +307,12 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 387,
+      "count": 388,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin-spawn-fix-v2",
+        "T-pcqm-back-front-pair-500k-20261223",
         "T-pcqm-beyond-tgt-coord3d-500k-20261210",
         "T-pcqm-c1-addons-500k-20261222",
         "T-pcqm-c1-aux-timing-500k-20261220",
