@@ -1,0 +1,234 @@
+{
+ "cpu": {
+  "params": {
+   "msgfilter": 227328,
+   "triangle": 16032
+  },
+  "step0": {
+   "msgfilter": "equal",
+   "triangle": "equal"
+  },
+  "grad": {
+   "msgfilter": {
+    "step0_nonzero": [
+     "layers.0.up.bias",
+     "layers.0.up.weight",
+     "layers.10.up.bias",
+     "layers.10.up.weight",
+     "layers.2.up.bias",
+     "layers.2.up.weight",
+     "layers.4.up.bias",
+     "layers.4.up.weight",
+     "layers.6.up.bias",
+     "layers.6.up.weight",
+     "layers.8.up.bias",
+     "layers.8.up.weight"
+    ],
+    "step1_min_max_abs": 1.2395703379297629e-05
+   },
+   "triangle": {
+    "step0_nonzero": [
+     "layers.2.out.bias",
+     "layers.2.out.weight",
+     "layers.5.out.bias",
+     "layers.5.out.weight",
+     "layers.8.out.bias",
+     "layers.8.out.weight"
+    ],
+    "step1_min_max_abs": 1.3652477719006129e-05
+   }
+  },
+  "nonzero_output_shift_normalised": {
+   "msgfilter": 0.005824503488838673,
+   "triangle": 0.0002767934347502887
+  },
+  "triangle_matmul_vs_einsum_max_abs": 0.0,
+  "triangle_update_max_abs": 0.6606451272964478,
+  "control_identity": "norm, data, m2_init, source, source_sha256 and train_config match"
+ },
+ "gpu_local": {
+  "msgfilter_rank64": {
+   "job": "1223-044128-backmod-smoke-msgfilter",
+   "smoke": {
+    "arm": "msgfilter",
+    "first": 2,
+    "second": 0,
+    "module_keys": 48,
+    "max_abs_output_weight": 0.004164480604231358,
+    "dev_k1_meV": 87.40861713886261,
+    "widest_atoms": 20,
+    "widest_loss": 1.064221978187561,
+    "widest_grad_norm": 6.431241512298584,
+    "widest_step_s": 0.2116632999968715,
+    "widest_peak_vram_gb": 2.959161856
+   },
+   "timing": {
+    "arm": "msgfilter",
+    "gpu": "NVIDIA GeForce RTX 5060",
+    "median_ms": {
+     "plain": 120.34145208356979,
+     "msgfilter": 129.26780833489224,
+     "front": 33.303747915245665
+    },
+    "rounds_ms": {
+     "plain": [
+      122.01958333268219,
+      119.90408333319162,
+      119.83628333352196,
+      120.73332083430917,
+      120.64530833352667,
+      120.03759583361291
+     ],
+     "msgfilter": [
+      130.39627500014225,
+      131.35494583305749,
+      128.04862500100475,
+      128.23587083160723,
+      129.3354416678388,
+      129.20017500194567
+     ],
+     "front": [
+      33.364570835450046,
+      33.770391666621435,
+      33.21542499907082,
+      33.272349998393715,
+      33.24708333335972,
+      33.33514583209762
+     ]
+    },
+    "full_step_ratio": 1.070340408280738,
+    "full_step_ratio_range": [
+     1.062141502821697,
+     1.0955001879964839
+    ],
+    "back_only_ratio": 1.0971196812223738,
+    "back_only_ratio_range": [
+     1.0857816912571612,
+     1.1329428970047284
+    ]
+   }
+  },
+  "triangle_hidden32": {
+   "job": "1223-044135-backmod-smoke-triangle",
+   "smoke": {
+    "arm": "triangle",
+    "first": 2,
+    "second": 0,
+    "module_keys": 18,
+    "max_abs_output_weight": 0.004173253662884235,
+    "dev_k1_meV": 86.15806698799133,
+    "widest_atoms": 20,
+    "widest_loss": 1.0642220973968506,
+    "widest_grad_norm": 6.395274639129639,
+    "widest_step_s": 0.24581940000643954,
+    "widest_peak_vram_gb": 3.461293568
+   },
+   "timing": {
+    "arm": "triangle",
+    "gpu": "NVIDIA GeForce RTX 5060",
+    "median_ms": {
+     "plain": 120.32992291763851,
+     "triangle": 148.2848250003978,
+     "front": 33.45247083416325
+    },
+    "rounds_ms": {
+     "plain": [
+      120.36112916878967,
+      118.9572750008665,
+      119.18979583181984,
+      120.29871666648735,
+      120.38231249850166,
+      120.44175833337552
+     ],
+     "triangle": [
+      148.85182916623307,
+      148.06098749977536,
+      147.3922750010388,
+      147.1290124997419,
+      149.0329833322903,
+      148.5086625010202
+     ],
+     "front": [
+      33.99299999970632,
+      33.78984583347725,
+      33.37951249947461,
+      33.106187499167085,
+      33.43785833324849,
+      33.46708333507801
+     ]
+    },
+    "full_step_ratio": 1.2366641887932364,
+    "full_step_ratio_range": [
+     1.2230306072810242,
+     1.2446568526279445
+    ],
+    "back_only_ratio": 1.329094639116033,
+    "back_only_ratio_range": [
+     1.3077132420573314,
+     1.3417235060801005
+    ]
+   }
+  },
+  "triangle_hidden16": {
+   "job": "1223-044511-backmod-smoke-triangle16",
+   "smoke": {
+    "arm": "triangle",
+    "first": 2,
+    "second": 0,
+    "module_keys": 18,
+    "max_abs_output_weight": 0.004202439449727535,
+    "dev_k1_meV": 86.37040108442307,
+    "widest_atoms": 20,
+    "widest_loss": 1.0642220973968506,
+    "widest_grad_norm": 6.395190238952637,
+    "widest_step_s": 0.22354809998068959,
+    "widest_peak_vram_gb": 3.116988416
+   },
+   "timing": {
+    "arm": "triangle",
+    "gpu": "NVIDIA GeForce RTX 5060",
+    "median_ms": {
+     "plain": 120.0444750005166,
+     "triangle": 135.536470834874,
+     "front": 33.33805833244696
+    },
+    "rounds_ms": {
+     "plain": [
+      119.63904166623252,
+      120.30694999945506,
+      119.58704583230428,
+      120.48123333321807,
+      120.05581666744547,
+      120.03313333358771
+     ],
+     "triangle": [
+      136.8575041681955,
+      134.74141249995833,
+      136.83672916765013,
+      134.94759166739337,
+      136.10617500186586,
+      134.96676666788213
+     ],
+     "front": [
+      33.66400833328953,
+      33.98910416823734,
+      33.32732916654398,
+      33.34878749834994,
+      33.20092916692374,
+      33.21982500104544
+     ]
+    },
+    "full_step_ratio": 1.129051697040743,
+    "full_step_ratio_range": [
+     1.1199802879265799,
+     1.1442437449248049
+    ],
+    "back_only_ratio": 1.1784076003831838,
+    "back_only_ratio_range": [
+     1.1660272266612566,
+     1.2002728214746199
+    ]
+   }
+  }
+ }
+}

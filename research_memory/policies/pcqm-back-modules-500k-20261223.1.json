@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "RUN_BACK_MODULES_500K",
+    "field": "paired_heldout_gate_frozen",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "DEFER",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-back-modules-500k-20261223-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "created_from_source_digest": "1eef1b52b515becf92760f6fb24cb1d45dae30a48fa6a9261d1c81fcf4cc51c5",
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-back-modules-500k-20261223",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "paired_heldout_gate_frozen"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1"
+}

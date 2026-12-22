@@ -3934,6 +3934,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rule_applied_one_seed_stored_control",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-back-modules-kaggle-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Two zero-initialised modules added to the C1 finetune only (on an M2 that never saw them), seed 42, 20 passes, batch 256, FP32, one Kaggle dual-T4 kernel (nvoid912/molgap-back-modules-500k v1). Control stored C1 92.005 meV, dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap; bar delta <= -1.0 meV with upper end < 0. msgfilter (+227,328 parameters) 92.319 meV, +0.314 [-0.047, +0.659]: STOP_C1_ONLY. triangle hidden16 (+16,032) 91.795 meV, -0.210 [-0.502, +0.059]: STOP_C1_ONLY. Both added output weights left zero, so both are trained nulls. Says nothing about these modules in M2 pretraining, the front or full scale. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_back_modules_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "preregistered_kill_gate_triggered",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

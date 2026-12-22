@@ -1,0 +1,35 @@
+{
+ "decision_ref": "experiments/pcqm_back_modules_500k_20261223/decision.md",
+ "evidence_id": "pcqm-back-modules-kaggle-500k-20261223-dev",
+ "facts": {
+  "ci_meV": null,
+  "effect_meV": null,
+  "failure_mode": null,
+  "search_terms": [
+   "distance-filtered messages",
+   "triangle update",
+   "C1-only module",
+   "zero-init",
+   "C1",
+   "500k",
+   "kaggle t4x2"
+  ],
+  "source": "experiments/pcqm_back_modules_500k_20261223/result.json"
+ },
+ "finalized_at": "2026-12-23T08:12:20+09:00",
+ "next_allowed_actions": [],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A separately frozen experiment that puts a module into M2 pretraining, the front or full scale, with its own gate and user authority; no rerun of the C1-only versions."
+ ],
+ "scope": "Two zero-initialised modules added to the C1 finetune only (on an M2 that never saw them), seed 42, 20 passes, batch 256, FP32, one Kaggle dual-T4 kernel (nvoid912/molgap-back-modules-500k v1). Control stored C1 92.005 meV, dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap; bar delta <= -1.0 meV with upper end < 0. msgfilter (+227,328 parameters) 92.319 meV, +0.314 [-0.047, +0.659]: STOP_C1_ONLY. triangle hidden16 (+16,032) 91.795 meV, -0.210 [-0.502, +0.059]: STOP_C1_ONLY. Both added output weights left zero, so both are trained nulls. Says nothing about these modules in M2 pretraining, the front or full scale. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_rule_applied_one_seed_stored_control",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NEGATIVE_BOTH_MODULES_C1_ONLY",
+  "transfer_status": "not_tested"
+ }
+}
