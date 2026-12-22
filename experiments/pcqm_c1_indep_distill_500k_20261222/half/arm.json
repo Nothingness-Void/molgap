@@ -1,0 +1,84 @@
+{
+ "entry": "experiments/pcqm_c1_indep_distill_500k_20261222/distill_chain.py",
+ "data_preset": "pcqm500k-dft",
+ "compare_key": "c1-indep-distill-500k",
+ "pythonpath": [
+  "experiments/pcqm_tgt_neural_dist_500k_20261204",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206"
+ ],
+ "extra_source_files": [
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/sidecar.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/noise.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/models.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/engine.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/eval_gates.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/stage1_train.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/stage2_train.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/exrbf_train.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/infer_diag.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/runtime.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+  "src/molgap/pcqm_wedge.py",
+  "experiments/pcqm_polar_h_replicate_500k_20261216/polar_chain.py",
+  "experiments/pcqm_c1_passes40_500k_20261216/back_passes.py",
+  "experiments/pcqm_c1_indep_distill_500k_20261222/distill_chain.py"
+ ],
+ "resume": {
+  "required_files": [
+   "C1_exrbf_frozen/last_checkpoint.pt",
+   "C1_exrbf_frozen/train_log.jsonl",
+   "C1_exrbf_frozen/final_ema.pt"
+  ]
+ },
+ "stages": [
+  {
+   "name": "A",
+   "est_hours": 2.6,
+   "args": [
+    "--teacher",
+    "{dataset:teacher}/teacher_mean_train.npy",
+    "--weight",
+    "0.5",
+    "--m1",
+    "{dataset:teacher}/m1_heavy.pt",
+    "--m2",
+    "{dataset:teacher}/m2s43_final_ema.pt",
+    "--fixed",
+    "{dataset:fixed}",
+    "--sidecar-dir",
+    "{dataset:sidecar}",
+    "--dev-dir",
+    "{dataset:sidecar}",
+    "--train-manifest",
+    "{dataset:sidecar}/train_manifest.json",
+    "--dev-manifest",
+    "{dataset:sidecar}/dev_manifest.json",
+    "--out",
+    "{arm_out}",
+    "--wall-seconds",
+    "{wall_seconds}",
+    "--ready-file",
+    "{ready_file}"
+   ]
+  }
+ ],
+ "datasets": {
+  "teacher": {
+   "ref": "molgap-c1-distill-teacher-500k",
+   "witness": "teacher_mean_train.npy",
+   "witness_digest": "79464f2c730b704ef2124ffa679f1d2f9cf9cbefecd06bdc41b65fe7aeade129"
+  }
+ },
+ "pip_packages": [
+  {
+   "module": "torch_geometric",
+   "spec": "torch-geometric==2.6.1"
+  },
+  {
+   "module": "ogb",
+   "spec": "ogb==1.3.6"
+  }
+ ],
+ "arm_id": "half"
+}

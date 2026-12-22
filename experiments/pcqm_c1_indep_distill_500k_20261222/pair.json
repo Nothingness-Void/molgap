@@ -1,0 +1,9 @@
+{
+ "owner": "nvoid912",
+ "slug": "molgap-c1-distill-500k",
+ "wall_cap_hours": 5.0,
+ "lanes": [
+  "experiments/pcqm_c1_indep_distill_500k_20261222/half/arm.json",
+  "experiments/pcqm_c1_indep_distill_500k_20261222/full/arm.json"
+ ]
+}
