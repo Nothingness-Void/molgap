@@ -1,0 +1,41 @@
+{
+ "decision_ref": "experiments/pcqm_fast_backbone_500k_20261223/decision.md",
+ "evidence_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
+ "facts": {
+  "ci_meV": [
+   -0.29304607394337656,
+   0.5851793807744979
+  ],
+  "effect_meV": 0.16247309470663265,
+  "failure_mode": "boundary_pass",
+  "search_terms": [
+   "compiled forward",
+   "torch.compile",
+   "fp16",
+   "C1 finetune",
+   "training speed",
+   "T4",
+   "non-inferiority",
+   "500k"
+  ],
+  "source": "experiments/pcqm_fast_backbone_500k_20261223/result.json"
+ },
+ "finalized_at": "2026-12-23T08:43:06+09:00",
+ "next_allowed_actions": [
+  "A second C1 seed of compiled FP32 before any full-scale use (needs its own go-ahead)."
+ ],
+ "outcome": "POSITIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "Compiled or FP16 training of M1 or M2: a separately frozen accuracy experiment with its own gate."
+ ],
+ "scope": "Compiled fast forward in the C1 finetune only, seed 42, 20 passes, 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fast-backbone-c1-acc v1), against the stored FP32 eager seed-42 run. Dev rows >= 501000, 49,000 molecules, K=1 final EMA. Point-estimate rule (at most +0.5 meV worse): compiled FP32 +0.162 [-0.293, +0.585], compiled FP16 +0.372 [-0.064, +0.780]; both PASS, both intervals reach above +0.5. Train s/pass 320.8 and 313.6 against 448.1 from another kernel (1.40x, 1.43x); 2x per pass not reached for the back end. One seed; a second seed is needed before full scale. FP16 not cleared for M1/M2 pretraining; M1/M2 compiled accuracy untested. effect_meV and ci_meV are the compiled FP32 arm's (positive = worse). Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_point_estimate_rule_one_seed_stored_control",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "PASS_POINT_ESTIMATE_ONE_SEED_SECOND_SEED_REQUIRED",
+  "transfer_status": "not_tested"
+ }
+}

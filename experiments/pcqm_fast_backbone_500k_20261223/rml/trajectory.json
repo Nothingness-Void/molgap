@@ -1,0 +1,105 @@
+{
+  "actions": [
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-fast-backbone-c1-acc-kaggle-20261223-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_fast_backbone_500k_20261223/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-fast-backbone-c1-acc-kaggle-20261223"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_fast_backbone_500k_20261223/decision.md",
+    "next_allowed_actions": [
+      "Push the pair once",
+      "Score dev once"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_C1_PARITY",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_fast_backbone_500k_20261223/protocol.md",
+    "chosen_action": "RUN_C1_PARITY",
+    "policy_id": "pcqm-fast-backbone-500k-20261223",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_fast_backbone_500k_20261223/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_fast_backbone_500k_20261223/rml_decision_snapshots/6ec2bb28adebb22373dcc1d3a30b7c2238895663bffb1b8b98248f137b44ca0a.json",
+    "snapshot_sha256": "6ec2bb28adebb22373dcc1d3a30b7c2238895663bffb1b8b98248f137b44ca0a",
+    "state_timestamp": "2026-12-22T21:29:04+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Compiled dropout draws differ, so one seed mixes a new draw with the arithmetic change",
+      "A C1-only pass says nothing about FP16 in M1 or M2 pretraining"
+    ],
+    "changed_mechanism": "compiled-fast-forward-and-optional-fp16-in-the-c1-finetune",
+    "cheapest_falsifier": "Dev rows >= 501000, K=1: either mode more than 0.5 meV worse than the stored FP32 seed-42 run.",
+    "decision_changed_if_negative": "Do not adopt that mode for C1.",
+    "decision_changed_if_positive": "Second seed, then use the passing mode for C1.",
+    "expected_native_cost_ref": "cost-pcqm-fast-backbone-c1-acc-kaggle-20261223-planned",
+    "hypothesis_id": "H-pcqm-fast-backbone-500k-20261223",
+    "observed_deficiency": "M1, M2 and C1 train with the uncompiled eager forward; on a T4 the compiled forward is 1.4-1.7x faster per step.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-c1-passes40-500k-20261216-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At 500K: does the compiled fast forward (FP32 or FP16) keep the C1 dev Gap error within 0.5 meV of the stored FP32 run?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_fast_backbone_500k_20261223/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_fast_backbone_500k_20261223/protocol.md",
+      "experiments/pcqm_fast_backbone_500k_20261223/fast_backbone.py",
+      "experiments/pcqm_fast_backbone_500k_20261223/fast_run.py",
+      "experiments/pcqm_fast_backbone_500k_20261223/score_c1.py",
+      "experiments/pcqm_fast_backbone_500k_20261223/pair_acc.json",
+      "experiments/pcqm_fast_backbone_500k_20261223/acc_fp16.json",
+      "experiments/pcqm_fast_backbone_500k_20261223/acc_fp32.json",
+      "experiments/pcqm_fast_backbone_500k_20261223/results_t4_timing.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-c1-passes40-500k-20261216-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-c1-passes40-500k-20261216",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_fast_backbone_500k_20261223/protocol.md"
+    ],
+    "source_commit": "e6525e3d310ebdc562f7bf9070d914711fdef23b",
+    "source_config_identity": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+}

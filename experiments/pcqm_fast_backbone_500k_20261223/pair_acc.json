@@ -1,0 +1,9 @@
+{
+ "owner": "nothingnessvoid",
+ "slug": "molgap-fast-backbone-c1-acc",
+ "wall_cap_hours": 4.5,
+ "lanes": [
+  "experiments/pcqm_fast_backbone_500k_20261223/acc_fp16.json",
+  "experiments/pcqm_fast_backbone_500k_20261223/acc_fp32.json"
+ ]
+}

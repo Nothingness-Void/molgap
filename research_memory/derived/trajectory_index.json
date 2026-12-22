@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "fac51bb4afd55715121256381699926f0a27a273923395f21da12588224e03e7",
+  "source_digest": "5e1d83bed32482ce1b31bde2bb17d1798ec5562c7ff5e333d7cbe3a70dbce8c5",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -1625,6 +1625,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-duplicate-graph-floor-20261219"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_fast_backbone_500k_20261223/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_fast_backbone_500k_20261223/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
     },
     {
       "completeness_status": "complete",

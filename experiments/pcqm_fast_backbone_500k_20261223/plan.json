@@ -1,0 +1,127 @@
+{
+ "trajectory": {
+  "schema": "molgap-trajectory-v1",
+  "trajectory_id": "T-pcqm-fast-backbone-500k-20261223",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "question": "At 500K: does the compiled fast forward (FP32 or FP16) keep the C1 dev Gap error within 0.5 meV of the stored FP32 run?",
+  "hypothesis": {
+   "hypothesis_id": "H-pcqm-fast-backbone-500k-20261223",
+   "supporting_evidence_ids": [
+    "pcqm-c1-passes40-500k-20261216-dev"
+   ],
+   "observed_deficiency": "M1, M2 and C1 train with the uncompiled eager forward; on a T4 the compiled forward is 1.4-1.7x faster per step.",
+   "alternative_explanations": [
+    "Compiled dropout draws differ, so one seed mixes a new draw with the arithmetic change",
+    "A C1-only pass says nothing about FP16 in M1 or M2 pretraining"
+   ],
+   "changed_mechanism": "compiled-fast-forward-and-optional-fp16-in-the-c1-finetune",
+   "cheapest_falsifier": "Dev rows >= 501000, K=1: either mode more than 0.5 meV worse than the stored FP32 seed-42 run.",
+   "decision_changed_if_positive": "Second seed, then use the passing mode for C1.",
+   "decision_changed_if_negative": "Do not adopt that mode for C1.",
+   "expected_native_cost_ref": "cost-pcqm-fast-backbone-c1-acc-kaggle-20261223-planned",
+   "related_closed_family_ids": [
+    "pcqm-tgt-neural-dist-500k"
+   ]
+  },
+  "state_at_start": {
+   "source_commit": "",
+   "source_config_identity": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+   "contract_refs": [
+    "experiments/pcqm_fast_backbone_500k_20261223/protocol.md",
+    "experiments/pcqm_fast_backbone_500k_20261223/fast_backbone.py",
+    "experiments/pcqm_fast_backbone_500k_20261223/fast_run.py",
+    "experiments/pcqm_fast_backbone_500k_20261223/score_c1.py",
+    "experiments/pcqm_fast_backbone_500k_20261223/pair_acc.json",
+    "experiments/pcqm_fast_backbone_500k_20261223/acc_fp16.json",
+    "experiments/pcqm_fast_backbone_500k_20261223/acc_fp32.json",
+    "experiments/pcqm_fast_backbone_500k_20261223/results_t4_timing.json"
+   ],
+   "budget_snapshot_ref": "experiments/pcqm_fast_backbone_500k_20261223/protocol.md",
+   "role_snapshot_refs": [
+    "experiments/pcqm_fast_backbone_500k_20261223/protocol.md"
+   ],
+   "prior_trajectory_ids": [
+    "T-pcqm-c1-passes40-500k-20261216",
+    "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+   ],
+   "prior_evidence_ids": [
+    "pcqm-c1-passes40-500k-20261216-dev"
+   ],
+   "reference_ids": [],
+   "parent_trajectory_ids": []
+  },
+  "actions": [
+   {
+    "action_id": "kaggle-two-lanes",
+    "type": "training",
+    "source_commit": "0000000000000000000000000000000000000000",
+    "run_ids": [
+     "pcqm-fast-backbone-c1-acc-kaggle-20261223"
+    ],
+    "attempt_ids": [
+     "v1"
+    ],
+    "evidence_refs": [
+     "experiments/pcqm_fast_backbone_500k_20261223/protocol.md"
+    ],
+    "cost_event_ids": [
+     "cost-pcqm-fast-backbone-c1-acc-kaggle-20261223-planned"
+    ]
+   }
+  ],
+  "decision": {
+   "outcome": "ACTIVE",
+   "decision_ref": "experiments/pcqm_fast_backbone_500k_20261223/decision.md",
+   "next_allowed_actions": [
+    "Push the pair once",
+    "Score dev once"
+   ],
+   "reopen_conditions": []
+  }
+ },
+ "decision_state": {
+  "available_actions": [
+   "RUN_C1_PARITY",
+   "NO_TRAIN"
+  ],
+  "chosen_action": "RUN_C1_PARITY",
+  "policy_id": "pcqm-fast-backbone-500k-20261223",
+  "policy_version": "1",
+  "state_timestamp": "2026-12-22T21:29:04+00:00"
+ },
+ "costs": [
+  {
+   "schema": "molgap-cost-event-v1",
+   "cost_event_id": "cost-pcqm-fast-backbone-c1-acc-kaggle-20261223-planned",
+   "trajectory_id": "T-pcqm-fast-backbone-500k-20261223",
+   "action_id": "kaggle-two-lanes",
+   "run_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223",
+   "attempt_id": "v1",
+   "platform": "kaggle",
+   "hardware": "2x Tesla T4 (one dual-T4 kernel)",
+   "category": "training",
+   "evidence_ref": "experiments/pcqm_fast_backbone_500k_20261223/protocol.md",
+   "measurement": {
+    "device_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "wall_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "cpu_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "queue_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    }
+   }
+  }
+ ]
+}

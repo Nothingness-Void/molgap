@@ -1,0 +1,9 @@
+{
+ "owner": "nothingnessvoid",
+ "slug": "molgap-fast-backbone-timing-s42",
+ "wall_cap_hours": 1.5,
+ "lanes": [
+  "experiments/pcqm_fast_backbone_500k_20261223/lane_c1.json",
+  "experiments/pcqm_fast_backbone_500k_20261223/lane_m1m2.json"
+ ]
+}

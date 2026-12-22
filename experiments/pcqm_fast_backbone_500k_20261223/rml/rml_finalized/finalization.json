@@ -1,0 +1,36 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-f209cddb2260436489fb068e69d32ca0fbc479d68c2e671717aa8eb37d79b54a",
+  "finalized_at": "2026-12-23T08:43:06+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_fast_backbone_500k_20261223/decision.md": "ed53def78c9ab391cf8b2a762c1d4d5fb652e0390c3974598fa2e81b89f40d0e",
+    "experiments/pcqm_fast_backbone_500k_20261223/evidence/pair_run.json": "a52794553aa4b7efdffa610aad35e8946f309eb347718138f68714d5fffd4e92",
+    "experiments/pcqm_fast_backbone_500k_20261223/result.json": "b10aa51813b15f0d432e99f4c87f69189dcd1c7e3be378a63c1d0260ed038e99",
+    "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json": "2f27b3d4cd0e568a29a68c1d560f1c0a5630e395994dda6dae89f49607ac2441"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_fast_backbone_500k_20261223/rml/trajectory.json",
+  "prospective_sha256": "7293eeb3c7e813e62c098e23bb63f58f8f9568cbd1b240ad0404d21242e0a29c",
+  "published_hashes": {
+    "costs/cost-pcqm-fast-backbone-c1-acc-kaggle-20261223-0.json": "ede90b08216ec9b85bea2ef8ae31a9ad071930946a7b7255766ca525b95a8571",
+    "costs/cost-pcqm-fast-backbone-c1-acc-kaggle-20261223-1.json": "aa217f3d0baf0a98ab9bb91ebbbb202f2b11a6f3ebe6d1d61bf469238b7f0c28",
+    "roles/role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-labels_read.json": "9e9ae884bd0425045e13782c8b76d817c236e08b5ca91b90adb3ae8622a95718",
+    "roles/role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-metric_computed.json": "375f8cbd42be312d5ebfe728c7c11fbaf3643f00f30dd0932c63f903c9442284",
+    "roles/role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-prediction_input.json": "d2169490f9cf3b6ff7b2a652f91acf9ccd2fc220d37b69f58022ce31fcb2ae23",
+    "roles/role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-labels_read.json": "5f1e007058f12891bbdd2df36e40ae0b120737c857bf7bc1014035c26177e56c",
+    "roles/role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-prediction_input.json": "716048f727e5532c613bc3de8151d90ce39587e60af02edbf9e856d540c665c7",
+    "roles/role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-training_membership.json": "ec5da85af8ebe3d5b4ddb2c61c32cdd75a5de14d938bb03f620cea8f4c925d7e",
+    "terminal_input.json": "f675a7ac3038d2176f8ec9f6299b0dac00f4230175eec0f27ba36b7743dcfaf2",
+    "trajectory.json": "3d35d5eaae75cc2ba8c40d940f4bed7b649392e94c3d1a3df1cb2ce524c46827",
+    "v5_evidence.json": "57f602e85f7c3c6618ed5793c8e764448065a8517368791400a1f59d3e752ff9"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_fast_backbone_500k_20261223/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "f209cddb2260436489fb068e69d32ca0fbc479d68c2e671717aa8eb37d79b54a",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+}
