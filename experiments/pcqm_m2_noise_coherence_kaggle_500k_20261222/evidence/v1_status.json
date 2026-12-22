@@ -1,0 +1,16 @@
+{
+  "status": {
+    "nu3": {
+      "exit_code": 0,
+      "paused": false,
+      "complete": true
+    },
+    "tors": {
+      "exit_code": 0,
+      "paused": false,
+      "complete": true
+    }
+  },
+  "elapsed_s": 26508.676136255264,
+  "paused": false
+}
