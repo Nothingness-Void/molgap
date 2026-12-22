@@ -1,0 +1,30 @@
+{
+  "action_id": "local-finebin-controls",
+  "attempt_id": "local-s44",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-finebin-paired-500k-20261222-s44-0",
+  "evidence_ref": "experiments/pcqm_finebin_paired_500k_20261222/rml_closure/acceptance.json",
+  "hardware": "RTX 5060",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 1.7371233462499933
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "estimated",
+      "value": 1.7371233462499933
+    }
+  },
+  "platform": "LOCAL",
+  "run_id": "pcqm-finebin-paired-500k-20261222-s44",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+}

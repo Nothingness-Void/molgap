@@ -1,0 +1,119 @@
+{
+ "rows": [
+  501000,
+  550000
+ ],
+ "pairs": {
+  "42": {
+   "fine_mae_meV": 90.7352389340498,
+   "control_mae_meV": 92.00515925397679,
+   "delta_meV": -1.269920319926982,
+   "ci95_meV": [
+    -2.029097537361846,
+    -0.4890086944054585
+   ],
+   "ci_method": "block_widest_1000_2000_5000",
+   "other_differences": {}
+  },
+  "43": {
+   "fine_mae_meV": 91.11203753461643,
+   "control_mae_meV": 92.20376485464524,
+   "delta_meV": -1.0917273200288111,
+   "ci95_meV": [
+    -1.9816525677839916,
+    -0.17327078503370308
+   ],
+   "ci_method": "block_widest_1000_2000_5000",
+   "other_differences": {}
+  },
+  "44": {
+   "fine_mae_meV": 90.69472306358571,
+   "control_mae_meV": 92.08954043534337,
+   "delta_meV": -1.394817371757663,
+   "ci95_meV": [
+    -2.046244610815632,
+    -0.6364404697123232
+   ],
+   "ci_method": "block_widest_1000_2000_5000",
+   "other_differences": {
+    "platform.capability": [
+     [
+      7,
+      5
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    "platform.cuda": [
+     "13.0",
+     "12.8"
+    ],
+    "platform.gpu": [
+     "Tesla T4",
+     "NVIDIA GeForce RTX 5060"
+    ],
+    "platform.torch": [
+     "2.11.0+cu130",
+     "2.7.1+cu128"
+    ]
+   }
+  },
+  "45": {
+   "fine_mae_meV": 90.91084808476117,
+   "control_mae_meV": 92.1600185535392,
+   "delta_meV": -1.2491704687780263,
+   "ci95_meV": [
+    -1.982334976196289,
+    -0.5020464756050892
+   ],
+   "ci_method": "block_widest_1000_2000_5000",
+   "other_differences": {
+    "platform.capability": [
+     [
+      7,
+      5
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    "platform.cuda": [
+     "13.0",
+     "12.8"
+    ],
+    "platform.gpu": [
+     "Tesla T4",
+     "NVIDIA GeForce RTX 5060"
+    ],
+    "platform.torch": [
+     "2.11.0+cu130",
+     "2.7.1+cu128"
+    ]
+   }
+  }
+ },
+ "new_seeds": [
+  44,
+  45
+ ],
+ "new_seed_mean": {
+  "delta_meV": -1.3219939202678448,
+  "ci95_meV": [
+   -1.9511545366778666,
+   -0.6346756293773654
+  ],
+  "ci_method": "block_widest_1000_2000_5000"
+ },
+ "report_only_mean_43_45": {
+  "delta_meV": -1.2452383868548333,
+  "ci95_meV": [
+   -1.9167587245183064,
+   -0.5068283429145823
+  ],
+  "ci_method": "block_widest_1000_2000_5000"
+ },
+ "verdict": "PASS"
+}

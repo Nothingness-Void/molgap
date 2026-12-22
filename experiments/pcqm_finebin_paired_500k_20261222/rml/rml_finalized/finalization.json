@@ -1,0 +1,36 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-c0932e28d45781311228e437dfc7cc8f49ff6d74879fe04c2557ffc75e99114d",
+  "finalized_at": "2026-12-23T08:19:06+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_finebin_paired_500k_20261222/decision.md": "90fb5eac5824c7c608e59e86fe7518598053dc08b9a5cf478fb5fa880bd34018",
+    "experiments/pcqm_finebin_paired_500k_20261222/evidence/local_runs.json": "8b29371f4e109f0a81d354cb6368d302b79c93e5c97b4ab10168addb79d15d9f",
+    "experiments/pcqm_finebin_paired_500k_20261222/result.json": "44e5cbb2555167781b4d21c782ac521165a0ee395d08892445e3674c3c5d31e8",
+    "experiments/pcqm_finebin_paired_500k_20261222/rml_closure/acceptance.json": "88beb35dd073362b34d5364b909864af35a118a6afbd37eb1b3764df582d3401"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_finebin_paired_500k_20261222/rml/trajectory.json",
+  "prospective_sha256": "f11ee3bd8cb40f66bfea82d7acc248c0748bbc233f9b3997d9364698b2b23063",
+  "published_hashes": {
+    "costs/cost-pcqm-finebin-paired-500k-20261222-s44-0.json": "cb1cf7305b035d286dff8f7ea75e9c95eb227b60c8da95c7d0c98d3e6281ca88",
+    "costs/cost-pcqm-finebin-paired-500k-20261222-s44-1.json": "88bcc2b0aa3ad0ba679b9573a8fb4833b4775eab49b7e14184ff6e383901174c",
+    "roles/role-pcqm-finebin-paired-500k-20261222-s44-development-labels_read.json": "f03a928d4c49d51ec0dcfe18913e721bffef4820efb99999f0cc1fa8081b556c",
+    "roles/role-pcqm-finebin-paired-500k-20261222-s44-development-metric_computed.json": "4b30a297632b7943a55289e97ffc5d481ff1ba25b6ff66957e77f4a9e5db18c2",
+    "roles/role-pcqm-finebin-paired-500k-20261222-s44-development-prediction_input.json": "25f147a76b03b48af33d93dc77da558c6ee02f96e596d2c6614144839fef5330",
+    "roles/role-pcqm-finebin-paired-500k-20261222-s44-official_train_prefix_0_500000-labels_read.json": "40e9bbc5cf1eefbbef7ea7d346d69a032f4ca72c7a789c63eb8396749a0014dd",
+    "roles/role-pcqm-finebin-paired-500k-20261222-s44-official_train_prefix_0_500000-prediction_input.json": "d84667a78d879c2d88ef4b6515f9d9a35e15621cd73553e75b9bbbbbbbac09c7",
+    "roles/role-pcqm-finebin-paired-500k-20261222-s44-official_train_prefix_0_500000-training_membership.json": "2979cbee038f8dee7142cc94bdd020e9e7481a2b41a35e59c91b3af6cc1f1810",
+    "terminal_input.json": "57e0d9b3c1d6217240dbe1ba431695d388e32c4e07da4b4dce3e15150f7a95bf",
+    "trajectory.json": "5ee8e4023a536b209104d67d87ea1fa2e69a336e93ca8971f7cae43da1b958a3",
+    "v5_evidence.json": "076e961b5e467c4d3a083f40ada30eb1f7d9f44eac3e223d45f49177b98002ec"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_finebin_paired_500k_20261222/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "c0932e28d45781311228e437dfc7cc8f49ff6d74879fe04c2557ffc75e99114d",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+}
