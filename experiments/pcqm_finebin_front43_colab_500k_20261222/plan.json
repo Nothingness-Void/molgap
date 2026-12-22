@@ -1,0 +1,131 @@
+{
+ "trajectory": {
+  "schema": "molgap-trajectory-v1",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222",
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "question": "Does the 253-bin gain of the C1 back hold behind a second front pair (253 and 64 bins, front seed 43, same platform), with one back seed and one Colab GPU type? protocol.md froze the rule before any run.",
+  "state_at_start": {
+   "source_commit": "005808c4787df21048ff5bc2b9c5057e1d39cf2e",
+   "source_config_identity": "experiments/pcqm_finebin_front43_colab_500k_20261222/c1_front.py",
+   "contract_refs": [
+    "experiments/pcqm_finebin_front43_colab_500k_20261222/protocol.md",
+    "experiments/pcqm_finebin_front43_colab_500k_20261222/c1_front.py",
+    "experiments/pcqm_finebin_front43_colab_500k_20261222/run_pair.py"
+   ],
+   "budget_snapshot_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/protocol.md",
+   "role_snapshot_refs": [
+    "experiments/pcqm_finebin_front43_colab_500k_20261222/protocol.md"
+   ],
+   "prior_trajectory_ids": [
+    "T-pcqm-stage1-ceiling-push-20261211",
+    "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+    "T-pcqm-c1-passes40-500k-20261216"
+   ],
+   "prior_evidence_ids": [
+    "pcqm-stage1-ceiling-push-20261211-dev",
+    "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+   ],
+   "reference_ids": [],
+   "parent_trajectory_ids": [
+    "T-pcqm-stage1-ceiling-push-20261211"
+   ]
+  },
+  "actions": [
+   {
+    "action_id": "colab-finebin-front43",
+    "type": "training",
+    "source_commit": "005808c4787df21048ff5bc2b9c5057e1d39cf2e",
+    "run_ids": [
+     "pcqm-finebin-front43-colab-500k-20261222-fine",
+     "pcqm-finebin-front43-colab-500k-20261222-base"
+    ],
+    "attempt_ids": [
+     "v1"
+    ],
+    "evidence_refs": [
+     "experiments/pcqm_finebin_front43_colab_500k_20261222/protocol.md"
+    ],
+    "cost_event_ids": [
+     "cost-pcqm-finebin-front43-colab-500k-20261222-planned"
+    ]
+   }
+  ],
+  "hypothesis": {
+   "hypothesis_id": "H-pcqm-finebin-front43-colab-500k-20261222",
+   "observed_deficiency": "Every 253-bin back so far sits behind one front (seed 42).",
+   "changed_mechanism": "Front only: 253 distance bins instead of 64, coarsened to the same 64-bin input of the back.",
+   "alternative_explanations": [
+    "The seed-42 fine front or 64-bin front was a lucky or unlucky draw.",
+    "One back seed: about 0.2 meV of back-seed noise sits in the pair."
+   ],
+   "cheapest_falsifier": "Delta above -0.4 meV (ABANDON). PASS needs delta <= -0.8 and the CI upper bound < 0.",
+   "decision_changed_if_positive": "The 253-bin gain appeared behind two front pairs; full scale becomes worth asking about.",
+   "decision_changed_if_negative": "The 253-bin gain is not relied on beyond the first front pair.",
+   "supporting_evidence_ids": [
+    "pcqm-stage1-ceiling-push-20261211-dev",
+    "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+   ],
+   "related_closed_family_ids": [
+    "pcqm-beyond-tgt-coord3d-500k"
+   ],
+   "expected_native_cost_ref": "cost-pcqm-finebin-front43-colab-500k-20261222-planned"
+  },
+  "result": {
+   "evidence_refs": [],
+   "evidence_ids": []
+  },
+  "decision": {
+   "decision_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/decision.md",
+   "outcome": "ACTIVE",
+   "next_allowed_actions": [
+    "Score dev once per seed",
+    "Register terminal record"
+   ],
+   "reopen_conditions": []
+  }
+ },
+ "decision_state": {
+  "available_actions": [
+   "RUN_FINEBIN_FRONT43_COLAB",
+   "NO_TRAIN"
+  ],
+  "chosen_action": "RUN_FINEBIN_FRONT43_COLAB",
+  "policy_id": "pcqm-finebin-front43-colab-500k-20261222",
+  "policy_version": "1",
+  "state_timestamp": "2026-12-22T08:00:00+00:00"
+ },
+ "costs": [
+  {
+   "schema": "molgap-cost-event-v1",
+   "cost_event_id": "cost-pcqm-finebin-front43-colab-500k-20261222-planned",
+   "action_id": "colab-finebin-front43",
+   "run_id": "pcqm-finebin-front43-colab-500k-20261222-fine",
+   "attempt_id": "v1",
+   "platform": "colab",
+   "hardware": "1x Colab GPU, type chosen by the runner; estimate is the Kaggle T4 time",
+   "category": "training",
+   "evidence_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/protocol.md",
+   "measurement": {
+    "device_hours": {
+     "value": 5.2,
+     "status": "estimated"
+    },
+    "wall_hours": {
+     "value": 5.2,
+     "status": "estimated"
+    },
+    "cpu_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "queue_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    }
+   }
+  }
+ ]
+}

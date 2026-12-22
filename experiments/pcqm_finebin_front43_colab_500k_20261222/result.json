@@ -1,0 +1,26 @@
+{
+ "rows": [
+  501000,
+  550000
+ ],
+ "source": "computed at closure from protocol.md; the branch has no scorer file",
+ "k1": {
+  "fine_mae_meV": 91.57986315172546,
+  "base_mae_meV": 91.483269401959,
+  "delta_meV": 0.0965937497664471,
+  "ci95_meV": [
+   -0.9535576781600105,
+   1.0127509015020058
+  ]
+ },
+ "k8_report_only": {
+  "fine_mae_meV": 91.24258125862296,
+  "base_mae_meV": 90.91929435912444,
+  "delta_meV": 0.3232868994985308,
+  "ci95_meV": [
+   -0.5686569870623449,
+   1.130337665858013
+  ]
+ },
+ "verdict": "ABANDON"
+}

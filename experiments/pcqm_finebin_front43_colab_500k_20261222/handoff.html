@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>Colab 训练交接说明</title>
+<style>body{font:15px/1.7 "Microsoft YaHei",sans-serif;max-width:720px;margin:24px auto;color:#222}h1{font-size:23px}h2{font-size:17px;margin-top:22px}li{margin:5px 0}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:5px 10px;text-align:left}code{background:#f2f2f2;padding:1px 4px}</style>
+<h1>Colab 训练交接说明</h1>
+<p>请帮忙在 Colab 上跑一次训练。它分两部分，会自动接着跑，不用改代码。</p>
+<h2>链接</h2>
+<p>共享文件夹：<a href="https://drive.google.com/drive/folders/1KR8OXZJ1jRttS26l3XjbXcj_8czPAZ-j">drive.google.com/drive/folders/1KR8OXZJ1jRttS26l3XjbXcj_8czPAZ-j</a><br>
+训练笔记本：<a href="https://colab.research.google.com/drive/1LKAm2CUiAsX0SBm8uvxmRrNPDb3I6QVG">colab.research.google.com/drive/1LKAm2CUiAsX0SBm8uvxmRrNPDb3I6QVG</a></p>
+<h2>开始</h2>
+<ol><li>确认自己的云端硬盘至少有 <b>5 GB</b> 空闲。写满会让训练中断。</li>
+<li>打开共享文件夹，点文件夹名旁的菜单，选“整理 → 添加快捷方式”，放到“我的云端硬盘”。</li>
+<li>打开训练笔记本，点“文件 → 在云端硬盘中保存一份副本”，之后都用这份副本。</li>
+<li>点“代码执行程序 → 更改运行时类型”，选 <b>A100</b>。没有就选 L4 或 T4。</li>
+<li>点“代码执行程序 → 全部运行”，同意挂载云端硬盘。</li>
+<li>第 2 步显示 <code>CHECK PASSED</code> 后，正式训练会自动开始。保持页面开着。</li></ol>
+<h2>要多久</h2>
+<p>两部分各 20 轮，共 40 轮。以前在 Kaggle 的 T4 上，两部分共约 5.2 小时。A100 和 L4 没测过，应该更快：第一轮结束后，看那一行的 <code>pass_seconds</code>，乘以 40 就是总秒数。</p>
+<h2>断线了怎么办</h2>
+<p>重新连接<b>同一种显卡</b>，再点“全部运行”。它会从最近一轮接着跑。不要删除云端硬盘里的 <code>molgap_front43_results</code> 文件夹。</p>
+<h2>看到这些字怎么办</h2>
+<table><tr><th>屏幕上的字</th><th>怎么做</th></tr>
+<tr><td>没找到数据包</td><td>重做“开始”的第 2 步，再全部运行</td></tr>
+<tr><td>STOP: no GPU</td><td>运行时类型没选显卡，重选</td></tr>
+<tr><td>STOP: this run started on …</td><td>这次分到的显卡或软件版本变了。换回原来的显卡（A100 的 40GB 和 80GB 也算两种）；换不回就先停下，告诉我</td></tr>
+<tr><td>其他 STOP 或红色报错</td><td>再运行一次；还不行就把整段文字发回来</td></tr></table>
+<h2>跑完交什么</h2>
+<p>看到 <code>ALL DONE</code> 后，把“我的云端硬盘 / molgap_front43_results / <b>results.zip</b>”发回来（约 50 MB）。训练中显示的误差数字不用抄。</p>
+<h2>请不要</h2>
+<ul><li>改代码、轮数或种子。</li><li>两部分用不同的显卡。</li><li>把数据包转发给别人。</li></ul>
+</html>

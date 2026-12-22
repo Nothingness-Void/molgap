@@ -1,0 +1,191 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "colab-finebin-front43",
+      "attempt_id": "molgap-finebin-front43-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-finebin-front43-colab-500k-20261222-fine-0",
+      "evidence_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 2.7166540348529815
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.7166540348529815
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-finebin-front43-colab-500k-20261222-fine",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+    },
+    {
+      "action_id": "colab-finebin-front43",
+      "attempt_id": "molgap-finebin-front43-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-finebin-front43-colab-500k-20261222-fine-1",
+      "evidence_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 2.7166540348529815
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "not_applicable",
+          "value": null
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-finebin-front43-colab-500k-20261222-fine",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+    }
+  ],
+  "evidence_id": "pcqm-finebin-front43-colab-500k-20261222-dev",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_rule_applied_one_front_pair",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "NEGATIVE_ABANDON",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "colab-finebin-front43",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-finebin-front43-colab-500k-20261222-fine",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "colab-finebin-front43",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-finebin-front43-colab-500k-20261222-fine",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "colab-finebin-front43",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-finebin-front43-colab-500k-20261222-fine",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "colab-finebin-front43",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-finebin-front43-colab-500k-20261222-fine",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "colab-finebin-front43",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-finebin-front43-colab-500k-20261222-fine",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "colab-finebin-front43",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-finebin-front43-colab-500k-20261222-fine",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+    }
+  ],
+  "run_id": "pcqm-finebin-front43-colab-500k-20261222-fine",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.9535576781600105,
+        1.0127509015020058
+      ],
+      "effect_meV": 0.0965937497664471,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "253 bins",
+        "fine distance bins",
+        "front seed 43",
+        "60 passes",
+        "500k",
+        "kaggle t4x2",
+        "abandon"
+      ],
+      "source": "experiments/pcqm_finebin_front43_colab_500k_20261222/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with further independent front pairs and its own gate."
+    ]
+  }
+}

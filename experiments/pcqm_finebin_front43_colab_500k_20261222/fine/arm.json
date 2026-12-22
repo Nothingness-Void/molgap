@@ -1,0 +1,60 @@
+{
+ "entry": "experiments/pcqm_finebin_front43_colab_500k_20261222/c1_front.py",
+ "data_preset": "pcqm500k-dft",
+ "datasets": {
+  "front43": {
+   "ref": "nvoid912/molgap-finebin-front43-inputs",
+   "witness": "front_fine_s43.pt",
+   "witness_digest": "9024144be8fd9254205430f2aed72ad594b508e532f1447b7a6a958eebd05efa"
+  }
+ },
+ "compare_key": "finebin-front43-500k",
+ "pythonpath": [
+  "experiments/pcqm_stage1_ceiling_push_20261211",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206"
+ ],
+ "extra_source_files": [
+  "experiments/pcqm_stage1_ceiling_push_20261211/arms.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/sidecar.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/noise.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/models.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/engine.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/eval_gates.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/stage1_train.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/stage2_train.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/exrbf_train.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/infer_diag.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/runtime.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+  "src/molgap/pcqm_wedge.py",
+  "experiments/pcqm_polar_h_replicate_500k_20261216/polar_chain.py",
+  "experiments/pcqm_finebin_front43_colab_500k_20261222/c1_front.py"
+ ],
+ "args": [
+  "--front",
+  "fine",
+  "--front-ckpt",
+  "{dataset:front43}/front_fine_s43.pt",
+  "--m1",
+  "{dataset:front43}/front_fine_s43.pt",
+  "--m2",
+  "{dataset:front43}/m2.pt",
+  "--fixed",
+  "{dataset:fixed}",
+  "--sidecar-dir",
+  "{dataset:sidecar}",
+  "--dev-dir",
+  "{dataset:sidecar}",
+  "--train-manifest",
+  "{dataset:sidecar}/train_manifest.json",
+  "--dev-manifest",
+  "{dataset:sidecar}/dev_manifest.json",
+  "--out",
+  "{arm_out}",
+  "--wall-seconds",
+  "{wall_seconds}"
+ ],
+ "est_hours": 2.68
+}

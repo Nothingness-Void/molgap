@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "bd8888349a1943f14a56be6108f73e86edb036761610d3a32cc4974a84566f12",
+  "source_digest": "fac51bb4afd55715121256381699926f0a27a273923395f21da12588224e03e7",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -1675,6 +1675,24 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-stage1-ceiling-push-20261211"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-finebin-front43-colab-500k-20261222-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
     },
     {
       "completeness_status": "complete",

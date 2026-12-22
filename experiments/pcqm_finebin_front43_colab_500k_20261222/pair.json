@@ -1,0 +1,9 @@
+{
+ "owner": "nvoid912",
+ "slug": "molgap-finebin-front43-500k",
+ "wall_cap_hours": 4.5,
+ "lanes": [
+  "experiments/pcqm_finebin_front43_colab_500k_20261222/fine/arm.json",
+  "experiments/pcqm_finebin_front43_colab_500k_20261222/base/arm.json"
+ ]
+}

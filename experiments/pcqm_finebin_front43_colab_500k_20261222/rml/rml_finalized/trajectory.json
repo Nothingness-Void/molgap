@@ -1,0 +1,130 @@
+{
+  "actions": [
+    {
+      "action_id": "colab-finebin-front43",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-finebin-front43-colab-500k-20261222-fine-0",
+        "cost-pcqm-finebin-front43-colab-500k-20261222-fine-1",
+        "cost-pcqm-finebin-front43-colab-500k-20261222-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_finebin_front43_colab_500k_20261222/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-finebin-front43-colab-500k-20261222-fine",
+        "pcqm-finebin-front43-colab-500k-20261222-base"
+      ],
+      "source_commit": "005808c4787df21048ff5bc2b9c5057e1d39cf2e",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.9535576781600105,
+        1.0127509015020058
+      ],
+      "effect_meV": 0.0965937497664471,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "253 bins",
+        "fine distance bins",
+        "front seed 43",
+        "60 passes",
+        "500k",
+        "kaggle t4x2",
+        "abandon"
+      ],
+      "source": "experiments/pcqm_finebin_front43_colab_500k_20261222/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with further independent front pairs and its own gate."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_FINEBIN_FRONT43_COLAB",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/protocol.md",
+    "chosen_action": "RUN_FINEBIN_FRONT43_COLAB",
+    "policy_id": "pcqm-finebin-front43-colab-500k-20261222",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_finebin_front43_colab_500k_20261222/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_decision_snapshots/2ec24e75dddc21be42e30db61f088b0ff1720e9083dd9061d3dca7b00815ad6d.json",
+    "snapshot_sha256": "2ec24e75dddc21be42e30db61f088b0ff1720e9083dd9061d3dca7b00815ad6d",
+    "state_timestamp": "2026-12-22T08:00:00+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The seed-42 fine front or 64-bin front was a lucky or unlucky draw.",
+      "One back seed: about 0.2 meV of back-seed noise sits in the pair."
+    ],
+    "changed_mechanism": "Front only: 253 distance bins instead of 64, coarsened to the same 64-bin input of the back.",
+    "cheapest_falsifier": "Delta above -0.4 meV (ABANDON). PASS needs delta <= -0.8 and the CI upper bound < 0.",
+    "decision_changed_if_negative": "The 253-bin gain is not relied on beyond the first front pair.",
+    "decision_changed_if_positive": "The 253-bin gain appeared behind two front pairs; full scale becomes worth asking about.",
+    "expected_native_cost_ref": "cost-pcqm-finebin-front43-colab-500k-20261222-planned",
+    "hypothesis_id": "H-pcqm-finebin-front43-colab-500k-20261222",
+    "observed_deficiency": "Every 253-bin back so far sits behind one front (seed 42).",
+    "related_closed_family_ids": [
+      "pcqm-beyond-tgt-coord3d-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-stage1-ceiling-push-20261211-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does the 253-bin gain of the C1 back hold behind a second front pair (253 and 64 bins, front seed 43, same platform), with one back seed and one Colab GPU type? protocol.md froze the rule before any run.",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-finebin-front43-colab-500k-20261222-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_finebin_front43_colab_500k_20261222/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_finebin_front43_colab_500k_20261222/protocol.md",
+      "experiments/pcqm_finebin_front43_colab_500k_20261222/c1_front.py",
+      "experiments/pcqm_finebin_front43_colab_500k_20261222/run_pair.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-stage1-ceiling-push-20261211"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-stage1-ceiling-push-20261211-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-stage1-ceiling-push-20261211",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-c1-passes40-500k-20261216"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_finebin_front43_colab_500k_20261222/protocol.md"
+    ],
+    "source_commit": "005808c4787df21048ff5bc2b9c5057e1d39cf2e",
+    "source_config_identity": "experiments/pcqm_finebin_front43_colab_500k_20261222/c1_front.py"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+}

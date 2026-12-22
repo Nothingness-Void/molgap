@@ -6,13 +6,63 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 444,
+      "trajectories_total": 445,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 433,
-      "with_incomplete_native_measurement": 393,
+      "with_cost_event": 434,
+      "with_incomplete_native_measurement": 394,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
+      "1x Colab GPU, type chosen by the runner; estimate is the Kaggle T4 time": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 5.2
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 5.2
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
       "1x NVIDIA A100-SXM4-80GB, TF32": {
         "cpu_hours": {
           "estimated": {
@@ -4474,12 +4524,12 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 22
+          "unknown_records": 24
         },
         "device_hours": {
           "estimated": {
-            "known_records": 22,
-            "known_total": 199.28863301229478
+            "known_records": 24,
+            "known_total": 204.72194108200074
           },
           "measured": {
             "known_records": 0,
@@ -4498,7 +4548,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 22
+          "unknown_records": 24
         },
         "wall_hours": {
           "estimated": {
@@ -4506,10 +4556,10 @@
             "known_total": null
           },
           "measured": {
-            "known_records": 14,
-            "known_total": 132.0228165061474
+            "known_records": 15,
+            "known_total": 134.73947054100037
           },
-          "not_applicable_records": 8,
+          "not_applicable_records": 9,
           "unknown_records": 0
         }
       },
@@ -7364,17 +7414,17 @@
         }
       }
     },
-    "unknown_events": 1018
+    "unknown_events": 1021
   },
   "evidence": {
-    "validated": 431,
+    "validated": 432,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 259,
+      "count": 260,
       "severity": "INFO"
     },
     {
@@ -7384,7 +7434,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 393,
+      "count": 394,
       "severity": "WARN"
     },
     {
@@ -7404,19 +7454,19 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1937,
-    "explicit_events": 1586,
+    "coarse_historical": 1943,
+    "explicit_events": 1592,
     "repeatedly_selected": 55
   },
-  "source_digest": "bd8888349a1943f14a56be6108f73e86edb036761610d3a32cc4974a84566f12",
+  "source_digest": "fac51bb4afd55715121256381699926f0a27a273923395f21da12588224e03e7",
   "trajectories": {
-    "count": 444,
+    "count": 445,
     "outcomes": {
       "ACTIVE": 2,
       "CLOSED": 91,
       "INCONCLUSIVE": 44,
       "INFRASTRUCTURE_ONLY": 13,
-      "NEGATIVE_UNDER_CONTRACT": 135,
+      "NEGATIVE_UNDER_CONTRACT": 136,
       "NO_TRAIN": 106,
       "POSITIVE_BELOW_GATE": 16,
       "POSITIVE_UNDER_CONTRACT": 27,

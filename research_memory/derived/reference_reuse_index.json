@@ -5668,6 +5668,28 @@
       "comparison_status": "frozen_rule_applied_one_front_pair",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
+      "reference_id": "pcqm-finebin-front43-colab-500k-20261222-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "253-bin against 64-bin front, second front pair (seed 43, 60 passes), same M2 start and back seed 42, 20 passes, both arms on one Kaggle dual-T4 kernel (nvoid912/molgap-finebin-front43-500k); registered for Colab, run on Kaggle. Dev rows [501000,550000), K=1 final EMA: 91.580 vs 91.483 meV, +0.097 [-0.954, +1.013]: ABANDON. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_one_front_pair",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
       "reference_id": "pcqm-finebin-paired-500k-20261222-dev",
       "role_use": {
         "development": "consumed",
