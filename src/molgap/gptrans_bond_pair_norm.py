@@ -4,7 +4,7 @@ from .gptrans_variants import normalized_pair_block
 
 
 def construct_family_model(recipe, state):
-    model = make_bond_local_model(recipe.seed)
+    model = make_bond_local_model(42 if recipe is None else recipe.seed)
     for block in model.blocks:
         block.core = normalized_pair_block(block.core, "pair_update_norm")
     return model
