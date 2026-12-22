@@ -1,0 +1,39 @@
+{
+ "decision_ref": "experiments/pcqm_fine_front35_500k_20261222/decision.md",
+ "evidence_id": "pcqm-fine-front35-500k-20261222-dev",
+ "facts": {
+  "ci_meV": [
+   -0.008021676479553687,
+   0.8432070696956946
+  ],
+  "effect_meV": 0.4065387650411956,
+  "failure_mode": null,
+  "search_terms": [
+   "253 bins",
+   "distance head",
+   "fine bins",
+   "35 passes",
+   "front M1",
+   "500k",
+   "kaggle t4x2",
+   "abandon"
+  ],
+  "source": "experiments/pcqm_fine_front35_500k_20261222/result.json"
+ },
+ "finalized_at": "2026-12-23T03:36:58+09:00",
+ "next_allowed_actions": [],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A separately frozen experiment with its own gate and user authority, for example 253 bins at a longer front schedule; no rerun of 253 against 64 bins at 35 passes."
+ ],
+ "scope": "253-bin against 64-bin distance heads on fronts trained 35 passes, front seeds 42 and 43, each with C1 (20 passes, seed 42) behind two M2 backs (43, 44), 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fine-front35-slot1-500k v1). Controls: stored 64-bin cells of pcqm_indep_m1_front_500k_20261221. Dev rows [501000,550000), 49,000 molecules, K=1 final EMA, paired block bootstrap over the mean of 4 cells: +0.407 meV [-0.008, +0.843], both fronts positive: ABANDON under the frozen rule as amended before any result. The planned second kernel (slot2, fronts 44 and 45, nvoid912) was cancelled by the user; nothing from it was scored. Two independent fronts only. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_rule_applied_two_front_seeds_stored_controls",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NEGATIVE_ABANDON",
+  "transfer_status": "not_tested"
+ }
+}

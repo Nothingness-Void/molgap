@@ -1,0 +1,163 @@
+{
+ "trajectory": {
+  "schema": "molgap-trajectory-v1",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "trajectory_id": "T-pcqm-fine-front35-500k-20261222",
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "question": "At 500K and 35 front passes, does a 253-bin distance front beat a 64-bin front for the C1 back, over four front seeds paired with existing same-platform controls? protocol.md froze the rule before any run.",
+  "state_at_start": {
+   "source_commit": "2a6fcf13daa644d3c223e92689e57a7cb251b449",
+   "source_config_identity": "experiments/pcqm_fine_front35_500k_20261222/fine_chain.py",
+   "contract_refs": [
+    "experiments/pcqm_fine_front35_500k_20261222/protocol.md",
+    "experiments/pcqm_fine_front35_500k_20261222/fine_chain.py",
+    "experiments/pcqm_fine_front35_500k_20261222/score.py",
+    "experiments/pcqm_fine_front35_500k_20261222/pair_slot1.json",
+    "experiments/pcqm_fine_front35_500k_20261222/pair_slot2.json"
+   ],
+   "budget_snapshot_ref": "experiments/pcqm_fine_front35_500k_20261222/protocol.md",
+   "role_snapshot_refs": [
+    "experiments/pcqm_fine_front35_500k_20261222/protocol.md"
+   ],
+   "prior_trajectory_ids": [
+    "T-pcqm-stage1-ceiling-push-20261211",
+    "T-pcqm-front-short35-500k-20261215",
+    "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+   ],
+   "prior_evidence_ids": [
+    "pcqm-stage1-ceiling-push-20261211-dev",
+    "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+   ],
+   "reference_ids": [],
+   "parent_trajectory_ids": [
+    "T-pcqm-stage1-ceiling-push-20261211"
+   ]
+  },
+  "actions": [
+   {
+    "action_id": "kaggle-fine-front35",
+    "type": "training",
+    "source_commit": "2a6fcf13daa644d3c223e92689e57a7cb251b449",
+    "run_ids": [
+     "pcqm-fine-front35-500k-20261222-slot1",
+     "pcqm-fine-front35-500k-20261222-slot2"
+    ],
+    "attempt_ids": [
+     "v1"
+    ],
+    "evidence_refs": [
+     "experiments/pcqm_fine_front35_500k_20261222/protocol.md"
+    ],
+    "cost_event_ids": [
+     "cost-pcqm-fine-front35-500k-20261222-slot1-planned",
+     "cost-pcqm-fine-front35-500k-20261222-slot2-planned"
+    ]
+   }
+  ],
+  "hypothesis": {
+   "hypothesis_id": "H-pcqm-fine-front35-500k-20261222",
+   "observed_deficiency": "The 253-bin gain sits behind one 60-pass front pair; the 35-pass front gain was measured only with 64 bins. Their sum is unknown.",
+   "changed_mechanism": "Front only: 253 distance bins instead of 64 at 35 passes, summed back to the same 64-bin input of the back.",
+   "alternative_explanations": [
+    "The seed-42 60-pass fine front was a lucky draw.",
+    "The 253-bin gain only repairs over-training of the 60-pass front, so it vanishes at 35 passes."
+   ],
+   "cheapest_falsifier": "Mean delta over 8 paired cells above -0.4 meV (ABANDON). PASS needs <= -0.8, CI upper bound < 0 and 3 of 4 fronts negative.",
+   "decision_changed_if_positive": "The 253-bin, 35-pass front becomes the 500K front recipe and a full-scale front is worth asking about.",
+   "decision_changed_if_negative": "The 253-bin gain is not carried to 35-pass fronts.",
+   "supporting_evidence_ids": [
+    "pcqm-stage1-ceiling-push-20261211-dev",
+    "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+   ],
+   "related_closed_family_ids": [
+    "pcqm-beyond-tgt-coord3d-500k"
+   ],
+   "expected_native_cost_ref": "cost-pcqm-fine-front35-500k-20261222-slot1-planned"
+  },
+  "result": {
+   "evidence_refs": [],
+   "evidence_ids": []
+  },
+  "decision": {
+   "decision_ref": "experiments/pcqm_fine_front35_500k_20261222/decision.md",
+   "outcome": "ACTIVE",
+   "next_allowed_actions": [
+    "Push both pairs once",
+    "Score dev once"
+   ],
+   "reopen_conditions": []
+  }
+ },
+ "decision_state": {
+  "available_actions": [
+   "RUN_FINE_FRONT35",
+   "NO_TRAIN"
+  ],
+  "chosen_action": "RUN_FINE_FRONT35",
+  "policy_id": "pcqm-fine-front35-500k-20261222",
+  "policy_version": "1",
+  "state_timestamp": "2026-12-22T09:45:00+00:00"
+ },
+ "costs": [
+  {
+   "schema": "molgap-cost-event-v1",
+   "cost_event_id": "cost-pcqm-fine-front35-500k-20261222-slot1-planned",
+   "action_id": "kaggle-fine-front35",
+   "run_id": "pcqm-fine-front35-500k-20261222-slot1",
+   "attempt_id": "v1",
+   "platform": "kaggle",
+   "hardware": "2x Tesla T4",
+   "category": "training",
+   "evidence_ref": "experiments/pcqm_fine_front35_500k_20261222/protocol.md",
+   "measurement": {
+    "device_hours": {
+     "value": 17.5,
+     "status": "estimated"
+    },
+    "wall_hours": {
+     "value": 8.75,
+     "status": "estimated"
+    },
+    "cpu_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "queue_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    }
+   }
+  },
+  {
+   "schema": "molgap-cost-event-v1",
+   "cost_event_id": "cost-pcqm-fine-front35-500k-20261222-slot2-planned",
+   "action_id": "kaggle-fine-front35",
+   "run_id": "pcqm-fine-front35-500k-20261222-slot2",
+   "attempt_id": "v1",
+   "platform": "kaggle",
+   "hardware": "2x Tesla T4",
+   "category": "training",
+   "evidence_ref": "experiments/pcqm_fine_front35_500k_20261222/protocol.md",
+   "measurement": {
+    "device_hours": {
+     "value": 17.5,
+     "status": "estimated"
+    },
+    "wall_hours": {
+     "value": 8.75,
+     "status": "estimated"
+    },
+    "cpu_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "queue_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    }
+   }
+  }
+ ]
+}

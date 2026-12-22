@@ -1,0 +1,36 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-b2c084813366c5344d6c1a4cb444337527c6be0758fb5e8bc3bee425c5d652ca",
+  "finalized_at": "2026-12-23T03:36:58+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_fine_front35_500k_20261222/decision.md": "a03ab9ad01fb2031dc4e61dfae0c5a66d9ac08963f8665897078a3dad2fa0a2a",
+    "experiments/pcqm_fine_front35_500k_20261222/evidence/pair_run.json": "fa44470cf6d0ad245148a729c9ae688a842245a9f2afd6ee6ea7f6f3d95a8229",
+    "experiments/pcqm_fine_front35_500k_20261222/result.json": "46e1e9ac1813ad333785ac1bcc2d1bc765653b5f7fe89c1d424b6097c2aea8f6",
+    "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json": "97e4b6fad9ad975fe8dae9cbb9fc159b9337c15d6471f22f948d8871be2febfb"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_fine_front35_500k_20261222/rml/trajectory.json",
+  "prospective_sha256": "d2e1f5c2205a6138ac135eb08c11355bea4f1d200716e6c80a4021d14430b3fb",
+  "published_hashes": {
+    "costs/cost-pcqm-fine-front35-500k-20261222-slot1-0.json": "9472af94ac0909e2fb5420b73857a1ebc1f869588f43e97dbc839a539f0c36af",
+    "costs/cost-pcqm-fine-front35-500k-20261222-slot1-1.json": "6ca89b271e98153988af828bf5d6eb875796233169c06ccf144dfb489fe7e030",
+    "roles/role-pcqm-fine-front35-500k-20261222-slot1-development-labels_read.json": "fd48df2b9e0977ef0f3c1dfd53ff74238e293c018b80016d691e271defc008e5",
+    "roles/role-pcqm-fine-front35-500k-20261222-slot1-development-metric_computed.json": "b2efd44af99d8a5de23f374b88aec86e46001252f9dba3fb5bfb6df4dbdefe37",
+    "roles/role-pcqm-fine-front35-500k-20261222-slot1-development-prediction_input.json": "6f9673bf3abfe2eb8c71f12ad8faf3c93e732e25961f562669ae093bdbeda147",
+    "roles/role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-labels_read.json": "65f2fa64c61cc87767c17b3984605e64d9c06cf12f6fc5a166cff172e19fcf18",
+    "roles/role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-prediction_input.json": "d51ce1159aba29659b61fd75d05daf5664bc33020e278b8105c19649759c1449",
+    "roles/role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-training_membership.json": "72f66f577c3cbe59d5086cd5aca8c0a9e6279338d52479702176f27929e52343",
+    "terminal_input.json": "19cc3a245d9b0124db24d3fcab6e90a2f619cd7a44b327674b2e03189f409f38",
+    "trajectory.json": "0e1fcdb18fdf30afa1a5dae39c9d994f281a885b9c3bb3ec8b6952cffb72348d",
+    "v5_evidence.json": "080eb5511e26d2b281dc65bb9b40670781c7dbf738b897aa557154b0b2e6c89b"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_fine_front35_500k_20261222/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "b2c084813366c5344d6c1a4cb444337527c6be0758fb5e8bc3bee425c5d652ca",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+}

@@ -1,0 +1,298 @@
+{
+ "provenance": {
+  "datasets": {
+   "fixed": {
+    "ref": "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "witness": "manifest.json",
+    "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+   },
+   "m2pool": {
+    "ref": "nothingnessvoid/molgap-indep-m2-starts-500k",
+    "witness": "m2s43/final_ema.pt"
+   },
+   "sidecar": {
+    "ref": "nothingnessvoid/molgap-tgt-dft-sidecar-500k-v1",
+    "witness": "sidecar_manifest.json",
+    "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"
+   }
+  },
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "owner": "nothingnessvoid",
+  "run_name": "molgap-fine-front35-slot1-500k",
+  "slug": "molgap-fine-front35-slot1-500k",
+  "source_commit": "5321766379de24d96850b236fd9dfe99897b5011",
+  "source_dirty": false
+ },
+ "retrieval": {
+  "files": [
+   {
+    "bytes": 115272,
+    "path": "_kernel_log.json",
+    "sha256": "0342d760038b76199385cd9b81d9ff9a6177bec8be8e5c1d162748796c624dcc"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-fine-front35-slot1-500k/g42/A/fine/completion.json",
+    "sha256": "fafcb9de28ea03120fde79b94765c9ce7066696b22eeeb2f50705832d9662548",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23750335,
+    "path": "molgap-fine-front35-slot1-500k/g42/A/fine/final_ema.pt",
+    "sha256": "a4f0f68e9722facea78f60ea4f42cfaaf249d3c40c4272b43a6e4dd4fa6df923",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 92833534,
+    "path": "molgap-fine-front35-slot1-500k/g42/A/fine/last_checkpoint.pt",
+    "sha256": "2ad8a8b41e8316d2ceb3498ea397831c17a75d8281bac2f85443bd4bc7074797",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 14582,
+    "path": "molgap-fine-front35-slot1-500k/g42/A/fine/train_log.jsonl",
+    "sha256": "6cf563cd9214a23972bce18660183c35ebdcda3ddf97e815d5592a2f4559e48b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-fine-front35-slot1-500k/g42/B/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2282420,
+    "path": "molgap-fine-front35-slot1-500k/g42/B/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "dba46c1baddc8a38188ab70966253b1072d48a679af91577f86b4676030a6d3b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23665935,
+    "path": "molgap-fine-front35-slot1-500k/g42/B/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "48432590de524a95369682caa205df74f41646b2d4de8a548933d188e86f9775",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1975,
+    "path": "molgap-fine-front35-slot1-500k/g42/B/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "1903e03ee3e58ec79b55226f65eae77814746ede022e99f3e2b30e83d5db9867",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762412,
+    "path": "molgap-fine-front35-slot1-500k/g42/B/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "f57c0929915093825ef0ab8553596fda40ad7a716ae4b91348610c804d81a2fb",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9691,
+    "path": "molgap-fine-front35-slot1-500k/g42/B/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "dcc1ebf634f62d9765f589618cbdcfcdafc3bcddaa5ee9689c4c718b7d4ade53",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-fine-front35-slot1-500k/g42/C/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2282419,
+    "path": "molgap-fine-front35-slot1-500k/g42/C/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "6f5e783b554aaa2ada0e5539898e2f3e664fb420122ba9e88ba960f68fbdba2a",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23665935,
+    "path": "molgap-fine-front35-slot1-500k/g42/C/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "a8f5846eed2d97fdcda701597a2864a22f95aa8529b4e7defbd9ba44340d572b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1975,
+    "path": "molgap-fine-front35-slot1-500k/g42/C/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "1e36d38eeef1670a20936c3426bc5ece9cb7bb58ae0b38840836fcb535d9798e",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762412,
+    "path": "molgap-fine-front35-slot1-500k/g42/C/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "1e0fda283c28c29ac77a983b52bee6181ae5436050cda9ae5263da712326c8e2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9693,
+    "path": "molgap-fine-front35-slot1-500k/g42/C/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "bc1b355c2a0d60a1f7abd220078e9fb34ce8d322a4b14eb7e5cb4fa9c643ddbd",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fine-front35-slot1-500k/g42/stage_A.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fine-front35-slot1-500k/g42/stage_B.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fine-front35-slot1-500k/g42/stage_C.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-fine-front35-slot1-500k/g43/A/fine/completion.json",
+    "sha256": "fafcb9de28ea03120fde79b94765c9ce7066696b22eeeb2f50705832d9662548",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23750335,
+    "path": "molgap-fine-front35-slot1-500k/g43/A/fine/final_ema.pt",
+    "sha256": "8cbaffae3b9b6a3f21c91812b1aff7cbad4191dd2ad4c0564507a0213b93259f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 92833534,
+    "path": "molgap-fine-front35-slot1-500k/g43/A/fine/last_checkpoint.pt",
+    "sha256": "1441f73b20ec33187095e169a7048792c5447e39b93cba80c011042ea460437d",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 14609,
+    "path": "molgap-fine-front35-slot1-500k/g43/A/fine/train_log.jsonl",
+    "sha256": "6a158dea68116ea93d32bc0f1852207d0c6b67da32ec60b684fd67b6b3a5cf4b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-fine-front35-slot1-500k/g43/B/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2282633,
+    "path": "molgap-fine-front35-slot1-500k/g43/B/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "d8cf3fefe1514d1e555316c96917af35e85fed2010a975c9640c1c6de70c276d",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23665935,
+    "path": "molgap-fine-front35-slot1-500k/g43/B/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "d142211fe751fa7c126e8fd15418327d373e5f5eab1427c888c37f962d1270d2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1974,
+    "path": "molgap-fine-front35-slot1-500k/g43/B/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "4e2e4ba19a81e7ff6bbc32c8394fa178ebc025712b298f4151720bad0f8a376b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762412,
+    "path": "molgap-fine-front35-slot1-500k/g43/B/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "067bc445b8da46026f47b6e4eab124f015809d9852a37727b2736b9ab554b120",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9702,
+    "path": "molgap-fine-front35-slot1-500k/g43/B/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "f2c2aa4dd63a30f2e41caf4a869f095827a39b6a0bf9916071b4f6bd104bf82f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-fine-front35-slot1-500k/g43/C/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2283052,
+    "path": "molgap-fine-front35-slot1-500k/g43/C/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "e0865d287e78756153566fe47b577f153d165e776121c44bb3c6eb00ebc81685",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23665935,
+    "path": "molgap-fine-front35-slot1-500k/g43/C/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "fe3c81cfb71e1ada6f606d1d4cced45b8994278a1aef8443c788aa1b181ee8b3",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1975,
+    "path": "molgap-fine-front35-slot1-500k/g43/C/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "90394d6b5a6278a7af4b05371f47aedf582d06b8d3abdc1b9c25529d59d6c234",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762412,
+    "path": "molgap-fine-front35-slot1-500k/g43/C/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "247d830d998c6843edf71d023d527ff89a045346a16b7ee7b16bc3bd2dfb821c",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9703,
+    "path": "molgap-fine-front35-slot1-500k/g43/C/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "d606211973fae82e714f41ad2fdf70df08c3525054b933429e4051b992e686de",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fine-front35-slot1-500k/g43/stage_A.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fine-front35-slot1-500k/g43/stage_B.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fine-front35-slot1-500k/g43/stage_C.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 12523,
+    "path": "molgap-fine-front35-slot1-500k/run_provenance.json",
+    "sha256": "c924cee9908893ccc71ec885953b335b7b07f8dae21bd4971d2857e7f213c4d0",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 250,
+    "path": "molgap-fine-front35-slot1-500k/status.json",
+    "sha256": "1c9f0a2b5a9c879c577a3ef3d4086c7b8198cb1261250e149877d71daee89235",
+    "state": "RETAINED"
+   }
+  ],
+  "kernel": "nothingnessvoid/molgap-fine-front35-slot1-500k",
+  "scheduler_status": "COMPLETE",
+  "total_bytes": 716215874,
+  "version": 1
+ },
+ "status": {
+  "elapsed_s": 30239.600952863693,
+  "paused": false,
+  "status": {
+   "g42": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   },
+   "g43": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   }
+  }
+ }
+}

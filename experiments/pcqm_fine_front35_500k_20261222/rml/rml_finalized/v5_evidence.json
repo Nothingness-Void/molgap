@@ -1,0 +1,64 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_fine_front35_500k_20261222/evidence/pair_run.json",
+      "name": "pair_run.json",
+      "sha256": "fa44470cf6d0ad245148a729c9ae688a842245a9f2afd6ee6ea7f6f3d95a8229"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_fine_front35_500k_20261222/decision.md",
+      "name": "decision.md",
+      "sha256": "a03ab9ad01fb2031dc4e61dfae0c5a66d9ac08963f8665897078a3dad2fa0a2a"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_fine_front35_500k_20261222/result.json",
+      "name": "result.json",
+      "sha256": "46e1e9ac1813ad333785ac1bcc2d1bc765653b5f7fe89c1d424b6097c2aea8f6"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "97e4b6fad9ad975fe8dae9cbb9fc159b9337c15d6471f22f948d8871be2febfb"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_fine_front35_500k_20261222/decision.md",
+      "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-fine-front35-500k-20261222-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "253-bin against 64-bin distance heads on fronts trained 35 passes, front seeds 42 and 43, each with C1 (20 passes, seed 42) behind two M2 backs (43, 44), 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fine-front35-slot1-500k v1). Controls: stored 64-bin cells of pcqm_indep_m1_front_500k_20261221. Dev rows [501000,550000), 49,000 molecules, K=1 final EMA, paired block bootstrap over the mean of 4 cells: +0.407 meV [-0.008, +0.843], both fronts positive: ABANDON under the frozen rule as amended before any result. The planned second kernel (slot2, fronts 44 and 45, nvoid912) was cancelled by the user; nothing from it was scored. Two independent fronts only. Tail holdout v1, official validation and test untouched.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-23",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_rule_applied_two_front_seeds_stored_controls",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "NEGATIVE_ABANDON",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "253-bin against 64-bin distance heads on fronts trained 35 passes, front seeds 42 and 43, each with C1 (20 passes, seed 42) behind two M2 backs (43, 44), 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fine-front35-slot1-500k v1). Controls: stored 64-bin cells of pcqm_indep_m1_front_500k_20261221. Dev rows [501000,550000), 49,000 molecules, K=1 final EMA, paired block bootstrap over the mean of 4 cells: +0.407 meV [-0.008, +0.843], both fronts positive: ABANDON under the frozen rule as amended before any result. The planned second kernel (slot2, fronts 44 and 45, nvoid912) was cancelled by the user; nothing from it was scored. Two independent fronts only. Tail holdout v1, official validation and test untouched.",
+  "track": "B"
+}

@@ -1,0 +1,126 @@
+{
+ "entry": "experiments/pcqm_fine_front35_500k_20261222/fine_chain.py",
+ "data_preset": "pcqm500k-dft",
+ "datasets": {
+  "m2pool": {
+   "ref": "nothingnessvoid/molgap-indep-m2-starts-500k",
+   "witness": "m2s43/final_ema.pt"
+  }
+ },
+ "compare_key": "fine-front35-500k",
+ "pythonpath": [
+  "experiments/pcqm_tgt_neural_dist_500k_20261204",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206",
+  "experiments/pcqm_stage1_ceiling_push_20261211"
+ ],
+ "extra_source_files": [
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/sidecar.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/noise.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/models.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/engine.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/eval_gates.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/stage1_train.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/stage2_train.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/exrbf_train.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/infer_diag.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/runtime.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+  "src/molgap/pcqm_wedge.py",
+  "experiments/pcqm_polar_h_replicate_500k_20261216/polar_chain.py",
+  "experiments/pcqm_c1_passes40_500k_20261216/back_passes.py",
+  "experiments/pcqm_fine_front35_500k_20261222/fine_chain.py",
+  "experiments/pcqm_stage1_ceiling_push_20261211/arms.py",
+  "experiments/pcqm_stage1_ceiling_push_20261211/train.py"
+ ],
+ "resume": {
+  "required_files": [
+   "fine/last_checkpoint.pt",
+   "fine/train_log.jsonl",
+   "fine/final_ema.pt",
+   "C1_exrbf_frozen/last_checkpoint.pt",
+   "C1_exrbf_frozen/train_log.jsonl",
+   "C1_exrbf_frozen/final_ema.pt"
+  ]
+ },
+ "stages": [
+  {
+   "name": "A",
+   "args": [
+    "--stage",
+    "m1",
+    "--init-seed",
+    "43",
+    "--fixed",
+    "{dataset:fixed}",
+    "--sidecar-dir",
+    "{dataset:sidecar}",
+    "--dev-dir",
+    "{dataset:sidecar}",
+    "--train-manifest",
+    "{dataset:sidecar}/train_manifest.json",
+    "--dev-manifest",
+    "{dataset:sidecar}/dev_manifest.json",
+    "--out",
+    "{arm_out}",
+    "--wall-seconds",
+    "{wall_seconds}",
+    "--ready-file",
+    "{ready_file}"
+   ],
+   "est_hours": 3.39
+  },
+  {
+   "name": "B",
+   "args": [
+    "--stage",
+    "c1",
+    "--m1",
+    "{arm_out}/../A/fine/final_ema.pt",
+    "--m2",
+    "{dataset:m2pool}/m2s43/final_ema.pt",
+    "--fixed",
+    "{dataset:fixed}",
+    "--sidecar-dir",
+    "{dataset:sidecar}",
+    "--dev-dir",
+    "{dataset:sidecar}",
+    "--train-manifest",
+    "{dataset:sidecar}/train_manifest.json",
+    "--dev-manifest",
+    "{dataset:sidecar}/dev_manifest.json",
+    "--out",
+    "{arm_out}",
+    "--wall-seconds",
+    "{wall_seconds}"
+   ],
+   "est_hours": 2.68
+  },
+  {
+   "name": "C",
+   "args": [
+    "--stage",
+    "c1",
+    "--m1",
+    "{arm_out}/../A/fine/final_ema.pt",
+    "--m2",
+    "{dataset:m2pool}/m2s44/final_ema.pt",
+    "--fixed",
+    "{dataset:fixed}",
+    "--sidecar-dir",
+    "{dataset:sidecar}",
+    "--dev-dir",
+    "{dataset:sidecar}",
+    "--train-manifest",
+    "{dataset:sidecar}/train_manifest.json",
+    "--dev-manifest",
+    "{dataset:sidecar}/dev_manifest.json",
+    "--out",
+    "{arm_out}",
+    "--wall-seconds",
+    "{wall_seconds}"
+   ],
+   "est_hours": 2.68
+  }
+ ]
+}
