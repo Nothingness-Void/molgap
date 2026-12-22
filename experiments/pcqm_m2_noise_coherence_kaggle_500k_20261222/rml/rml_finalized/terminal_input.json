@@ -1,0 +1,67 @@
+{
+  "acceptance_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json",
+  "action_id": "kaggle2-two-lanes",
+  "artifact_hashes": {
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/decision.md": "cc7d84c68e4e6dcf1d1bcccb843b8e180d1bcc4bd18b7cefa9d2e093777042c1",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/audit.json": "75e5713bf19e8c973c33e423ec210af5348b9c82290833581e689cef839b3900",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/geometry.json": "63f01da97c05085b2e6df238bbdd44742b85c4b5b30d6d9c6bef2fd9aff44022",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/smoke.json": "fd7d33c7810aaca8456936c4c95195210567f2a8787c21b2ce4d6877621641c5",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/timing.json": "f0b16d12baf34793ff3bdfeecb60f0719e7157bc4f5226eee337c1bb1607a9a2",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/v1_provenance.json": "d19f4666f95c14bd9a08eddba936d9d5e9f62b14782cbf786d0bac76775b473d",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/v1_status.json": "b7ae0b0f109a64fdac4a89d74e50a13d01e0fbafe74ad5d09d59f19702d9d852",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/v1_summary.json": "671ee78f28d238fe4cb784d911d685aab4dc710d2d4230a502d79a7cad71378c",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/wiring.json": "ed94299e80fc175d81df97ead8b0946a42e729d98942ca7671ab90b506de8d7a",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/result.json": "36c06d7d026358667cf0d8bf22175f13f2b3f77ffe5fbf0f5d74aeb672727aca",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json": "2cff2354e94ea8012a032ee1fa51101934c6c8ebf7d97ca3ecb7a78924441385"
+  },
+  "finalized_at": "2026-12-22T20:41:31+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-m2-noise-coherence-kaggle-500k-20261222-0.json",
+        "sha256": "1270505ec123408fa7a9e99c2e51441f5ab78d2b0a34d9ba8c742184cb228065"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "8ed26aaad5d3df63bbff81a3f86bb15de73694f09bae19d6ab8b7f063fd2f0fb"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "a581035bba6f099d3a921ff2e8818a3e27d76e2dbcc9346698029270007a9e18"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-prediction_input.json",
+        "sha256": "13c3b5a769982c06eae5f4a420fc59e82e94c3193a06ac0c325beb7ffd13a328"
+      },
+      {
+        "ref": "roles/role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-labels_read.json",
+        "sha256": "e32f8ca570bd2157677c627c8e3ce3e769f5280dd6c1c47bd1e1760aec66cb16"
+      },
+      {
+        "ref": "roles/role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-metric_computed.json",
+        "sha256": "a02048053d628ac048c8a02ddfc0be32d02411c70a1c85fb43dcc97ef2091729"
+      },
+      {
+        "ref": "roles/role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "81754e9cae20def72540d49ea98b6d7a52b3b532e919e9c9e9ddd14261d18954"
+      },
+      {
+        "ref": "roles/role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-labels_read.json",
+        "sha256": "6bfa82eb1bd68fdf4b9816545cf44152c014c1631d20ca6a375f1c69d643a779"
+      },
+      {
+        "ref": "roles/role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-training_membership.json",
+        "sha256": "31faac8c794692d52f6ee1f6cca0ede637bca131889806d7056b92134c346d0e"
+      }
+    ]
+  },
+  "run_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222",
+  "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+}

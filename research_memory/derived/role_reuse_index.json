@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1884,
+  "ambiguous_historical_role_record_count": 1890,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -11671,6 +11671,48 @@
       "state": "consumed"
     },
     {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-matched-500k-v4-three-arm",
       "role_identity": null,
       "role_name": "internal_development",
@@ -13190,7 +13232,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1535,
+  "explicit_role_event_count": 1541,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -21739,6 +21781,27 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -22085,6 +22148,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
       },
       {
         "access_kind": "labels_read",
@@ -24574,6 +24658,7 @@
       "pcqm-k1-ssma-kaggle3-unsubmitted-source-v1",
       "pcqm-k1-v4-100k-reference-s42",
       "pcqm-k1-v4-192-kaggle3-reference-custody-20261002",
+      "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
       "pcqm-matched-500k-v4-three-arm",
       "pcqm-muon-c1-500k-20261221-dev",
       "pcqm-pairnorm-prediction-router-500k-20261027",
@@ -24986,6 +25071,7 @@
       "pcqm-k1-ssma-kaggle3-unsubmitted-source-v1",
       "pcqm-k1-v4-100k-reference-s42",
       "pcqm-k1-v4-192-kaggle3-reference-custody-20261002",
+      "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
       "pcqm-matched-500k-v4-three-arm",
       "pcqm-muon-c1-500k-20261221-dev",
       "pcqm-pairnorm-prediction-router-500k-20261027",
@@ -31283,6 +31369,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
       },
       {
         "access_kind": "labels_read",
@@ -40360,6 +40467,27 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -40706,6 +40834,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
       },
       {
         "access_kind": "labels_read",
