@@ -1,0 +1,137 @@
+{
+ "hours_note": "sum of pass times, not wall time",
+ "runs": [
+  {
+   "arm_dir": "D:\\molgap-artifacts\\c1-source-dropout-20261222\\s42",
+   "completion": {
+    "completed": 20,
+    "status": "COMPLETE"
+   },
+   "files_sha256": {
+    "dev_predictions.npz": "7121519edf14fec8dd5807948d77d3e39ccffcfd4f5609b9eee60a6d966d4289",
+    "train_log.jsonl": "1a7b5c3f1b23e1d178aeb14e2757ab3e9232dfaa5446f519e7e7d77256cbb768"
+   },
+   "gate3_cloud": {
+    "batch_size": 256,
+    "beta_kl": 1.0,
+    "clip": 1.0,
+    "deterministic": false,
+    "ema": 0.999,
+    "frozen_m1_unchanged": true,
+    "gate3_seed": 0,
+    "inference_dev_rows": 50000,
+    "lambda_denoise": 0.5,
+    "lr": 0.000275,
+    "m1_lr_ratio": 0.02,
+    "m1_weight_sha256": "c5b2b06d61c1873b054a4ba32248cae2daa740dba15b9f3e6f513ae89c2f4a17",
+    "m3_checkpoint_sha256": "fd84e334020f2a730afb3808515b60ec465b4f9ddbf3bf66df23687915483583",
+    "m3_weight_sha256": "ff8c6fbaeb3e25a74280af49733f84acfdeb08ab31c003e27ea0a52457600f2b",
+    "mae_k1_single_meV": 93.49142760038376,
+    "mae_k8_m1_dropout_mean_meV": 93.99658094465732,
+    "mae_k8_m1_dropout_median_meV": 93.8980652832985,
+    "min_lr": 1e-06,
+    "passes": 20,
+    "platform": {
+     "capability": [
+      12,
+      0
+     ],
+     "cuda": "12.8",
+     "gpu": "NVIDIA GeForce RTX 5060",
+     "torch": "2.7.1+cu128"
+    },
+    "precision": "fp32",
+    "seed": 42,
+    "source_sha256": "9ba9bb23b4a0db633ec753a8bf168fef4dd91e87edbae026924af64575d5de47",
+    "task": {
+     "arm": "C1_exrbf_frozen",
+     "data": {
+      "dev_dft": "744efb8ec2b87947f68ed53e1702a9d765f042fd69626cefeea3a7a1ebbabcc9",
+      "fixed": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "train_dft": "5b1d8f47ee27b067a2d7c089b3ac38483cbe7e30407133bf2426ce24f39b5b51"
+     },
+     "m1_sha256": "c5b2b06d61c1873b054a4ba32248cae2daa740dba15b9f3e6f513ae89c2f4a17",
+     "m2_init_sha256": "460698c245a77c92afc214797ffb52c89f9276df45105e35cb97ca3e772ba7bc",
+     "norm": [
+      5.413434769952119,
+      1.1767274705819928
+     ],
+     "source": {
+      "exrbf_train.py": "44805ea739283ee528c5b007195364500a5ce7b92ade900dc514b1c5c9bd5c5e",
+      "infer_diag.py": "fc25b7e3ec1a54e92f53453a638c67b7d13ebda4b5b245ac478155408f8f9fd0",
+      "runtime.py": "91f30a64c76a979cf722e85caacf59ca77ec24f36e327b6c569b87efdba51369",
+      "train_config.json": "583d3ca25fa87a93ac29a2969c342bc5208749221bc6301889ac3b58edabdacd"
+     },
+     "stage": "stage3_expected_rbf"
+    },
+    "weight_decay": 0.05
+   }
+  },
+  {
+   "arm_dir": "D:\\molgap-artifacts\\c1-source-dropout-20261222\\s42_back",
+   "completion": {
+    "completed": 20,
+    "status": "COMPLETE"
+   },
+   "files_sha256": {
+    "dev_predictions.npz": "cced30d6f0d561b468c96e4e33a1916d02e87bd22d03bb9485adb0472c0e0b11",
+    "train_log.jsonl": "62009ff2e2e2ab1c522bba07d97f8e4e5d39adafbf2dedc9201217be3f43e655"
+   },
+   "gate3_cloud": {
+    "batch_size": 256,
+    "beta_kl": 1.0,
+    "clip": 1.0,
+    "deterministic": false,
+    "ema": 0.999,
+    "frozen_m1_unchanged": true,
+    "gate3_seed": 0,
+    "inference_dev_rows": 50000,
+    "lambda_denoise": 0.5,
+    "lr": 0.000275,
+    "m1_lr_ratio": 0.02,
+    "m1_weight_sha256": "c5b2b06d61c1873b054a4ba32248cae2daa740dba15b9f3e6f513ae89c2f4a17",
+    "m3_checkpoint_sha256": "d76de1becaae07cb52d2c6ac3b0a050e52aa850dece6bfb964018eb49075986d",
+    "m3_weight_sha256": "0c0281500621e247407af7915c4b97ced2a8751d654dc2fdd95e54857dd9c794",
+    "mae_k1_single_meV": 92.024065554142,
+    "mae_k8_m1_dropout_mean_meV": 91.82333503782749,
+    "mae_k8_m1_dropout_median_meV": 91.90859209299087,
+    "min_lr": 1e-06,
+    "passes": 20,
+    "platform": {
+     "capability": [
+      12,
+      0
+     ],
+     "cuda": "12.8",
+     "gpu": "NVIDIA GeForce RTX 5060",
+     "torch": "2.7.1+cu128"
+    },
+    "precision": "fp32",
+    "seed": 42,
+    "source_sha256": "9ba9bb23b4a0db633ec753a8bf168fef4dd91e87edbae026924af64575d5de47",
+    "task": {
+     "arm": "C1_exrbf_frozen",
+     "data": {
+      "dev_dft": "744efb8ec2b87947f68ed53e1702a9d765f042fd69626cefeea3a7a1ebbabcc9",
+      "fixed": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "train_dft": "5b1d8f47ee27b067a2d7c089b3ac38483cbe7e30407133bf2426ce24f39b5b51"
+     },
+     "m1_sha256": "c5b2b06d61c1873b054a4ba32248cae2daa740dba15b9f3e6f513ae89c2f4a17",
+     "m2_init_sha256": "460698c245a77c92afc214797ffb52c89f9276df45105e35cb97ca3e772ba7bc",
+     "norm": [
+      5.413434769952119,
+      1.1767274705819928
+     ],
+     "source": {
+      "exrbf_train.py": "44805ea739283ee528c5b007195364500a5ce7b92ade900dc514b1c5c9bd5c5e",
+      "infer_diag.py": "fc25b7e3ec1a54e92f53453a638c67b7d13ebda4b5b245ac478155408f8f9fd0",
+      "runtime.py": "91f30a64c76a979cf722e85caacf59ca77ec24f36e327b6c569b87efdba51369",
+      "train_config.json": "583d3ca25fa87a93ac29a2969c342bc5208749221bc6301889ac3b58edabdacd"
+     },
+     "stage": "stage3_expected_rbf"
+    },
+    "weight_decay": 0.05
+   }
+  }
+ ]
+}

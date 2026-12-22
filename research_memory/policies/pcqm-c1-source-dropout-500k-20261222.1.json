@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "RUN_C1_SOURCE_DROPOUT_500K",
+    "field": "paired_heldout_gate_frozen",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "DEFER",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-c1-source-dropout-500k-20261222-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "created_from_source_digest": "aea557e8a842e2505e7853f80f02eafa37a8adfa6fbbe3a83891f7d14984094c",
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-c1-source-dropout-500k-20261222",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "paired_heldout_gate_frozen"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1"
+}

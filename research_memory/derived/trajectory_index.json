@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "9d715e0016d29033e90b009e1a9df51d997c0f654857272ebe3a7ba78c418fb2",
+  "source_digest": "6e428f3929ae29a331022642d41d5e5d416e19fb2273fd3e231e7ce4e4b2cb16",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -188,6 +188,34 @@
     },
     {
       "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_indep_distill_500k_20261222/decision.md",
+      "family_id": "pcqm-c1-indep-distill-500k",
+      "outcome": "ACTIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_indep_distill_500k_20261222/rml/trajectory.json",
+      "result_evidence_ids": [],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-indep-distill-500k-20261222"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_indep_distill_500k_20261222/decision.md",
+      "family_id": "pcqm-c1-indep-distill-500k",
+      "outcome": "ACTIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_indep_distill_500k_20261222/rml_step1/trajectory.json",
+      "result_evidence_ids": [],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-indep-distill-step1-500k-20261222"
+    },
+    {
+      "completeness_status": "complete",
       "decision_ref": "experiments/pcqm_c1_indep_m2_500k_20261216/decision.md",
       "family_id": "pcqm-c1-indep-m2-500k",
       "outcome": "NO_TRAIN",
@@ -269,6 +297,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-c1-passes40-500k-20261216"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_source_dropout_500k_20261222/decision.md",
+      "family_id": "pcqm-c1-source-dropout-500k",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_source_dropout_500k_20261222/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-c1-source-dropout-500k-20261222-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
     },
     {
       "completeness_status": "complete",

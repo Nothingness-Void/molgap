@@ -1,0 +1,37 @@
+{
+ "decision_ref": "experiments/pcqm_c1_source_dropout_500k_20261222/decision.md",
+ "evidence_id": "pcqm-c1-source-dropout-500k-20261222-dev",
+ "facts": {
+  "ci_meV": [
+   -0.09162097930908203,
+   1.723108960939001
+  ],
+  "effect_meV": 0.8048673795194042,
+  "failure_mode": null,
+  "search_terms": [
+   "source dropout",
+   "attention dropout",
+   "C1 finetune",
+   "TGT recipe",
+   "500k",
+   "rtx 5060"
+  ],
+  "source": "experiments/pcqm_c1_source_dropout_500k_20261222/result.json"
+ },
+ "finalized_at": "2026-12-23T08:19:06+09:00",
+ "next_allowed_actions": [],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "Source dropout in M2 pretraining, as a separately frozen experiment with its own gate; no rerun of the C1-finetune-only version."
+ ],
+ "scope": "Whole-source-atom dropout (TGT recipe) on the back-end modules in the C1 finetune only, seed 42, 20 passes, 500K rows, local RTX 5060, control the stored front-short35 C1 on the same GPU and torch. Dev rows [501000,550000), K=1 final EMA: 92.295 vs 91.490 meV, +0.805 [-0.092, +1.723]: DROP. A first arm that also changed the front's dropout (+2.30) was declared mis-scoped before its dev number was read and answers a different question. Says nothing about source dropout in M2 pretraining. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_rule_applied_one_seed_stored_control",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NEGATIVE_DROP",
+  "transfer_status": "not_tested"
+ }
+}
