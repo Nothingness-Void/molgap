@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "70c226feb8480c7bca58b5e591690122c62c4dadf5f598384481a223d3724f46",
+  "source_digest": "dc699bbea7ec925feacbdbdcae49aa3b6b2095c75d42dd9a69bbea98b17f9ee2",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -3883,6 +3883,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_m2_schedule_500k_20261222/decision.md",
+      "family_id": "pcqm-m2-schedule-500k",
+      "outcome": "INCONCLUSIVE",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_m2_schedule_500k_20261222/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-m2-schedule-kaggle-500k-20261222-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
     },
     {
       "completeness_status": "complete",

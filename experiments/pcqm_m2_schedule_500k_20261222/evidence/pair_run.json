@@ -1,0 +1,227 @@
+{
+ "provenance": {
+  "datasets": {
+   "fixed": {
+    "ref": "kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "witness": "manifest.json",
+    "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+   },
+   "fronts": {
+    "ref": "kaseichou/molgap-c1-fronts-500k-v1",
+    "witness": "m1_heavy.pt",
+    "witness_digest": "cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f"
+   },
+   "sidecar": {
+    "ref": "kaseichou/molgap-tgt-dft-sidecar-500k-v1",
+    "witness": "sidecar_manifest.json",
+    "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"
+   }
+  },
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "owner": "kaseichou",
+  "run_name": "molgap-m2-schedule-500k",
+  "slug": "molgap-m2-schedule-500k",
+  "source_commit": "ae5704a667ce821ebfe59273bfa2f3c8ba41ea7e",
+  "source_dirty": false
+ },
+ "retrieval": {
+  "files": [
+   {
+    "bytes": 122504,
+    "path": "_kernel_log.json",
+    "sha256": "80c79bae1f268dc3e1cc90e1cde90709afd4aecf56da072a0e7966c51f835348"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-m2-schedule-500k/long/A/M2_sigma015/completion.json",
+    "sha256": "7c7f5ec782871065766d519aa491b0f2ea607ada41f66eec8e588af7151afb6a",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23664847,
+    "path": "molgap-m2-schedule-500k/long/A/M2_sigma015/final_ema.pt",
+    "sha256": "957888e3aa95be29d989f2873de67deb6564c026996678748bedf272cf8c451b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 432,
+    "path": "molgap-m2-schedule-500k/long/A/M2_sigma015/gate2.json",
+    "sha256": "673c70554168c15d57ce55445f6ae8c2e7c9c077b0c37f54699e8b67d8662acc",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94777196,
+    "path": "molgap-m2-schedule-500k/long/A/M2_sigma015/last_checkpoint.pt",
+    "sha256": "0782a1ead2f07c7bdaa15efca976aae635a6d8c59e89f121118ea38e91b426d1",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 35324,
+    "path": "molgap-m2-schedule-500k/long/A/M2_sigma015/train_log.jsonl",
+    "sha256": "ee63df5c9c2a2c5f278b45c2f041f555393cfce01da205e5cb0b299129b77a05",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-m2-schedule-500k/long/B/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2282874,
+    "path": "molgap-m2-schedule-500k/long/B/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "e31b05efeebd977409577ed8151e48e29ef1efb562ca8ed7e21e3aef84e0b1ee",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23665935,
+    "path": "molgap-m2-schedule-500k/long/B/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "7dca947f78a8078631c8bcded146ef086126d31ffb7813b3e6dd7e949dae64e2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1975,
+    "path": "molgap-m2-schedule-500k/long/B/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "48378217aaf046cc15955c037c979831767cc72a54bdc30ce537b7920eb02b85",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762412,
+    "path": "molgap-m2-schedule-500k/long/B/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "4db8c7381380aed6aa89a10e8316922764d0fdb22c0455b3029c3eae97c067aa",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9705,
+    "path": "molgap-m2-schedule-500k/long/B/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "e9c88610ce732935704897648ee8185b7b5d9aafbfa410d9ff6c112d72830e16",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-m2-schedule-500k/long/stage_A.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-m2-schedule-500k/long/stage_B.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 10982,
+    "path": "molgap-m2-schedule-500k/run_provenance.json",
+    "sha256": "57e386c0d6f461b78d1efdfc2a9e50d27d908edd546fdd4efbf282041a904426",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 251,
+    "path": "molgap-m2-schedule-500k/status.json",
+    "sha256": "a42d015f0d125d899f914e909f3dbe9df9125f745aca82b8a3f846f4e176f931",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-m2-schedule-500k/warm/A/M2_sigma015/completion.json",
+    "sha256": "ef36bfda7358f47ed8242fc1d2969a305d78eb3bef635188e8dfdef977b863be",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23664975,
+    "path": "molgap-m2-schedule-500k/warm/A/M2_sigma015/final_ema.pt",
+    "sha256": "e3deba8bf1d137db16163ca2a09a52f8d0ede032d30e50c7af99101700c4f5a2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 435,
+    "path": "molgap-m2-schedule-500k/warm/A/M2_sigma015/gate2.json",
+    "sha256": "7bc3724240e855ec7e9c36cc2c5ab71ae0dffeaad04edaa6b3e495b260ae8f14",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94769900,
+    "path": "molgap-m2-schedule-500k/warm/A/M2_sigma015/last_checkpoint.pt",
+    "sha256": "a10441037faa6d1936dd4cd3ff71c11290c4cd44394e40b6267295d4c1384a1f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23550,
+    "path": "molgap-m2-schedule-500k/warm/A/M2_sigma015/train_log.jsonl",
+    "sha256": "02f0ae52dbcda6ba79e1aa56e0f69dede1099d1bbe6c66bcf14d8fc5f87d742f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-m2-schedule-500k/warm/B/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2282849,
+    "path": "molgap-m2-schedule-500k/warm/B/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "2cdf8c98f7e471b15b6d33758f2a8ead2f5bf6bcf120c7e3ed1ec409dfbced1f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23665935,
+    "path": "molgap-m2-schedule-500k/warm/B/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "dcac5445d1ac6e8cedc2cf8014267babab4a8821eee37de9baedf63303297036",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1975,
+    "path": "molgap-m2-schedule-500k/warm/B/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "3dfa4e7a95c428b664c875010a1283d0c1bf89cc5d81d819e6e60bd8d654d802",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762412,
+    "path": "molgap-m2-schedule-500k/warm/B/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "454c9ccd888007bbc7664de70bd466d3c74982bd8127167a3fee693250bca16b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9726,
+    "path": "molgap-m2-schedule-500k/warm/B/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "83f4667cc96e625d4e314b4c7b5e7e2a9fdf4811421ff1f7d4ff04c516092446",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-m2-schedule-500k/warm/stage_A.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-m2-schedule-500k/warm/stage_B.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   }
+  ],
+  "kernel": "kaseichou/molgap-m2-schedule-500k",
+  "scheduler_status": "COMPLETE",
+  "total_bytes": 478516394,
+  "version": 1
+ },
+ "status": {
+  "elapsed_s": 33854.17643284798,
+  "paused": false,
+  "status": {
+   "long": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   },
+   "warm": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   }
+  }
+ }
+}
