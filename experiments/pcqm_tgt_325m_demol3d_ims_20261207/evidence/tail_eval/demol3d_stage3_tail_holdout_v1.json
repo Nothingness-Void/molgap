@@ -1,0 +1,359 @@
+{
+  "format": "molgap-demol3d-tail-holdout-eval-v1",
+  "role": "tail_holdout_v1",
+  "arm": "D3_full",
+  "rows": [
+    3250000,
+    3378606
+  ],
+  "row_count": 128606,
+  "tail_source_idx_sha256": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+  "source_idx_sha256": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+  "topology_shards": [
+    "D:\\molgap-data\\pcqm_full_train_v1\\store\\topology\\train\\train_shard_0065.pt",
+    "D:\\molgap-data\\pcqm_full_train_v1\\store\\topology\\train\\train_shard_0066.pt",
+    "D:\\molgap-data\\pcqm_full_train_v1\\store\\topology\\train\\train_shard_0067.pt"
+  ],
+  "protected_roles_read": {
+    "official_validation": false,
+    "test_dev": false,
+    "test_challenge": false
+  },
+  "checkpoint_sha256": {
+    "m1": "e8fbc0b7f22d5aa1be2e288ca099b71062e015bedbd4617200fa678bd5bdfb70",
+    "D3_full": "777718ec024e25a519e3339f3dbd0fb6a526427dc409c01fdcc5a57450231041"
+  },
+  "checkpoint_paths": {
+    "m1": "D:\\molgap-artifacts\\tgt-m1-full-hreg-ims-20261205\\retrieved\\final_ema.pt",
+    "D3_full": "D:\\molgap-artifacts\\tgt-325m-demol3d-ims-20261207\\stage3\\final_ema.pt"
+  },
+  "m1_weight_sha256": "edd65201781b2d34ce45d6d27cf419a9923b0153cafb7c7acf3fb94b21b8eaf2",
+  "m1_weight_sha256_after": "edd65201781b2d34ce45d6d27cf419a9923b0153cafb7c7acf3fb94b21b8eaf2",
+  "m1_unchanged": true,
+  "train_rows": 3250000,
+  "norm": [
+    5.69484785548952,
+    1.1609073178422544
+  ],
+  "tf32": false,
+  "autocast": false,
+  "pure_2d": true,
+  "pos_stripped": true,
+  "seed": 0,
+  "k_list": [
+    1,
+    8
+  ],
+  "primary_k": 8,
+  "batch_size": 128,
+  "latency_scope": "pair indexing, inference and draw aggregation",
+  "environment": {
+    "python": "3.10.6",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5060"
+  },
+  "script_sha256": "a7517781109512ec1755719aac2c1dc631e9f5b0f2eb6bdfcfc12c43df312608",
+  "chemistry": {
+    "raw_csv": "D:\\molgap-data\\ogb_pcqm4mv2_raw\\extracted\\pcqm4m-v2\\raw\\data.csv.gz",
+    "hard10_basis": {
+      "baseline_absolute_error": "gptrans_levers_c_l20_s42"
+    },
+    "invalid_smiles": 1
+  },
+  "baselines": {
+    "gptrans_levers_c_l20_s42": {
+      "path": "D:\\molgap-artifacts\\tail_eval_full_levers_20261116\\preds\\gptrans_levers_c_l20_s42_tail_holdout_v1.pt",
+      "sha256": "13189175392f644480245bfed49649661b5f0824324c2990d87fbad70a5c3553",
+      "alignment": "ordered_truth"
+    },
+    "stage3_c1_k1": {
+      "path": "D:\\molgap-artifacts\\tgt-325m-s2s3-colab-20261207\\tail_eval\\preds\\stage3_c1_tail_holdout_v1_k1.pt",
+      "sha256": "4a852dddd57ba2a0692120073da9ca929556d4727222f5604ca5163f14f084c5",
+      "alignment": "source_idx_and_truth"
+    },
+    "stage3_c1_k8": {
+      "path": "D:\\molgap-artifacts\\tgt-325m-s2s3-colab-20261207\\tail_eval\\preds\\stage3_c1_tail_holdout_v1_k8.pt",
+      "sha256": "9e2126bd482305bb2ec799a33457b1b6a636b3d65feaefb05d592d795279170c",
+      "alignment": "source_idx_and_truth"
+    },
+    "stage3_m3_k8": {
+      "path": "D:\\molgap-artifacts\\tgt-325m-s2s3-colab-20261207\\tail_eval\\preds\\stage3_m3_tail_holdout_v1_k8.pt",
+      "sha256": "1e9a91e3201b698534423ce1e84ad9f19d6651a2a4b7969c1f2ffdf1d86dd4f4",
+      "alignment": "source_idx_and_truth"
+    },
+    "stage3_m3_k32": {
+      "path": "D:\\molgap-artifacts\\tgt-325m-s2s3-colab-20261207\\tail_eval\\preds\\stage3_m3_tail_holdout_v1_k32.pt",
+      "sha256": "adcdd8d831af56595ffc2677248f16bd118c00e7f5df4153cf1f357ffec31e5c",
+      "alignment": "source_idx_and_truth"
+    }
+  },
+  "results": {
+    "k1": {
+      "mae_ev": 0.08442468406046286,
+      "mae_meV": 84.42468406046285,
+      "mae_float64_ev": 0.08442468406046286,
+      "method": "expected_distance",
+      "latency_ms_per_mol": 0.538686749449499,
+      "slices": {
+        "cooh": {
+          "mae_ev": 0.1372508017094753,
+          "mae_meV": 137.2508017094753,
+          "mae_float64_ev": 0.1372508017094753,
+          "rows": 8613
+        },
+        "tertiary_amine": {
+          "mae_ev": 0.12085457722674582,
+          "mae_meV": 120.85457722674582,
+          "mae_float64_ev": 0.12085457722674582,
+          "rows": 6772
+        },
+        "non_aromatic": {
+          "mae_ev": 0.11326701887081915,
+          "mae_meV": 113.26701887081914,
+          "mae_float64_ev": 0.11326701887081915,
+          "rows": 54851
+        },
+        "ring_ge7": {
+          "mae_ev": 0.1215885330950588,
+          "mae_meV": 121.5885330950588,
+          "mae_float64_ev": 0.1215885330950588,
+          "rows": 4743
+        },
+        "hard10": {
+          "mae_ev": 0.33223357500986217,
+          "mae_meV": 332.2335750098622,
+          "mae_float64_ev": 0.33223357500986217,
+          "rows": 12861
+        }
+      },
+      "blends": {
+        "gptrans_levers_c_l20_s42": {
+          "mae_ev": 0.08182260032986015,
+          "mae_meV": 81.82260032986015,
+          "mae_float64_ev": 0.08182260032986015,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.04817061510238,
+          "residual_pearson_r": 0.8389313466156384,
+          "delta_mae_meV": -5.2255702852422345,
+          "paired_bootstrap_ci95_meV": [
+            -5.458678425986528,
+            -4.999161840593781
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "stage3_c1_k1": {
+          "mae_ev": 0.07990853604868207,
+          "mae_meV": 79.90853604868208,
+          "mae_float64_ev": 0.07990853604868207,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 81.35649595135781,
+          "residual_pearson_r": 0.8846767497591538,
+          "delta_mae_meV": -1.4479599026757306,
+          "paired_bootstrap_ci95_meV": [
+            -1.6326240633363929,
+            -1.2550854400022071
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "stage3_c1_k8": {
+          "mae_ev": 0.07992735457158398,
+          "mae_meV": 79.92735457158398,
+          "mae_float64_ev": 0.07992735457158398,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 81.24861737194917,
+          "residual_pearson_r": 0.8875083576785261,
+          "delta_mae_meV": -1.3212628003651918,
+          "paired_bootstrap_ci95_meV": [
+            -1.5067780710550653,
+            -1.1317197919485609
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "stage3_m3_k8": {
+          "mae_ev": 0.08086860264518622,
+          "mae_meV": 80.86860264518621,
+          "mae_float64_ev": 0.08086860264518622,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 83.05204677462768,
+          "residual_pearson_r": 0.8921500374323849,
+          "delta_mae_meV": -2.1834441294414715,
+          "paired_bootstrap_ci95_meV": [
+            -2.3645091321671985,
+            -2.005431193796918
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "stage3_m3_k32": {
+          "mae_ev": 0.0808568757887177,
+          "mae_meV": 80.8568757887177,
+          "mae_float64_ev": 0.0808568757887177,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 83.00368030103274,
+          "residual_pearson_r": 0.8922675611546975,
+          "delta_mae_meV": -2.1468045123150534,
+          "paired_bootstrap_ci95_meV": [
+            -2.3282704425397016,
+            -1.9674117500564523
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        }
+      },
+      "predictions": "D:\\molgap-artifacts\\tgt-325m-demol3d-ims-20261207\\tail_eval\\preds\\D3_full_tail_holdout_v1_k1.pt"
+    },
+    "k8": {
+      "mae_ev": 0.08301287158384477,
+      "mae_meV": 83.01287158384477,
+      "mae_float64_ev": 0.08301287158384477,
+      "method": "m1_dropout_lhs",
+      "latency_ms_per_mol": 4.075691343326841,
+      "k8_distance_spread_A": 0.20981358267697037,
+      "slices": {
+        "cooh": {
+          "mae_ev": 0.1358436915526528,
+          "mae_meV": 135.8436915526528,
+          "mae_float64_ev": 0.1358436915526528,
+          "rows": 8613
+        },
+        "tertiary_amine": {
+          "mae_ev": 0.1197777773967102,
+          "mae_meV": 119.77777739671019,
+          "mae_float64_ev": 0.1197777773967102,
+          "rows": 6772
+        },
+        "non_aromatic": {
+          "mae_ev": 0.1125418460381498,
+          "mae_meV": 112.5418460381498,
+          "mae_float64_ev": 0.1125418460381498,
+          "rows": 54851
+        },
+        "ring_ge7": {
+          "mae_ev": 0.12089481740567896,
+          "mae_meV": 120.89481740567896,
+          "mae_float64_ev": 0.12089481740567896,
+          "rows": 4743
+        },
+        "hard10": {
+          "mae_ev": 0.3317875411715128,
+          "mae_meV": 331.7875411715128,
+          "mae_float64_ev": 0.3317875411715128,
+          "rows": 12861
+        }
+      },
+      "blends": {
+        "gptrans_levers_c_l20_s42": {
+          "mae_ev": 0.0814979402661674,
+          "mae_meV": 81.4979402661674,
+          "mae_float64_ev": 0.0814979402661674,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 87.04817061510238,
+          "residual_pearson_r": 0.8507911834695938,
+          "delta_mae_meV": -5.550230348934985,
+          "paired_bootstrap_ci95_meV": [
+            -5.766200615300253,
+            -5.3291724674928425
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "stage3_c1_k1": {
+          "mae_ev": 0.07938698510657373,
+          "mae_meV": 79.38698510657373,
+          "mae_float64_ev": 0.07938698510657373,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 81.35649595135781,
+          "residual_pearson_r": 0.8862897108333336,
+          "delta_mae_meV": -1.9695108447840834,
+          "paired_bootstrap_ci95_meV": [
+            -2.155807349455052,
+            -1.7751387648694952
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "stage3_c1_k8": {
+          "mae_ev": 0.07946715110459097,
+          "mae_meV": 79.46715110459097,
+          "mae_float64_ev": 0.07946715110459097,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 81.24861737194917,
+          "residual_pearson_r": 0.8929388194812714,
+          "delta_mae_meV": -1.7814662673581885,
+          "paired_bootstrap_ci95_meV": [
+            -1.9594753497752584,
+            -1.594331380517876
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "stage3_m3_k8": {
+          "mae_ev": 0.08046477502199038,
+          "mae_meV": 80.46477502199038,
+          "mae_float64_ev": 0.08046477502199038,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 83.05204677462768,
+          "residual_pearson_r": 0.8992924009419172,
+          "delta_mae_meV": -2.5872717526373057,
+          "paired_bootstrap_ci95_meV": [
+            -2.7590586373857464,
+            -2.412242729287435
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        },
+        "stage3_m3_k32": {
+          "mae_ev": 0.08045547812158177,
+          "mae_meV": 80.45547812158176,
+          "mae_float64_ev": 0.08045547812158177,
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "baseline_mae_meV": 83.00368030103274,
+          "residual_pearson_r": 0.8995006981113021,
+          "delta_mae_meV": -2.548202179450984,
+          "paired_bootstrap_ci95_meV": [
+            -2.716891235281568,
+            -2.375393617922442
+          ],
+          "bootstrap_draws": 2000,
+          "bootstrap_seed": 0
+        }
+      },
+      "predictions": "D:\\molgap-artifacts\\tgt-325m-demol3d-ims-20261207\\tail_eval\\preds\\D3_full_tail_holdout_v1_k8.pt"
+    }
+  }
+}

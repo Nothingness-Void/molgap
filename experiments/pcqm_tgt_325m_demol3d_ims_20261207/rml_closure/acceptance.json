@@ -1,0 +1,149 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "ims-325m-demol3d-s2s3",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-tgt-325m-demol3d-ims-20261207-s42-0",
+      "evidence_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+      "hardware": "NVIDIA A100-SXM4-80GB (stage 2, pass times only)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 6.546
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "estimated",
+          "value": 6.546
+        }
+      },
+      "platform": "ims",
+      "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+    },
+    {
+      "action_id": "ims-325m-demol3d-s2s3",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-tgt-325m-demol3d-ims-20261207-s42-1",
+      "evidence_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+      "hardware": "NVIDIA A100-SXM4-80GB (stage 3, pass times only)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 3.202
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "estimated",
+          "value": 3.202
+        }
+      },
+      "platform": "ims",
+      "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+    }
+  ],
+  "evidence_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_registered_budget",
+    "comparison_status": "no_preregistered_rule",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "INCONCLUSIVE",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "untouched",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "consumed",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "ims-325m-demol3d-s2s3",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-prediction_input",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "ims-325m-demol3d-s2s3",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-labels_read",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "ims-325m-demol3d-s2s3",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-metric_computed",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+    }
+  ],
+  "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "comparator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "full-scale",
+        "two-stage",
+        "demol3d",
+        "demol",
+        "3.25m",
+        "retrospective",
+        "tail-scored-once",
+        "ims"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "A pre-registered 500K development comparison of the DeMol3D back with the Expected-RBF finetune against C1."
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+ "evidence_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
+ "scope": "Full-scale (3,250,000 rows) DeMol3D two-stage back end, seed 42: stage 2 pretraining (50 passes) and stage 3 (20 passes, sampled distances) on the frozen full-scale M1 front, IMS A100; both COMPLETE. Registered after the run. Tail holdout v1 (128,606 rows) scored once before registration (K=1 84.425, K=8 83.013 meV); no rule was frozen first, so no pass/fail. Official validation, test and development untouched.",
+ "legacy_contract": "pcqm-tgt-325m-demol3d-ims-20261207-retrospective-v1",
+ "finalized_at": "2026-12-23T03:30:00+09:00",
+ "outcome": "INCONCLUSIVE",
+ "decision_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "no_preregistered_rule",
+  "scientific_status": "INCONCLUSIVE",
+  "transfer_status": "not_tested",
+  "budget_decision": "no_registered_budget",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A pre-registered 500K development comparison of the DeMol3D back with the Expected-RBF finetune against C1."
+ ],
+ "facts": {
+  "effect_meV": null,
+  "ci_meV": null,
+  "failure_mode": "comparator_missing",
+  "source": null,
+  "search_terms": [
+   "full-scale",
+   "two-stage",
+   "demol3d",
+   "demol",
+   "3.25m",
+   "retrospective",
+   "tail-scored-once",
+   "ims"
+  ]
+ }
+}

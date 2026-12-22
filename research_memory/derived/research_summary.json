@@ -6,10 +6,10 @@
   },
   "cost": {
     "completeness": {
-      "trajectories_total": 434,
+      "trajectories_total": 435,
       "with_complete_native_measurement": 40,
-      "with_cost_event": 423,
-      "with_incomplete_native_measurement": 383,
+      "with_cost_event": 424,
+      "with_incomplete_native_measurement": 384,
       "without_cost_event": 11
     },
     "totals_by_hardware": {
@@ -3074,7 +3074,7 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 2
+          "unknown_records": 3
         },
         "device_hours": {
           "estimated": {
@@ -3084,6 +3084,56 @@
           "measured": {
             "known_records": 2,
             "known_total": 13.63154608938907
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 3
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 2,
+            "known_total": 13.63154608938907
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        }
+      },
+      "NVIDIA A100-SXM4-80GB (stage 2, pass times only)": {
+        "cpu_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 6.546
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -3098,16 +3148,66 @@
             "known_total": null
           },
           "not_applicable_records": 0,
-          "unknown_records": 2
+          "unknown_records": 1
         },
         "wall_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 6.546
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        }
+      },
+      "NVIDIA A100-SXM4-80GB (stage 3, pass times only)": {
+        "cpu_hours": {
           "estimated": {
             "known_records": 0,
             "known_total": null
           },
           "measured": {
-            "known_records": 2,
-            "known_total": 13.63154608938907
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "device_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 3.202
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 0
+        },
+        "queue_hours": {
+          "estimated": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
+          },
+          "not_applicable_records": 0,
+          "unknown_records": 1
+        },
+        "wall_hours": {
+          "estimated": {
+            "known_records": 1,
+            "known_total": 3.202
+          },
+          "measured": {
+            "known_records": 0,
+            "known_total": null
           },
           "not_applicable_records": 0,
           "unknown_records": 0
@@ -7214,17 +7314,17 @@
         }
       }
     },
-    "unknown_events": 991
+    "unknown_events": 994
   },
   "evidence": {
-    "validated": 423,
+    "validated": 424,
     "without_trajectory": 0
   },
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 249,
+      "count": 250,
       "severity": "INFO"
     },
     {
@@ -7234,7 +7334,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 383,
+      "count": 384,
       "severity": "WARN"
     },
     {
@@ -7254,16 +7354,16 @@
     }
   ],
   "roles": {
-    "coarse_historical": 1890,
-    "explicit_events": 1541,
+    "coarse_historical": 1895,
+    "explicit_events": 1544,
     "repeatedly_selected": 55
   },
-  "source_digest": "b474fe2a8f61406182e632216352ae42328f36820b2247cf743c35ca14b4a7e1",
+  "source_digest": "a14b256ebbc02c9b4c67b34c066fc9787cefcc42c52e25e4aed3b290fadce8b7",
   "trajectories": {
-    "count": 434,
+    "count": 435,
     "outcomes": {
       "CLOSED": 91,
-      "INCONCLUSIVE": 42,
+      "INCONCLUSIVE": 43,
       "INFRASTRUCTURE_ONLY": 13,
       "NEGATIVE_UNDER_CONTRACT": 131,
       "NO_TRAIN": 106,

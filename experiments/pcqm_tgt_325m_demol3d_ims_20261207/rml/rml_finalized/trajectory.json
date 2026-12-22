@@ -1,0 +1,126 @@
+{
+  "actions": [
+    {
+      "action_id": "ims-325m-demol3d-s2s3",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-tgt-325m-demol3d-ims-20261207-planned",
+        "cost-pcqm-tgt-325m-demol3d-ims-20261207-s42-0",
+        "cost-pcqm-tgt-325m-demol3d-ims-20261207-s42-1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_tgt_325m_demol3d_ims_20261207/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-tgt-325m-demol3d-ims-20261207-s42"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "comparator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "full-scale",
+        "two-stage",
+        "demol3d",
+        "demol",
+        "3.25m",
+        "retrospective",
+        "tail-scored-once",
+        "ims"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "A pre-registered 500K development comparison of the DeMol3D back with the Expected-RBF finetune against C1."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "REGISTER_COMPLETED_RUN",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/protocol.md",
+    "chosen_action": "REGISTER_COMPLETED_RUN",
+    "policy_id": "pcqm-tgt-325m-demol3d-ims-20261207",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_tgt_325m_demol3d_ims_20261207/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_decision_snapshots/0db1f8f0d59e3ac0b4e2f0eb6384b9c55e24505860df6728c029c26fd30b1351.json",
+    "snapshot_sha256": "0db1f8f0d59e3ac0b4e2f0eb6384b9c55e24505860df6728c029c26fd30b1351",
+    "state_timestamp": "2026-12-23T03:30:00+09:00"
+  },
+  "family_id": "tgt-neural-dist-full",
+  "hypothesis": {
+    "alternative_explanations": [
+      "One seed gives no variance estimate.",
+      "Tail holdout was read before any rule was frozen."
+    ],
+    "changed_mechanism": "Scale only: the 500K DeMol3D two-stage recipe at 3,250,000 rows on the frozen full-scale M1 front.",
+    "cheapest_falsifier": "None was frozen before the tail was scored; the registered question is mechanical (does the run complete).",
+    "decision_changed_if_negative": "None registered.",
+    "decision_changed_if_positive": "None registered.",
+    "expected_native_cost_ref": "cost-pcqm-tgt-325m-demol3d-ims-20261207-planned",
+    "hypothesis_id": "H-pcqm-tgt-325m-demol3d-ims-20261207",
+    "observed_deficiency": "The DeMol3D back end was only registered at 500K rows.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
+      "pcqm-tgt-demol-3d-500k-20261205-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does the DeMol3D two-stage back end train at 3.25M rows on an IMS A100? Registered after the run; the tail holdout was scored once before registration, so no frozen rule exists.",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_tgt_325m_demol3d_ims_20261207/protocol.md",
+      "experiments/pcqm_tgt_325m_demol3d_ims_20261207/train_config.json",
+      "experiments/pcqm_tgt_325m_demol3d_ims_20261207/train_325m_demol3d.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
+      "pcqm-tgt-demol-3d-500k-20261205-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-m1-full-hreg-ims-20261205",
+      "T-pcqm-tgt-demol-3d-500k-20261205"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_tgt_325m_demol3d_ims_20261207/protocol.md"
+    ],
+    "source_commit": "0a0b479c150c3ed120640ba66191d7d1f0ba4769",
+    "source_config_identity": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+}

@@ -1,0 +1,52 @@
+{
+ "events": [
+  {
+   "attempt_id": "v1",
+   "platform": "ims",
+   "hardware": "NVIDIA A100-SXM4-80GB (stage 2, pass times only)",
+   "category": "training",
+   "measurement": {
+    "wall_hours": {
+     "status": "estimated",
+     "value": 6.546
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 6.546
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  },
+  {
+   "attempt_id": "v1",
+   "platform": "ims",
+   "hardware": "NVIDIA A100-SXM4-80GB (stage 3, pass times only)",
+   "category": "training",
+   "measurement": {
+    "wall_hours": {
+     "status": "estimated",
+     "value": 3.202
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 3.202
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,261 @@
+{
+  "acceptance_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+  "action_id": "ims-325m-demol3d-s2s3",
+  "artifact_hashes": {
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/decision.md": "e9289cba583aac23ae4dd4cc7d779134503bd7c116435c317b707ccdbf7f0f94",
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/checkpoint_hash_verification.json": "1a6534df73974c6434295917332f23bdfd249facf830b9fc9b4267673e98a86c",
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage2/completion_manifest.json": "5f6737c6d16a29c88d533979fd7cfc089331601c72a38f8830ec6b5f9340875b",
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage2/in_sample_sanity.json": "b2ad984e1fe5a35f9e3cec8b38ec622c9b737cc730ac07da8cf6c9114a470b15",
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage2/run_provenance.json": "b7b78d8fad57b9cb7c357a28644941886dfbf2617b415d139a3b623f2b657697",
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage3/completion_manifest.json": "e77f42b88ca932f6573a6ac97c3439aea0f04c5925aadcc82fb60fe5784b3f2f",
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage3/in_sample_sanity.json": "33e05eadf6c7951654a9ab7a6f60f1fe9f1c80570198ce0da17cd1e428fc6d54",
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage3/run_provenance.json": "d734d45492c59f0a861ec71f8fc1d10ff595829601357d2df7813d4480a9a373",
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage3/training_progress.json": "eada8c07c32955ea64b2b09fc11cdd2fbff888cfa3a14e64549259e72836d808",
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/tail_eval/demol3d_stage3_tail_holdout_v1.json": "23cefd1ab74c4bc320a5f7086d29246c457e3f694f3ad92a0311e4583aa9ae40",
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/wall_clock_derivation.json": "1a81d70cbbdbbe54783c960af5a552d9797f263a1442324d36867b531d2adb13",
+    "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json": "ae47390a2b156da73497b728ed36a4931617c9286eca15d84743bcffb468251f"
+  },
+  "costs": [
+    {
+      "action_id": "ims-325m-demol3d-s2s3",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-tgt-325m-demol3d-ims-20261207-s42-0",
+      "evidence_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+      "hardware": "NVIDIA A100-SXM4-80GB (stage 2, pass times only)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 6.546
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "estimated",
+          "value": 6.546
+        }
+      },
+      "platform": "ims",
+      "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+    },
+    {
+      "action_id": "ims-325m-demol3d-s2s3",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-tgt-325m-demol3d-ims-20261207-s42-1",
+      "evidence_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+      "hardware": "NVIDIA A100-SXM4-80GB (stage 3, pass times only)",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 3.202
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "estimated",
+          "value": 3.202
+        }
+      },
+      "platform": "ims",
+      "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "comparator_missing",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "full-scale",
+        "two-stage",
+        "demol3d",
+        "demol",
+        "3.25m",
+        "retrospective",
+        "tail-scored-once",
+        "ims"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "A pre-registered 500K development comparison of the DeMol3D back with the Expected-RBF finetune against C1."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/checkpoint_hash_verification.json",
+        "name": "checkpoint_hash_verification.json",
+        "sha256": "1a6534df73974c6434295917332f23bdfd249facf830b9fc9b4267673e98a86c"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage2/completion_manifest.json",
+        "name": "completion_manifest.json",
+        "sha256": "5f6737c6d16a29c88d533979fd7cfc089331601c72a38f8830ec6b5f9340875b"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage2/in_sample_sanity.json",
+        "name": "in_sample_sanity.json",
+        "sha256": "b2ad984e1fe5a35f9e3cec8b38ec622c9b737cc730ac07da8cf6c9114a470b15"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage2/run_provenance.json",
+        "name": "run_provenance.json",
+        "sha256": "b7b78d8fad57b9cb7c357a28644941886dfbf2617b415d139a3b623f2b657697"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage3/completion_manifest.json",
+        "name": "completion_manifest.json",
+        "sha256": "e77f42b88ca932f6573a6ac97c3439aea0f04c5925aadcc82fb60fe5784b3f2f"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage3/in_sample_sanity.json",
+        "name": "in_sample_sanity.json",
+        "sha256": "33e05eadf6c7951654a9ab7a6f60f1fe9f1c80570198ce0da17cd1e428fc6d54"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage3/run_provenance.json",
+        "name": "run_provenance.json",
+        "sha256": "d734d45492c59f0a861ec71f8fc1d10ff595829601357d2df7813d4480a9a373"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/stage3/training_progress.json",
+        "name": "training_progress.json",
+        "sha256": "eada8c07c32955ea64b2b09fc11cdd2fbff888cfa3a14e64549259e72836d808"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/tail_eval/demol3d_stage3_tail_holdout_v1.json",
+        "name": "demol3d_stage3_tail_holdout_v1.json",
+        "sha256": "23cefd1ab74c4bc320a5f7086d29246c457e3f694f3ad92a0311e4583aa9ae40"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/evidence/wall_clock_derivation.json",
+        "name": "wall_clock_derivation.json",
+        "sha256": "1a81d70cbbdbbe54783c960af5a552d9797f263a1442324d36867b531d2adb13"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/decision.md",
+        "name": "decision.md",
+        "sha256": "e9289cba583aac23ae4dd4cc7d779134503bd7c116435c317b707ccdbf7f0f94"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "ae47390a2b156da73497b728ed36a4931617c9286eca15d84743bcffb468251f"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_tgt_325m_demol3d_ims_20261207/decision.md",
+        "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-tgt-325m-demol3d-ims-20261207-retrospective-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-23",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_registered_budget",
+      "comparison_status": "no_preregistered_rule",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "INCONCLUSIVE",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "untouched",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "consumed",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Full-scale (3,250,000 rows) DeMol3D two-stage back end, seed 42: stage 2 pretraining (50 passes) and stage 3 (20 passes, sampled distances) on the frozen full-scale M1 front, IMS A100; both COMPLETE. Registered after the run. Tail holdout v1 (128,606 rows) scored once before registration (K=1 84.425, K=8 83.013 meV); no rule was frozen first, so no pass/fail. Official validation, test and development untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-23T03:30:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "ims-325m-demol3d-s2s3",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-prediction_input",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "ims-325m-demol3d-s2s3",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-labels_read",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "ims-325m-demol3d-s2s3",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-metric_computed",
+      "role_name": "tail_holdout_v1",
+      "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+      "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+    }
+  ],
+  "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+  "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+}

@@ -1,0 +1,17 @@
+#!/bin/bash
+#PBS -N D3CELLS
+#PBS -l select=1:ncpus=64:mpiprocs=1:ompthreads=1
+#PBS -l walltime=01:00:00
+#PBS -j oe
+set -euo pipefail
+root=/lustre/home/users/sm2/chou/molgap-tgt-325m-demol3d-20261207
+test "$(realpath -e "$root")" = "$root"
+cd "$root"
+env_script="$root/code/experiments/pcqm_tgt_325m_demol3d_ims_20261207/ims_env.sh"
+test "$(realpath -e "$env_script")" = "$env_script"
+source "$env_script"
+topology_dir="$(owned_input "$topology_dir")"
+entry="$(owned_input "$experiment/build_cells_325m.py")"
+output="$(owned_output "$root/output/cells")"
+exec "$python" -u "$entry" --topology "$topology_dir" --store "$store_pt" --manifest "$manifest_json" \
+    --output "$output" --workers 64

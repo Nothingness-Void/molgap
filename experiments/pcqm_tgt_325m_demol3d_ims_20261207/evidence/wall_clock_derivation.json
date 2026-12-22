@@ -1,0 +1,15 @@
+{
+ "format": "molgap-tgt-325m-wall-clock-derivation-v1",
+ "status": "estimated",
+ "source": "sum of training_passes[].pass_wall_seconds in each stage's run_provenance.json; excludes cell building, startup, final sanity and queue",
+ "hardware": "NVIDIA A100-SXM4-80GB (run_provenance.json device)",
+ "job_ids": "not retained",
+ "stage2": {
+  "passes": 50,
+  "hours": 6.546
+ },
+ "stage3": {
+  "passes": 20,
+  "hours": 3.202
+ }
+}
