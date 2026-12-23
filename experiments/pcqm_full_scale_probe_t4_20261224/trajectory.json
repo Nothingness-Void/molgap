@@ -1,5 +1,23 @@
 {
-  "actions": [],
+  "actions": [
+    {
+      "action_id": "kaggle-t4-probe",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-full-scale-probe-t4-20261224"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_full_scale_probe_t4_20261224/evidence/t4_run.json"
+      ],
+      "run_ids": [
+        "kaseichou/molgap-full-scale-probe-t4"
+      ],
+      "source_commit": "61f3984a71d78f7d47b914daaab8f104294da066",
+      "type": "training_speed_measurement"
+    }
+  ],
   "family_id": "pcqm-tgt-neural-dist-500k",
   "hypothesis": {
     "alternative_explanations": [
@@ -21,7 +39,11 @@
   "record_mode": "prospective",
   "result": {
     "evidence_ids": [],
-    "evidence_refs": []
+    "evidence_refs": [
+      "experiments/pcqm_full_scale_probe_t4_20261224/decision.md",
+      "experiments/pcqm_full_scale_probe_t4_20261224/result.json",
+      "experiments/pcqm_full_scale_probe_t4_20261224/evidence/t4_run.json"
+    ]
   },
   "schema": "molgap-trajectory-v1",
   "state_at_start": {

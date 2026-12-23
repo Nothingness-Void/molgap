@@ -1,0 +1,23 @@
+{
+  "rows": 3250000,
+  "valid_rows": 3249995,
+  "total_polar_h": 4462904,
+  "coord_mismatch": 0,
+  "elem_mismatch": 0,
+  "bond_len_outliers": 0,
+  "nh_count_mismatch_atoms": 0,
+  "max_parent_dist_A": 0.0,
+  "mean_polar_h": 1.3732,
+  "rows_built": 3250000,
+  "reference_550k": {
+    "rows": 550000,
+    "ptr_equal": true,
+    "parent_equal": true,
+    "pos_equal": true
+  },
+  "overlay": "polar_h_3250k.pt",
+  "overlay_sha256": "44b879069699377b560515b68a42b8cbd92fdf463f1573be69a629da0b73dfe2",
+  "overlay_bytes": 88483095,
+  "peak_rss_gb": 1.72,
+  "elapsed_s": 209.8
+}
