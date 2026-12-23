@@ -1,5 +1,5 @@
 {
-  "measured": "2026-12-18",
+  "measured": "2026-12-24",
   "note": "Limits may only decrease. Update the corresponding reason with each change.",
   "limits": {
     "src_py_files": 141,
@@ -12,13 +12,13 @@
     "format_version_strings": 91,
     "docs_operations_files": 29,
     "docs_operations_lines": 4977,
-    "platforms_py_lines": 15929,
+    "platforms_py_lines": 16471,
     "kaggle_doc_lines": 103,
     "kaggle_test_lines": 1678,
-    "core_plus_platforms_lines": 54849,
-    "active_test_lines": 34382,
+    "core_plus_platforms_lines": 55390,
+    "active_test_lines": 34598,
     "archive_py_lines": 0,
-    "total_py_lines": 89297
+    "total_py_lines": 90054
   },
   "reasons": {
     "src_py_files": "Platform modules now live beside their adapters.",
@@ -31,12 +31,12 @@
     "format_version_strings": "Count shared wire formats after platform extraction.",
     "docs_operations_files": "Keep existing operating guides.",
     "docs_operations_lines": "Keep the lifecycle command map and operating guides.",
-    "platforms_py_lines": "Frozen gptrans_t/2 shims moved to the archive branch; dashboards share one CSS and chrome-JS block in dashboard_core; 150 simple guard ladders in the IMS launcher and Kaggle modules became one _need helper per file. Colab joined resource routing: account scan, auto account pick and receipt binding (+86 lines).",
+    "platforms_py_lines": "Frozen gptrans_t/2 shims moved to the archive branch; dashboards share one CSS and chrome-JS block in dashboard_core; 150 simple guard ladders in the IMS launcher and Kaggle modules became one _need helper per file. Colab joined resource routing (+86 lines) and detached resumable long jobs, stop verb, UTF-8 worktree lookup, keyring recovery and pull/resume safety guards (+542 lines, user-approved 2026-12-24).",
     "kaggle_doc_lines": "Frozen route now points to the archive branch in one line.",
     "kaggle_test_lines": "Count the active pair and CPU lanes only, with frozen tests archived.",
-    "core_plus_platforms_lines": "Shared core plus platforms; anti-gaming total, only decreases. Lowered by the research_memory compaction and orchestration require() conversion. Raised by the Colab platform resource monitor (+86 platform lines).",
-    "active_test_lines": "All tests/**/*.py lines; frozen-route and dead tests moved or removed; unused test helpers dropped. Colab auto-pick and monitor tests added inside existing files (+46 lines).",
+    "core_plus_platforms_lines": "Shared core plus platforms; anti-gaming total, only decreases. Lowered by the research_memory compaction and orchestration require() conversion. Raised by Colab resource routing (+86 lines) and Colab detached long-job adapter (+541 lines, user-approved 2026-12-24).",
+    "active_test_lines": "All tests/**/*.py lines; frozen-route and dead tests moved or removed; unused test helpers dropped. Colab auto-pick and monitor tests (+46 lines) plus Colab long-job lifecycle, safety-guard and UTF-8 worktree lookup regressions inside existing files (+216 lines, user-approved 2026-12-24).",
     "archive_py_lines": "Main tree keeps no archived Python; the frozen gptrans_t/2 route lives on branch archive.",
-    "total_py_lines": "src + platforms + tests + archive + scripts Python lines; anti-gaming total, only decreases. Lowered by the research_memory compaction and orchestration require() conversion. Raised by the Colab resource monitor and its tests (+132 lines)."
+    "total_py_lines": "src + platforms + tests + archive + scripts Python lines; anti-gaming total, only decreases. Lowered by the research_memory compaction and orchestration require() conversion. Raised by Colab resource routing (+132 lines) and Colab detached long-job adapter + tests (+757 lines, user-approved 2026-12-24)."
   }
 }
