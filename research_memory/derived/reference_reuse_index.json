@@ -5819,6 +5819,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_two_seed_rule_comparators_other_platform",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-front-hreg-500k-20261224-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "500K, seeds 43 and 44, dev rows [501000, 550000), K=1. Stored polar-H C1 minus a heavy chain whose front had the H auxiliary targets: -1.373 [-2.706, -0.230] meV, GO under the frozen rule. The H auxiliary heads alone: +0.246 [-0.338, +0.897] against the stored heavy chain (no measurable gain). hreg ran compiled on a local RTX 5060, comparators eager on Kaggle T4. Does not measure the size of the gain at 3.25M. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_front_hreg_500k_20261224/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "paired_dev_non_strict",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

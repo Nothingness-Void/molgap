@@ -1,0 +1,335 @@
+{
+  "acceptance_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+  "action_id": "local-hreg-chain",
+  "artifact_hashes": {
+    "experiments/pcqm_front_hreg_500k_20261224/decision.md": "e4e658370c0d34a2bff4daf55f46951701cee835795473219ebc9af9274fa8c9",
+    "experiments/pcqm_front_hreg_500k_20261224/evidence/local_run.json": "69d9499c9260517126826b0d8baa849799fdb2df8ed10064c52d185458df140f",
+    "experiments/pcqm_front_hreg_500k_20261224/evidence/result.json": "7125308bdbe08525a190a277cc6d837d77f8814e0c2684350683be100bdf50cf",
+    "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json": "6a4792e137bfb8de2bbda2579581089acb9a99374ca1eb015e80e96ea3a533f1"
+  },
+  "costs": [
+    {
+      "action_id": "local-hreg-chain",
+      "attempt_id": "1224-012140-hreg-smoke",
+      "category": "other",
+      "cost_event_id": "cost-pcqm-front-hreg-500k-20261224-0",
+      "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 0.05452165676487817
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.05452165676487817
+        }
+      },
+      "platform": "LOCAL",
+      "run_id": "pcqm-front-hreg-500k-20261224",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+    },
+    {
+      "action_id": "local-hreg-chain",
+      "attempt_id": "1224-012141-hreg-front-s43",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-front-hreg-500k-20261224-1",
+      "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 1.4171784383058548
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.4171784383058548
+        }
+      },
+      "platform": "LOCAL",
+      "run_id": "pcqm-front-hreg-500k-20261224",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+    },
+    {
+      "action_id": "local-hreg-chain",
+      "attempt_id": "1224-012141-hreg-c1-s43",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-front-hreg-500k-20261224-2",
+      "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 1.0347614149914848
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.0347614149914848
+        }
+      },
+      "platform": "LOCAL",
+      "run_id": "pcqm-front-hreg-500k-20261224",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+    },
+    {
+      "action_id": "local-hreg-chain",
+      "attempt_id": "1224-012141-hreg-front-s44",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-front-hreg-500k-20261224-3",
+      "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 1.3168342703580855
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.3168342703580855
+        }
+      },
+      "platform": "LOCAL",
+      "run_id": "pcqm-front-hreg-500k-20261224",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+    },
+    {
+      "action_id": "local-hreg-chain",
+      "attempt_id": "1224-012142-hreg-c1-s44",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-front-hreg-500k-20261224-4",
+      "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 0.8869861460394329
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.8869861460394329
+        }
+      },
+      "platform": "LOCAL",
+      "run_id": "pcqm-front-hreg-500k-20261224",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_front_hreg_500k_20261224/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "polar H nodes beat H-aux chain",
+        "H auxiliary heads no measurable gain",
+        "polar H",
+        "hreg front",
+        "full-scale polar H justified",
+        "500k",
+        "compiled RTX 5060",
+        "two seeds"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_hreg_500k_20261224/evidence/local_run.json",
+        "name": "local_run.json",
+        "sha256": "69d9499c9260517126826b0d8baa849799fdb2df8ed10064c52d185458df140f"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_hreg_500k_20261224/evidence/result.json",
+        "name": "result.json",
+        "sha256": "7125308bdbe08525a190a277cc6d837d77f8814e0c2684350683be100bdf50cf"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_hreg_500k_20261224/decision.md",
+        "name": "decision.md",
+        "sha256": "e4e658370c0d34a2bff4daf55f46951701cee835795473219ebc9af9274fa8c9"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "6a4792e137bfb8de2bbda2579581089acb9a99374ca1eb015e80e96ea3a533f1"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_front_hreg_500k_20261224/decision.md",
+        "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-front-hreg-500k-20261224-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "500K, seeds 43 and 44, dev rows [501000, 550000), K=1. Stored polar-H C1 minus a heavy chain whose front had the H auxiliary targets: -1.373 [-2.706, -0.230] meV, GO under the frozen rule. The H auxiliary heads alone: +0.246 [-0.338, +0.897] against the stored heavy chain (no measurable gain). hreg ran compiled on a local RTX 5060, comparators eager on Kaggle T4. Does not measure the size of the gain at 3.25M. Tail holdout v1, official validation and test untouched.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-24",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_two_seed_rule_comparators_other_platform",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "GO_POLAR_H_SIZE_AT_FULL_SCALE_UNKNOWN",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "500K, seeds 43 and 44, dev rows [501000, 550000), K=1. Stored polar-H C1 minus a heavy chain whose front had the H auxiliary targets: -1.373 [-2.706, -0.230] meV, GO under the frozen rule. The H auxiliary heads alone: +0.246 [-0.338, +0.897] against the stored heavy chain (no measurable gain). hreg ran compiled on a local RTX 5060, comparators eager on Kaggle T4. Does not measure the size of the gain at 3.25M. Tail holdout v1, official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-24T07:12:26+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "local-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-hreg-500k-20261224-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-hreg-500k-20261224-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "local-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-hreg-500k-20261224-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "local-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-hreg-500k-20261224-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-hreg-500k-20261224-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "local-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-hreg-500k-20261224-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+    }
+  ],
+  "run_id": "pcqm-front-hreg-500k-20261224",
+  "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+}
