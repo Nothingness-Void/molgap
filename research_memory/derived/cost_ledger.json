@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
-  "estimated_event_count": 360,
-  "event_count": 1098,
+  "estimated_event_count": 362,
+  "event_count": 1100,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,7 +11,7 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 1035,
+  "measurement_missing_event_count": 1037,
   "not_applicable_event_count": 179,
   "retry_event_ids": [],
   "totals_by_category": {
@@ -3300,12 +3300,12 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 1
+        "unknown_records": 3
       },
       "T4x2:device_hours": {
         "estimated": {
-          "known_records": 1,
-          "known_total": 1.4324569620026482
+          "known_records": 3,
+          "known_total": 4.572344046036402
         },
         "measured": {
           "known_records": 0,
@@ -3324,7 +3324,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 1
+        "unknown_records": 3
       },
       "T4x2:wall_hours": {
         "estimated": {
@@ -3332,8 +3332,8 @@
           "known_total": null
         },
         "measured": {
-          "known_records": 1,
-          "known_total": 0.7162284810013241
+          "known_records": 3,
+          "known_total": 2.286172023018201
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -13718,12 +13718,12 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 1
+        "unknown_records": 3
       },
       "device_hours": {
         "estimated": {
-          "known_records": 1,
-          "known_total": 1.4324569620026482
+          "known_records": 3,
+          "known_total": 4.572344046036402
         },
         "measured": {
           "known_records": 0,
@@ -13742,7 +13742,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 1
+        "unknown_records": 3
       },
       "wall_hours": {
         "estimated": {
@@ -13750,8 +13750,8 @@
           "known_total": null
         },
         "measured": {
-          "known_records": 1,
-          "known_total": 0.7162284810013241
+          "known_records": 3,
+          "known_total": 2.286172023018201
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -56779,6 +56779,56 @@
         },
         "not_applicable_records": 0,
         "unknown_records": 1
+      }
+    },
+    "TB-pcqm-step-graph-20261223": {
+      "T4x2:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "T4x2:device_hours": {
+        "estimated": {
+          "known_records": 2,
+          "known_total": 3.139887084033754
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "T4x2:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 2
+      },
+      "T4x2:wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 2,
+          "known_total": 1.569943542016877
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
       }
     },
     "TB-pcqm-tree-view-corr-probe-20261129": {
