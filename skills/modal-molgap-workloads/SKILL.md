@@ -18,6 +18,7 @@ lane keys, placeholders, receipts, resume rules) is `& $python platforms/modal/a
 ```
 
 Copy `experiments/infra_modal_smoke_20261224/` for a new job: `experiment.json` (the `modal` block) and one `arm.json`.
+Give it its own `logical_run_id`: a job id that already has a receipt is refused.
 
 ## Machine setup (already done on the desktop)
 
