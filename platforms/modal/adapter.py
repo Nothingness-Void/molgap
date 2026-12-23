@@ -1,18 +1,19 @@
 """Modal platform adapter (submit / status / retrieve): one arm on one GPU per job. Dry run is the default and needs no SDK or network.
 
 experiment.json carries a "modal" block; every key has a default except the dataset sources:
-  {"gpu": "T4", "cpu": 2, "memory_gib": 8, "timeout_s": 1800, "max_attempts": 3, "max_cost_usd": 1.0,
+  {"account": "molgap", "gpu": "T4", "cpu": 2, "memory_gib": 8, "timeout_s": 1800, "max_attempts": 3, "max_cost_usd": 1.0,
    "lanes": {"<arm>": "experiments/<q>/<arm>/arm.json"},     # or contract.arms.<arm>.{entry,config}
    "datasets": {"fixed": {"ref": "name-on-the-volume", "local_dir": "D:/...", "files": ["manifest.json", "train.pt"]}}}
 The lane file is the arm.json of the Kaggle pair route (entry, args, env, pythonpath, extra_source_files,
 resume.required_files); args may use {out} {arm_out} {wall_seconds} {ready_file} {source} {source_commit} {dataset:alias}.
 
 A job that failed before its first checkpoint may be submitted again (without --resume).
-submit --execute needs a committed clean checkout and "monthly_cap_usd" in platform.json, which stays null until the user
-has confirmed the workspace budget on modal.com. It refuses a second submission; --resume continues a PAUSED or FAILED job
+"account" is a Modal profile listed in platform.json (one workspace each, so two jobs may run at once, one per account).
+submit --execute needs a committed clean checkout and that account's "monthly_cap_usd", which stays null until the user
+has confirmed its budget on modal.com. It refuses a second submission; --resume continues a PAUSED or FAILED job
 from its checkpoint with the same commit. status --remote asks Modal; retrieve --execute downloads and verifies every file.
 Receipts: <MOLGAP_ARTIFACT_ROOT, default D:/molgap-artifacts>/modal_receipts/<job>.json. Remote verbs re-run this file (hidden
-`_bridge` verb) under the Modal client's Python (MOLGAP_MODAL_PYTHON, default ~/.modal-client) with MODAL_PROFILE=molgap."""
+`_bridge` verb) under the Modal client's Python (MOLGAP_MODAL_PYTHON, default ~/.modal-client) with the account's profile."""
 from __future__ import annotations
 
 import json
@@ -43,9 +44,16 @@ def _clean_rel(text: str) -> str:
     return text
 
 
+def _accounts() -> dict:
+    return json.loads((HERE / "platform.json").read_text(encoding="utf-8"))["accounts"]
+
+
 def _config(spec: dict) -> dict:
     block = spec.get("modal") or {}
     cfg = {"gpu": block.get("gpu", "T4"), "datasets": block.get("datasets") or {}, "lanes": block.get("lanes") or {}}
+    cfg["account"] = block.get("account", "molgap")
+    if cfg["account"] not in _accounts():
+        raise ValueError(f"modal.account must be one of {sorted(_accounts())}")
     if cfg["gpu"] not in GPUS:
         raise ValueError(f"modal.gpu must be one card of {sorted(GPUS)}")
     for key, (default, low, high) in LIMITS.items():
@@ -101,13 +109,13 @@ def _job_id(spec: dict, arm: str) -> str:
     return job_id
 
 
-def _bridge(op: str, payload: dict) -> dict:
+def _bridge(op: str, payload: dict, account: str) -> dict:
     """Run one remote operation under the Modal client's Python; always returns a dict with `ok`."""
     python = os.environ.get("MOLGAP_MODAL_PYTHON") or str(Path.home() / ".modal-client/Scripts/python.exe")
     try:
         proc = subprocess.run([python, "-I", str(Path(__file__).resolve()), "_bridge", op], input=json.dumps(payload),
                               capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=3600,
-                              env={**os.environ, "MODAL_PROFILE": "molgap"})
+                              env={**os.environ, "MODAL_PROFILE": account})
         return json.loads(proc.stdout.strip().splitlines()[-1])
     except (OSError, subprocess.SubprocessError, ValueError, IndexError) as exc:
         return {"ok": False, "error": f"bridge failed: {type(exc).__name__}: {exc}"[:300]}
@@ -120,9 +128,9 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
                                                          "receipt": receipt, "next": text}, 0 if ok else 1)
     if not args.execute:
         return reply(True, "DRY_RUN", f"submit --experiment {exp_rel} --execute" + (" --resume" if args.resume else ""))
-    cap = json.loads((HERE / "platform.json").read_text(encoding="utf-8")).get("monthly_cap_usd")
+    cap = _accounts()[cfg["account"]].get("monthly_cap_usd")
     if not cap:
-        return reply(False, "BLOCKED", "monthly_cap_usd is null: the user must confirm the budget on modal.com/settings/usage first")
+        return reply(False, "BLOCKED", f"monthly_cap_usd of {cfg['account']} is null: the user must confirm its budget on modal.com/settings/usage first")
     if len(arm_ids) != 1:
         return reply(False, "BLOCKED", "Modal runs one arm per experiment (one card, no concurrent spend)")
     commit = _git_clean_head(args.repo_root)
@@ -139,8 +147,8 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         if pending or state != "FAILED" or "last_checkpoint.pt" in (out.get("manifest") or {}).get("files", {}):
             return reply(False, "BLOCKED", f"already submitted ({state}): status --experiment {exp_rel} --remote, or --resume", str(path))
     if args.resume:
-        if not old or old["source_commit"] != commit:
-            return reply(False, "BLOCKED", "resume needs this job's receipt and a checkout at the same commit", str(path))
+        if not old or old["source_commit"] != commit or old["config"]["account"] != cfg["account"]:
+            return reply(False, "BLOCKED", "resume needs this job's receipt, the same commit and the same account", str(path))
         state, _, pending, why = _remote_state(old, job_id)
         if pending or state not in ("PAUSED", "FAILED"):
             return reply(False, "BLOCKED", f"only a finished PAUSED or FAILED job resumes; it is {state} {why}".strip(), str(path))
@@ -159,7 +167,8 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         intent = {"job_id": job_id, "state": "SUBMIT_UNKNOWN", "launch_id": job["launch_id"], "source_commit": commit, "config": cfg}
         _save(path, intent)
         out = _bridge("submit", {"job": job, "config": cfg, "cap_usd": cap, "source_tar": str(tar),
-                                 "others": [r["call_id"] for p in path.parent.glob("*.json") if p != path and (r := _load(p)).get("call_id")]})
+                                 "others": [r["call_id"] for p in path.parent.glob("*.json") if p != path and (r := _load(p)).get("call_id")
+                                            and r["config"]["account"] == cfg["account"]]}, cfg["account"])
     if out.get("ok"):
         _save(path, {**intent, "state": "SUBMITTED", "call_id": out["call_id"], "worst_usd": out["worst_usd"]})
         return reply(True, "SUBMITTED", f"status --experiment {exp_rel} --remote", str(path))
@@ -173,7 +182,7 @@ def _remote_state(receipt: dict, job_id: str) -> tuple[str, dict, bool, str]:
     """(state of the newest launch, bridge reply, whether its call is still queued or running, why)."""
     if not receipt.get("call_id"):
         return "UNKNOWN", {}, False, "no confirmed submission"
-    out = _bridge("status", {"job_id": job_id, "call_id": receipt["call_id"]})
+    out = _bridge("status", {"job_id": job_id, "call_id": receipt["call_id"]}, receipt["config"]["account"])
     if not out.get("ok"):
         return "UNKNOWN", out, True, str(out.get("error"))
     launch, manifest, result = receipt["launch_id"], out.get("manifest") or {}, out.get("result") or {}
@@ -219,7 +228,9 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=str(dest.parent), prefix=".modal-retrieve-") as tmp:
         staged = Path(tmp) / "out"
-        out = _bridge("retrieve", {"job_id": _job_id(spec, arm), "staging": str(staged / arm)})
+        job_id = _job_id(spec, arm)
+        account = (_load(_receipt_path(job_id)).get("config") or _config(spec))["account"]
+        out = _bridge("retrieve", {"job_id": job_id, "staging": str(staged / arm)}, account)
         if not out.get("ok"):
             return reply(False, "BLOCKED", empty, str(out.get("error"))[:300])
         sys.path.insert(0, str(HERE))
@@ -261,6 +272,8 @@ def _run_bridge_op(op: str, p: dict) -> dict:
         rows = {key: read(remote.jobs, f"{p['job_id']}/{name}") for key, name in
                 (("manifest", "modal_files.json"), ("progress", "progress.json"))}
         return {"ok": True, **{k: json.loads(v) if v else None for k, v in rows.items()}, **_poll(modal, p["call_id"])}
+    if op == "billing":
+        return {"ok": True, "month_usd": float(modal.Workspace.from_context().billing.summary().metered_cost)}
     if op == "retrieve":
         target = Path(p["staging"])
         raw = read(remote.jobs, f"{p['job_id']}/modal_files.json")
@@ -279,7 +292,7 @@ def _run_bridge_op(op: str, p: dict) -> dict:
     spawned = False
     try:
         if any(_poll(modal, call)["pending"] for call in p["others"]):
-            raise ValueError("another Modal job of this machine is still queued or running")
+            raise ValueError("another job of this account is still queued or running")
         billing = modal.Workspace.from_context().billing
         rates, month = billing.rates(), float(billing.summary().metered_cost)
         hourly = (float(rates["gpu_hour_cost_" + GPUS[cfg["gpu"]]]) + cfg["cpu"] * float(rates["cpu_hour_cost"])

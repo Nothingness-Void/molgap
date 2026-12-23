@@ -1203,7 +1203,8 @@ def test_modal_job_lifecycle_with_local_fake_bridge(tmp_path, capsys, monkeypatc
     git("init", "-q"), git("add", "-A"), git("commit", "-qm", "x")
     lost = []
 
-    def bridge(op, p):
+    def bridge(op, p, account):
+        assert account == "molgap"
         if op == "submit":
             if lost: return {"ok": False, "error": "connection dropped"}
             source = tmp_path / f"source{len(calls)}"
@@ -1219,7 +1220,7 @@ def test_modal_job_lifecycle_with_local_fake_bridge(tmp_path, capsys, monkeypatc
         shutil.copy2(job_dir / "modal_files.json", target / "modal_files.json")
         return {"ok": True}
 
-    (tmp_path / "platform.json").write_text('{"monthly_cap_usd": 5}')
+    (tmp_path / "platform.json").write_text('{"accounts": {"molgap": {"monthly_cap_usd": 5}}}')
     monkeypatch.setattr(adapter, "_bridge", bridge)
     monkeypatch.setattr(adapter, "HERE", tmp_path)
     monkeypatch.setitem(sys.modules, "worker", worker)

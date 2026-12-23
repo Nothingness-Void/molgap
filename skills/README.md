@@ -1,11 +1,12 @@
 # Project skills
 
-These five skills belong to the project. The copies here are the authority;
+These six skills belong to the project. The copies here are the authority;
 edit them here and review the change like code.
 
 | Skill | Use it to |
 |---|---|
 | `kaggle-molgap-workloads` | Submit, retrieve and accept a Kaggle run |
+| `modal-molgap-workloads` | Submit, resume and retrieve a paid Modal GPU job |
 | `ims-molgap-workloads` | Submit, retrieve and reconcile IMS CPU/A100 jobs |
 | `scnet-bw-dcu-molgap` | Stage and recover SCNet Slurm jobs |
 | `molgap-experiment-reuse` | Find the existing owner before changing infrastructure |
