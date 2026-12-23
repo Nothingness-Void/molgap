@@ -1,0 +1,64 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_m2_recipe_500k_20261223/evidence/pair_run.json",
+      "name": "pair_run.json",
+      "sha256": "5c693e61b101a765e97b4b9657efb60f2c06e876ba1b94b755ea52e20310cd10"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_m2_recipe_500k_20261223/decision.md",
+      "name": "decision.md",
+      "sha256": "3ea0e1a2eae1b27bc29b91a4fc7ef16ffd01835300df224faad3aedfba903604"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_m2_recipe_500k_20261223/result.json",
+      "name": "result.json",
+      "sha256": "7909cc33d9ed878a119ff402ad6ba05cd7af2221c123919c7626bf65dafa3934"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_m2_recipe_500k_20261223/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "67d6b76e305cff6b6de8cff916b786c2a9fa4c60fad9a6b745018b144060735a"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_m2_recipe_500k_20261223/decision.md",
+      "experiments/pcqm_m2_recipe_500k_20261223/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-m2-recipe-kaggle-500k-20261223-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "Two M2 pretraining recipe changes (distance-loss weight 0.1; gradient clip 5.0), M2 init seed 44, 50 passes, then the unchanged C1 (20 passes, seed 42) on the frozen M1, one Kaggle dual-T4 kernel (nvoid912/molgap-m2-recipe-500k v1). Control: stored m2s44, 91.900 meV. Dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap. lambda01 91.567, -0.333 [-1.418, +0.589]: DROP. clip5 91.719, -0.181 [-1.134, +0.808]: DROP. One seed per lane, 500K only. Tail holdout v1, official validation and test untouched.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-23",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_screen_applied_one_seed",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "NEGATIVE_BOTH_LANES_DROP",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Two M2 pretraining recipe changes (distance-loss weight 0.1; gradient clip 5.0), M2 init seed 44, 50 passes, then the unchanged C1 (20 passes, seed 42) on the frozen M1, one Kaggle dual-T4 kernel (nvoid912/molgap-m2-recipe-500k v1). Control: stored m2s44, 91.900 meV. Dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap. lambda01 91.567, -0.333 [-1.418, +0.589]: DROP. clip5 91.719, -0.181 [-1.134, +0.808]: DROP. One seed per lane, 500K only. Tail holdout v1, official validation and test untouched.",
+  "track": "B"
+}
