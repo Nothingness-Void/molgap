@@ -1,0 +1,30 @@
+{
+  "action_id": "local-c1-seeds-45-46",
+  "attempt_id": "1223-215027-c1lam-s46",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-c1-polar-lambda-local-500k-20261223-1",
+  "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure_local/acceptance.json",
+  "hardware": "RTX 5060",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 0.9482086000177595
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 0.9482086000177595
+    }
+  },
+  "platform": "LOCAL",
+  "run_id": "pcqm-c1-polar-lambda-local-500k-20261223",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+}

@@ -1,0 +1,50 @@
+{
+ "device": "cpu",
+ "torch": "2.7.1+cu128",
+ "batch": 64,
+ "max_nodes": [
+  12,
+  16,
+  18
+ ],
+ "max_abs": {
+  "gap": 1.996755599975586e-06,
+  "pair_logits": 0.00034236907958984375,
+  "loss": 2.384185791015625e-07,
+  "m1_log_probs": 4.57763671875e-05,
+  "fallback_paths_gap": 1.996755599975586e-06
+ },
+ "grad_max_abs": 2.0563602447509766e-06,
+ "grad_max_abs_over_own_peak": 1.4081889948964089e-05,
+ "grad_relative_global_norm": 3.1201299329587635e-06,
+ "grad_none_mismatch": [],
+ "precomputed_paths_equal": true,
+ "checkpoint_round_trip": true,
+ "amp_vs_fp32": {},
+ "compiled": {
+  "backend": "aot_eager",
+  "graphs_after_each_round": [
+   6,
+   6
+  ],
+  "grad_none_mismatch": [],
+  "eval": {
+   "max_abs": {
+    "gap": 1.6242265701293945e-06,
+    "pair_logits": 0.0001850128173828125,
+    "loss": 1.7881393432617188e-07,
+    "m1_log_probs": 4.57763671875e-05
+   },
+   "grad_relative_global_norm": 2.926163254273925e-06
+  },
+  "train": {
+   "max_abs": {
+    "gap": 1.996755599975586e-06,
+    "pair_logits": 0.00034236907958984375,
+    "loss": 2.384185791015625e-07,
+    "m1_log_probs": 4.57763671875e-05
+   },
+   "grad_relative_global_norm": 3.1201299329587635e-06
+  }
+ }
+}

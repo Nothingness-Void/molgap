@@ -1,0 +1,438 @@
+{
+  "identity": {
+    "stage": "stage3",
+    "arm": "D3_full",
+    "config": {
+      "rows": 3250000,
+      "batch_size": 1024,
+      "seed": 42,
+      "weight_decay": 0.05,
+      "clip": 1.0,
+      "min_lr": 1e-06,
+      "ema_decay": 0.996,
+      "tf32": true,
+      "norm": [
+        5.69484785548952,
+        1.1609073178422544
+      ],
+      "passes": 20,
+      "lr": 0.00055,
+      "warmup_passes": 0,
+      "lambda_denoise": 0.125,
+      "train_dist_mode": "sample",
+      "sanity_rows": 10000
+    },
+    "rehearsal": false,
+    "store_sha256": "d091751905a60b30eb34805c9971f992fcd003dc8482e1957958f9c2dc759219",
+    "cells_sha256": "f9a1baf67ce042c366ae460e5791afaf62731ec0b90fb63c247302fea3c204c8",
+    "m1_checkpoint_sha256": "e8fbc0b7f22d5aa1be2e288ca099b71062e015bedbd4617200fa678bd5bdfb70",
+    "m2_checkpoint_sha256": "4c061794700f38336426b1eaa93edc1c40866faafe4abe1e98b49a5e1e7b9c32",
+    "source_sha256": {
+      "train_325m_demol3d.py": "2c5fc893f4507e811600c9e76b0e804d131006c26368afebec21ef3fffc08f24",
+      "train_config.json": "f89007c2cd614d7e1ba91f8c59d11f4668ad6d9de1da32fb58ee3ff5fdf9dc34",
+      "packed_cells.py": "d11497700cd8e16b1ab83a8156cac2b5f1439caa53c2dfe0e4a004f723b1d5bb",
+      "packed_store.py": "61810145e4c605fbecac8e70fd7ea452bb5eb6cce7585558e8d40d8aecd34a57",
+      "demol3d.py": "60045184706d9caa7fef01b2b42af6ce4f660c949b8cfaf55cd1a1368bbfbac8",
+      "m1_models.py": "518587eed7cce80cc191291cd5d06c5aa979457856e19f9b342c3dd86cc64310",
+      "noise.py": "15825c0e637ae5d6d37aa7165d84660a2b78f8c0c9fea1c97e399abead45fd7e",
+      "sidecar.py": "93ba69a88377d8caf027410e8a76a4ed5711330b46119b8dca093c864a2c5528",
+      "run_support.py": "d486e4c84add14115820cbd0eff141e4b05875481c67dfcea941e32b9109e5df",
+      "demol_cin.py": "705ca41f09a2944ba83b6a1c701c5bac8e2059f38eabe879bfe855499ae2bea8",
+      "gptrans.py": "bc815083287d424953c3349fc5aa7d4446f08b8be0cc9cca39d7a3c5ab5b20d5",
+      "gptrans_execution_backend.py": "da753185a989594d9eacba93dfb10333cbbd298401e3b074380b80d727956d68"
+    }
+  },
+  "source_idx_start": 0,
+  "source_idx_stop": 3250000,
+  "training_passes": [
+    {
+      "completed_passes": 1,
+      "optimizer_steps": 3174,
+      "rows": 3250000,
+      "lr": 0.00055,
+      "train_loss": 0.22140218842491738,
+      "gap_l1": 0.08530179094754732,
+      "denoise_ce": 1.08880317963116,
+      "grad_norm": 0.8283593862868089,
+      "pass_wall_seconds": 576.4202787159957,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "2044a76e344b83738a9da9feaff269eea18d2ee095f1e209124b87f6abc0660f"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2108203008,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 2,
+      "optimizer_steps": 6348,
+      "rows": 3250000,
+      "lr": 0.0005462561777840473,
+      "train_loss": 0.21481891330190805,
+      "gap_l1": 0.08297928457406852,
+      "denoise_ce": 1.0547170287710337,
+      "grad_norm": 0.723594757014348,
+      "pass_wall_seconds": 569.8534485749988,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "c27cc6505e2877fd2eaf6ba001d1083b2413181b0738350d875a9f64514c7756"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2125434880,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 3,
+      "optimizer_steps": 9522,
+      "rows": 3250000,
+      "lr": 0.0005351268328468242,
+      "train_loss": 0.21351327629206732,
+      "gap_l1": 0.08242611439866286,
+      "denoise_ce": 1.0486972961237981,
+      "grad_norm": 0.7009751372633714,
+      "pass_wall_seconds": 572.2918969720049,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "b0f2cdc6b44f672a745f177dda14f660d9b0a59eee9621433b79f25cc74ec63a"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 4,
+      "optimizer_steps": 12696,
+      "rows": 3250000,
+      "lr": 0.0005169155447061813,
+      "train_loss": 0.21201010439359225,
+      "gap_l1": 0.08149629983755258,
+      "denoise_ce": 1.044110436260517,
+      "grad_norm": 0.6618766115487905,
+      "pass_wall_seconds": 571.3130477160012,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "65a2bd03cf25512340d0d2844302d3724d0c132e656b14bd92964113ced40cf0"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 5,
+      "optimizer_steps": 15870,
+      "rows": 3250000,
+      "lr": 0.0004921190698293101,
+      "train_loss": 0.20999375904259315,
+      "gap_l1": 0.08059583401724009,
+      "denoise_ce": 1.0351834005784255,
+      "grad_norm": 0.6820216717810997,
+      "pass_wall_seconds": 574.5239815870009,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "a7b7a823ca67e4ccfc1c9c7cd988154fd8abb20f737948625fccd020030a765a"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 6,
+      "optimizer_steps": 19044,
+      "rows": 3250000,
+      "lr": 0.000461413791411266,
+      "train_loss": 0.20839672838416468,
+      "gap_l1": 0.07946345442434458,
+      "denoise_ce": 1.0314661913311298,
+      "grad_norm": 0.6237934317533053,
+      "pass_wall_seconds": 572.1282757230001,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "8598c8e1d25d1c5f729b1e9749a839d900f09cb4524d630e04c74dc1fd07315b"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 7,
+      "optimizer_steps": 22218,
+      "rows": 3250000,
+      "lr": 0.0004256372694046063,
+      "train_loss": 0.20705794505896935,
+      "gap_l1": 0.07859588637014536,
+      "denoise_ce": 1.027696469876803,
+      "grad_norm": 0.6373823160916842,
+      "pass_wall_seconds": 590.2722884309987,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "887a26cb9cef619cf713e39664ed2ea3cb2726815de32c954d5fe42eee656a17"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 8,
+      "optimizer_steps": 25392,
+      "rows": 3250000,
+      "lr": 0.0003857653940672402,
+      "train_loss": 0.20446583880615235,
+      "gap_l1": 0.07699851850304237,
+      "denoise_ce": 1.0197385622746393,
+      "grad_norm": 0.5939169679894081,
+      "pass_wall_seconds": 574.4838381450027,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "5a26677e8b8cd6ae4651240f83b99d8a41c0b5766115e4f2c5a43df71f108e40"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 9,
+      "optimizer_steps": 28566,
+      "rows": 3250000,
+      "lr": 0.0003428857662201494,
+      "train_loss": 0.20280201616023136,
+      "gap_l1": 0.07595430523212139,
+      "denoise_ce": 1.0147816865234376,
+      "grad_norm": 0.6046181463623047,
+      "pass_wall_seconds": 572.9917996789954,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "bb1e3f8ef748ece7a9388018feac1df4b329e148faaa9ca17020f61e1a160265"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 10,
+      "optimizer_steps": 31740,
+      "rows": 3250000,
+      "lr": 0.00029816803033215527,
+      "train_loss": 0.201059000389686,
+      "gap_l1": 0.07472579099449744,
+      "denoise_ce": 1.0106656754619892,
+      "grad_norm": 0.572180730881911,
+      "pass_wall_seconds": 573.5436440229969,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "a1aee7430b6e009ca738f0bb89bf81653ec9953a138486b60b3054130c40e691"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 11,
+      "optimizer_steps": 34914,
+      "rows": 3250000,
+      "lr": 0.00025283196966784484,
+      "train_loss": 0.19938161534236026,
+      "gap_l1": 0.0735385647852971,
+      "denoise_ce": 1.0067444043907752,
+      "grad_norm": 0.5509735609036959,
+      "pass_wall_seconds": 573.2043525899935,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "e7582666741a28bf6dcef5546db3c45cde50bb559f5ceeb1db1f5c5e1c1683e2"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 12,
+      "optimizer_steps": 38088,
+      "rows": 3250000,
+      "lr": 0.00020811423377985064,
+      "train_loss": 0.1973795982806866,
+      "gap_l1": 0.07218108083284819,
+      "denoise_ce": 1.0015881385873648,
+      "grad_norm": 0.5192987720853366,
+      "pass_wall_seconds": 571.621719044997,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "2c6b52fcfc44a756e369abd60b4cb79d9b18e91d915c9a7457c3cc99d03f9010"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12926844928,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 13,
+      "optimizer_steps": 41262,
+      "rows": 3250000,
+      "lr": 0.00016523460593275994,
+      "train_loss": 0.19551430489408053,
+      "gap_l1": 0.07084055839538574,
+      "denoise_ce": 0.9973899720083383,
+      "grad_norm": 0.5220877098858173,
+      "pass_wall_seconds": 583.1476936079998,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "de92341d2cf166da86c60ac4d053d968cfefc356e9d5cc70bb96673db0054078"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12928942080,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 14,
+      "optimizer_steps": 44436,
+      "rows": 3250000,
+      "lr": 0.00012536273059539387,
+      "train_loss": 0.1938871953500601,
+      "gap_l1": 0.06961521309837929,
+      "denoise_ce": 0.9941758572998047,
+      "grad_norm": 0.4607440949988732,
+      "pass_wall_seconds": 585.1662856920011,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "f5579e1691a184c16bcba8e8c994612ee2a1d5a4ec5fa5ee05eb1764ff45d6e6"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12928942080,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 15,
+      "optimizer_steps": 47610,
+      "rows": 3250000,
+      "lr": 8.958620858873413e-05,
+      "train_loss": 0.19214834970327524,
+      "gap_l1": 0.06833962547654372,
+      "denoise_ce": 0.9904697948749249,
+      "grad_norm": 0.41997399245042066,
+      "pass_wall_seconds": 580.645812556002,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "ccabeb483dc3b96b049b2b00d04dac78d491263b3731e1730d9fd950ab922eef"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12928942080,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 16,
+      "optimizer_steps": 50784,
+      "rows": 3250000,
+      "lr": 5.888093017068999e-05,
+      "train_loss": 0.19058338622107873,
+      "gap_l1": 0.06721473644080529,
+      "denoise_ce": 0.9869491981107271,
+      "grad_norm": 0.3700377255859375,
+      "pass_wall_seconds": 576.5771768479972,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "326775030e6ebdc7d6c189e3179418be174bb1f2e3f770bb2a3284404383ef12"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12928942080,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 17,
+      "optimizer_steps": 53958,
+      "rows": 3250000,
+      "lr": 3.4084455293818774e-05,
+      "train_loss": 0.18946265433913012,
+      "gap_l1": 0.06634716998995267,
+      "denoise_ce": 0.9849238741267278,
+      "grad_norm": 0.3367686138211764,
+      "pass_wall_seconds": 574.619297680998,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "d323366e5cb2f3e0e8c14ff5ec3a65bf12e7423aa1ce165b8afffdc5300f3528"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12928942080,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 18,
+      "optimizer_steps": 57132,
+      "rows": 3250000,
+      "lr": 1.5873167153175794e-05,
+      "train_loss": 0.18855256003042367,
+      "gap_l1": 0.06565397489107572,
+      "denoise_ce": 0.9831886805326021,
+      "grad_norm": 0.30982391923640323,
+      "pass_wall_seconds": 577.012988581002,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "a907af1d35badaf8378a66c27693453f83f9fb09e3d9be849fdf74f84365bb00"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12928942080,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 19,
+      "optimizer_steps": 60306,
+      "rows": 3250000,
+      "lr": 4.743822215952722e-06,
+      "train_loss": 0.1880214883610652,
+      "gap_l1": 0.0652409775214562,
+      "denoise_ce": 0.9822440873084435,
+      "grad_norm": 0.28399121717247594,
+      "pass_wall_seconds": 577.1938373250014,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "1756c148df1bbef46946794f70379574141d020b9c0da6c22f86ad74514dfebe"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12928942080,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    },
+    {
+      "completed_passes": 20,
+      "optimizer_steps": 63480,
+      "rows": 3250000,
+      "lr": 1e-06,
+      "train_loss": 0.18782593505389875,
+      "gap_l1": 0.06507947832782451,
+      "denoise_ce": 0.9819716540996845,
+      "grad_norm": 0.27161240787447416,
+      "pass_wall_seconds": 579.0201290059995,
+      "rng_sha256": {
+        "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+        "cuda": "81e24ecdf910c69c6d27767ae520ac71156e7475bb05f9084879803e83598748"
+      },
+      "peak_vram_allocated_bytes": 11213757440,
+      "peak_vram_reserved_bytes": 12928942080,
+      "peak_host_bytes": 2125758464,
+      "m1_unchanged": true
+    }
+  ],
+  "m1_weight_sha256": "edd65201781b2d34ce45d6d27cf419a9923b0153cafb7c7acf3fb94b21b8eaf2",
+  "torch_version": "2.7.1+cu126",
+  "cuda_version": "12.6",
+  "device": "NVIDIA A100-SXM4-80GB",
+  "resident_topology_bytes": 1695089349,
+  "resident_cells_bytes": 2607921462,
+  "peak_vram_allocated_bytes": 11213757440,
+  "peak_vram_reserved_bytes": 12928942080,
+  "peak_host_bytes": 2125758464
+}

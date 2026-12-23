@@ -1,0 +1,30 @@
+{
+  "action_id": "kaggle-t4-speed",
+  "attempt_id": "v1",
+  "category": "other",
+  "cost_event_id": "cost-pcqm-demol-speed-20261223-local",
+  "evidence_ref": "experiments/pcqm_demol_speed_20261223/results_stage3_passes_local.jsonl",
+  "hardware": "RTX 5060",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "LOCAL",
+  "run_id": "local-rtx5060-speed-runs",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "TB-pcqm-demol-speed-20261223"
+}

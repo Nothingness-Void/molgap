@@ -1,0 +1,33 @@
+{
+ "action_rule": {
+  "action": "RUN_C1_POLAR_LAMBDA_500K",
+  "field": "paired_heldout_gate_frozen",
+  "operator": "eq",
+  "threshold": 1
+ },
+ "approval": {
+  "approved_at": null,
+  "approved_by": null,
+  "authority_ref": null
+ },
+ "borderline_action": "DEFER",
+ "comparability_selector": {
+  "scientific_contract": "pcqm-c1-polar-lambda-500k-20261223-v1"
+ },
+ "cost_model": {
+  "assumptions": [],
+  "kind": "measured_only"
+ },
+ "created_from_source_digest": "9b0c81a0a720c9e9920f719fc8cbbac62ef95ee435e57f82dc0a98af832904bc",
+ "early_stop_rule": null,
+ "observation_point": null,
+ "policy_id": "pcqm-c1-polar-lambda-500k-20261223",
+ "policy_type": "research_action",
+ "promotion_rule": null,
+ "required_observable_fields": [
+  "paired_heldout_gate_frozen"
+ ],
+ "schema": "molgap-policy-v1",
+ "status": "candidate",
+ "version": "1"
+}

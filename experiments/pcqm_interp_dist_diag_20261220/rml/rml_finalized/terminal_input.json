@@ -1,0 +1,48 @@
+{
+  "acceptance_ref": "experiments/pcqm_interp_dist_diag_20261220/rml_closure/acceptance.json",
+  "action_id": "local-interp-dist-diag",
+  "artifact_hashes": {
+    "experiments/pcqm_interp_dist_diag_20261220/decision.md": "3e715fb6c4f0af79a8c695ad7ba774e4681e38b6cc839d43a9208933fad36ea7",
+    "experiments/pcqm_interp_dist_diag_20261220/evidence_tracked/result_snapshot.json": "f4c52f70354f912a6a52a6941f43dc6f01b154a196705633331de524494a3969",
+    "experiments/pcqm_interp_dist_diag_20261220/result.json": "f4c52f70354f912a6a52a6941f43dc6f01b154a196705633331de524494a3969",
+    "experiments/pcqm_interp_dist_diag_20261220/rml_closure/acceptance.json": "4bdecb66b1f62c31d115ae398aa7a19c3b81dcca72b18b4a7adfb5988d3937e5"
+  },
+  "finalized_at": "2026-12-21T01:00:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-interp-dist-diag-20261220-s42-0.json",
+        "sha256": "c2ab9248f57ece35c8590469b5363ac3b3227d4d5dbda5ec62087a3a8c1bbe08"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "30afeb8d16fb00a7808c3e3d1cb3e0a6e410673db7f316768268bc833994626c"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "5ceb086956de10b9df82362666c2b222180e11ceab9a715c4c355bc2b30805a0"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-interp-dist-diag-20261220-s42-development-prediction_input.json",
+        "sha256": "6dfa2bee5d07c6740dc9f631660cac0e605fe8d04ddbc703beec9e4771f61ee9"
+      },
+      {
+        "ref": "roles/role-pcqm-interp-dist-diag-20261220-s42-development-labels_read.json",
+        "sha256": "9b7903f23a0b0b0572ab644d205a3bae65c592b0542c76480926942fdfc9ffbf"
+      },
+      {
+        "ref": "roles/role-pcqm-interp-dist-diag-20261220-s42-development-metric_computed.json",
+        "sha256": "1e2ddc519907940feeefbca90aaeda80bdd358e0ef16a9fe69b9103bb1e514fe"
+      }
+    ]
+  },
+  "run_id": "pcqm-interp-dist-diag-20261220-s42",
+  "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+}

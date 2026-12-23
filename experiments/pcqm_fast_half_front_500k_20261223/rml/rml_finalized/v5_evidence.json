@@ -1,0 +1,64 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_fast_half_front_500k_20261223/evidence/pair_run.json",
+      "name": "pair_run.json",
+      "sha256": "75b937be1d7cf964beb1a67dce84303087f78a48f50a4819f3288f3d5ba18c61"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_fast_half_front_500k_20261223/decision.md",
+      "name": "decision.md",
+      "sha256": "1331f7ec9aa03502d2d00fc9cced830236ecb9b9e45d06d8df9b3d6153b88c5e"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_fast_half_front_500k_20261223/result.json",
+      "name": "result.json",
+      "sha256": "576f7f72a9adc10a4150453ef3da65ce0ca58e107d202dae60049d24ae269867"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_fast_half_front_500k_20261223/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "05b141d17baa47fb375ee28a2af5bc85a3bac2a3af157b214ba67cf65bb2ee94"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_fast_half_front_500k_20261223/decision.md",
+      "experiments/pcqm_fast_half_front_500k_20261223/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "Half-size distance front trained with the compiled FP32 forward (60 passes, seeds 42 and 43), then the unchanged eager C1 finetune (20 passes, seed 42, stored M2), one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fast-half-front-500k), 500K rows. Against stored C1 92.005 meV, dev rows >= 501000, 49,000 rows, K=1 final EMA. Primary front-s42 -0.969 [-1.949, -0.023] PASS; two-lane mean -0.713 [-1.596, +0.101] PASS; front-s43 -0.456 [-1.342, +0.360]. Claim is non-inferiority only, NOT an accuracy gain: the control ran on another card and run mode and the mean interval covers 0. effect_meV and ci_meV are the frozen primary lane (negative = lower MAE). Front pass 2.31x and train step 2.21x faster than the full-size front (compile plus half size); the C1 finetune is not faster. 500K only, nothing about full scale. Tail holdout v1, official validation and test untouched.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-23",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_non_inferiority_rule_two_seeds_stored_control",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "PASS_NON_INFERIOR_AND_SPEED_2X_NOT_AN_ACCURACY_GAIN",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Half-size distance front trained with the compiled FP32 forward (60 passes, seeds 42 and 43), then the unchanged eager C1 finetune (20 passes, seed 42, stored M2), one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fast-half-front-500k), 500K rows. Against stored C1 92.005 meV, dev rows >= 501000, 49,000 rows, K=1 final EMA. Primary front-s42 -0.969 [-1.949, -0.023] PASS; two-lane mean -0.713 [-1.596, +0.101] PASS; front-s43 -0.456 [-1.342, +0.360]. Claim is non-inferiority only, NOT an accuracy gain: the control ran on another card and run mode and the mean interval covers 0. effect_meV and ci_meV are the frozen primary lane (negative = lower MAE). Front pass 2.31x and train step 2.21x faster than the full-size front (compile plus half size); the C1 finetune is not faster. 500K only, nothing about full scale. Tail holdout v1, official validation and test untouched.",
+  "track": "B"
+}

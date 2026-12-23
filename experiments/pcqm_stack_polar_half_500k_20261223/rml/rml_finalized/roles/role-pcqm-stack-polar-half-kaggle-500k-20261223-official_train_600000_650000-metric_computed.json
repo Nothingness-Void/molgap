@@ -1,0 +1,13 @@
+{
+  "access_kind": "metric_computed",
+  "action_id": "kaggle-two-lanes",
+  "dataset_identity": "pcqm4mv2-ogb-official-train",
+  "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+  "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_600000_650000-metric_computed",
+  "role_name": "official_train_600000_650000",
+  "row_manifest_hash": "6d4f10a5606487146fcebb2ae193e1fdb984bbdd9a13bc426b6c49d0349f04b9",
+  "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+  "schema": "molgap-role-event-v1",
+  "selection_used": false,
+  "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+}

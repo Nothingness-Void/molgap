@@ -1,0 +1,165 @@
+{
+ "provenance": {
+  "datasets": {
+   "fixed": {
+    "ref": "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "witness": "manifest.json",
+    "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+   },
+   "m1": {
+    "ref": "nothingnessvoid/molgap-polar-m1-500k-v1",
+    "witness": "m1_polar_s43.pt",
+    "witness_digest": "2f560c602a218f0348c86b7c1cb41f7b36b6394b1f31a826c7da97bc8680cb81"
+   },
+   "m2": {
+    "ref": "nothingnessvoid/molgap-polar-m2-500k-v1",
+    "witness": "m2_polar_s43.pt",
+    "witness_digest": "c819cdbf6e6cad1d789c2ef8b17a2a9404fec9d8efe06579314529818ef811f5"
+   },
+   "polar": {
+    "ref": "nothingnessvoid/molgap-polar-h-overlay-550k-v1",
+    "witness": "polar_h_550k.pt",
+    "witness_digest": "85accf49662d9a85952a18ad9bafb360c3668941b52cdd41b60af9ac774301b3"
+   },
+   "sidecar": {
+    "ref": "nothingnessvoid/molgap-tgt-dft-sidecar-500k-v1",
+    "witness": "sidecar_manifest.json",
+    "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"
+   }
+  },
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "owner": "nothingnessvoid",
+  "run_name": "molgap-c1-polar-lambda-500k",
+  "slug": "molgap-c1-polar-lambda-500k",
+  "source_commit": "4e56451223827ca5ed131a89dee0059f1f507fcb",
+  "source_dirty": false
+ },
+ "retrieval": {
+  "files": [
+   {
+    "bytes": 747481,
+    "path": "_kernel_log.json",
+    "sha256": "5efba059dd0f247d1d9438b46cbc854110348e12fa94466c525ba7690f4a1dfd"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-c1-polar-lambda-500k/polar-s43.ready",
+    "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-c1-polar-lambda-500k/polar-s43/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2282285,
+    "path": "molgap-c1-polar-lambda-500k/polar-s43/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "6b170c07b7d2d0ece504d61423e6f27ce5e8b733291928209b4b9c6893d39f0d",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23666063,
+    "path": "molgap-c1-polar-lambda-500k/polar-s43/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "5b5e0c642b1a920b8d0e61356f716a4eff0e66395d2bc439e3ae5f43fb87acd7",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2086,
+    "path": "molgap-c1-polar-lambda-500k/polar-s43/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "a06416dfc39b4555aef8261afd685e9b59a98fb96a364579e26666add4992dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762540,
+    "path": "molgap-c1-polar-lambda-500k/polar-s43/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "85ee692b20548e9724101279a59f6c2f2c8e178126bd682ef13f90a804decb64",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9713,
+    "path": "molgap-c1-polar-lambda-500k/polar-s43/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "e3aa736aab41b495407abb5fc2606839249b371037e29b5b831cbf78ba92ba27",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-c1-polar-lambda-500k/polar-s44.ready",
+    "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-c1-polar-lambda-500k/polar-s44/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2282303,
+    "path": "molgap-c1-polar-lambda-500k/polar-s44/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "3b1d02f490cac8d4d98c7de1b352d8547344b0e359b5db7cc7a3de1460866594",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23666063,
+    "path": "molgap-c1-polar-lambda-500k/polar-s44/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "4804eefb336f6253072a59aed59b5363bbc4c65d157c18facc3293bb67232696",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2086,
+    "path": "molgap-c1-polar-lambda-500k/polar-s44/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "5de992a84072b122c631ea9b32cb4271255bb0788cadd7588095a182cac395d5",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762540,
+    "path": "molgap-c1-polar-lambda-500k/polar-s44/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "e496dc921a88a71f53600d568778d4e8adbe126c1b0c9a54ce89cb332373b48a",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9680,
+    "path": "molgap-c1-polar-lambda-500k/polar-s44/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "69d99c58e3cfee8b46426a3d3a819d9e2f6b3a72bce9629c95e9a0c5fcab6425",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 11037,
+    "path": "molgap-c1-polar-lambda-500k/run_provenance.json",
+    "sha256": "90c72aaa7856f920dabd979d58872a908f5db93a2a7b47a1891ef80331190b0e",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 261,
+    "path": "molgap-c1-polar-lambda-500k/status.json",
+    "sha256": "ed08a7aef2c2e10f316ea28ffd3277158e961f7098569a5cbd29b04b80a3a77a",
+    "state": "RETAINED"
+   }
+  ],
+  "kernel": "nothingnessvoid/molgap-c1-polar-lambda-500k",
+  "scheduler_status": "COMPLETE",
+  "total_bytes": 242204238,
+  "version": 1
+ },
+ "status": {
+  "elapsed_s": 7635.007349729538,
+  "paused": false,
+  "status": {
+   "polar-s43": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   },
+   "polar-s44": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   }
+  }
+ }
+}

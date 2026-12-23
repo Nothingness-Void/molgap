@@ -1,0 +1,262 @@
+{
+  "acceptance_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+  "action_id": "c1-aux-off-500k",
+  "artifact_hashes": {
+    "experiments/pcqm_c1_aux_timing_500k_20261220/decision.md": "f949c6c385816700727dbd3bd68dc1c2dba0cef906043e37f06a8752a3e72550",
+    "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/pair_run.json": "f56fdaaf82a7fe17ed337661c07f31ccb19815accb38f583fca1dad9026480d0",
+    "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/pair_run_timing.json": "3e2f00ce712b50f05e41101405a50828609740c7be7cfce645f81ba3f1036365",
+    "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/result_timing.json": "1a0a3bf5d9585fa3f3e172ea10660e60d4d29a4a17fcabea383600d5fc9c163c",
+    "experiments/pcqm_c1_aux_timing_500k_20261220/result_off.json": "91642f4fff8a5d19b766c2efba5659d2ca1518f74d6612bd5ac8c99357990265",
+    "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json": "438eaf085469b610ed4309f693b14d887afc50279cff444c99b8560254f437ad"
+  },
+  "costs": [
+    {
+      "action_id": "c1-aux-off-500k",
+      "attempt_id": "molgap-c1-aux-off-500k-s42-v2",
+      "category": "training",
+      "cost_event_id": "cost-molgap-c1-aux-off-500k-s42-0",
+      "evidence_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 2.57742702835136
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.57742702835136
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "molgap-c1-aux-off-500k-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+    },
+    {
+      "action_id": "c1-aux-off-500k",
+      "attempt_id": "molgap-c1-aux-off-500k-s42-v2",
+      "category": "training",
+      "cost_event_id": "cost-molgap-c1-aux-off-500k-s42-1",
+      "evidence_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 2.57742702835136
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "not_applicable",
+          "value": null
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "molgap-c1-aux-off-500k-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.7710569499706735,
+        0.7175621842851444
+      ],
+      "effect_meV": -0.010389780511661452,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "distance auxiliary loss",
+        "CE removal",
+        "denoising timing",
+        "early late schedule",
+        "frozen front C1",
+        "500k",
+        "kaggle t4x2",
+        "below-gate"
+      ],
+      "source": "experiments/pcqm_c1_aux_timing_500k_20261220/result_off.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with its own gate and user authority, for example a different distance-loss weight in a stage that also changes the front. No retry of removal or timing at 500K with seed 42. Any tail, official validation or test read needs explicit authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/pair_run.json",
+        "name": "pair_run.json",
+        "sha256": "f56fdaaf82a7fe17ed337661c07f31ccb19815accb38f583fca1dad9026480d0"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/pair_run_timing.json",
+        "name": "pair_run_timing.json",
+        "sha256": "3e2f00ce712b50f05e41101405a50828609740c7be7cfce645f81ba3f1036365"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/evidence/result_timing.json",
+        "name": "result_timing.json",
+        "sha256": "1a0a3bf5d9585fa3f3e172ea10660e60d4d29a4a17fcabea383600d5fc9c163c"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/decision.md",
+        "name": "decision.md",
+        "sha256": "f949c6c385816700727dbd3bd68dc1c2dba0cef906043e37f06a8752a3e72550"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/result_off.json",
+        "name": "result_off.json",
+        "sha256": "91642f4fff8a5d19b766c2efba5659d2ca1518f74d6612bd5ac8c99357990265"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "438eaf085469b610ed4309f693b14d887afc50279cff444c99b8560254f437ad"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_c1_aux_timing_500k_20261220/decision.md",
+        "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-c1-aux-timing-500k-20261220-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-c1-aux-timing-500k-20261220-protocol-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-21",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_rule_applied_same_kernel_pairs_single_seed",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "NULL_BOTH_CONTRASTS_DELTA_NEAR_ZERO_CI_CROSSES_ZERO",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_train_prefix_0_500000": "consumed",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Two same-kernel contrasts on the frozen-front C1 stage (Stage 3 distance CE weight, M1 35-pass EMA and accepted M2 50-pass EMA reused, seed 42, 20 passes, 39,080 updates, 500K rows [0,500000)): removal (never minus always; kaseichou/molgap-c1-aux-off-500k-s42) and timing (early minus late; nvoid912/molgap-c1-aux-timing-500k-s42), each one Kaggle dual-T4 kernel, version 2. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap. Frozen rule (delta <= -1.0 meV, upper bound < 0) failed in both: removal -0.0104 [-0.7711,+0.7176], timing -0.0041 [-0.4676,+0.5365]. Terminal keyed on the removal action (primary screen); the timing result is bound as evidence. Registered after the run; protocol.md froze the rule before training. Tail holdout v1, official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-21T12:00:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "c1-aux-off-500k",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-c1-aux-off-500k-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "c1-aux-off-500k",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-c1-aux-off-500k-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "c1-aux-off-500k",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-c1-aux-off-500k-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "c1-aux-off-500k",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-c1-aux-off-500k-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "c1-aux-off-500k",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-c1-aux-off-500k-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "c1-aux-off-500k",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_closure/acceptance.json",
+      "role_event_id": "role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "molgap-c1-aux-off-500k-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+    }
+  ],
+  "run_id": "molgap-c1-aux-off-500k-s42",
+  "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+}

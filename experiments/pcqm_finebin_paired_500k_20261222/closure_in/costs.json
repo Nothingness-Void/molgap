@@ -1,0 +1,52 @@
+{
+ "events": [
+  {
+   "attempt_id": "local-s44",
+   "category": "training",
+   "hardware": "RTX 5060",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 1.7371233462499933
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "estimated",
+     "value": 1.7371233462499933
+    }
+   },
+   "platform": "LOCAL"
+  },
+  {
+   "attempt_id": "local-s45",
+   "category": "training",
+   "hardware": "RTX 5060",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 1.6789104326666953
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "estimated",
+     "value": 1.6789104326666953
+    }
+   },
+   "platform": "LOCAL"
+  }
+ ]
+}

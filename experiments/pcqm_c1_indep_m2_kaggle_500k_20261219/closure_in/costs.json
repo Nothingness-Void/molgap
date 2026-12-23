@@ -1,0 +1,76 @@
+{
+ "events": [
+  {
+   "attempt_id": "molgap-c1-indep-m2-slot1-500k-v2",
+   "category": "training",
+   "hardware": "T4",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 19.450566313664117
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "measured",
+     "value": 9.725283156832058
+    }
+   },
+   "platform": "KAGGLE"
+  },
+  {
+   "attempt_id": "molgap-c1-indep-m2-slot2-500k-v2",
+   "category": "training",
+   "hardware": "T4",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 19.85140064080556
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "measured",
+     "value": 9.92570032040278
+    }
+   },
+   "platform": "KAGGLE"
+  },
+  {
+   "attempt_id": "molgap-c1-indep-m2-slot2-500k-v3",
+   "category": "training",
+   "hardware": "T4",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 0.4191987221770817
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "measured",
+     "value": 0.20959936108854085
+    }
+   },
+   "platform": "KAGGLE"
+  }
+ ]
+}

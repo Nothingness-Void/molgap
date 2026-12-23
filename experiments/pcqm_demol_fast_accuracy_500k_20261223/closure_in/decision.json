@@ -1,0 +1,41 @@
+{
+ "decision_ref": "experiments/pcqm_demol_fast_accuracy_500k_20261223/decision.md",
+ "evidence_id": "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev",
+ "facts": {
+  "ci_meV": [
+   -0.42676005047194815,
+   1.7085580095344657
+  ],
+  "effect_meV": 0.6142381964897652,
+  "failure_mode": null,
+  "search_terms": [
+   "DeMol-CIN",
+   "fast training step",
+   "CUDA graph",
+   "torch.compile",
+   "accuracy check",
+   "T4",
+   "droppath",
+   "500k"
+  ],
+  "source": "experiments/pcqm_demol_fast_accuracy_500k_20261223/result.json"
+ },
+ "finalized_at": "2026-12-23T14:40:56+09:00",
+ "next_allowed_actions": [
+  "Keep the eager family trainer for DeMol-CIN under this rule; using the fast step to afford a larger or longer model needs its own frozen comparison."
+ ],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A separately frozen check with repeated runs that measure run-to-run spread."
+ ],
+ "scope": "Fast execution (GPU-resident padded collation, one captured CUDA graph, torch.compile on cell blocks, deterministic off) for single DeMol-CIN at 500K, seed 42, batch 128, 60 passes, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-demol-fast-acc-500k-s42 v1), against the stored eager run of pcqm_demol_droppath_fast_500k_20261127. Pass-60 EMA 0.999, dev rows >= 501000, 49,000 rows. droppath010 (decides, limit 0.5 meV) +0.614 [-0.427, +1.709]: ACCURACY_FAIL. no_droppath (report only) +1.822 [+0.632, +3.085]. One run per arm, run-to-run spread not measured, so no causal claim. 49.4-49.7 ms/step, about 193 s train per pass; speed reference is cross-kernel. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_half_mev_rule_one_run_per_arm_stored_baseline",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "ACCURACY_FAIL_RUN_SPREAD_NOT_MEASURED",
+  "transfer_status": "not_tested"
+ }
+}

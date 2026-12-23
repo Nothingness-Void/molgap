@@ -1,0 +1,64 @@
+{
+  "acceptance_ref": "experiments/pcqm_c1_addons_500k_20261222/rml_closure/acceptance.json",
+  "action_id": "kaggle3-addons-two-lanes",
+  "artifact_hashes": {
+    "experiments/pcqm_c1_addons_500k_20261222/decision.md": "c5d121e279e1a561f6a69d9c06cff2d391690d6faca2ce9bc42778b704c69495",
+    "experiments/pcqm_c1_addons_500k_20261222/evidence/pair_run.json": "3dc66c76b5849036dcbf21fb1a2323a6fadf8fdad267ad6998688752262a8d6c",
+    "experiments/pcqm_c1_addons_500k_20261222/result.json": "d7f5f18cba71fbb65d3b8bb6d6dfcc3c5adf49fcdaa2fc82f6e321ce9f857881",
+    "experiments/pcqm_c1_addons_500k_20261222/rml_closure/acceptance.json": "a7465a0b7b343497f4a83b39198f26e234a9a73350fa6bcfd503d062803abcb1"
+  },
+  "finalized_at": "2026-12-23T03:12:39+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-c1-addons-500k-20261222-0.json",
+        "sha256": "401bfe43dbbea7f21d048fc86ed6cae246218dec7ee82d505dcfecd32645bf18"
+      },
+      {
+        "ref": "costs/cost-pcqm-c1-addons-500k-20261222-1.json",
+        "sha256": "5122fc4145719b6785fdd3a4283d413a8f79f0eec316f197cf425b524439c6c2"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "591c330ba901060a5228321d0ff2fcc683ecf530436b389399a0cb8e4065325d"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "b518bfd704fb7fcfaca339658e7906c67016b90c0112ac00a96ed04602df05ad"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-c1-addons-500k-20261222-development-prediction_input.json",
+        "sha256": "5092990903f1c88edf4e4dbd931829e54654c520a2878e2f7088b88905a113bc"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-addons-500k-20261222-development-labels_read.json",
+        "sha256": "7fe1764f41117f2606354a560d5cc99c1eaa5f6aafd9ec4a863a4e29434f2048"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-addons-500k-20261222-development-metric_computed.json",
+        "sha256": "f8e16356ff97c37c3ef146fdb7d0e4e6e0ee1f7f3a5be871a92bd703d02961c1"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-addons-500k-20261222-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "49d8c94e1f93559d78868aed2d665607ce84ad010d6c06ad706825ec1e0f3603"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-addons-500k-20261222-official_train_prefix_0_500000-labels_read.json",
+        "sha256": "e7955e293ffeee2afb0f9fa4566adde76e7b7025220963190b096fbbe2f4ab37"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-addons-500k-20261222-official_train_prefix_0_500000-training_membership.json",
+        "sha256": "eb0f998e3266fba60f86016f86d5437802304d649631f16f43a9b968005ebe8f"
+      }
+    ]
+  },
+  "run_id": "pcqm-c1-addons-500k-20261222",
+  "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+}

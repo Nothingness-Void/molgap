@@ -1,0 +1,68 @@
+{
+  "acceptance_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure_local/acceptance.json",
+  "action_id": "local-c1-seeds-45-46",
+  "artifact_hashes": {
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md": "70bc126f77c410e6a2fe712dfff4e01218ef45407f606b020659bafe674d15d9",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/evidence_local/local_run.json": "c1c9da467f7f2e7da59064c503510218fbc824b5e53d443bf9c93aba51ef7131",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/result_local.json": "bda6c120840ec3c435c6d83fcfecec0b063b82f5c4acc25cead7bb748f593a44",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure_local/acceptance.json": "4dae54a853561e3e69c5ada443fdfb8173f6244d79d9889da0decd6fbeb67847"
+  },
+  "finalized_at": "2026-12-23T23:33:43+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-c1-polar-lambda-local-500k-20261223-0.json",
+        "sha256": "2738f37683ae1dfa2556784973a3b94a7f273a52751811b926a7d876db71a3d1"
+      },
+      {
+        "ref": "costs/cost-pcqm-c1-polar-lambda-local-500k-20261223-1.json",
+        "sha256": "e5694a034f4bb4164f0a7aa494801d5bca9f1383bc38a61ae70e5111e551f8d9"
+      },
+      {
+        "ref": "costs/cost-pcqm-c1-polar-lambda-local-500k-20261223-2.json",
+        "sha256": "f40759506aca8e420db65b5a7c058b5541397f6d7df291505de58320c782dda5"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "6c48c0a07f322f75734851c3a3820d76e1c35203483632b2cdc8a5350d11b19d"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "1523d2c224e719c5ce08496aff5dd075950b5ea252a48bc7de520e85a8b8d50b"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-c1-polar-lambda-local-500k-20261223-development-prediction_input.json",
+        "sha256": "782bf220e484fe130d8d5da8d6cf86a2ab14fcc9c66ef100cc44bb1d48be69a2"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-polar-lambda-local-500k-20261223-development-labels_read.json",
+        "sha256": "d24322671b68e73311dce05a50ceeb66429b30597cfc8256376af8fa20748fb1"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-polar-lambda-local-500k-20261223-development-metric_computed.json",
+        "sha256": "881daf02b3eb8fd0eb52665ad8e0de1a290af8c1237a98d6ae85aba3aea03042"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-polar-lambda-local-500k-20261223-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "0493593a76de6becbf08f02fe13421029ab65e5ca41ad87c178b4fc9b261873e"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-polar-lambda-local-500k-20261223-official_train_prefix_0_500000-labels_read.json",
+        "sha256": "955366182fb2d8af4ccae133a428441c429c588bcd26d74c7103dc2f0e120b8d"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-polar-lambda-local-500k-20261223-official_train_prefix_0_500000-training_membership.json",
+        "sha256": "400b6a062ccabbac0adcc0d1d0407dc7554f661e47e86bc40b4558649d69f81e"
+      }
+    ]
+  },
+  "run_id": "pcqm-c1-polar-lambda-local-500k-20261223",
+  "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+}

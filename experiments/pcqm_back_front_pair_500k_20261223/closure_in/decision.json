@@ -1,0 +1,41 @@
+{
+ "decision_ref": "experiments/pcqm_back_front_pair_500k_20261223/decision.md",
+ "evidence_id": "pcqm-back-front-pair-kaggle-500k-20261223-dev",
+ "facts": {
+  "ci_meV": [
+   -1.4029964315880914,
+   0.48999259558320024
+  ],
+  "effect_meV": -0.45597593151793187,
+  "failure_mode": "boundary_pass",
+  "search_terms": [
+   "half-size front",
+   "non-inferiority",
+   "3M parameter front",
+   "DeMol3D back",
+   "expected RBF",
+   "C1",
+   "500k",
+   "kaggle t4x2"
+  ],
+  "source": "experiments/pcqm_back_front_pair_500k_20261223/result.json"
+ },
+ "finalized_at": "2026-12-23T07:43:02+09:00",
+ "next_allowed_actions": [
+  "A second training seed, or a full-scale check, of the half-size front before it replaces M1 (needs its own frozen gate and go-ahead)."
+ ],
+ "outcome": "POSITIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "DeMol3D expected-RBF back: a separately frozen experiment with a changed back or pretraining and its own gate; no rerun of this arm."
+ ],
+ "scope": "Non-inferiority only, no accuracy gain; the DeMol3D arm failed its gate. Two 500K back-end questions on one Kaggle dual-T4 kernel (nothingnessvoid/molgap-back-front-pair-500k v1), seed 42, 20 passes, batch 256, FP32, control the stored C1 (92.005 meV), dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap. half_front (unchanged C1 behind a 3.00M front instead of the 5.87M M1): 91.549 meV, -0.456 [-1.403, +0.490], NON_INFERIOR by 0.010 meV under the +0.5 margin. demol3d_exrbf (DeMol3D stage-2 back with Expected-RBF input): 93.069 meV, +1.064 [+0.018, +2.040], DOES_NOT_BEAT_C1. effect_meV and ci_meV are half_front's. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_rules_applied_one_seed_stored_control",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "HALF_FRONT_NON_INFERIOR_BOUNDARY_DEMOL3D_DOES_NOT_BEAT_C1",
+  "transfer_status": "not_tested"
+ }
+}

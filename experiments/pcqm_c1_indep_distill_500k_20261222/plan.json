@@ -1,0 +1,125 @@
+{
+  "trajectory": {
+    "schema": "molgap-trajectory-v1",
+    "trajectory_id": "T-pcqm-c1-indep-distill-500k-20261222",
+    "record_mode": "prospective",
+    "track": "B",
+    "owner": "desktop",
+    "family_id": "pcqm-c1-indep-distill-500k",
+    "question": "Do independent-M2 back ends still disagree usefully on rows they were trained on, and can one C1 absorb their ensemble gain?",
+    "hypothesis": {
+      "hypothesis_id": "H-pcqm-c1-indep-distill-500k-20261222",
+      "supporting_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+      ],
+      "observed_deficiency": "Independent M2 inits give an ensemble gain of about -2.8 meV at 500K that a single model does not have.",
+      "alternative_explanations": [
+        "Teachers memorise train rows so in-fit targets carry nothing",
+        "The gain is irreducible variance a student cannot learn"
+      ],
+      "changed_mechanism": "distillation from independent-M2 teachers, in-fit and unseen rows",
+      "cheapest_falsifier": "Step 0: train-row ensemble gain under a third of the dev gain drops the in-fit lane.",
+      "decision_changed_if_positive": "Register step 1 lanes.",
+      "decision_changed_if_negative": "Only the unseen-molecule lane remains.",
+      "expected_native_cost_ref": "cost-pcqm-c1-indep-distill-500k-20261222-planned",
+      "related_closed_family_ids": [
+        "pcqm-c1-indep-m2-500k"
+      ]
+    },
+    "state_at_start": {
+      "source_commit": "4bd560d0f",
+      "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+      "contract_refs": [
+        "experiments/pcqm_c1_indep_distill_500k_20261222/protocol.md",
+        "experiments/pcqm_c1_indep_distill_500k_20261222/cache_teachers.py"
+      ],
+      "budget_snapshot_ref": "experiments/pcqm_c1_indep_distill_500k_20261222/protocol.md",
+      "role_snapshot_refs": [
+        "experiments/pcqm_c1_indep_distill_500k_20261222/protocol.md"
+      ],
+      "prior_trajectory_ids": [
+        "T-pcqm-tgt-neural-dist-500k-20261204",
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+        "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      ],
+      "prior_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+      ],
+      "reference_ids": [],
+      "parent_trajectory_ids": []
+    },
+    "actions": [
+      {
+        "action_id": "local-step0",
+        "type": "diagnostic",
+        "source_commit": "0000000000000000000000000000000000000000",
+        "run_ids": [
+          "pcqm-c1-indep-distill-500k-20261222"
+        ],
+        "attempt_ids": [
+          "v1"
+        ],
+        "evidence_refs": [
+          "experiments/pcqm_c1_indep_distill_500k_20261222/protocol.md"
+        ],
+        "cost_event_ids": [
+          "cost-pcqm-c1-indep-distill-500k-20261222-planned"
+        ]
+      }
+    ],
+    "decision": {
+      "outcome": "ACTIVE",
+      "decision_ref": "experiments/pcqm_c1_indep_distill_500k_20261222/decision.md",
+      "next_allowed_actions": [
+        "Run step 0",
+        "Register step 1"
+      ],
+      "reopen_conditions": []
+    }
+  },
+  "decision_state": {
+    "available_actions": [
+      "RUN_TEACHER_CACHE_STEP0",
+      "NO_TRAIN"
+    ],
+    "chosen_action": "RUN_TEACHER_CACHE_STEP0",
+    "policy_id": "pcqm-c1-indep-distill-500k-20261222",
+    "policy_version": "1",
+    "state_timestamp": "2026-12-22T12:00:00+00:00"
+  },
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-pcqm-c1-indep-distill-500k-20261222-planned",
+      "action_id": "local-step0",
+      "run_id": "pcqm-c1-indep-distill-500k-20261222",
+      "attempt_id": "v1",
+      "platform": "local",
+      "hardware": "RTX 5060 8GB, fp32",
+      "category": "inference",
+      "evidence_ref": "experiments/pcqm_c1_indep_distill_500k_20261222/protocol.md",
+      "measurement": {
+        "device_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "wall_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "cpu_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "queue_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        }
+      }
+    }
+  ]
+}

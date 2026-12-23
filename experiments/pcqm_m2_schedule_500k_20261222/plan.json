@@ -1,0 +1,129 @@
+{
+  "trajectory": {
+    "schema": "molgap-trajectory-v1",
+    "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222",
+    "record_mode": "prospective",
+    "track": "B",
+    "owner": "desktop",
+    "family_id": "pcqm-m2-schedule-500k",
+    "question": "At 500K rows, does warm-starting the M2 pretraining from the front, or pretraining 75 instead of 50 passes, give a better C1 back end?",
+    "hypothesis": {
+      "hypothesis_id": "H-pcqm-m2-schedule-kaggle-500k-20261222",
+      "supporting_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+      ],
+      "observed_deficiency": "M2 starts from random weights although the front shares its backbone, and the M2 pass count has never been varied.",
+      "alternative_explanations": [
+        "Seed or GPU noise (M2 seed spread about 0.65 meV)",
+        "One frozen front limits the result",
+        "Warm weights may carry the front's errors into the back end"
+      ],
+      "changed_mechanism": "m2-pretraining-schedule: copy of front weights before 50 passes, or 75 passes from scratch",
+      "cheapest_falsifier": "Delta vs m2s44 above -0.4 meV on dev rows [501000,550000) drops the lane.",
+      "decision_changed_if_positive": "Replicate on front 45 and M2 seed 45.",
+      "decision_changed_if_negative": "Keep the 50-pass from-scratch M2.",
+      "expected_native_cost_ref": "cost-pcqm-m2-schedule-kaggle-500k-20261222-planned",
+      "related_closed_family_ids": [
+        "pcqm-c1-indep-m2-500k",
+        "pcqm-tgt-neural-dist-500k"
+      ]
+    },
+    "state_at_start": {
+      "source_commit": "4bd560d0f",
+      "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+      "contract_refs": [
+        "experiments/pcqm_m2_schedule_500k_20261222/protocol.md",
+        "experiments/pcqm_m2_schedule_500k_20261222/m2_chain.py",
+        "experiments/pcqm_m2_schedule_500k_20261222/score.py",
+        "experiments/pcqm_m2_schedule_500k_20261222/pair.json"
+      ],
+      "budget_snapshot_ref": "experiments/pcqm_m2_schedule_500k_20261222/protocol.md",
+      "role_snapshot_refs": [
+        "experiments/pcqm_m2_schedule_500k_20261222/protocol.md"
+      ],
+      "prior_trajectory_ids": [
+        "T-pcqm-tgt-neural-dist-500k-20261204",
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+        "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      ],
+      "prior_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+      ],
+      "reference_ids": [],
+      "parent_trajectory_ids": []
+    },
+    "actions": [
+      {
+        "action_id": "kaggle-two-lanes",
+        "type": "training",
+        "source_commit": "0000000000000000000000000000000000000000",
+        "run_ids": [
+          "pcqm-m2-schedule-kaggle-500k-20261222"
+        ],
+        "attempt_ids": [
+          "v1"
+        ],
+        "evidence_refs": [
+          "experiments/pcqm_m2_schedule_500k_20261222/protocol.md"
+        ],
+        "cost_event_ids": [
+          "cost-pcqm-m2-schedule-kaggle-500k-20261222-planned"
+        ]
+      }
+    ],
+    "decision": {
+      "outcome": "ACTIVE",
+      "decision_ref": "experiments/pcqm_m2_schedule_500k_20261222/decision.md",
+      "next_allowed_actions": [
+        "Push the pair once",
+        "Score dev once"
+      ],
+      "reopen_conditions": []
+    }
+  },
+  "decision_state": {
+    "available_actions": [
+      "RUN_M2_SCHEDULE_500K",
+      "NO_TRAIN"
+    ],
+    "chosen_action": "RUN_M2_SCHEDULE_500K",
+    "policy_id": "pcqm-m2-schedule-500k-20261222",
+    "policy_version": "1",
+    "state_timestamp": "2026-12-22T12:00:00+00:00"
+  },
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-pcqm-m2-schedule-kaggle-500k-20261222-planned",
+      "action_id": "kaggle-two-lanes",
+      "run_id": "pcqm-m2-schedule-kaggle-500k-20261222",
+      "attempt_id": "v1",
+      "platform": "kaggle",
+      "hardware": "2x Tesla T4 (one dual-T4 kernel), fp32",
+      "category": "training",
+      "evidence_ref": "experiments/pcqm_m2_schedule_500k_20261222/protocol.md",
+      "measurement": {
+        "device_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "wall_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "cpu_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "queue_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        }
+      }
+    }
+  ]
+}

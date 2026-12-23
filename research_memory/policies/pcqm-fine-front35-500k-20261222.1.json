@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "RUN_FINE_FRONT35",
+    "field": "paired_heldout_gate_frozen",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "DEFER",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-fine-front35-500k-20261222-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "created_from_source_digest": "8642fabeff6ebb85ed568ccaaf2e60049c23be1bc5cf84005e4cad03a76582a8",
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-fine-front35-500k-20261222",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "paired_heldout_gate_frozen"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1"
+}

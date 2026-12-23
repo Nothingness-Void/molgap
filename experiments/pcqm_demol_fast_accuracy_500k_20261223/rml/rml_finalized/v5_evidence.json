@@ -1,0 +1,64 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_fast_accuracy_500k_20261223/evidence/pair_run.json",
+      "name": "pair_run.json",
+      "sha256": "9a09e7e2161933e5ef5b6fe4baccdfb4fbb1e2dd3ff4c871d37c18d677bfaee5"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_fast_accuracy_500k_20261223/decision.md",
+      "name": "decision.md",
+      "sha256": "96428c04dabfe1028f38fbe63e7d03dfd317e7093d06ee37d820cff1a8cf81eb"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_fast_accuracy_500k_20261223/result.json",
+      "name": "result.json",
+      "sha256": "b0862fff1f1e6b4e910142b162b3917992363f3710788b1fe709d72649071a1e"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_demol_fast_accuracy_500k_20261223/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "25f5a426e471c7ea1f135a4ed81f1a873376c511550ec655fd22d8e58be39ee6"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_demol_fast_accuracy_500k_20261223/decision.md",
+      "experiments/pcqm_demol_fast_accuracy_500k_20261223/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "Fast execution (GPU-resident padded collation, one captured CUDA graph, torch.compile on cell blocks, deterministic off) for single DeMol-CIN at 500K, seed 42, batch 128, 60 passes, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-demol-fast-acc-500k-s42 v1), against the stored eager run of pcqm_demol_droppath_fast_500k_20261127. Pass-60 EMA 0.999, dev rows >= 501000, 49,000 rows. droppath010 (decides, limit 0.5 meV) +0.614 [-0.427, +1.709]: ACCURACY_FAIL. no_droppath (report only) +1.822 [+0.632, +3.085]. One run per arm, run-to-run spread not measured, so no causal claim. 49.4-49.7 ms/step, about 193 s train per pass; speed reference is cross-kernel. Tail holdout v1, official validation and test untouched.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-23",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_half_mev_rule_one_run_per_arm_stored_baseline",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "ACCURACY_FAIL_RUN_SPREAD_NOT_MEASURED",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "Fast execution (GPU-resident padded collation, one captured CUDA graph, torch.compile on cell blocks, deterministic off) for single DeMol-CIN at 500K, seed 42, batch 128, 60 passes, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-demol-fast-acc-500k-s42 v1), against the stored eager run of pcqm_demol_droppath_fast_500k_20261127. Pass-60 EMA 0.999, dev rows >= 501000, 49,000 rows. droppath010 (decides, limit 0.5 meV) +0.614 [-0.427, +1.709]: ACCURACY_FAIL. no_droppath (report only) +1.822 [+0.632, +3.085]. One run per arm, run-to-run spread not measured, so no causal claim. 49.4-49.7 ms/step, about 193 s train per pass; speed reference is cross-kernel. Tail holdout v1, official validation and test untouched.",
+  "track": "B"
+}

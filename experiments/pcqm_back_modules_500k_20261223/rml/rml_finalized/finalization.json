@@ -1,0 +1,38 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-3e7d34ed38af67eb3be21929aa246fd0aca618b8fcf75cd0a07a8169538e369c",
+  "finalized_at": "2026-12-23T08:12:20+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_back_modules_500k_20261223/decision.md": "bdb18336ca8cbc8b6794b851a7c31c4ba9b36194f5617ced9be5f8dfa0d75a5b",
+    "experiments/pcqm_back_modules_500k_20261223/evidence/local_checks.json": "f141cfe9c849cf571924b72a8ae3091b88501b3ae2f84b745954d6087f5a8edf",
+    "experiments/pcqm_back_modules_500k_20261223/evidence/pair_run.json": "ea14a4b39a11898fb573d765e4caa2176d31e28e3f4f1573e6871ac3b9768c0c",
+    "experiments/pcqm_back_modules_500k_20261223/evidence/submission.json": "51f1c69cf5a0d414079974aea3bdc0d5e8966113541e147d8565222c9eb5f675",
+    "experiments/pcqm_back_modules_500k_20261223/result.json": "3ffe06fad608a8945805e2c1fffc36a50854f2f6e07eccac7425b4826d1e45fa",
+    "experiments/pcqm_back_modules_500k_20261223/rml_closure/acceptance.json": "940633061ff6de2d6a7d402727b957788ae4e2d2d47b4f117446ad94c13182f2"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_back_modules_500k_20261223/rml/trajectory.json",
+  "prospective_sha256": "d1180d92dc779660244743f851bc8b77a75812380fdc3e7d87e158198fd0baac",
+  "published_hashes": {
+    "costs/cost-pcqm-back-modules-kaggle-500k-20261223-0.json": "b59a77d3aa5962356cb63f9d7a071b3c3a28c54876b629fe38f53313b5b1f8d3",
+    "costs/cost-pcqm-back-modules-kaggle-500k-20261223-1.json": "bb1fc011b8ab2d52407645b3619297c92456b85bbd4d1df2f5740d09a6d017a2",
+    "roles/role-pcqm-back-modules-kaggle-500k-20261223-development-labels_read.json": "02491d59967ab85b741ba936ef4b66bf3404be0965bd499a6b43d2294ab3f61b",
+    "roles/role-pcqm-back-modules-kaggle-500k-20261223-development-metric_computed.json": "618161b6877eeb39303229339cf6907c83d8e5430cc43cc99a83e3bd4ba2b961",
+    "roles/role-pcqm-back-modules-kaggle-500k-20261223-development-prediction_input.json": "85c48f11ae479ebf40fed8b2db172f8a22dac0e7b5e673859349b239ae9c2b38",
+    "roles/role-pcqm-back-modules-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read.json": "37b982ae46df67a19fbbc0590ecc57aaccad8872c1acf24015014d8c35b1f679",
+    "roles/role-pcqm-back-modules-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input.json": "d060b82d16fd7615b62896758d221d1bdf6a2c7594fe947941880e6c6bb2a651",
+    "roles/role-pcqm-back-modules-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership.json": "b675fed0ac3d9020639ac5a895c584b3dadb0ec992d0dfb4ae7072b4fc21a562",
+    "terminal_input.json": "2c119ed276f9391491f66196ef6e5bd648700afc7213856c59c2dd9796109a07",
+    "trajectory.json": "8c4ff7f77b5cb8c0df3ca1ac00a4cad28153d596225e3ca242d64f963cbdc282",
+    "v5_evidence.json": "7d1da174c1d7c030d0f439f76f15c9d9fde4d60d1eb55abcea559aba07d85f36"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_back_modules_500k_20261223/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "3e7d34ed38af67eb3be21929aa246fd0aca618b8fcf75cd0a07a8169538e369c",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+}

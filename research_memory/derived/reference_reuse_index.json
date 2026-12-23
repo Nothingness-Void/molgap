@@ -3912,6 +3912,50 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rules_applied_one_seed_stored_control",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-back-front-pair-kaggle-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Non-inferiority only, no accuracy gain; the DeMol3D arm failed its gate. Two 500K back-end questions on one Kaggle dual-T4 kernel (nothingnessvoid/molgap-back-front-pair-500k v1), seed 42, 20 passes, batch 256, FP32, control the stored C1 (92.005 meV), dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap. half_front (unchanged C1 behind a 3.00M front instead of the 5.87M M1): 91.549 meV, -0.456 [-1.403, +0.490], NON_INFERIOR by 0.010 meV under the +0.5 margin. demol3d_exrbf (DeMol3D stage-2 back with Expected-RBF input): 93.069 meV, +1.064 [+0.018, +2.040], DOES_NOT_BEAT_C1. effect_meV and ci_meV are half_front's. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_back_front_pair_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_one_seed_stored_control",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-back-modules-kaggle-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Two zero-initialised modules added to the C1 finetune only (on an M2 that never saw them), seed 42, 20 passes, batch 256, FP32, one Kaggle dual-T4 kernel (nvoid912/molgap-back-modules-500k v1). Control stored C1 92.005 meV, dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap; bar delta <= -1.0 meV with upper end < 0. msgfilter (+227,328 parameters) 92.319 meV, +0.314 [-0.047, +0.659]: STOP_C1_ONLY. triangle hidden16 (+16,032) 91.795 meV, -0.210 [-0.502, +0.059]: STOP_C1_ONLY. Both added output weights left zero, so both are trained nulls. Says nothing about these modules in M2 pretraining, the front or full scale. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_back_modules_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "preregistered_kill_gate_triggered",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
@@ -3948,6 +3992,50 @@
       "source_envelope": "experiments/pcqm_bridge_forest_diag_20261129/rml/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_assessed",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_one_init",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-addons-500k-20261222-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Two C1-only change sets on the accepted 500K chain, frozen 35-pass front and M2 init seed 43, C1 20 passes batch seed 42, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-c1-addons-500k v1). Lane minus stored m2s43 B on dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap. structure (edge gates, degree scaler, predicted-distance centrality, RWSE16; all added weights left zero during training) 92.041 meV, +0.069 [-0.206, +0.328]: DROP. recipe (back-end input dropout 0, batch members re-drawn each pass) 92.288 meV, +0.315 [-0.149, +0.922]: DROP. One seed, stored control. Errata: the prospective record's changed_mechanism text describes distillation (wrong) and its action id says kaggle3 (ran on kaggle1). Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_c1_addons_500k_20261222/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_same_kernel_pairs_single_seed",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-aux-timing-500k-20261220-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Two same-kernel contrasts on the frozen-front C1 stage (Stage 3 distance CE weight, M1 35-pass EMA and accepted M2 50-pass EMA reused, seed 42, 20 passes, 39,080 updates, 500K rows [0,500000)): removal (never minus always; kaseichou/molgap-c1-aux-off-500k-s42) and timing (early minus late; nvoid912/molgap-c1-aux-timing-500k-s42), each one Kaggle dual-T4 kernel, version 2. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap. Frozen rule (delta <= -1.0 meV, upper bound < 0) failed in both: removal -0.0104 [-0.7711,+0.7176], timing -0.0041 [-0.4676,+0.5365]. Terminal keyed on the removal action (primary screen); the timing result is bound as evidence. Registered after the run; protocol.md froze the rule before training. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
       "used_by_trajectory_ids": []
     },
     {
@@ -4057,6 +4145,50 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rule_applied_four_inits_same_platform",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-indep-m2-kaggle-500k-20261219-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Same-platform 500K Kaggle dual-T4 test of four independent M2 starts (seeds 42, 43, 44, 45), each training Stage A M2_sigma015 (50 passes) + Stage B C1 (20 passes, seed 42) + Stage C C1 (20 passes, seed 43) over the same frozen M1 front (m1_heavy.pt). Scored once on dev rows [501000,550000) (49,000 rows), K=1 final EMA, widest row-block bootstrap (1000/2000/5000). Valid=true (all 8 finished 20 passes, max single-member deviation 0.990 <= 1.5 meV). G1=PASS: 6 cross-M2 pairs mean 90.484 vs 4 same-M2 control pairs mean 91.928, delta -1.443 meV [-1.630, -1.244], all 6 cross pairs beat control mean. G2=PASS: cross residual corr 0.9532 vs control 0.9916 (delta -0.0383 <= -0.015). Report-only 4-member ensemble: 89.535 meV (K=1), 89.153 meV (K=8). Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "confirmed_by_full_scale_colab_20261219",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_one_init",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-lambda-denoise-500k-20261219-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Stage 3 distance denoising weight 0.5 (control lambda050) against 0.1 (candidate lambda010) in the frozen-front C1 fine-tune, 35-pass front and accepted M2 seed 42, 20 passes, 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-c1-lambda-denoise-500k-s42, version 2), seed 42 only. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap (49 blocks, 2000 draws, seed 0). Control 91.517 meV, candidate 91.033 meV, effect -0.483 [-0.884, -0.056]. The CI excludes 0 but the effect is under half of the -1.0 meV the frozen rule requires, so the replication gate is not met. Registered after the run; protocol.md froze the rule at bc581d6be before training. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_c1_lambda_denoise_500k_20261219/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "preregistered_rule_not_met",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
@@ -4069,6 +4201,72 @@
       },
       "scientific_scope": "C1 back-end passes, 40 versus 20, on both fronts (heavy-atom and polar-H), two seeds, Kaggle T4, dev rows 501,000-549,999 (49,000), final EMA, block_bootstrap_widest; the rule needed both seeds negative with CI upper below 0 and mean <= -1.0 meV; none met it.",
       "source_envelope": "experiments/pcqm_c1_passes40_500k_20261216/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_point_estimate_rule_two_seeds_stored_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "C1 denoising weight 0.1 with compiled forward on the polar-H 500K chain (stored M1 and M2), seeds 43 and 44, 20 passes, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-c1-polar-lambda-500k v1), against the stored polar C1 of the same seed (weight 0.5, eager). Dev rows >= 501000, 49,000 rows, K=1 final EMA: -0.298 [-0.554, -0.033] meV, chain time not longer: ADOPT. The delta cannot be split between weight and compile. Recipe for the polar-H 500K chain only; NOT a default change; says nothing about heavy atoms or full scale. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_confirmation_rule_two_local_seeds_other_machine",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-polar-lambda-local-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Addendum 1 of pcqm_c1_polar_lambda_500k_20261223. Local confirmation, seeds 45 and 46, RTX 5060, compiled, against the stored polar C1 of the same seed (T4, eager): -0.655 [-1.053, -0.298] meV on dev rows >= 501000, SUPPORTS; platform differs as well as the recipe. It neither adopts nor overturns anything by itself. Frozen front swap (inference, seeds 43 and 44): PARTLY_OR_UNCLEAR. 500K only; NOT a default change. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_local/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_one_seed_stored_control",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-source-dropout-500k-20261222-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Whole-source-atom dropout (TGT recipe) on the back-end modules in the C1 finetune only, seed 42, 20 passes, 500K rows, local RTX 5060, control the stored front-short35 C1 on the same GPU and torch. Dev rows [501000,550000), K=1 final EMA: 92.295 vs 91.490 meV, +0.805 [-0.092, +1.723]: DROP. A first arm that also changed the front's dropout (+2.30) was declared mis-scoped before its dev number was read and answers a different question. Says nothing about source dropout in M2 pretraining. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_c1_source_dropout_500k_20261222/rml/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_tested",
       "used_by_trajectory_ids": []
@@ -4208,6 +4406,50 @@
       "source_envelope": "experiments/pcqm_gptrans_chemical_aux/cache_prospective/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_evaluated",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_matched_control_single_seed",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-cip-chirality-500k-20261219-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Local replacement of the RDKit CW/CCW chiral tag (atom feature column 1) by the CIP R/S label in the 500K front M1 (35 passes) and the frozen-front C1 back (20 passes), seed 42, matched against the seed-42 short35 control (front-short35-20261215). Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap; chiral-marked and non-chiral subsets reported. Local RTX 5060, scheduler jobs cip-chirality-*. Registered after the run; protocol.md froze the rule at 7a109c5e0 before any training. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_cip_chirality_500k_20261219/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_cross_validation_only",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+      "role_use": {
+        "development": "untouched",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "CPU-only response diagnostic on same-graph conformer groups in training rows [0,500000): 5,659 effective groups (11,713 members, 6,610 pairs, 1,880 scaffold clusters) from raw-string groups with valid DFT geometry and differing Gap labels. Six frozen readouts of the signed Gap difference (zero, 7 hop classes, hop count only, plus 3-hop environment, plus 3-hop and 4-6-hop environment, and the combined model with positions shuffled) on 5 scaffold folds, scaffold-block bootstrap. Post-hoc tree-model probe reported separately and not part of the verdict. No model scores, no GPU, development block, tail holdout v1, official validation and test untouched. Plan registered before any group or model (protocol 7315081e5, scripts 54dbc3121, plan dbc4316c8).",
+      "source_envelope": "experiments/pcqm_conformer_response_a0_20261220/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
       "used_by_trajectory_ids": []
     },
     {
@@ -4400,6 +4642,28 @@
       "source_envelope": "experiments/pcqm_demol_cin_s43_100k_ims_20261120/prospective_j2/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "not_applicable",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_half_mev_rule_one_run_per_arm_stored_baseline",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Fast execution (GPU-resident padded collation, one captured CUDA graph, torch.compile on cell blocks, deterministic off) for single DeMol-CIN at 500K, seed 42, batch 128, 60 passes, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-demol-fast-acc-500k-s42 v1), against the stored eager run of pcqm_demol_droppath_fast_500k_20261127. Pass-60 EMA 0.999, dev rows >= 501000, 49,000 rows. droppath010 (decides, limit 0.5 meV) +0.614 [-0.427, +1.709]: ACCURACY_FAIL. no_droppath (report only) +1.822 [+0.632, +3.085]. One run per arm, run-to-run spread not measured, so no causal claim. 49.4-49.7 ms/step, about 193 s train per pass; speed reference is cross-kernel. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_demol_fast_accuracy_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
       "used_by_trajectory_ids": []
     },
     {
@@ -5315,6 +5579,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rule_applied_train_rows_only",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_use": {
+        "development": "untouched",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "CPU label-structure analysis of TRAIN rows [0,500000)+[550000,3250000) of the OGB PCQM4Mv2 training table (3,199,969 parsed rows; dev rows 500000-549999 skipped before parsing, tail holdout v1 and later rows never read): same-graph groups by canonical isomeric SMILES (key B), in-sample median floor and leave-one-out median error by rotatable-bond band with a 10,000-draw bootstrap over groups, divided by recorded accepted-C1 dev errors from the earlier tracked result (all dev molecules primary, duplicate dev molecules secondary). No training, no model run, no GPU. Plan registered before the run; protocol.md froze the rule (commit eddc28958). Official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_dup_floor_train_rows_20261221/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "frozen_rule_applied_dev_block_only",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
@@ -5381,6 +5667,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_point_estimate_rule_one_seed_stored_control",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Compiled fast forward in the C1 finetune only, seed 42, 20 passes, 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fast-backbone-c1-acc v1), against the stored FP32 eager seed-42 run. Dev rows >= 501000, 49,000 molecules, K=1 final EMA. Point-estimate rule (at most +0.5 meV worse): compiled FP32 +0.162 [-0.293, +0.585], compiled FP16 +0.372 [-0.064, +0.780]; both PASS, both intervals reach above +0.5. Train s/pass 320.8 and 313.6 against 448.1 from another kernel (1.40x, 1.43x); 2x per pass not reached for the back end. One seed; a second seed is needed before full scale. FP16 not cleared for M1/M2 pretraining; M1/M2 compiled accuracy untested. effect_meV and ci_meV are the compiled FP32 arm's (positive = worse). Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_fast_backbone_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "tail_vs_60_pass_cross_job_no_paired_rows_dev_and_tail_disagree_in_direction",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
@@ -5423,6 +5731,94 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_non_inferiority_rule_two_seeds_stored_control",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Half-size distance front trained with the compiled FP32 forward (60 passes, seeds 42 and 43), then the unchanged eager C1 finetune (20 passes, seed 42, stored M2), one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fast-half-front-500k), 500K rows. Against stored C1 92.005 meV, dev rows >= 501000, 49,000 rows, K=1 final EMA. Primary front-s42 -0.969 [-1.949, -0.023] PASS; two-lane mean -0.713 [-1.596, +0.101] PASS; front-s43 -0.456 [-1.342, +0.360]. Claim is non-inferiority only, NOT an accuracy gain: the control ran on another card and run mode and the mean interval covers 0. effect_meV and ci_meV are the frozen primary lane (negative = lower MAE). Front pass 2.31x and train step 2.21x faster than the full-size front (compile plus half size); the C1 finetune is not faster. 500K only, nothing about full scale. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_fast_half_front_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_two_front_seeds_stored_controls",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-fine-front35-500k-20261222-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "253-bin against 64-bin distance heads on fronts trained 35 passes, front seeds 42 and 43, each with C1 (20 passes, seed 42) behind two M2 backs (43, 44), 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fine-front35-slot1-500k v1). Controls: stored 64-bin cells of pcqm_indep_m1_front_500k_20261221. Dev rows [501000,550000), 49,000 molecules, K=1 final EMA, paired block bootstrap over the mean of 4 cells: +0.407 meV [-0.008, +0.843], both fronts positive: ABANDON under the frozen rule as amended before any result. The planned second kernel (slot2, fronts 44 and 45, nvoid912) was cancelled by the user; nothing from it was scored. Two independent fronts only. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_fine_front35_500k_20261222/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_one_front_pair",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-finebin-front43-colab-500k-20261222-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "253-bin against 64-bin front, second front pair (seed 43, 60 passes), same M2 start and back seed 42, 20 passes, both arms on one Kaggle dual-T4 kernel (nvoid912/molgap-finebin-front43-500k); registered for Colab, run on Kaggle. Dev rows [501000,550000), K=1 final EMA: 91.580 vs 91.483 meV, +0.097 [-0.954, +1.013]: ABANDON. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_one_front_pair",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-finebin-paired-500k-20261222-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "One front pair only; did not repeat on other fronts, so not a reason to adopt 253 bins. 253-bin front minus 64-bin front behind the same back seed, dev rows [501000,550000), K=1 final EMA. Deciding new seeds 44 and 45 (both runs of this experiment; 64-bin controls on RTX 5060, 253-bin arms stored from T4): -1.395 [-2.046, -0.636] and -1.249 [-1.982, -0.502], mean -1.322 [-1.951, -0.635]: PASS. Seen seeds 42 and 43 listed apart: -1.270, -1.092. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_finebin_paired_500k_20261222/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "paired_dev_non_strict",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
@@ -5437,6 +5833,49 @@
       "source_envelope": "experiments/pcqm_front_short35_500k_20261215/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "replication_running_on_kaggle",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_matched_controls_two_inits",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-front-triangle-500k-20261219-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Triangle multiplicative update (hidden 32, after every second block, +70,080 parameters) in the 500K distance front M1, 35-pass front then the unchanged 20-pass C1, two init seeds (42, 43) in one Kaggle dual-T4 kernel (kaseichou/molgap-front-triangle-500k). Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap, against reused matched controls (control35_s42 local RTX 5060, control35_s43 T4) and control60_s42. Gate B (control minus 3.0 meV, matched bar 88.490 / 88.547) failed in both seeds: 91.474 and 91.256 meV. Mechanism check (report only): 3-hop and 4-6-hop front MAE below both controls in both seeds. Registered after the run; protocol.md froze the rule at 6643b176c before training. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_front_triangle_500k_20261219/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_three_model_ensemble",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-full-indep-members-colab-20261219-s42-terminal",
+      "role_use": {
+        "development": "untouched",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Full-scale (3,250,000 rows) independent-M2 C1 ensemble test under frozen prospective protocol.md: two new members (backbone_init_seed 43 and 44) trained on Colab NVIDIA L4 (50 Stage 2 M2 passes + 20 Stage 3 C1 passes each, sharing frozen full M1 e8fbc0b7) and scored once offline on local RTX 5060 against tail_holdout_v1 (128,606 rows, pure 2D, K=8 expected-RBF). Equal-weight 3-model ensemble with registered C1 (81.2486 meV) reached 79.2013 meV (delta -2.0473 meV, 95% paired bootstrap CI [-2.1919, -1.9076] meV), passing the frozen ADOPT threshold (<= 79.75 meV) with both singles inside [79.249, 83.249] meV (81.3343 and 81.4077 meV). Development, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_full_indep_members_colab_20261219/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "full_scale_direct",
       "used_by_trajectory_ids": []
     },
     {
@@ -6666,6 +7105,49 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_rule_applied_dev_only",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_use": {
+        "development": "consumed",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Inference-only sweep on dev rows [501000, 550000) (49,000): the frozen 500K C1 back (sha 845b624a) reads (1-q)*predicted + q*true-distance feature rows from the frozen M1 front (sha cf926dfe), q in 0, 0.25, 0.5, 1, K=1, plus per-hop-band and distance-level secondary arms; row-level bootstrap. CPU, 8 threads, fp32, resumed over several scheduler jobs. No training. Plan registered before any run (protocol 819fdc6a6, plan f11df7728). Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_interp_dist_diag_20261220/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_matched_control_single_seed_early_stop",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Training-time interpolation of the C1 pair feature row toward the true DFT row (q=0 p .8, q=1 p .1, q~U[.4,.6] p .1) in the 500K frozen-front C1 back, 20 passes, seed 42 chain, matched against front-short35-20261215. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, row-level paired bootstrap 10,000 seed 0. Local RTX 5060 jobs interp-train-*. s43 not run by the frozen early-stop rule. Plan registered before training; protocol.md froze the rule at 319ff36e6. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_interp_train_500k_20261221/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "consumed_role_paired_bn_state_diagnostic",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
@@ -7729,6 +8211,72 @@
     },
     {
       "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_validity_check_failed_both_lanes",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "INVALID for both lanes under the frozen rule (recorded as INCONCLUSIVE, the vocabulary has no invalid outcome): M2 gate-2 clean-distance MAE 53.71 meV (nu3) and 50.00 meV (tors) lies outside the [55, 60] band, on the low side; the rule was not changed after the fact. 500K Kaggle dual-T4, backbone init seed 44, M2 50 passes then C1 20 passes (batch seed 42) on the frozen M1 front, dev rows [501000,550000), 49,000 rows, K=1 final EMA, one seed per lane. Descriptive only, not a verdict: nu3 92.021 meV (+0.121 [-0.636, +0.840] vs m2s44), tors 93.197 meV (+1.297 [+0.152, +2.428] vs m2s44), tors minus nu3 +1.176 [+0.218, +2.069]. No C1 gain seen; no rerun planned. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_screen_applied_one_seed",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-m2-recipe-kaggle-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Two M2 pretraining recipe changes (distance-loss weight 0.1; gradient clip 5.0), M2 init seed 44, 50 passes, then the unchanged C1 (20 passes, seed 42) on the frozen M1, one Kaggle dual-T4 kernel (nvoid912/molgap-m2-recipe-500k v1). Control: stored m2s44, 91.900 meV. Dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap. lambda01 91.567, -0.333 [-1.418, +0.589]: DROP. clip5 91.719, -0.181 [-1.134, +0.808]: DROP. One seed per lane, 500K only. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_m2_recipe_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_screen_applied_one_seed",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-m2-schedule-kaggle-500k-20261222-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "M2 pretraining schedule on the frozen M1 front, M2 init seed 44, then the unchanged C1 (20 passes, seed 42), 500K rows, one Kaggle dual-T4 kernel (kaseichou/molgap-m2-schedule-500k v1). Control: stored m2s44. Dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap, control 91.900 meV. warm (M2 initialised from the front weights, 50 passes) 91.386 meV, -0.514 [-1.680, +0.445]: passes the one-seed screen only, replication required and not run. long (from scratch, 75 passes) 91.593 meV, -0.307 [-1.090, +0.434]: DROP. effect_meV and ci_meV are the warm lane's. No gain is claimed. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_m2_schedule_500k_20261222/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
         "committed_metadata_verified"
       ],
       "comparison_status": "paired_three_arm_comparison_complete",
@@ -7753,6 +8301,28 @@
         "TB-pcqm-scale-fit-retained-20261001",
         "TB-pcqm-scale-transfer-reassessment-20260925"
       ]
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_rule_applied_matched_control_single_seed",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-muon-c1-500k-20261221-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "K1 batched Muon (2D Linear weights outside head and the gap readout) instead of AdamW in the 500K frozen-front C1 back, 20 passes, seed 42 chain, same lr 2.75e-4 and wd 0.05, matched against front-short35-20261215. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, row-level paired bootstrap 10,000 seed 0. Local RTX 5060 jobs muon-c1-*. One seed only; no PASS possible. Plan registered before training; protocol.md froze the rule at 2c2f832e4 (readout fix B1 before any run). Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_muon_c1_500k_20261221/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
     },
     {
       "artifact_availability": [
@@ -8269,6 +8839,29 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_point_estimate_rule_two_seeds_stored_comparators",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_600000_650000": "read",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Polar-H nodes on a compiled half-size front (35 passes) and compiled C1 (20 passes), stored polar-H M2 of seeds 43 and 44, 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-stack-polar-half-500k v1). Dev rows >= 501000, 49,000 rows, K=1 final EMA; comparators stored from other kernels. Primary stack minus same-seed heavy chain +0.02 [-1.24, +1.12] meV: point estimate not below 0, DO_NOT_ADOPT. Stack minus polar-H full-front chain +1.15 [+0.47, +1.78]; chain time 8.5-8.6 h against 12.6-12.9 h (pass-seconds sums, M2 time from stored runs). Three changes are mixed, so no single effect is isolated. Sel rows [600000,650000) report-only. 500K only. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_stack_polar_half_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "paired_dev_non_strict",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,
@@ -8304,6 +8897,27 @@
       "source_envelope": "experiments/pcqm_stage1b_matched_500k_20261202/prospective/rml_finalized/v5_evidence.json",
       "track": "B",
       "transfer_status": "replication_pending",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "no_preregistered_rule",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
+      "role_use": {
+        "development": "untouched",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "consumed",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Full-scale (3,250,000 rows) DeMol3D two-stage back end, seed 42: stage 2 pretraining (50 passes) and stage 3 (20 passes, sampled distances) on the frozen full-scale M1 front, IMS A100; both COMPLETE. Registered after the run. Tail holdout v1 (128,606 rows) scored once before registration (K=1 84.425, K=8 83.013 meV); no rule was frozen first, so no pass/fail. Official validation, test and development untouched.",
+      "source_envelope": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
       "used_by_trajectory_ids": []
     },
     {

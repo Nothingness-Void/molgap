@@ -1,0 +1,33 @@
+{
+ "action_rule": {
+  "action": "RUN_STACK_POLAR_HALF_500K",
+  "field": "paired_heldout_gate_frozen",
+  "operator": "eq",
+  "threshold": 1
+ },
+ "approval": {
+  "approved_at": null,
+  "approved_by": null,
+  "authority_ref": null
+ },
+ "borderline_action": "DEFER",
+ "comparability_selector": {
+  "scientific_contract": "pcqm-stack-polar-half-500k-20261223-v1"
+ },
+ "cost_model": {
+  "assumptions": [],
+  "kind": "measured_only"
+ },
+ "created_from_source_digest": "bf0f3b72c1a85dcc63ee3d089b99a327880dac90cd5988ba997421cca6a98cc4",
+ "early_stop_rule": null,
+ "observation_point": null,
+ "policy_id": "pcqm-stack-polar-half-500k-20261223",
+ "policy_type": "research_action",
+ "promotion_rule": null,
+ "required_observable_fields": [
+  "paired_heldout_gate_frozen"
+ ],
+ "schema": "molgap-policy-v1",
+ "status": "candidate",
+ "version": "1"
+}

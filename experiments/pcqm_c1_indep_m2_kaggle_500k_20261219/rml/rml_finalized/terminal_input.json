@@ -1,0 +1,74 @@
+{
+  "acceptance_ref": "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/rml_closure/acceptance.json",
+  "action_id": "kaggle1-two-slots",
+  "artifact_hashes": {
+    "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/decision.md": "cd325080a3fafe84a9cf23896f2a9a2d219a96038c12bd9ad64ef0033511e9aa",
+    "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/evidence/result.json": "1169074d0d0cdb694c55aee47501572ecfd044198a651f395eea47a3230463b0",
+    "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/evidence/slot1_v2_provenance.json": "dce2253969ae1e18392038f520582f944a05db1c99061d393f61c47e6495bb48",
+    "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/evidence/slot1_v2_summary.json": "4dd1faa9a63ab0402a67348332bd0842ed7a930e73bdb156add7df3ea3fe2bd1",
+    "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/evidence/slot2_v2_provenance.json": "8883713d072ec404069869fdf0d52d17f57bdae63214ea5df1ebc78f63a0bcc9",
+    "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/evidence/slot2_v2_summary.json": "54359cd472898ef914d5a0b6cf145763e92c316dc654526c4a516aa8d4fffd98",
+    "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/evidence/slot2_v3_provenance.json": "e61ebaba7e155760eb78ced736e9642b036f2f147a3d211b08bb937142a89d10",
+    "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/evidence/slot2_v3_summary.json": "905d732f3a892ad13c9e8aab0bdf161f315e2d611bc1e2e8889d2c2bc3e583af",
+    "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/result.json": "1169074d0d0cdb694c55aee47501572ecfd044198a651f395eea47a3230463b0",
+    "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/rml_closure/acceptance.json": "c55adb433cc2441d8c5b1ab183f27b161e28a79eaa57a86da6306f03276aed76"
+  },
+  "finalized_at": "2026-12-21T14:55:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-c1-indep-m2-kaggle-500k-20261219-0.json",
+        "sha256": "5001e0893c0fb3de18f89b545a77158f2f3c9fa011f24bc392fab7ae64533215"
+      },
+      {
+        "ref": "costs/cost-pcqm-c1-indep-m2-kaggle-500k-20261219-1.json",
+        "sha256": "a6893ad1410599fa1a3d11c920a14a4d58736e0e7ec5d0e48c04d366406b9433"
+      },
+      {
+        "ref": "costs/cost-pcqm-c1-indep-m2-kaggle-500k-20261219-2.json",
+        "sha256": "3135188ad3e66e157d099b0c9aa9263a9ad0e7a4b93d1d9bdda66f92553a04df"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "053310f3b74578c92233dd859d50c7d58416b6b5f5b82e45ed02f5f5dc00214e"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "64836a693fe1376db5cf94d8889304fb323f0d6cb247633839bdac133ae96f76"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-prediction_input.json",
+        "sha256": "d222102c50c24f1eab47c8a962ddb0b559b60bdd2150b5e8861d58f162ae9d03"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-labels_read.json",
+        "sha256": "aa8e7d0674f08000da7e0d34d39eb68cf1c625ad6a4fc8c4f3f7e78a598ef671"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-metric_computed.json",
+        "sha256": "aece0d99276a5c406badc07afd0fab2398df9df45862d40162c7244ba0a7f243"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-indep-m2-kaggle-500k-20261219-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "030c6150c4cc16e5047d6cedd7925823101ac0cb8c9d642b9ad61a1c1d3b9992"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-indep-m2-kaggle-500k-20261219-official_train_prefix_0_500000-labels_read.json",
+        "sha256": "55d2140dca63a49763e186df719614c75c63d02e41cf37abd19dbf7e40ec533d"
+      },
+      {
+        "ref": "roles/role-pcqm-c1-indep-m2-kaggle-500k-20261219-official_train_prefix_0_500000-training_membership.json",
+        "sha256": "3f12171d050537f74b4185738a75faac4ffb1e40ab03efca6d4d746f53db48ac"
+      }
+    ]
+  },
+  "run_id": "pcqm-c1-indep-m2-kaggle-500k-20261219",
+  "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+}

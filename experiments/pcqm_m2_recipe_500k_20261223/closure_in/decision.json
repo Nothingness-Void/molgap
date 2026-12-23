@@ -1,0 +1,35 @@
+{
+ "decision_ref": "experiments/pcqm_m2_recipe_500k_20261223/decision.md",
+ "evidence_id": "pcqm-m2-recipe-kaggle-500k-20261223-dev",
+ "facts": {
+  "ci_meV": null,
+  "effect_meV": null,
+  "failure_mode": null,
+  "search_terms": [
+   "M2 pretraining",
+   "distance loss weight 0.1",
+   "gradient clip 5",
+   "TGT released recipe",
+   "C1",
+   "500k",
+   "kaggle t4x2"
+  ],
+  "source": "experiments/pcqm_m2_recipe_500k_20261223/result.json"
+ },
+ "finalized_at": "2026-12-23T09:33:39+09:00",
+ "next_allowed_actions": [],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A separately frozen experiment with its own gate, for example at full scale; no rerun of these two changes at 500K."
+ ],
+ "scope": "Two M2 pretraining recipe changes (distance-loss weight 0.1; gradient clip 5.0), M2 init seed 44, 50 passes, then the unchanged C1 (20 passes, seed 42) on the frozen M1, one Kaggle dual-T4 kernel (nvoid912/molgap-m2-recipe-500k v1). Control: stored m2s44, 91.900 meV. Dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap. lambda01 91.567, -0.333 [-1.418, +0.589]: DROP. clip5 91.719, -0.181 [-1.134, +0.808]: DROP. One seed per lane, 500K only. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_screen_applied_one_seed",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NEGATIVE_BOTH_LANES_DROP",
+  "transfer_status": "not_tested"
+ }
+}

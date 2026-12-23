@@ -1,0 +1,28 @@
+{
+ "events": [
+  {
+   "attempt_id": "molgap-m2-noise-coherence-500k-v1",
+   "category": "training",
+   "hardware": "T4",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 14.727042297919592
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "measured",
+     "value": 7.363521148959796
+    }
+   },
+   "platform": "KAGGLE"
+  }
+ ]
+}

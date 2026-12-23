@@ -1,0 +1,36 @@
+{
+ "decision_ref": "experiments/pcqm_finebin_paired_500k_20261222/decision.md",
+ "evidence_id": "pcqm-finebin-paired-500k-20261222-dev",
+ "facts": {
+  "ci_meV": [
+   -1.9511545366778666,
+   -0.6346756293773654
+  ],
+  "effect_meV": -1.3219939202678448,
+  "failure_mode": null,
+  "search_terms": [
+   "253 bins",
+   "fine distance bins",
+   "back-end seed pairs",
+   "one front pair",
+   "500k"
+  ],
+  "source": "experiments/pcqm_finebin_paired_500k_20261222/result.json"
+ },
+ "finalized_at": "2026-12-23T08:19:06+09:00",
+ "next_allowed_actions": [],
+ "outcome": "POSITIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A separately frozen experiment with independent front pairs and its own gate, given the later ABANDON results."
+ ],
+ "scope": "One front pair only; did not repeat on other fronts, so not a reason to adopt 253 bins. 253-bin front minus 64-bin front behind the same back seed, dev rows [501000,550000), K=1 final EMA. Deciding new seeds 44 and 45 (both runs of this experiment; 64-bin controls on RTX 5060, 253-bin arms stored from T4): -1.395 [-2.046, -0.636] and -1.249 [-1.982, -0.502], mean -1.322 [-1.951, -0.635]: PASS. Seen seeds 42 and 43 listed apart: -1.270, -1.092. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_rule_applied_one_front_pair",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "PASS_ONE_FRONT_PAIR_ONLY",
+  "transfer_status": "not_tested"
+ }
+}

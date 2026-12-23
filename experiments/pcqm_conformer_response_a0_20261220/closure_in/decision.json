@@ -1,0 +1,37 @@
+{
+ "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+ "scope": "CPU-only response diagnostic on same-graph conformer groups in training rows [0,500000): 5,659 effective groups (11,713 members, 6,610 pairs, 1,880 scaffold clusters) from raw-string groups with valid DFT geometry and differing Gap labels. Six frozen readouts of the signed Gap difference (zero, 7 hop classes, hop count only, plus 3-hop environment, plus 3-hop and 4-6-hop environment, and the combined model with positions shuffled) on 5 scaffold folds, scaffold-block bootstrap. Post-hoc tree-model probe reported separately and not part of the verdict. No model scores, no GPU, development block, tail holdout v1, official validation and test untouched. Plan registered before any group or model (protocol 7315081e5, scripts 54dbc3121, plan dbc4316c8).",
+ "legacy_contract": "pcqm-conformer-response-a0-20261220-protocol-v1",
+ "finalized_at": "2026-12-20T11:00:00+09:00",
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "decision_ref": "experiments/pcqm_conformer_response_a0_20261220/decision.md",
+ "v5_outcome": {
+  "execution_status": "complete",
+  "artifact_status": "local_hash_verified",
+  "comparison_status": "frozen_rule_applied_cross_validation_only",
+  "scientific_status": "STOP_NOT_ABOVE_ZERO_COMBINED_MINUS_ZERO_PLUS_0.11_MEV_MINUS_BASELINE_PLUS_2.43_MEV",
+  "transfer_status": "not_tested",
+  "budget_decision": "no_spend",
+  "full_handoff_status": "not_nominated"
+ },
+ "next_allowed_actions": [],
+ "reopen_conditions": [
+  "A separately frozen experiment with its own gate: a nonlinear readout (a post-hoc tree probe saw -3.1 meV from true versus shuffled 3-hop positions) on a data source outside rows [0,500000). Any dev, tail, official validation or test read needs explicit authority."
+ ],
+ "facts": {
+  "effect_meV": null,
+  "ci_meV": null,
+  "failure_mode": "discriminator_missing",
+  "source": null,
+  "search_terms": [
+   "conformer response",
+   "signed delta gap",
+   "same graph conformers",
+   "chemical environment",
+   "position shuffle",
+   "scaffold cross validation",
+   "3-hop environment",
+   "tree probe"
+  ]
+ }
+}

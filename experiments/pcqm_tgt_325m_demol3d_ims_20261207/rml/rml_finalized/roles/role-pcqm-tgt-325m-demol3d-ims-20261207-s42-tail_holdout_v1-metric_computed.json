@@ -1,0 +1,13 @@
+{
+  "access_kind": "metric_computed",
+  "action_id": "ims-325m-demol3d-s2s3",
+  "dataset_identity": "pcqm4mv2-ogb-official-train",
+  "evidence_ref": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml_closure/acceptance.json",
+  "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-metric_computed",
+  "role_name": "tail_holdout_v1",
+  "row_manifest_hash": "f111ebbbc96f602c3733208f964fa1806fe59f1a2905ae7026b2feded346fe89",
+  "run_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42",
+  "schema": "molgap-role-event-v1",
+  "selection_used": false,
+  "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+}

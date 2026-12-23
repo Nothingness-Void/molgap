@@ -1,0 +1,9 @@
+{
+ "owner": "nvoid912",
+ "slug": "molgap-step-graph-timing-500k",
+ "wall_cap_hours": 1.0,
+ "lanes": [
+  "experiments/pcqm_step_graph_20261223/lane_m2.json",
+  "experiments/pcqm_step_graph_20261223/lane_c1half.json"
+ ]
+}

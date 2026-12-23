@@ -1,0 +1,69 @@
+{
+  "acceptance_requirements": {
+    "completed_passes": 60,
+    "development_rows": 50000,
+    "next_batch": 0,
+    "optimizer_steps": 234360,
+    "precision": "fp32",
+    "sample_presentations": 29998080,
+    "source_idx_sha256": "4299750a50b2a3bd4f03f47f946e7ef15598aaffa13bbbdb416d433a001f37b2",
+    "target_sha256": "5a8ef02a608f73dad257269d253d5c507b4e3aa480ce4c452b79e4384095b9a2"
+  },
+  "auxiliary_ema_decays": [],
+  "batch_size": 128,
+  "checkpoint_every": 128,
+  "dataset": {
+    "development": true,
+    "manifest": "manifest.json",
+    "manifest_sha256": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+  },
+  "development_role_identity": "7782618e81d044e1af4f53c72bc7cabef8e873116bbdd11db6414832a9f39f37",
+  "development_rows": 50000,
+  "drop_last": true,
+  "ema_decay": 0.999,
+  "execution_policy": {
+    "adamw_betas": [
+      0.9,
+      0.999
+    ],
+    "adamw_epsilon": 1e-08,
+    "cpu_layout": true,
+    "ema": "bound-foreach",
+    "family": "gptrans_t",
+    "name": "shared-family-accelerated",
+    "optimizer": "foreach-adamw",
+    "precision": "fp32",
+    "tf32": false,
+    "torch_version": "2.11.0"
+  },
+  "family": "gptrans_t",
+  "finite_check_every": 50,
+  "format": "molgap-family-training-recipe-v1",
+  "gradient_clip": 1.0,
+  "initialization_sha256": "f504fa4ef25e987b505202be04a69f43a0e4a02de1d761c617d7a28059c9b99a",
+  "learning_rate": 0.001,
+  "logging": {
+    "interval": null,
+    "mode": "epoch"
+  },
+  "mode": "demol_cin_droppath",
+  "optimizer_steps": 234360,
+  "resume_chunks": true,
+  "resume_keep_count": 2,
+  "sampler": "torch-pass-randperm",
+  "schedule": {
+    "kind": "warmup_cosine_epoch",
+    "minimum_lr": 1e-06,
+    "reference_epochs": 60,
+    "total_units": 60,
+    "warmup_units": 4
+  },
+  "seed": 42,
+  "selection": "best-development-ema",
+  "target_mean_eV": 5.413434769952119,
+  "target_std_eV": 1.176728647311213,
+  "torch_version": "2.11.0",
+  "train_role_identity": "be4b3c536ea19ff1514e0cf2d086c66fd06ba637c2b0b48d7768dd8b42f57cad",
+  "train_rows": 500000,
+  "weight_decay": 0.05
+}

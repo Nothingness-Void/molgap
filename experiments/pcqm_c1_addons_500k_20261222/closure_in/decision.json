@@ -1,0 +1,36 @@
+{
+ "decision_ref": "experiments/pcqm_c1_addons_500k_20261222/decision.md",
+ "evidence_id": "pcqm-c1-addons-500k-20261222-dev",
+ "facts": {
+  "ci_meV": null,
+  "effect_meV": null,
+  "failure_mode": null,
+  "search_terms": [
+   "edge gates",
+   "degree scaler",
+   "RWSE",
+   "distance centrality",
+   "input dropout 0",
+   "batch redraw",
+   "C1",
+   "500k"
+  ],
+  "source": "experiments/pcqm_c1_addons_500k_20261222/result.json"
+ },
+ "finalized_at": "2026-12-23T03:12:39+09:00",
+ "next_allowed_actions": [],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A separately frozen experiment with its own gate and user authority; no item-by-item rescue of either bundle on this screen."
+ ],
+ "scope": "Two C1-only change sets on the accepted 500K chain, frozen 35-pass front and M2 init seed 43, C1 20 passes batch seed 42, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-c1-addons-500k v1). Lane minus stored m2s43 B on dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap. structure (edge gates, degree scaler, predicted-distance centrality, RWSE16; all added weights left zero during training) 92.041 meV, +0.069 [-0.206, +0.328]: DROP. recipe (back-end input dropout 0, batch members re-drawn each pass) 92.288 meV, +0.315 [-0.149, +0.922]: DROP. One seed, stored control. Errata: the prospective record's changed_mechanism text describes distillation (wrong) and its action id says kaggle3 (ran on kaggle1). Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_rule_applied_one_init",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NEGATIVE_BOTH_BUNDLES_DROP",
+  "transfer_status": "not_tested"
+ }
+}

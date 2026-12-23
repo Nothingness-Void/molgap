@@ -1,0 +1,126 @@
+{
+  "trajectory": {
+    "schema": "molgap-trajectory-v1",
+    "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222",
+    "record_mode": "prospective",
+    "track": "B",
+    "owner": "desktop",
+    "family_id": "pcqm-c1-source-dropout-500k",
+    "question": "Does TGT source dropout in the C1 finetune lower 500K dev gap MAE at equal parameters and steps?",
+    "hypothesis": {
+      "hypothesis_id": "H-pcqm-c1-source-dropout-500k-20261222",
+      "supporting_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+      ],
+      "observed_deficiency": "C1 uses element attention dropout; TGT drops whole source atoms instead, and this was never tested here.",
+      "alternative_explanations": [
+        "One seed and local GPU noise",
+        "Rate 0.3 is too strong for a finetune from a pretrain without it"
+      ],
+      "changed_mechanism": "source-dropout: drop key columns at 0.3 in training, attention-element dropout off",
+      "cheapest_falsifier": "Delta vs stored control above -0.4 meV on dev rows [501000,550000) drops it.",
+      "decision_changed_if_positive": "Replicate with a second seed, then consider M2 pretraining.",
+      "decision_changed_if_negative": "Keep element attention dropout.",
+      "expected_native_cost_ref": "cost-pcqm-c1-source-dropout-500k-20261222-planned",
+      "related_closed_family_ids": [
+        "pcqm-tgt-neural-dist-500k"
+      ]
+    },
+    "state_at_start": {
+      "source_commit": "4bd560d0f",
+      "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+      "contract_refs": [
+        "experiments/pcqm_c1_source_dropout_500k_20261222/protocol.md",
+        "experiments/pcqm_c1_source_dropout_500k_20261222/train_arm.py",
+        "experiments/pcqm_c1_source_dropout_500k_20261222/score.py"
+      ],
+      "budget_snapshot_ref": "experiments/pcqm_c1_source_dropout_500k_20261222/protocol.md",
+      "role_snapshot_refs": [
+        "experiments/pcqm_c1_source_dropout_500k_20261222/protocol.md"
+      ],
+      "prior_trajectory_ids": [
+        "T-pcqm-tgt-neural-dist-500k-20261204",
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+        "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      ],
+      "prior_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+      ],
+      "reference_ids": [],
+      "parent_trajectory_ids": []
+    },
+    "actions": [
+      {
+        "action_id": "local-one-arm",
+        "type": "training",
+        "source_commit": "0000000000000000000000000000000000000000",
+        "run_ids": [
+          "pcqm-c1-source-dropout-500k-20261222"
+        ],
+        "attempt_ids": [
+          "v1"
+        ],
+        "evidence_refs": [
+          "experiments/pcqm_c1_source_dropout_500k_20261222/protocol.md"
+        ],
+        "cost_event_ids": [
+          "cost-pcqm-c1-source-dropout-500k-20261222-planned"
+        ]
+      }
+    ],
+    "decision": {
+      "outcome": "ACTIVE",
+      "decision_ref": "experiments/pcqm_c1_source_dropout_500k_20261222/decision.md",
+      "next_allowed_actions": [
+        "Run the arm once",
+        "Score dev once"
+      ],
+      "reopen_conditions": []
+    }
+  },
+  "decision_state": {
+    "available_actions": [
+      "RUN_C1_SOURCE_DROPOUT_500K",
+      "NO_TRAIN"
+    ],
+    "chosen_action": "RUN_C1_SOURCE_DROPOUT_500K",
+    "policy_id": "pcqm-c1-source-dropout-500k-20261222",
+    "policy_version": "1",
+    "state_timestamp": "2026-12-22T12:00:00+00:00"
+  },
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-pcqm-c1-source-dropout-500k-20261222-planned",
+      "action_id": "local-one-arm",
+      "run_id": "pcqm-c1-source-dropout-500k-20261222",
+      "attempt_id": "v1",
+      "platform": "local",
+      "hardware": "RTX 5060 8GB, fp32",
+      "category": "training",
+      "evidence_ref": "experiments/pcqm_c1_source_dropout_500k_20261222/protocol.md",
+      "measurement": {
+        "device_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "wall_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "cpu_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "queue_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "acceptance_ref": "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json",
+  "action_id": "local-muon-c1",
+  "artifact_hashes": {
+    "experiments/pcqm_muon_c1_500k_20261221/decision.md": "9c55f4c108064cffb4d2f6b7d331ad87a4a7cfcbe65b4fba1fb5ff631f502398",
+    "experiments/pcqm_muon_c1_500k_20261221/evidence_tracked/result_snapshot.json": "1e0682c0df084d185af7c85308da63907437b6ebd4a99cfa6dd2b405cb8630d2",
+    "experiments/pcqm_muon_c1_500k_20261221/result.json": "1e0682c0df084d185af7c85308da63907437b6ebd4a99cfa6dd2b405cb8630d2",
+    "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json": "0fc7f96517873fdd04852263f868bfca7c21d0d5e5e381e5efec4638c50d1204"
+  },
+  "costs": [
+    {
+      "action_id": "local-muon-c1",
+      "attempt_id": "v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-muon-c1-500k-20261221-s42-0",
+      "evidence_ref": "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json",
+      "hardware": "1x NVIDIA GeForce RTX 5060 8 GB, fp32; scheduler jobs 1221-033926-muon-c1-smoke, 1221-034105-muon-c1-s42 (20-pass C1); wall is the sum, both GPU jobs",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "measured",
+          "value": 1.6668
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.6668
+        }
+      },
+      "platform": "local",
+      "run_id": "pcqm-muon-c1-500k-20261221-s42",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_muon_c1_500k_20261221/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.396,
+        -0.062
+      ],
+      "effect_meV": -0.231,
+      "failure_mode": "below_gate",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "Muon optimizer",
+        "Muon C1 back",
+        "optimizer swap fine-tune",
+        "orthogonalized update",
+        "AdamW to Muon",
+        "dev paired delta"
+      ],
+      "source": "experiments/pcqm_muon_c1_500k_20261221/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with its own gate, e.g. Muon with a different lr or on the whole network, or a second chain; any tail, official validation or test read needs explicit authority."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_muon_c1_500k_20261221/evidence_tracked/result_snapshot.json",
+        "name": "result_snapshot.json",
+        "sha256": "1e0682c0df084d185af7c85308da63907437b6ebd4a99cfa6dd2b405cb8630d2"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_muon_c1_500k_20261221/decision.md",
+        "name": "decision.md",
+        "sha256": "9c55f4c108064cffb4d2f6b7d331ad87a4a7cfcbe65b4fba1fb5ff631f502398"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_muon_c1_500k_20261221/result.json",
+        "name": "result.json",
+        "sha256": "1e0682c0df084d185af7c85308da63907437b6ebd4a99cfa6dd2b405cb8630d2"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "0fc7f96517873fdd04852263f868bfca7c21d0d5e5e381e5efec4638c50d1204"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_muon_c1_500k_20261221/decision.md",
+        "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-muon-c1-500k-20261221-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "pcqm-muon-c1-500k-20261221-v1",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-21",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_rule_applied_matched_control_single_seed",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "NULL_PAIRED_DELTA_MINUS_0.231_MEV_BELOW_GATE_ONE_SEED",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "K1 batched Muon (2D Linear weights outside head and the gap readout) instead of AdamW in the 500K frozen-front C1 back, 20 passes, seed 42 chain, same lr 2.75e-4 and wd 0.05, matched against front-short35-20261215. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, row-level paired bootstrap 10,000 seed 0. Local RTX 5060 jobs muon-c1-*. One seed only; no PASS possible. Plan registered before training; protocol.md froze the rule at 2c2f832e4 (readout fix B1 before any run). Tail holdout v1, official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-21T12:30:00+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "local-muon-c1",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-muon-c1-500k-20261221-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-muon-c1",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-muon-c1-500k-20261221-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "local-muon-c1",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-muon-c1-500k-20261221-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "local-muon-c1",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-muon-c1-500k-20261221-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-muon-c1",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-muon-c1-500k-20261221-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "local-muon-c1",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_muon_c1_500k_20261221/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-muon-c1-500k-20261221-s42",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+    }
+  ],
+  "run_id": "pcqm-muon-c1-500k-20261221-s42",
+  "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+}

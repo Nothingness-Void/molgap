@@ -1,0 +1,33 @@
+{
+ "action_rule": {
+  "action": "RUN_FAST_HALF_FRONT_500K",
+  "field": "paired_heldout_gate_frozen",
+  "operator": "eq",
+  "threshold": 1
+ },
+ "approval": {
+  "approved_at": null,
+  "approved_by": null,
+  "authority_ref": null
+ },
+ "borderline_action": "DEFER",
+ "comparability_selector": {
+  "scientific_contract": "pcqm-fast-half-front-500k-20261223-v1"
+ },
+ "cost_model": {
+  "assumptions": [],
+  "kind": "measured_only"
+ },
+ "created_from_source_digest": "135de2191c5c78d8a5cf2f229397bd412ba88f526df62f25760b35001ed817b7",
+ "early_stop_rule": null,
+ "observation_point": null,
+ "policy_id": "pcqm-fast-half-front-500k-20261223",
+ "policy_type": "research_action",
+ "promotion_rule": null,
+ "required_observable_fields": [
+  "paired_heldout_gate_frozen"
+ ],
+ "schema": "molgap-policy-v1",
+ "status": "candidate",
+ "version": "1"
+}

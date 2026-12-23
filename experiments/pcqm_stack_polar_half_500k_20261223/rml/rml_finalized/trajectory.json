@@ -1,0 +1,140 @@
+{
+  "actions": [
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-stack-polar-half-kaggle-500k-20261223-0",
+        "cost-pcqm-stack-polar-half-kaggle-500k-20261223-1",
+        "cost-pcqm-stack-polar-half-kaggle-500k-20261223-2",
+        "cost-pcqm-stack-polar-half-kaggle-500k-20261223-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_stack_polar_half_500k_20261223/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-stack-polar-half-kaggle-500k-20261223"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_stack_polar_half_500k_20261223/decision.md",
+    "facts": {
+      "ci_meV": [
+        -1.239,
+        1.123
+      ],
+      "effect_meV": 0.02,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "polar H",
+        "half-size front",
+        "compiled forward",
+        "stacked speed-ups",
+        "35 front passes",
+        "C1",
+        "500k",
+        "kaggle t4x2"
+      ],
+      "source": "experiments/pcqm_stack_polar_half_500k_20261223/result.json"
+    },
+    "next_allowed_actions": [
+      "Keep the heavy-atom chain; polar H stays closed."
+    ],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment that isolates one of the changes (hydrogens, front size, front passes, compile)."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_STACK_POLAR_HALF_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_stack_polar_half_500k_20261223/protocol.md",
+    "chosen_action": "RUN_STACK_POLAR_HALF_500K",
+    "policy_id": "pcqm-stack-polar-half-500k-20261223",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_stack_polar_half_500k_20261223/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_decision_snapshots/840a53db1f39bb887e6a2a0f9619f397d74e85094ad1eb3e039acc6bebf10937.json",
+    "snapshot_sha256": "840a53db1f39bb887e6a2a0f9619f397d74e85094ad1eb3e039acc6bebf10937",
+    "state_timestamp": "2026-12-23T06:00:00+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The half front at 35 passes loses more than the hydrogens gain",
+      "Seed noise between independently pretrained chains covers a 1.3 meV gain",
+      "Compiled dropout draws and a different kernel mix into the comparison"
+    ],
+    "changed_mechanism": "polar-h-nodes-on-compiled-half-size-front-35-passes-and-compiled-c1",
+    "cheapest_falsifier": "Two-seed mean dev delta of the stack minus the same-seed heavy chain is not below 0, or the stack chain takes longer than the current chain.",
+    "decision_changed_if_negative": "Keep the heavy-atom chain; polar H stays closed.",
+    "decision_changed_if_positive": "Use polar H with the compiled half front and compiled C1 as the 500K chain, subject to the reported flags.",
+    "expected_native_cost_ref": "cost-pcqm-stack-polar-half-kaggle-500k-20261223-planned",
+    "hypothesis_id": "H-pcqm-stack-polar-half-500k-20261223",
+    "observed_deficiency": "Polar H gave 8 of 8 negative point estimates (mean dev -1.28, sel -1.85 meV) but slows every stage by about 10 percent and was never combined with the half front or the compiled forward. Reopened because the user changed the adoption rule to total time not longer and error lower.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k",
+      "pcqm-back-front-pair-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-polar-h-replicate-500k-20261216-dev",
+      "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "pcqm-front-short35-500k-20261215-dev",
+      "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At 500K: with explicit polar-H nodes on the compiled half front (35 passes) and compiled C1, is dev error lower than the same-seed heavy chain while the whole chain trains no longer than the current one?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-stack-polar-half-kaggle-500k-20261223-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_stack_polar_half_500k_20261223/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_stack_polar_half_500k_20261223/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_stack_polar_half_500k_20261223/protocol.md",
+      "experiments/pcqm_stack_polar_half_500k_20261223/stack_chain.py",
+      "experiments/pcqm_stack_polar_half_500k_20261223/score.py",
+      "experiments/pcqm_stack_polar_half_500k_20261223/smoke_stack.py",
+      "experiments/pcqm_stack_polar_half_500k_20261223/pair.json",
+      "experiments/pcqm_stack_polar_half_500k_20261223/stack_s43/arm.json",
+      "experiments/pcqm_stack_polar_half_500k_20261223/stack_s44/arm.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-polar-h-replicate-500k-20261216-dev",
+      "pcqm-fast-half-front-kaggle-500k-20261223-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-polar-h-replicate-500k-20261216",
+      "T-pcqm-front-short35-500k-20261215",
+      "T-pcqm-fast-half-front-500k-20261223",
+      "T-pcqm-fast-backbone-500k-20261223"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_stack_polar_half_500k_20261223/protocol.md"
+    ],
+    "source_commit": "85e45a537b1a19c5871d086fab63757722497abc",
+    "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+}

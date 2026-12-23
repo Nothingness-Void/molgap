@@ -1,0 +1,21 @@
+#!/bin/bash
+#PBS -N D3STAGE3
+#PBS -l select=1:ncpus=8:mpiprocs=1:ompthreads=1:ngpus=1
+#PBS -l walltime=08:00:00
+#PBS -j oe
+set -euo pipefail
+root=/lustre/home/users/sm2/chou/molgap-tgt-325m-demol3d-20261207
+test "$(realpath -e "$root")" = "$root"
+cd "$root"
+env_script="$root/code/experiments/pcqm_tgt_325m_demol3d_ims_20261207/ims_env.sh"
+test "$(realpath -e "$env_script")" = "$env_script"
+source "$env_script"
+entry="$(owned_input "$experiment/train_325m_demol3d.py")"
+cells="$(owned_input "$root/output/cells/pcqm_325m_minustail_cells.pt")"
+cells_manifest="$(owned_input "$root/output/cells/cells_manifest.json")"
+m1="$(owned_input "$m1_ckpt")"
+m2="$(owned_input "$root/output/stage2/final_ema.pt")"
+output="$(owned_output "$root/output/stage3")"
+exec "$python" -u "$entry" --stage stage3 --store "$store_pt" --manifest "$manifest_json" \
+    --cells "$cells" --cells-manifest "$cells_manifest" --m1 "$m1" --m2 "$m2" \
+    --output "$output" --wall-seconds 27600

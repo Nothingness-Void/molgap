@@ -1,0 +1,64 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_finebin_paired_500k_20261222/evidence/local_runs.json",
+      "name": "local_runs.json",
+      "sha256": "8b29371f4e109f0a81d354cb6368d302b79c93e5c97b4ab10168addb79d15d9f"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_finebin_paired_500k_20261222/decision.md",
+      "name": "decision.md",
+      "sha256": "90fb5eac5824c7c608e59e86fe7518598053dc08b9a5cf478fb5fa880bd34018"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_finebin_paired_500k_20261222/result.json",
+      "name": "result.json",
+      "sha256": "44e5cbb2555167781b4d21c782ac521165a0ee395d08892445e3674c3c5d31e8"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_finebin_paired_500k_20261222/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "88beb35dd073362b34d5364b909864af35a118a6afbd37eb1b3764df582d3401"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_finebin_paired_500k_20261222/decision.md",
+      "experiments/pcqm_finebin_paired_500k_20261222/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-finebin-paired-500k-20261222-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "One front pair only; did not repeat on other fronts, so not a reason to adopt 253 bins. 253-bin front minus 64-bin front behind the same back seed, dev rows [501000,550000), K=1 final EMA. Deciding new seeds 44 and 45 (both runs of this experiment; 64-bin controls on RTX 5060, 253-bin arms stored from T4): -1.395 [-2.046, -0.636] and -1.249 [-1.982, -0.502], mean -1.322 [-1.951, -0.635]: PASS. Seen seeds 42 and 43 listed apart: -1.270, -1.092. Tail holdout v1, official validation and test untouched.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-23",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_rule_applied_one_front_pair",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "PASS_ONE_FRONT_PAIR_ONLY",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "One front pair only; did not repeat on other fronts, so not a reason to adopt 253 bins. 253-bin front minus 64-bin front behind the same back seed, dev rows [501000,550000), K=1 final EMA. Deciding new seeds 44 and 45 (both runs of this experiment; 64-bin controls on RTX 5060, 253-bin arms stored from T4): -1.395 [-2.046, -0.636] and -1.249 [-1.982, -0.502], mean -1.322 [-1.951, -0.635]: PASS. Seen seeds 42 and 43 listed apart: -1.270, -1.092. Tail holdout v1, official validation and test untouched.",
+  "track": "B"
+}

@@ -1,0 +1,35 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-15f2a6bbaf433ebbf60f75adc82c390b55cf09b06b5db852699575947db52c14",
+  "finalized_at": "2026-12-21T12:30:00+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_interp_train_500k_20261221/decision.md": "076589f88185a92f6699ebbdcb76b6adb1a2a155efff702620ad05b7c4a3858d",
+    "experiments/pcqm_interp_train_500k_20261221/evidence_tracked/result_snapshot.json": "32a8a2717a91aee7512a5f0c1ccc7ef015d45260dc0d9c24b1bb7ef493a789a8",
+    "experiments/pcqm_interp_train_500k_20261221/result.json": "32a8a2717a91aee7512a5f0c1ccc7ef015d45260dc0d9c24b1bb7ef493a789a8",
+    "experiments/pcqm_interp_train_500k_20261221/rml_closure/acceptance.json": "2c92282a7a01ee560b81998be7dc60b87070f7a041c39aad17bda8005f1d964d"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_interp_train_500k_20261221/rml/trajectory.json",
+  "prospective_sha256": "7cf7e5720f389922890dc6fb50d3f4f7a5b8291ab72253649c6ce690c901a4af",
+  "published_hashes": {
+    "costs/cost-pcqm-interp-train-500k-20261221-s42-0.json": "ffe6d296f1bdaacab31552b283e684c0d56ebc8c48aa4e3351d85e36f5b7b330",
+    "roles/role-pcqm-interp-train-500k-20261221-s42-development-labels_read.json": "1d6be15ea7ba9b2273893beec5cc238812a68daf628df2e3a19a143ac2668d61",
+    "roles/role-pcqm-interp-train-500k-20261221-s42-development-metric_computed.json": "378931e3356f39a72c3262fc7fdf7515d87403dbbdc55725698d261dda26511d",
+    "roles/role-pcqm-interp-train-500k-20261221-s42-development-prediction_input.json": "86adbbda7755b064d91987faa9f61de94b3fbe21e58e3f16ff7e8b47233741fe",
+    "roles/role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-labels_read.json": "ef147d4c500a0128ace0fccf4eed2ddd4126d60fd5fe4498ccea77b7f4e4a9b7",
+    "roles/role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-prediction_input.json": "cd231043c438654284249afab862d48e51195bccbd518a8743c0de060c39baf2",
+    "roles/role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-training_membership.json": "10ae007a1edfdce7b6926f84d5139d581ab6ef85206ba92a7ce7751f038c7de7",
+    "terminal_input.json": "f15557c0f5010e54bb3c705d96037ee971c18d934d01bfdf9102ec8618568b0b",
+    "trajectory.json": "8d55ba6ae920f84b1bedc1867da41aaadb6764294556e9b4c561e8925aa88a9f",
+    "v5_evidence.json": "e5262317c8e691a0949810a0e96ec9d38102f4b6ba2eb55fefb9038131cf2bbe"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_interp_train_500k_20261221/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "15f2a6bbaf433ebbf60f75adc82c390b55cf09b06b5db852699575947db52c14",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+}

@@ -1,0 +1,30 @@
+{
+  "action_id": "kaggle-t4-parity",
+  "attempt_id": "v1",
+  "category": "other",
+  "cost_event_id": "cost-pcqm-step-graph-20261223-t4-parity",
+  "evidence_ref": "experiments/pcqm_step_graph_20261223/evidence/t4_runs.json",
+  "hardware": "T4x2",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 1.4982385284370847
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 0.7491192642185424
+    }
+  },
+  "platform": "KAGGLE",
+  "run_id": "nvoid912/molgap-step-graph-parity-500k",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "TB-pcqm-step-graph-20261223"
+}

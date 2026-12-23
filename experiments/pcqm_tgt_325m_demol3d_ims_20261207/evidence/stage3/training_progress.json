@@ -1,0 +1,20 @@
+{
+  "status": "complete",
+  "completed_passes": 20,
+  "optimizer_steps": 63480,
+  "rows": 3250000,
+  "lr": 1e-06,
+  "train_loss": 0.18782593505389875,
+  "gap_l1": 0.06507947832782451,
+  "denoise_ce": 0.9819716540996845,
+  "grad_norm": 0.27161240787447416,
+  "pass_wall_seconds": 579.0201290059995,
+  "rng_sha256": {
+    "cpu": "971ce9aeb2d93d17b0b2d64b49782c7e9248241887ca2e55edd27c005bdd9f22",
+    "cuda": "81e24ecdf910c69c6d27767ae520ac71156e7475bb05f9084879803e83598748"
+  },
+  "peak_vram_allocated_bytes": 11213757440,
+  "peak_vram_reserved_bytes": 12928942080,
+  "peak_host_bytes": 2125758464,
+  "m1_unchanged": true
+}

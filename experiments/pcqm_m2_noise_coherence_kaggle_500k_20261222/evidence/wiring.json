@@ -1,0 +1,44 @@
+{
+ "wiring": {
+  "member_identity_equal": true,
+  "member_distances_bit_equal": true,
+  "explicit_smooth_nu1_bit_equal_to_member": true,
+  "smooth_nu3": {
+   "arm": "M2_nu3",
+   "smooth_noise_args_nu_sigma": [
+    [
+     3.0,
+     0.218
+    ]
+   ],
+   "nu_differs_from_member": true
+  },
+  "torsion": {
+   "arm": "M2_tors",
+   "finite": true,
+   "identity": {
+    "stage": "stage2",
+    "m1_sha256": null,
+    "sigma": 0.0,
+    "normalize": true,
+    "noise_code_sha256": "fa8d45b3c16d9274eb1c3968dc0c5a250074d3d50d4abd79673e5ea17f64b3f1"
+   },
+   "same_seed_same_noise": true,
+   "next_step_differs": true
+  },
+  "identity_differs": {
+   "member_vs_nu3": true,
+   "nu3_vs_torsion": true,
+   "member_vs_nu3_cfg": true
+  },
+  "backbone_hashes": {
+   "42": "a65034dae2d01d82eb0074eba8f2ee697d93ca259188ae45a4213e9041d1ed1b",
+   "44": "ff9496504ff111e0fb94b23a2d62930ebb1d0c027cdd06a0df9697b760d1728b",
+   "44_again": "ff9496504ff111e0fb94b23a2d62930ebb1d0c027cdd06a0df9697b760d1728b"
+  },
+  "backbone_42_differs_from_44": true,
+  "backbone_44_repeatable": true,
+  "m2_model_hash_seed44_main_order": "7600d331bae088067f770efca93ffd24d1b123e24182b147b41c1513da7a0938",
+  "matches_smoke_M2_INIT_hash": true
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "owner": "nothingnessvoid",
+ "slug": "molgap-c1-indep-m2-slot1-500k",
+ "wall_cap_hours": 10.5,
+ "lanes": [
+  "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/m2s42/arm.json",
+  "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/m2s43/arm.json"
+ ]
+}

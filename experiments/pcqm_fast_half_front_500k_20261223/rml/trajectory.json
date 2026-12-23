@@ -1,0 +1,108 @@
+{
+  "actions": [
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-fast-half-front-kaggle-500k-20261223-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_fast_half_front_500k_20261223/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-fast-half-front-kaggle-500k-20261223"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_fast_half_front_500k_20261223/decision.md",
+    "next_allowed_actions": [
+      "Push the pair once after the compiled FP32 rule passes",
+      "Score dev once"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_FAST_HALF_FRONT_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_fast_half_front_500k_20261223/protocol.md",
+    "chosen_action": "RUN_FAST_HALF_FRONT_500K",
+    "policy_id": "pcqm-fast-half-front-500k-20261223",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_fast_half_front_500k_20261223/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_fast_half_front_500k_20261223/rml_decision_snapshots/1891c9ed50ecf93655282470ff451126e06e46c381af91108b632e4dc3338338.json",
+    "snapshot_sha256": "1891c9ed50ecf93655282470ff451126e06e46c381af91108b632e4dc3338338",
+    "state_timestamp": "2026-12-22T23:33:17+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Compiled dropout draws and a different card mix into the compile effect",
+      "One seed per lane; dev-row intervals exclude seed and GPU noise",
+      "The earlier half-front result passed near its own threshold"
+    ],
+    "changed_mechanism": "compiled-fast-forward-in-half-size-front-pretraining",
+    "cheapest_falsifier": "Seed-42 lane dev delta above +0.5 meV against the stored C1, or median full front pass above 163.7 s on a T4.",
+    "decision_changed_if_negative": "Keep M1 as the front; do not claim a 2x front from compile plus half size.",
+    "decision_changed_if_positive": "Use the compiled half front as the 500K distance front.",
+    "expected_native_cost_ref": "cost-pcqm-fast-half-front-kaggle-500k-20261223-planned",
+    "hypothesis_id": "H-pcqm-fast-half-front-500k-20261223",
+    "observed_deficiency": "The half front passed behind C1 only as trained eagerly on an RTX 5060 (-0.456 meV); its 2.2x compiled T4 step is timing only, with no accuracy or full-pass measurement.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k",
+      "pcqm-back-front-pair-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-back-front-pair-kaggle-500k-20261223-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At 500K: is C1 behind a half-size front trained with the compiled FP32 forward within 0.5 meV of the stored C1, and is a full front pass at least twice as fast as the full-size front's?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_fast_half_front_500k_20261223/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_fast_half_front_500k_20261223/protocol.md",
+      "experiments/pcqm_fast_half_front_500k_20261223/front_half.py",
+      "experiments/pcqm_fast_half_front_500k_20261223/c1_behind_front.py",
+      "experiments/pcqm_fast_half_front_500k_20261223/score.py",
+      "experiments/pcqm_fast_half_front_500k_20261223/smoke.py",
+      "experiments/pcqm_fast_half_front_500k_20261223/pair.json",
+      "experiments/pcqm_fast_half_front_500k_20261223/front_s42/arm.json",
+      "experiments/pcqm_fast_half_front_500k_20261223/front_s43/arm.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-back-front-pair-kaggle-500k-20261223-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-back-front-pair-500k-20261223",
+      "T-pcqm-stage1-ceiling-push-20261211",
+      "T-pcqm-fast-backbone-500k-20261223"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_fast_half_front_500k_20261223/protocol.md"
+    ],
+    "source_commit": "6640908e4c36ff4569b935762ca5bb37077fe4aa",
+    "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+}

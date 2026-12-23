@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1820,
+  "ambiguous_historical_role_record_count": 1986,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -4930,6 +4930,90 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-back-front-pair-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-back-front-pair-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-back-front-pair-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-back-front-pair-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-back-front-pair-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-back-front-pair-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-back-modules-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-back-modules-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-back-modules-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-back-modules-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-back-modules-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-back-modules-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-beyond-tgt-coord3d-500k-20261210-dev",
       "role_identity": null,
       "role_name": "development",
@@ -5000,6 +5084,90 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-c1-addons-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-c1-addons-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-c1-addons-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-addons-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-addons-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-addons-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-aux-timing-500k-20261220-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-c1-aux-timing-500k-20261220-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-c1-aux-timing-500k-20261220-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-aux-timing-500k-20261220-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-aux-timing-500k-20261220-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-aux-timing-500k-20261220-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
       "role_identity": null,
       "role_name": "development",
@@ -5161,6 +5329,90 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-c1-indep-m2-kaggle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-c1-indep-m2-kaggle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-c1-indep-m2-kaggle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-indep-m2-kaggle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-indep-m2-kaggle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-indep-m2-kaggle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-lambda-denoise-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-c1-lambda-denoise-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-c1-lambda-denoise-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-lambda-denoise-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-lambda-denoise-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-lambda-denoise-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-c1-passes40-500k-20261216-dev",
       "role_identity": null,
       "role_name": "official_validation",
@@ -5183,6 +5435,132 @@
     },
     {
       "evidence_id": "pcqm-c1-passes40-500k-20261216-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-local-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-local-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-local-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-local-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-local-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-polar-lambda-local-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-source-dropout-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-c1-source-dropout-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-c1-source-dropout-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-source-dropout-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-source-dropout-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-c1-source-dropout-500k-20261222-dev",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -5449,6 +5827,90 @@
     },
     {
       "evidence_id": "pcqm-chemical-aux-fixed-cache-no-train-20260930",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-cip-chirality-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-cip-chirality-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-cip-chirality-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-cip-chirality-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-cip-chirality-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-cip-chirality-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-conformer-response-a0-20261220-diagnostic",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -5778,6 +6240,48 @@
     },
     {
       "evidence_id": "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -7296,6 +7800,48 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-dup-floor-train-rows-20261221-diagnostic",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-duplicate-graph-floor-20261219-diagnostic",
       "role_identity": null,
       "role_name": "development",
@@ -7401,6 +7947,48 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
       "role_identity": null,
       "role_name": "dev_500k",
@@ -7471,6 +8059,174 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fine-front35-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-fine-front35-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-fine-front35-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fine-front35-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fine-front35-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fine-front35-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-finebin-front43-colab-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-finebin-front43-colab-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-finebin-front43-colab-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-finebin-front43-colab-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-finebin-front43-colab-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-finebin-front43-colab-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-finebin-paired-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-finebin-paired-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-finebin-paired-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-finebin-paired-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-finebin-paired-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-finebin-paired-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-front-short35-500k-20261215-dev",
       "role_identity": null,
       "role_name": "official_validation",
@@ -7493,6 +8249,83 @@
     },
     {
       "evidence_id": "pcqm-front-short35-500k-20261215-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-front-triangle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-front-triangle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-front-triangle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-front-triangle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-front-triangle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-front-triangle-500k-20261219-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-full-indep-members-colab-20261219-s42-terminal",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-full-indep-members-colab-20261219-s42-terminal",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-full-indep-members-colab-20261219-s42-terminal",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-full-indep-members-colab-20261219-s42-terminal",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-full-indep-members-colab-20261219-s42-terminal",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -9373,6 +10206,83 @@
       "role_name": "train_probe",
       "semantics": "coarse_historical",
       "state": "prediction_input"
+    },
+    {
+      "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-dist-diag-20261220-diagnostic",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-interp-train-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
     },
     {
       "evidence_id": "pcqm-k1-500k-bn-calibration-20261007",
@@ -11265,6 +12175,132 @@
       "state": "consumed"
     },
     {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-recipe-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-m2-recipe-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-m2-recipe-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-recipe-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-recipe-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-recipe-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-schedule-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-m2-schedule-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-m2-schedule-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-schedule-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-schedule-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-m2-schedule-kaggle-500k-20261222-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-matched-500k-v4-three-arm",
       "role_identity": null,
       "role_name": "internal_development",
@@ -11287,6 +12323,48 @@
     },
     {
       "evidence_id": "pcqm-matched-500k-v4-three-arm",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-muon-c1-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-muon-c1-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-muon-c1-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-muon-c1-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-muon-c1-500k-20261221-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-muon-c1-500k-20261221-dev",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -12252,6 +13330,55 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_600000_650000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-stage1-ceiling-push-20261211-dev",
       "role_identity": null,
       "role_name": "official_validation",
@@ -12309,6 +13436,41 @@
     },
     {
       "evidence_id": "pcqm-stage1b-matched-500k-20261202-paired-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
       "role_identity": null,
       "role_name": "test_dev",
       "semantics": "coarse_historical",
@@ -12742,7 +13904,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1483,
+  "explicit_role_event_count": 1637,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -20850,6 +22012,69 @@
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:development": [
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-cip-chirality-20261219-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-cip-chirality-20261219-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-cip-chirality-20261219-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-molgap-tgt-demol3d-s2-t4x2-500k-20261205-development-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -20997,6 +22222,48 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -21015,6 +22282,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-beyond-tgt-coord3d-500k-20261210"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
       },
       {
         "access_kind": "labels_read",
@@ -21081,6 +22369,111 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-direction-disagreement-500k-20261219-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -21141,6 +22534,258 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-duplicate-graph-floor-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
       },
       {
         "access_kind": "labels_read",
@@ -21225,6 +22870,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:internal_development_500000_549999": [
@@ -21303,11 +22969,270 @@
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:official_train_prefix_0_500000": [
       {
+        "access_kind": "labels_read",
+        "role_event_id": "role-cip-chirality-20261219-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-cip-chirality-20261219-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-cip-chirality-20261219-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
         "access_kind": "prediction_input",
         "role_event_id": "role-pcqm-direction-disagreement-500k-20261219-s42-official_train_prefix_0_500000-prediction_input",
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-direction-disagreement-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-dup-floor-train-rows-20261221-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
       },
       {
         "access_kind": "labels_read",
@@ -21317,11 +23242,263 @@
         "trajectory_id": "T-pcqm-duplicate-graph-floor-20261219"
       },
       {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
         "access_kind": "prediction_input",
         "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-official_train_prefix_0_500000-prediction_input",
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:71ff36858679d5872e01695c9ecfaca477f2504776bcad8594e39c09e10db8e6:train_window": [
@@ -22162,6 +24339,29 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-residual-block-transfer"
+      }
+    ],
+    "pcqm4mv2-ogb-official-train:6d4f10a5606487146fcebb2ae193e1fdb984bbdd9a13bc426b6c49d0349f04b9:official_train_600000_650000": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_600000_650000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_600000_650000-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_600000_650000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-official-train:6f35739b8eb4602eae9695d64f99ae540ce797ababf83e083af552352ddb6191:dev_100k": [
@@ -23052,6 +25252,27 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-full-indep-members-colab-20261219-s42-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-full-indep-members-colab-20261219-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-full-indep-members-colab-20261219-s42-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-full-indep-members-colab-20261219-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-full-indep-members-colab-20261219-s42-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-full-indep-members-colab-20261219-s42"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-gptrans-p1-full-20261201-s42-tail_holdout_v1-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -23098,6 +25319,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
       },
       {
         "access_kind": "labels_read",
@@ -23588,20 +25830,31 @@
       "k1-saved-bn-rows-20261008-evidence",
       "k1-saved-trace-pair-20261008-attempt002-evidence",
       "k1-saved-trace-pair-20261008-evidence",
+      "pcqm-back-front-pair-kaggle-500k-20261223-dev",
+      "pcqm-back-modules-kaggle-500k-20261223-dev",
       "pcqm-beyond-tgt-coord3d-500k-20261210-dev",
       "pcqm-bridge-forest-diag-20261129-closure",
+      "pcqm-c1-addons-500k-20261222-dev",
+      "pcqm-c1-aux-timing-500k-20261220-dev",
       "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
       "pcqm-c1-capacity-500k-local-20261214-s42-terminal",
       "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
       "pcqm-c1-indep-m2-500k-20261216-dev",
       "pcqm-c1-indep-m2-500k-20261216-v1-superseded",
+      "pcqm-c1-indep-m2-kaggle-500k-20261219-dev",
+      "pcqm-c1-lambda-denoise-500k-20261219-dev",
       "pcqm-c1-passes40-500k-20261216-dev",
+      "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "pcqm-c1-polar-lambda-local-500k-20261223-dev",
+      "pcqm-c1-source-dropout-500k-20261222-dev",
       "pcqm-c2-xtb-diagnostic-20261123",
       "pcqm-c3-checkpoint-space-20261123",
       "pcqm-c3-full-tail-20261123",
       "pcqm-chemical-aux-component-cache-retry2-no-train-20261001",
       "pcqm-chemical-aux-cpu-fixtures-inconclusive-20260930",
       "pcqm-chemical-aux-fixed-cache-no-train-20260930",
+      "pcqm-cip-chirality-500k-20261219-dev",
+      "pcqm-conformer-response-a0-20261220-diagnostic",
       "pcqm-cutlass-gt-500k-20261118-closure",
       "pcqm-delta-gap-mmp-diag-20261124",
       "pcqm-demol-cin-500k-chain-20261128-j1",
@@ -23611,6 +25864,7 @@
       "pcqm-demol-cin-500k-chain-20261128-j5",
       "pcqm-demol-cin-500k-chain-20261128-old-j1",
       "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev",
       "pcqm-demol-full-scale-ims-20261129-s42-full-bf16-b512-r3",
       "pcqm-demol-fused-position-diag-20261127",
       "pcqm-demol-scale-prep-500k-20261129-planning-closure",
@@ -23643,11 +25897,19 @@
       "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
       "pcqm-distance-angle-triangle-500k-20260911",
       "pcqm-distance-oracle-bands-500k-20261219-diagnostic",
+      "pcqm-dup-floor-train-rows-20261221-diagnostic",
       "pcqm-duplicate-graph-floor-20261219-diagnostic",
       "pcqm-expert-oracle-feasibility-no-train-20260930",
+      "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
       "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "pcqm-fine-front35-500k-20261222-dev",
+      "pcqm-finebin-front43-colab-500k-20261222-dev",
+      "pcqm-finebin-paired-500k-20261222-dev",
       "pcqm-front-short35-500k-20261215-dev",
+      "pcqm-front-triangle-500k-20261219-dev",
+      "pcqm-full-indep-members-colab-20261219-s42-terminal",
       "pcqm-geometry-component-attribution-no-train-20260928",
       "pcqm-geometry-reliability-screen-positive-20260928",
       "pcqm-geometry-transfer-500k-contextual",
@@ -23704,6 +25966,8 @@
       "pcqm-h1-heldout-budget-100k-20261122",
       "pcqm-hardmol-backbone-100k-20261203-s42-closure",
       "pcqm-input-pipeline-local-20261013",
+      "pcqm-interp-dist-diag-20261220-diagnostic",
+      "pcqm-interp-train-500k-20261221-dev",
       "pcqm-k1-500k-bn-calibration-20261007",
       "pcqm-k1-500k-bottleneck-diagnostic-20261007",
       "pcqm-k1-bn-mechanism-a100-20261008",
@@ -23752,7 +26016,11 @@
       "pcqm-k1-ssma-kaggle3-unsubmitted-source-v1",
       "pcqm-k1-v4-100k-reference-s42",
       "pcqm-k1-v4-192-kaggle3-reference-custody-20261002",
+      "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "pcqm-m2-recipe-kaggle-500k-20261223-dev",
+      "pcqm-m2-schedule-kaggle-500k-20261222-dev",
       "pcqm-matched-500k-v4-three-arm",
+      "pcqm-muon-c1-500k-20261221-dev",
       "pcqm-pairnorm-prediction-router-500k-20261027",
       "pcqm-pairnorm-residual-2d-p0-20261122",
       "pcqm-polar-h-replicate-500k-20261216-dev",
@@ -23776,8 +26044,10 @@
       "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
       "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
       "pcqm-stage1-ceiling-push-20261211-dev",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
+      "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
       "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
       "pcqm-tgt-demol-3d-500k-20261205-dev",
       "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
@@ -23989,20 +26259,31 @@
       "k1-saved-bn-rows-20261008-evidence",
       "k1-saved-trace-pair-20261008-attempt002-evidence",
       "k1-saved-trace-pair-20261008-evidence",
+      "pcqm-back-front-pair-kaggle-500k-20261223-dev",
+      "pcqm-back-modules-kaggle-500k-20261223-dev",
       "pcqm-beyond-tgt-coord3d-500k-20261210-dev",
       "pcqm-bridge-forest-diag-20261129-closure",
+      "pcqm-c1-addons-500k-20261222-dev",
+      "pcqm-c1-aux-timing-500k-20261220-dev",
       "pcqm-c1-capacity-500k-local-20261214-ncl-terminal",
       "pcqm-c1-capacity-500k-local-20261214-s42-terminal",
       "pcqm-c1-capacity-500k-local-20261214-s43-terminal",
       "pcqm-c1-indep-m2-500k-20261216-dev",
       "pcqm-c1-indep-m2-500k-20261216-v1-superseded",
+      "pcqm-c1-indep-m2-kaggle-500k-20261219-dev",
+      "pcqm-c1-lambda-denoise-500k-20261219-dev",
       "pcqm-c1-passes40-500k-20261216-dev",
+      "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "pcqm-c1-polar-lambda-local-500k-20261223-dev",
+      "pcqm-c1-source-dropout-500k-20261222-dev",
       "pcqm-c2-xtb-diagnostic-20261123",
       "pcqm-c3-checkpoint-space-20261123",
       "pcqm-c3-full-tail-20261123",
       "pcqm-chemical-aux-component-cache-retry2-no-train-20261001",
       "pcqm-chemical-aux-cpu-fixtures-inconclusive-20260930",
       "pcqm-chemical-aux-fixed-cache-no-train-20260930",
+      "pcqm-cip-chirality-500k-20261219-dev",
+      "pcqm-conformer-response-a0-20261220-diagnostic",
       "pcqm-cutlass-gt-500k-20261118-closure",
       "pcqm-delta-gap-mmp-diag-20261124",
       "pcqm-demol-cin-500k-chain-20261128-j1",
@@ -24012,6 +26293,7 @@
       "pcqm-demol-cin-500k-chain-20261128-j5",
       "pcqm-demol-cin-500k-chain-20261128-old-j1",
       "pcqm-demol-cin-500k-chain-20261128-old-j2",
+      "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev",
       "pcqm-demol-full-scale-ims-20261129-s42-full-bf16-b512-r3",
       "pcqm-demol-fused-position-diag-20261127",
       "pcqm-demol-scale-prep-500k-20261129-planning-closure",
@@ -24044,11 +26326,19 @@
       "pcqm-direction-screen-100k-20261114-k1_oversample-closure",
       "pcqm-distance-angle-triangle-500k-20260911",
       "pcqm-distance-oracle-bands-500k-20261219-diagnostic",
+      "pcqm-dup-floor-train-rows-20261221-diagnostic",
       "pcqm-duplicate-graph-floor-20261219-diagnostic",
       "pcqm-expert-oracle-feasibility-no-train-20260930",
+      "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
       "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "pcqm-fine-front35-500k-20261222-dev",
+      "pcqm-finebin-front43-colab-500k-20261222-dev",
+      "pcqm-finebin-paired-500k-20261222-dev",
       "pcqm-front-short35-500k-20261215-dev",
+      "pcqm-front-triangle-500k-20261219-dev",
+      "pcqm-full-indep-members-colab-20261219-s42-terminal",
       "pcqm-geometry-component-attribution-no-train-20260928",
       "pcqm-geometry-reliability-screen-positive-20260928",
       "pcqm-geometry-transfer-500k-contextual",
@@ -24105,6 +26395,8 @@
       "pcqm-h1-heldout-budget-100k-20261122",
       "pcqm-hardmol-backbone-100k-20261203-s42-closure",
       "pcqm-input-pipeline-local-20261013",
+      "pcqm-interp-dist-diag-20261220-diagnostic",
+      "pcqm-interp-train-500k-20261221-dev",
       "pcqm-k1-500k-bn-calibration-20261007",
       "pcqm-k1-500k-bottleneck-diagnostic-20261007",
       "pcqm-k1-bn-mechanism-a100-20261008",
@@ -24153,7 +26445,11 @@
       "pcqm-k1-ssma-kaggle3-unsubmitted-source-v1",
       "pcqm-k1-v4-100k-reference-s42",
       "pcqm-k1-v4-192-kaggle3-reference-custody-20261002",
+      "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+      "pcqm-m2-recipe-kaggle-500k-20261223-dev",
+      "pcqm-m2-schedule-kaggle-500k-20261222-dev",
       "pcqm-matched-500k-v4-three-arm",
+      "pcqm-muon-c1-500k-20261221-dev",
       "pcqm-pairnorm-prediction-router-500k-20261027",
       "pcqm-pairnorm-residual-2d-p0-20261122",
       "pcqm-polar-h-replicate-500k-20261216-dev",
@@ -24177,8 +26473,10 @@
       "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
       "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
       "pcqm-stage1-ceiling-push-20261211-dev",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
+      "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
       "pcqm-tgt-325m-s2s3-colab-20261207-s42-terminal",
       "pcqm-tgt-demol-3d-500k-20261205-dev",
       "pcqm-tgt-m1-full-hreg-ims-20261205-delivered",
@@ -30011,6 +32309,69 @@
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:development": [
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-cip-chirality-20261219-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-cip-chirality-20261219-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-cip-chirality-20261219-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-molgap-tgt-demol3d-s2-t4x2-500k-20261205-development-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -30158,6 +32519,48 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -30176,6 +32579,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-beyond-tgt-coord3d-500k-20261210"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
       },
       {
         "access_kind": "labels_read",
@@ -30242,6 +32666,111 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-direction-disagreement-500k-20261219-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -30302,6 +32831,258 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-duplicate-graph-floor-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
       },
       {
         "access_kind": "labels_read",
@@ -30386,6 +33167,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:internal_development_500000_549999": [
@@ -38917,6 +41719,69 @@
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:development": [
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-cip-chirality-20261219-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-cip-chirality-20261219-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-cip-chirality-20261219-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-molgap-tgt-demol3d-s2-t4x2-500k-20261205-development-labels_read",
         "selection_used": true,
         "semantics": "explicit",
@@ -39064,6 +41929,48 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-beyond-tgt-coord3d-gate2a-500k-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -39082,6 +41989,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-beyond-tgt-coord3d-500k-20261210"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
       },
       {
         "access_kind": "labels_read",
@@ -39148,6 +42076,111 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-direction-disagreement-500k-20261219-s42-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -39208,6 +42241,258 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-duplicate-graph-floor-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-dist-diag-20261220-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-dist-diag-20261220"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
       },
       {
         "access_kind": "labels_read",
@@ -39292,6 +42577,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:internal_development_500000_549999": [
@@ -39370,11 +42676,270 @@
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:official_train_prefix_0_500000": [
       {
+        "access_kind": "labels_read",
+        "role_event_id": "role-cip-chirality-20261219-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-cip-chirality-20261219-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-cip-chirality-20261219-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-molgap-c1-aux-off-500k-s42-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-aux-timing-500k-20261220"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-molgap-c1-lambda-denoise-500k-s42-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-lambda-denoise-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-back-front-pair-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-front-pair-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-back-modules-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-c1-addons-500k-20261222-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-addons-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-c1-indep-m2-kaggle-500k-20261219-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-c1-polar-lambda-local-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-c1-source-dropout-500k-20261222-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-conformer-response-a0-20261220-s0-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-conformer-response-a0-20261220"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+      },
+      {
         "access_kind": "prediction_input",
         "role_event_id": "role-pcqm-direction-disagreement-500k-20261219-s42-official_train_prefix_0_500000-prediction_input",
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-direction-disagreement-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-dup-floor-train-rows-20261221-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-dup-floor-train-rows-20261221"
       },
       {
         "access_kind": "labels_read",
@@ -39384,11 +42949,263 @@
         "trajectory_id": "T-pcqm-duplicate-graph-floor-20261219"
       },
       {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-finebin-paired-500k-20261222-s44-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-front-triangle-500k-20261219-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-front-triangle-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-interp-train-500k-20261221-s42-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-interp-train-500k-20261221"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-m2-recipe-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-muon-c1-500k-20261221-s42-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+      },
+      {
         "access_kind": "prediction_input",
         "role_event_id": "role-pcqm-same-axis-bound-500k-20261219-s42-official_train_prefix_0_500000-prediction_input",
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:8fb4d70862858ff04de0e5bdf9f67a1a0b1692c838bd1331cb891e233cbff5d4:train_descriptive": [
@@ -40394,6 +44211,27 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-full-indep-members-colab-20261219-s42-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-full-indep-members-colab-20261219-s42"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-full-indep-members-colab-20261219-s42-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-full-indep-members-colab-20261219-s42"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-full-indep-members-colab-20261219-s42-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-full-indep-members-colab-20261219-s42"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-gptrans-p1-full-20261201-s42-tail_holdout_v1-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -40440,6 +44278,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-grit-spse-500k-20261118-s42-grit_spse"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-tgt-325m-demol3d-ims-20261207-s42-tail_holdout_v1-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-tgt-325m-demol3d-ims-20261207"
       },
       {
         "access_kind": "labels_read",

@@ -1,0 +1,250 @@
+{
+  "acceptance_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json",
+  "action_id": "kaggle-two-lanes",
+  "artifact_hashes": {
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md": "70bc126f77c410e6a2fe712dfff4e01218ef45407f606b020659bafe674d15d9",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/evidence/pair_run.json": "d8f154a7a68d92b90aeaab2c863f2a6321f7964fc83ec6cbcef37b1c97eb1100",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/result.json": "de24b92f2a3002104a1bb305ece5d670d33db380ee4d2dd377db4f43b4b7fdfc",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json": "75d2b0802771c426f0fc2eccaac661533851a14976cfc0644efda9819bda7e08"
+  },
+  "costs": [
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_id": "molgap-c1-polar-lambda-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-c1-polar-lambda-kaggle-500k-20261223-0",
+      "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 2.1208353749248716
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.1208353749248716
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+    },
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_id": "molgap-c1-polar-lambda-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-c1-polar-lambda-kaggle-500k-20261223-1",
+      "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 2.1208353749248716
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "not_applicable",
+          "value": null
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.554,
+        -0.033
+      ],
+      "effect_meV": -0.298,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "denoise weight 0.1",
+        "polar H",
+        "C1",
+        "compiled forward",
+        "lambda denoise",
+        "500k",
+        "kaggle t4x2",
+        "small gain"
+      ],
+      "source": "experiments/pcqm_c1_polar_lambda_500k_20261223/result.json"
+    },
+    "next_allowed_actions": [
+      "Use this C1 recipe (weight 0.1, compiled) on the polar-H 500K chain."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Any use as a default, on heavy atoms or at full scale needs its own frozen experiment."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_polar_lambda_500k_20261223/evidence/pair_run.json",
+        "name": "pair_run.json",
+        "sha256": "d8f154a7a68d92b90aeaab2c863f2a6321f7964fc83ec6cbcef37b1c97eb1100"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md",
+        "name": "decision.md",
+        "sha256": "70bc126f77c410e6a2fe712dfff4e01218ef45407f606b020659bafe674d15d9"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_polar_lambda_500k_20261223/result.json",
+        "name": "result.json",
+        "sha256": "de24b92f2a3002104a1bb305ece5d670d33db380ee4d2dd377db4f43b4b7fdfc"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "75d2b0802771c426f0fc2eccaac661533851a14976cfc0644efda9819bda7e08"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md",
+        "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "C1 denoising weight 0.1 with compiled forward on the polar-H 500K chain (stored M1 and M2), seeds 43 and 44, 20 passes, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-c1-polar-lambda-500k v1), against the stored polar C1 of the same seed (weight 0.5, eager). Dev rows >= 501000, 49,000 rows, K=1 final EMA: -0.298 [-0.554, -0.033] meV, chain time not longer: ADOPT. The delta cannot be split between weight and compile. Recipe for the polar-H 500K chain only; NOT a default change; says nothing about heavy atoms or full scale. Tail holdout v1, official validation and test untouched.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-23",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_point_estimate_rule_two_seeds_stored_comparator",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "ADOPT_RECIPE_POLAR_H_CHAIN_SMALL_GAIN",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "C1 denoising weight 0.1 with compiled forward on the polar-H 500K chain (stored M1 and M2), seeds 43 and 44, 20 passes, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-c1-polar-lambda-500k v1), against the stored polar C1 of the same seed (weight 0.5, eager). Dev rows >= 501000, 49,000 rows, K=1 final EMA: -0.298 [-0.554, -0.033] meV, chain time not longer: ADOPT. The delta cannot be split between weight and compile. Recipe for the polar-H 500K chain only; NOT a default change; says nothing about heavy atoms or full scale. Tail holdout v1, official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-23T23:33:43+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+    }
+  ],
+  "run_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223",
+  "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+}

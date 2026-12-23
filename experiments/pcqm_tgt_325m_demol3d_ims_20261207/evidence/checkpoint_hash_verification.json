@@ -1,0 +1,25 @@
+{
+ "format": "molgap-tgt-325m-evidence-verification-v1",
+ "verified_on": "2026-12-23",
+ "method": "sha256 of each locally retained file compared with that stage's completion_manifest.json artifacts map; all matched",
+ "matched": {
+  "stage2/final_ema.pt": "4c061794700f38336426b1eaa93edc1c40866faafe4abe1e98b49a5e1e7b9c32",
+  "stage2/run_provenance.json": "b7b78d8fad57b9cb7c357a28644941886dfbf2617b415d139a3b623f2b657697",
+  "stage2/in_sample_sanity.json": "b2ad984e1fe5a35f9e3cec8b38ec622c9b737cc730ac07da8cf6c9114a470b15",
+  "stage3/final_ema.pt": "777718ec024e25a519e3339f3dbd0fb6a526427dc409c01fdcc5a57450231041",
+  "stage3/selected_model.pt": "15cfe419b163504e751039c5cfd23bc5f80a722e0a9aa56ad19c4250dea395ae",
+  "stage3/run_provenance.json": "d734d45492c59f0a861ec71f8fc1d10ff595829601357d2df7813d4480a9a373",
+  "stage3/in_sample_sanity.json": "33e05eadf6c7951654a9ab7a6f60f1fe9f1c80570198ce0da17cd1e428fc6d54"
+ },
+ "not_retained_locally": [
+  "stage2/selected_model.pt",
+  "stage2/last_checkpoint.pt",
+  "stage3/last_checkpoint.pt"
+ ],
+ "code_bundle": {
+  "file": "demol3d_ims_code.tar.gz",
+  "sha256": "96aca91348de33e4e53b999098a14564647382e5387aa1a06dfd99ddd5913494",
+  "note": "training sources in the bundle equal commit 4716a5b80 after newline normalisation; that commit was made after the run"
+ },
+ "tail_scorer_sha256_matches_committed_script": true
+}

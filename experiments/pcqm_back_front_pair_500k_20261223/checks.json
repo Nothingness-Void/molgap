@@ -1,0 +1,54 @@
+{
+ "host": "local RTX 5060, torch 2.7.1+cu128",
+ "script": "check.py",
+ "front": {
+  "pairs": 4884534,
+  "mode_lt8_mae_A": 0.21710756663353611,
+  "stored_mode_lt8_mae_A": 0.21710788402578568,
+  "ce_pair_lt8": 1.069442933077297,
+  "stored_ce_pair_lt8": 1.0694432287119644,
+  "parameters": 3003065
+ },
+ "demol": {
+  "zero_shot_argmax_meV": 108.11696946620941,
+  "stored_zero_shot_meV": 108.10800641775131,
+  "onehot_output_diff_meV_max": 0.012695053592324257,
+  "onehot_output_diff_meV_mean": 8.61645457916893e-05,
+  "repeat_diff_meV_max": 0.014378376305103302,
+  "molecules": 6480,
+  "step0_expected_rbf_meV": 110.6426855993271
+ },
+ "smoke_half": {
+  "passes": 2,
+  "train_rows": 4096,
+  "dev_rows": 512,
+  "identity_equal_to_control": [
+   "data",
+   "source",
+   "source_sha256",
+   "m2_init_sha256",
+   "norm",
+   "arm",
+   "stage"
+  ],
+  "identity_differs": [
+   "m1_sha256"
+  ]
+ },
+ "smoke_demol": {
+  "passes": 2,
+  "train_rows": 4096,
+  "dev_rows": 512,
+  "paused_exit": 2,
+  "resumed_exit": 0
+ },
+ "scorer": {
+  "input": "stored C1 and stored DeMol3D sample run placed in a retrieved-tree layout",
+  "half_front_delta_meV": 0.0,
+  "d3_sample_mae_meV": 95.57276679788318
+ },
+ "cells": {
+  "one_development_shard_equals_stored_build": true,
+  "seconds": 25.98
+ }
+}

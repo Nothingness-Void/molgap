@@ -1,0 +1,30 @@
+{
+  "action_id": "kaggle-two-lanes",
+  "attempt_id": "molgap-m2-recipe-500k-v1",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-m2-recipe-kaggle-500k-20261223-0",
+  "evidence_ref": "experiments/pcqm_m2_recipe_500k_20261223/rml_closure/acceptance.json",
+  "hardware": "T4",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 7.678756208684709
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 7.678756208684709
+    }
+  },
+  "platform": "KAGGLE",
+  "run_id": "pcqm-m2-recipe-kaggle-500k-20261223",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+}

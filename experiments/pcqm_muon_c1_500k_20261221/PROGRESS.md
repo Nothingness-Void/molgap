@@ -1,0 +1,8 @@
+# PROGRESS
+- 12-21: worktree D:/molgap-worktrees/muon-c1-20261221, branch codex/exp/pcqm_muon_c1_500k_20261221 (from molgap-desktop 63c5858c7).
+- protocol.md, muon_c1.py, score_muon.py committed (2c2f832e4) before any run; RML plan registered next.
+- Opus review before running: one blocking finding (B1: `backbone.readout.*`, the gap output stack, was routed to Muon by the K1 rule that only excludes a module named `head`); fixed by moving it to AdamW in `muon_c1.py`, protocol.md updated (still before any run). Non-blocking: dist_in.mlp.* (66->32, 32->32 distance featurizer) stays in Muon per the K1 rule.
+- Smoke (job 1221-033926-muon-c1-smoke, 25,600 train rows, 512 dev rows, 3 passes = 300 steps, pause exit 2 then resume exit 0): Muon groups 86 tensors/5.43M params, AdamW 261 tensors/0.45M; train gap L1 0.0801 -> 0.0696 -> 0.0652, finite, grad norm 0.76 -> 0.72; weight hashes M1 c5b2b06d / M2 460698c2 and source hash 9ba9bb23 equal the control record; peak VRAM 2.2 GB (card 3.8 GB); 15-18 s per 25,600 rows, so about 310 s/pass at 500K: about 1.75 h for 20 passes.
+- Next: submit s42 as local_sched job label muon-c1-s42 (same command resumes), then `python experiments/pcqm_muon_c1_500k_20261221/score_muon.py`.
+- 12-21 03:41: s42 submitted (job 1221-034105-muon-c1-s42, est 110 min); done 1.65 h, 290-307 s per pass. score_muon.py: delta -0.231 meV [-0.396, -0.062], arm 91.260 vs control 91.490; K=8 90.992 vs 91.247. Hashes M1 c5b2b06d / M2 460698c2 / source 9ba9bb23 equal the control record. NULL by the frozen rule (one seed, no second seed run).
+- decision.md written; closure: legacy-terminal + terminal-pipeline (MOLGAP_CLOSURE_CLEAN_TIER1=0), check --frozen passes (NEGATIVE_UNDER_CONTRACT, below_gate).

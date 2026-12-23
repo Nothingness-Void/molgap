@@ -1,0 +1,9 @@
+{
+  "owner": "nothingnessvoid",
+  "slug": "molgap-back-front-pair-500k",
+  "wall_cap_hours": 6.0,
+  "lanes": [
+    "experiments/pcqm_back_front_pair_500k_20261223/demol3d_exrbf/arm.json",
+    "experiments/pcqm_back_front_pair_500k_20261223/half_front/arm.json"
+  ]
+}

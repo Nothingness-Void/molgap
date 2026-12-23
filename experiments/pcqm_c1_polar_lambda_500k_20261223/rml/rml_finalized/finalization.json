@@ -1,0 +1,36 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-0f7122be866726c116d20effdcdc66516db9d0024413de51d53f111f46311543",
+  "finalized_at": "2026-12-23T23:33:43+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md": "70bc126f77c410e6a2fe712dfff4e01218ef45407f606b020659bafe674d15d9",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/evidence/pair_run.json": "d8f154a7a68d92b90aeaab2c863f2a6321f7964fc83ec6cbcef37b1c97eb1100",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/result.json": "de24b92f2a3002104a1bb305ece5d670d33db380ee4d2dd377db4f43b4b7fdfc",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_closure/acceptance.json": "75d2b0802771c426f0fc2eccaac661533851a14976cfc0644efda9819bda7e08"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml/trajectory.json",
+  "prospective_sha256": "7f577e3108a8678128cb15192fa062b503f79afe8689f0b7a1dda4a324dc4338",
+  "published_hashes": {
+    "costs/cost-pcqm-c1-polar-lambda-kaggle-500k-20261223-0.json": "32c710f3fb0cc0a0c67ce90e57cf07d544eafe7c14ec94cd91baa3edb82cc23a",
+    "costs/cost-pcqm-c1-polar-lambda-kaggle-500k-20261223-1.json": "196ecb1c4c61f1e30f2f1b7db361fad1393d1af4a5a2e638c5e53954738a8cba",
+    "roles/role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-labels_read.json": "c10e5ab5995600037b7a88606debf95bddf8e6dab473bea63d2a57cf866f5d0e",
+    "roles/role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-metric_computed.json": "5628da5d05ed2a87882c24f1dffb83dbf531c67acf2b5cf4aa1653771d024369",
+    "roles/role-pcqm-c1-polar-lambda-kaggle-500k-20261223-development-prediction_input.json": "f72b6b8ab9f6fab54e6630ec7253ce085c7538bb600a0df1027cdcd39b73563d",
+    "roles/role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read.json": "0e81e22c21e8a4f8d1b8bc81c4cf4f68fdcdcef52b45f368db6fad5d00497e0e",
+    "roles/role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input.json": "46c0f9ab1d5375ec56ada03aac43e8b59ce616f1c1543208399a5f5d00515a87",
+    "roles/role-pcqm-c1-polar-lambda-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership.json": "001d7119335c492dda2ee78ac105441bce8fef777b7f919fd5e3eaa116ca1881",
+    "terminal_input.json": "c0cdf32b0562443f138180894b71898895f1f73b814725afe292a3922cf93cde",
+    "trajectory.json": "48dfbc245f9a050b542932998d60a5f61341ce4dfb59d290534368ab5fbb0b57",
+    "v5_evidence.json": "811a0c067d02e4a6b278fcadfe2240256f457dff2ca380fdc1e62a23570d1a00"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "0f7122be866726c116d20effdcdc66516db9d0024413de51d53f111f46311543",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+}

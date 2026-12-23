@@ -1,0 +1,30 @@
+{
+  "action_id": "kaggle1-two-slots",
+  "attempt_id": "molgap-c1-indep-m2-slot2-500k-v3",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-c1-indep-m2-kaggle-500k-20261219-2",
+  "evidence_ref": "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/rml_closure/acceptance.json",
+  "hardware": "T4",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 0.4191987221770817
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 0.20959936108854085
+    }
+  },
+  "platform": "KAGGLE",
+  "run_id": "pcqm-c1-indep-m2-kaggle-500k-20261219",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+}

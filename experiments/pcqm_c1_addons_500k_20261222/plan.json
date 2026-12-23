@@ -1,0 +1,128 @@
+{
+  "trajectory": {
+    "schema": "molgap-trajectory-v1",
+    "trajectory_id": "T-pcqm-c1-addons-500k-20261222",
+    "record_mode": "prospective",
+    "track": "B",
+    "owner": "desktop",
+    "family_id": "pcqm-c1-addons-500k",
+    "question": "Do zero-initialised C1 structure additions, or a C1 recipe change, lower dev error on the fixed front and M2?",
+    "hypothesis": {
+      "hypothesis_id": "H-pcqm-c1-addons-500k-20261222",
+      "supporting_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+      ],
+      "observed_deficiency": "The C1 back end lacks edge gates, degree scaling and node-level distance or walk inputs, and keeps input dropout and fixed batch membership.",
+      "alternative_explanations": [
+        "One M2 seed and one control run",
+        "500K favours regularisation"
+      ],
+      "changed_mechanism": "distillation from independent-M2 teachers, in-fit and unseen rows",
+      "cheapest_falsifier": "Lane delta vs m2s43 B above -0.5 meV drops that bundle.",
+      "decision_changed_if_positive": "Replicate on another M2 seed and ablate.",
+      "decision_changed_if_negative": "Close the bundle.",
+      "expected_native_cost_ref": "cost-pcqm-c1-addons-500k-20261222-planned",
+      "related_closed_family_ids": [
+        "pcqm-c1-indep-m2-500k"
+      ]
+    },
+    "state_at_start": {
+      "source_commit": "4bd560d0f",
+      "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+      "contract_refs": [
+        "experiments/pcqm_c1_addons_500k_20261222/protocol.md",
+        "experiments/pcqm_c1_addons_500k_20261222/addons.py",
+        "experiments/pcqm_c1_addons_500k_20261222/addons_chain.py",
+        "experiments/pcqm_c1_addons_500k_20261222/score.py",
+        "experiments/pcqm_c1_addons_500k_20261222/pair.json"
+      ],
+      "budget_snapshot_ref": "experiments/pcqm_c1_addons_500k_20261222/protocol.md",
+      "role_snapshot_refs": [
+        "experiments/pcqm_c1_addons_500k_20261222/protocol.md"
+      ],
+      "prior_trajectory_ids": [
+        "T-pcqm-tgt-neural-dist-500k-20261204",
+        "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+        "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+      ],
+      "prior_evidence_ids": [
+        "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+        "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+        "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+      ],
+      "reference_ids": [],
+      "parent_trajectory_ids": []
+    },
+    "actions": [
+      {
+        "action_id": "kaggle3-addons-two-lanes",
+        "type": "training",
+        "source_commit": "0000000000000000000000000000000000000000",
+        "run_ids": [
+          "pcqm-c1-addons-500k-20261222"
+        ],
+        "attempt_ids": [
+          "v1"
+        ],
+        "evidence_refs": [
+          "experiments/pcqm_c1_addons_500k_20261222/protocol.md"
+        ],
+        "cost_event_ids": [
+          "cost-pcqm-c1-addons-500k-20261222-planned"
+        ]
+      }
+    ],
+    "decision": {
+      "outcome": "ACTIVE",
+      "decision_ref": "experiments/pcqm_c1_addons_500k_20261222/protocol.md",
+      "next_allowed_actions": [
+        "Push once",
+        "Score dev once"
+      ],
+      "reopen_conditions": []
+    }
+  },
+  "decision_state": {
+    "available_actions": [
+      "RUN_C1_ADDONS",
+      "NO_TRAIN"
+    ],
+    "chosen_action": "RUN_C1_ADDONS",
+    "policy_id": "pcqm-c1-addons-500k-20261222",
+    "policy_version": "1",
+    "state_timestamp": "2026-12-22T12:00:00+00:00"
+  },
+  "costs": [
+    {
+      "schema": "molgap-cost-event-v1",
+      "cost_event_id": "cost-pcqm-c1-addons-500k-20261222-planned",
+      "action_id": "kaggle3-addons-two-lanes",
+      "run_id": "pcqm-c1-addons-500k-20261222",
+      "attempt_id": "v1",
+      "platform": "kaggle",
+      "hardware": "2x Tesla T4, fp32",
+      "category": "training",
+      "evidence_ref": "experiments/pcqm_c1_addons_500k_20261222/protocol.md",
+      "measurement": {
+        "device_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "wall_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "cpu_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        },
+        "queue_hours": {
+          "value": null,
+          "status": "measurement_missing"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+ "provenance": {
+  "datasets": {
+   "fixed": {
+    "ref": "nvoid912/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "witness": "manifest.json",
+    "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+   },
+   "init": {
+    "ref": "nvoid912/c1-lambda-denoise-500k-s42-init-v1",
+    "witness": "front35/final_ema.pt",
+    "witness_digest": "f00ebc9888203c730f9dafc8402f1b7000b010ac661bdf2d955e3fa21c196e2f"
+   },
+   "sidecar": {
+    "ref": "nvoid912/molgap-tgt-dft-sidecar-500k-v1",
+    "witness": "sidecar_manifest.json",
+    "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"
+   }
+  },
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "owner": "nvoid912",
+  "run_name": "molgap-c1-aux-timing-500k-s42",
+  "slug": "molgap-c1-aux-timing-500k-s42",
+  "source_commit": "e292943dee8d73aa9d0ad13784ca59d303f086cd",
+  "source_dirty": false
+ },
+ "retrieval": {
+  "files": [
+   {
+    "bytes": 52074,
+    "path": "_kernel_log.json",
+    "sha256": "5cf7329ad72ec55236b2d2c9d6620011c9ab73d4d518ecd1f3db7b236569c191"
+   },
+   {
+    "bytes": 0,
+    "path": "molgap-c1-aux-timing-500k-s42/early.ready",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-c1-aux-timing-500k-s42/early/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 340457,
+    "path": "molgap-c1-aux-timing-500k-s42/early/dev_predictions.npz",
+    "sha256": "2984f3cea0373837ca9aa318abfe40bbf99993474aa56f46a5a47171ba8d1d2d",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23666511,
+    "path": "molgap-c1-aux-timing-500k-s42/early/final_ema.pt",
+    "sha256": "2eb49c0564d617d5b2a1bb117956caba72333b4f4f604d1d9f1be3a4761efffe",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2363,
+    "path": "molgap-c1-aux-timing-500k-s42/early/gate3_cloud.json",
+    "sha256": "5537bfa67c88c9f49b5004e94650e7e9d989eea64c91b805f17ba9ce17fbaf57",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94763052,
+    "path": "molgap-c1-aux-timing-500k-s42/early/last_checkpoint.pt",
+    "sha256": "042830878b4ef1c8e93026d5c0f1f36ea7eaf7e860fdb292f47877a0386ff62c",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23666511,
+    "path": "molgap-c1-aux-timing-500k-s42/early/selected_model.pt",
+    "sha256": "2eb49c0564d617d5b2a1bb117956caba72333b4f4f604d1d9f1be3a4761efffe",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9686,
+    "path": "molgap-c1-aux-timing-500k-s42/early/train_log.jsonl",
+    "sha256": "22d41746700606fa1d78a9df92cd46dee311b1815901bb455b5bf696ac509f37",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 0,
+    "path": "molgap-c1-aux-timing-500k-s42/late.ready",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-c1-aux-timing-500k-s42/late/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 340379,
+    "path": "molgap-c1-aux-timing-500k-s42/late/dev_predictions.npz",
+    "sha256": "b66e350ca839b2124d55dc70f4dbb9669b5c93947a1f94337d34037fe2211b7b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23666511,
+    "path": "molgap-c1-aux-timing-500k-s42/late/final_ema.pt",
+    "sha256": "bb9e552ddd3576c585e35c44c5da029a2a3263221d3ab8a6db58410e31a7530d",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2363,
+    "path": "molgap-c1-aux-timing-500k-s42/late/gate3_cloud.json",
+    "sha256": "25156ac4b2797900bbd6b280304c166da17755895cfa0084b26a4b5db3eb66a4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94763052,
+    "path": "molgap-c1-aux-timing-500k-s42/late/last_checkpoint.pt",
+    "sha256": "d2eb78ce4913e3ef4eb9acecf3330291fdff0d7a4696634868b52fdb640da95f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23666511,
+    "path": "molgap-c1-aux-timing-500k-s42/late/selected_model.pt",
+    "sha256": "bb9e552ddd3576c585e35c44c5da029a2a3263221d3ab8a6db58410e31a7530d",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9687,
+    "path": "molgap-c1-aux-timing-500k-s42/late/train_log.jsonl",
+    "sha256": "5ac579a02cbf9cfcaab3129d77710cdf06630bfae1c5bb110bb2e00b7badaeb6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9046,
+    "path": "molgap-c1-aux-timing-500k-s42/run_provenance.json",
+    "sha256": "718bc7dad3ef3d4f28a19566d40f97002936bc61077317acce3b062b155a5839",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 252,
+    "path": "molgap-c1-aux-timing-500k-s42/status.json",
+    "sha256": "b10372449db29baf22008e7aec09241746fbc238c48d1a655b994319a5486694",
+    "state": "RETAINED"
+   }
+  ],
+  "kernel": "nvoid912/molgap-c1-aux-timing-500k-s42",
+  "scheduler_status": "COMPLETE",
+  "total_bytes": 284958545,
+  "version": 2
+ },
+ "status": {
+  "elapsed_s": 9446.709135770798,
+  "paused": false,
+  "status": {
+   "early": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   },
+   "late": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   }
+  }
+ }
+}

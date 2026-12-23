@@ -1,0 +1,250 @@
+{
+  "acceptance_ref": "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json",
+  "action_id": "kaggle-two-lanes",
+  "artifact_hashes": {
+    "experiments/pcqm_m2_schedule_500k_20261222/decision.md": "5bbbaf9b7ddba4e1bca3c77269ab41e2e6d50489ab25867343c17d051124f75c",
+    "experiments/pcqm_m2_schedule_500k_20261222/evidence/pair_run.json": "c7b86e41fe29de7eadc5142a0d1c701a5b29d14833c61c8de2bd14d65e3666e6",
+    "experiments/pcqm_m2_schedule_500k_20261222/result.json": "e5c271db7223afbac5070ad073e4085b780b3e7bed5ddacb7c759c14732acfcf",
+    "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json": "6a71fcffed43b5b5aac058a822555f7f89ef5edd599112a9f8e4ac5de72595e4"
+  },
+  "costs": [
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_id": "molgap-m2-schedule-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-m2-schedule-kaggle-500k-20261222-0",
+      "evidence_ref": "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 9.403937898013327
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 9.403937898013327
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-m2-schedule-kaggle-500k-20261222",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+    },
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_id": "molgap-m2-schedule-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-m2-schedule-kaggle-500k-20261222-1",
+      "evidence_ref": "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 9.403937898013327
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "not_applicable",
+          "value": null
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-m2-schedule-kaggle-500k-20261222",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_m2_schedule_500k_20261222/decision.md",
+    "facts": {
+      "ci_meV": [
+        -1.680341254098683,
+        0.4448843068969087
+      ],
+      "effect_meV": -0.5137344769069127,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "M2 pretraining",
+        "warm start from front",
+        "longer pretraining",
+        "75 passes",
+        "C1",
+        "500k",
+        "kaggle t4x2",
+        "one seed"
+      ],
+      "source": "experiments/pcqm_m2_schedule_500k_20261222/result.json"
+    },
+    "next_allowed_actions": [
+      "Replicate the warm lane once with front seed 45 and M2 seed 45 against a new 50-pass from-scratch control on the same front (needs its own quota and go-ahead)."
+    ],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "For long pretraining: a separately frozen experiment with its own gate and user authority, for example at full scale; no rerun of 75 against 50 passes at 500K."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_schedule_500k_20261222/evidence/pair_run.json",
+        "name": "pair_run.json",
+        "sha256": "c7b86e41fe29de7eadc5142a0d1c701a5b29d14833c61c8de2bd14d65e3666e6"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_schedule_500k_20261222/decision.md",
+        "name": "decision.md",
+        "sha256": "5bbbaf9b7ddba4e1bca3c77269ab41e2e6d50489ab25867343c17d051124f75c"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_schedule_500k_20261222/result.json",
+        "name": "result.json",
+        "sha256": "e5c271db7223afbac5070ad073e4085b780b3e7bed5ddacb7c759c14732acfcf"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "6a71fcffed43b5b5aac058a822555f7f89ef5edd599112a9f8e4ac5de72595e4"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_m2_schedule_500k_20261222/decision.md",
+        "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-m2-schedule-kaggle-500k-20261222-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "M2 pretraining schedule on the frozen M1 front, M2 init seed 44, then the unchanged C1 (20 passes, seed 42), 500K rows, one Kaggle dual-T4 kernel (kaseichou/molgap-m2-schedule-500k v1). Control: stored m2s44. Dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap, control 91.900 meV. warm (M2 initialised from the front weights, 50 passes) 91.386 meV, -0.514 [-1.680, +0.445]: passes the one-seed screen only, replication required and not run. long (from scratch, 75 passes) 91.593 meV, -0.307 [-1.090, +0.434]: DROP. effect_meV and ci_meV are the warm lane's. No gain is claimed. Tail holdout v1, official validation and test untouched.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-23",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_screen_applied_one_seed",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "WARM_REPLICATE_OPEN_LONG_DROP",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "M2 pretraining schedule on the frozen M1 front, M2 init seed 44, then the unchanged C1 (20 passes, seed 42), 500K rows, one Kaggle dual-T4 kernel (kaseichou/molgap-m2-schedule-500k v1). Control: stored m2s44. Dev rows [501000,550000), 49,000 rows, K=1 final EMA, paired block bootstrap, control 91.900 meV. warm (M2 initialised from the front weights, 50 passes) 91.386 meV, -0.514 [-1.680, +0.445]: passes the one-seed screen only, replication required and not run. long (from scratch, 75 passes) 91.593 meV, -0.307 [-1.090, +0.434]: DROP. effect_meV and ci_meV are the warm lane's. No gain is claimed. Tail holdout v1, official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-23T05:28:21+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-schedule-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-schedule-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-schedule-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-schedule-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-schedule-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-schedule-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+    }
+  ],
+  "run_id": "pcqm-m2-schedule-kaggle-500k-20261222",
+  "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+}

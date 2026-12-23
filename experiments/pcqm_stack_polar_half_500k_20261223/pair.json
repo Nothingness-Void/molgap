@@ -1,0 +1,9 @@
+{
+ "owner": "nothingnessvoid",
+ "slug": "molgap-stack-polar-half-500k",
+ "wall_cap_hours": 6.0,
+ "lanes": [
+  "experiments/pcqm_stack_polar_half_500k_20261223/stack_s43/arm.json",
+  "experiments/pcqm_stack_polar_half_500k_20261223/stack_s44/arm.json"
+ ]
+}

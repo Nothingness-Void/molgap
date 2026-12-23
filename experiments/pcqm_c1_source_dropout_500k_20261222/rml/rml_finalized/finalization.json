@@ -1,0 +1,36 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-6506d74eec7bed75da4b346dcb3d49561f60f3273b6baa5b35b17ec46e6af8a5",
+  "finalized_at": "2026-12-23T08:19:06+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_c1_source_dropout_500k_20261222/decision.md": "8580aefa6c194837bbe650239088e2697c98cb12f00379addc0025f54885181f",
+    "experiments/pcqm_c1_source_dropout_500k_20261222/evidence/local_runs.json": "96801b111d9f371ddfef394dc02aac85bab8f2340a9bd7fdb0b6849a393f736b",
+    "experiments/pcqm_c1_source_dropout_500k_20261222/result.json": "05854f45c3dc05bfd4a7d59fd33db0053adf8af7e0879b79da2ae031ae3c4357",
+    "experiments/pcqm_c1_source_dropout_500k_20261222/rml_closure/acceptance.json": "4f1f69c96649b1df254d5bac4a10f33671e3164b4e59ec3c8b70ea43c7d8e8bc"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_c1_source_dropout_500k_20261222/rml/trajectory.json",
+  "prospective_sha256": "4940043a660ff05cec29744777a55035681507ebf3448010370f23096dd3ce23",
+  "published_hashes": {
+    "costs/cost-pcqm-c1-source-dropout-500k-20261222-0.json": "870fe205e571475e398f54a1588687c54f12cb09219e30a278f52de5c248e904",
+    "costs/cost-pcqm-c1-source-dropout-500k-20261222-1.json": "21a01081a192ee368455457f7ec74daa5dc8822294709f01cc58eedcc0279087",
+    "roles/role-pcqm-c1-source-dropout-500k-20261222-development-labels_read.json": "3ffe71859016919f44853b639962c33bdaccb944e79bf8aebad65558203f40d4",
+    "roles/role-pcqm-c1-source-dropout-500k-20261222-development-metric_computed.json": "3e08889ca2b13b933b91015108f2f1652a4fa72797e64ed5394ff232bb80c1ec",
+    "roles/role-pcqm-c1-source-dropout-500k-20261222-development-prediction_input.json": "4734756e2a3c4823660686f5a1ed654fdd6793702cc8296de30ebd66e8d747c9",
+    "roles/role-pcqm-c1-source-dropout-500k-20261222-official_train_prefix_0_500000-labels_read.json": "df0a649eeca7fea656a9f0f1a2bd568d427836764ac996037e62dcacb74f8afc",
+    "roles/role-pcqm-c1-source-dropout-500k-20261222-official_train_prefix_0_500000-prediction_input.json": "2c90c20cb9d418f0ae6c4676fe1089fa72e30ddfb92e52cab32e3ce3f658d306",
+    "roles/role-pcqm-c1-source-dropout-500k-20261222-official_train_prefix_0_500000-training_membership.json": "57e89a6754d91e4c883330687c4a93b9611795e10b7931d1c6993a8a3574ef46",
+    "terminal_input.json": "eb2f28966d82a647efe406402d0d40f834cd422505e37e8a14e60a46279f73ee",
+    "trajectory.json": "316e6677dd2378b5b8948abe968296f6f10a3c85ba461316b0a84b64ad450440",
+    "v5_evidence.json": "592181f80f916eab71095ab18129c1553b18951fc0acd045c2b0362d55438453"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_c1_source_dropout_500k_20261222/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "6506d74eec7bed75da4b346dcb3d49561f60f3273b6baa5b35b17ec46e6af8a5",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-c1-source-dropout-500k-20261222"
+}

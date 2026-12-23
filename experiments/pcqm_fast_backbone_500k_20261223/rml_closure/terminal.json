@@ -1,0 +1,250 @@
+{
+  "acceptance_ref": "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json",
+  "action_id": "kaggle-two-lanes",
+  "artifact_hashes": {
+    "experiments/pcqm_fast_backbone_500k_20261223/decision.md": "ed53def78c9ab391cf8b2a762c1d4d5fb652e0390c3974598fa2e81b89f40d0e",
+    "experiments/pcqm_fast_backbone_500k_20261223/evidence/pair_run.json": "a52794553aa4b7efdffa610aad35e8946f309eb347718138f68714d5fffd4e92",
+    "experiments/pcqm_fast_backbone_500k_20261223/result.json": "b10aa51813b15f0d432e99f4c87f69189dcd1c7e3be378a63c1d0260ed038e99",
+    "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json": "2f27b3d4cd0e568a29a68c1d560f1c0a5630e395994dda6dae89f49607ac2441"
+  },
+  "costs": [
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_id": "molgap-fast-backbone-c1-acc-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-fast-backbone-c1-acc-kaggle-20261223-0",
+      "evidence_ref": "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 2.119544767075115
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 2.119544767075115
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+    },
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_id": "molgap-fast-backbone-c1-acc-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-fast-backbone-c1-acc-kaggle-20261223-1",
+      "evidence_ref": "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 2.119544767075115
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "not_applicable",
+          "value": null
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_fast_backbone_500k_20261223/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.29304607394337656,
+        0.5851793807744979
+      ],
+      "effect_meV": 0.16247309470663265,
+      "failure_mode": "boundary_pass",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "compiled forward",
+        "torch.compile",
+        "fp16",
+        "C1 finetune",
+        "training speed",
+        "T4",
+        "non-inferiority",
+        "500k"
+      ],
+      "source": "experiments/pcqm_fast_backbone_500k_20261223/result.json"
+    },
+    "next_allowed_actions": [
+      "A second C1 seed of compiled FP32 before any full-scale use (needs its own go-ahead)."
+    ],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "Compiled or FP16 training of M1 or M2: a separately frozen accuracy experiment with its own gate."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_fast_backbone_500k_20261223/evidence/pair_run.json",
+        "name": "pair_run.json",
+        "sha256": "a52794553aa4b7efdffa610aad35e8946f309eb347718138f68714d5fffd4e92"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_fast_backbone_500k_20261223/decision.md",
+        "name": "decision.md",
+        "sha256": "ed53def78c9ab391cf8b2a762c1d4d5fb652e0390c3974598fa2e81b89f40d0e"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_fast_backbone_500k_20261223/result.json",
+        "name": "result.json",
+        "sha256": "b10aa51813b15f0d432e99f4c87f69189dcd1c7e3be378a63c1d0260ed038e99"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "2f27b3d4cd0e568a29a68c1d560f1c0a5630e395994dda6dae89f49607ac2441"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_fast_backbone_500k_20261223/decision.md",
+        "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "Compiled fast forward in the C1 finetune only, seed 42, 20 passes, 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fast-backbone-c1-acc v1), against the stored FP32 eager seed-42 run. Dev rows >= 501000, 49,000 molecules, K=1 final EMA. Point-estimate rule (at most +0.5 meV worse): compiled FP32 +0.162 [-0.293, +0.585], compiled FP16 +0.372 [-0.064, +0.780]; both PASS, both intervals reach above +0.5. Train s/pass 320.8 and 313.6 against 448.1 from another kernel (1.40x, 1.43x); 2x per pass not reached for the back end. One seed; a second seed is needed before full scale. FP16 not cleared for M1/M2 pretraining; M1/M2 compiled accuracy untested. effect_meV and ci_meV are the compiled FP32 arm's (positive = worse). Tail holdout v1, official validation and test untouched.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-23",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_point_estimate_rule_one_seed_stored_control",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "PASS_POINT_ESTIMATE_ONE_SEED_SECOND_SEED_REQUIRED",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "Compiled fast forward in the C1 finetune only, seed 42, 20 passes, 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fast-backbone-c1-acc v1), against the stored FP32 eager seed-42 run. Dev rows >= 501000, 49,000 molecules, K=1 final EMA. Point-estimate rule (at most +0.5 meV worse): compiled FP32 +0.162 [-0.293, +0.585], compiled FP16 +0.372 [-0.064, +0.780]; both PASS, both intervals reach above +0.5. Train s/pass 320.8 and 313.6 against 448.1 from another kernel (1.40x, 1.43x); 2x per pass not reached for the back end. One seed; a second seed is needed before full scale. FP16 not cleared for M1/M2 pretraining; M1/M2 compiled accuracy untested. effect_meV and ci_meV are the compiled FP32 arm's (positive = worse). Tail holdout v1, official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-23T08:43:06+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fast_backbone_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fast-backbone-c1-acc-kaggle-20261223-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+    }
+  ],
+  "run_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223",
+  "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+}

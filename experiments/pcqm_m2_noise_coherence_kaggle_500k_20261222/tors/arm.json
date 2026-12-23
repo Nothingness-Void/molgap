@@ -1,0 +1,116 @@
+{
+ "entry": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/noise_chain.py",
+ "data_preset": "pcqm500k-dft",
+ "compare_key": "m2-noise-coherence-kaggle-500k",
+ "pythonpath": [
+  "experiments/pcqm_tgt_neural_dist_500k_20261204",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206"
+ ],
+ "extra_source_files": [
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/sidecar.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/noise.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/models.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/engine.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/eval_gates.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/stage1_train.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/stage2_train.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/exrbf_train.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/infer_diag.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/runtime.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+  "src/molgap/pcqm_wedge.py",
+  "experiments/pcqm_polar_h_replicate_500k_20261216/polar_chain.py",
+  "experiments/pcqm_c1_passes40_500k_20261216/back_passes.py",
+  "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/noise_chain.py",
+  "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/coherent_noise.py"
+ ],
+ "resume": {
+  "required_files": [
+   "M2_tors/last_checkpoint.pt",
+   "M2_tors/train_log.jsonl",
+   "M2_tors/final_ema.pt",
+   "C1_exrbf_frozen/last_checkpoint.pt",
+   "C1_exrbf_frozen/train_log.jsonl",
+   "C1_exrbf_frozen/final_ema.pt"
+  ]
+ },
+ "stages": [
+  {
+   "name": "A",
+   "args": [
+    "--stage",
+    "m2",
+    "--init-seed",
+    "44",
+    "--noise-type",
+    "torsion",
+    "--noise-tau-deg",
+    "23",
+    "--fixed",
+    "{dataset:fixed}",
+    "--sidecar-dir",
+    "{dataset:sidecar}",
+    "--dev-dir",
+    "{dataset:sidecar}",
+    "--train-manifest",
+    "{dataset:sidecar}/train_manifest.json",
+    "--dev-manifest",
+    "{dataset:sidecar}/dev_manifest.json",
+    "--out",
+    "{arm_out}",
+    "--wall-seconds",
+    "{wall_seconds}",
+    "--ready-file",
+    "{ready_file}"
+   ],
+   "est_hours": 4.7
+  },
+  {
+   "name": "B",
+   "args": [
+    "--stage",
+    "c1",
+    "--c1-seed",
+    "42",
+    "--m1",
+    "{dataset:fronts}/m1_heavy.pt",
+    "--m2",
+    "{arm_out}/../A/M2_tors/final_ema.pt",
+    "--fixed",
+    "{dataset:fixed}",
+    "--sidecar-dir",
+    "{dataset:sidecar}",
+    "--dev-dir",
+    "{dataset:sidecar}",
+    "--train-manifest",
+    "{dataset:sidecar}/train_manifest.json",
+    "--dev-manifest",
+    "{dataset:sidecar}/dev_manifest.json",
+    "--out",
+    "{arm_out}",
+    "--wall-seconds",
+    "{wall_seconds}"
+   ],
+   "est_hours": 2.57
+  }
+ ],
+ "datasets": {
+  "fronts": {
+   "ref": "molgap-c1-fronts-500k-v1",
+   "witness": "m1_heavy.pt",
+   "witness_digest": "cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f"
+  }
+ },
+ "pip_packages": [
+  {
+   "module": "torch_geometric",
+   "spec": "torch-geometric==2.6.1"
+  },
+  {
+   "module": "ogb",
+   "spec": "ogb==1.3.6"
+  }
+ ],
+ "arm_id": "tors"
+}

@@ -1,0 +1,1 @@
+{"kind": "m1fp16", "molecules": 50000, "pairs": 5085232, "mean_tv": 0.00043397756048380026, "max_tv": 0.018587782979011536, "argmax_flip_share": 0.0010674045943233268, "nonfinite_pairs": 0, "dev_k1_mae_meV_m1_fp32": 108.11729415893555, "dev_k1_mae_meV_m1_fp16": 108.10936781406403, "delta_meV": -0.007926344871520996}

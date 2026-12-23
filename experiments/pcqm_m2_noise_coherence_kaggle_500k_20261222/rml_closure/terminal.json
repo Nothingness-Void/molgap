@@ -1,0 +1,264 @@
+{
+  "acceptance_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json",
+  "action_id": "kaggle2-two-lanes",
+  "artifact_hashes": {
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/decision.md": "cc7d84c68e4e6dcf1d1bcccb843b8e180d1bcc4bd18b7cefa9d2e093777042c1",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/audit.json": "75e5713bf19e8c973c33e423ec210af5348b9c82290833581e689cef839b3900",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/geometry.json": "63f01da97c05085b2e6df238bbdd44742b85c4b5b30d6d9c6bef2fd9aff44022",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/smoke.json": "fd7d33c7810aaca8456936c4c95195210567f2a8787c21b2ce4d6877621641c5",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/timing.json": "f0b16d12baf34793ff3bdfeecb60f0719e7157bc4f5226eee337c1bb1607a9a2",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/v1_provenance.json": "d19f4666f95c14bd9a08eddba936d9d5e9f62b14782cbf786d0bac76775b473d",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/v1_status.json": "b7ae0b0f109a64fdac4a89d74e50a13d01e0fbafe74ad5d09d59f19702d9d852",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/v1_summary.json": "671ee78f28d238fe4cb784d911d685aab4dc710d2d4230a502d79a7cad71378c",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/wiring.json": "ed94299e80fc175d81df97ead8b0946a42e729d98942ca7671ab90b506de8d7a",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/result.json": "36c06d7d026358667cf0d8bf22175f13f2b3f77ffe5fbf0f5d74aeb672727aca",
+    "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json": "2cff2354e94ea8012a032ee1fa51101934c6c8ebf7d97ca3ecb7a78924441385"
+  },
+  "costs": [
+    {
+      "action_id": "kaggle2-two-lanes",
+      "attempt_id": "molgap-m2-noise-coherence-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-m2-noise-coherence-kaggle-500k-20261222-0",
+      "evidence_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 14.727042297919592
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 7.363521148959796
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "M2 pretraining noise",
+        "fragment-coherent noise",
+        "torsion noise",
+        "smoothed noise",
+        "C1",
+        "500k",
+        "kaggle t4x2",
+        "invalid"
+      ],
+      "source": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "INCONCLUSIVE",
+    "reopen_conditions": [
+      "A separately frozen experiment with its own validity band and gate and user authority; no rerun of these two lanes with a widened band."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/audit.json",
+        "name": "audit.json",
+        "sha256": "75e5713bf19e8c973c33e423ec210af5348b9c82290833581e689cef839b3900"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/geometry.json",
+        "name": "geometry.json",
+        "sha256": "63f01da97c05085b2e6df238bbdd44742b85c4b5b30d6d9c6bef2fd9aff44022"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/smoke.json",
+        "name": "smoke.json",
+        "sha256": "fd7d33c7810aaca8456936c4c95195210567f2a8787c21b2ce4d6877621641c5"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/timing.json",
+        "name": "timing.json",
+        "sha256": "f0b16d12baf34793ff3bdfeecb60f0719e7157bc4f5226eee337c1bb1607a9a2"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/v1_provenance.json",
+        "name": "v1_provenance.json",
+        "sha256": "d19f4666f95c14bd9a08eddba936d9d5e9f62b14782cbf786d0bac76775b473d"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/v1_status.json",
+        "name": "v1_status.json",
+        "sha256": "b7ae0b0f109a64fdac4a89d74e50a13d01e0fbafe74ad5d09d59f19702d9d852"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/v1_summary.json",
+        "name": "v1_summary.json",
+        "sha256": "671ee78f28d238fe4cb784d911d685aab4dc710d2d4230a502d79a7cad71378c"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/evidence/wiring.json",
+        "name": "wiring.json",
+        "sha256": "ed94299e80fc175d81df97ead8b0946a42e729d98942ca7671ab90b506de8d7a"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/decision.md",
+        "name": "decision.md",
+        "sha256": "cc7d84c68e4e6dcf1d1bcccb843b8e180d1bcc4bd18b7cefa9d2e093777042c1"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/result.json",
+        "name": "result.json",
+        "sha256": "36c06d7d026358667cf0d8bf22175f13f2b3f77ffe5fbf0f5d74aeb672727aca"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "2cff2354e94ea8012a032ee1fa51101934c6c8ebf7d97ca3ecb7a78924441385"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/decision.md",
+        "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "INVALID for both lanes under the frozen rule (recorded as INCONCLUSIVE, the vocabulary has no invalid outcome): M2 gate-2 clean-distance MAE 53.71 meV (nu3) and 50.00 meV (tors) lies outside the [55, 60] band, on the low side; the rule was not changed after the fact. 500K Kaggle dual-T4, backbone init seed 44, M2 50 passes then C1 20 passes (batch seed 42) on the frozen M1 front, dev rows [501000,550000), 49,000 rows, K=1 final EMA, one seed per lane. Descriptive only, not a verdict: nu3 92.021 meV (+0.121 [-0.636, +0.840] vs m2s44), tors 93.197 meV (+1.297 [+0.152, +2.428] vs m2s44), tors minus nu3 +1.176 [+0.218, +2.069]. No C1 gain seen; no rerun planned. Tail holdout v1, official validation and test untouched.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-22",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_rule_validity_check_failed_both_lanes",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "INVALID_GATE2_CLEAN_DISTANCE_MAE_OUTSIDE_55_60_BAND",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "INVALID for both lanes under the frozen rule (recorded as INCONCLUSIVE, the vocabulary has no invalid outcome): M2 gate-2 clean-distance MAE 53.71 meV (nu3) and 50.00 meV (tors) lies outside the [55, 60] band, on the low side; the rule was not changed after the fact. 500K Kaggle dual-T4, backbone init seed 44, M2 50 passes then C1 20 passes (batch seed 42) on the frozen M1 front, dev rows [501000,550000), 49,000 rows, K=1 final EMA, one seed per lane. Descriptive only, not a verdict: nu3 92.021 meV (+0.121 [-0.636, +0.840] vs m2s44), tors 93.197 meV (+1.297 [+0.152, +2.428] vs m2s44), tors minus nu3 +1.176 [+0.218, +2.069]. No C1 gain seen; no rerun planned. Tail holdout v1, official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-22T20:41:31+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle2-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle2-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "kaggle2-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle2-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle2-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "kaggle2-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-m2-noise-coherence-kaggle-500k-20261222-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+    }
+  ],
+  "run_id": "pcqm-m2-noise-coherence-kaggle-500k-20261222",
+  "trajectory_id": "T-pcqm-m2-noise-coherence-kaggle-500k-20261222"
+}

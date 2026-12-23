@@ -1,0 +1,64 @@
+{
+  "artifacts": [
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_finebin_front43_colab_500k_20261222/evidence/pair_run.json",
+      "name": "pair_run.json",
+      "sha256": "2fb663583e731f130d527d4810eb3d80e453d34e851e373a8e24e871e1b6c79e"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_finebin_front43_colab_500k_20261222/decision.md",
+      "name": "decision.md",
+      "sha256": "926e29b50c5f338e5c321c01c4bdc2983e9dfc0ad450a1e933e8b3a0a5c80892"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_finebin_front43_colab_500k_20261222/result.json",
+      "name": "result.json",
+      "sha256": "b8902f752965556f1d1ebeadd1f4385182ec4a1b120eb1b8805d74d6b50bc3ec"
+    },
+    {
+      "availability": "locally_retained_hash_verified",
+      "locator": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_closure/acceptance.json",
+      "name": "acceptance.json",
+      "sha256": "0748373d296506c850b97daf40ede40a4e8147be5decf349e92abcd9568dcde6"
+    }
+  ],
+  "authority": {
+    "pointers": [
+      "experiments/pcqm_finebin_front43_colab_500k_20261222/decision.md",
+      "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_closure/acceptance.json"
+    ]
+  },
+  "contract": "MOLGAP-COMMON-V5-FINAL",
+  "evidence_id": "pcqm-finebin-front43-colab-500k-20261222-dev",
+  "format": "molgap-v5-evidence-envelope-v1",
+  "legacy_contract": "253-bin against 64-bin front, second front pair (seed 43, 60 passes), same M2 start and back seed 42, 20 passes, both arms on one Kaggle dual-T4 kernel (nvoid912/molgap-finebin-front43-500k); registered for Colab, run on Kaggle. Dev rows [501000,550000), K=1 final EMA: 91.580 vs 91.483 meV, +0.097 [-0.954, +1.013]: ABANDON. Tail holdout v1, official validation and test untouched.",
+  "migration": {
+    "inference_executed": false,
+    "migrated_at": "2026-12-23",
+    "scientific_reinterpretation": false,
+    "training_executed": false,
+    "verification_scope": "Legacy retrieval closure; metadata only."
+  },
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_rule_applied_one_front_pair",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "NEGATIVE_ABANDON",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "scope": "253-bin against 64-bin front, second front pair (seed 43, 60 passes), same M2 start and back seed 42, 20 passes, both arms on one Kaggle dual-T4 kernel (nvoid912/molgap-finebin-front43-500k); registered for Colab, run on Kaggle. Dev rows [501000,550000), K=1 final EMA: 91.580 vs 91.483 meV, +0.097 [-0.954, +1.013]: ABANDON. Tail holdout v1, official validation and test untouched.",
+  "track": "B"
+}

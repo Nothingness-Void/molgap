@@ -1,0 +1,36 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-5d0d19d4db9192ea24423626ed49b5b4341189380a41a6f7c37f25817dd38d2d",
+  "finalized_at": "2026-12-23T08:19:05+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_finebin_front43_colab_500k_20261222/decision.md": "926e29b50c5f338e5c321c01c4bdc2983e9dfc0ad450a1e933e8b3a0a5c80892",
+    "experiments/pcqm_finebin_front43_colab_500k_20261222/evidence/pair_run.json": "2fb663583e731f130d527d4810eb3d80e453d34e851e373a8e24e871e1b6c79e",
+    "experiments/pcqm_finebin_front43_colab_500k_20261222/result.json": "b8902f752965556f1d1ebeadd1f4385182ec4a1b120eb1b8805d74d6b50bc3ec",
+    "experiments/pcqm_finebin_front43_colab_500k_20261222/rml_closure/acceptance.json": "0748373d296506c850b97daf40ede40a4e8147be5decf349e92abcd9568dcde6"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml/trajectory.json",
+  "prospective_sha256": "9103a4b37de92f2ae5131c36b7810de5552ae1fe39383ae54958ec781124e5a7",
+  "published_hashes": {
+    "costs/cost-pcqm-finebin-front43-colab-500k-20261222-fine-0.json": "3d80aeb27731e1c159898dc4156289539f8de484e7d1fcb3955f5e4fde7aeb6d",
+    "costs/cost-pcqm-finebin-front43-colab-500k-20261222-fine-1.json": "efae16732d940dc818d4140fac068fa7c508eeaf0c6276e99df8b06ddbe18e0a",
+    "roles/role-pcqm-finebin-front43-colab-500k-20261222-fine-development-labels_read.json": "b41d8c8783ecda3fccbf2ebce7858c0c37963b467835e021ed39b7e8b0d62a76",
+    "roles/role-pcqm-finebin-front43-colab-500k-20261222-fine-development-metric_computed.json": "451005a140d20120b2a023ea4017cef35507e9005da7ef8f97efd5591e94c44e",
+    "roles/role-pcqm-finebin-front43-colab-500k-20261222-fine-development-prediction_input.json": "7313c1d5df47e7114d343f8b128e8ea681dd473db833e86631e9a0375f7ceb3f",
+    "roles/role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-labels_read.json": "5854aae9fd057d433c06854965eabd31089218f07af37d9beafd2315a2ca2a29",
+    "roles/role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-prediction_input.json": "6cb722cdf22d68dbc4dd5b7a474f2cd40910c906f75bd862af8218655421f57f",
+    "roles/role-pcqm-finebin-front43-colab-500k-20261222-fine-official_train_prefix_0_500000-training_membership.json": "2b126b438a68df25c696f8af1646604856a3b28a84d4b61e27b88c9a96078bf6",
+    "terminal_input.json": "766377a0720edab46d6780b704fa0f5a8831d4ceb5458900e51e86fe09a03f03",
+    "trajectory.json": "f05ddf0fe894a14e45521884cf813ddf9e283ca2c8355e8f367a8a446c893a4f",
+    "v5_evidence.json": "1f75656c4929c284b70f1796992db13b40971661fa8c00b71f0205afe9ccc350"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "5d0d19d4db9192ea24423626ed49b5b4341189380a41a6f7c37f25817dd38d2d",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-finebin-front43-colab-500k-20261222"
+}

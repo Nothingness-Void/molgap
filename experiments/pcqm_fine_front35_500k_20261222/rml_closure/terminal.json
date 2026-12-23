@@ -1,0 +1,248 @@
+{
+  "acceptance_ref": "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json",
+  "action_id": "kaggle-fine-front35",
+  "artifact_hashes": {
+    "experiments/pcqm_fine_front35_500k_20261222/decision.md": "a03ab9ad01fb2031dc4e61dfae0c5a66d9ac08963f8665897078a3dad2fa0a2a",
+    "experiments/pcqm_fine_front35_500k_20261222/evidence/pair_run.json": "fa44470cf6d0ad245148a729c9ae688a842245a9f2afd6ee6ea7f6f3d95a8229",
+    "experiments/pcqm_fine_front35_500k_20261222/result.json": "46e1e9ac1813ad333785ac1bcc2d1bc765653b5f7fe89c1d424b6097c2aea8f6",
+    "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json": "97e4b6fad9ad975fe8dae9cbb9fc159b9337c15d6471f22f948d8871be2febfb"
+  },
+  "costs": [
+    {
+      "action_id": "kaggle-fine-front35",
+      "attempt_id": "molgap-fine-front35-slot1-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-fine-front35-500k-20261222-slot1-0",
+      "evidence_ref": "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 8.399889153573248
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 8.399889153573248
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-fine-front35-500k-20261222-slot1",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+    },
+    {
+      "action_id": "kaggle-fine-front35",
+      "attempt_id": "molgap-fine-front35-slot1-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-fine-front35-500k-20261222-slot1-1",
+      "evidence_ref": "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 8.399889153573248
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "not_applicable",
+          "value": null
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-fine-front35-500k-20261222-slot1",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_fine_front35_500k_20261222/decision.md",
+    "facts": {
+      "ci_meV": [
+        -0.008021676479553687,
+        0.8432070696956946
+      ],
+      "effect_meV": 0.4065387650411956,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "253 bins",
+        "distance head",
+        "fine bins",
+        "35 passes",
+        "front M1",
+        "500k",
+        "kaggle t4x2",
+        "abandon"
+      ],
+      "source": "experiments/pcqm_fine_front35_500k_20261222/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with its own gate and user authority, for example 253 bins at a longer front schedule; no rerun of 253 against 64 bins at 35 passes."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_fine_front35_500k_20261222/evidence/pair_run.json",
+        "name": "pair_run.json",
+        "sha256": "fa44470cf6d0ad245148a729c9ae688a842245a9f2afd6ee6ea7f6f3d95a8229"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_fine_front35_500k_20261222/decision.md",
+        "name": "decision.md",
+        "sha256": "a03ab9ad01fb2031dc4e61dfae0c5a66d9ac08963f8665897078a3dad2fa0a2a"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_fine_front35_500k_20261222/result.json",
+        "name": "result.json",
+        "sha256": "46e1e9ac1813ad333785ac1bcc2d1bc765653b5f7fe89c1d424b6097c2aea8f6"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "97e4b6fad9ad975fe8dae9cbb9fc159b9337c15d6471f22f948d8871be2febfb"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_fine_front35_500k_20261222/decision.md",
+        "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-fine-front35-500k-20261222-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "253-bin against 64-bin distance heads on fronts trained 35 passes, front seeds 42 and 43, each with C1 (20 passes, seed 42) behind two M2 backs (43, 44), 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fine-front35-slot1-500k v1). Controls: stored 64-bin cells of pcqm_indep_m1_front_500k_20261221. Dev rows [501000,550000), 49,000 molecules, K=1 final EMA, paired block bootstrap over the mean of 4 cells: +0.407 meV [-0.008, +0.843], both fronts positive: ABANDON under the frozen rule as amended before any result. The planned second kernel (slot2, fronts 44 and 45, nvoid912) was cancelled by the user; nothing from it was scored. Two independent fronts only. Tail holdout v1, official validation and test untouched.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-23",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_rule_applied_two_front_seeds_stored_controls",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "NEGATIVE_ABANDON",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "253-bin against 64-bin distance heads on fronts trained 35 passes, front seeds 42 and 43, each with C1 (20 passes, seed 42) behind two M2 backs (43, 44), 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fine-front35-slot1-500k v1). Controls: stored 64-bin cells of pcqm_indep_m1_front_500k_20261221. Dev rows [501000,550000), 49,000 molecules, K=1 final EMA, paired block bootstrap over the mean of 4 cells: +0.407 meV [-0.008, +0.843], both fronts positive: ABANDON under the frozen rule as amended before any result. The planned second kernel (slot2, fronts 44 and 45, nvoid912) was cancelled by the user; nothing from it was scored. Two independent fronts only. Tail holdout v1, official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-23T03:36:58+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-fine-front35",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fine-front35-500k-20261222-slot1",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-fine-front35",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fine-front35-500k-20261222-slot1",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "kaggle-fine-front35",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fine-front35-500k-20261222-slot1",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-fine-front35",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fine-front35-500k-20261222-slot1",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-fine-front35",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fine-front35-500k-20261222-slot1",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "kaggle-fine-front35",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_fine_front35_500k_20261222/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-fine-front35-500k-20261222-slot1",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+    }
+  ],
+  "run_id": "pcqm-fine-front35-500k-20261222-slot1",
+  "trajectory_id": "T-pcqm-fine-front35-500k-20261222"
+}

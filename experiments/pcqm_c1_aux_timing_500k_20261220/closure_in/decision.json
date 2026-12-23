@@ -1,0 +1,40 @@
+{
+ "decision_ref": "experiments/pcqm_c1_aux_timing_500k_20261220/decision.md",
+ "evidence_id": "pcqm-c1-aux-timing-500k-20261220-dev",
+ "facts": {
+  "ci_meV": [
+   -0.7710569499706735,
+   0.7175621842851444
+  ],
+  "effect_meV": -0.010389780511661452,
+  "failure_mode": "below_gate",
+  "search_terms": [
+   "distance auxiliary loss",
+   "CE removal",
+   "denoising timing",
+   "early late schedule",
+   "frozen front C1",
+   "500k",
+   "kaggle t4x2",
+   "below-gate"
+  ],
+  "source": "experiments/pcqm_c1_aux_timing_500k_20261220/result_off.json"
+ },
+ "finalized_at": "2026-12-21T12:00:00+09:00",
+ "legacy_contract": "pcqm-c1-aux-timing-500k-20261220-protocol-v1",
+ "next_allowed_actions": [],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A separately frozen experiment with its own gate and user authority, for example a different distance-loss weight in a stage that also changes the front. No retry of removal or timing at 500K with seed 42. Any tail, official validation or test read needs explicit authority."
+ ],
+ "scope": "Two same-kernel contrasts on the frozen-front C1 stage (Stage 3 distance CE weight, M1 35-pass EMA and accepted M2 50-pass EMA reused, seed 42, 20 passes, 39,080 updates, 500K rows [0,500000)): removal (never minus always; kaseichou/molgap-c1-aux-off-500k-s42) and timing (early minus late; nvoid912/molgap-c1-aux-timing-500k-s42), each one Kaggle dual-T4 kernel, version 2. Scored on dev rows [501000,550000), 49,000 molecules, C1 K=1 final EMA, paired block bootstrap. Frozen rule (delta <= -1.0 meV, upper bound < 0) failed in both: removal -0.0104 [-0.7711,+0.7176], timing -0.0041 [-0.4676,+0.5365]. Terminal keyed on the removal action (primary screen); the timing result is bound as evidence. Registered after the run; protocol.md froze the rule before training. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_rule_applied_same_kernel_pairs_single_seed",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NULL_BOTH_CONTRASTS_DELTA_NEAR_ZERO_CI_CROSSES_ZERO",
+  "transfer_status": "not_tested"
+ }
+}

@@ -1,0 +1,107 @@
+{
+  "actions": [
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-m2-recipe-kaggle-500k-20261223-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_m2_recipe_500k_20261223/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-m2-recipe-kaggle-500k-20261223"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_m2_recipe_500k_20261223/decision.md",
+    "next_allowed_actions": [
+      "Push the pair once",
+      "Score dev once"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_M2_RECIPE_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_m2_recipe_500k_20261223/protocol.md",
+    "chosen_action": "RUN_M2_RECIPE_500K",
+    "policy_id": "pcqm-m2-recipe-500k-20261223",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_m2_recipe_500k_20261223/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_m2_recipe_500k_20261223/rml_decision_snapshots/de9b619fe27242f9e416625bc79b85482f90e0f059fc840b995b2b3f23c37518.json",
+    "snapshot_sha256": "de9b619fe27242f9e416625bc79b85482f90e0f059fc840b995b2b3f23c37518",
+    "state_timestamp": "2026-12-22T16:00:00+00:00"
+  },
+  "family_id": "pcqm-m2-recipe-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Seed or GPU noise (M2 seed spread about 0.65 meV)",
+      "TGT loss scaling differs, so 0.1 is not the same ratio",
+      "The effect may not survive the C1 finetune"
+    ],
+    "changed_mechanism": "m2-recipe: distance-loss weight 0.1, or gradient clip 5.0",
+    "cheapest_falsifier": "Delta vs m2s44 above -0.4 meV on dev rows [501000,550000) drops the lane.",
+    "decision_changed_if_negative": "Keep weight 1.0 and clip 1.0 in M2.",
+    "decision_changed_if_positive": "Replicate on front 45 and M2 seed 45.",
+    "expected_native_cost_ref": "cost-pcqm-m2-recipe-kaggle-500k-20261223-planned",
+    "hypothesis_id": "H-pcqm-m2-recipe-kaggle-500k-20261223",
+    "observed_deficiency": "M2 uses distance-loss weight 1.0 and clip 1.0; released TGT pretraining uses 0.1 and no clip. Neither was varied at the M2 stage.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At 500K rows, does the released TGT distance-loss weight (0.1) or a looser gradient clip (5.0) in M2 pretraining give a better C1 back end?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_m2_recipe_500k_20261223/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_m2_recipe_500k_20261223/protocol.md",
+      "experiments/pcqm_m2_recipe_500k_20261223/m2_chain.py",
+      "experiments/pcqm_m2_recipe_500k_20261223/score.py",
+      "experiments/pcqm_m2_recipe_500k_20261223/pair.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-tgt-neural-dist-500k-20261204-gate3-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-c1-indep-m2-kaggle-500k-20261219-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-neural-dist-500k-20261204",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-c1-indep-m2-kaggle-500k-20261219"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_m2_recipe_500k_20261223/protocol.md"
+    ],
+    "source_commit": "ae5704a667ce821ebfe59273bfa2f3c8ba41ea7e",
+    "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-m2-recipe-kaggle-500k-20261223"
+}

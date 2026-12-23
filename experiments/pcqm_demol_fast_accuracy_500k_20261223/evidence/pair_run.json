@@ -1,0 +1,889 @@
+{
+ "provenance": {
+  "datasets": {
+   "fixed": {
+    "ref": "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "witness": "manifest.json",
+    "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+   }
+  },
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "owner": "nothingnessvoid",
+  "run_name": "molgap-demol-fast-acc-500k-s42",
+  "slug": "molgap-demol-fast-acc-500k-s42",
+  "source_commit": "fbb8602858ffe6c7b000ffb9357f1e3406533223",
+  "source_dirty": false
+ },
+ "retrieval": {
+  "files": [
+   {
+    "bytes": 196470,
+    "path": "_kernel_log.json",
+    "sha256": "3158ff08381abe705f96269f760b541765cbc66375ca37ac245414394ebf5158"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010.ready",
+    "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 548,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/completion_manifest.json",
+    "sha256": "5ca739449ccea6b8a3efe879a23c98230b550f3d7710c14799c46cf16e97c8b6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_001.pt",
+    "sha256": "9b5b76475663e2df3cf0c8b7308c5715c226f7157208d3f8a7bab24831ec08ff",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_002.pt",
+    "sha256": "7004b27c30408ccef5b3d83cb8d9bf6254fa9809354733d872da9b28ce81c28c",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_003.pt",
+    "sha256": "fe39c8928e1d6668d651afd08f8e8058e0e306bcf3930e898434cf30d45c8336",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_004.pt",
+    "sha256": "6f7ee0d5213297cff43fb871e6cbba5fce04d6c89e68efc764cd289307dd5776",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_005.pt",
+    "sha256": "d6f7566691dee2bcc6df972666b5e201b2fbceba8bea25b94c74e120f6b7596b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_006.pt",
+    "sha256": "63484f641414b4b3cdfefa5e2e049b7d8e81275a720b2416ccac2b7f8f2bb12f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_007.pt",
+    "sha256": "20b48ca63e49f68ffdb6ada22aaecdaac3c2603e5f74000a9fd342185efa753a",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_008.pt",
+    "sha256": "217e6325d808d3bd80fbd0b8e9b811b712a52153c3c1f920750bb5d74d583106",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_009.pt",
+    "sha256": "06a8446050bc451cc084a14a99e56db1281261a1cc0b97297ded2df64e1d6750",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_010.pt",
+    "sha256": "665e468e97446124eef270f972b18f73a90cf2f53fa04385f0f628845bb8efe6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_011.pt",
+    "sha256": "b667fc6737ff88ea72e4e4bd02a6b299f994d15dcfc60477d02f1bc209afa944",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_012.pt",
+    "sha256": "218668e21c311a7c60b1c523ba3ea308938592fece8f4479713dcd758182441c",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_013.pt",
+    "sha256": "fc42d2112648ad4d0d1aafbef24dd9a51d33465fa03d7040bd9c0f99916c54a3",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_014.pt",
+    "sha256": "a1dd259089ba79e2b2d329287d7d501a595f3f98cafa79b069810ff37fff0fda",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_015.pt",
+    "sha256": "09ecadefcf79dcdb8107047e45a3406dcbce09d5e9260f661741332ce8548c5a",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_016.pt",
+    "sha256": "b11e5ca791bfdce889554bfb1c8741c8a4ed53220e9f6b0e95955feeefe3b8c7",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_017.pt",
+    "sha256": "e27dbad85498b97efc1e742a5de19decce42a485781c7926f508af604a8c50ed",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_018.pt",
+    "sha256": "f54e55602d25b9512855fb518eb3cd28996e749e25fddbb2f5994653b9d68fe6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_019.pt",
+    "sha256": "c3341d17e47b0be11af16c9b37a009d1b0723b3084c91c749cf8ba68a93a4e8d",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_020.pt",
+    "sha256": "e1694b704a32631f12274939a2016e461da044a5031335731f9fcca92013427d",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_021.pt",
+    "sha256": "08e789090bc6bc03277fba2b102eee94eb17f24ed31dca4b84b9f2075a2cb661",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_022.pt",
+    "sha256": "71d5b57d3c195dd1759d827b4ddb819039b796d0a30d657676f03cb8d2c45438",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_023.pt",
+    "sha256": "82462510ff096eff96ba222d129ee2e12e47928402ae648ef89faee2ca5127e3",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_024.pt",
+    "sha256": "89ab8721ac4c5a65a2ef6d3b4678fb3b81467dd14bc40957359534ec33470ada",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_025.pt",
+    "sha256": "a5663201db7bc0a659abb3b1e44f3d58d6535e5e780714f42b8095d018945e47",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_026.pt",
+    "sha256": "584a67eea37a67e480f101f1baf38e8cf2b661f53fb909372266348c8766dd64",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_027.pt",
+    "sha256": "301e87b6e40232ed63c1046c543ca9ee56ea6159bafbb078f9a65297553b08f3",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_028.pt",
+    "sha256": "48bbdd124b3dbbd3b60e875d612c4edd96010d967da4c199522e07eab03856b1",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_029.pt",
+    "sha256": "feaba4f17fdb3191e9588701b190015f07d947c7521cf36ebd074fe8742d75e6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_030.pt",
+    "sha256": "f617fdb2f868b02ee3bffe0c8395caa37dd3b39d2640fa4386b2054251dcec19",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_031.pt",
+    "sha256": "bc91d4ea6f4fb608b4be8ceb4d1368c2cd57d8175a819d1299f0953a9b46ccad",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_032.pt",
+    "sha256": "14d328c36fd49804a45ba1a7d99233e864b8b75da2a94b0314563981e5628279",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_033.pt",
+    "sha256": "5b2fddc1b436374304810b14dadaeb741c5995c7150319cb672d53d6ab7c63db",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_034.pt",
+    "sha256": "d52a719fd7937d758128fc9851afdc16487f443db9043f6c9170e8d4497a36c7",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_035.pt",
+    "sha256": "8f8413e08ecfb05e641a16a7b9081be5a2857916d52f59e7d10f43af25411a16",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_036.pt",
+    "sha256": "6ebb94caf18b91243885a302dd22d093a202bb0271424944e73fba1f61d3d041",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_037.pt",
+    "sha256": "13a260e0919e44cabc252ccab05c57e0edfdc64441dbda86d8fc477654645a97",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_038.pt",
+    "sha256": "c86cad48941eae85a65954f4f987afd9a9f63f7c5f57afc4c02bcac6bdd778ee",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_039.pt",
+    "sha256": "ab8347869558e01336596ff3a41ac149b804984ab855344462ff85775b769745",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_040.pt",
+    "sha256": "c8e84722a6f51dc695ca3cc15e1b7ccf9ea5810b903ed63417f1c1bd5017fb84",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_041.pt",
+    "sha256": "8a637e8e24c0d461871032b6870d403d192ba316a00d94d55709729dc4d35e6b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_042.pt",
+    "sha256": "fd222dba885262fec6a17570019847889a799ddd29413cde03f471551f344584",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_043.pt",
+    "sha256": "73e0391ce081cd1292c9a2ef91f957b6f07357d6626cb4d86a8a4a5d03290575",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_044.pt",
+    "sha256": "7b20d96151bfdab0dcd7a13bb798c4e297b209212e16af012515e31810ce4496",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_045.pt",
+    "sha256": "aa89ffc52c4f4a40da8760ce3d615644a67eb582cc0bea09c0e1eb0c2326f931",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_046.pt",
+    "sha256": "990c03b5a6bc77d01d2b6e33e240f8c3833c720a03db3ff4775ba0c6826b7c40",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_047.pt",
+    "sha256": "d1bc2428ff6649cd82cbd175136327c13693fcd1f50352da0139e2e52155fc28",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_048.pt",
+    "sha256": "3c80685adce1a1ecba09dd064fcec91da2212e27118f746797e198eeb0bd2394",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_049.pt",
+    "sha256": "39245d46d1fd312a16339f82555b80ec84c6aa70af93b7c506775e0594aae2b7",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_050.pt",
+    "sha256": "46c122c0b53a09a5d36725cd7931c0b1e08284c38a8ea5ef6d92667e22346466",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_051.pt",
+    "sha256": "b078e1ff3cac7bd311a7e86ece0746d3bd87f86ed89e934c7054491f5a9f868c",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_052.pt",
+    "sha256": "a912e5c92e9a3cc1c37c59e59a59f27361c57614bb1436650d98109efbf4a4cc",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_053.pt",
+    "sha256": "dd249d49b015a5d715aaff60d8eb66468d2b275e4d36fd524c777d49e214501f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_054.pt",
+    "sha256": "ba4507130876012d810bd2cfaac36ccb74af915b00e77b887776da7454a10ac1",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_055.pt",
+    "sha256": "253c20ab0310bcaacca2433bd598410000d6e441a0dd7b6f39be6830717aa48a",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_056.pt",
+    "sha256": "bda35adf9a26260a6f1d3244db27198399219236122997c1ff13f678c40af70c",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_057.pt",
+    "sha256": "32100f55629ff149a07bccaeee4d7c7e4ab58461e8a366819ecc328c98da6142",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_058.pt",
+    "sha256": "40fe74f7a7e621435dd9b2eb648edf77d9a54673739dd2e2fac1d512fc50c925",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_059.pt",
+    "sha256": "7b337e6e0a543c5f931f1045ecd1a25c10e85fec00f1bc0e3eaf57a05747ff1b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/dev_pred/pass_060.pt",
+    "sha256": "d2758e971ba8831d5220a7226eeb05c82abd917cc9853cd859f4a4ae261fea5c",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 19506,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/fast_log.jsonl",
+    "sha256": "edf331a81fed96ece0ef07127d62549666123186cc45387fb2fdc3f39b286d61",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1859,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/initial_state_placeholder.pt",
+    "sha256": "f5e9bf4f0cd3bd385398226be2f90ceaa15e256fbfd1a286c62b948e04ffc1bf",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 89285445,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/last_checkpoint.pt",
+    "sha256": "153023214f4e2f10d0534d9539febe8e9110318587de5f0d3389b65667eb261a",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1051,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/run_provenance.json",
+    "sha256": "576e27265d76207ac2af3b38e815824e6bebb2ad46c67b5b218850b6d0a36e26",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 57,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/selected_eval.json",
+    "sha256": "d117bcfd9b71c7e231452f75e3720d78c83512c01419c5b673e34c148188bfd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 22297841,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/selected_model.pt",
+    "sha256": "613ff996e86e22db697a01cdae6f25864512f35ebe488bc1caa7013c0014809d",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 8875,
+    "path": "molgap-demol-fast-acc-500k-s42/droppath010/train_log.jsonl",
+    "sha256": "256b354e61a05a1cb6248bdb73d93e4b989ef31712bfb5c954c228cd7305c364",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath.ready",
+    "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 548,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/completion_manifest.json",
+    "sha256": "0a4ed7767ce9cd66ba48955d9f04b5d82ab1b95a5b8d9cd460e3f2f104ceebdb",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_001.pt",
+    "sha256": "c6294f52ccfd4d629ec502cd1af81d0b665ad0b23c703a5f56f1a98b846ec02f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_002.pt",
+    "sha256": "41ce0005e4ec0fe592e079b3705e04a2ed70f742f2589dbd53e3a3461e63047b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_003.pt",
+    "sha256": "fe600b93d24b6e624cc4e288d4f885208d01a963281f60ce2457f32cd66f75f3",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_004.pt",
+    "sha256": "8dc56629bbaa517deed98c05e9cd16fbfbd144231bf327ca920f3d813adb6214",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_005.pt",
+    "sha256": "bf094a03eb6612e4c90932c5913e2ceb321b416f4e0c00d5d2a58d7ab45e8a26",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_006.pt",
+    "sha256": "35051c653d8e3d4ddc0a625a1247402fa298162acf791ead8ec7d17e151291f0",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_007.pt",
+    "sha256": "2604ff2cac9752aa8144fe26d200c270c684b2b27aff50a28ee9c49deb4eddff",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_008.pt",
+    "sha256": "3752d49055bc08c9bff925a38c6904d043ab11ecf689a039eb7fe42b07944318",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_009.pt",
+    "sha256": "bb336bafa5e9a6c05ac3b15915310a1413212c9f7c91fc10eb4a8cd24870c41c",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_010.pt",
+    "sha256": "b0e862b353555e30bbad480a3fdfce3b8760cd4fb344d442f937de93ec29cc71",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_011.pt",
+    "sha256": "609e2bd9ffeb429813e8b62050e4c9c757bd1c2b9410e7ccebf655f3fe34b4b8",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_012.pt",
+    "sha256": "0af3fe59825ff3e9a167c43dd0ef0b622ee72d912ff0dfd3a691f24c2d66676c",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_013.pt",
+    "sha256": "897cecab3affd7565ec6bace3612213392345c20d4416c7cba079d0584293047",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_014.pt",
+    "sha256": "fdeea5dcc8a1a4a66c4bba8aac96cc9e08e9cbbc3fec4d15d2586a050e11d0e5",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_015.pt",
+    "sha256": "7e72174ef17b61d40db3da1c5b2a57ba978a4e587c068201a8367d4b44b5fe7e",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_016.pt",
+    "sha256": "8d65e936d66d72bd7ca4d66611040ee0ba56565bf31f80f7a025f56fad610bf3",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_017.pt",
+    "sha256": "26d3d874b279f6279ddfa6453f0a8c902b6132c028be1451399ffc6a01f7e556",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_018.pt",
+    "sha256": "20483259fc411e41a7b8654885967335a80161fb8334fb0290ac09bdae1b8dd5",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_019.pt",
+    "sha256": "3f6ee84dfba845e3a144b9ff95481af1fa7dbe5d49e07237187a7938f52e807e",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_020.pt",
+    "sha256": "5031ccb10e8423119cd773c290103a4a50cd027275fec51dcae2f4dcb8161129",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_021.pt",
+    "sha256": "304f0cfc1d95aece7267aa04524c71f8da7922e8c30c868e19b1dde9c9a9d616",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_022.pt",
+    "sha256": "de885d5e08504f46edec49b72009fc6d8618c1a0aa6a9030e8e78fe10af41ce7",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_023.pt",
+    "sha256": "ca8a28f0b3c5ee32cfac805dd900a7245824823f75750dab2747f5f32fefe8ca",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_024.pt",
+    "sha256": "b36aed27c051bcfb2a5eab812b6122293ce1574d31b29e6430b110619e94a0b9",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_025.pt",
+    "sha256": "0b6b066fed3734c93a5cd8dfe585c985cd15a993a2b203887ed1a6a3b020651b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_026.pt",
+    "sha256": "5beea2f94818533c7341552588a493b20c838b975475ae6da9cc1ad1c6834b42",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_027.pt",
+    "sha256": "6be74df1349f3515a1d0c3e17c15739b24a19c01fa06cd16900505eef442ca57",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_028.pt",
+    "sha256": "516017a7c2766454c1c2cbed0c04ce8d6a868c89778cee8a574238181a88a5a2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_029.pt",
+    "sha256": "c6b831bfeb90ef05060a61c261c1b1207197c8a523cad94e6dbfcaf31e70673a",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_030.pt",
+    "sha256": "e8d8b644ad4526a2be5fa2b435c8bb81a6c350dce833acbab761ca3f85a78911",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_031.pt",
+    "sha256": "ebc313e833b9e6042bb291680cc4e479c6c776809ab54a2c00943ad40ff4d8da",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_032.pt",
+    "sha256": "965a55037c97b6330a3f8f25df36b80ef49cb2985addc937c9ee56955e096a20",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_033.pt",
+    "sha256": "c4f1a593ff0d11245a3d3dc335c6d490930f4169299fcf42a23bf261712b32e2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_034.pt",
+    "sha256": "abad2e9342fe9797c7c81aeebc6ec6d5259174071a73ad2589e6b617fbebcdd7",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_035.pt",
+    "sha256": "1a91b4af31eb1df9687de5e74e469547217d7aba55184f97ebb4d0c77386c548",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_036.pt",
+    "sha256": "c6d920d6ed6e6b8a21ca9c4675d0740d404159570dad8dceb2098868475c3898",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_037.pt",
+    "sha256": "b81b6f05ee10ec9d0430696415da07c14a0b36434c88e195d43b57e6822a16ad",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_038.pt",
+    "sha256": "2b80892de4e98762c6548a0a8020471db4c215290f2df2b6a3f42098a1f32762",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_039.pt",
+    "sha256": "f628e33950bf6087f0c1fbdd09e8c4af1396f9301a10145c587715b457fbf2bd",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_040.pt",
+    "sha256": "5e586964d8052bf419bcbb21ef9c4d5d62869cb9446ca7d44fc97723816e20f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_041.pt",
+    "sha256": "61d2d421de8b38c05a3350a0ac3d6be800dedc516c2ecf814d5da841c3d16535",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_042.pt",
+    "sha256": "17dbe3516ac964e44ce8b1b74967008866a1f5cb68aa49494611eef10e1c337b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_043.pt",
+    "sha256": "e8f029f7d17942cbc2874a4d43aec0308c59b822a43d77c74708229b6647e842",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_044.pt",
+    "sha256": "63d51d5aa3fb556d73b6913cdb1ff031101348c5098613b9395ebb9b4ee0d262",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_045.pt",
+    "sha256": "99e7020eb08ad4ac9b68d37a1a4bb7734559f2118ccda9096e5e3036fccf9618",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_046.pt",
+    "sha256": "2d6a1d596628b22b056bb841886faa8355e92c5598ebdf48afb9e797ebff68b2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_047.pt",
+    "sha256": "98984a28be7d8f358b9d7ed2d9dc2529ffbb7e095265f1366b176480272a1128",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_048.pt",
+    "sha256": "6d56e5099be5bb0ac9435b642abff361569f8c2b9bc43c927b5d677b004ce583",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_049.pt",
+    "sha256": "4e7ea49bd180bff68f59e6a523bfa5893b0a153e96687bd648ad96a591af57a6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_050.pt",
+    "sha256": "6da111c6d6d811613524c503b0f94688856447f4a4df5d5333765c8cf3c4bf93",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_051.pt",
+    "sha256": "75b6e9dfbf00dd3e18ce8835d9c267c21dfb9f688302caac4df70882514e9d1f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_052.pt",
+    "sha256": "7b26863d84d857700a2379a2a851e44d7a221195713f7abecd2efe61c417fc20",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_053.pt",
+    "sha256": "20da9709ea7fb1d7eebd05ad362918f95d50cfda037e4296a1190ed70904eb45",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_054.pt",
+    "sha256": "54a88205f86dd87aef810f7f361a44403f38d866a8ef81464798559322040180",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_055.pt",
+    "sha256": "237f62d5d8f6bc941151e647754e9df0b481c04f58ca0a91c24a7ff0bf716717",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_056.pt",
+    "sha256": "01d676d906131315d78ebcf2bc5b4e7310c2a926edd696eaa39bb24a8b810e28",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_057.pt",
+    "sha256": "106477892f713c0cb6e60e397f1b04f279de4a067a76417d880b6836ac547d0f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_058.pt",
+    "sha256": "94a665da6bf5b63f7ec350e2ed4dfbd4bca69ebd415ea84ee966e9b1a8c8e56a",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_059.pt",
+    "sha256": "0219379e92a93d753b5a15a1f3ac0957fbe2790615716e383248f34429f716eb",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 802190,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/dev_pred/pass_060.pt",
+    "sha256": "d9ab259a904ea2849f5b9890588caafbc92eb6362ba8c396dc692b66f687c8a1",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 19497,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/fast_log.jsonl",
+    "sha256": "d6554223847567794ddff9b55d47add14f2cc7127a56c4e9484db39583eef1b5",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1859,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/initial_state_placeholder.pt",
+    "sha256": "f5e9bf4f0cd3bd385398226be2f90ceaa15e256fbfd1a286c62b948e04ffc1bf",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 89285445,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/last_checkpoint.pt",
+    "sha256": "f8c60223c5a979e9e8a16c186b0cc08f859d6ff0e4620f369c811a5e0119abe6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1051,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/run_provenance.json",
+    "sha256": "576e27265d76207ac2af3b38e815824e6bebb2ad46c67b5b218850b6d0a36e26",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 58,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/selected_eval.json",
+    "sha256": "a81df58e46517f8513c867b830e35dea17817796b9b4dd86806e603396686446",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 22297841,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/selected_model.pt",
+    "sha256": "85dea03f811044263eb60313fd93e6f2ec7cd631c8a8ae5eac57ea190a2d30db",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 8895,
+    "path": "molgap-demol-fast-acc-500k-s42/no_droppath/train_log.jsonl",
+    "sha256": "64f5fa925a1ada32c630c281ad70279b32f9f8a697706c7dfd96be92250f4c7c",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 8543,
+    "path": "molgap-demol-fast-acc-500k-s42/run_provenance.json",
+    "sha256": "6aa9a4179c456284f4c6c3796d37ebf3106fcaf3ebe90d638aeddf926624af6c",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 266,
+    "path": "molgap-demol-fast-acc-500k-s42/status.json",
+    "sha256": "5871b9a9676999879e119ba2f74a57535c2663f9e76805c57b3274d82159e1d1",
+    "state": "RETAINED"
+   }
+  ],
+  "kernel": "nothingnessvoid/molgap-demol-fast-acc-500k-s42",
+  "scheduler_status": "COMPLETE",
+  "total_bytes": 319698465,
+  "version": 1
+ },
+ "status": {
+  "elapsed_s": 14825.358836650848,
+  "paused": false,
+  "status": {
+   "droppath010": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   },
+   "no_droppath": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   }
+  }
+ }
+}

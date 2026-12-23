@@ -1,0 +1,137 @@
+{
+  "actions": [
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-back-modules-kaggle-500k-20261223-0",
+        "cost-pcqm-back-modules-kaggle-500k-20261223-1",
+        "cost-pcqm-back-modules-kaggle-500k-20261223-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_back_modules_500k_20261223/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-back-modules-kaggle-500k-20261223"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_back_modules_500k_20261223/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "distance-filtered messages",
+        "triangle update",
+        "C1-only module",
+        "zero-init",
+        "C1",
+        "500k",
+        "kaggle t4x2"
+      ],
+      "source": "experiments/pcqm_back_modules_500k_20261223/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment that puts a module into M2 pretraining, the front or full scale, with its own gate and user authority; no rerun of the C1-only versions."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_BACK_MODULES_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_back_modules_500k_20261223/protocol.md",
+    "chosen_action": "RUN_BACK_MODULES_500K",
+    "policy_id": "pcqm-back-modules-500k-20261223",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_back_modules_500k_20261223/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_back_modules_500k_20261223/rml_decision_snapshots/acaebf76ccdc5a6582a8c0b096db58864b27a9678c73d8f101edee4fa8eab6db.json",
+    "snapshot_sha256": "acaebf76ccdc5a6582a8c0b096db58864b27a9678c73d8f101edee4fa8eab6db",
+    "state_timestamp": "2026-12-22T19:50:24+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The loss is mostly front distance error, which no back-end module removes",
+      "A module added only in the C1 finetune is too late: M2 never learned to use it",
+      "One seed per arm; dev-row intervals exclude seed and GPU noise",
+      "Triangle and pair-update additions have been at or below 0.66 meV at 500K so far"
+    ],
+    "changed_mechanism": "distance-filtered-message-path-or-triangle-update-added-to-the-c1-back-end",
+    "cheapest_falsifier": "Dev [501000,550000) K=1 against the stored 500K C1: delta not <= -1.0 meV with the 95% upper end below 0.",
+    "decision_changed_if_negative": "Stop the C1-only version of that module.",
+    "decision_changed_if_positive": "Second seed, then the module in M2 pretraining.",
+    "expected_native_cost_ref": "cost-pcqm-back-modules-kaggle-500k-20261223-planned",
+    "hypothesis_id": "H-pcqm-back-modules-500k-20261223",
+    "observed_deficiency": "C1 reads the front distances only as a pair bias at its first block: it never multiplies messages by a function of distance and never composes pairs through a third atom. With true distances C1 scores 64.8 meV against 57.1 for the M2 back.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-front-triangle-500k-20261219-dev",
+      "pcqm-gptrans-real-tri-pair-500k-20261118-s42-terminal",
+      "pcqm-distance-oracle-bands-500k-20261219-diagnostic"
+    ]
+  },
+  "owner": "desktop",
+  "question": "At 500K: does a zero-initialised distance-filtered message path or triangle update lower the dev Gap error of the C1 back end by at least 1.0 meV?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-back-modules-kaggle-500k-20261223-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_back_modules_500k_20261223/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_back_modules_500k_20261223/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_back_modules_500k_20261223/protocol.md",
+      "experiments/pcqm_back_modules_500k_20261223/modules.py",
+      "experiments/pcqm_back_modules_500k_20261223/back_c1.py",
+      "experiments/pcqm_back_modules_500k_20261223/check.py",
+      "experiments/pcqm_back_modules_500k_20261223/score.py",
+      "experiments/pcqm_back_modules_500k_20261223/pair.json",
+      "experiments/pcqm_back_modules_500k_20261223/msgfilter/arm.json",
+      "experiments/pcqm_back_modules_500k_20261223/triangle/arm.json",
+      "experiments/pcqm_back_modules_500k_20261223/evidence/local_checks.json"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev",
+      "pcqm-front-triangle-500k-20261219-dev",
+      "pcqm-gptrans-real-tri-pair-500k-20261118-s42-terminal",
+      "pcqm-distance-oracle-bands-500k-20261219-diagnostic"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-front-triangle-500k-20261219",
+      "T-pcqm-gptrans-real-tri-pair-500k-20261118-s42",
+      "T-pcqm-distance-oracle-bands-500k-20261219"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_back_modules_500k_20261223/protocol.md"
+    ],
+    "source_commit": "49e625a9cbaf03ab0b361dab58c6158827b91626",
+    "source_config_identity": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-back-modules-500k-20261223"
+}

@@ -1,0 +1,112 @@
+{
+  "provenance": {
+    "datasets": {
+      "fixed": {
+        "ref": "kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+        "witness": "manifest.json",
+        "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+      },
+      "fronts": {
+        "ref": "kaseichou/molgap-c1-fronts-500k-v1",
+        "witness": "m1_heavy.pt",
+        "witness_digest": "cf926dfea29abd3f60d989763c8995dfbc18f88bd754d4a78be8e5033bab1f4f"
+      },
+      "s2": {
+        "ref": "kaseichou/molgap-demol3d-s2-d3full-ckpt-v1",
+        "witness": "final_ema.pt",
+        "witness_digest": "c71201bd0ccc2475e4ec6e19c05f2e619ccad717784ccdc44f3449b303d66ded"
+      },
+      "sidecar": {
+        "ref": "kaseichou/molgap-tgt-dft-sidecar-500k-v1",
+        "witness": "sidecar_manifest.json",
+        "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"
+      }
+    },
+    "gpus": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "owner": "kaseichou",
+    "run_name": "molgap-demol-speed-t4-500k",
+    "slug": "molgap-demol-speed-t4-500k",
+    "source_commit": "d8bf3b4a466f9f95a8d7d14002141b9401ff8506",
+    "source_dirty": false
+  },
+  "retrieval": {
+    "files": [
+      {
+        "bytes": 44336,
+        "path": "_kernel_log.json",
+        "sha256": "277d92307b0ebb9a88d87de861572324328c06f76a4ba9344d71a8bc3ffb9988"
+      },
+      {
+        "bytes": 5,
+        "path": "molgap-demol-speed-t4-500k/pure.ready",
+        "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 3195,
+        "path": "molgap-demol-speed-t4-500k/pure/bench.jsonl",
+        "sha256": "9f9d422e2d14ab7c247b558d90f2eed909cb8b9587673ec46e6c22a470d5f8c8",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 58,
+        "path": "molgap-demol-speed-t4-500k/pure/completion.json",
+        "sha256": "aaec75cb7179794a40e685c29fe7db5b9817b3da44dfb3f6b9971338e83c150e",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 8860,
+        "path": "molgap-demol-speed-t4-500k/run_provenance.json",
+        "sha256": "da477bb46ebf67704ebe73e1429e8070dfb47c4838045801b91f4c6f25a52dd4",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 5,
+        "path": "molgap-demol-speed-t4-500k/stage3.ready",
+        "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 4991,
+        "path": "molgap-demol-speed-t4-500k/stage3/bench.jsonl",
+        "sha256": "f02e2684ee49f23eda21c51e180430568a40bab8eaab991e0a59b3351d67e5ca",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 55,
+        "path": "molgap-demol-speed-t4-500k/stage3/completion.json",
+        "sha256": "15a86aad97ed97898c4bf2935c5bdb50ebbc6b35a7bd32a630d6feff3a182934",
+        "state": "RETAINED"
+      },
+      {
+        "bytes": 253,
+        "path": "molgap-demol-speed-t4-500k/status.json",
+        "sha256": "ccedce3a5a3043b485a21630d7800999497bddad5ca601732e39afc3f6e76954",
+        "state": "RETAINED"
+      }
+    ],
+    "kernel": "kaseichou/molgap-demol-speed-t4-500k",
+    "scheduler_status": "COMPLETE",
+    "total_bytes": 61758,
+    "version": 1
+  },
+  "status": {
+    "elapsed_s": 2578.422531604767,
+    "paused": false,
+    "status": {
+      "pure": {
+        "complete": true,
+        "exit_code": 0,
+        "paused": false
+      },
+      "stage3": {
+        "complete": true,
+        "exit_code": 0,
+        "paused": false
+      }
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "actions": [
+    {
+      "action_id": "local-muon-c1",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-muon-c1-500k-20261221-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_muon_c1_500k_20261221/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-muon-c1-500k-20261221-s42"
+      ],
+      "source_commit": "2c2f832e4b97cd32191af28099f19b089da61881",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_muon_c1_500k_20261221/decision.md",
+    "next_allowed_actions": [
+      "Score dev once per seed",
+      "Register terminal record"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_MUON_C1_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_muon_c1_500k_20261221/protocol.md",
+    "chosen_action": "RUN_MUON_C1_500K",
+    "policy_id": "pcqm-muon-c1-500k-20261221",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_muon_c1_500k_20261221/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_muon_c1_500k_20261221/rml_decision_snapshots/43c5406d360b5f403a73380cffd752acec8b3aae5ec2df0afdb3540f3d54fc09.json",
+    "snapshot_sha256": "43c5406d360b5f403a73380cffd752acec8b3aae5ec2df0afdb3540f3d54fc09",
+    "state_timestamp": "2026-12-21T09:00:00+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Fine-tuning from AdamW-pretrained weights with Muon changes the update geometry only briefly; any gain may come from an effectively different step size on the matrices, not from orthogonalisation.",
+      "The control used fused AdamW and the arm foreach AdamW for non-Muon tensors: rounding-level difference only.",
+      "Run-to-run noise of one chain is sd about 0.19 meV; one seed cannot separate a 1 meV effect from chain luck."
+    ],
+    "changed_mechanism": "Optimiser for the 2D Linear weights of the C1 back: Muon (momentum 0.95, Newton-Schulz 5, RMS-matched step) instead of AdamW, same lr 2.75e-4 and wd 0.05; everything else identical.",
+    "cheapest_falsifier": "Frozen rule in protocol.md: delta above -1.0 meV is NULL; delta at or below -1.0 meV is POSITIVE_BELOW_GATE_ONE_SEED and still needs a second seed.",
+    "decision_changed_if_negative": "Close the optimiser lever for the C1 back at 500K.",
+    "decision_changed_if_positive": "A second seed and a 100K/other-scale replicate before any claim; Muon would enter the C1 recipe only after that.",
+    "expected_native_cost_ref": "cost-pcqm-muon-c1-500k-20261221-planned",
+    "hypothesis_id": "H-pcqm-muon-c1-500k-20261221",
+    "observed_deficiency": "C1 scores 91.49 meV on dev (49,000 rows) after 20 AdamW passes from an AdamW-pretrained M2. Batched Muon gave K1 single-stage gains of -1.81 meV (500K, s42) and -1.39 / -2.79 meV with wd 0.05 (s42 / s43), all below the gate; the optimiser is an untested lever for the back stage.",
+    "related_closed_family_ids": [
+      "pcqm-k1-muon-wd-500k-20261111",
+      "pcqm-k1-muon-500k-20261106"
+    ],
+    "supporting_evidence_ids": [
+      "ev-terminal-T-pcqm-k1-muon-500k-20261106-s42-muon",
+      "ev-terminal-T-pcqm-k1-muon-wd-500k-20261111-s42-muon_wd5e2",
+      "ev-terminal-T-pcqm-k1-muon-wd-500k-20261111-s43-muon_wd5e2"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does a C1 back fine-tuned with the K1 batched Muon optimiser (2D Linear weights outside head; same lr, wd, schedule, front, M2 init, seed) lower the pure-2D dev gap error against the matched AdamW control? Low-expectation tuning arm (P(>=3 meV) about 5%), single seed 42; plan registered before any training; protocol.md froze the rule.",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_muon_c1_500k_20261221/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_muon_c1_500k_20261221/protocol.md",
+      "experiments/pcqm_muon_c1_500k_20261221/muon_c1.py",
+      "experiments/pcqm_muon_c1_500k_20261221/score_muon.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-interp-train-500k-20261221"
+    ],
+    "prior_evidence_ids": [
+      "ev-terminal-T-pcqm-k1-muon-500k-20261106-s42-muon",
+      "ev-terminal-T-pcqm-k1-muon-wd-500k-20261111-s42-muon_wd5e2",
+      "ev-terminal-T-pcqm-k1-muon-wd-500k-20261111-s43-muon_wd5e2",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-interp-train-500k-20261221",
+      "T-pcqm-k1-muon-wd-500k-20261111-s42-muon_wd5e2",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_muon_c1_500k_20261221/protocol.md"
+    ],
+    "source_commit": "2c2f832e4b97cd32191af28099f19b089da61881",
+    "source_config_identity": "experiments/pcqm_muon_c1_500k_20261221/muon_c1.py"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-muon-c1-500k-20261221"
+}

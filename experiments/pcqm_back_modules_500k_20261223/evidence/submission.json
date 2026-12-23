@@ -1,0 +1,16 @@
+{
+ "kernel": "nvoid912/molgap-back-modules-500k",
+ "version": 1,
+ "kernel_id": 154176740,
+ "pushed_source_commit": "ced02c200",
+ "stage_dir": "D:/molgap-artifacts/kaggle/nvoid912/molgap-back-modules-500k-a6fa74bf",
+ "pushed_at_local": "2026-12-23 ~04:50 JST",
+ "first_refused_push": "nothingnessvoid (kaggle1): Maximum batch GPU session count of 2 reached; no kernel exists (session status 404, checked after); the local stage molgap-back-modules-500k-88070957 keeps a stale POSTING intent, do not retry it",
+ "seen_running": {
+  "gpus": ["Tesla T4", "Tesla T4"],
+  "torch": "2.11.0+cu130",
+  "pass1_pass_seconds_two_arms": [521.0, 531.4],
+  "control_pass1_pass_seconds": 463.2,
+  "note": "arm order of the two pass lines was not identified; cross-kernel, one pass"
+ }
+}

@@ -1,0 +1,64 @@
+{
+  "acceptance_ref": "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json",
+  "action_id": "kaggle-two-lanes",
+  "artifact_hashes": {
+    "experiments/pcqm_m2_schedule_500k_20261222/decision.md": "5bbbaf9b7ddba4e1bca3c77269ab41e2e6d50489ab25867343c17d051124f75c",
+    "experiments/pcqm_m2_schedule_500k_20261222/evidence/pair_run.json": "c7b86e41fe29de7eadc5142a0d1c701a5b29d14833c61c8de2bd14d65e3666e6",
+    "experiments/pcqm_m2_schedule_500k_20261222/result.json": "e5c271db7223afbac5070ad073e4085b780b3e7bed5ddacb7c759c14732acfcf",
+    "experiments/pcqm_m2_schedule_500k_20261222/rml_closure/acceptance.json": "6a71fcffed43b5b5aac058a822555f7f89ef5edd599112a9f8e4ac5de72595e4"
+  },
+  "finalized_at": "2026-12-23T05:28:21+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-pcqm-m2-schedule-kaggle-500k-20261222-0.json",
+        "sha256": "87b5cde57c81966f8c8ad6e7159c486f71021444cfd7b12a95f55940bab775ce"
+      },
+      {
+        "ref": "costs/cost-pcqm-m2-schedule-kaggle-500k-20261222-1.json",
+        "sha256": "574a908befb0f5c1896adf7c3929c8129eefb680e9fcba10c85ea19fe9a43e68"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "596a3dbfc89238efca4186990801bcb34dbd6ac04e6058830ed960d7b788a5f0"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "2008b95b6bea8526691a81ff5e94d64fb72c86b0b138b54fa25997695c2d47b3"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-pcqm-m2-schedule-kaggle-500k-20261222-development-prediction_input.json",
+        "sha256": "d94266904d9c7eeb837af6c35779032be9d7de22107222897e168bbd0d446e61"
+      },
+      {
+        "ref": "roles/role-pcqm-m2-schedule-kaggle-500k-20261222-development-labels_read.json",
+        "sha256": "af30702420171b221e64253026648552a2dfac39905729d60c45e39d9cc3c8c6"
+      },
+      {
+        "ref": "roles/role-pcqm-m2-schedule-kaggle-500k-20261222-development-metric_computed.json",
+        "sha256": "37b269ab6775a678ac6c3ff3418c95764652e26bd46e387fa3838bc21334e49b"
+      },
+      {
+        "ref": "roles/role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "61de3a4674feb0b8ecea8d0e153feb16747744065af89eee92261f1e4e8a95a5"
+      },
+      {
+        "ref": "roles/role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-labels_read.json",
+        "sha256": "b26039ba79a61831ec027610a4bd071415373f859639c203f5f86f3e755e0d72"
+      },
+      {
+        "ref": "roles/role-pcqm-m2-schedule-kaggle-500k-20261222-official_train_prefix_0_500000-training_membership.json",
+        "sha256": "46dafa9fb1d9aeb53c9db34ecdbc89bf4661cb1da3d567302336a8f0dee837f8"
+      }
+    ]
+  },
+  "run_id": "pcqm-m2-schedule-kaggle-500k-20261222",
+  "trajectory_id": "T-pcqm-m2-schedule-kaggle-500k-20261222"
+}

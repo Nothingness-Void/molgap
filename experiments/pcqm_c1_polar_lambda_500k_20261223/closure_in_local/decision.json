@@ -1,0 +1,39 @@
+{
+ "decision_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md",
+ "evidence_id": "pcqm-c1-polar-lambda-local-500k-20261223-dev",
+ "facts": {
+  "ci_meV": [
+   -1.053,
+   -0.298
+  ],
+  "effect_meV": -0.655,
+  "failure_mode": null,
+  "search_terms": [
+   "denoise weight 0.1",
+   "polar H",
+   "local seeds 45 46",
+   "front swap",
+   "half front",
+   "RTX 5060",
+   "500k",
+   "confirmation"
+  ],
+  "source": "experiments/pcqm_c1_polar_lambda_500k_20261223/result_local.json"
+ },
+ "finalized_at": "2026-12-23T23:33:43+09:00",
+ "next_allowed_actions": [],
+ "outcome": "POSITIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A separately frozen experiment."
+ ],
+ "scope": "Addendum 1 of pcqm_c1_polar_lambda_500k_20261223. Local confirmation, seeds 45 and 46, RTX 5060, compiled, against the stored polar C1 of the same seed (T4, eager): -0.655 [-1.053, -0.298] meV on dev rows >= 501000, SUPPORTS; platform differs as well as the recipe. It neither adopts nor overturns anything by itself. Frozen front swap (inference, seeds 43 and 44): PARTLY_OR_UNCLEAR. 500K only; NOT a default change. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_confirmation_rule_two_local_seeds_other_machine",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "SUPPORTS_SMALL_GAIN_FRONT_SWAP_UNCLEAR",
+  "transfer_status": "not_tested"
+ }
+}

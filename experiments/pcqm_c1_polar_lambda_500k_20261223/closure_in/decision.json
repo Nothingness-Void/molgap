@@ -1,0 +1,41 @@
+{
+ "decision_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md",
+ "evidence_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+ "facts": {
+  "ci_meV": [
+   -0.554,
+   -0.033
+  ],
+  "effect_meV": -0.298,
+  "failure_mode": null,
+  "search_terms": [
+   "denoise weight 0.1",
+   "polar H",
+   "C1",
+   "compiled forward",
+   "lambda denoise",
+   "500k",
+   "kaggle t4x2",
+   "small gain"
+  ],
+  "source": "experiments/pcqm_c1_polar_lambda_500k_20261223/result.json"
+ },
+ "finalized_at": "2026-12-23T23:33:43+09:00",
+ "next_allowed_actions": [
+  "Use this C1 recipe (weight 0.1, compiled) on the polar-H 500K chain."
+ ],
+ "outcome": "POSITIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "Any use as a default, on heavy atoms or at full scale needs its own frozen experiment."
+ ],
+ "scope": "C1 denoising weight 0.1 with compiled forward on the polar-H 500K chain (stored M1 and M2), seeds 43 and 44, 20 passes, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-c1-polar-lambda-500k v1), against the stored polar C1 of the same seed (weight 0.5, eager). Dev rows >= 501000, 49,000 rows, K=1 final EMA: -0.298 [-0.554, -0.033] meV, chain time not longer: ADOPT. The delta cannot be split between weight and compile. Recipe for the polar-H 500K chain only; NOT a default change; says nothing about heavy atoms or full scale. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_point_estimate_rule_two_seeds_stored_comparator",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "ADOPT_RECIPE_POLAR_H_CHAIN_SMALL_GAIN",
+  "transfer_status": "not_tested"
+ }
+}

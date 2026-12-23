@@ -1,0 +1,60 @@
+{
+  "acceptance_ref": "experiments/pcqm_cip_chirality_500k_20261219/rml_closure/acceptance.json",
+  "action_id": "cip-chirality-local-chain",
+  "artifact_hashes": {
+    "experiments/pcqm_cip_chirality_500k_20261219/decision.md": "09f27837d499f3e2768cf5426e7abaef3f65084c1bec23c8db3a714d7a92dc43",
+    "experiments/pcqm_cip_chirality_500k_20261219/evidence_tracked/result_snapshot.json": "426b8d350a5e8ce84fbb0653c0f1bedde437cee0275ffd0b3280b8c76ccf61be",
+    "experiments/pcqm_cip_chirality_500k_20261219/result.json": "426b8d350a5e8ce84fbb0653c0f1bedde437cee0275ffd0b3280b8c76ccf61be",
+    "experiments/pcqm_cip_chirality_500k_20261219/rml_closure/acceptance.json": "35ffd971d96af308017325b569623bf1bde3db7d1e6eb011912664b5f788ef35"
+  },
+  "finalized_at": "2026-12-20T03:30:00+09:00",
+  "format": "molgap-rml-terminal-input-v2",
+  "published_components": {
+    "costs": [
+      {
+        "ref": "costs/cost-cip-chirality-20261219-0.json",
+        "sha256": "7e274fbf4fed26782cc68e5878ee8b40d9e19bbcbd272a18cb7028058fb9932b"
+      }
+    ],
+    "decision": [
+      {
+        "ref": "trajectory.json",
+        "sha256": "47bfd266a8aad0e168d613965c2b9906b28cc14bf03fdc786af6960708350c95"
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "v5_evidence.json",
+        "sha256": "dce1776fea1101e7cb1f4d8ab9b89243e3891b7542952734e7964b7ebade8247"
+      }
+    ],
+    "roles": [
+      {
+        "ref": "roles/role-cip-chirality-20261219-development-prediction_input.json",
+        "sha256": "479fa0facea10ad349582b6044078c658dbc98fcf1996d8fd01811ee7982ce15"
+      },
+      {
+        "ref": "roles/role-cip-chirality-20261219-development-labels_read.json",
+        "sha256": "d15ef44d7367b94e1293e79aaaf66260a71d1ad18bd1c79121888dc8fdb7c96e"
+      },
+      {
+        "ref": "roles/role-cip-chirality-20261219-development-metric_computed.json",
+        "sha256": "23e1650e3b6320d3f66cc702f5e2b6b48d48305fe8738fd5be4d1efc2a402d15"
+      },
+      {
+        "ref": "roles/role-cip-chirality-20261219-official_train_prefix_0_500000-prediction_input.json",
+        "sha256": "710d69f891b60f6aa636ed57b3ef0229c34bab7c1dbd26c753d5018759484ff2"
+      },
+      {
+        "ref": "roles/role-cip-chirality-20261219-official_train_prefix_0_500000-labels_read.json",
+        "sha256": "26a68a1b241a258c6a7463c8bfaeb99f823eff9c9978c21d82876ad14566aa69"
+      },
+      {
+        "ref": "roles/role-cip-chirality-20261219-official_train_prefix_0_500000-training_membership.json",
+        "sha256": "3d395dc617ffa040c799584b053a5632292b26d03a377894a4cdd81e66665837"
+      }
+    ]
+  },
+  "run_id": "cip-chirality-20261219",
+  "trajectory_id": "T-pcqm-cip-chirality-500k-20261219"
+}

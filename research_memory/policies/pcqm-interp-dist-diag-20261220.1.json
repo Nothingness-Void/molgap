@@ -1,0 +1,33 @@
+{
+  "action_rule": {
+    "action": "RUN_INFERENCE_DIAGNOSTIC",
+    "field": "inference_only_dev_rows_no_training",
+    "operator": "eq",
+    "threshold": 1
+  },
+  "approval": {
+    "approved_at": null,
+    "approved_by": null,
+    "authority_ref": null
+  },
+  "borderline_action": "NO_TRAIN",
+  "comparability_selector": {
+    "scientific_contract": "pcqm-interp-dist-diag-20261220-protocol-v1"
+  },
+  "cost_model": {
+    "assumptions": [],
+    "kind": "measured_only"
+  },
+  "early_stop_rule": null,
+  "observation_point": null,
+  "policy_id": "pcqm-interp-dist-diag-20261220",
+  "policy_type": "research_action",
+  "promotion_rule": null,
+  "required_observable_fields": [
+    "inference_only_dev_rows_no_training"
+  ],
+  "schema": "molgap-policy-v1",
+  "status": "candidate",
+  "version": "1",
+  "created_from_source_digest": "81604a3fbb6a3345695837cb15574cd3e020dd83357cfabf938b760712499449"
+}

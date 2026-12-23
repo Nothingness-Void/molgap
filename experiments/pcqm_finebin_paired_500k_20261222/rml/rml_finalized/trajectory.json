@@ -1,0 +1,129 @@
+{
+  "actions": [
+    {
+      "action_id": "local-finebin-controls",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-finebin-paired-500k-20261222-planned",
+        "cost-pcqm-finebin-paired-500k-20261222-s44-0",
+        "cost-pcqm-finebin-paired-500k-20261222-s44-1"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_finebin_paired_500k_20261222/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-finebin-paired-500k-20261222-s44",
+        "pcqm-finebin-paired-500k-20261222-s45"
+      ],
+      "source_commit": "fc30b76b8ac392e8eb8f350a6b3647d5c00a9012",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_finebin_paired_500k_20261222/decision.md",
+    "facts": {
+      "ci_meV": [
+        -1.9511545366778666,
+        -0.6346756293773654
+      ],
+      "effect_meV": -1.3219939202678448,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "253 bins",
+        "fine distance bins",
+        "back-end seed pairs",
+        "one front pair",
+        "500k"
+      ],
+      "source": "experiments/pcqm_finebin_paired_500k_20261222/result.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment with independent front pairs and its own gate, given the later ABANDON results."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_FINEBIN_CONTROLS_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_finebin_paired_500k_20261222/protocol.md",
+    "chosen_action": "RUN_FINEBIN_CONTROLS_500K",
+    "policy_id": "pcqm-finebin-paired-500k-20261222",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_finebin_paired_500k_20261222/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_finebin_paired_500k_20261222/rml_decision_snapshots/1bbc1a0633f7f32952a502fdfe68729859c31f41040d3ef8d7df53c79cb61c17.json",
+    "snapshot_sha256": "1bbc1a0633f7f32952a502fdfe68729859c31f41040d3ef8d7df53c79cb61c17",
+    "state_timestamp": "2026-12-22T08:00:00+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The seed-42 control was a weak draw, so part of the gain is seed noise.",
+      "The new controls run on an RTX 5060 and the 253-bin runs on a T4; platform noise of about 0.2-0.4 meV sits in the new pairs.",
+      "The one 253-bin front or the one 64-bin front is a lucky or unlucky draw; not tested here."
+    ],
+    "changed_mechanism": "Front only: 253 distance bins instead of 64, coarsened to the same 64-bin input of the back.",
+    "cheapest_falsifier": "Mean delta of seeds 44 and 45 above -0.4 meV (ABANDON). PASS needs the mean <= -0.8, both negative and both CI upper bounds < 0.",
+    "decision_changed_if_negative": "The 253-bin gain against one control is not relied on.",
+    "decision_changed_if_positive": "The 253-bin gain holds across back seeds; a second front seed is the next question.",
+    "expected_native_cost_ref": "cost-pcqm-finebin-paired-500k-20261222-planned",
+    "hypothesis_id": "H-pcqm-finebin-paired-500k-20261222",
+    "observed_deficiency": "The 253-bin gain (mean -1.09 meV over four back seeds) was measured against one seed-42 control.",
+    "related_closed_family_ids": [
+      "pcqm-beyond-tgt-coord3d-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-stage1-ceiling-push-20261211-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does the 253-bin front lower the C1 dev gap error against the 64-bin front when each back seed is paired with a control of the same seed? New 64-bin controls for back seeds 44 and 45 (500K, same M2, 20 passes); the 253-bin runs and the seed 42 and 43 controls exist. protocol.md froze the rule before any new run.",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-finebin-paired-500k-20261222-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_finebin_paired_500k_20261222/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_finebin_paired_500k_20261222/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_finebin_paired_500k_20261222/protocol.md",
+      "experiments/pcqm_finebin_paired_500k_20261222/train_control.py",
+      "experiments/pcqm_finebin_paired_500k_20261222/score_pairs.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-stage1-ceiling-push-20261211"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-stage1-ceiling-push-20261211-dev",
+      "pcqm-tgt-stage3-exrbf-500k-20261206-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-stage1-ceiling-push-20261211",
+      "T-pcqm-tgt-stage3-exrbf-500k-20261206",
+      "T-pcqm-c1-passes40-500k-20261216"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_finebin_paired_500k_20261222/protocol.md"
+    ],
+    "source_commit": "fc30b76b8ac392e8eb8f350a6b3647d5c00a9012",
+    "source_config_identity": "experiments/pcqm_finebin_paired_500k_20261222/train_control.py"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-finebin-paired-500k-20261222"
+}

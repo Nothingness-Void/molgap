@@ -1,0 +1,68 @@
+{
+ "control_mae_meV": 92.00515925397679,
+ "eager_half_mae_meV": 91.54918332245884,
+ "lanes": {
+  "front-s42": {
+   "state": "COMPLETE",
+   "mae_meV": 91.0365280788772,
+   "delta_meV": -0.968631175099587,
+   "ci95_meV": [
+    -1.9493954773995341,
+    -0.023167268022894996
+   ],
+   "minus_eager_half": {
+    "delta_meV": -0.512655243581655,
+    "ci95_meV": [
+     -1.2580459179901549,
+     0.20211711880199754
+    ]
+   },
+   "front_seconds": {
+    "train_seconds": 136.76896318549962,
+    "eval_seconds": 4.6639100430002145,
+    "pass_seconds": 141.58317125450026
+   },
+   "full_pass_ratio": 2.3126830477007863,
+   "train_ratio": 2.209499823363716,
+   "front_dev_mode_mae": 0.21295222529450306,
+   "front_weights_checked": true,
+   "c1_pass_s": 404.3838224865003
+  },
+  "front-s43": {
+   "state": "COMPLETE",
+   "mae_meV": 91.54873688123664,
+   "delta_meV": -0.4564223727401422,
+   "ci95_meV": [
+    -1.3422112070981493,
+    0.3600884751975535
+   ],
+   "minus_eager_half": {
+    "delta_meV": -0.0004464412222103197,
+    "ci95_meV": [
+     -0.8768997951745987,
+     0.8673384650629385
+    ]
+   },
+   "front_seconds": {
+    "train_seconds": 136.91116310400014,
+    "eval_seconds": 4.683044744999734,
+    "pass_seconds": 141.76897057000042
+   },
+   "full_pass_ratio": 2.309652095825323,
+   "train_ratio": 2.2072049725444987,
+   "front_dev_mode_mae": 0.21372938797054306,
+   "front_weights_checked": true,
+   "c1_pass_s": 405.33181906949994
+  }
+ },
+ "primary": "PASS",
+ "two_lane_mean": {
+  "delta_meV": -0.7125267739198646,
+  "ci95_meV": [
+   -1.5962768516370227,
+   0.10146038593078145
+  ],
+  "verdict": "PASS"
+ },
+ "speed_2x": "MET"
+}

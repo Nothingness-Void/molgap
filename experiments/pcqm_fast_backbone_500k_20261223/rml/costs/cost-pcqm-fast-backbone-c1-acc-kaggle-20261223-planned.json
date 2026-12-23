@@ -1,0 +1,30 @@
+{
+  "action_id": "kaggle-two-lanes",
+  "attempt_id": "v1",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-fast-backbone-c1-acc-kaggle-20261223-planned",
+  "evidence_ref": "experiments/pcqm_fast_backbone_500k_20261223/protocol.md",
+  "hardware": "2x Tesla T4 (one dual-T4 kernel)",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "kaggle",
+  "run_id": "pcqm-fast-backbone-c1-acc-kaggle-20261223",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+}

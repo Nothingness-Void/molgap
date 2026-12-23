@@ -1,0 +1,36 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-b6ffee5bf1acbe3014ba3784d2e9dc94f8cb4de3adc7c331783402dc08f6abfd",
+  "finalized_at": "2026-12-23T13:41:24+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_fast_half_front_500k_20261223/decision.md": "1331f7ec9aa03502d2d00fc9cced830236ecb9b9e45d06d8df9b3d6153b88c5e",
+    "experiments/pcqm_fast_half_front_500k_20261223/evidence/pair_run.json": "75b937be1d7cf964beb1a67dce84303087f78a48f50a4819f3288f3d5ba18c61",
+    "experiments/pcqm_fast_half_front_500k_20261223/result.json": "576f7f72a9adc10a4150453ef3da65ce0ca58e107d202dae60049d24ae269867",
+    "experiments/pcqm_fast_half_front_500k_20261223/rml_closure/acceptance.json": "05b141d17baa47fb375ee28a2af5bc85a3bac2a3af157b214ba67cf65bb2ee94"
+  },
+  "outcome": "POSITIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_fast_half_front_500k_20261223/rml/trajectory.json",
+  "prospective_sha256": "e493ab955bb5cc87df75ba38e6114158efcf516625f7e14efea69c790583743c",
+  "published_hashes": {
+    "costs/cost-pcqm-fast-half-front-kaggle-500k-20261223-0.json": "10fd56cf87351f305cf675ae93830f2980cb9fc4713b24e9d8e886a338e88bda",
+    "costs/cost-pcqm-fast-half-front-kaggle-500k-20261223-1.json": "6b949e7f8c42f599f8fc8ac9e6bdcba04f4da85ae80aa3324317ff564c55f992",
+    "roles/role-pcqm-fast-half-front-kaggle-500k-20261223-development-labels_read.json": "93ec0a4608f3b60d832c814381a1d8d46b61e6fe59a5e36db076ad726c1f1e4f",
+    "roles/role-pcqm-fast-half-front-kaggle-500k-20261223-development-metric_computed.json": "7edbc69668d6dbde11db38721f4531d8f9ba7404e9922ae344d50dc187292749",
+    "roles/role-pcqm-fast-half-front-kaggle-500k-20261223-development-prediction_input.json": "dcacc3ed7f446b83b658c0553a1ae4b59280dac401cc976b8d311bcadb419569",
+    "roles/role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read.json": "08e55de607fc57605189a2d5d2f8343857dc64924a0080ed3e836ba6f64f5a91",
+    "roles/role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input.json": "bde83a48cb47588561d7e5b7db953540e5f5b0094e9b1d2cad301b92facd21e5",
+    "roles/role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership.json": "d6569c7f70e5f32ba7b3c05e7e609e108f04e2646d49d137719e4e66abdd69c2",
+    "terminal_input.json": "4b9bc97a4dc9181492bf23771fefb5f2a373dd7bb003d082be32a6bf0000fb21",
+    "trajectory.json": "358eff0482fdabecb8720b1c1311e9bcb3b74387d80190c26253f8e425fcaaf3",
+    "v5_evidence.json": "167ad55e2460a40bdee4633cabea07c66898c7656aaa72d3bae2c25c3b0796b1"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_fast_half_front_500k_20261223/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "b6ffee5bf1acbe3014ba3784d2e9dc94f8cb4de3adc7c331783402dc08f6abfd",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+}

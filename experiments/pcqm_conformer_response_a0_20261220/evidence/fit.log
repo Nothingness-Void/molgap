@@ -1,0 +1,47 @@
+cells E3 72 E46 107 columns 372
+pairs 6610 permutable groups 5647 9 s
+groups whose shuffled features differ from true (draw 0): 5647
+fold 0 E3 {'ZERO': 139.72, 'C7': 135.88, 'HOP': 138.22, 'E3': 135.07, 'E3E46': 138.82, 'SHUF': None} {'C7': 1000.0, 'HOP': 10.0, 'E3': 1000.0, 'E3E46': 10000.0, 'SHUF': [100000.0, 10000000.0, 100000.0, 100000.0, 100000.0]} 82 s
+fold 1 E3 {'ZERO': 137.29, 'C7': 135.1, 'HOP': 136.74, 'E3': 134.73, 'E3E46': 137.3, 'SHUF': None} {'C7': 1000.0, 'HOP': 10.0, 'E3': 10000.0, 'E3E46': 10000000.0, 'SHUF': [1000000.0, 10000000.0, 10000000.0, 10000000.0, 100000.0]} 156 s
+fold 2 C7 {'ZERO': 137.57, 'C7': 134.66, 'HOP': 136.74, 'E3': 136.27, 'E3E46': 136.57, 'SHUF': None} {'C7': 1000.0, 'HOP': 10.0, 'E3': 100000.0, 'E3E46': 100000.0, 'SHUF': [1000000.0, 1000000.0, 10000000.0, 10000000.0, 100000.0]} 212 s
+fold 3 E3 {'ZERO': 137.99, 'C7': 135.29, 'HOP': 137.37, 'E3': 134.36, 'E3E46': 137.26, 'SHUF': None} {'C7': 1000.0, 'HOP': 10.0, 'E3': 10.0, 'E3E46': 100000.0, 'SHUF': [10000000.0, 100000.0, 1000000.0, 10000000.0, 100000.0]} 283 s
+fold 4 C7 {'ZERO': 133.09, 'C7': 130.87, 'HOP': 132.68, 'E3': 132.17, 'E3E46': 133.13, 'SHUF': None} {'C7': 1000.0, 'HOP': 10.0, 'E3': 100000.0, 'E3E46': 10000000.0, 'SHUF': [10000000.0, 10000000.0, 10000000.0, 10000000.0, 100000.0]} 383 s
+{
+ "verdict": "STOP_NOT_ABOVE_ZERO",
+ "relative_reduction_vs_baseline": -0.018049102538711562,
+ "permutable_groups": 5647,
+ "baseline_per_fold": [
+  "E3",
+  "E3",
+  "C7",
+  "E3",
+  "C7"
+ ]
+}
+ZERO {'mean': 137.13, 'lo': 127.004, 'hi': 149.756, 'groups': 5659, 'scaffolds': 1880}
+ZERO|permutable {'mean': 137.324, 'lo': 127.015, 'hi': 150.122, 'groups': 5647, 'scaffolds': 1875}
+C7 {'mean': 134.283, 'lo': 124.842, 'hi': 145.252, 'groups': 5659, 'scaffolds': 1880}
+C7|permutable {'mean': 134.475, 'lo': 125.053, 'hi': 145.491, 'groups': 5647, 'scaffolds': 1875}
+HOP {'mean': 136.281, 'lo': 126.643, 'hi': 147.982, 'groups': 5659, 'scaffolds': 1880}
+HOP|permutable {'mean': 136.472, 'lo': 126.625, 'hi': 148.31, 'groups': 5647, 'scaffolds': 1875}
+E3 {'mean': 135.374, 'lo': 125.555, 'hi': 146.999, 'groups': 5659, 'scaffolds': 1880}
+E3|permutable {'mean': 135.566, 'lo': 125.824, 'hi': 147.452, 'groups': 5647, 'scaffolds': 1875}
+E3E46 {'mean': 137.235, 'lo': 127.028, 'hi': 150.001, 'groups': 5659, 'scaffolds': 1880}
+E3E46|permutable {'mean': 137.429, 'lo': 127.237, 'hi': 150.498, 'groups': 5647, 'scaffolds': 1875}
+BASE {'mean': 134.802, 'lo': 125.305, 'hi': 145.866, 'groups': 5659, 'scaffolds': 1880}
+BASE|permutable {'mean': 134.996, 'lo': 125.552, 'hi': 146.297, 'groups': 5647, 'scaffolds': 1875}
+SHUF {'mean': 137.792, 'lo': 127.716, 'hi': 149.941, 'groups': 5659, 'scaffolds': 1880}
+SHUF|permutable {'mean': 137.988, 'lo': 127.918, 'hi': 150.377, 'groups': 5647, 'scaffolds': 1875}
+E3E46-ZERO {'mean': 0.105, 'lo': -1.241, 'hi': 2.64, 'groups': 5659, 'scaffolds': 1880}
+E3E46-C7 {'mean': 2.952, 'lo': 0.81, 'hi': 6.444, 'groups': 5659, 'scaffolds': 1880}
+E3E46-HOP {'mean': 0.954, 'lo': -0.65, 'hi': 3.864, 'groups': 5659, 'scaffolds': 1880}
+E3E46-E3 {'mean': 1.861, 'lo': -0.009, 'hi': 5.054, 'groups': 5659, 'scaffolds': 1880}
+E3E46-BASE {'mean': 2.433, 'lo': 0.271, 'hi': 5.844, 'groups': 5659, 'scaffolds': 1880}
+E3E46-SHUF|all {'mean': -0.557, 'lo': -1.517, 'hi': 1.181, 'groups': 5659, 'scaffolds': 1880}
+E3E46-SHUF|permutable {'mean': -0.559, 'lo': -1.531, 'hi': 1.227, 'groups': 5647, 'scaffolds': 1875}
+SHUF-BASE|all {'mean': 2.99, 'lo': 1.439, 'hi': 5.036, 'groups': 5659, 'scaffolds': 1880}
+E3E46-BASE|permutable {'mean': 2.433, 'lo': 0.242, 'hi': 5.929, 'groups': 5647, 'scaffolds': 1875}
+
+real	6m25.235s
+user	0m0.015s
+sys	0m0.046s

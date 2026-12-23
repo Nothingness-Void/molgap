@@ -1,0 +1,38 @@
+{
+ "decision_ref": "experiments/pcqm_finebin_front43_colab_500k_20261222/decision.md",
+ "evidence_id": "pcqm-finebin-front43-colab-500k-20261222-dev",
+ "facts": {
+  "ci_meV": [
+   -0.9535576781600105,
+   1.0127509015020058
+  ],
+  "effect_meV": 0.0965937497664471,
+  "failure_mode": null,
+  "search_terms": [
+   "253 bins",
+   "fine distance bins",
+   "front seed 43",
+   "60 passes",
+   "500k",
+   "kaggle t4x2",
+   "abandon"
+  ],
+  "source": "experiments/pcqm_finebin_front43_colab_500k_20261222/result.json"
+ },
+ "finalized_at": "2026-12-23T08:19:05+09:00",
+ "next_allowed_actions": [],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A separately frozen experiment with further independent front pairs and its own gate."
+ ],
+ "scope": "253-bin against 64-bin front, second front pair (seed 43, 60 passes), same M2 start and back seed 42, 20 passes, both arms on one Kaggle dual-T4 kernel (nvoid912/molgap-finebin-front43-500k); registered for Colab, run on Kaggle. Dev rows [501000,550000), K=1 final EMA: 91.580 vs 91.483 meV, +0.097 [-0.954, +1.013]: ABANDON. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_rule_applied_one_front_pair",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NEGATIVE_ABANDON",
+  "transfer_status": "not_tested"
+ }
+}

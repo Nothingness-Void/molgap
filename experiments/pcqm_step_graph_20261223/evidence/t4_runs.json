@@ -1,0 +1,184 @@
+{
+  "runs": [
+    {
+      "provenance": {
+        "datasets": {
+          "fixed": {
+            "ref": "nvoid912/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+            "witness": "manifest.json",
+            "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+          },
+          "sidecar": {
+            "ref": "nvoid912/molgap-tgt-dft-sidecar-500k-v1",
+            "witness": "sidecar_manifest.json",
+            "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"
+          }
+        },
+        "gpus": [
+          "Tesla T4",
+          "Tesla T4"
+        ],
+        "owner": "nvoid912",
+        "run_name": "molgap-step-graph-timing-500k",
+        "slug": "molgap-step-graph-timing-500k",
+        "source_commit": "04169f148f659bdb8543047fbe156495a2b5a17b",
+        "source_dirty": false
+      },
+      "retrieval": {
+        "files": [
+          {
+            "bytes": 1569417,
+            "path": "_kernel_log.json",
+            "sha256": "eaf608f1555c02affd4db4b9cfcc3edf2394a17dfcec8a17dadb6ef333c9ae24"
+          },
+          {
+            "bytes": 5,
+            "path": "molgap-step-graph-timing-500k/c1half.ready",
+            "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+            "state": "RETAINED"
+          },
+          {
+            "bytes": 7087,
+            "path": "molgap-step-graph-timing-500k/c1half/results.jsonl",
+            "sha256": "a3049372302a29d350ab351447bb5f9f080f535b268ce9c08f2d75b2c246b206",
+            "state": "RETAINED"
+          },
+          {
+            "bytes": 5,
+            "path": "molgap-step-graph-timing-500k/m2.ready",
+            "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+            "state": "RETAINED"
+          },
+          {
+            "bytes": 7978,
+            "path": "molgap-step-graph-timing-500k/m2/results.jsonl",
+            "sha256": "94221753703aeba56149291a1bd943585f7fbd5c34f7286fbdd8e8db441772ca",
+            "state": "RETAINED"
+          },
+          {
+            "bytes": 8837,
+            "path": "molgap-step-graph-timing-500k/run_provenance.json",
+            "sha256": "75d55c548c21bf2a996cc42e72e6b530199ff5a402e3dc07868479ba909405b3",
+            "state": "RETAINED"
+          },
+          {
+            "bytes": 251,
+            "path": "molgap-step-graph-timing-500k/status.json",
+            "sha256": "fc2d67c898d6dc39406bd7cdc764c0cd2513209d0e5c4e4c81c985757e899d7c",
+            "state": "RETAINED"
+          }
+        ],
+        "kernel": "nvoid912/molgap-step-graph-timing-500k",
+        "scheduler_status": "COMPLETE",
+        "total_bytes": 1593580,
+        "version": 1
+      },
+      "status": {
+        "elapsed_s": 2954.967400074005,
+        "paused": false,
+        "status": {
+          "c1half": {
+            "complete": true,
+            "exit_code": 0,
+            "paused": false
+          },
+          "m2": {
+            "complete": true,
+            "exit_code": 0,
+            "paused": false
+          }
+        }
+      }
+    },
+    {
+      "provenance": {
+        "datasets": {
+          "fixed": {
+            "ref": "nvoid912/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+            "witness": "manifest.json",
+            "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+          },
+          "sidecar": {
+            "ref": "nvoid912/molgap-tgt-dft-sidecar-500k-v1",
+            "witness": "sidecar_manifest.json",
+            "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"
+          }
+        },
+        "gpus": [
+          "Tesla T4",
+          "Tesla T4"
+        ],
+        "owner": "nvoid912",
+        "run_name": "molgap-step-graph-parity-500k",
+        "slug": "molgap-step-graph-parity-500k",
+        "source_commit": "aebbbf897c290d4c0912b4cd9bfabcc7ee8740fb",
+        "source_dirty": false
+      },
+      "retrieval": {
+        "files": [
+          {
+            "bytes": 1303136,
+            "path": "_kernel_log.json",
+            "sha256": "42eee509f25f791f085e364100c864094128a0d9c4a00cbdff020947f8aab49e"
+          },
+          {
+            "bytes": 5,
+            "path": "molgap-step-graph-parity-500k/c1check.ready",
+            "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+            "state": "RETAINED"
+          },
+          {
+            "bytes": 4497,
+            "path": "molgap-step-graph-parity-500k/c1check/results.jsonl",
+            "sha256": "27516a754ab30fdbf261069eb537b50295e0774048fa9c59aac60da97d62dece",
+            "state": "RETAINED"
+          },
+          {
+            "bytes": 5,
+            "path": "molgap-step-graph-parity-500k/halfrun.ready",
+            "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+            "state": "RETAINED"
+          },
+          {
+            "bytes": 7882,
+            "path": "molgap-step-graph-parity-500k/halfrun/results.jsonl",
+            "sha256": "95e58b05a8bd00331740af991ca778e3db2970a74031a70c5f3559153d5bb42e",
+            "state": "RETAINED"
+          },
+          {
+            "bytes": 8870,
+            "path": "molgap-step-graph-parity-500k/run_provenance.json",
+            "sha256": "8bdf4cc497fb18a086e9f03c6ad813779fd6967ba3af6c9e7ab8040f2025c318",
+            "state": "RETAINED"
+          },
+          {
+            "bytes": 258,
+            "path": "molgap-step-graph-parity-500k/status.json",
+            "sha256": "8fe19a2a25a5314f2ce8998aa4b42565f6aeca1b77b3d8084f4adcb901097924",
+            "state": "RETAINED"
+          }
+        ],
+        "kernel": "nvoid912/molgap-step-graph-parity-500k",
+        "scheduler_status": "COMPLETE",
+        "total_bytes": 1324653,
+        "version": 1
+      },
+      "status": {
+        "elapsed_s": 2696.8293511867523,
+        "paused": false,
+        "status": {
+          "c1check": {
+            "complete": true,
+            "exit_code": 0,
+            "paused": false
+          },
+          "halfrun": {
+            "complete": true,
+            "exit_code": 0,
+            "paused": false
+          }
+        }
+      }
+    }
+  ]
+}
