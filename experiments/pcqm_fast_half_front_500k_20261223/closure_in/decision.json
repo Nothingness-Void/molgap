@@ -1,0 +1,42 @@
+{
+ "decision_ref": "experiments/pcqm_fast_half_front_500k_20261223/decision.md",
+ "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+ "facts": {
+  "ci_meV": [
+   -1.9493954773995341,
+   -0.023167268022894996
+  ],
+  "effect_meV": -0.968631175099587,
+  "failure_mode": null,
+  "search_terms": [
+   "half-size front",
+   "compiled forward",
+   "distance front pretraining",
+   "C1",
+   "training speed",
+   "T4",
+   "non-inferiority",
+   "500k"
+  ],
+  "source": "experiments/pcqm_fast_half_front_500k_20261223/result.json"
+ },
+ "finalized_at": "2026-12-23T13:41:24+09:00",
+ "next_allowed_actions": [
+  "Use the compiled half front as the 500K distance front.",
+  "Any full-scale use needs its own frozen check."
+ ],
+ "outcome": "POSITIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A full-scale or different-backbone use of the compiled half front: a separately frozen accuracy experiment."
+ ],
+ "scope": "Half-size distance front trained with the compiled FP32 forward (60 passes, seeds 42 and 43), then the unchanged eager C1 finetune (20 passes, seed 42, stored M2), one Kaggle dual-T4 kernel (nothingnessvoid/molgap-fast-half-front-500k), 500K rows. Against stored C1 92.005 meV, dev rows >= 501000, 49,000 rows, K=1 final EMA. Primary front-s42 -0.969 [-1.949, -0.023] PASS; two-lane mean -0.713 [-1.596, +0.101] PASS; front-s43 -0.456 [-1.342, +0.360]. Claim is non-inferiority only, NOT an accuracy gain: the control ran on another card and run mode and the mean interval covers 0. effect_meV and ci_meV are the frozen primary lane (negative = lower MAE). Front pass 2.31x and train step 2.21x faster than the full-size front (compile plus half size); the C1 finetune is not faster. 500K only, nothing about full scale. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_non_inferiority_rule_two_seeds_stored_control",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "PASS_NON_INFERIOR_AND_SPEED_2X_NOT_AN_ACCURACY_GAIN",
+  "transfer_status": "not_tested"
+ }
+}

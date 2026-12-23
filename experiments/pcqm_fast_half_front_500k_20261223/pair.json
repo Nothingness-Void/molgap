@@ -1,0 +1,9 @@
+{
+ "owner": "nothingnessvoid",
+ "slug": "molgap-fast-half-front-500k",
+ "wall_cap_hours": 8.0,
+ "lanes": [
+  "experiments/pcqm_fast_half_front_500k_20261223/front_s42/arm.json",
+  "experiments/pcqm_fast_half_front_500k_20261223/front_s43/arm.json"
+ ]
+}

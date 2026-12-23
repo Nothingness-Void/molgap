@@ -1,0 +1,227 @@
+{
+ "provenance": {
+  "datasets": {
+   "fixed": {
+    "ref": "nothingnessvoid/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+    "witness": "manifest.json",
+    "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+   },
+   "pairckpts": {
+    "ref": "nothingnessvoid/molgap-back-front-pair-500k-v1",
+    "witness": "half_front.pt",
+    "witness_digest": "198a7d5a2c8325b75c80d382507a2b1d4d772c833340d7f0e01ffc3b682026ea"
+   },
+   "sidecar": {
+    "ref": "nothingnessvoid/molgap-tgt-dft-sidecar-500k-v1",
+    "witness": "sidecar_manifest.json",
+    "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"
+   }
+  },
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "owner": "nothingnessvoid",
+  "run_name": "molgap-fast-half-front-500k",
+  "slug": "molgap-fast-half-front-500k",
+  "source_commit": "753f4bb0b89bed81b5623708f9ec87c20e84f7b2",
+  "source_dirty": false
+ },
+ "retrieval": {
+  "files": [
+   {
+    "bytes": 372361,
+    "path": "_kernel_log.json",
+    "sha256": "31c4cd61cad08e74d66705d5b8039123ce5db3a03337a83ad102cc1e2a534d00"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fast-half-front-500k/front-s42.ready",
+    "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-fast-half-front-500k/front-s42/c1/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2282152,
+    "path": "molgap-fast-half-front-500k/front-s42/c1/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "edfd21a4d4cd7dddeb0bcee38dcf3a1723f6a876de726876441a769cffa11189",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23665935,
+    "path": "molgap-fast-half-front-500k/front-s42/c1/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "2c94596b7f2c74d51e7662e186cd67ce26558f7049869b502f8a9eaa7f1e2b9f",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1975,
+    "path": "molgap-fast-half-front-500k/front-s42/c1/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "d1b966099debf111e01b415c0872f34f8182565092f2adf5ce285866bbe7b829",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762412,
+    "path": "molgap-fast-half-front-500k/front-s42/c1/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "30f826ea0f7ac972301c96c4a962803436dc70ab424587f2fced024389741817",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9709,
+    "path": "molgap-fast-half-front-500k/front-s42/c1/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "968e7264fe2e46397de990d9c31a1154a79d1b954732febcc0de727e2cc319c4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-fast-half-front-500k/front-s42/front/half/completion.json",
+    "sha256": "0440decc59da7292e71d6915c3036c2482d89f3916e4d0497837e07dbd7896f6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 12090463,
+    "path": "molgap-fast-half-front-500k/front-s42/front/half/final_ema.pt",
+    "sha256": "c26db0aa0f108532810a1655acabce166349ce3f7764d79b9d99156c3d904b58",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 46802662,
+    "path": "molgap-fast-half-front-500k/front-s42/front/half/last_checkpoint.pt",
+    "sha256": "a2236b42e9e285b75305b291137afc8a66b8cc3f4588920f27f3b9766b84ff10",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 33131,
+    "path": "molgap-fast-half-front-500k/front-s42/front/half/train_log.jsonl",
+    "sha256": "f21e02a618a65785d7106b0a873eb3ca4298e31c456bef1528638b79b140bea7",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fast-half-front-500k/front-s42/stage_c1.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fast-half-front-500k/front-s42/stage_front.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fast-half-front-500k/front-s43.ready",
+    "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-fast-half-front-500k/front-s43/c1/C1_exrbf_frozen/completion.json",
+    "sha256": "e5deb1ca4a6b3d97189a5d0726c5a03783a4fd05e5c6644ca06d57fe0c4656f4",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 2282178,
+    "path": "molgap-fast-half-front-500k/front-s43/c1/C1_exrbf_frozen/dev_predictions.npz",
+    "sha256": "96fa5ded869aa2ca5ad43dc0dc279a93728f8e45f47e63b10be1baa7d5b953eb",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 23665935,
+    "path": "molgap-fast-half-front-500k/front-s43/c1/C1_exrbf_frozen/final_ema.pt",
+    "sha256": "ab3e66217e58f4556f0aaed33c4cc206d316160e108e428069468ed41b259e20",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 1975,
+    "path": "molgap-fast-half-front-500k/front-s43/c1/C1_exrbf_frozen/gate3_cloud.json",
+    "sha256": "612779b47407de5d8aa7773fe634fd4e5fccb8b1a0372c8a6de666470400e87e",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 94762412,
+    "path": "molgap-fast-half-front-500k/front-s43/c1/C1_exrbf_frozen/last_checkpoint.pt",
+    "sha256": "b94910179a0d79d68dec9c19115ac6a85e16b70137b65e919716f34f18386eb0",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 9686,
+    "path": "molgap-fast-half-front-500k/front-s43/c1/C1_exrbf_frozen/train_log.jsonl",
+    "sha256": "a54d69b0bc4db3268ecda5b13099f2fd3f76f0efb11dd333540bdb4cc553eaa3",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 45,
+    "path": "molgap-fast-half-front-500k/front-s43/front/half/completion.json",
+    "sha256": "0440decc59da7292e71d6915c3036c2482d89f3916e4d0497837e07dbd7896f6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 12090463,
+    "path": "molgap-fast-half-front-500k/front-s43/front/half/final_ema.pt",
+    "sha256": "6e4d40bad75877abcf9e76eba0ef2754f3a1efe454efab98910b66cf76543f9a",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 46802662,
+    "path": "molgap-fast-half-front-500k/front-s43/front/half/last_checkpoint.pt",
+    "sha256": "d4248de93e5c7b2ec3cee5d81523cd9c3a5e3f8c90aa9335028ddcc27ececde6",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 33151,
+    "path": "molgap-fast-half-front-500k/front-s43/front/half/train_log.jsonl",
+    "sha256": "a8b6754072bd26bf57cc5f4235085c733af4300da457071fab324ced4989c622",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fast-half-front-500k/front-s43/stage_c1.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 5,
+    "path": "molgap-fast-half-front-500k/front-s43/stage_front.done",
+    "sha256": "d117fa006ba9208500b2930ce69cbde436c647afa917cb7396a9bc9111a46dd2",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 11816,
+    "path": "molgap-fast-half-front-500k/run_provenance.json",
+    "sha256": "af3659c01d254c15e377ec937ca9df3191aa9052b9ab40dbef6002ea7215650b",
+    "state": "RETAINED"
+   },
+   {
+    "bytes": 262,
+    "path": "molgap-fast-half-front-500k/status.json",
+    "sha256": "16ba6a21973200ddc0cdfcec93327928ab70dbd9ef1c561acb8751a62f958ee9",
+    "state": "RETAINED"
+   }
+  ],
+  "kernel": "nothingnessvoid/molgap-fast-half-front-500k",
+  "scheduler_status": "COMPLETE",
+  "total_bytes": 359681550,
+  "version": 1
+ },
+ "status": {
+  "elapsed_s": 17166.370233297348,
+  "paused": false,
+  "status": {
+   "front-s42": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   },
+   "front-s43": {
+    "complete": true,
+    "exit_code": 0,
+    "paused": false
+   }
+  }
+ }
+}

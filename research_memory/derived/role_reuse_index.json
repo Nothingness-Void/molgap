@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1955,
+  "ambiguous_historical_role_record_count": 1961,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -7933,6 +7933,48 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-fine-front35-500k-20261222-dev",
       "role_identity": null,
       "role_name": "development",
@@ -13687,7 +13729,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1604,
+  "explicit_role_event_count": 1610,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -22278,6 +22320,27 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -22876,6 +22939,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
       },
       {
         "access_kind": "labels_read",
@@ -25450,6 +25534,7 @@
       "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
       "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "pcqm-fast-half-front-kaggle-500k-20261223-dev",
       "pcqm-fine-front35-500k-20261222-dev",
       "pcqm-finebin-front43-colab-500k-20261222-dev",
       "pcqm-finebin-paired-500k-20261222-dev",
@@ -25874,6 +25959,7 @@
       "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev",
       "pcqm-fast-engine-200ep-ims-20261126-fastpn-200ep-20261126",
       "pcqm-fast-engine-500k-ims-20261125-fastpn-500k-20261125",
+      "pcqm-fast-half-front-kaggle-500k-20261223-dev",
       "pcqm-fine-front35-500k-20261222-dev",
       "pcqm-finebin-front43-colab-500k-20261222-dev",
       "pcqm-finebin-paired-500k-20261222-dev",
@@ -32329,6 +32415,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
       },
       {
         "access_kind": "labels_read",
@@ -41637,6 +41744,27 @@
       },
       {
         "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
         "role_event_id": "role-pcqm-fine-front35-500k-20261222-slot1-development-labels_read",
         "selection_used": false,
         "semantics": "explicit",
@@ -42235,6 +42363,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-fast-backbone-500k-20261223"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-fast-half-front-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-fast-half-front-500k-20261223"
       },
       {
         "access_kind": "labels_read",
