@@ -7,6 +7,7 @@ experiment.json carries a "modal" block; every key has a default except the data
 The lane file is the arm.json of the Kaggle pair route (entry, args, env, pythonpath, extra_source_files,
 resume.required_files); args may use {out} {arm_out} {wall_seconds} {ready_file} {source} {source_commit} {dataset:alias}.
 
+A job that failed before its first checkpoint may be submitted again (without --resume).
 submit --execute needs a committed clean checkout and "monthly_cap_usd" in platform.json, which stays null until the user
 has confirmed the workspace budget on modal.com. It refuses a second submission; --resume continues a PAUSED or FAILED job
 from its checkpoint with the same commit. status --remote asks Modal; retrieve --execute downloads and verifies every file.
@@ -131,8 +132,12 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     lane, job_id = lanes[arm], _job_id(spec, arm)
     path = _receipt_path(job_id)
     old = _load(path)
-    if old and (not args.resume or not old.get("call_id")):
-        return reply(False, "BLOCKED", f"already submitted or unconfirmed: status --experiment {exp_rel} --remote", str(path))
+    if old and not old.get("call_id"):
+        return reply(False, "BLOCKED", f"an earlier submission is unconfirmed: check the Modal dashboard, then delete {path}", str(path))
+    if old and not args.resume:  # only a job that failed before its first checkpoint may be submitted again
+        state, out, pending, _ = _remote_state(old, job_id)
+        if pending or state != "FAILED" or "last_checkpoint.pt" in (out.get("manifest") or {}).get("files", {}):
+            return reply(False, "BLOCKED", f"already submitted ({state}): status --experiment {exp_rel} --remote, or --resume", str(path))
     if args.resume:
         if not old or old["source_commit"] != commit:
             return reply(False, "BLOCKED", "resume needs this job's receipt and a checkout at the same commit", str(path))
@@ -173,7 +178,7 @@ def _remote_state(receipt: dict, job_id: str) -> tuple[str, dict, bool, str]:
         return "UNKNOWN", out, True, str(out.get("error"))
     launch, manifest, result = receipt["launch_id"], out.get("manifest") or {}, out.get("result") or {}
     if manifest.get("launch_id") == launch:
-        return manifest["state"], out, out["pending"], ""
+        return manifest["state"], out, out["pending"], manifest.get("reason", "")
     if out["pending"]:
         running = (out.get("progress") or {}).get("launch_id") == launch
         return ("RUNNING" if running else "UNKNOWN"), out, True, "" if running else "queued or starting"

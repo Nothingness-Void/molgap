@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -60,7 +61,7 @@ def _gpu_name() -> str | None:
 
 def run_job(job_dir, source, data_root, job: dict, commit=lambda: None, beat_s: float = 30.0) -> dict:
     """Run (or continue) the job's lane once and return its record. `commit` publishes the directory (Volume.commit)."""
-    job_dir, source, data_root = Path(job_dir), Path(source), Path(data_root)
+    job_dir, source, data_root = (Path(p).resolve() for p in (job_dir, source, data_root))  # Modal mounts are symlinks; trainers refuse them
     out, manifest = job_dir / "out", job_dir / MANIFEST
     out.mkdir(parents=True, exist_ok=True)
     done = _read(manifest)
@@ -68,13 +69,17 @@ def run_job(job_dir, source, data_root, job: dict, commit=lambda: None, beat_s: 
         return done
     refuse = lambda why: {"state": "FAILED", "reason": why, "launch_id": job["launch_id"]}  # leaves the manifest as it was
     ledger = _read(job_dir / "attempts.json")
+    new_launch = job["launch_id"] not in ledger
     launch = ledger.setdefault(job["launch_id"], {"first_start": time.time(), "attempts": []})
     wall = launch["first_start"] + job["timeout_s"] - time.time() - min(120.0, 0.1 * job["timeout_s"])  # margin to checkpoint and commit
     if len(launch["attempts"]) >= job["max_attempts"] or wall <= 0:
         return refuse("attempt or time limit of this launch is used up")
-    if job.get("resume") and not (out / "last_checkpoint.pt").is_file():
-        return refuse("nothing to resume: no last_checkpoint.pt")
-    if done:  # the previous segment ended by itself, so what it left must be what this one reads
+    if new_launch and not job.get("resume"):
+        if (out / "last_checkpoint.pt").is_file():
+            return refuse("a checkpoint exists for this job: submit with --resume")
+        shutil.rmtree(out)  # nothing to continue from: a failed attempt leaves no provenance behind
+        out.mkdir()
+    if done and (done["state"] == "PAUSED" or "last_checkpoint.pt" in done["files"]):  # what it left must be what this one reads
         want = job["required_files"]
         bad = [n for n in want if n not in done["files"]] + mismatches(out, {n: done["files"][n] for n in want if n in done["files"]})
         if bad:
@@ -115,6 +120,8 @@ def run_job(job_dir, source, data_root, job: dict, commit=lambda: None, beat_s: 
     _write(job_dir / "attempts.json", ledger)
     record = {"state": STATES.get(code, "FAILED"), "returncode": code, "job_id": job["job_id"], "launch_id": job["launch_id"],
               "source_commit": job["source_commit"], "gpu": attempt["gpu"], "attempts": ledger, "files": inventory(out)}
+    if record["state"] == "FAILED":
+        record["reason"] = ((out / "worker.log").read_text(encoding="utf-8", errors="replace").strip().splitlines() or [""])[-1][-300:]
     _write(manifest, record)
     commit()
     return record
