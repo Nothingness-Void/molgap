@@ -1,0 +1,180 @@
+{
+ "kernel": "kaseichou/molgap-full-scale-probe-t4",
+ "version": 2,
+ "source_commit": "61f3984a71d78f7d47b914daaab8f104294da066",
+ "batch_size": 1024,
+ "stages": {
+  "m1": {
+   "steps_per_pass": 3174,
+   "seconds_per_pass": 1516.9186668412526,
+   "mean_ms_per_step": 477.9201848901237,
+   "passes": 35,
+   "stage_train_hours": 14.747820372067734,
+   "first_step_seconds": 256.132334092,
+   "measured_shapes": 21
+  },
+  "m2": {
+   "steps_per_pass": 3174,
+   "seconds_per_pass": 1405.297711669128,
+   "mean_ms_per_step": 442.7529022271985,
+   "passes": 50,
+   "stage_train_hours": 19.518023773182335,
+   "first_step_seconds": 239.579702598,
+   "measured_shapes": 21
+  },
+  "c1": {
+   "steps_per_pass": 3174,
+   "seconds_per_pass": 2050.7518039379893,
+   "mean_ms_per_step": 646.1095790604882,
+   "passes": 20,
+   "stage_train_hours": 11.393065577433275,
+   "first_step_seconds": 323.660717236,
+   "measured_shapes": 21
+  }
+ },
+ "widest_shape": {
+  "m1": {
+   "rows": 848,
+   "width": 30,
+   "ms_per_step": 738.503237125002,
+   "peak_allocated_gb": 13.914086912,
+   "peak_reserved_gb": 14.4703488,
+   "accumulate": 1
+  },
+  "m2": {
+   "rows": 848,
+   "width": 30,
+   "ms_per_step": 715.1309692499979,
+   "peak_allocated_gb": 14.25538048,
+   "peak_reserved_gb": 14.71152128,
+   "accumulate": 1
+  },
+  "c1": {
+   "rows": 848,
+   "width": 30,
+   "ms_per_step": 953.3006281249925,
+   "peak_allocated_gb": 14.15828992,
+   "peak_reserved_gb": 14.644412416,
+   "accumulate": 1
+  }
+ },
+ "max_peak_reserved_gb": {
+  "m1": 14.893973504,
+  "m2": 15.260975104,
+  "c1": 15.065939968
+ },
+ "host_peak_gb": 3.423644,
+ "resume": [
+  {
+   "section": "resume",
+   "stage": "m1",
+   "trainer": "probe step",
+   "save_seconds": 0.21052050899993446,
+   "checkpoint_mb": 92.425729,
+   "load_seconds": 0.46288755199998377,
+   "resumed_first_step_seconds": 0.24896363800007748,
+   "loss_original": 3.5694611072540283,
+   "loss_resumed": 3.5694611072540283,
+   "max_weight_difference_after_one_step": 5.960464477539063e-08,
+   "elapsed_s": 591.8
+  },
+  {
+   "section": "resume",
+   "stage": "m2",
+   "trainer": "train_325m_tgt.train",
+   "exit_codes": [
+    2,
+    2
+   ],
+   "status": "paused",
+   "completed_passes": 2,
+   "rows": 30720,
+   "first_call_seconds": 24.56782238400001,
+   "resumed_call_seconds": 22.592662768999958,
+   "first_pass_seconds": 24.16290820400002,
+   "resumed_pass_seconds": 21.817588788999956,
+   "steps_per_pass": 30,
+   "checkpoint_mb": 94.761986,
+   "checkpoint_load_seconds": 0.21754442999997536,
+   "elapsed_s": 611.5
+  },
+  {
+   "section": "resume",
+   "stage": "c1",
+   "trainer": "train_325m_tgt.train",
+   "exit_codes": [
+    2,
+    2
+   ],
+   "status": "paused",
+   "completed_passes": 2,
+   "rows": 30720,
+   "first_call_seconds": 29.714809153000033,
+   "resumed_call_seconds": 30.679662402000076,
+   "first_pass_seconds": 28.755811367999968,
+   "resumed_pass_seconds": 29.414134212999897,
+   "steps_per_pass": 30,
+   "checkpoint_mb": 94.763202,
+   "checkpoint_load_seconds": 0.20024441999999,
+   "elapsed_s": 1162.6
+  }
+ ],
+ "graph_compile": [
+  {
+   "section": "oom",
+   "stage": "m1",
+   "mode": "graph_compile",
+   "widest_included": 99,
+   "error": "CUDA out of memory. Tried to allocate 24.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 16.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 14.26 GiB is allocated by PyTorch, with 11.75 GiB allocated in private pools (e.g., CUD",
+   "elapsed_s": 841.2
+  },
+  {
+   "section": "oom",
+   "stage": "m1",
+   "mode": "graph_compile",
+   "widest_included": 23,
+   "error": "CUDA out of memory. Tried to allocate 24.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 24.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 14.18 GiB is allocated by PyTorch, with 9.57 GiB allocated in private pools (e.g., CUDA",
+   "elapsed_s": 896.9
+  },
+  {
+   "section": "oom",
+   "stage": "m1",
+   "mode": "graph_compile",
+   "widest_included": 20,
+   "error": "CUDA out of memory. Tried to allocate 50.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 4.81 MiB is free. Including non-PyTorch memory, this process has 14.55 GiB memory in use. Of the allocated memory 14.11 GiB is allocated by PyTorch, with 8.01 GiB allocated in private pools (e.g., CUDA ",
+   "elapsed_s": 956.9
+  },
+  {
+   "section": "oom",
+   "stage": "m2",
+   "mode": "graph_compile",
+   "widest_included": 99,
+   "error": "CUDA out of memory. Tried to allocate 92.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 78.81 MiB is free. Including non-PyTorch memory, this process has 14.48 GiB memory in use. Of the allocated memory 13.94 GiB is allocated by PyTorch, and 323.27 MiB is reserved by PyTorch but unallocate",
+   "elapsed_s": 1367.9
+  },
+  {
+   "section": "oom",
+   "stage": "m2",
+   "mode": "graph_compile",
+   "widest_included": 23,
+   "error": "CUDA out of memory. Tried to allocate 70.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 70.81 MiB is free. Including non-PyTorch memory, this process has 14.49 GiB memory in use. Of the allocated memory 14.16 GiB is allocated by PyTorch, with 9.86 GiB allocated in private pools (e.g., CUDA",
+   "elapsed_s": 1424.8
+  },
+  {
+   "section": "oom",
+   "stage": "m2",
+   "mode": "graph_compile",
+   "widest_included": 20,
+   "error": "CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 6.81 MiB is free. Including non-PyTorch memory, this process has 14.55 GiB memory in use. Of the allocated memory 14.23 GiB is allocated by PyTorch, with 8.25 GiB allocated in private pools (e.g., CUDA ",
+   "elapsed_s": 1479.8
+  },
+  {
+   "section": "graph_compile",
+   "stage": "c1",
+   "status": "skipped: budget",
+   "left": 305.8378431811002,
+   "need": 600,
+   "elapsed_s": 1479.8
+  }
+ ]
+}

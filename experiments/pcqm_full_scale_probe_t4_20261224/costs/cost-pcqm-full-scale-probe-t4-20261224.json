@@ -1,0 +1,30 @@
+{
+  "action_id": "kaggle-t4-probe",
+  "attempt_id": "v1",
+  "category": "other",
+  "cost_event_id": "cost-pcqm-full-scale-probe-t4-20261224",
+  "evidence_ref": "experiments/pcqm_full_scale_probe_t4_20261224/evidence/t4_run.json",
+  "hardware": "T4x2",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 0.8689888888888889
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 0.43449444444444446
+    }
+  },
+  "platform": "KAGGLE",
+  "run_id": "kaseichou/molgap-full-scale-probe-t4",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "TB-pcqm-full-scale-probe-t4-20261224"
+}

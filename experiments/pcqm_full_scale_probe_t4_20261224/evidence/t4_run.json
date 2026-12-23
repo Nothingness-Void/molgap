@@ -1,0 +1,339 @@
+{
+ "runs": [
+  {
+   "provenance": {
+    "owner": "kaseichou",
+    "slug": "molgap-full-scale-probe-t4",
+    "run_name": "molgap-full-scale-probe-t4",
+    "wall_cap_hours": 0.6,
+    "slack_seconds": 150.0,
+    "startup_seconds": 120.0,
+    "cpu": false,
+    "pip_packages": [
+     {
+      "module": "torch_geometric",
+      "spec": "torch-geometric==2.6.1"
+     },
+     {
+      "module": "ogb",
+      "spec": "ogb==1.3.6"
+     },
+     {
+      "module": "rdkit",
+      "spec": "rdkit==2025.3.5"
+     }
+    ],
+    "datasets": {
+     "fixed": {
+      "ref": "kaseichou/pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "witness": "manifest.json",
+      "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"
+     },
+     "sidecar": {
+      "ref": "kaseichou/molgap-tgt-dft-sidecar-500k-v1",
+      "witness": "sidecar_manifest.json",
+      "witness_digest": "7de5ad0338b0d8bb45fa7f9c9033bf49bed99b3c6289fba809792612d3242f8f"
+     },
+     "polar": {
+      "ref": "kaseichou/molgap-polar-h-overlay-550k-v1",
+      "witness": "polar_h_550k.pt",
+      "witness_digest": "85accf49662d9a85952a18ad9bafb360c3668941b52cdd41b60af9ac774301b3"
+     }
+    },
+    "arms": [
+     {
+      "arm_id": "m1",
+      "entry": "experiments/pcqm_full_scale_probe_t4_20261224/probe.py",
+      "args": [
+       "--stages",
+       "m1",
+       "--polar-h",
+       "{dataset:polar}/polar_h_550k.pt",
+       "--fixed",
+       "{dataset:fixed}",
+       "--sidecar-dir",
+       "{dataset:sidecar}",
+       "--dev-dir",
+       "{dataset:sidecar}",
+       "--train-manifest",
+       "{dataset:sidecar}/train_manifest.json",
+       "--dev-manifest",
+       "{dataset:sidecar}/dev_manifest.json",
+       "--out",
+       "{arm_out}",
+       "--ready-file",
+       "{ready_file}",
+       "--wall-seconds",
+       "{wall_seconds}",
+       "--budget-seconds",
+       "2100"
+      ],
+      "env": {},
+      "pythonpath": [
+       "src",
+       "experiments/pcqm_full_scale_probe_t4_20261224",
+       "experiments/pcqm_tgt_neural_dist_500k_20261204",
+       "experiments/pcqm_tgt_stage3_exrbf_500k_20261206",
+       "experiments/pcqm_fast_backbone_500k_20261223",
+       "experiments/pcqm_step_graph_20261223",
+       "experiments/pcqm_stage1_ceiling_push_20261211",
+       "experiments/pcqm_polar_h_replicate_500k_20261216",
+       "experiments/pcqm_tgt_325m_s2s3_colab_20261207"
+      ],
+      "resume": {
+       "mode": "fresh"
+      }
+     },
+     {
+      "arm_id": "m2c1",
+      "entry": "experiments/pcqm_full_scale_probe_t4_20261224/probe.py",
+      "args": [
+       "--stages",
+       "m2,c1",
+       "--polar-h",
+       "{dataset:polar}/polar_h_550k.pt",
+       "--fixed",
+       "{dataset:fixed}",
+       "--sidecar-dir",
+       "{dataset:sidecar}",
+       "--dev-dir",
+       "{dataset:sidecar}",
+       "--train-manifest",
+       "{dataset:sidecar}/train_manifest.json",
+       "--dev-manifest",
+       "{dataset:sidecar}/dev_manifest.json",
+       "--out",
+       "{arm_out}",
+       "--ready-file",
+       "{ready_file}",
+       "--wall-seconds",
+       "{wall_seconds}",
+       "--budget-seconds",
+       "2100"
+      ],
+      "env": {},
+      "pythonpath": [
+       "src",
+       "experiments/pcqm_full_scale_probe_t4_20261224",
+       "experiments/pcqm_tgt_neural_dist_500k_20261204",
+       "experiments/pcqm_tgt_stage3_exrbf_500k_20261206",
+       "experiments/pcqm_fast_backbone_500k_20261223",
+       "experiments/pcqm_step_graph_20261223",
+       "experiments/pcqm_stage1_ceiling_push_20261211",
+       "experiments/pcqm_polar_h_replicate_500k_20261216",
+       "experiments/pcqm_tgt_325m_s2s3_colab_20261207"
+      ],
+      "resume": {
+       "mode": "fresh"
+      }
+     }
+    ],
+    "embedded_files": [
+     "experiments/pcqm_fast_backbone_500k_20261223/fast_backbone.py",
+     "experiments/pcqm_full_scale_probe_t4_20261224/batch_shapes.json",
+     "experiments/pcqm_full_scale_probe_t4_20261224/probe.py",
+     "experiments/pcqm_polar_h_replicate_500k_20261216/polar_chain.py",
+     "experiments/pcqm_step_graph_20261223/static_step.py",
+     "experiments/pcqm_tgt_325m_s2s3_colab_20261207/packed_store.py",
+     "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_325m_tgt.py",
+     "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_config.json",
+     "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/train_config.json",
+     "experiments/pcqm_tgt_neural_dist_500k_20261204/engine.py",
+     "experiments/pcqm_tgt_neural_dist_500k_20261204/eval_gates.py",
+     "experiments/pcqm_tgt_neural_dist_500k_20261204/models.py",
+     "experiments/pcqm_tgt_neural_dist_500k_20261204/noise.py",
+     "experiments/pcqm_tgt_neural_dist_500k_20261204/sidecar.py",
+     "experiments/pcqm_tgt_neural_dist_500k_20261204/stage1_train.py",
+     "experiments/pcqm_tgt_neural_dist_500k_20261204/stage2_train.py",
+     "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+     "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/exrbf_train.py",
+     "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/infer_diag.py",
+     "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/runtime.py",
+     "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+     "src/molgap/__init__.py",
+     "src/molgap/common/__init__.py",
+     "src/molgap/common/declarations.py",
+     "src/molgap/common/identity.py",
+     "src/molgap/common/io.py",
+     "src/molgap/common/paths.py",
+     "src/molgap/common/spec.py",
+     "src/molgap/common/wire.py",
+     "src/molgap/comparison_readiness.py",
+     "src/molgap/compat/__init__.py",
+     "src/molgap/compat/legacy_constants.py",
+     "src/molgap/constants.py",
+     "src/molgap/data/__init__.py",
+     "src/molgap/data/fixed_records.py",
+     "src/molgap/data/packed_graph.py",
+     "src/molgap/distillation.py",
+     "src/molgap/evidence_pointers.py",
+     "src/molgap/experiment_allocation.py",
+     "src/molgap/experiment_attribution.py",
+     "src/molgap/experiment_catalog.py",
+     "src/molgap/experiment_execution.py",
+     "src/molgap/experiment_family_artifacts.py",
+     "src/molgap/experiment_family_workflow.py",
+     "src/molgap/experiment_input.py",
+     "src/molgap/experiment_launch.py",
+     "src/molgap/experiment_launch_config.py",
+     "src/molgap/experiment_package.py",
+     "src/molgap/experiment_preflight.py",
+     "src/molgap/experiment_presets.py",
+     "src/molgap/experiment_prospective.py",
+     "src/molgap/experiment_resume.py",
+     "src/molgap/experiment_retention.py",
+     "src/molgap/experiment_run.py",
+     "src/molgap/experiment_run_acceptance.py",
+     "src/molgap/experiment_source_inventory.py",
+     "src/molgap/experiment_spec.py",
+     "src/molgap/experiment_staging.py",
+     "src/molgap/experiment_terminal.py",
+     "src/molgap/experiment_terminal_staging.py",
+     "src/molgap/experiment_workflow.py",
+     "src/molgap/experiment_workflow_resume.py",
+     "src/molgap/family_model_ops.py",
+     "src/molgap/family_training_core.py",
+     "src/molgap/family_training_data.py",
+     "src/molgap/family_training_device_inputs.py",
+     "src/molgap/family_training_kernel.py",
+     "src/molgap/family_training_loaders.py",
+     "src/molgap/family_training_outputs.py",
+     "src/molgap/family_training_policy.py",
+     "src/molgap/family_training_recipe.py",
+     "src/molgap/family_training_runner.py",
+     "src/molgap/family_training_session.py",
+     "src/molgap/family_training_state.py",
+     "src/molgap/foreach_ema.py",
+     "src/molgap/gptrans.py",
+     "src/molgap/gptrans_bond_local.py",
+     "src/molgap/gptrans_bond_pair_norm.py",
+     "src/molgap/gptrans_execution_backend.py",
+     "src/molgap/gptrans_execution_hotpath.py",
+     "src/molgap/gptrans_execution_tuning.py",
+     "src/molgap/gptrans_memory.py",
+     "src/molgap/gptrans_variants.py",
+     "src/molgap/local_storage.py",
+     "src/molgap/native_proof_storage.py",
+     "src/molgap/ogb_features.py",
+     "src/molgap/packed_graph_dataset.py",
+     "src/molgap/pcqm_fixed_records.py",
+     "src/molgap/pcqm_gptrans_v4.py",
+     "src/molgap/pcqm_topology.py",
+     "src/molgap/pcqm_wedge.py",
+     "src/molgap/platform_registry.py",
+     "src/molgap/research_memory/__init__.py",
+     "src/molgap/research_memory/backtest.py",
+     "src/molgap/research_memory/cards.py",
+     "src/molgap/research_memory/compiler.py",
+     "src/molgap/research_memory/cost.py",
+     "src/molgap/research_memory/derived.py",
+     "src/molgap/research_memory/discovery.py",
+     "src/molgap/research_memory/finalize.py",
+     "src/molgap/research_memory/paired.py",
+     "src/molgap/research_memory/paths.py",
+     "src/molgap/research_memory/pipeline.py",
+     "src/molgap/research_memory/plan.py",
+     "src/molgap/research_memory/policy.py",
+     "src/molgap/research_memory/portability.py",
+     "src/molgap/research_memory/recovery.py",
+     "src/molgap/research_memory/references.py",
+     "src/molgap/research_memory/replay.py",
+     "src/molgap/research_memory/roles.py",
+     "src/molgap/research_memory/saved_analysis.py",
+     "src/molgap/research_memory/schemas.py",
+     "src/molgap/research_memory/summary.py",
+     "src/molgap/research_memory/terminal_wiring.py",
+     "src/molgap/research_memory/trace.py",
+     "src/molgap/research_memory/validate.py",
+     "src/molgap/router.py",
+     "src/molgap/screen_policy.py",
+     "src/molgap/source_dependencies.py",
+     "src/molgap/training/__init__.py",
+     "src/molgap/training/core.py",
+     "src/molgap/training/session.py",
+     "src/molgap/training/state.py",
+     "src/molgap/training_logging.py",
+     "src/molgap/training_reproducibility.py",
+     "src/molgap/v4_bundle.py",
+     "src/molgap/v4_runtime.py",
+     "src/molgap/v5_common.py"
+    ],
+    "archive_digest": "211c46417abee851cbc75e55f38387493d4f1c6086361acc76ab9c2a9e942e6c",
+    "source_commit": "61f3984a71d78f7d47b914daaab8f104294da066",
+    "source_dirty": false,
+    "gpus": [
+     "Tesla T4",
+     "Tesla T4"
+    ],
+    "restored": {}
+   },
+   "retrieval": {
+    "destination": "D:\\molgap-artifacts\\full-scale-probe-t4-20261224",
+    "failure_message": "",
+    "files": [
+     {
+      "bytes": 1159084,
+      "path": "_kernel_log.json",
+      "sha256": "5d8067cfe5e78d8b514afa9809684080c8b5ca342715eba79fb5a5ce37e22a23"
+     },
+     {
+      "bytes": 5,
+      "path": "molgap-full-scale-probe-t4/m1.ready",
+      "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+      "state": "RETAINED"
+     },
+     {
+      "bytes": 8130,
+      "path": "molgap-full-scale-probe-t4/m1/results.jsonl",
+      "sha256": "2702b8131ca6418bb886ad1cdf5f89ebcb78e6d00a775b80b7957ed3387f1fa2",
+      "state": "RETAINED"
+     },
+     {
+      "bytes": 5,
+      "path": "molgap-full-scale-probe-t4/m2c1.ready",
+      "sha256": "b24d6d33736ecd5604a4b17bc9c6481039fac362bb7df044ef1c10a2bfd21db6",
+      "state": "RETAINED"
+     },
+     {
+      "bytes": 14777,
+      "path": "molgap-full-scale-probe-t4/m2c1/results.jsonl",
+      "sha256": "ee674224a324f9d27a7f5a62e4733bc32da89c1e1248a3bb226d4cb9ef4e74b4",
+      "state": "RETAINED"
+     },
+     {
+      "bytes": 492,
+      "path": "molgap-full-scale-probe-t4/m2c1/resume_c1/run/training_progress.json",
+      "sha256": "717d341acb68a9bbb4a695c943bda0278385fc3a26c0df3d384ab1608af9192d",
+      "state": "RETAINED"
+     },
+     {
+      "bytes": 468,
+      "path": "molgap-full-scale-probe-t4/m2c1/resume_m2/run/training_progress.json",
+      "sha256": "8d3489b80337fe55c422f63ada603e728513d1b04d89da7d0d74272b617b2630",
+      "state": "RETAINED"
+     },
+     {
+      "bytes": 9754,
+      "path": "molgap-full-scale-probe-t4/run_provenance.json",
+      "sha256": "7c5c6de2e98aec0cab202d8e670de1016006dac3870bc0a74777636f81747da1",
+      "state": "RETAINED"
+     },
+     {
+      "bytes": 250,
+      "path": "molgap-full-scale-probe-t4/status.json",
+      "sha256": "2147e737afbf57d4b2451ff5adba8f7d8fa389fc28cca4f342c52dfb09b4f8c3",
+      "state": "RETAINED"
+     }
+    ],
+    "kernel": "kaseichou/molgap-full-scale-probe-t4",
+    "latest_version": 2,
+    "observed_at": "2026-12-23T19:04:36.301230+00:00",
+    "scheduler_status": "COMPLETE",
+    "scientific_acceptance": false,
+    "scope": "latest",
+    "total_bytes": 1192965,
+    "version": 2
+   }
+  }
+ ]
+}
