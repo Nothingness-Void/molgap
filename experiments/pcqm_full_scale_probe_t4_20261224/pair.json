@@ -1,0 +1,9 @@
+{
+ "owner": "kaseichou",
+ "slug": "molgap-full-scale-probe-t4",
+ "wall_cap_hours": 0.66,
+ "lanes": [
+  "experiments/pcqm_full_scale_probe_t4_20261224/lane_m1.json",
+  "experiments/pcqm_full_scale_probe_t4_20261224/lane_m2c1.json"
+ ]
+}

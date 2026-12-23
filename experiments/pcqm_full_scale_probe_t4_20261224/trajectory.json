@@ -1,0 +1,42 @@
+{
+  "actions": [],
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "short timed runs differ from a real pass"
+    ],
+    "changed_mechanism": "full-scale batch 1024 with polar H on a T4, compiled and whole-step graph step",
+    "cheapest_falsifier": "the widest batch does not fit, or the stages do not fit the weekly quota",
+    "decision_changed_if_negative": "full-scale polar-H training moves off the T4 or waits for trainer work",
+    "decision_changed_if_positive": "plan the full-scale chain on Kaggle with the measured hours",
+    "expected_native_cost_ref": null,
+    "historical_unknowns": [],
+    "hypothesis_id": "H-pcqm-full-scale-probe-t4-20261224",
+    "observed_deficiency": "full-scale T4 cost is extrapolated from batch-256 500K timings",
+    "related_closed_family_ids": [],
+    "supporting_evidence_ids": []
+  },
+  "owner": "desktop",
+  "question": "What do full-scale M1, M2 and C1 passes with polar H cost in time and memory on a T4 at batch 1024?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": null,
+    "contract_refs": [
+      "experiments/pcqm_full_scale_probe_t4_20261224/protocol.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_full_scale_probe_t4_20261224/protocol.md"
+    ],
+    "source_commit": "e3a31f43320c09e116e19a0d534cdfaf1b90264d"
+  },
+  "track": "B",
+  "trajectory_id": "TB-pcqm-full-scale-probe-t4-20261224"
+}
