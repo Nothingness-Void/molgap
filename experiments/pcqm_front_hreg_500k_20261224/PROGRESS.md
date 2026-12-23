@@ -17,3 +17,4 @@
   (run from this worktree; it has no `.venv` of its own). The command printed INCOMPLETE before any run.
 - Deviation from the full-scale code: its trainer imports an IMS module whose own import is missing on this branch;
   `hreg_front.py` puts an empty stub in its place. The H store and objective used here do not touch it.
+- 12-24: all five jobs DONE (rc 0, no preempts). Scored once: GO; see `decision.md`. No further step.
