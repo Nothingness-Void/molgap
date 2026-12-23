@@ -1,0 +1,107 @@
+{
+  "actions": [
+    {
+      "action_id": "local-hreg-chain",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-front-hreg-500k-20261224-local-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_front_hreg_500k_20261224/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-front-hreg-500k-20261224"
+      ],
+      "source_commit": "98b66076da440f3dc3fda785e087ce7e7a8a77cb",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_front_hreg_500k_20261224/decision.md",
+    "next_allowed_actions": [
+      "Run smoke, then front and C1 for seeds 43 and 44"
+    ],
+    "outcome": "ACTIVE",
+    "reopen_conditions": []
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_FRONT_HREG_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_front_hreg_500k_20261224/protocol.md",
+    "chosen_action": "RUN_FRONT_HREG_500K",
+    "policy_id": "pcqm-front-hreg-500k-20261224",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_front_hreg_500k_20261224/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_front_hreg_500k_20261224/rml_decision_snapshots/176f820024497fbaef666548602f09fa8d8b5e3f182ff0dc98012904ad9b07bf.json",
+    "snapshot_sha256": "176f820024497fbaef666548602f09fa8d8b5e3f182ff0dc98012904ad9b07bf",
+    "state_timestamp": "2026-12-23T16:20:27+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The H auxiliary targets already give the polar-H gain",
+      "Local compiled runs differ from the eager Kaggle comparators",
+      "Two seeds cannot resolve seed noise of about 0.5 meV"
+    ],
+    "changed_mechanism": "h-auxiliary-target-heads-on-the-35-pass-heavy-front-then-unchanged-c1",
+    "cheapest_falsifier": "Two-seed mean of stored polar C1 minus hreg chain is not below 0, or its 95 percent interval includes 0.",
+    "decision_changed_if_negative": "No full-scale polar-H retrain.",
+    "decision_changed_if_positive": "Polar H qualifies for a full-scale retrain request.",
+    "expected_native_cost_ref": "cost-pcqm-front-hreg-500k-20261224-local-planned",
+    "hypothesis_id": "H-pcqm-front-hreg-500k-20261224",
+    "observed_deficiency": "The polar-H chain was compared only with a heavy chain whose front had no hydrogen information; the recorded full-scale front already used H auxiliary targets.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-polar-h-replicate-500k-20261216-dev",
+      "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "pcqm-tgt-m1-full-hreg-ims-20261205-delivered"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Does the 500K polar-H node chain still beat a heavy chain whose front was trained with the hydrogen auxiliary targets of the full-scale front?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": []
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_front_hreg_500k_20261224/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_front_hreg_500k_20261224/protocol.md",
+      "experiments/pcqm_front_hreg_500k_20261224/hreg_front.py",
+      "experiments/pcqm_front_hreg_500k_20261224/score.py",
+      "experiments/pcqm_front_hreg_500k_20261224/smoke.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-polar-h-replicate-500k-20261216"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-polar-h-replicate-500k-20261216-dev",
+      "pcqm-tgt-m1-full-hreg-ims-20261205-delivered"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-polar-h-replicate-500k-20261216",
+      "T-pcqm-c1-polar-lambda-500k-20261223",
+      "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_front_hreg_500k_20261224/protocol.md"
+    ],
+    "source_commit": "98b66076da440f3dc3fda785e087ce7e7a8a77cb",
+    "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+}

@@ -1,0 +1,33 @@
+{
+ "action_rule": {
+  "action": "RUN_FRONT_HREG_500K",
+  "field": "paired_heldout_gate_frozen",
+  "operator": "eq",
+  "threshold": 1
+ },
+ "approval": {
+  "approved_at": null,
+  "approved_by": null,
+  "authority_ref": null
+ },
+ "borderline_action": "DEFER",
+ "comparability_selector": {
+  "scientific_contract": "pcqm-front-hreg-500k-20261224-v1"
+ },
+ "cost_model": {
+  "assumptions": [],
+  "kind": "measured_only"
+ },
+ "created_from_source_digest": "5c261906f68f88fe473c80cd00e6c27b3388110e94625229f814cd7a1a5ebd19",
+ "early_stop_rule": null,
+ "observation_point": null,
+ "policy_id": "pcqm-front-hreg-500k-20261224",
+ "policy_type": "research_action",
+ "promotion_rule": null,
+ "required_observable_fields": [
+  "paired_heldout_gate_frozen"
+ ],
+ "schema": "molgap-policy-v1",
+ "status": "candidate",
+ "version": "1"
+}
