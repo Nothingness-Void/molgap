@@ -1,0 +1,17 @@
+{
+ "arm_id": "smoke",
+ "entry": "src/molgap/family_recipe_run.py",
+ "args": [
+  "--recipe", "{source}/experiments/infra_modal_smoke_20261224/recipe.json",
+  "--input-root", "{dataset:fixed}",
+  "--output", "{arm_out}",
+  "--phase", "train",
+  "--no-preflight-receipt",
+  "--source-commit", "{source_commit}",
+  "--cpus", "2",
+  "--training-workers", "0",
+  "--wall-s", "{wall_seconds}",
+  "--max-steps", "10"
+ ],
+ "extra_source_files": ["experiments/infra_modal_smoke_20261224/recipe.json"]
+}
