@@ -1,0 +1,14 @@
+{
+ "format": "molgap-scientific-experiment-v1",
+ "experiment_id": "infra_modal_smoke_20261224",
+ "logical_run_id": "infra-modal-smoke-20261224",
+ "attempt_id": "v1",
+ "profile": {"owner": "desktop", "track": "B", "platform": "modal", "hardware": "T4", "estimated_wall_hours": 0.2},
+ "modal": {
+  "gpu": "T4", "cpu": 2, "memory_gib": 8, "timeout_s": 900, "max_attempts": 2, "max_cost_usd": 0.3,
+  "lanes": {"smoke": "experiments/infra_modal_smoke_20261224/smoke/arm.json"},
+  "datasets": {"fixed": {"ref": "local-flow-2048-v1", "local_dir": "D:/molgap-data/local_flow_2048_v1",
+                         "files": ["manifest.json", "train.pt", "development.pt"]}}
+ },
+ "arms": [{"arm_id": "smoke"}]
+}
