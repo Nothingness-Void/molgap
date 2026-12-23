@@ -1,0 +1,95 @@
+{
+  "actions": [
+    {
+      "action_id": "kaggle-t4-speed",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-demol-speed-20261223-t4",
+        "cost-pcqm-demol-speed-20261223-local"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_demol_speed_20261223/results_t4_v1_stage3.jsonl",
+        "experiments/pcqm_demol_speed_20261223/results_t4_v1_pure.jsonl",
+        "experiments/pcqm_demol_speed_20261223/evidence/t4_run.json"
+      ],
+      "run_ids": [
+        "kaseichou/molgap-demol-speed-t4-500k"
+      ],
+      "source_commit": "d8bf3b4a466f9f95a8d7d14002141b9401ff8506",
+      "type": "training_speed_measurement"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_demol_speed_20261223/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "DeMol speed",
+        "DeMol3D Stage 3",
+        "CUDA graph",
+        "torch.compile",
+        "T4 pass time",
+        "fp16 timing only",
+        "training speed"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [],
+    "outcome": "INFRASTRUCTURE_ONLY",
+    "reopen_conditions": [
+      "A separately frozen accuracy check over a full schedule before any adoption."
+    ]
+  },
+  "family_id": "tgt-demol-3d-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "one seed and one pass; RNG-stream noise is about 0.29 meV"
+    ],
+    "changed_mechanism": "GPU-resident store, padded static-shape collation, whole-step CUDA graph per bucket, compiled blocks",
+    "cheapest_falsifier": "one Stage 3 pass, same-seed dev difference above 0.5 meV",
+    "decision_changed_if_negative": "keep the reference step",
+    "decision_changed_if_positive": "consider the fast step for DeMol training after a longer check",
+    "expected_native_cost_ref": null,
+    "historical_unknowns": [
+      "no protocol or prospective record was frozen before the runs",
+      "working-tree state of the local RTX 5060 runs is not recorded"
+    ],
+    "hypothesis_id": "H-pcqm-demol-speed-20261223",
+    "observed_deficiency": "DeMol training steps are slow on T4",
+    "related_closed_family_ids": [],
+    "supporting_evidence_ids": []
+  },
+  "owner": "desktop",
+  "question": "How much faster is a DeMol3D Stage 3 training pass on a T4 with a whole-step CUDA graph and compile, at the same FP32 arithmetic?",
+  "record_mode": "retrospective_partial",
+  "result": {
+    "evidence_ids": [],
+    "evidence_refs": [
+      "experiments/pcqm_demol_speed_20261223/decision.md",
+      "experiments/pcqm_demol_speed_20261223/results_t4_v1_stage3.jsonl",
+      "experiments/pcqm_demol_speed_20261223/results_t4_v1_pure.jsonl",
+      "experiments/pcqm_demol_speed_20261223/evidence/t4_run.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": null,
+    "contract_refs": [
+      "experiments/pcqm_demol_speed_20261223/README.md"
+    ],
+    "parent_trajectory_ids": [],
+    "prior_evidence_ids": [],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_demol_speed_20261223/decision.md"
+    ],
+    "source_commit": "d8bf3b4a466f9f95a8d7d14002141b9401ff8506"
+  },
+  "track": "B",
+  "trajectory_id": "TB-pcqm-demol-speed-20261223"
+}

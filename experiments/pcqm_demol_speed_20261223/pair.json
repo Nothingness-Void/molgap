@@ -1,0 +1,9 @@
+{
+ "owner": "kaseichou",
+ "slug": "molgap-demol-speed-t4-500k",
+ "wall_cap_hours": 3.0,
+ "lanes": [
+  "experiments/pcqm_demol_speed_20261223/stage3/arm.json",
+  "experiments/pcqm_demol_speed_20261223/pure/arm.json"
+ ]
+}

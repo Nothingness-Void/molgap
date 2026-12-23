@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 448,
+    "trajectories_total": 449,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 437,
-    "with_incomplete_native_measurement": 397,
+    "with_cost_event": 438,
+    "with_incomplete_native_measurement": 398,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 263,
+      "count": 264,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -247,6 +247,7 @@
         "TB-pcqm-c3-full-tail",
         "TB-pcqm-delta-gap-mmp-diag-20261124",
         "TB-pcqm-demol-fused-position-diag-20261127",
+        "TB-pcqm-demol-speed-20261223",
         "TB-pcqm-expert-oracle-feasibility-20260930",
         "TB-pcqm-geometry-component-attribution-20260928",
         "TB-pcqm-geometry-reliability-screen-20260928",
@@ -285,7 +286,7 @@
     },
     {
       "code": "historical_partial_record",
-      "count": 24,
+      "count": 25,
       "items": [
         "TB-distance-angle-triangle-500k-20260911",
         "TB-edgestate-rich-full-v1",
@@ -300,6 +301,7 @@
         "TB-k1-residual-reconciliation",
         "TB-k1-v4-192-kaggle3-reference-custody-20261002",
         "TB-matched-500k-v4-three-arm",
+        "TB-pcqm-demol-speed-20261223",
         "TB-recurrent-graph-state-100k-seed42",
         "TB-route-b-four-encoder-specialist",
         "TB-xian-determinism-audit-20260915",
@@ -316,7 +318,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 397,
+      "count": 398,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -680,6 +682,7 @@
         "TB-pcqm-bridge-forest-diag-20261129",
         "TB-pcqm-c3-full-tail",
         "TB-pcqm-demol-fused-position-diag-20261127",
+        "TB-pcqm-demol-speed-20261223",
         "TB-pcqm-geometry-component-attribution-20260928",
         "TB-pcqm-geometry-reliability-screen-20260928",
         "TB-pcqm-gptrans-full-wd-c4",
@@ -738,7 +741,7 @@
     },
     {
       "code": "missing_explicit_role_identity",
-      "count": 89,
+      "count": 90,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -815,6 +818,7 @@
         "TB-local-k1-channel-gain-flow-20261023",
         "TB-local-k1-channel-gain-flow-20261023-r2",
         "TB-local-k1-channel-gain-flow-20261023-r3",
+        "TB-pcqm-demol-speed-20261223",
         "TB-pcqm-gptrans-resistance-100k-s42-20261020-bond_local",
         "TB-pcqm-gptrans-resistance-100k-s42-20261020-resistance",
         "TB-pcqm-k1-post-ln-100k-s42-20261020-post_bn",
@@ -834,7 +838,7 @@
     },
     {
       "code": "trajectory_without_v5_evidence",
-      "count": 13,
+      "count": 14,
       "items": [
         "T-pcqm-c1-indep-distill-500k-20261222",
         "T-pcqm-c1-indep-distill-step1-500k-20261222",
@@ -847,6 +851,7 @@
         "TB-gptrans-input-init-k1pair-candidate-100k-s42-r2",
         "TB-gptrans-input-init-k1pair-reference-100k-s42",
         "TB-gptrans-input-init-k1pair-reference-100k-s42-r2",
+        "TB-pcqm-demol-speed-20261223",
         "TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback",
         "TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence"
       ],
