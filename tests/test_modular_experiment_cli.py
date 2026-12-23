@@ -904,7 +904,7 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
         subprocess.run(["git", "-C", str(repo), *cmd], check=True)
     (tmp_path / "art").mkdir()
     monkeypatch.setenv("MOLGAP_ARTIFACT_ROOT", str(tmp_path / "art"))
-    calls, scans, mode = [], [], {"submit": "ok", "stop": True}
+    calls, scans, mode = [], [], {"submit": "ok", "stop": True, "probe": None}
     rows = [{"id": "a", "balance": 90.0, "active": [{"name": "x", "accelerator": "T4"}], "error": None},
             {"id": "b", "balance": 20.0, "active": [], "error": None}, {"id": "c", "balance": None, "active": [], "error": "token expired"}]
 
@@ -926,7 +926,7 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
             (Path(body["staging"]) / ("official_valid_dump.txt" if body["session"] == "bad" else "w.pt")).write_bytes(b"abc")
             return {"ok": True}
         if op == "status":
-            return {"ok": True, "active": True, "markers": {}, "marker_errors": ["."], "ccu": {"balance": 1.0, "rate_hourly": 0.0}}
+            return {"ok": True, "active": True, "markers": {}, "marker_errors": ["."], "ccu": {"balance": 1.0, "rate_hourly": 0.0}, "probe": mode["probe"]}
         return {"ok": True, "stopped": mode["stop"]}
 
     monkeypatch.setattr(colab, "_bridge", fake_bridge)
@@ -971,6 +971,8 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     bad_dest = tmp_path / "bad_ret"
     rc, data = run("retrieve", *base, "--destination", str(bad_dest), "--execute")
     assert rc == 1 and not bad_dest.exists() and "may still be running" in data["next"]
+    del spec["contract"]["submit"]["session"]  # receipts are keyed by session: back to the one that has a receipt
+    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
     # remote status: unlistable files on an active runtime are UNKNOWN, not RUNNING
     assert run("status", *base, "--remote")[1]["state"] == "UNKNOWN" and calls[-1][1]["account"] == "b"
     spec["contract"]["submit"]["account"] = "a"  # an account written in the contract is never replaced
@@ -985,6 +987,21 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     spec["contract"]["submit"]["remote_root"] = "/tmp/x"
     with pytest.raises(ValueError, match="remote_root"):
         colab._colab_cfg(spec, exp_rel, "synth_q")
+
+
+def test_colab_plugin_lookup_decodes_git_path_as_utf8(monkeypatch):
+    if not (REPO_ROOT / "platforms/colab/adapter.py").is_file(): pytest.skip("colab adapter absent")
+    seen = {}
+    def fake_run(cmd, **kw):
+        seen.update(kw)
+        return subprocess.CompletedProcess(cmd, 0, stdout="D:/文档/molgap/.git\n")
+    with monkeypatch.context() as m:  # a worktree: the plugin is not beside the adapter, so git names the main checkout
+        m.setattr(Path, "is_dir", lambda self: False)
+        m.setattr(subprocess, "run", fake_run)
+        spec_mod = importlib.util.spec_from_file_location("colab_adapter_utf8", REPO_ROOT / "platforms/colab/adapter.py")
+        colab = importlib.util.module_from_spec(spec_mod)
+        spec_mod.loader.exec_module(colab)
+    assert seen["encoding"] == "utf-8" and colab.PLUGIN_SERVER == Path("D:/文档/molgap") / colab.PLUGIN_REL
 
 
 def test_colab_monitor_reports_accounts_and_quota_hours(monkeypatch):
