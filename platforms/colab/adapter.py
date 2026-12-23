@@ -34,7 +34,7 @@ ACCELERATORS = ("CPU", "T4", "L4", "G4", "A100", "H100", "V5E1", "V6E1")
 PLUGIN_REL = ".agents/plugins/colab-monitor/server"
 PLUGIN_SERVER = Path(__file__).resolve().parents[2] / PLUGIN_REL
 if not PLUGIN_SERVER.is_dir():  # the plugin is untracked: a worktree uses the main checkout's copy
-    _common = subprocess.run(["git", "-C", str(Path(__file__).parent), "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True, check=False).stdout.strip()
+    _common = subprocess.run(["git", "-C", str(Path(__file__).parent), "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True, encoding="utf-8", check=False).stdout.strip()
     PLUGIN_SERVER = Path(_common).parent / PLUGIN_REL if _common else PLUGIN_SERVER
 FAIL_MARKERS = ("FAILED.json", "failure.json")
 PAUSE_MARKERS = ("PAUSED.json", "pause_receipt.json")
@@ -45,6 +45,25 @@ VM_SRC = (Path(__file__).parent / "vm_helper.py").read_text(encoding="utf-8")
 
 
 # --- Colab specifics -------------------------------------------------------------------------
+
+def _safe_rel(rel) -> bool:
+    """A plain relative POSIX path: no backslash, drive colon, leading slash, empty or .. part."""
+    return isinstance(rel, str) and bool(rel) and not ("\\" in rel or ":" in rel or rel.startswith("/")) and not {"", "..", "."} & set(rel.split("/"))
+
+
+def _merge_tree(staged: Path, dest: Path, rels: list[str]) -> bool:
+    """Move pulled files from staged into dest; refuse unsafe paths and any junction/symlink in dest or below it, before and while writing."""
+    base = dest.resolve()
+    targets = [dest / r for r in rels]
+    if not all(_safe_rel(r) for r in rels) or not all(t.resolve().is_relative_to(base) and _no_reparse_between(dest, t) for t in targets):
+        return False
+    for rel, target in zip(rels, targets):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not _no_reparse_between(dest, target.parent) or not target.parent.resolve().is_relative_to(base):
+            return False
+        os.replace(staged / rel, target)
+    return True
+
 
 def _clean_remote(path, what: str) -> str:
     if (not isinstance(path, str) or not path.startswith("/content/") or "\\" in path or ":" in path or re.search(r"[{}<>]", path)
@@ -245,8 +264,13 @@ def _start(engine, p: dict) -> dict:
 def _pull(engine, p: dict) -> dict:
     """Fetch the named outputs into p['staging'], skipping files the destination already holds with the same sha256."""
     root, dest, stage = p["remote_root"], Path(p["dest"]), Path(p["staging"])
-    out = {"ok": True, "probe": _vm(engine, p, "probe", root=root, dirs=p["dirs"]), "got": [], "skipped": 0, "torn": []}
-    for m in _vm(engine, p, "manifest", root=root, rels=p["rels"]):
+    out = {"ok": True, "probe": _vm(engine, p, "probe", root=root, dirs=p["dirs"]), "got": [], "skipped": 0, "torn": [], "missing": []}
+    files = _vm(engine, p, "manifest", root=root, rels=p["rels"])
+    if bad := next((m["rel"] for m in files if not _safe_rel(m["rel"]) or not (stage / m["rel"]).resolve().is_relative_to(stage.resolve())), None):
+        return {**out, "ok": False, "error": f"unsafe remote path refused: {bad!r}"}
+    have = {m["rel"] for m in files}  # a declared output counts as present when it is a file or holds one
+    out["missing"] = [o for o in p.get("outputs", []) if not any(r == o or r.startswith(o + "/") for r in have)]
+    for m in files:
         here = dest / m["rel"]
         if here.is_file() and here.stat().st_size == m["bytes"] and _sha256(here) == m["sha"]:
             out["skipped"] += 1
@@ -269,6 +293,7 @@ def _run_bridge_op(op: str, payload: dict) -> dict:  # executes inside the plugi
     import auth_adapter
     from colab_engine import ColabEngine
     import settings as plugin_settings
+    getattr(auth_adapter, "sync_accounts_from_keyring", lambda: None)()  # newer plugins re-find every keyring account
     engine = ColabEngine(get_credentials=auth_adapter.load_credentials_silent, get_data_dir=plugin_settings.get_data_dir,
                          load_settings=plugin_settings.load_settings, save_settings=plugin_settings.save_settings,
                          get_credentials_for_account=auth_adapter.load_credentials_for_account)
@@ -360,12 +385,16 @@ def _receipt_path(session: str) -> Path | None:  # keyed by session so two jobs 
 def _bind_account(cfg: dict) -> dict:
     """An account named in the contract is used as written; blank or "auto" follows the account recorded in the session's receipt."""
     if cfg["account"] in ("", "auto"):
-        path = _receipt_path(cfg["session"])
-        try:
-            cfg["account"] = str(json.loads(path.read_text(encoding="utf-8")).get("account") or "") if path and path.is_file() else ""
-        except (OSError, ValueError):
-            cfg["account"] = ""
+        cfg["account"] = _receipt_account(cfg["session"])
     return cfg
+
+
+def _receipt_account(session: str) -> str:
+    path = _receipt_path(session)
+    try:
+        return str(json.loads(path.read_text(encoding="utf-8")).get("account") or "") if path and path.is_file() else ""
+    except (OSError, ValueError):
+        return ""
 
 
 def _receipt(session: str, payload: dict) -> str | None:
@@ -428,7 +457,8 @@ def _job_cfg(job: dict, job_name: str, arm_ids: list[str], args) -> dict:
     if not job.get("outputs") and getattr(args, "verb", "") in ("submit", "retrieve"):
         raise ValueError("colab_job.json needs outputs: without them nothing is pulled and a finished VM would be stopped with its results on it")
     cfg["dirs"] = ["", arm]
-    rels = [*(_fmt(o, arm=arm) for o in job.get("outputs", [])), ".job/job.log", ".job/exit_code", *(f"{d}/{m}".lstrip("/") for d in cfg["dirs"] for m in MARKERS)]
+    cfg["outputs"] = [_fmt(o, arm=arm) for o in job.get("outputs", [])]
+    rels = [*cfg["outputs"], ".job/job.log", ".job/exit_code", *(f"{d}/{m}".lstrip("/") for d in cfg["dirs"] for m in MARKERS)]
     if any(not isinstance(r, str) or r.startswith("/") or "\\" in r or ".." in r.split("/") for r in rels):
         raise ValueError("colab_job.json outputs must be relative POSIX paths below the member's remote_root")
     cfg["rels"] = rels
@@ -443,7 +473,9 @@ def _job_inputs(job: dict, cfg: dict, args) -> list[dict]:
     if named:
         raise ValueError(f"--input names not in colab_job.json: {sorted(named)}")
     resume = [_fmt(r, arm=cfg["arm"]) for r in job.get("resume_files", [])] if args.resume_from else []
-    wanted += [(f"resume:{rel}", args.resume_from / rel, None, None, f"{cfg['remote_root']}/{rel}") for rel in resume if (args.resume_from / rel).is_file()]
+    if args.resume_from and (not resume or (absent := [r for r in resume if not _safe_rel(r) or not (args.resume_from / r).is_file()])):
+        raise ValueError(f"--resume-from {args.resume_from} lacks resume_files, so the job would start from scratch: {absent if resume else 'none declared in colab_job.json'}")
+    wanted += [(f"resume:{rel}", args.resume_from / rel, None, None, f"{cfg['remote_root']}/{rel}") for rel in resume]
     items = []
     for name, local, sha, nbytes, remote in wanted:
         if not local:
@@ -464,9 +496,9 @@ def _job_state(pr: dict) -> str:
         return "RUNNING"
     if rc not in (None, 0, 2) or names & set(FAIL_MARKERS):
         return "FAILED"
-    if "completion.json" in names:
-        return "COMPLETE"
-    return "PAUSED" if rc == 2 or names & set(PAUSE_MARKERS) else ("UNKNOWN" if rc is None else "FAILED")
+    if rc == 2 or names & set(PAUSE_MARKERS):  # a stale completion.json never outranks a pause
+        return "PAUSED"
+    return "COMPLETE" if rc == 0 and "completion.json" in names else ("UNKNOWN" if rc is None else "FAILED")
 
 
 def _detach_submit(args, exp_rel: str, exp_dir: Path, arm_ids: list[str]) -> int:
@@ -490,6 +522,8 @@ def _detach_submit(args, exp_rel: str, exp_dir: Path, arm_ids: list[str]) -> int
         return blocked("commit experiment.json and run --execute from a clean git worktree")
     if (tracked := _tracked_files(args, exp_rel, exp_dir)) is None:
         return blocked("tracked experiment files must be regular, non-protected files with no symlinks/junctions")
+    if args.resume and not args.resume_from and not args.account:  # the next segment runs on the VM that already exists, never on a second one elsewhere
+        cfg["account"] = _receipt_account(cfg["session"]) or cfg["account"]
     if why := _choose_account(cfg, float((job.get("budget_cu") or {}).get("per_member_cap", 0))):
         return blocked(why)
     mine = {"job": exp_dir.name, "arm": arm, "session": cfg["session"], "account": cfg["account"], "remote_root": root, "gpu": cfg["accelerator"],
@@ -537,7 +571,7 @@ def _detach_retrieve(args, exp_rel: str, exp_dir: Path, job: dict, arm_ids: list
     if not args.execute:
         return _emit({"ok": True, "state": "DRY_RUN", "root": str(dest), "arms": arms, "next": f"retrieve --experiment {exp_rel} --arm {arm} --destination {dest} --execute"}, 0)
     blocked = lambda msg: _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms, "next": msg}, 1)
-    ask = {"account": cfg["account"], "session": session, "remote_root": cfg["remote_root"], "dirs": cfg["dirs"], "rels": cfg["rels"], "timeout": 600}
+    ask = {"account": cfg["account"], "session": session, "remote_root": cfg["remote_root"], "dirs": cfg["dirs"], "rels": cfg["rels"], "outputs": cfg["outputs"], "timeout": 600}
     end = time.monotonic() + (args.wait or 0) * 3600
     while args.wait:  # poll until the entry is no longer running (done, paused or failed)
         st = _bridge("status", {**ask, "probe": True})
@@ -556,12 +590,14 @@ def _detach_retrieve(args, exp_rel: str, exp_dir: Path, job: dict, arm_ids: list
             return blocked(f"download failed: {out.get('error', '')}"[:300])
         if not _validate_tree(stage):
             return blocked("protected or symlinked file blocked before commit to destination")
-        for rel in out["got"]:
-            (dest / rel).parent.mkdir(parents=True, exist_ok=True)
-            os.replace(stage / rel, dest / rel)
+        if not _merge_tree(stage, dest, out["got"]):
+            return blocked("unsafe path or junction/symlink in the destination: nothing was committed past the first refusal; the runtime is left running")
     finally:
         shutil.rmtree(stage, ignore_errors=True)
     state = _job_state(out["probe"])
+    if state == "COMPLETE" and out.get("missing"):  # never destroy the only copy of results the job file declared
+        return _emit({"ok": False, "state": "BLOCKED", "root": str(dest.resolve()), "arms": _count_arm_files(dest, [arm]), "job_state": state, "missing": out["missing"],
+                      "next": f"declared outputs missing on the VM: {out['missing']}; runtime {session} left running: inspect it, then stop it"}, 1)
     note = f"runtime {session} left running (job {state}); the stop verb ends it" if not args.keep_running else ""
     if cfg["auto_stop"] and not args.keep_running and state in ("COMPLETE", "FAILED") and not out["torn"]:  # stop only after a clean pull of a finished job
         note = "" if _bridge("stop", {"account": cfg["account"], "session": session, "timeout": 120}).get("stopped") else f"RETRIEVED but runtime {session} not stopped; stop it to end CU burn"

@@ -101,9 +101,9 @@ def launch(root, cmd):
         return {"ok": False, "error": "entry is still running"}
     d = os.path.join(root, ".job")
     os.makedirs(d, exist_ok=True)
-    for name in ("exit_code", "alive"):
-        if os.path.exists(os.path.join(d, name)):
-            os.remove(os.path.join(d, name))
+    for stale in [os.path.join(d, n) for n in ("exit_code", "alive")] + [os.path.join(root, s, "completion.json") for s in [""] + [n for n in os.listdir(root) if os.path.isdir(os.path.join(root, n))]]:
+        if os.path.exists(stale):  # a finished earlier segment must not make this one look complete
+            os.remove(stale)
     log = open(d + "/job.log", "ab")
     log.write(("\n=== %s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), cmd)).encode())
     log.flush()

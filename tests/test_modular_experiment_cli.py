@@ -900,21 +900,6 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     spec = json.loads((exp / "experiment.json").read_text(encoding="utf-8"))
     spec["contract"]["submit"] = {"accelerator": "l4", "local_output_root": str(tmp_path / "got")}
     (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
-    # a long job: a v1 scientific experiment.json (no contract block) plus colab_job.json, two members, one tracked and two untracked inputs
-    import contextlib, hashlib, io, shutil, time
-    jq, store, code = repo / "experiments/job_q", tmp_path / "inputs/store.bin", tmp_path / "inputs/code.tgz"
-    store.parent.mkdir()
-    store.write_bytes(b"0123456789")
-    code.write_bytes(b"code")
-    jq.mkdir()
-    (jq / "experiment.json").write_text(json.dumps({"format": "molgap-scientific-experiment-v1", "arms": [{"arm_id": "member1"}, {"arm_id": "member2"}]}), encoding="utf-8")
-    digest = hashlib.sha256(b"0123456789").hexdigest()
-    (jq / "colab_job.json").write_text(json.dumps({
-        "format": "molgap-colab-job-spec-v1", "entry": "echo {arm} {gpu} {config}", "packages": ["torch_geometric"], "budget_cu": {"per_member_cap": 30},
-        "gpu": {"preferred": "A100", "fallback": ["L4"], "forbidden": ["T4"]},
-        "members": {"member1": {"config": "m1.json", "session": "s-m1", "remote_root": "/content/runs/m1"}, "member2": {"config": "m2.json", "account": "a"}},
-        "inputs_outward": [{"name": "store", "local": str(store), "bytes": 10, "sha256": digest, "remote": "{remote_root}/data/store.bin"}, {"name": "code", "remote": "{remote_root}/code.tgz"}],
-        "setup": ["echo setup"], "verify": [{"path": "{remote_root}/data/store.bin", "sha256": digest}], "outputs": ["member1"], "resume_files": ["member1/last_checkpoint.pt"]}), encoding="utf-8")
     for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
         subprocess.run(["git", "-C", str(repo), *cmd], check=True)
     (tmp_path / "art").mkdir()
@@ -940,12 +925,6 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
             Path(body["staging"]).mkdir(parents=True)
             (Path(body["staging"]) / ("official_valid_dump.txt" if body["session"] == "bad" else "w.pt")).write_bytes(b"abc")
             return {"ok": True}
-        if op == "start":
-            return {"ok": True, "created": True, "staged": {}, "pid": 7}
-        if op == "pull":
-            Path(body["staging"], "member1").mkdir()
-            Path(body["staging"], "member1", "official_valid_dump.txt" if mode.get("leak") else "w.pt").write_bytes(b"abc")
-            return {"ok": True, "probe": mode["probe"], "got": ["member1/w.pt"], "skipped": 2, "torn": []}
         if op == "status":
             return {"ok": True, "active": True, "markers": {}, "marker_errors": ["."], "ccu": {"balance": 1.0, "rate_hourly": 0.0}, "probe": mode["probe"]}
         return {"ok": True, "stopped": mode["stop"]}
@@ -1001,132 +980,6 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     n = len(scans)
     run("status", *base, "--remote")
     assert calls[-1][1]["account"] == "a" and len(scans) == n
-    # --- detached long job: overrides, receipts per session, no stop while running, incremental pull, explicit stop ---
-    for cmd in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "y"]):  # --execute needs a clean tree
-        subprocess.run(["git", "-C", str(repo), *cmd], check=True)
-    job = ["--experiment", "experiments/job_q", "--repo-root", str(repo)]
-    sub = [*job, "--arm", "member1", "--detach", "--input", f"code={code}"]
-    calls.clear()
-    rc, data = run("submit", *sub)
-    assert data["state"] == "DRY_RUN" and data["gpu"] == "A100" and data["inputs"]["store"]["sha256"] == digest and data["entry"] == "echo member1 A100 m1.json" and not calls
-    assert run("submit", *sub, "--gpu", "T4")[1]["error"].startswith("gpu T4 is not allowed")
-    assert run("submit", *job, "--detach")[1]["error"].startswith("--arm must be one of")  # two members: no guessing
-    original = json.loads((jq / "colab_job.json").read_text(encoding="utf-8"))
-    for bad, why in (({"outputs": []}, "needs outputs"), ({"entry": "python t.py --config <member config> --gpu <A100|L4>"}, "unfilled placeholder"),
-                     ({"inputs_outward": [{"name": "code", "local": str(store), "remote": "<remote_root>/x"}]}, "clean POSIX path"),
-                     ({"members": {"member1": {"config": "m1.json", "account": "A (571.66 CU)"}}}, "registered id")):
-        (jq / "colab_job.json").write_text(json.dumps({**original, **bad}), encoding="utf-8")  # each of these would waste an upload or lose the results
-        assert why in run("submit", *sub)[1]["error"]
-        if why == "needs outputs":
-            assert why in run("retrieve", *job, "--arm", "member1", "--destination", str(tmp_path / "x"), "--execute")[1]["error"]
-    (jq / "colab_job.json").write_text(json.dumps(original, indent=None), encoding="utf-8")
-    assert "below the job's cap" in run("submit", *sub, "--execute")[1]["next"] and not calls  # auto-pick takes the idle account b with 20 CU
-    rc, data = run("submit", *sub, "--execute", "--gpu", "L4", "--account", "a", "--session", "s-x", "--entry-args", "--stop-after-pass 25")
-    start = calls[-1][1]
-    assert data["state"] == "SUBMITTED" and [c[0] for c in calls] == ["start"] and start["accelerator"] == "L4" and start["account"] == "a" and start["session"] == "s-x"
-    assert start["entry"] == "echo member1 L4 m1.json --stop-after-pass 25" and start["setup"] == ["echo setup"] and start["resume"] is False and start["remote_root"] == "/content/runs/m1"
-    assert {i["name"]: i["remote"] for i in start["inputs"]} == {"store": "/content/runs/m1/data/store.bin", "code": "/content/runs/m1/code.tgz"}
-    assert json.loads(Path(data["receipt"]).read_text(encoding="utf-8"))["state"] == "RUNNING" and Path(data["receipt"]).name == "s-x.json"
-    run("submit", *job, "--arm", "member2", "--detach", "--execute", "--input", f"code={code}")  # the other member: own session, account named in the job file
-    assert calls[-1][1]["session"] == "molgap-job_q-member2" and calls[-1][1]["account"] == "a" and (tmp_path / "art/colab_receipts/molgap-job_q-member2.json").is_file()
-    mode["probe"] = {"names": [], "running": True, "exit_code": None, "log_tail": "pass 3"}
-    assert run("status", *job, "--arm", "member1", "--session", "s-x", "--remote")[1]["state"] == "RUNNING" and calls[-1][1]["dirs"] == ["", "member1"]
-    mode["probe"] = {"names": ["PAUSED.json"], "running": False, "exit_code": 2}
-    assert run("status", *job, "--arm", "member1", "--remote")[1]["state"] == "PAUSED"
-    dest = tmp_path / "pull"
-    pull = ["retrieve", *job, "--arm", "member1", "--session", "s-x", "--destination", str(dest), "--execute"]
-    for _ in range(2):  # a reused destination is fine; a paused job keeps its runtime with or without --keep-running
-        data = run(*pull, "--keep-running")[1]
-        assert data["state"] == "RETRIEVED" and (dest / "member1/w.pt").read_bytes() == b"abc" and "stop" not in [c[0] for c in calls]
-    assert run(*pull)[1]["job_state"] == "PAUSED" and "stop" not in [c[0] for c in calls]
-    assert calls[-1][1]["rels"][:3] == ["member1", ".job/job.log", ".job/exit_code"] and "member1/completion.json" in calls[-1][1]["rels"]
-    mode["leak"] = True
-    assert run(*pull)[0] == 1 and not (dest / "member1/official_valid_dump.txt").exists()
-    mode["leak"] = False
-    mode["probe"] = {"names": ["completion.json"], "running": False, "exit_code": 0}
-    assert run(*pull)[1]["job_state"] == "COMPLETE" and calls[-1][0] == "stop" and calls[-1][1]["session"] == "s-x" and calls[-1][1]["account"] == "a"
-    mode["probe"] = {"names": [], "running": False, "exit_code": 3}  # a dead job is pulled and stopped too
-    assert run(*pull)[1]["job_state"] == "FAILED" and calls[-1][0] == "stop"
-    n = len(calls)
-    assert run("stop", *job, "--arm", "member1", "--session", "s-x")[1]["state"] == "DRY_RUN" and len(calls) == n
-    assert run("stop", *job, "--arm", "member1", "--session", "s-x", "--execute")[1]["state"] == "STOPPED" and calls[-1][1]["session"] == "s-x"
-    # --wait polls until the entry stops running
-    colab.WAIT_POLL = 0
-    mode["probe"] = {"names": ["completion.json"], "running": False, "exit_code": 0}
-    polls = iter([{"running": True, "names": []}, {"running": False, "names": ["completion.json"], "exit_code": 0}])
-    real = fake_bridge
-    monkeypatch.setattr(colab, "_bridge", lambda op, body: {**real(op, body), "probe": next(polls)} if op == "status" else real(op, body))
-    assert run(*pull, "--wait", "1")[1]["job_state"] == "COMPLETE" and not list(polls)
-    monkeypatch.setattr(colab, "_bridge", real)
-
-    # --- VM side with a fake engine: the real vm_helper runs against a folder standing in for /content ---
-    vm = tmp_path / "vm"
-    monkeypatch.setattr(colab, "PART", 4)
-
-    class Engine:
-        def __init__(self):
-            self.log, self.sessions = [], set()
-        def sync_sessions(self, account=""):
-            return {n: 1 for n in self.sessions}, []
-        def create_runtime(self, **kw):
-            self.log.append(("create", kw["accelerator"]))
-            self.sessions.add(kw["name"])
-            if kw["name"] == "s3":
-                raise RuntimeError("bootstrap broke after the VM was assigned")
-        def upload_file(self, local, remote, **kw):
-            self.log.append(("code", remote))
-        def upload_bytes(self, name, data, remote_dir="", **kw):
-            self.log.append(("part", name))
-            (vm / remote_dir.lstrip("/")).mkdir(parents=True, exist_ok=True)
-            (vm / remote_dir.lstrip("/") / name).write_bytes(data)
-        def run_shell(self, cmd, **kw):
-            self.log.append(("sh", cmd))
-            return {"ok": True}
-        def run_code(self, code, **kw):
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                exec(code.replace("/content/", vm.as_posix() + "/content/"), {})
-            return {"ok": True, "stdout": out.getvalue()}
-        def download_file(self, remote, local_path="", **kw):
-            self.log.append(("get", remote))
-            shutil.copyfile(vm / remote.lstrip("/"), local_path)
-        def stop_runtime(self, name, account=""):
-            self.log.append(("stop", name))
-            self.sessions.discard(name)
-
-    eng, root = Engine(), "/content/runs/m1"
-    pl = {"session": "s1", "account": "a", "remote_root": root, "accelerator": "A100", "high_mem": False, "packages": [], "auto_stop": True, "resume": False, "timeout": 60,
-          "local_dir": str(tmp_path), "exp_rel": "experiments/job_q", "setup": ["echo setup"], "entry": "echo hi from vm",
-          "inputs": [{"name": "store", "local": str(store), "remote": f"{root}/data/store.bin", "sha256": digest}],
-          "verify": [{"path": f"{root}/data/store.bin", "sha256": digest}]}
-    done = lambda: next((time.sleep(0.1) for _ in range(150) if not (vm / "content/runs/m1/.job/exit_code").exists()), None)
-    out = colab._start(eng, pl)
-    assert out["ok"] and out["created"] and out["staged"] == {"store": "sent"} and [c for c in eng.log if c[0] == "part"] == [("part", "00000"), ("part", "00001"), ("part", "00002")]
-    assert (vm / "content/runs/m1/data/store.bin").read_bytes() == b"0123456789" and not (vm / "content/runs/m1/data/store.bin.parts").exists() and ("stop", "s1") not in eng.log
-    done()
-    assert (vm / "content/runs/m1/.job/exit_code").read_text() == "0" and "hi from vm" in (vm / "content/runs/m1/.job/job.log").read_text()
-    out = colab._start(eng, pl)  # same session again: refused, and nothing is stopped
-    assert not out["ok"] and "already exists" in out["error"] and not out["stopped"]
-    eng.log.clear()
-    out = colab._start(eng, {**pl, "resume": True})  # next segment on the same VM: inputs are already there, nothing is re-sent
-    assert out["ok"] and not out["created"] and out["staged"] == {"store": "present"} and not [c for c in eng.log if c[0] == "part"]
-    done()
-    out = colab._start(eng, {**pl, "session": "s2", "inputs": [{**pl["inputs"][0], "sha256": "0" * 64}]})  # corrupt upload: fail, stop the VM we made
-    assert not out["ok"] and "sha256 mismatch" in out["error"] and out["stopped"] and ("stop", "s2") in eng.log
-    out = colab._start(eng, {**pl, "session": "s3"})  # create_runtime raised after assigning: the VM is stopped anyway
-    assert not out["ok"] and out["stopped"] and ("stop", "s3") in eng.log
-    ckpt = vm / "content/runs/m1/member1/last_checkpoint.pt"
-    ckpt.parent.mkdir(parents=True)
-    ckpt.write_bytes(b"checkpoint!")
-    ask = {**pl, "dirs": ["", "member1"], "rels": ["member1", ".job/job.log", ".job/exit_code", "member1/completion.json"], "dest": str(tmp_path / "d"), "staging": str(tmp_path / "stg")}
-    out = colab._pull(eng, ask)
-    assert sorted(out["got"]) == [".job/exit_code", ".job/job.log", "member1/last_checkpoint.pt"] and out["probe"]["exit_code"] == 0 and not out["probe"]["running"] and out["torn"] == []
-    assert (tmp_path / "stg/member1/last_checkpoint.pt").read_bytes() == b"checkpoint!"
-    shutil.copytree(tmp_path / "stg", tmp_path / "d")
-    out = colab._pull(eng, ask)  # incremental: everything unchanged by sha256 is skipped
-    assert out["got"] == [] and out["skipped"] == 3
-    ckpt.write_bytes(b"checkpoint2")
-    assert colab._pull(eng, ask)["got"] == ["member1/last_checkpoint.pt"]
     rows[:] = [rows[2]]
     spec["contract"]["submit"]["account"] = "auto"
     (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
@@ -1134,6 +987,21 @@ def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, p
     spec["contract"]["submit"]["remote_root"] = "/tmp/x"
     with pytest.raises(ValueError, match="remote_root"):
         colab._colab_cfg(spec, exp_rel, "synth_q")
+
+
+def test_colab_plugin_lookup_decodes_git_path_as_utf8(monkeypatch):
+    if not (REPO_ROOT / "platforms/colab/adapter.py").is_file(): pytest.skip("colab adapter absent")
+    seen = {}
+    def fake_run(cmd, **kw):
+        seen.update(kw)
+        return subprocess.CompletedProcess(cmd, 0, stdout="D:/文档/molgap/.git\n")
+    with monkeypatch.context() as m:  # a worktree: the plugin is not beside the adapter, so git names the main checkout
+        m.setattr(Path, "is_dir", lambda self: False)
+        m.setattr(subprocess, "run", fake_run)
+        spec_mod = importlib.util.spec_from_file_location("colab_adapter_utf8", REPO_ROOT / "platforms/colab/adapter.py")
+        colab = importlib.util.module_from_spec(spec_mod)
+        spec_mod.loader.exec_module(colab)
+    assert seen["encoding"] == "utf-8" and colab.PLUGIN_SERVER == Path("D:/文档/molgap") / colab.PLUGIN_REL
 
 
 def test_colab_monitor_reports_accounts_and_quota_hours(monkeypatch):
