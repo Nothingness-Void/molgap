@@ -1,0 +1,134 @@
+{
+ "trajectory": {
+  "schema": "molgap-trajectory-v1",
+  "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "question": "At 500K: with explicit polar-H nodes on the compiled half front (35 passes) and compiled C1, is dev error lower than the same-seed heavy chain while the whole chain trains no longer than the current one?",
+  "hypothesis": {
+   "hypothesis_id": "H-pcqm-stack-polar-half-500k-20261223",
+   "supporting_evidence_ids": [
+    "pcqm-polar-h-replicate-500k-20261216-dev",
+    "pcqm-fast-half-front-kaggle-500k-20261223-dev",
+    "pcqm-front-short35-500k-20261215-dev",
+    "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev"
+   ],
+   "observed_deficiency": "Polar H gave 8 of 8 negative point estimates (mean dev -1.28, sel -1.85 meV) but slows every stage by about 10 percent and was never combined with the half front or the compiled forward. Reopened because the user changed the adoption rule to total time not longer and error lower.",
+   "alternative_explanations": [
+    "The half front at 35 passes loses more than the hydrogens gain",
+    "Seed noise between independently pretrained chains covers a 1.3 meV gain",
+    "Compiled dropout draws and a different kernel mix into the comparison"
+   ],
+   "changed_mechanism": "polar-h-nodes-on-compiled-half-size-front-35-passes-and-compiled-c1",
+   "cheapest_falsifier": "Two-seed mean dev delta of the stack minus the same-seed heavy chain is not below 0, or the stack chain takes longer than the current chain.",
+   "decision_changed_if_positive": "Use polar H with the compiled half front and compiled C1 as the 500K chain, subject to the reported flags.",
+   "decision_changed_if_negative": "Keep the heavy-atom chain; polar H stays closed.",
+   "expected_native_cost_ref": "cost-pcqm-stack-polar-half-kaggle-500k-20261223-planned",
+   "related_closed_family_ids": [
+    "pcqm-tgt-neural-dist-500k",
+    "pcqm-back-front-pair-500k"
+   ]
+  },
+  "state_at_start": {
+   "source_commit": "",
+   "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+   "contract_refs": [
+    "experiments/pcqm_stack_polar_half_500k_20261223/protocol.md",
+    "experiments/pcqm_stack_polar_half_500k_20261223/stack_chain.py",
+    "experiments/pcqm_stack_polar_half_500k_20261223/score.py",
+    "experiments/pcqm_stack_polar_half_500k_20261223/smoke_stack.py",
+    "experiments/pcqm_stack_polar_half_500k_20261223/pair.json",
+    "experiments/pcqm_stack_polar_half_500k_20261223/stack_s43/arm.json",
+    "experiments/pcqm_stack_polar_half_500k_20261223/stack_s44/arm.json"
+   ],
+   "budget_snapshot_ref": "experiments/pcqm_stack_polar_half_500k_20261223/protocol.md",
+   "role_snapshot_refs": [
+    "experiments/pcqm_stack_polar_half_500k_20261223/protocol.md"
+   ],
+   "prior_trajectory_ids": [
+    "T-pcqm-polar-h-replicate-500k-20261216",
+    "T-pcqm-front-short35-500k-20261215",
+    "T-pcqm-fast-half-front-500k-20261223",
+    "T-pcqm-fast-backbone-500k-20261223"
+   ],
+   "prior_evidence_ids": [
+    "pcqm-polar-h-replicate-500k-20261216-dev",
+    "pcqm-fast-half-front-kaggle-500k-20261223-dev"
+   ],
+   "reference_ids": [],
+   "parent_trajectory_ids": []
+  },
+  "actions": [
+   {
+    "action_id": "kaggle-two-lanes",
+    "type": "training",
+    "source_commit": "0000000000000000000000000000000000000000",
+    "run_ids": [
+     "pcqm-stack-polar-half-kaggle-500k-20261223"
+    ],
+    "attempt_ids": [
+     "v1"
+    ],
+    "evidence_refs": [
+     "experiments/pcqm_stack_polar_half_500k_20261223/protocol.md"
+    ],
+    "cost_event_ids": [
+     "cost-pcqm-stack-polar-half-kaggle-500k-20261223-planned"
+    ]
+   }
+  ],
+  "decision": {
+   "outcome": "ACTIVE",
+   "decision_ref": "experiments/pcqm_stack_polar_half_500k_20261223/decision.md",
+   "next_allowed_actions": [
+    "Push the pair once",
+    "Score dev and sel once"
+   ],
+   "reopen_conditions": []
+  }
+ },
+ "decision_state": {
+  "available_actions": [
+   "RUN_STACK_POLAR_HALF_500K",
+   "NO_TRAIN"
+  ],
+  "chosen_action": "RUN_STACK_POLAR_HALF_500K",
+  "policy_id": "pcqm-stack-polar-half-500k-20261223",
+  "policy_version": "1",
+  "state_timestamp": "2026-12-23T06:00:00+00:00"
+ },
+ "costs": [
+  {
+   "schema": "molgap-cost-event-v1",
+   "cost_event_id": "cost-pcqm-stack-polar-half-kaggle-500k-20261223-planned",
+   "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223",
+   "action_id": "kaggle-two-lanes",
+   "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+   "attempt_id": "v1",
+   "platform": "kaggle",
+   "hardware": "2x Tesla T4 (one dual-T4 kernel), compiled FP32 front and C1",
+   "category": "training",
+   "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/protocol.md",
+   "measurement": {
+    "device_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "wall_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "cpu_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "queue_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    }
+   }
+  }
+ ]
+}

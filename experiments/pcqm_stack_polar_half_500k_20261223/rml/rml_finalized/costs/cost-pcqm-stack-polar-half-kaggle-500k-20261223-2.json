@@ -1,0 +1,30 @@
+{
+  "action_id": "kaggle-two-lanes",
+  "attempt_id": "1223-183206-stack-sel",
+  "category": "inference",
+  "cost_event_id": "cost-pcqm-stack-polar-half-kaggle-500k-20261223-2",
+  "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+  "hardware": "RTX 5060",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "estimated",
+      "value": 0.012397
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measured",
+      "value": 0.012397
+    }
+  },
+  "platform": "LOCAL",
+  "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+}

@@ -1,0 +1,264 @@
+{
+  "comparison_class": "CONTEXT_ONLY",
+  "costs": [
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_id": "molgap-stack-polar-half-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-stack-polar-half-kaggle-500k-20261223-0",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 3.3945719594425627
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 3.3945719594425627
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    },
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_id": "molgap-stack-polar-half-500k-v1",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-stack-polar-half-kaggle-500k-20261223-1",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "hardware": "T4",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 3.3945719594425627
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "not_applicable",
+          "value": null
+        }
+      },
+      "platform": "KAGGLE",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    },
+    {
+      "action_id": "kaggle-two-lanes",
+      "attempt_id": "1223-183206-stack-sel",
+      "category": "inference",
+      "cost_event_id": "cost-pcqm-stack-polar-half-kaggle-500k-20261223-2",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 0.012397
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.012397
+        }
+      },
+      "platform": "LOCAL",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    }
+  ],
+  "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+  "outcome": {
+    "artifact_status": "local_hash_verified",
+    "budget_decision": "no_spend",
+    "comparison_status": "frozen_point_estimate_rule_two_seeds_stored_comparators",
+    "execution_status": "complete",
+    "full_handoff_status": "not_nominated",
+    "scientific_status": "DO_NOT_ADOPT_NOT_SEPARABLE_FROM_CURRENT_CHAIN",
+    "transfer_status": "not_tested"
+  },
+  "role_use": {
+    "development": "consumed",
+    "official_train_600000_650000": "read",
+    "official_train_prefix_0_500000": "read",
+    "official_validation": "untouched",
+    "tail_holdout_v1": "untouched",
+    "test_challenge": "untouched",
+    "test_dev": "untouched"
+  },
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_600000_650000-prediction_input",
+      "role_name": "official_train_600000_650000",
+      "row_manifest_hash": "6d4f10a5606487146fcebb2ae193e1fdb984bbdd9a13bc426b6c49d0349f04b9",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_600000_650000-labels_read",
+      "role_name": "official_train_600000_650000",
+      "row_manifest_hash": "6d4f10a5606487146fcebb2ae193e1fdb984bbdd9a13bc426b6c49d0349f04b9",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "kaggle-two-lanes",
+      "dataset_identity": "pcqm4mv2-ogb-official-train",
+      "evidence_ref": "experiments/pcqm_stack_polar_half_500k_20261223/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_600000_650000-metric_computed",
+      "role_name": "official_train_600000_650000",
+      "row_manifest_hash": "6d4f10a5606487146fcebb2ae193e1fdb984bbdd9a13bc426b6c49d0349f04b9",
+      "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+    }
+  ],
+  "run_id": "pcqm-stack-polar-half-kaggle-500k-20261223",
+  "trajectory_decision": {
+    "decision_ref": "experiments/pcqm_stack_polar_half_500k_20261223/decision.md",
+    "facts": {
+      "ci_meV": [
+        -1.239,
+        1.123
+      ],
+      "effect_meV": 0.02,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "polar H",
+        "half-size front",
+        "compiled forward",
+        "stacked speed-ups",
+        "35 front passes",
+        "C1",
+        "500k",
+        "kaggle t4x2"
+      ],
+      "source": "experiments/pcqm_stack_polar_half_500k_20261223/result.json"
+    },
+    "next_allowed_actions": [
+      "Keep the heavy-atom chain; polar H stays closed."
+    ],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment that isolates one of the changes (hydrogens, front size, front passes, compile)."
+    ]
+  }
+}

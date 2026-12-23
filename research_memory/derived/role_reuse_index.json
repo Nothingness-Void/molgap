@@ -1,5 +1,5 @@
 {
-  "ambiguous_historical_role_record_count": 1967,
+  "ambiguous_historical_role_record_count": 1974,
   "coarse_historical_role_records": [
     {
       "evidence_id": "EV-pcqm-gptrans-resistance-100k-s42-20261020-bond_local-bootstrap-terminal",
@@ -13246,6 +13246,55 @@
       "state": "untouched"
     },
     {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "development",
+      "semantics": "coarse_historical",
+      "state": "consumed"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_600000_650000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_train_prefix_0_500000",
+      "semantics": "coarse_historical",
+      "state": "read"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "official_validation",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "tail_holdout_v1",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_challenge",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
+      "evidence_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_identity": null,
+      "role_name": "test_dev",
+      "semantics": "coarse_historical",
+      "state": "untouched"
+    },
+    {
       "evidence_id": "pcqm-stage1-ceiling-push-20261211-dev",
       "role_identity": null,
       "role_name": "official_validation",
@@ -13771,7 +13820,7 @@
       "state": "untouched"
     }
   ],
-  "explicit_role_event_count": 1616,
+  "explicit_role_event_count": 1625,
   "format": "molgap-rml-role-reuse-index-v1",
   "full_training_membership_conflicts": [
     "development",
@@ -22695,6 +22744,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:internal_development_500000_549999": [
@@ -23240,6 +23310,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:71ff36858679d5872e01695c9ecfaca477f2504776bcad8594e39c09e10db8e6:train_window": [
@@ -24080,6 +24171,29 @@
         "selection_used": true,
         "semantics": "explicit",
         "trajectory_id": "TB-pcqm-residual-block-transfer"
+      }
+    ],
+    "pcqm4mv2-ogb-official-train:6d4f10a5606487146fcebb2ae193e1fdb984bbdd9a13bc426b6c49d0349f04b9:official_train_600000_650000": [
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_600000_650000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_600000_650000-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_600000_650000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-official-train:6f35739b8eb4602eae9695d64f99ae540ce797ababf83e083af552352ddb6191:dev_100k": [
@@ -25760,6 +25874,7 @@
       "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
       "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
       "pcqm-stage1-ceiling-push-20261211-dev",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
       "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
@@ -26186,6 +26301,7 @@
       "pcqm-sswl-500k-20261203-s42-closure",
       "pcqm-sswl-scale-500k-20261203-s42-pass60-dev",
       "pcqm-sswl-x-full-bf16-ims-20261204-s42-pass60-tail",
+      "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
       "pcqm-stage1-ceiling-push-20261211-dev",
       "pcqm-stage1b-matched-500k-20261202-paired-dev",
       "pcqm-tgt-325m-demol3d-ims-20261207-s42-terminal",
@@ -32837,6 +32953,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:internal_development_500000_549999": [
@@ -42184,6 +42321,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-spectralpath-v2r2-cure-alpha-500k-20261211"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "metric_computed",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-metric_computed",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-development-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751:internal_development_500000_549999": [
@@ -42729,6 +42887,27 @@
         "selection_used": false,
         "semantics": "explicit",
         "trajectory_id": "T-pcqm-same-axis-bound-500k-20261219"
+      },
+      {
+        "access_kind": "labels_read",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "prediction_input",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
+      },
+      {
+        "access_kind": "training_membership",
+        "role_event_id": "role-pcqm-stack-polar-half-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership",
+        "selection_used": false,
+        "semantics": "explicit",
+        "trajectory_id": "T-pcqm-stack-polar-half-500k-20261223"
       }
     ],
     "pcqm4mv2-ogb-fixed-500k-scnet-v1:8fb4d70862858ff04de0e5bdf9f67a1a0b1692c838bd1331cb891e233cbff5d4:train_descriptive": [

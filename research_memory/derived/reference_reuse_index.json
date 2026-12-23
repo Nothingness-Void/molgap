@@ -8795,6 +8795,29 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_point_estimate_rule_two_seeds_stored_comparators",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-stack-polar-half-kaggle-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_600000_650000": "read",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Polar-H nodes on a compiled half-size front (35 passes) and compiled C1 (20 passes), stored polar-H M2 of seeds 43 and 44, 500K rows, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-stack-polar-half-500k v1). Dev rows >= 501000, 49,000 rows, K=1 final EMA; comparators stored from other kernels. Primary stack minus same-seed heavy chain +0.02 [-1.24, +1.12] meV: point estimate not below 0, DO_NOT_ADOPT. Stack minus polar-H full-front chain +1.15 [+0.47, +1.78]; chain time 8.5-8.6 h against 12.6-12.9 h (pass-seconds sums, M2 time from stored runs). Three changes are mixed, so no single effect is isolated. Sel rows [600000,650000) report-only. 500K only. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_stack_polar_half_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "paired_dev_non_strict",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

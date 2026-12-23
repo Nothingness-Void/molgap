@@ -1,0 +1,76 @@
+{
+ "events": [
+  {
+   "attempt_id": "molgap-stack-polar-half-500k-v1",
+   "category": "training",
+   "hardware": "T4",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 3.3945719594425627
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "measured",
+     "value": 3.3945719594425627
+    }
+   },
+   "platform": "KAGGLE"
+  },
+  {
+   "attempt_id": "molgap-stack-polar-half-500k-v1",
+   "category": "training",
+   "hardware": "T4",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 3.3945719594425627
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "not_applicable",
+     "value": null
+    }
+   },
+   "platform": "KAGGLE"
+  },
+  {
+   "attempt_id": "1223-183206-stack-sel",
+   "category": "inference",
+   "hardware": "RTX 5060",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 0.012397
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "measured",
+     "value": 0.012397
+    }
+   },
+   "platform": "LOCAL"
+  }
+ ]
+}
