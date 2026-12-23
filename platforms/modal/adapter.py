@@ -160,7 +160,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     with tempfile.TemporaryDirectory(prefix="molgap-modal-") as tmp:
         tar = Path(tmp) / "source.tar"
         done = subprocess.run(["git", "-c", "core.autocrlf=false", "-C", str(args.repo_root), "archive", "--format=tar",
-                               "-o", str(tar), "HEAD", "--", *dict.fromkeys(wanted)], capture_output=True, text=True, check=False)
+                               "-o", str(tar), "HEAD", "--", *dict.fromkeys(wanted)], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
         if done.returncode != 0:
             return reply(False, "BLOCKED", f"source archive failed: {done.stderr.strip()[-200:]}")
         # The intent is on disk before the spawn: an unanswered submit is reconciled by hand, never repeated.

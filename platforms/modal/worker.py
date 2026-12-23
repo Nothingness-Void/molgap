@@ -53,7 +53,7 @@ def mismatches(root: Path, files: dict) -> list:
 
 def _gpu_name() -> str | None:
     try:
-        out = subprocess.check_output(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True, timeout=20)
+        out = subprocess.check_output(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True, encoding="utf-8", errors="replace", timeout=20)
         return out.strip() or None
     except (OSError, subprocess.SubprocessError):
         return None
