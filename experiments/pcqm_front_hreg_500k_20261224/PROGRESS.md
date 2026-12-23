@@ -8,12 +8,12 @@
   `1224-012140-hreg-smoke` -> `1224-012141-hreg-front-s43` -> `1224-012141-hreg-c1-s43` ->
   `1224-012141-hreg-front-s44` -> `1224-012142-hreg-c1-s44` (each `--after` the one before).
 - Card time, estimated (not measured): about 15 min smoke, 1.5 h per front, 1 h per C1, 5 h in all.
-- Status / log: `.venv/Scripts/python.exe platforms/local/local_sched.py status` and `... log <id>`.
+- Status / log: `D:/文档/molgap/.venv/Scripts/python.exe platforms/local/local_sched.py status` and `... log <id>`.
 - A job stopped by a limit fails the jobs after it. Each stage resumes from its `last_checkpoint.pt`: submit the same
   command again (job record: `D:/molgap-artifacts/sched/jobs/<id>.json`, field `cmd`), then the later ones.
 - The VRAM limit (5500 MiB growth x 1.25) stops a training job if another program takes a large share of the card.
-- Score: `.venv/Scripts/python.exe experiments/pcqm_front_hreg_500k_20261224/score.py --step judge --runs
+- Score: `D:/文档/molgap/.venv/Scripts/python.exe experiments/pcqm_front_hreg_500k_20261224/score.py --step judge --runs
   D:/molgap-artifacts/front-hreg-500k-20261224/runs --out experiments/pcqm_front_hreg_500k_20261224/result.json`
-  (run in this worktree).
+  (run from this worktree; it has no `.venv` of its own). The command printed INCOMPLETE before any run.
 - Deviation from the full-scale code: its trainer imports an IMS module whose own import is missing on this branch;
   `hreg_front.py` puts an empty stub in its place. The H store and objective used here do not touch it.
