@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "a1d035193ae73dc8ed30ce8d589cd486fdad733c8fbe27d489670356328723cf",
+  "source_digest": "14098e8dc5653bc2c4eefa9edb2c761f6694afba3ce87e103840071f62fd1d6b",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -297,6 +297,40 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-c1-passes40-500k-20261216"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-polar-lambda-500k-20261223"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md",
+      "family_id": "pcqm-tgt-neural-dist-500k",
+      "outcome": "POSITIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [
+        "T-pcqm-c1-polar-lambda-500k-20261223"
+      ],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_local/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-c1-polar-lambda-local-500k-20261223-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
     },
     {
       "completeness_status": "complete",

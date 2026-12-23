@@ -1,0 +1,57 @@
+{
+ "verdict": "PARTLY_OR_UNCLEAR",
+ "reproduced": true,
+ "mae_meV": {
+  "43": {
+   "A": 89.753,
+   "B": 91.564,
+   "C": 91.584,
+   "D": 90.963,
+   "A_stored": 89.752,
+   "C_stored": 91.583
+  },
+  "44": {
+   "A": 91.001,
+   "B": 91.361,
+   "C": 91.464,
+   "D": 92.066,
+   "A_stored": 91.0,
+   "C_stored": 91.463
+  }
+ },
+ "d1_half_minus_full_polar_c1": {
+  "delta_meV": 1.086,
+  "ci95_meV": [
+   0.282,
+   1.904
+  ]
+ },
+ "d2_half_minus_full_stack_c1": {
+  "delta_meV": 0.01,
+  "ci95_meV": [
+   -0.544,
+   0.504
+  ]
+ },
+ "q_front": {
+  "delta_meV": 0.548,
+  "ci95_meV": [
+   -0.109,
+   1.178
+  ]
+ },
+ "mismatch": {
+  "delta_meV": 0.538,
+  "ci95_meV": [
+   0.322,
+   0.774
+  ]
+ },
+ "gap_G": {
+  "delta_meV": 1.148,
+  "ci95_meV": [
+   0.472,
+   1.784
+  ]
+ }
+}

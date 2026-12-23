@@ -1,0 +1,48 @@
+{
+ "verdict": "SUPPORTS",
+ "label": "TWO_SEEDS",
+ "primary": {
+  "delta_meV": -0.655,
+  "ci95_meV": [
+   -1.053,
+   -0.298
+  ],
+  "claim": "interval excludes 0"
+ },
+ "seeds": {
+  "45": {
+   "mode": "compiled",
+   "mae_meV": {
+    "new": 89.464,
+    "stored": 90.538
+   },
+   "delta_meV": -1.075,
+   "ci95_meV": [
+    -1.808,
+    -0.404
+   ],
+   "claim": "interval excludes 0"
+  },
+  "46": {
+   "mode": "compiled",
+   "mae_meV": {
+    "new": 89.74,
+    "stored": 89.975
+   },
+   "delta_meV": -0.236,
+   "ci95_meV": [
+    -0.584,
+    0.145
+   ],
+   "claim": "not proven (interval reaches 0)"
+  }
+ },
+ "four_seed_secondary": {
+  "delta_meV": -0.476,
+  "ci95_meV": [
+   -0.685,
+   -0.272
+  ],
+  "claim": "interval excludes 0"
+ }
+}

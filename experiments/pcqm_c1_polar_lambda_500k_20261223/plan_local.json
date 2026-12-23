@@ -1,0 +1,180 @@
+{
+ "trajectory": {
+  "schema": "molgap-trajectory-v1",
+  "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223",
+  "record_mode": "prospective",
+  "track": "B",
+  "owner": "desktop",
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "question": "On seeds 45 and 46 of the polar-H chain, does a locally trained C1 at denoising weight 0.1 also score below the stored polar C1; and did the half-size front cause the stack chain's 1.15 meV?",
+  "hypothesis": {
+   "hypothesis_id": "H-pcqm-c1-polar-lambda-local-500k-20261223",
+   "supporting_evidence_ids": [
+    "pcqm-c1-lambda-denoise-500k-20261219-dev",
+    "pcqm-polar-h-replicate-500k-20261216-dev",
+    "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev"
+   ],
+   "observed_deficiency": "Weight 0.1 gave -0.48 meV [-0.88, -0.06] on the heavy-atom chain and was closed under an old -1.0 threshold; the user's rule now has no minimum size and it was never tried with polar H.",
+   "alternative_explanations": [
+    "Platform differs from the T4 comparator (local RTX 5060, torch 2.7.1)",
+    "A swapped front carries a mismatch with a C1 trained behind the other front",
+    "Seed and kernel noise cover a 0.5 meV effect"
+   ],
+   "changed_mechanism": "local-confirmation-of-c1-denoising-weight-0.1-on-polar-h-seeds-45-46-and-frozen-front-swap",
+   "cheapest_falsifier": "Mean dev delta of the local seeds (new C1 minus stored polar C1) is not below 0.",
+   "decision_changed_if_positive": "Treat the weight 0.1 result of the Kaggle seeds as confirmed on further chains.",
+   "decision_changed_if_negative": "Report the Kaggle result as unconfirmed on further chains.",
+   "expected_native_cost_ref": "cost-pcqm-c1-polar-lambda-local-c1-planned",
+   "related_closed_family_ids": [
+    "pcqm-tgt-neural-dist-500k"
+   ]
+  },
+  "state_at_start": {
+   "source_commit": "",
+   "source_config_identity": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+   "contract_refs": [
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/c1_local.py",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/c1_polar_lambda.py",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/score_local.py",
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/swap.py"
+   ],
+   "budget_snapshot_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md",
+   "role_snapshot_refs": [
+    "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md"
+   ],
+   "prior_trajectory_ids": [
+    "T-pcqm-c1-lambda-denoise-500k-20261219",
+    "T-pcqm-polar-h-replicate-500k-20261216",
+    "T-pcqm-fast-backbone-500k-20261223",
+    "T-pcqm-stack-polar-half-500k-20261223",
+    "T-pcqm-c1-aux-timing-500k-20261220"
+   ],
+   "prior_evidence_ids": [
+    "pcqm-c1-lambda-denoise-500k-20261219-dev",
+    "pcqm-polar-h-replicate-500k-20261216-dev"
+   ],
+   "reference_ids": [],
+   "parent_trajectory_ids": [
+    "T-pcqm-c1-polar-lambda-500k-20261223"
+   ]
+  },
+  "actions": [
+   {
+    "action_id": "local-front-swap",
+    "type": "diagnostic",
+    "source_commit": "0000000000000000000000000000000000000000",
+    "run_ids": [
+     "pcqm-front-swap-local-20261223"
+    ],
+    "attempt_ids": [
+     "v1"
+    ],
+    "evidence_refs": [
+     "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md"
+    ],
+    "cost_event_ids": [
+     "cost-pcqm-front-swap-local-planned"
+    ]
+   },
+   {
+    "action_id": "local-c1-seeds-45-46",
+    "type": "training",
+    "source_commit": "0000000000000000000000000000000000000000",
+    "run_ids": [
+     "pcqm-c1-polar-lambda-local-500k-20261223"
+    ],
+    "attempt_ids": [
+     "v1"
+    ],
+    "evidence_refs": [
+     "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md"
+    ],
+    "cost_event_ids": [
+     "cost-pcqm-c1-polar-lambda-local-c1-planned"
+    ]
+   }
+  ],
+  "decision": {
+   "outcome": "ACTIVE",
+   "decision_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md",
+   "next_allowed_actions": [
+    "Run the frozen front swap",
+    "Train seed 45, then seed 46 if it fits"
+   ],
+   "reopen_conditions": []
+  }
+ },
+ "decision_state": {
+  "available_actions": [
+   "RUN_C1_POLAR_LAMBDA_500K",
+   "NO_TRAIN"
+  ],
+  "chosen_action": "RUN_C1_POLAR_LAMBDA_500K",
+  "policy_id": "pcqm-c1-polar-lambda-500k-20261223",
+  "policy_version": "1",
+  "state_timestamp": "2026-12-23T12:29:08+00:00"
+ },
+ "costs": [
+  {
+   "schema": "molgap-cost-event-v1",
+   "cost_event_id": "cost-pcqm-front-swap-local-planned",
+   "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223",
+   "action_id": "local-front-swap",
+   "run_id": "pcqm-front-swap-local-20261223",
+   "attempt_id": "v1",
+   "platform": "local",
+   "hardware": "1x RTX 5060 8GB (local)",
+   "category": "inference",
+   "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md",
+   "measurement": {
+    "device_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "wall_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "cpu_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "queue_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    }
+   }
+  },
+  {
+   "schema": "molgap-cost-event-v1",
+   "cost_event_id": "cost-pcqm-c1-polar-lambda-local-c1-planned",
+   "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223",
+   "action_id": "local-c1-seeds-45-46",
+   "run_id": "pcqm-c1-polar-lambda-local-500k-20261223",
+   "attempt_id": "v1",
+   "platform": "local",
+   "hardware": "1x RTX 5060 8GB (local)",
+   "category": "training",
+   "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md",
+   "measurement": {
+    "device_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "wall_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "cpu_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    },
+    "queue_hours": {
+     "value": null,
+     "status": "measurement_missing"
+    }
+   }
+  }
+ ]
+}

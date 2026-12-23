@@ -1,0 +1,9 @@
+{
+ "owner": "nothingnessvoid",
+ "slug": "molgap-c1-polar-lambda-500k",
+ "wall_cap_hours": 3.1,
+ "lanes": [
+  "experiments/pcqm_c1_polar_lambda_500k_20261223/polar_s43/arm.json",
+  "experiments/pcqm_c1_polar_lambda_500k_20261223/polar_s44/arm.json"
+ ]
+}

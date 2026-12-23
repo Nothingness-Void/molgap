@@ -1,0 +1,154 @@
+{
+  "actions": [
+    {
+      "action_id": "local-front-swap",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-front-swap-local-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md"
+      ],
+      "run_ids": [
+        "pcqm-front-swap-local-20261223"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "diagnostic"
+    },
+    {
+      "action_id": "local-c1-seeds-45-46",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-c1-polar-lambda-local-500k-20261223-0",
+        "cost-pcqm-c1-polar-lambda-local-500k-20261223-1",
+        "cost-pcqm-c1-polar-lambda-local-500k-20261223-2",
+        "cost-pcqm-c1-polar-lambda-local-c1-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md"
+      ],
+      "run_ids": [
+        "pcqm-c1-polar-lambda-local-500k-20261223"
+      ],
+      "source_commit": "0000000000000000000000000000000000000000",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/decision.md",
+    "facts": {
+      "ci_meV": [
+        -1.053,
+        -0.298
+      ],
+      "effect_meV": -0.655,
+      "failure_mode": null,
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "denoise weight 0.1",
+        "polar H",
+        "local seeds 45 46",
+        "front swap",
+        "half front",
+        "RTX 5060",
+        "500k",
+        "confirmation"
+      ],
+      "source": "experiments/pcqm_c1_polar_lambda_500k_20261223/result_local.json"
+    },
+    "next_allowed_actions": [],
+    "outcome": "POSITIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_C1_POLAR_LAMBDA_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md",
+    "chosen_action": "RUN_C1_POLAR_LAMBDA_500K",
+    "policy_id": "pcqm-c1-polar-lambda-500k-20261223",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_decision_snapshots/d03310ffe0bdc7eeb2da63e3e461b6f84e8eb8ec346d2b7a631d69a5f3465a2e.json",
+    "snapshot_sha256": "d03310ffe0bdc7eeb2da63e3e461b6f84e8eb8ec346d2b7a631d69a5f3465a2e",
+    "state_timestamp": "2026-12-23T12:29:08+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "Platform differs from the T4 comparator (local RTX 5060, torch 2.7.1)",
+      "A swapped front carries a mismatch with a C1 trained behind the other front",
+      "Seed and kernel noise cover a 0.5 meV effect"
+    ],
+    "changed_mechanism": "local-confirmation-of-c1-denoising-weight-0.1-on-polar-h-seeds-45-46-and-frozen-front-swap",
+    "cheapest_falsifier": "Mean dev delta of the local seeds (new C1 minus stored polar C1) is not below 0.",
+    "decision_changed_if_negative": "Report the Kaggle result as unconfirmed on further chains.",
+    "decision_changed_if_positive": "Treat the weight 0.1 result of the Kaggle seeds as confirmed on further chains.",
+    "expected_native_cost_ref": "cost-pcqm-c1-polar-lambda-local-c1-planned",
+    "hypothesis_id": "H-pcqm-c1-polar-lambda-local-500k-20261223",
+    "observed_deficiency": "Weight 0.1 gave -0.48 meV [-0.88, -0.06] on the heavy-atom chain and was closed under an old -1.0 threshold; the user's rule now has no minimum size and it was never tried with polar H.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-c1-lambda-denoise-500k-20261219-dev",
+      "pcqm-polar-h-replicate-500k-20261216-dev",
+      "pcqm-fast-backbone-c1-acc-kaggle-20261223-dev"
+    ]
+  },
+  "owner": "desktop",
+  "question": "On seeds 45 and 46 of the polar-H chain, does a locally trained C1 at denoising weight 0.1 also score below the stored polar C1; and did the half-size front cause the stack chain's 1.15 meV?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-c1-polar-lambda-local-500k-20261223-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_local/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md",
+    "contract_refs": [
+      "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md",
+      "experiments/pcqm_c1_polar_lambda_500k_20261223/c1_local.py",
+      "experiments/pcqm_c1_polar_lambda_500k_20261223/c1_polar_lambda.py",
+      "experiments/pcqm_c1_polar_lambda_500k_20261223/score_local.py",
+      "experiments/pcqm_c1_polar_lambda_500k_20261223/swap.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-c1-polar-lambda-500k-20261223"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-c1-lambda-denoise-500k-20261219-dev",
+      "pcqm-polar-h-replicate-500k-20261216-dev"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-c1-lambda-denoise-500k-20261219",
+      "T-pcqm-polar-h-replicate-500k-20261216",
+      "T-pcqm-fast-backbone-500k-20261223",
+      "T-pcqm-stack-polar-half-500k-20261223",
+      "T-pcqm-c1-aux-timing-500k-20261220"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md"
+    ],
+    "source_commit": "0a2bb739e63a5b0b72e1cd10ef7f4efea8f50ad6",
+    "source_config_identity": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+}

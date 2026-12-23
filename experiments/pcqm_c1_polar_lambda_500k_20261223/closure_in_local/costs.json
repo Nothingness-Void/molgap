@@ -1,0 +1,76 @@
+{
+ "events": [
+  {
+   "attempt_id": "1223-213452-c1lam-s45",
+   "category": "training",
+   "hardware": "RTX 5060",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 0.9685306316614151
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "measured",
+     "value": 0.9685306316614151
+    }
+   },
+   "platform": "LOCAL"
+  },
+  {
+   "attempt_id": "1223-215027-c1lam-s46",
+   "category": "training",
+   "hardware": "RTX 5060",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 0.9482086000177595
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "measured",
+     "value": 0.9482086000177595
+    }
+   },
+   "platform": "LOCAL"
+  },
+  {
+   "attempt_id": "1223-212937-c1lam-front-swap",
+   "category": "inference",
+   "hardware": "RTX 5060",
+   "measurement": {
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 0.03418219400776757
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "wall_hours": {
+     "status": "measured",
+     "value": 0.03418219400776757
+    }
+   },
+   "platform": "LOCAL"
+  }
+ ]
+}

@@ -4209,6 +4209,50 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_point_estimate_rule_two_seeds_stored_comparator",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "C1 denoising weight 0.1 with compiled forward on the polar-H 500K chain (stored M1 and M2), seeds 43 and 44, 20 passes, one Kaggle dual-T4 kernel (nothingnessvoid/molgap-c1-polar-lambda-500k v1), against the stored polar C1 of the same seed (weight 0.5, eager). Dev rows >= 501000, 49,000 rows, K=1 final EMA: -0.298 [-0.554, -0.033] meV, chain time not longer: ADOPT. The delta cannot be split between weight and compile. Recipe for the polar-H 500K chain only; NOT a default change; says nothing about heavy atoms or full scale. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
+      "comparison_status": "frozen_confirmation_rule_two_local_seeds_other_machine",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-c1-polar-lambda-local-500k-20261223-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "Addendum 1 of pcqm_c1_polar_lambda_500k_20261223. Local confirmation, seeds 45 and 46, RTX 5060, compiled, against the stored polar C1 of the same seed (T4, eager): -0.655 [-1.053, -0.298] meV on dev rows >= 501000, SUPPORTS; platform differs as well as the recipe. It neither adopts nor overturns anything by itself. Frozen front swap (inference, seeds 43 and 44): PARTLY_OR_UNCLEAR. 500K only; NOT a default change. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_local/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "frozen_rule_applied_one_seed_stored_control",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

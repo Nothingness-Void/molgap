@@ -1,0 +1,30 @@
+{
+  "action_id": "local-c1-seeds-45-46",
+  "attempt_id": "v1",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-c1-polar-lambda-local-c1-planned",
+  "evidence_ref": "experiments/pcqm_c1_polar_lambda_500k_20261223/protocol_addendum_1.md",
+  "hardware": "1x RTX 5060 8GB (local)",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "local",
+  "run_id": "pcqm-c1-polar-lambda-local-500k-20261223",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-c1-polar-lambda-local-500k-20261223"
+}

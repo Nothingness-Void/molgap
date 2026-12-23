@@ -1,0 +1,87 @@
+{
+ "jobs": [
+  {
+   "cmd": [
+    "D:/molgap-artifacts/overnight-20261223/triton-venv/Scripts/python.exe",
+    "-B",
+    "-u",
+    "D:/molgap-worktrees/c1-polar-lambda-20261223/experiments/pcqm_fast_backbone_500k_20261223/fast_run.py",
+    "--compile",
+    "--",
+    "D:/molgap-worktrees/c1-polar-lambda-20261223/experiments/pcqm_c1_polar_lambda_500k_20261223/c1_local.py",
+    "--seed",
+    "45",
+    "--wall-seconds",
+    "7200",
+    "--out",
+    "D:/molgap-artifacts/c1-polar-lambda-20261223/local/polar-s45"
+   ],
+   "ended": 1798032783.513693,
+   "id": "1223-213452-c1lam-s45",
+   "label": "c1lam-s45",
+   "peak_gb": null,
+   "ram_seen_gb": 7.805049896240234,
+   "rc": 0,
+   "started": 1798029296.803419,
+   "state": "DONE"
+  },
+  {
+   "cmd": [
+    "D:/molgap-artifacts/overnight-20261223/triton-venv/Scripts/python.exe",
+    "-B",
+    "-u",
+    "D:/molgap-artifacts/c1-polar-lambda-20261223/seed46_until.py"
+   ],
+   "ended": 1798036202.0455236,
+   "id": "1223-215027-c1lam-s46",
+   "label": "c1lam-s46",
+   "peak_gb": null,
+   "ram_seen_gb": 7.517665863037109,
+   "rc": 0,
+   "started": 1798032788.4945636,
+   "state": "DONE"
+  },
+  {
+   "cmd": [
+    "D:/\u6587\u6863/molgap/.venv/Scripts/python.exe",
+    "-B",
+    "-u",
+    "D:/molgap-worktrees/c1-polar-lambda-20261223/experiments/pcqm_c1_polar_lambda_500k_20261223/swap.py",
+    "--out",
+    "D:/molgap-worktrees/c1-polar-lambda-20261223/experiments/pcqm_c1_polar_lambda_500k_20261223/result_swap.json"
+   ],
+   "ended": 1798029106.1344855,
+   "id": "1223-212937-c1lam-front-swap",
+   "label": "c1lam-front-swap",
+   "peak_gb": null,
+   "ram_seen_gb": 2.893169403076172,
+   "rc": 0,
+   "started": 1798028983.078587,
+   "state": "DONE"
+  }
+ ],
+ "seeds": {
+  "polar-s45": {
+   "completion": {
+    "completed": 20,
+    "status": "COMPLETE"
+   },
+   "files": {
+    "dev_predictions.npz": "329c449ca539a0e235283c29d324e189cccb90d03d4320c86254977055722859",
+    "final_ema.pt": "5d0bc463643af6091bb0826a3937147554769fa709a8dddfa861c83c4c08c043",
+    "train_log.jsonl": "cc0d2ba11a9bdc92d47c1c9a341354c60c60f9ed65f798791a551441f475a3c9"
+   }
+  },
+  "polar-s46": {
+   "completion": {
+    "completed": 20,
+    "status": "COMPLETE"
+   },
+   "files": {
+    "dev_predictions.npz": "e6248a70af7243aa040325fb35ea82fcc23042a74d3f4ec49453ed4c43c05284",
+    "final_ema.pt": "9c6332a778aa256172c2a24ad817087a16104c81f435527b49b3721f59936fd1",
+    "train_log.jsonl": "3f426f88d1b499b95a59a68d398deb74ef97a041de92f3f9b33946389029590a"
+   }
+  }
+ }
+}
