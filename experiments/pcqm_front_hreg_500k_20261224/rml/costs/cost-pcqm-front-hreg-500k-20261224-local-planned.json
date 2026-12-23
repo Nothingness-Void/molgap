@@ -1,0 +1,30 @@
+{
+  "action_id": "local-hreg-chain",
+  "attempt_id": "v1",
+  "category": "training",
+  "cost_event_id": "cost-pcqm-front-hreg-500k-20261224-local-planned",
+  "evidence_ref": "experiments/pcqm_front_hreg_500k_20261224/protocol.md",
+  "hardware": "1x RTX 5060 8GB (local)",
+  "measurement": {
+    "cpu_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "device_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "queue_hours": {
+      "status": "measurement_missing",
+      "value": null
+    },
+    "wall_hours": {
+      "status": "measurement_missing",
+      "value": null
+    }
+  },
+  "platform": "local",
+  "run_id": "pcqm-front-hreg-500k-20261224",
+  "schema": "molgap-cost-event-v1",
+  "trajectory_id": "T-pcqm-front-hreg-500k-20261224"
+}

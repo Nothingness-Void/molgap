@@ -1,0 +1,221 @@
+{
+ "jobs": [
+  {
+   "id": "1224-012140-hreg-smoke",
+   "label": "hreg-smoke",
+   "cmd": [
+    "D:/molgap-artifacts/overnight-20261223/triton-venv/Scripts/python.exe",
+    "-B",
+    "-u",
+    "D:/molgap-worktrees/front-hreg-500k-20261224/experiments/pcqm_front_hreg_500k_20261224/smoke.py",
+    "gpu",
+    "--h-sidecar",
+    "D:/molgap-artifacts/front-hreg-500k-20261224/h_sidecar",
+    "--out",
+    "D:/molgap-artifacts/front-hreg-500k-20261224/smoke"
+   ],
+   "state": "DONE",
+   "rc": 0,
+   "started": 1798046284.9863365,
+   "ended": 1798046481.2643008,
+   "preempts": 0,
+   "ram_seen_gb": 6.36041259765625
+  },
+  {
+   "id": "1224-012141-hreg-front-s43",
+   "label": "hreg-front-s43",
+   "cmd": [
+    "D:/molgap-artifacts/overnight-20261223/triton-venv/Scripts/python.exe",
+    "-B",
+    "-u",
+    "D:/molgap-worktrees/front-hreg-500k-20261224/experiments/pcqm_fast_backbone_500k_20261223/fast_run.py",
+    "--compile",
+    "--",
+    "D:/molgap-worktrees/front-hreg-500k-20261224/experiments/pcqm_front_hreg_500k_20261224/hreg_front.py",
+    "--init-seed",
+    "43",
+    "--h-sidecar",
+    "D:/molgap-artifacts/front-hreg-500k-20261224/h_sidecar",
+    "--out",
+    "D:/molgap-artifacts/front-hreg-500k-20261224/runs/s43/front"
+   ],
+   "state": "DONE",
+   "rc": 0,
+   "started": 1798046486.470731,
+   "ended": 1798051588.313109,
+   "preempts": 0,
+   "ram_seen_gb": 6.944206237792969
+  },
+  {
+   "id": "1224-012141-hreg-c1-s43",
+   "label": "hreg-c1-s43",
+   "cmd": [
+    "D:/molgap-artifacts/overnight-20261223/triton-venv/Scripts/python.exe",
+    "-B",
+    "-u",
+    "D:/molgap-worktrees/front-hreg-500k-20261224/experiments/pcqm_fast_backbone_500k_20261223/fast_run.py",
+    "--compile",
+    "--",
+    "D:/molgap-worktrees/front-hreg-500k-20261224/experiments/pcqm_polar_h_replicate_500k_20261216/polar_chain.py",
+    "--stage",
+    "c1",
+    "--init-seed",
+    "43",
+    "--m1",
+    "D:/molgap-artifacts/front-hreg-500k-20261224/runs/s43/front/M1_molmean/front_ema.pt",
+    "--m2",
+    "D:/molgap-artifacts/polar-h-replicate-20261216/out/s43/molgap-polar-h-replicate-500k-s43/heavy/A/M2_sigma015/final_ema.pt",
+    "--out",
+    "D:/molgap-artifacts/front-hreg-500k-20261224/runs/s43/c1"
+   ],
+   "state": "DONE",
+   "rc": 0,
+   "started": 1798051867.2959416,
+   "ended": 1798055592.4370356,
+   "preempts": 0,
+   "ram_seen_gb": 5.843410491943359
+  },
+  {
+   "id": "1224-012141-hreg-front-s44",
+   "label": "hreg-front-s44",
+   "cmd": [
+    "D:/molgap-artifacts/overnight-20261223/triton-venv/Scripts/python.exe",
+    "-B",
+    "-u",
+    "D:/molgap-worktrees/front-hreg-500k-20261224/experiments/pcqm_fast_backbone_500k_20261223/fast_run.py",
+    "--compile",
+    "--",
+    "D:/molgap-worktrees/front-hreg-500k-20261224/experiments/pcqm_front_hreg_500k_20261224/hreg_front.py",
+    "--init-seed",
+    "44",
+    "--h-sidecar",
+    "D:/molgap-artifacts/front-hreg-500k-20261224/h_sidecar",
+    "--out",
+    "D:/molgap-artifacts/front-hreg-500k-20261224/runs/s44/front"
+   ],
+   "state": "DONE",
+   "rc": 0,
+   "started": 1798055597.1328652,
+   "ended": 1798060337.7362385,
+   "preempts": 0,
+   "ram_seen_gb": 6.9417724609375
+  },
+  {
+   "id": "1224-012142-hreg-c1-s44",
+   "label": "hreg-c1-s44",
+   "cmd": [
+    "D:/molgap-artifacts/overnight-20261223/triton-venv/Scripts/python.exe",
+    "-B",
+    "-u",
+    "D:/molgap-worktrees/front-hreg-500k-20261224/experiments/pcqm_fast_backbone_500k_20261223/fast_run.py",
+    "--compile",
+    "--",
+    "D:/molgap-worktrees/front-hreg-500k-20261224/experiments/pcqm_polar_h_replicate_500k_20261216/polar_chain.py",
+    "--stage",
+    "c1",
+    "--init-seed",
+    "44",
+    "--m1",
+    "D:/molgap-artifacts/front-hreg-500k-20261224/runs/s44/front/M1_molmean/front_ema.pt",
+    "--m2",
+    "D:/molgap-artifacts/polar-h-replicate-20261216/out/s44/molgap-polar-h-replicate-500k-s44/heavy44/A/M2_sigma015/final_ema.pt",
+    "--out",
+    "D:/molgap-artifacts/front-hreg-500k-20261224/runs/s44/c1"
+   ],
+   "state": "DONE",
+   "rc": 0,
+   "started": 1798060338.6942081,
+   "ended": 1798063531.844334,
+   "preempts": 0,
+   "ram_seen_gb": 5.855491638183594
+  }
+ ],
+ "runs": {
+  "s43/front": {
+   "root": "D:/molgap-artifacts/front-hreg-500k-20261224/runs/s43/front/M1_molmean",
+   "completion": {
+    "status": "COMPLETE",
+    "completed": 35
+   },
+   "files": {
+    "completion.json": "9190a0f579d533b6a6bf5a08b4b5cd75c98085c51f40e44ff6ea7392e0a2aedc",
+    "final_ema.pt": "f0cf0c6c5cf213817907b958c124a6fd22a8182ee7ac30d29325a365166ca9f7",
+    "front_ema.pt": "224f3396e96d773b0e1d6d153606a8b0d88107b6be8bf775839c7628bfb2ed21",
+    "gate1.json": "9585f3c04dd98fcd726321178b3a1adfa33bccfb059a60539c1373fd8365cbbe",
+    "train_log.jsonl": "8a57e10d582812d6995aae5e5e8ef63f62040ec3c12795d5c5768efa8e280960"
+   },
+   "distance_metrics": {
+    "mae_all": 0.21332243851469546,
+    "mae_ge4": 0.3845173740574771,
+    "ce_pair": 1.0598723724016397
+   }
+  },
+  "s43/c1": {
+   "root": "D:/molgap-artifacts/front-hreg-500k-20261224/runs/s43/c1/C1_exrbf_frozen",
+   "completion": {
+    "status": "COMPLETE",
+    "completed": 20
+   },
+   "files": {
+    "completion.json": "3e2fc9d2fe2acc426da708e2b3d97879385279ad1ad68ca72f91e19ff457b59d",
+    "dev_predictions.npz": "6e2fb2a84a8ba5f7453246978e2df4916e7227c8908f7588eb3218266e7e528d",
+    "final_ema.pt": "1eff9f7e4ce47e7865b1b8573c16710e2bd5d1ef41cf4f80f2e2492aa1e1f8f1",
+    "gate3_cloud.json": "584b4d0ee19df5b606142e8e8966fa28e6d26fbeb5900495e16d7bca8f5189e6",
+    "train_log.jsonl": "e53404087dd4d1e5a6bf9ae0d7998fb4b6d87f5152e176d25f5bcbdb2dd56f65"
+   }
+  },
+  "s44/front": {
+   "root": "D:/molgap-artifacts/front-hreg-500k-20261224/runs/s44/front/M1_molmean",
+   "completion": {
+    "status": "COMPLETE",
+    "completed": 35
+   },
+   "files": {
+    "completion.json": "9190a0f579d533b6a6bf5a08b4b5cd75c98085c51f40e44ff6ea7392e0a2aedc",
+    "final_ema.pt": "9c46daad423b29856613fe3127f8da907e3ae7448769725584924d1b27bfd635",
+    "front_ema.pt": "7a9a3a18979311c2eb9430a3d89fe81f900430a35d3a69dd04821cb6489a557f",
+    "gate1.json": "29e9e629ed7966d51517baddde40db05cc8e272de2b63e9a6d41228137307eba",
+    "train_log.jsonl": "abe4f672b6adcb5ae759b03a68a3e7ab2511c939a1d74fbdc6d8d5ce4496d822"
+   },
+   "distance_metrics": {
+    "mae_all": 0.21284777754393622,
+    "mae_ge4": 0.3836806928995594,
+    "ce_pair": 1.0577620699246735
+   }
+  },
+  "s44/c1": {
+   "root": "D:/molgap-artifacts/front-hreg-500k-20261224/runs/s44/c1/C1_exrbf_frozen",
+   "completion": {
+    "status": "COMPLETE",
+    "completed": 20
+   },
+   "files": {
+    "completion.json": "3e2fc9d2fe2acc426da708e2b3d97879385279ad1ad68ca72f91e19ff457b59d",
+    "dev_predictions.npz": "aaacbcdfc2d721e6bfb0c80f72e7cdc5eca9cc565977b15857c5a45fc79840fd",
+    "final_ema.pt": "502b87136e62ebb9e5fa52de3db1fb97c8f71f3b5329d695752413828f1824b7",
+    "gate3_cloud.json": "4e4939145eb59527d5189dab6e96a7a8e0837b0c7d41dadb3cb80c493ee45fc5",
+    "train_log.jsonl": "de848bce73da64fbbaab15a2308167253dfbb967b490b865d7a1352a624880da"
+   }
+  }
+ },
+ "stored_heavy_front_distance_posthoc": {
+  "s43": {
+   "path": "D:/molgap-artifacts/polar-h-replicate-20261216/out/s43/molgap-polar-h-replicate-500k-s43/heavy/B/M1_molmean/gate1.json",
+   "sha256": "47e2051b0abfde7e58d7a262aff391810655bddb0ebed1dffcf60c3bfb272026",
+   "mae_all": 0.21448514680528985,
+   "mae_ge4": 0.38690398670332543,
+   "ce_pair": 1.0513503178019952
+  },
+  "s44": {
+   "path": "D:/molgap-artifacts/polar-h-replicate-20261216/out/s44/molgap-polar-h-replicate-500k-s44/heavy44/B/M1_molmean/gate1.json",
+   "sha256": "bd14be0954b8c44200d16f59ba02b58eaa103b68c77e4d9ed3d7ce397dd3d869",
+   "mae_all": 0.21458307307384125,
+   "mae_ge4": 0.3872579711924924,
+   "ce_pair": 1.050953060459173
+  }
+ },
+ "h_sidecar": {
+  "root": "D:/molgap-artifacts/front-hreg-500k-20261224/h_sidecar",
+  "manifest_sha256": "4bc09c045845b766c31292ad3c96b5267f8f084d4866d6621849125a25de3809"
+ }
+}
