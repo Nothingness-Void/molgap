@@ -8,7 +8,7 @@ TB-pcqm-scale-transfer-attribution | NO_TRAIN | pcqm-scale-transfer-attribution 
 Open (ACTIVE) 0: -
 Reopen: Explicit user authority for a second seed or for an official-validation read. / A new frozen question plus explicit user authority. / new_decision_relevant_matched_factorial_contract
 src (src/molgap/): substrate_scale_addon.py
-Experiments: pcqm_500k_v4_evidence, pcqm_demol_full_scale_bf16_ims_20261130, pcqm_demol_full_scale_ims_20261129, pcqm_demol_full_scale_prep_20261129, pcqm_demol_scale_prep_500k_20261129, pcqm_k1_scale_attribution_20261025, pcqm_scale_fit_retained, pcqm_scale_transfer_attribution, pcqm_scale_transfer_diagnostic, pcqm_scale_transfer_reassessment, +2 more
+Experiments: pcqm_500k_v4_evidence, pcqm_demol_full_scale_bf16_ims_20261130, pcqm_demol_full_scale_ims_20261129, pcqm_demol_full_scale_prep_20261129, pcqm_demol_scale_prep_500k_20261129, pcqm_full_scale_probe_t4_20261224, pcqm_k1_scale_attribution_20261025, pcqm_scale_fit_retained, pcqm_scale_transfer_attribution, pcqm_scale_transfer_diagnostic, +3 more
 
 ## Closed (11)
 TB-pcqm-scale-transfer-reassessment-20260925 | NO_TRAIN | pcqm-scale-transfer-postmortem | no-model-change-backtest-earlier-rml | null | -
@@ -54,6 +54,7 @@ src/molgap/substrate_scale_addon.py
 - experiments/pcqm_demol_scale_prep_500k_20261129: scripts verify_cpu.py
   - trace experiments/pcqm_demol_scale_prep_500k_20261129/runs/pcqm-demol-scale-prep-500k-20261129-s42/prospective/fixed_b256_fp16/rml_finalized/trace.json
   - trace experiments/pcqm_demol_scale_prep_500k_20261129/runs/pcqm-demol-scale-prep-500k-20261129-s42/prospective/legacy_b256_fp16/rml_finalized/trace.json
+- experiments/pcqm_full_scale_probe_t4_20261224: scripts build_polar_h_full.py, probe.py
 - experiments/pcqm_k1_scale_attribution_20261025: scripts close_failed_attempt.py, prepare.py, run.py
 - experiments/pcqm_scale_fit_retained: scripts finalize_diagnostic.py, run_diagnostic.py
 - experiments/pcqm_scale_transfer_attribution: scripts -

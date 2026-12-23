@@ -8,7 +8,7 @@
 - ACTIVE: 2
 - CLOSED: 91
 - INCONCLUSIVE: 44
-- INFRASTRUCTURE_ONLY: 15
+- INFRASTRUCTURE_ONLY: 16
 - NEGATIVE_UNDER_CONTRACT: 139
 - NO_TRAIN: 106
 - POSITIVE_BELOW_GATE: 16
@@ -27,8 +27,8 @@
 
 ## Cost
 - Native cost: 616 hardware/unit rows over 154 hardware ids; per-row totals are in `research_summary.json` under `cost.totals_by_hardware`
-- Measurement-missing cost events: 1049
-- Cost-event coverage: 443/454 trajectories; incomplete native measurement=403
+- Measurement-missing cost events: 1050
+- Cost-event coverage: 444/455 trajectories; incomplete native measurement=404
 
 ## Screening Backtest
 - Status: available
@@ -36,9 +36,9 @@
 - Excluded traces: 63
 
 ## Memory Gaps
-- [INFO] trace_unavailable_for_backtest: 269
-- [WARN] historical_partial_record: 26
-- [WARN] incomplete_native_cost_measurement: 403
+- [INFO] trace_unavailable_for_backtest: 270
+- [WARN] historical_partial_record: 27
+- [WARN] incomplete_native_cost_measurement: 404
 - [WARN] missing_cost_event: 11
-- [WARN] missing_explicit_role_identity: 91
-- [WARN] trajectory_without_v5_evidence: 15
+- [WARN] missing_explicit_role_identity: 92
+- [WARN] trajectory_without_v5_evidence: 16

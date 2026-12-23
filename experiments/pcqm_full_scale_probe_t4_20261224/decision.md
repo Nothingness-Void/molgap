@@ -1,7 +1,8 @@
 # Decision: full-scale polar-H training fits a T4 at batch 1024 in compiled mode (speed and memory probe)
 
 Infrastructure measurement, 2026-12-24. No accuracy claim, no default changed, no full-scale training submitted.
-Outcome `INFRASTRUCTURE_ONLY`. Numbers: `result.json`, `evidence/`.
+Outcome `INFRASTRUCTURE_ONLY`. Numbers: `result.json`, `evidence/`. Recorded on this branch; not closed (the
+closure gate has not been run) and not merged.
 
 ## Data
 
@@ -18,8 +19,10 @@ first 550,000 rows equal to `polar_h_550k.pt` array for array. Full scale: 50,40
 | M2 pretrain | 443 | 1,405 | 50 | 19.5 | 715, 14.7 GB | 240 |
 | C1 finetune | 646 | 2,051 | 20 | 11.4 | 953, 14.6 GB | 324 |
 
-- Every shape ran as one batch of 1024; no accumulation. Highest reserved VRAM 15.3 GB (M2) of 15.6 GB, with a
-  1.57 GB ballast standing in for the rest of the full store. The margin is small.
+- Each shape fits as one batch; no accumulation. Highest reserved VRAM 15.3 GB (M2) of 15.6 GB, with a 1.57 GB
+  ballast standing in for the rest of the full store. Shapes ran widest first on a fresh allocator. A shuffled order
+  was not tested: the 848 x 30 batch (13.9 to 14.3 GB allocated) may then meet a fragmented pool. Before a full run,
+  test a shuffled pass, `expandable_segments`, or running that one batch as 2 x 424.
 - Host RAM peak 3.4 GB a lane.
 - `graph_compile` with every shape captured: out of memory for M1 and M2, also without the widest shapes (captured
   graphs held 8 to 12 GB of private pools). C1 was not run (time budget). Fewer captured buckets were not tried.
@@ -29,17 +32,29 @@ first 550,000 rows equal to `polar_h_550k.pt` array for array. Full scale: 50,40
 
 ## Not measured (extrapolated)
 
-A pass is the sum of 8 timed steps per shape, weighted by batch count; no real full pass ran. Shapes were filled from
-the 500K rows (same sizes, not the same molecules). Loading the full 3.25M store from a Kaggle dataset, the pass-end
+A pass is the sum of 8 timed steps per shape, weighted by batch count; no real full pass ran. Real passes have run
+above such sums before (M2 361 s against 327 s in `pcqm_step_graph_20261223`; compiled C1 about 6 % above its step
+timing), so read the 45.7 card-hours as about 45.7 to 50. Shapes were filled from 500K rows: same batch shapes, other
+molecules; the 500K rows reach width 29, so the 30-wide batch was padded. Loading the full 3.25M store from a Kaggle dataset, the pass-end
 checkpoint of a real run, and hours of continuous running were not timed. FP16 and plain `graph` were not run.
 
-## Sessions and quota (planned from the numbers, 9 h session, 900 s a session assumed for start-up)
+## Sessions and quota (planned from the numbers; whole passes only, 9 h sessions)
 
-Full passes per session: M1 20, M2 22, C1 15. One chain: session 1 = M1 1-20 and M2 1-22 (one card each); session 2 =
-M1 21-35 and M2 23-44; session 3 = M2 45-50, then C1 1-11; session 4 = C1 12-20 (one card idle in 3 and 4). About
-32.5 h of session time, which is what Kaggle bills. That is above one 30 h account: C1 goes to a second account (needs
-the M1 and M2 checkpoints as a dataset; `resume.kernel` works only within an account) or waits a week. Three accounts
-(90 h) hold two such chains.
+The pair runner's GPU defaults take 1,200 s slack and 900 s startup off the cap; a full run should set
+`slack_seconds` and `startup_seconds` in its pair file. Card A runs M1; card B runs M2, then C1 once both are done.
+
+| training time per session | step time | sessions | session hours billed |
+|---|---|---:|---:|
+| 31,500 s (override, start-up 900 s in all) | measured | 4 | 31.9 |
+| 31,500 s | +10 % | 4 | 34.9 |
+| 29,800 s (runner defaults plus load and compile) | measured | 4 | 33.8 |
+| 29,800 s | +10 % | 5 | 37.7 |
+
+With the override at measured speed: M1 1-20 and M2 1-22; M1 21-35 and M2 23-44; M2 45-50 and C1 1-11; C1 12-20.
+
+Quota on 2026-12-24: kaggle1 showed 45.0 h total for the week, kaggle2 and kaggle3 30.0 h. If kaggle1 still has 45 h
+after the 12-26 refresh, one chain fits on it and `resume.kernel` works throughout. On a 30 h account it does not fit:
+C1 goes to a second account (M1 and M2 checkpoints as a dataset) or waits a week. Re-read the totals after the refresh.
 
 ## Missing before a full-scale submission
 
