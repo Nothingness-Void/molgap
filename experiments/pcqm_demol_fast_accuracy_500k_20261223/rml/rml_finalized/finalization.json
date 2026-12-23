@@ -1,0 +1,36 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-133f9231199d62e76e9584b086efb48aab2264d36d85dff11a0dfff0f55b9c66",
+  "finalized_at": "2026-12-23T14:40:56+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_demol_fast_accuracy_500k_20261223/decision.md": "96428c04dabfe1028f38fbe63e7d03dfd317e7093d06ee37d820cff1a8cf81eb",
+    "experiments/pcqm_demol_fast_accuracy_500k_20261223/evidence/pair_run.json": "9a09e7e2161933e5ef5b6fe4baccdfb4fbb1e2dd3ff4c871d37c18d677bfaee5",
+    "experiments/pcqm_demol_fast_accuracy_500k_20261223/result.json": "b0862fff1f1e6b4e910142b162b3917992363f3710788b1fe709d72649071a1e",
+    "experiments/pcqm_demol_fast_accuracy_500k_20261223/rml_closure/acceptance.json": "25f5a426e471c7ea1f135a4ed81f1a873376c511550ec655fd22d8e58be39ee6"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_demol_fast_accuracy_500k_20261223/rml/trajectory.json",
+  "prospective_sha256": "f13342bbada11dfbb1148c7b4d6768d054b83d029cfbacaca72df4ac603d8b5b",
+  "published_hashes": {
+    "costs/cost-pcqm-demol-fast-accuracy-kaggle-500k-20261223-0.json": "a9dff41b9d3f927007497a84ede43de1ceeecfaa5b531322b11ad08b1bb499c3",
+    "costs/cost-pcqm-demol-fast-accuracy-kaggle-500k-20261223-1.json": "fdddcbd5299b5de8066751af8a2ed91604c7e626f05d0b86bf51c4a57f2d7282",
+    "roles/role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-labels_read.json": "a85133a062c1ebf62b047e730f540cdfdfac452caa62083b2128939e52148927",
+    "roles/role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-metric_computed.json": "b3c5eee84689f30ab19756a7eb5d3e9f21ddf722942ed789310ff0a611535b40",
+    "roles/role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-development-prediction_input.json": "3c90db8656115298d391b06bceb1eac8bf994f2048ebe724683f66f4b36a9066",
+    "roles/role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-official_train_prefix_0_500000-labels_read.json": "258643e46081e20093f91aa5e9f17a0ca1cf4c1d42f1966a479597aadc3ef62f",
+    "roles/role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-official_train_prefix_0_500000-prediction_input.json": "fe6edaa54c3b096b70cc53716a0d919e3e3ab322095c1f15cc9527c4ede6ad12",
+    "roles/role-pcqm-demol-fast-accuracy-kaggle-500k-20261223-official_train_prefix_0_500000-training_membership.json": "4e1424e23caff65dc98eb08ae020bbf766e76d990e118b406ca4497204db0003",
+    "terminal_input.json": "439587a629e26bb9d69946429ce399c7c3808a745af5fd765a1396fa9ce9e331",
+    "trajectory.json": "c42b4fccdea4d9fd8523505370979534461398b12b3ea3a3ad9666dc43ed93cd",
+    "v5_evidence.json": "8fb4ca6ad1a49c70b1d6292b204e5f58b4eca399c29588b8951434f299e9fa39"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_demol_fast_accuracy_500k_20261223/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "133f9231199d62e76e9584b086efb48aab2264d36d85dff11a0dfff0f55b9c66",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
+}

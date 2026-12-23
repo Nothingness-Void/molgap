@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "7547ccb0616e52380aef8d45ab0cca06b28094a57db0e16492e9ca12c9980a27",
+  "source_digest": "b4cfa9bb53c0f6f523dd3a5d7f67b0fa43e0fdb92cf08462a72bdd410db3e0d3",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -801,6 +801,22 @@
       ],
       "track": "B",
       "trajectory_id": "T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath"
+    },
+    {
+      "completeness_status": "complete",
+      "decision_ref": "experiments/pcqm_demol_fast_accuracy_500k_20261223/decision.md",
+      "family_id": "pcqm-demol-fast-accuracy-500k",
+      "outcome": "NEGATIVE_UNDER_CONTRACT",
+      "owner": "desktop",
+      "parent_trajectory_ids": [],
+      "ready_package_ids": [],
+      "record_mode": "prospective",
+      "record_path": "experiments/pcqm_demol_fast_accuracy_500k_20261223/rml/rml_finalized/trajectory.json",
+      "result_evidence_ids": [
+        "pcqm-demol-fast-accuracy-kaggle-500k-20261223-dev"
+      ],
+      "track": "B",
+      "trajectory_id": "T-pcqm-demol-fast-accuracy-500k-20261223"
     },
     {
       "completeness_status": "complete",

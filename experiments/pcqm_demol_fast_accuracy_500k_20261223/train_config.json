@@ -1,0 +1,5 @@
+{
+ "batch_size": 128,
+ "precision": "fp32",
+ "total_passes": 60
+}

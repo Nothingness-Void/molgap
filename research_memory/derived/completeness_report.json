@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 449,
+    "trajectories_total": 450,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 438,
-    "with_incomplete_native_measurement": 398,
+    "with_cost_event": 439,
+    "with_incomplete_native_measurement": 399,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 264,
+      "count": 265,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -54,6 +54,7 @@
         "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm-chain-20261121",
         "T-pcqm-demol-droppath-500k-20261126-s42-droppath010",
         "T-pcqm-demol-droppath-500k-20261126-s42-no_droppath",
+        "T-pcqm-demol-fast-accuracy-500k-20261223",
         "T-pcqm-demol-full-scale-ims-20261129-s42",
         "T-pcqm-demol-scale-prep-500k-20261129-s42-planning",
         "T-pcqm-direction-disagreement-500k-20261219",
@@ -318,7 +319,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 398,
+      "count": 399,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -369,6 +370,7 @@
         "T-pcqm-demol-droppath-depth-100k-20261126-s42-uniform010",
         "T-pcqm-demol-droppath-fast-500k-20261127-s42-droppath010",
         "T-pcqm-demol-droppath-fast-500k-20261127-s42-no_droppath",
+        "T-pcqm-demol-fast-accuracy-500k-20261223",
         "T-pcqm-demol-full-scale-ims-20261129-s42",
         "T-pcqm-demol-ring-identity-100k-20261125-s42-ring_mean",
         "T-pcqm-demol-ring-identity-100k-20261125-s42-ring_specific",
