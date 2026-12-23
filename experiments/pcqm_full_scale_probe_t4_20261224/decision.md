@@ -1,8 +1,10 @@
 # Decision: full-scale polar-H training fits a T4 at batch 1024 in compiled mode (speed and memory probe)
 
 Infrastructure measurement, 2026-12-24. No accuracy claim, no default changed, no full-scale training submitted.
-Outcome `INFRASTRUCTURE_ONLY`. Numbers: `result.json`, `evidence/`. Recorded on this branch; not closed (the
-closure gate has not been run) and not merged.
+Outcome `INFRASTRUCTURE_ONLY`. Numbers: `result.json`, `evidence/`. Closed 2026-12-24 as a retrospective
+measurement record and merged into `molgap-desktop`. It has no finalized RML terminal: the trajectory is
+`retrospective_partial` and `rml finalize` takes prospective trajectories only, so the closure gate's evidence and
+RML-terminal checks do not pass.
 
 ## Data
 
