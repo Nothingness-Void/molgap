@@ -495,7 +495,7 @@ def _compile_scientific_input(path, root, value):
                 or transform["asset_id"] != identity["target_transform_identity"]
                 or transform["asset_sha256"] != identity["target_transform_asset_sha256"]):
             raise ValueError("Retained target transform differs from the frozen reference normalization")
-        required_identity = {"seed": 42, "precision": "fp32", "physical_batch_per_device": 128,
+        required_identity = {"seed": 42, "precision": "fp32", "physical_batch_per_device": baseline.batch_size,
             "gradient_accumulation_steps": 1, "optimizer_steps": requirements["optimizer_steps"],
             "sample_presentations": requirements["sample_presentations"], "ema_enabled": baseline.ema_decay is not None,
             "evaluation_weight_source": baseline.selection_weights}
