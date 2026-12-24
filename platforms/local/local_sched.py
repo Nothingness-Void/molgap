@@ -101,6 +101,36 @@ def kill_tree(seen: dict[int, float]) -> None:
             pass
 
 
+def tree_bytes(seen: dict[int, float]) -> int:
+    """Private bytes of a job's processes; `seen` (pid -> start time, what kill_tree kills) is brought up to date.
+
+    Windows reuses pids quickly: an entry that ended, or whose pid now belongs to another program, is dropped (start
+    times compared exactly). Children are taken one level at a time, so psutil checks each against its own parent's start
+    time, not the root's."""
+    for pid, ct in list(seen.items()):
+        try:
+            same = psutil.Process(pid).create_time() == ct
+        except psutil.NoSuchProcess:
+            same = False
+        except psutil.Error:  # cannot be read just now: keep it, kill_tree checks again
+            same = True
+        if not same:
+            del seen[pid]
+    total, todo = 0, list(seen)
+    for pid in todo:  # grows as children are found
+        try:
+            pr = psutil.Process(pid)
+            for c in pr.children():
+                if c.pid not in seen:
+                    seen[c.pid] = c.create_time()
+                    todo.append(c.pid)
+            mi = pr.memory_info()
+            total += getattr(mi, "private", mi.rss)
+        except psutil.Error:
+            pass
+    return total
+
+
 # ---- wrapper: one per job; owns the command, the limits, the card lock and the exit file ----
 
 def wrap(jid: str) -> int:
@@ -149,16 +179,7 @@ def wrap(jid: str) -> int:
             time.sleep(2)
             now = time.time()
             ran, last = ran + min(now - last, 4), now  # a sleep or hibernate gap must not count as run time
-            private = 0
-            for pid in list(seen):
-                try:
-                    pr = psutil.Process(pid)
-                    for c in pr.children(recursive=True):
-                        seen.setdefault(c.pid, c.create_time())
-                    mi = pr.memory_info()
-                    private += getattr(mi, "private", mi.rss)
-                except psutil.Error:
-                    pass
+            private = tree_bytes(seen)
             peak = max(peak, private)
             if jp(jid, "stop").exists():
                 reason = "cancelled"
