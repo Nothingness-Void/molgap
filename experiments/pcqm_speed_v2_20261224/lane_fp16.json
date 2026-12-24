@@ -1,0 +1,81 @@
+{
+ "arm_id": "v2_fp16",
+ "entry": "experiments/pcqm_speed_v2_20261224/t4_l4_cloud_bench.py",
+ "data_preset": "pcqm500k-dft",
+ "compare_key": "speed-v2-t4-20261224",
+ "pythonpath": [
+  "experiments/pcqm_tgt_neural_dist_500k_20261204",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206",
+  "experiments/pcqm_fast_backbone_500k_20261223",
+  "experiments/pcqm_polar_h_replicate_500k_20261216",
+  "experiments/pcqm_tgt_325m_s2s3_colab_20261207",
+  "experiments/pcqm_full_scale_probe_t4_20261224",
+  "experiments/pcqm_speed_v2_20261224"
+ ],
+ "extra_source_files": [
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/sidecar.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/noise.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/models.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/engine.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/eval_gates.py",
+  "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/exrbf_train.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/infer_diag.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/runtime.py",
+  "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/train_config.json",
+  "src/molgap/pcqm_wedge.py",
+  "experiments/pcqm_fast_backbone_500k_20261223/fast_backbone.py",
+  "experiments/pcqm_polar_h_replicate_500k_20261216/polar_chain.py",
+  "experiments/pcqm_tgt_325m_s2s3_colab_20261207/packed_store.py",
+  "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_325m_tgt.py",
+  "experiments/pcqm_tgt_325m_s2s3_colab_20261207/train_config.json",
+  "experiments/pcqm_full_scale_probe_t4_20261224/batch_shapes.json",
+  "experiments/pcqm_speed_v2_20261224/fast_backbone_v2.py",
+  "experiments/pcqm_speed_v2_20261224/fast_polar_infer.py",
+  "experiments/pcqm_speed_v2_20261224/t4_l4_cloud_bench.py"
+ ],
+ "pip_packages": [
+  {
+   "module": "torch_geometric",
+   "spec": "torch-geometric==2.6.1"
+  },
+  {
+   "module": "ogb",
+   "spec": "ogb==1.3.6"
+  }
+ ],
+ "datasets": {
+  "polar": {
+   "ref": "molgap-polar-h-overlay-550k-v1",
+   "witness": "polar_h_550k.pt",
+   "witness_digest": "85accf49662d9a85952a18ad9bafb360c3668941b52cdd41b60af9ac774301b3"
+  }
+ },
+ "est_hours": 0.45,
+ "args": [
+  "--precision",
+  "fp16",
+  "--compile",
+  "--test-warm-cache",
+  "--cache-dir",
+  "{arm_out}/inductor_cache",
+  "--polar-h",
+  "{dataset:polar}/polar_h_550k.pt",
+  "--fixed",
+  "{dataset:fixed}",
+  "--sidecar-dir",
+  "{dataset:sidecar}",
+  "--dev-dir",
+  "{dataset:sidecar}",
+  "--train-manifest",
+  "{dataset:sidecar}/train_manifest.json",
+  "--dev-manifest",
+  "{dataset:sidecar}/dev_manifest.json",
+  "--out",
+  "{arm_out}",
+  "--ready-file",
+  "{ready_file}",
+  "--wall-seconds",
+  "{wall_seconds}"
+ ]
+}
