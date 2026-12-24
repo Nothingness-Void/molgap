@@ -1407,7 +1407,7 @@ def test_workflow_navigation_docs_point_to_lifecycle_and_cli():
     guide = (ROOT / "docs/operations/EXPERIMENT_ADDON_GUIDE.md").read_text(encoding="utf-8")
     cli_doc = (ROOT / "docs/operations/EXPERIMENT_CLI.md").read_text(encoding="utf-8")
 
-    assert "EXPERIMENT_WORKFLOW.md" in guide
+    assert "FAMILY_TRAINING_CORE.md" in guide
     assert "EXPERIMENT_CLI.md" in guide
     for command in ("prepare-workflow", "accept-workflow", "build-terminal"):
         assert command in cli_doc

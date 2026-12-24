@@ -15,7 +15,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = "docs/operations/EXPERIMENT_ADDON_GUIDE.md"
 CLI = "docs/operations/EXPERIMENT_CLI.md"
-WORKFLOW = "docs/operations/EXPERIMENT_WORKFLOW.md"
 MODULAR_RUNTIME = "docs/operations/MODULAR_EXPERIMENT_RUNTIME.md"
 BLOCK_READMES = tuple(
     f"production/{stage}/README.md" for stage in (

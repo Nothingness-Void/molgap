@@ -46,7 +46,7 @@ codes.
 ## Close a retrieved run
 
 A pair run has no run id, so it closes through the legacy route: a package of metadata (`CONTEXT_ONLY`), not a strict acceptance. Write one judgement file (you decide the
-outcome, effect, roles and verdict; `pair.py close --help` lists the keys), run `pair.py close` (checks only, then `--execute`), then run the `cli close` line it prints (its `--execute` commits, merges and pushes: only with the user's yes).
+outcome, effect, roles and verdict; `pair.py close --help` lists the keys), run `pair.py close` (checks only, then `--execute`), then run the `cli close` line it prints (`--execute` registers and commits locally; adding `--push` merges or archives and pushes: only with the user's yes).
 Run-keyed (frozen-route) runs use `accept_run.py --diagnose`, `draft-closure`, `accept_run.py --strict --closure-input`.
 
 - Run `research_memory` through the launcher (`run.py --module molgap.research_memory -- ...`), never `python -m molgap.research_memory`. Never rebuild after a successful

@@ -1,75 +1,26 @@
 # Remote Work Handoff
 
-This is the platform-neutral entry point for another Agent taking over MolGap
-remote work. It contains no credentials. Obtain connection details from the
-user's local credential inventory, which must remain outside Git.
+Entry point for remote MolGap work. No credentials here: connection details live in the user's local
+inventory outside Git. Live status comes from the scheduler and [CURRENT_STATE](../CURRENT_STATE.md),
+never from this page.
 
-## Start Here
+## Before connecting or submitting
 
-Before connecting to any platform:
+Read [AGENTS.md](../AGENTS.md), `CURRENT_STATE.md` and the experiment's decision or status file. Inspect
+the scheduler and logs first: a quiet or pending job is not failed, and nothing is relaunched blind.
 
-1. Read `AGENTS.md`.
-2. Read all of `CURRENT_STATE.md`; it is the only live-status source.
-3. Read only the relevant `ROADMAP.md` section.
-4. Read `TRACKS.md` when the work is labeled A, B, or C.
-5. Read the platform adapter README and the experiment decision or status file.
-6. Inspect the remote scheduler and logs before submitting, resuming, or
-   cancelling anything.
+## Resume contract (all platforms)
 
-Never infer live status from this document. Job IDs and allocation state drift;
-`CURRENT_STATE.md` and remote scheduler output win.
-
-## Global Resume Contract
-
-All platforms follow the same state machine:
-
-1. **Discover**: identify the exact dataset/model identity, current job state,
-   immutable inputs, output directory, configuration, seed, and code revision.
-2. **Diagnose**: a quiet or pending job is not failed. Inspect scheduler state,
-   stdout, stderr, progress manifest, and the last atomic artifact.
-3. **Validate partial state**: verify checksums, row/source-index coverage,
-   target finiteness, configuration identity, and the next missing shard or
-   epoch.
-4. **Resume explicitly**: pass the accepted checkpoint, shard manifest, or
-   prior dataset as an explicit input. Never depend on accidental worker-local
-   files.
-5. **Accept independently**: scheduler success is not scientific acceptance.
-   Retrieve outputs and validate counts, alignment, hashes, metrics, and
-   provenance before updating project state.
-
-Required durability:
-
-- Atomic `best` and `last` checkpoints for training.
-- Atomic progress JSON plus bounded independently retrievable shards for graph
-  construction or acquisition.
-- Immutable manifests with SHA256 for transferred inputs and accepted outputs.
-- A dedicated output directory for every dataset/model/configuration identity.
-- No overwrite of accepted datasets, checkpoints, or evidence.
-
-Use high-memory CPU for parsing, ETKDG/MMFF, graph construction, sharding, and
-acceptance. Use GPU/DCU only for encoder training, embedding extraction, and
-fusion after an immutable graph cache passes acceptance.
-
-## Platform Selection
-
-| Platform | Preferred work | Adapter |
-|---|---|---|
-| Kaggle | Acquisition, external evaluation, GPU 3D, embedding/fusion, portable long jobs | `platforms/kaggle/` and experiment-local Kaggle packages |
-| Colab | User-operated Drive-backed 3D graph/training notebooks | `platforms/colab/` |
-| IMS/RCCS, called the molecular research server in user-facing Chinese | NVIDIA A100/CPU jobs that fit the strict user directory and scheduler contract | `platforms/ims/` |
+Identify dataset, job state, inputs, output directory, seed and code revision; validate partial state
+(checksums, rows, finite targets, next shard or epoch); resume from an explicit accepted checkpoint or
+manifest, never from stray worker files. Keep atomic `best`/`last` checkpoints, SHA-256 manifests and
+one output directory per identity; never overwrite accepted data. Scheduler success or `COMPLETE` is
+not acceptance. Build graphs on CPU; use GPU only after the cache passes acceptance.
 
 ## Molecular Research Server (IMS/RCCS)
 
-If installed, use the `ims-molgap-workloads` skill as a routing summary.
-Read the owning `platforms/ims/` adapter in all cases. The access boundary
-below and the owning experiment remain authoritative.
-
-The canonical accelerator name for this platform is **NVIDIA A100**. Use
-`A100` in plans, workload placement, status summaries, and resource ledgers.
-Runtime certificates and historical evidence may retain the exact device string
-reported by the allocated node, such as `NVIDIA A100-SXM4-80GB`; that is
-hardware evidence, not a separate platform class. Do not describe this
-platform's GPU queue as a generic GPU, V100, T4, or H100 resource.
+Use the [ims-molgap-workloads skill](../skills/ims-molgap-workloads/SKILL.md) and `platforms/ims/`.
+The accelerator is **NVIDIA A100**; never call this queue a generic GPU, V100, T4 or H100.
 
 ### Safety boundary
 
@@ -86,126 +37,24 @@ packages, services, queues, or host configuration. Sustained work must go
 through the scheduler, not the login node. Recursive deletion requires
 explicit user approval and resolved-path proof.
 
-### Scheduler & Local Read-Only Monitor
-
-Prefer the local read-only IMS tool instead of ad-hoc SSH `jobinfo` / `showlim` / `tail` queries (run `--help` for live flags; stays strictly under `/lustre/home/users/sm2/chou`):
+### Scheduler and local read-only monitor
 
 ```powershell
-.\.venv\Scripts\python.exe -S platforms/ims/check_queue.py --json   # agents; omit --json for table, --web --open / open_ims_dashboard.bat for UI
+.\.venv\Scripts\python.exe -S platforms/ims/check_queue.py --json   # --web --open for the UI
 ```
 
-Raw scheduler commands (for interactive remote work, submission, or explicit cancellation only):
+Raw commands for interactive work: `jobinfo -c|-m|-w|-s`, `showlim -c|-d`, `jsub -q H job.pbs`,
+`jdel JOB_ID` (only after diagnosing a failed or stale job). An empty `jobinfo -c` invalidates nothing.
 
-```bash
-jobinfo -c
-jobinfo -m
-jobinfo -w
-jobinfo -s
-showlim -c
-showlim -d
-jsub -q H job.pbs
-jdel JOB_ID
-```
+## Kaggle and Colab
 
-Use `jdel` only after diagnosing a genuine failed or stale job. An empty
-`jobinfo -c` means there is no currently visible job for this account; it does
-not delete or invalidate completed artifacts.
+Follow the [Kaggle](../skills/kaggle-molgap-workloads/SKILL.md) and
+[Colab](../skills/colab-molgap-workloads/SKILL.md) skills. Kaggle owns its queue: submit through the
+unified route, never push by hand or run local trigger loops. Resume by mounting the prior output as a
+private dataset. Never expose tokens.
 
-### PCQM Route B
+## Before any new submission
 
-Remote root:
-
-`/lustre/home/users/sm2/chou/molgap-pcqm-route-b`
-
-The four encoders and embeddings are
-already accepted; inspect `CURRENT_STATE.md`,
-`experiments/pcqm_route_b/results/run_plan.json`, and
-`platforms/_records/ims/pcqm_route_b_migration/remote_acceptance/` first.
-The route scripts were removed on 2026-12-24; restore them from tag
-`pre-repo-cleanup-20261224` only to replay old evidence.
-
-The environment depends on the versioned
-`molgap_portable_torch_radius_v1` shim being first on `PYTHONPATH`. The official
-`torch_cluster` wheel is incompatible with this host's glibc. Do not remove or
-reorder the shim.
-
-## Kaggle
-
-Read the `kaggle-molgap-workloads` skill before acting. The account credential
-file remains outside Git.
-
-Prefer the local read-only Kaggle monitors instead of ad-hoc `kaggle.exe` status/quota/output loops (run `--help` on each for live flags):
-
-```powershell
-.\.venv\Scripts\python.exe platforms/kaggle/check_quota.py --json    # account GPU quotas & reset times
-.\.venv\Scripts\python.exe platforms/kaggle/check_logs.py --json     # live SSE logs & training progress
-.\.venv\Scripts\python.exe platforms/kaggle/dashboard.py live --open # local live UI (or open_kaggle_dashboard.bat)
-```
-
-Submit, status and retrieve go through the unified route (`cli submit|status|retrieve`; the skill lists the
-commands). Never push a kernel by hand.
-
-Do not create local polling or trigger loops. Kaggle owns its queue. After
-submission, verify the exact slug and startup imports/input discovery. Poll
-without resubmitting. On terminal state, download raw output to a new immutable
-directory, then validate it into a separate accepted directory.
-
-Long kernels must exit within platform limits and publish retrievable state.
-Resume only by publishing the prior checkpoint/output as a private dataset and
-mounting that exact dataset in the next kernel. Record source dataset version,
-checkpoint hash, and next epoch/chunk in the new manifest.
-
-`COMPLETE` is not acceptance. Require manifests, subprocess return codes,
-hashes, identity/alignment, finite labels or metrics, and expected output
-counts. Never overwrite an accepted dataset. Do not expose API tokens in code,
-metadata, logs, or documentation.
-
-## Colab
-
-The user operates Colab manually. Prepared notebooks must mount Drive in the
-first cell and write durable state under:
-
-```text
-/content/drive/MyDrive/MolGap/
-  notebooks/
-  checkpoints/
-  raw_data/
-  results/
-  pip_cache/
-```
-
-Use `/content` only as disposable scratch space. Graph builders write atomic
-Drive shards and a manifest; rerunning the build cell skips accepted shards.
-Training writes `best`, `last`, epoch logs, metrics, and resume metadata to
-Drive. Separate CPU graph construction from A100 training.
-
-## Before Any New Submission
-
-- Confirm the newest user request and re-read `CURRENT_STATE.md`.
-- Check the scheduler or Kaggle slug directly.
-- Confirm no duplicate active or completed identity exists.
-- Verify input paths, hashes, rows, source indices, labels, split, seed, and
-  configuration.
-- Confirm resume artifacts are complete and compatible.
-- Run a local syntax/configuration check and a bounded remote preflight.
-- Record job ID or kernel slug, code/config identity, input hashes, output
-  location, and recovery command.
-- Do not read sealed evaluation labels or alter the production registry unless
-  the user explicitly authorizes the corresponding gate.
-
-## Copy-Paste Bootstrap for Another Agent
-
-```text
-Take over MolGap remote work in D:\文档\molgap. Read AGENTS.md and all of
-CURRENT_STATE.md first, then platforms/REMOTE_HANDOFF.md and only the relevant
-platform/experiment README. Use the local credential inventory outside Git for
-connections. Inspect live scheduler/kernel state and logs before any action;
-do not relaunch pending or quiet work. Keep all IMS writes below
-/lustre/home/users/sm2/chou, use schedulers for sustained compute, preserve
-atomic checkpoints/shards/manifests, and independently validate hashes,
-identity alignment, counts, labels, and metrics after retrieval. Do not open
-official-valid/test or sealed-20K labels and do not change the production
-registry. At handoff, PCQM Route B's four encoders and embeddings were accepted,
-no Fusion job had been submitted, and any newer truth must come from
-CURRENT_STATE.md plus direct remote inspection.
-```
+Confirm the newest user request, no duplicate run identity, and verified inputs; record the job ID or
+kernel slug, code identity, input hashes, output location and recovery command. Sealed evaluation
+labels and the production registry need the user's explicit authorization.

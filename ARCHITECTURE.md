@@ -2,7 +2,7 @@
 
 This file answers one question: **to change behavior X, which code owns it?**
 For live model recommendations and job status read [CURRENT_STATE.md](CURRENT_STATE.md);
-for tracks read [TRACKS.md](TRACKS.md); for naming read [NAMING.md](NAMING.md);
+for tracks read [README](README.md#work-tracks); for naming read [NAMING.md](NAMING.md);
 for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 [EXPERIMENT_QUICKSTART.md](docs/operations/EXPERIMENT_QUICKSTART.md).
 
@@ -39,7 +39,7 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 | `src/molgap/experiment_catalog.py`, `src/molgap/experiment_execution.py` | Single family/addon declarations, compiler runnable status, worker dispatch |
 | `src/molgap/gptrans.py`, `src/molgap/gptrans_bond_local.py`, `src/molgap/pcqm_gptrans_v4.py`, `src/molgap/gptrans_execution_*.py` | GPTrans-T node/pair core, true-bond residual addon, V4 100K reference, accelerated backend |
 | `src/molgap/family_training_*.py`, `src/molgap/training/`, `src/molgap/data/`, `src/molgap/models/` | Shared K1/GPTrans training loop/state/loaders/policy, packed fixed records, model substrate |
-| `src/molgap/training_logging.py`, `src/molgap/model_substrate.py`, `src/molgap/source_dependencies.py` | Frozen training log cadence ([TRAINING_LOGGING.md](docs/operations/TRAINING_LOGGING.md)), addon slots, AST source closure |
+| `src/molgap/training_logging.py`, `src/molgap/model_substrate.py`, `src/molgap/source_dependencies.py` | Frozen training log cadence ([family core](docs/operations/FAMILY_TRAINING_CORE.md#code-owners)), addon slots, AST source closure |
 
 ### Research Memory (RML), Acceptance & V5 Governance
 | Path | Owns |
@@ -65,7 +65,7 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 | `production/` | Shipping pipeline in data-flow order (`01_acquire`..`07_database`) | `production/README.md` |
 | `experiments/` | One directory per open or closed scientific question | `experiments/README.md` |
 | `platforms/` | Compute adapters, remote boundaries, dashboards, records | `platforms/README.md` |
-| `research_memory/` | RML schemas, lifecycle docs, generated derived indexes (`families.md`) | `research_memory/README.md` |
+| `research_memory/` | RML schemas, policies, generated derived indexes (`families.md`) | `research_memory/README.md` |
 | `data/raw/`, `data/cache/`, `models/README.md` | Raw source tables, regenerable caches, checkpoint asset map | `models/README.md` |
 
 ## Specialized & Legacy Modules (`src/molgap/`)

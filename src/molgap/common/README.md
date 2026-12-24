@@ -4,7 +4,7 @@ One mechanism for desktop and server, within this repository. No separate
 service, duplicate trainer, controller import or cross-machine coordination.
 
 Start with the [quickstart](../../../docs/operations/EXPERIMENT_QUICKSTART.md);
-the [workflow](../../../docs/operations/EXPERIMENT_WORKFLOW.md) is the API reference.
+the [lifecycle map](../../../docs/operations/LIFECYCLE_MAP.md) orders the commands.
 This API factors mechanisms out of the existing owners; it grants no execution,
 role, submission, promotion or full-admission authority.
 
@@ -57,9 +57,8 @@ platform skills own remote operations. This package does not wrap another
 training launcher around that core.
 
 The same module also aliases `FamilyRecipe`, `ScheduleSpec`, `FamilyKernel`,
-`FamilyTrainingSession` and `UpdateObserver`. The
-[two-family examples](../../../docs/operations/FAMILY_TRAINING_EXAMPLES.md) show
-how registered slots reach that lifecycle without importing a host controller.
+`FamilyTrainingSession` and `UpdateObserver`, so registered slots reach that lifecycle without
+importing a host controller.
 
 ## Compatibility and limits
 
