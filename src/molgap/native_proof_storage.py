@@ -13,7 +13,7 @@ import zlib
 
 from .common.io import _safe_local
 from .common.paths import validate_relative_path
-from .research_memory.paths import repo_local_path
+from .common.paths import repo_local_path
 from .research_memory.trace import file_digest, json_bytes, sync_directory
 
 ARCHIVE = "native_proofs.zip"

@@ -1053,7 +1053,7 @@ def _cmd_retrieve(args) -> tuple[dict, int]:
     import shutil
     from .local_storage import TIER1_LOW_DISK_WARN_GB
     from .experiment_launch import publish_immutable_bytes
-    from .research_memory.paths import repo_local_path
+    from .common.paths import repo_local_path
     _, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
     destination = _refuse_protected(args.destination)
     if args.execute:

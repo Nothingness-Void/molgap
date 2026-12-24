@@ -33,7 +33,7 @@ def launch_local(repo_root, module, arguments=(), *, python=None, package_identi
         raise ValueError("Selected checkout has no MolGap package")
     if script is not None:
         from .common.paths import validate_relative_path
-        from .research_memory.paths import repo_local_path
+        from .common.paths import repo_local_path
         validate_relative_path(script)
         if module is not None or not re.match(r"(platforms|experiments/[^/]+)/", script) or not script.endswith(".py"):
             raise ValueError("Select one module or a repository script under platforms/ or experiments/<name>/")

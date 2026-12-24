@@ -14,7 +14,7 @@ from .family_training_recipe import optimizer_identity
 from .common.spec import require, _object, _identifier, _unique_object
 from . import platform_registry as reg
 from .experiment_spec import ExperimentSpec
-from .research_memory.paths import repo_local_path
+from .common.paths import repo_local_path
 
 
 def _read(path):
