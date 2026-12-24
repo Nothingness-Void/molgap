@@ -32,7 +32,6 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 | `platforms/kaggle/pair.py`, `platforms/kaggle/kernel_download.py` | Kaggle pair submission, retrieval of the latest kernel version and legacy closure (`pair.py close`; IMS: `platforms/ims/close.py`; shared checks and package: `src/molgap/closure_prep.py`); frozen family route on git branch `archive` (`gptrans_t/2` only) |
 | `platforms/ims/check_queue.py`, `platforms/kaggle/dashboard.py` | Independent IMS queue and Kaggle quota collectors. IMS filters public snapshots before serving. |
 | `platforms/dashboard_core.py`, `platforms/dashboard/en.json` | Shared HTTP view, language catalog and atomic snapshots. A stale snapshot describes the last collection. Check the scheduler before acting. |
-| `platforms/scnet/check_dcu_environment.py` | SCNet DTK/DCU & PyG/GPS/SchNet smoke checker (`--skip-schnet`, `--allow-cpu` exit & evidence semantics) |
 
 ### Model Registry, Active Backbones & Shared Training
 | Path | Owns |

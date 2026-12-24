@@ -25,7 +25,6 @@ To add a platform (one directory, `platform.json` descriptor, no shared-code edi
 | Local | `local/` | Selected-checkout launcher, local submission, scheduler and resource summary |
 | Kaggle | `kaggle/` | Read-only monitors (`check_quota.py`, `check_logs.py`, `dashboard.py`, `open_kaggle_dashboard.bat`), `pair.py` (any two experiments on one dual-T4 kernel) |
 | Modal | `modal/` | One arm on one paid GPU per job, resumable; `python platforms/modal/adapter.py --help` |
-| SCNet | `scnet/` | Slurm job files, DCU environment checks, storage migration |
 | Colab | `colab/` | Drive-backed resumable notebooks for graph construction, GPU training, and fusion |
 | IMS | `ims/` | Read-only monitor (`check_queue.py`, `open_ims_dashboard.bat`), shared-cluster CPU/NVIDIA A100 queue adapters, bounded arrays, staged handoffs |
 | — | `_records/` | Retrieved outputs, staging payloads, acceptance records |

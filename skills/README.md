@@ -9,7 +9,6 @@ edit them here and review the change like code.
 | `modal-molgap-workloads` | Submit, resume and retrieve a paid Modal GPU job |
 | `colab-molgap-workloads` | Submit, retrieve and stop long Colab jobs |
 | `ims-molgap-workloads` | Submit, retrieve and reconcile IMS CPU/A100 jobs |
-| `scnet-bw-dcu-molgap` | Stage and recover SCNet Slurm jobs |
 | `molgap-experiment-reuse` | Find the existing owner before changing infrastructure |
 | `molgap-obsidian-vault` | Maintain the Obsidian vault (see [VAULT](../docs/operations/VAULT.md)) |
 
