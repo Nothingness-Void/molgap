@@ -121,6 +121,8 @@ def select(base, data):
     buckets, recorded = data["buckets"], set().union(*data["buckets"].values())
     tests = {f.relative_to(ROOT).as_posix(): re.sub(r"""["']\s*/\s*["']""", "/", f.read_text("utf-8"))
              for f in (ROOT / "tests").rglob("test_*.py")}
+    for name in [n for n in buckets if n.endswith("conftest.py")]:  # its listings set up collection for every test
+        buckets[name] = {i for i in buckets[name] if not i.startswith("d:")}
     mapped = set(git("ls-tree", "-r", "--name-only", "-z", data["commit"]).split("\0"))
     # named: test files whose unrecorded parts (isolated children, source reads, new cases) may use the change.
     wanted, named, unreached = set(), set(), set()
