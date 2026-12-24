@@ -113,11 +113,11 @@ def _popen(self, args, *rest, _real=subprocess.Popen.__init__, **kwargs):
             if word in ("-X", "-W"):
                 next(flags, None)
             elif not word.startswith("--") and set("ISE") & set(word):
-                note(context, "isolated")  # cannot be followed, so the test always runs
-    elif program.startswith("git") and {"ls-files", "grep", "archive"} & set(words):
+                note(context, "isolated")  # cannot be followed: selected by the files the test names
+    elif program.startswith("git") and "ls-files" in words:
         where = words[words.index("-C") + 1] if "-C" in words[:-1] else str(kwargs.get("cwd") or os.getcwd())
         if relative(os.path.join(where, "x")):  # git reads the checkout where no hook can see
-            note(context, "d:+" if "ls-files" in words else "d:*")  # names only, or contents too
+            note(context, "d:+")
     if not rest:  # also with env=None: a test may have replaced PYTHONPATH in os.environ
         env = dict(os.environ if kwargs.get("env") is None else kwargs["env"])
         env.update(MOLGAP_SUITE_RECORD=OUT, MOLGAP_SUITE_CTX=context,

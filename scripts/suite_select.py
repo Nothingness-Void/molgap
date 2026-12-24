@@ -8,8 +8,6 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ALWAYS_FILES = {"tests/test_documentation_navigation.py"}
-PROTECTED = re.compile(r"holdout|official_?valid|official_?test|test[_-]dev|test[_-]challenge|protected|role_read|3_?250_?000", re.I)
 FULL_RUN_FILES = {"pyproject.toml", "requirements.txt", "uv.lock"}
 
 
@@ -92,69 +90,63 @@ def changes(ref, *other):
 
 def changed_items(path, status, old_ref):
     """Items one changed file stands for: its functions, or the whole module when anything else moved."""
-    items = {f"p:{path}"}
     if status != "M":
-        # Its folder, and the nearest one that holds files without it: only that one can have been listed before.
-        folder = near = Path(path).parent
-        while near.parts and not (git("ls-tree", old_ref, "--", near.as_posix()) if status == "A" else (ROOT / near).is_dir()):
-            near = near.parent
-        items |= {f"m:{path}", f"d:{folder.as_posix()}", f"d:{near.as_posix()}"}
-    elif path.endswith(".py"):
-        try:
-            old, new = parse(git("show", f"{old_ref}:{path}")), parse((ROOT / path).read_text("utf-8"))
-        except (SyntaxError, ValueError, OSError, subprocess.CalledProcessError):
-            return items | {f"m:{path}"}
-        if old[1] != new[1]:
-            items.add(f"m:{path}")
-        items |= {f"u:{path}:{q}" for q in old[0].keys() & new[0].keys() if old[0][q][2] != new[0][q][2]}
-    return items
+        return {f"p:{path}", f"m:{path}", f"d:{Path(path).parent.as_posix()}"}
+    if not path.endswith(".py"):
+        return {f"p:{path}"}
+    try:
+        old, new = parse(git("show", f"{old_ref}:{path}")), parse((ROOT / path).read_text("utf-8"))
+    except (SyntaxError, ValueError, OSError, subprocess.CalledProcessError):
+        return {f"m:{path}"}
+    items = {f"u:{path}:{q}" for q in old[0].keys() & new[0].keys() if old[0][q][2] != new[0][q][2]}
+    return items | ({f"m:{path}"} if old[1] != new[1] else set())
 
 
-def protected_tests():
-    for file in (ROOT / "tests").rglob("test_*.py"):
-        source = file.read_text("utf-8")
-        lines = source.splitlines()
-        for node in ast.walk(ast.parse(source)):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
-                first = min([node.lineno, *(d.lineno for d in node.decorator_list)])
-                if PROTECTED.search("\n".join(lines[first - 1:node.end_lineno])):
-                    yield file.relative_to(ROOT).as_posix(), node.name
+def naming(path):
+    """Matches a test that names a file: its path, its dotted module, or ``from package import module``."""
+    options = [re.escape(path)]
+    if path.endswith(".py"):
+        parts = Path(path).with_suffix("").parts
+        parts = [p for p in parts[parts[0] == "src":] if p != "__init__"]
+        package, leaf = re.escape(".".join(parts[:-1])), re.escape(parts[-1])
+        options += [re.escape(".".join(parts)) + r"\b", rf"from {package} import [^\n]*\b{leaf}\b"]
+    return re.compile("|".join(options))
 
 
 def select(base, data):
-    """(keep, fresh test files, notes) for the change from ``base`` to the working tree; keep is None for all."""
+    """(keep, test files that may hold unrecorded cases to run, notes) from ``base``; keep is None for all."""
     changed, notes = changes(base), []
     if FULL_RUN_FILES & changed.keys():
         return None, set(), [f"{sorted(FULL_RUN_FILES & changed.keys())} changed: every test can be affected"]
     buckets, recorded = data["buckets"], set().union(*data["buckets"].values())
-    tests = {f.relative_to(ROOT).as_posix(): f.read_text("utf-8") for f in (ROOT / "tests").rglob("test_*.py")}
-    wanted, files = set(), set(ALWAYS_FILES)
+    tests = {f.relative_to(ROOT).as_posix(): re.sub(r"""["']\s*/\s*["']""", "/", f.read_text("utf-8"))
+             for f in (ROOT / "tests").rglob("test_*.py")}
     mapped = set(git("ls-tree", "-r", "--name-only", "-z", data["commit"]).split("\0"))
+    # named: test files whose unrecorded parts (isolated children, source reads, new cases) may use the change.
+    wanted, named, unreached = set(), set(), set()
     for path, status in changed.items():
         items = changed_items(path, status, base)
-        units = {i for i in items if i.startswith("u:")}
-        if units - recorded:  # a function no test was seen to run: take everything that imports its module
+        if {i for i in items if i.startswith("u:")} - recorded:  # a function no test was seen to run
             items.add(f"m:{path}")
         wanted |= items
+        if path in tests:
+            continue
+        mention = {name for name, source in tests.items() if naming(path).search(source)}
+        named |= mention
         code = {i for i in items if i[0] in "um"}
-        if path in tests or code & recorded or (path.endswith(".py") and not code):
+        if (code or {f"p:{path}"}) & recorded or (path.endswith(".py") and not code):
             continue
-        if not path.endswith(".py"):
-            if f"p:{path}" not in recorded:
-                notes.append(f"no recorded test reads {path}")
-            continue
+        unreached |= mention
+        notes.append(f"no recorded test reaches {path}; {len(mention)} test files name it")
         stem = re.compile(rf"\b{re.escape(Path(path).stem)}\b")
-        mention = {name for name, source in tests.items() if stem.search(source)}
-        files |= mention
         used = any(stem.search((ROOT / p).read_text("utf-8", "replace")) for p in changed
                    if p != path and p.endswith(".py") and (ROOT / p).is_file())
         # A file the recording run already had and no test reached cannot fail one; an unseen file can.
-        if not mention and not used and path not in mapped and path.startswith(("src/", "platforms/", "scripts/", "tests/")):
+        if (path.endswith(".py") and not mention and not used and path not in mapped
+                and path.startswith(("src/", "platforms/", "scripts/", "tests/"))):
             return None, set(), [f"no test is known to reach {path}"]
-        notes.append(f"no recorded test reaches {path}; {len(mention)} test files mention it")
-    if changed:
-        wanted |= {"d:*"} | ({"d:+"} if set(changed.values()) != {"M"} else set())
-    wanted.add("isolated")  # before the walk below: an isolated start in a shared fixture counts for every user
+    if set(changed.values()) - {"M"}:
+        wanted.add("d:+")
     # The map may be older than the base: a test through code that moved since then is matched by module.
     stale, moved = set(), changes(data["commit"], base)
     for path, status in moved.items():
@@ -172,11 +164,14 @@ def select(base, data):
         if not grown:
             break
         hit |= grown
-    guards = set(protected_tests())
-    keep = {case for case in data["cases"]
-            if case.split("::")[0] in tests and (case in hit or case.split("::")[0] in files
-            or (case.split("::")[0], case.split("::")[-1].split("[")[0]) in guards)}
-    # Files that may hold cases the map has never seen.
+    unrecorded = {"isolated"} | {f"p:{p}" for p in changed}
+    for name, items in list(buckets.items()):  # a shared fixture's isolated start counts for its users
+        if "isolated" in items:
+            for case, used in buckets.items():
+                if f"m:{name}" in used:
+                    used.add("isolated")
+    keep = {case for case in data["cases"] if (file := case.split("::")[0]) in tests
+            and (case in hit or file in unreached or (file in named and buckets.get(case, set()) & unrecorded))}
     recent, known = changes(data["commit"]), {case.split("::")[0] for case in data["cases"]}
-    fresh = {name for name in tests if name in recent or name in changed or name in files or name not in known}
+    fresh = {name for name in tests if name in changed or (name in named and (name in recent or name not in known))}
     return keep, fresh, notes

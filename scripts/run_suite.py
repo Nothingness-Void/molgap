@@ -1,7 +1,8 @@
 """Run the CPU test suite in N parallel pytest processes, balanced by recorded times.
 
-A full run also records what each test reaches; ``--changed [BASE]`` then runs only the tests a change can affect
-(BASE defaults to the merge base with molgap-desktop; uncommitted and untracked files count).
+``--changed [BASE]`` runs only the tests a change can affect, from what each test reached when last recorded
+(BASE defaults to the merge base with molgap-desktop; uncommitted and untracked files count). A full run records
+with ``--record``, and by itself when there is no usable record or it is RECORD_AFTER commits old (recording is slower).
 """
 import argparse
 import json
@@ -18,6 +19,7 @@ import suite_select
 ROOT = Path(__file__).resolve().parents[1]
 TIMES = ROOT / ".pytest_cache" / "suite_times.json"
 RECORDER = ROOT / "scripts" / "suite_record"
+RECORD_AFTER = 30
 
 
 def shards(costs, count):
@@ -30,17 +32,29 @@ def shards(costs, count):
     return [names for _, names in groups if names]
 
 
-def run(jobs, scratch, env):
+def run(jobs, scratch, env, limit):
     """Run one pytest process per (files, extra environment); return exit code, failures and per-file times."""
     runs, times, failed, codes = [], {}, [], []
     for index, (names, extra) in enumerate(jobs):
         out = Path(scratch, f"{index}.log")
         command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "suite_plugin",
                    f"--basetemp={Path(scratch, f'tmp{index}')}", f"--junitxml={Path(scratch, f'{index}.xml')}", *names]
+        extra = {**extra, "MOLGAP_SUITE_NOW": str(Path(scratch, f"{index}.now"))}
         runs.append((index, out, subprocess.Popen(command, cwd=ROOT, env={**env, **extra}, stdout=out.open("wb"),
                                                   stderr=subprocess.STDOUT)))
+    deadline = time.monotonic() + limit
     for index, out, process in runs:
-        codes.append(process.wait())
+        try:
+            codes.append(process.wait(max(0, deadline - time.monotonic())))
+        except subprocess.TimeoutExpired:
+            now = Path(scratch, f"{index}.now")
+            failed.append(f"ERROR shard {index} ran over {limit} s in {now.read_text('utf-8') if now.is_file() else 'collection'}")
+            if os.name == "nt":  # its children too
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
+            else:
+                process.kill()
+            process.wait()
+            codes.append(124)
         lines = out.read_text("utf-8", "replace").strip().splitlines()
         failed += [line for line in lines if line.startswith(("FAILED ", "ERROR "))]
         print(f"shard {index}: {lines[-1] if lines else 'no output'}")
@@ -54,19 +68,24 @@ def run(jobs, scratch, env):
 
 
 def full(args, scratch, env):
-    """Every test; record the map unless --no-record."""
+    """Every test, recording the map when asked or when it is missing or old."""
     known = json.loads(TIMES.read_text("utf-8")) if TIMES.is_file() else {}
     files = sorted((ROOT / "tests").rglob("test_*.py"))
     costs = {f.relative_to(ROOT).as_posix(): known.get(f.name, f.stat().st_size / 4000) for f in files}
     records = Path(scratch, "records")
     records.mkdir()
-    if not args.no_record:
+    try:
+        behind = int(suite_select.git("rev-list", "--count", f"{suite_select.load()['commit']}..HEAD"))
+    except (OSError, ValueError, KeyError, EOFError, subprocess.CalledProcessError):
+        behind = RECORD_AFTER
+    record = args.record or behind >= RECORD_AFTER
+    if record:
         commit = suite_select.git("stash", "create").strip() or suite_select.git("rev-parse", "HEAD").strip()
         env = {**env, "MOLGAP_SUITE_RECORD": str(records)}
-    code, _, times = run([(names, {}) for names in shards(costs, args.n)], scratch, env)
+    code, _, times = run([(names, {}) for names in shards(costs, args.n)], scratch, env, args.timeout)
     TIMES.parent.mkdir(exist_ok=True)
     TIMES.write_text(json.dumps(times), "utf-8")
-    if not args.no_record:
+    if record:
         if code in (0, 1):
             suite_select.git("update-ref", "refs/molgap/suite-map", commit)
             target = suite_select.build(records, commit)
@@ -97,10 +116,6 @@ def changed(args, scratch, env):
     if args.list:
         print("\n".join(sorted(costs)))
         return 0
-    if sum(data["cases"][case] for case in keep) > 0.8 * sum(data["cases"].values()):
-        print("most of the suite is selected: running all of it, which is faster")
-        args.no_record = True
-        return full(args, scratch, env)
     # A file stays in one process, or its fixtures are built again in each; only one above a whole share is cut.
     count, chunks, sizes = min(args.n, int(total // 20) + 1), {}, {}
     for name in sorted(costs):
@@ -116,7 +131,7 @@ def changed(args, scratch, env):
                                     "fresh": [p for p in parts if p in fresh]}), "utf-8")
         names = sorted({p.split("::")[0] for p in parts})
         jobs.append((names, {"MOLGAP_SUITE_KEEP": str(plan)}))
-    return run(jobs, scratch, env)[0]
+    return run(jobs, scratch, env, args.timeout)[0]
 
 
 def main():
@@ -124,7 +139,8 @@ def main():
     ap.add_argument("-n", type=int, default=5, help="parallel processes (default 5)")
     ap.add_argument("--changed", nargs="?", const="", metavar="BASE", help="run only tests the change can affect")
     ap.add_argument("--list", action="store_true", help="with --changed: print the selection and run nothing")
-    ap.add_argument("--no-record", action="store_true", help="full run without recording the test map")
+    ap.add_argument("--record", action="store_true", help="full run: record the test map even if it is recent")
+    ap.add_argument("--timeout", type=int, default=1800, help="seconds before a test process is killed (default 1800)")
     args = ap.parse_args()
     env = {**os.environ, "CUDA_VISIBLE_DEVICES": "-1",
            "PYTHONPATH": os.pathsep.join(filter(None, [str(RECORDER), os.environ.get("PYTHONPATH")]))}

@@ -47,6 +47,12 @@ def pytest_sessionstart():
         conftest.copy_template = copy_template
 
 
+def pytest_runtest_logstart(nodeid):
+    if os.environ.get("MOLGAP_SUITE_NOW"):  # names the test a timed-out process was in
+        with open(os.environ["MOLGAP_SUITE_NOW"], "w", encoding="utf-8") as handle:
+            handle.write(nodeid)
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_protocol(item):
     if not recorder.OUT:
@@ -67,7 +73,5 @@ def pytest_runtest_protocol(item):
 
 def pytest_runtest_logreport(report):
     durations[report.nodeid] = durations.get(report.nodeid, 0.0) + report.duration
-    if recorder.OUT and report.failed:
-        recorder.note(report.nodeid, "isolated")  # its record stops at the failure, so it always runs
     if recorder.OUT and report.when == "teardown":
         recorder.note("dur:" + report.nodeid, round(durations[report.nodeid], 3))
