@@ -17,9 +17,8 @@ role, submission, promotion or full-admission authority.
 | `identity` | `validate_execution_identity` | Strict source/run/action/attempt check; never rewrites provenance. |
 | `kaggle` | `api_for_credentials`, `dataset_status`, `dataset_details`, `kernel_source` | Explicit-account SDK compatibility. Status is not metadata or proof of native execution. |
 | `transport` | `download_pinned_files` | Exact allowlist, SHA256, atomic no-clobber retention; no bulk fallback or scientific acceptance. |
-| `runtime` | Existing substrate, state, sandbox, graph-model and dependency APIs | Object aliases, not replacement types, loops or registries. |
 | `spec` | Strict Spec parser and contract types with explicit catalogs | Existing `experiment_spec` imports remain compatible; `experiment_catalog` owns reviewed registrations, not host inference. |
-| `wire`, `paths`, `io` | Stable fingerprints, portable paths and atomic no-clobber publication | Existing owners forward to these leaf mechanisms; no role, release or acceptance authority. |
+| `wire`, `paths`, `io`, `atomic` | Stable fingerprints, confined repository paths, replace-style and no-clobber publication | Existing owners forward to these leaf mechanisms; no role, release or acceptance authority. |
 
 Import the submodule required, not all runtime dependencies at startup:
 
@@ -46,19 +45,14 @@ No owner, account, seed, hardware, dataset or budget is inferred from the host.
 
 ## Existing infrastructure
 
-`runtime` exposes the existing `ModelSubstrate`, `bind_substrate`, slot payloads,
-`CalibrationPolicy`, `FamilyTrainingState`, `build_graph_model`,
-`run_sandbox`, `run_arm_sandbox`, `discover_source_dependencies` and
-`registered_dependencies`. Original module paths/classes stay intact for
-checkpoint compatibility. Use the [four-layer runtime](../../../docs/operations/MODULAR_EXPERIMENT_RUNTIME.md)
-for call contracts. Training still uses the existing
-[accelerated family core](../../../docs/operations/FAMILY_TRAINING_CORE.md);
-platform skills own remote operations. This package does not wrap another
-training launcher around that core.
-
-The same module also aliases `FamilyRecipe`, `ScheduleSpec`, `FamilyKernel`,
-`FamilyTrainingSession` and `UpdateObserver`, so registered slots reach that lifecycle without
-importing a host controller.
+This package re-exports nothing from the layers above it. Import the substrate,
+training state, recipe, kernel and session types from their owners
+(`model_substrate`, `family_training_*`) and dependency discovery from
+`source_dependencies`; original module paths stay intact for checkpoint
+compatibility. Use the [four-layer runtime](../../../docs/operations/MODULAR_EXPERIMENT_RUNTIME.md)
+for call contracts and the
+[accelerated family core](../../../docs/operations/FAMILY_TRAINING_CORE.md) for
+training; platform skills own remote operations.
 
 ## Compatibility and limits
 
