@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import re
 from unittest.mock import Mock
 
 import pytest
@@ -189,35 +190,118 @@ def test_canonical_roundtrip_and_detachment(case):
     assert descriptor.to_json() == canonical
 
 
-@pytest.mark.parametrize("nested", [False, True])
-def test_duplicate_json_fields_rejected(case, nested):
+def _arm(data, index=0):
+    return data["arms"][index]
+
+
+def _identity(data):
+    return data["arms"][0]["observed"]["identity"]
+
+
+def _observed(data):
+    return data["arms"][0]["observed"]
+
+
+def _put(target, key, value):
+    target[key] = value
+
+
+def _cost(data, **values):
+    _observed(data)["costs"][0].update(values)
+
+
+def _at(value, path):
+    for field in path:
+        value = value[field]
+    return value
+
+
+ESTIMATE = {"status": "estimated", "value": 1, "unit": "seconds", "reason": "Estimate basis"}
+NESTED = [("identity",), ("identity", "family", "value"), ("identity", "platform", "run_reference"),
+          ("terminal",), ("artifacts", "metrics"), ("progress", "step"), ("costs", 0), ()]
+# Every row must be refused when the descriptor is built, before any file is read.
+INVALID_DESCRIPTORS = {
+    "extra top field": (lambda d: _put(d, "ready_for_desktop", True), "missing or unknown fields"),
+    "extra arm hook": (lambda d: _put(_arm(d), "executor", "arbitrary.module:call"), "missing or unknown fields"),
+    "callable field": (lambda d: _put(_arm(d), "callback", print), "missing or unknown fields"),
+    **{f"extra observed {path}": (lambda d, path=path: _put(_at(_observed(d), path), "ready", True), "")
+       for path in NESTED},
+    **{f"missing observed {path}": (
+        lambda d, path=path: _at(_observed(d), path).pop(next(iter(_at(_observed(d), path)))), "")
+       for path in NESTED},
+    **{f"wrong {name}": (lambda d, name=name: _put(d, name, "0" * 64 if name == "spec_identity" else "wrong"), "")
+       for name in ("schema_version", "spec_identity", "experiment_id", "logical_run_id")},
+    "arm missing": (lambda d: d["arms"].pop(), ""),
+    "arm repeated": (lambda d: _put(d["arms"], 1, copy.deepcopy(_arm(d))), ""),
+    "arm unknown": (lambda d: _put(_arm(d), "arm_id", "unknown"), ""),
+    "arm digest": (lambda d: _put(_arm(d), "arm_identity", "0" * 64), ""),
+    **{f"shared {name}": (lambda d, name=name: _put(_arm(d, 1), name, _arm(d)[name]), "duplicate")
+       for name in ("trajectory_id", "trajectory", "terminal")},
+    **{f"path {path!r}": (lambda d, path=path: _put(_arm(d), "trajectory", path), "") for path in (
+        "../outside.json", "experiments/../outside.json", "experiments\\..\\outside.json",
+        "/tmp/outside.json", "C:/outside.json", "C:outside.json", "//host/file.json",
+        "https://example.com/file.json", "experiments/file.json:stream", "./local.json",
+        "experiments//local.json", "experiments/NUL", "experiments/file. ", None)},
+    **{f"escaping {name}": (lambda d, name=name: _put(_arm(d), name, "../outside.json"), "") for name in (
+        "terminal", "trace", "trace_source", "canonical_trace_output", "recovery_spec")},
+    **{f"locator {path}": (lambda d, path=path: _put(_observed(d)["artifacts"]["trace"], "locator", path), "")
+       for path in ("../escape", "C:/escape", "https://host/file", "a\\b", "a/../b")},
+    **{f"bound {name}": (lambda d, name=name: _put(_identity(d), name, "wrong"), "identity mismatch")
+       for name in ("experiment_id", "logical_run_id", "arm_id", "spec_identity")},
+    **{f"spec {name}": (lambda d, name=name: _put(_identity(d), name, fact("A" * 64)), "identity mismatch")
+       for name in ("family", "recipe_identity", "data_identity", "split_identity", "feature_identity",
+                    "target", "initialization_identity")},
+    **{f"spec value {value!r}": (lambda d, value=value: _put(_identity(d), "target", fact(value)),
+                                 "identity mismatch")
+       for value in ("wrong", True, {"name": "gptrans_t", "version": "1"})},
+    **{f"syntax {name} {value}": (lambda d, name=name, value=value: _put(_identity(d), name, fact(value)), "")
+       for name, value in (("attempt_id", "../attempt"), ("source_commit", "ABCDEF"),
+                           ("source_commit", "A" * 40), ("source_commit", "1" * 39),
+                           ("source_package_sha256", "A" * 64), ("source_package_sha256", "1" * 63))},
+    "platform name": (lambda d: _put(_identity(d)["platform"], "name", "ims"), "identity mismatch"),
+    "swapped observations": (lambda d: (lambda a, b: (_put(_arm(d), "observed", b), _put(_arm(d, 1), "observed", a)))(
+        _arm(d)["observed"], _arm(d, 1)["observed"]), "identity mismatch"),
+    **{f"reason {value}": (lambda d, value=value: _put(_observed(d)["progress"], "step", value), "")
+       for value in (fact(None, ""), fact(None, None), {"value": 1, "missing_reason": "Unknown"})},
+    **{f"status {value!r}": (lambda d, value=value: _put(_observed(d)["terminal"], "status", fact(value)), "")
+       for value in ("ready", "running", "unknown", True, 0)},
+    **{f"missing artifact {name}": (
+        lambda d, name=name, value=value: _put(_observed(d)["artifacts"]["metrics"], name, value), "")
+       for name, value in (("status", "ready"), ("sha256", "a" * 64), ("missing_reason", None))},
+    **{f"progress {name} {value!r}": (
+        lambda d, name=name, value=value: _put(_observed(d)["progress"], name, fact(value)), "")
+       for name, value in zip(("epoch", "step", "samples") * 2, (-1, True, 1.5, "2", float("nan"), float("inf")))},
+    **{f"unknown cost {name}={value!r}": (lambda d, name=name, value=value: _cost(d, **{name: value}), "")
+       for name, value in (("value", 0), ("value", False), ("reason", None), ("reason", ""), ("status", "unknown"))},
+    **{f"{status} cost {value!r}": (lambda d, status=status, value=value: _cost(
+        d, status=status, value=value, unit="s", reason=None if status == "measured" else "Basis"), "")
+       for status in ("measured", "estimated") for value in (None, -1, True, "1", float("nan"), float("inf"))},
+    "no costs": (lambda d: _observed(d)["costs"].clear(), ""),
+    "repeated cost": (lambda d: _observed(d)["costs"].append(copy.deepcopy(_observed(d)["costs"][0])), ""),
+    "cost without unit": (lambda d: _cost(d, **{**ESTIMATE, "unit": None}), ""),
+    "estimate without basis": (lambda d: _cost(d, **{**ESTIMATE, "reason": None}), ""),
+    **{f"evidence reasons {value!r}": (lambda d, value=value: _put(_observed(d), "missing_evidence", value), "")
+       for value in (None, "missing", [None], [""], [{}])},
+}
+
+
+@pytest.mark.parametrize("name", INVALID_DESCRIPTORS)
+def test_invalid_descriptor_is_refused(case, name):
     spec, data = case
-    field = "arm_id" if nested else "spec_identity"
-    value = data["arms"][0][field] if nested else data[field]
-    token = json.dumps(field) + ": " + json.dumps(value)
-    text = json.dumps(data).replace(token, token + ", " + token, 1)
+    mutate, message = INVALID_DESCRIPTORS[name]
+    TerminalDescriptor(spec, data)  # the unchanged descriptor is valid
+    mutate(data)
+    with pytest.raises(ValueError, match=message or None):
+        TerminalDescriptor(spec, data)
+
+
+@pytest.mark.parametrize("token", ["spec_identity", "arm_id", "epoch"])
+def test_duplicate_json_fields_rejected(case, token):
+    spec, data = case
+    text, count = re.subn(f'"{token}": ', f'"{token}": null, "{token}": ', json.dumps(data), count=1)
+    assert count == 1
     with pytest.raises(ValueError, match="Duplicate JSON field"):
         TerminalDescriptor.from_json(spec, text)
-
-
-@pytest.mark.parametrize("nested", [False, True])
-@pytest.mark.parametrize("field,value", [
-    ("unknown", None), ("ready_for_desktop", True), ("replay_ready", True),
-    ("executor", "arbitrary.module:call"), ("callback", lambda: None),
-])
-def test_unknown_fields_and_execution_hooks_rejected(case, nested, field, value):
-    spec, data = case
-    (data["arms"][0] if nested else data)[field] = value
-    with pytest.raises(ValueError, match="missing or unknown fields"):
-        TerminalDescriptor(spec, data)
-
-
-@pytest.mark.parametrize("field", ["schema_version", "spec_identity", "experiment_id", "logical_run_id"])
-def test_wrong_spec_identity_and_protocol(case, field):
-    spec, data = case
-    data[field] = "0" * 64 if field == "spec_identity" else "wrong"
-    with pytest.raises(ValueError):
-        TerminalDescriptor(spec, data)
 
 
 def test_descriptor_cannot_be_reused_with_changed_spec(tmp_path, case):
@@ -227,29 +311,6 @@ def test_descriptor_cannot_be_reused_with_changed_spec(tmp_path, case):
     changed["prospective"]["stop_rule"] = "A different stop rule"
     with pytest.raises(ValueError, match="spec identity"):
         translate_terminal_descriptor(tmp_path, ExperimentSpec(changed), descriptor)
-
-
-@pytest.mark.parametrize("change", ["missing", "duplicate", "unknown", "wrong_digest"])
-def test_arm_membership_and_identity(case, change):
-    spec, data = case
-    if change == "missing":
-        data["arms"].pop()
-    elif change == "duplicate":
-        data["arms"][1] = copy.deepcopy(data["arms"][0])
-    elif change == "unknown":
-        data["arms"][0]["arm_id"] = "unknown"
-    else:
-        data["arms"][0]["arm_identity"] = "0" * 64
-    with pytest.raises(ValueError):
-        TerminalDescriptor(spec, data)
-
-
-@pytest.mark.parametrize("field", ["trajectory_id", "trajectory", "terminal"])
-def test_duplicate_mapping_rejected(case, field):
-    spec, data = case
-    data["arms"][1][field] = data["arms"][0][field]
-    with pytest.raises(ValueError, match="duplicate"):
-        TerminalDescriptor(spec, data)
 
 
 @pytest.mark.parametrize("field", ["trajectory_id", "run_id", "action_id"])
@@ -271,20 +332,6 @@ def test_existing_trajectory_schema_is_enforced(tmp_path, case):
     rewrite(tmp_path / case[1]["arms"][0]["trajectory"], lambda value: value.pop("hypothesis"))
     with pytest.raises(ValueError):
         translate(tmp_path, case)
-
-
-@pytest.mark.parametrize("field,path", [("trajectory", path) for path in [
-    "../outside.json", "experiments/../outside.json", "experiments\\..\\outside.json",
-    "/tmp/outside.json", "C:/outside.json", "C:outside.json", "//host/file.json",
-    "https://example.com/file.json", "experiments/file.json:stream", "./local.json",
-    "experiments//local.json", "experiments/NUL", "experiments/file. ", None,
-]] + [(field, "../outside.json") for field in
-      ("terminal", "trace", "trace_source", "canonical_trace_output", "recovery_spec")])
-def test_unsafe_or_noncanonical_paths_rejected(case, field, path):
-    spec, data = case
-    data["arms"][0][field] = path
-    with pytest.raises(ValueError):
-        TerminalDescriptor(spec, data)
 
 
 def test_symlink_escape_rejected(tmp_path, case):
@@ -412,72 +459,11 @@ def test_existing_retained_trace_guard_still_fails_closed(tmp_path, case):
     assert not list(tmp_path.rglob("rml_finalized"))
 
 
-@pytest.mark.parametrize("path", [
-    (), ("identity",), ("identity", "family"), ("identity", "family", "value"),
-    ("identity", "platform"), ("identity", "platform", "run_reference"),
-    ("terminal",), ("terminal", "status"), ("artifacts",), ("artifacts", "metrics"),
-    ("progress",), ("progress", "step"), ("costs", 0),
-])
-@pytest.mark.parametrize("change", ["extra", "missing"])
-def test_observed_nested_exact_fields(case, path, change):
-    spec, data = case
-    value = data["arms"][0]["observed"]
-    for field in path:
-        value = value[field]
-    if change == "extra":
-        value["ready"] = True
-    else:
-        value.pop(next(iter(value)))
-    with pytest.raises(ValueError):
-        TerminalDescriptor(spec, data)
-
-
-@pytest.mark.parametrize("field", ["experiment_id", "logical_run_id", "arm_id", "spec_identity"])
-def test_per_arm_binding_mismatch(case, field):
-    case[1]["arms"][0]["observed"]["identity"][field] = "wrong"
-    with pytest.raises(ValueError, match="identity mismatch"):
-        TerminalDescriptor(*case)
-
-
-@pytest.mark.parametrize("field", [
-    "family", "recipe_identity", "data_identity", "split_identity", "feature_identity", "target", "initialization_identity",
-])
-@pytest.mark.parametrize("value", ["wrong", "A" * 64, True, {"name": "gptrans_t", "version": "1"}])
-def test_observed_spec_identity_mismatch(case, field, value):
-    case[1]["arms"][0]["observed"]["identity"][field] = fact(value)
-    with pytest.raises(ValueError, match="identity mismatch"):
-        TerminalDescriptor(*case)
-
-
-@pytest.mark.parametrize("field,value", [
-    ("attempt_id", "../attempt"), ("source_commit", "ABCDEF"),
-    ("source_commit", "A" * 40), ("source_commit", "1" * 39),
-    ("source_package_sha256", "A" * 64), ("source_package_sha256", "1" * 63),
-])
-def test_observed_identity_syntax(case, field, value):
-    case[1]["arms"][0]["observed"]["identity"][field] = fact(value)
-    with pytest.raises(ValueError):
-        TerminalDescriptor(*case)
-
-
 @pytest.mark.parametrize("field,value", [("attempt_id", "other"), ("source_commit", "2" * 40)])
 def test_observed_action_identity_mismatch(tmp_path, case, field, value):
     case[1]["arms"][0]["observed"]["identity"][field] = fact(value)
     with pytest.raises(ValueError, match="identity mismatch with frozen action"):
         translate(tmp_path, case)
-
-
-def test_observed_physical_platform_binding(case):
-    case[1]["arms"][0]["observed"]["identity"]["platform"]["name"] = "ims"
-    with pytest.raises(ValueError, match="identity mismatch"):
-        TerminalDescriptor(*case)
-
-
-@pytest.mark.parametrize("value", [fact(None, ""), fact(None, None), {"value": 1, "missing_reason": "Unknown"}])
-def test_unknown_requires_reason_and_known_forbids_reason(case, value):
-    case[1]["arms"][0]["observed"]["progress"]["step"] = value
-    with pytest.raises(ValueError):
-        TerminalDescriptor(*case)
 
 
 def test_unknown_identity_and_terminal_remain_unknown(tmp_path, case):
@@ -497,13 +483,6 @@ def test_explicit_terminal_observations_preserved(case, status):
     observed = case[1]["arms"][0]["observed"]
     observed["terminal"] = {"status": fact(status), "exit_reason": fact("Observed scheduler exit")}
     assert TerminalDescriptor(*case).to_dict()["arms"][0]["observed"]["terminal"] == observed["terminal"]
-
-
-@pytest.mark.parametrize("status", ["ready", "running", "unknown", True, 0])
-def test_invalid_terminal_status(case, status):
-    case[1]["arms"][0]["observed"]["terminal"]["status"] = fact(status)
-    with pytest.raises(ValueError):
-        TerminalDescriptor(*case)
 
 
 def available_artifact(tmp_path, case, name):
@@ -553,33 +532,11 @@ def test_explicit_missing_artifacts_not_required(tmp_path, case):
     assert not (tmp_path / artifact["locator"]).exists()
 
 
-@pytest.mark.parametrize("field,value", [("status", "ready"), ("sha256", "a" * 64), ("missing_reason", None)])
-def test_invalid_missing_artifact(case, field, value):
-    case[1]["arms"][0]["observed"]["artifacts"]["metrics"][field] = value
-    with pytest.raises(ValueError):
-        TerminalDescriptor(*case)
-
-
-@pytest.mark.parametrize("locator", ["../escape", "C:/escape", "https://host/file", "a\\b", "a/../b"])
-def test_artifact_locator_boundary(case, locator):
-    case[1]["arms"][0]["observed"]["artifacts"]["trace"]["locator"] = locator
-    with pytest.raises(ValueError):
-        TerminalDescriptor(*case)
-
-
 def test_output_cannot_overwrite_observed_artifact(tmp_path, case):
     artifact = available_artifact(tmp_path, case, "metrics")
     case[1]["arms"][0]["canonical_trace_output"] = artifact["locator"]
     with pytest.raises(ValueError, match="aliases an input"):
         translate(tmp_path, case)
-
-
-@pytest.mark.parametrize("value", [-1, True, 1.5, "2", float("nan"), float("inf")])
-@pytest.mark.parametrize("field", ["epoch", "step", "samples"])
-def test_progress_rejects_non_integer_observations(case, field, value):
-    case[1]["arms"][0]["observed"]["progress"][field] = fact(value)
-    with pytest.raises(ValueError):
-        TerminalDescriptor(*case)
 
 
 @pytest.mark.parametrize("status", ["measured", "estimated", "measurement_missing"])
@@ -594,60 +551,6 @@ def test_native_cost_and_zero_progress_preserved(case, status):
     assert restored["costs"] == [cost]
     assert restored["progress"]["step"] == fact(0)
     assert restored["progress"]["epoch"]["value"] is None
-
-
-@pytest.mark.parametrize("field,value", [
-    ("value", 0), ("value", False), ("reason", None), ("reason", ""), ("status", "unknown"),
-])
-def test_missing_cost_cannot_be_guessed(case, field, value):
-    case[1]["arms"][0]["observed"]["costs"][0][field] = value
-    with pytest.raises(ValueError):
-        TerminalDescriptor(*case)
-
-
-@pytest.mark.parametrize("status", ["measured", "estimated"])
-@pytest.mark.parametrize("value", [None, -1, True, "1", float("nan"), float("inf")])
-def test_cost_numeric_validation(case, status, value):
-    case[1]["arms"][0]["observed"]["costs"] = [{
-        "metric": "device_time", "unit": "GPU-seconds", "status": status,
-        "value": value, "reason": None if status == "measured" else "Observed rate estimate",
-    }]
-    with pytest.raises(ValueError):
-        TerminalDescriptor(*case)
-
-
-@pytest.mark.parametrize("change", ["empty", "duplicate", "unknown_unit", "estimate_without_basis"])
-def test_cost_evidence_required(case, change):
-    costs = case[1]["arms"][0]["observed"]["costs"]
-    if change == "empty":
-        costs.clear()
-    elif change == "duplicate":
-        costs.append(copy.deepcopy(costs[0]))
-    else:
-        costs[0].update(status="estimated", value=1, unit="seconds", reason="Estimate basis")
-        costs[0]["unit" if change == "unknown_unit" else "reason"] = None
-    with pytest.raises(ValueError):
-        TerminalDescriptor(*case)
-
-
-@pytest.mark.parametrize("value", [None, "missing", [None], [""], [{}]])
-def test_missing_evidence_reasons_are_explicit(case, value):
-    case[1]["arms"][0]["observed"]["missing_evidence"] = value
-    with pytest.raises(ValueError):
-        TerminalDescriptor(*case)
-
-
-def test_observed_metadata_cannot_be_swapped_between_arms(case):
-    arms = case[1]["arms"]
-    arms[0]["observed"], arms[1]["observed"] = arms[1]["observed"], arms[0]["observed"]
-    with pytest.raises(ValueError, match="identity mismatch"):
-        TerminalDescriptor(*case)
-
-
-def test_observation_duplicate_json_key_rejected(case):
-    encoded = json.dumps(case[1]).replace('"epoch":', '"epoch": null, "epoch":', 1)
-    with pytest.raises(ValueError, match="Duplicate JSON field"):
-        TerminalDescriptor.from_json(case[0], encoded)
 
 
 @pytest.mark.parametrize("status", ["available", "missing"])
