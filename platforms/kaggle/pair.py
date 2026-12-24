@@ -23,7 +23,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))  # this checkout's code, not the primary's
 from adapter_core import _git_clean_head, _has_protected_path, tail_holdout_config, tail_holdout_file, tail_holdout_token  # noqa: E402
 from kernel_download import kernel_verdict, retrieve_kernels  # noqa: E402
