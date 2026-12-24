@@ -1,13 +1,30 @@
 # Decision: Speed v2 Infrastructure Verification (2026-12-24)
 
-**Status**: Local CPU + RTX 5060 GPU Gates 1–2 **PASS** (`NO_TRAIN`, infrastructure verification only, zero `dev`/`sel`/`tail_holdout_v1` access). Gate 3 (Linux T4/L4 `torch.compile` + persistent Inductor cache + shuffled 3.25M B=1024 polar-H stress) is packaged and dry-run verified, awaiting user approval to submit.
+**Status**: Local CPU + RTX 5060 GPU Gates 1–2 AND Linux Tesla T4 Gate 3 **ALL PASS** (`NO_TRAIN`, infrastructure verification only, zero `dev`/`sel`/`tail_holdout_v1` access).
 
-## Evidence Artifacts (Local, `[0, 50000)` Train Prefix Only)
+## Evidence Artifacts (Official Train Rows Only)
 - `D:/molgap-artifacts/speed-v2-20261224/cpu_report.json`
 - `D:/molgap-artifacts/speed-v2-20261224/gpu_report.json` (scheduler job `1224-152733-speed-v2-local-gpu`)
 - `D:/molgap-artifacts/speed-v2-20261224/gpu_followup.json` (scheduler job `1224-153247-speed-v2-gpu-followup`)
+- Kaggle dual-T4 kernel `kaseichou/molgap-speed-v2-t4-verify` v2 (`COMPLETE`, commit `536435eb8`, `torch 2.11.0+cu130`, `triton 3.6.0`, full 3.25M polar-H ballast + 24 shuffled `batch_shapes.json` shapes incl. `848x30`)
 
 ## Measured Results Summary
+
+### 0. Gate 3 — Linux Tesla T4 `torch.compile(inductor)` + Full 3.25M Polar-H Ballast (`B=1024`, Shuffled `w=5..30`)
+- **Steady-state C1 step speed (22 matched non-compile shapes)**:
+  - `v2_fp32` compiled: `585.9 ms/step` (weighted full 3.25M polar-H pass `2,013 s`, `11.18 h` / 20 passes).
+  - **`v2_fp16` compiled + `frozen_m1_fp16`**: **`348.0 ms/step`** (**`1.68x` mean / `1.66x` median** vs `v2_fp32`, up to `1.99x` at `w=13`; weighted full 3.25M polar-H pass **`1,153 s`, `6.40 h` / 20 passes — `1.78x` faster than the prior `11.40 h` compiled FP32 probe baseline, ~`2.49x` vs eager!**).
+  - `848x30` widest 3.25M batch (`2x424` micro-batch): `1152.83 ms` (`v2_fp32`) -> **`733.61 ms`** (`v2_fp16`, `1.57x`).
+  - GradScaler stability: **`0` skipped steps** across all 24 cold + 4 warm steps.
+- **Peak VRAM with Full 3.25M Polar-H Store Ballast + `848x30` (`<= 13.5 GB` Gate)**:
+  - Prior compiled FP32 baseline (`pcqm_full_scale_probe_t4_20261224`): `14.89–15.26 / 15.63 GB`.
+  - `v2_fp32` + `w>=21` micro-batch: `10.437 GB` alloc / **`10.578 GB`** reserved (`-4.7 GB`).
+  - **`v2_fp16` + `w>=21` micro-batch**: `7.470 GB` alloc / **`7.583 GB`** reserved (**`-7.68 GB` / `-50.3%` VRAM**; leaves `8.0 GB` free on T4 for wider models!).
+- **Persistent Inductor/Triton Cache (`TORCHINDUCTOR_CACHE_DIR`)**:
+  - `v2_fp16` cold first step `389.98 s` -> warm child-process reload **`92.54 s`** (**`4.21x` faster**; note: `v2_fp32` warm child OOMed only because the parent process still held `10.04 GiB` on GPU 0 during child launch, whereas `v2_fp16` fit BOTH parent + child simultaneously inside 15.6 GB!).
+- **V3-1 Exact `BondLocalBlock` Algebraic Factorization Micro-Bench on Tesla T4 (`B=1024, W=18, E=32`, `rel_norm = 2.88e-8`, zero retraining)**:
+  - **FP16**: `d256` `2.715 -> 1.512 ms` (**`1.80x`**), **`d384` `4.269 -> 1.794 ms` (`2.38x`)**, **`d512` `5.636 -> 2.080 ms` (`2.71x`)**.
+  - **FP32**: `d256` `4.192 -> 2.560 ms` (`1.64x`), `d384` `6.039 -> 3.146 ms` (`1.92x`), `d512` `7.974 -> 3.809 ms` (`2.09x`).
 
 ### 1. Gate 1 — CPU Float64 Parity & Vectorized Polar-H (50,000 rows)
 - `polar_h_2d_fast` vs `polar_chain.add_polar_h`: **`bit_exact: true`**, `0.4503 s -> 0.1129 s` (**`3.99x`** speedup).
@@ -41,4 +58,4 @@
 1. **ADOPT for next full-scale / 500K speed-parity training**: `v2_fp16` (true FP16 residual + FP32 guards + GradScaler) + `frozen_m1_fp16` + sync-free pair ops + cached `uint8` SPD + deferred finiteness + `w >= 21` `2x` micro-batching + persistent compile cache. Works identically on T4, L4, RTX 5060, and A100.
 2. **ADOPT immediately for ensemble inference**: `polar_h_2d_fast` (`3.99x`, bit-exact) + `shared_m1_ensemble_predict` (`1.53x` exact at K=8; `18.88x` at K=1 TF32 with `0.10 meV` drift; `20.52x` at K=1 FP16+TF32 with `0.22 meV` drift).
 3. **REJECT**: BF16 (`v2_bf16` and `v2_bf16_fp32res`) for C1 training or inference.
-4. **NEXT GATE (awaiting user approval)**: Submit `experiments/pcqm_speed_v2_20261224/pair.json` on Kaggle dual-T4 (`~20 min`, zero CU cost) to measure Linux `torch.compile(backend="inductor")` FP16 vs FP32 throughput, cold vs warm persistent cache reload, and full 3.25M polar-H `848x30` peak VRAM (`<= 13.5 GB` gate).
+4. **NEXT PHASE**: Integrate V3-1 `BondLocalBlock` algebraic factorization (`1.80x` at `d256`, `2.38x` at `d384`, `2.71x` at `d512` on T4 FP16) into `fast_backbone_v2.py` (with full backward/grad parity test), then run paired accuracy-parity + width-scaling experiments (`W1` zero-VRAM FFN `2.67x SwiGLU` expansion, `W2/W3` `d384/p64` once `bridge-15m` scores, and `3.25M DeMol3D-ExRBF`).
