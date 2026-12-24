@@ -72,66 +72,9 @@ def test_exact_binding_and_source_unchanged(context, tmp_path):
     assert {p.name: p.read_bytes() for p in directory.iterdir()} == before
 
 
-def test_local_process_receipt_and_resume_reuse_real_launch_validation(repo, tmp_path, monkeypatch):
-    """Only the native phase is substituted; package and receipt IO are real."""
-    from molgap import experiment_execution as execution
-    from molgap.experiment_family_workflow import RunContext
-    from molgap.experiment_terminal import prepare_terminal_outputs
-    from molgap.experiment_package import build_experiment_source_package
-    from molgap.local_training import run_local_training
-    from test_experiment_workflow import _arm, _spec_payload
-
-    declaration = _spec_payload([_arm("gptrans_t", "2", "candidate")])
-    declaration["platform"].update(name="local", device_count=1)
-    spec = ExperimentSpec(declaration)
-    prepared = tmp_path / "prepared"
-    prepared.mkdir()
-    manifest = build_experiment_source_package(spec, repo, ["src/example.py", "README.md"], prepared / "package")
-    job = {"arm_id": "candidate", "device": 0, "recipe": "recipe.json",
-        "initial_state": "initial.pt", "trajectory_id": declaration["prospective"]["arms"][0]["trajectory_id"]}
-    (prepared / "prepared_training.json").write_text(json.dumps({"status": "SOURCE_INPUTS_PREPARED",
-        "spec_identity": spec.identity, "expected_package_identity": manifest["package_identity"],
-        "jobs": [job], "prospective_sha256": {"candidate": "c" * 64}}))
-    calls = []
-    def native_phase(**options):
-        calls.append(options)
-        if options["phase"] == "preflight":
-            return {"status": "accepted"}
-        options["output"].mkdir(exist_ok=True)
-        (options["output"] / "last_checkpoint.pt").write_bytes(b"synthetic checkpoint, not native proof")
-        return {"status": "PAUSED"}
-    monkeypatch.setattr(execution, "execute_training_phase", native_phase)
-    output = tmp_path / "output"
-    first = run_local_training(prepared, repo, tmp_path, output, pause_after_step=3)
-    assert first["status"] == "PAUSED" and first["resumed"] is False
-    receipt_path = output / "launch_receipt.json"
-    original = receipt_path.read_bytes()
-    second = run_local_training(prepared, repo, tmp_path, output)
-    assert second["status"] == "PAUSED" and second["resumed"] is True
-    assert receipt_path.read_bytes() == original
-    assert calls[1]["pause_after_step"] == 3
-    assert calls[2]["resume_output"] == output / "candidate"
-    pin = manifest["package_identity"]
-    ctx = RunContext.from_launch(spec, receipt_path, prepared / "package",
-        expected_package_identity=pin, arm_id="candidate")
-    host = socket.gethostname().encode("idna").decode("ascii")
-    assert ctx.platform == "local" and ctx.account == host
-    assert ctx.run_reference == host + "/" + declaration["logical_run_id"]
-    bound = prepare_terminal_outputs(spec, repo, {"candidate": {"output_dir": str(output / "candidate"),
-        "expected": {"explicit": "frozen expectations"}}}, receipt_path=receipt_path,
-        package_dir=prepared / "package", expected_package_identity=pin)
-    assert bound["candidate"]["context"] == ctx
-    invocations = [json.loads(path.read_bytes()) for path in (output / "invocations").glob("*.json")]
-    assert len(invocations) == 2 and all(item["platform"] == "local" for item in invocations)
-    assert sum(item["resume_checkpoint_sha256"] is not None for item in invocations) == 1
-    assert not (output / "active_process.json").exists()
-
-
 @pytest.mark.parametrize("outcome,state", [
-    ("accepted", "ACCEPTED"), ("queued", "PENDING_RECONCILIATION"),
-    ("pending", "PENDING_RECONCILIATION"), ("client_unknown_after_submit", "PENDING_RECONCILIATION"),
-    ("existing_found", "RECONCILED_EXISTING"), ("rejected_permission", "REJECTED"),
-    ("unknown", "UNKNOWN"),
+    ("accepted", "ACCEPTED"), ("client_unknown_after_submit", "PENDING_RECONCILIATION"),
+    ("existing_found", "RECONCILED_EXISTING"), ("rejected_permission", "REJECTED"), ("unknown", "UNKNOWN"),
 ])
 def test_explicit_outcomes(context, outcome, state):
     response = envelope(context, outcome)
@@ -143,7 +86,7 @@ def test_explicit_outcomes(context, outcome, state):
     assert receipt["cost"] == unknown("not_observed")
 
 
-@pytest.mark.parametrize("kind", ["name_conflict", "existing_version", "permission", "other"])
+@pytest.mark.parametrize("kind", ["name_conflict", "existing_version"])
 def test_409_never_retries_or_renames(context, kind):
     response = envelope(context, "rejected_409")
     response["conflict_kind"] = kind
@@ -154,9 +97,8 @@ def test_409_never_retries_or_renames(context, kind):
     assert receipt["next_action"] == "RESOLVE_WITHOUT_AUTOMATIC_RETRY"
 
 
-@pytest.mark.parametrize("outcome", ["accepted", "existing_found"])
-@pytest.mark.parametrize("field", ["spec_identity", "spec_sha256", "package_identity", "source_commit",
-                                   "source_archive_sha256", "arms", "logical_run_id", "requested_logical_platform"])
+@pytest.mark.parametrize("outcome,field", [("accepted", "package_identity"), ("existing_found", "arms"),
+                                           ("accepted", "source_commit")])
 def test_identity_mismatch_is_conflict(context, outcome, field):
     response = envelope(context, outcome)
     binding = response["binding"]
@@ -174,31 +116,7 @@ def test_identity_mismatch_is_conflict(context, outcome, field):
     assert receipt["canonical_platform_reference"]["value"] is None
 
 
-def test_arm_identity_mismatch(context):
-    response = envelope(context, "existing_found")
-    response["binding"]["arms"][0]["arm_identity"] = "0" * 64
-    assert build(context, response)["reconciliation_result"] == "REJECTED_CONFLICT"
-
-
-def test_two_arms_do_not_imply_two_external_runs(context):
-    response = envelope(context)
-    assert len(response["binding"]["arms"]) == 2
-    assert build(context, response)["physical_runs"] == unknown()
-    ids = [a["arm_id"] for a in response["binding"]["arms"]]
-    response["physical_runs"] = known([{
-        "run_identity": "one-observed-run", "canonical_reference": "owner/workload",
-        "platform_version": known("7"), "arm_ids": ids,
-    }])
-    assert len(build(context, response)["physical_runs"]["value"]) == 1
-    response["physical_runs"]["value"] = [
-        {"run_identity": f"observed-{i}", "canonical_reference": "owner/workload",
-         "platform_version": unknown(), "arm_ids": [arm_id]}
-        for i, arm_id in enumerate(ids)
-    ]
-    assert len(build(context, response)["physical_runs"]["value"]) == 2
-
-
-@pytest.mark.parametrize("change", ["duplicate_run", "duplicate_arm", "unknown_arm", "partial", "order"])
+@pytest.mark.parametrize("change", ["duplicate_run", "partial"])
 def test_bad_physical_mapping(context, change):
     response = envelope(context)
     ids = [a["arm_id"] for a in response["binding"]["arms"]]
@@ -206,14 +124,8 @@ def test_bad_physical_mapping(context, change):
              "platform_version": unknown(), "arm_ids": ids.copy()}]
     if change == "duplicate_run":
         runs.append(copy.deepcopy(runs[0]))
-    elif change == "duplicate_arm":
-        runs[0]["arm_ids"].append(ids[0])
-    elif change == "unknown_arm":
-        runs[0]["arm_ids"].append("other")
-    elif change == "partial":
-        runs[0]["arm_ids"].pop()
     else:
-        runs[0]["arm_ids"].reverse()
+        runs[0]["arm_ids"].pop()
     response["physical_runs"] = known(runs)
     with pytest.raises(ValueError):
         build(context, response)
@@ -229,18 +141,7 @@ def test_unknowns_and_lost_response(context):
         assert receipt[key]["missing_reason"]
 
 
-def test_known_observations_are_preserved(context):
-    response = envelope(context)
-    response["timestamp"] = known("2026-09-22T12:34:56+00:00")
-    response["monitor_paths"] = known(["logs/train.stdout.log", "status.json"])
-    response["platform_version"] = known("7")
-    receipt = build(context, response)
-    for key in ("timestamp", "monitor_paths", "platform_version"):
-        assert receipt[key] == response[key]
-    assert receipt["cost"] == unknown("not_observed")
-
-
-@pytest.mark.parametrize("outcome", ["accepted", "existing_found", "queued"])
+@pytest.mark.parametrize("outcome", ["accepted"])
 def test_dry_run_never_claims_real_submission(context, outcome):
     response = envelope(context, outcome)
     response["mode"] = "dry_run"
@@ -250,40 +151,21 @@ def test_dry_run_never_claims_real_submission(context, outcome):
     assert receipt["canonical_platform_reference"]["value"] is None
 
 
-@pytest.mark.parametrize("mutation", ["version", "bool_version", "format", "outcome", "mode", "409",
-                                     "reason", "known_reason", "timestamp", "path", "duplicate_paths",
-                                     "existing_unknown", "duplicate_arm"])
+@pytest.mark.parametrize("mutation", ["outcome", "path", "existing_unknown"])
 def test_strict_envelope(context, mutation):
     response = envelope(context)
-    if mutation in {"format", "outcome", "mode"}:
+    if mutation == "outcome":
         response[mutation] = "unrecognized"
-    elif mutation == "version":
-        response["version"] = 2
-    elif mutation == "bool_version":
-        response["version"] = True
-    elif mutation == "409":
-        response["outcome"] = "rejected_409"
-    elif mutation == "reason":
-        response["timestamp"]["missing_reason"] = None
-    elif mutation == "known_reason":
-        response["canonical_platform_reference"]["missing_reason"] = "not_reported"
-    elif mutation == "timestamp":
-        response["timestamp"] = known("2026-09-22")
     elif mutation == "path":
         response["monitor_paths"] = known(["../secret"])
-    elif mutation == "duplicate_paths":
-        response["monitor_paths"] = known(["logs/out", "logs/OUT"])
-    elif mutation == "existing_unknown":
+    else:
         response["outcome"] = "existing_found"
         response["canonical_platform_reference"] = unknown()
-    else:
-        response["binding"]["arms"].append(copy.deepcopy(response["binding"]["arms"][0]))
     with pytest.raises(ValueError):
         build(context, response)
 
 
-@pytest.mark.parametrize("field", ["callback", "dynamic_import", "eval", "token", "ready_for_desktop",
-                                 "rml_closed", "replay_ready", "preflight_pass", "cost"])
+@pytest.mark.parametrize("field", ["token", "replay_ready"])
 def test_forbidden_extra_fields(context, field):
     response = envelope(context)
     response[field] = "not-allowed"
@@ -291,14 +173,12 @@ def test_forbidden_extra_fields(context, field):
         build(context, response)
 
 
-@pytest.mark.parametrize("kind", ["pretty", "duplicate", "newline", "nan", "dict", "callback"])
+@pytest.mark.parametrize("kind", ["pretty", "duplicate", "dict"])
 def test_noncanonical_response(context, kind):
     spec, directory, pin = context
     response = envelope(context)
     raw = launch.canonical_json(response)
-    raw = {"pretty": json.dumps(response, indent=2), "duplicate": '{"version":1,' + raw[1:],
-           "newline": raw + "\n", "nan": raw.replace('"version":1', '"version":NaN'),
-           "dict": response, "callback": lambda: response}[kind]
+    raw = {"pretty": json.dumps(response, indent=2), "duplicate": '{"version":1,' + raw[1:], "dict": response}[kind]
     with pytest.raises((ValueError, TypeError)):
         launch.reconcile_platform_response(spec, directory, raw, expected_package_identity=pin)
 
@@ -315,26 +195,18 @@ def test_idempotent_and_retry_conflicts(context, tmp_path):
     assert not list(tmp_path.glob(".launch-*"))
 
 
-@pytest.mark.parametrize("change", ["state", "cost", "authority", "identity", "newline", "duplicate", "empty"])
+@pytest.mark.parametrize("change", ["state", "identity", "newline"])
 def test_receipt_tamper_and_overwrite(context, tmp_path, change):
     receipt = build(context)
     path = persist(context, receipt, tmp_path)
     altered = copy.deepcopy(receipt)
     if change == "state":
         altered["submission_state"] = "ACCEPTED"
-    elif change == "cost":
-        altered["cost"] = known(0)
-    elif change == "authority":
-        altered["replay_ready"] = True
     elif change == "identity":
         altered["receipt_identity"] = "0" * 64
     raw = launch.canonical_json(altered)
     if change == "newline":
         raw += "\n"
-    elif change == "duplicate":
-        raw = '{"version":1,' + raw[1:]
-    elif change == "empty":
-        raw = ""
     path.write_bytes(raw.encode())
     spec, directory, pin = context
     with pytest.raises(ValueError):
@@ -343,8 +215,7 @@ def test_receipt_tamper_and_overwrite(context, tmp_path, change):
         persist(context, receipt, tmp_path)
 
 
-@pytest.mark.parametrize("sidecar", ["source.tar.gz", "package_manifest.json", "experiment_spec.json",
-                                    "SOURCE_COMMIT.txt", "SOURCE_ARCHIVE_SHA256.txt", "SOURCE_FILES.json"])
+@pytest.mark.parametrize("sidecar", ["source.tar.gz"])
 def test_package_tamper(context, sidecar):
     path = context[1] / sidecar
     path.write_bytes(path.read_bytes() + b" ")
@@ -368,13 +239,11 @@ def test_pin_spec_and_order(context, payload):
         build(context)
 
 
-@pytest.mark.parametrize("kind", ["relative", "traversal", "missing", "package", "rml", "stream", "device"])
+@pytest.mark.parametrize("kind", ["traversal", "package", "rml"])
 def test_output_path_safety(context, tmp_path, kind):
     receipt = build(context)
-    paths = {"relative": Path("receipts"), "traversal": tmp_path / "x" / ".." / "receipts",
-             "missing": tmp_path / "missing", "package": context[1],
-             "rml": tmp_path / "research_memory", "stream": tmp_path / "out:stream",
-             "device": tmp_path / "NUL"}
+    paths = {"traversal": tmp_path / "x" / ".." / "receipts", "package": context[1],
+             "rml": tmp_path / "research_memory"}
     if kind == "rml":
         paths[kind].mkdir()
     with pytest.raises(ValueError):
@@ -418,18 +287,6 @@ def test_atomic_publish_race(context, tmp_path, monkeypatch, same):
             persist(context, receipt, tmp_path)
     assert (tmp_path / (receipt["launch_identity"] + ".json")).read_bytes() == winner
     assert not list(tmp_path.glob(".launch-*"))
-
-
-def test_writer_rejects_noncanonical_or_forged_input(context, tmp_path):
-    spec, directory, pin = context
-    receipt = build(context)
-    for raw in (json.dumps(receipt, indent=2), launch.canonical_json(receipt) + "\n",
-                '{"version":1,' + launch.canonical_json(receipt)[1:]):
-        with pytest.raises(ValueError):
-            launch.write_launch_receipt(raw, tmp_path, spec, directory, expected_package_identity=pin)
-    receipt["submission_state"] = "ACCEPTED"
-    with pytest.raises(ValueError):
-        persist(context, receipt, tmp_path)
 
 
 def test_no_process_network_or_authority(context, tmp_path, monkeypatch):

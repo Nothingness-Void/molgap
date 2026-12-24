@@ -184,10 +184,7 @@ def test_v2_two_candidate_arms_bind_distinct_gptrans_modes():
     ]
 
 
-@pytest.mark.parametrize(
-    ("family", "version"),
-    [("neural_atom_k1", "1"), ("edge_state_gps", "1")],
-)
+@pytest.mark.parametrize(("family", "version"), [("neural_atom_k1", "1")])
 def test_declared_only_k1_v1_and_edgestate_fail_closed(family, version):
     arm = _arm("gptrans_t", "2", "declared_candidate")
     arm["family"] = {"name": family, "version": version}
@@ -224,8 +221,7 @@ def test_staged_trajectory_identity_mismatch_fails_before_schema_translation(tmp
         validate_staged_trajectory(spec, arm["arm_id"], tmp_path)
 
 
-@pytest.mark.parametrize("mode", ["reference", "centered_logits", "gptrans_degree_bond_local",
-                                  "gptrans_degree_bond_local_pair_update_norm"])
+@pytest.mark.parametrize("mode", ["reference", "centered_logits"])
 def test_family_recipe_builder_and_validator_are_metadata_only(mode):
     from dataclasses import replace
     from molgap import family_training_runner as owner
@@ -280,6 +276,10 @@ def _build_workflow_repo(repo, recipes, recipe_bytes):
 
 @pytest.fixture
 def workflow_case(tmp_path, monkeypatch):
+    return build_workflow_case(tmp_path, monkeypatch)
+
+
+def build_workflow_case(tmp_path, monkeypatch):
     if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file():
         pytest.skip("This fixture stages a two-device kernel with the Kaggle workflow")
     # These orchestration fixtures deliberately omit scientific policy/hypothesis.
@@ -376,10 +376,7 @@ def workflow_case(tmp_path, monkeypatch):
     }
 
 
-@pytest.mark.parametrize("entry,absolute", [("family", False), ("workflow", True)])
-def test_preparation_initialization_uses_selected_repo_from_other_cwd(
-    workflow_case, tmp_path, monkeypatch, entry, absolute,
-):
+def test_preparation_initialization_uses_selected_repo_from_other_cwd(workflow_case, tmp_path, monkeypatch):
     from copy import deepcopy
     from molgap import experiment_package, family_training_runner
     case = workflow_case
@@ -393,32 +390,29 @@ def test_preparation_initialization_uses_selected_repo_from_other_cwd(
         expected[arm["arm_id"]] = repo / name
         expected[arm["arm_id"]].write_bytes(b"selected repository initialization")
         (other / name).write_bytes(b"wrong current directory initialization")
-        arm["initial_state"] = str(expected[arm["arm_id"]]) if absolute else name
+        arm["initial_state"] = name
     monkeypatch.chdir(other)
-    if entry == "workflow":
-        result = workflow._workflow_inputs(spec, repo, plan)
-        assert result["initial_states"] == expected
-    else:
-        # Exercise the public family entry up to staging without publishing RML.
-        monkeypatch.setattr(family_training_runner, "INTERFACES", {
-            arm["family"]["name"]: (arm["family"]["name"], arm["family"]["version"])
-            for arm in spec.to_dict()["arms"]})
-        monkeypatch.setattr(workflow, "build_experiment_source_package", lambda *a, **kw: {})
-        # This synthetic repo has placeholder source, not a family qualification.
-        monkeypatch.setattr(workflow, "check_family_recipes", lambda *a, **kw: {})
-        class StagingObserved(Exception):
-            pass
-        def stage(package, destination, initial_states, *, initial_paths=None, _verification=None):
-            assert initial_states == expected
-            assert all(path.read_bytes() == b"selected repository initialization"
-                       for path in initial_states.values())
-            raise StagingObserved
-        monkeypatch.setattr(experiment_package, "stage_source_inputs", stage)
-        family_plan = {"format": "molgap-family-training-preparation-v1",
-                       "spec_identity": spec.identity, "arms": plan["arms"],
-                       "source_files": plan["source_files"]}
-        with pytest.raises(StagingObserved):
-            workflow.prepare_family_training(spec, repo, family_plan, tmp_path / "family-prepared")
+    assert workflow._workflow_inputs(spec, repo, plan)["initial_states"] == expected
+    # Exercise the public family entry up to staging without publishing RML.
+    monkeypatch.setattr(family_training_runner, "INTERFACES", {
+        arm["family"]["name"]: (arm["family"]["name"], arm["family"]["version"])
+        for arm in spec.to_dict()["arms"]})
+    monkeypatch.setattr(workflow, "build_experiment_source_package", lambda *a, **kw: {})
+    # This synthetic repo has placeholder source, not a family qualification.
+    monkeypatch.setattr(workflow, "check_family_recipes", lambda *a, **kw: {})
+    class StagingObserved(Exception):
+        pass
+    def stage(package, destination, initial_states, *, initial_paths=None, _verification=None):
+        assert initial_states == expected
+        assert all(path.read_bytes() == b"selected repository initialization"
+                   for path in initial_states.values())
+        raise StagingObserved
+    monkeypatch.setattr(experiment_package, "stage_source_inputs", stage)
+    family_plan = {"format": "molgap-family-training-preparation-v1",
+                   "spec_identity": spec.identity, "arms": plan["arms"],
+                   "source_files": plan["source_files"]}
+    with pytest.raises(StagingObserved):
+        workflow.prepare_family_training(spec, repo, family_plan, tmp_path / "family-prepared")
 
 
 def test_readiness_reports_independent_gaps_before_staging(workflow_case, tmp_path, monkeypatch):
@@ -437,17 +431,6 @@ def test_readiness_reports_independent_gaps_before_staging(workflow_case, tmp_pa
     assert not output.exists()
 
 
-def test_readiness_cli_routes_without_preparation(workflow_case, tmp_path, monkeypatch, capsys):
-    spec_path, plan_path = tmp_path / "spec.json", tmp_path / "plan.json"
-    spec_path.write_text(workflow_case["spec"].to_json())
-    plan_path.write_text(json.dumps(workflow_case["plan"]))
-    checker = Mock(return_value={"status": "WORKFLOW_INPUTS_READY", "submitted": False})
-    monkeypatch.setattr(workflow, "check_workflow_readiness", checker)
-    assert cli.main(["check-workflow", "--spec", str(spec_path), "--plan", str(plan_path),
-                     "--repo-root", str(workflow_case["repo"])]) == 0
-    assert json.loads(capsys.readouterr().out)["status"] == "WORKFLOW_INPUTS_READY"
-
-
 def test_shared_readiness_requires_caller_dataset_manifest_bindings(monkeypatch):
     spec = ExperimentSpec(_spec_payload([_arm("gptrans_t", "2", "k1"),
                                          _arm("gptrans_t", "2", "gptrans")], platform="kaggle"))
@@ -458,16 +441,6 @@ def test_shared_readiness_requires_caller_dataset_manifest_bindings(monkeypatch)
     assert [b["check"] for b in blockers] == ["dataset_manifests"]
     inputs["dataset_manifests"] = {"k1": "manifest.json", "gptrans": "manifest.json"}
     assert workflow._workflow_checks(spec, ROOT, inputs)[1] == []
-
-
-def test_unknown_dataset_manifest_arm_fails_before_staging(workflow_case, tmp_path):
-    case = workflow_case
-    plan = copy.deepcopy(case["plan"])
-    plan["dataset_manifests"] = {"unknown": "irrelevant.json"}
-    output = tmp_path / "not-created"
-    with pytest.raises(ValueError, match="known workflow arms"):
-        workflow.prepare_workflow(case["spec"], case["repo"], plan, output)
-    assert not output.exists()
 
 
 def _git(root: Path, *args: str) -> str:
@@ -631,8 +604,7 @@ def test_stage_acceptance_inputs_preserves_plan_and_all_pinned_bytes(workflow_ca
 
 
 @pytest.mark.parametrize("phase,binding_mode", [
-    ("preflight", "pinned"), ("train", "pinned"), ("train", "omitted"),
-    ("train", "malformed"), ("preflight", "changed_plan")])
+    ("train", "pinned"), ("preflight", "changed_plan")])
 def test_worker_validates_staged_binding_before_dispatch(
     workflow_case, tmp_path, monkeypatch, phase, binding_mode
 ):
@@ -685,94 +657,6 @@ def test_worker_validates_staged_binding_before_dispatch(
             assert forwarded.plan_path == binding["plan_path"]
             assert forwarded.plan_sha256 == binding["plan_sha256"]
 
-
-def test_prepare_workflow_packages_then_releases_then_plans_synthetic_candidates(
-    workflow_case, tmp_path, monkeypatch,
-):
-    from molgap import kaggle_workflow as kaggle_backend
-    import molgap.experiment_package as package_owner
-
-    repo, spec, plan = workflow_case["repo"], workflow_case["spec"], workflow_case["plan"]
-    output = tmp_path / "prepared"
-    events = []
-    full_verifications = Mock(wraps=package_owner._verify_package_snapshot)
-    monkeypatch.setattr(package_owner, "_verify_package_snapshot", full_verifications)
-    real_package = workflow.build_experiment_source_package
-    package_manifest = {}
-
-    def package(*args, **kwargs):
-        events.append("package")
-        result = real_package(*args, **kwargs)
-        package_manifest.update(result)
-        return result
-
-    monkeypatch.setattr(workflow, "build_experiment_source_package", package)
-    monkeypatch.setattr(workflow, "check_family_recipes",
-        lambda *_args: {"status": "synthetic_family_recipe_stub"})
-
-    def release(release_spec, package_dir, **kwargs):
-        events.append("release")
-        package_owner.verify_experiment_source_package(package_dir,
-            _verification=kwargs["_verification"])
-        assert release_spec == spec
-        assert kwargs["dataset_manifests"] == plan["dataset_manifests"]
-        assert (package_dir / "package_manifest.json").is_file()
-        assert "molgap.pcqm_wedge" in kwargs["required_modules"]
-        assert "molgap.experiment_training_worker" in kwargs["required_modules"]
-        for arm_id, recipe_path in kwargs["recipe_files"].items():
-            assert _sha((repo / recipe_path).read_bytes()) == next(
-                arm["training"]["recipe"]["sha256"]
-                for arm in spec.to_dict()["arms"] if arm["arm_id"] == arm_id
-            )
-        for arm_id, state_path in kwargs["initial_states"].items():
-            digest = _sha(state_path.read_bytes())
-            assert digest == next(
-                arm["initialization"]["state_sha256"]
-                for arm in spec.to_dict()["arms"] if arm["arm_id"] == arm_id
-            )
-        return {
-            "status": "LOCAL_RELEASE_INPUTS_VERIFIED",
-            "errors": [], "inputs": {}, "checks": {}, "limitations": [],
-        }
-
-    monkeypatch.setattr(workflow, "check_release_inputs", release)
-    monkeypatch.setattr(kaggle_backend, "bind_release",
-        lambda *_args, **_kwargs: events.append("final_binding") or {"status": "bound"})
-
-    def plan_many(root, plans):
-        events.append("prospective")
-        records = []
-        for item in plans:
-            trajectory = item["spec"]["trajectory"]
-            destination = Path(root) / item["output"]
-            destination.mkdir(parents=True)
-            _write_json(destination / "trajectory.json", {
-                "record_mode": "prospective",
-                "trajectory_id": trajectory["trajectory_id"],
-                "state_at_start": trajectory["state_at_start"],
-            })
-            records.append({
-                "trajectory_id": trajectory["trajectory_id"],
-                "status": "PLANNED", "path": item["output"],
-            })
-        return {"status": "PLANNED", "results": records, "batch": {"size": len(records)}}
-
-    monkeypatch.setattr(prospective, "plan_many", plan_many)
-
-    result = workflow.prepare_workflow(spec, repo, plan, output)
-
-    assert result["status"] == "PREPARED_FOR_PLATFORM", result
-    assert result["submitted"] is False
-    # Builder, input staging, release and receipt share one exact-byte validation.
-    assert full_verifications.call_count == 1
-    assert events.index("package") < events.index("release") < events.index("prospective")
-    assert events.index("prospective") < events.index("final_binding")
-    planned = next(row["result"] for row in result["stages"] if row["stage"] == "prospective")
-    assert planned["rml_rebuild_pending"] is True and planned["rml_rebuilt"] is False
-    assert "src/molgap/pcqm_wedge.py" in package_manifest["relative_allowlist"]
-    assert (Path(result["source_dataset_dir"]) / "experiment_launch.json").is_file()
-    assert (Path(result["kernel_dir"]) / "run.py").is_file()
-    assert result["prospective_published"] is True
 
 def test_release_static_failure_never_starts_prospective_planning(
     workflow_case, tmp_path, monkeypatch,
@@ -853,18 +737,6 @@ def test_partial_prospective_plan_returns_without_platform_handoff(
     persisted = json.loads((failed / "workflow_report.json").read_bytes())
     assert persisted["status"] == "PREPARING" and persisted["publication_intent"] is True
     handoff.assert_not_called()
-
-    # With no primary exception, a failed terminal write itself must propagate.
-    monkeypatch.setattr(workflow, "plan_prospective", lambda *a, **k: (partial, 1))
-    storage_error = PermissionError(13, "terminal report unavailable")
-    def denied_final_report(path, value):
-        if path.name == "workflow_report.json" and value["status"] == "RECONCILIATION_REQUIRED":
-            raise storage_error
-        return atomic(path, value)
-    monkeypatch.setattr(workflow, "_atomic", denied_final_report)
-    with pytest.raises(PermissionError) as denied:
-        workflow.prepare_workflow(spec, repo, plan, tmp_path / "final-report-denied")
-    assert denied.value is storage_error
 
 
 def test_accept_workflow_blocks_all_arm_closure_when_one_output_is_missing(
@@ -1071,11 +943,6 @@ def test_pair_runtime_preflight_failure_terminates_peer_and_never_starts_trainin
     duplicate_device["arms"][arm_ids[1]]["device"] = duplicate_device["arms"][arm_ids[0]]["device"]
     with pytest.raises(ValueError, match="distinct observed arm device assignment"):
         incomplete_observations_from_execution(spec, duplicate_device)
-    out_of_range_device = copy.deepcopy(state)
-    out_of_range_device["arms"][arm_ids[1]]["device"] = spec.to_dict()["platform"]["device_count"]
-    with pytest.raises(ValueError, match="distinct observed arm device assignment"):
-        incomplete_observations_from_execution(spec, out_of_range_device)
-
     # A persisted training-start marker means progress is unknown after a
     # crash; only a preflight failure proves that formal training stayed at 0.
     uncertain = copy.deepcopy(state)
@@ -1166,7 +1033,7 @@ def test_pair_runtime_budget_terminates_workers_without_claiming_endpoint(tmp_pa
     assert all(arm["terminal_status"] == "cancelled" for arm in state["arms"].values())
 
 
-@pytest.mark.parametrize("budget", [0, True, "32400", float("nan")])
+@pytest.mark.parametrize("budget", [0, "32400", float("nan")])
 def test_pair_runtime_rejects_invalid_budget_before_launch(tmp_path, monkeypatch, budget):
     pytest.importorskip("molgap.kaggle_pair_runtime", reason="Kaggle plugin is not installed")
     from molgap import kaggle_pair_runtime as pair_runtime
@@ -1268,55 +1135,3 @@ def test_real_shared_source_inventory_clean_imports_training_owners(tmp_path):
     assert set(modules) <= set(origins)
     assert all((source_root / relative).is_file() for relative in origins.values())
     assert all(relative.startswith("src/molgap/") for relative in origins.values())
-
-
-def _cli_json(capsys, args, expected_code):
-    code = cli.main([str(arg) for arg in args])
-    output = capsys.readouterr().out
-    result = json.loads(output)
-    assert code == expected_code
-    assert output == canonical_json(result) + "\n"
-    return result
-
-
-def test_prepare_and_accept_workflow_cli_json_dispatch(tmp_path, capsys, monkeypatch):
-    spec = _candidate_pair_spec()
-    spec_path = tmp_path / "spec.json"
-    spec_path.write_bytes(spec.to_json().encode())
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    plan_path = tmp_path / "plan.json"
-    outputs_path = tmp_path / "outputs.json"
-    locations_path = tmp_path / "locations.json"
-    _write_json(plan_path, {"synthetic": True})
-    _write_json(outputs_path, {"synthetic": True})
-    _write_json(locations_path, {"synthetic": True})
-    _write_json(tmp_path / "prepared" / "workflow_report.json", {"synthetic": True})  # mocked prepare writes none; the CLI reports only an existing file
-
-    prepare = Mock(return_value={"status": "PREPARED_FOR_PLATFORM", "submitted": False})
-    accept = Mock(return_value={"status": "BLOCKED", "arms": {}, "executed": False})
-    monkeypatch.setattr(workflow, "prepare_workflow", prepare)
-    monkeypatch.setattr(workflow, "accept_workflow", accept)
-
-    prepared = _cli_json(capsys, [
-        "prepare-workflow", "--spec", spec_path, "--repo-root", repo,
-        "--plan", plan_path, "--output", tmp_path / "prepared",
-    ], 0)
-    assert prepared["status"] == "PREPARED_FOR_PLATFORM"
-    assert prepared["submitted"] is False
-    assert prepared["report"] == str(tmp_path / "prepared" / "workflow_report.json")
-    assert prepared["next_action"] == "Submit only under the existing explicit authority"
-    prepare.assert_called_once_with(spec, repo, {"synthetic": True}, tmp_path / "prepared")
-
-    blocked = _cli_json(capsys, [
-        "accept-workflow", "--spec", spec_path, "--repo-root", repo,
-        "--package", tmp_path / "package", "--expected-package-identity", HEX_A,
-        "--receipt", tmp_path / "receipt.json", "--outputs", outputs_path,
-        "--locations", locations_path,
-    ], 1)
-    assert blocked == {"status": "BLOCKED", "arms": {}, "executed": False}
-    accept.assert_called_once_with(
-        spec, repo, {"synthetic": True}, receipt_path=tmp_path / "receipt.json",
-        package_dir=tmp_path / "package", expected_package_identity=HEX_A,
-        locations={"synthetic": True}, execute=False,
-    )

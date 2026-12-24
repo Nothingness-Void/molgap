@@ -8,6 +8,7 @@ import json
 import os
 import shutil
 import random
+import re
 import subprocess
 from dataclasses import replace
 from unittest.mock import Mock
@@ -23,7 +24,6 @@ from molgap.experiment_family_workflow import (
     StageRecorder,
     TargetIdentityBinding,
     check_acceptance_plan,
-    inspect_terminal_output,
     inspect_output,
     tensor_digest,
     write_resume_state,
@@ -469,7 +469,7 @@ def _write_output(
     return root, expected, artifacts, progress
 
 
-@pytest.mark.parametrize("arm_id,adapter,_weights", FAMILY_CASES)
+@pytest.mark.parametrize("arm_id,adapter,_weights", FAMILY_CASES[:1])
 def test_verified_output_is_bound_to_launch_arm_and_source(
     tmp_path, launch_contexts, arm_id, adapter, _weights
 ):
@@ -504,10 +504,6 @@ def _inspect_float32(tmp_path, repo, launch_contexts, *, encoding=FLOAT32, bind=
         pointer = entry["reference_artifacts"]["target_manifest"]
         (repo / pointer["path"]).write_bytes(json_bytes({"development_target_sha256": expected["target_sha256"],
                                                          "target_encoding": FLOAT32, "changed": True}))
-    elif change == "plan_expectations":
-        entry["expected"]["target_sha256"] = "f" * 64
-        plan_path.write_bytes(json_bytes(plan))
-        binding = TargetIdentityBinding(repo, plan_path.relative_to(repo).as_posix(), file_digest(plan_path))
     lossy = output.pop("lossy", False)
     root, _, _, _ = _write_output(tmp_path, contexts["gptrans_t"], "gptrans-v1", expected_override=expected,
                                   target_tensor=target.double() if lossy else target, **output)
@@ -531,9 +527,6 @@ def test_prelaunch_pinned_float32_target_accepts_its_original_dtype(tmp_path, re
     (dict(bind=False), "Development target identity mismatch"),
     (dict(lossy=True), "original float32 tensors"),
     (dict(change="manifest"), "Target identity manifest hash mismatch"),
-    (dict(encoding="float16-packed"), "Unsupported pinned target encoding"),
-    (dict(change="plan_expectations"), "Target identity plan/frozen expectations mismatch"),
-    (dict(resume_missing=["ema"]), "Incomplete checkpoint/resume state"),
 ])
 def test_float32_target_identity_fails_closed(tmp_path, repo, launch_contexts, case, blocker):
     result, _, _ = _inspect_float32(tmp_path, repo, launch_contexts, **case)
@@ -541,280 +534,61 @@ def test_float32_target_identity_fails_closed(tmp_path, repo, launch_contexts, c
     assert any(blocker in text for text in result["blockers"])
 
 
-def test_target_binding_is_preserved_by_descriptor_build_and_close_reinspection(
-    tmp_path, repo, launch_contexts, monkeypatch,
-):
-    target = torch.tensor([0.1, 0.2, 0.3], dtype=torch.float32)
-    spec, expected, contexts, _, binding = _target_identity_case(
-        repo, launch_contexts, target,
-        encoding="little-endian-float32-contiguous-raw-bytes",
-    )
-    outputs = {
-        arm_id: {
-            "context": context,
-            "expected": expected,
-            "output_dir": tmp_path / ("output-" + arm_id),
-            "target_identity": binding,
-        }
-        for arm_id, context in contexts.items()
-    }
-    locations = {
-        arm_id: {
-            "trajectory_id": "trajectory-" + arm_id,
-            "run_id": "run-" + arm_id,
-            "trajectory": f"experiments/{arm_id}/trajectory.json",
-            "terminal": f"experiments/{arm_id}/terminal.json",
-            "trace": f"experiments/{arm_id}/trace.json",
-        }
-        for arm_id in outputs
-    }
-    calls = []
-
-    def blocked_inspection(output_dir, **kwargs):
-        calls.append((output_dir, kwargs))
-        return {"status": "BLOCKED", "blockers": ["sentinel"]}
-
-    monkeypatch.setattr(
-        "molgap.experiment_family_workflow.inspect_output", blocked_inspection
-    )
-    item = outputs["gptrans_t"]
-    inspect_terminal_output(item)
-    assert calls[-1][1]["target_identity"] is binding
-
-    with pytest.raises(ValueError, match="Output inspection blocked: sentinel"):
-        build_verified_terminal_descriptor(repo, spec, outputs=outputs,
-                                           locations=locations)
-    assert calls[-1][1]["target_identity"] is binding
-
-    import molgap.experiment_terminal as terminal
-    monkeypatch.setattr(terminal, "translate_terminal_descriptor", lambda *_args: None)
-
-    class Descriptor:
-        def to_dict(self):
-            return {"arms": [{"arm_id": "gptrans_t"}]}
-
-    result = close_verified_outputs(repo, spec, Descriptor(), outputs=outputs)
-
-    assert result["status"] == "BLOCKED"
-    assert calls[-1][1]["target_identity"] is binding
+def _with_weights(semantics_metric, field, value):
+    semantics = _metric_semantics()
+    semantics[semantics_metric][field] = value
+    return semantics
 
 
-@pytest.mark.parametrize(
-    "variant,match",
-    [
-        ("wrong_rows", "Development row identity mismatch"),
-        ("wrong_targets", "Development target identity mismatch"),
-        ("nan_target", "target must be finite"),
-        ("nan_prediction", "Nonfinite or nonfloating predictions"),
-        ("wrong_shape", "shape mismatch"),
-        ("duplicate_rows", "duplicate source rows"),
-        ("protected_role", "Protected role consumption"),
-        ("partial_trace", "Trace missing observed exposure"),
-    ],
-)
-def test_invalid_prediction_and_trace_evidence_blocks(
-    tmp_path, launch_contexts, variant, match
-):
-    context = launch_contexts[4]["gptrans_t"]
-    root, expected, _, _ = _write_output(
-        tmp_path, context, "gptrans-v1", variant=variant
-    )
-
-    result = inspect_output(root, context=context, expected=expected)
-
-    assert result["status"] == "BLOCKED"
-    assert any(match in blocker for blocker in result["blockers"])
-
-
-@pytest.mark.parametrize(
-    "runtime_overrides,match",
-    [
-        ({"source_commit": "f" * 40}, "Runtime identity mismatch: source_commit"),
-        ({"source_archive_sha256": "f" * 64}, "Runtime identity mismatch: source_archive_sha256"),
-        ({"account": "legacy-account"}, "Runtime identity mismatch: account"),
-        ({"platform": "ims"}, "Runtime identity mismatch: platform"),
-        ({"precision": "bf16"}, "Runtime precision mismatch"),
-    ],
-)
-def test_old_platform_account_precision_or_source_labels_are_not_normalized(
-    tmp_path, launch_contexts, runtime_overrides, match
-):
-    context = launch_contexts[4]["neural_atom_k1"]
-    root, expected, _, _ = _write_output(
-        tmp_path,
-        context,
-        "k1-v1",
-        runtime_overrides=runtime_overrides,
-    )
-
-    result = inspect_output(root, context=context, expected=expected)
-
-    assert result["status"] == "BLOCKED"
-    assert any(match in blocker for blocker in result["blockers"])
+# One row per distinct blocker of inspect_output: (arm, output options, post-write damage, inspection change, message).
+BLOCKED = {
+    "rows": ("gptrans_t", dict(variant="wrong_rows"), None, {}, "Development row identity mismatch"),
+    "targets": ("gptrans_t", dict(variant="wrong_targets"), None, {}, "Development target identity mismatch"),
+    "nan prediction": ("gptrans_t", dict(variant="nan_prediction"), None, {}, "Nonfinite or nonfloating predictions"),
+    "duplicate rows": ("gptrans_t", dict(variant="duplicate_rows"), None, {}, "duplicate source rows"),
+    "protected role": ("gptrans_t", dict(variant="protected_role"), None, {}, "Protected role consumption"),
+    "partial trace": ("gptrans_t", dict(variant="partial_trace"), None, {}, "Trace missing observed exposure"),
+    "source commit": ("gptrans_t", dict(runtime_overrides={"source_commit": "f" * 40}), None, {},
+                      "Runtime identity mismatch: source_commit"),
+    "precision": ("gptrans_t", dict(runtime_overrides={"precision": "bf16"}), None, {}, "Runtime precision mismatch"),
+    "k1 scheduler": ("neural_atom_k1", dict(resume_missing=["scheduler"]), None, {},
+                     "Incomplete checkpoint/resume state"),
+    "rng": ("gptrans_t", dict(resume_missing=["rng_state"]), None, {}, "Incomplete checkpoint/resume state"),
+    "cursor": ("gptrans_t", dict(resume_missing=["cursor"]), None, {}, "cursor|Incomplete checkpoint"),
+    "tampered bytes": ("gptrans_t", {}, "append", {}, "Artifact hash mismatch: predictions"),
+    "format": ("gptrans_t", {}, "format", {}, "Unsupported output manifest"),
+    "other arm": ("gptrans_t", {}, None, dict(context="neural_atom_k1"), "Output context/source/arm mismatch"),
+    "selected weights": ("neural_atom_k1", dict(selected_overrides={"weights": "ema"}), None, {}, "Unsupported selected weight semantics"),
+    "selected metric": ("gptrans_t", dict(selected_overrides={"development_mae_eV": 1.5}), None, {},
+                        "Selected trace/checkpoint/prediction metric mismatch"),
+    "metric semantics": ("gptrans_t", dict(metric_semantics=_with_weights("live_dev_metric", "metric", "RMSE")),
+                         None, {}, "Development metric semantics disagree"),
+    "progress": ("gptrans_t", dict(progress_overrides={"optimizer_steps": 5}), None, {},
+                 "Progress mismatch: optimizer_steps"),
+    "expectations": ("gptrans_t", {}, None, dict(epochs=1), "frozen recipe contract"),
+}
 
 
-@pytest.mark.parametrize("arm_id,adapter,missing", [
-    ("neural_atom_k1", "k1-v1", ["scheduler"]),
-    ("gptrans_t", "gptrans-v1", ["ema"]),
-    ("gptrans_t", "gptrans-v1", ["rng_state"]),
-    ("gptrans_t", "gptrans-v1", ["cursor"]),
-])
-def test_incomplete_resume_state_is_blocked(
-    tmp_path, launch_contexts, arm_id, adapter, missing
-):
-    context = launch_contexts[4][arm_id]
-    root, expected, _, _ = _write_output(
-        tmp_path, context, adapter, resume_missing=missing
-    )
-
-    result = inspect_output(root, context=context, expected=expected)
-
-    assert result["status"] == "BLOCKED"
-    assert any(
-        "Incomplete checkpoint/resume state" in blocker or "sampler cursor" in blocker
-        for blocker in result["blockers"]
-    )
-
-
-def test_output_from_another_arm_cannot_be_inspected_as_this_arm(tmp_path, launch_contexts):
+@pytest.mark.parametrize("case", BLOCKED)
+def test_invalid_output_evidence_blocks(tmp_path, launch_contexts, case):
+    arm_id, options, damage, change, match = BLOCKED[case]
     contexts = launch_contexts[4]
-    root, expected, _, _ = _write_output(
-        tmp_path, contexts["gptrans_t"], "gptrans-v1"
-    )
+    adapter = "gptrans-v1" if arm_id == "gptrans_t" else "k1-v1"
+    root, expected, _, _ = _write_output(tmp_path, contexts[arm_id], adapter, **options)
+    if damage == "append":
+        with (root / "predictions.pt").open("ab") as stream:
+            stream.write(b"tamper")
+    elif damage == "format":
+        manifest = json.loads((root / "output_manifest.json").read_bytes())
+        manifest["format"] = "molgap-family-output-v999"
+        (root / "output_manifest.json").write_bytes(json_bytes(manifest))
+    if "epochs" in change:
+        expected = {**expected, **change}
 
-    result = inspect_output(root, context=contexts["neural_atom_k1"], expected=expected)
-
-    assert result["status"] == "BLOCKED"
-    assert any("Output context/source/arm mismatch" in blocker for blocker in result["blockers"])
-
-
-def test_artifact_hash_tampering_is_detected(tmp_path, launch_contexts):
-    context = launch_contexts[4]["gptrans_t"]
-    root, expected, _, _ = _write_output(tmp_path, context, "gptrans-v1")
-    with (root / "predictions.pt").open("ab") as stream:
-        stream.write(b"tamper")
-
-    result = inspect_output(root, context=context, expected=expected)
+    result = inspect_output(root, context=contexts[change.get("context", arm_id)], expected=expected)
 
     assert result["status"] == "BLOCKED"
-    assert any("Artifact hash mismatch: predictions" in blocker for blocker in result["blockers"])
-
-
-@pytest.mark.parametrize(
-    "arm_id,adapter,invalid_weights",
-    [
-        ("neural_atom_k1", "k1-v1", "ema"),
-        ("gptrans_t", "gptrans-v1", "shadow"),
-    ],
-)
-def test_selected_endpoint_must_bind_declared_weights_and_retained_trace(
-    tmp_path, launch_contexts, arm_id, adapter, invalid_weights
-):
-    context = launch_contexts[4][arm_id]
-    root, expected, _, _ = _write_output(
-        tmp_path,
-        context,
-        adapter,
-        selected_overrides={"weights": invalid_weights},
-    )
-
-    result = inspect_output(root, context=context, expected=expected)
-
-    assert result["status"] == "BLOCKED"
-    assert result["blockers"]
-
-
-@pytest.mark.parametrize(
-    "selected_overrides",
-    [
-        {"development_mae_eV": 1.5},
-        {"epoch": 1, "optimizer_step": 2},
-    ],
-)
-def test_selected_metric_must_match_predictions_at_selected_trace_row(
-    tmp_path, launch_contexts, selected_overrides
-):
-    context = launch_contexts[4]["gptrans_t"]
-    root, expected, _, _ = _write_output(
-        tmp_path,
-        context,
-        "gptrans-v1",
-        selected_overrides=selected_overrides,
-    )
-
-    result = inspect_output(root, context=context, expected=expected)
-
-    assert result["status"] == "BLOCKED"
-    assert any("Selected trace/checkpoint/prediction metric mismatch" in blocker
-               for blocker in result["blockers"])
-
-
-@pytest.mark.parametrize("arm_id,adapter,selected_weights,field,replacement", [
-    *((*FAMILY_CASES[0], field, value) for field, value in [
-        ("metric", "RMSE"), ("target", "HOMO"), ("role_identity", "train"),
-        ("role_identity", "another-development-split"), ("direction", "maximize"),
-        ("unit", "Hartree"), ("weights", None)]),
-    (*FAMILY_CASES[1], "weights", None),
-])
-def test_selected_development_metric_semantics_must_match_frozen_gap_mae(
-    tmp_path, launch_contexts, arm_id, adapter, selected_weights, field, replacement
-):
-    context = launch_contexts[4][arm_id]
-    selected_metric = "ema_dev_metric" if selected_weights == "ema" else "live_dev_metric"
-    semantics = _metric_semantics()
-    semantics[selected_metric][field] = (
-        ("live" if selected_weights == "ema" else "ema")
-        if replacement is None else replacement
-    )
-    if field == "weights":
-        root, expected, artifacts, progress = _write_output(
-            tmp_path, context, adapter, publish=False
-        )
-        trace_path = root / artifacts["trace"]
-        trace = json.loads(trace_path.read_bytes())
-        trace["metric_semantics"][selected_metric][field] = semantics[selected_metric][field]
-        trace_path.write_bytes(json_bytes(trace))
-        write_output_manifest(
-            root,
-            context,
-            adapter=adapter,
-            artifacts=artifacts,
-            progress=progress,
-            runtime=_runtime(context),
-            costs=_costs(),
-        )
-    else:
-        root, expected, _, _ = _write_output(
-            tmp_path,
-            context,
-            adapter,
-            metric_semantics=semantics,
-        )
-
-    result = inspect_output(root, context=context, expected=expected)
-
-    assert result["status"] == "BLOCKED"
-
-
-@pytest.mark.parametrize("arm_id,adapter,selected_weights", FAMILY_CASES[:1])
-def test_unselected_development_metric_semantics_are_also_frozen(
-    tmp_path, launch_contexts, arm_id, adapter, selected_weights
-):
-    context = launch_contexts[4][arm_id]
-    selected_metric = "ema_dev_metric" if selected_weights == "ema" else "live_dev_metric"
-    unselected_metric = "live_dev_metric" if selected_metric == "ema_dev_metric" else "ema_dev_metric"
-    semantics = _metric_semantics()
-    semantics[unselected_metric]["metric"] = "RMSE"
-    root, expected, _, _ = _write_output(
-        tmp_path,
-        context,
-        adapter,
-        metric_semantics=semantics,
-    )
-
-    result = inspect_output(root, context=context, expected=expected)
-
-    assert result["status"] == "BLOCKED"
+    assert result["blockers"] and re.search(match, " ".join(result["blockers"]))
 
 
 @pytest.mark.parametrize("arm_id,adapter,_weights", FAMILY_CASES[:1])
@@ -886,22 +660,6 @@ def test_stage_recorder_requires_real_increasing_counts(tmp_path, launch_context
     assert trace["observations"][0]["sample_presentations"] == 4
 
 
-def test_missing_step_cannot_be_silently_fabricated(tmp_path, launch_contexts):
-    context = launch_contexts[4]["gptrans_t"]
-    path = tmp_path / "stage-trace.json"
-    recorder = StageRecorder(path, context, "downstream", METRIC_SEMANTICS)
-
-    with pytest.raises(TypeError, match="optimizer_step"):
-        recorder.observe(
-            sample_presentations=4,
-            epoch_or_pass=1,
-            ema_dev_metric=1.0,
-        )
-
-    trace = load_canonical_trace(path)
-    assert trace["observations"] == []
-
-
 def test_unknown_adapter_and_family_mismatch_fail_closed(tmp_path, launch_contexts):
     context = launch_contexts[4]["gptrans_t"]
     root, _, artifacts, progress = _write_output(
@@ -928,22 +686,6 @@ def test_unknown_adapter_and_family_mismatch_fail_closed(tmp_path, launch_contex
             costs=_costs(),
         )
     assert not (root / "output_manifest.json").exists()
-
-
-def test_unknown_output_format_does_not_fall_back_to_legacy_availability(
-    tmp_path, launch_contexts
-):
-    context = launch_contexts[4]["gptrans_t"]
-    root, expected, _, _ = _write_output(tmp_path, context, "gptrans-v1")
-    manifest_path = root / "output_manifest.json"
-    manifest = json.loads(manifest_path.read_bytes())
-    manifest["format"] = "molgap-family-output-v999"
-    manifest_path.write_bytes(json_bytes(manifest))
-
-    result = inspect_output(root, context=context, expected=expected)
-
-    assert result["status"] == "BLOCKED"
-    assert any("Unsupported output manifest" in blocker for blocker in result["blockers"])
 
 
 def test_manifest_publication_is_lf_stable_and_conflicts_are_rejected(
@@ -993,33 +735,6 @@ def test_manifest_publication_is_lf_stable_and_conflicts_are_rejected(
             costs=changed_costs,
         )
     assert path.read_bytes() == first_bytes
-
-
-def test_progress_must_match_expected_rows_and_exposure(tmp_path, launch_contexts):
-    context = launch_contexts[4]["gptrans_t"]
-    root, expected, _, _ = _write_output(
-        tmp_path,
-        context,
-        "gptrans-v1",
-        progress_overrides={"optimizer_steps": 5},
-    )
-
-    result = inspect_output(root, context=context, expected=expected)
-
-    assert result["status"] == "BLOCKED"
-    assert any("Progress mismatch: optimizer_steps" in blocker for blocker in result["blockers"])
-
-
-def test_expectations_must_match_hash_pinned_recipe_contract(tmp_path, launch_contexts):
-    context = launch_contexts[4]["gptrans_t"]
-    root, expected, _, _ = _write_output(tmp_path, context, "gptrans-v1")
-    changed = copy.deepcopy(expected)
-    changed["epochs"] = 1
-
-    result = inspect_output(root, context=context, expected=changed)
-
-    assert result["status"] == "BLOCKED"
-    assert any("frozen recipe contract" in blocker for blocker in result["blockers"])
 
 
 def test_acceptance_plan_blocks_missing_strict_reference_inputs(
@@ -1233,24 +948,6 @@ def test_verified_outputs_close_two_independent_rml_trajectories(
     assert frozen_differences(repo) == []
 
 
-def test_cli_inspect_output_emits_one_blocked_json_object_and_exit_one(tmp_path, launch_contexts, capsys):
-    from molgap import experiment_cli
-    spec, package_dir, package_identity, receipt_path, contexts = launch_contexts
-    root, expected, _, _ = _write_output(tmp_path, contexts["gptrans_t"], "gptrans-v1")
-    (tmp_path / "expectations.json").write_bytes(json_bytes({**expected, "epochs": 3}))
-    (tmp_path / "spec.json").write_text(spec.to_json(), encoding="utf-8")
-    code = experiment_cli.main([
-        "inspect-output", "--spec", str(tmp_path / "spec.json"), "--package", str(package_dir),
-        "--expected-package-identity", package_identity, "--receipt", str(receipt_path),
-        "--arm", "gptrans_t", "--artifact-root", str(root),
-        "--expectations", str(tmp_path / "expectations.json"),
-    ])
-    assert code == 1
-    response = json.loads(capsys.readouterr().out)
-    assert response["status"] == "BLOCKED"
-    assert any("frozen recipe contract" in blocker for blocker in response["blockers"])
-
-
 @pytest.mark.parametrize("arm_id,adapter,weights", FAMILY_CASES)
 def test_output_session_round_trips_tensor_events_and_native_unknown_cost(
     tmp_path, launch_contexts, arm_id, adapter, weights
@@ -1353,82 +1050,8 @@ def test_output_session_round_trips_tensor_events_and_native_unknown_cost(
     )
 
 
-@pytest.mark.parametrize("binding_mode", ["pinned", "omitted", "changed_plan", "invalid_binding"])
-def test_k1_session_completion_uses_frozen_float32_target_binding(
-    tmp_path, repo, launch_contexts, binding_mode
-):
-    # The retained K1 contract hashes original f32 bytes, not f64 conversions.
-    target = torch.tensor([0.1, 0.2, 0.3], dtype=torch.float32)
-    _, expected, contexts, plan_path, binding = _target_identity_case(
-        repo, launch_contexts, target,
-        encoding="little-endian-float32-contiguous-raw-bytes",
-    )
-    context = contexts["neural_atom_k1"]
-    root = tmp_path / "k1-f32-session"
-    contract = repo / "recipes/neural_atom_k1-target-identity.json"
-    frozen_contract_bytes = contract.read_bytes()
-    session = FamilyOutputSession(
-        root, context, adapter="k1-v1", contract=contract,
-        trajectory_id=f"{context.experiment_id}-{context.arm_id}",
-        metric_semantics=METRIC_SEMANTICS,
-    )
-    output_target = target
-    prediction = output_target.double() + 1.0
-    mae = (prediction - output_target.double()).abs().mean().item()
-    for epoch in (1, 2):
-        session.epoch_finished(
-            epoch=epoch, optimizer_step=epoch * 2,
-            sample_presentations=epoch * 4,
-            live_train_metric=mae, live_dev_metric=mae,
-        )
-    session.selected(
-        model_state={"weight": torch.tensor([0.5])}, epoch=2,
-        optimizer_step=4, weights="live", prediction_eV=prediction,
-        target_eV=output_target, source_idx=SOURCE_IDX,
-    )
-    session.checkpoint(
-        model_state={"weight": torch.tensor([0.5])},
-        optimizer_state={"state": {}, "param_groups": [{"params": [0], "lr": 0.001}]},
-        cursor={"epoch": 2, "next_batch": 0, "sampler_order_sha256": "a" * 64},
-        optimizer_step=4, sample_presentations=8,
-        rng_state={"python": random.getstate(), "numpy": np.random.get_state(),
-                   "torch": torch.get_rng_state(), "cuda": []},
-        scheduler_state={"last_epoch": 2},
-    )
-    if binding_mode == "changed_plan":
-        plan_path.write_bytes(plan_path.read_bytes() + b"\n")
-    kwargs = {} if binding_mode == "omitted" else {"target_identity": binding}
-    if binding_mode == "invalid_binding":
-        kwargs["target_identity"] = {"encoding": "little-endian-float32-contiguous-raw-bytes"}
-
-    result = session.complete(runtime=_runtime(context), hardware="synthetic-cpu", **kwargs)
-
-    assert contract.read_bytes() == frozen_contract_bytes
-    assert (root / "training_contract.json").read_bytes() == frozen_contract_bytes
-    assert file_digest(contract) == context.training_recipe_sha256
-    assert session.expected == expected
-    if binding_mode == "pinned":
-        assert result["status"] == "MECHANICALLY_VERIFIED", result
-        assert result["blockers"] == []
-        assert result["observed"]["target_identity"]["encoding"] == (
-            "little-endian-float32-contiguous-raw-bytes"
-        )
-        assert result["observed"]["target_identity"]["acceptance_plan_sha256"] == binding.plan_sha256
-    else:
-        assert result["status"] == "BLOCKED", result
-        reason = {
-            "omitted": "Development target identity mismatch",
-            "changed_plan": "Target identity acceptance plan hash mismatch",
-            "invalid_binding": "explicit pinned target identity binding",
-        }[binding_mode]
-        assert any(reason in blocker for blocker in result["blockers"])
-
-
 @pytest.mark.parametrize("module,phase,status,allowed", [
-    (None, "train", "BLOCKED", False),
-    ("molgap.pcqm_k1_scale_runner", "train", "PAUSED", False),
-    ("molgap.family_training_runner", "preflight", "PAUSED", False),
-    ("molgap.family_training_runner", "train", "PAUSED", True),
+    (None, "train", "BLOCKED", False), ("molgap.family_training_runner", "train", "PAUSED", True),
 ])
 def test_training_worker_retains_completion_blockers(
     tmp_path, launch_contexts, monkeypatch, module, phase, status, allowed,

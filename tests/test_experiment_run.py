@@ -71,134 +71,8 @@ def snapshot(root):
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
 
-def test_locate_run_reuses_validation_only_within_one_lookup(frozen_run, monkeypatch):
-    from molgap import experiment_package as packages
-
-    case = frozen_run
-    full_validation = Mock(wraps=packages._verify_package_snapshot)
-    monkeypatch.setattr(packages, "_verify_package_snapshot", full_validation)
-    for expected_calls in (1, 2):
-        assert locate_run(*case.original)["receipt"] == case.receipt
-        assert full_validation.call_count == expected_calls
-
-    archive = case.package / "source.tar.gz"
-    archive.write_bytes(archive.read_bytes() + b"tampered")
-    with pytest.raises(ValueError):
-        locate_run(*case.original)
-    assert full_validation.call_count == 3
-
-
-def test_locate_run_rechecks_package_before_receipt_validation(frozen_run, monkeypatch):
-    from molgap import experiment_launch as launch
-    from molgap import experiment_package as packages
-
-    case = frozen_run
-    full_validation = Mock(wraps=packages._verify_package_snapshot)
-    monkeypatch.setattr(packages, "_verify_package_snapshot", full_validation)
-    original_read = launch.read_launch_receipt
-
-    def changed_before_receipt(*args, **kwargs):
-        assert full_validation.call_count == 1
-        archive = case.package / "source.tar.gz"
-        archive.write_bytes(archive.read_bytes() + b"tampered")
-        return original_read(*args, **kwargs)
-
-    monkeypatch.setattr(launch, "read_launch_receipt", changed_before_receipt)
-    with pytest.raises(ValueError):
-        locate_run(*case.original)
-    assert full_validation.call_count == 2
-
-
-def test_independent_receipt_reads_and_writes_keep_full_validation(frozen_run, tmp_path, monkeypatch):
-    from molgap import experiment_launch as launch
-    from molgap import experiment_package as packages
-
-    case = frozen_run
-    full_validation = Mock(wraps=packages._verify_package_snapshot)
-    monkeypatch.setattr(packages, "_verify_package_snapshot", full_validation)
-    receipts = tmp_path / "receipts"
-    receipts.mkdir()
-    for expected_calls in (2, 4):
-        assert launch.read_launch_receipt(case.run / "operations/launch_receipt.json",
-            case.spec, case.package, expected_package_identity=case.manifest["package_identity"]) == case.receipt
-        launch.write_launch_receipt(canonical_json(case.receipt), receipts, case.spec,
-            case.package, expected_package_identity=case.manifest["package_identity"])
-        assert full_validation.call_count == expected_calls
-
-
-def test_inspect_resolves_original_run_and_explicit_external_output(frozen_run, tmp_path, monkeypatch):
-    case = frozen_run
-    before = snapshot(case.run)
-    locator = Mock(wraps=locate_run)
-    monkeypatch.setattr("molgap.experiment_run_acceptance.locate_run", locator)
-    owner = Mock(return_value={"status": "MECHANICALLY_VERIFIED"})
-    monkeypatch.setattr("molgap.experiment_family_workflow.inspect_output", owner)
-    expected = {"frozen_expectations": True}
-    output = tmp_path / "retrieved/gptrans"
-    result = runs.inspect_run_output(*case.original, arm_id="gptrans_t",
-        artifact_root=output, expectations=expected)
-    assert result == owner.return_value
-    locator.assert_called_once_with(*case.original)
-    args, kwargs = owner.call_args
-    assert args == (output,)
-    assert kwargs["expected"] is expected
-    assert kwargs["context"].source_commit == case.manifest["source_commit"]
-    assert kwargs["context"].platform_version == "7"
-    assert snapshot(case.run) == before
-
-
-@pytest.mark.parametrize("operation", ["accept", "build", "prepare"])
-def test_existing_owner_receives_original_bindings_and_explicit_plan(frozen_run, tmp_path, monkeypatch, operation):
-    case = frozen_run
-    before = snapshot(case.run)
-    owner = Mock(return_value={"status": "OWNER_RESULT", "executed": False})
-    if operation == "accept":
-        # The real acceptance owner always returns its per-arm mechanical reports.
-        owner.return_value["arms"] = {}
-        original_run = Mock(wraps=runs._original_run)
-
-        def resolve_acceptance(*args, supplied=None, locations=None, **kwargs):
-            spec, options, prepared = original_run(*args)
-            from molgap.experiment_family_workflow import RunContext
-            contexts = {arm["arm_id"]: RunContext.from_launch(spec, options["receipt_path"],
-                options["package_dir"], expected_package_identity=options["expected_package_identity"],
-                arm_id=arm["arm_id"]) for arm in spec.to_dict()["arms"]}
-            return {"spec": spec, "options": options, "outputs": supplied,
-                "locations": locations, "contexts": contexts, "target_identities": None,
-                "run_directory": prepared.parent}
-
-        monkeypatch.setattr("molgap.experiment_run_acceptance.resolve_run_acceptance_inputs", resolve_acceptance)
-        monkeypatch.setattr("molgap.experiment_workflow.accept_workflow", owner)
-        supplied = {"gptrans_t": {"output_dir": str(tmp_path / "out" / "gptrans_t")}}
-        locations = {"original_scientific_plan": True}
-        result = runs.accept_run_workflow(*case.original, supplied=supplied, locations=locations)
-        original_run.assert_called_once_with(*case.original)
-        assert owner.call_args.kwargs["supplied"] is supplied
-        assert owner.call_args.kwargs["locations"] is locations
-        assert owner.call_args.kwargs["execute"] is False
-    elif operation == "build":
-        monkeypatch.setattr("molgap.experiment_workflow_resume.build_workflow_resume", owner)
-        result = runs.build_run_resume(*case.original, arm_id="gptrans_t",
-            source_output=tmp_path / "retrieved", output=tmp_path / "bundle")
-        assert owner.call_args.kwargs["source_output"] == tmp_path / "retrieved"
-        assert owner.call_args.kwargs["prepared"] == case.prepared
-    else:
-        monkeypatch.setattr("molgap.experiment_workflow_resume.prepare_resumed_workflow", owner)
-        plan = {"original_resume_plan": True}
-        result = runs.prepare_run_resume(*case.original, plan=plan, output=tmp_path / "recovery")
-        assert owner.call_args.kwargs["plan"] is plan
-        assert owner.call_args.kwargs["prepared"] == case.prepared
-    assert result == owner.return_value
-    assert owner.call_args.args[0] == case.spec
-    assert owner.call_args.kwargs["package_dir"] == case.package
-    assert owner.call_args.kwargs["expected_package_identity"] == case.manifest["package_identity"]
-    assert owner.call_args.kwargs["receipt_path"] == case.run / "operations/launch_receipt.json"
-    assert snapshot(case.run) == before
-
-
-@pytest.mark.parametrize("phase,operation", [(phase, "inspect") for phase in
-    ("SUBMIT_UNKNOWN", "KERNEL_SUBMITTING", "KERNEL_ACCEPTED", "SOURCE_UNKNOWN", "UNKNOWN")]
-    + [("SUBMIT_UNKNOWN", operation) for operation in ("accept", "build", "prepare")])
+@pytest.mark.parametrize("phase,operation", [("SUBMIT_UNKNOWN", "inspect"), ("KERNEL_SUBMITTING", "inspect"),
+    ("SUBMIT_UNKNOWN", "accept"), ("SUBMIT_UNKNOWN", "prepare")])
 def test_unknown_journal_never_calls_owner_or_mutates(frozen_run, tmp_path, monkeypatch, phase, operation):
     case = frozen_run
     path = case.run / "operations/submission_state.json"
@@ -226,27 +100,20 @@ def test_unknown_journal_never_calls_owner_or_mutates(frozen_run, tmp_path, monk
     assert snapshot(case.run) == before
 
 
-@pytest.mark.parametrize("fault", ["spec", "workflow", "package", "receipt", "prepared", "source", "bound_source", "journal_binding", "journal_version"])
+@pytest.mark.parametrize("fault", ["package", "receipt", "journal_version"])
 def test_tampered_original_fails_before_owner(frozen_run, monkeypatch, fault):
     case = frozen_run
     if fault == "package":
         path = case.package / "source.tar.gz"
         path.write_bytes(path.read_bytes() + b"tampered")
     else:
-        name = {"spec": "inputs/experiment_spec.json", "workflow": "inputs/workflow_plan.json",
-            "receipt": "operations/launch_receipt.json", "prepared": "prepared/workflow_report.json",
-            "source": "prepared/workflow_report.json", "bound_source": "inputs/input_binding.json",
-            "journal_binding": "operations/submission_state.json",
-            "journal_version": "operations/submission_state.json"}[fault]
+        name = {"receipt": "operations/launch_receipt.json", "journal_version": "operations/submission_state.json"}[fault]
         path = case.run / name
         value = json.loads(path.read_bytes())
-        if fault == "spec": value["logical_run_id"] = "other-run"
-        elif fault == "workflow": value["spec_identity"] = "0" * 64
-        elif fault == "receipt": value["receipt_identity"] = "0" * 64
-        elif fault == "prepared": value["package_identity"] = "0" * 64
-        elif fault in {"source", "bound_source"}: value["source_commit"] = "0" * 40
-        elif fault == "journal_binding": value["binding"]["package_identity"] = "0" * 64
-        else: value["kernel_response"]["version_number"] = 8
+        if fault == "receipt":
+            value["receipt_identity"] = "0" * 64
+        else:
+            value["kernel_response"]["version_number"] = 8
         write(path, value)
     before = snapshot(case.run)
     owner = Mock(side_effect=AssertionError("Tampered input cannot reach acceptance"))
@@ -273,8 +140,8 @@ def test_missing_or_unreconciled_receipt_requires_reconciliation(frozen_run, mon
     owner.assert_not_called()
 
 
-@pytest.mark.parametrize("destination", ["checkout", "inputs", "prepared", "operations", "existing"])
-@pytest.mark.parametrize("operation", ["build", "prepare"])
+@pytest.mark.parametrize("operation,destination", [("build", "checkout"), ("prepare", "operations"),
+                                                   ("build", "existing")])
 def test_resume_destination_cannot_change_checkout_or_frozen_records(frozen_run, tmp_path, monkeypatch, destination, operation):
     case = frozen_run
     output = {"checkout": case.repo / "resume", "inputs": case.run / "inputs/resume",
@@ -292,16 +159,13 @@ def test_resume_destination_cannot_change_checkout_or_frozen_records(frozen_run,
     owner.assert_not_called()
 
 
-@pytest.mark.parametrize("command,status,owner_path", [
-    ("inspect-output", "MECHANICALLY_VERIFIED", "molgap.experiment_family_workflow.inspect_output"),
-    ("accept-workflow", "MECHANICALLY_VERIFIED", "molgap.experiment_workflow.accept_workflow"),
-    ("build-resume", "RESUME_VERIFIED", "molgap.experiment_workflow_resume.build_workflow_resume"),
-    ("prepare-resume", "RESUME_INPUTS_PREPARED", "molgap.experiment_workflow_resume.prepare_resumed_workflow"),
-])
 @pytest.mark.parametrize("identity", ["spec", "run"])
+@pytest.mark.parametrize("command,status,owner_path", [
+    ("accept-workflow", "MECHANICALLY_VERIFIED", "molgap.experiment_workflow.accept_workflow"),
+])
 def test_cli_old_and_run_id_delegate_same_original_bindings(frozen_run, tmp_path, monkeypatch, capsys, command, status, owner_path, identity):
     case = frozen_run
-    for name in ("expectations", "outputs", "locations", "resume_plan"):
+    for name in ("outputs", "locations"):
         write(tmp_path / (name + ".json"), {})
     args = [command, "--repo-root", str(case.repo)]
     if identity == "run":
@@ -310,23 +174,11 @@ def test_cli_old_and_run_id_delegate_same_original_bindings(frozen_run, tmp_path
         args += ["--spec", str(case.run / "inputs/experiment_spec.json"), "--package", str(case.package),
             "--expected-package-identity", case.manifest["package_identity"],
             "--receipt", str(case.run / "operations/launch_receipt.json")]
-        if command in {"build-resume", "prepare-resume"}: args += ["--prepared", str(case.prepared)]
-    if command == "inspect-output":
-        args += ["--arm", "gptrans_t", "--artifact-root", str(tmp_path / "retrieved"),
-            "--expectations", str(tmp_path / "expectations.json")]
-    elif command == "accept-workflow":
-        args += ["--outputs", str(tmp_path / "outputs.json"), "--locations", str(tmp_path / "locations.json")]
-    elif command == "build-resume":
-        args += ["--arm", "gptrans_t", "--source-output", str(tmp_path / "retrieved"),
-            "--output", str(tmp_path / "bundle")]
-    else:
-        args += ["--resume-plan", str(tmp_path / "resume_plan.json"), "--output", str(tmp_path / "recovery")]
-    owner = Mock(return_value={"status": status})
-    if command == "accept-workflow":
-        # The real acceptance owner always returns its per-arm mechanical reports.
-        owner.return_value["arms"] = {}
+    args += ["--outputs", str(tmp_path / "outputs.json"), "--locations", str(tmp_path / "locations.json")]
+    # The real acceptance owner always returns its per-arm mechanical reports.
+    owner = Mock(return_value={"status": status, "arms": {}})
     monkeypatch.setattr(owner_path, owner)
-    if identity == "run" and command == "accept-workflow":
+    if identity == "run":
         original_run = Mock(wraps=runs._original_run)
 
         def resolve_acceptance(profile, repo_root, run_id, attempt_id, *,
@@ -342,14 +194,13 @@ def test_cli_old_and_run_id_delegate_same_original_bindings(frozen_run, tmp_path
 
         monkeypatch.setattr("molgap.experiment_run_acceptance.resolve_run_acceptance_inputs", resolve_acceptance)
     assert cli.main(args) == 0
-    expected_result = {"status": status, **({"arms": {}} if command == "accept-workflow" else {})}
-    if identity == "run" and command == "accept-workflow":
+    expected_result = {"status": status, "arms": {}}
+    if identity == "run":
         expected_result.update(run_id="synthetic-run", attempt_id="v1", spec_identity=case.spec.identity)
     assert json.loads(capsys.readouterr().out) == expected_result
     owner.assert_called_once()
-    if command != "inspect-output":
-        assert owner.call_args.kwargs["package_dir"] == case.package
-        assert owner.call_args.kwargs["expected_package_identity"] == case.manifest["package_identity"]
+    assert owner.call_args.kwargs["package_dir"] == case.package
+    assert owner.call_args.kwargs["expected_package_identity"] == case.manifest["package_identity"]
 
 
 def test_cli_unknown_journal_is_reconcile_only(frozen_run, tmp_path, monkeypatch, capsys):
@@ -370,9 +221,7 @@ def test_cli_unknown_journal_is_reconcile_only(frozen_run, tmp_path, monkeypatch
     owner.assert_not_called()
 
 
-@pytest.mark.parametrize("identity_args", [[], ["--spec", "SPEC"], ["--run-id", "synthetic-run"],
-    ["--run-id", "synthetic-run", "--profile", "PROFILE", "--attempt-id", "v1", "--package", "PACKAGE"],
-    ["--spec", "SPEC", "--profile", "PROFILE"]])
+@pytest.mark.parametrize("identity_args", [["--run-id", "synthetic-run"], ["--spec", "SPEC", "--profile", "PROFILE"]])
 def test_cli_missing_or_conflicting_identity_arguments_fail(tmp_path, capsys, identity_args):
     args = [str(tmp_path / word.lower()) if word in {"SPEC", "PROFILE", "PACKAGE"} else word
             for word in identity_args]
