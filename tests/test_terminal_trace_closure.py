@@ -26,14 +26,10 @@ import pytest
 from molgap.constants import REPO_ROOT
 from molgap.evidence_pointers import load_json_object
 from molgap.research_memory.finalize import legacy_terminal, verified_receipt
-from molgap.research_memory.compiler import compile_research_memory
-from molgap.research_memory.backtest import build_screening_backtest
 from molgap.research_memory.schemas import validate_trace_manifest
-from molgap.research_memory.paired import validate_ineligible_continuation, validate_terminal_continuation
 from molgap.research_memory.terminal_wiring import (
     build_default_trace_manifest,
     close_terminal_arm,
-    close_terminal_multi_arm,
     inspect_trace_retention_evidence,
     is_trace_artifact,
     resolve_trace_for_terminal_arm,
@@ -62,158 +58,6 @@ def test_default_manifest_retains_observed_checkpoint_without_enabling_replay(tm
 
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
-
-
-def _continuation_case(root: Path, *, mutation: str | None = None):
-    base_context = {
-        "spec_identity": "a" * 64,
-        "logical_run_id": "paired-logical-run",
-        "arm_id": "reference-arm",
-        "source_commit": "1" * 40,
-        "source_archive_sha256": "2" * 64,
-        "package_identity": "3" * 64,
-        "platform": "kaggle",
-        "account": "synthetic-account",
-        "run_reference": "synthetic-account/kernel",
-    }
-    origin = {
-        "schema": "molgap-same-run-observation-v1",
-        "spec_identity": base_context["spec_identity"],
-        "logical_run_id": base_context["logical_run_id"],
-        "platform_name": base_context["platform"],
-        "platform_run_reference": "synthetic-account/kernel@origin:1",
-        "attempt_id": "origin-attempt",
-        "source_commit": base_context["source_commit"],
-        "source_package_sha256": base_context["source_archive_sha256"],
-    }
-    continued = {**origin,
-        "platform_run_reference": "synthetic-account/kernel@continued:2",
-        "attempt_id": "continued-attempt",
-    }
-    trajectory_id, run_id = "T-continuation", "run-continuation"
-    semantics = {
-        "live_train_metric": None,
-        "live_dev_metric": None,
-        "ema_dev_metric": None,
-    }
-
-    def row(epoch):
-        return {"epoch_or_pass": epoch, "optimizer_step": epoch,
-                "sample_presentations": epoch, "learning_rate": 0.01}
-
-    source = canonicalize_trace({
-        "trajectory_id": trajectory_id, "run_id": run_id,
-        "metric_semantics": semantics, "observations": [row(1)],
-    })
-    continued_rows = [row(1), row(2)]
-    if mutation == "corrupted_prefix":
-        continued_rows[0]["learning_rate"] = 0.02
-    final = canonicalize_trace({
-        "trajectory_id": trajectory_id, "run_id": run_id,
-        "metric_semantics": semantics, "observations": continued_rows,
-    })
-
-    folder = root / "experiments" / "continuation"
-    folder.mkdir(parents=True)
-
-    def put(name: str, content: bytes) -> tuple[str, str]:
-        path = folder / name
-        path.write_bytes(content)
-        return path.relative_to(root).as_posix(), sha256_bytes(content)
-
-    source_trace = put("source_trace.json", json_bytes(source))
-    final_trace = put("continued_trace.json", json_bytes(final))
-    checkpoint = put("source_checkpoint.pt", b"retained source checkpoint\n")
-    source_context = dict(base_context)
-    if mutation == "changed_source_context":
-        source_context["source_commit"] = "f" * 40
-    source_context_ref = put("source_context.json", json_bytes({"context": source_context}))
-    resume_files = {
-        Path(checkpoint[0]).name: checkpoint[1],
-        Path(source_trace[0]).name: source_trace[1],
-    }
-    if mutation == "changed_checkpoint":
-        resume_files[Path(checkpoint[0]).name] = "f" * 64
-    resume_binding = {
-        "spec_identity": base_context["spec_identity"],
-        "package_identity": base_context["package_identity"],
-        "arm_id": base_context["arm_id"],
-        "start_epoch": 1,
-        "end_epoch": 2,
-        "files": resume_files,
-    }
-    resume_ref = put("resume_binding.json", json_bytes(resume_binding))
-    manifest = {
-        "format": "molgap-family-output-v1",
-        "context": base_context,
-        "artifacts": {"trace": {"sha256": final_trace[1]}},
-    }
-    manifest_ref = put("continued_manifest.json", json_bytes(manifest))
-    authority = put("authority.json", json_bytes({"user_authorized": True}))
-
-    record = {
-        "format": "molgap-terminal-continuation-v1",
-        "origin": origin,
-        "continued": continued,
-        "source_trace": {"path": source_trace[0], "sha256": source_trace[1]},
-        "continued_trace": {"path": final_trace[0], "sha256": final_trace[1]},
-        "source_context": {"path": source_context_ref[0], "sha256": source_context_ref[1]},
-        "resume_binding": {"path": resume_ref[0], "sha256": resume_ref[1]},
-        "continued_manifest": {"path": manifest_ref[0], "sha256": manifest_ref[1]},
-        "checkpoint": {"path": checkpoint[0], "sha256": checkpoint[1]},
-        "authority": {"path": authority[0], "sha256": authority[1]},
-    }
-    continuation_path = folder / "continuation.json"
-    continuation_path.write_bytes(json_bytes(record))
-    artifact_hashes = {
-        item[0]: item[1]
-        for item in (source_trace, final_trace, source_context_ref, resume_ref,
-                     manifest_ref, checkpoint, authority)
-    }
-    continuation_pointer = continuation_path.relative_to(root).as_posix()
-    artifact_hashes[continuation_pointer] = file_digest(continuation_path)
-    if mutation == "missing_authority_hash":
-        artifact_hashes.pop(authority[0])
-
-    terminal = {
-        "continuation_ref": continuation_pointer,
-        "artifact_hashes": artifact_hashes,
-        "same_run_observation": continued,
-        "run_id": run_id,
-        "trajectory_id": trajectory_id,
-        "evidence": {"artifacts": [{"locator": final_trace[0], "sha256": final_trace[1]}]},
-        "trace_manifest": {"trace_artifact_ref": final_trace[0]},
-    }
-    return terminal, origin
-
-
-def test_ineligible_cross_job_continuation_requires_prefix_context_and_checkpoint_authority(tmp_path):
-    terminal, origin = _continuation_case(tmp_path)
-
-    assert validate_ineligible_continuation(tmp_path, terminal) == origin
-    assert origin["platform_run_reference"] != terminal["same_run_observation"]["platform_run_reference"]
-    # Legacy prefix/authority evidence can preserve custody, but cannot pass
-    # the stronger bundle/receipt/native gates of replay admission.
-    with pytest.raises(ValueError, match="strict continuation requires"):
-        validate_terminal_continuation(tmp_path, terminal, require_strict=True)
-
-
-@pytest.mark.parametrize(
-    "mutation,match",
-    [
-        ("corrupted_prefix", "exact retained trace prefix"),
-        ("changed_source_context", "output context changed"),
-        ("changed_checkpoint", "source endpoint"),
-        ("missing_authority_hash", "continuation artifact is not bound"),
-    ],
-)
-def test_ineligible_cross_job_continuation_rejects_unbound_or_changed_state(
-    tmp_path, mutation, match,
-):
-    terminal, _ = _continuation_case(tmp_path, mutation=mutation)
-
-    with pytest.raises(ValueError, match=match):
-        validate_ineligible_continuation(tmp_path, terminal)
 
 
 def setup_mock_repo(temp_dir: Path) -> dict[str, Path]:
@@ -961,7 +805,7 @@ def test_unreferenced_manifest_requires_explicit_ineligible_candidate(tmp_path, 
         validate_trace_manifest(manifest)
 
 
-def test_unreferenced_two_arm_trace_custody_preserves_inputs_and_excludes_replay(tmp_path, monkeypatch):
+def test_unreferenced_two_arm_trace_custody_preserves_inputs(tmp_path, monkeypatch):
     setup_mock_repo(tmp_path)
     # A failing vault refresh is reported but never changes closure status.
     scripts = tmp_path / "vault" / "_scripts"
@@ -985,9 +829,7 @@ def test_unreferenced_two_arm_trace_custody_preserves_inputs_and_excludes_replay
         )})
         arms.append(arm)
 
-    results = close_terminal_multi_arm(tmp_path, [
-        {"trajectory": arm["traj_path"], "terminal": arm["terminal_path"]} for arm in arms
-    ])
+    results = [close_terminal_arm(tmp_path, arm["traj_path"], arm["terminal_path"]) for arm in arms]
     assert all(result["pipeline_status"] == "COMPLETE" for result in results)
     assert results[0]["vault_refresh"].startswith("failed: validate_vault.py exit 1")
     validated = validate_repository_records(tmp_path)
@@ -1011,20 +853,16 @@ def test_unreferenced_two_arm_trace_custody_preserves_inputs_and_excludes_replay
         retry = close_terminal_arm(tmp_path, arm["traj_path"], arm["terminal_path"])
         assert retry["finalization_status"] == "ALREADY_FINALIZED"
 
-    outputs = {name: json.loads(payload) for name, payload in compile_research_memory(tmp_path).items()
-               if name.endswith(".json")}
-    screening = outputs["screening_backtest.json"]
-    assert screening["included_comparable_groups"] == []
-    assert all("missing_frozen_reference" in item["reasons"] for item in screening["excluded_traces"])
-    assert outputs["replay_pool.json"]["entries"] == []
-    assert outputs["replay_pool.json"]["action_entries"] == []
 
-    # Even a caller bypassing schema validation cannot group null references.
-    forged = copy.deepcopy(manifests)
-    for manifest in forged:
-        manifest["backtest_eligibility"] = {"eligible": True, "exclusion_reasons": []}
-    forged[1]["comparison_role"] = "reference"
-    assert build_screening_backtest(forged)["included_comparable_groups"] == []
+@pytest.mark.parametrize("change", [{"continuation_ref": "x.json"}, {"comparison_readiness_ref": "x.json"}, {"action_replay": {}, "trace_manifest": {"backtest_eligibility": {"eligible": True}}}])
+def test_packages_of_the_removed_strict_route_are_refused(tmp_path, change):
+    setup_mock_repo(tmp_path)
+    arm = create_candidate_arm(tmp_path, "strict", "T-strict", "run-strict", "ev-strict", include_trace_artifact=False)
+    arm["terminal_path"].write_bytes(json_bytes({**load_json_object(arm["terminal_path"]), **change}))
+    from molgap.research_memory.finalize import finalize
+    with pytest.raises(ValueError, match="git tag strict-route-final"):
+        finalize(tmp_path, arm["traj_path"], arm["terminal_path"])
+    assert not (arm["exp_dir"] / "rml_finalized").exists()
 
 
 def test_null_trace_reference_cannot_discard_frozen_reference(tmp_path):
@@ -1128,7 +966,7 @@ def test_derived_failure_recovers_from_receipts_without_finalizing_again(tmp_pat
                                "ev-lean-recovery", include_trace_artifact=False)
     rebuild = pipeline.rebuild_research_memory
     monkeypatch.setattr(pipeline, "rebuild_research_memory", lambda root: (_ for _ in ()).throw(OSError("synthetic disk failure")))
-    result = close_terminal_multi_arm(tmp_path, [{"trajectory": arm["traj_path"], "terminal": arm["terminal_path"]}])[0]
+    result = close_terminal_arm(tmp_path, arm["traj_path"], arm["terminal_path"])
     assert result["pipeline_status"] == "DERIVED_UPDATE_FAILED"
     assert result["canonical_finalization_preserved"] is True
     directory = arm["exp_dir"] / "rml_finalized"
@@ -1144,7 +982,7 @@ def test_derived_failure_recovers_from_receipts_without_finalizing_again(tmp_pat
 @pytest.mark.parametrize("omitted", [("costs", "roles"), ()])
 def test_compact_terminal_inputs_reconstruct_exact_legacy_package(tmp_path, omitted):
     setup_mock_repo(tmp_path)
-    from molgap.research_memory.finalize import load_terminal_input, prospective_bytes
+    from molgap.research_memory.published import load_terminal_input, prospective_bytes
     arm = create_candidate_arm(tmp_path, "lean_package", "T-lean-package", "run-lean-package",
                                "ev-lean-package", include_trace_artifact=False)
     original = load_json_object(arm["terminal_path"])
@@ -1233,52 +1071,6 @@ def test_compact_terminal_inputs_reconstruct_exact_legacy_package(tmp_path, omit
             current_finalized_directory(tmp_path, arm["traj_path"])
         with pytest.raises(ValueError, match="fork"):
             discover_records(tmp_path)
-
-
-@pytest.mark.parametrize("malformed,already_finalized", [("missing_action_id", True)])
-def test_malformed_middle_arm_preserves_batch_publication_and_rebuild(
-    tmp_path, monkeypatch, malformed, already_finalized,
-):
-    setup_mock_repo(tmp_path)
-    from molgap.research_memory import pipeline
-    from molgap.research_memory.finalize import finalize
-    arms = [create_candidate_arm(
-        tmp_path, f"malformed_{label}", f"T-malformed-{label}", f"run-malformed-{label}",
-        f"ev-malformed-{label}", include_trace_artifact=False,
-    ) for label in "abc"]
-    if already_finalized:
-        finalize(tmp_path, arms[0]["traj_path"], arms[0]["terminal_path"])
-    inputs = [{"trajectory": arm["traj_path"], "terminal": arm["terminal_path"]} for arm in arms]
-    if malformed == "missing_trajectory":
-        inputs[1].pop("trajectory")
-    else:
-        terminal = load_json_object(arms[1]["terminal_path"])
-        if malformed == "missing_action_id":
-            terminal.pop("action_id")
-        else:
-            terminal["action_id"] = []
-        arms[1]["terminal_path"].write_bytes(json_bytes(terminal))
-    rebuild = pipeline.rebuild_research_memory
-    calls = []
-
-    def counted(root):
-        calls.append(root)
-        return rebuild(root)
-
-    monkeypatch.setattr(pipeline, "rebuild_research_memory", counted)
-    results = close_terminal_multi_arm(tmp_path, inputs)
-    assert [item["pipeline_status"] for item in results] == ["COMPLETE", "FINALIZATION_FAILED", "COMPLETE"]
-    assert results[0]["finalization_status"] == ("ALREADY_FINALIZED" if already_finalized else "FINALIZED")
-    assert results[2]["finalization_status"] == "FINALIZED"
-    assert results[1]["error"]
-    assert len(calls) == 1
-    assert not (arms[1]["exp_dir"] / "rml_finalized").exists()
-    for arm, result in ((arms[0], results[0]), (arms[2], results[2])):
-        receipt = verified_receipt(arm["exp_dir"] / "rml_finalized")
-        assert receipt["finalization_id"] == result["finalization_id"]
-        assert result["validation_status"] == "VALID"
-    payloads = compile_research_memory(tmp_path)
-    assert all((tmp_path / "research_memory/derived" / name).read_bytes() == raw for name, raw in payloads.items())
 
 
 def test_unreadable_unrelated_record_does_not_block_closing_a_new_arm(tmp_path):

@@ -10,3 +10,9 @@ def canonical_fingerprint(value: Mapping) -> str:
         dict(value), sort_keys=True, separators=(",", ":"), ensure_ascii=True
     ).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
+
+
+def canonical_json(value: dict) -> str:
+    """Canonical wire encoding (no trailing newline)."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=True, allow_nan=False)

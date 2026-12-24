@@ -92,7 +92,7 @@ def _git_head_paths(root: Path) -> set[str]:
 
 
 def _evidence_closure_paths(root: Path, records: dict[str, list[tuple[Path, dict[str, Any]]]]) -> set[Path]:
-    """Collect canonical records, their direct file refs, and replay sidecars."""
+    """Collect canonical records, their direct file refs, and trace sidecars."""
     required: set[Path] = set()
     pointer_documents: list[dict[str, Any]] = []
     trace_sidecars: set[Path] = set()
@@ -145,7 +145,7 @@ def _git_changed_paths(root: Path) -> set[str]:
 
 def _runtime_paths(root: Path, head_paths: set[str]) -> set[Path]:
     required = {root / relative for relative in ("pyproject.toml", "src/molgap/__init__.py", "src/molgap/constants.py",
-        "src/molgap/comparison_readiness.py", "src/molgap/evidence_pointers.py", "src/molgap/v5_common.py")}
+        "research_memory/sealed_comparisons.json", "src/molgap/evidence_pointers.py", "src/molgap/v5_common.py")}
     runtime_prefixes = (("src/molgap/research_memory/", ".py"), ("research_memory/schemas/", ".json"),
         ("research_memory/policies/", ".json"))
     candidates = set(head_paths)

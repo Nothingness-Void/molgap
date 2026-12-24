@@ -12,9 +12,7 @@ def render_summary_markdown(summary: dict[str, Any]) -> str:
         f"- Evidence without trajectory: {summary['evidence']['without_trajectory']}", "", "## Trajectories"]
     for key in sorted(outcomes):
         lines.append(f"- {key}: {outcomes[key]}")
-    lines.extend(["", "## Transfer", f"- READY_FOR_DESKTOP valid: {summary['transfer']['ready_valid']}",
-        f"- READY blocked/invalid: {summary['transfer']['ready_blocked']}",
-        f"- Missing references: {summary['transfer']['missing_references']}", "", "## Roles",
+    lines.extend(["", "## Roles",
         f"- Explicit role events: {summary['roles']['explicit_events']}",
         f"- Coarse historical role records: {summary['roles']['coarse_historical']}",
         f"- Repeatedly selected role identities: {summary['roles']['repeatedly_selected']}", "", "## Cost"])
@@ -32,11 +30,6 @@ def render_summary_markdown(summary: dict[str, Any]) -> str:
                 f"incomplete native measurement="
                 f"{summary['cost']['completeness']['with_incomplete_native_measurement']}"
             ),
-            "",
-            "## Screening Backtest",
-            f"- Status: {summary['backtest']['status']}",
-            f"- Eligible traces: {summary['backtest']['eligible']}",
-            f"- Excluded traces: {summary['backtest']['excluded']}",
             "",
             "## Memory Gaps",
         ]

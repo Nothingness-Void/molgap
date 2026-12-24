@@ -1,7 +1,5 @@
 """CPU synthetic integration; no MolGap model, cache, weights or role is loaded."""
 from dataclasses import replace
-import os
-from types import SimpleNamespace
 
 import pytest
 import torch
@@ -9,16 +7,7 @@ from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
 
 from molgap.gptrans_execution_backend import PreparedLoader
-from molgap.gptrans_execution_tuning import ExecutionTuning, PreparedDevelopmentCache, tuned_backend
-from molgap.pcqm_gptrans_v4 import ExponentialMovingAverage
-
-
-@pytest.fixture(autouse=True)
-def elementary_model_forward(monkeypatch):
-    # These cache/cleanup tests use Linear, not the registered molecular model.
-    from molgap import gptrans_execution_tuning as module
-    monkeypatch.setattr(module, "prepared_forward",
-        lambda model, batch: model(batch.y.view(-1, 1)).view(-1))
+from molgap.gptrans_execution_tuning import ExecutionTuning, PreparedDevelopmentCache
 
 
 def graphs(rows=130):
@@ -92,183 +81,7 @@ def test_resource_validation_fails_closed(field, value):
         replace(ExecutionTuning(), **{field: value})
 
 
-def owner():
-    names = ('_make_model', '_training_loader', '_development_loader', '_forward',
-             '_make_training_state', '_optimizer_step', '_evaluate', '_save_checkpoint', '_load_datasets')
-    result = SimpleNamespace(**{name: lambda *a, **k: None for name in names},
-        PHYSICAL_BATCH=128, DEVELOPMENT_ROWS=130, SEED=42, LOADER_WORKERS=4,
-        LEARNING_RATE=.001, _weight_decay=lambda v: .05,
-        _scientific_fields=lambda v='reference': {'precision': 'fp32', 'seed': 42})
-    result._forward = lambda model, batch: model(batch.y.view(-1, 1)).view(-1)
-    result.DeterministicEpochBatchSampler = lambda *args: None
-    return result
-
-
-def profile():
-    return ExecutionTuning(training_workers=0, development_workers=0,
-                           independent_models=1, total_cpu_budget=2)
-
-
-def test_cached_live_ema_results_rng_and_owner_restore_match_streaming(monkeypatch):
-    monkeypatch.setattr(torch.cuda, 'synchronize', lambda: None)
-    data = graphs()
-    model = torch.nn.Linear(1, 1)
-    ema = ExponentialMovingAverage(model, .999)
-    with torch.no_grad():
-        model.weight.add_(.1)
-    initial = {k: v.clone() for k, v in model.state_dict().items()}
-    outputs, states = [], []
-    for cached in (False, True):
-        native = owner()
-        original = {k: getattr(native, k) for k in vars(native) if k.startswith('_')}
-        torch.manual_seed(420)
-        with tuned_backend(native, replace(profile(), development_cache_bytes=100000 if cached else 1)) as report:
-            output = [native._evaluate(model, ema, data, torch.tensor(0.), torch.tensor(1.),
-                         device='cpu', weights=weights) for weights in ('ema', 'live', 'ema', 'live')]
-            outputs.append(output)
-            states.append(torch.get_rng_state())
-            assert report['phase_timing']['evaluation_passes'] == 4
-            assert native._scientific_fields()['execution_policy']['name'] == 'gptrans-accelerated'
-            assert all(torch.equal(initial[k], model.state_dict()[k]) for k in initial)
-            if cached:
-                assert report['development_caches'][0]['cold_passes'] == 1
-                assert report['development_caches'][0]['warm_passes'] == 3
-        assert all(getattr(native, k) is v for k, v in original.items())
-    assert torch.equal(states[0], states[1])
-    for baseline, candidate in zip(*outputs):
-        assert baseline['mae_eV'] == candidate['mae_eV']
-        assert all(torch.equal(baseline[k], candidate[k])
-                   for k in ('prediction_eV', 'target_eV', 'source_idx'))
-
-
-def test_exception_restores_threads_environment_weights_and_methods(monkeypatch):
-    monkeypatch.setattr(torch.cuda, 'synchronize', lambda: None)
-    monkeypatch.setenv('OMP_NUM_THREADS', '7')
-    monkeypatch.delenv('MKL_NUM_THREADS', raising=False)
-    native, data = owner(), graphs()
-    original_forward = native._forward
-    model = torch.nn.Linear(1, 1)
-    ema = ExponentialMovingAverage(model, .999)
-    with torch.no_grad():
-        model.weight.add_(1.)
-    initial = {k: v.clone() for k, v in model.state_dict().items()}
-    threads = torch.get_num_threads()
-    def fail(*args):
-        raise RuntimeError('synthetic forward fault')
-    native._forward = fail
-    from molgap import gptrans_execution_tuning as module
-    monkeypatch.setattr(module, "prepared_forward", fail)
-    with pytest.raises(RuntimeError, match='synthetic forward'):
-        with tuned_backend(native, profile()):
-            assert torch.get_num_threads() == 1
-            assert os.environ['OMP_NUM_THREADS'] == '1'
-            native._evaluate(model, ema, data, torch.tensor(0.), torch.tensor(1.), device='cpu')
-    assert torch.get_num_threads() == threads
-    assert os.environ['OMP_NUM_THREADS'] == '7' and 'MKL_NUM_THREADS' not in os.environ
-    assert native._forward is fail and native._forward is not original_forward
-    assert all(torch.equal(initial[k], model.state_dict()[k]) for k in initial)
-
-
-def test_worker_cleanup_fault_still_restores_runtime_and_owner(monkeypatch):
-    monkeypatch.setenv('OMP_NUM_THREADS', '7')
-    monkeypatch.delenv('MKL_NUM_THREADS', raising=False)
-    native, data = owner(), graphs()
-    previous = native._development_loader
-    threads = torch.get_num_threads()
-    def fail():
-        raise RuntimeError('synthetic shutdown fault')
-    with pytest.raises(RuntimeError, match='shutdown fault'):
-        with tuned_backend(native, profile()):
-            wrapper = native._development_loader(data)
-            wrapper.source.loader._iterator = SimpleNamespace(_shutdown_workers=fail)
-    assert torch.get_num_threads() == threads
-    assert os.environ['OMP_NUM_THREADS'] == '7' and 'MKL_NUM_THREADS' not in os.environ
-    assert native._development_loader is previous
-
-
-def test_training_loader_matches_native_epoch_order_without_main_rng_draw():
-    from molgap import pcqm_gptrans_v4 as recipe
-    native = owner()
-    native.DeterministicEpochBatchSampler = recipe.DeterministicEpochBatchSampler
-    # Exercise the real frozen 100K sampler without loading any molecule data.
-    data = [None] * recipe.TRAIN_ROWS
-    with tuned_backend(native, profile()):
-        for epoch in (0, 1, 39):
-            torch.manual_seed(123)
-            initial = torch.get_rng_state().clone()
-            batches = list(native._training_loader(data, epoch).loader.batch_sampler)
-            expected = list(recipe.DeterministicEpochBatchSampler(len(data), epoch))
-            assert batches == expected
-            assert all(len(b) == 128 for b in batches)
-            assert torch.equal(initial, torch.get_rng_state())
-
-
-@pytest.mark.parametrize('kind', ['training', 'development'])
-def test_tuned_loaders_reject_transformed_dataset(kind):
-    native = owner()
-    data = SimpleNamespace(transform=lambda x: x)
-    with tuned_backend(native, profile()):
-        with pytest.raises(ValueError, match='transforms'):
-            if kind == 'training':
-                native._training_loader(data, 0)
-            else:
-                native._development_loader(data)
-
-
 def test_cache_rejects_invalid_role_offset():
     with pytest.raises(ValueError):
         PreparedDevelopmentCache([], rows=130, batch_size=128, max_bytes=100000,
                                  source_start=-1)
-
-
-def test_training_state_hook_reuses_native_optimizer_and_reports_ema_plan():
-    from molgap.gptrans_execution_hotpath import BoundForeachEMA
-    native, model = owner(), torch.nn.Linear(1, 1)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=.001, foreach=True)
-    scheduler = SimpleNamespace()
-    native._make_training_state = lambda: (model, optimizer, scheduler, ExponentialMovingAverage(model, .999))
-    original = native._make_training_state
-    with tuned_backend(native, profile()) as report:
-        observed_model, observed_optimizer, observed_scheduler, ema = native._make_training_state()
-        assert observed_model is model and observed_optimizer is optimizer and observed_scheduler is scheduler
-        assert optimizer.param_groups[0]['foreach'] is True
-        assert isinstance(ema, BoundForeachEMA)
-        ema.update(model)
-        ema.update(model)
-    assert native._make_training_state is original
-    assert report['ema_tensor_plans'] == [dict(plan_builds=1, update_calls=2)]
-
-
-def test_native_desktop_owner_uses_accelerated_scope_without_addon():
-    from molgap import pcqm_gptrans_v4 as native
-    original = native._training_loader
-    threads = torch.get_num_threads()
-    with tuned_backend(native) as report:
-        assert native._training_loader is not original
-        assert native._scientific_fields()["execution_policy"]["adamw_foreach"] is True
-        assert report["tuning"]["training_workers"] == 1
-        with pytest.raises(ValueError, match="Nested"):
-            with tuned_backend(native):
-                pass
-    assert native._training_loader is original
-    assert torch.get_num_threads() == threads
-
-
-def test_missing_owner_hook_fails_before_threads_or_environment_change(monkeypatch, hook='_forward'):
-    native = owner()
-    delattr(native, hook)
-    threads = torch.get_num_threads()
-    monkeypatch.setenv('OMP_NUM_THREADS', '7')
-    with pytest.raises(ValueError, match=hook):
-        with tuned_backend(native, profile()):
-            pass
-    assert torch.get_num_threads() == threads
-    assert os.environ['OMP_NUM_THREADS'] == '7'
-
-
-def test_context_does_not_accept_a_different_physical_batch():
-    native = owner()
-    native.PHYSICAL_BATCH = 64
-    with pytest.raises(ValueError, match='BS128'):
-        with tuned_backend(native, profile()):
-            pass

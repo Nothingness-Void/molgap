@@ -46,10 +46,8 @@ codes.
 
 A small experiment needs only `decision.md`; the steps below are for a run with a `trajectory.json`. A pair run has no run id, so it closes through the legacy route: a package of metadata (`CONTEXT_ONLY`), not a strict acceptance. Write one judgement file (you decide the
 outcome, effect, roles and verdict; `pair.py close --help` lists the keys), run `pair.py close` (checks only, then `--execute`), then run the `cli close` line it prints (`--execute` registers and commits locally; adding `--push` merges or archives and pushes).
-Run-keyed runs use `accept_run.py --diagnose`, `draft-closure`, `accept_run.py --strict --closure-input`.
 
-- Run `research_memory` through the launcher (`run.py --module molgap.research_memory -- ...`). After a successful
-  closure, recheck with `--strict --dry-run` (plain `--strict` can write files). If only the derived-index update failed after a closure, recover with `run.py --module molgap.research_memory -- --repo-root . terminal-rebuild --trajectory PATH`.
+- Run `research_memory` through the launcher (`run.py --module molgap.research_memory -- ...`). If only the derived-index update failed after a closure, recover with `run.py --module molgap.research_memory -- --repo-root . terminal-rebuild --trajectory PATH`.
 
 ## Only when needed
 

@@ -2,22 +2,20 @@
 
 from __future__ import annotations
 
-import json
-import os
+import hashlib
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
 from molgap.evidence_pointers import (load_json_object as load_json)
-from molgap.common.io import prefetch, read_memo
-from .paths import file_digest, resolve_repo_pointer, verify_bound_artifact
+from molgap.common.io import read_memo
+from .paths import resolve_repo_pointer, verify_bound_artifact
 from .published import reference_trajectory
 from .schemas import pair_binding
-from molgap.v5_common import (reference_bundle_digest, validate_comparison_prelaunch, validate_comparison_readiness,
-    validate_reference_bundle, validate_target_transform_asset, validate_v5_evidence_envelope)
+from molgap.v5_common import validate_v5_evidence_envelope
 
-from .discovery import DiscoveredRecords, discover_records, walk_experiments
-from .schemas import (validate_id, validate_cost_event, validate_ready_package, validate_role_event,
+from .discovery import DiscoveredRecords, discover_records
+from .schemas import (validate_id, validate_cost_event, validate_role_event,
     validate_trace_manifest, validate_trajectory)
 from molgap.common.spec import require
 
@@ -58,39 +56,32 @@ def _trajectory_pointers(record: Mapping[str, Any]) -> list[str]:
     return pointers
 
 
-def _load_errata(root: Path) -> dict[tuple[str, str], dict[str, Any]]:
-    """Known narrative gaps: (locator, recorded digest) -> erratum, for a .md file in the erratum's experiment."""
-    found, paths = {}, []  # the entries of glob("experiments/**/errata/*.json")
-    walk_experiments(root, lambda entry, name, _parent, is_dir, _direct: is_dir and name == "errata" and paths.extend(
-        Path(entry.path, child) for child in os.listdir(entry.path) if os.path.normcase(child).endswith(".json")))
-    for path in sorted(paths):
-        record = json.loads(path.read_text(encoding="utf-8"))
-        target = Path(str(record.get("target_locator", "")))
-        if ("\\" in str(record.get("target_locator", ""))
-                or record.get("format") != "molgap-erratum-v1" or record.get("artifact_class") != "narrative"
-                or record.get("effect") != "narrative_only" or target.suffix != ".md"
-                or target.parts[:2] != path.relative_to(root).parts[:2]):
-            raise ValueError(f"{path}: an erratum may only excuse a narrative .md file in its own experiment")
-        found[(record["target_locator"], record["recorded_sha256"])] = record
-    return found
+def sealed_bundle_ids(root: Path, *, verify: bool = False) -> set[str]:
+    """Reference-bundle ids of the closed comparison records sealed at git tag strict-route-final.
+
+    The full validator passed at that tag and left with the route; the files themselves must not change.
+    """
+    path = root / "research_memory/sealed_comparisons.json"
+    rows = load_json(path)["records"] if path.is_file() else []
+    if verify:
+        for row in rows:
+            source = root / row["path"]
+            require(not source.is_file()  # an archived experiment leaves this checkout; its bytes stay at the tag
+                    or hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == row["sha256_lf"],
+                    f"sealed comparison record changed: {row['path']}")
+    return {row["id"] for row in rows if row["kind"] == "reference_bundles"}
 
 
 @read_memo()
-def validate_repository_records(repo_root: str | Path, *, verify_comparison_artifacts: bool = True,
+def validate_repository_records(repo_root: str | Path, *,
                                 discovered: DiscoveredRecords | None = None) -> dict[str, Any]:
-    """Validate the catalog; metadata transactions need no unrelated model payloads.
-
-    The default also verifies comparison artifact bytes. Turning that off keeps
-    schemas, identities, metadata references and canonical trace checks intact;
-    it grants no runtime or comparison qualification to a new run.
-    """
+    """Validate schemas, identities, references, canonical traces and the sealed comparison records."""
     root = Path(repo_root).resolve()
     discovered = discover_records(root) if discovered is None else discovered
     records: dict[str, list[tuple[Path, dict[str, Any]]]] = {"evidence": [], "trajectories": [], "costs": [],
-        "roles": [], "traces": [], "ready": [], "comparison_prelaunch": [], "comparison_readiness": [],
-        "reference_bundles": [], "target_transform_assets": []}
+        "roles": [], "traces": []}
     ids: dict[str, dict[str, Path]] = {"evidence_id": {}, "trajectory_id": {}, "hypothesis_id": {}, "cost_event_id": {},
-        "role_event_id": {}, "package_id": {}, "reference_bundle_id": {}, "target_transform_asset_id": {}}
+        "role_event_id": {}}
 
     def unique(kind: str, value: str, path: Path) -> None:
         prior = ids[kind].get(value)
@@ -129,60 +120,7 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
             from .trace import load_canonical_trace, validate_manifest_trace
             verify_bound_artifact(root, record["trace_artifact_ref"], record["trace_artifact_sha256"])
             validate_manifest_trace(record, load_canonical_trace(resolve_repo_pointer(root, record["trace_artifact_ref"])))
-    for path in discovered.ready:
-        record = validate_ready_package(load_json(path))
-        unique("package_id", record["package_id"], path)
-        _validate_pointers(root, [*record["contract_refs"], *record["comparison_refs"], *record["role_history_refs"],
-            record["cost_summary_ref"], *record["artifact_refs"]])
-        records["ready"].append((path, record))
-    for path in discovered.comparison_prelaunch:
-        record = validate_comparison_prelaunch(load_json(path))
-        records["comparison_prelaunch"].append((path, record))
-    errata = _load_errata(root)
-    known_gaps: list[str] = []
-
-    def verify_with_errata(pointer: str, digest: str) -> None:
-        try:
-            verify_bound_artifact(root, pointer, digest)
-        except ValueError:
-            # Only an exact digest pair from an in-experiment .md erratum (_load_errata) is tolerated.
-            erratum = errata.get((pointer, digest))
-            if erratum is None:
-                raise
-            observed = file_digest(resolve_repo_pointer(root, pointer))
-            if erratum["observed_sha256"] != observed:
-                raise
-            known_gaps.append(pointer)
-
-    if verify_comparison_artifacts:  # warm the digest memo on threads; the serial pass below still decides
-        prefetch(lambda p: validate_comparison_readiness(load_json(p), evidence_verifier=lambda ptr, d: verify_bound_artifact(root, ptr, d)), discovered.comparison_readiness)
-    for path in discovered.comparison_readiness:
-        records["comparison_readiness"].append((path, validate_comparison_readiness(load_json(path), evidence_verifier=verify_with_errata if verify_comparison_artifacts else None, metadata_only=not verify_comparison_artifacts)))
-    for path in discovered.target_transform_assets:
-        record = validate_target_transform_asset(load_json(path))
-        prior = ids["target_transform_asset_id"].get(record["asset_id"])
-        if prior is None or load_json(prior) != record:  # frozen runs may share transform content at distinct paths
-            unique("target_transform_asset_id", record["asset_id"], path)
-        records["target_transform_assets"].append((path, record))
-    for path in discovered.reference_bundles:
-        record = validate_reference_bundle(load_json(path))
-        unique("reference_bundle_id", record["reference_bundle_id"], path)
-        _validate_pointers(root, [record[k] for k in ("contract_ref", "runtime_certificate_ref", "row_manifest_ref", "target_manifest_ref", "trace_manifest_ref", "role_history_ref", "target_transform_asset_ref", "cost_records_ref", "acceptance_ref", "decision_ref")])
-        records["reference_bundles"].append((path, record))
-
-    target_transform_by_path = {path.resolve(): record for path, record in records["target_transform_assets"]}
-    for path, record in records["reference_bundles"]:
-        transform_path = resolve_repo_pointer(root, record["target_transform_asset_ref"])
-        if transform_path is None or transform_path not in target_transform_by_path:
-            raise ValueError(
-                f"{path}:target_transform_asset_ref must point to a discovered "
-                "experiments/**/target_transform.json record"
-            )
-        transform = target_transform_by_path[transform_path]
-        identity = record["comparison_identity"]
-        require(identity["target_transform_identity"] == transform["asset_id"], f"{path}:target-transform identity does not match asset_id")
-        require(identity["target_transform_asset_sha256"] == transform["asset_sha256"], f"{path}:target-transform SHA does not match validated asset")
-        require(identity["target_identity"] == transform["target_identity"], f"{path}:target identity does not match transform asset")
+    reference_bundle_ids = sealed_bundle_ids(root, verify=True)
 
     trajectory_by_id = {record["trajectory_id"]: record for _, record in records["trajectories"]}
     evidence_ids = {record["evidence_id"] for _, record in records["evidence"]}
@@ -193,32 +131,6 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
         require(not missing, f"{path}:{field} contains missing IDs: {missing}")
 
     cost_ids = {record["cost_event_id"] for _, record in records["costs"]}
-    reference_bundles_by_id = {record["reference_bundle_id"]: record for _, record in records["reference_bundles"]}
-    reference_bundle_ids = set(reference_bundles_by_id)
-    for path, record in records["comparison_prelaunch"]:
-        bundle_id = record.get("reference_bundle_id")
-        if bundle_id is not None and bundle_id not in reference_bundle_ids:
-            raise ValueError(f"{path}:reference_bundle_id references missing ID: {bundle_id}")
-        if record["prelaunch_ready"]:
-            require(bundle_id is not None, f"{path}:ready prelaunch has no reference bundle")
-            bundle = reference_bundles_by_id[bundle_id]
-            require(record.get("reference_id") == bundle["reference_id"], f"{path}:prelaunch reference identity differs from bundle")
-            require(record.get("reference_bundle_sha256") == reference_bundle_digest(bundle), f"{path}:prelaunch reference bundle SHA differs")
-    for path, record in records["comparison_readiness"]:
-        if not record["strict_ready"]:
-            continue
-        bundle_id = record.get("reference_bundle_id")
-        require(bundle_id in reference_bundles_by_id, f"{path}:strict readiness references missing bundle ID: {bundle_id}")
-        bundle = reference_bundles_by_id[bundle_id]
-        require(record.get("reference_id") == bundle["reference_id"], f"{path}:strict readiness reference identity differs from bundle")
-        require(record.get("reference_bundle_sha256") == reference_bundle_digest(bundle), f"{path}:strict readiness reference bundle SHA differs")
-        bundle_binding_refs = {"runtime_certificate": "runtime_certificate_ref", "row_manifest": "row_manifest_ref",
-            "target_manifest": "target_manifest_ref", "trace_manifest": "trace_manifest_ref",
-            "role_history": "role_history_ref", "target_transform_asset": "target_transform_asset_ref",
-            "cost_records": "cost_records_ref", "acceptance": "acceptance_ref", "decision": "decision_ref"}
-        for artifact, bundle_field in bundle_binding_refs.items():
-            if record["reference_artifact_bindings"][artifact]["ref"] != bundle[bundle_field]:
-                raise ValueError(f"{path}:strict readiness {artifact} binding differs from bundle")
     for path, record in records["trajectories"]:
         if pair_binding(record) is not None:
             reference_trajectory(root, record)
@@ -268,48 +180,4 @@ def validate_repository_records(repo_root: str | Path, *, verify_comparison_arti
                 raise ValueError(f"{path}:unreferenced trace cannot discard a frozen reference or same-run binding")
         elif record["reference_id"] not in evidence_ids:
             raise ValueError(f"{path}:reference_id references missing ID: {record['reference_id']}")
-    for path, record in records["ready"]:
-        trajectory_id = record["trajectory_id"]
-        require(trajectory_id in trajectory_by_id, f"{path}:trajectory_id references missing ID: {trajectory_id}")
-        trajectory = trajectory_by_id[trajectory_id]
-        require(trajectory["record_mode"] == "prospective", f"{path}:trajectory_id must reference a prospective trajectory")
-        require(trajectory["owner"] == "server", f"{path}:trajectory_id must reference a server-owned trajectory")
-        require(trajectory["decision"]["outcome"] == "READY_FOR_DESKTOP", f"{path}:trajectory decision is not READY_FOR_DESKTOP")
-        require(trajectory["decision"].get("final") is True, f"{path}:trajectory decision is not final")
-        if record["candidate_evidence_id"] not in evidence_ids:
-            raise ValueError(
-                f"{path}:candidate_evidence_id references missing ID: "
-                f"{record['candidate_evidence_id']}"
-            )
-        require_ids(path, "reference_ids", record["reference_ids"], evidence_ids)
-        require_ids(path, "qualification_100k_evidence_ids", record["qualification_100k_evidence_ids"], evidence_ids)
-        require_ids(path, "qualification_500k_evidence_ids", record["qualification_500k_evidence_ids"], evidence_ids)
-        require_ids(path, "native_cost_event_ids", record["native_cost_event_ids"], cost_ids)
-        readiness = trajectory.get("readiness")
-        require(isinstance(readiness, Mapping), f"{path}:trajectory has no readiness block")
-        exact_fields = {"candidate_evidence_id": "candidate_evidence_id",
-            "candidate_contract_identity": "candidate_contract_identity",
-            "reference_contract_identity": "reference_contract_identity",
-            "source_config_identity": "source_config_identity", "funnel_requires_500k": "funnel_requires_500k"}
-        for package_field, readiness_field in exact_fields.items():
-            require(record[package_field] == readiness.get(readiness_field), f"{path}:{package_field} does not match trajectory readiness")
-        list_fields = ("qualification_100k_evidence_ids", "qualification_500k_evidence_ids", "role_history_refs",
-            "native_cost_event_ids")
-        for field in list_fields:
-            require(sorted(record[field]) == sorted(readiness.get(field, [])), f"{path}:{field} does not match trajectory readiness")
-        require(record["reference_ids"] == [readiness.get("compatible_reference_id")], f"{path}:reference_ids do not match trajectory readiness")
-        require(record["comparison_refs"] == [readiness.get("paired_comparison_ref")], f"{path}:comparison_refs do not match trajectory readiness")
-        candidate = next(value for _,
-            value in records["evidence"] if value["evidence_id"] == record["candidate_evidence_id"])
-        reference = next(value for _,
-            value in records["evidence"] if value["evidence_id"] == record["reference_ids"][0])
-        require(candidate.get("legacy_contract") == record["candidate_contract_identity"], f"{path}:candidate contract identity mismatch")
-        require(reference.get("legacy_contract") == record["reference_contract_identity"], f"{path}:reference contract identity mismatch")
-        cost_by_id = {value["cost_event_id"]: value for _, value in records["costs"]}
-        if not any(
-            cost_by_id[cost_id]["measurement"][unit]["status"] == "measured"
-            for cost_id in record["native_cost_event_ids"]
-            for unit in ("device_hours", "cpu_hours")
-        ):
-            raise ValueError(f"{path}:native cost has no measured device or CPU hours")
-    return {"root": root, "discovered": discovered, "records": records, "known_gaps": sorted(set(known_gaps))}
+    return {"root": root, "discovered": discovered, "records": records}

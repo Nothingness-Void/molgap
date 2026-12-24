@@ -2,14 +2,12 @@
 import json
 import os
 from collections import UserDict
-from pathlib import Path
 
 import pytest
 
 from molgap import training_reproducibility as owner
-from molgap import experiment_preflight as preflight
 import torch
-from molgap.experiment_family_workflow import _finite_tree
+from molgap.training.session import _finite_tree
 from molgap.training_reproducibility import assert_finite_state_dict, finite_validation_scope
 from molgap.training_reproducibility import nonfinite_tensor_keys
 import sys
@@ -38,8 +36,8 @@ def test_bad_json_preserves_previous_file(tmp_path, value):
     assert not path.with_name("." + path.name + ".tmp").exists()
 
 
-@pytest.mark.parametrize("writer", [owner.atomic_json, preflight._atomic], ids=["training", "preflight"])
-def test_replace_failure_preserves_previous_file_and_cleans_temp(tmp_path, monkeypatch, writer):
+def test_replace_failure_preserves_previous_file_and_cleans_temp(tmp_path, monkeypatch):
+    writer = owner.atomic_json
     path = tmp_path / "timings.json"
     writer(path, {"previous": True})
     before = path.read_bytes()
@@ -54,23 +52,6 @@ def test_replace_failure_preserves_previous_file_and_cleans_temp(tmp_path, monke
             writer(path, [{"epoch": 1}])
     assert path.read_bytes() == before
     assert list(tmp_path.iterdir()) == [path]
-
-    if writer is preflight._atomic:
-        cleanup = PermissionError("synthetic cleanup denied")
-
-        def failed_unlink(*args, **kwargs):
-            raise cleanup
-
-        with monkeypatch.context() as failed:
-            failed.setattr(owner.os, "replace", failed_replace)
-            failed.setattr(Path, "unlink", failed_unlink)
-            with pytest.raises(OSError, match="synthetic replace failure") as caught:
-                writer(path, [{"epoch": 1}])
-        assert caught.value is primary
-        assert caught.value.cleanup_error is cleanup
-        assert path.read_bytes() == before
-        for temporary in tmp_path.glob(".preflight-*"):
-            temporary.unlink()
 
     if os.name == "nt":
         # An ordinary live reader reproduces Windows' actual rename denial.
@@ -232,19 +213,3 @@ def test_runtime_manifest_retains_vendored_ogb_observation(monkeypatch):
         "version": "fixture", "source_archive_sha256": "a" * 64}
     identity = record.pop("runtime_fingerprint")
     assert runtime.canonical_fingerprint(record) == identity
-
-
-def test_safe_checkpoint_api_restores_native_numpy_rng_without_unsafe_fallback(tmp_path):
-    state = runtime.capture_rng_state()
-    path = tmp_path / "state.pt"
-    torch.save({"rng_state": state, "model": {"weight": torch.ones(2)}}, path)
-    restored = runtime.safe_cpu_torch_load(path)
-    assert torch.equal(restored["model"]["weight"], torch.ones(2))
-    assert restored["rng_state"]["numpy"][1].tolist() == state["numpy"][1].tolist()
-
-
-def test_trainer_ema_keeps_the_legacy_class_and_default_decay():
-    from molgap.gptrans_execution_hotpath import BoundForeachEMA
-    from molgap.pcqm_gptrans_v4 import ExponentialMovingAverage
-    assert BoundForeachEMA is ExponentialMovingAverage
-    assert ExponentialMovingAverage(torch.nn.Linear(1, 1)).decay == .9999

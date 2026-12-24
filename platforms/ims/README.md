@@ -19,12 +19,9 @@ fixed-dataset lookup, fail-closed staging, preflight dependencies, and atomic
 submission records. Scientific contracts and checkpoint semantics remain with
 the owning experiment.
 
-Shared K1/GPTrans uses [the same family worker](run_family_training.py) with an
-explicit index inside scheduler-assigned `CUDA_VISIBLE_DEVICES`. This is a thin
-entrypoint, not a submitter; the Git-archive uploader does not stage arbitrary bundles, and native
-preflight and PBS execution need their own IMS release.
-
-Standalone models with a frozen recipe skip that package route and use `family_recipe_run.py`
+Registered families with a frozen recipe use `family_recipe_run.py`. Its thin IMS entry,
+[run_family_training.py](run_family_training.py), takes an explicit index inside the
+scheduler-assigned `CUDA_VISIBLE_DEVICES` and submits nothing
 (see the [V4 resume notes](v4_submit/README.md#standalone-family-models-and-resume)).
 
 ## Live Queue & Run Dashboard

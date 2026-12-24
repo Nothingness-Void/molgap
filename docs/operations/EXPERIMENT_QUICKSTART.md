@@ -13,14 +13,6 @@ from the `submit` field; IMS reads the experiment's own `run_spec.json` or `seri
 `--resume` reads the pause markers. Two plain scripts need no `experiment.json`: pair them with
 `platforms/kaggle/pair.py` ([Kaggle skill](../../skills/kaggle-molgap-workloads/SKILL.md)).
 
-## Freeze and commit order
-
-`freeze-input` binds the current `HEAD` as the source commit under
-`<artifact_root>/runs/<logical_run_id>/<attempt_id>/inputs/`. Commit every input first
-(`experiment.json`, `protocol.md`, `decision.md`, `STATUS.md`, any `authority_ref` file) and make no
-commit until the submission is bound. A changed `experiment.json` needs a new `logical_run_id`; a new
-attempt needs `retry_of` and a reconciled terminal state.
-
 ## Storage, addons and tests
 
 The machine profile (`D:/molgap-machine-profile.json`, outside Git) names `python`, `data_root`,
@@ -31,5 +23,4 @@ The machine profile (`D:/molgap-machine-profile.json`, outside Git) names `pytho
 - *Repeated* (another seed, scale or arm): register it once, as an addon
   ([checklist](EXPERIMENT_ADDON_GUIDE.md#new-addon-checklist)).
 
-Test the flows you touched ([verification](INFRASTRUCTURE_VERIFICATION.md)). A local single-GPU
-exercise is `cli prepare-family-training`, then `platforms/local/train.py --prepared P`.
+Test the flows you touched ([verification](INFRASTRUCTURE_VERIFICATION.md)).

@@ -6,11 +6,56 @@ role authority; a manifest pin verifies identity, not authorization.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
+import json
 from pathlib import Path
 
-from .experiment_family_workflow import _artifact_path, _json
+from .common.io import _safe_local
+from .common.paths import repo_local_path
+from .common.spec import require
 from .training_reproducibility import sha256_file
 from .v4_runtime import sample_std_compat
+
+
+def _json_bytes(raw: bytes) -> dict:
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, f"Duplicate JSON key: {key}")
+            result[key] = value
+        return result
+    value = json.loads(raw, object_pairs_hook=unique,
+                       parse_constant=lambda _: (_ for _ in ()).throw(ValueError("Nonfinite JSON")))
+    require(type(value) is dict, "Expected JSON object")
+    return value
+
+
+def _json(path: Path) -> dict:
+    return _json_bytes(path.read_bytes())
+
+
+def _artifact_path(root: Path, value: str) -> Path:
+    require(type(value) is str and "\\" not in value and (":" not in value) and (not value.startswith("/")), "Expected relative POSIX artifact path")
+    require(not any((part in {"", ".", ".."} for part in value.split("/"))), "Invalid artifact path")
+    _safe_local((root / value).absolute())
+    path = repo_local_path(root, value)
+    require(path.is_file(), f"Missing artifact: {value}")
+    return path
+
+
+def tensor_digest(tensor, *, role: str) -> str:
+    """Canonical row/target identity: little-endian int64 or float64 CPU bytes."""
+    import torch
+    require(isinstance(tensor, torch.Tensor) and tensor.ndim == 1, "Expected one-dimensional tensor")
+    if role == "source_idx":
+        require(tensor.dtype == torch.int64, "source_idx must be int64")
+        array = tensor.detach().cpu().contiguous().numpy().astype("<i8", copy=False)
+    elif role == "target":
+        require(tensor.is_floating_point() and torch.isfinite(tensor).all(), "target must be finite floating point")
+        array = tensor.detach().cpu().double().contiguous().numpy().astype("<f8", copy=False)
+    else:
+        raise ValueError("Unknown digest role")
+    return hashlib.sha256(array.tobytes()).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -20,7 +65,7 @@ class DatasetSelection:
     development: bool
 
     def __post_init__(self):
-        from .experiment_spec import _digest
+        from .common.spec import _digest
         _digest(self.manifest_sha256, "dataset manifest")
         if type(self.development) is not bool:
             raise ValueError("Development selection must be an exact bool")

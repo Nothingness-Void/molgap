@@ -1,5 +1,4 @@
 """Common API contract: synthetic CPU/files only; no jobs or real credentials."""
-from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -8,108 +7,7 @@ from types import ModuleType, SimpleNamespace as NS
 
 import pytest
 
-from molgap.common.declarations import (
-    ExecutionProfile, ExecutionQuestion, build_execution_proposal, comparison_base,
-)
-from molgap.common.identity import validate_execution_identity
 from molgap.common import transport
-
-
-def _arguments():
-    return dict(
-        question=ExecutionQuestion("policy", "DIAGNOSTIC", "question", "gap", "mechanism",
-                                   (), (), (), "retain", "reject"),
-        arm={"arm_id": "candidate"}, trajectory_id="T-common-synthetic",
-        source_commit="a" * 40, run="run", version="v1", contract_ref="contract.json",
-        contract_refs=["contract.json"], authority_ref="authority.json", role_ref="roles.json",
-        decision_ref="decision.md", timestamp="2026-10-15T00:00:00Z")
-
-
-def _profile(**kwargs):
-    return ExecutionProfile(**(dict(owner="desktop", track="B", platform="local",
-        hardware="CPU", cheapest_falsifier="synthetic explicit diagnostic",
-        estimated_device_hours=None, estimated_wall_hours=None) | kwargs))
-
-
-@pytest.mark.parametrize("owner,track,platform,hardware", [
-    ("desktop", "B", "kaggle1", "T4"),
-    ("server", "C", "scnet", "DCU"),
-])
-def test_proposal_has_no_host_or_experiment_defaults(owner, track, platform, hardware):
-    profile = _profile(owner=owner, track=track, platform=platform, hardware=hardware)
-    arguments = _arguments()
-    before = deepcopy(arguments)
-    result = build_execution_proposal(**arguments, profile=profile)
-    t, c = result["trajectory"], result["costs"][0]
-    assert (t["owner"], t["track"], c["platform"], c["hardware"]) == (owner, track, platform, hardware)
-    assert t["hypothesis"]["cheapest_falsifier"] == profile.cheapest_falsifier
-    assert t["record_mode"] == "prospective" and t["decision"]["outcome"] == "ACTIVE"
-    assert c["measurement"]["device_hours"] == {"status": "measurement_missing", "value": None}
-    assert c["measurement"]["wall_hours"] == {"status": "measurement_missing", "value": None}
-    assert arguments == before
-    assert "seed42" not in json.dumps(result) and "T4x2" not in json.dumps(result)
-    with pytest.raises(TypeError):
-        build_execution_proposal(**arguments)
-
-
-@pytest.mark.parametrize("kwargs", [
-    {"owner": "automatic"}, {"hardware": " "}, {"estimated_device_hours": -1},
-    {"estimated_wall_hours": float("nan")},
-])
-def test_profile_requires_explicit_valid_facts(kwargs):
-    with pytest.raises(ValueError):
-        _profile(**kwargs)
-
-
-def test_estimates_remain_estimates_even_when_zero():
-    result = build_execution_proposal(**_arguments(), profile=_profile(
-        estimated_device_hours=0, estimated_wall_hours=1.25))
-    assert result["costs"][0]["measurement"]["device_hours"] == {"status": "estimated", "value": 0}
-    assert result["costs"][0]["measurement"]["wall_hours"] == {"status": "estimated", "value": 1.25}
-
-
-@pytest.mark.parametrize("ids", [("a", "b", "c")])
-def test_storage_root_is_not_hardcoded_to_two_named_arms(ids):
-    declaration = dict(experiment_id="example", arms=[dict(arm_id=a) for a in ids],
-        prospective=dict(arms=[dict(arm_id=a, plan_spec_ref="experiments/example/"+a+"/plan_input.json")
-                               for a in ids]))
-    spec = NS(to_dict=lambda: declaration)
-    assert comparison_base(spec, experiment_id="example", base="experiments/example",
-                           arm_ids=ids) == "experiments/example"
-
-
-def _identity(same_run=False):
-    declaration = {"logical_run_id": "run", "prospective": {"same_run_replay": {} if not same_run else {"bound": True}}}
-    trajectory = {"state_at_start": {"source_commit": "a" * 40}, "actions": [
-        {"source_commit": "a" * 40, "run_ids": ["run:arm:downstream"],
-         "attempt_ids": ["run-v1" if same_run else "arm-v1"]}]}
-    return NS(to_dict=lambda: declaration), trajectory
-
-
-@pytest.mark.parametrize("same_run", [False, True])
-def test_identity_validation_is_pure_and_keeps_attempt_semantics(same_run):
-    spec, trajectory = _identity(same_run)
-    before = deepcopy(trajectory)
-    assert validate_execution_identity(spec, "arm", trajectory, "a"*40) == (
-        "run-v1" if same_run else "arm-v1")
-    assert trajectory == before
-
-
-@pytest.mark.parametrize("defect", ["state", "action", "attempt", "duplicate"])
-def test_common_identity_cannot_rewrite_away_a_mismatch(defect):
-    spec, trajectory = _identity()
-    if defect == "state":
-        trajectory["state_at_start"]["source_commit"] = "b" * 40
-    elif defect == "action":
-        trajectory["actions"][0]["source_commit"] = "b" * 40
-    elif defect == "attempt":
-        trajectory["actions"][0]["attempt_ids"] = ["other-v1"]
-    else:
-        trajectory["actions"].append(deepcopy(trajectory["actions"][0]))
-    before = deepcopy(trajectory)
-    with pytest.raises(ValueError):
-        validate_execution_identity(spec, "arm", trajectory, "a"*40)
-    assert trajectory == before
 
 
 @pytest.fixture
@@ -232,16 +130,3 @@ def test_transport_rejects_aliases_and_unselected_urls(tmp_path):
     with pytest.raises(ValueError):
         _download(tmp_path, urls={"remote.json": "url", "extra.json": "url"})
     assert not (tmp_path / "retained").exists()
-
-
-def test_package_closure_includes_declaration_identity_and_package_init():
-    from molgap.source_dependencies import discover_source_dependencies
-    root = Path(__file__).resolve().parents[1]
-    closure = discover_source_dependencies(root, [
-        "src/molgap/common/declarations.py", "src/molgap/common/identity.py"])
-    expected = {"src/molgap/common/"+name+".py"
-                for name in ("__init__", "declarations", "identity")}
-    assert expected <= set(closure.source_files)
-    from molgap.experiment_source_inventory import COMMON_SOURCE_FILES
-    assert {"src/molgap/common/__init__.py", "src/molgap/common/declarations.py",
-            "src/molgap/common/identity.py"} <= set(COMMON_SOURCE_FILES)

@@ -7,7 +7,6 @@ from functools import lru_cache
 from importlib import import_module
 from pathlib import Path
 
-PLAN_KEY = "kaggle"  # Frozen editable-input wire key.
 _PACKAGE_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -42,24 +41,9 @@ def field_union(key) -> tuple:
     return tuple(sorted({v for d in _scan(str(_PACKAGE_ROOT)).values() for v in ((d[key],) if isinstance(d.get(key), str) else d.get(key, ()))}))
 
 
-def default_platform():
-    marked = [d for d in _scan(str(_PACKAGE_ROOT)).values() if d.get("default")]
-    if len(marked) != 1:
-        raise ValueError("Exactly one platform descriptor must be the default")
-    return marked[0]
-
-
 def flag(name, key, repo_root=None) -> bool:
     """A boolean descriptor field; False for an unregistered platform (a worker has no platforms/ tree)."""
     return bool(all_platforms(repo_root).get(name, {}).get(key))
-
-
-def backend(name, repo_root=None):
-    """The platform's local workflow preparation module."""
-    module = get(name, repo_root).get("workflow_module")
-    if not module:
-        raise ValueError("No registered local workflow preparation adapter for this platform")
-    return import_module(module)
 
 
 def resources(root) -> dict:

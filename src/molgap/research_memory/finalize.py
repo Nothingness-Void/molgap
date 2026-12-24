@@ -19,9 +19,10 @@ from typing import Any
 
 from molgap.evidence_pointers import load_json_object
 from .paths import artifact_locator, bound_artifact_path, repo_local_path, resolve_repo_pointer, verify_bound_artifact
-from .paired import validate_terminal_continuation
-from .published import (_qualification_amendment, accepted_reference_evidence, current_finalized_directory,
-    load_terminal_input, prospective_bytes, reference_trajectory, terminal_reference_evidence, verified_receipt)
+from .published import (
+    _qualification_amendment, current_finalized_directory, load_terminal_input, reference_trajectory,
+    terminal_reference_evidence, verified_receipt,
+)
 from .roles import validate_observed_role_truth
 from molgap.v5_common import validate_v5_evidence_envelope
 from .schemas import (pair_binding, validate_cost_event, validate_pair_observation, validate_role_event,
@@ -52,7 +53,7 @@ def _validate_staged(root: Path, staging: Path, destination: Path) -> list[str]:
     returned for separate reporting instead.
     """
     from .discovery import discover_records
-    from .validate import _trajectory_pointers
+    from .validate import _trajectory_pointers, sealed_bundle_ids
 
     receipt = verified_receipt(staging)
     discovered = discover_records(root)
@@ -73,7 +74,7 @@ def _validate_staged(root: Path, staging: Path, destination: Path) -> list[str]:
     for kind, field in (("trajectories", "trajectory_id"), ("evidence", "evidence_id"),
                          ("costs", "cost_event_id"), ("roles", "role_event_id")):
         ids[field] = existing(kind, field)
-    bundle_ids = existing("reference_bundles", "reference_bundle_id")
+    bundle_ids = sealed_bundle_ids(root)
     validators = {"trajectory.json": (validate_trajectory, "trajectory_id"),
                   "v5_evidence.json": (validate_v5_evidence_envelope, "evidence_id"),
                   "trace_manifest.json": (validate_trace_manifest, None)}
@@ -150,6 +151,9 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
     require(package.get("format") == "molgap-rml-terminal-package-v1", "unsupported terminal package")
     require(not package.get("closure_blockers"), "terminal package has unresolved closure blockers")
     require(package.get("trajectory_id") == frozen["trajectory_id"], "terminal trajectory identity mismatch")
+    if (package.get("continuation_ref") or package.get("comparison_readiness_ref") or package.get("action_replay")
+            or (package.get("trace_manifest") or {}).get("backtest_eligibility", {}).get("eligible")):
+        raise ValueError("strict comparison, continuation and replay packages close only from git tag strict-route-final")
     if not isinstance(package.get("finalized_at"), str) or not package["finalized_at"]:
         raise ValueError("explicit terminal finalization timestamp required")
     trace_bytes = None
@@ -212,27 +216,7 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
     require(updated["decision"]["outcome"] != "ACTIVE", "terminal decision is still ACTIVE")
     require(updated["decision"] == acceptance.get("trajectory_decision"), "terminal decision must match retained acceptance metadata")
     require(updated["decision"]["decision_ref"] in package["artifact_hashes"], "terminal decision authority must be bound")
-    comparison_ref = package.get("comparison_readiness_ref")
-    comparison = None
-    if comparison_ref is not None:
-        from molgap.v5_common import validate_comparison_readiness
-        require(comparison_ref in package["artifact_hashes"], "terminal comparison metadata must be hash bound")
-        comparison = validate_comparison_readiness(load_json_object(_local(root, comparison_ref)),
-            evidence_verifier=lambda pointer, sha: verify_bound_artifact(root, pointer, sha))
-        if comparison.get("reference_id") not in frozen["state_at_start"]["reference_ids"]:
-            if paired is None or paired["comparison_role"] != "candidate" or (
-                comparison.get("reference_id") != accepted_reference_evidence(root, frozen)[0]
-            ):
-                raise ValueError("terminal comparison does not use a frozen reference")
-        if frozen.get("reference_bundle_id") is not None and comparison["reference_bundle_id"] != frozen["reference_bundle_id"]:
-            raise ValueError("terminal comparison changed the frozen reference bundle")
-        updated.update(comparison_class=comparison["comparison_class"], comparison_readiness_ref=comparison_ref,
-            comparison_blockers=comparison["blocker_codes"], reference_bundle_id=comparison["reference_bundle_id"])
     updated["result"] = {"evidence_ids": [evidence["evidence_id"]], "evidence_refs": [prefix + "/v5_evidence.json"]}
-    if package.get("action_replay") is not None:
-        updated["action_replay"] = copy.deepcopy(package["action_replay"])
-        from .replay import _action_replay
-        _action_replay(root, updated)
     files = {"v5_evidence.json": json_bytes(evidence)}
     replacements = {"trajectory.json": trajectory_path.relative_to(root).as_posix()}
     original_evidence = repo_local_path(root, trajectory_path.parent / "v5_evidence.json")
@@ -279,11 +263,8 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
     if trace_bytes is not None:
         manifest = copy.deepcopy(package["trace_manifest"])
         validate_trace_manifest(manifest)
-        eligible = manifest["backtest_eligibility"]["eligible"]
         if manifest["reference_id"] is None and (paired is not None or frozen["state_at_start"]["reference_ids"]):
             raise ValueError("unreferenced trace cannot discard a frozen reference or same-run binding")
-        if package.get("continuation_ref") is not None:
-            validate_terminal_continuation(root, package, require_strict=eligible)
         if paired is not None:
             observation = validate_pair_observation(package.get("same_run_observation"))
             if (observation["spec_identity"], observation["logical_run_id"], observation["source_commit"]) != (
@@ -295,28 +276,15 @@ def finalize(repo_root: str | Path, trajectory: str | Path, terminal: str | Path
                 if manifest["reference_id"] != evidence["evidence_id"] or evidence["outcome"]["execution_status"] != "complete":
                     raise ValueError("same-run reference trace must bind its complete accepted evidence")
             else:
-                reference_id = (accepted_reference_evidence(root, frozen)[0] if eligible
-                                else terminal_reference_evidence(root, frozen)[0])
-                require(manifest["reference_id"] == reference_id, "same-run candidate trace does not bind its accepted control")
-                if eligible and (comparison is None or not comparison["strict_ready"]
-                                 or comparison["reference_id"] != reference_id):
-                    raise ValueError("replay-eligible candidate trace requires strict V5 comparison")
-            if not eligible and not manifest["backtest_eligibility"]["exclusion_reasons"]:
+                require(manifest["reference_id"] == terminal_reference_evidence(root, frozen)[0], "same-run candidate trace does not bind its accepted control")
+            if not manifest["backtest_eligibility"]["exclusion_reasons"]:
                 raise ValueError("ineligible same-run trace must explain its replay exclusion")
             if paired["comparison_role"] == "candidate":
                 reference_path = resolve_repo_pointer(root, paired["reference_trajectory_ref"])
                 assert reference_path is not None
                 reference_terminal = load_terminal_input(current_finalized_directory(root, reference_path))
                 reference_observation = validate_pair_observation(reference_terminal.get("same_run_observation"))
-                if reference_observation != observation:
-                    require(not eligible, "same-run candidate and control have different observed platform jobs")
-                    candidate_origin = (validate_terminal_continuation(root, package)
-                        if package.get("continuation_ref") is not None else observation)
-                    reference_origin = (validate_terminal_continuation(root, reference_terminal)
-                        if reference_terminal.get("continuation_ref") is not None else reference_observation)
-                    require(candidate_origin == reference_origin, "same-run candidate and control have different observed platform jobs")
-        elif eligible and (comparison is None or not comparison["strict_ready"]):
-            raise ValueError("new eligible trace requires existing strict V5 comparison acceptance")
+                require(reference_observation == observation, "same-run candidate and control have different observed platform jobs")
         require((manifest["trajectory_id"], manifest["run_id"]) == (frozen["trajectory_id"], run_id), "manifest identity mismatch")
         require(manifest["contract_ref"] in frozen["state_at_start"]["contract_refs"], "manifest contract not frozen")
         if (paired is None

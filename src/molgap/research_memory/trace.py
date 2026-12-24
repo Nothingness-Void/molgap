@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -105,14 +104,6 @@ def load_canonical_trace(path: str | Path) -> dict[str, Any]:
     return validate_canonical_trace(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
-def trace_digest(trace: dict[str, Any] | str | Path) -> str:
-    """Paths hash exact artifact bytes; objects hash canonical serialization."""
-    if isinstance(trace, (str, Path)):
-        load_canonical_trace(trace)
-        return file_digest(trace)
-    return hashlib.sha256(json_bytes(canonicalize_trace(trace))).hexdigest()
-
-
 def validate_manifest_trace(manifest: dict[str, Any], trace: dict[str, Any]) -> None:
     validate_canonical_trace(trace)
     require(not any(manifest[k] != trace[k] for k in ("trajectory_id", "run_id")), "manifest/canonical trace identity mismatch")
@@ -123,45 +114,3 @@ def validate_manifest_trace(manifest: dict[str, Any], trace: dict[str, Any]) -> 
     for field, declared in manifest.get("trace_fields", {}).items():
         if not declared and any(r[field] is not None for r in trace["observations"]):
             raise ValueError(f"manifest declares observed field unavailable: {field}")
-
-
-class RMLTraceRecorder:
-    """One writer per path; each successful append is a durable full snapshot.
-
-    On write failure the in-memory state remains unchanged. Reopen after a
-    process failure; resume events never reset cumulative counters.
-    """
-
-    def __init__(self, path: str | Path, *, trajectory_id: str, run_id: str,
-                 metric_semantics: dict[str, Any], device_time_semantics: str | None = None):
-        self.path = Path(path)
-        self.record = canonicalize_trace({"trajectory_id": trajectory_id, "run_id": run_id,
-            "metric_semantics": metric_semantics, "device_time_semantics": device_time_semantics})
-        if self.path.exists():
-            existing = load_canonical_trace(self.path)
-            for key in ("trajectory_id", "run_id", "metric_semantics", "device_time_semantics"):
-                require(existing.get(key) == self.record.get(key), f"resume identity mismatch: {key}")
-            self.record = existing
-        else:
-            self.flush()
-
-    def flush(self) -> None:
-        atomic_write(self.path, json_bytes(validate_canonical_trace(self.record)))
-
-    def append_observation(self, *, event: str = "observation", **fields: Any) -> None:
-        aux = tuple(name for name in AUX_METRICS if name in self.record["metric_semantics"])
-        require(not (set(fields) - set(FIELDS) - set(aux)), "unknown observation fields")
-        candidate = copy.deepcopy(self.record)
-        candidate["observations"].append({"sequence": len(candidate["observations"]), "event": event, **fields})
-        candidate = canonicalize_trace(candidate)
-        atomic_write(self.path, json_bytes(candidate))
-        self.record = candidate
-
-    def checkpoint_event(self, checkpoint_identity: str, **fields: Any) -> None:
-        self.append_observation(event="checkpoint", checkpoint_identity=checkpoint_identity, **fields)
-
-    def resume_event(self, checkpoint_identity: str, **fields: Any) -> None:
-        self.append_observation(event="resume", checkpoint_identity=checkpoint_identity, **fields)
-
-    def terminal_event(self, **fields: Any) -> None:
-        self.append_observation(event="terminal", **fields)

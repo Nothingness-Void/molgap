@@ -31,7 +31,7 @@ with uncertainty; role history; actual cost.
 - A material gate is not a measured variance.
 - Mechanical acceptance, scientific verdict, transfer, budget and full-scale handoff are separate
   states. Never collapse them into one `accepted=true`.
-- `READY_FOR_DESKTOP` is a strict evidence package, fail-closed under RML. It wakes nothing,
+- `READY_FOR_DESKTOP` is a closed historical outcome of the old strict route. It wakes nothing,
   submits nothing and consumes no protected role.
 
 ## Terminal attribution before another module

@@ -131,7 +131,7 @@ def validate_push_allowlist(repo_root: Path, exp_rel: str, target_branch: str, r
             return [f"cannot diff {span}: object inspection failed"]
         for (oid, path), line in zip(objects.items(), lines):
             kind = line.split()
-            limit = (32 * 1024 * 1024 if path == "research_memory/derived/replay_pool.json" else 2 * 1024 * 1024) if max_bytes is None else max_bytes
+            limit = 2 * 1024 * 1024 if max_bytes is None else max_bytes
             if len(kind) != 3 or kind[0] != oid or kind[1] != "blob" or not kind[2].isdigit():
                 violations.append(f"unreadable object: {path}")
             elif int(kind[2]) > limit:

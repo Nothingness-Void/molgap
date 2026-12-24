@@ -15,7 +15,7 @@ def gptrans_scorer(recipe_path, initial_state, key):
     from copy import copy
     from torch_geometric.loader import DataLoader
     from molgap.family_training_kernel import load_family_model, mode_policy
-    from molgap.family_training_runner import read_recipe
+    from molgap.family_training_recipe import read_recipe
     from molgap.gptrans_execution_backend import prepare_layout, prepared_forward
     from molgap.gptrans_execution_hotpath import MODEL_FIELDS
     _, recipe = read_recipe(recipe_path)

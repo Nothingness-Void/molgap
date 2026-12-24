@@ -1,10 +1,6 @@
 """Synthetic same-runtime state/BN/EMA resume and portable output acceptance."""
 from copy import deepcopy
 from dataclasses import replace
-from pathlib import Path
-import subprocess
-import tarfile
-import sys
 
 import pytest
 import torch
@@ -17,8 +13,6 @@ from molgap.family_training_state import CalibrationPolicy, source_order_sha256
 from molgap.gptrans_execution_hotpath import BoundForeachEMA, ReusedWeightView
 from molgap.gptrans_execution_tuning import ExecutionTuning
 from test_family_training_session import assert_equal, events, make_session
-from test_family_training_runner import contract_file, context, PROFILES, SessionOutputs
-from test_experiment_spec import payload
 
 
 class StateKernel(FamilyKernel):
@@ -107,64 +101,3 @@ def test_corrupt_clean_resume_rejects_without_partial_mutation(defect):
         assert_equal(before, fresh.state_dict())
     finally:
         fresh.close()
-
-
-@pytest.mark.parametrize("development", [False, True])
-def test_clean_endpoint_uses_existing_publication_and_inspector(tmp_path, development):
-    session = clean_session("gptrans_t", development, events())
-    path, record = contract_file(tmp_path, session)
-    ctx = context(session.recipe.family, path)
-    outputs = SessionOutputs(tmp_path / "output", ctx, contract=path,
-        adapter=PROFILES[session.recipe.family], trajectory_id="synthetic-clean",
-        train_role_identity=record["train_role_identity"])
-    session.checkpoint, session.selected, session.pass_finished = outputs.checkpoint, outputs.selected, outputs.pass_finished
-    progress = session.run()
-    report = outputs.complete(progress, runtime={"platform": ctx.platform, "account": ctx.account,
-        "precision": "fp32", "source_commit": ctx.source_commit, "source_archive_sha256": ctx.source_archive_sha256},
-        costs=[{"metric": "wall_seconds", "unit": "seconds", "status": "measured", "value": 1.,
-                "semantics": "process_wall", "hardware": "synthetic-cpu"},
-               {"metric": "device_seconds", "unit": "seconds", "status": "missing", "value": None,
-                "semantics": "allocated_device", "hardware": "synthetic-cpu"}])
-    assert report["status"] == "MECHANICALLY_VERIFIED", report
-    assert report["observed"]["selected_weights"] == "clean-ema"
-    assert report["scientific_acceptance"] == "NOT_EVALUATED"
-
-
-def test_shared_package_imports_in_isolation_without_host_training_paths(tmp_path, payload):
-    from molgap.source_dependencies import discover_source_dependencies
-    root = Path(__file__).resolve().parents[1]
-    closure = discover_source_dependencies(root, ["src/molgap/family_training_runner.py",
-        "src/molgap/common/transport.py",
-        "src/molgap/substrate_scale_addon.py"])
-    source_root = tmp_path / "repo"
-    for name in closure.source_files:
-        destination = source_root / name
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes((root / name).read_bytes())
-    from molgap.experiment_spec import ExperimentSpec
-    from molgap.experiment_package import build_experiment_source_package, verify_experiment_source_package
-    for arguments in (("init",), ("config", "core.autocrlf", "false"),
-                      ("config", "user.name", "Synthetic shared fixture"),
-                      ("config", "user.email", "synthetic@example.invalid"), ("add", "."),
-                      ("-c", "commit.gpgsign=false", "commit", "-m", "Synthetic shared source")):
-        subprocess.run(["git", *arguments], cwd=source_root, check=True, capture_output=True)
-    package = tmp_path / "package"
-    manifest = build_experiment_source_package(ExperimentSpec(payload), source_root, closure.source_files, package)
-    assert verify_experiment_source_package(package) == manifest
-    with tarfile.open(package / "source.tar.gz") as archive:
-        for member in archive.getmembers():
-            assert member.isfile() and member.name in closure.source_files
-            destination = tmp_path / "isolated" / member.name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(archive.extractfile(member).read())
-    result = subprocess.run([sys.executable, "-I", "-c",
-        "import sys; sys.path.insert(0, sys.argv[1]); "
-        "from molgap.family_training_runner import read_recipe; "
-        "from molgap.common import transport; "
-        "from molgap.substrate_scale_addon import SlotScale; "
-        "from pathlib import Path; "
-        "assert all(Path(module.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve()) "
-        "for name, module in sys.modules.items() if name == 'molgap' or name.startswith('molgap.')); "
-        "print('isolated shared package imported')", str(tmp_path / "isolated/src")],
-        cwd=tmp_path, check=True, capture_output=True, text=True)
-    assert result.stdout.strip() == "isolated shared package imported"

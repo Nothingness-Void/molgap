@@ -68,7 +68,7 @@ def test_local_navigation_links_resolve(relative):
 
 
 @pytest.mark.parametrize("module, callable_name", (
-    ("src/molgap/pcqm_gptrans_v4.py", "run_training"),
+    ("src/molgap/family_recipe_run.py", "main"),
     ("experiments/pcqm_gptrans_100k_transfer_control/analyze_pair.py", "paired_metrics"),
 ))
 def test_named_reuse_callables_exist_without_importing_them(module, callable_name):

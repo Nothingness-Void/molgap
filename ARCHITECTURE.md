@@ -41,15 +41,13 @@ if __name__ == "__main__":
 | Path | Owns |
 |---|---|
 | `platforms/local/run.py` | Selected-checkout launcher (uses worktree `src/` with primary `.venv`) |
-| `platforms/local/accept_run.py` | Local acceptance & `--closure-input` wrapper over `accept-workflow` |
 | `platforms/local/resources.py` | Run once for JSON with alerts first (exit 3 on alerts). Each platform owns its limits in `platform.json` (`resources`) and probes in `resource_monitor.py`. IMS requires `--ims`. |
 | `platforms/kaggle/molgap/kaggle_credentials.py` | Select accounts for submission, monitoring and receipt retrieval. Edit default account paths only in `platforms/kaggle/platform.json` under `accounts`. |
 | `platforms/local/local_sched.py` | Local job scheduler: durable priority queue for the one GPU and the CPU/RAM budget, per-job RAM/wall/VRAM limits, survives agent sessions (`gpu_lock.py` is its card-lock library) |
 | `platforms/local/infra_budget.py` | Standalone infra size check against `docs/operations/INFRA_BUDGET.json` |
 | `platforms/local/reclaim_storage.py` | Automatic closed-experiment & host-cache storage reclamation (receipted; invoked by closure gate and RML closure) |
-| `platforms/local/agent_infra_bench.py` | Full 13-task agent infra A/B benchmark & `IMPROVED` gate (`--base` vs `--candidate`) |
-| `src/molgap/experiment_cli.py` (entry and dispatch; `experiment_cli_parser.py`, `_platform.py` verbs, `_close.py`, `_runs.py`), `src/molgap/experiment_input.py`, `src/molgap/experiment_run.py`, `src/molgap/local_runtime.py` | Unified local CLI ([EXPERIMENT_CLI.md](docs/operations/EXPERIMENT_CLI.md)), human-input freeze/compile, frozen-run lifecycle |
-| `src/molgap/experiment_workflow.py`, `platforms/kaggle/molgap/kaggle_workflow.py`, `platforms/kaggle/molgap/kaggle_journal.py` | Platform-neutral preparation, Kaggle release binding, journaled submission state machine (`PHASE_NEXT`, `SUBMIT_UNKNOWN`) |
+| `platforms/local/agent_infra_bench.py` | 12-task agent infra A/B benchmark & `IMPROVED` gate (`--base` vs `--candidate`) |
+| `src/molgap/experiment_cli.py` (entry and dispatch; `experiment_cli_parser.py`, `_platform.py` verbs, `_close.py`), `src/molgap/local_runtime.py` | Unified local CLI ([EXPERIMENT_CLI.md](docs/operations/EXPERIMENT_CLI.md)) |
 | `platforms/<name>/adapter.py` (kaggle, colab, ims, local), `platforms/adapter_core.py` | Platform plugins: subprocess 1-line JSON adapters (`submit`/`status`/`retrieve`) invoked by `experiment_cli.py`; shared helpers live in `adapter_core.py`, so a new platform is one small adapter; `platforms/watch.py` runs any adapter with a `watch` block in `platform.json` to its end (no per-experiment watcher) |
 | `platforms/kaggle/pair.py`, `platforms/kaggle/kernel_download.py` | Kaggle pair submission, retrieval of the latest kernel version and legacy closure (`pair.py close`; IMS: `platforms/ims/close.py`; shared checks and package: `src/molgap/closure_prep.py`); frozen family route on git branch `archive` (`gptrans_t/2` only) |
 | `platforms/ims/check_queue.py`, `platforms/kaggle/dashboard.py` | Independent IMS queue and Kaggle quota collectors. IMS filters public snapshots before serving. |
@@ -58,8 +56,8 @@ if __name__ == "__main__":
 ### Model Registry, Active Backbones & Shared Training
 | Path | Owns |
 |---|---|
-| `src/molgap/model_families/`, `src/molgap/experiment_catalog.py`, `src/molgap/experiment_execution.py` | One data-only contract file per family, their discovery, worker dispatch |
-| `src/molgap/gptrans.py`, `src/molgap/gptrans_bond_local.py`, `src/molgap/pcqm_gptrans_v4.py`, `src/molgap/gptrans_execution_*.py` | GPTrans-T node/pair core, true-bond residual addon, V4 100K reference, accelerated backend |
+| `src/molgap/model_families/`, `src/molgap/experiment_catalog.py`, `src/molgap/experiment_spec.py`, `src/molgap/family_recipe_run.py` | One data-only contract file per family, their discovery, the `experiment.json` parser, the shared recipe worker |
+| `src/molgap/gptrans.py`, `src/molgap/gptrans_bond_local.py`, `src/molgap/gptrans_execution_*.py` | GPTrans-T node/pair core, true-bond residual addon, accelerated backend |
 | `src/molgap/family_training_*.py`, `src/molgap/training/`, `src/molgap/data/`, `src/molgap/models/` | Shared K1/GPTrans training loop/state/loaders/policy, packed fixed records, model substrate |
 | `src/molgap/training_logging.py`, `src/molgap/model_substrate.py`, `src/molgap/source_dependencies.py` | Frozen training log cadence ([family core](docs/operations/FAMILY_TRAINING_CORE.md#code-owners)), addon slots, AST source closure |
 
@@ -67,8 +65,7 @@ if __name__ == "__main__":
 | Path | Owns |
 |---|---|
 | `src/molgap/research_memory/` | RML compiler & CLI ([RML_INTERFACES.md](docs/operations/RML_INTERFACES.md)): `cli.py`, `schemas.py` (`TRAJECTORY_OUTCOMES`, `FAILURE_MODES`, closure facts), `cards.py`, `saved_analysis.py`, `validate.py` |
-| `src/molgap/experiment_terminal_staging.py`, `src/molgap/experiment_run_acceptance.py`, `src/molgap/experiment_attribution.py` | `draft-closure`, `data_open_evidence` / role-audit drafting (`unobserved_earlier_invocation`), strict acceptance & `INCONCLUSIVE`-only runtime-drift closure, attribution |
-| `src/molgap/v5_common.py`, `src/molgap/comparison_readiness.py`, `src/molgap/screen_policy.py`, `src/molgap/evidence_pointers.py` | V5 evidence envelopes, strict comparison / replay-pool eligibility under drift, SHA pointers |
+| `src/molgap/v5_common.py`, `src/molgap/evidence_pointers.py`, `research_memory/sealed_comparisons.json` | V5 evidence envelopes, SHA pointers, sealed hashes of the old strict comparison records |
 | `src/molgap/common/`, `src/molgap/compat/` | Cross-host identity/IO/path/spec/transport helpers and lazy legacy import aliases |
 
 ### Public Inference & Production (Track A)
@@ -92,7 +89,7 @@ if __name__ == "__main__":
 
 ## Specialized & Legacy Modules (`src/molgap/`)
 
-- **PCQM data & Route B:** `pcqm_graph_inputs.py` (kept for canonical RML bindings; Sep-2026 full runners live on `origin/archive`).
 - **QM9 & conformer screens:** `pubchemqc.py`.
 - **Fusion, routing, data repair & reporting:** `multi2d_router_fusion.py`, `router.py`, `distillation.py`, `retention.py`, `model_reporting.py`, `inference_benchmark.py`, `utils.py`, `tensornet.py`.
-- **V4 & packaging internals:** `v4_runtime.py`, `v4_bundle.py`, `experiment_package.py`, `experiment_preflight.py`, `experiment_launch.py`, `experiment_prospective.py`, `experiment_terminal.py`, `experiment_family_workflow.py`, `experiment_qualification.py`, `experiment_family_artifacts.py`, `experiment_source_inventory.py`, `training_reproducibility.py`.
+- **V4 runtime:** `v4_runtime.py`, `training_reproducibility.py`.
+- **Removed strict route** (freeze, package, preflight, launch receipt, strict acceptance, replay and backtest): git tag `strict-route-final`. Closed experiments that import those modules run only from that tag.

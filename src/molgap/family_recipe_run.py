@@ -57,10 +57,9 @@ def bind_train_only_recipe(record, manifest: Path, output: Path, *, passes: int)
     """Bind a standalone recipe to verified train-only bytes and decoded target statistics."""
     import torch
     from molgap.common.io import publish_immutable_bytes
-    from molgap.experiment_family_workflow import tensor_digest
-    from molgap.family_training_data import DatasetSelection, load_training_data
+    from molgap.family_training_data import tensor_digest, DatasetSelection, load_training_data
     from molgap.family_training_policy import mode_policy
-    from molgap.family_training_runner import INTERFACES, _recipe_configuration, build_screen_recipe
+    from molgap.family_training_recipe import INTERFACES, _recipe_configuration, build_screen_recipe
     from molgap.v4_runtime import state_dict_sha256
 
     dataset = record["dataset"]
@@ -122,12 +121,11 @@ def main(argv=None) -> int:
         sys.path.append(str(args.ogb_zip))
 
     import torch
-    from molgap.experiment_family_workflow import tensor_digest
-    from molgap.family_training_data import load_training_data
+    from molgap.family_training_data import tensor_digest, load_training_data
     from molgap.family_training_kernel import FamilyKernel
     from molgap.family_training_loaders import FamilyLoaders
     from molgap.family_training_policy import mode_policy
-    from molgap.family_training_runner import _assert_target_statistics, read_recipe
+    from molgap.family_training_recipe import _assert_target_statistics, read_recipe
     from molgap.family_training_session import FamilyTrainingSession
     from molgap.gptrans_execution_tuning import ExecutionTuning
     from molgap.training_reproducibility import (

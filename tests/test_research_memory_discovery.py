@@ -15,11 +15,6 @@ PATTERNS = {
     "costs": "experiments/**/costs/*.json",
     "roles": "experiments/**/roles/*.json",
     "traces": "experiments/**/trace_manifest.json",
-    "ready": "experiments/**/handoff/READY_FOR_DESKTOP.json",
-    "comparison_prelaunch": "experiments/**/comparison_readiness_prelaunch.json",
-    "comparison_readiness": "experiments/**/comparison_readiness.json",
-    "reference_bundles": "experiments/**/reference_bundle.json",
-    "target_transform_assets": "experiments/**/target_transform.json",
 }
 
 

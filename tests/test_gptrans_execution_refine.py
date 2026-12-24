@@ -1,18 +1,15 @@
 """Synthetic CPU equivalence and fail-closed producer checks, not native evidence."""
 from copy import deepcopy
-from types import SimpleNamespace
 import os
 
 import pytest
 import torch
 
-from molgap.family_training_core import LoopProgress
 from molgap.family_training_kernel import FamilyKernel
 from molgap.family_training_recipe import FamilyRecipe, ScheduleSpec
 from molgap.family_training_data import DatasetSelection
 from molgap.gptrans_bond_local import BondLocalBlock
 from test_family_training_kernel import initial_states, synthetic_batch
-from test_family_training_runner import contract_file, context, PROFILES
 from test_family_training_session import make_session, events, assert_equal
 
 
@@ -94,35 +91,6 @@ def test_local_in_place_sum_matches_functional_values_and_all_gradients(empty, d
                      {name: value.grad for name, value in expected.named_parameters()})
 
 
-def _output_sink(tmp_path, session):
-    from molgap.family_training_outputs import SessionOutputs
-    path, record = contract_file(tmp_path, session)
-    return SessionOutputs(tmp_path / "output", context(session.recipe.family, path), contract=path,
-        adapter=PROFILES[session.recipe.family], trajectory_id="synthetic-refine",
-        train_role_identity=record["train_role_identity"])
-
-
-@pytest.mark.parametrize("part", ["model", "optimizer", "cursor"])
-def test_checkpoint_builder_cannot_bypass_nonfinite_state(tmp_path, part):
-    from molgap.training_reproducibility import sha256_file
-    session = make_session("gptrans_t", development=False, schedule_kind="cosine_step", events=events())
-    sink = _output_sink(tmp_path, session)
-    session.checkpoint_builder = sink.checkpoint_from_builder
-    progress = session.run(should_pause=lambda: True)
-    checkpoint = sink.root / "last_checkpoint.pt"
-    digest = sha256_file(checkpoint)
-    state = deepcopy(session.state_dict())
-    if part in {"model", "ema"}:
-        next(iter(state[part].values())).view(-1)[0] = float("nan")
-    elif part == "optimizer":
-        next(iter(state[part]["state"].values()))["exp_avg"].view(-1)[0] = float("inf")
-    else:
-        state[part]["unexpected_nonfinite"] = float("nan")
-    with pytest.raises(ValueError, match="Nonfinite checkpoint"):
-        sink.checkpoint_from_builder(progress, lambda: state)
-    assert sha256_file(checkpoint) == digest
-
-
 def test_selection_borrows_one_ema_view_without_changing_state_or_metrics():
     results, counts = [], []
     for reuse in (False, True):
@@ -164,68 +132,6 @@ def test_evaluation_observer_failure_restores_live_weights_and_view():
         assert_equal(before, session.kernel.model.state_dict())
     finally:
         session.close()
-
-
-def _memory_fill_fixture(tmp_path, monkeypatch):
-    from molgap import family_training_session as sessions
-    from molgap import family_training_runner as runner
-    from molgap.training_reproducibility import atomic_torch_save
-    # Explicitly mocked unit metadata: these bytes are never published as evidence.
-    state = {"payload": torch.ones(2), "rng_state": {"cuda": [torch.ones(1, dtype=torch.uint8)]}}
-    probe = SimpleNamespace(identity="1" * 64, optimizer_steps=2)
-    provenance = {"context": {"source_commit": "2" * 40}, "runtime_fingerprint": "3" * 64}
-    envelope = {"format": "molgap-gptrans-memory-fill-reference-v1", "context": provenance["context"],
-        "recipe_identity": probe.identity, "runtime_fingerprint": provenance["runtime_fingerprint"],
-        "execution_role": "fill-enabled-reference", "state": state,
-        "observations": [{"boundary": boundary, "memory_fill_enabled": True,
-            "deterministic_algorithms_enabled": True, "warn_only": False} for boundary in (
-                "before_update", "after_update", "before_update", "after_update")]}
-    path = tmp_path / "fill-enabled.pt"
-    atomic_torch_save(path, envelope)
-    fingerprint = runner._state_fingerprint(state)
-    proof = {"path": path.name, "sha256": runner.normalized_file_sha(path),
-        "state_fingerprint": fingerprint}
-    monkeypatch.setattr(sessions, "validate_session_resume", lambda *args: LoopProgress(2, 256, 0, 2, "complete"))
-    return state, envelope, proof, fingerprint, probe, provenance
-
-
-@pytest.mark.parametrize("alteration", ["missing", "hash", "partial", "cpu", "role", "fill_disabled"])
-def test_memory_fill_qualification_requires_matching_retained_native_bytes(tmp_path, monkeypatch, alteration):
-    from molgap import family_training_session as sessions
-    from molgap import family_training_runner as runner
-    from molgap.training_reproducibility import atomic_torch_save
-    state, envelope, proof, fingerprint, probe, provenance = _memory_fill_fixture(tmp_path, monkeypatch)
-    path = tmp_path / proof["path"]
-    status = "paused" if alteration == "partial" else "complete"
-    monkeypatch.setattr(sessions, "validate_session_resume", lambda *args: LoopProgress(2, 256, 0, 2, status))
-    if alteration == "missing":
-        proof = None
-    elif alteration == "hash":
-        proof["sha256"] = "0" * 64
-    elif alteration in {"cpu", "role", "fill_disabled"}:
-        if alteration == "cpu":
-            state["rng_state"]["cuda"] = []
-        elif alteration == "role":
-            envelope["execution_role"] = "repeat-a"
-        else:
-            envelope["observations"][0]["memory_fill_enabled"] = False
-        atomic_torch_save(path, envelope)
-        proof["sha256"] = runner.normalized_file_sha(path)
-    with pytest.raises(ValueError):
-        runner._verify_memory_fill_proof(tmp_path, probe, proof, fingerprint, provenance)
-
-
-def test_memory_fill_proof_verifies_content_not_only_declared_fingerprint(tmp_path, monkeypatch):
-    from molgap import family_training_runner as runner
-    from molgap.training_reproducibility import atomic_torch_save
-    state, envelope, proof, expected, probe, provenance = _memory_fill_fixture(tmp_path, monkeypatch)
-    path = tmp_path / "fill-enabled.pt"
-    runner._verify_memory_fill_proof(tmp_path, probe, proof, expected, provenance)
-    state["payload"][0] = 2.
-    atomic_torch_save(path, envelope)
-    proof["sha256"] = runner.normalized_file_sha(path)
-    with pytest.raises(ValueError, match="differs"):
-        runner._verify_memory_fill_proof(tmp_path, probe, proof, expected, provenance)
 
 
 def test_legacy_evaluation_adapter_fails_before_any_optimizer_update():

@@ -12,14 +12,11 @@ from molgap.common.io import read_memo
 from molgap.constants import REPO_ROOT
 from .discovery import discover_records
 
-from .backtest import build_screening_backtest
 from .compiler import frozen_differences, rebuild_research_memory
-from .ready import build_ready_package
 from .validate import validate_repository_records
 from .paths import repo_local_path, tolerate_archived_records
 from .portability import committed_head_differences, missing_locally_claimed_artifacts
 from .schemas import FAILURE_MODES, TRAJECTORY_OUTCOMES
-from molgap.common.spec import require
 
 def _root(value: str | None) -> Path:
     top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, encoding="utf-8").stdout.strip()
@@ -61,18 +58,12 @@ def build_parser() -> argparse.ArgumentParser:
     gaps.add_argument("--ref", help=ref_help)
     gaps.add_argument("--compact", action="store_true",
                       help="one line per item: sparse | family | counts, or contradiction | arm | a vs b")
-    doctor = commands.add_parser("doctor", help="Check RML completeness or clean unclosed staging (--clean-staging)")
+    doctor = commands.add_parser("doctor", help="Check RML completeness")
     doctor.add_argument("--strict", action="store_true")
     doctor.add_argument("--full", action="store_true", help="print every issue item (default: 3 samples + count)")
-    doctor.add_argument("--clean-staging", action="store_true", help="list terminal_staging of unclosed arms; --apply removes them")
-    doctor.add_argument("--apply", action="store_true")
-    doctor.add_argument("--run-id", help="with --clean-staging --apply: the one run to clean")
     check = commands.add_parser("check", help="Verify frozen RML records and derived indexes (--frozen)")
     check.add_argument("--frozen", action="store_true", required=True)
     check.add_argument("--portable", action="store_true")
-    ready = commands.add_parser("package-ready", description="Build a READY_FOR_DESKTOP handoff package for a trajectory.")
-    ready.add_argument("--trajectory", required=True)
-    commands.add_parser("backtest-screening", description="Run screening backtest over recorded traces.")
     planner = commands.add_parser("plan", description="Generate prospective RML records from a spec.")
     planner.add_argument("--spec", required=True)
     planner.add_argument("--output", required=True)
@@ -104,10 +95,6 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--pair", action="append", default=[], help="CAND=REF arm names (summary op)")
     analyze.add_argument("--role-id", required=True)
     analyze.add_argument("--out", required=True)
-    commands.add_parser("replay-pool", description="Inspect the replayable trajectory pool.")
-    policy = commands.add_parser("backtest-policy", description="Backtest an early-stop or screening policy.")
-    policy.add_argument("--policy-id")
-    policy.add_argument("--policy-version")
     return parser
 
 def main(argv: list[str] | None = None) -> None:
@@ -158,7 +145,6 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "validate":
         validated = validate_repository_records(root)
         summary = {key: len(value) for key, value in validated["records"].items()}
-        summary["known_gaps"] = validated["known_gaps"]
         print(json.dumps(summary, indent=2))
         return
     if args.command == "rebuild":
@@ -234,49 +220,8 @@ def main(argv: list[str] | None = None) -> None:
         print(path.read_text(encoding="utf-8"), end="")
         return
     if args.command == "doctor":
-        if args.clean_staging:
-            from molgap.experiment_terminal_staging import clean_unclosed_staging
-            return print(json.dumps(clean_unclosed_staging(root, args.apply, args.run_id), indent=2))
         report = json.loads((root / "research_memory/derived/completeness_report.json").read_text(encoding="utf-8"))
         cut = lambda i: {**i, "items": i["items"][:3], "items_omitted": len(i["items"]) - 3} if len(i.get("items", ())) > 3 else i
         print(json.dumps(report if args.full else {**report, "issues": [cut(i) for i in report["issues"]]}, indent=2))
         failing = {"ERROR"} | ({"WARN"} if args.strict else set())
         sys.exit(any(issue["severity"] in failing for issue in report["issues"]))
-    with read_memo():  # read-only replay views verify each unchanged file once
-        validated = validate_repository_records(root)
-        records = validated["records"]
-        if args.command in {"replay-pool", "backtest-policy"}:
-            from .replay import build_replay_pool
-            pool = build_replay_pool(root, records)
-            if args.command == "replay-pool":
-                result = pool
-            else:
-                from .policy import load_policy_registry
-                from .backtest import build_policy_backtests
-                policies = load_policy_registry(root)
-                require(not (args.policy_version and not args.policy_id), "--policy-version requires --policy-id")
-                if args.policy_id:
-                    policies = [p for p in policies if p["policy_id"] == args.policy_id and
-                                (not args.policy_version or p["version"] == args.policy_version)]
-                    require(policies, "unknown policy/version")
-                result = build_policy_backtests(policies, pool)
-            print(json.dumps(result, indent=2, sort_keys=True))
-            return
-        if args.command == "backtest-screening":
-            from .replay import replay_manifests
-            result = build_screening_backtest(replay_manifests(root, records))
-            print(json.dumps(result, indent=2, sort_keys=True))
-            return
-    trajectories = {record["trajectory_id"]: (path, record) for path, record in records["trajectories"]}
-    evidence = {record["evidence_id"]: record for _, record in records["evidence"]}
-    trajectory_entry = trajectories.get(args.trajectory)
-    if trajectory_entry is None:
-        raise SystemExit(f"unknown trajectory: {args.trajectory}")
-    trajectory_path, trajectory = trajectory_entry
-    costs = {record["cost_event_id"]: record for _,
-        record in records["costs"] if record["trajectory_id"] == args.trajectory}
-    package = build_ready_package(trajectory, evidence, costs)
-    output = trajectory_path.parent / "handoff" / "READY_FOR_DESKTOP.json"
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(package, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(output)

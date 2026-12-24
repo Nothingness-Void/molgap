@@ -7,7 +7,6 @@ caches, scratch, package stages and run records remain report-only here.
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
 from itertools import islice
 import json
 import os
@@ -39,94 +38,6 @@ _MANAGED_ARTIFACT_DIRS = frozenset({
     "retirement", "papers", "handoffs", "source-packages", "ephemeral", "prepared",
     "local_preparation_failures", "operations", "tail_holdout", "official_eval",
     "resume", "resume-prepared", "resume-validation", "continuations"})
-
-
-@contextmanager
-def source_cache_session(root):
-    """Nonblocking, crash-released lock for the owned cache namespace only.
-
-    Old builders never use this namespace. Busy/unavailable caches fall back to
-    direct packaging; no age, PID or lock-file deletion establishes liveness.
-    """
-    keep = int(os.environ.get("MOLGAP_SOURCE_CACHE_MAX_ENTRIES", "8"))
-    require(0 <= keep <= _MAX_CANDIDATES, "MOLGAP_SOURCE_CACHE_MAX_ENTRIES must be between 0 and 128")
-    if keep == 0:
-        yield None
-        return
-    cache = Path(root).absolute() / SOURCE_CACHE_NAMESPACE
-    _safe_local(cache)
-    handle, acquired = None, False
-    try:
-        cache.mkdir(parents=True, exist_ok=True)
-        lock = cache / ".lock"
-        _safe_local(lock)
-        handle = lock.open("a+b")
-        if os.name == "nt":
-            import msvcrt
-            # Windows permits locking a region beyond EOF. Never initialize or
-            # append to this byte: another process may already have locked it.
-            handle.seek(0)
-            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        acquired = True
-    except OSError:
-        pass
-    try:
-        yield cache if acquired else None
-    finally:
-        if acquired:
-            # The caller has copied its archive independently before returning.
-            # Cleanup failures must never invalidate a successfully built package.
-            try:
-                _trim_source_cache(cache, keep)
-            except (OSError, ValueError):
-                pass
-        if handle is not None:
-            handle.close()  # Closing releases the OS lock even after exceptions.
-
-
-def _trim_source_cache(cache, keep):
-    """Evict generated cache bytes while every cooperating reader is excluded."""
-    children = list(islice(cache.iterdir(), 4097))
-    if len(children) > 4096:
-        return
-    complete, partial = [], []
-    for path in children:
-        if not (re.fullmatch(r"[0-9a-f]{64}", path.name)
-                or _RETIRED.fullmatch(path.name) or _PARTIAL.fullmatch(path.name)):
-            continue
-        try:
-            _safe_local(path)
-            if not stat.S_ISDIR(path.lstat().st_mode):
-                continue
-            # v4_bundle may die before renaming its fixed intermediate files.
-            # Only an unpublished .partial directory owns these names.
-            allowed = _CACHE_FILES | _CACHE_TEMP_FILES if _PARTIAL.fullmatch(path.name) else _CACHE_FILES
-            files = list(islice(path.iterdir(), len(allowed) + 1))
-            if any(p.name not in allowed for p in files):
-                continue
-            for child in files:
-                _safe_local(child)
-                require(stat.S_ISREG(child.lstat().st_mode), "Cache contains nonregular bytes")
-            item = (path, files)
-            if re.fullmatch(r"[0-9a-f]{64}", path.name) and {p.name for p in files} == _CACHE_FILES:
-                complete.append(item)
-            else:
-                partial.append(item)
-        except (OSError, ValueError):
-            continue
-    complete.sort(key=lambda item: item[0].stat().st_mtime_ns, reverse=True)
-    for path, files in partial + complete[keep:]:
-        try:
-            _safe_local(path)
-            for child in files:
-                _safe_local(child)
-                child.unlink()
-            path.rmdir()
-        except (OSError, ValueError):
-            continue
 
 
 def _identity(path):

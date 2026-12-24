@@ -1,20 +1,9 @@
-import subprocess
-from pathlib import Path
 
 import pytest
 import torch
 
-from molgap.v4_bundle import build_v4_source_bundle
 from molgap.v4_runtime import (
-    certify_numerical_repeatability,
-    inspect_frozen_state_artifact,
-    make_adamw_compat,
-    normalized_source_sha256,
-    read_frozen_state_artifact,
-    sample_std_compat,
-    state_dict_sha256,
-    torch_load_compat,
-    validate_standard_source_bundle,
+    certify_numerical_repeatability, inspect_frozen_state_artifact, make_adamw_compat, normalized_source_sha256, read_frozen_state_artifact, sample_std_compat, state_dict_sha256, torch_load_compat,
 )
 
 
@@ -117,40 +106,4 @@ def test_numerical_repeatability_accepts_only_bounded_delta():
             losses=[0.5, 0.5],
             states=[first, {"weight": torch.tensor([1.1, 2.0]), "count": torch.tensor([1])}],
             maximum_parameter_delta=1e-7,
-        )
-
-
-def test_source_bundle_is_reproducible_and_commit_bound(tmp_path):
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
-    subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=repo, check=True)
-    subprocess.run(["git", "config", "user.name", "Test"], cwd=repo, check=True)
-    source = repo / "runner.py"
-    source.write_bytes(b"print('v4')\r\n")
-    subprocess.run(["git", "add", "runner.py"], cwd=repo, check=True)
-    subprocess.run(["git", "commit", "-qm", "fixture"], cwd=repo, check=True)
-    commit = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=repo, check=True,
-        capture_output=True, text=True,
-    ).stdout.strip()
-
-    first = build_v4_source_bundle(
-        repo_root=repo, relative_paths=["runner.py"],
-        output_dir=tmp_path / "bundle-a", source_commit=commit,
-    )
-    second = build_v4_source_bundle(
-        repo_root=repo, relative_paths=["runner.py"],
-        output_dir=tmp_path / "bundle-b", source_commit=commit,
-    )
-    assert first["archive_sha256"] == second["archive_sha256"]
-    validate_standard_source_bundle(
-        Path(first["archive"]), first["archive_sha256"], commit
-    )
-
-    source.write_text("print('dirty')\n", encoding="utf-8")
-    with pytest.raises(RuntimeError, match="must be committed"):
-        build_v4_source_bundle(
-            repo_root=repo, relative_paths=["runner.py"],
-            output_dir=tmp_path / "dirty", source_commit=commit,
         )

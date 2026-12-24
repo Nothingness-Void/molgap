@@ -195,21 +195,3 @@ def terminal_reference_evidence(root: Path, trajectory: Mapping[str, Any]) -> tu
     ):
         raise ValueError("same-run reference observation differs from frozen plan")
     return evidence_id, finalized
-
-
-def accepted_reference_evidence(root: Path, trajectory: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
-    """Return a replay-eligible control after its immutable finalization."""
-    evidence_id, finalized = terminal_reference_evidence(root, trajectory)
-    binding = pair_binding(trajectory)
-    assert binding is not None
-    reference_path = resolve_repo_pointer(root, binding["reference_trajectory_ref"])
-    assert reference_path is not None
-    destination = current_finalized_directory(root, reference_path)
-    manifest_path = destination / "trace_manifest.json"
-    require(manifest_path.is_file(), "same-run reference has no canonical trace manifest")
-    manifest = load_json_object(manifest_path)
-    if manifest["comparison_role"] != "reference" or manifest["reference_id"] != evidence_id or (
-        not manifest["backtest_eligibility"]["eligible"] or manifest["backtest_eligibility"]["exclusion_reasons"]
-    ):
-        raise ValueError("same-run reference trace is not eligible")
-    return evidence_id, finalized

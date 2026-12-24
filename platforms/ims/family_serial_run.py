@@ -136,7 +136,7 @@ def check_inputs(spec: dict, code_root: Path, input_root: Path, ogb_zip: Path | 
         elif accelerator:
             from molgap.training_reproducibility import validate_accelerator_request
             validate_accelerator_request(accelerator, torch.cuda.get_device_name(0), hip_runtime=False)
-        from molgap.experiment_family_workflow import tensor_digest
+        from molgap.family_training_data import tensor_digest
     except (ImportError, ValueError) as error:
         return problems + [f"environment: {type(error).__name__}: {error}"]
     for item in spec["items"]:

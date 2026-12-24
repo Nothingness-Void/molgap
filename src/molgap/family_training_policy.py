@@ -51,7 +51,7 @@ class FamilyModePolicy:
 def mode_policy(family, mode):
     from .experiment_spec import shared_training_adapters
     adapter = shared_training_adapters()[family]
-    if mode in {"reference", "composed"}:
+    if mode == "reference":
         return FamilyModePolicy()
     entries = [entry for entry in adapter.addons if entry.mode == mode]
     if not entries:

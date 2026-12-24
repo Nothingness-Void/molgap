@@ -9,6 +9,7 @@ import base64
 import contextlib
 from datetime import datetime, timezone
 import gzip
+import hashlib
 import importlib.util
 import inspect
 import io
@@ -469,7 +470,6 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     pair.push refuses a dirty tree; this only records it.
 
     cpu: a route test with no accelerator (one or two arms, short slack and startup, no T4 check)."""
-    from .experiment_package import _sha
     from .training_reproducibility import atomic_json, sha256_file
     repo_root, output = Path(repo_root).resolve(), Path(output)
     owner, slug = str(manifest["owner"]), str(manifest["slug"])
@@ -510,7 +510,7 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
                "slack_seconds": float(manifest.get("slack_seconds", 120 if cpu else 1200)),
                "startup_seconds": float(manifest.get("startup_seconds", 60 if cpu else STARTUP_SECONDS)), "cpu": cpu,
                "pip_packages": packages, "datasets": datasets, "arms": arms,
-               "embedded_files": names, "archive_digest": _sha(archive), "source_commit": commit, "source_dirty": dirty,
+               "embedded_files": names, "archive_digest": hashlib.sha256(archive).hexdigest(), "source_commit": commit, "source_dirty": dirty,
                "payload": base64.b85encode(archive).decode("ascii")}
     kernel = (_KERNEL_HEADER + "\n\n".join(inspect.getsource(f) for f in _BOOTSTRAP)
               + f"\n\nRELEASE = {release!r}\n\nif __name__ == '__main__':\n    run_kernel(RELEASE, sys.argv[1:])\n")

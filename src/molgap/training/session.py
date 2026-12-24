@@ -14,6 +14,57 @@ from ..family_training_loaders import FamilyLoaders
 from ..common.spec import require
 
 
+def _validate_rng_state(state):
+    import torch
+    require(isinstance(state, dict) and {"python", "numpy", "torch", "cuda"} <= set(state), "Incomplete Python/NumPy/Torch/CUDA RNG resume state")
+    for value in (state["torch"], *state["cuda"]):
+        require(isinstance(value, torch.Tensor) and value.dtype == torch.uint8 and (value.ndim == 1) and len(value), "Invalid torch/CUDA RNG state")
+    python = state["python"]
+    numpy = state["numpy"]
+    require(isinstance(python, tuple) and len(python) == 3 and isinstance(python[1], tuple), "Invalid Python RNG state")
+    require(isinstance(numpy, tuple) and len(numpy) == 5 and isinstance(numpy[1], list) and numpy[1] and not any(type(n) is not int or not 0 <= n < 2**32 for n in numpy[1]), "Invalid tensor-safe NumPy RNG state")
+
+
+def tensor_safe_rng_state(state: dict) -> dict:
+    """Translate the existing RNG helper's NumPy array to safe primitive data."""
+    import copy
+    result = copy.deepcopy(state)
+    numpy_state = result.get("numpy")
+    if isinstance(numpy_state, tuple) and len(numpy_state) == 5 and hasattr(numpy_state[1], "tolist"):
+        result["numpy"] = (numpy_state[0], numpy_state[1].tolist(), *numpy_state[2:])
+    _validate_rng_state(result)
+    return result
+
+
+def _finite_tree(value, label):
+    import torch
+    from ..training_reproducibility import nonfinite_tensor_keys
+
+    tensors, paths, host_failure = {}, [], []
+
+    def visit(child, path):
+        if host_failure:
+            return
+        if isinstance(child, torch.Tensor):
+            # Ordinals keep distinct tensors even when their display paths collide.
+            tensors[len(paths)] = child
+            paths.append(path)
+        elif isinstance(child, dict):
+            for key, item in child.items():
+                visit(item, path + "." + str(key))
+        elif isinstance(child, (list, tuple)):
+            for item in child:
+                visit(item, path)
+        elif isinstance(child, float) and not math.isfinite(child):
+            host_failure.append(path)
+
+    visit(value, label)
+    failures = nonfinite_tensor_keys(tensors)
+    if failures or host_failure:
+        path = paths[failures[0]] if failures else host_failure[0]
+        raise ValueError("Nonfinite checkpoint state: " + path)
+
+
 def validate_optimizer_schedule(recipe, optimizer, scheduler, *, step, pass_index, offset):
     """Validate frozen update semantics without constructing a model or optimizer."""
     import torch
@@ -112,7 +163,6 @@ def validate_optimizer_schedule(recipe, optimizer, scheduler, *, step, pass_inde
 def validate_session_resume(recipe, state):
     """One metadata/finite-state check shared by replay loading and CPU inspection."""
     import torch
-    from ..experiment_family_workflow import _finite_tree, _validate_rng_state
     from ..family_training_recipe import ema_label
     required = {"model", "optimizer", "scheduler", "ema", "rng_state", "cursor",
                 "optimizer_step", "sample_presentations", *(("auxiliary_ema",) if recipe.auxiliary_ema_decays else ())}
@@ -283,7 +333,6 @@ class FamilyTrainingSession:
         return cursor
 
     def _checkpoint_state(self):
-        from ..experiment_family_workflow import tensor_safe_rng_state
         from ..training_reproducibility import capture_rng_state
         optimizer_state = self.kernel.optimizer.state_dict()
         state = {"model": self.kernel.model.state_dict(), "optimizer": optimizer_state,
@@ -297,7 +346,6 @@ class FamilyTrainingSession:
         return state
 
     def state_dict(self):
-        from ..experiment_family_workflow import _finite_tree
         state = self._checkpoint_state()
         _finite_tree(state, "family.checkpoint")
         return state
@@ -305,7 +353,6 @@ class FamilyTrainingSession:
     def load_state_dict(self, state):
         """Restore same-recipe work, never resume a different budget or data identity."""
         import torch
-        from ..experiment_family_workflow import _finite_tree, _validate_rng_state
         from ..training_reproducibility import restore_rng_state
         require(not (self.closed or self.progress.optimizer_step), "Resume requires a fresh session")
         progress = validate_session_resume(self.recipe, state)

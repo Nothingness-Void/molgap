@@ -17,11 +17,6 @@ class DiscoveredRecords:
     costs: tuple[Path, ...]
     roles: tuple[Path, ...]
     traces: tuple[Path, ...]
-    ready: tuple[Path, ...]
-    comparison_prelaunch: tuple[Path, ...] = ()
-    comparison_readiness: tuple[Path, ...] = ()
-    reference_bundles: tuple[Path, ...] = ()
-    target_transform_assets: tuple[Path, ...] = ()
 
 
 def walk_experiments(root: Path, visit) -> None:
@@ -52,10 +47,7 @@ def walk_experiments(root: Path, visit) -> None:
 def discover_records(repo_root: str | Path) -> DiscoveredRecords:
     root = Path(repo_root).resolve()
     paths = {field.name: set() for field in fields(DiscoveredRecords)}
-    names = {"v5_evidence.json": "evidence", "trajectory.json": "trajectories", "trace_manifest.json": "traces",
-        "comparison_readiness_prelaunch.json": "comparison_prelaunch",
-        "comparison_readiness.json": "comparison_readiness", "reference_bundle.json": "reference_bundles",
-        "target_transform.json": "target_transform_assets"}
+    names = {"v5_evidence.json": "evidence", "trajectory.json": "trajectories", "trace_manifest.json": "traces"}
     finalized = set()
 
     def collect(path: Path, *, suffix_only: bool = False, entry: os.DirEntry | None = None) -> None:
@@ -67,9 +59,6 @@ def discover_records(repo_root: str | Path) -> DiscoveredRecords:
         draft = parent == "roles" and (name == "audit_map.json" or name.startswith("roles_"))
         if parent in {"costs", "roles"} and name.endswith(".json") and not draft:
             kinds.add(parent)
-        elif parent == "handoff" and name == os.path.normcase("READY_FOR_DESKTOP.json"):
-            if exists():
-                kinds.add("ready")
         if kinds:
             local = path if entry is not None else repo_local_path(root, path)
             if entry.is_file() if entry is not None else local.is_file():
@@ -78,22 +67,17 @@ def discover_records(repo_root: str | Path) -> DiscoveredRecords:
         if not suffix_only and name == "rml_finalized" and exists():
             finalized.add(path if entry is not None else repo_local_path(root, path))
 
-    lexical, ready_name = {*names, "rml_finalized"}, os.path.normcase("READY_FOR_DESKTOP.json")
+    lexical = {*names, "rml_finalized"}
 
     def visit(entry: os.DirEntry, name: str, parent: str, is_dir: bool, direct: bool) -> None:
         # Match lexical names before building paths or resolving links, as the original glob selectors did.
-        if (name in lexical or (parent in {"costs", "roles"} and name.endswith(".json"))
-                or (parent == "handoff" and name == ready_name)):
+        if name in lexical or (parent in {"costs", "roles"} and name.endswith(".json")):
             collect(Path(entry.path), entry=entry if direct else None)
         # Recursive glob does not descend symbolic links, but the explicit
-        # costs/roles/handoff suffixes historically inspect their direct children.
-        if is_dir and name in {"costs", "roles", "handoff"} and entry.is_symlink():
-            path = Path(entry.path)
-            if name in {"costs", "roles"}:
-                for child in path.glob("*.json"):
-                    collect(child, suffix_only=True)
-            else:
-                collect(path / "READY_FOR_DESKTOP.json", suffix_only=True)
+        # costs/roles suffixes historically inspect their direct children.
+        if is_dir and name in {"costs", "roles"} and entry.is_symlink():
+            for child in Path(entry.path).glob("*.json"):
+                collect(child, suffix_only=True)
 
     walk_experiments(root, visit)
     from .published import current_finalized_directory, verified_receipt

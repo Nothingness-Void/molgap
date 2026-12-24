@@ -15,11 +15,11 @@ from molgap.v4_runtime import state_dict_sha256
 
 @pytest.fixture(scope="module")
 def initial_states(tmp_path_factory):
-    from molgap.pcqm_gptrans_v4 import _make_model
+    from molgap.family_model_ops import make_gptrans_backbone
     root = tmp_path_factory.mktemp("random-family-initial")
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(42)
-        state = {key: value.detach().clone() for key, value in _make_model().state_dict().items()}
+        state = {key: value.detach().clone() for key, value in make_gptrans_backbone().state_dict().items()}
     digest = state_dict_sha256(state)
     atomic_torch_save(root / "gptrans_t.pt", {"model_state": state, "state_sha256": digest})
     return {"gptrans_t": (root / "gptrans_t.pt", digest)}

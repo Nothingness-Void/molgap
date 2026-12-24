@@ -10,8 +10,7 @@ import sys
 from . import platform_registry as _reg
 from .common.io import _safe_local
 from .common.spec import require
-from .experiment_launch import canonical_json
-from .experiment_preflight import _atomic
+from .common.wire import canonical_json
 from .experiment_spec import ExperimentSpec
 
 
@@ -303,8 +302,7 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
 def _cmd_retrieve(args) -> tuple[dict, int]:
     import shutil
     from .local_storage import TIER1_LOW_DISK_WARN_GB
-    from .common.io import publish_immutable_bytes
-    from .common.paths import repo_local_path
+    from .common.io import atomic_json_write, publish_immutable_bytes
     _, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
     destination = _refuse_protected(args.destination)
     if args.execute:
@@ -331,7 +329,7 @@ def _cmd_retrieve(args) -> tuple[dict, int]:
     name = "evidence_pack_paused.json" if pending else "evidence_pack.json"
     target = Path(data["root"]) / name  # beside the retrieved files, so the git tree stays clean
     if pending:
-        _atomic(target, pack)
+        atomic_json_write(pack, target)
     else:
         publish_immutable_bytes(target, canonical_json(pack).encode("utf-8"))
     return {"ok": True, "state": "RETRIEVED", "root": data["root"], "arms": data["arms"],

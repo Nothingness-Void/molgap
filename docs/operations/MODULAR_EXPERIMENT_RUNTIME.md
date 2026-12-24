@@ -57,11 +57,7 @@ busy. `retrieve --execute` writes `evidence_pack.json` and refuses protected pat
 
 ## 4. Source closure
 
-```powershell
-.venv\Scripts\python.exe platforms/local/run.py -- source-dependencies --spec S --repo-root .
-.venv\Scripts\python.exe platforms/local/run.py -- package --spec S --repo-root . --auto-dependencies --output O
-```
-
-Discovery reads static and literal imports without running them. Dynamic and wildcard imports are
-reported for review (`--strict-dynamic` rejects them); it cannot prove closure for dynamic Python.
+`pair.py` packs only the modules a lane imports (`source_dependencies.discover_source_dependencies`).
+It reads static and literal imports without running them. Dynamic and wildcard imports are reported
+for review; it cannot prove closure for dynamic Python.
 For CPU-only checks on Windows set `CUDA_VISIBLE_DEVICES=-1` before starting Python.

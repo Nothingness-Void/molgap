@@ -29,26 +29,10 @@ DEFAULT_CONTRACT_OUTPUTS = {"final_weight": "selected_model.pt", "predictions": 
 class FamilyExecution:
     """Pure catalog data; parsing never imports these implementation strings."""
     module: str
-    artifact_adapter: str
-    serialization_modules: tuple[str, ...] = ()
-    source_files: tuple[str, ...] = ()
-    model_factory: str | None = None
-    target_identity_in_completion: bool = False
-    profile_adapter: str | None = None
-    cpu_synthetic_only: bool = False
-    # Everything below is runtime-only and stays out of the catalog listing.
-    resume_keys: tuple[str, ...] = ("model", "optimizer", "scheduler", "rng_state")
-    ema_required: bool = False
-    artifact_protocol: str = "family-session"
-    inspector: str = "molgap.family_training_outputs:inspect_session_output"
     batch_size: int = 128
     prepared_loader: bool = False
     substrate: bool = False
     backbone: str | None = None  # "module:function(variant=)" for policies without their own construct
-
-
-EXECUTION_RUNTIME_FIELDS = ("resume_keys", "ema_required", "artifact_protocol", "inspector",
-                            "batch_size", "prepared_loader", "substrate", "backbone")
 
 
 @dataclass(frozen=True)
@@ -89,9 +73,7 @@ class AddonContract:
     family_versions: tuple[str, ...] = ()
     single_addon: bool = False
     execution_modes: tuple[tuple[str, str], ...] = ()
-    apply_hook: str | None = None
     policy_hook: str | None = None
-    extra_source_files: tuple[str, ...] = ()
 
 
 def validate_addon_config(contract: AddonContract, config: dict, *, name="addon",
@@ -198,7 +180,7 @@ def _addon_declaration(addon):
     _digest(addon["source_sha256"], "addon.source_sha256")
 
 
-def _arm(arm: dict, *, families, addons, _frozen=False) -> None:
+def _arm(arm: dict, *, families, addons) -> None:
     _object(arm, "arm_id scientific_role family base initialization data training addons addon_semantics", "arm")
     _identifier(arm["arm_id"], "arm.arm_id")
     _choice(arm["scientific_role"], ("reference", "candidate", "ablation"), "arm.scientific_role")
@@ -249,9 +231,6 @@ def _arm(arm: dict, *, families, addons, _frozen=False) -> None:
     groups = set()
     for addon in arm["addons"]:
         _addon_declaration(addon)
-        if _frozen:
-            # Artifact identity survives retirement of its executable catalog entry.
-            continue
         extension = addons.get((addon["name"], addon["version"]))
         require(extension is not None, "Unknown addon/version")
         if extension.family != contract.name or extension.exclusive_group in groups:
@@ -311,7 +290,7 @@ def _validate_contract(contract: dict, arm_ids: list[str]) -> None:
         raise ValueError("contract.arms: entry and config paths must stay within one experiments/<q>/ directory")
 
 
-def validate_experiment_spec(payload: dict, *, families, addons, _frozen=False) -> dict:
+def validate_experiment_spec(payload: dict, *, families, addons) -> dict:
     """Return a detached strict JSON declaration; never certify runtime/evidence."""
     required_top = {"schema_version", "experiment_id", "logical_run_id", "arms", "platform", "prospective", "evidence", "terminal_protocol"}
     if type(payload) is not dict or not (required_top <= set(payload) <= (required_top | {"contract"})):
@@ -324,7 +303,7 @@ def validate_experiment_spec(payload: dict, *, families, addons, _frozen=False) 
     _list(spec["arms"], "arms")
     has_contract = "contract" in spec
     for arm in spec["arms"]:
-        _thin_arm(arm) if has_contract else _arm(arm, families=families, addons=addons, _frozen=_frozen)
+        _thin_arm(arm) if has_contract else _arm(arm, families=families, addons=addons)
     ids = [arm["arm_id"] for arm in spec["arms"]]
     require(len(ids) == len(set(ids)), "Duplicate arm_id")
     if has_contract:

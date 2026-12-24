@@ -4,9 +4,8 @@ import json
 
 import pytest
 
-from molgap.experiment_spec import (
-    ExperimentSpec, FAMILIES, SCHEMA_VERSION, TERMINAL_PROTOCOL,
-)
+from molgap.common.spec import SCHEMA_VERSION, TERMINAL_PROTOCOL
+from molgap.experiment_spec import ExperimentSpec, FAMILIES
 
 
 def ref(name):
@@ -78,33 +77,11 @@ def payload():
     return base_declaration()
 
 
-@pytest.fixture
-def screen_payload(monkeypatch):
-    """Exercise the retained v1 screen readers with their original wire contracts only."""
-    from molgap import experiment_spec
-    from molgap.common.spec import FamilyContract
-    monkeypatch.setattr(experiment_spec, "FAMILIES", {
-        **FAMILIES,
-        ("gptrans_t", "1"): FamilyContract(
-            "gptrans_t", "1", "molgap.gptrans", "pcqm_gptrans_v4",
-            "ogb-atom9-bond3-shortest-path-cap20", ("train", "development"),
-            "seed-plus-epoch-global-randperm-v1", "fixed-train-100k-mean-sample-std"),
-        ("neural_atom_k1", "1"): FamilyContract(
-            "neural_atom_k1", "1", "molgap.qm9_neural_atom", "pcqm_k1_full",
-            "ogb-atom9-bond3-rwse16-v1", ("train",),
-            "seed42-global-randperm-by-pass-v1", "full-train-mean-sample-std",
-            "ogb_edge_state_structural_gps9"),
-    })
-    declaration = base_declaration()
-    declaration["arms"] = [arm("gptrans_t", "1"), arm("neural_atom_k1", "1")]
-    return declaration
-
-
 def test_canonical_round_trip_and_detachment(payload):
     spec = ExperimentSpec(payload)
     assert ExperimentSpec.from_json(spec.to_json()) == spec
     assert ExperimentSpec(dict(reversed(list(payload.items())))).identity == spec.identity
-    assert spec.family_contract("gptrans_b").source_module == "molgap.family_training_runner"
+    assert spec.family_contract("gptrans_b").source_module == "molgap.family_recipe_run"
     payload["logical_run_id"] = "changed"
     exported = spec.to_dict()
     exported["arms"].clear()

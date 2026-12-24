@@ -5,19 +5,21 @@ resource/role release. Platform names and mount paths do not select algorithms.
 """
 from __future__ import annotations
 
-from dataclasses import InitVar, asdict, dataclass, fields
+from dataclasses import asdict, dataclass, fields
+import math
+from pathlib import Path
 
 from .family_training_core import LoopPlan
-from .family_training_data import DatasetSelection
-from .screen_policy import canonical_fingerprint
+from .family_training_data import DatasetSelection, _json
+from .common.wire import canonical_fingerprint
 from .family_training_state import CalibrationPolicy
-from .common.spec import ScheduleSpec, _recipe_integer as _integer, _recipe_number as _number  # noqa: F401
+from .common.spec import ScheduleSpec, _digest, _text, require, _recipe_integer as _integer, _recipe_number as _number  # noqa: F401
 
 
 RECIPE_FORMAT = "molgap-family-training-recipe-v1"
 ADAMW_BETAS = (.9, .999)
 ADAMW_EPSILON = 1e-8
-from .experiment_spec import AUX_EMA_FILES, AUX_EMA_ROLES, aux_ema_names, ema_label, shared_training_adapters
+from .experiment_spec import ema_label, shared_training_adapters
 from .experiment_catalog import FAMILIES
 from .family_training_policy import mode_policy
 
@@ -71,31 +73,18 @@ class FamilyRecipe:
     no_decay_modules: tuple[str, ...] = ()
     auxiliary_ema_decays: tuple[float, ...] = ()
     optimizer: str = "adamw"
-    _frozen_read: InitVar[bool] = False
 
-    def __post_init__(self, _frozen_read):
-        from .experiment_spec import _digest
-        # Not a serialized field; replace() carries this read-only parsing mode
-        # into the existing probe projections without changing recipe identity.
-        object.__setattr__(self, "_frozen_read", _frozen_read)
-        if self.family not in MODES or (not _frozen_read and self.mode not in MODES[self.family]):
+    def __post_init__(self):
+        if self.family not in MODES or self.mode not in MODES[self.family]:
             raise ValueError("Unknown executable family/addon mode")
-        if self.optimizer != "adamw" and not _frozen_read:
+        if self.optimizer != "adamw":
             raise ValueError("Unsupported optimizer; K1 Muon/SOAP archived at git tag pre-infra-slim-20261209")
-        from .common.spec import _text, _addon_declaration
         _text(self.mode, "mode")
         if type(self.resume_chunks) is not bool:
             raise ValueError("Resume chunk selection must be an exact boolean")
-        if type(self.addons) is not tuple or (self.mode == "composed") != bool(self.addons):
-            raise ValueError("Ordered slot addons require the explicit composed mode")
-        if self.addons:
-            if _frozen_read:
-                for addon in self.addons:
-                    _addon_declaration(addon)
-            else:
-                from .experiment_spec import validate_family_addons
-                validate_family_addons(self.family, self.addons)
-        if self.k1_execution is not None and not _frozen_read:
+        if self.addons != ():
+            raise ValueError("Slot-composed recipes run only from git tag strict-route-final")
+        if self.k1_execution is not None:
             raise ValueError("K1 execution options archived at git tag pre-infra-slim-20261209")
         _integer(self.seed, "seed", 0)
         if self.seed > 2**32 - 1:
@@ -103,7 +92,7 @@ class FamilyRecipe:
         _digest(self.initialization_sha256, "initialization_sha256")
         if type(self.dataset) is not DatasetSelection or type(self.schedule) is not ScheduleSpec:
             raise TypeError("Typed dataset and schedule are required")
-        cycle = None if _frozen_read else mode_policy(self.family, self.mode).input_sidecar_required
+        cycle = mode_policy(self.family, self.mode).input_sidecar_required
         if cycle is not None and cycle != (self.input_sidecar is not None):
             raise ValueError("Only the common-cycle mode requires a pinned input sidecar")
         if self.input_sidecar is not None and (type(self.input_sidecar) is not DatasetSelection or
@@ -212,7 +201,7 @@ class FamilyRecipe:
         return canonical_fingerprint(self.to_dict())
 
     @classmethod
-    def from_dict(cls, record, *, _frozen_read=False):
+    def from_dict(cls, record):
         expected = {field.name for field in fields(cls)} | {"format", "execution_policy"}
         for name in ("input_sidecar", "k1_execution", "addons", "clean_bn", "resume_chunks",
                      "development_reports", "no_decay_modules", "auxiliary_ema_decays", "optimizer"):
@@ -246,7 +235,106 @@ class FamilyRecipe:
                 values["clean_bn"] = CalibrationPolicy.from_dict(values["clean_bn"])
         except TypeError as exc:
             raise ValueError("Unknown dataset/schedule fields") from exc
-        recipe = cls(**values, _frozen_read=_frozen_read)
+        recipe = cls(**values)
         if canonical_fingerprint(record["execution_policy"]) != canonical_fingerprint(recipe.execution_policy):
             raise ValueError("Execution policy differs from the accelerated family default")
         return recipe
+
+
+# A recipe file is the recipe plus its frozen acceptance and role bindings.
+INTERFACES = {name: adapter.family for name, adapter in shared_training_adapters().items()}
+METADATA = {"acceptance_requirements", "train_role_identity", "development_role_identity"}
+OPTIONAL_METADATA = {"profiling", "logging", "resume_keep_count", "trace_manifest_plan", "initial_development_check"}
+
+
+def _requirements(recipe, source_idx_sha256, target_sha256):
+    plan = recipe.loop_plan
+    passes, offset = divmod(recipe.optimizer_steps, plan.steps_per_pass)
+    per_pass = plan.steps_per_pass * recipe.batch_size if recipe.drop_last else recipe.train_rows
+    if recipe.dataset.development:
+        _digest(source_idx_sha256, "development.source_idx_sha256")
+        _digest(target_sha256, "development.target_sha256")
+    elif source_idx_sha256 is not None or target_sha256 is not None:
+        raise ValueError("Final-only training cannot declare development hashes")
+    return {"optimizer_steps": recipe.optimizer_steps,
+        "sample_presentations": passes * per_pass + min(offset * recipe.batch_size, per_pass),
+        "completed_passes": passes, "next_batch": offset, "development_rows": recipe.development_rows,
+        "source_idx_sha256": source_idx_sha256, "target_sha256": target_sha256, "precision": "fp32"}
+
+
+def _recipe_configuration(record):
+    if "initial_development_check" in record:
+        check = record["initial_development_check"]
+        if (type(check) is not dict or set(check) != {"prediction_tolerance_eV", "mae_tolerance_eV"}
+                or any(type(v) not in (int, float) or not 0 < v <= 1e-4 for v in check.values())):
+            raise ValueError("Invalid frozen initialization prediction check")
+    if "trace_manifest_plan" in record:
+        from .research_memory.schemas import validate_trace_manifest_plan
+        validate_trace_manifest_plan(record["trace_manifest_plan"])
+    if "resume_keep_count" in record and (type(record["resume_keep_count"]) is not int or record["resume_keep_count"] < 1):
+        raise ValueError("Expected a positive explicit resume_keep_count")
+    if "logging" in record:
+        from .training_logging import TrainingLogPolicy
+        require(record['logging'] is not None, "Explicit logging configuration must be an object")
+        TrainingLogPolicy.from_dict(record["logging"])
+    if "profiling" in record:
+        raise RuntimeError("Family execution profiling archived at git tag pre-infra-slim-20261209")
+    return FamilyRecipe.from_dict({key: value for key, value in record.items()
+        if key not in METADATA | OPTIONAL_METADATA})
+
+
+def build_screen_recipe(mode, *, configuration, family, source_idx_sha256=None,
+                        target_sha256=None, train_role_identity=None, development_role_identity=None,
+                        logging=None, resume_keep_count=None):
+    from .training_logging import TrainingLogPolicy
+    if (type(configuration) is not FamilyRecipe
+            or family != INTERFACES.get(configuration.family) or mode != configuration.mode):
+        raise ValueError("Explicit matching shared family configuration is required")
+    _text(train_role_identity, "train_role_identity")
+    if configuration.clean_bn is not None and configuration.clean_bn.training_role_identity != train_role_identity:
+        raise ValueError("Calibration training role differs from the frozen recipe")
+    if configuration.dataset.development:
+        _text(development_role_identity, "development_role_identity")
+    elif development_role_identity is not None:
+        raise ValueError("Final-only training has no development role")
+    if resume_keep_count is not None and (type(resume_keep_count) is not int or resume_keep_count < 1):
+        raise ValueError("Expected a positive explicit resume_keep_count")
+    return {**configuration.to_dict(), "acceptance_requirements": _requirements(configuration, source_idx_sha256, target_sha256),
+        "train_role_identity": train_role_identity, "development_role_identity": development_role_identity,
+        "logging": TrainingLogPolicy.from_dict(logging).to_dict(),
+        **({"resume_keep_count": resume_keep_count} if resume_keep_count is not None else {})}
+
+
+def read_recipe(path):
+    record = _json(Path(path))
+    require(METADATA <= set(record), "Shared contract lacks frozen acceptance/role bindings")
+    recipe = _recipe_configuration(record)
+    requirements = record["acceptance_requirements"]
+    require(type(requirements) is dict, "Invalid shared acceptance requirements")
+    expected = _requirements(recipe, requirements.get("source_idx_sha256"), requirements.get("target_sha256"))
+    require(requirements == expected, "Acceptance counters differ from the executable recipe")
+    _text(record["train_role_identity"], "train_role_identity")
+    if recipe.dataset.development:
+        _text(record["development_role_identity"], "development_role_identity")
+    elif record["development_role_identity"] is not None:
+        raise ValueError("Final-only recipe contains a development role")
+    if recipe.clean_bn is not None and recipe.clean_bn.training_role_identity != record["train_role_identity"]:
+        raise ValueError("Calibration training role differs from contract")
+    return record, recipe
+
+
+def _assert_target_statistics(recipe, data):
+    """Require the selected fixed-train labels to match the frozen transform."""
+    observed = (float(data.target_mean_eV), float(data.target_std_eV))
+    if recipe.family == "neural_atom_k1":
+        # The accepted historical K1 transform is frozen as FP32 constants;
+        # shared data loading intentionally computes its observation in FP64.
+        import torch
+        observed = tuple(float(torch.tensor(value, dtype=torch.float32).item())
+                         for value in observed)
+    expected = (float(recipe.target_mean_eV), float(recipe.target_std_eV))
+    if not all(math.isclose(o, e, rel_tol=0.0, abs_tol=1e-12) for o, e in zip(observed, expected)):
+        raise ValueError(
+            "Decoded train target statistics differ from frozen recipe: "
+            f"observed={observed!r}, expected={expected!r}"
+        )

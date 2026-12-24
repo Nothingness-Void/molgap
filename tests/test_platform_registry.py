@@ -17,8 +17,6 @@ def test_shared_src_has_no_platform_names():
         if "archive" in path.parts or path.name.startswith("local_"):
             continue
         for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            if path.name == "platform_registry.py":
-                line = line.removeprefix('PLAN_KEY = "kaggle"')
             # These immutable identifiers label existing data irrespective of the execution platform.
             line = line.replace('"molgap-pcqm4mv2-kaggle-fixed-subset-v1"', '').replace('"ogb-train-500k-scnet-v1"', '')
             line = line.replace('"molgap-ims-family-recipe-run-v1"', '')
@@ -30,15 +28,9 @@ def test_shared_src_has_no_platform_names():
 def test_descriptors_are_consistent():
     plats = reg.all_platforms()
     assert set(plats) == {p.parent.name for p in (ROOT / "platforms").glob("*/platform.json")}
-    if marked := [n for n, d in plats.items() if d.get("default")]:
-        assert [reg.default_platform()["name"]] == marked
     for name, d in plats.items():
         assert (ROOT / "platforms" / name).is_dir() and d["name"] == name
-        for key in ("worker_source_files", "host_only_files", "test_support_files"):
-            assert all((ROOT / f).is_file() for f in d.get(key, ())), (name, key)
     assert not reg.flag("nope", "local_gpu") and reg.flag("local", "local_gpu") == ("local" in plats)
-    with pytest.raises(ValueError):
-        reg.backend("scnet")
 
 
 def test_fake_platform_listed_and_dry_run(tmp_path):

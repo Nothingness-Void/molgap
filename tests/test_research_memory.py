@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pytest
 
-from molgap.research_memory.backtest import build_screening_backtest
 from molgap.research_memory.compiler import compile_research_memory
 from molgap.research_memory.cost import build_cost_ledger
 from molgap.research_memory.discovery import DiscoveredRecords
@@ -15,7 +14,6 @@ from molgap.research_memory.portability import (
     committed_head_differences,
     missing_locally_claimed_artifacts,
 )
-from molgap.research_memory.ready import build_ready_package
 from molgap.research_memory.schemas import validate_id, validate_trajectory
 from molgap.research_memory.validate import validate_repository_records
 
@@ -213,7 +211,6 @@ def test_dangling_evidence_is_rejected_with_source_and_field(tmp_path, monkeypat
         costs=(),
         roles=(),
         traces=(),
-        ready=(),
     )
     monkeypatch.setattr(
         "molgap.research_memory.validate.discover_records", lambda _: discovered
@@ -238,7 +235,7 @@ def test_portability_check_rejects_dirty_runtime_and_derived_outputs(tmp_path):
         "pyproject.toml",
         "src/molgap/__init__.py",
         "src/molgap/constants.py",
-        "src/molgap/comparison_readiness.py",
+        "research_memory/sealed_comparisons.json",
         "src/molgap/evidence_pointers.py",
         "src/molgap/v5_common.py",
         "src/molgap/research_memory/__init__.py",
@@ -283,24 +280,6 @@ def test_portability_check_rejects_dirty_runtime_and_derived_outputs(tmp_path):
             "src/molgap/research_memory/cli.py",
         ],
     }
-
-
-@pytest.mark.parametrize("target,value,message", [
-    ((None, "ev-reference"), None, "dangling evidence"),
-    ((None, "sha256"), None, "lacks SHA256"),
-    ((None, "device_hours"), {"value": None, "status": "measurement_missing"}, "measured native"),
-])
-def test_ready_package_rejects_incomplete_authority(target, value, message):
-    trajectory, evidence, costs = _ready_fixture()
-    owner, key = target if len(target) == 2 else (None, target[0])
-    if key == "ev-reference":
-        evidence.pop(key)
-    elif key == "sha256":
-        evidence["ev-candidate"]["artifacts"][0][key] = value
-    else:
-        costs["cost-ready"]["measurement"][key] = value
-    with pytest.raises(ValueError, match=message):
-        build_ready_package(trajectory, evidence, costs)
 
 
 def test_real_repository_records_compile():
@@ -353,53 +332,6 @@ def test_hand_added_cpu_test_flag_is_checked_as_a_normal_trajectory():
 def test_malformed_ids_are_rejected(value):
     with pytest.raises(ValueError):
         validate_id(value, "fixture.id")
-
-
-def _trace(run_id, role, optimizer):
-    return {
-        "trajectory_id": f"TB-{run_id}",
-        "run_id": run_id,
-        "reference_id": "ev-reference",
-        "comparison_role": role,
-        "x_axis": "optimizer_steps",
-        "backtest_eligibility": {"eligible": True, "exclusion_reasons": []},
-        "exposure": {"optimizer_steps": 100, "sample_presentations": 12800},
-        "comparability_identity": {
-            "scientific_contract": "v5",
-            "dataset_identity": "100k",
-            "row_split_identity": "rows-v1",
-            "architecture_identity": "arch",
-            "optimizer_identity": optimizer,
-            "lr_schedule_identity": "cosine",
-            "target_transform_identity": "direct-gap",
-            "precision_identity": "fp32",
-            "ema_semantics": "none",
-            "evaluation_role_identity": "development",
-            "selection_role_identity": "development",
-            "x_axis_semantics": "optimizer_steps",
-            "terminal_endpoint_identity": "step-100",
-            "matched_architecture_required": False,
-        },
-    }
-
-
-def test_incompatible_traces_remain_insufficient():
-    result = build_screening_backtest(
-        [_trace("candidate", "candidate", "adamw"), _trace("reference", "reference", "sgd")]
-    )
-    assert result["status"] == "insufficient_evidence"
-    assert result["recommended_early_stop"] is None
-    assert result["false_stop_count"] is None
-    assert result["native_cost_saved"] is None
-    assert result["policy_activated"] is False
-    # Equal missing values never establish a comparison, even with one reference.
-    traces = [_trace("candidate", "candidate", "adamw"), _trace("reference", "reference", "adamw")]
-    for trace in traces:
-        trace["comparability_identity"]["dataset_identity"] = "unspecified_in_contract"
-    result = build_screening_backtest(traces)
-    assert result["included_comparable_groups"] == []
-    assert all("missing_comparability_identity:dataset_identity" in row["reasons"]
-               for row in result["excluded_traces"])
 
 
 def test_cards_filter_by_outcome_and_term(tmp_path):
@@ -522,26 +454,6 @@ def test_levers_lists_every_tested_k1_100k_lever_from_real_cards():
     assert historical_pointer(REPO_ROOT, cards, mechanism="no-such-mechanism") is None
 
 
-def test_erratum_scope_comes_from_the_bound_file_and_its_experiment(tmp_path):
-    from molgap.research_memory.validate import _load_errata
-
-    real = "experiments/pcqm_k1_init_noise_100k/terminal_decision.md"
-    assert sorted(key[0] for key in _load_errata(REPO_ROOT)) == [
-        "experiments/pcqm_h1_heldout_budget/decision.md", real]
-    base = json.loads((REPO_ROOT / "experiments/pcqm_k1_init_noise_100k/errata/terminal_decision_hash.json").read_text("utf-8"))
-    run = "experiments/pcqm_k1_init_noise_100k/runs/x/"
-    for home, target in [("pcqm_k1_init_noise_100k", run + "paired_analysis.json"),  # result
-                         ("pcqm_k1_init_noise_100k", run + "cost_records.json"),  # contract
-                         ("other_experiment", real),  # erratum filed in another experiment
-                         ("pcqm_k1_init_noise_100k", real.replace("/", "\\"))]:  # locator must match exactly
-        errata = tmp_path / "experiments" / home / "errata"
-        errata.mkdir(parents=True, exist_ok=True)
-        (errata / "e.json").write_text(json.dumps({**base, "target_locator": target}), encoding="utf-8")
-        with pytest.raises(ValueError, match="erratum may only excuse"):
-            _load_errata(tmp_path)
-        (errata / "e.json").unlink()
-
-
 def test_crlf_tolerance_needs_head_roles_normalize_and_closure_numbers_are_finite(tmp_path):
     from molgap.research_memory.paths import verify_bound_artifact
     from molgap.research_memory.saved_analysis import run
@@ -599,3 +511,40 @@ def test_archived_records_skip_artifact_checks_and_are_listed(tmp_path):
                 check(other)  # not registered
         assert [m.split(": ")[1] for m in missing_locally_claimed_artifacts(tmp_path, records)] == [other]
     assert set(skipped) == {gone}
+
+
+def test_sealed_comparison_records_cannot_change(tmp_path):
+    import hashlib
+    from molgap.research_memory.validate import sealed_bundle_ids
+    record = tmp_path / "experiments/old/reference_bundle.json"
+    record.parent.mkdir(parents=True)
+    record.write_bytes(b'{"a": 1}\r\n')
+    (tmp_path / "research_memory").mkdir()
+    (tmp_path / "research_memory/sealed_comparisons.json").write_text(json.dumps({"records": [
+        {"path": "experiments/old/reference_bundle.json", "kind": "reference_bundles", "id": "B-1",
+         "sha256_lf": hashlib.sha256(b'{"a": 1}\n').hexdigest()}]}), encoding="utf-8")
+    assert sealed_bundle_ids(tmp_path, verify=True) == {"B-1"}
+    record.write_bytes(b'{"a": 2}\n')
+    with pytest.raises(ValueError, match="sealed comparison record changed: experiments/old"):
+        sealed_bundle_ids(tmp_path, verify=True)
+
+
+def test_external_bound_bytes_keep_metadata_boundary(tmp_path):
+    from molgap.research_memory.paths import (
+        artifact_locator, bound_artifact_path, file_digest, repo_local_path, verify_bound_artifact)
+    root = tmp_path / "repo"
+    root.mkdir()
+    retained = tmp_path / "retained weights.pt"
+    retained.write_bytes(b"real retained bytes")
+    locator = artifact_locator(root, retained)
+    assert locator.startswith("external:///")
+    assert bound_artifact_path(root, locator) == retained
+    verify_bound_artifact(root, locator, file_digest(retained))
+    with pytest.raises(ValueError):
+        repo_local_path(root, locator)
+    retained.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="SHA mismatch"):
+        verify_bound_artifact(root, locator, "a" * 64)
+    for bad in ("external://host/file", "external:///tmp/%2e%2e/file", "external:///tmp/file?other=1"):
+        with pytest.raises(ValueError):
+            bound_artifact_path(root, bad)

@@ -35,8 +35,6 @@ Who: M = machine, H = a person or reviewing agent decides.
 |---|---|---|---|---|
 | Research | `rml lookup`, `rml cards` | M | derived indexes | stdout: prior work |
 | Research | `rml levers --family F`, `rml gaps` | M | derived indexes | stdout: tested levers, noise, gaps |
-| Research | `cli catalog` | M | addon catalog | stdout: usable addons |
-| Plan | `cli freeze-input`, `cli check-workflow` | M | committed `experiment.json` | frozen inputs; blockers |
 | Observe | `platforms/local/resources.py` (各平台状态: what runs everywhere and what needs attention; exit 3 means alerts) | M | local receipts | stdout |
 | Observe | `cli whoami`, `cli status` (`--remote` for remote state) | M | machine profile, receipts | stdout |
 | Propose | `platforms/local/local_sched.py submit --label X --gpu` | M | command after `--` | queued job |
@@ -47,7 +45,6 @@ Who: M = machine, H = a person or reviewing agent decides.
 | Observe | `platforms/ims/check_queue.py --collect` with optional `--web --snapshot` ([dashboard](../../platforms/ims/dashboard/README.md)) | M | scheduler | snapshot |
 | Retrieve | `cli retrieve --destination <dir>` (`--execute` to copy; refuses protected roles), or `pair.py retrieve` | M | remote outputs | retrieved files, `_summary.json` or `evidence_pack.json` |
 | Accept | `rml analyze` | M | saved predictions | post-hoc numbers |
-| Accept | `platforms/local/accept_run.py` (`--diagnose`, `--closure-input`), `cli draft-closure` (run-keyed runs) | M | retrieved files | diagnosis, closure draft, terminal records |
 | Accept | `platforms/kaggle/pair.py close` (IMS: `platforms/ims/close.py`) | H | your judgement file | RML closure package; prints the `cli close` command |
 | Archive | `rml check --frozen` (`--portable` lists missing artifacts) | M | RML records | pass or fail |
 | Archive | `cli close --experiment experiments/<q> --verdict KEEP\|STOP\|INCONCLUSIVE` (`--execute` registers; adding `--push` afterwards merges or archives, removes the worktree and pushes; INCONCLUSIVE needs `--route archive`) | M | terminal arms, final weight, RML inputs | RML terminal, index, local commit; merge and push only with `--push` |
@@ -58,8 +55,7 @@ Who: M = machine, H = a person or reviewing agent decides.
 
 1. **Question and decision line**, written in `protocol.md` before the first result. Read noise from
    `rml levers`; do not copy a gate from an older run.
-2. **Review of new training code:** one pass over the diff. `cli check-workflow` and `prepare-workflow`
-   also read `pre_submit_review.json`.
+2. **Review of new training code:** one pass over the diff.
 3. **Outcome and reason** in `decision.md`.
 4. **Role states:** give `--protected-role-use` only from observed facts.
 
@@ -71,8 +67,6 @@ blocks closure. Write only in its hand-written zones. `MOLGAP_VAULT_AUTOREFRESH=
 
 ## Not in this table
 
-`rml rebuild` (only after a standalone canonical edit; closure already rebuilds), `cli prepare-resume`
-and the paused frozen route ([CLI](EXPERIMENT_CLI.md)).
+`rml rebuild` (only after a standalone canonical edit; closure already rebuilds).
 
-Other `rml` commands (rare or called by the commands above): `validate`, `status`, `package-ready`, `backtest-screening`, `plan`, `finalize`, `terminal-pipeline`, `legacy-terminal`, `recover-trace`, `replay-pool`, `backtest-policy`.
-Other `cli` commands (called by the workflow scripts; see the [CLI reference](EXPERIMENT_CLI.md)): `locate-run`, `draft-role-audit`, `diagnose`, `validate-spec`, `package`, `launch-receipt`, `terminal`, `plan-prospective`, `check-release`, `check-acceptance`, `inspect-output`, `accept-terminal`, `prepare-workflow`, `prepare-family-training`, `accept-workflow`, `build-terminal`, `prepare-release`, `check-preparation`, `workflow-info`, `build-resume`, `source-dependencies`.
+Other `rml` commands (rare or called by the commands above): `validate`, `status`, `plan`, `finalize`, `terminal-pipeline`, `legacy-terminal`, `recover-trace`.

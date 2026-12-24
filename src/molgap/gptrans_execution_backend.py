@@ -2,8 +2,6 @@
 
 Historical runtime certificates never qualify a new packaged execution identity.
 """
-from contextlib import contextmanager
-import time
 from types import MethodType
 
 import torch
@@ -118,17 +116,6 @@ def prepared_forward(model, batch):
         del model._execution_layout
 
 
-class EpochBatches:
-    def __init__(self, owner, length):
-        self.owner, self.length, self.epoch = owner, length, 0
-
-    def __iter__(self):
-        return iter(self.owner.DeterministicEpochBatchSampler(self.length, self.epoch))
-
-    def __len__(self):
-        return self.length // self.owner.PHYSICAL_BATCH
-
-
 class PreparedLoader:
     def __init__(self, loader):
         self.loader = loader
@@ -146,59 +133,3 @@ def assert_static_dataset(graphs):
     for dataset in getattr(graphs, "datasets", (graphs,)):
         if getattr(dataset, "transform", None) is not None:
             raise ValueError("Execution study forbids stochastic dataset transforms")
-
-
-def buffered_evaluate(owner, forward, loader, model, graphs, mean, std,
-                      *, device="cuda", source_idx_start=100000):
-    """Evaluate the active weight view with one bounded prediction transfer."""
-    model.eval()
-    predictions, targets, sources = [], [], []
-    with torch.no_grad():
-        for batch in loader(graphs):
-            targets.append(batch.y.view(-1).float())
-            index = getattr(batch, "source_idx", getattr(batch, "row_index", None))
-            if index is None:
-                raise ValueError("Development source identity is missing")
-            sources.append(index.view(-1).long())
-            batch = batch.to(device, non_blocking=True)
-            predictions.append(forward(model, batch) * std + mean)
-    prediction = torch.cat(predictions).cpu()
-    target, source = torch.cat(targets), torch.cat(sources)
-    if prediction.numel() != owner.DEVELOPMENT_ROWS or not torch.equal(
-            source, torch.arange(source_idx_start, source_idx_start + owner.DEVELOPMENT_ROWS)):
-        raise ValueError("Development row count/order changed")
-    return {"mae_eV": float((prediction - target).abs().mean()),
-            "prediction_eV": prediction, "target_eV": target, "source_idx": source}
-
-
-@contextmanager
-def backend(owner, timing_root=None):
-    """Instrument the accelerated native owner; there is no legacy execution mode."""
-    originals = {name: getattr(owner, name) for name in ("_optimizer_step", "_save_checkpoint")}
-    times = {"optimizer_call_seconds": 0., "training_batches": 0,
-             "evaluation_seconds": 0., "evaluation_passes": 0,
-             "checkpoint_publication_seconds": 0.}
-    def step(*args, **kwargs):
-        began = time.perf_counter()
-        value = originals["_optimizer_step"](*args, **kwargs)
-        times["optimizer_call_seconds"] += time.perf_counter() - began
-        times["training_batches"] += 1
-        return value
-    def checkpoint(*args, **kwargs):
-        torch.cuda.synchronize()
-        began = time.perf_counter()
-        try:
-            return originals["_save_checkpoint"](*args, **kwargs)
-        finally:
-            times["checkpoint_publication_seconds"] += time.perf_counter() - began
-            if timing_root is not None:
-                from .training_reproducibility import atomic_json
-                atomic_json(timing_root / f"epoch_{kwargs['epoch']:02d}.json", {
-                    **times, "epoch": kwargs["epoch"],
-                    "optimizer_call_timing_scope": "CPU enqueue time; not synchronized GPU step time"})
-    owner._optimizer_step, owner._save_checkpoint = step, checkpoint
-    try:
-        yield times
-    finally:
-        for name, value in originals.items():
-            setattr(owner, name, value)

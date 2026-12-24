@@ -1,7 +1,4 @@
 """No code execution or host-package copying during source dependency discovery."""
-import subprocess
-import sys
-import tarfile
 
 import pytest
 
@@ -173,43 +170,6 @@ def test_python_io_owner_is_source_while_data_payload_and_secret_names_remain_bl
         _write(tmp_path, path, "FIXTURE = 0\n")
         with pytest.raises(ValueError):
             discover_source_dependencies(tmp_path, [path])
-
-
-def test_discovered_closure_publishes_and_imports_in_isolation(tmp_path, payload):
-    from molgap.experiment_package import build_experiment_source_package, inspect_experiment_source_package
-    from molgap.experiment_spec import ExperimentSpec
-    root = tmp_path / "repo"
-    root.mkdir()
-    _write(root, "src/molgap/__init__.py", "from .startup import BASE\n")
-    _write(root, "src/molgap/startup.py", "BASE = 2\n")
-    _write(root, "src/molgap/addon.py", "def compute():\n    from .helper import VALUE\n    from molgap import BASE\n    return BASE + VALUE\n")
-    # Python prefers helper/__init__.py to helper.py; freezing must preserve it.
-    _write(root, "src/molgap/helper/__init__.py", "from .leaf import VALUE\n")
-    _write(root, "src/molgap/helper/leaf.py", "VALUE = 5\n")
-    _write(root, "src/molgap/helper.py", "raise RuntimeError('wrong module resolution')\n")
-    for arguments in (("init",), ("config", "user.name", "Synthetic fixture"),
-                      ("config", "user.email", "synthetic@example.invalid"),
-                      ("config", "core.autocrlf", "false"), ("add", "."),
-                      ("-c", "commit.gpgsign=false", "commit", "-m", "Synthetic source")):
-        subprocess.run(["git", *arguments], cwd=root, check=True, capture_output=True)
-    closure = discover_source_dependencies(root, ["src/molgap/addon.py"], require_static=True)
-    assert "src/molgap/helper/__init__.py" in closure.source_files
-    assert "src/molgap/helper.py" not in closure.source_files
-    target = tmp_path / "package"
-    manifest = build_experiment_source_package(ExperimentSpec(payload), root, closure.source_files, target)
-    assert inspect_experiment_source_package(target, root) == manifest
-    extracted = tmp_path / "extracted"
-    with tarfile.open(target / "source.tar.gz") as archive:
-        assert tuple(archive.getnames()) == closure.source_files
-        for member in archive.getmembers():
-            assert member.isfile() and member.name in closure.source_files
-            output = extracted / member.name
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_bytes(archive.extractfile(member).read())
-    result = subprocess.run([sys.executable, "-I", "-c",
-        "import sys; sys.path.insert(0, sys.argv[1]); from molgap.addon import compute; print(compute())",
-        str(extracted / "src")], cwd=tmp_path, capture_output=True, text=True, check=True)
-    assert result.stdout.strip() == "7"
 
 
 def test_sibling_modules_on_a_script_path_are_packed_only_when_asked(tmp_path):
