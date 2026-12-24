@@ -190,13 +190,15 @@ def test_bad_resume_is_rejected_without_mutating_model_optimizer_or_global_rng(c
     elif corruption == "best":
         state["cursor"]["best_development_mae_eV"] = .1
     elif corruption == "model":
-        state["model"]["0.weight"] = torch.ones(99)
+        name = next(key for key, value in state["model"].items() if value.is_floating_point())
+        state["model"][name] = state["model"][name].double()  # torch alone would cast this silently
     elif corruption == "optimizer":
         state["optimizer"]["param_groups"] = []
     else:
         state["rng_state"]["torch"] = torch.ones(3, dtype=torch.uint8)
     try:
-        with pytest.raises((ValueError, RuntimeError)):
+        with pytest.raises((ValueError, RuntimeError),
+                           match="model tensor schema" if corruption == "model" else None):
             target.load_state_dict(state)
         assert_equal(before, target.state_dict())
     finally:
