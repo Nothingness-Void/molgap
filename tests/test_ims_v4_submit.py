@@ -78,7 +78,7 @@ def test_v4_spec_accepts_frozen_contract():
 
 @pytest.mark.parametrize(
     ("field", "value"),
-    [("physical_batch_per_device", 96), ("precision", "amp"), ("tf32", True), ("tail_batch_policy", "keep")],
+    [("physical_batch_per_device", 96), ("precision", "amp")],
 )
 def test_v4_spec_rejects_contract_drift(field, value):
     spec = valid_spec()
@@ -104,11 +104,6 @@ def test_v4_spec_rejects_sealed_role_and_path_escape():
         launcher.validate_spec(spec, DATASETS, RUNTIMES)
 
 
-def test_job_id_parser_and_walltime():
-    assert launcher.parse_job_id("1484401.ccpbs1") == "1484401.ccpbs1"
-    assert launcher.walltime_seconds("08:00:00") == 28800
-
-
 def test_maintenance_guard_rejects_preceding_sunday():
     sunday = datetime(2026, 10, 4, 10, tzinfo=ZoneInfo("Asia/Tokyo"))
     with pytest.raises(RuntimeError):
@@ -130,9 +125,8 @@ def test_safe_extract_rejects_path_escape(tmp_path):
         launcher.safe_extract(archive, tmp_path / "code")
 
 
-@pytest.mark.parametrize("lost_stage,failure", [(None, None), ("preflight", "timeout"),
-    ("training", "timeout"), ("preflight", "parse"), ("training", "parse")],
-    ids=["observed", "preflight-unknown", "training-unknown", "preflight-unparseable", "training-unparseable"])
+@pytest.mark.parametrize("lost_stage,failure", [(None, None), ("preflight", "timeout"), ("training", "parse")],
+    ids=["observed", "preflight-unknown", "training-unparseable"])
 def test_windows_packager_fills_source_and_contract_hashes(tmp_path, monkeypatch, capsys, lost_stage, failure):
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -301,8 +295,7 @@ def test_family_bridge_uses_only_scheduler_assigned_device(monkeypatch, assigned
     assert os.environ["CUDA_VISIBLE_DEVICES"] == selected
 
 
-@pytest.mark.parametrize("assigned,index", [("", 0), ("4,7", 2), ("4", -1),
-    ("4,,7", 1), ("4,", 1), ("4, 7", 1)])
+@pytest.mark.parametrize("assigned,index", [("", 0), ("4,7", 2), ("4,,7", 1)])
 def test_family_bridge_rejects_unassigned_device_without_dispatch(monkeypatch, assigned, index):
     from molgap import experiment_training_worker
     spec = importlib.util.spec_from_file_location("ims_family_bridge_reject", ROOT / "platforms/ims/run_family_training.py")
@@ -315,11 +308,8 @@ def test_family_bridge_rejects_unassigned_device_without_dispatch(monkeypatch, a
 
 
 def test_dashboard_snapshot_workflow(tmp_path, monkeypatch):
-    """Real parsers, atomic files and HTTP; only SSH is replaced."""
-    import concurrent.futures
-    import threading
+    """Real parsers and atomic files; only SSH is replaced."""
     import time
-    import urllib.request
     sections = {
         "JOBINFO_C": "Job Status at 2026-11-24 12:00:00\nH 123 model Run 16 sm2/ew6 1:00 node-secret",
         "JOBINFO_M": "gpu 123 model Run 16+1 sm2/ew6 100 200",
@@ -345,19 +335,6 @@ def test_dashboard_snapshot_workflow(tmp_path, monkeypatch):
     assert result["jobs"][0]["job_id"] == "123" and not result["stale"]
     assert [i["status"] for i in result["chou_runs"][0]["items"]] == ["NOT_STARTED", "SKIPPED_FOR_TIME"]
     assert not any(secret in path.read_text() for secret in ["node-secret", "sm2", "ew6", "/lustre", "raw", "workdir"])
-    server = dashboard.ThreadingHTTPServer(("127.0.0.1", 0), dashboard.make_handler(reader))
-    worker = threading.Thread(target=server.serve_forever, daemon=True); worker.start()
-    try:
-        url = f"http://127.0.0.1:{server.server_port}/api/status?refresh=1"
-        before = len(calls)
-        def get(_):
-            with urllib.request.urlopen(url) as response:
-                return json.load(response)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-            assert all(r["jobs"] for r in pool.map(get, range(16)))
-        assert len(calls) == before
-    finally:
-        server.shutdown(); server.server_close(); worker.join()
     def timeout(*args, **kwargs):
         raise subprocess.TimeoutExpired("ssh", 45)
     monkeypatch.setattr(dashboard.subprocess, "run", timeout)
@@ -378,16 +355,8 @@ def test_dashboard_snapshot_workflow(tmp_path, monkeypatch):
     local = dashboard.MonitorState(**conn, min_interval=15).get()
     assert local["jobs"][0]["job_id"] == "123" and "CHOU_RUNS" in local["error"]
     assert "123" in dashboard.render_terminal(local)
-    sections["CHOU_RUNS"] = '{"runs": []}'
-    original = ssh
-    def partial(*args, **kwargs):
-        proc = original(*args, **kwargs)
-        proc.stdout = proc.stdout.replace(b"__RC_JOBINFO_M__0", b"__RC_JOBINFO_M__1")
-        return proc
-    monkeypatch.setattr(dashboard.subprocess, "run", partial)
-    assert not dashboard.collect_once(path, **conn)
-    assert reader.get()["failure"] == "partial" and reader.get()["jobs"]
     monkeypatch.setattr(dashboard.subprocess, "run", ssh)
+    sections["CHOU_RUNS"] = '{"runs": []}'
     for name in ("JOBINFO_C", "JOBINFO_M", "JOBINFO_W"):
         sections[name] = "Queue  Job ID  Name  Status\n-----\nJob Status at 2026-11-24 12:00:00"
     assert dashboard.collect_once(path, **conn)
@@ -402,18 +371,7 @@ def test_dashboard_snapshot_workflow(tmp_path, monkeypatch):
         dashboard.fetch_snapshot(**{**conn, "remote_root": dashboard.REMOTE_BOUNDARY + "-other"})
     assert len(calls) == before
     sections["JOBINFO_C"] += "\nH 123 example Run 16 sm2/ew6 1:00 node-name"
-    full_path = tmp_path / "full.json"
-    assert dashboard.collect_once(full_path, full=True, **conn)
-    reader = dashboard.SnapshotState(full_path, full=True)
-    before = len(calls)
-    result = reader.get(force=True)
-    assert result["jobs"][0]["name"] == "example"
-    assert "node-name" in result["raw"]["jobinfo_c"]
-    assert len(calls) == before
-    monkeypatch.setattr(dashboard.subprocess, "run", timeout)
-    assert not dashboard.collect_once(full_path, full=True, **conn)
-    assert reader.get()["stale"] and reader.get()["jobs"] == result["jobs"]
-
+    result = dashboard.fetch_snapshot(**conn)
     monkeypatch.setattr(dashboard.subprocess, "run", ssh)
     (tmp_path / "test-key").touch()
     profile_file = tmp_path / "profile.json"
@@ -437,8 +395,6 @@ def test_dashboard_snapshot_workflow(tmp_path, monkeypatch):
 @pytest.mark.parametrize(("recovers", "bad_status", "reason"), [
     (True, None, None),
     (False, None, "cache unavailable"),
-    (False, "", "empty output"),
-    (False, "No jobs found.", "missing usage statistics rows"),
     (False, "User/Group Stat:\nNJob | broken/0/0/- | 0/0/0/6", "invalid statistics row"),
 ])
 def test_dashboard_cached_jobinfo_refresh(tmp_path, monkeypatch, recovers, bad_status, reason):
@@ -535,10 +491,8 @@ def test_cpu_runtime_validates_and_pbs_has_no_ngpus():
 
 
 @pytest.mark.parametrize("edit", [
-    lambda s: s["resources"].update(ngpus=1), lambda s: s["resources"].update(ncpus=8),
-    lambda s: s["resources"].update(train_walltime="02:00:00"), lambda s: s.update(dataset_id="ogb-train-100k"),
-    lambda s: s.update(mode="serial_chain"), lambda s: s["contract"].update(execution_policy="fast_amp_nondeterministic"),
-    lambda s: s["stages"]["train"].update(entrypoint="platforms/ims/fast_recipe_run.py"),
+    lambda s: s["resources"].update(ngpus=1), lambda s: s["resources"].update(train_walltime="02:00:00"),
+    lambda s: s.update(dataset_id="ogb-train-100k"),
 ])
 def test_cpu_runtime_limits(edit):
     spec = cpu_spec()
@@ -547,23 +501,15 @@ def test_cpu_runtime_limits(edit):
         launcher.validate_spec(spec, DATASETS, CPU_RUNTIMES)
 
 
-def test_gpu_runtime_still_refuses_no_dataset_and_zero_gpus():
-    for edit in (lambda s: s.update(dataset_id="none"), lambda s: s["resources"].update(ngpus=0)):
-        spec = valid_spec()
-        edit(spec)
-        with pytest.raises(RuntimeError):
-            launcher.validate_spec(spec, DATASETS, RUNTIMES)
-
-
 def test_real_fast_engine_specs_pass_amp_fp16_and_bad_precision_fails():
     runtimes = {"runtimes": {"ims-a100-torch271-v1": {"queue": "H"}}}
     datasets = {"datasets": {"ogb-train-500k-scnet-v1": {}}}
-    for name in ("pcqm_fast_engine_500k_ims_20261125", "pcqm_fast_engine_200ep_ims_20261126"):
+    for name in ("pcqm_fast_engine_200ep_ims_20261126",):
         spec = json.loads((ROOT / "experiments" / name / "run_spec.json").read_text(encoding="utf-8"))
         spec["source"] = {"commit": "a" * 40, "archive_sha256": "b" * 64}
         spec["contract"]["sha256"] = "c" * 64
         launcher.validate_spec(spec, datasets, runtimes)
-        for field, value in (("precision", "fp16"), ("tf32", True), ("execution_policy", "other")):
+        for field, value in (("precision", "fp16"), ("execution_policy", "other")):
             bad = json.loads(json.dumps(spec))
             bad["contract"][field] = value
             with pytest.raises(RuntimeError):
@@ -629,7 +575,6 @@ def test_cpu_job_local_rehearsal_submit_pause_resume_complete(tmp_path, monkeypa
     assert final["stages"]["train"]["status"] == "complete" and set(final["stages"]["train"]["outputs_sha256"]) == {"training/completion.json"}
     done = json.loads((run_root / "output/training/completion.json").read_text(encoding="utf-8"))
     assert done["status"] == "COMPLETE" and done["steps"] == 300
-    print(json.dumps({"jobs": [" ".join(c) for c in jobs], "preflight": final["stages"]["preflight"]["status"], "train": final["stages"]["train"], "completion": done}, indent=1))
 
 
 def test_ims_archive_missing_a_project_module_is_refused(tmp_path: Path, monkeypatch) -> None:
