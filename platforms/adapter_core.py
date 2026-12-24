@@ -23,13 +23,13 @@ def _tail_value(key: str, value: str, any_key: bool) -> bool:
     lines); past its end, and in config files, only a row-like name makes a number a row number."""
     if TAIL_SHARD.search(value):
         return True
-    if re.search(r"[\\/]", value) and re.search(r"[A-Za-z]", value):
-        return False  # a path: its date stamps are not row numbers
     words = set(re.split(r"[^a-z]+", key.lower()))
     numbers = [int(n.replace("_", "")) for n in re.findall(r"(?<![\w.])\d[\d_]*(?![\w.])", value)]
     if words & {"shard", "shards"}:  # "0065" is a shard; a bare "shards=65", num_shards or shard_size is a count
         count = words & {"num", "n", "count", "total", "size"} or "shards" in words and value.isdigit() and not value.startswith("0")
         return not count and any(65 <= n <= 67 for n in numbers)
+    if re.search(r"[\\/]", value) and re.search(r"[A-Za-z]", value):
+        return False  # a path: its date stamps are not row numbers
     rowish = words & {"row", "rows", "idx", "index", "range", "start", "stop", "end", "first", "offset", "skip", "train", "dev"} and not words & {
         "step", "steps", "evaluations", "bytes", "params", "seed", "time", "ts", "utc", "unix"}
     floor = TAIL_START + (not words & {"start", "first", "offset", "skip"})

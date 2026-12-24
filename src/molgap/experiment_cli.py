@@ -1437,7 +1437,8 @@ def _worktree_in_use(victim: Path) -> list[str]:
         if job.get("state") in ("QUEUED", "RUNNING") and names([job.get("cwd"), *(job.get("cmd") or [])]): found.append(f"job {file.stem}")
     try: import psutil
     except ImportError: return found
-    return found + [f"process {p.pid}" for p in psutil.process_iter(["cmdline"]) if p.pid != os.getpid() and names(p.info["cmdline"] or [])]
+    mine = {os.getpid(), *(p.pid for p in psutil.Process().parents())}  # close itself may be launched with paths inside it
+    return found + [f"process {p.pid}" for p in psutil.process_iter(["cmdline"]) if p.pid not in mine and names(p.info["cmdline"] or [])]
 
 
 def _pair_status(run: Path | None) -> dict:
