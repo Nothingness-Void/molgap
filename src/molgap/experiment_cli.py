@@ -1426,6 +1426,20 @@ def _path_references(repo: Path, victim: Path | None, exp_rel: str) -> list[str]
     return found
 
 
+def _worktree_in_use(victim: Path) -> list[str]:
+    """Queued or running local jobs, and live processes, that start from the worktree about to be removed."""
+    spell = str(victim.resolve()).replace("\\", "/").lower()
+    def names(parts): return any(spell + "/" in str(p).replace("\\", "/").lower() + "/" for p in parts)
+    found = []
+    for file in Path(os.environ.get("MOLGAP_SCHED_DIR", "D:/molgap-artifacts/sched")).glob("jobs/*.json"):
+        try: job = json.loads(file.read_text(encoding="utf-8"))
+        except (OSError, ValueError): continue
+        if job.get("state") in ("QUEUED", "RUNNING") and names([job.get("cwd"), *(job.get("cmd") or [])]): found.append(f"job {file.stem}")
+    try: import psutil
+    except ImportError: return found
+    return found + [f"process {p.pid}" for p in psutil.process_iter(["cmdline"]) if p.pid != os.getpid() and names(p.info["cmdline"] or [])]
+
+
 def _pair_status(run: Path | None) -> dict:
     try: return json.loads((run / "status.json").read_text(encoding="utf-8")).get("status") or {}
     except (OSError, ValueError, AttributeError, TypeError): return {}
@@ -1524,10 +1538,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     git_state, marker = _close_git_state(repo, exp_rel, target, branch), store.get(exp_rel) if isinstance(store.get(exp_rel), dict) else {}
     clean = all(xy[0] in " ?" and p in set(allow) for xy, p in _status_entries(repo))
     cached = rml_done and git_state["done"] and clean and marker.get("commit") == head and marker.get("verdict") == verdict and marker.get("reclaim_ok") is True
-    if not args.execute:
-        ahead = _git(repo, "rev-list", "--count", f"{args.remote}/{work_branch}..{head}").stdout.strip()
-        arch_ahead = _git(repo, "rev-list", "--count", f"{args.remote}/archive..archive").stdout.strip() if arch_wt else "0"
-        waiting = [n for n, done in (("rml_terminal", rml_done), ("git", git_state["done"]), ("gate", cached), ("push", rml_done and git_state["done"] and ahead == "0" and arch_ahead == "0")) if not done]
+    def push_violations(head, ahead, arch_ahead) -> list[str]:
         violations = [] if ahead == "0" else validate_push_allowlist(repo, exp_rel, work_branch, args.remote, head_ref=head)
         if arch_wt:
             if arch_ahead != "0": violations += validate_push_allowlist(repo, exp_rel, "archive", args.remote, head_ref="archive")
@@ -1541,7 +1552,13 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
                            [f"merge conflict with {branch}" if preview.returncode == 1 else f"cannot preview merge {head}..{branch}"])
             touched = {p for p in _gitx(repo, "diff", "--name-only", "-z", f"{head}...{branch}").split("\0") if p}
             violations += [f"uncommitted path overlaps {branch}: {p}" for p in git_state["dirty"] if p in touched]
-        violations = list(dict.fromkeys(violations))
+        return list(dict.fromkeys(violations))
+
+    if not args.execute:
+        ahead = _git(repo, "rev-list", "--count", f"{args.remote}/{work_branch}..{head}").stdout.strip()
+        arch_ahead = _git(repo, "rev-list", "--count", f"{args.remote}/archive..archive").stdout.strip() if arch_wt else "0"
+        waiting = [n for n, done in (("rml_terminal", rml_done), ("git", git_state["done"]), ("gate", cached), ("push", rml_done and git_state["done"] and ahead == "0" and arch_ahead == "0")) if not done]
+        violations = push_violations(head, ahead, arch_ahead)
         shown = violations if len(violations) <= 50 else [*violations[:50], f"... (+{len(violations) - 50} more)"]
         steps = {"retrieved": True, "published": rml_done, "frozen": rml_done, "refreshed": exp_rel.split("/")[1] not in _missing_index_entries(repo), "merged": git_state["done"], "cleaned": cached}  # fixed order, each from real state
         return {"ok": not violations, "state": "DRY_RUN", "verdict": verdict, "target_branch": target, "pending": waiting, "steps": steps, "violations": shown, **again}, 1 if violations else 0
@@ -1579,6 +1596,12 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
                 "next": " ".join(_quote(x) for x in more), "next_argv": more, "next_needs_user_yes": "--push merges or archives and pushes"}, 0
     if not git_state["done"]:
         wt = git_state["worktree"]
+        now = _gitx(repo, "rev-parse", "--verify", "HEAD").strip()
+        early = push_violations(now, _git(repo, "rev-list", "--count", f"{args.remote}/{work_branch}..{now}").stdout.strip(),
+                                _git(repo, "rev-list", "--count", f"{args.remote}/archive..archive").stdout.strip() if arch_wt else "0")
+        if early: return _stop("PUSH_BLOCKED", "nothing was merged or removed; out-of-allowlist changes require explicit PUSH_OK", violations=early[:50])
+        if wt and (busy := _worktree_in_use(Path(wt))):
+            return _stop("BLOCKED", "a queued or running job still uses this worktree; let it finish before close removes it", used_by=busy)
         if slim_arch:
             for ref in [r for r in (branch, _gitx(repo, "log", "-1", "--format=%H", "--", exp_rel).strip()) if r]:
                 if _is_ancestor(repo, ref, "archive"): continue

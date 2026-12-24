@@ -65,7 +65,7 @@ def load(args):
             text = text.replace("{dataset:%s}" % alias, "{dataset:%s}" % new)
         embedded = lane.get("extra_source_files", [])
         outgoing = [*(args.repo_root / x for x in embedded), *(args.repo_root / d for d in [(lane.get("resume") or {}).get("local_dir")] if d)]
-        if bad := (tail_holdout_config(json.loads(text)) or tail_holdout_token([*lane.get("args", []), *embedded], args.repo_root)
+        if bad := (tail_holdout_config(json.loads(text)) or tail_holdout_token([*lane.get("args", []), *(x for s in lane.get("stages", []) for x in s.get("args", [])), *embedded], args.repo_root)
                    or next(filter(None, map(tail_holdout_file, outgoing)), None)):
             raise ValueError(f"{spec['arm']}: {bad!r} reaches the tail holdout (rows 3,250,000..3,378,605, shards 0065-0067): never train on it or upload it")
         manifest["arms"].append(json.loads(text))

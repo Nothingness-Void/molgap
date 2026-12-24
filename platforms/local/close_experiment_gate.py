@@ -3,6 +3,7 @@
 Gates: (1) evidence + measured metadata, (2) finalized RML + `check --frozen`,
 (3) git/branch/worktree/CURRENT_STATE (uncommitted files: this experiment's folder only).
 An experiment that declares no trajectory is a small one: it needs decision.md and passes gate 2 without RML.
+Storage is reclaimed only after a KEEP or STOP with RML: anything else may still need its checkpoints.
 Exit 0 only if all pass; exit 1 prints each failing gate with a fix hint.
 
 Examples:
@@ -67,6 +68,8 @@ def gate_evidence(a, repo, exp, meta):
     miss = []
     if not (exp / "decision.md").is_file():
         miss.append("decision.md")
+    if a.verdict and meta and meta.get("verdict") and a.verdict != meta["verdict"]:
+        miss.append(f"verdict mismatch: --verdict {a.verdict} vs recorded {meta['verdict']}")
     if not declares_trajectory(exp, meta):
         return miss, "write decision.md"
     if not list((exp / "evidence").glob("*.json")) and not (exp / "rml_closure").is_dir():
@@ -74,9 +77,9 @@ def gate_evidence(a, repo, exp, meta):
     if meta is None:
         return miss + ["train_config.json/run_spec.json/evidence/tail_eval.json (nothing to resolve)"], "write the experiment evidence files"
     if meta.get("manual"):  # the scheduler layout keeps its numbers in evidence/ and the closure records, not train_config.json
+        if not a.verdict:  # no readable verdict (also when the vault is down): never skip the merged/archived check
+            miss.append("no readable verdict: rerun with --verdict KEEP|STOP|INCONCLUSIVE")
         return miss, "write decision.md and evidence/*.json (or rml_closure/)"
-    if a.verdict and meta["verdict"] and a.verdict != meta["verdict"]:
-        miss.append(f"verdict mismatch: --verdict {a.verdict} vs recorded {meta['verdict']}")
     need = list(REQUIRED) + (["checkpoint_sha256"] if meta["sha"] or meta["checkpoint"] else [])
     meta = {**meta, "verdict": meta["verdict"] or a.verdict, "checkpoint_sha256": meta["sha"]}
     miss += [f"{k} is null" for k in need if meta.get(k) in (None, "")]
@@ -152,7 +155,8 @@ def main(argv=None):
     ok = all(r["ok"] for r in results)
     note = None if declares_trajectory(exp, meta) else "no trajectory: treated as a small experiment (RML not checked); a full-scale run or recommended-model change must have one"
     reclaim = None
-    if ok and not a.no_reclaim and os.environ.get("MOLGAP_CLOSURE_RECLAIM") != "0":
+    final = declares_trajectory(exp, meta) and verdict in ("KEEP", "STOP")
+    if ok and final and not a.no_reclaim and os.environ.get("MOLGAP_CLOSURE_RECLAIM") != "0":
         script = repo / "platforms/local/reclaim_storage.py"
         if script.is_file():
             try:
