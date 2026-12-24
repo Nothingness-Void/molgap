@@ -109,7 +109,7 @@ def naming(path):
         parts = Path(path).with_suffix("").parts
         parts = [p for p in parts[parts[0] == "src":] if p != "__init__"]
         package, leaf = re.escape(".".join(parts[:-1])), re.escape(parts[-1])
-        options += [re.escape(".".join(parts)) + r"\b", rf"from {package} import [^\n]*\b{leaf}\b"]
+        options += [re.escape(".".join(parts)) + r"\b", rf"from {package} import \(?(?:\s*\w+(?: as \w+)?,)*\s*{leaf}\b"]
     return re.compile("|".join(options))
 
 
