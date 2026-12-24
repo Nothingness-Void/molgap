@@ -116,3 +116,15 @@ def test_normalization_is_frozen_identity_not_recomputed_by_execution_resources(
     changed = replace(frozen, target_mean_eV=frozen.target_mean_eV + 1e-7)
     assert changed.identity != frozen.identity
     assert FamilyRecipe.from_dict(frozen.to_dict()).target_std_eV == frozen.target_std_eV
+
+
+# Branch policy.
+
+
+def test_branch_policy_is_explicit_and_reference_has_no_extra_roles_or_segments():
+    from molgap.family_training_policy import mode_policy
+    for family in ("gptrans_t",):
+        policy = mode_policy(family, "reference")
+        assert policy.segment_passes is None
+        assert policy.extra_development_weights == ()
+        assert not policy.process_timing and not policy.input_sidecar_required

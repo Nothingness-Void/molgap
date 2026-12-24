@@ -17,6 +17,9 @@ from molgap.screen_policy import canonical_fingerprint
 from test_experiment_spec import payload  # Reuse the existing synthetic fixture.
 
 
+FIXED_COMMIT_DATES = {name: "2026-01-01T00:00:00Z" for name in ("GIT_AUTHOR_DATE", "GIT_COMMITTER_DATE")}
+
+
 def git(root, *args):
     return subprocess.run(["git", *args], cwd=root, check=True,
                           capture_output=True).stdout.decode().strip()
@@ -51,12 +54,17 @@ def repo(tmp_path):
     return copy_template("package_repo", _build_repo, tmp_path / "repo")
 
 
+def packed(spec, repo, names, target):
+    """Pack each (spec, commit, file list) once per session; every caller gets its own copy."""
+    from conftest import copy_template
+    key = canonical_fingerprint({"spec": spec.identity, "commit": git(repo, "rev-parse", "HEAD"), "names": names})
+    return copy_template("package-" + key[:16],
+                         lambda root: build_experiment_source_package(spec, repo, names, root), target)
+
+
 @pytest.fixture
 def package(repo, payload, tmp_path):
-    target = tmp_path / "package"
-    build_experiment_source_package(ExperimentSpec(payload), repo,
-                                    ["src/example.py", "README.md"], target)
-    return target
+    return packed(ExperimentSpec(payload), repo, ["src/example.py", "README.md"], tmp_path / "package")
 
 
 def resign(package):

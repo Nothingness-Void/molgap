@@ -14,6 +14,8 @@ import sys
 from types import ModuleType
 
 import pytest
+import inspect
+import textwrap
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -310,3 +312,231 @@ def test_legacy_private_substrate_monkeypatch_reaches_binding(monkeypatch):
         assert calls == ["batch", "input"]
     finally:
         owner.detach("identity")
+
+
+# Data namespace compatibility with tiny synthetic objects.
+
+
+MODULE_PAIRS = (
+    ("molgap.packed_graph_dataset", "molgap.data.packed_graph"),
+    ("molgap.pcqm_fixed_records", "molgap.data.fixed_records"),
+)
+
+
+def _isolated(code, directory):
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["CUDA_VISIBLE_DEVICES"] = ""
+    subprocess.run(
+        [sys.executable, "-B", "-c", code], cwd=directory, env=env,
+        check=True, capture_output=True, text=True,
+    )
+
+
+def test_package_and_fixed_records_exports_stay_lazy(tmp_path):
+    _isolated("""
+import sys
+import molgap.data as data
+assert 'PackedGraphDataset' in dir(data)
+assert not any(name.startswith('molgap.data.') for name in sys.modules)
+from molgap.data import graph_records
+assert graph_records.__module__ == 'molgap.pcqm_fixed_records'
+assert 'molgap.data.packed_graph' not in sys.modules
+assert 'molgap.data.indexed_inputs' not in sys.modules
+assert 'torch' not in sys.modules
+assert 'torch_geometric' not in sys.modules
+assert 'molgap.experiment_cli' not in sys.modules
+assert 'molgap.family_training_runner' not in sys.modules
+""", tmp_path)
+
+
+@pytest.mark.parametrize("new_first", [False, True])
+def test_module_aliases_in_both_import_orders(tmp_path, new_first):
+    _isolated(f"""
+import importlib
+pairs = {MODULE_PAIRS!r}
+for old_name, new_name in pairs:
+    first, second = (new_name, old_name) if {new_first!r} else (old_name, new_name)
+    a = importlib.import_module(first)
+    b = importlib.import_module(second)
+    assert a is b
+    assert a.__dict__ is b.__dict__
+assert 'molgap.experiment_cli' not in __import__('sys').modules
+""", tmp_path)
+
+
+@pytest.mark.parametrize("old_name,new_name", MODULE_PAIRS)
+def test_legacy_private_exports_share_the_implementation_globals(old_name, new_name):
+    old = importlib.import_module(old_name)
+    new = importlib.import_module(new_name)
+    assert old is new
+    if new_name.endswith("packed_graph"):
+        names = ("Path", "InMemoryDataset", "torch_load_compat", "PackedGraphDataset")
+    else:
+        names = ("FIXED_KAGGLE_MANIFESTS", "graph_records")
+    for name in names:
+        assert getattr(old, name) is getattr(new, name)
+
+
+@pytest.mark.parametrize("old_name,name", (
+    ("molgap.packed_graph_dataset", "PackedGraphDataset"),
+    ("molgap.pcqm_fixed_records", "graph_records"),
+))
+def test_historical_pickle_globals_resolve_to_the_same_objects(old_name, name):
+    obj = getattr(importlib.import_module(old_name), name)
+    assert obj.__module__ == old_name
+    legacy = f"c{old_name}\n{name}\n.".encode("ascii")
+    assert pickle.loads(legacy) is obj
+    serialized = pickle.dumps(obj, protocol=2)
+    assert old_name.encode("ascii") in serialized
+    assert pickle.loads(serialized) is obj
+
+
+@pytest.mark.parametrize("mmap", [False, True])
+def test_packed_payload_arguments_cache_and_instance_pickle(monkeypatch, mmap):
+    import torch
+    from torch_geometric.data import Data, InMemoryDataset
+    from molgap import packed_graph_dataset as legacy
+    from molgap.data import packed_graph
+
+    graphs = [Data(x=torch.tensor([[i]]), y=torch.tensor([float(i)])) for i in (1, 2)]
+    payload = InMemoryDataset.collate(graphs)
+    calls = []
+
+    def load(path, **kwargs):
+        calls.append((path, kwargs))
+        return payload
+
+    monkeypatch.setattr(legacy, "torch_load_compat", load)
+    dataset = packed_graph.PackedGraphDataset(Path("synthetic-not-opened.pt"), mmap=mmap)
+    assert calls == [(Path("synthetic-not-opened.pt"), {
+        "map_location": "cpu", "weights_only": False, **({"mmap": True} if mmap else {}),
+    })]
+    assert len(dataset) == 2
+    assert torch.equal(dataset.get(0).x, graphs[0].x)
+    cached = dataset._data_list[0]
+    assert dataset.get(0).x.data_ptr() == cached.x.data_ptr()
+    assert dataset._data_list[0] is cached
+    restored = pickle.loads(pickle.dumps(dataset))
+    assert type(restored) is legacy.PackedGraphDataset
+    assert torch.equal(restored.get(1).x, graphs[1].x)
+
+
+def test_packed_topology_projection_preserves_the_desktop_geometry_removal(monkeypatch):
+    import torch
+    from torch_geometric.data import Data, InMemoryDataset
+    from molgap.data import packed_graph
+
+    graph = Data(x=torch.zeros((2, 9), dtype=torch.long), pos=torch.ones((2, 3)),
+                 edge_distance=torch.ones(1), geometry_valid=torch.ones(1))
+    payload = InMemoryDataset.collate([graph])
+    monkeypatch.setattr(packed_graph, "torch_load_compat", lambda *args, **kwargs: payload)
+    dataset = packed_graph.PackedGraphDataset(Path("synthetic-not-opened.pt"))
+    assert dataset.topology_only() is dataset
+    for name in packed_graph.TOPOLOGY_EXCLUDED_FIELDS:
+        assert name not in dataset._data
+    assert "x" in dataset._data
+    assert dataset._data_list is None
+
+
+# Training namespace relocation compatibility.
+
+
+PARTS = ("core", "state", "session")
+
+
+@pytest.mark.parametrize("part", PARTS)
+def test_old_and_new_paths_share_the_module_and_all_symbols(part):
+    old = importlib.import_module("molgap.family_training_" + part)
+    new = importlib.import_module("molgap.training." + part)
+    assert old is new
+    assert old.__dict__ is new.__dict__
+    assert Path(new.__file__).resolve() == ROOT / "src" / "molgap" / "training" / (part + ".py")
+    assert all(getattr(old, name) is value for name, value in vars(new).items())
+
+
+@pytest.mark.parametrize("part", PARTS)
+def test_owned_types_and_functions_keep_historical_pickle_names(part):
+    old_name = "molgap.family_training_" + part
+    module = importlib.import_module("molgap.training." + part)
+    tree = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef)):
+            value = getattr(module, node.name)
+            assert value.__module__ == old_name
+            assert pickle.loads(pickle.dumps(value)) is value
+            if inspect.isfunction(value):
+                assert value.__globals__ is module.__dict__
+
+
+@pytest.mark.parametrize("part,name,args", [
+    ("core", "LoopPlan", (4, 2, 3, 1)),
+    ("core", "LoopProgress", (1, 2, 0, 1, "paused")),
+    ("core", "BatchPlan", (2,)),
+    ("core", "BatchResult", (1, 2, None)),
+    ("core", "UpdateObserver", ()),
+    ("state", "CalibrationPolicy", ("1" * 64, "2" * 64, "3" * 64, 1)),
+])
+def test_value_pickles_resolve_original_module(part, name, args):
+    module = importlib.import_module("molgap.training." + part)
+    value = getattr(module, name)(*args)
+    payload = pickle.dumps(value, protocol=4)
+    assert ("molgap.family_training_" + part).encode() in payload
+    restored = pickle.loads(payload)
+    assert type(restored) is type(value)
+    assert restored == value
+
+
+@pytest.mark.parametrize("part,global_name,owner", [
+    ("core", "train_batches", "run_training_loop"),
+    ("state", "_digest", "CalibrationPolicy.__post_init__"),
+    ("session", "run_training_loop", "FamilyTrainingSession.run"),
+])
+def test_old_path_monkeypatch_reaches_implementation_globals(monkeypatch, part, global_name, owner):
+    old = importlib.import_module("molgap.family_training_" + part)
+    new = importlib.import_module("molgap.training." + part)
+    function = new
+    for component in owner.split("."):
+        function = getattr(function, component)
+    marker = object()
+    monkeypatch.setattr(old, global_name, marker)
+    assert getattr(new, global_name) is marker
+    assert function.__globals__[global_name] is marker
+
+
+@pytest.mark.parametrize("first", ("old", "new"))
+def test_both_import_orders_in_a_fresh_interpreter(first, tmp_path):
+    program = textwrap.dedent("""\
+        import importlib, pickle, sys
+        sys.path.insert(0, sys.argv[1])
+        for part in ('core', 'state', 'session'):
+            names = ['molgap.family_training_' + part, 'molgap.training.' + part]
+            if sys.argv[2] == 'new':
+                names.reverse()
+            a, b = [importlib.import_module(name) for name in names]
+            assert a is b
+        cls = importlib.import_module('molgap.training.core').LoopPlan
+        assert pickle.loads(pickle.dumps(cls(4, 2, 3, 1))).__class__ is cls
+        assert 'molgap.experiment_cli' not in sys.modules
+    """)
+    subprocess.run([sys.executable, "-B", "-c", program, str(ROOT / "src"), first],
+                   cwd=tmp_path, check=True, capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("name", ("molgap.training", "molgap.training.core", "molgap.training.state"))
+def test_lightweight_imports_do_not_load_training_siblings_or_cli(name, tmp_path):
+    program = textwrap.dedent("""\
+        import importlib, sys
+        sys.path.insert(0, sys.argv[1])
+        importlib.import_module(sys.argv[2])
+        for forbidden in ('torch', 'torch_geometric', 'molgap.experiment_cli',
+                          'molgap.family_training_kernel', 'molgap.family_training_session',
+                          'molgap.training.session'):
+            assert forbidden not in sys.modules, forbidden
+        if sys.argv[2] == 'molgap.training':
+            assert 'molgap.training.core' not in sys.modules
+            assert 'molgap.training.state' not in sys.modules
+    """)
+    subprocess.run([sys.executable, "-B", "-c", program, str(ROOT / "src"), name],
+                   cwd=tmp_path, check=True, capture_output=True, text=True)
