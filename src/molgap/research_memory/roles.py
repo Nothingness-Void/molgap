@@ -4,10 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from typing import Any
-from molgap.common.spec import require
-
-TERMINAL_AUDIT_ROLES = ("official_validation", "test_dev", "test_challenge")
-PROTECTED_ROLES = (*TERMINAL_AUDIT_ROLES, "tail_holdout_v1")
+from molgap.common.spec import PROTECTED_ROLES, TERMINAL_AUDIT_ROLES, require  # noqa: F401  re-exported
 
 
 def validate_observed_role_truth(declarations: list[dict[str, str]], role_events: list[dict[str, Any]]) -> None:

@@ -945,7 +945,7 @@ def _rml_baseline_lines(repo_root: Path) -> list[str]:
 
 def _refuse_protected(path: Path) -> Path:
     """Name check (lexical and resolved) before any read; also rejects links and traversal."""
-    from .research_memory.roles import PROTECTED_ROLES
+    from .common.spec import PROTECTED_ROLES
     path = Path(path).absolute()
     _safe_local(path)
     prefixes = (*PROTECTED_ROLES, "tail_holdout", "official_valid")

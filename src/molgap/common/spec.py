@@ -14,6 +14,8 @@ from .wire import canonical_fingerprint
 SCHEMA_VERSION = "molgap-experiment-spec-v1"
 SCHEMA_VERSION_V2 = "molgap-experiment-spec-v2"
 TERMINAL_PROTOCOL = "molgap-experiment-terminal-descriptor-v1"
+TERMINAL_AUDIT_ROLES = ("official_validation", "test_dev", "test_challenge")
+PROTECTED_ROLES = (*TERMINAL_AUDIT_ROLES, "tail_holdout_v1")
 EDGE_STATE_BASE_LAYERS = 9
 EDGE_STATE_MIN_LAYERS = 1
 EDGE_STATE_MAX_LAYERS = 16
@@ -262,7 +264,6 @@ def _thin_arm(arm: dict) -> None:
 
 
 def _validate_contract(contract: dict, arm_ids: list[str]) -> None:
-    from ..research_memory.roles import PROTECTED_ROLES
     if type(contract) is not dict or "arms" not in contract or not set(contract) <= {"arms", "task", "submit"}:
         raise ValueError("contract: expected arms and optional task/submit")
     require("submit" not in contract or type(contract["submit"]) is dict, "contract.submit: expected an object")
