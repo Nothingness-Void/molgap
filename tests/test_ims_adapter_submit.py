@@ -194,7 +194,7 @@ def test_colab_long_job_detached_lifecycle_and_vm_side(tmp_path, monkeypatch, ca
             return {"ok": True, "accounts": rows, "a100_cu_per_hour": 6.77}
         calls.append((op, body))
         if op == "start":
-            return {"ok": True, "created": True, "staged": {}, "pid": 7}
+            return {"ok": True, "state": "SUBMITTED", "created": True, "staged": {}, "pid": 7}
         if op == "pull":
             Path(body["staging"], "member1").mkdir()
             Path(body["staging"], "member1", "official_valid_dump.txt" if mode["leak"] else "w.pt").write_bytes(b"abc")
@@ -214,11 +214,11 @@ def test_colab_long_job_detached_lifecycle_and_vm_side(tmp_path, monkeypatch, ca
         return rc, data
 
     job = ["--experiment", "experiments/job_q", "--repo-root", str(repo)]
-    sub = [*job, "--arm", "member1", "--detach", "--input", f"code={code}"]
+    sub = [*job, "--arm", "member1", "--input", f"code={code}"]
     rc, data = run("submit", *sub)
-    assert data["state"] == "DRY_RUN" and data["gpu"] == "A100" and data["inputs"]["store"]["sha256"] == digest and data["entry"] == "echo member1 A100 m1.json" and not calls
+    assert data["state"] == "DRY_RUN" and data["gpu"] == "A100" and data["gpus"] == ["A100", "L4"] and data["inputs"]["store"]["sha256"] == digest and data["entry"] == "echo member1 A100 m1.json" and not calls
     assert run("submit", *sub, "--gpu", "T4")[1]["error"].startswith("gpu T4 is not allowed")
-    assert run("submit", *job, "--detach")[1]["error"].startswith("--arm must be one of")  # two members: no guessing
+    assert run("submit", *job)[1]["error"].startswith("--arm must be one of")  # two members: no guessing
     assert "lacks resume_files" in run("submit", *sub, "--resume-from", str(tmp_path))[1]["error"]  # no checkpoint: never silently start from scratch
     original = json.loads((jq / "colab_job.json").read_text(encoding="utf-8"))
     for bad, why in (({"outputs": []}, "needs outputs"), ({"entry": "python t.py --config <member config> --gpu <A100|L4>"}, "unfilled placeholder"),
@@ -229,21 +229,24 @@ def test_colab_long_job_detached_lifecycle_and_vm_side(tmp_path, monkeypatch, ca
         if why == "needs outputs":
             assert why in run("retrieve", *job, "--arm", "member1", "--destination", str(tmp_path / "x"), "--execute")[1]["error"]
     subprocess.run(["git", "-C", str(repo), "checkout", "--", "experiments/job_q/colab_job.json"], check=True)  # --execute needs a clean tree
-    assert "below the job's cap" in run("submit", *sub, "--execute")[1]["next"] and not calls  # auto-pick takes the idle account b with 20 CU
+    assert run("submit", *sub, "--execute")[1]["state"] == "NO_CAPACITY" and not calls  # a can pay but is busy; idle b holds under the cap
+    rows[0]["active"] = []
     rc, data = run("submit", *sub, "--execute", "--gpu", "L4", "--account", "a", "--session", "s-x", "--entry-args", "--stop-after-pass 25")
     start = calls[-1][1]
     assert data["state"] == "SUBMITTED" and [c[0] for c in calls] == ["start"] and start["accelerator"] == "L4" and start["account"] == "a" and start["session"] == "s-x"
     assert start["entry"] == "echo member1 L4 m1.json --stop-after-pass 25" and start["setup"] == ["echo setup"] and start["resume"] is False and start["remote_root"] == "/content/runs/m1"
     assert {i["name"]: i["remote"] for i in start["inputs"]} == {"store": "/content/runs/m1/data/store.bin", "code": "/content/runs/m1/code.tgz"}
     assert json.loads(Path(data["receipt"]).read_text(encoding="utf-8"))["state"] == "RUNNING" and Path(data["receipt"]).name == "s-x.json"
-    run("submit", *sub, "--execute", "--resume", "--session", "s-x")  # the next segment goes to the receipt's account, not to the idle one
-    assert calls[-1][1]["account"] == "a" and calls[-1][1]["resume"] is True
-    run("submit", *job, "--arm", "member2", "--detach", "--execute", "--input", f"code={code}")  # the other member: own session, account named in the job file
+    rows[0]["active"] = [{"name": "s-x", "accelerator": "L4"}]
+    run("submit", *sub, "--execute", "--resume", "--session", "s-x")  # the next segment goes to the runtime that exists, on its card
+    assert calls[-1][1]["account"] == "a" and calls[-1][1]["reuse"] is True and calls[-1][1]["accelerator"] == "L4"
+    rows[0]["active"] = []
+    run("submit", *job, "--arm", "member2", "--execute", "--input", f"code={code}")  # the other member: own session, account named in the job file
     assert calls[-1][1]["session"] == "molgap-job_q-member2" and calls[-1][1]["account"] == "a" and (tmp_path / "art/colab_receipts/molgap-job_q-member2.json").is_file()
     mode["probe"] = {"names": [], "running": True, "exit_code": None, "log_tail": "pass 3"}
     assert run("status", *job, "--arm", "member1", "--session", "s-x", "--remote")[1]["state"] == "RUNNING" and calls[-1][1]["dirs"] == ["", "member1"]
     mode["probe"] = {"names": ["PAUSED.json"], "running": False, "exit_code": 2}
-    assert run("status", *job, "--arm", "member1", "--remote")[1]["state"] == "PAUSED"
+    assert run("status", *job, "--arm", "member1", "--session", "s-x", "--remote")[1]["state"] == "PAUSED"
     dest = tmp_path / "pull"
     pull = ["retrieve", *job, "--arm", "member1", "--session", "s-x", "--destination", str(dest), "--execute"]
     for _ in range(2):  # a reused destination is fine; a paused job keeps its runtime with or without --keep-running
@@ -267,14 +270,7 @@ def test_colab_long_job_detached_lifecycle_and_vm_side(tmp_path, monkeypatch, ca
     n = len(calls)
     assert run("stop", *job, "--arm", "member1", "--session", "s-x")[1]["state"] == "DRY_RUN" and len(calls) == n
     assert run("stop", *job, "--arm", "member1", "--session", "s-x", "--execute")[1]["state"] == "STOPPED" and calls[-1][1]["session"] == "s-x"
-    # --wait polls until the entry stops running
-    colab.WAIT_POLL = 0
-    mode["probe"] = {"names": ["completion.json"], "running": False, "exit_code": 0}
-    polls = iter([{"running": True, "names": []}, {"running": False, "names": ["completion.json"], "exit_code": 0}])
-    real = fake_bridge
-    monkeypatch.setattr(colab, "_bridge", lambda op, body: {**real(op, body), "probe": next(polls)} if op == "status" else real(op, body))
-    assert run(*pull, "--wait", "1")[1]["job_state"] == "COMPLETE" and not list(polls)
-    monkeypatch.setattr(colab, "_bridge", real)
+    assert colab._job_state({"alive_age": 700}) == "FAILED" and colab._job_state({"launched": False}) == "FAILED" and colab._job_state({"alive_age": 200}) == "UNKNOWN"
 
     # --- VM side with a fake engine: the real vm_helper runs against a folder standing in for /content ---
     vm = tmp_path / "vm"
@@ -282,15 +278,20 @@ def test_colab_long_job_detached_lifecycle_and_vm_side(tmp_path, monkeypatch, ca
 
     class Engine:
         def __init__(self):
-            self.log, self.sessions = [], set()
+            self.log, self.sessions, self.broken = [], set(), ""
         def sync_sessions(self, account=""):
             return {n: 1 for n in self.sessions}, []
         def create_runtime(self, **kw):
             self.log.append(("create", kw["accelerator"]))
             self.sessions.add(kw["name"])
+            if self.broken == "create":
+                self.sessions.discard(kw["name"])
+                raise RuntimeError("Service Unavailable")
             if kw["name"] == "s3":
                 raise RuntimeError("bootstrap broke after the VM was assigned")
         def upload_file(self, local, remote, **kw):
+            if self.broken == "upload":
+                raise RuntimeError("503 Connection was lost")
             self.log.append(("code", remote))
         def upload_bytes(self, name, data, remote_dir="", **kw):
             self.log.append(("part", name))
@@ -312,7 +313,7 @@ def test_colab_long_job_detached_lifecycle_and_vm_side(tmp_path, monkeypatch, ca
             self.sessions.discard(name)
 
     eng, rroot = Engine(), "/content/runs/m1"
-    pl = {"session": "s1", "account": "a", "remote_root": rroot, "accelerator": "A100", "high_mem": False, "packages": [], "auto_stop": True, "resume": False, "timeout": 60,
+    pl = {"session": "s1", "account": "a", "remote_root": rroot, "accelerator": "A100", "high_mem": False, "packages": [], "auto_stop": True, "resume": False, "reuse": False, "fails": 0, "timeout": 60,
           "local_dir": str(tmp_path), "exp_rel": "experiments/job_q", "setup": ["echo setup"], "entry": "echo hi from vm",
           "inputs": [{"name": "store", "local": str(store), "remote": f"{rroot}/data/store.bin", "sha256": digest}],
           "verify": [{"path": f"{rroot}/data/store.bin", "sha256": digest}]}
@@ -323,17 +324,26 @@ def test_colab_long_job_detached_lifecycle_and_vm_side(tmp_path, monkeypatch, ca
     done()
     assert (vm / "content/runs/m1/.job/exit_code").read_text() == "0" and "hi from vm" in (vm / "content/runs/m1/.job/job.log").read_text()
     out = colab._start(eng, pl)  # same session again: refused, and nothing is stopped
-    assert not out["ok"] and "already exists" in out["error"] and not out["stopped"]
+    assert out["state"] == "RECONCILE" and "already exists" in out["error"] and not out["stopped"]
+    assert colab._start(eng, {**pl, "reuse": True})["state"] == "RECONCILE"  # a kept runtime whose job ran is never relaunched
     eng.log.clear()
     (vm / "content/runs/m1/completion.json").write_text("{}")  # left by the finished segment
-    out = colab._start(eng, {**pl, "resume": True})  # next segment on the same VM: inputs are already there, nothing is re-sent
+    out = colab._start(eng, {**pl, "resume": True, "reuse": True})  # next segment on the same VM: inputs are already there, nothing is re-sent
     assert out["ok"] and not out["created"] and out["staged"] == {"store": "present"} and not [c for c in eng.log if c[0] == "part"]
     done()
     assert not (vm / "content/runs/m1/completion.json").exists()
-    out = colab._start(eng, {**pl, "session": "s2", "inputs": [{**pl["inputs"][0], "sha256": "0" * 64}]})  # corrupt upload: fail, stop the VM we made
-    assert not out["ok"] and "sha256 mismatch" in out["error"] and out["stopped"] and ("stop", "s2") in eng.log
-    out = colab._start(eng, {**pl, "session": "s3"})  # create_runtime raised after assigning: the VM is stopped anyway
-    assert not out["ok"] and out["stopped"] and ("stop", "s3") in eng.log
+    bad = {**pl, "session": "s2", "inputs": [{**pl["inputs"][0], "sha256": "0" * 64}]}
+    out = colab._start(eng, bad)  # corrupt upload: the VM is kept for the next try ...
+    assert out["state"] == "FAILED" and "sha256 mismatch" in out["error"] and out["kept"] and ("stop", "s2") not in eng.log
+    out = colab._start(eng, {**bad, "reuse": True, "resume": True, "fails": 2})  # ... and stopped at the 3rd failure in a row
+    assert out["stopped"] and not out["kept"] and ("stop", "s2") in eng.log
+    out = colab._start(eng, {**pl, "session": "s3"})  # create_runtime raised after assigning: the VM exists, so it is kept
+    assert out["state"] == "FAILED" and out["kept"]
+    eng.broken = "create"
+    assert colab._start(eng, {**pl, "session": "s4"})["state"] == "NO_CAPACITY"
+    eng.broken = "upload"  # the same words after the runtime exists are a lost link, not a refusal
+    assert colab._start(eng, {**pl, "session": "s3", "reuse": True, "resume": True})["state"] == "FAILED"
+    eng.broken = ""
     ckpt = vm / "content/runs/m1/member1/last_checkpoint.pt"
     ckpt.parent.mkdir(parents=True)
     ckpt.write_bytes(b"checkpoint!")

@@ -15,7 +15,7 @@ owned by `CURRENT_STATE.md`; downloaded evidence belongs in
 
 ## Paid-Accelerator Gate
 
-A Colab training notebook must fail before epoch 0 unless all of these pass:
+For notebooks only; a `colab_job.json` job follows the [skill](../../skills/colab-molgap-workloads/SKILL.md) instead. A Colab training notebook must fail before epoch 0 unless all of these pass:
 
 1. the notebook requires exactly one project wheel and its declared SHA256;
 2. the accepted input manifest and every staged shard match SHA256;
@@ -44,19 +44,17 @@ Claude Code, Codex and any other agent therefore need no Antigravity plugin, no 
 
 ## Long Jobs
 
-A job is `experiments/<q>/colab_job.json` (`molgap-colab-job-spec-v1`; `adapter.py --help` and its module docstring list the keys). One `--arm` per call.
-`<job>` below stands for `--experiment experiments/<q> --repo-root . --arm <member>`.
+A job is `experiments/<q>/colab_job.json`; `adapter.py --help` lists its keys, the reply states and the billing rules. Without it, `--execute` and `status --remote`
+are BLOCKED. One `--arm` per call. `<job>` below stands for `--experiment experiments/<q> --repo-root . --arm <member>`.
+Unattended runs use `platforms/watch.py`; the verbs below are what it calls.
 
 ```
-python platforms/colab/adapter.py submit <job> --detach                 # dry run: gpu, inputs, entry, nothing starts
-python platforms/colab/adapter.py submit <job> --detach --execute [--gpu A100] [--account ID] [--session NAME] [--input NAME=PATH] [--resume-from DIR]
-python platforms/colab/adapter.py status <job> --remote                 # RUNNING / PAUSED / COMPLETE / FAILED / UNKNOWN
-python platforms/colab/adapter.py retrieve <job> --destination DIR --execute [--keep-running | --wait HOURS]
+python platforms/colab/adapter.py submit <job>                          # dry run: gpus, inputs, entry, nothing starts
+python platforms/colab/adapter.py submit <job> --execute [--gpu L4] [--account ID] [--resume | --resume-from DIR]
+python platforms/colab/adapter.py status <job> --remote
+python platforms/colab/adapter.py retrieve <job> --destination DIR --execute [--keep-running]
 python platforms/colab/adapter.py stop <job> --execute                  # stop the runtime and end the billing
 ```
-
-A finished or failed runtime keeps burning CU until you run `retrieve` (it stops a finished or failed job after the pull) or `stop`. A paused job
-keeps its runtime; continue it on the same VM with `submit <job> --detach --resume --execute` (the account comes from the session's receipt), or pass `--resume-from DIR` (an earlier pull that holds every `resume_files` entry, else refused) to start it on a new VM. Never leave a job unpolled.
 
 ## Read-Only Checks
 

@@ -36,8 +36,8 @@ Who: M = machine does it, H = a person (or the reviewing agent) decides.
 | Plan | `cli freeze-input` | M | committed `experiment.json`, `protocol.md`, `decision.md` | frozen inputs under the artifact root, bound to HEAD | the submitter |
 | Plan | `cli check-workflow` | M | frozen spec, RML policy | stdout (blockers) | the planner |
 | Observe | `cli whoami` | M | machine profile, disk, GPU, `platforms/*/adapter.py` | stdout (1-line JSON) | the planner |
-| Propose | `cli submit [--resume]` (local: queued in `local_sched`; Kaggle: pair file from `submit`; IMS: `run_spec.json`/`serial_spec.json`) | M | committed `experiments/<q>/experiment.json` (IMS: its spec file) | dry-run submit file (`artifact`) or adapter submit (`--execute`; refuses finished experiments with `TERMINAL`; a lost Kaggle push response is `PUSH_STATE_UNKNOWN`, read with `pair.py status`) | `cli status` |
-| Observe | `cli status` | M | local receipts (`--remote` for remote status; Colab status never starts a runtime) | stdout (folded job state) | the watcher |
+| Propose | `cli submit [--resume]` (local: queued in `local_sched`; Kaggle: pair file from `submit`; IMS: `run_spec.json`/`serial_spec.json`; Colab and Modal, unattended: `platforms/watch.py run --execute`, see the [Colab](../../skills/colab-molgap-workloads/SKILL.md) and [Modal](../../skills/modal-molgap-workloads/SKILL.md) skills) | M | committed `experiments/<q>/experiment.json` (IMS: its spec file) | dry-run submit file (`artifact`) or adapter submit (`--execute`; refuses finished experiments with `TERMINAL`; a lost Kaggle push response is `PUSH_STATE_UNKNOWN`, read with `pair.py status`) | `cli status` |
+| Observe | What runs on every platform and what needs attention (各平台状态): `platforms/local/resources.py`, nothing else. One experiment: `cli status`; Colab/Modal arm to its end: `platforms/watch.py run`, then `wait`/`show` | M | local receipts (`--remote` for remote status; Colab status never starts a runtime) | stdout (folded job state); watch state and pulls under the artifact root | the watcher / the planner |
 | Retrieve | `cli retrieve --destination <dir>` | M | adapter outputs (`--execute` to copy) | `evidence_pack.json` beside the retrieved files (read-only pack, refuses protected roles; a pair run retrieves with `pair.py retrieve`; `--paused` stays in the frozen `retrieve_family_outputs.py`) | verdict `KEEP` or `STOP` |
 | Observe | `platforms/kaggle/check_quota.py` / `platforms/kaggle/dashboard.py live` / [collect and web with `--full-snapshot`](../../platforms/kaggle/dashboard/README.md) | M | accounts and bound kernels | stdout or read-only HTTP | the viewer |
 | Propose | `platforms/kaggle/pair.py push` (backend of `cli submit` for Kaggle) | M | pair file, committed lane scripts | staged bundle, `push_intent.json`, kernel version | `pair.py retrieve` |
@@ -82,7 +82,7 @@ for shape, not for truth.
 ### User phrase to action
 | User phrase | Action |
 |---|---|
-| `GO` / "去做吧" | Run `cli submit --execute` on committed `experiments/<q>` (Kaggle or local) |
+| `GO` / "去做吧" | Run `cli submit --execute` on committed `experiments/<q>` (Kaggle or local; Colab or Modal: `platforms/watch.py run --execute`) |
 | `CONFIRM_IMS` + job spec in same message | Read `platforms/REMOTE_HANDOFF.md`, then run `cli submit --execute` for IMS matching that spec |
 | `PUSH_OK` | Perform one push outside the closure allowlist |
 | `TAIL_EVAL <checkpoint>` | Run `platforms/local/pcqm_tail_holdout_eval.py` on that single named checkpoint only |

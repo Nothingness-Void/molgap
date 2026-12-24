@@ -1,5 +1,5 @@
 """Platforms register from their own directory; routing belongs to descriptors."""
-import json, os, re, shutil, subprocess, sys
+import importlib.util, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
 import pytest
@@ -69,3 +69,103 @@ if __name__ == "__main__":
     assert "fakeplat" in adapters and "scnet" not in adapters, who.stdout + who.stderr
     sub = run("submit", "--experiment", "experiments/q_fake")
     assert json.loads(sub.stdout.strip().splitlines()[-1])["state"] == "DRY_RUN", sub.stdout + sub.stderr
+
+
+FAKE = """import json, sys
+from pathlib import Path
+here, verb, argv = Path(__file__).parent, sys.argv[1], sys.argv[2:]
+script = json.loads((here / "script.json").read_text())
+if verb == "submit" and "--execute" not in argv:
+    raise SystemExit(print(json.dumps({"state": "DRY_RUN", "gpus": ["L4", "T4"], "cap": script["cap"], "worst": 1})))
+gone = verb == "status" and script.get("gone")
+reply = "LOST" if gone else script[verb].pop(0) if len(script[verb]) > 1 else script[verb][0]
+if verb == "stop":
+    script["gone"] = reply == "STOPPED"
+if verb == "submit":
+    script["gone"] = False
+(here / "script.json").write_text(json.dumps(script))
+with open(here / "calls.txt", "a") as log:
+    log.write(" ".join([verb, *argv]) + chr(10))
+out = {"state": reply}
+if verb == "retrieve":
+    out = {"state": "BLOCKED" if reply == "BLOCKED" else "RETRIEVED", "torn": ["ck"] if reply == "torn" else []}
+    if reply.startswith("ck"):
+        dest = Path(argv[argv.index("--destination") + 1])
+        dest.mkdir(parents=True, exist_ok=True)
+        (dest / "ck").write_text(reply)
+print(json.dumps(out))
+"""
+
+
+def _watched(tmp_path, monkeypatch, capsys, script, **watch_keys):
+    """A fake platform whose replies are scripted; returns run(), the adapter calls made so far and wait()."""
+    spec = importlib.util.spec_from_file_location("molgap_watch", ROOT / "platforms/watch.py")
+    watch = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(watch)
+    plat, exp = tmp_path / "platforms/fake", tmp_path / "experiments/q"
+    plat.mkdir(parents=True), exp.mkdir(parents=True)
+    cfg = {"poll_s": 0, "has_stop": True, "arm_flag": True, "resume": "pulled", "job_file": "job.json", "cap_key": "cu_cap",
+           "rates": {"L4": 3.0, "T4": 1.9}, "waiting_s": 0, **watch_keys}
+    (plat / "platform.json").write_text(json.dumps({"name": "fake", "watch": cfg}))
+    (plat / "adapter.py").write_text(FAKE)
+    replies = {"cap": 100, "submit": ["SUBMITTED"], "status": ["COMPLETE"], "retrieve": ["ck1"], "stop": ["STOPPED"], **script}
+    (plat / "script.json").write_text(json.dumps(replies))
+    (exp / "experiment.json").write_text(json.dumps({"profile": {"platform": "fake"}}))
+    (exp / "job.json").write_text(json.dumps({"resume_files": ["ck"], "members": {"a": {"cu_cap": replies["cap"]} if replies["cap"] else {}}}))
+    monkeypatch.setenv("MOLGAP_ARTIFACT_ROOT", str(tmp_path / "art"))
+
+    def run():
+        code = watch.main(["run", "--experiment", "experiments/q", "--repo-root", str(tmp_path), "--arm", "a", "--execute"])
+        state = json.loads((tmp_path / "art/watch/q.a.json").read_text())
+        return code, state, [a["kind"] for a in state["alerts"]]
+
+    calls = lambda verb: [c for c in (plat / "calls.txt").read_text().splitlines() if c.startswith(verb)]  # noqa: E731
+    wait = lambda: (capsys.readouterr(), watch.main(["wait", "--since", "0"]), json.loads(capsys.readouterr().out))[2]  # noqa: E731
+    return run, calls, wait, plat
+
+
+def test_watch_waits_resumes_and_finishes_once(tmp_path, monkeypatch, capsys):
+    run, calls, wait, _ = _watched(tmp_path, monkeypatch, capsys, {
+        "submit": ["NO_CAPACITY", "FAILED", "SUBMITTED"],
+        "status": ["LOST", "LOST", "LOST", "PAUSED", "FAILED", "FAILED", "COMPLETE"],
+        "retrieve": ["ck1", "ck2", "torn", "torn", "ck3"], "stop": ["STOPPED", "STOPPED", "RECONCILE", "STOPPED"]})
+    code, state, alerts = run()
+    assert (code, state["state"], state["done"]) == (0, "COMPLETE", True), alerts
+    assert alerts == ["waiting_capacity", "failed", "pull_failed", "stop_failed", "complete"]
+    sent = calls("submit")
+    assert [c.split("--gpu ")[1].split()[0] for c in sent] == ["L4"] + ["T4"] * 5
+    assert ["--resume-from" in c for c in sent] == [False] * 4 + [True] * 2  # LOST before any pull: from scratch
+    order = [c.split()[0] for c in (tmp_path / "platforms/fake/calls.txt").read_text().splitlines() if c.split()[0] in ("retrieve", "stop")]
+    assert order[-5:] == ["retrieve", "retrieve", "retrieve", "stop", "stop"]  # a torn pull never stops the runtime
+    assert run()[0] == 0 and len(calls("submit")) == len(sent) and wait()["finished"][0]["state"] == "COMPLETE"
+
+
+def test_watch_never_resubmits_an_unconfirmed_job(tmp_path, monkeypatch, capsys):
+    run, calls, wait, plat = _watched(tmp_path, monkeypatch, capsys, {"status": ["LOST", "LOST", "LOST", "LOST", "RUNNING", "COMPLETE"]})
+    (tmp_path / "art/watch").mkdir(parents=True)  # a watcher killed in the middle of its submit call
+    (tmp_path / "art/watch/q.a.json").write_text(json.dumps({"experiment": "q", "arm": "a", "state": "SUBMITTING", "live": True,
+                                                             "uncertain": True, "done": False, "alerts": [], "updated": 0, "pid": 0}))
+    assert wait()["watcher_dead"] == ["q.a"]
+    code, _, alerts = run()
+    assert code == 0 and alerts == ["reconcile", "complete"] and not calls("submit")
+
+
+def test_watch_stops_at_its_limits(tmp_path, monkeypatch, capsys):
+    run, calls, _, _ = _watched(tmp_path / "nocap", monkeypatch, capsys, {"cap": None})
+    with pytest.raises(SystemExit):
+        run()
+    run, calls, _, _ = _watched(tmp_path / "cap", monkeypatch, capsys, {"status": ["RUNNING"]}, rates={"L4": 1e12, "T4": 1e12})
+    code, state, alerts = run()
+    assert (code, state["state"], alerts) == (1, "GAVE_UP", ["gave_up"]) and len(calls("stop")) == 1 and len(calls("submit")) == 1
+    # a runtime at its wall goes on in a new one from the checkpoint; the same checkpoint twice ends the arm
+    run, calls, _, _ = _watched(tmp_path / "wall", monkeypatch, capsys, {"status": ["LOST"], "retrieve": ["torn", "ck1", "ck1"]}, wall_h=1e-9)
+    assert run()[1]["state"] == "GAVE_UP" and len(calls("stop")) == 2
+    assert ["--resume-from" in c for c in calls("submit")] == [False, True]
+    run, calls, _, _ = _watched(tmp_path / "kept", monkeypatch, capsys, {"submit": ["FAILED"]})
+    assert run()[1]["state"] == "GAVE_UP" and len(calls("submit")) == 4 and len(calls("stop")) == 1  # a kept runtime is stopped
+    # no stop verb, no rates: a blocked pull of a failed job does not block the one retry; the unit cap bounds launches
+    run, calls, _, _ = _watched(tmp_path / "paid", monkeypatch, capsys, {"cap": 2, "status": ["FAILED"], "retrieve": ["BLOCKED"]},
+                                has_stop=False, resume="flag", rates={}, job_file=None)
+    code, state, _ = run()
+    assert (code, state["state"], state["cu_used"]) == (1, "GAVE_UP", 2)
+    assert ["--resume" in c for c in calls("submit")] == [False, True] and not calls("stop")

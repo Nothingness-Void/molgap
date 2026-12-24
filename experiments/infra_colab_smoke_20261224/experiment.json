@@ -1,0 +1,8 @@
+{
+ "format": "molgap-scientific-experiment-v1",
+ "experiment_id": "infra_colab_smoke_20261224",
+ "logical_run_id": "infra-colab-smoke-20261224",
+ "attempt_id": "v1",
+ "profile": {"owner": "desktop", "track": "B", "platform": "colab", "hardware": "T4", "estimated_wall_hours": 0.2},
+ "arms": [{"arm_id": "smoke"}]
+}

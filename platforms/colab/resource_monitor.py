@@ -28,5 +28,6 @@ def collect(alert):
 def quota_hours():
     """Hours of A100 the best single account can pay for."""
     rows, a100 = _scan()
-    best = adapter.pick_account(rows)
+    ok = [r for r in rows if not r.get("error") and r.get("balance") is not None]
+    best = min(ok, key=lambda r: (bool(r["active"]), -r["balance"]), default=None)  # idle first, then the most CU
     return best["balance"] / a100 if best and a100 else None

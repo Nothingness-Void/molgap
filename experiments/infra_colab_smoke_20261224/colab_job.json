@@ -1,0 +1,11 @@
+{
+ "format": "molgap-colab-job-spec-v1",
+ "experiment_id": "infra_colab_smoke_20261224",
+ "members": {"smoke": {"session": "molgap-colab-smoke", "account": "auto", "remote_root": "/content/molgap_runs/colab_smoke/smoke", "cu_cap": 2}},
+ "gpu": {"preferred": "T4", "fallback": [], "forbidden": [], "high_mem": false},
+ "packages": [],
+ "code": ["experiments/infra_colab_smoke_20261224"],
+ "entry": "python -u experiments/infra_colab_smoke_20261224/train.py --out out/{arm}",
+ "outputs": ["out/{arm}/checkpoint.pt", "out/{arm}/result.json"],
+ "resume_files": ["out/{arm}/checkpoint.pt"]
+}

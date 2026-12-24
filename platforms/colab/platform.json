@@ -1,1 +1,1 @@
-{"name":"colab"}
+{"name":"colab","watch":{"poll_s":240,"pull_s":1500,"has_stop":true,"arm_flag":true,"submit_flags":["--detach"],"resume":"pulled","fresh_destination":false,"job_file":"colab_job.json","cap_key":"cu_cap","wall_h":23.6,"window_h":14,"unit":"CU","rates":{"L4":3.0,"T4":1.9,"CPU":0.14,"V5E1":2.92,"V6E1":4.08,"A100":6.77,"G4":8.9,"H100":18.05}}}

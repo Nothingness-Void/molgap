@@ -629,7 +629,6 @@ def test_resources_route_rejects_only_on_hard_limits_and_survives_a_broken_tool(
 
 
 def test_monitor_needs_only_its_own_directory(tmp_path):
-    import os
     import subprocess
     import sys
     root = Path(__file__).resolve().parents[1]
@@ -663,18 +662,15 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
     import resources as cli
     from platforms.kaggle import resource_monitor as cloud
     from platforms.local import resource_monitor as res
-    check_logs = cloud.check_logs
-    ls = res.local_sched
-    art, trees, queue, staged = tmp_path / "art", tmp_path / "trees", tmp_path / "sched", tmp_path / "staged"
+    ls, check_logs = res.local_sched, cloud.check_logs
+    art, queue, staged = tmp_path / "art", tmp_path / "sched", tmp_path / "staged"
     (tmp_path / "profile.json").write_text(json.dumps({"artifact_root": str(staged)}))  # pairs live where pair.py stages
     monkeypatch.delenv("MOLGAP_ARTIFACT_ROOT", raising=False)
     monkeypatch.setattr(cloud, "DEFAULT_PROFILE", tmp_path / "profile.json")
-    for module, name, value in ((res, "ART", art), (res, "TREES", trees), (ls, "ROOT", queue), (res.gpu_lock, "jobs", lambda: []),
+    for module, name, value in ((res, "ART", art), (ls, "ROOT", queue), (res.gpu_lock, "jobs", lambda: []),
                                 (res.gpu_lock, "used_mib", lambda: 100), (res.gpu_lock, "holder", lambda: None)):
         monkeypatch.setattr(module, name, value)
     monkeypatch.setenv("MOLGAP_SCHED_NO_DAEMON", "1")
-    waiters = [SimpleNamespace(info={"name": "bash.exe"}, as_dict=lambda attrs: {"cmdline": ["bash", "x-wait.sh"]})]
-    monkeypatch.setattr(res.psutil, "process_iter", lambda attrs=None: list(waiters))
     quota = [{"account": "k1", "remaining_hours": 5.0}, {"account": "k2", "error": "HTTPError"}]
     monkeypatch.setattr(cloud.check_quota, "quota_rows", lambda: quota)
     if (Path(__file__).resolve().parents[1] / "platforms/colab/resource_monitor.py").is_file():  # no live Colab call in a fixture machine
@@ -696,6 +692,10 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
         assert ls.main() == 0
         return capsys.readouterr().out.strip()
 
+    def watch(name, *kinds, age_min=0, **more):
+        ls.put(path := art / "watch" / f"{name}.json", {"platform": "colab", "alerts": [{"t": 0, "kind": kind, "text": kind} for kind in kinds], **more})
+        os.utime(path, (time.time() - age_min * 60,) * 2)
+
     def run():
         code = cli.main([])
         state = json.loads(capsys.readouterr().out)
@@ -703,30 +703,30 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
 
     for kernel, hours_ago, pushed in (("o/slow", 6, "SUBMITTED"), ("o/bad", 1, "SUBMITTED"), ("o/lost", 1, "POSTING"), ("o/old", 200, "UNKNOWN")):
         stage(kernel, hours_ago, pushed)
-    broke, waits = submit("broke"), submit("waits", "--not-before=+60m")
+    broke, waits, stale = submit("broke"), submit("waits", "--gpu"), submit("broke")  # one failure alert per label
     ls.put(ls.jp(broke), {**ls.get(ls.jp(broke)), "state": "FAILED", "rc": 3, "ended": time.time()})
-    art.mkdir()
-    (art / "x-wait.log").write_text("01:25:25 jobs= used=1542MiB ok=0\n", encoding="utf-8")
-    (trees / "wt" / "experiments" / "e").mkdir(parents=True)
-    (trees / "wt" / "experiments" / "e" / "PROGRESS.md").write_text("# x\nepoch 7 of 60\n", encoding="utf-8")
+    ls.put(ls.jp(stale), {**ls.get(ls.jp(stale)), "state": "FAILED", "ended": time.time() - 7 * 3600, "submitted": 1})
+    ls.put(ls.jp(waits), {**ls.get(ls.jp(waits)), "submitted": 2, "reason": "needs 8 GB free RAM"})  # an old GPU job that cannot start
+    (art / "watch").mkdir(parents=True)
+    watch("e.wait", "waiting_capacity")
+    watch("e.dead", "waiting_capacity", age_min=30, raised=[])
+    watch("e.end", "waiting_capacity", "gave_up", done=True, age_min=30)
 
     code, found, state = run()
-    assert code == 3 and found == [("job_failed", broke), ("kernel_failed", "o/bad"), ("kernel_stalled", "o/slow"),
-                                   ("push_unconfirmed", "o/lost"), ("quota_unreadable", "k2"),
-                                   ("scheduler_down", "local_sched"), ("waiter_stuck", "1 waiter shell(s)")]
-    assert "x-wait.log" in next(a["detail"] for a in state["alerts"] if a["rule"] == "waiter_stuck")
-    assert state["local"]["progress"]["wt"].endswith("epoch 7 of 60") and state["local"]["gpu"]["idle"]
+    assert code == 3 and found == sorted([("job_failed", broke), ("kernel_failed", "o/bad"), ("kernel_stalled", "o/slow"), ("push_unconfirmed", "o/lost"),
+                                          ("quota_unreadable", "k2"), ("scheduler_down", "local_sched"), ("local_gpu_blocked", waits), ("watch_stale", "e.dead"),
+                                          ("watch_waiting_capacity", "e.wait"), ("watch_gave_up", "e.end"), *[("colab_account_unused", "z")] * ("colab" in cli.FACTS)])
     assert sorted(p["kernel"] for p in state["kaggle"]["pairs"]) == ["o/bad", "o/lost", "o/slow"]
-    assert state["kaggle"]["pairs"][0]["arms"] == ["a", "b"]
+    assert "free RAM" in str(state["alerts"]) and state["kaggle"]["pairs"][0]["arms"] == ["a", "b"]
 
-    for jid in (broke, waits):
-        ls.put(ls.jp(jid), {**ls.get(ls.jp(jid)), "state": "CANCELLED"})
+    for jid, end in ((broke, "DONE"), (waits, "CANCELLED")):  # the newer success also retires the old failure
+        ls.put(ls.jp(jid), {**ls.get(ls.jp(jid)), "state": end})
     quota.pop()
     statuses.update({"o/slow": ("COMPLETE", ""), "o/bad": ("COMPLETE", "")})
     stage("o/lost", 1, "SUBMITTED")
-    waiters.clear()
+    monkeypatch.setattr(res, "ART", tmp_path / "no-watches")
     code, found, _ = run()
-    assert code == 0 and found == []
+    assert code == 3 and found == [("local_gpu_idle", "local")]  # every problem is gone; now the card has nothing to do
 
     started = []  # a status look starts the daemon only when work is pending
     monkeypatch.setattr(ls, "ensure_daemon", lambda wait=True: started.append(1))

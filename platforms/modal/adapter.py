@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -124,10 +125,12 @@ def _bridge(op: str, payload: dict, account: str) -> dict:
 def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     cfg = _config(spec)
     lanes = {arm: _lane(args.repo_root, spec, cfg, arm) for arm in arm_ids if cfg["lanes"] or args.execute}
-    reply = lambda ok, state, text, receipt=None: _emit({"ok": ok, "state": state, "job": spec.get("logical_run_id"), "arms": arm_ids,
-                                                         "receipt": receipt, "next": text}, 0 if ok else 1)
+    reply = lambda ok, state, text, receipt=None, **more: _emit({"ok": ok, "state": state, "job": spec.get("logical_run_id"), "arms": arm_ids,
+                                                                 "receipt": receipt, "next": text, **more}, 0 if ok else 1)
     if not args.execute:
-        return reply(True, "DRY_RUN", f"submit --experiment {exp_rel} --execute" + (" --resume" if args.resume else ""))
+        total = (spec.get("modal") or {}).get("max_total_usd", cfg["max_cost_usd"])  # watch.py: all launches of this job
+        return reply(True, "DRY_RUN", f"submit --experiment {exp_rel} --execute" + (" --resume" if args.resume else ""),
+                     worst=cfg["max_cost_usd"], cap=total)
     cap = _accounts()[cfg["account"]].get("monthly_cap_usd")
     if not cap:
         return reply(False, "BLOCKED", f"monthly_cap_usd of {cfg['account']} is null: the user must confirm its budget on modal.com/settings/usage first")
@@ -149,14 +152,22 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     if args.resume:
         if not old or old["source_commit"] != commit or old["config"]["account"] != cfg["account"]:
             return reply(False, "BLOCKED", "resume needs this job's receipt, the same commit and the same account", str(path))
-        state, _, pending, why = _remote_state(old, job_id)
-        if pending or state not in ("PAUSED", "FAILED"):
+        state, out, pending, why = _remote_state(old, job_id)
+        if pending:  # still running, queued, winding down, or Modal did not answer: ask again later
+            return reply(False, "NO_CAPACITY", f"the earlier call is not finished ({state}) {why}".strip(), str(path))
+        if state not in ("PAUSED", "FAILED"):
             return reply(False, "BLOCKED", f"only a finished PAUSED or FAILED job resumes; it is {state} {why}".strip(), str(path))
-    job = {"job_id": job_id, "launch_id": uuid.uuid4().hex, "resume": bool(args.resume), "source_commit": commit,
+    resume = bool(args.resume)
+    if resume and state == "FAILED":  # its own manifest without a checkpoint: nothing to continue, so start clean
+        ended = out.get("manifest") or {}
+        resume = ended.get("launch_id") != old["launch_id"] or "last_checkpoint.pt" in ended.get("files", {})
+    job = {"job_id": job_id, "launch_id": uuid.uuid4().hex, "resume": resume, "source_commit": commit,
            "attempt_id": spec.get("attempt_id"), "timeout_s": cfg["timeout_s"], "max_attempts": cfg["max_attempts"],
            "datasets": {alias: ds["ref"] for alias, ds in cfg["datasets"].items()},
            **{k: lane[k] for k in ("entry", "args", "env", "pythonpath", "required_files")}}
     wanted = ["src", "platforms/modal/worker.py", exp_rel, lane["entry"], *lane["extra_source_files"], *lane["pythonpath"]]
+    if any(_has_protected_path(args.repo_root / p) or any(s in p for s in TAIL_SHARDS) for p in wanted):
+        return reply(False, "BLOCKED", "protected or tail data among the source files")
     with tempfile.TemporaryDirectory(prefix="molgap-modal-") as tmp:
         tar = Path(tmp) / "source.tar"
         done = subprocess.run(["git", "-c", "core.autocrlf=false", "-C", str(args.repo_root), "archive", "--format=tar",
@@ -174,7 +185,9 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         return reply(True, "SUBMITTED", f"status --experiment {exp_rel} --remote", str(path))
     if out.get("spawned") is False:  # the bridge says nothing was started
         _save(path, old) if old else path.unlink()
-        return reply(False, "BLOCKED", str(out.get("error"))[:300])
+        why = str(out.get("error"))[:300]  # busy account: NO_CAPACITY; a refused config: BLOCKED; anything else may pass: FAILED
+        busy, refused = "still queued or running" in why, why.startswith("ValueError")
+        return reply(False, "NO_CAPACITY" if busy else "BLOCKED" if refused else "FAILED", why)
     return reply(False, "SUBMIT_UNKNOWN", f"check the Modal dashboard before deleting {path}: {out.get('error')}"[:400], str(path))
 
 
@@ -202,8 +215,9 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         receipt = _load(_receipt_path(job_id))
         state, out, _, why = _remote_state(receipt, job_id)
         arms = {**unknown, cfg_arm: {"state": state, "marker": f"modal:{receipt.get('call_id')}", "reason": why or None}}
-        return _emit({"ok": bool(out.get("ok")), "state": _fold(arms), "arms": arms, "progress": out.get("progress"),
-                      "gpu": (out.get("manifest") or {}).get("gpu"),
+        progress, gpu = out.get("progress") or {}, (out.get("manifest") or {}).get("gpu")
+        return _emit({"ok": bool(out.get("ok")), "state": _fold(arms), "arms": arms, "progress": out.get("progress"), "gpu": gpu,
+                      "detail": {"log_tail": progress.get("last_row"), "gpu": gpu or progress.get("gpu")},
                       "next": why or (f"retrieve --experiment {exp_rel} --destination <new dir> --execute"
                                       if state in ("COMPLETE", "PAUSED", "FAILED") else "")}, 0 if out.get("ok") else 1)
     base = args.retrieved_root or exp_dir
@@ -215,8 +229,8 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
 
 def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     dest = Path(args.destination)
-    reply = lambda ok, state, arms, text, code=None: _emit({"ok": ok, "state": state, "root": str(dest), "arms": arms,
-                                                            "next": text}, (0 if ok else 1) if code is None else code)
+    reply = lambda ok, state, arms, text, code=None, **more: _emit({"ok": ok, "state": state, "root": str(dest), "arms": arms,
+                                                                    "next": text, **more}, (0 if ok else 1) if code is None else code)
     if _has_protected_path(dest):
         return reply(False, "BLOCKED", {}, "protected destination", 2)
     empty = {a: {"files": 0, "bytes": 0} for a in arm_ids}
@@ -235,13 +249,15 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
             return reply(False, "BLOCKED", empty, str(out.get("error"))[:300])
         sys.path.insert(0, str(HERE))
         from worker import mismatches
-        files = json.loads((staged / arm / "modal_files.json").read_text(encoding="utf-8"))["files"]
+        record = json.loads((staged / arm / "modal_files.json").read_text(encoding="utf-8"))
+        files = record["files"]
         if bad := mismatches(staged / arm, files):
             return reply(False, "BLOCKED", empty, f"download does not match the remote manifest: {bad}")
         if dest.exists():
             dest.rmdir()
         os.rename(staged, dest)
-    return reply(True, "RETRIEVED", {arm: {"files": len(files), "bytes": sum(f["bytes"] for f in files.values())}}, "")
+    return reply(True, "RETRIEVED", {arm: {"files": len(files), "bytes": sum(f["bytes"] for f in files.values())}}, "",
+                 torn=[], job_state=record.get("state"))
 
 
 # --- Modal client Python only ----------------------------------------------------------------
@@ -253,6 +269,9 @@ def _poll(modal, call_id: str) -> dict:
         return {"pending": False, "call_error": type(exc).__name__}
     except (TimeoutError, modal.exception.TimeoutError):
         return {"pending": True}
+    except (ConnectionError, socket.gaierror, modal.exception.ConnectionError, modal.exception.AuthError,
+            modal.exception.InternalError, modal.exception.ServiceError):  # not OSError: get() re-raises the job's own errors
+        raise  # our side of the line failed: the job's state is unknown, not FAILED
     except Exception as exc:  # the input itself failed; the job directory still holds its checkpoint
         return {"pending": False, "call_error": f"{type(exc).__name__}: {exc}"[:200]}
 

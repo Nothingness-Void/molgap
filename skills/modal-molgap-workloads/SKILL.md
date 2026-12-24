@@ -6,7 +6,8 @@ description: Submit, watch, resume and retrieve a MolGap GPU job on Modal (paid 
 # Modal MolGap
 
 One arm on one GPU per job. Verified on Tesla T4 (2026-12-24): pause, resume, retrieval. `$python` is `D:/文档/molgap/.venv/Scripts/python.exe`. The whole manual (the `modal` block,
-lane keys, placeholders, receipts, resume rules) is `& $python platforms/modal/adapter.py --help`.
+lane keys, placeholders, receipts, resume rules) is `& $python platforms/modal/adapter.py --help`; unattended: `platforms/watch.py --help`
+(`modal.max_total_usd` caps all launches of one job, default `max_cost_usd`).
 
 ```powershell
 & $python platforms/local/run.py -- submit --experiment experiments/<q>                      # dry run, no network
@@ -15,6 +16,7 @@ lane keys, placeholders, receipts, resume rules) is `& $python platforms/modal/a
 & $python platforms/local/run.py -- submit --experiment experiments/<q> --execute --resume   # after PAUSED or FAILED, same commit
 & $python platforms/local/run.py -- retrieve --experiment experiments/<q> --destination <new dir> --execute
 & $python platforms/local/resources.py --modal                                               # this month's bill against the cap
+& $python platforms/watch.py run --experiment experiments/<q> --repo-root . --arm <arm> --execute   # submit, resume, retrieve
 ```
 
 Copy `experiments/infra_modal_smoke_20261224/` for a new job: `experiment.json` (the `modal` block) and one `arm.json`.
@@ -29,8 +31,8 @@ The first job on a workspace builds the image (about 4 minutes).
 ## Rules that stop real losses
 
 - Accounts (`modal.account` in `experiment.json`, caps in `platform.json`): `molgap` (workspace nothingness1744914510,
-  cap $30) and `molgap-kasei` (workspace kaseichou, cap still null: ask the user to confirm its spend limit on
-  modal.com/settings/usage first). Each has $30 of free credit a month. Setting or raising a cap is the user's decision.
+  cap $30) and `molgap-kasei` (workspace kaseichou, cap $30; confirmed limited to free credits only on 2026-12-24).
+  Each has $30 of free credit a month. Setting or raising a cap is the user's decision.
   Jobs on different accounts may run together; each account runs one at a time.
 - Once the job shows what you needed, stop: `modal app stop molgap-modal --yes`, then check `modal container list`
   (set `MODAL_PROFILE` to the account). The next submit deploys again by itself.
