@@ -224,7 +224,8 @@ def test_staged_trajectory_identity_mismatch_fails_before_schema_translation(tmp
         validate_staged_trajectory(spec, arm["arm_id"], tmp_path)
 
 
-@pytest.mark.parametrize("mode", ["reference", "centered_logits", "gptrans_degree_bond_local"])
+@pytest.mark.parametrize("mode", ["reference", "centered_logits", "gptrans_degree_bond_local",
+                                  "gptrans_degree_bond_local_pair_update_norm"])
 def test_family_recipe_builder_and_validator_are_metadata_only(mode):
     from dataclasses import replace
     from molgap import family_training_runner as owner

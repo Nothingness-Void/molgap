@@ -246,3 +246,10 @@ def test_extra_pass_batches_are_not_silently_truncated():
         run_training_loop(torch.nn.Linear(1, 1), LoopPlan(4, 2, 2, 2),
             lambda pass_index, offset: [SimpleNamespace(num_graphs=2)] * 3,
             forbidden, forbidden)
+
+
+def test_update_observer_accepts_only_callable_hooks():
+    from molgap.training.core import UpdateObserver
+    assert UpdateObserver(scope=print).scope is print
+    with pytest.raises(TypeError, match="trusted callables"):
+        UpdateObserver(after_clip="module:function")
