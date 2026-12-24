@@ -90,6 +90,7 @@ COMMON_SOURCE_FILES = (
     'src/molgap/research_memory/pipeline.py',
     'src/molgap/research_memory/plan.py',
     'src/molgap/research_memory/policy.py',
+    'src/molgap/research_memory/published.py',
     'src/molgap/research_memory/recovery.py',
     'src/molgap/research_memory/references.py',
     'src/molgap/research_memory/replay.py',

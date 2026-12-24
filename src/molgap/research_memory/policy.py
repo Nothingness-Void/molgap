@@ -11,6 +11,11 @@ from .schemas import SHA256_PATTERN, validate_id
 from .paths import repo_local_path
 from molgap.common.spec import require
 
+BASE_COMPARABILITY_FIELDS = ("scientific_contract", "dataset_identity", "row_split_identity", "optimizer_identity",
+    "lr_schedule_identity", "target_transform_identity", "precision_identity", "ema_semantics",
+    "evaluation_role_identity", "selection_role_identity", "x_axis_semantics", "terminal_endpoint_identity")
+
+
 POLICY_TYPES = {"screening", "early_stop", "scale_up", "research_action"}
 ACTIONS = {"screening": {"PROMOTE", "STOP", "DEFER"}, "early_stop": {"CONTINUE", "STOP", "DEFER"},
     "scale_up": {"SCALE", "ATTRIBUTION", "STOP", "DEFER"}}
@@ -24,7 +29,6 @@ def validate_policy(policy: dict[str, Any]) -> dict[str, Any]:
     require(not (kind not in POLICY_TYPES or policy.get("status") not in {"draft", "candidate", "approved", "retired"}), "invalid policy type/status")
     selector = policy.get("comparability_selector")
     require(not (not isinstance(selector, dict) or not selector.get("scientific_contract")), "policy must select an explicit scientific contract")
-    from .backtest import BASE_COMPARABILITY_FIELDS
     require(not (set(selector) - {*BASE_COMPARABILITY_FIELDS, "architecture_identity", "reference_id"}), "unknown comparability selector field")
     require(not any(not isinstance(v, str) or not v for v in selector.values()), "invalid selector value")
     if not isinstance(policy.get("required_observable_fields"),

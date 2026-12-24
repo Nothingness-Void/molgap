@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 from molgap.evidence_pointers import ALLOWED_REMOTE_SCHEMES, load_json_object
 
-from .paths import archived_prefix, repo_local_path, resolve_repo_pointer
+from .paths import DERIVED_FILENAMES, archived_prefix, repo_local_path, resolve_repo_pointer
 from molgap.common.spec import require
 
 
@@ -104,7 +104,7 @@ def _evidence_closure_paths(root: Path, records: dict[str, list[tuple[Path, dict
             pointer_documents.append(record)
             if source.parent.name == "rml_finalized":
                 # Receipt dependencies are consumed by discovery, not trajectory fields.
-                from .finalize import verified_receipt
+                from .published import verified_receipt
                 receipt = verified_receipt(source.parent)
                 required.add(source.parent / "finalization.json")
                 required.update(source.parent / name for name in receipt["published_hashes"])
@@ -161,7 +161,6 @@ def _runtime_paths(root: Path, head_paths: set[str]) -> set[Path]:
         if any(relative.startswith(prefix) and relative.endswith(suffix) for prefix, suffix in runtime_prefixes):
             required.add(root / relative)
 
-    from .compiler import DERIVED_FILENAMES
 
     required.update(root / "research_memory/derived" / name for name in DERIVED_FILENAMES)
     return required
