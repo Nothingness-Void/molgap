@@ -21,6 +21,7 @@ from molgap import package_check  # noqa: E402
 RUN_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{2,63}$")
 REMOTE_BOUNDARY = "/lustre/home/users/sm2/chou"
 REMOTE_INFRA = f"{REMOTE_BOUNDARY}/molgap-v4-submit"
+NOT_SENT = 3  # exit code: packaging was refused, IMS was not contacted
 LAUNCHER = Path(__file__).with_name("launcher.py")  # runs from the inbox, so it needs no separate remote install
 
 
@@ -164,7 +165,11 @@ def main() -> None:
         spec = reusable(template, payload)
     else:
         repo = args.repo or Path(run(["git", "rev-parse", "--show-toplevel"], cwd=template.parent, capture=True))
-        spec = package(repo.resolve(), template, payload)
+        try:
+            spec = package(repo.resolve(), template, payload)
+        except Exception as error:
+            print(f"{type(error).__name__}: {error}", file=sys.stderr)
+            raise SystemExit(NOT_SENT) from None
     run_id = spec["run_id"]
     if not RUN_ID.fullmatch(run_id):
         parser.error("Unsafe run_id in frozen payload")

@@ -2,9 +2,9 @@
 
 submit takes the pair file <experiment>/pair.json (or submit.pair) for platforms/kaggle/pair.py (see its --help). Without one the adapter writes it
 and the arm files from the config (lanes.py): a dry run writes them to a temp folder and prints "artifact"; --execute writes them into the
-experiment and stops until they are committed. It then dry-runs the pair, checks that the kernel and arms match, and pushes once.
---resume pushes the next version of the same kernel (pair.py --new-push). A dry run needs a local pause marker; --execute reads Kaggle itself: the kernel must have finished,
-its latest output is fetched to a temporary folder, and at least one arm must report paused there.
+experiment and stops until they are committed. The pair must name this experiment's kernel and arms; then pair.py push --execute pushes once.
+--resume pushes the next version of the same kernel (pair.py --new-push). A dry run needs a local pause marker; --execute asks Kaggle only that the
+kernel is not running or queued (read its arm verdicts with status --retrieved-root after retrieve).
 --cpu-test (a config that says cpu_test true, and only that) pushes with no accelerator; the push is read back and a wrong setting is RECONCILE.
 retrieve downloads that pair's pushed outputs (without a pair, owner/slug's latest) and reports the run folder as its root;
 status --remote reads the kernel state; status --retrieved-root reads each arm's markers, else the kernel's own verdict (status.json)."""
@@ -23,21 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lanes
 import submit_latency
-from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _read_arm_state, run_adapter
+from kernel_download import kernel_verdict
+from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _fold, _has_protected_path, _is_reparse, _read_arm_state, run_adapter
 
 SUBMIT_OK_STATUSES = {"SUBMITTED", "ALREADY_PUSHED", "PUSHED", "SUBMISSION_BOUND", "COMPLETE"}
-
-
-def _kernel_verdict(base: Path) -> tuple[Path, dict]:
-    """A retrieved pair run keeps the kernel's own per-arm verdict in <run>/status.json beside <run>/<arm>/; accept the run folder or its parent."""
-    hits = [p for p in (base / "status.json", *sorted(base.glob("*/status.json"))) if p.is_file() and not _is_reparse(p)]
-    if len(hits) != 1:
-        return base, {}
-    try:
-        verdict = json.loads(hits[0].read_text(encoding="utf-8")).get("status")
-    except (OSError, ValueError, AttributeError):
-        verdict = None
-    return hits[0].parent, verdict if isinstance(verdict, dict) else {}
 
 
 def _resolve_kaggle_kernel(spec: dict, exp_dir: Path, arm_ids: list[str]) -> tuple[str | None, str | None]:
@@ -90,35 +79,32 @@ def _run_json(command: list[str]):
     return proc, out if isinstance(out, dict) else None
 
 
-def _check_pair(path: Path, repo_root: Path) -> None:
-    import pair  # heavy import, and only a dry run needs it
-    pair.load(Namespace(pair=path, repo_root=repo_root))
+def _check_pair(path: Path, args, cpu: bool) -> tuple[str, list[str]]:
+    """The kernel and arm ids of a pair file that loads and fits the two cards; raises otherwise."""
+    import pair  # heavy import
+    from molgap.kaggle_unified import check_arm_count
+    loaded, manifest, _ = pair.load(Namespace(pair=path, repo_root=args.repo_root))
+    check_arm_count(len(manifest["arms"]), args.allow_idle_gpu, cpu)
+    return f"{loaded['owner']}/{loaded['slug']}", [a["arm_id"] for a in manifest["arms"]]
 
 
-def _remote_resume_problem(owner: str, slug: str, arm_ids: list[str]) -> str | None:
-    """Why a resume cannot go on, or None when Kaggle says the kernel finished with a paused arm (state first, then its latest output in a temp folder)."""
-    def call(*more):
-        proc = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "kernel_download.py"), "--kernel", f"{owner}/{slug}", *more],
-                              capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
-        try:
-            return json.loads(proc.stdout) if proc.returncode == 0 else None
-        except ValueError:
-            return None
-    info = call()
-    state = str((info or {}).get("scheduler_status") or "").upper()
+def _remote_info(owner: str, slug: str) -> dict | None:
+    """The kernel's state on Kaggle (kernel_download.py --kernel without --destination is status-only)."""
+    proc = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "kernel_download.py"), "--kernel", f"{owner}/{slug}"],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+    try:
+        info = json.loads(proc.stdout) if proc.returncode == 0 else None
+    except ValueError:
+        return None
+    return info if isinstance(info, dict) else None
+
+
+def _live_kernel_problem(owner: str, slug: str) -> str | None:
+    """Why a resume cannot start now, asked before anything is written or staged."""
+    state = str((_remote_info(owner, slug) or {}).get("scheduler_status") or "").upper()
     if not state:
         return "could not read the kernel's state on Kaggle"
-    if state in {"RUNNING", "QUEUED"}:
-        return f"{owner}/{slug} is {state}: wait until it finishes"
-    with tempfile.TemporaryDirectory(prefix="kaggle-resume-") as tmp:
-        if call("--destination", str(Path(tmp) / "out"), "--summarize") is None:
-            return "could not retrieve the kernel's latest output to read its arm verdicts"
-        rows = [_kernel_verdict(Path(tmp) / "out")[1].get(a) for a in arm_ids]
-    if not all(isinstance(r, dict) for r in rows):
-        return "the kernel's output has no verdict for this experiment's arms"
-    if any(r.get("paused") for r in rows):
-        return None
-    return "nothing to resume: every arm is complete" if all(r.get("complete") for r in rows) else "an arm failed (it did not pause): a resume would not continue it"
+    return f"{owner}/{slug} is {state}: wait until it finishes" if state in {"RUNNING", "QUEUED"} else None
 
 
 def _kernel_is_absent(owner: str, slug: str) -> bool:
@@ -137,10 +123,8 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     cpu = bool(getattr(args, "cpu_test", False))
     if cpu != (spec.get("cpu_test") is True):  # a real experiment is never pushed as a CPU test, and a CPU test never as a real one
         return reply(False, "BLOCKED", "--cpu-test and the config's top-level cpu_test true must go together")
-    if not (args.repo_root / (sub.get("pair") or f"{exp_rel}/pair.json")).is_file() and len(arm_ids) != 2 and not (len(arm_ids) == 1 and (args.allow_idle_gpu or cpu)):
-        return reply(False, "BLOCKED", "pass --allow-idle-gpu for single-arm Kaggle submit")
     if args.resume and args.execute and job:
-        if problem := _remote_resume_problem(owner, slug, arm_ids):
+        if problem := _live_kernel_problem(owner, slug):
             return reply(False, "BLOCKED", problem)
     elif args.resume and not any(_read_arm_state(_find_arm_dir(exp_dir, a, len(arm_ids)), args.repo_root)["state"] == "PAUSED" for a in arm_ids):
         return reply(False, "BLOCKED", "no paused arm (pause marker) in this experiment: nothing to resume")
@@ -148,30 +132,27 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         return reply(False, "BLOCKED", "set submit owner and slug (or kaggle.kernel) in experiment.json")
     pair_rel = sub.get("pair") or f"{exp_rel}/pair{'_resume' if args.resume else ''}.json"
     made = not (args.repo_root / pair_rel).is_file()
-    if not args.execute or made:
-        out_dir = exp_dir
-        if not args.execute:  # a fixed folder per checkout and experiment, so a rerun gives the same answer
-            out_dir = Path(tempfile.gettempdir()) / f"kaggle-pair-{hashlib.sha1(str(args.repo_root).encode()).hexdigest()[:8]}-{exp_dir.name}"
-            shutil.rmtree(out_dir, ignore_errors=True)
-        try:
-            path = lanes.build(spec, exp_dir, arm_ids, args.repo_root, out_dir, owner, slug, args.resume) if made else args.repo_root / pair_rel
-            _check_pair(path, args.repo_root)
-        except Exception as exc:  # noqa: BLE001 - any failure is a blocked submit, not a crash
-            return reply(False, "BLOCKED", f"no valid pair file: {exc}")
-        if not args.execute:
-            return reply(True, "DRY_RUN", f"submit --experiment {exp_rel} --execute" + (" --cpu-test" if cpu else ""), artifact=str(path))
+    out_dir = exp_dir
+    if not args.execute:  # a fixed folder per checkout and experiment, so a rerun gives the same answer
+        out_dir = Path(tempfile.gettempdir()) / f"kaggle-pair-{hashlib.sha1(str(args.repo_root).encode()).hexdigest()[:8]}-{exp_dir.name}"
+        shutil.rmtree(out_dir, ignore_errors=True)
+    try:
+        path = lanes.build(spec, exp_dir, arm_ids, args.repo_root, out_dir, owner, slug, args.resume) if made else args.repo_root / pair_rel
+        kernel, arms = _check_pair(path, args, cpu)
+    except Exception as exc:  # noqa: BLE001 - any failure is a blocked submit, not a crash
+        return reply(False, "BLOCKED", f"no valid pair file: {exc}")
+    if kernel != job or not set(arm_ids) <= set(arms):  # before anything is pushed
+        return reply(False, "BLOCKED", "the pair file does not match this experiment's kernel and arms")
+    if not args.execute:
+        return reply(True, "DRY_RUN", f"submit --experiment {exp_rel} --execute" + (" --cpu-test" if cpu else ""), artifact=str(path))
+    if made:
         return reply(False, "BLOCKED", f"pair and arm files written under {exp_rel}; commit them, then rerun", artifact=str(path))
     tracked = subprocess.run(["git", "-C", str(args.repo_root), "ls-files", "--error-unmatch", "--", f"{exp_rel}/experiment.json", pair_rel],
                              capture_output=True, text=True, encoding="utf-8", errors="replace", check=False).returncode == 0
-    if _git_clean_head(args.repo_root) is None or not tracked:
-        return reply(False, "BLOCKED", "commit experiment.json and the pair file and run --execute from a clean git worktree")
+    if not tracked:
+        return reply(False, "BLOCKED", "commit experiment.json and the pair file, then rerun --execute")
     command = [str(Path(__file__).resolve().parent / "pair.py"), "push", str(args.repo_root / pair_rel), "--repo-root", str(args.repo_root),
                *(["--allow-idle-gpu"] if args.allow_idle_gpu else []), *(["--cpu"] if cpu else []), *(["--new-push"] if args.resume else [])]
-    _, plan = _run_json(command)  # a dry run: it stages at HEAD and verifies; nothing is pushed
-    if plan is None or plan.get("status") != "DRY_RUN":
-        return reply(False, "BLOCKED", str((plan or {}).get("reason") or "the pair could not be staged"))
-    if plan.get("kernel") != job or not set(arm_ids) <= set(plan.get("arms", ())):
-        return reply(False, "BLOCKED", "the pair file does not match this experiment's kernel and arms")
     proc, out = _run_json([*command, "--execute"])
     if out is not None and str(out.get("status")) == "PUSH_STATE_UNKNOWN" and not args.resume and _kernel_is_absent(owner, slug):
         proc, out = _run_json([*command, "--execute", "--new-push"])  # an earlier push was lost and Kaggle lists no such kernel
@@ -200,17 +181,11 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         if not (owner and slug):
             return _emit({"ok": False, "state": "UNKNOWN", "arms": unknown_arms,
                           "next": "set contract.submit owner/slug for --remote status"}, 1)
-        retriever = Path(__file__).resolve().parent / "kernel_download.py"  # --kernel without --destination is strictly status-only
-        proc = subprocess.run([sys.executable, str(retriever), "--kernel", f"{owner}/{slug}"],
-                              capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
-        try:
-            payload = json.loads(proc.stdout) if proc.returncode == 0 else None
-        except ValueError:
-            payload = None
+        payload = _remote_info(owner, slug)
         smap = {"RUNNING": "RUNNING", "QUEUED": "RUNNING", "COMPLETE": "COMPLETE", "COMPLETED": "COMPLETE",
                 "ERROR": "FAILED", "FAILED": "FAILED", "CANCEL_ACKNOWLEDGED": "PAUSED", "CANCELLED": "PAUSED"}
         mapped = (smap.get(str(payload.get("scheduler_status") or "").upper())
-                  or smap.get(str(payload.get("status") or "").upper())) if isinstance(payload, dict) else None
+                  or smap.get(str(payload.get("status") or "").upper())) if payload else None
         if not mapped:
             return _emit({"ok": False, "state": "UNKNOWN", "arms": unknown_arms,
                           "next": "could not parse structured Kaggle remote status"}, 1)
@@ -222,7 +197,7 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     if (args.retrieved_root and _has_protected_path(base)) or _is_reparse(base):
         return _emit({"ok": False, "state": "UNKNOWN", "arms": {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids},
                       "next": "retrieved_root must not contain symlinks/junctions or protected markers"}, 1)
-    base, verdict = _kernel_verdict(base) if args.retrieved_root else (base, {})
+    base, verdict = kernel_verdict(base) if args.retrieved_root else (base, {})
     arms = {aid: _read_arm_state(_find_arm_dir(base, aid, len(arm_ids)), args.repo_root) for aid in arm_ids}
     for aid, row in arms.items():
         v = verdict.get(aid)
@@ -263,7 +238,7 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
             if _is_reparse(f) or (f.is_file() and _has_protected_path(f)):
                 return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms,
                               "next": "protected or symlinked file blocked before commit to destination"}, 1)
-        arms = _count_arm_files(_kernel_verdict(staged)[0], arm_ids)
+        arms = _count_arm_files(kernel_verdict(staged)[0], arm_ids)
         if dest.exists():
             dest.rmdir()
         try:
@@ -271,7 +246,7 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
         except OSError:
             return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms,
                           "next": "destination claimed concurrently; retry with a fresh path"}, 1)
-    return _emit({"ok": True, "state": "RETRIEVED", "root": str(_kernel_verdict(dest)[0].resolve()), "arms": arms, "next": ""}, 0)
+    return _emit({"ok": True, "state": "RETRIEVED", "root": str(kernel_verdict(dest)[0].resolve()), "arms": arms, "next": ""}, 0)
 
 
 def main(argv=None) -> int:

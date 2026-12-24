@@ -17,7 +17,7 @@ Kaggle is the server-side queue: submit through `pair.py` (or `cli submit`). One
 
 - Clean committed checkout only; the packaged source is exactly what runs.
 - Credentials come from the machine profile by the pair's `owner`; a key with another username is rejected.
-- Quota at least the run's wall cap (default 11 h; `--min-quota-hours 0` skips). A live version of the same pair blocks a new push.
+- Quota at least the longer lane's `est_hours` + startup + 1 h, capped by the wall cap (default 11 h, also used when a lane has no estimate; `--min-quota-hours 0` skips). A live version of the same pair blocks a new push.
 - Every imported module and `{source}` path is packed or listed in `pip_packages`; the isolated import check uses the image package list before upload.
 - The push intent is written just before the POST. A timeout or lost response is `PUSH_STATE_UNKNOWN`, also for an earlier commit: read `status`.
 - Exit 2 pauses a lane. A live version blocks another push. The lane's `resume` key restores `last_checkpoint.pt` and `train_log.jsonl` per stage by default and skips completed stages.

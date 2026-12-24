@@ -94,7 +94,7 @@ def _arm(arm_id, **extra):
 
 def _stage(tmp_path, name, *arms, **options):
     manifest = {"owner": "owner", "slug": "unified-probe", "datasets": {"ckpt": {"ref": "unified-ckpts"}}, "arms": list(arms)}
-    return ku.stage_dual_t4_bundle(manifest, tmp_path / name, repo_root=tmp_path / "repo", allow_dirty=True, **options)
+    return ku.stage_dual_t4_bundle(manifest, tmp_path / name, repo_root=tmp_path / "repo", **options)
 
 
 def test_two_stage_lane_pairs_with_a_one_stage_lane_and_resumes_on_its_card(tmp_path: Path, monkeypatch, capsys) -> None:
@@ -163,7 +163,7 @@ def test_a_fixed_dataset_brings_what_its_shards_pickle_and_what_the_image_lacks(
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text(text, encoding="utf-8")
     manifest = {"owner": "owner", "slug": "fixed-probe", "data_preset": "pcqm500k", "arms": [{"arm_id": n, "entry": "exp/train.py"} for n in "ab"]}
-    receipt = ku.stage_dual_t4_bundle(manifest, tmp_path / "stage", repo_root=tmp_path, allow_dirty=True, check_imports=False)
+    receipt = ku.stage_dual_t4_bundle(manifest, tmp_path / "stage", repo_root=tmp_path, check_imports=False)
     packed = runpy.run_path(str(tmp_path / "stage" / "kernel" / "kernel.py"), run_name="probe")["RELEASE"]
     assert "src/molgap/pcqm_wedge.py" in receipt["embedded_files"]  # nothing in the lane named it
     assert [p["module"] for p in packed["pip_packages"]] == ["torch_geometric"]

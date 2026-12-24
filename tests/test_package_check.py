@@ -27,7 +27,7 @@ def _repo(tmp_path: Path, files: dict[str, str]) -> Path:
 def _stage(tmp_path: Path, repo: Path, name="stage", **options):
     manifest = {"owner": "owner", "slug": "probe-kernel", "arms": [{"arm_id": n, "entry": "exp/train.py"} for n in "ab"],
                 **options.pop("manifest", {})}
-    return ku.stage_dual_t4_bundle(manifest, tmp_path / name, repo_root=repo, allow_dirty=True, **options)
+    return ku.stage_dual_t4_bundle(manifest, tmp_path / name, repo_root=repo, **options)
 
 
 def _image(tmp_path: Path, monkeypatch, *lines: str) -> None:

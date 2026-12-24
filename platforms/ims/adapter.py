@@ -138,11 +138,9 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
                 return blocked(f"submit artifact rejected: {exc}")
         return _emit({"ok": True, "state": "DRY_RUN", "job": job, "arms": arm_ids, "receipt": None, **extra,
                       "next": f"CONFIRM_IMS -> submit --experiment {exp_rel}{' --resume' if resume else ''} --execute"}, 0)
-    st = subprocess.run(["git", "-C", str(args.repo_root), "status", "--porcelain"],
-                        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     script = _ims_submit_script(args.repo_root)
     bound = _bound_ims_spec(args.repo_root, exp_rel, exp_dir, ims_spec_rel, job, require_tracked=True)
-    if st.returncode != 0 or st.stdout.strip() or not script.is_file() or bound is None:
+    if not script.is_file() or bound is None:  # submit_from_windows.py refuses a dirty tree when it packages
         return blocked(f"commit {ims_spec_rel or 'the IMS run spec'} under {exp_rel}/ and run --execute from a clean git worktree")
     try:
         _cpu_gate(json.loads(bound.read_text(encoding="utf-8")), cpu_test)
@@ -159,6 +157,8 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
             return blocked(f"remote IMS state is {folded or 'unreadable'}, not PAUSED")
         cmd.append("--resume")
     proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+    if proc.returncode == 3:  # NOT_SENT: the script refused to package, nothing reached IMS
+        return blocked(proc.stderr.strip()[-400:])
     if proc.returncode == 0:
         submit_latency.record("ims", exp_rel)
         return _emit({"ok": True, "state": "SUBMITTED", "job": job, "arms": arm_ids, "receipt": None,
