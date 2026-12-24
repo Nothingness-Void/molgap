@@ -750,6 +750,39 @@ def test_slimmed_archive_stop_close_and_import_closure(capsys, tmp_path, payload
     assert cli_platform._rml_is_finalized(repo, EXP, {}, "STOP") and not cli_platform._rml_is_finalized(repo, EXP, {}, "KEEP")
 
 
+def test_retrieval_still_reads_the_legacy_kaggle_layout(tmp_path):
+    """Older runs: kernel named only by a receipt, nested experiment/<arm>/ folders, a checkout without the adapter."""
+    if not (REPO_ROOT / "platforms/kaggle/adapter.py").is_file():
+        pytest.skip("Kaggle adapter is absent from this isolated checkout")
+    loader = importlib.util.spec_from_file_location("k_legacy", REPO_ROOT / "platforms/kaggle/adapter.py")
+    adapter = importlib.util.module_from_spec(loader)
+    loader.loader.exec_module(adapter)
+    receipt = tmp_path / "arts/runs/lrid/v1/operations/launch_receipt.json"
+    receipt.parent.mkdir(parents=True)
+    receipt.write_text(json.dumps({"canonical_platform_reference": {"value": "acct1/real-slug"}}), encoding="utf-8")
+    (tmp_path / "profile.json").write_text(json.dumps({"artifact_root": str(tmp_path / "arts")}), encoding="utf-8")
+    spec = {"logical_run_id": "lrid", "attempt_id": "v1", "machine_profile": str(tmp_path / "profile.json")}
+    assert adapter._resolve_kaggle_kernel(spec, tmp_path, ["c"]) == ("acct1", "real-slug")
+    legacy = {"format": "legacy-exp", "profile": {"platform": "kaggle"}, "arms": [{"arm_id": "control"}, {"arm_id": "cand"}]}
+    for aid in ("control", "cand"):
+        arm = tmp_path / "ret/experiment" / aid
+        arm.mkdir(parents=True)
+        (arm / "output_manifest.json").write_text(json.dumps({"progress": {"status": "complete"}}), encoding="utf-8")
+        (arm / "train_log.jsonl").write_text(json.dumps({"format": "molgap-training-log-v1",
+            "best_development_mae_eV": 0.0977, "train_live_mae_eV": 0.04}) + "\n", encoding="utf-8")
+    pack = cli_platform.build_evidence_pack(REPO_ROOT, "experiments/q", tmp_path / "ret", legacy)
+    assert pack["arms"]["control"]["state"] == "COMPLETE"
+    assert pack["arms"]["control"]["log_best_dev_mae"] == {"key": "best_development_mae_eV", "value": 0.0977, "unit": "eV"}
+    (tmp_path / "ret/experiment/cand/output_manifest.json").unlink()
+    (tmp_path / "ret/experiment/cand/PAUSED.json").write_text(json.dumps({"reason": "timeout"}), encoding="utf-8")
+    assert adapter._read_arm_state(tmp_path / "ret/experiment/cand", tmp_path)["state"] == "PAUSED"
+    (tmp_path / "old/.git").mkdir(parents=True)
+    (tmp_path / "old/experiments/leg").mkdir(parents=True)
+    (tmp_path / "old/experiments/leg/experiment.json").write_text(json.dumps(legacy), encoding="utf-8")
+    resolved = cli_platform._load_validated_spec(tmp_path / "old", "experiments/leg")[2]
+    assert resolved.resolve() == (REPO_ROOT / "platforms/kaggle/adapter.py").resolve()
+
+
 def test_ims_remote_status_handles_stages_and_submit_unknown():
     adapter = REPO_ROOT / "platforms/ims/adapter.py"
     if not adapter.is_file():
