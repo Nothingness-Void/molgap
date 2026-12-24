@@ -38,17 +38,15 @@ the current execution identity continue only with their frozen source package.
 
 ## Entry and addons
 
-Build a `FamilyRecipe`, pass it to `experiment_execution.build_family_recipe`, then
-`cli prepare-family-training --spec S --plan P --repo-root . --output O`
-(`experiment_workflow.prepare_family_training`). Native preflight runs two two-step endpoints and one
-resumed step. A new addon is a small model or loss hook plus registration
+Build a `FamilyRecipe` and run it with `family_recipe_run.py` (`--help` owns the flags): it writes
+`last_checkpoint.pt`, exits `2` when paused and resumes with the same command. IMS reaches it through
+the serial runner, Kaggle through a `pair.py` recipe lane. A new addon is a small model or loss hook plus registration
 ([addon guide](EXPERIMENT_ADDON_GUIDE.md)), not a new trainer, optimizer, loader or platform script.
 
 ## Accelerated execution
 
 Registered K1 and GPTrans runs use accelerated execution with no slow fallback; do not wrap entries in
-another backend or copy a trainer. GPTrans owners: `pcqm_gptrans_v4.py` (entry),
-`gptrans_execution_backend.py`, `gptrans_execution_hotpath.py`, `gptrans_execution_tuning.py`,
+another backend or copy a trainer. GPTrans owners: `gptrans_execution_backend.py`, `gptrans_execution_hotpath.py`, `gptrans_execution_tuning.py`,
 `gptrans_bond_local.py` (degree-scaled true-bond addon, also `gptrans_degree_bond_local/1`). Defaults:
 one Torch thread, one train worker, 256 MiB dev-tensor cache, foreach AdamW, cached EMA plans;
 dev overflow streams every row.

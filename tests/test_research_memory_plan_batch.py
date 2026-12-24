@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from molgap.research_memory.discovery import DiscoveredRecords
-from molgap.research_memory.paired import PAIR_SCHEMA
+from molgap.research_memory.schemas import PAIR_SCHEMA
 
 
 plan_module = import_module("molgap.research_memory.plan")
@@ -50,13 +50,12 @@ def planning_root(tmp_path, monkeypatch):
             costs=tuple(sorted(root.glob("experiments/**/costs/*.json"))),
             roles=(),
             traces=(),
-            ready=(),
         )
 
     monkeypatch.setattr(plan_module, "discover_records", discover)
     monkeypatch.setattr(plan_module.subprocess, "check_output", lambda *args, **kwargs: "b" * 40 + "\n")
     monkeypatch.setattr(
-        "molgap.research_memory.policy.load_policy_registry",
+        "molgap.research_memory.plan.load_policy_registry",
         lambda _: [{"policy_id": "fixture-policy", "version": "v1"}],
     )
     return root, discovery_calls

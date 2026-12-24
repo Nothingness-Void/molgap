@@ -1,56 +1,10 @@
 """Default-entry wiring and synthetic arithmetic; no real roles or accelerator."""
-import json
 
 import pytest
 import torch
 from torch_geometric.data import Batch, Data
 
-from molgap import pcqm_gptrans_v4 as native
 from molgap.gptrans_execution_backend import bind_model_layout, prepare_layout, prepared_forward
-from molgap.gptrans_execution_tuning import execution_policy
-
-
-@pytest.mark.parametrize("phase", ["run_preflight", "run_training"])
-def test_native_entry_automatically_enters_and_restores_accelerated_scope(
-        tmp_path, monkeypatch, phase):
-    original_loader, original_fields = native._training_loader, native._scientific_fields
-    threads = torch.get_num_threads()
-    def sentry(seed):
-        assert native._accelerated_execution_active
-        assert native._training_loader is not original_loader
-        assert torch.get_num_threads() == 1
-        assert native._scientific_fields()["execution_policy"] == execution_policy()
-        raise RuntimeError("synthetic boundary; no input loaded")
-    monkeypatch.setattr(native, "configure_fp32_determinism", sentry)
-    kwargs = dict(dataset_root=tmp_path, manifest_path=tmp_path / "unused.json",
-        source_archive=tmp_path / "unused.tar.gz", source_archive_sha256="a" * 64,
-        source_commit="b" * 40, output=tmp_path / phase, platform_id="synthetic",
-        initial_state_path=tmp_path / "unused.pt")
-    if phase == "run_training":
-        kwargs["preflight_path"] = tmp_path / "unused-preflight.json"
-    with pytest.raises(RuntimeError, match="synthetic boundary"):
-        getattr(native, phase)(**kwargs)
-    assert native._training_loader is original_loader
-    assert native._scientific_fields is original_fields
-    assert not hasattr(native, "_accelerated_execution_active")
-    assert torch.get_num_threads() == threads
-    report = json.loads((kwargs["output"] / "execution_report.json").read_text())
-    assert report["remote_qualified"] is False
-    assert report["tuning"] == execution_policy()["tuning"]
-
-
-@pytest.mark.parametrize("phase", ["run_preflight", "run_training"])
-def test_unwrapped_native_body_cannot_select_uncached_training(tmp_path, phase):
-    kwargs = dict(dataset_root=tmp_path, manifest_path=tmp_path / "unused.json",
-        source_archive=tmp_path / "unused.tar.gz", source_archive_sha256="a" * 64,
-        source_commit="b" * 40, output=tmp_path / phase, platform_id="synthetic",
-        initial_state_path=tmp_path / "unused.pt")
-    if phase == "run_training":
-        kwargs["preflight_path"] = tmp_path / "unused-preflight.json"
-    with pytest.raises(RuntimeError, match="registered accelerated entrypoint"):
-        getattr(native, phase).__wrapped__(**kwargs)
-    with pytest.raises(RuntimeError, match="registered accelerated entrypoint"):
-        native._make_training_state(tmp_path / "unused.pt")
 
 
 def synthetic_batch():

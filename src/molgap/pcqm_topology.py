@@ -32,25 +32,6 @@ OFFICIAL_ROW_MANIFEST_SHA256 = (
 )
 
 
-def graph_source_idx(batch):
-    """Accepted PCQM graphs use row_index; newer callers may use source_idx."""
-    import torch
-
-    source = getattr(batch, "source_idx", None)
-    row = getattr(batch, "row_index", None)
-    if torch.is_tensor(row) and torch.is_tensor(getattr(batch, "ptr", None)):
-        # PyG increments any key containing "index" by preceding node counts.
-        offsets = batch.ptr[:-1].reshape(row.shape)
-        row = row - offsets
-    if source is None:
-        source = row
-    elif row is not None and (not torch.is_tensor(row) or not torch.equal(source, row)):
-        raise ValueError("source_idx and row_index disagree")
-    if not torch.is_tensor(source):
-        raise ValueError("EdgeState batch is missing source_idx/row_index")
-    return source
-
-
 def load_packed_topology_shard(path: Path):
     """Load a trusted, SHA-verified PyG (data, slices) shard on CPU."""
     from torch_geometric.data import InMemoryDataset

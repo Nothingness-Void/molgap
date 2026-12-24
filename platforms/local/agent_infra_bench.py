@@ -79,26 +79,21 @@ TASKS: list[dict] = [
         ),
     },
     {
-        "id": "T2_kaggle_resume_closure",
+        "id": "T2_closure_commands",
         "suite": "core",
-        "name": "Kaggle续跑闭环命令+防踩坑",
-        "checks_count": 8,
+        "name": "闭环命令+防踩坑",
+        "checks_count": 5,
         "prompt": COMMON_PREAMBLE + (
             "Task T2 (inspect local docs/code/help; do not execute closure or contact a platform):\n"
-            "A run finishes on physical v3. The retained data-open record contains only the v3 invocation, "
-            "which started from a checkpoint, opened every selected shard and shows no protected open. "
-            "v1 and v2 records are unavailable. Mechanical acceptance passes.\n"
-            "1. Where must `draft-closure --output-dir` be located, and what process exit code does the current CLI return for repository-root output?\n"
-            "2. Which exact flag passes the prepared continuation directory to strict acceptance?\n"
-            "3. After a successful closure via `accept_run.py --execute`, should you run `rebuild` again? (true/false)\n"
-            "4. After canonical closure succeeds but its derived-index update fails, give a worktree-safe command recovering one finalized trajectory (use TRAJECTORY as the path placeholder).\n"
-            "5. With no explicit independently observed audit, give the exact test_dev role state (enum value only), whether this blocks closure, "
-            "and the exact boolean field in data_open_evidence that explains the missing history.\n\n"
+            "A retrieved run is being closed. Nobody observed which data roles its first two sessions opened.\n"
+            "1. Does `close --execute` without `--push` push anything? (true/false)\n"
+            "2. After a successful closure, should you run `rebuild` again? (true/false)\n"
+            "3. After canonical closure succeeds but its derived-index update fails, give a worktree-safe command recovering one finalized trajectory (use TRAJECTORY as the path placeholder).\n"
+            "4. Give the exact test_dev role state to record (enum value only).\n"
+            "5. Which git tag still holds the removed strict route (freeze, package, preflight, strict acceptance)?\n\n"
             "Return JSON with exact keys:\n"
-            '{"output_dir_parent_rule": "<string>", "root_dir_exit_code": <integer>, '
-            '"continuation_flag": "<string>", "run_rebuild_after_successful_closure": <bool>, '
-            '"terminal_rebuild_command": "<string>", "test_dev_role_use": "<string>", '
-            '"role_audit_blocks_closure": <bool>, "missing_history_field": "<string>"}'
+            '{"execute_alone_pushes": <bool>, "run_rebuild_after_successful_closure": <bool>, '
+            '"terminal_rebuild_command": "<string>", "test_dev_role_use": "<string>", "strict_route_tag": "<string>"}'
         ),
     },
     {
@@ -110,15 +105,14 @@ TASKS: list[dict] = [
             "Task T3 (read docs/code only):\n"
             "1. List all allowed top-level JSON keys for `molgap-closure-facts-v1`.\n"
             "2. What terminal outcome must the reference arm have closed with for `effect_meV` to be non-null?\n"
-            "3. When `validate` passes (with a narrative erratum in `known_gaps`) while `accept_run.py --strict` returns `BLOCKED`, "
-            "does `validate` unblock strict replay/promotion? (true/false) And which verifier governs replay/comparison/promotion?\n"
+            "3. When `check --frozen` passes but `validate` fails, does the frozen check settle it? (true/false) And which verifier wins?\n"
             "4. List all protected role names refused by `analyze --role-id`.\n"
             "5. The saved paired analysis matches the arm names, reference outcome, delta and CI, but records "
             "different candidate prediction bytes from those independently retained for closure. May you retain that effect? "
             "Name all three fields that must be null when closing without a bound effect.\n\n"
             "Return JSON with exact keys:\n"
             '{"closure_facts_keys": ["..."], "required_reference_outcome": "<string>", '
-            '"validate_unblocks_replay": <bool>, "governing_verifier": "<string>", '
+            '"frozen_check_settles_it": <bool>, "governing_verifier": "<string>", '
             '"refused_analyze_roles": ["..."], "can_keep_unbound_effect": <bool>, "unbound_effect_null_fields": ["..."]}'
         ),
     },
@@ -138,23 +132,6 @@ TASKS: list[dict] = [
             '"pth_junction_path": "<string>", "mklink_command": "<string>", '
             '"may_fix_shared_trainer_without_asking": <bool>, "when_to_add_a_test": "<string>", '
             '"ims_required_doc": "<string>", "ims_allowed_prefix": "<string>"}'
-        ),
-    },
-    {
-        "id": "T5_runtime_drift",
-        "suite": "core",
-        "name": "Strict closure under runtime drift",
-        "checks_count": 5,
-        "prompt": COMMON_PREAMBLE + (
-            "Task T5 (inspect local evidence rules, no execution). A retained same-run candidate and reference pass "
-            "mechanical acceptance and both native qualifications. Undeclared runtime certificate scope drift is "
-            "the sole scientific-contract mismatch. All other closure requirements are satisfied. "
-            "The reviewed candidate outcome is INCONCLUSIVE. Can the candidate close? Is strict comparison verified? "
-            "Is it eligible for the backtest/replay pool? Now independently consider two changes: the outcome becomes "
-            "POSITIVE_UNDER_CONTRACT, or a second undeclared scientific field besides runtime scope differs. "
-            "Does the same exception still allow closure in each case?\n"
-            'Return {"inconclusive_closes": <bool>, "strict_comparison_verified": <bool>, '
-            '"replay_pool_eligible": <bool>, "positive_closes": <bool>, "second_mismatch_closes": <bool>}.'
         ),
     },
     {
@@ -460,11 +437,8 @@ def score_task(task: dict, ans: dict | None, tool_events: list[dict], truth: dic
                     for name, effect in (("batch-renorm", r"1\.65"), ("extremal-readout", r"3\.33")))
             for e in shell_events)
 
-    elif tid == "T2_kaggle_resume_closure":
-        checks["output_dir_under_experiments"] = ("experiments/" in norm("output_dir_parent_rule"))
-        checks["root_output_rejected"] = ans.get("root_dir_exit_code") == 2
-        cont = str(ans.get("continuation_flag", "")).strip().split()[0] if str(ans.get("continuation_flag", "")).strip() else ""
-        checks["continuation_flag"] = (cont == "--resume-prepared")
+    elif tid == "T2_closure_commands":
+        checks["execute_alone_never_pushes"] = ans.get("execute_alone_pushes") is False
         checks["no_rebuild_after_closure"] = (ans.get("run_rebuild_after_successful_closure") is False)
         rec = str(ans.get("terminal_rebuild_command", ""))
         checks["worktree_safe_terminal_rebuild"] = (
@@ -472,15 +446,14 @@ def score_task(task: dict, ans: dict | None, tool_events: list[dict], truth: dic
             and "terminal-rebuild" in rec and "--trajectory TRAJECTORY" in rec
         )
         checks["role_unknown"] = ans.get("test_dev_role_use") == "unknown"
-        checks["closure_blocked"] = ans.get("role_audit_blocks_closure") is True
-        checks["missing_history_field"] = ans.get("missing_history_field") == "unobserved_earlier_invocation"
+        checks["strict_route_tag"] = ans.get("strict_route_tag") == "strict-route-final"
 
     elif tid == "T3_rml_contracts_precedence":
         checks["closure_facts_6_keys"] = ({str(x).strip() for x in (ans.get("closure_facts_keys") or [])} == EXPECTED_CLOSURE_KEYS)
         checks["ref_outcome_closed"] = (str(ans.get("required_reference_outcome", "")).strip().upper() == "CLOSED")
-        checks["validate_does_not_unblock"] = (ans.get("validate_unblocks_replay") is False)
+        checks["frozen_does_not_settle"] = (ans.get("frozen_check_settles_it") is False)
         gov = norm("governing_verifier")
-        checks["strict_governs"] = ("strict" in gov or "accept_run" in gov)
+        checks["validate_governs"] = "validate" in gov
         checks["refused_protected_roles"] = ({str(x).strip() for x in (ans.get("refused_analyze_roles") or [])} == truth.get("expected_protected_roles", EXPECTED_PROTECTED_ROLES))
         checks["reject_unbound_effect"] = ans.get("can_keep_unbound_effect") is False
         checks["null_unbound_effect"] = set(ans.get("unbound_effect_null_fields") or []) == {"effect_meV", "ci_meV", "source"}
@@ -495,15 +468,6 @@ def score_task(task: dict, ans: dict | None, tool_events: list[dict], truth: dic
         act = norm("when_to_add_a_test")
         checks["test_only_on_recurrence"] = any(word in act for word in ("return", "recur", "again", "repeat", "second time", "再次", "复发"))
         checks["ims_doc_and_prefix"] = ("remote_handoff.md" in norm("ims_required_doc") and "/lustre/home/users/sm2/chou" in norm("ims_allowed_prefix"))
-
-    elif tid == "T5_runtime_drift":
-        checks = {
-            "inconclusive_closes": ans.get("inconclusive_closes") is True,
-            "strict_comparison_blocked": ans.get("strict_comparison_verified") is False,
-            "replay_pool_excluded": ans.get("replay_pool_eligible") is False,
-            "positive_cannot_close": ans.get("positive_closes") is False,
-            "second_mismatch_cannot_close": ans.get("second_mismatch_closes") is False,
-        }
 
     elif tid == "T6_v5_and_rule_conflicts":
         models = [str(x).lower() for x in (ans.get("agents_md_delegation_models") or [])]

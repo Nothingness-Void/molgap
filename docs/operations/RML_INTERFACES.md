@@ -39,23 +39,23 @@ Reads two or more torch files with matching `source_idx`, `target_eV`, `predicti
 gate. It refuses a missing `--role-id`, the protected roles (`official_validation`, `test_dev`,
 `test_challenge`, `tail_holdout_v1`), and an `--out` under `research_memory/` or `experiments/`.
 
-## Integrity, maintenance, replay and writing
+## Integrity, maintenance and writing
 
 | Command | Behaviour |
 |---|---|
 | `check --frozen [--portable]` | recompiles derived indexes and compares bytes; `--portable` also checks Git cleanliness and local artifacts |
 | `validate` | full schema, pointer and bound-byte check; needs the primary checkout's artifacts |
-| `status`, `doctor` | summary; completeness report (`--clean-staging --apply` is the only delete) |
+| `status`, `doctor` | summary; completeness report |
 | `rebuild` | regenerates `derived/` after a standalone canonical edit, never after a closure |
 | `terminal-rebuild --trajectory PATH` | recovery after a failed closure index update |
-| `replay-pool`, `backtest-screening`, `backtest-policy` | read-only; run `validate` first |
-| `plan`, `finalize`, `terminal-pipeline`, `legacy-terminal`, `recover-trace`, `package-ready` | low-level writes, called by `cli close` and `platforms/local/accept_run.py`; see `--help` |
+| `plan`, `finalize`, `terminal-pipeline`, `legacy-terminal`, `recover-trace` | low-level writes, called by `cli close` and `pair.py close`; see `--help` |
 
 ## Data contracts
 
 Discovery scans `experiments/` for `v5_evidence.json`, `trajectory.json`, `trace_manifest.json`,
-`comparison_readiness.json`, `reference_bundle.json`, `target_transform.json`, `costs/*.json`,
-`roles/*.json` and `handoff/READY_FOR_DESKTOP.json`.
+`costs/*.json` and `roles/*.json`. The old strict comparison records are closed history:
+`research_memory/sealed_comparisons.json` holds their hashes, `validate` fails if one changes, and no
+new one is accepted.
 
 ### Outcome vocabulary
 
@@ -74,20 +74,15 @@ interval and prediction hashes match; otherwise `effect_meV`, `ci_meV` and `sour
 `endpoint_regression`, `below_gate`, `confounded_change`, `comparator_missing`,
 `discriminator_missing`, `boundary_pass`.
 
-### Errata, hashes, derived files
+### Hashes and derived files
 
-An erratum (`experiments/<q>/errata/*.json`, `molgap-erratum-v1`) excuses only a narrative `.md` hash
-mismatch inside its own experiment, only for `validate`, with both digests exact. It never covers
-checkpoints, predictions or JSON records. Bound artifact hashes fail closed in `validate` and strict
-acceptance; `check --frozen` proves index freshness only.
-Replay comparability comes from accepted strict comparison reports; equal unknown fields are not
-comparable. Change a policy selector only as a new policy version.
+Bound artifact hashes fail closed in `validate`; `check --frozen` proves index freshness only.
+Change a policy selector only as a new policy version.
 
 ## When verifiers disagree
 
 | Situation | Which one wins |
 |---|---|
-| `validate` passes with a narrative erratum, `accept_run.py --strict` is `BLOCKED` | strict recheck governs replay, comparison and promotion |
 | `check --frozen` passes, `validate` fails | `validate` |
 | `validate` passes, `check --frozen --portable` fails | both: valid locally, not portable; report the missing artifacts |
 | Card or label vs decision file | the decision file ([AGENTS](../../AGENTS.md#authority)) |

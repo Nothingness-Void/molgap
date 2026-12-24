@@ -19,26 +19,15 @@ A platform is one directory, `platforms/<name>/`. Shared code (`src/molgap/*.py`
 ## 2. `platform.json` fields (all optional except `name`)
 ```json
 {"name": "colab",
- "default": false,
- "workflow_module": "molgap.colab_workflow",
- "bootstrap_entry": "platforms/colab/run_experiment.py",
- "worker_source_files": ["platforms/colab/run_experiment.py"],
- "host_only_files": [],
- "test_support_files": [],
  "layout_files": [],
  "resources": {"gpu": "1x T4", "gpus": 1, "vram_gb": 16, "wall_cap_h": null, "internet": true, "monitor": false},
  "local_gpu": false}
 ```
 - Submittable = `platforms/<name>/adapter.py` exists (no flag). The CLI routes `submit/status/retrieve` for an experiment whose `experiment.json` has `platform.name == <name>` to it. No adapter = listed, not submittable.
-- `default`: exactly ONE platform in the tree may say true; it is used only by old inputs that name no platform (new inputs must name one). Its `workflow_module` then offers `default_platform() -> dict` (the platform block, e.g. accelerator and device_count) and `derive_plan(value, authority, manifests) -> dict` (mounts/names derived from the input). Any `workflow_module` may offer its own `derive_plan`.
-- `workflow_module`: dotted module that prepares a staged workflow (the "prepare-workflow" route). Needs `validate_plan`, `stage_inputs` (see `molgap.kaggle_workflow`). Omit it if your platform is submit-only.
-- `bootstrap_entry`: worker entry file added to the source package.
-- `worker_source_files`: files shipped to the worker; `host_only_files`: shared files left out of the runtime package (credentials, controllers; a file may also be a worker file for the older registered inventory); `test_support_files`: extra files the host test package needs.
 - `layout_files`: names of spec files (inside `experiments/<q>/`) that mark an experiment as yours when it has no `experiment.json`; your adapter passes `run_adapter(..., layout=...)` to read them.
 - `local_gpu`: true if the platform runs on this machine's GPU: a non-CPU `--execute` first passes the local GPU check, and the shared trainer pauses on GPU memory pressure.
 Place importable implementations in `platforms/<name>/molgap/` with unique module names. The host and worker can use the same `molgap.<module>` import. Workers receive only declared runtime files and must work without descriptors.
-- For measured allocations, declare `execution_format`, `allocation_format` and `device_model`. Set `submission_journal` for bound resume receipts.
-- For image checks, declare `image_file`, `image_builtin`, `image_env` and `image_env_var`. Declare the account lookup glob in `credential_glob` and any reviewed Python credential adapter in `credential_module`.
+- For image checks, declare `image_file`, `image_builtin`, `image_env` and `image_env_var`.
 
 ## 3. `adapter.py` skeleton (copy `platforms/local/adapter.py`, 150 lines, as a real example)
 ```python

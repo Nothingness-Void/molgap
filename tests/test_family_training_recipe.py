@@ -1,4 +1,5 @@
 """Configuration only; no data roles, model execution or platform calls."""
+import math
 from dataclasses import replace
 
 import pytest
@@ -28,26 +29,6 @@ def test_same_recipe_interface_for_all_scales_and_families(family, rows, develop
     assert plan.identity == FamilyRecipe.from_dict(plan.to_dict()).identity
     assert "platform" not in plan.to_dict()
     assert plan.execution_policy["cpu_layout"] is True
-
-
-def test_resume_chunk_retention_is_explicit_and_omitted_by_default(tmp_path):
-    from types import SimpleNamespace
-    from molgap.family_training_runner import _resume_trajectory
-    plan = recipe()
-    assert "resume_chunks" not in plan.to_dict()
-    assert _resume_trajectory(plan, SimpleNamespace(arm_id="reference"), {}) is None
-    chunked = replace(plan, resume_chunks=True)
-    assert FamilyRecipe.from_dict(chunked.to_dict()) == chunked
-    assert chunked.identity != plan.identity
-    with pytest.raises(ValueError, match="prospective root"):
-        _resume_trajectory(chunked, SimpleNamespace(arm_id="reference"), {})
-    target = tmp_path / "prospective/reference/trajectory.json"
-    target.parent.mkdir(parents=True)
-    target.write_bytes(b'{"synthetic":true}')
-    assert _resume_trajectory(chunked, SimpleNamespace(arm_id="reference"),
-                              {"prospective_root": tmp_path}) == target.read_bytes()
-    with pytest.raises(ValueError, match="exact boolean"):
-        replace(plan, resume_chunks=1)
 
 
 @pytest.mark.parametrize("change", ["unknown", "callback", "slow", "fp16", "missing", "schedule_unknown"])
@@ -93,11 +74,13 @@ def test_midpass_full_budget_is_allowed_without_fake_development():
 
 
 def test_warmup_schedules_match_existing_frozen_formula_exactly():
-    from molgap import pcqm_gptrans_v4 as screen
-    epoch = ScheduleSpec("warmup_cosine_epoch", screen.EPOCHS,
-        minimum_lr=screen.MIN_LEARNING_RATE, warmup_units=screen.WARMUP_EPOCHS)
-    assert all(epoch.pre_update_lr(i, screen.LEARNING_RATE) == screen.FrozenEpochScheduler.learning_rate(i)
-               for i in range(screen.EPOCHS))
+    epoch = ScheduleSpec("warmup_cosine_epoch", 60, minimum_lr=1e-6, warmup_units=4)
+
+    def frozen(i):  # the formula of the closed 60-epoch V4 screens
+        if i < 4:
+            return 1e-3 * float(i + 1) / 4
+        return 1e-6 + (1e-3 - 1e-6) * (0.5 * (1.0 + math.cos(math.pi * (float(i - 4) / 55))))
+    assert all(epoch.pre_update_lr(i, 1e-3) == frozen(i) for i in range(60))
 
 
 def test_freezing_recipe_does_not_share_nested_mutable_input():

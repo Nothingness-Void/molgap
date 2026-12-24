@@ -12,7 +12,6 @@ TRAJECTORY_SCHEMA = "molgap-trajectory-v1"
 COST_SCHEMA = "molgap-cost-event-v1"
 ROLE_SCHEMA = "molgap-role-event-v1"
 TRACE_SCHEMA = "molgap-trace-manifest-v1"
-READY_SCHEMA = "molgap-ready-for-desktop-v1"
 COMPARISON_CLASSES = frozenset({"STRICT_CAUSAL", "PAIRED_ENDPOINT", "MATCHED_PREFIX", "CONTEXT_ONLY", "NO_COMPARISON"})
 
 TRAJECTORY_OUTCOMES = frozenset({"ACTIVE", "NO_TRAIN", "POSITIVE_UNDER_CONTRACT", "POSITIVE_BELOW_GATE",

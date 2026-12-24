@@ -312,58 +312,6 @@ def test_stage2_evidence_pack_degrades_and_refuses_protected_paths(tmp_path, pay
             cli_platform.build_evidence_pack(tmp_path, exp_rel, tmp_path / bad, spec)
 
 
-def test_stage2_vram_watchdog_uses_torch_order_baseline_interval_and_debounce(monkeypatch):
-    import torch
-    from molgap.family_training_runner import make_local_vram_watchdog
-    mib, used, reserved = 1 << 20, [1641.0], [0]
-    probe = lambda: (int((8192 - used[0]) * mib), 8192 * mib)  # torch.cuda.mem_get_info() is (free, total)
-    dog = make_local_vram_watchdog(probe, lambda: reserved[0], check_interval_steps=1)
-    used[0] = 6000.0  # desktop or game already busy at start: baseline, never a breach
-    assert dog() is False
-    used[0] = 7200.0
-    assert [dog()] == [False]
-    used[0] = 6100.0
-    assert [dog(), dog()] == [False, False]
-    used[0] = 7200.0
-    assert [dog(), dog()] == [False, True]
-    own = make_local_vram_watchdog(probe, lambda: reserved[0], check_interval_steps=1)
-    reserved[0], used[0] = 0, 1641.0
-    assert own() is False
-    reserved[0], used[0] = 2048 * mib, 1641.0 + 2048  # our own allocator growth is not external use
-    assert [own(), own(), own()] == [False] * 3
-    gated = make_local_vram_watchdog(probe, lambda: 0, check_interval_steps=100, consecutive_breaches=1)
-    used[0], reserved[0] = 1641.0, 0
-    assert gated() is False
-    used[0] = 7000.0
-    assert not any(gated() for _ in range(98)) and gated() is True
-    failing = make_local_vram_watchdog(Mock(side_effect=RuntimeError("probe")), lambda: 0, check_interval_steps=1)
-    assert failing() is False and failing() is False
-    # Default probes: the real torch.cuda calls, patched, in torch's (free, total) order.
-    state = {"free": 6000 * mib}
-    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda: (state["free"], 8192 * mib))
-    monkeypatch.setattr(torch.cuda, "memory_reserved", lambda: 0)
-    default = make_local_vram_watchdog(check_interval_steps=1, consecutive_breaches=1)
-    assert default() is False
-    state["free"] = 4000 * mib  # 2000 MiB of new external use
-    assert default() is True
-
-
-def test_stage2_pause_reason_precedence_and_receipt_payload():
-    from molgap.family_training_runner import _pause_receipt, _resolve_pause_reason
-    assert _resolve_pause_reason(False, False, False, False, False) is None
-    assert _resolve_pause_reason(True, False, True, True, True) == "user_pause"
-    assert _resolve_pause_reason(False, True, False, False, True) == "user_pause"
-    assert _resolve_pause_reason(False, False, True, True, True) == "timeout"
-    assert _resolve_pause_reason(False, False, True, True, False) == "quota"
-    assert _resolve_pause_reason(False, False, False, True, False) == "gpu_busy"
-    context, progress = SimpleNamespace(to_dict=lambda: {"arm": "a"}), SimpleNamespace(optimizer_step=7, sample_presentations=9)
-    for reason in ("user_pause", "quota", "timeout", "gpu_busy"):
-        receipt = _pause_receipt(context, progress, "digest", reason)
-        assert [receipt.pop(key) for key in sorted(receipt) if key.startswith("checkpoint")] == ["digest"]
-        assert receipt == {"context": {"arm": "a"}, "status": "PAUSED", "reason": reason, "optimizer_steps": 7, "sample_presentations": 9}
-    assert _pause_receipt(context, progress, "digest", None)["reason"] == "user_pause"
-
-
 # --- Stage 3: close verb ---
 EXP, TID = "experiments/synth_q", "T-synth"
 SHIM = """import json, os, pathlib, sys
@@ -715,10 +663,8 @@ def test_slimmed_archive_stop_close_and_import_closure(capsys, tmp_path, payload
     assert "molgap-desktop" in _blocked(capsys, arch_wt, "STOP", "--branch", "codex/exp/q")["next"]
     # Running STOP from molgap-desktop before import must ask for import-closure
     assert "import-closure" in _blocked(capsys, repo, "STOP", "--branch", "codex/exp/q")["next"]
-    # Import experiment files onto molgap-desktop and have terminal-pipeline emit >2MB replay_pool.json, then close STOP end-to-end
+    # Import experiment files onto molgap-desktop and then close STOP end-to-end
     _sh(repo, "checkout", "codex/exp/q", "--", EXP)
-    shim_py = repo.parent / f"{repo.name}_shim/molgap/research_memory/__main__.py"
-    shim_py.write_text(shim_py.read_text(encoding="utf-8") + '\n(repo / "research_memory/derived/replay_pool.json").write_bytes(b" " * (2 * 1024 * 1024 + 10))\n', encoding="utf-8")
     (repo / "gate_out.json").write_text(json.dumps({"ok": True, "gates": [], "reclaim": {"status": "CLEAN"}}), encoding="utf-8")
     code, out = _close(capsys, repo, "STOP", "--branch", "codex/exp/q")
     assert code == 0 and out["state"] == "CLOSED" and out["target_branch"] == "archive" and not wt.exists()

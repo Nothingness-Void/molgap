@@ -34,5 +34,4 @@ python platforms/colab/adapter.py stop <job> --execute                  # stop t
 
 These never start a runtime or spend compute: `cli whoami`, `cli status` (without `--remote` reads local receipts only; with
 `--remote` syncs local session state and reads markers and compute-unit balance without starting a runtime), and `cli submit`
-without `--execute` (dry run; finished experiments are refused). `rml doctor` only reads `completeness_report.json`; it writes
-nothing unless `--clean-staging --apply` is given.
+without `--execute` (dry run; finished experiments are refused). `rml doctor` only reads `completeness_report.json`.

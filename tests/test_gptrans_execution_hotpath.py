@@ -8,7 +8,7 @@ from torch_geometric.data import Batch, Data
 
 from molgap.gptrans_execution_backend import prepare_layout
 from molgap.gptrans_execution_hotpath import (
-    BoundForeachEMA, BatchTransferView, ReusedWeightView, development_cpu_view, LoadedDatasetCache,
+    BoundForeachEMA, ReusedWeightView, development_cpu_view,
 )
 class ScalarEMA:
     """Test-only arithmetic oracle; never a live training backend."""
@@ -89,21 +89,6 @@ def test_bound_ema_rejects_another_model_and_bad_resume_keys():
         actual.update(layer())
     with pytest.raises(RuntimeError, match='identity changed'):
         actual.load_state_dict({})
-
-
-@pytest.mark.parametrize('training', [False, True])
-def test_selective_transfer_leaves_unused_fields_and_eval_targets_on_cpu(training):
-    batch = prepare_layout(Batch.from_data_list([Data(
-        x=torch.ones(2, 1, dtype=torch.long), edge_index=torch.tensor([[0, 1], [1, 0]]),
-        edge_attr=torch.ones(2, 1, dtype=torch.long), y=torch.tensor([.2]),
-        source_idx=torch.tensor([100000]), random_walk_pe=torch.ones(2, 16))]))
-    output = BatchTransferView(copy(batch), training=training).to('meta', non_blocking=True)
-    assert output.x.device.type == 'meta'
-    assert output.execution_layout['mask'].device.type == 'meta'
-    assert output.y.device.type == ('meta' if training else 'cpu')
-    assert output.random_walk_pe.device.type == 'cpu'
-    assert output.source_idx.device.type == 'cpu' and output.ptr.device.type == 'cpu'
-    assert batch.x.device.type == 'cpu' and batch.execution_layout['mask'].device.type == 'cpu'
 
 
 def test_weight_backup_reuses_storage_restores_live_and_preserves_rng():
@@ -190,52 +175,3 @@ def test_development_view_drops_unused_storage_without_mutating_source():
     assert result.num_graphs == batch.num_graphs
     assert result.x.data_ptr() == batch.x.data_ptr()
     assert torch.equal(result.y, batch.y) and torch.equal(result.source_idx, batch.source_idx)
-
-
-def test_dataset_reuse_avoids_duplicate_deserialization_and_clears(tmp_path):
-    paths = (tmp_path / 'train.pt', tmp_path / 'dev.pt')
-    for p in paths:
-        p.write_bytes(b'synthetic data')
-    calls = []
-    def load(inputs):
-        calls.append(inputs)
-        return object(), object()
-    cache = LoadedDatasetCache(load)
-    first = cache((paths[0],))
-    assert cache((str(paths[0]),)) is first
-    cache((paths[1],))
-    assert len(calls) == 2 and cache.statistics == dict(loads=2, hits=1)
-    cache.clear()
-    assert not cache.entries
-
-
-@pytest.mark.parametrize('when', ['before_hit', 'during_load'])
-def test_dataset_cache_rejects_file_changes(tmp_path, when):
-    path = tmp_path / 'train.pt'
-    path.write_bytes(b'synthetic')
-    def load(inputs):
-        if when == 'during_load':
-            path.write_bytes(b'synthetic changed')
-        return object()
-    cache = LoadedDatasetCache(load)
-    if when == 'before_hit':
-        cache((path,))
-        path.write_bytes(b'synthetic changed')
-    with pytest.raises(RuntimeError, match='changed'):
-        cache((path,))
-
-
-def test_dataset_cache_rejects_missing_empty_or_third_role(tmp_path):
-    cache = LoadedDatasetCache(lambda paths: object())
-    with pytest.raises(RuntimeError, match='one frozen'):
-        cache(())
-    with pytest.raises(FileNotFoundError):
-        cache((tmp_path / 'missing',))
-    for name in ('train', 'dev'):
-        path = tmp_path / name
-        path.write_bytes(b'synthetic')
-        cache((path,))
-    extra = tmp_path / 'extra'
-    extra.write_bytes(b'synthetic')
-    with pytest.raises(RuntimeError, match='one frozen'):
-        cache((extra,))

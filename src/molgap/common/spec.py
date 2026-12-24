@@ -180,7 +180,7 @@ def _addon_declaration(addon):
     _digest(addon["source_sha256"], "addon.source_sha256")
 
 
-def _arm(arm: dict, *, families, addons, _frozen=False) -> None:
+def _arm(arm: dict, *, families, addons) -> None:
     _object(arm, "arm_id scientific_role family base initialization data training addons addon_semantics", "arm")
     _identifier(arm["arm_id"], "arm.arm_id")
     _choice(arm["scientific_role"], ("reference", "candidate", "ablation"), "arm.scientific_role")
@@ -231,9 +231,6 @@ def _arm(arm: dict, *, families, addons, _frozen=False) -> None:
     groups = set()
     for addon in arm["addons"]:
         _addon_declaration(addon)
-        if _frozen:
-            # Artifact identity survives retirement of its executable catalog entry.
-            continue
         extension = addons.get((addon["name"], addon["version"]))
         require(extension is not None, "Unknown addon/version")
         if extension.family != contract.name or extension.exclusive_group in groups:
@@ -293,7 +290,7 @@ def _validate_contract(contract: dict, arm_ids: list[str]) -> None:
         raise ValueError("contract.arms: entry and config paths must stay within one experiments/<q>/ directory")
 
 
-def validate_experiment_spec(payload: dict, *, families, addons, _frozen=False) -> dict:
+def validate_experiment_spec(payload: dict, *, families, addons) -> dict:
     """Return a detached strict JSON declaration; never certify runtime/evidence."""
     required_top = {"schema_version", "experiment_id", "logical_run_id", "arms", "platform", "prospective", "evidence", "terminal_protocol"}
     if type(payload) is not dict or not (required_top <= set(payload) <= (required_top | {"contract"})):
@@ -306,7 +303,7 @@ def validate_experiment_spec(payload: dict, *, families, addons, _frozen=False) 
     _list(spec["arms"], "arms")
     has_contract = "contract" in spec
     for arm in spec["arms"]:
-        _thin_arm(arm) if has_contract else _arm(arm, families=families, addons=addons, _frozen=_frozen)
+        _thin_arm(arm) if has_contract else _arm(arm, families=families, addons=addons)
     ids = [arm["arm_id"] for arm in spec["arms"]]
     require(len(ids) == len(set(ids)), "Duplicate arm_id")
     if has_contract:

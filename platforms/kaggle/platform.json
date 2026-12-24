@@ -5,7 +5,6 @@
     "kaggle2": ".kaggle2_cli/kaggle.json",
     "kaggle3": ".kaggle3_cli/kaggle.json"
   },
-  "credential_glob": ".kaggle*_cli/kaggle.json",
   "image_file": "image_packages.txt",
   "image_env": "D:/molgap-envs/kaggle-image",
   "image_env_var": "MOLGAP_KAGGLE_ENV_DIR",

@@ -1,7 +1,6 @@
 """Static-model execution helpers; no trainer, IO or scientific recipe changes."""
 from contextlib import contextmanager
 from copy import copy
-from pathlib import Path
 import weakref
 
 import torch
@@ -9,40 +8,6 @@ import torch
 from .foreach_ema import ForeachExponentialMovingAverage
 
 MODEL_FIELDS = ('x', 'edge_index', 'edge_attr', 'batch', 'execution_layout')
-
-
-class LoadedDatasetCache:
-    """Reuse deserialization, never replace the owner's content acceptance gates."""
-    def __init__(self, load):
-        self.load = load
-        self.entries = {}
-        self.statistics = dict(loads=0, hits=0)
-
-    @staticmethod
-    def _stamps(paths):
-        return tuple((s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_ino)
-                     for s in (p.stat() for p in paths))
-
-    def __call__(self, paths):
-        paths = tuple(Path(p).resolve(strict=True) for p in paths)
-        stamps = self._stamps(paths)
-        if paths in self.entries:
-            retained_stamps, result = self.entries[paths]
-            if stamps != retained_stamps:
-                raise RuntimeError("Loaded dataset files changed inside frozen context")
-            self.statistics['hits'] += 1
-            return result
-        if not paths or len(self.entries) >= 2:
-            raise RuntimeError("Only one frozen train and one development dataset are supported")
-        result = self.load(paths)
-        if self._stamps(paths) != stamps:
-            raise RuntimeError("Dataset changed during deserialization")
-        self.entries[paths] = stamps, result
-        self.statistics['loads'] += 1
-        return result
-
-    def clear(self):
-        self.entries.clear()
 
 
 def development_cpu_view(batch, *, retain_random_walk_pe=False, extra_fields=()):
@@ -144,42 +109,6 @@ class BoundForeachEMA(ForeachExponentialMovingAverage):
             torch._foreach_mul_(targets, self.decay)
             torch._foreach_add_(targets, sources, alpha=1.0 - self.decay)
         self.statistics['update_calls'] += 1
-
-
-class BatchTransferView:
-    """Transfer only fields consumed by the qualified local-bond model/step."""
-    def __init__(self, batch, *, training):
-        self.batch_data = batch
-        self.training = training
-
-    def __getattr__(self, name):
-        return getattr(self.batch_data, name)
-
-    def to(self, device, *, non_blocking=False):
-        fields = MODEL_FIELDS
-        if self.training:
-            fields += ('y',)
-        return self.batch_data.to(device, *fields, non_blocking=non_blocking)
-
-
-class TransferLoader:
-    def __init__(self, source, *, training):
-        self.source, self.training = source, training
-
-    @property
-    def loader(self):
-        return self.source.loader
-
-    @property
-    def generator(self):
-        return self.loader.generator
-
-    def __len__(self):
-        return len(self.source)
-
-    def __iter__(self):
-        for batch in self.source:
-            yield BatchTransferView(batch, training=self.training)
 
 
 class ReusedWeightView:

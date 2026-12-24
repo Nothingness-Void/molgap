@@ -1,11 +1,9 @@
 """Catalog-bound Spec parser, the reviewed execution registry and EMA artifact names."""
 from dataclasses import dataclass
-import json
 from types import MappingProxyType
 
 from .common.spec import (
     ExperimentSpec as _Spec, validate_experiment_spec as _validate, _arm as _validate_arm, _canonical,
-    _unique_object,
 )
 from .common.spec import require
 from .experiment_catalog import FAMILIES, ADDONS
@@ -29,19 +27,6 @@ class ExperimentSpec(_Spec):
 
     def family_contract(self, arm_id):
         return self._family_contract(arm_id, FAMILIES)
-
-    @classmethod
-    def from_frozen_json(cls, text):
-        """Read retained declaration data; package/receipt owners bind its bytes.
-
-        This does not register an addon or admit a new package or execution.
-        """
-        payload = json.loads(text, object_pairs_hook=_unique_object)
-        spec = object.__new__(cls)
-        object.__setattr__(spec, "_canonical_json", _canonical(
-            _validate(payload, families=FAMILIES, addons=ADDONS, _frozen=True)))
-        return spec
-
 
 # Reviewed execution interfaces: only this registry selects executable owners.
 SHARED_WORKER = "molgap.family_recipe_run"
@@ -94,16 +79,3 @@ def shared_training_adapters():
 def ema_label(decay):
     """One stable text key for a decay in checkpoints, artifacts and roles."""
     return repr(float(decay))
-
-
-def aux_ema_names(decay):
-    label = ema_label(decay)
-    slug = label.replace(".", "p")
-    return (label, slug, f"selected_model_ema_{slug}", f"predictions_ema_{slug}",
-            f"selected_model_ema{label}.pt", f"development_predictions_ema{label}.pt", f"ema_{slug}_dev_metric")
-
-
-AUX_EMA_ROLES = {d: aux_ema_names(d)[2:4] for d in (.999, .9999)}
-
-
-AUX_EMA_FILES = tuple(f for d in (.999, .9999) for f in aux_ema_names(d)[4:6])

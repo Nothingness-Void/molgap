@@ -100,7 +100,7 @@ def gate_rml(a, repo, exp, meta):
     code, out = run([sys.executable, "platforms/local/run.py", "--module", "molgap.research_memory", "--", "check", "--frozen"], repo)
     if code:
         miss.append("research_memory check --frozen exit %d: %s" % (code, out[-300:]))
-    return miss, "run accept_run.py --closure-input, then `rml terminal-pipeline`/`legacy-terminal` and `rml rebuild`"
+    return miss, "run `pair.py close` (IMS: platforms/ims/close.py), then the `cli close` line it prints"
 
 
 def gate_git(a, repo, exp, meta):
