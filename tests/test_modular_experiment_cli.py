@@ -260,6 +260,14 @@ def test_stage2_paused_retrieve_leaves_canonical_pack_for_the_terminal_run(capsy
     assert final.name == "evidence_pack.json" and json.loads(final.read_text(encoding="utf-8"))["arms"]["cand"]["state"] == "COMPLETE"
 
 
+def test_tail_shard_file_names_are_refused_for_upload(tmp_path):
+    from platforms.adapter_core import tail_holdout_file
+    for name in ("shard_0064.pt", "shard_0065.pt"):
+        (tmp_path / name).write_bytes(b"")
+    assert tail_holdout_file(tmp_path / "shard_0064.pt") is None
+    assert tail_holdout_file(tmp_path).endswith("shard_0065.pt")
+
+
 def test_stage2_retrieve_rejects_protected_destination_and_foreign_root(capsys, tmp_path, payload, monkeypatch):
     exp_rel = _retrieved_exp(tmp_path, payload, monkeypatch)
     adapter = Mock(return_value=({"ok": True, "state": "RETRIEVED", "root": str(tmp_path / "elsewhere"), "arms": {}, "next": ""}, 0))
