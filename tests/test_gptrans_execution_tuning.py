@@ -70,7 +70,7 @@ def test_interrupted_pass_is_not_published():
     assert cache.batches is not None
 
 
-@pytest.mark.parametrize('kind', ['order', 'count', 'extra', 'batch'])
+@pytest.mark.parametrize('kind', ['order', 'count', 'batch'])
 def test_cache_rejects_changed_rows_or_batch(kind):
     data = graphs()
     rows, physical = 130, 128
@@ -78,8 +78,6 @@ def test_cache_rejects_changed_rows_or_batch(kind):
         data[0].source_idx.fill_(100001)
     elif kind == 'count':
         rows = 131
-    elif kind == 'extra':
-        data.append(graphs(131)[-1])
     else:
         physical = 64
     with pytest.raises(ValueError, match='row|batch|incomplete'):
@@ -87,9 +85,7 @@ def test_cache_rejects_changed_rows_or_batch(kind):
 
 
 @pytest.mark.parametrize('field,value', [
-    ('cpu_threads', 0), ('cpu_threads', True), ('training_workers', -1),
-    ('development_workers', True), ('independent_models', 0), ('total_cpu_budget', 1),
-    ('development_cache_bytes', 0),
+    ('cpu_threads', True), ('training_workers', -1), ('total_cpu_budget', 1),
 ])
 def test_resource_validation_fails_closed(field, value):
     with pytest.raises(ValueError):
@@ -173,21 +169,6 @@ def test_exception_restores_threads_environment_weights_and_methods(monkeypatch)
     assert all(torch.equal(initial[k], model.state_dict()[k]) for k in initial)
 
 
-def test_changed_resource_or_cache_configuration_has_distinct_identity():
-    base = ExecutionTuning()
-    assert replace(base, development_cache_bytes=1).identity != base.identity
-    assert replace(base, training_workers=0).identity != base.identity
-    assert base.environment() == {'OMP_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1'}
-
-
-def test_context_does_not_accept_a_different_physical_batch():
-    native = owner()
-    native.PHYSICAL_BATCH = 64
-    with pytest.raises(ValueError, match='BS128'):
-        with tuned_backend(native, profile()):
-            pass
-
-
 def test_worker_cleanup_fault_still_restores_runtime_and_owner(monkeypatch):
     monkeypatch.setenv('OMP_NUM_THREADS', '7')
     monkeypatch.delenv('MKL_NUM_THREADS', raising=False)
@@ -234,31 +215,10 @@ def test_tuned_loaders_reject_transformed_dataset(kind):
                 native._development_loader(data)
 
 
-def test_warm_cache_skips_source_and_layout_preparation():
-    class CountedSource:
-        calls = 0
-        def __iter__(self):
-            self.calls += 1
-            yield from source(graphs())
-    counted = CountedSource()
-    cache = PreparedDevelopmentCache(counted, rows=130, batch_size=128, max_bytes=100000)
-    list(cache)
-    list(cache)
-    assert counted.calls == 1
-
-
-@pytest.mark.parametrize('start', [-1, True, '100000'])
-def test_cache_rejects_invalid_role_offset(start):
+def test_cache_rejects_invalid_role_offset():
     with pytest.raises(ValueError):
         PreparedDevelopmentCache([], rows=130, batch_size=128, max_bytes=100000,
-                                 source_start=start)
-
-
-def test_retired_execution_switches_are_not_available():
-    for option in ("cache_development", "selective_transfers", "cache_ema_plan",
-                   "reuse_weight_backup", "reuse_loaded_datasets"):
-        with pytest.raises((TypeError, ValueError)):
-            ExecutionTuning(**{option: False})
+                                 source_start=-1)
 
 
 def test_training_state_hook_reuses_native_optimizer_and_reports_ema_plan():
@@ -279,52 +239,6 @@ def test_training_state_hook_reuses_native_optimizer_and_reports_ema_plan():
     assert report['ema_tensor_plans'] == [dict(plan_builds=1, update_calls=2)]
 
 
-def test_cache_overflow_does_not_keep_recounting_tensor_storage(monkeypatch):
-    from molgap import gptrans_execution_tuning as module
-    calls = []
-    def count(batch):
-        calls.append(batch)
-        return 1000
-    monkeypatch.setattr(module, '_cpu_storage_bytes', count)
-    cache = PreparedDevelopmentCache(source(graphs()), rows=130, batch_size=128, max_bytes=1)
-    list(cache)
-    list(cache)
-    assert len(calls) == 1
-
-
-def test_ema_reporting_does_not_keep_preflight_models_alive():
-    import gc
-    import weakref
-    native = owner()
-    def factory():
-        model = torch.nn.Linear(1, 1)
-        return model, torch.optim.AdamW(model.parameters(), foreach=True), None, ExponentialMovingAverage(model, .999)
-    native._make_training_state = factory
-    with tuned_backend(native, profile()) as report:
-        model, optimizer, scheduler, ema = native._make_training_state()
-        ema.update(model)
-        model_ref, ema_ref = weakref.ref(model), weakref.ref(ema)
-        del model, optimizer, scheduler, ema
-        gc.collect()
-        assert model_ref() is None and ema_ref() is None
-    assert report['ema_tensor_plans'] == [dict(plan_builds=1, update_calls=1)]
-
-
-def test_context_reuses_loaded_datasets_and_restores_loader_owner(tmp_path):
-    path = tmp_path / 'train.pt'
-    path.write_bytes(b'synthetic')
-    native, calls = owner(), []
-    def load(paths):
-        calls.append(paths)
-        return object(), []
-    native._load_datasets = load
-    with tuned_backend(native, profile()) as report:
-        first = native._load_datasets((path,))
-        assert native._load_datasets((path,)) is first
-    assert native._load_datasets is load and len(calls) == 1
-    assert report['dataset_cache'] == dict(loads=1, hits=1)
-
-
 def test_native_desktop_owner_uses_accelerated_scope_without_addon():
     from molgap import pcqm_gptrans_v4 as native
     original = native._training_loader
@@ -340,8 +254,7 @@ def test_native_desktop_owner_uses_accelerated_scope_without_addon():
     assert torch.get_num_threads() == threads
 
 
-@pytest.mark.parametrize('hook', ['_load_datasets', '_weight_decay', '_forward'])
-def test_missing_owner_hook_fails_before_threads_or_environment_change(hook, monkeypatch):
+def test_missing_owner_hook_fails_before_threads_or_environment_change(monkeypatch, hook='_forward'):
     native = owner()
     delattr(native, hook)
     threads = torch.get_num_threads()

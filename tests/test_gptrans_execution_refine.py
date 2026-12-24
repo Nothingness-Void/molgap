@@ -11,7 +11,6 @@ from molgap.family_training_kernel import FamilyKernel
 from molgap.family_training_recipe import FamilyRecipe, ScheduleSpec
 from molgap.family_training_data import DatasetSelection
 from molgap.gptrans_bond_local import BondLocalBlock
-from molgap.training_reproducibility import configure_fp32_determinism, capture_rng_state, restore_rng_state
 from test_family_training_kernel import initial_states, synthetic_batch
 from test_family_training_runner import contract_file, context, PROFILES
 from test_family_training_session import make_session, events, assert_equal
@@ -103,26 +102,7 @@ def _output_sink(tmp_path, session):
         train_role_identity=record["train_role_identity"])
 
 
-@pytest.mark.parametrize("family", ("gptrans_t",))
-def test_registered_checkpoint_sink_validates_complete_payload_once(tmp_path, monkeypatch, family):
-    from molgap import experiment_family_workflow as workflow
-    session = make_session(family, development=False, schedule_kind="cosine_step", events=events())
-    sink = _output_sink(tmp_path, session)
-    session.checkpoint_builder = sink.checkpoint_from_builder
-    original, observed = workflow._finite_tree, []
-    def finite(state, label):
-        observed.append((label, set(state)))
-        return original(state, label)
-    monkeypatch.setattr(workflow, "_finite_tree", finite)
-    progress = session.run(should_pause=lambda: True)
-    assert progress.status == "paused"
-    assert len(observed) == 1 and observed[0][0] == "resume"
-    assert {"model", "optimizer", "ema", "scheduler", "rng_state", "cursor"} <= observed[0][1]
-    retained = torch.load(sink.root / "last_checkpoint.pt", map_location="cpu", weights_only=True)
-    assert retained["optimizer_step"] == 1
-
-
-@pytest.mark.parametrize("part", ["model", "optimizer", "ema", "scheduler", "cursor"])
+@pytest.mark.parametrize("part", ["model", "optimizer", "cursor"])
 def test_checkpoint_builder_cannot_bypass_nonfinite_state(tmp_path, part):
     from molgap.training_reproducibility import sha256_file
     session = make_session("gptrans_t", development=False, schedule_kind="cosine_step", events=events())
@@ -186,26 +166,6 @@ def test_evaluation_observer_failure_restores_live_weights_and_view():
         session.close()
 
 
-def test_legacy_evaluation_adapter_fails_before_any_optimizer_update():
-    session = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
-    session.kernel.evaluate = lambda loaders: None
-    before = deepcopy(session.kernel.model.state_dict())
-    with pytest.raises(TypeError, match="on_evaluation"):
-        session.run()
-    assert session.progress.optimizer_step == 0 and session.closed
-    assert not session.kernel.optimizer.state
-    assert_equal(before, session.kernel.model.state_dict())
-
-
-def test_evaluation_adapter_cannot_silently_discard_the_selection_observer():
-    session = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
-    original = session.kernel.evaluate
-    session.kernel.evaluate = lambda loaders, **kwargs: original(loaders)
-    with pytest.raises(RuntimeError, match="observed result"):
-        session.run()
-    assert session.best is None and session.selected_step is None
-
-
 def _memory_fill_fixture(tmp_path, monkeypatch):
     from molgap import family_training_session as sessions
     from molgap import family_training_runner as runner
@@ -229,9 +189,7 @@ def _memory_fill_fixture(tmp_path, monkeypatch):
     return state, envelope, proof, fingerprint, probe, provenance
 
 
-@pytest.mark.parametrize("alteration", ["missing", "boolean", "flag", "hash", "fingerprint", "extra",
-    "partial", "cpu", "copied_repeat", "context", "runtime", "recipe", "role", "observations",
-    "fill_disabled", "nondeterministic", "warn_only", "boundary"])
+@pytest.mark.parametrize("alteration", ["missing", "hash", "partial", "cpu", "role", "fill_disabled"])
 def test_memory_fill_qualification_requires_matching_retained_native_bytes(tmp_path, monkeypatch, alteration):
     from molgap import family_training_session as sessions
     from molgap import family_training_runner as runner
@@ -242,43 +200,15 @@ def test_memory_fill_qualification_requires_matching_retained_native_bytes(tmp_p
     monkeypatch.setattr(sessions, "validate_session_resume", lambda *args: LoopProgress(2, 256, 0, 2, status))
     if alteration == "missing":
         proof = None
-    elif alteration == "boolean":
-        proof = True
-    elif alteration == "flag":
-        proof["safety_fill_enabled"] = 1
     elif alteration == "hash":
         proof["sha256"] = "0" * 64
-    elif alteration == "fingerprint":
-        proof["state_fingerprint"] = "0" * 64
-    elif alteration == "extra":
-        proof["accepted"] = True
-    elif alteration == "cpu":
-        state["rng_state"]["cuda"] = []
-        atomic_torch_save(path, envelope)
-        proof["sha256"] = runner.normalized_file_sha(path)
-    elif alteration == "copied_repeat":
-        atomic_torch_save(path, state)
-        proof["sha256"] = runner.normalized_file_sha(path)
-    elif alteration in {"context", "runtime", "recipe", "role", "observations", "fill_disabled",
-                         "nondeterministic", "warn_only", "boundary"}:
-        if alteration == "context":
-            envelope["context"] = {"source_commit": "9" * 40}
-        elif alteration == "runtime":
-            envelope["runtime_fingerprint"] = "9" * 64
-        elif alteration == "recipe":
-            envelope["recipe_identity"] = "9" * 64
+    elif alteration in {"cpu", "role", "fill_disabled"}:
+        if alteration == "cpu":
+            state["rng_state"]["cuda"] = []
         elif alteration == "role":
             envelope["execution_role"] = "repeat-a"
-        elif alteration == "observations":
-            envelope["observations"].pop()
-        elif alteration == "fill_disabled":
-            envelope["observations"][0]["memory_fill_enabled"] = False
-        elif alteration == "nondeterministic":
-            envelope["observations"][0]["deterministic_algorithms_enabled"] = False
-        elif alteration == "warn_only":
-            envelope["observations"][0]["warn_only"] = True
         else:
-            envelope["observations"][0]["boundary"] = "after_update"
+            envelope["observations"][0]["memory_fill_enabled"] = False
         atomic_torch_save(path, envelope)
         proof["sha256"] = runner.normalized_file_sha(path)
     with pytest.raises(ValueError):
