@@ -4,15 +4,13 @@ from functools import lru_cache
 from pathlib import Path, PureWindowsPath
 from typing import Any
 from urllib.parse import quote, unquote, urlparse
-from .io import memoized
-from .spec import _text, require
+from .io import _safe_local, memoized
+from .spec import _identifier, _object, _text, _unique_object, require
 
 
 class MachinePaths:
     """Machine-local locations, never scientific identities or role authority."""
     def __init__(self, *, python, data_root, artifact_root, scratch_root, **groups):
-        from .io import _safe_local
-        from .spec import _identifier
         self.python = Path(python)
         self.data_root, self.artifact_root, self.scratch_root = (
             Path(p) for p in (data_root, artifact_root, scratch_root))
@@ -46,8 +44,6 @@ class MachinePaths:
     @classmethod
     def from_file(cls, path):
         import json
-        from .io import _safe_local
-        from .spec import _object, _unique_object
         path = Path(path).absolute()
         _safe_local(path)
         value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
@@ -58,7 +54,6 @@ class MachinePaths:
         return cls(**value, **groups)
 
     def outside_checkout(self, repo_root):
-        from .io import _safe_local
         root = Path(repo_root).absolute()
         _safe_local(root)
         for path in (self.data_root, self.artifact_root, self.scratch_root):
@@ -67,8 +62,6 @@ class MachinePaths:
         return self
 
     def run_directory(self, run_id, attempt_id):
-        from .spec import _identifier
-        from .io import _safe_local
         _identifier(run_id, "run_id")
         _identifier(attempt_id, "attempt_id")
         path = self.artifact_root / "runs" / run_id / attempt_id
@@ -126,7 +119,6 @@ def bound_artifact_path(root: str | Path, pointer: str | Path) -> Path:
         value = value[1:]
     path = Path(value)
     require(not (not path.is_absolute() or path == Path(path.anchor)), "external artifact requires an absolute file path")
-    from .io import _safe_local
     _safe_local(path)
     return path.resolve()
 
@@ -134,7 +126,6 @@ def bound_artifact_path(root: str | Path, pointer: str | Path) -> Path:
 def artifact_locator(root: str | Path, path: str | Path) -> str:
     """Use a portable repo pointer when possible, otherwise explicit local custody."""
     path = Path(path).absolute()
-    from .io import _safe_local
     _safe_local(path)
     try:
         return path.relative_to(Path(root).resolve()).as_posix()

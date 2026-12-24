@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any
 
 from molgap.common.atomic import atomic_write, json_bytes, sync_directory  # noqa: F401  re-exported for existing callers
-
 from .paths import file_digest  # noqa: F401  re-exported for existing callers
 from .schemas import validate_id
 from molgap.common.spec import require

@@ -16,8 +16,8 @@ from molgap.common.io import replace_retrying
 from molgap.evidence_pointers import load_json_object
 from .paths import repo_local_path, resolve_repo_pointer, verify_bound_artifact
 from .discovery import DiscoveredRecords, discover_records
-from .schemas import _SHARED_FIELDS, pair_binding, validate_decision_state
-from .schemas import validate_cost_event, validate_id, validate_trajectory
+from .schemas import (_SHARED_FIELDS, pair_binding, validate_cost_event, validate_decision_state, validate_id,
+    validate_trajectory)
 from .trace import atomic_write, file_digest, json_bytes, sync_directory
 from molgap.common.spec import require
 

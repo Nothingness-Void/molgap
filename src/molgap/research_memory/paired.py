@@ -7,8 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from molgap.evidence_pointers import load_json_object
-
-from .paths import bound_artifact_path, verify_bound_artifact
+from .paths import artifact_locator, bound_artifact_path, repo_local_path, verify_bound_artifact
 from .published import accepted_reference_evidence  # noqa: F401  re-exported
 from .schemas import (PAIR_OBSERVATION_SCHEMA, PAIR_SCHEMA, _COMMIT, pair_binding,  # noqa: F401  re-exported
     validate_pair_observation)
@@ -197,7 +196,6 @@ def build_terminal_continuation(root: Path, *, package_dir: Path, origin_receipt
     from molgap.experiment_package import verify_experiment_source_package
     from molgap.experiment_resume import validate_resume_bundle
     from molgap.experiment_spec import ExperimentSpec
-    from .paths import artifact_locator, repo_local_path
     from .trace import file_digest, json_bytes
 
     package = verify_experiment_source_package(package_dir)

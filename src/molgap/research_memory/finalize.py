@@ -22,10 +22,10 @@ from .paths import artifact_locator, bound_artifact_path, repo_local_path, resol
 from .paired import validate_terminal_continuation
 from .published import (_qualification_amendment, accepted_reference_evidence, current_finalized_directory,
     load_terminal_input, prospective_bytes, reference_trajectory, terminal_reference_evidence, verified_receipt)
-from .schemas import pair_binding, validate_pair_observation
 from .roles import validate_observed_role_truth
 from molgap.v5_common import validate_v5_evidence_envelope
-from .schemas import validate_cost_event, validate_role_event, validate_trace_manifest, validate_trajectory
+from .schemas import (pair_binding, validate_cost_event, validate_pair_observation, validate_role_event,
+    validate_trace_manifest, validate_trajectory)
 from .trace import atomic_write, file_digest, json_bytes, load_canonical_trace, sync_directory, validate_manifest_trace
 from molgap.common.spec import require
 
