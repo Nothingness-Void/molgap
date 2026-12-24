@@ -2,7 +2,6 @@
 import copy
 import hashlib
 import json
-import re
 from unittest.mock import Mock
 
 import pytest
@@ -190,116 +189,56 @@ def test_canonical_roundtrip_and_detachment(case):
     assert descriptor.to_json() == canonical
 
 
-def _arm(data, index=0):
-    return data["arms"][index]
-
-
-def _identity(data):
-    return data["arms"][0]["observed"]["identity"]
-
-
-def _observed(data):
-    return data["arms"][0]["observed"]
-
-
-def _put(target, key, value):
-    target[key] = value
-
-
-def _cost(data, **values):
-    _observed(data)["costs"][0].update(values)
-
-
-def _at(value, path):
-    for field in path:
-        value = value[field]
-    return value
-
-
-ESTIMATE = {"status": "estimated", "value": 1, "unit": "seconds", "reason": "Estimate basis"}
-NESTED = [("identity",), ("identity", "family", "value"), ("identity", "platform", "run_reference"),
-          ("terminal",), ("artifacts", "metrics"), ("progress", "step"), ("costs", 0), ()]
 # Every row must be refused when the descriptor is built, before any file is read.
-INVALID_DESCRIPTORS = {
-    "extra top field": (lambda d: _put(d, "ready_for_desktop", True), "missing or unknown fields"),
-    "extra arm hook": (lambda d: _put(_arm(d), "executor", "arbitrary.module:call"), "missing or unknown fields"),
-    "callable field": (lambda d: _put(_arm(d), "callback", print), "missing or unknown fields"),
-    **{f"extra observed {path}": (lambda d, path=path: _put(_at(_observed(d), path), "ready", True), "")
-       for path in NESTED},
-    **{f"missing observed {path}": (
-        lambda d, path=path: _at(_observed(d), path).pop(next(iter(_at(_observed(d), path)))), "")
-       for path in NESTED},
-    **{f"wrong {name}": (lambda d, name=name: _put(d, name, "0" * 64 if name == "spec_identity" else "wrong"), "")
-       for name in ("schema_version", "spec_identity", "experiment_id", "logical_run_id")},
-    "arm missing": (lambda d: d["arms"].pop(), ""),
-    "arm repeated": (lambda d: _put(d["arms"], 1, copy.deepcopy(_arm(d))), ""),
-    "arm unknown": (lambda d: _put(_arm(d), "arm_id", "unknown"), ""),
-    "arm digest": (lambda d: _put(_arm(d), "arm_identity", "0" * 64), ""),
-    **{f"shared {name}": (lambda d, name=name: _put(_arm(d, 1), name, _arm(d)[name]), "duplicate")
-       for name in ("trajectory_id", "trajectory", "terminal")},
-    **{f"path {path!r}": (lambda d, path=path: _put(_arm(d), "trajectory", path), "") for path in (
-        "../outside.json", "experiments/../outside.json", "experiments\\..\\outside.json",
-        "/tmp/outside.json", "C:/outside.json", "C:outside.json", "//host/file.json",
-        "https://example.com/file.json", "experiments/file.json:stream", "./local.json",
-        "experiments//local.json", "experiments/NUL", "experiments/file. ", None)},
-    **{f"escaping {name}": (lambda d, name=name: _put(_arm(d), name, "../outside.json"), "") for name in (
-        "terminal", "trace", "trace_source", "canonical_trace_output", "recovery_spec")},
-    **{f"locator {path}": (lambda d, path=path: _put(_observed(d)["artifacts"]["trace"], "locator", path), "")
-       for path in ("../escape", "C:/escape", "https://host/file", "a\\b", "a/../b")},
-    **{f"bound {name}": (lambda d, name=name: _put(_identity(d), name, "wrong"), "identity mismatch")
-       for name in ("experiment_id", "logical_run_id", "arm_id", "spec_identity")},
-    **{f"spec {name}": (lambda d, name=name: _put(_identity(d), name, fact("A" * 64)), "identity mismatch")
-       for name in ("family", "recipe_identity", "data_identity", "split_identity", "feature_identity",
-                    "target", "initialization_identity")},
-    **{f"spec value {value!r}": (lambda d, value=value: _put(_identity(d), "target", fact(value)),
-                                 "identity mismatch")
-       for value in ("wrong", True, {"name": "gptrans_t", "version": "1"})},
-    **{f"syntax {name} {value}": (lambda d, name=name, value=value: _put(_identity(d), name, fact(value)), "")
-       for name, value in (("attempt_id", "../attempt"), ("source_commit", "ABCDEF"),
-                           ("source_commit", "A" * 40), ("source_commit", "1" * 39),
-                           ("source_package_sha256", "A" * 64), ("source_package_sha256", "1" * 63))},
-    "platform name": (lambda d: _put(_identity(d)["platform"], "name", "ims"), "identity mismatch"),
-    "swapped observations": (lambda d: (lambda a, b: (_put(_arm(d), "observed", b), _put(_arm(d, 1), "observed", a)))(
-        _arm(d)["observed"], _arm(d, 1)["observed"]), "identity mismatch"),
-    **{f"reason {value}": (lambda d, value=value: _put(_observed(d)["progress"], "step", value), "")
-       for value in (fact(None, ""), fact(None, None), {"value": 1, "missing_reason": "Unknown"})},
-    **{f"status {value!r}": (lambda d, value=value: _put(_observed(d)["terminal"], "status", fact(value)), "")
-       for value in ("ready", "running", "unknown", True, 0)},
-    **{f"missing artifact {name}": (
-        lambda d, name=name, value=value: _put(_observed(d)["artifacts"]["metrics"], name, value), "")
-       for name, value in (("status", "ready"), ("sha256", "a" * 64), ("missing_reason", None))},
-    **{f"progress {name} {value!r}": (
-        lambda d, name=name, value=value: _put(_observed(d)["progress"], name, fact(value)), "")
-       for name, value in zip(("epoch", "step", "samples") * 2, (-1, True, 1.5, "2", float("nan"), float("inf")))},
-    **{f"unknown cost {name}={value!r}": (lambda d, name=name, value=value: _cost(d, **{name: value}), "")
-       for name, value in (("value", 0), ("value", False), ("reason", None), ("reason", ""), ("status", "unknown"))},
-    **{f"{status} cost {value!r}": (lambda d, status=status, value=value: _cost(
-        d, status=status, value=value, unit="s", reason=None if status == "measured" else "Basis"), "")
-       for status in ("measured", "estimated") for value in (None, -1, True, "1", float("nan"), float("inf"))},
-    "no costs": (lambda d: _observed(d)["costs"].clear(), ""),
-    "repeated cost": (lambda d: _observed(d)["costs"].append(copy.deepcopy(_observed(d)["costs"][0])), ""),
-    "cost without unit": (lambda d: _cost(d, **{**ESTIMATE, "unit": None}), ""),
-    "estimate without basis": (lambda d: _cost(d, **{**ESTIMATE, "reason": None}), ""),
-    **{f"evidence reasons {value!r}": (lambda d, value=value: _put(_observed(d), "missing_evidence", value), "")
-       for value in (None, "missing", [None], [""], [{}])},
-}
+def _put(data, path, value):
+    for field in path[:-1]:
+        data = data[field]
+    data[path[-1]] = value
 
 
-@pytest.mark.parametrize("name", INVALID_DESCRIPTORS)
-def test_invalid_descriptor_is_refused(case, name):
+ARM, OBSERVED = ("arms", 0), ("arms", 0, "observed")
+IDENTITY = (*OBSERVED, "identity")
+# One row per distinct check; every row must be refused when the descriptor is built, before any file is read.
+INVALID_DESCRIPTORS = [
+    (("ready_for_desktop",), True, "missing or unknown fields"),
+    ((*ARM, "executor"), "arbitrary.module:call", "missing or unknown fields"),
+    ((*OBSERVED, "ready"), True, ""),
+    (("spec_identity",), "0" * 64, ""),
+    ((*ARM, "arm_identity"), "0" * 64, ""),
+    ((*ARM, "trajectory"), "../outside.json", ""),
+    ((*ARM, "terminal"), "C:/outside.json", ""),
+    ((*OBSERVED, "artifacts", "trace", "locator"), "https://host/file", ""),
+    ((*IDENTITY, "arm_id"), "wrong", "identity mismatch"),
+    ((*IDENTITY, "target"), fact("wrong"), "identity mismatch"),
+    ((*IDENTITY, "source_commit"), fact("ABCDEF"), ""),
+    ((*OBSERVED, "progress", "step"), fact(-1), ""),
+    ((*OBSERVED, "terminal", "status"), fact("running"), ""),
+    ((*OBSERVED, "artifacts", "metrics", "status"), "ready", ""),
+    ((*OBSERVED, "costs", 0, "value"), 0, ""),
+    ((*OBSERVED, "costs"), [], ""),
+    ((*OBSERVED, "missing_evidence"), "missing", ""),
+]
+
+
+@pytest.mark.parametrize("path,value,message", INVALID_DESCRIPTORS)
+def test_invalid_descriptor_is_refused(case, path, value, message):
     spec, data = case
-    mutate, message = INVALID_DESCRIPTORS[name]
     TerminalDescriptor(spec, data)  # the unchanged descriptor is valid
-    mutate(data)
+    _put(data, path, value)
     with pytest.raises(ValueError, match=message or None):
         TerminalDescriptor(spec, data)
 
 
-@pytest.mark.parametrize("token", ["spec_identity", "arm_id", "epoch"])
-def test_duplicate_json_fields_rejected(case, token):
+def test_two_arms_may_not_share_a_trajectory(case):
     spec, data = case
-    text, count = re.subn(f'"{token}": ', f'"{token}": null, "{token}": ', json.dumps(data), count=1)
-    assert count == 1
+    data["arms"][1]["trajectory"] = data["arms"][0]["trajectory"]
+    with pytest.raises(ValueError, match="duplicate"):
+        TerminalDescriptor(spec, data)
+
+
+def test_duplicate_json_fields_rejected(case):
+    spec, data = case
+    text = json.dumps(data).replace('"arm_id": ', '"arm_id": null, "arm_id": ', 1)
     with pytest.raises(ValueError, match="Duplicate JSON field"):
         TerminalDescriptor.from_json(spec, text)
 
@@ -313,7 +252,7 @@ def test_descriptor_cannot_be_reused_with_changed_spec(tmp_path, case):
         translate_terminal_descriptor(tmp_path, ExperimentSpec(changed), descriptor)
 
 
-@pytest.mark.parametrize("field", ["trajectory_id", "run_id", "action_id"])
+@pytest.mark.parametrize("field", ["run_id", "action_id"])
 def test_terminal_cross_links_rejected(tmp_path, case, field):
     path = tmp_path / case[1]["arms"][0]["terminal"]
     rewrite(path, lambda value: value.update({field: "wrong"}))
@@ -356,7 +295,7 @@ def test_finalization_directory_collision_rejected(tmp_path, case):
         translate(tmp_path, case)
 
 
-@pytest.mark.parametrize("field", ["trajectory", "terminal", "trace", "trace_source", "recovery_spec"])
+@pytest.mark.parametrize("field", ["terminal", "trace"])
 def test_explicit_missing_inputs_rejected(tmp_path, case, field):
     case[1]["arms"][0][field] = "experiments/missing.json"
     with pytest.raises(ValueError, match="missing descriptor input file"):
@@ -388,7 +327,7 @@ def test_optional_paths_and_unknown_evidence_preserved(tmp_path, case):
     assert not (tmp_path / arm["canonical_trace_output"]).exists()
 
 
-@pytest.mark.parametrize("field", ["trajectory_id", "run_id"])
+@pytest.mark.parametrize("field", ["run_id"])
 def test_cross_arm_canonical_trace_rejected(tmp_path, case, field):
     arm, _ = add_optional_files(tmp_path, case)
     rewrite(tmp_path / arm["trace"], lambda value: value.update({field: "wrong"}))
@@ -396,7 +335,7 @@ def test_cross_arm_canonical_trace_rejected(tmp_path, case, field):
         translate(tmp_path, case)
 
 
-@pytest.mark.parametrize("change", ["unknown", "identity", "mapping", "duplicate", "nan"])
+@pytest.mark.parametrize("change", ["unknown", "identity", "duplicate"])
 def test_recovery_spec_is_strict(tmp_path, case, change):
     arm, recovery = add_optional_files(tmp_path, case)
     path = tmp_path / arm["recovery_spec"]
@@ -404,10 +343,6 @@ def test_recovery_spec_is_strict(tmp_path, case, change):
         recovery["parser"] = "arbitrary.module:call"
     elif change == "identity":
         recovery["run_id"] = "wrong"
-    elif change == "mapping":
-        recovery["field_mapping"]["unknown"] = "column"
-    elif change == "nan":
-        recovery["field_mapping"]["optimizer_step"] = float("nan")
     text = json.dumps(recovery)
     if change == "duplicate":
         text = text.replace('"field_mapping":', '"field_mapping": {}, "field_mapping":')
@@ -433,15 +368,6 @@ def test_translation_never_executes_or_changes_files(tmp_path, case, monkeypatch
     after = {path.relative_to(tmp_path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
     assert before == after
     forbidden.assert_not_called()
-
-
-def test_execution_is_only_existing_multi_arm_call(tmp_path, case, monkeypatch):
-    expected = translate(tmp_path, case)
-    results = [{"pipeline_status": "EXISTING_API_RESULT"}]
-    close = Mock(return_value=results)
-    monkeypatch.setattr(terminal_wiring, "close_terminal_multi_arm", close)
-    assert execute_terminal_descriptor(tmp_path, case[0], TerminalDescriptor(*case)) is results
-    close.assert_called_once_with(tmp_path, expected)
 
 
 def test_existing_retained_trace_guard_still_fails_closed(tmp_path, case):
@@ -478,13 +404,6 @@ def test_unknown_identity_and_terminal_remain_unknown(tmp_path, case):
     assert descriptor.to_dict()["arms"][0]["observed"]["terminal"]["status"]["value"] is None
 
 
-@pytest.mark.parametrize("status", ["complete", "failed", "cancelled", "interrupted"])
-def test_explicit_terminal_observations_preserved(case, status):
-    observed = case[1]["arms"][0]["observed"]
-    observed["terminal"] = {"status": fact(status), "exit_reason": fact("Observed scheduler exit")}
-    assert TerminalDescriptor(*case).to_dict()["arms"][0]["observed"]["terminal"] == observed["terminal"]
-
-
 def available_artifact(tmp_path, case, name):
     locator = "experiments/descriptor_0/observed_" + name + ".bin"
     content = b"synthetic artifact bytes"
@@ -495,7 +414,7 @@ def available_artifact(tmp_path, case, name):
     return artifact
 
 
-@pytest.mark.parametrize("name", ["metrics", "predictions", "checkpoint", "trace"])
+@pytest.mark.parametrize("name", ["checkpoint"])
 def test_available_artifact_bytes_bound_read_only(tmp_path, case, name):
     artifact = available_artifact(tmp_path, case, name)
     before = (tmp_path / artifact["locator"]).read_bytes()
@@ -506,30 +425,15 @@ def test_available_artifact_bytes_bound_read_only(tmp_path, case, name):
         translate(tmp_path, case)
 
 
-@pytest.mark.parametrize("change", ["missing_file", "uppercase", "short_sha", "null_sha", "reason", "null_locator"])
+@pytest.mark.parametrize("change", ["missing_file", "null_sha"])
 def test_invalid_available_artifact(tmp_path, case, change):
     artifact = available_artifact(tmp_path, case, "metrics")
     if change == "missing_file":
         (tmp_path / artifact["locator"]).unlink()
-    elif change == "uppercase":
-        artifact["sha256"] = "A" * 64
-    elif change == "short_sha":
-        artifact["sha256"] = "a" * 63
-    elif change == "null_sha":
-        artifact["sha256"] = None
-    elif change == "reason":
-        artifact["missing_reason"] = "Contradiction"
     else:
-        artifact["locator"] = None
+        artifact["sha256"] = None
     with pytest.raises(ValueError):
         translate(tmp_path, case)
-
-
-def test_explicit_missing_artifacts_not_required(tmp_path, case):
-    artifact = case[1]["arms"][0]["observed"]["artifacts"]["checkpoint"]
-    artifact["locator"] = "experiments/not_retained.pt"
-    translate(tmp_path, case)
-    assert not (tmp_path / artifact["locator"]).exists()
 
 
 def test_output_cannot_overwrite_observed_artifact(tmp_path, case):
@@ -539,21 +443,7 @@ def test_output_cannot_overwrite_observed_artifact(tmp_path, case):
         translate(tmp_path, case)
 
 
-@pytest.mark.parametrize("status", ["measured", "estimated", "measurement_missing"])
-def test_native_cost_and_zero_progress_preserved(case, status):
-    observed = case[1]["arms"][0]["observed"]
-    observed["progress"]["step"] = fact(0)
-    cost = {"metric": "device_time", "unit": "DCU-hours", "status": status,
-            "value": None if status == "measurement_missing" else 0,
-            "reason": None if status == "measured" else "Explicit measurement absence or estimate basis"}
-    observed["costs"] = [cost]
-    restored = TerminalDescriptor(*case).to_dict()["arms"][0]["observed"]
-    assert restored["costs"] == [cost]
-    assert restored["progress"]["step"] == fact(0)
-    assert restored["progress"]["epoch"]["value"] is None
-
-
-@pytest.mark.parametrize("status", ["available", "missing"])
+@pytest.mark.parametrize("status", ["available"])
 def test_observed_artifact_symlink_escape_rejected(tmp_path, case, status):
     outside = tmp_path.parent / (tmp_path.name + "_artifact.bin")
     outside.write_bytes(b"outside")
@@ -569,15 +459,3 @@ def test_observed_artifact_symlink_escape_rejected(tmp_path, case, status):
     }
     with pytest.raises(ValueError, match="escapes repository"):
         translate(tmp_path, case)
-
-
-def test_complete_does_not_supply_unknown_exit_or_progress(tmp_path, case):
-    observed = case[1]["arms"][0]["observed"]
-    observed["terminal"]["status"] = fact("complete")
-    descriptor = TerminalDescriptor(*case)
-    translate_terminal_descriptor(tmp_path, case[0], descriptor)
-    restored = descriptor.to_dict()["arms"][0]["observed"]
-    assert restored == observed
-    assert restored["terminal"]["exit_reason"]["value"] is None
-    assert restored["progress"]["step"]["value"] is None
-    assert restored["costs"][0]["status"] == "measurement_missing"

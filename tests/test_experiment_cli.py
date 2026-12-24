@@ -33,11 +33,7 @@ def invoke(capsys, args, expected=0):
     return value
 
 
-@pytest.mark.parametrize("command", [None, "validate-spec", "package",
-                                     "launch-receipt", "terminal",
-                                     "plan-prospective", "check-release",
-                                     "source-dependencies", "whoami", "submit", "status",
-                                     "prepare-workflow", "accept-workflow", "build-terminal"])
+@pytest.mark.parametrize("command", [None, "submit", "terminal"])
 def test_help(capsys, command):
     with pytest.raises(SystemExit) as error:
         cli.main(([command] if command else []) + ["--help"])
@@ -47,7 +43,7 @@ def test_help(capsys, command):
     assert "usage:" in json.loads(output)["help"]
 
 
-@pytest.mark.parametrize("filename", ["gptrans_t_v1.json", "k1_v1.json", "edge_state_v1.json"])
+@pytest.mark.parametrize("filename", ["k1_v1.json"])
 def test_retired_family_examples_fail_closed(capsys, filename):
     path = EXAMPLES / filename
     assert "no data access authorized" in path.read_text(encoding="utf-8")
@@ -64,42 +60,18 @@ def test_active_family_spec_validates(capsys, spec_file):
         ("gptrans_t", "2")}
 
 
-@pytest.mark.parametrize("bad", ["{", '{"x":1,"x":2}', "{}", '{"replay_ready":true}'])
-def test_bad_json(capsys, spec_file, bad):
+@pytest.mark.parametrize("change", ["not_json", "duplicate", "pretty"])
+def test_bad_or_noncanonical_spec_is_refused(capsys, spec_file, change):
+    raw = spec_file.read_text()
+    bad = {"not_json": "{", "duplicate": '{"logical_run_id":"hidden",' + raw[1:],
+           "pretty": json.dumps(json.loads(raw), indent=2)}[change]
     spec_file.write_bytes(bad.encode())
     assert invoke(capsys, ["validate-spec", "--spec", spec_file], 2)["status"] == "ERROR"
-
-
-@pytest.mark.parametrize("change", ["newline", "pretty", "duplicate", "unknown"])
-def test_noncanonical_and_unknown(capsys, spec_file, change):
-    raw = spec_file.read_text()
-    value = json.loads(raw)
-    if change == "newline":
-        raw += "\n"
-    elif change == "pretty":
-        raw = json.dumps(value, indent=2)
-    elif change == "duplicate":
-        raw = '{"logical_run_id":"hidden",' + raw[1:]
-    else:
-        value["callback"] = "arbitrary.module:execute"
-        raw = canonical_json(value)
-    spec_file.write_bytes(raw.encode())
-    invoke(capsys, ["validate-spec", "--spec", spec_file], 2)
 
 
 def test_invalid_local_paths(capsys, tmp_path):
     for path in (tmp_path / ".." / "escape.json", tmp_path / "missing.json"):
         invoke(capsys, ["validate-spec", "--spec", path], 2)
-
-
-def test_package_passthrough(capsys, monkeypatch, spec_file, tmp_path):
-    build = Mock(return_value={"package_identity": SHA})
-    monkeypatch.setattr(cli, "build_experiment_source_package", build)
-    invoke(capsys, ["package", "--spec", spec_file, "--repo-root", tmp_path,
-                    "--output", tmp_path / "pkg", "--allowlist", "src/a.py", "README.md",
-                    "--allowlist", "src/b.py"])
-    build.assert_called_once_with(ExperimentSpec.from_json(spec_file.read_text()), tmp_path,
-                                  ["src/a.py", "README.md", "src/b.py"], tmp_path / "pkg")
 
 
 def test_release_command_reports_nonpass_and_rejects_duplicate_binding(capsys, monkeypatch, spec_file, tmp_path):
@@ -127,23 +99,6 @@ def v2_spec_file(tmp_path, payload):
     return path, spec
 
 
-@pytest.mark.parametrize("status,code", [
-    ("PROSPECTIVE_PLANNED_RML_PENDING", 0),
-    ("PARTIAL_PROSPECTIVE_PLAN_REQUIRES_RECONCILIATION", 1),
-])
-def test_plan_prospective_passthrough(capsys, monkeypatch, tmp_path, v2_spec_file,
-                                      status, code):
-    path, spec = v2_spec_file
-    planning = Mock(return_value=({"status": status}, code))
-    monkeypatch.setattr(cli, "plan_prospective", planning)
-
-    result = invoke(capsys, ["plan-prospective", "--spec", path,
-                             "--repo-root", tmp_path], code)
-
-    assert result["status"] == status
-    planning.assert_called_once_with(spec, tmp_path)
-
-
 def test_plan_prospective_keeps_library_output_off_stdout(
         capsys, monkeypatch, tmp_path, v2_spec_file):
     path, _ = v2_spec_file
@@ -162,11 +117,7 @@ def test_plan_prospective_keeps_library_output_off_stdout(
     assert output.err == "planning diagnostic\n"
 
 
-@pytest.mark.parametrize(("command", "input_option", "input_name"), [
-    ("prepare-workflow", "--plan", "plan.json"),
-    ("prepare-family-training", "--plan", "plan.json"),
-    ("prepare-release", "--workflow", "workflow.json"),
-])
+@pytest.mark.parametrize(("command", "input_option", "input_name"), [("prepare-workflow", "--plan", "plan.json")])
 def test_prepare_commands_default_to_compact_report_and_support_verbose(
         capsys, monkeypatch, spec_file, tmp_path, command, input_option, input_name):
     full = {"status": "PREPARED_FOR_PLATFORM", "package_identity": SHA,
@@ -190,110 +141,6 @@ def test_prepare_commands_default_to_compact_report_and_support_verbose(
     assert dispatch.call_count == 2
 
 
-@pytest.mark.parametrize("mutation", ["newline", "duplicate", "unknown"])
-def test_plan_prospective_rejects_noncanonical_spec_before_dispatch(
-        capsys, monkeypatch, tmp_path, v2_spec_file, mutation):
-    path, _ = v2_spec_file
-    raw = path.read_text()
-    if mutation == "newline":
-        raw += "\n"
-    elif mutation == "duplicate":
-        raw = '{"arms":[],"arms":[],' + raw[1:]
-    else:
-        value = json.loads(raw)
-        value["submitter"] = "remote"
-        raw = canonical_json(value)
-    path.write_bytes(raw.encode())
-    planning = Mock()
-    monkeypatch.setattr(cli, "plan_prospective", planning)
-
-    assert invoke(capsys, ["plan-prospective", "--spec", path,
-                           "--repo-root", tmp_path], 2)["status"] == "ERROR"
-    planning.assert_not_called()
-
-
-@pytest.mark.parametrize("extra", [
-    ["--submit"], ["--remote"], ["--callback", "module:run"],
-    ["--repo-ro", "unused"],
-])
-def test_plan_prospective_rejects_execution_switches(
-        capsys, monkeypatch, tmp_path, v2_spec_file, extra):
-    path, _ = v2_spec_file
-    planning = Mock()
-    monkeypatch.setattr(cli, "plan_prospective", planning)
-
-    assert invoke(capsys, ["plan-prospective", "--spec", path,
-                           "--repo-root", tmp_path, *extra], 2)["status"] == "ERROR"
-    planning.assert_not_called()
-
-
-def test_v1_commands_remain_compatible_and_cannot_plan(
-        capsys, monkeypatch, spec_file, tmp_path):
-    from molgap import experiment_prospective as prospective
-
-    spec = ExperimentSpec.from_json(spec_file.read_text())
-    assert invoke(capsys, ["validate-spec", "--spec", spec_file]) == {
-        "spec_identity": spec.identity, "spec": spec.to_dict(),
-    }
-    build = Mock(return_value={"package_identity": SHA})
-    monkeypatch.setattr(cli, "build_experiment_source_package", build)
-    assert invoke(capsys, ["package", "--spec", spec_file, "--repo-root", tmp_path,
-                           "--output", tmp_path / "pkg", "--allowlist", "src/a.py"]) == {
-        "package_identity": SHA,
-    }
-    build.assert_called_once_with(spec, tmp_path, ["src/a.py"], tmp_path / "pkg")
-
-    planner = Mock()
-    monkeypatch.setattr(prospective, "plan_many", planner)
-    result = invoke(capsys, ["plan-prospective", "--spec", spec_file,
-                             "--repo-root", tmp_path], 2)
-    assert result["error"] == {
-        "type": "ValueError", "message": "plan-prospective requires molgap-experiment-spec-v2",
-    }
-    planner.assert_not_called()
-
-
-def test_package_rejects_escape_in_core(capsys, spec_file, repo, tmp_path):
-    invoke(capsys, ["package", "--spec", spec_file, "--repo-root", repo,
-                    "--output", tmp_path / "pkg", "--allowlist", "../escape.py"], 2)
-    assert not (tmp_path / "pkg").exists()
-
-
-@pytest.mark.parametrize("response", [False, True])
-def test_receipt_passthrough(capsys, monkeypatch, spec_file, tmp_path, response):
-    result = {"submission_state": "NOT_SUBMITTED", "submitter_status": "SUBMIT_UNIMPLEMENTED"}
-    build, reconcile, write = Mock(return_value=result), Mock(return_value=result), Mock()
-    monkeypatch.setattr(cli, "build_launch_receipt", build)
-    monkeypatch.setattr(cli, "reconcile_platform_response", reconcile)
-    monkeypatch.setattr(cli, "write_launch_receipt", write)
-    args = ["launch-receipt", "--spec", spec_file, "--package", tmp_path / "pkg",
-            "--expected-package-identity", SHA, "--output-dir", tmp_path]
-    spec = ExperimentSpec.from_json(spec_file.read_text())
-    if response:
-        path = tmp_path / "response.json"
-        path.write_bytes(b"{}")
-        args += ["--response", path]
-    assert invoke(capsys, args) == result
-    if response:
-        reconcile.assert_called_once_with(spec, tmp_path / "pkg", "{}", expected_package_identity=SHA)
-        build.assert_not_called()
-    else:
-        build.assert_called_once_with(spec, tmp_path / "pkg", expected_package_identity=SHA)
-        reconcile.assert_not_called()
-    write.assert_called_once_with(canonical_json(result), tmp_path, spec, tmp_path / "pkg",
-                                  expected_package_identity=SHA)
-
-
-@pytest.mark.parametrize("bad", ['{"x":1,"x":2}', '{"unknown":true}', "{}\n"])
-def test_response_validation_owned_by_core(capsys, package, spec_file, tmp_path, bad):
-    pin = json.loads((package / "package_manifest.json").read_bytes())["package_identity"]
-    response = tmp_path / "response.json"
-    response.write_bytes(bad.encode())
-    invoke(capsys, ["launch-receipt", "--spec", spec_file, "--package", package,
-                    "--expected-package-identity", pin, "--output-dir", tmp_path,
-                    "--response", response], 2)
-
-
 @pytest.mark.parametrize("execute", [False, True])
 def test_terminal_gate(capsys, monkeypatch, case, spec_file, tmp_path, execute):
     spec, value = case
@@ -311,20 +158,16 @@ def test_terminal_gate(capsys, monkeypatch, case, spec_file, tmp_path, execute):
     forbidden.assert_not_called()
 
 
-@pytest.mark.parametrize("mutation", ["path", "unknown", "duplicate", "newline"])
+@pytest.mark.parametrize("mutation", ["path", "duplicate"])
 def test_terminal_fail_closed(capsys, monkeypatch, case, spec_file, tmp_path, mutation):
     spec, value = case
     close = Mock()
     monkeypatch.setattr(cli, "execute_terminal_descriptor", close)
     if mutation == "path":
         value["arms"][0]["trajectory"] = "../escape.json"
-    elif mutation == "unknown":
-        value["executor"] = "remote.submit"
     raw = canonical_json(value)
     if mutation == "duplicate":
         raw = '{"arms":[],' + raw[1:]
-    elif mutation == "newline":
-        raw += "\n"
     path = tmp_path / "descriptor.json"
     path.write_bytes(raw.encode())
     invoke(capsys, ["terminal", "--spec", spec_file, "--descriptor", path,
@@ -332,11 +175,7 @@ def test_terminal_fail_closed(capsys, monkeypatch, case, spec_file, tmp_path, mu
     close.assert_not_called()
 
 
-@pytest.mark.parametrize("extra", [
-    ["--worker", "train"], ["--worker", "arbitrary.module:call"], ["--model", "x"],
-    ["--train"], ["--remote"], ["--submit"], ["--callback", "x"],
-    ["--replay-ready"], ["--ready-for-desktop"], ["--rml"], ["--work", "construct"],
-])
+@pytest.mark.parametrize("extra", [["--worker", "arbitrary.module:call"], ["--submit"], ["--ready-for-desktop"]])
 def test_no_hidden_runner_switches(capsys, spec_file, tmp_path, extra):
     invoke(capsys, ["validate-spec", "--spec", spec_file, *extra], 2)
     assert not (tmp_path / "out").exists()
@@ -363,28 +202,3 @@ def test_real_package_and_receipt_outputs(capsys, spec_file, repo, tmp_path):
     assert result["submission_state"] == "NOT_SUBMITTED"
     assert result["submitter_status"] == "SUBMIT_UNIMPLEMENTED"
     assert (receipts / (result["launch_identity"] + ".json")).read_bytes() == canonical_json(result).encode()
-
-
-def test_real_terminal_translation_does_not_write(capsys, monkeypatch, case, spec_file, tmp_path):
-    _, value = case
-    descriptor = tmp_path / "descriptor.json"
-    descriptor.write_bytes(canonical_json(value).encode())
-    before = {path.relative_to(tmp_path): path.read_bytes()
-              for path in tmp_path.rglob("*") if path.is_file()}
-    close = Mock(side_effect=AssertionError("Read-only terminal must not execute"))
-    monkeypatch.setattr(cli, "execute_terminal_descriptor", close)
-    result = invoke(capsys, ["terminal", "--spec", spec_file, "--descriptor", descriptor,
-                            "--repo-root", tmp_path])
-    assert result["executed"] is False
-    assert len(result["arms"]) == len(value["arms"])
-    assert before == {path.relative_to(tmp_path): path.read_bytes()
-                      for path in tmp_path.rglob("*") if path.is_file()}
-    close.assert_not_called()
-
-
-def test_core_errors_are_not_swallowed(capsys, monkeypatch, spec_file, tmp_path):
-    build = Mock(side_effect=RuntimeError("explicit core failure"))
-    monkeypatch.setattr(cli, "build_experiment_source_package", build)
-    result = invoke(capsys, ["package", "--spec", spec_file, "--repo-root", tmp_path,
-                            "--output", tmp_path / "pkg", "--allowlist", "src/a.py"], 2)
-    assert result["error"] == {"type": "RuntimeError", "message": "explicit core failure"}

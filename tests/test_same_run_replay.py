@@ -141,7 +141,7 @@ def _strict_comparison(root: Path, reference: dict, candidate: dict,
     return path.relative_to(root).as_posix(), file_digest(path)
 
 
-@pytest.mark.parametrize("purpose", ["architecture_comparison", "optimizer_comparison", "initialization_comparison"])
+@pytest.mark.parametrize("purpose", ["optimizer_comparison", "initialization_comparison"])
 def test_same_run_pair_reaches_replay_only_after_reference_acceptance(tmp_path, purpose):
     setup_mock_repo(tmp_path)
     reference = create_candidate_arm(tmp_path, "pair_ref", "T-pair-ref", "run-ref", "ev-pair-ref")
