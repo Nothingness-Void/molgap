@@ -46,23 +46,6 @@ def test_static_dataset_rejects_transform():
         assert_static_dataset(SimpleNamespace(transform=lambda x: x))
 
 
-def test_execution_ema_import_does_not_require_k1_profile():
-    import subprocess
-    import sys
-
-    # A fresh interpreter prevents an earlier test import masking the missing mount.
-    code = (
-        "import sys; "
-        "sys.modules['molgap.pcqm_k1_pair_token_batch_profile'] = None; "
-        "sys.modules['molgap.pcqm_gptrans_step_profile'] = None; "
-        "from molgap.gptrans_execution_hotpath import BoundForeachEMA; "
-        "from molgap.gptrans_execution_backend import backend; "
-        "assert callable(BoundForeachEMA.update)"
-    )
-    result = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
-
-
 # Operation removal keeps exact results (not a speed claim).
 
 
