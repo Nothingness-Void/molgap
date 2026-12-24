@@ -16,13 +16,26 @@ Chinese path) and restores every account. No Antigravity plugin, no environment 
 & $python platforms/local/resources.py        # alerts first; every Colab account, its CU balance and running runtimes (read-only)
 ```
 
-## Long job: one member per call
+## Run a job: write one file, start one command
 
-The job is `experiments/<q>/colab_job.json`; `adapter.py --help` lists every key and reply state. Unattended runs go through
-`platforms/watch.py` (`--help`); never write a per-experiment watcher, account picker or bundle script.
+1. Copy `experiments/infra_colab_smoke_20261224/`: `experiment.json`, `colab_job.json` (keys: `adapter.py --help`) and an entry script that
+   writes its checkpoint and `PAUSED.json` / `completion.json` like `train.py`. Set your own `session`, `remote_root` and `cu_cap`. Commit.
+2. Dry run, then start the watcher as a local CPU job. It submits, waits for a card, pulls, resumes and stops:
 
 ```powershell
 $job = "--experiment", "experiments/<q>", "--repo-root", ".", "--arm", "<member>"
+& $python platforms/watch.py run $job                                        # dry run
+& $python platforms/local/local_sched.py submit --label <q>-<member> --cpus 1 --est-min 600 --cwd (Get-Location).Path -- $python platforms/watch.py run $job --execute
+& $python platforms/watch.py wait                                            # run in the background: returns on an alert or the end
+& $python platforms/watch.py show                                            # every watched run, now
+```
+
+Start members one after another (`--after <job id>`, or wait for the first card): two submits at once may pick the same account.
+Results: `D:/molgap-artifacts/watch/pull/<q>.<member>/`. Never write a per-experiment watcher, account picker or bundle script.
+
+## Single steps by hand
+
+```powershell
 & $python platforms/colab/adapter.py submit $job                             # dry run; read gpus, inputs and entry first
 & $python platforms/colab/adapter.py submit $job --execute [--gpu L4] [--account ID] [--resume | --resume-from DIR]
 & $python platforms/colab/adapter.py status $job --remote

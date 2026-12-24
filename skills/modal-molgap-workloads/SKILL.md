@@ -31,8 +31,8 @@ The first job on a workspace builds the image (about 4 minutes).
 ## Rules that stop real losses
 
 - Accounts (`modal.account` in `experiment.json`, caps in `platform.json`): `molgap` (workspace nothingness1744914510,
-  cap $30) and `molgap-kasei` (workspace kaseichou, cap still null: ask the user to confirm its spend limit on
-  modal.com/settings/usage first). Each has $30 of free credit a month. Setting or raising a cap is the user's decision.
+  cap $30) and `molgap-kasei` (workspace kaseichou, cap $30; confirmed limited to free credits only on 2026-12-24).
+  Each has $30 of free credit a month. Setting or raising a cap is the user's decision.
   Jobs on different accounts may run together; each account runs one at a time.
 - Once the job shows what you needed, stop: `modal app stop molgap-modal --yes`, then check `modal container list`
   (set `MODAL_PROFILE` to the account). The next submit deploys again by itself.
