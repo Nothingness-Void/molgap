@@ -67,5 +67,7 @@ def pytest_runtest_protocol(item):
 
 def pytest_runtest_logreport(report):
     durations[report.nodeid] = durations.get(report.nodeid, 0.0) + report.duration
+    if recorder.OUT and report.failed:
+        recorder.note(report.nodeid, "isolated")  # its record stops at the failure, so it always runs
     if recorder.OUT and report.when == "teardown":
         recorder.note("dur:" + report.nodeid, round(durations[report.nodeid], 3))

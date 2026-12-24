@@ -118,8 +118,8 @@ def _popen(self, args, *rest, _real=subprocess.Popen.__init__, **kwargs):
         where = words[words.index("-C") + 1] if "-C" in words[:-1] else str(kwargs.get("cwd") or os.getcwd())
         if relative(os.path.join(where, "x")):  # git reads the checkout where no hook can see
             note(context, "d:+" if "ls-files" in words else "d:*")  # names only, or contents too
-    if kwargs.get("env") is not None:
-        env = dict(kwargs["env"])
+    if not rest:  # also with env=None: a test may have replaced PYTHONPATH in os.environ
+        env = dict(os.environ if kwargs.get("env") is None else kwargs["env"])
         env.update(MOLGAP_SUITE_RECORD=OUT, MOLGAP_SUITE_CTX=context,
                    PYTHONPATH=os.pathsep.join(filter(None, [HERE, env.get("PYTHONPATH")])))
         kwargs["env"] = env

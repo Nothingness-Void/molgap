@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ALWAYS_FILES = {"tests/test_documentation_navigation.py"}
-PROTECTED = re.compile(r"holdout|official_?valid|official_?test|test[_-]dev|test[_-]challenge|protected|role_read", re.I)
+PROTECTED = re.compile(r"holdout|official_?valid|official_?test|test[_-]dev|test[_-]challenge|protected|role_read|3_?250_?000", re.I)
 FULL_RUN_FILES = {"pyproject.toml", "requirements.txt", "uv.lock"}
 
 
@@ -94,7 +94,11 @@ def changed_items(path, status, old_ref):
     """Items one changed file stands for: its functions, or the whole module when anything else moved."""
     items = {f"p:{path}"}
     if status != "M":
-        items |= {f"m:{path}", "d:" + str(Path(path).parent.as_posix()).rstrip(".")}
+        # Its folder, and the nearest one that holds files without it: only that one can have been listed before.
+        folder = near = Path(path).parent
+        while near.parts and not (git("ls-tree", old_ref, "--", near.as_posix()) if status == "A" else (ROOT / near).is_dir()):
+            near = near.parent
+        items |= {f"m:{path}", f"d:{folder.as_posix()}", f"d:{near.as_posix()}"}
     elif path.endswith(".py"):
         try:
             old, new = parse(git("show", f"{old_ref}:{path}")), parse((ROOT / path).read_text("utf-8"))
@@ -150,6 +154,7 @@ def select(base, data):
         notes.append(f"no recorded test reaches {path}; {len(mention)} test files mention it")
     if changed:
         wanted |= {"d:*"} | ({"d:+"} if set(changed.values()) != {"M"} else set())
+    wanted.add("isolated")  # before the walk below: an isolated start in a shared fixture counts for every user
     # The map may be older than the base: a test through code that moved since then is matched by module.
     stale, moved = set(), changes(data["commit"], base)
     for path, status in moved.items():
@@ -170,7 +175,7 @@ def select(base, data):
     guards = set(protected_tests())
     keep = {case for case in data["cases"]
             if case.split("::")[0] in tests and (case in hit or case.split("::")[0] in files
-            or "isolated" in buckets.get(case, ()) or (case.split("::")[0], case.split("::")[-1].split("[")[0]) in guards)}
+            or (case.split("::")[0], case.split("::")[-1].split("[")[0]) in guards)}
     # Files that may hold cases the map has never seen.
     recent, known = changes(data["commit"]), {case.split("::")[0] for case in data["cases"]}
     fresh = {name for name in tests if name in recent or name in changed or name in files or name not in known}
