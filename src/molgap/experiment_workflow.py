@@ -14,16 +14,14 @@ from .experiment_package import _allowlist, _name, _source, _spec, build_experim
 from .experiment_prospective import check_prospective, plan_prospective
 from .experiment_spec import SCHEMA_VERSION_V2, _digest, _unique_object
 from .experiment_staging import UploadArtifact, _artifact_name, stage_release_inputs, validate_staging_inputs
-from .research_memory.trace import atomic_write, json_bytes
+from .common.atomic import atomic_write, json_bytes
 from .v4_bundle import _assert_clean_paths, _payload, _tracked_paths
 
 from . import platform_registry as reg
 
 from .experiment_execution import check_family_recipes, validate_execution_plan
-from .experiment_family_workflow import (
-    _json, _artifact_path, check_acceptance_plan, prepare_terminal_outputs,
-    build_verified_terminal_descriptor, close_verified_outputs,
-)
+from .experiment_family_workflow import _json, _artifact_path, check_acceptance_plan
+from .experiment_terminal import prepare_terminal_outputs, build_verified_terminal_descriptor, close_verified_outputs
 from .experiment_preflight import check_release_inputs, _atomic
 from .experiment_spec import ExperimentSpec
 from .common.spec import require

@@ -49,7 +49,8 @@ def load_family_model(recipe, initial_state):
     if policy.mount is not None:
         model = policy.mount(recipe, model)
     if recipe.addons:
-        from .experiment_execution import TRAINING_ADAPTERS, apply_reviewed_addons
+        from .experiment_execution import apply_reviewed_addons
+        from .experiment_spec import TRAINING_ADAPTERS
         model = apply_reviewed_addons(TRAINING_ADAPTERS[(recipe.family, "2")],
             {"addons": list(recipe.addons)}, model)
     if recipe.addons or policy.mount is not None:

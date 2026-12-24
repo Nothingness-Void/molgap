@@ -428,7 +428,7 @@ def _compile_scientific_input(path, root, value):
             compiled.append((item, arm, new_record, None, None, None, None, [],
                              str(initial.absolute()), source["evidence"]))
             continue
-        from .research_memory.paths import bound_artifact_path
+        from .common.paths import bound_artifact_path
         def ext_pin(loc, *, packaged=True):
             if type(loc) is str and loc.startswith("external://"):
                 resolved_ext = bound_artifact_path(root, loc)

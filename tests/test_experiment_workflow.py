@@ -27,10 +27,8 @@ from molgap.experiment_execution import (
     validate_execution_plan,
     validate_staged_trajectory,
 )
-from molgap.experiment_family_workflow import (
-    RunContext,
-    build_incomplete_terminal_descriptor,
-)
+from molgap.experiment_family_workflow import RunContext
+from molgap.experiment_terminal import build_incomplete_terminal_descriptor
 from molgap.experiment_launch import canonical_json
 from molgap.experiment_preflight import check_workflow_binding
 from molgap.experiment_spec import (
@@ -465,7 +463,7 @@ def test_readiness_cli_routes_without_preparation(workflow_case, tmp_path, monke
 
 
 def test_capability_registry_advertises_only_available_profilers():
-    from molgap.experiment_execution import TRAINING_ADAPTERS
+    from molgap.experiment_spec import TRAINING_ADAPTERS
     assert TRAINING_ADAPTERS[("gptrans_t", "2")].profile_adapter is None
     assert ("neural_atom_k1", "3") not in TRAINING_ADAPTERS
 
@@ -615,6 +613,7 @@ def test_stage_acceptance_inputs_preserves_plan_and_all_pinned_bytes(workflow_ca
     with pytest.raises(ValueError, match="Conflicting acceptance artifact pins"):
         acceptance_dependency_pins(projected)
     # Remote target checks must not resolve a reference retained on another OS.
+    from molgap.common import paths as common_paths
     from molgap.research_memory import paths
     from molgap.comparison_readiness import reference_bundle_digest
     original = paths.bound_artifact_path
@@ -622,7 +621,8 @@ def test_stage_acceptance_inputs_preserves_plan_and_all_pinned_bytes(workflow_ca
         if str(pointer).startswith("external://"):
             raise ValueError("external artifact requires an absolute file path")
         return original(root, pointer)
-    monkeypatch.setattr(paths, "bound_artifact_path", remote_path)
+    for module in (common_paths, paths):
+        monkeypatch.setattr(module, "bound_artifact_path", remote_path)
     for entry in plan["arms"]:
         pointer = entry["reference_bundle"]
         bundle = json.loads((destination / pointer["path"]).read_bytes())
@@ -1110,7 +1110,7 @@ def test_pair_runtime_preflight_failure_terminates_peer_and_never_starts_trainin
     assert all((output / arm["arm_id"] / "preflight.log").is_file()
                for arm in spec.to_dict()["arms"])
     assert all(not arm["training_started"] for arm in state["arms"].values())
-    from molgap.experiment_family_workflow import incomplete_observations_from_execution
+    from molgap.experiment_terminal import incomplete_observations_from_execution
     observations = incomplete_observations_from_execution(spec, state)
     assert all(observed["progress"] == {key: 0 for key in ("epoch", "step", "samples")}
                for observed in observations.values())

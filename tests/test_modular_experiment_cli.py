@@ -2,7 +2,10 @@
 from unittest.mock import Mock
 import json
 
+from molgap.closure_prep import current_state_missing
 from molgap import experiment_cli as cli
+from molgap import experiment_cli_close as cli_close
+from molgap import experiment_cli_platform as cli_platform
 from test_experiment_cli import invoke as _invoke, spec_file
 from test_experiment_spec import payload
 
@@ -159,12 +162,12 @@ def test_protected_roles_reclaim_alignment_and_fold_job_state(capsys, monkeypatc
     spec_mod.loader.exec_module(reclaim)
     assert set(FINAL_WEIGHT_TOKENS) <= set(reclaim.KEEP_TOKENS)
     assert DEFAULT_CONTRACT_OUTPUTS["resume_checkpoint"] in reclaim.CKPT_NAMES
-    assert cli.fold_job_state({}) == "UNKNOWN"
-    assert cli.fold_job_state({"a": {"state": "COMPLETE"}, "b": {"state": "UNKNOWN"}}) == "UNKNOWN"
-    assert cli.fold_job_state({"a": {"state": "PAUSED"}, "b": {"state": "RUNNING"}}) == "RUNNING"
-    assert cli.fold_job_state({"a": {"state": "COMPLETE"}, "b": {"state": "PAUSED"}}) == "PAUSED"
-    assert cli.fold_job_state({"a": {"state": "COMPLETE"}, "b": {"state": "FAILED"}}) == "TERMINAL"
-    monkeypatch.setattr(cli, "_local_gpu_preflight", lambda probe=None: (True, {"available": True, "util_pct": 5.0, "free_mib": 7000.0}))
+    assert cli_platform.fold_job_state({}) == "UNKNOWN"
+    assert cli_platform.fold_job_state({"a": {"state": "COMPLETE"}, "b": {"state": "UNKNOWN"}}) == "UNKNOWN"
+    assert cli_platform.fold_job_state({"a": {"state": "PAUSED"}, "b": {"state": "RUNNING"}}) == "RUNNING"
+    assert cli_platform.fold_job_state({"a": {"state": "COMPLETE"}, "b": {"state": "PAUSED"}}) == "PAUSED"
+    assert cli_platform.fold_job_state({"a": {"state": "COMPLETE"}, "b": {"state": "FAILED"}}) == "TERMINAL"
+    monkeypatch.setattr(cli_platform, "_local_gpu_preflight", lambda probe=None: (True, {"available": True, "util_pct": 5.0, "free_mib": 7000.0}))
     code = cli.main(["whoami", "--repo-root", str(REPO_ROOT)])
     out = capsys.readouterr().out
     assert code == 0 and len(out.splitlines()) == 1 and AVAILABLE_ADAPTERS <= set(json.loads(out)["adapters"])
@@ -175,13 +178,13 @@ def test_protected_roles_reclaim_alignment_and_fold_job_state(capsys, monkeypatc
     for f in (REPO_ROOT / "platforms").glob("*.py"): shutil.copy(f, tmp_path / "platforms" / f.name)  # the scheduler module imports its helpers
     for f in (REPO_ROOT / "platforms/local").glob("*.py"): shutil.copy(f, tmp_path / "platforms/local" / f.name)
     queued = []
-    real_adapter = cli._run_adapter
-    monkeypatch.setattr(cli, "_run_adapter", lambda adapter, verb, *a: queued.append(verb) or ({"ok": True, "state": "SUBMITTED", "next": ""}, 0))
-    monkeypatch.setattr(cli, "_local_gpu_preflight", lambda probe=None, device_count=1: (False, {"available": True, "util_pct": 85.0, "free_mib": 2000.0}))
+    real_adapter = cli_platform._run_adapter
+    monkeypatch.setattr(cli_platform, "_run_adapter", lambda adapter, verb, *a: queued.append(verb) or ({"ok": True, "state": "SUBMITTED", "next": ""}, 0))
+    monkeypatch.setattr(cli_platform, "_local_gpu_preflight", lambda probe=None, device_count=1: (False, {"available": True, "util_pct": 85.0, "free_mib": 2000.0}))
     assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--execute"]) == 0  # a busy card queues
     assert json.loads(capsys.readouterr().out)["state"] == "SUBMITTED" and queued[-1] == "submit"
-    monkeypatch.setattr(cli, "_run_adapter", real_adapter)
-    monkeypatch.setattr(cli, "_local_gpu_preflight", lambda probe=None, device_count=1: (False, {"available": False, "error": "FileNotFoundError"}))
+    monkeypatch.setattr(cli_platform, "_run_adapter", real_adapter)
+    monkeypatch.setattr(cli_platform, "_local_gpu_preflight", lambda probe=None, device_count=1: (False, {"available": False, "error": "FileNotFoundError"}))
     assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--execute"]) == 1
     assert json.loads(capsys.readouterr().out)["reason"] == "gpu_probe_failed"
     cpu_spec = _contract_spec(payload, platform_name="local")
@@ -228,10 +231,10 @@ def test_stage1_hardening_confinement_precedence_remote_and_local_exec(tmp_path:
                                             "--destination", str(dest), "--execute"])
     assert rc_ret == 0 and d_ret["state"] == "RETRIEVED" and (dest / "ref" / "selected_model.pt").read_bytes() == b"weights"
     # GPU preflight handles malformed rows, zero device_count, and multi-GPU readings safely.
-    assert cli._local_gpu_preflight(probe=lambda: [(10.0,)], device_count=1)[0] is False
-    assert cli._local_gpu_preflight(probe=lambda: [(10.0, 6000.0), (80.0, 6000.0)], device_count=2)[0] is False
-    assert cli._local_gpu_preflight(probe=lambda: [(10.0, 6000.0), (15.0, 5000.0)], device_count=2)[0] is True
-    assert cli._local_gpu_preflight(probe=lambda: [(10.0, 6000.0)], device_count=0)[0] is True
+    assert cli_platform._local_gpu_preflight(probe=lambda: [(10.0,)], device_count=1)[0] is False
+    assert cli_platform._local_gpu_preflight(probe=lambda: [(10.0, 6000.0), (80.0, 6000.0)], device_count=2)[0] is False
+    assert cli_platform._local_gpu_preflight(probe=lambda: [(10.0, 6000.0), (15.0, 5000.0)], device_count=2)[0] is True
+    assert cli_platform._local_gpu_preflight(probe=lambda: [(10.0, 6000.0)], device_count=0)[0] is True
     # Direct argparse error on adapter emits one JSON line with exit 2.
     bad_arg = subprocess.run([sys.executable, str(local), "submit", "--bad-flag"], capture_output=True, text=True, check=False)
     assert bad_arg.returncode == 2 and json.loads(bad_arg.stdout.strip())["ok"] is False
@@ -265,7 +268,7 @@ def _retrieved_exp(tmp_path, payload, monkeypatch, shift=0, pause_cand=False):
             (arm / "pause_receipt.json").write_text(json.dumps({"reason": "gpu_busy"}), encoding="utf-8")
         else:
             (arm / "completion.json").write_text(json.dumps({"status": "COMPLETE", "wall_seconds": 12.5}), encoding="utf-8")
-    monkeypatch.setattr(cli, "_rml_baseline_lines", lambda root: ["T-x | CLOSED | f | m | null | -"])
+    monkeypatch.setattr(cli_platform, "_rml_baseline_lines", lambda root: ["T-x | CLOSED | f | m | null | -"])
     monkeypatch.setattr(shutil, "disk_usage", lambda path: SimpleNamespace(free=1 << 40))
     return exp_rel
 
@@ -302,7 +305,7 @@ def test_family_completion_manifest_ends_retrieval(tmp_path):
     arm = tmp_path / "demol_cpu"
     arm.mkdir()
     (arm / "completion_manifest.json").write_text('{"format":"molgap-ims-family-recipe-run-v1","status":"COMPLETE","optimizer_steps":8}')
-    pack = cli.build_evidence_pack(tmp_path, "experiments/q", tmp_path, {"arms": [{"arm_id": arm.name}]})
+    pack = cli_platform.build_evidence_pack(tmp_path, "experiments/q", tmp_path, {"arms": [{"arm_id": arm.name}]})
     assert pack["arms"][arm.name]["state"] == "COMPLETE"
 
 
@@ -322,7 +325,7 @@ def test_stage2_paused_retrieve_leaves_canonical_pack_for_the_terminal_run(capsy
 def test_stage2_retrieve_rejects_protected_destination_and_foreign_root(capsys, tmp_path, payload, monkeypatch):
     exp_rel = _retrieved_exp(tmp_path, payload, monkeypatch)
     adapter = Mock(return_value=({"ok": True, "state": "RETRIEVED", "root": str(tmp_path / "elsewhere"), "arms": {}, "next": ""}, 0))
-    monkeypatch.setattr(cli, "_run_adapter", adapter)
+    monkeypatch.setattr(cli_platform, "_run_adapter", adapter)
     assert cli.main([*_retrieve_args(tmp_path, exp_rel, "official_validation"), "--execute"]) == 2
     assert json.loads(capsys.readouterr().out)["status"] == "ERROR" and adapter.call_count == 0
     assert cli.main([*_retrieve_args(tmp_path, exp_rel), "--execute"]) == 1
@@ -334,42 +337,42 @@ def test_stage2_evidence_pack_degrades_and_refuses_protected_paths(tmp_path, pay
     exp_rel = _retrieved_exp(tmp_path, payload, monkeypatch, shift=1)
     spec = json.loads((tmp_path / exp_rel / "experiment.json").read_text(encoding="utf-8"))
     root = tmp_path / exp_rel
-    mismatched = cli.build_evidence_pack(tmp_path, exp_rel, root, spec)
+    mismatched = cli_platform.build_evidence_pack(tmp_path, exp_rel, root, spec)
     assert mismatched["pairs"] is None and "source_idx" in mismatched["pairs_note"] and mismatched["arms"]["ref"]["curve"]
     assert mismatched["arms"]["ref"]["saved_pred_mae_meV"] > 0 and mismatched["arms"]["cand"]["saved_pred_mae_meV"] > 0
     # Case-colliding arm IDs on case-insensitive FS must never form a false zero-delta pair.
     colliding = json.loads(json.dumps(spec))
     colliding["arms"] = [{"arm_id": "ref", "scientific_role": "reference"}, {"arm_id": "REF", "scientific_role": "candidate"}]
     colliding["contract"]["arms"] = {"ref": spec["contract"]["arms"]["ref"], "REF": spec["contract"]["arms"]["ref"]}
-    col_pack = cli.build_evidence_pack(tmp_path, exp_rel, root, colliding)
+    col_pack = cli_platform.build_evidence_pack(tmp_path, exp_rel, root, colliding)
     assert col_pack["pairs"] is None and ("collide" in col_pack["pairs_note"] or "missing" in col_pack["pairs_note"])
     # Two arms must never alias one root-level predictions file into a false zero-delta pair.
     flat = tmp_path / "flat"
     flat.mkdir()
     shutil.copy(root / "ref" / "development_predictions.pt", flat)
-    unpaired = cli.build_evidence_pack(tmp_path, exp_rel, flat, spec)
+    unpaired = cli_platform.build_evidence_pack(tmp_path, exp_rel, flat, spec)
     assert unpaired["pairs"] is None and "missing" in unpaired["pairs_note"]
     assert {row["state"] for row in unpaired["arms"].values()} == {"UNKNOWN"}
     escaping = json.loads(json.dumps(spec))
     escaping["contract"]["arms"]["ref"]["outputs"]["final_weight"] = "../outside/selected_model.pt"
     with pytest.raises(ValueError):
-        cli.build_evidence_pack(tmp_path, exp_rel, root, escaping)
+        cli_platform.build_evidence_pack(tmp_path, exp_rel, root, escaping)
     spec["arms"] = spec["arms"][:1]
-    assert cli.build_evidence_pack(tmp_path, exp_rel, root, spec)["pairs"] is None
+    assert cli_platform.build_evidence_pack(tmp_path, exp_rel, root, spec)["pairs"] is None
     monkeypatch.setattr(saved_analysis, "run", Mock(side_effect=AssertionError("read before refusal")))
     for bad in ("official_validation", "Tail_Holdout_v1", "test_dev", "official_valid_dump"):
         shutil.copytree(root, tmp_path / bad)
         with pytest.raises(ValueError, match="protected"):
-            cli.build_evidence_pack(tmp_path, exp_rel, tmp_path / bad, spec)
+            cli_platform.build_evidence_pack(tmp_path, exp_rel, tmp_path / bad, spec)
 
 
 def test_stage2_rml_baseline_lines_filter_blanks_keep_order_and_cap(monkeypatch, tmp_path):
     out = "\n".join(["l1", "", "l2", "   ", "l3", "l4", "l5", "l6", "l7"])
     run = Mock(return_value=SimpleNamespace(returncode=0, stdout=out.encode()))
     monkeypatch.setattr(subprocess, "run", run)
-    assert cli._rml_baseline_lines(tmp_path) == ["l1", "l2", "l3", "l4", "l5"]
+    assert cli_platform._rml_baseline_lines(tmp_path) == ["l1", "l2", "l3", "l4", "l5"]
     run.return_value = SimpleNamespace(returncode=1, stdout=b"l1")
-    assert cli._rml_baseline_lines(tmp_path) == []
+    assert cli_platform._rml_baseline_lines(tmp_path) == []
 
 
 def test_stage2_vram_watchdog_uses_torch_order_baseline_interval_and_debounce(monkeypatch):
@@ -504,7 +507,7 @@ def _close_repo(tmp_path, payload, *, shim=None, branch=None, target="molgap-des
         for init in (package, package.parent):
             (init / "__init__.py").write_text("", encoding="utf-8")
         (package / "__main__.py").write_text(SHIM, encoding="utf-8")
-        shim.setattr(cli, "_rml_env", lambda repo, **extra: {**os.environ, **extra, "PYTHONPATH": str(package.parents[1])})
+        shim.setattr(cli_close, "_rml_env", lambda repo, **extra: {**os.environ, **extra, "PYTHONPATH": str(package.parents[1])})
         inputs = tmp_path.parent / f"{tmp_path.name}_inputs"
         inputs.mkdir()
         (inputs / "trajectory.json").write_text(json.dumps(_trajectory("ACTIVE")), encoding="utf-8")
@@ -527,7 +530,7 @@ def _inprocess_local_adapter(request, monkeypatch):
     monkeypatch.setenv("MOLGAP_VAULT_AUTOREFRESH", "0")  # close refreshes the real vault otherwise
     import contextlib, io
     from types import SimpleNamespace
-    real, loaded = cli._run_adapter, {}
+    real, loaded = cli_platform._run_adapter, {}
 
     def run(adapter, verb, repo_root, exp_rel, extra):
         if adapter.parent.name != "local":
@@ -539,7 +542,8 @@ def _inprocess_local_adapter(request, monkeypatch):
         with contextlib.redirect_stdout(out):
             code = loaded[adapter].main([verb, "--experiment", exp_rel, "--repo-root", str(repo_root), *extra])
         return json.loads(out.getvalue()), code
-    monkeypatch.setattr(cli, "_run_adapter", run)
+    for module in (cli_close, cli_platform):
+        monkeypatch.setattr(module, "_run_adapter", run)
 
 
 def _close(capsys, repo, verdict="KEEP", *extra, execute=True, push=True):
@@ -571,7 +575,7 @@ def test_stage3_close_preconditions_refuse_before_any_step(capsys, tmp_path, pay
     refused = lambda verdict="KEEP", *extra: _blocked(capsys, tmp_path, verdict, *extra)
     assert "--route archive" in refused("INCONCLUSIVE")["next"]
     with monkeypatch.context() as patched:
-        patched.setattr(cli, "_run_adapter", lambda *a: ({"ok": False, "state": "UNKNOWN", "next": "", "arms": {}}, 1))
+        patched.setattr(cli_close, "_run_adapter", lambda *a: ({"ok": False, "state": "UNKNOWN", "next": "", "arms": {}}, 1))
         assert "adapter status failed" in refused()["next"]
     (exp / "cand/completion.json").rename(exp / "cand/pause_receipt.json")
     assert "PAUSED" in json.dumps(refused())
@@ -619,7 +623,7 @@ def test_stage3_close_preconditions_refuse_before_any_step(capsys, tmp_path, pay
 def test_stage3_push_allowlist_and_a2_receipt_paths(tmp_path):
     from molgap.research_memory.paths import file_digest
     _git_repo(tmp_path)
-    check = lambda: cli.validate_push_allowlist(tmp_path, "experiments/q", "molgap-desktop")
+    check = lambda: cli_close.validate_push_allowlist(tmp_path, "experiments/q", "molgap-desktop")
 
     def commit(files, message):
         for rel, data in files.items():
@@ -635,19 +639,19 @@ def test_stage3_push_allowlist_and_a2_receipt_paths(tmp_path):
         (tmp_path / rel).unlink()
     commit({}, "removed again")  # the endpoint diff is clean of them; the history is not
     assert set(check()) == {"outside allowlist: tools/x.py", "forbidden suffix: experiments/q/w.PT", "over 2097152 bytes: research_memory/gone.json"}
-    assert cli.validate_push_allowlist(tmp_path, "experiments/q", "molgap-desktop", remote="nowhere")[0].startswith("cannot diff")
+    assert cli_close.validate_push_allowlist(tmp_path, "experiments/q", "molgap-desktop", remote="nowhere")[0].startswith("cannot diff")
     for text in (":100644 100644 a b M\0path", ":100644 100644 a b M\0\0", ":100644 100644 a b M\0"):  # truncated or pathless records fail closed
         with pytest.raises(ValueError):
-            cli._raw_entries(text)
-    assert cli._raw_entries("") == []
+            cli_close._raw_entries(text)
+    assert cli_close._raw_entries("") == []
     good = {rel: {"sha" + "256": file_digest(tmp_path / rel)} for rel in ("tools/x.py", "CURRENT_STATE.md")}
     receipt = tmp_path / "receipt.json"
     for entries, kept in ((good, ["tools/x.py", "CURRENT_STATE.md"]), ({**good, "../x": {}, "C:/x": {}, "/x": {}}, ["tools/x.py", "CURRENT_STATE.md"]), ([], [])):
         receipt.write_text(json.dumps({"a2_dirty_paths": entries}), encoding="utf-8")
-        assert cli._verified_a2_allow_dirty_paths(tmp_path, receipt) == kept
+        assert cli_close._verified_a2_allow_dirty_paths(tmp_path, receipt) == kept
     (tmp_path / "CURRENT_STATE.md").write_bytes(b"edited")
     receipt.write_text(json.dumps({"a2_dirty_paths": good}), encoding="utf-8")
-    assert cli._verified_a2_allow_dirty_paths(tmp_path, receipt) == ["tools/x.py"]
+    assert cli_close._verified_a2_allow_dirty_paths(tmp_path, receipt) == ["tools/x.py"]
 
 
 def test_stage3_close_merges_branch_and_resumes_from_real_postconditions(capsys, tmp_path, payload, monkeypatch):
@@ -791,7 +795,7 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
     counts = k_mod._count_arm_files(ret, ["control", "cand"])
     assert counts["control"]["files"] == 3 and counts["control"]["bytes"] > 7
     legacy_spec = {"format": "legacy-exp", "profile": {"platform": "kaggle", "hardware": "T4x2"}, "arms": [{"arm_id": "control"}, {"arm_id": "cand"}]}
-    pack = cli.build_evidence_pack(REPO_ROOT, "experiments/q", ret, legacy_spec)
+    pack = cli_platform.build_evidence_pack(REPO_ROOT, "experiments/q", ret, legacy_spec)
     assert pack["arms"]["control"]["state"] == "COMPLETE" and pack["arms"]["control"]["wall_seconds"] == 123.5
     assert pack["arms"]["control"]["log_best_dev_mae"] == {"key": "ema_dev_metric", "value": 0.095, "unit": "eV"}
     (ret / "experiment/cand/output_manifest.json").unlink()
@@ -802,7 +806,7 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
     (leg_wt / ".git").mkdir(parents=True)
     (leg_wt / "experiments/leg").mkdir(parents=True)
     (leg_wt / "experiments/leg/experiment.json").write_text(json.dumps(legacy_spec), encoding="utf-8")
-    assert cli._load_validated_spec(leg_wt, "experiments/leg")[2].resolve() == kaggle_adapter.resolve()
+    assert cli_platform._load_validated_spec(leg_wt, "experiments/leg")[2].resolve() == kaggle_adapter.resolve()
     # Real-world Bug 6: slimmed archive branch STOP closure runs from molgap-desktop & replay_pool.json > 2MB allowed
     repo = tmp_path / "slim_repo"
     repo.mkdir()
@@ -825,7 +829,7 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
     (repo / "gate_out.json").write_text(json.dumps({"ok": True, "gates": [], "reclaim": {"status": "CLEAN"}}), encoding="utf-8")
     code, out = _close(capsys, repo, "STOP", "--branch", "codex/exp/q")
     assert code == 0 and out["state"] == "CLOSED" and out["target_branch"] == "archive" and not wt.exists()
-    assert cli._is_ancestor(repo, "codex/exp/q", "archive")
+    assert cli_close._is_ancestor(repo, "codex/exp/q", "archive")
     assert _sh(remote, "rev-parse", "archive") == _sh(arch_wt, "rev-parse", "HEAD")
     assert _sh(remote, "rev-parse", "molgap-desktop") == _sh(repo, "rev-parse", "HEAD")
     # Round 2 Blocker A: import-closure honors verified A2 baseline-receipt dirty allowlist (while rejecting edited files)
@@ -850,7 +854,7 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
     (repo / "research_memory/derived/trajectory_index.json").write_text(json.dumps({"trajectories": [
         {"trajectory_id": "T-ctrl", "outcome": "CLOSED", "decision_ref": f"{EXP}/decision.md", "record_path": f"{EXP}/control/rml_finalized/trajectory.json"},
         {"trajectory_id": "T-cand", "outcome": "POSITIVE_BELOW_GATE", "decision_ref": f"{EXP}/decision.md", "record_path": f"{EXP}/rml_finalized/trajectory.json"}]}), encoding="utf-8")
-    assert cli._rml_is_finalized(repo, EXP, {}, "STOP") and not cli._rml_is_finalized(repo, EXP, {}, "KEEP")
+    assert cli_platform._rml_is_finalized(repo, EXP, {}, "STOP") and not cli_platform._rml_is_finalized(repo, EXP, {}, "KEEP")
     # Round 2 Bug B: molgap-training-log-v1 train_log.jsonl keys (development_mae_eV / best_development_mae_eV) + canonical_trace fallback
     v1_ret = tmp_path / "v1_ret"
     for aid, best_v in (("control", 0.0977), ("cand", 0.0991)):
@@ -858,7 +862,7 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
         d.mkdir(parents=True)
         (d / "train_log.jsonl").write_text(json.dumps({"format": "molgap-training-log-v1", "development_mae_eV": best_v + 0.01, "best_development_mae_eV": best_v, "train_live_mae_eV": 0.04}) + "\n", encoding="utf-8")
         (d / "output_manifest.json").write_text(json.dumps({"progress": {"status": "complete"}}), encoding="utf-8")
-    v1_pack = cli.build_evidence_pack(REPO_ROOT, "experiments/q", v1_ret, legacy_spec)
+    v1_pack = cli_platform.build_evidence_pack(REPO_ROOT, "experiments/q", v1_ret, legacy_spec)
     assert v1_pack["arms"]["control"]["log_best_dev_mae"] == {"key": "best_development_mae_eV", "value": 0.0977, "unit": "eV"}
 
 
@@ -963,6 +967,41 @@ def test_close_merges_into_the_branch_it_is_told_to(capsys, tmp_path):
     assert (code, out["state"]) == (0, "CLOSED")
 
 
+def test_close_accepts_a_small_experiment_with_only_decision_md(capsys, tmp_path, monkeypatch):
+    """Real closure gate: nothing to publish or reclaim; full scale needs a trajectory; a paused pair arm still blocks."""
+    monkeypatch.setenv("MOLGAP_VAULT_ROOT", str(tmp_path.parent / f"{tmp_path.name}_vault"))
+    monkeypatch.setenv("MOLGAP_VAULT_AUTOREFRESH", "0")
+    _git_repo(tmp_path)
+    (tmp_path / "platforms/local/close_experiment_gate.py").unlink()  # close then runs the real gate
+    (tmp_path / EXP).mkdir(parents=True)
+    (tmp_path / EXP / "decision.md").write_text("decision\n", encoding="utf-8")
+    (tmp_path / "CURRENT_STATE.md").write_text("nothing here\n", encoding="utf-8")
+    for declared, required in (({}, True), ({"train_rows": 3_250_000}, True),
+                               ({"train_rows": 500_000, "recommended_model_change": True}, True),
+                               ({"train_rows": 500_000}, False)):
+        (tmp_path / EXP / "recipe.json").write_text(json.dumps(declared), encoding="utf-8")
+        assert current_state_missing(tmp_path, tmp_path / EXP, ("synth_q",)) is required, declared
+
+    def commit(message):
+        _sh(tmp_path, "add", "-A")
+        _sh(tmp_path, "commit", "-q", "-m", message)
+        _sh(tmp_path, "push", "-q")
+
+    (tmp_path / EXP / "recipe.json").write_text('{"train_rows": 3250000}', encoding="utf-8")
+    commit("full scale")
+    assert "trajectory.json" in _blocked(capsys, tmp_path)["next"]
+    (tmp_path / EXP / "recipe.json").write_text('{"train_rows": 500000}', encoding="utf-8")
+    (tmp_path / EXP / "pair.json").write_text("{}", encoding="utf-8")
+    commit("small pair")
+    status = _retrieved(tmp_path) / "status.json"
+    status.parent.mkdir(parents=True, exist_ok=True)
+    status.write_text(json.dumps({"status": {"arm": {"paused": True, "complete": False}}}), encoding="utf-8")
+    assert "paused" in _blocked(capsys, tmp_path)["next"]
+    status.unlink()
+    code, out = _close(capsys, tmp_path, "KEEP")
+    assert (code, out["state"]) == (0, "CLOSED"), out
+
+
 def test_close_a_pair_experiment_waits_for_its_kernel_verdict(capsys, tmp_path):
     """Task 7: a pair experiment (pair.json, rml/trajectory.json still ACTIVE, no experiment.json) closes from the retrieve folder; a paused arm blocks."""
     _git_repo(tmp_path)
@@ -992,7 +1031,7 @@ def test_close_accepts_the_pair_retrieve_destination(capsys, tmp_path, payload):
     run = tmp_path.parent / f"{tmp_path.name}_dest/run1"
     shutil.copytree(_retrieved(tmp_path), run)
     (run / "status.json").write_text(json.dumps({"status": {"ref": {"complete": True}, "cand": {"complete": True}}}), encoding="utf-8")
-    assert cli._pair_run_folder(run.parent) == run and cli._pair_run_folder(run) == run
+    assert cli_close._pair_run_folder(run.parent) == run and cli_close._pair_run_folder(run) == run
     code, out = _close(capsys, tmp_path, "KEEP", "--retrieved-root", str(run.parent), execute=False)
     assert (code, out["state"]) == (0, "DRY_RUN")
 

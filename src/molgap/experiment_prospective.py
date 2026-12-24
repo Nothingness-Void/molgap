@@ -11,7 +11,8 @@ from .common.identity import validate_execution_identity
 from .experiment_spec import ExperimentSpec, SCHEMA_VERSION_V2, _canonical, _unique_object
 from .evidence_pointers import load_json_object
 from .research_memory.discovery import discover_records
-from .research_memory.paths import repo_local_path, resolve_repo_pointer, verify_bound_artifact
+from .common.paths import repo_local_path
+from .research_memory.paths import resolve_repo_pointer, verify_bound_artifact
 from .research_memory.plan import PlanBatchError, plan_many
 from .research_memory.schemas import PAIR_SCHEMA
 from .screen_policy import canonical_fingerprint

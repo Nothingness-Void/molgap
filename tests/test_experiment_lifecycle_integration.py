@@ -26,6 +26,7 @@ import torch
 pytest_plugins = ["test_experiment_workflow"]
 
 from molgap import experiment_execution as execution
+from molgap import experiment_spec
 from molgap import experiment_launch as launch
 from molgap.experiment_family_workflow import (
     FamilyOutputSession,
@@ -136,7 +137,7 @@ def _plan_input(repo: Path, arm: dict, binding: dict, index: int, policy: dict) 
     return {"trajectory": trajectory, "decision_state": decision_state, "costs": [cost]}
 
 
-REAL_ADAPTERS = execution.TRAINING_ADAPTERS
+REAL_ADAPTERS = experiment_spec.TRAINING_ADAPTERS
 
 def _install_synthetic_owner(repo: Path, monkeypatch):
     """Install a temp-repo module and a registry entry for schema-only checks."""
@@ -192,13 +193,13 @@ def _install_synthetic_owner(repo: Path, monkeypatch):
     monkeypatch.setitem(sys.modules, "molgap.synthetic_trainer", module)
     module_spec.loader.exec_module(module)
 
-    from molgap.experiment_execution import TrainingAdapter, TrainingAddon
+    from molgap.experiment_spec import TrainingAdapter, TrainingAddon
     import molgap.family_training_runner  # populate MODES/PROFILES before synthetic patch
 
     # Replace only the one active synthetic owner; lazy imports still need the
     # real unselected family registrations, independently of collection order.
     registry = {
-        **dict(execution.TRAINING_ADAPTERS),
+        **dict(experiment_spec.TRAINING_ADAPTERS),
         ("gptrans_t", "2"): TrainingAdapter(
             ("gptrans_t", "2"),
             "molgap.synthetic_trainer",
@@ -208,7 +209,7 @@ def _install_synthetic_owner(repo: Path, monkeypatch):
             source_files=("src/molgap/synthetic_trainer.py",),
         ),
     }
-    monkeypatch.setattr(execution, "TRAINING_ADAPTERS", MappingProxyType(registry))
+    monkeypatch.setattr(experiment_spec, "TRAINING_ADAPTERS", MappingProxyType(registry))
     return module_path
 
 
@@ -241,7 +242,7 @@ def _rewrite_case(case, repo: Path, module_path: Path) -> tuple[ExperimentSpec, 
         manifest.write_bytes(b"{}")
         manifest_sha, manifests[arm_id] = _sha(b"{}"), str(manifest)
         with pytest.MonkeyPatch.context() as real:
-            real.setattr(execution, "TRAINING_ADAPTERS", REAL_ADAPTERS)
+            real.setattr(experiment_spec, "TRAINING_ADAPTERS", REAL_ADAPTERS)
             session = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
             try:
                 session.recipe = replace(session.recipe,
@@ -360,7 +361,7 @@ def _write_family_output(repo: Path, spec: ExperimentSpec, package_dir: Path,
     output = repo / f"retained/family_outputs/{arm_id}"
     contract = repo / recipe_path
     with pytest.MonkeyPatch.context() as real:
-        real.setattr(execution, "TRAINING_ADAPTERS", REAL_ADAPTERS)
+        real.setattr(experiment_spec, "TRAINING_ADAPTERS", REAL_ADAPTERS)
         record = json.loads(contract.read_bytes())
         session = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
         try:

@@ -804,7 +804,7 @@ def _retained_reference(entry, *, repo_root, candidate, inputs):
     import torch
     from .comparison_readiness import validate_reference_bundle
     from .experiment_family_workflow import tensor_digest
-    from .research_memory.paths import bound_artifact_path
+    from .common.paths import bound_artifact_path
 
     def pinned(pointer):
         require(not (type(pointer) is not dict or set(pointer) != {'path', 'sha256'}), "Retained reference requires a frozen path/hash pointer")
@@ -864,7 +864,8 @@ def _retained_reference(entry, *, repo_root, candidate, inputs):
     trace_pointer = entry["reference_artifacts"].get("trace_manifest")
     if trace_pointer is not None:
         from .research_memory.schemas import validate_trace_manifest
-        from .research_memory.paths import bound_artifact_path, verify_bound_artifact
+        from .common.paths import bound_artifact_path
+        from .research_memory.paths import verify_bound_artifact
         from .research_memory.trace import load_canonical_trace
         trace_manifest = validate_trace_manifest(_read_json(pinned(trace_pointer)))
         # The original terminal owner wrote coarse development/weight labels.
@@ -958,7 +959,7 @@ def _write_run_diagnosis(report, output, resolved):
     identity = canonical_fingerprint({key: value for key, value in report.items() if key != "written_files"})
     if summary.name == "diagnostic_" + identity + ".json":
         from .common.io import publish_immutable_bytes
-        from .research_memory.trace import json_bytes
+        from .common.atomic import json_bytes
         publish_immutable_bytes(summary, json_bytes(report))
     else:
         atomic_json(summary, report)
@@ -975,7 +976,7 @@ def diagnose_run(profile, repo_root, run_id, attempt_id, *, retrieved_root=None,
     Missing comparators remain insufficient evidence. This does not accept a
     scientific result, close RML, fetch artifacts, or train a replacement reference.
     """
-    from .experiment_run import resolve_run_acceptance_inputs
+    from .experiment_run_acceptance import resolve_run_acceptance_inputs
     from .experiment_family_workflow import inspect_terminal_output
 
     require(not (type(n_bootstrap) is not int or n_bootstrap < 0), "Bootstrap samples must be a nonnegative integer")
