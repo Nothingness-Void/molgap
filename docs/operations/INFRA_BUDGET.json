@@ -7,19 +7,19 @@
     "research_memory_lines": 5537,
     "src_hashlib_files": 45,
     "gitattributes_text_rules": 42,
-    "test_files": 105,
-    "test_files_mentioning_hash": 66,
+    "test_files": 104,
+    "test_files_mentioning_hash": 64,
     "format_version_strings": 90,
     "docs_operations_files": 11,
     "docs_operations_lines": 1102,
     "platforms_py_lines": 16534,
     "kaggle_doc_lines": 94,
-    "kaggle_test_lines": 1489,
+    "kaggle_test_lines": 1481,
     "core_plus_platforms_lines": 55142,
-    "active_test_lines": 30507,
+    "active_test_lines": 27205,
     "archive_py_lines": 0,
     "total_py_lines": 55513,
-    "test_functions": 969
+    "test_functions": 841
   },
   "reasons": {
     "src_py_files": "Platform modules now live beside their adapters.",
@@ -28,7 +28,7 @@
     "src_hashlib_files": "Host-side hashing moved with platform implementations.",
     "gitattributes_text_rules": "Preserve exact frozen source bytes.",
     "test_files": "Caps only go down. Exact test cap with no headroom, set to the measured value; counts every tests/**/*.py.",
-    "test_files_mentioning_hash": "Caps only go down. Measured value after the 2026-12-25 test pruning; counts every tests/**/*.py.",
+    "test_files_mentioning_hash": "Caps only go down. Measured value after the second 2026-12-25 test pruning; counts every tests/**/*.py.",
     "format_version_strings": "Count shared wire formats after platform extraction. Lowered by the 2026-12-24 repository cleanup.",
     "docs_operations_files": "Caps only go down. Measured value.",
     "docs_operations_lines": "Caps only go down. Measured value after removing repeated clauses.",
@@ -36,9 +36,9 @@
     "kaggle_doc_lines": "Caps only go down. Measured value after removing repeated clauses.",
     "kaggle_test_lines": "Count the active pair and CPU lanes only, with frozen tests archived. Lowered by the 2026-12-24 repository cleanup.",
     "core_plus_platforms_lines": "Shared core plus platforms; anti-gaming total, only decreases. Lowered by the research_memory compaction and orchestration require() conversion. Raised by Colab resource routing (+86 lines) and Colab detached long-job adapter (+541 lines, user-approved 2026-12-24). Raised by the Modal GPU platform (+521 lines, user-approved 2026-12-24). Lowered by the 2026-12-24 repository cleanup. Generic watch command and Colab/Modal watch plugins (+452 lines, user-approved 2026-12-24).",
-    "active_test_lines": "Caps only go down. Measured value after the 2026-12-25 test pruning (all tests/**/*.py lines).",
+    "active_test_lines": "Caps only go down. Measured value after the second 2026-12-25 test pruning (all tests/**/*.py lines).",
     "archive_py_lines": "Main tree keeps no archived Python; the frozen gptrans_t/2 route lives on branch archive.",
     "total_py_lines": "Caps only go down. src + platforms + archive + scripts Python lines; tests are counted on their own.",
-    "test_functions": "Caps only go down. Measured value after the 2026-12-25 test pruning (def test_ under tests/)."
+    "test_functions": "Caps only go down. Measured value after the second 2026-12-25 test pruning (def test_ under tests/)."
   }
 }

@@ -139,7 +139,7 @@ def test_sensitive_or_unsafe_source_path_is_refused(name):
 
 def test_worker_runtime_excludes_host_only_and_test_files(tmp_path, monkeypatch):
     from molgap import experiment_source_inventory as inventory
-    tracked = {*inventory._TEST_SUPPORT_FILES, "tests/conftest.py", "src/molgap/__init__.py",
+    tracked = {*inventory._HOST_ONLY, "tests/conftest.py", "src/molgap/__init__.py",
                "src/molgap/local_runtime.py", "src/molgap/local_training.py"}
     monkeypatch.setattr("molgap.v4_bundle._tracked_paths", lambda root: tracked)
     runtime = set(inventory.runtime_source_files(tmp_path))
