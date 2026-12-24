@@ -12,13 +12,12 @@ Which tests to run, and what a passing check does and does not prove.
 ## Select the tests
 
 ```powershell
-.venv\Scripts\python.exe platforms/local/run.py --module molgap.local_testing -- --list
-.venv\Scripts\python.exe platforms/local/run.py --profile D:/molgap-machine-profile.json --module molgap.local_testing -- --scope train --scope resume -- -q
+.venv\Scripts\python.exe scripts/run_suite.py --changed
 ```
 
-[local_testing.py](../../src/molgap/local_testing.py) owns the scopes (`runtime`, `package`, `prepare`,
-`train`, `submit`, `accept`, `resume`). Use plain pytest for a lower-level invariant. Leave
-`--basetemp` unset so the launcher removes its temporary files. A `-k` or skipped run is partial.
+It runs the tests the change can affect (`--list` previews them); the full suite runs once, before a
+push. Use plain pytest for one invariant. Leave `--basetemp` unset so temporary files are removed. A
+`-k` or skipped run is partial.
 
 ## Keep the suite small
 

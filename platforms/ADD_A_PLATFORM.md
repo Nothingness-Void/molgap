@@ -67,6 +67,4 @@ Rules: exactly one stdout line of JSON (`ok`, `state`, `next` always); dry run i
 ## 4. Check it works
 1. `.venv\Scripts\python.exe platforms/local/run.py -- whoami --repo-root .` lists your name under `adapters`.
 2. `.venv\Scripts\python.exe platforms/local/run.py -- submit --repo-root . --experiment experiments/<q>` (no `--execute`) prints `"state":"DRY_RUN"`.
-3. Test: copy `tests/test_platform_registry.py::test_fake_platform_listed_and_dry_run`; it builds a temp repo that holds only `platforms/fakeplat/{platform.json,adapter.py}` and one experiment, and asserts both lines above. Run the tests that touch your platform.
-4. Platform removal check, only when you add a platform or change the platform interface: run
-   `tests/test_platform_registry.py` and `scripts/acceptance_matrix.py`. A script or config change needs neither.
+3. Test: copy `tests/test_platform_registry.py::test_fake_platform_listed_and_dry_run`; it builds a temp repo that holds only `platforms/fakeplat/{platform.json,adapter.py}` and one experiment, and asserts both lines above. Then run `.venv\Scripts\python.exe scripts/run_suite.py --changed`.
