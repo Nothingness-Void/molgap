@@ -8,6 +8,7 @@ import pytest
 
 from molgap import experiment_cli as cli
 from molgap import experiment_run as runs
+from molgap import experiment_cli_parser as cli_parser
 
 
 def test_accept_workflow_cli_rejects_ambiguous_options_and_forwards_unexercised_ones(tmp_path, monkeypatch, capsys):
@@ -110,7 +111,7 @@ def test_closure_input_expands_to_per_arm_options_and_rejects_mixing(tmp_path, m
     assert arguments.count("--arm-facts-ref") == 1
     options = Mock(return_value={"status": "MECHANICALLY_VERIFIED"})
     monkeypatch.setattr(runs, "accept_run_workflow", options)
-    assert cli._dispatch(cli._parser().parse_args(arguments))[1] == 0
+    assert cli._dispatch(cli_parser._parser().parse_args(arguments))[1] == 0
     assert options.call_args.kwargs["facts_ref"] == {"candidate": "experiments/q/closure_facts_candidate.json"}
     assert "--stage-terminal" in arguments
     owner.reset_mock()
