@@ -98,5 +98,5 @@ full-scale run or a change to the recommended model.
 Use CPU for graph construction and acceptance before A100 training. Follow the
 owning artifact acceptance and terminal workflow; scheduler completion is not
 scientific acceptance. Keep native CPU/A100 costs and missing evidence explicit.
-Read `platforms/V4_EXECUTION_CONTRACT.md` when changing V4 bindings, and
-`research_memory/LIFECYCLE.md` when closing terminal evidence.
+Read `platforms/ims/v4_submit/README.md` when changing V4 bindings, and
+`docs/operations/RML_INTERFACES.md` when closing terminal evidence.
