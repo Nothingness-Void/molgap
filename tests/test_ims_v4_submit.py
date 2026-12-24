@@ -288,7 +288,7 @@ def test_family_bridge_uses_only_scheduler_assigned_device(monkeypatch, assigned
     spec.loader.exec_module(bridge)
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", assigned)
     calls = []
-    monkeypatch.setitem(sys.modules, "family_recipe_run", SimpleNamespace(main=lambda argv: calls.append(argv) or "fixture"))
+    monkeypatch.setitem(sys.modules, "family_recipe_run", SimpleNamespace(__name__="family_recipe_run", main=lambda argv: calls.append(argv) or "fixture"))
     assert bridge.main(["--device", str(index), "--recipe", "synthetic.json"]) == "fixture"
     assert calls == [["--recipe", "synthetic.json"]]
     import os
@@ -301,7 +301,7 @@ def test_family_bridge_rejects_unassigned_device_without_dispatch(monkeypatch, a
     bridge = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bridge)
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", assigned)
-    monkeypatch.setitem(sys.modules, "family_recipe_run", SimpleNamespace(main=lambda argv: pytest.fail("must not dispatch")))
+    monkeypatch.setitem(sys.modules, "family_recipe_run", SimpleNamespace(__name__="family_recipe_run", main=lambda argv: pytest.fail("must not dispatch")))
     with pytest.raises(ValueError, match="scheduler"):
         bridge.main(["--device", str(index)])
 
