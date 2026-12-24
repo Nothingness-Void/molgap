@@ -36,8 +36,8 @@ The first job on a workspace builds the image (about 4 minutes).
   Jobs on different accounts may run together; each account runs one at a time.
 - Once the job shows what you needed, stop: `modal app stop molgap-modal --yes`, then check `modal container list`
   (set `MODAL_PROFILE` to the account). The next submit deploys again by itself.
-- A submission costs money: it needs the same authority as any paid run. Set `max_cost_usd` and `timeout_s` per job.
-- `SUBMIT_UNKNOWN`: check the Modal dashboard before deleting the receipt. Never resubmit blind.
+- A submission costs money and needs the user's yes. Set `max_cost_usd` and `timeout_s` per job.
+- `SUBMIT_UNKNOWN`: check the Modal dashboard before deleting the receipt.
 - Data: list every file under `datasets`; fixed shards only, never tail-holdout shards or protected roles. A dataset
   `ref` on the Volume is immutable: changed files need a new `ref`.
 - A preempted input restarts by itself on the same code and continues from the trainer's checkpoint. If a deployed app
