@@ -1,0 +1,37 @@
+{
+ "decision_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/decision.md",
+ "evidence_id": "pcqm-front-polar-hreg-500k-20261224-dev",
+ "facts": {
+  "ci_meV": null,
+  "effect_meV": null,
+  "failure_mode": "confounded_change",
+  "source": null,
+  "search_terms": [
+   "polar H",
+   "H auxiliary heads",
+   "polar-hreg front",
+   "no gain shown",
+   "500k",
+   "compiled RTX 5060",
+   "two seeds"
+  ]
+ },
+ "finalized_at": "2026-12-24T12:03:16+09:00",
+ "next_allowed_actions": [
+  "Keep the polar-H front recipe without auxiliary heads."
+ ],
+ "outcome": "NEGATIVE_UNDER_CONTRACT",
+ "reopen_conditions": [
+  "A separately frozen experiment that trains the no-heads polar front on the same platform and compile."
+ ],
+ "scope": "500K, seeds 45 and 46, dev rows [501000, 550000), K=1, final EMA. Polar-H front with H auxiliary heads plus the adopted polar C1, minus the stored polar C1 chain of the same seeds: +0.314 [-0.174, +0.809] meV, NOT_ADOPTED under the frozen rule (no gain shown; the interval includes 0 and covers row sampling only). New fronts ran compiled on a local RTX 5060 (torch 2.7.1), comparator fronts eager on Kaggle T4 (torch 2.11), so heads are not separated from platform and compile. Tail holdout v1, official validation and test untouched.",
+ "v5_outcome": {
+  "artifact_status": "local_hash_verified",
+  "budget_decision": "no_spend",
+  "comparison_status": "frozen_two_seed_rule_comparators_other_platform",
+  "execution_status": "complete",
+  "full_handoff_status": "not_nominated",
+  "scientific_status": "NOT_ADOPTED_NO_GAIN_SHOWN",
+  "transfer_status": "not_tested"
+ }
+}

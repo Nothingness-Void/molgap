@@ -1,10 +1,10 @@
 {
   "broken_required_pointers": [],
   "cost_completeness": {
-    "trajectories_total": 456,
+    "trajectories_total": 457,
     "with_complete_native_measurement": 40,
-    "with_cost_event": 445,
-    "with_incomplete_native_measurement": 405,
+    "with_cost_event": 446,
+    "with_incomplete_native_measurement": 406,
     "without_cost_event": 11
   },
   "counts_by_severity": {
@@ -15,7 +15,7 @@
   "issues": [
     {
       "code": "trace_unavailable_for_backtest",
-      "count": 271,
+      "count": 272,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -108,6 +108,7 @@
         "T-pcqm-finebin-front43-colab-500k-20261222",
         "T-pcqm-finebin-paired-500k-20261222",
         "T-pcqm-front-hreg-500k-20261224",
+        "T-pcqm-front-polar-hreg-500k-20261224",
         "T-pcqm-front-short35-500k-20261215",
         "T-pcqm-front-triangle-500k-20261219",
         "T-pcqm-full-indep-members-colab-20261219-s42",
@@ -327,7 +328,7 @@
     },
     {
       "code": "incomplete_native_cost_measurement",
-      "count": 405,
+      "count": 406,
       "items": [
         "T-gptrans-chemical-aux-feasibility",
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin",
@@ -440,6 +441,7 @@
         "T-pcqm-finebin-front43-colab-500k-20261222",
         "T-pcqm-finebin-paired-500k-20261222",
         "T-pcqm-front-hreg-500k-20261224",
+        "T-pcqm-front-polar-hreg-500k-20261224",
         "T-pcqm-front-short35-500k-20261215",
         "T-pcqm-front-triangle-500k-20261219",
         "T-pcqm-full-indep-members-colab-20261219-s42",

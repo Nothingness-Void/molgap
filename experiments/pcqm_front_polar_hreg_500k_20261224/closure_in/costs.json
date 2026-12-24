@@ -1,0 +1,124 @@
+{
+ "events": [
+  {
+   "attempt_id": "1224-024120-phreg-smoke",
+   "platform": "LOCAL",
+   "hardware": "RTX 5060",
+   "category": "other",
+   "measurement": {
+    "wall_hours": {
+     "status": "measured",
+     "value": 0.04566697206762102
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 0.04566697206762102
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  },
+  {
+   "attempt_id": "1224-024120-phreg-front-s45",
+   "platform": "LOCAL",
+   "hardware": "RTX 5060",
+   "category": "training",
+   "measurement": {
+    "wall_hours": {
+     "status": "measured",
+     "value": 1.4333626929918926
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 1.4333626929918926
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  },
+  {
+   "attempt_id": "1224-024121-phreg-c1-s45",
+   "platform": "LOCAL",
+   "hardware": "RTX 5060",
+   "category": "training",
+   "measurement": {
+    "wall_hours": {
+     "status": "measured",
+     "value": 0.9469078470600976
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 0.9469078470600976
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  },
+  {
+   "attempt_id": "1224-024121-phreg-front-s46",
+   "platform": "LOCAL",
+   "hardware": "RTX 5060",
+   "category": "training",
+   "measurement": {
+    "wall_hours": {
+     "status": "measured",
+     "value": 1.4130757182836533
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 1.4130757182836533
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  },
+  {
+   "attempt_id": "1224-024122-phreg-c1-s46",
+   "platform": "LOCAL",
+   "hardware": "RTX 5060",
+   "category": "training",
+   "measurement": {
+    "wall_hours": {
+     "status": "measured",
+     "value": 0.9487333104345533
+    },
+    "device_hours": {
+     "status": "estimated",
+     "value": 0.9487333104345533
+    },
+    "cpu_hours": {
+     "status": "measurement_missing",
+     "value": null
+    },
+    "queue_hours": {
+     "status": "measurement_missing",
+     "value": null
+    }
+   }
+  }
+ ]
+}

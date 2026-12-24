@@ -5841,6 +5841,28 @@
       "artifact_availability": [
         "locally_retained_hash_verified"
       ],
+      "comparison_status": "frozen_two_seed_rule_comparators_other_platform",
+      "contract": "MOLGAP-COMMON-V5-FINAL",
+      "native_cost_available": false,
+      "reference_id": "pcqm-front-polar-hreg-500k-20261224-dev",
+      "role_use": {
+        "development": "consumed",
+        "official_train_prefix_0_500000": "read",
+        "official_validation": "untouched",
+        "tail_holdout_v1": "untouched",
+        "test_challenge": "untouched",
+        "test_dev": "untouched"
+      },
+      "scientific_scope": "500K, seeds 45 and 46, dev rows [501000, 550000), K=1, final EMA. Polar-H front with H auxiliary heads plus the adopted polar C1, minus the stored polar C1 chain of the same seeds: +0.314 [-0.174, +0.809] meV, NOT_ADOPTED under the frozen rule (no gain shown; the interval includes 0 and covers row sampling only). New fronts ran compiled on a local RTX 5060 (torch 2.7.1), comparator fronts eager on Kaggle T4 (torch 2.11), so heads are not separated from platform and compile. Tail holdout v1, official validation and test untouched.",
+      "source_envelope": "experiments/pcqm_front_polar_hreg_500k_20261224/rml/rml_finalized/v5_evidence.json",
+      "track": "B",
+      "transfer_status": "not_tested",
+      "used_by_trajectory_ids": []
+    },
+    {
+      "artifact_availability": [
+        "locally_retained_hash_verified"
+      ],
       "comparison_status": "paired_dev_non_strict",
       "contract": "MOLGAP-COMMON-V5-FINAL",
       "native_cost_available": false,

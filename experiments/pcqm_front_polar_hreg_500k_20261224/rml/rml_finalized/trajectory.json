@@ -1,0 +1,135 @@
+{
+  "actions": [
+    {
+      "action_id": "local-polar-hreg-chain",
+      "attempt_ids": [
+        "v1"
+      ],
+      "cost_event_ids": [
+        "cost-pcqm-front-polar-hreg-500k-20261224-0",
+        "cost-pcqm-front-polar-hreg-500k-20261224-1",
+        "cost-pcqm-front-polar-hreg-500k-20261224-2",
+        "cost-pcqm-front-polar-hreg-500k-20261224-3",
+        "cost-pcqm-front-polar-hreg-500k-20261224-4",
+        "cost-pcqm-front-polar-hreg-500k-20261224-local-planned"
+      ],
+      "evidence_refs": [
+        "experiments/pcqm_front_polar_hreg_500k_20261224/protocol.md"
+      ],
+      "run_ids": [
+        "pcqm-front-polar-hreg-500k-20261224"
+      ],
+      "source_commit": "0ec6c91522c48fa7798fa4446ac5410c48a02830",
+      "type": "training"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "confounded_change",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "polar H",
+        "H auxiliary heads",
+        "polar-hreg front",
+        "no gain shown",
+        "500k",
+        "compiled RTX 5060",
+        "two seeds"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Keep the polar-H front recipe without auxiliary heads."
+    ],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment that trains the no-heads polar front on the same platform and compile."
+    ]
+  },
+  "decision_state": {
+    "active_reference_ids": [],
+    "available_actions": [
+      "RUN_FRONT_POLAR_HREG_500K",
+      "NO_TRAIN"
+    ],
+    "budget_snapshot_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/protocol.md",
+    "chosen_action": "RUN_FRONT_POLAR_HREG_500K",
+    "policy_id": "pcqm-front-polar-hreg-500k-20261224",
+    "policy_version": "1",
+    "role_snapshot_refs": [
+      "experiments/pcqm_front_polar_hreg_500k_20261224/protocol.md"
+    ],
+    "schema": "molgap-decision-state-v2",
+    "snapshot_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_decision_snapshots/c4473d63a28809df67f87121ad8375754fb7a24544652eb07a87891fa357b6b0.json",
+    "snapshot_sha256": "c4473d63a28809df67f87121ad8375754fb7a24544652eb07a87891fa357b6b0",
+    "state_timestamp": "2026-12-23T17:40:39+00:00"
+  },
+  "family_id": "pcqm-tgt-neural-dist-500k",
+  "hypothesis": {
+    "alternative_explanations": [
+      "The polar-H nodes already carry what the auxiliary targets teach",
+      "Fronts compiled locally differ from the eager Kaggle comparator fronts",
+      "Two seeds cannot resolve retraining noise of about 0.5 meV"
+    ],
+    "changed_mechanism": "h-auxiliary-target-heads-on-the-35-pass-polar-h-front-then-adopted-polar-c1",
+    "cheapest_falsifier": "Two-seed mean of new chain minus stored polar C1 is not below 0, or its 95 percent interval includes 0.",
+    "decision_changed_if_negative": "The polar-H front recipe stays without auxiliary heads.",
+    "decision_changed_if_positive": "The H auxiliary heads join the polar-H front recipe.",
+    "expected_native_cost_ref": "cost-pcqm-front-polar-hreg-500k-20261224-local-planned",
+    "hypothesis_id": "H-pcqm-front-polar-hreg-500k-20261224",
+    "observed_deficiency": "Polar-H nodes and H auxiliary heads have each been used alone; their combination has not been run.",
+    "related_closed_family_ids": [
+      "pcqm-tgt-neural-dist-500k"
+    ],
+    "supporting_evidence_ids": [
+      "pcqm-polar-h-replicate-500k-20261216-dev",
+      "pcqm-c1-polar-lambda-kaggle-500k-20261223-dev",
+      "pcqm-tgt-m1-full-hreg-ims-20261205-delivered"
+    ]
+  },
+  "owner": "desktop",
+  "question": "Do hydrogen auxiliary heads in the polar-H front lower the dev error of the adopted 500K polar-H node chain?",
+  "record_mode": "prospective",
+  "result": {
+    "evidence_ids": [
+      "pcqm-front-polar-hreg-500k-20261224-dev"
+    ],
+    "evidence_refs": [
+      "experiments/pcqm_front_polar_hreg_500k_20261224/rml/rml_finalized/v5_evidence.json"
+    ]
+  },
+  "schema": "molgap-trajectory-v1",
+  "state_at_start": {
+    "budget_snapshot_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/protocol.md",
+    "contract_refs": [
+      "experiments/pcqm_front_polar_hreg_500k_20261224/protocol.md",
+      "experiments/pcqm_front_polar_hreg_500k_20261224/polar_hreg_front.py",
+      "experiments/pcqm_front_polar_hreg_500k_20261224/c1.py",
+      "experiments/pcqm_front_polar_hreg_500k_20261224/score.py",
+      "experiments/pcqm_front_polar_hreg_500k_20261224/smoke.py"
+    ],
+    "parent_trajectory_ids": [
+      "T-pcqm-polar-h-replicate-500k-20261216"
+    ],
+    "prior_evidence_ids": [
+      "pcqm-polar-h-replicate-500k-20261216-dev",
+      "pcqm-tgt-m1-full-hreg-ims-20261205-delivered"
+    ],
+    "prior_trajectory_ids": [
+      "T-pcqm-polar-h-replicate-500k-20261216",
+      "T-pcqm-c1-polar-lambda-500k-20261223",
+      "T-pcqm-tgt-m1-full-hreg-ims-20261205"
+    ],
+    "reference_ids": [],
+    "role_snapshot_refs": [
+      "experiments/pcqm_front_polar_hreg_500k_20261224/protocol.md"
+    ],
+    "source_commit": "0ec6c91522c48fa7798fa4446ac5410c48a02830",
+    "source_config_identity": "experiments/pcqm_tgt_neural_dist_500k_20261204/train_config.json"
+  },
+  "track": "B",
+  "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+}

@@ -1,0 +1,336 @@
+{
+  "acceptance_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+  "action_id": "local-polar-hreg-chain",
+  "artifact_hashes": {
+    "experiments/pcqm_front_polar_hreg_500k_20261224/decision.md": "b9d565f9c3c9962a6a5a15534cb66b4f545af70e127b3c77f1343fe703859195",
+    "experiments/pcqm_front_polar_hreg_500k_20261224/evidence/local_run.json": "eb1b3eb9a04d93831d934e0952005cb06dd7ba7e3dbe1653f727505a7efca93d",
+    "experiments/pcqm_front_polar_hreg_500k_20261224/evidence/result.json": "af3262afd7b90b8246c36347d6daf20a4e0b3ae9dcae62ae42cef4226ca398d6",
+    "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json": "543f60469c044c9beaca89014ed72b68b0249e609c2a22dad12c10a2913bd0f7"
+  },
+  "costs": [
+    {
+      "action_id": "local-polar-hreg-chain",
+      "attempt_id": "1224-024120-phreg-smoke",
+      "category": "other",
+      "cost_event_id": "cost-pcqm-front-polar-hreg-500k-20261224-0",
+      "evidence_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 0.04566697206762102
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.04566697206762102
+        }
+      },
+      "platform": "LOCAL",
+      "run_id": "pcqm-front-polar-hreg-500k-20261224",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+    },
+    {
+      "action_id": "local-polar-hreg-chain",
+      "attempt_id": "1224-024120-phreg-front-s45",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-front-polar-hreg-500k-20261224-1",
+      "evidence_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 1.4333626929918926
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.4333626929918926
+        }
+      },
+      "platform": "LOCAL",
+      "run_id": "pcqm-front-polar-hreg-500k-20261224",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+    },
+    {
+      "action_id": "local-polar-hreg-chain",
+      "attempt_id": "1224-024121-phreg-c1-s45",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-front-polar-hreg-500k-20261224-2",
+      "evidence_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 0.9469078470600976
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.9469078470600976
+        }
+      },
+      "platform": "LOCAL",
+      "run_id": "pcqm-front-polar-hreg-500k-20261224",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+    },
+    {
+      "action_id": "local-polar-hreg-chain",
+      "attempt_id": "1224-024121-phreg-front-s46",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-front-polar-hreg-500k-20261224-3",
+      "evidence_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 1.4130757182836533
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 1.4130757182836533
+        }
+      },
+      "platform": "LOCAL",
+      "run_id": "pcqm-front-polar-hreg-500k-20261224",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+    },
+    {
+      "action_id": "local-polar-hreg-chain",
+      "attempt_id": "1224-024122-phreg-c1-s46",
+      "category": "training",
+      "cost_event_id": "cost-pcqm-front-polar-hreg-500k-20261224-4",
+      "evidence_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+      "hardware": "RTX 5060",
+      "measurement": {
+        "cpu_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "device_hours": {
+          "status": "estimated",
+          "value": 0.9487333104345533
+        },
+        "queue_hours": {
+          "status": "measurement_missing",
+          "value": null
+        },
+        "wall_hours": {
+          "status": "measured",
+          "value": 0.9487333104345533
+        }
+      },
+      "platform": "LOCAL",
+      "run_id": "pcqm-front-polar-hreg-500k-20261224",
+      "schema": "molgap-cost-event-v1",
+      "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+    }
+  ],
+  "decision": {
+    "decision_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/decision.md",
+    "facts": {
+      "ci_meV": null,
+      "effect_meV": null,
+      "failure_mode": "confounded_change",
+      "format": "molgap-closure-facts-v1",
+      "search_terms": [
+        "polar H",
+        "H auxiliary heads",
+        "polar-hreg front",
+        "no gain shown",
+        "500k",
+        "compiled RTX 5060",
+        "two seeds"
+      ],
+      "source": null
+    },
+    "next_allowed_actions": [
+      "Keep the polar-H front recipe without auxiliary heads."
+    ],
+    "outcome": "NEGATIVE_UNDER_CONTRACT",
+    "reopen_conditions": [
+      "A separately frozen experiment that trains the no-heads polar front on the same platform and compile."
+    ]
+  },
+  "evidence": {
+    "artifacts": [
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_polar_hreg_500k_20261224/evidence/local_run.json",
+        "name": "local_run.json",
+        "sha256": "eb1b3eb9a04d93831d934e0952005cb06dd7ba7e3dbe1653f727505a7efca93d"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_polar_hreg_500k_20261224/evidence/result.json",
+        "name": "result.json",
+        "sha256": "af3262afd7b90b8246c36347d6daf20a4e0b3ae9dcae62ae42cef4226ca398d6"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_polar_hreg_500k_20261224/decision.md",
+        "name": "decision.md",
+        "sha256": "b9d565f9c3c9962a6a5a15534cb66b4f545af70e127b3c77f1343fe703859195"
+      },
+      {
+        "availability": "locally_retained_hash_verified",
+        "locator": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+        "name": "acceptance.json",
+        "sha256": "543f60469c044c9beaca89014ed72b68b0249e609c2a22dad12c10a2913bd0f7"
+      }
+    ],
+    "authority": {
+      "pointers": [
+        "experiments/pcqm_front_polar_hreg_500k_20261224/decision.md",
+        "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json"
+      ]
+    },
+    "contract": "MOLGAP-COMMON-V5-FINAL",
+    "evidence_id": "pcqm-front-polar-hreg-500k-20261224-dev",
+    "format": "molgap-v5-evidence-envelope-v1",
+    "legacy_contract": "500K, seeds 45 and 46, dev rows [501000, 550000), K=1, final EMA. Polar-H front with H auxiliary heads plus the adopted polar C1, minus the stored polar C1 chain of the same seeds: +0.314 [-0.174, +0.809] meV, NOT_ADOPTED under the frozen rule (no gain shown; the interval includes 0 and covers row sampling only). New fronts ran compiled on a local RTX 5060 (torch 2.7.1), comparator fronts eager on Kaggle T4 (torch 2.11), so heads are not separated from platform and compile. Tail holdout v1, official validation and test untouched.",
+    "migration": {
+      "inference_executed": false,
+      "migrated_at": "2026-12-24",
+      "scientific_reinterpretation": false,
+      "training_executed": false,
+      "verification_scope": "Legacy retrieval closure; metadata only."
+    },
+    "outcome": {
+      "artifact_status": "local_hash_verified",
+      "budget_decision": "no_spend",
+      "comparison_status": "frozen_two_seed_rule_comparators_other_platform",
+      "execution_status": "complete",
+      "full_handoff_status": "not_nominated",
+      "scientific_status": "NOT_ADOPTED_NO_GAIN_SHOWN",
+      "transfer_status": "not_tested"
+    },
+    "role_use": {
+      "development": "consumed",
+      "official_train_prefix_0_500000": "read",
+      "official_validation": "untouched",
+      "tail_holdout_v1": "untouched",
+      "test_challenge": "untouched",
+      "test_dev": "untouched"
+    },
+    "scope": "500K, seeds 45 and 46, dev rows [501000, 550000), K=1, final EMA. Polar-H front with H auxiliary heads plus the adopted polar C1, minus the stored polar C1 chain of the same seeds: +0.314 [-0.174, +0.809] meV, NOT_ADOPTED under the frozen rule (no gain shown; the interval includes 0 and covers row sampling only). New fronts ran compiled on a local RTX 5060 (torch 2.7.1), comparator fronts eager on Kaggle T4 (torch 2.11), so heads are not separated from platform and compile. Tail holdout v1, official validation and test untouched.",
+    "track": "B"
+  },
+  "finalized_at": "2026-12-24T12:03:16+09:00",
+  "format": "molgap-rml-terminal-package-v1",
+  "roles": [
+    {
+      "access_kind": "prediction_input",
+      "action_id": "local-polar-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-polar-hreg-500k-20261224-development-prediction_input",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-polar-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-polar-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-polar-hreg-500k-20261224-development-labels_read",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-polar-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+    },
+    {
+      "access_kind": "metric_computed",
+      "action_id": "local-polar-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-polar-hreg-500k-20261224-development-metric_computed",
+      "role_name": "development",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-polar-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+    },
+    {
+      "access_kind": "prediction_input",
+      "action_id": "local-polar-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-polar-hreg-500k-20261224-official_train_prefix_0_500000-prediction_input",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-polar-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+    },
+    {
+      "access_kind": "labels_read",
+      "action_id": "local-polar-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-polar-hreg-500k-20261224-official_train_prefix_0_500000-labels_read",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-polar-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+    },
+    {
+      "access_kind": "training_membership",
+      "action_id": "local-polar-hreg-chain",
+      "dataset_identity": "pcqm4mv2-ogb-fixed-500k-scnet-v1",
+      "evidence_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json",
+      "role_event_id": "role-pcqm-front-polar-hreg-500k-20261224-official_train_prefix_0_500000-training_membership",
+      "role_name": "official_train_prefix_0_500000",
+      "row_manifest_hash": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751",
+      "run_id": "pcqm-front-polar-hreg-500k-20261224",
+      "schema": "molgap-role-event-v1",
+      "selection_used": false,
+      "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+    }
+  ],
+  "run_id": "pcqm-front-polar-hreg-500k-20261224",
+  "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+}

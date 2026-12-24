@@ -1,7 +1,7 @@
 {
   "cross_hardware_total": null,
-  "estimated_event_count": 376,
-  "event_count": 1119,
+  "estimated_event_count": 381,
+  "event_count": 1125,
   "format": "molgap-rml-cost-ledger-v1",
   "infrastructure_event_ids": [
     "cost-TB-k1-consistency-ablation-500k-k1_pretrained_mean2-s42-v1-clean-bn-attempt1",
@@ -11,7 +11,7 @@
     "cost-s43-mean2-shared-entry-allocation",
     "cost-s43-single-platform-release-unobserved"
   ],
-  "measurement_missing_event_count": 1056,
+  "measurement_missing_event_count": 1062,
   "not_applicable_event_count": 181,
   "retry_event_ids": [],
   "totals_by_category": {
@@ -3348,12 +3348,12 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "RTX 5060:device_hours": {
         "estimated": {
-          "known_records": 1,
-          "known_total": 0.05452165676487817
+          "known_records": 2,
+          "known_total": 0.10018862883249918
         },
         "measured": {
           "known_records": 0,
@@ -3372,7 +3372,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "RTX 5060:wall_hours": {
         "estimated": {
@@ -3380,8 +3380,8 @@
           "known_total": null
         },
         "measured": {
-          "known_records": 1,
-          "known_total": 0.05452165676487817
+          "known_records": 2,
+          "known_total": 0.10018862883249918
         },
         "not_applicable_records": 0,
         "unknown_records": 1
@@ -5032,7 +5032,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "1x RTX 5060 8GB (local):device_hours": {
         "estimated": {
@@ -5044,7 +5044,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "1x RTX 5060 8GB (local):queue_hours": {
         "estimated": {
@@ -5056,7 +5056,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "1x RTX 5060 8GB (local):wall_hours": {
         "estimated": {
@@ -5068,7 +5068,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 2
+        "unknown_records": 3
       },
       "2 Tesla T4 devices:cpu_hours": {
         "estimated": {
@@ -7192,12 +7192,12 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 13
+        "unknown_records": 17
       },
       "RTX 5060:device_hours": {
         "estimated": {
-          "known_records": 10,
-          "known_total": 13.192572321818508
+          "known_records": 14,
+          "known_total": 17.934651890588704
         },
         "measured": {
           "known_records": 3,
@@ -7216,7 +7216,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 13
+        "unknown_records": 17
       },
       "RTX 5060:wall_hours": {
         "estimated": {
@@ -7224,8 +7224,8 @@
           "known_total": 6.620072820444475
         },
         "measured": {
-          "known_records": 9,
-          "known_total": 10.793183501374033
+          "known_records": 13,
+          "known_total": 15.53526307014423
         },
         "not_applicable_records": 0,
         "unknown_records": 0
@@ -9908,7 +9908,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 3
+        "unknown_records": 4
       },
       "device_hours": {
         "estimated": {
@@ -9920,7 +9920,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 3
+        "unknown_records": 4
       },
       "queue_hours": {
         "estimated": {
@@ -9932,7 +9932,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 3
+        "unknown_records": 4
       },
       "wall_hours": {
         "estimated": {
@@ -9944,7 +9944,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 3
+        "unknown_records": 4
       }
     },
     "2 Tesla T4 devices": {
@@ -13758,12 +13758,12 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 17
+        "unknown_records": 22
       },
       "device_hours": {
         "estimated": {
-          "known_records": 13,
-          "known_total": 13.293673172591154
+          "known_records": 18,
+          "known_total": 18.08141971342897
         },
         "measured": {
           "known_records": 3,
@@ -13782,7 +13782,7 @@
           "known_total": null
         },
         "not_applicable_records": 0,
-        "unknown_records": 17
+        "unknown_records": 22
       },
       "wall_hours": {
         "estimated": {
@@ -13790,8 +13790,8 @@
           "known_total": 6.620072820444475
         },
         "measured": {
-          "known_records": 12,
-          "known_total": 10.894284352146679
+          "known_records": 17,
+          "known_total": 15.682030892984498
         },
         "not_applicable_records": 0,
         "unknown_records": 1
@@ -27632,6 +27632,104 @@
         "measured": {
           "known_records": 5,
           "known_total": 4.710281926459737
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      }
+    },
+    "T-pcqm-front-polar-hreg-500k-20261224": {
+      "1x RTX 5060 8GB (local):cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "1x RTX 5060 8GB (local):device_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "1x RTX 5060 8GB (local):queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "1x RTX 5060 8GB (local):wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 1
+      },
+      "RTX 5060:cpu_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 5
+      },
+      "RTX 5060:device_hours": {
+        "estimated": {
+          "known_records": 5,
+          "known_total": 4.7877465408378175
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 0
+      },
+      "RTX 5060:queue_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "not_applicable_records": 0,
+        "unknown_records": 5
+      },
+      "RTX 5060:wall_hours": {
+        "estimated": {
+          "known_records": 0,
+          "known_total": null
+        },
+        "measured": {
+          "known_records": 5,
+          "known_total": 4.7877465408378175
         },
         "not_applicable_records": 0,
         "unknown_records": 0

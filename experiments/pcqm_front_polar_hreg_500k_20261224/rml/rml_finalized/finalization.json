@@ -1,0 +1,39 @@
+{
+  "cost_status": "observed_records",
+  "finalization_id": "finalize-4fe19eddc60f1d2b035a988a444a1509ca2f4f8fc7e7819ab532ce4a9db5d25d",
+  "finalized_at": "2026-12-24T12:03:16+09:00",
+  "finalizer_version": "2",
+  "format": "molgap-rml-finalization-v2",
+  "input_artifact_hashes": {
+    "experiments/pcqm_front_polar_hreg_500k_20261224/decision.md": "b9d565f9c3c9962a6a5a15534cb66b4f545af70e127b3c77f1343fe703859195",
+    "experiments/pcqm_front_polar_hreg_500k_20261224/evidence/local_run.json": "eb1b3eb9a04d93831d934e0952005cb06dd7ba7e3dbe1653f727505a7efca93d",
+    "experiments/pcqm_front_polar_hreg_500k_20261224/evidence/result.json": "af3262afd7b90b8246c36347d6daf20a4e0b3ae9dcae62ae42cef4226ca398d6",
+    "experiments/pcqm_front_polar_hreg_500k_20261224/rml_closure/acceptance.json": "543f60469c044c9beaca89014ed72b68b0249e609c2a22dad12c10a2913bd0f7"
+  },
+  "outcome": "NEGATIVE_UNDER_CONTRACT",
+  "prospective_ref": "experiments/pcqm_front_polar_hreg_500k_20261224/rml/trajectory.json",
+  "prospective_sha256": "c9e6ae014078b5e45ded67bdf27edcfe5fcae4be83a00c82150c9d2d6f0aa796",
+  "published_hashes": {
+    "costs/cost-pcqm-front-polar-hreg-500k-20261224-0.json": "8c1a8195ed850c9b98aa14f94a21768631f10304003c159c38f6a6c2eee6b06d",
+    "costs/cost-pcqm-front-polar-hreg-500k-20261224-1.json": "e34327d734a6153df9f4cd48426e6229f4f6765c6c23ebabb9e4bd73ec191065",
+    "costs/cost-pcqm-front-polar-hreg-500k-20261224-2.json": "7c57e442feb7d48ef08898fa02ec80b5208752ca8eeab2311837a3ba7e858c0d",
+    "costs/cost-pcqm-front-polar-hreg-500k-20261224-3.json": "1445f93f465d586b7b3b4432eb9136397a82d2e464fe1fc76c869c24800f7179",
+    "costs/cost-pcqm-front-polar-hreg-500k-20261224-4.json": "991806700fc43e7d8b336f547b42d8890cc0a6b8d2bf6c84e088e63fa12caee3",
+    "roles/role-pcqm-front-polar-hreg-500k-20261224-development-labels_read.json": "de5b47dd4834097707e39927ec39153f0ba589e256e20c756cf854d6fc0c9e37",
+    "roles/role-pcqm-front-polar-hreg-500k-20261224-development-metric_computed.json": "ec4656bba2de72a0eda70c38b3ccfe8c24704cda5129eb6906e50deff21a15b5",
+    "roles/role-pcqm-front-polar-hreg-500k-20261224-development-prediction_input.json": "87498fe2e0090f867b8406afa5d4202809e6eb1f54d55758de8a09a84e3a84c2",
+    "roles/role-pcqm-front-polar-hreg-500k-20261224-official_train_prefix_0_500000-labels_read.json": "f8dd3b3449cd462c94e5675ff85e651a66a79286ae7bf396cd8965b3127385ed",
+    "roles/role-pcqm-front-polar-hreg-500k-20261224-official_train_prefix_0_500000-prediction_input.json": "66e4f9945059a1aa5703e0e12b4a6ad0b7a480c12d0e6a097f366170230ad741",
+    "roles/role-pcqm-front-polar-hreg-500k-20261224-official_train_prefix_0_500000-training_membership.json": "695cce36ca782ad5b555065e3ce8fb9b3d78f7e3246ffe614db6c14576b5eb53",
+    "terminal_input.json": "9c3246c7eeb108f43df915659eed9456e1ee4e0cffafffa79b3305819e5879d3",
+    "trajectory.json": "54ef311704f0d70ba7e1c9561d89eddcac7d7028c1d2917bb9aabab4fe1e3e3f",
+    "v5_evidence.json": "dbef87493e3bdccb768b67cc22d445d302e2d2b95584c529a39138b0a6f17263"
+  },
+  "replacements": {
+    "trajectory.json": "experiments/pcqm_front_polar_hreg_500k_20261224/rml/trajectory.json"
+  },
+  "role_status": "observed_records",
+  "source_artifact_digest": "4fe19eddc60f1d2b035a988a444a1509ca2f4f8fc7e7819ab532ce4a9db5d25d",
+  "trace_status": "unavailable",
+  "trajectory_id": "T-pcqm-front-polar-hreg-500k-20261224"
+}
