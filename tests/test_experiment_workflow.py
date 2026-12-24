@@ -613,6 +613,7 @@ def test_stage_acceptance_inputs_preserves_plan_and_all_pinned_bytes(workflow_ca
     with pytest.raises(ValueError, match="Conflicting acceptance artifact pins"):
         acceptance_dependency_pins(projected)
     # Remote target checks must not resolve a reference retained on another OS.
+    from molgap.common import paths as common_paths
     from molgap.research_memory import paths
     from molgap.comparison_readiness import reference_bundle_digest
     original = paths.bound_artifact_path
@@ -620,7 +621,8 @@ def test_stage_acceptance_inputs_preserves_plan_and_all_pinned_bytes(workflow_ca
         if str(pointer).startswith("external://"):
             raise ValueError("external artifact requires an absolute file path")
         return original(root, pointer)
-    monkeypatch.setattr(paths, "bound_artifact_path", remote_path)
+    for module in (common_paths, paths):
+        monkeypatch.setattr(module, "bound_artifact_path", remote_path)
     for entry in plan["arms"]:
         pointer = entry["reference_bundle"]
         bundle = json.loads((destination / pointer["path"]).read_bytes())

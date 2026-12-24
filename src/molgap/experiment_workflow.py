@@ -14,7 +14,7 @@ from .experiment_package import _allowlist, _name, _source, _spec, build_experim
 from .experiment_prospective import check_prospective, plan_prospective
 from .experiment_spec import SCHEMA_VERSION_V2, _digest, _unique_object
 from .experiment_staging import UploadArtifact, _artifact_name, stage_release_inputs, validate_staging_inputs
-from .research_memory.trace import atomic_write, json_bytes
+from .common.atomic import atomic_write, json_bytes
 from .v4_bundle import _assert_clean_paths, _payload, _tracked_paths
 
 from . import platform_registry as reg

@@ -21,8 +21,9 @@ from .experiment_spec import (
     _text, _unique_object,
 )
 from .screen_policy import canonical_fingerprint
-from .research_memory import paths as _rml_paths
-from .research_memory.paths import artifact_locator, bound_artifact_path, repo_local_path, verify_bound_artifact
+from .common import paths as _common_paths
+from .common.paths import artifact_locator, bound_artifact_path, repo_local_path
+from .research_memory.paths import verify_bound_artifact
 from .research_memory.schemas import validate_id, validate_trajectory
 from .research_memory.trace import FIELDS, validate_canonical_trace
 from .common.spec import require
@@ -272,8 +273,8 @@ def translate_terminal_descriptor(
     root = Path(repo_root).resolve()
     declaration = spec.to_dict()
     expected = {arm["arm_id"]: arm for arm in declaration["arms"]}
-    from .research_memory.paired import (pair_binding, validate_pair_observation,
-                                         validate_terminal_continuation)
+    from .research_memory.schemas import pair_binding, validate_pair_observation
+    from .research_memory.paired import validate_terminal_continuation
     v2 = declaration["schema_version"] == SCHEMA_VERSION_V2
     resolved = []
     paired_observations = []
@@ -405,7 +406,7 @@ def execute_terminal_descriptor(
     from .research_memory.terminal_wiring import close_terminal_multi_arm
 
     translated = translate_terminal_descriptor(repo_root, spec, descriptor)
-    from .research_memory.paired import pair_binding
+    from .research_memory.schemas import pair_binding
 
     if not any(pair_binding(validate_trajectory(_read(repo_local_path(Path(repo_root).resolve(), arm["trajectory"]))))
                is not None for arm in translated):
@@ -450,8 +451,8 @@ def close_verified_outputs(repo_root: Path, spec: ExperimentSpec, descriptor, *,
             checked = report["observed"]["artifacts"][output_role]
             require(binding["sha256"] == checked["sha256"], "Descriptor/verified artifact mismatch: " + role)
             inspected_path = _artifact_path(Path(item["output_dir"]).absolute(), checked["path"])
-            require(_rml_paths.bound_artifact_path(repo_root, binding["locator"]) == inspected_path, "Descriptor/verified artifact path mismatch: " + role)
-            require(role != "trace" or "trace" in arm and _rml_paths.bound_artifact_path(repo_root, arm["trace"]) == inspected_path, "Descriptor closure trace differs from the inspected trace")
+            require(_common_paths.bound_artifact_path(repo_root, binding["locator"]) == inspected_path, "Descriptor/verified artifact path mismatch: " + role)
+            require(role != "trace" or "trace" in arm and _common_paths.bound_artifact_path(repo_root, arm["trace"]) == inspected_path, "Descriptor closure trace differs from the inspected trace")
         pass_counter = "completed_passes" if "completed_passes" in report["observed"]["progress"] else "epochs"
         for field, counter in (("epoch", pass_counter), ("step", "optimizer_steps"), ("samples", "sample_presentations")):
             require(arm["observed"]["progress"][field]["value"] == report["observed"]["progress"][counter], "Descriptor/verified progress mismatch")
@@ -537,7 +538,7 @@ def build_verified_terminal_descriptor(repo_root: Path, spec: ExperimentSpec, *,
                     "progress": {"epoch": fact(progress["completed_passes"] if "completed_passes" in progress else progress["epochs"]), "step": fact(progress["optimizer_steps"]),
                                  "samples": fact(progress["sample_presentations"])},
                     "costs": costs, "missing_evidence": missing}}
-        require(_rml_paths.bound_artifact_path(root, where["trace"]) == _rml_paths.bound_artifact_path(root, entry["observed"]["artifacts"]["trace"]["locator"]), "Descriptor closure trace differs from the inspected trace")
+        require(_common_paths.bound_artifact_path(root, where["trace"]) == _common_paths.bound_artifact_path(root, entry["observed"]["artifacts"]["trace"]["locator"]), "Descriptor closure trace differs from the inspected trace")
         entries.append(entry)
     descriptor = _descriptor(spec, entries)
     translate_terminal_descriptor(root, spec, descriptor)

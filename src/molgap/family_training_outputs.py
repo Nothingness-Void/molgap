@@ -13,7 +13,8 @@ from .experiment_family_workflow import (
     write_resume_state,
 )
 from .common.io import _safe_local, publish_immutable_bytes
-from .research_memory.trace import atomic_write, file_digest, json_bytes, sync_directory, validate_canonical_trace
+from .common.atomic import atomic_write, json_bytes, sync_directory
+from .research_memory.trace import file_digest, validate_canonical_trace
 from .experiment_spec import AUX_EMA_FILES, AUX_EMA_ROLES, aux_ema_names
 from .family_training_session import validate_session_resume
 from .training_reproducibility import atomic_torch_save

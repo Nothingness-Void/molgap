@@ -17,7 +17,7 @@ from .common.io import _safe_local, publish_immutable_bytes, read_memo
 from .experiment_package import _PackageVerification, read_packaged_text
 from .experiment_input import locate_run
 from .experiment_spec import ExperimentSpec, _canonical, _digest, _unique_object
-from .research_memory.paths import artifact_locator, bound_artifact_path, repo_local_path
+from .common.paths import artifact_locator, bound_artifact_path, repo_local_path
 from .research_memory.trace import file_digest
 from .screen_policy import canonical_fingerprint
 

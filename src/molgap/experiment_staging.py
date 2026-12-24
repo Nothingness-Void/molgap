@@ -11,7 +11,8 @@ from .experiment_package import (
     SIDECARS, _no_links, _source, _spec, build_experiment_source_package,
 )
 from .experiment_preflight import check_release_inputs
-from .research_memory.trace import atomic_write, file_digest, json_bytes
+from .common.atomic import atomic_write, json_bytes
+from .research_memory.trace import file_digest
 
 SOURCE_PIN = b"__PIN_SOURCE_ARCHIVE_SHA256__"
 _MOUNT_SIDECARS = tuple(sorted(SIDECARS - {"source.tar.gz"}))

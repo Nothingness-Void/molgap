@@ -19,9 +19,11 @@ from .experiment_family_workflow import (
     _artifact_path, _check_context, _json, _json_bytes, same_run_comparison_scope, terminal_attempt_id,
     validate_initialization_peer)
 from .experiment_spec import _digest
-from .research_memory import paths as _rml_paths
-from .research_memory.paths import artifact_locator, repo_local_path, verify_bound_artifact
-from .research_memory.trace import file_digest, json_bytes
+from .common import paths as _common_paths
+from .common.paths import artifact_locator, repo_local_path
+from .research_memory.paths import verify_bound_artifact
+from .research_memory.trace import file_digest
+from .common.atomic import json_bytes
 from .screen_policy import canonical_fingerprint
 
 
@@ -40,11 +42,11 @@ def _verify_canonical_output(root, spec, context, package, observed, output_dir)
         require(len(contexts) == 1, "Canonical qualification requires one bound trace context")
         item = contexts[0]
         verify_bound_artifact(root, item["locator"], item["sha256"])
-        _check_context(_json(_rml_paths.bound_artifact_path(root, item["locator"]))["context"], context)
-    artifacts = {(_rml_paths.bound_artifact_path(root, item["locator"]).resolve(), item["sha256"])
+        _check_context(_json(_common_paths.bound_artifact_path(root, item["locator"]))["context"], context)
+    artifacts = {(_common_paths.bound_artifact_path(root, item["locator"]).resolve(), item["sha256"])
                  for item in package["evidence"]["artifacts"]}
     for item in observed["artifacts"].values():
-        path = (_rml_paths.bound_artifact_path(root, item["locator"]) if "locator" in item
+        path = (_common_paths.bound_artifact_path(root, item["locator"]) if "locator" in item
                 else _artifact_path(Path(output_dir), item["path"]))
         require((path.resolve(), item["sha256"]) in artifacts, "Canonical qualification differs from the observed output artifacts")
 
@@ -108,7 +110,7 @@ def resolve_strict_target_transforms(repo_root, resolved, strict_inputs=None):
             if asset is not None:
                 require(type(asset) is dict and set(asset) == {"path", "sha256"}, "Target transform evidence requires path and sha256")
                 _digest(asset["sha256"], "target transform evidence digest")
-                path = _rml_paths.bound_artifact_path(root, asset["path"])
+                path = _common_paths.bound_artifact_path(root, asset["path"])
                 _safe_local(path)
                 raw = path.read_bytes()
                 require(hashlib.sha256(raw).hexdigest() == asset["sha256"], "Target transform evidence file hash mismatch")
@@ -158,8 +160,9 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
     from .research_memory.roles import validate_observed_role_truth
     from .family_training_runner import read_recipe, comparison_objective_identity
     from .family_training_recipe import optimizer_identity
-    from .research_memory.finalize import (current_finalized_directory, load_terminal_input,
-        verified_receipt, prospective_bytes, _qualification_amendment, _bindings)
+    from .research_memory.published import (
+        current_finalized_directory, load_terminal_input, verified_receipt, prospective_bytes, _qualification_amendment)
+    from .research_memory.finalize import _bindings
     root = Path(repo_root).resolve()
     declaration = resolved["spec"].to_dict()
     pair = declaration["prospective"].get("same_run_replay")
@@ -185,7 +188,7 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
                 candidate["evidence"]["artifacts"] = accepted["evidence"]["artifacts"] + [
                     item for item in candidate["evidence"]["artifacts"]
                     if item not in accepted["evidence"]["artifacts"]]
-                trace = _rml_paths.bound_artifact_path(root, candidate["trace_manifest"]["trace_artifact_ref"])
+                trace = _common_paths.bound_artifact_path(root, candidate["trace_manifest"]["trace_artifact_ref"])
                 _qualification_amendment(root, current, prospective_bytes(current, receipt),
                     candidate, trace.read_bytes())
                 accepted.update({key: value for key, value in candidate.items() if key not in accepted})
@@ -211,7 +214,7 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
                 validate_comparison_readiness(comparison,
                     evidence_verifier=lambda ref, sha: verify_bound_artifact(root, ref, sha))
                 expected_ref = (packages[reference_id]["evidence"]["evidence_id"] if reference_id is not None
-                                else _json(_rml_paths.bound_artifact_path(root, plan_entries[arm_id]["reference_bundle"]["path"]))["reference_id"])
+                                else _json(_common_paths.bound_artifact_path(root, plan_entries[arm_id]["reference_bundle"]["path"]))["reference_id"])
                 require(comparison["candidate_id"] == package["evidence"]["evidence_id"] and comparison["reference_id"] == expected_ref, "Canonical strict comparison differs from the accepted pair")
                 comparisons[arm_id] = comparison
             reused[arm_id] = {**locations[arm_id],
@@ -230,8 +233,8 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
     else:
         scopes = {}
         for arm_id, entry in plan_entries.items():
-            pre = validate_comparison_prelaunch(_json(_rml_paths.bound_artifact_path(root, entry["comparison_prelaunch"]["path"])))
-            ref_b = validate_reference_bundle(_json(_rml_paths.bound_artifact_path(root, entry["reference_bundle"]["path"])))
+            pre = validate_comparison_prelaunch(_json(_common_paths.bound_artifact_path(root, entry["comparison_prelaunch"]["path"])))
+            ref_b = validate_reference_bundle(_json(_common_paths.bound_artifact_path(root, entry["reference_bundle"]["path"])))
             retained_refs[arm_id] = (entry, pre, ref_b)
             scopes[arm_id] = {k: pre[k] for k in ("experiment_purpose", "intervention_group_id", "mechanism_id", "declared_intervention_fields")}
     retained_recipes = {arm_id: read_recipe(Path(item["output_dir"]) / "training_contract.json", _frozen_read=True)
@@ -270,7 +273,7 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
         return path.relative_to(root).as_posix()
 
     def binding(pointer):
-        path = _rml_paths.bound_artifact_path(root, pointer)
+        path = _common_paths.bound_artifact_path(root, pointer)
         return {"ref": pointer, "sha256": file_digest(path)}
 
     loaded, sides, bundles = {}, {}, {}
@@ -382,8 +385,8 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
                 ref_bindings = {k: {"ref": v["path"], "sha256": v["sha256"]} for k, v in entry["reference_artifacts"].items() if k != "predictions"}
                 ref_bindings["source_config"] = binding(ref_b["contract_ref"])
                 for p in ref_bindings.values(): verify_bound_artifact(root, p["ref"], p["sha256"])
-                ref_roles = _json(_rml_paths.bound_artifact_path(root, entry["reference_artifacts"]["role_history"]["path"]))
-                ref_tm = _json(_rml_paths.bound_artifact_path(root, entry["reference_artifacts"]["trace_manifest"]["path"]))
+                ref_roles = _json(_common_paths.bound_artifact_path(root, entry["reference_artifacts"]["role_history"]["path"]))
+                ref_tm = _json(_common_paths.bound_artifact_path(root, entry["reference_artifacts"]["trace_manifest"]["path"]))
                 ref_side = {**_readiness_side(ref_b["comparison_identity"], ref_bindings, pre["role_applicability_plan"],
                                               ref_roles["roles"], ref_tm["trace_fields"], True),
                             "reference_bundle_id": ref_b["reference_bundle_id"], "reference_bundle_sha256": reference_bundle_digest(ref_b)}
@@ -415,7 +418,7 @@ def qualify_same_run_terminal_packages(repo_root, resolved, locations, native_re
             package["artifact_hashes"][comparison_ref] = file_digest(root / comparison_ref)
         else:
             arm_bundle_ref = bundle_ref
-        package["artifact_hashes"][arm_bundle_ref] = file_digest(_rml_paths.bound_artifact_path(root, arm_bundle_ref))
+        package["artifact_hashes"][arm_bundle_ref] = file_digest(_common_paths.bound_artifact_path(root, arm_bundle_ref))
         if package["trace_manifest"].get("reference_id") is not None:
             eligible = arm_id == reference_id or comparisons[arm_id]["strict_ready"]
             package["trace_manifest"]["backtest_eligibility"] = {"eligible": eligible,

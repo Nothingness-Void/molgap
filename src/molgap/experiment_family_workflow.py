@@ -20,11 +20,10 @@ from .comparison_readiness import (
 from .experiment_family_artifacts import artifact_adapter, session_inspector
 from .experiment_launch import read_launch_receipt, build_launch_receipt
 from .experiment_spec import ExperimentSpec, _canonical, _digest, _identifier, _text, _unique_object
-from .research_memory import paths as _rml_paths
-from .research_memory.paths import repo_local_path
-from .research_memory.trace import (
-    RMLTraceRecorder, file_digest, json_bytes, validate_canonical_trace,
-)
+from .common import paths as _common_paths
+from .common.paths import repo_local_path
+from .research_memory.trace import RMLTraceRecorder, file_digest, validate_canonical_trace
+from .common.atomic import json_bytes
 from .screen_policy import canonical_fingerprint
 
 
@@ -132,7 +131,7 @@ def _pin(repo_root, pointer, *, external=False, metadata_only=False):
     if external and type(name) is str and name.startswith("external://"):
         if metadata_only:
             return name  # Other-host reference custody is not a worker input.
-        path = _rml_paths.bound_artifact_path(Path(repo_root).resolve(), name)
+        path = _common_paths.bound_artifact_path(Path(repo_root).resolve(), name)
         _safe_local(path)
         require(path.is_file(), "Missing artifact: " + name)
     else:
@@ -860,7 +859,7 @@ def acceptance_dependency_pins(plan: dict) -> dict[str, str]:
                 name = value["path"]
                 _digest(value["sha256"], "acceptance dependency digest")
                 if type(name) is str and name.startswith("external://"):
-                    _rml_paths.bound_artifact_path(Path.cwd(), name)
+                    _common_paths.bound_artifact_path(Path.cwd(), name)
                     return
                 validate_relative_path(name)
                 require(pins.setdefault(name, value["sha256"]) == value["sha256"], "Conflicting acceptance artifact pins")
@@ -920,7 +919,7 @@ def check_acceptance_plan(spec: ExperimentSpec, repo_root: Path, plan: dict, *,
                       "role_history": "role_history_ref", "target_transform_asset": "target_transform_asset_ref",
                       "cost_records": "cost_records_ref", "acceptance": "acceptance_ref", "decision": "decision_ref"}
             for artifact, field in owners.items():
-                require(bindings[artifact]["path"] == bundle[field] or _rml_paths.bound_artifact_path(Path(repo_root).resolve(), bindings[artifact]["path"]) == _rml_paths.bound_artifact_path(Path(repo_root).resolve(), bundle[field]), "Reference artifact/owner pointer mismatch: " + artifact)
+                require(bindings[artifact]["path"] == bundle[field] or _common_paths.bound_artifact_path(Path(repo_root).resolve(), bindings[artifact]["path"]) == _common_paths.bound_artifact_path(Path(repo_root).resolve(), bundle[field]), "Reference artifact/owner pointer mismatch: " + artifact)
         except (ValueError, TypeError, KeyError, OSError) as exc:
             blockers.append(str(exc))
         results.append({"arm_id": entry["arm_id"], "status": "BLOCKED" if blockers else "AVAILABLE", "blockers": blockers})

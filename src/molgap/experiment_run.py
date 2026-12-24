@@ -121,7 +121,7 @@ def accept_run_workflow(profile, repo_root, run_id, attempt_id, *, supplied=None
                         and not execute and not stage_terminal and outcome is None)
     canonical_inputs = False
     if strict_inputs is not None and outcome is None and decision_ref is None and role_audit is None:
-        from .research_memory.finalize import current_finalized_directory, verified_receipt, load_terminal_input
+        from .research_memory.published import current_finalized_directory, verified_receipt, load_terminal_input
         canonical = {}
         canonical_eligible = True
         for arm_id, where in resolved["locations"].items():
@@ -306,8 +306,10 @@ def inspect_run_strict_evidence(repo_root, resolved, inputs, *, require_finalize
     from .comparison_readiness import validate_comparison_readiness
     from .experiment_family_workflow import _artifact_path
     from .family_training_runner import inspect_retained_native_qualification
-    from .research_memory.finalize import current_finalized_directory, verified_receipt, load_terminal_input, _bindings
-    from .research_memory.paths import repo_local_path, bound_artifact_path, verify_bound_artifact
+    from .research_memory.published import current_finalized_directory, verified_receipt, load_terminal_input
+    from .research_memory.finalize import _bindings
+    from .common.paths import repo_local_path, bound_artifact_path
+    from .research_memory.paths import verify_bound_artifact
     from .research_memory.replay import build_replay_pool
     from .research_memory.schemas import validate_trace_manifest, validate_trajectory
     from .research_memory.trace import file_digest, load_canonical_trace, validate_manifest_trace
