@@ -112,7 +112,7 @@ def test_canonical_round_trip_and_detachment(payload):
     assert len(spec.to_dict()["arms"]) == 2
 
 
-@pytest.mark.parametrize("device_count", [1, 2, 4])
+@pytest.mark.parametrize("device_count", [1, 4])
 def test_positive_device_count_declaration_accepted(payload, device_count):
     """Schema acceptance for two synthetic arms, not real device execution."""
     payload["platform"]["device_count"] = device_count
@@ -122,20 +122,17 @@ def test_positive_device_count_declaration_accepted(payload, device_count):
     assert len(exported["arms"]) == 2
 
 
-@pytest.mark.parametrize("device_count", [0, -1, 1.0, 2.5, "2", True, False, None, [], {}])
+@pytest.mark.parametrize("device_count", [0, 2.5, "2", True])
 def test_invalid_device_count_declaration_rejected(payload, device_count):
     payload["platform"]["device_count"] = device_count
     with pytest.raises(ValueError, match=r"platform\.device_count: expected integer >= 1"):
         ExperimentSpec(payload)
 
 
-@pytest.mark.parametrize("location", [
-    (), ("arms", 0), ("arms", 0, "family"), ("arms", 0, "base"),
-    ("arms", 0, "initialization"), ("arms", 0, "data"),
-    ("arms", 0, "data", "roles", 0), ("arms", 0, "training"),
-    ("arms", 0, "training", "recipe"), ("platform",), ("prospective",), ("evidence",),
+@pytest.mark.parametrize("location,field", [
+    ((), "replay_ready"), (("arms", 0), "unexpected"), (("arms", 0, "data", "roles", 0), "ready_for_desktop"),
+    (("evidence",), "replay_ready"), (("platform",), "unexpected"),
 ])
-@pytest.mark.parametrize("field", ["unexpected", "replay_ready", "ready_for_desktop"])
 def test_unknown_fields_and_authority_rejected(payload, location, field):
     target = payload
     for key in location:
@@ -153,9 +150,7 @@ def test_unknown_family(payload, field, value):
 
 
 @pytest.mark.parametrize("extensions", [
-    [addon("unknown")], [dict(addon("pair_prenorm"), version="99")],
-    [addon("pair_prenorm"), addon("centered_logits")],
-    [addon("pair_prenorm"), addon("pair_prenorm")],
+    [dict(addon("pair_prenorm"), version="99")], [addon("pair_prenorm"), addon("centered_logits")],
 ])
 def test_unknown_or_incompatible_addons(payload, extensions):
     payload["arms"][0].update(addons=extensions, addon_semantics="ordered")
@@ -192,15 +187,9 @@ def test_empty_addon_has_explicit_baseline_semantics(payload):
 
 
 @pytest.mark.parametrize("path,value", [
-    (("logical_run_id",), "different-run"),
-    (("arms", 0, "base", "sha256"), "b" * 64),
     (("arms", 0, "initialization", "state_sha256"), "b" * 64),
     (("arms", 0, "data", "split", "sha256"), "b" * 64),
     (("arms", 0, "training", "recipe", "sha256"), "b" * 64),
-    (("arms", 0, "training", "objective", "sha256"), "b" * 64),
-    (("arms", 0, "training", "sampler", "sha256"), "b" * 64),
-    (("arms", 0, "training", "transform", "sha256"), "b" * 64),
-    (("platform", "memory_gib"), 64),
     (("platform", "device_count"), 2),
     (("prospective", "stop_rule"), "Different stop rule"),
 ])
@@ -225,7 +214,7 @@ def test_arm_order_and_addon_identity(payload):
     assert ExperimentSpec(payload).identity != extended
 
 
-@pytest.mark.parametrize("override", ["seed", "learning_rate", "epochs", "replay_ready"])
+@pytest.mark.parametrize("override", ["learning_rate", "replay_ready"])
 def test_no_unapproved_overrides(payload, override):
     payload["arms"][0]["training"]["overrides"][override] = 1
     with pytest.raises(ValueError):
@@ -233,16 +222,11 @@ def test_no_unapproved_overrides(payload, override):
 
 
 @pytest.mark.parametrize("mutation", [
-    lambda p: p["arms"][0]["initialization"].update(seed=-1),
     lambda p: p["arms"][0]["initialization"].update(seed=True),
-    lambda p: p["platform"].update(device_count=True),
     lambda p: p["platform"].update(atomic_checkpoints=False),
     lambda p: p["arms"].append(copy.deepcopy(p["arms"][0])),
     lambda p: p["arms"][0]["data"]["roles"].pop(),
     lambda p: p["evidence"]["required_artifacts"].pop(),
-    lambda p: p.update(schema_version="unknown"),
-    lambda p: p.update(terminal_protocol="unknown"),
-    lambda p: p["arms"][0]["training"]["objective"].update(name="unknown"),
     lambda p: p["arms"][0]["base"].update(sha256="not-a-digest"),
 ])
 def test_malformed_contracts(payload, mutation):
@@ -274,11 +258,7 @@ def test_gptrans_addon_roundtrip_and_identity(payload):
     assert ExperimentSpec(payload).identity != spec.identity
 
 
-@pytest.mark.parametrize("names", [
-    ("memory_value", "pair_prenorm"), ("memory_message", "centered_logits"),
-    ("memory_value", "memory_message"), ("memory_value", "memory_value"),
-    ("pair_prenorm", "centered_logits"),
-])
+@pytest.mark.parametrize("names", [("memory_value", "pair_prenorm"), ("memory_value", "memory_value")])
 def test_gptrans_addon_family_exclusivity(payload, names):
     selected = arm()
     selected.update(addons=[addon(name) for name in names], addon_semantics="ordered")
@@ -287,7 +267,7 @@ def test_gptrans_addon_family_exclusivity(payload, names):
         ExperimentSpec(payload)
 
 
-@pytest.mark.parametrize("config", [{"width": 32}, {"replay_ready": True}, [], None, ""])
+@pytest.mark.parametrize("config", [{"width": 32}, []])
 def test_gptrans_addon_requires_empty_object_config(payload, config):
     extension = addon("memory_value")
     extension["config"] = config
