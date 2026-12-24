@@ -1057,3 +1057,10 @@ def test_reindex_lists_missing_experiments_and_is_idempotent(tmp_path, capsys):
     text = index.read_text(encoding="utf-8")
     assert text.index("(pcqm_b/") < text.index("(pcqm_x/") < text.index("(pcqm_x_long/") < text.index("(pcqm_z/") < text.index("tail text")
     assert run("--execute")[1]["added"] == [] and index.read_text(encoding="utf-8") == text
+
+
+def test_a_family_arm_is_terminal_when_it_leaves_a_completion_manifest(tmp_path):
+    sys.path.insert(0, str(REPO_ROOT / "platforms"))
+    from adapter_core import _read_arm_state
+    (tmp_path / "completion_manifest.json").write_text(json.dumps({"status": "COMPLETE"}), encoding="utf-8")
+    assert _read_arm_state(tmp_path, tmp_path)["state"] == "COMPLETE"

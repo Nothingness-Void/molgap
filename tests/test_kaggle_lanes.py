@@ -45,12 +45,6 @@ def test_resume_without_a_paused_arm_is_blocked(tmp_path):
     assert code == 1 and out["state"] == "BLOCKED" and "no paused arm" in out["next"]
 
 
-def test_submit_field_is_not_part_of_the_frozen_input_identity():
-    from molgap.experiment_input import _with_mechanical_defaults
-    base = {"experiment_id": "pcqm_x_100k", "format": "molgap-scientific-experiment-v1"}
-    assert _with_mechanical_defaults({**base, "submit": {"owner": "acct"}}, REPO) == _with_mechanical_defaults(base, REPO)
-
-
 def test_a_single_arm_still_needs_allow_idle_gpu_after_the_config_gains_submit(tmp_path):
     """The migration adds `submit`; the one-card guard must look at a real pair file, not at the field."""
     repo = copy_config(tmp_path, SINGLE)

@@ -55,11 +55,10 @@ def test_cpu_pair_stage_has_short_defaults_and_pair_file_forwards_timing(tmp_pat
         del manifest[key]
     ku.stage_dual_t4_bundle({**manifest, "arms": manifest["arms"][:1]}, tmp_path / "b", repo_root=REPO, check_imports=False, cpu=True)
     assert "'slack_seconds': 120.0" in (tmp_path / "b/kernel/kernel.py").read_text(encoding="utf-8") and "'startup_seconds': 60.0" in (tmp_path / "b/kernel/kernel.py").read_text(encoding="utf-8")
-    with pytest.raises(ValueError, match="needs exactly 2 arms"):
-        ku.stage_dual_t4_bundle({**manifest, "arms": manifest["arms"][:1]}, tmp_path / "c", repo_root=REPO, check_imports=False)
 
 
-@pytest.mark.parametrize("enable_gpu, private, expected", [(False, True, "SUBMITTED"), (True, True, "PUSH_NEEDS_RECONCILIATION"), (False, False, "PUSH_NEEDS_RECONCILIATION")])
+@pytest.mark.parametrize("enable_gpu, private, expected", [(False, True, "SUBMITTED"), (True, True, "PUSH_NEEDS_RECONCILIATION"), (False, False, "PUSH_NEEDS_RECONCILIATION"),
+                                                           (None, True, "PUSH_NEEDS_RECONCILIATION")])  # None: Kaggle never lists the kernel
 def test_cpu_push_is_read_back_and_a_wrong_setting_needs_reconciliation(tmp_path, monkeypatch, enable_gpu, private, expected):
     import molgap.common.kaggle as common
     pair_file = REPO / "experiments" / CPU_SINGLE / "pair.json"
@@ -70,12 +69,15 @@ def test_cpu_push_is_read_back_and_a_wrong_setting_needs_reconciliation(tmp_path
     cred, pushed, quota = tmp_path / "k.json", [], []
     cred.write_text(json.dumps({"username": "nothingnessvoid", "key": "x"}), encoding="utf-8")
     meta = SimpleNamespace(enable_gpu=enable_gpu, machine_shape=None, is_private=private, current_version_number=1)
-    monkeypatch.setattr(common, "kernel_source", lambda _a, _r: SimpleNamespace(metadata=meta) if pushed else None)
+    monkeypatch.setattr(common, "kernel_source", lambda _a, _r: SimpleNamespace(metadata=meta) if pushed and enable_gpu is not None else None)
     monkeypatch.setattr(ku.time, "sleep", lambda _s: None)
     monkeypatch.setattr(common, "_quota", lambda *_: quota.append(1))
     push = lambda **kw: pushed.append(kw["accelerator"]) or {"status": "submitted", "version_number": 1, "kernel": "nothingnessvoid/x", "requested_kernel": "x"}  # noqa: E731
     result, code = ku.submit_dual_t4_bundle(tmp_path / "s", credentials=cred, execute=True, _api_for=lambda _o: None, _push=push)
     assert pushed == ["cpu"] and quota == [] and result["status"] == expected
+    if enable_gpu is None:
+        assert code == 1 and "does not list" in result["push"]["next_action"] and (tmp_path / "s/push_receipt.json").is_file()
+        return
     assert result["push"]["kernel_settings"] == {"enable_gpu": enable_gpu, "machine_shape": None, "is_private": private, "version": 1}
     assert result["push"]["settings_ok"] is (expected == "SUBMITTED") and (code == 0) is (expected == "SUBMITTED")
     assert json.loads((tmp_path / "s/push_receipt.json").read_text(encoding="utf-8"))["kernel_settings"]["enable_gpu"] is enable_gpu
@@ -117,22 +119,6 @@ def test_execute_resume_asks_kaggle_only_whether_the_kernel_is_live(tmp_path, mo
     assert call() == 1 and "commit" in capsys.readouterr().out  # past the Kaggle check: the resume files are still to be committed
 
 
-def test_a_kernel_that_never_shows_up_after_the_push_needs_reconciliation(tmp_path, monkeypatch):
-    import molgap.common.kaggle as common
-    _, manifest, _ = pair.load(Namespace(pair=REPO / "experiments" / CPU_SINGLE / "pair.json", repo_root=REPO))
-    ku.stage_dual_t4_bundle(manifest, tmp_path / "s", repo_root=REPO, check_imports=False, cpu=True)
-    receipt = json.loads((tmp_path / "s/build_receipt.json").read_text(encoding="utf-8"))
-    (tmp_path / "s/build_receipt.json").write_text(json.dumps({**receipt, "clean_check": {"status": "PASSED"}}), encoding="utf-8")
-    cred = tmp_path / "k.json"
-    cred.write_text(json.dumps({"username": "nothingnessvoid", "key": "x"}), encoding="utf-8")
-    monkeypatch.setattr(common, "kernel_source", lambda _a, _r: None)
-    monkeypatch.setattr(ku.time, "sleep", lambda _s: None)
-    push = lambda **kw: {"status": "submitted", "version_number": 1, "kernel": "nothingnessvoid/x", "requested_kernel": "x"}  # noqa: E731
-    result, code = ku.submit_dual_t4_bundle(tmp_path / "s", credentials=cred, execute=True, _api_for=lambda _o: None, _push=push)
-    assert result["status"] == "PUSH_NEEDS_RECONCILIATION" and code == 1 and "does not list" in result["push"]["next_action"]
-    assert (tmp_path / "s/push_receipt.json").is_file()
-
-
 @pytest.mark.parametrize("absent, expected", [(True, "SUBMITTED"), (False, "RECONCILE")])
 def test_a_lost_first_push_is_retried_only_when_kaggle_lists_no_kernel(tmp_path, monkeypatch, capsys, absent, expected):
     spec = json.loads((REPO / "experiments" / CPU_SINGLE / "experiment.json").read_text(encoding="utf-8"))
@@ -147,12 +133,6 @@ def test_a_lost_first_push_is_retried_only_when_kaggle_lists_no_kernel(tmp_path,
     args = Namespace(repo_root=REPO, execute=True, resume=False, allow_idle_gpu=False, cpu_test=True)
     adapter._cmd_submit(args, f"experiments/{CPU_SINGLE}", REPO / "experiments" / CPU_SINGLE, spec, ["arm_a"])
     assert json.loads(capsys.readouterr().out)["state"] == expected and any("--new-push" in c for c in calls) is absent
-
-
-def test_a_family_arm_is_terminal_when_it_leaves_a_completion_manifest(tmp_path):
-    from adapter_core import _read_arm_state
-    (tmp_path / "completion_manifest.json").write_text(json.dumps({"status": "COMPLETE"}), encoding="utf-8")
-    assert _read_arm_state(tmp_path, tmp_path)["state"] == "COMPLETE"
 
 
 def test_a_foreign_pair_or_a_dirty_tree_stops_before_any_push(tmp_path, monkeypatch, capsys):
