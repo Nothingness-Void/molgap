@@ -23,16 +23,16 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))  # this checkout's code, not the primary's
-from adapter import _has_protected_path, _kernel_verdict  # noqa: E402
-from adapter_core import tail_holdout_config, tail_holdout_file, tail_holdout_token  # noqa: E402
-from kernel_download import retrieve_kernels  # noqa: E402
-from molgap.kaggle_unified import (DATA_PRESETS, DEFAULT_PROFILE, stage_dual_t4_bundle, submit_dual_t4_bundle,  # noqa: E402
-                                   upload_private_dataset)
+from adapter_core import _git_clean_head, _has_protected_path, tail_holdout_config, tail_holdout_file, tail_holdout_token  # noqa: E402
+from kernel_download import kernel_verdict, retrieve_kernels  # noqa: E402
+from molgap.kaggle_unified import (DATA_PRESETS, DEFAULT_PROFILE, STARTUP_SECONDS, stage_dual_t4_bundle,  # noqa: E402
+                                   submit_dual_t4_bundle, upload_private_dataset)
 
 LANE_KEYS = {"arm_id", "entry", "args", "env", "pythonpath", "resume", "stages", "est_hours", "compare_key", "data_preset",
              "datasets", "extra_source_files", "pip_packages"}
+QUOTA_MARGIN_HOURS = 1.0  # estimates are rough
 EPILOG = """examples:
   pair.py plan experiments/a/pair.json                  check the pair and print lanes, hours and closure; writes nothing
   pair.py push experiments/a/pair.json --execute        stage at HEAD, check the quota, push once
@@ -104,12 +104,18 @@ def creds(args):
             if value for x in (flag, str(value))]
 
 
+def lane_hours(lane):
+    """Estimated hours of one card's work: the sum over its stages, else the lane's own est_hours; None when unknown."""
+    stages = lane.get("stages") or ()
+    return sum(s["est_hours"] for s in stages) if stages and all(s.get("est_hours") for s in stages) else lane.get("est_hours")
+
+
 def plan(args):
     _, manifest, lanes = load(args)
     with tempfile.TemporaryDirectory() as tmp:  # a throwaway stage: it proves the import closure and the path arguments
-        receipt = stage_dual_t4_bundle(manifest, Path(tmp) / "stage", repo_root=args.repo_root, allow_dirty=True,
+        receipt = stage_dual_t4_bundle(manifest, Path(tmp) / "stage", repo_root=args.repo_root,
                                        allow_idle_gpu=args.allow_idle_gpu, check_imports=False, cpu=args.cpu)
-    hours = [lane.get("est_hours") or sum(s.get("est_hours", 0) for s in lane.get("stages", ())) for lane in lanes]
+    hours = [lane_hours(lane) for lane in lanes]
     cap, known = receipt["wall_cap_hours"], all(hours)
     print(json.dumps({"kernel": receipt["kernel"], "wall_cap_hours": cap,
                       "embedded_files": [n for n in receipt["embedded_files"] if not n.startswith("src/molgap/")],
@@ -125,6 +131,11 @@ def plan(args):
 
 def push(args):
     pair, manifest, lanes = load(args)
+    if _git_clean_head(args.repo_root) is None:  # checked before an old stage is reused: it holds HEAD's files, not this tree's
+        raise ValueError("Commit the experiment and push from a clean git worktree")
+    quota_h, hours = args.min_quota_hours, [lane_hours(lane) for lane in lanes]
+    if quota_h is None and all(hours):  # one lane without an estimate leaves the default: the wall cap
+        quota_h = min(max(hours) + manifest.get("startup_seconds", STARTUP_SECONDS) / 3600 + QUOTA_MARGIN_HOURS, manifest.get("wall_cap_hours", 11.0))
     stage = stage_dir(args, pair, resuming=any(lane.get("resume") for lane in lanes))
     if args.execute and not args.new_push and (lost := unconfirmed(stage, pair["slug"])):  # a lost response at another commit
         print(json.dumps({"status": "PUSH_STATE_UNKNOWN", "stage_dir": str(lost), "next": "run status; check the kernel, then --new-push"}, indent=1))
@@ -132,7 +143,7 @@ def push(args):
     if not (stage / "build_receipt.json").is_file():  # a rerun at the same commit reuses its stage, so its push record
         stage_dual_t4_bundle(manifest, stage, repo_root=args.repo_root, allow_idle_gpu=args.allow_idle_gpu, cpu=args.cpu)
     result, code = submit_dual_t4_bundle(stage, credentials=args.credentials, profile_path=args.profile, key_dir=args.key_dir,
-                                         min_quota_hours=args.min_quota_hours, execute=args.execute, new_push=args.new_push)
+                                         min_quota_hours=quota_h, execute=args.execute, new_push=args.new_push)
     print(json.dumps({"stage_dir": str(stage), **result}, indent=1, sort_keys=True))
     return code
 
@@ -190,7 +201,7 @@ def close(args):
         raise ValueError("close needs --judgement: the conclusion of a real run is yours to write; only a cpu_test experiment gets one generated")
     if _has_protected_path(args.retrieved):
         raise ValueError("the retrieved folder must not sit under protected data")
-    run, kernel = _kernel_verdict(args.retrieved)
+    run, kernel = kernel_verdict(args.retrieved)
     if (exp / "rml_closure").exists():
         raise ValueError("this experiment already has an rml_closure folder; a closure is never overwritten")
     retrieval = json.loads((run.parent / "_kernel_retrieval.json").read_text(encoding="utf-8"))
@@ -280,7 +291,7 @@ def build_parser():
     for name in ("plan", "push"):
         verbs[name].add_argument("--allow-idle-gpu", action="store_true", help="authorize a single lane leaving one T4 idle")
         verbs[name].add_argument("--cpu", action="store_true", help="route test: one or two lanes, no accelerator, no GPU quota check, short slack and startup")
-    verbs["push"].add_argument("--min-quota-hours", type=float, help="block below this GPU quota (default: the wall cap; 0 skips)")
+    verbs["push"].add_argument("--min-quota-hours", type=float, help="block below this GPU quota (default: longest lane's est_hours + startup + 1 h, at most the wall cap; the wall cap when a lane has no estimate; 0 skips)")
     verbs["push"].add_argument("--new-push", action="store_true", help="push another version of a pushed stage, e.g. to resume a pause (refused while one runs; the quota and owner checks stay on)")
     verbs["push"].add_argument("--execute", action="store_true", help="really push")
     verbs["status"].add_argument("--remote", action="store_true", help="also read the kernel's state on Kaggle")

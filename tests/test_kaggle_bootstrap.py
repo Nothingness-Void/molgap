@@ -371,7 +371,6 @@ def test_shared_recipe_resolution_records_nested_metadata_without_shard_decode(
     assert "INPUT_RESOLVED fixture_arm datasets/release-owner/slug/manifest.json" in capsys.readouterr().out
 
 
-
 def test_atomic_fallback_cleans_up_failed_replace(entry, monkeypatch):
     entry.OUTPUT_ROOT.mkdir()
     target = entry.OUTPUT_ROOT / "observation.json"

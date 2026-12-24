@@ -15,6 +15,8 @@ from pathlib import Path
 import pytest
 import torch
 
+if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file():
+    pytest.skip("Kaggle platform is absent", allow_module_level=True)
 pytest_plugins = ["test_experiment_workflow"]
 
 from molgap import experiment_launch as launch

@@ -33,11 +33,10 @@ def _jobs(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> 
         if not entry or (args.execute and not (args.repo_root / entry).is_file()):
             return None, "add platform.local.entry (an existing script) or a contract block"
         return [("", ["python", entry, "--root", str(_run_root(spec))])], ""
-    exp_resolved, jobs = exp_dir.resolve(), []
+    jobs = []  # adapter_core already holds entry and config under this experiment
     for aid in arm_ids:
         entry, cfg = args.repo_root / c_arms[aid]["entry"], args.repo_root / c_arms[aid]["config"]
-        if args.execute and (not entry.is_file() or not cfg.is_file() or not _no_reparse_between(exp_dir, entry) or not _no_reparse_between(exp_dir, cfg)
-                or not entry.resolve().is_relative_to(exp_resolved) or not cfg.resolve().is_relative_to(exp_resolved)):
+        if args.execute and (not entry.is_file() or not cfg.is_file() or not _no_reparse_between(exp_dir, entry) or not _no_reparse_between(exp_dir, cfg)):
             return None, f"missing or invalid entry/config for arm {aid}"
         jobs.append((f"-{aid}", ["python", str(entry), "--config", str(cfg)]))
     return jobs, ""

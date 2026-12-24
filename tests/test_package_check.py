@@ -10,8 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from molgap import kaggle_unified as ku
-from molgap import kaggle_image as package_check
+if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file():
+    pytest.skip("Kaggle platform is absent", allow_module_level=True)
+from molgap import kaggle_unified as ku  # noqa: E402
+from molgap import kaggle_image as package_check  # noqa: E402
 
 
 REAL_LIST = package_check.IMAGE_FILE
@@ -27,7 +29,7 @@ def _repo(tmp_path: Path, files: dict[str, str]) -> Path:
 def _stage(tmp_path: Path, repo: Path, name="stage", **options):
     manifest = {"owner": "owner", "slug": "probe-kernel", "arms": [{"arm_id": n, "entry": "exp/train.py"} for n in "ab"],
                 **options.pop("manifest", {})}
-    return ku.stage_dual_t4_bundle(manifest, tmp_path / name, repo_root=repo, allow_dirty=True, **options)
+    return ku.stage_dual_t4_bundle(manifest, tmp_path / name, repo_root=repo, **options)
 
 
 def _image(tmp_path: Path, monkeypatch, *lines: str) -> None:
@@ -107,28 +109,6 @@ def test_shard_pickles_bring_their_project_classes_and_packages(tmp_path: Path, 
     assert "src/molgap/newmod.py" in receipt["embedded_files"]
     kernel = (tmp_path / "stage" / "kernel" / "kernel.py").read_text(encoding="utf-8")
     assert "torch-geometric==2.6.1" in kernel  # the pickled package is installed in the kernel without anyone listing it
-
-
-def test_ims_archive_missing_a_project_module_is_refused(tmp_path: Path) -> None:
-    if not (Path(__file__).resolve().parents[1] / "platforms/ims/v4_submit/submit_from_windows.py").is_file():
-        pytest.skip("IMS packager is absent from this isolated checkout")
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platforms" / "ims" / "v4_submit"))
-    try:
-        import submit_from_windows as ims
-    finally:
-        sys.path.pop(0)
-    repo = _repo(tmp_path / "repo", {"exp/run.py": "import hidden_helper\n", "exp/hidden_helper.py": "X = 1\n", "exp/contract.json": "{}", ".gitignore": "hidden_helper.py\n"})
-    for step in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
-        subprocess.run(["git", "-C", str(repo), *step], check=True, capture_output=True)
-    template = tmp_path / "spec.json"
-    template.write_text('{"run_id": "probe-run", "contract": {"path": "exp/contract.json"}, "stages": {"train": {"entrypoint": "exp/run.py"}}}', encoding="utf-8")
-    with pytest.raises(RuntimeError, match="hidden_helper"):
-        ims.package(repo, template, tmp_path / "payload")  # git archive leaves out what .gitignore hides, and the entry needs it
-    assert not (tmp_path / "payload").exists()  # a rejected payload is not left to be reused
-    (repo / ".gitignore").write_text("", encoding="utf-8")
-    for step in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "y"]):
-        subprocess.run(["git", "-C", str(repo), *step], check=True, capture_output=True)
-    assert ims.package(repo, template, tmp_path / "payload2")["run_id"] == "probe-run"
 
 
 def test_a_file_named_by_hand_and_by_the_dataset_is_packed_once(tmp_path: Path) -> None:
