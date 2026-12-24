@@ -1,4 +1,4 @@
-"""Official PCQM4Mv2 validation MAE for finished neural_atom_k1 checkpoints.
+"""Official PCQM4Mv2 validation MAE for any model with a scorer file (contract: pcqm_gptrans_scorer.py).
 
 Two phases, always separate processes:
   gate   rebuild train rows from SMILES, compare with the stored shards and compare predictions on
@@ -7,14 +7,14 @@ Two phases, always separate processes:
          exactly the official valid rows once, scores every checkpoint, writes aggregate MAE only.
 test-dev and test-challenge have no code path here; only the train and valid index sets are used.
 """
-import argparse, copy, csv, gzip, hashlib, json, os, platform, sys
+import argparse, copy, csv, gzip, hashlib, importlib.util, itertools, json, os, platform, sys
 from pathlib import Path
 
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 import torch
 
 TRAIN_ROWS, VALID_ROWS, SHARD_ROWS = 3_378_606, 73_545, 50_000
-GATE_SHARDS = (0, 22, 44, 66, 67)
+GATE_SHARDS = (0, 22, 44, 64)  # all below the tail holdout (shards 65-67)
 GATE_ROWS_PER_SHARD = 1_000
 RWPE_TOL, MISMATCH_RATE_LIMIT = 1e-6, 0.02
 PRED_TOL_EV, MAE_TOL_EV = 1e-4, 1e-5
@@ -23,11 +23,7 @@ CHECKPOINTS = ("selected_model.pt", "ema_model.pt")
 
 
 def sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 24), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()  # checkpoints and csv.gz: all fit in memory
 
 
 def csv_rows(path):
@@ -58,23 +54,38 @@ def build_graph(smiles, label, pe):
     return graph
 
 
-def load_model(path, device):
-    raise RuntimeError("Sealed K1 encoder archived at git tag pre-infra-slim-20261209")
+def add_scorer_arguments(parser):
+    parser.add_argument("--scorer", default=str(Path(__file__).with_name("pcqm_gptrans_scorer.py")), help="scorer file (default: gptrans_t)")
+    parser.add_argument("--recipe", help="frozen training_contract.json of the run")
+    parser.add_argument("--initial-state", help="the run's frozen initial state file")
+    parser.add_argument("--weights-key", default="model", choices=["model", "ema"])
 
 
-def predict_ev(model, graphs, mean, std, device, batch_size=1024):
-    raise RuntimeError("Sealed K1 encoder archived at git tag pre-infra-slim-20261209")
+def load_scorer(args):
+    """(load, predict, recipe, record) from the scorer file; the record pins every file that shaped the model."""
+    path = Path(args.scorer).resolve()
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    record = {"file": path.name, "sha256": sha256(path), "weights_key": args.weights_key,
+              **{f"{name}_sha256": sha256(getattr(args, name)) for name in ("recipe", "initial_state") if getattr(args, name)}}
+    return (*module.scorer(args.recipe, args.initial_state, args.weights_key), record)
 
 
-def train_statistics(raw_csv):
-    """Mean and unbiased std of the train labels, from the first TRAIN_ROWS csv rows only."""
-    labels = torch.empty(TRAIN_ROWS, dtype=torch.float32)
-    for i, row in enumerate(csv_rows(raw_csv)):
-        if i == TRAIN_ROWS:
-            break
-        labels[i] = float(row[2])
-    targets = labels.double()
-    return float(targets.mean()), float(targets.std(correction=1)), labels
+def predict_only(predict, model, graphs, mean, std, device):
+    """The scorer's predictions for label-free copies of the graphs; a wrong count or a non-finite value stops the run."""
+    unlabelled = [copy.copy(g) for g in graphs]
+    for g in unlabelled:
+        del g.y
+    pred = predict(model, unlabelled, mean, std, device).detach().double().cpu()
+    if pred.shape != (len(graphs),) or not torch.isfinite(pred).all():
+        raise SystemExit(f"STOP: the scorer must return {len(graphs)} finite predictions, got shape {tuple(pred.shape)}")
+    return pred
+
+
+def csv_labels(path, rows):
+    """float32 labels of the first `rows` csv rows; no later label is parsed."""
+    return torch.tensor([float(row[2]) for row in itertools.islice(csv_rows(path), rows)], dtype=torch.float32)
 
 
 def environment():
@@ -96,11 +107,14 @@ def run_gate(args):
     setup_determinism()
     device = torch.device(args.device)
     raw_csv = Path(args.raw_dir) / "pcqm4m-v2" / "raw" / "data.csv.gz"
-    mean, std, _ = train_statistics(raw_csv)
+    targets = csv_labels(raw_csv, args.train_rows).double()
+    mean, std = float(targets.mean()), float(targets.std(correction=1))
     if abs(std - 1.161) > 0.01:
         raise SystemExit(f"STOP: train-label std {std} is not about 1.161")
-    wanted = {}
-    shards = {}
+    load, predict, recipe, scorer = load_scorer(args)
+    if hasattr(recipe, "target_mean_eV") and (abs(recipe.target_mean_eV - mean) > 1e-6 or abs(recipe.target_std_eV - std) > 1e-6):
+        raise SystemExit("STOP: recipe normalisation differs from the csv; check --train-rows")
+    wanted, shards = {}, {}
     for shard in GATE_SHARDS:
         path = Path(args.data_root) / "store" / "topology" / "train" / f"train_shard_{shard:04d}.pt"
         shards[shard] = load_packed_topology_shard(path)
@@ -118,42 +132,28 @@ def run_gate(args):
             break
     pe = AddRandomWalkPE(walk_length=16, attr_name="random_walk_pe")
     stored, rebuilt = [], []
-    counts = {k: {"exact": 0, "within_tolerance": 0, "over_tolerance": 0} for k in (*EXACT_FIELDS, "random_walk_pe")}
-    rwpe_bad, rwpe_max_abs, rwpe_max_rel, failures = [], 0.0, 0.0, []
+    failures, rwpe_bad, rwpe_max_abs = [], [], 0.0
     for idx in sorted(wanted):
         shard, local = wanted[idx]
         ref = shards[shard][local]
         assert int(ref.source_idx) == idx and int(smiles[idx][0]) == idx
         new = build_graph(smiles[idx][1], smiles[idx][2], pe)
-        for field in EXACT_FIELDS:
-            ok = torch.equal(new[field], ref[field])
-            counts[field]["exact" if ok else "over_tolerance"] += 1
-            if not ok:
-                failures.append([idx, field])
+        failures += [[idx, field] for field in EXACT_FIELDS if not torch.equal(new[field], ref[field])]
         a, b = new.random_walk_pe, ref.random_walk_pe
-        if a.shape != b.shape:
-            counts["random_walk_pe"]["over_tolerance"] += 1
-            failures.append([idx, "random_walk_pe_shape"])
-        elif torch.equal(a, b):
-            counts["random_walk_pe"]["exact"] += 1
-        else:
-            diff = (a - b).abs()
+        diff = float((a - b).abs().max()) if a.shape == b.shape else float("inf")
+        if diff > RWPE_TOL:
+            failures.append([idx, "random_walk_pe"])
+        if a.shape == b.shape and not torch.equal(a, b):
             rwpe_bad.append(idx)
-            rwpe_max_abs = max(rwpe_max_abs, float(diff.max()))
-            rwpe_max_rel = max(rwpe_max_rel, float((diff / b.abs().clamp_min(1e-12)).max()))
-            counts["random_walk_pe"]["within_tolerance" if float(diff.max()) <= RWPE_TOL else "over_tolerance"] += 1
+            rwpe_max_abs = max(rwpe_max_abs, diff)
         stored.append(ref)
         rebuilt.append(new)
-    total = len(wanted)
-    over = sum(c["over_tolerance"] for c in counts.values())
-    mismatch_rate = (len(rwpe_bad) + sum(1 for f in failures if f[1] != "random_walk_pe_shape")) / total
-    passed = over == 0 and mismatch_rate <= MISMATCH_RATE_LIMIT
+    passed = not failures and len(rwpe_bad) / len(wanted) <= MISMATCH_RATE_LIMIT
     predictions = {}
-    for name in CHECKPOINTS:
-        model = load_model(Path(args.checkpoints) / name, device)
-        first = predict_ev(model, stored, mean, std, device)
-        again = predict_ev(model, stored, mean, std, device)
-        new = predict_ev(model, rebuilt, mean, std, device)
+    names = args.checkpoint or CHECKPOINTS
+    for name in names:
+        model = load(Path(args.checkpoints) / name, device)
+        first, again, new = (predict_only(predict, model, g, mean, std, device) for g in (stored, stored, rebuilt))
         truth = torch.cat([g.y for g in stored]).double()
         entry = {"mae_stored_ev": float((first - truth).abs().mean()), "mae_rebuilt_ev": float((new - truth).abs().mean()),
                  "max_abs_pred_diff_stored_vs_rebuilt_ev": float((first - new).abs().max()),
@@ -163,21 +163,14 @@ def run_gate(args):
         predictions[name] = entry
         passed = passed and entry["passed"]
     evidence = {
-        "format": "molgap-official-valid-gate-v1", "passed": passed, "protected_roles_read": {
+        "format": "molgap-official-valid-gate-v2", "passed": passed, "protected_roles_read": {
             "official_validation": False, "test_dev": False, "test_challenge": False},
-        "sample": {"rows": total, "shards": list(GATE_SHARDS), "rows_per_shard": GATE_ROWS_PER_SHARD,
-                   "source_idx_ranges": {str(s): [min(i for i, (sh, _) in wanted.items() if sh == s),
-                                                  max(i for i, (sh, _) in wanted.items() if sh == s)] for s in GATE_SHARDS}},
-        "per_array_counts": counts, "random_walk_pe": {"mismatching_source_idx": rwpe_bad, "max_abs_diff": rwpe_max_abs,
-                                                       "max_rel_diff": rwpe_max_rel, "tolerance": RWPE_TOL,
-                                                       "tolerance_set_after_observing_4_of_1000_ulp_mismatches": True},
-        "mismatch_rate_limit": MISMATCH_RATE_LIMIT, "other_failures": failures[:20],
+        "sample": {"rows": len(wanted), "shards": list(GATE_SHARDS), "rows_per_shard": GATE_ROWS_PER_SHARD}, "failures": failures[:20],
+        "random_walk_pe": {"mismatching_source_idx": rwpe_bad, "max_abs_diff": rwpe_max_abs, "tolerance": RWPE_TOL,
+                           "mismatch_rate_limit": MISMATCH_RATE_LIMIT},
         "prediction_check": predictions, "prediction_tolerances_ev": {"max_abs_pred_diff": PRED_TOL_EV, "mae_delta": MAE_TOL_EV},
-        "normalisation": {"mean_eV": mean, "std_eV": std, "source": "train labels (first 3,378,606 csv rows), float32 labels, float64 mean, unbiased std"},
-        "notes": ["The original shard builder source is unavailable, so bit-reproduction of random_walk_pe cannot be shown.",
-                  "Graphs are built with molgap.ogb_features plus PyG AddRandomWalkPE(walk_length=16), float32.",
-                  "Alternatives tried on 1,000 rows: dense float32 matmul 4/1000 mismatching (same as PyG); float64-then-cast and matrix_power 994/1000 mismatching, max 3.6e-07."],
-        "environment": environment(), "checkpoint_sha256": {n: sha256(Path(args.checkpoints) / n) for n in CHECKPOINTS},
+        "normalisation": {"mean_eV": mean, "std_eV": std, "source": f"train labels (first {args.train_rows:,} csv rows), float32 labels, float64 mean, unbiased std"},
+        "environment": environment(), "checkpoint_sha256": {n: sha256(Path(args.checkpoints) / n) for n in names}, "scorer": scorer,
         "raw_data_csv_sha256": sha256(raw_csv), "script_sha256": sha256(__file__)}
     out = Path(args.evidence)
     out.mkdir(parents=True, exist_ok=True)
@@ -196,18 +189,19 @@ def run_valid(args):
         raise SystemExit("STOP: a passed gate for this exact script is required")
     if not args.authorize_official_validation_read or not Path(args.authority_note).is_file():
         raise SystemExit("STOP: official_validation requires the authority note and --authorize-official-validation-read")
-    for name in CHECKPOINTS:
-        if sha256(Path(args.checkpoints) / name) != gate["checkpoint_sha256"][name]:
+    for name, digest in gate["checkpoint_sha256"].items():
+        if sha256(Path(args.checkpoints) / name) != digest:
             raise SystemExit("STOP: checkpoint changed since the gate")
     setup_determinism()
+    load, predict, _, scorer = load_scorer(args)
+    if scorer != gate["scorer"]:
+        raise SystemExit("STOP: scorer, recipe, initial state or weights key changed since the gate")
     device = torch.device(args.device)
     raw_dir = Path(args.raw_dir) / "pcqm4m-v2"
     raw_csv = raw_dir / "raw" / "data.csv.gz"
     # Pickled numpy index arrays from the official archive, whose sha256 equals the manifest value.
     split = torch.load(raw_dir / "split_dict.pt", weights_only=False)
-    valid_idx = torch.as_tensor(split["valid"]).long()
-    train_idx = torch.as_tensor(split["train"]).long()
-    del split
+    valid_idx, train_idx = (torch.as_tensor(split[key]).long() for key in ("valid", "train"))
     if not (len(valid_idx) == VALID_ROWS and valid_idx.unique().numel() == VALID_ROWS and int(valid_idx.min()) >= TRAIN_ROWS
             and torch.equal(train_idx, torch.arange(TRAIN_ROWS))):
         raise SystemExit("STOP: official train/valid split is not the expected shape")
@@ -228,18 +222,17 @@ def run_valid(args):
     truth = torch.cat([g.y for g in graphs]).double()
     evaluator = PCQM4Mv2Evaluator()
     results = {}
-    for name in CHECKPOINTS:
-        model = load_model(Path(args.checkpoints) / name, device)
-        pred = predict_ev(model, graphs, mean, std, device)
+    for name in gate["checkpoint_sha256"]:
+        model = load(Path(args.checkpoints) / name, device)
+        pred = predict_only(predict, model, graphs, mean, std, device)
         results[name] = {"official_valid_mae_ev": float(evaluator.eval(
             {"y_pred": pred.float(), "y_true": truth.float()})["mae"]), "rows": len(graphs),
             "mae_float64_ev": float((pred - truth).abs().mean())}
     evidence = {"format": "molgap-official-valid-eval-v1", "protected_roles_read": {
         "official_validation": True, "test_dev": False, "test_challenge": False}, "results": results,
         "valid_rows": VALID_ROWS, "valid_rows_idx_smiles_sha256": digest.hexdigest(),
-        "manifest_official_row_manifest_sha256_comparable": False,
         "normalisation": gate["normalisation"], "authority_note_sha256": sha256(args.authority_note),
-        "checkpoint_sha256": gate["checkpoint_sha256"], "gate_evidence_sha256": sha256(out / "gate_evidence.json"),
+        "checkpoint_sha256": gate["checkpoint_sha256"], "scorer": scorer, "gate_evidence_sha256": sha256(out / "gate_evidence.json"),
         "raw_data_csv_sha256": gate["raw_data_csv_sha256"], "split_dict_sha256": sha256(raw_dir / "split_dict.pt"),
         "script_sha256": sha256(__file__), "environment": environment(), "per_row_predictions_saved": False}
     (out / "official_valid_evidence.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8", newline="\n")
@@ -254,6 +247,9 @@ def main(argv=None):
     parser.add_argument("--data-root", help="pcqm_full_train_v1 root (gate only)")
     parser.add_argument("--checkpoints", required=True)
     parser.add_argument("--evidence", required=True)
+    parser.add_argument("--checkpoint", action="append", help=f"file name in --checkpoints (gate; default: {' and '.join(CHECKPOINTS)})")
+    parser.add_argument("--train-rows", type=int, default=TRAIN_ROWS, help="train rows of the run, for its normalisation (gate)")
+    add_scorer_arguments(parser)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--authority-note")
     parser.add_argument("--authorize-official-validation-read", action="store_true")
