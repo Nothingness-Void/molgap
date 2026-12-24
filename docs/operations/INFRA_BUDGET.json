@@ -3,7 +3,7 @@
   "note": "Caps only go down. Update the corresponding reason with each change. Going past a cap only warns; test caps are exact, the others have 3% headroom.",
   "limits": {
     "src_py_files": 110,
-    "src_py_lines": 19985,
+    "src_py_lines": 19962,
     "research_memory_lines": 3617,
     "src_hashlib_files": 23,
     "gitattributes_text_rules": 42,
@@ -15,11 +15,11 @@
     "platforms_py_lines": 14727,
     "kaggle_doc_lines": 92,
     "kaggle_test_lines": 1093,
-    "core_plus_platforms_lines": 34712,
-    "active_test_lines": 12834,
+    "core_plus_platforms_lines": 34689,
+    "active_test_lines": 12792,
     "archive_py_lines": 0,
-    "total_py_lines": 35320,
-    "test_functions": 462
+    "total_py_lines": 35297,
+    "test_functions": 461
   },
   "reasons": {
     "src_py_files": "Platform modules now live beside their adapters.",

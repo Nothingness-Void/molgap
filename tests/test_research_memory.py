@@ -527,3 +527,24 @@ def test_sealed_comparison_records_cannot_change(tmp_path):
     record.write_bytes(b'{"a": 2}\n')
     with pytest.raises(ValueError, match="sealed comparison record changed: experiments/old"):
         sealed_bundle_ids(tmp_path, verify=True)
+
+
+def test_external_bound_bytes_keep_metadata_boundary(tmp_path):
+    from molgap.research_memory.paths import (
+        artifact_locator, bound_artifact_path, file_digest, repo_local_path, verify_bound_artifact)
+    root = tmp_path / "repo"
+    root.mkdir()
+    retained = tmp_path / "retained weights.pt"
+    retained.write_bytes(b"real retained bytes")
+    locator = artifact_locator(root, retained)
+    assert locator.startswith("external:///")
+    assert bound_artifact_path(root, locator) == retained
+    verify_bound_artifact(root, locator, file_digest(retained))
+    with pytest.raises(ValueError):
+        repo_local_path(root, locator)
+    retained.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="SHA mismatch"):
+        verify_bound_artifact(root, locator, "a" * 64)
+    for bad in ("external://host/file", "external:///tmp/%2e%2e/file", "external:///tmp/file?other=1"):
+        with pytest.raises(ValueError):
+            bound_artifact_path(root, bad)

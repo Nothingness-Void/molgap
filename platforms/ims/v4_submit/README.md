@@ -37,7 +37,7 @@ with an atomic `last_checkpoint.pt`; `--wall-s` (walltime minus 30 min) or SIGTE
 Reconcile the old job (`jobinfo -c`), then add `--resume`: spec, contract and staged source must match,
 and only `train.pbs` is resubmitted. For a completed run add `--retrieve-to DIR`: every
 `required_outputs` file is verified against its worker digest; other files use the experiment's own
-retrieval and acceptance.
+retrieval.
 
 ## Serial chain: several recipes in one job
 

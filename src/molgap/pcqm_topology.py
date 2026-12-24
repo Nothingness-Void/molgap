@@ -1,34 +1,11 @@
-"""Shared OGB topology checks for EdgeState training and CPU input preflight."""
+"""Load one packed OGB topology shard."""
 from __future__ import annotations
 
 from pathlib import Path
 
 
-# These are the accepted fixed-dataset canonical identities. The K1 full
-# identity also appears in its frozen trainer, which must not be rewritten.
-PREFLIGHT_DATASETS = {
-    ("neural_atom_k1", "1"): {
-        "ogb-train-full": (
-            "7d358a679d299bd5de6c5822e42dcef34b0e0b9fa9598c684709509c0b94021d"
-        ),
-    },
-    ("edge_state_gps", "1"): {
-        "ogb-train-100k": (
-            "b087fb07b12b7610b0934283384e2f6eb2110422a3fdc2210c93be1deccf6879"
-        ),
-        "ogb-train-500k-scnet-v1": (
-            "384553c8268447b8f7b83f5104073309e7f12755ab3fc29796dbf78f1914320b"
-        ),
-        "ogb-train-1m": (
-            "e339e82f903d1381c65fd061c23e7403b72f16a79114a84b9822349555ae4017"
-        ),
-    },
-}
 OFFICIAL_ARCHIVE_SHA256 = (
     "628ae612a3de752160929d93d1584a75257ae156e7b13d91b133d8db62e6d701"
-)
-OFFICIAL_ROW_MANIFEST_SHA256 = (
-    "c329fbde935324118f4f62aa6e2b01b209d6f54642549637853419deb1761c4b"
 )
 
 
