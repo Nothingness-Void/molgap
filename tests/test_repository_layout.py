@@ -30,24 +30,6 @@ ROOT_POINTER = re.compile(
     r"`((?:(?:production|experiments|platforms|models|src|tests|data)/[^`\n]+)"
     r"|(?:AGENTS|CURRENT_STATE|ROADMAP|TRACKS|ARCHITECTURE|NAMING|README)\.md)`"
 )
-REPO_POINTER_ROOTS = {
-    "data",
-    "experiments",
-    "models",
-    "platforms",
-    "production",
-    "src",
-    "tests",
-}
-REPO_CONTROL_DOCS = {
-    "AGENTS.md",
-    "ARCHITECTURE.md",
-    "CURRENT_STATE.md",
-    "NAMING.md",
-    "README.md",
-    "ROADMAP.md",
-    "TRACKS.md",
-}
 TOP_LEVEL_POINTER_DOCS = (
     "AGENTS.md",
     "CURRENT_STATE.md",
@@ -115,17 +97,6 @@ def active_experiment_dirs() -> list[Path]:
         # Import caches can remain after a tracked experiment is moved.
         and _has_active_file(path)
     )
-
-
-def resolve_doc_pointer(document: Path, raw_pointer: str) -> Path | None:
-    pointer = raw_pointer.split("#", maxsplit=1)[0]
-    if any(token in pointer for token in ("*", "<", ">")):
-        return None
-    normalized = pointer.replace("\\", "/")
-    first = normalized.split("/", maxsplit=1)[0]
-    if first in REPO_POINTER_ROOTS or normalized in REPO_CONTROL_DOCS:
-        return REPO_ROOT / normalized
-    return document.parent / normalized
 
 
 def test_active_experiments_have_an_entrypoint() -> None:

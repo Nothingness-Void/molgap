@@ -87,7 +87,7 @@ def _continuation_options(spec, options, receipt, repo_root, verification=None):
 
 def _accepted_continuation_receipt(spec, options, repo_root):
     """Discover only the common successor pinned by accepted canonical arms."""
-    from .research_memory.finalize import current_finalized_directory, load_terminal_input
+    from .research_memory.published import current_finalized_directory, load_terminal_input
     from .research_memory.paths import verify_bound_artifact
 
     root = Path(repo_root).resolve()
