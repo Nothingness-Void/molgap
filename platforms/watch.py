@@ -1,4 +1,4 @@
-"""Watch one remote arm to its end: submit, poll, pull, stop, resume. Replaces every per-experiment watcher.
+"""Watch one remote arm to its end: submit, poll, pull, stop, resume. Replaces every per-experiment watcher. State of all platforms: platforms/local/resources.py.
 
   watch.py run  --experiment experiments/<q> --repo-root . --arm <arm> --execute   (without --execute: the adapter's dry run)
   watch.py wait [--since EPOCH]   block (no timeout) until a new alert, a finished watch or a dead watcher; print one JSON line, exit 0
@@ -518,7 +518,7 @@ def main(argv=None) -> int:
     w = sub.add_parser("wait", help="block until something needs a look")
     w.add_argument("--since", type=float, help="report alerts after this epoch (default now); pass the printed \"since\" next time")
     w.add_argument("--interval", type=float, default=15, help="seconds between looks")
-    sub.add_parser("show", help="every watch state, one JSON line")
+    sub.add_parser("show", help="full watch states, one JSON line (all platforms: platforms/local/resources.py)")
     args = ap.parse_args(argv)
     if args.verb == "show":
         print(json.dumps([{**s, "alerts": s["alerts"][-5:]} for s in _states()]))
