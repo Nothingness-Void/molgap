@@ -275,3 +275,13 @@ def test_status_is_fast_and_an_empty_queue_starts_no_daemon(sched, monkeypatch, 
     t0 = time.time()
     assert sched.ls.main() == 0 and time.time() - t0 < 2 and asked == [False]
     assert "pending" in capsys.readouterr().out
+
+
+def test_submit_refuses_reserved_rows_and_queues_nothing(sched, monkeypatch, capsys):
+    (sched.root / "config.json").write_text('{"row_stop": 3746620}', encoding="utf-8")
+    for extra in (["--", "python", "train.py", "--train-rows", "3378606"], ["--env", "DATA=shards/shard_0067.pt", "--", "python", "train.py"],
+                  ["--cwd", str(sched.root), "--", "python", "train.py", "--config", "config.json"]):
+        monkeypatch.setattr(sys, "argv", ["x", "submit", "--label", "bad-rows", *extra])
+        assert sched.ls.main() == 2 and "tail holdout" in capsys.readouterr().err
+    assert not list(sched.root.glob("jobs/*.json"))
+    sched.submit("fine", "pass", "--env", "ROWS=3250000")

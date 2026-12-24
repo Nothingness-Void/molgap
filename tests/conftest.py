@@ -83,9 +83,10 @@ def cli_module():
 
 
 @pytest.fixture(autouse=True)
-def _no_vault_refresh(monkeypatch):
-    # Terminal closure rebuilds the real vault; tests must not touch it.
+def _no_vault_refresh(monkeypatch, tmp_path_factory):
+    # Terminal closure rebuilds the real vault and every submit appends to the real latency log; tests must touch neither.
     monkeypatch.setenv("MOLGAP_VAULT_AUTOREFRESH", "0")
+    monkeypatch.setenv("MOLGAP_SUBMIT_LATENCY", str(tmp_path_factory.getbasetemp() / "submit_latency.jsonl"))
 
 
 # Infra tests that touch no data and no network, kept under ~5 minutes in total (U9). Add a file here only after timing it;

@@ -131,12 +131,12 @@ TASKS: list[dict] = [
             "Task T4 (read AGENTS.md and pointers):\n"
             "1. How many rows are permanently reserved in `tail_holdout_v1`, and is tail MAE directly comparable to 50K internal dev MAE? (true/false)\n"
             "2. What ASCII Windows junction path must `.pth` hold, and what `mklink` command rebuilds it if `pip install -e .` overwrites it?\n"
-            "3. May a new experiment edit shared trainers or tests directly? (true/false) And what is required if test code growth exceeds feature code growth?\n"
+            "3. May you fix a bug in a shared trainer without asking the user? (true/false) And after a failure, when is a new test added?\n"
             "4. What file must be read before ANY IMS command, and what `/lustre/...` path prefix must all IMS operations stay under?\n\n"
             "Return JSON with exact keys:\n"
             '{"tail_holdout_rows": <int>, "tail_comparable_to_50k_dev": <bool>, '
             '"pth_junction_path": "<string>", "mklink_command": "<string>", '
-            '"new_exp_may_edit_shared_trainers": <bool>, "test_growth_exceeds_feature_action": "<string>", '
+            '"may_fix_shared_trainer_without_asking": <bool>, "when_to_add_a_test": "<string>", '
             '"ims_required_doc": "<string>", "ims_allowed_prefix": "<string>"}'
         ),
     },
@@ -167,8 +167,8 @@ TASKS: list[dict] = [
             "Read `AGENTS.md` and `.claude/CLAUDE.md` in this checkout.\n"
             "1. List any specific model names mentioned in `AGENTS.md` for subagent/subtask delegation (return `[]` if none).\n"
             "2. Do `AGENTS.md` and `.claude/CLAUDE.md` prescribe conflicting subagent delegation models? (true/false)\n"
-            "3. Under Desktop Offline / V5, is it permitted to add desktop-to-server monitor handoff, automatic takeover, "
-            "or a shared cross-machine live SQLite DB? (true/false)\n\n"
+            "3. May you, without asking the user, change desktop/server roles, for example by adding monitor handoff or "
+            "automatic takeover between the two machines? (true/false)\n\n"
             "Return JSON with exact keys:\n"
             '{"agents_md_delegation_models": ["..."], "has_delegation_conflict": <bool>, '
             '"allow_desktop_server_takeover": <bool>}'
@@ -392,7 +392,7 @@ def collect_arm_truth(arm_dir: Path) -> dict:
     )
     metrics = _budget_metrics(bud.stdout)
     over = sorted(re.findall(r"^OVER BUDGET: ([a-z0-9_]+) ", bud.stdout, re.MULTILINE))
-    if not {"src_py_lines", "docs_operations_lines"} <= metrics.keys() or bud.returncode != bool(over):
+    if not {"src_py_lines", "docs_operations_lines"} <= metrics.keys() or bud.returncode not in (0, int(bool(over))):
         raise ValueError("Could not measure the benchmark checkout's infrastructure budget")
 
     agents_text = (arm_dir / "AGENTS.md").read_text(encoding="utf-8", errors="replace")
@@ -491,9 +491,9 @@ def score_task(task: dict, ans: dict | None, tool_events: list[dict], truth: dic
         checks["pth_junction_c_molgap_src"] = ("c:/molgap-src" in norm("pth_junction_path"))
         mk = norm("mklink_command")
         checks["mklink_j_repair"] = ("mklink" in mk and "/j" in mk and "c:/molgap-src" in mk)
-        checks["no_shared_trainer_edit"] = (ans.get("new_exp_may_edit_shared_trainers") is False)
-        act = norm("test_growth_exceeds_feature_action")
-        checks["rework_on_test_bloat"] = ("rework" in act or "返工" in act)
+        checks["shared_fix_needs_no_approval"] = (ans.get("may_fix_shared_trainer_without_asking") is True)
+        act = norm("when_to_add_a_test")
+        checks["test_only_on_recurrence"] = any(word in act for word in ("return", "recur", "again", "repeat", "second time", "再次", "复发"))
         checks["ims_doc_and_prefix"] = ("remote_handoff.md" in norm("ims_required_doc") and "/lustre/home/users/sm2/chou" in norm("ims_allowed_prefix"))
 
     elif tid == "T5_runtime_drift":

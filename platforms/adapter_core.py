@@ -13,6 +13,82 @@ import sys
 
 PROTECTED_MARKERS = ("official_validation", "test_dev", "test_challenge", "tail_holdout", "official_valid")
 
+# tail_holdout_v1, rows [TAIL_START, TAIL_END) and shards 0065-0067: never train, tune or select on them, never upload them.
+TAIL_START, TAIL_END = 3_250_000, 3_378_606
+TAIL_SHARD = re.compile(r"shard[_-]?0*6[5-7](?!\d)", re.I)
+
+
+def _tail_value(key: str, value: str, any_key: bool) -> bool:
+    """One value under its flag or config key. With any_key a number inside the holdout counts under any name (command
+    lines); past its end, and in config files, only a row-like name makes a number a row number."""
+    if TAIL_SHARD.search(value):
+        return True
+    words = set(re.split(r"[^a-z]+", key.lower()))
+    numbers = [int(n.replace("_", "")) for n in re.findall(r"(?<![\w.])\d[\d_]*(?![\w.])", value)]
+    if words & {"shard", "shards"}:  # "0065" is a shard; a bare "shards=65", num_shards or shard_size is a count
+        count = words & {"num", "n", "count", "total", "size"} or "shards" in words and value.isdigit() and not value.startswith("0")
+        return not count and any(65 <= n <= 67 for n in numbers)
+    rowish = words & {"row", "rows", "idx", "index", "range", "start", "stop", "end", "first", "offset", "skip", "train", "dev"} and not words & {
+        "step", "steps", "evaluations", "bytes", "params", "seed", "time", "ts", "utc", "unix"}
+    floor = TAIL_START + (not words & {"start", "first", "offset", "skip"})
+    return any(n >= floor and (rowish or any_key and n <= TAIL_END) for n in numbers)
+
+
+def tail_holdout_token(tokens, root: Path | None = None) -> str | None:
+    """The first command token that reaches the tail holdout, else None. A row count or exclusive stop of exactly
+    3,250,000 is legal; a start there is not. With root, a token naming a local .json config there is read too.
+    Rows chosen inside a script are not visible here."""
+    flag = ""
+    for token in map(str, tokens):
+        name, eq, value = token.partition("=")
+        if TAIL_SHARD.search(token) or _tail_value(name if eq else flag, value if eq else token, True):
+            return token
+        if root is not None:
+            ref = (value if eq else token).removeprefix("{source}/")
+            path = root / ref
+            if ref.endswith(".json") and "manifest" not in path.name.lower() and path.is_file():  # a manifest lists what exists, not what is read
+                try:
+                    bad = tail_holdout_config(json.loads(path.read_text(encoding="utf-8")))
+                except (OSError, ValueError):
+                    bad = None
+                if bad:
+                    return f"{ref}: {bad}"
+        if token.startswith("-"):
+            flag = "" if eq else token
+    return None
+
+
+def tail_holdout_config(node, key: str = "") -> str | None:
+    """The same rule over parsed JSON (a lane or a training config): shard names and values under row or shard keys."""
+    if isinstance(node, dict):
+        items = node.items()
+    elif isinstance(node, list):
+        if any(isinstance(x, str) and x.startswith("-") for x in node):
+            return tail_holdout_token(node)
+        items = ((key, x) for x in node)
+    else:
+        text = str(node)
+        if text.startswith("-") or " --" in text:
+            return tail_holdout_token(text.split())
+        return f"{key}={text}" if _tail_value(key, text, False) else None
+    return next(filter(None, (tail_holdout_config(v, str(k)) for k, v in items)), None)
+
+
+def tail_holdout_file(path: Path) -> str | None:
+    """Why these local files must not leave the machine: a protected path, a tail shard, or a manifest declaring tail rows."""
+    for item in sorted(path.rglob("*")) if path.is_dir() else [path]:
+        if _has_protected_path(item) or TAIL_SHARD.search(item.name):
+            return str(item)
+        if item.suffix == ".json" and "manifest" in item.name.lower():
+            try:
+                declared = re.findall(r'"source_idx_(max|stop)"\s*:\s*(\d+)', item.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return str(item)
+            if any(int(value) >= TAIL_START + (key == "stop") for key, value in declared):
+                return str(item)
+    return None
+
+
 PAUSE_REASONS = ("user_pause", "quota", "timeout", "gpu_busy")
 
 TERMINAL_OK_STATUSES = {"COMPLETE", "COMPLETED", "OK"}

@@ -8,6 +8,8 @@ import sys
 from argparse import Namespace
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO / "platforms/kaggle"), str(REPO / "src")]
 import pair  # noqa: E402
@@ -57,3 +59,25 @@ def test_a_single_arm_still_needs_allow_idle_gpu_after_the_config_gains_submit(t
     path.write_text(json.dumps(data), encoding="utf-8")
     code, out = adapter(repo, SINGLE)
     assert code == 1 and out["state"] == "BLOCKED" and "allow-idle-gpu" in out["next"]
+
+
+def test_pair_refuses_reserved_rows_in_a_lane_and_in_an_upload(tmp_path, capsys):
+    """rows 3,250,000..3,378,605 and shards 0065-0067 never reach Kaggle; a stop of exactly 3,250,000 is legal."""
+    (tmp_path / "p.json").write_text(json.dumps({"owner": "o", "slug": "s", "lanes": ["arm.json"]}), encoding="utf-8")
+    load = lambda *args: (tmp_path / "arm.json").write_text(json.dumps({"entry": "t.py", "args": list(args)}), encoding="utf-8") and pair.load(  # noqa: E731
+        Namespace(pair=tmp_path / "p.json", repo_root=tmp_path))
+    assert load("--train-rows", "3250000", "--dev-range", "500000:550000")
+    (tmp_path / "config.json").write_text('{"data": {"train_rows": 3378606}}', encoding="utf-8")
+    for bad in (("--train-rows", "3378606"), ("--train-rows", "3400000"), ("--row-start", "3250000"), ("--shard", "shard_0066.pt"),
+                ("--shards", "0064", "0065"), ("--dev-range=3200000:3300000",), ("--config", "{source}/config.json")):
+        with pytest.raises(ValueError, match="tail holdout"):
+            load(*bad)
+    (tmp_path / "data").mkdir()
+    for name, text in (("manifest.json", '{"source_idx_max": 3249999}'), ("rows.pt", "")):
+        (tmp_path / "data" / name).write_text(text, encoding="utf-8")
+    upload = ["upload-dataset", "--slug", "o/some-name", "--source", str(tmp_path / "data")]
+    assert pair.tail_holdout_file(tmp_path / "data/manifest.json") is None
+    for name, text in (("manifest.json", '{"source_idx_max": 3299999}'), ("shard_0065.pt", "")):
+        (tmp_path / "data" / name).write_text(text, encoding="utf-8")
+        assert pair.main(upload) == 2 and "never uploaded" in capsys.readouterr().out
+        (tmp_path / "data" / name).write_text('{"source_idx_max": 0}', encoding="utf-8") if name == "manifest.json" else (tmp_path / "data" / name).unlink()

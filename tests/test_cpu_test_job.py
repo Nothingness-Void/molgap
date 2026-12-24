@@ -48,6 +48,19 @@ def test_cpu_test_experiments_close_without_hand_made_inputs(tmp_path, monkeypat
         write(kernel / "run/status.json", {"status": {"a": done, "b": done}, "elapsed_s": 36})
         write(kernel / "_kernel_retrieval.json", {"kernel": "o/k", "version": 1, "files": []})
         closers.append(("infra_cpu_test_p", pair, ["close", "--retrieved", str(kernel)]))
+        # no experiment.json: the arms come from the lanes of the pair file that names the retrieved kernel
+        write(tmp_path / "experiments/infra_cpu_test_n/run_spec.json", {"cpu_test": True})
+        (tmp_path / "experiments/infra_cpu_test_n/protocol.md").write_text("route test\n", encoding="utf-8")
+        lanes = tmp_path / "kaggle_n"
+        write(lanes / "run/status.json", {"status": {"a": done, "b": done}, "elapsed_s": 36})
+        write(lanes / "_kernel_retrieval.json", {"kernel": "o/n", "version": 1, "files": []})
+        assert pair.main(["close", "--retrieved", str(lanes), "--experiment", "experiments/infra_cpu_test_n", "--repo-root", str(tmp_path)]) == 2
+        assert "pair file" in capsys.readouterr().out
+        for arm in ("a", "b"):
+            write(tmp_path / f"experiments/infra_cpu_test_n/{arm}.json", {"entry": "t.py"})
+        write(tmp_path / "experiments/infra_cpu_test_n/pair.json", {"owner": "o", "slug": "n", "lanes": [
+            {"arm": f"experiments/infra_cpu_test_n/{arm}.json", "id": arm} for arm in ("a", "b")]})
+        closers.append(("infra_cpu_test_n", pair, ["close", "--retrieved", str(lanes)]))
     if ims_descriptor.is_file():
         write(tmp_path / "experiments/infra_cpu_test_i/run_spec.json", {"cpu_test": True, "run_id": "i-run", "resources": {"ngpus": 0}, "sealed_roles": {"test_dev_read": False}})
         (tmp_path / "experiments/infra_cpu_test_i/protocol.md").write_text("route test\n", encoding="utf-8")

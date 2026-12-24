@@ -222,7 +222,7 @@ def validate_spec(spec: dict, datasets: dict, runtimes: dict) -> None:
         _need(resources.get("ngpus") == 0 and resources.get("ncpus") in (1, 2, 4) and walltime_seconds(resources["train_walltime"]) <= 3600, RuntimeError, "CPU runtime: ngpus 0, ncpus 1/2/4, train walltime at most one hour")
     elif not chain and (resources.get("ngpus") != 1 or resources.get("ncpus") not in (8, 16)):
         raise RuntimeError("Unsupported IMS resource request")
-    _need(resources.get("ompthreads") in (1, 2, 4) if cpu else (4, 8), RuntimeError, "Unsupported OMP thread count")
+    _need(resources.get("ompthreads") in ((1, 2, 4) if cpu else (4, 8)), RuntimeError, "Unsupported OMP thread count")
     _need(resources["ompthreads"] <= resources["ncpus"], RuntimeError, "OMP threads exceed allocated CPUs")
     if chain:
         _need(resources.get("ngpus") in (1, 2, 3) and resources.get("ncpus") in (8, 16, 32, 48) and resources["ncpus"] <= GPU_CORES_PER_GPU * resources["ngpus"], RuntimeError, "Chain resources: ngpus 1-3, ncpus 8/16/32/48, at most 16 cores per GPU")
@@ -445,9 +445,9 @@ def submit_run(inbox: Path, infrastructure: Path, *, resume=False) -> dict:
     _need(not resume, FileNotFoundError, f"No staged run to resume: {existing}")
     if is_chain(requested):
         return submit_chain(inbox, infrastructure)
+    maintenance_guard(walltime_seconds(requested["resources"]["train_walltime"]))  # before staging: a refusal leaves no run behind
     run_root = stage_run(inbox, infrastructure)
     spec = load_json(run_root / "run_spec.json")
-    maintenance_guard(walltime_seconds(spec["resources"]["train_walltime"]))
     queue = spec["resources"]["queue"]
     name = spec["run_id"][:15]
     submission = {

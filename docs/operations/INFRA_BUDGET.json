@@ -1,6 +1,6 @@
 {
   "measured": "2026-12-24",
-  "note": "Limits may only decrease. Update the corresponding reason with each change.",
+  "note": "Limits may only decrease. Update the corresponding reason with each change. infra_budget.py allows 3% headroom above a limit and only warns past it.",
   "limits": {
     "src_py_files": 141,
     "src_py_lines": 38608,

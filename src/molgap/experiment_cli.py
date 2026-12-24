@@ -275,11 +275,12 @@ def _parser() -> argparse.ArgumentParser:
     ret = commands.add_parser("retrieve", help="fetch arm outputs and build evidence pack; dry-run unless --execute", description="Retrieve arm outputs via platform adapter and build evidence_pack.json (dry-run by default).")
     ret.add_argument("--experiment", required=True)
     ret.add_argument("--destination", required=True, type=_local)
-    close = commands.add_parser("close", help="close one experiment (RML, merge, gate); dry-run unless --execute", description="Close one experiment: RML terminal, git merge, closure gate, allowlist push (dry-run by default).")
+    close = commands.add_parser("close", help="close one experiment: --execute registers, --execute --push archives and pushes; dry-run without", description="Close one experiment in two steps (dry-run by default). --execute registers: RML terminal, index and a local commit of the closure files. --execute --push then merges or archives, removes the worktree, runs the closure gate and pushes. Nothing is pushed without --push.")
     close.add_argument("--experiment", required=True)
     close.add_argument("--verdict", required=True, choices=("KEEP", "STOP", "INCONCLUSIVE"))
     close.add_argument("--route", choices=("archive",), help="INCONCLUSIVE closes only with --route archive")
     close.add_argument("--branch", help="experiment branch to merge; its worktree is removed")
+    close.add_argument("--push", action="store_true", help="with --execute: after registering, merge/archive and push (needs the user's yes)")
     for flag in ("--retrieved-root", "--trajectory", "--terminal"):
         close.add_argument(flag, type=_local)
     close.add_argument("--baseline-receipt", type=_local, default=_DEFAULT_RECEIPT)
@@ -907,12 +908,13 @@ def _cmd_submit(args) -> tuple[dict, int]:
     if args.dry_run and args.execute: raise ValueError("--dry-run and --execute are exclusive")
     plat, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
     if reason := _terminal_reason(args.repo_root, exp_rel, adapter): return {"ok": False, "state": "TERMINAL", "reason": reason, "next": "none: experiment is finished; use status or retrieve, or open a new experiments/<q> to rerun"}, 1
-    if args.execute and Path("D:/").exists() and shutil.disk_usage("D:/").free / (1 << 30) < TIER1_LOW_DISK_WARN_GB:
+    local = args.execute and _reg.flag(plat["name"], "local_gpu", args.repo_root)  # only a local job writes to this machine's disk or card
+    if local and Path("D:/").exists() and shutil.disk_usage("D:/").free / (1 << 30) < TIER1_LOW_DISK_WARN_GB:
         return {"ok": False, "state": "BLOCKED", "reason": "low_disk", "next": "reclaim_storage"}, 1
-    if args.execute and _reg.flag(plat["name"], "local_gpu", args.repo_root) and str(plat.get("accelerator", "")).lower() != "cpu":
+    if local and str(plat.get("accelerator", "")).lower() != "cpu":
         ok_gpu, gpu = _local_gpu_preflight(device_count=int(plat.get("device_count", 1)))
-        if not ok_gpu:
-            return {"ok": False, "state": "BLOCKED", "reason": "gpu_busy" if gpu.get("available") else "gpu_probe_failed", "gpu": gpu, "next": ""}, 1
+        if not ok_gpu and "util_pct" not in gpu:  # a busy card is not a refusal: the local scheduler queues the job until it is free
+            return {"ok": False, "state": "BLOCKED", "reason": "too_few_gpus" if gpu.get("available") else "gpu_probe_failed", "gpu": gpu, "next": ""}, 1
     return _run_adapter(adapter, "submit", args.repo_root, exp_rel, (["--execute"] if args.execute else []) + (["--allow-idle-gpu"] if args.allow_idle_gpu else []) + (["--resume"] if args.resume else []) + (["--cpu-test"] if args.cpu_test else []))
 
 
@@ -1473,7 +1475,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     if _gitx(repo, "branch", "--show-current").strip() != work_branch:
         return _stop("BLOCKED", f"git switch {work_branch} in --repo-root, then rerun close")
     arch_wt = None
-    if slim_arch:
+    if slim_arch and (args.push or not args.execute):  # registering alone does not touch archive
         aw = _branch_worktree(repo, "archive")
         if not aw or not Path(aw).is_dir(): return _stop("BLOCKED", "checkout archive in a separate worktree before closing STOP/INCONCLUSIVE")
         arch_wt = Path(aw)
@@ -1514,7 +1516,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     opts = (("--experiment", exp_rel), ("--verdict", verdict), ("--route", args.route), ("--branch", branch), ("--retrieved-root", args.retrieved_root),
             ("--trajectory", args.trajectory), ("--terminal", args.terminal), ("--remote", None if args.remote == "origin" else args.remote), ("--target-branch", None if home == "molgap-desktop" else home),
             ("--baseline-receipt", None if args.baseline_receipt == _DEFAULT_RECEIPT else args.baseline_receipt), ("--repo-root", None if repo == Path.cwd() else repo))
-    argv = ["close", *[str(x) for flag, value in opts if value for x in (flag, value)], "--execute"]
+    argv = ["close", *[str(x) for flag, value in opts if value for x in (flag, value)], "--execute", *(["--push"] if args.push else [])]
     again = {"next": " ".join(_quote(x) for x in argv), "next_argv": argv}
     try: store = json.loads(marker_path.read_text(encoding="utf-8"))
     except (OSError, ValueError): store = {}
@@ -1571,6 +1573,12 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
             for step in (("add", "--", *paths), ("commit", "-m", f"Close {exp_rel} ({verdict})", "--", *paths)):
                 done = _git(repo, *step)
                 if done.returncode: return _stop("BLOCKED", "commit the closure files by hand, then rerun close", detail=(done.stdout + done.stderr)[-400:])
+    if not args.push:  # registered: merge/archive and push wait for the separate, explicit --push
+        more = [*argv, "--push"]
+        return {"ok": True, "state": "REGISTERED", "verdict": verdict, "target_branch": target, "steps_skipped": skipped, "steps_run": ran, "vault": vault,
+                "next": " ".join(_quote(x) for x in more), "next_argv": more, "next_needs_user_yes": "--push merges or archives and pushes"}, 0
+    if not git_state["done"]:
+        wt = git_state["worktree"]
         if slim_arch:
             for ref in [r for r in (branch, _gitx(repo, "log", "-1", "--format=%H", "--", exp_rel).strip()) if r]:
                 if _is_ancestor(repo, ref, "archive"): continue

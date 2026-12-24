@@ -43,6 +43,8 @@ def check_judgement(jd: dict, done: bool, cpu_test: bool) -> None:
                            "reopen_conditions", "decision_ref", "verdict") if k not in jd] + [f"gate.{k}" for k in ("batch_size", "passes", "precision") if k not in gate]
     if missing or jd["verdict"] not in ("KEEP", "STOP", "INCONCLUSIVE"):
         raise ValueError(f"judgement needs {missing or 'verdict KEEP, STOP or INCONCLUSIVE'}; see close --help")
+    if jd["outcome"] == "POSITIVE_BELOW_GATE" and jd["verdict"] != "STOP":  # the same word `cli close` accepts
+        raise ValueError("improved but below the line (POSITIVE_BELOW_GATE) closes with verdict STOP")
     positive = jd["outcome"] in POSITIVE
     if positive and not (done and facts.get("effect_meV") is not None and facts.get("ci_meV")) or jd["verdict"] == "KEEP" and not positive and not (cpu_test and jd["outcome"] == "INFRASTRUCTURE_ONLY"):
         raise ValueError("a positive outcome needs every arm finished and effect_meV with ci_meV, and KEEP needs a positive outcome")
