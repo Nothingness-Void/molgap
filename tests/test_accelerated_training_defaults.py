@@ -115,24 +115,3 @@ def test_fast_input_assembly_preserves_outputs_gradients_and_rng(monkeypatch):
 def test_unprepared_batch_fails_before_model_execution():
     with pytest.raises(ValueError, match="CPU-prepared"):
         prepared_forward(None, object())
-
-
-def test_cpu_smoke_works_when_bootstrap_has_no_package_context(tmp_path, monkeypatch):
-    import importlib.util
-    from molgap.gptrans import OGBGPTransTiny
-    path = Path(__file__).resolve().parents[1] / "src/molgap/experiment_preflight.py"
-    spec = importlib.util.spec_from_file_location("isolated_preflight_bootstrap", path)
-    bootstrap = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(bootstrap)
-    assert not bootstrap.__package__
-    model = OGBGPTransTiny(node_channels=16, pair_channels=8, num_layers=2, num_heads=4)
-    monkeypatch.setattr(native, "_make_model", lambda **kwargs: model)
-    batch = synthetic_batch()
-    batch.y = torch.tensor([.1, .2, .3])
-    arm = {"family": {"name": "gptrans_t", "version": "1"}, "addons": [],
-           "initialization": {"kind": "random", "seed": 42,
-                              "state_sha256": native._state_sha256(model)}}
-    result = {key: False for key in (*bootstrap.MODEL_CHECKS, "initial_state_checked")}
-    bootstrap._model_smoke(native, arm, batch, (0., 1.), tmp_path / "scratch.pt",
-                           torch.Generator().manual_seed(42), result)
-    assert all(result[key] for key in (*bootstrap.MODEL_CHECKS, "initial_state_checked"))

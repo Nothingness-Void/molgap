@@ -15,7 +15,7 @@ Run-keyed lifecycle (frozen preparation): `locate-run`, `diagnose`, `draft-closu
 `inspect-output`, `accept-workflow`, `build-resume`, `build-terminal`; strict acceptance of a resumed
 run takes `--resume-prepared`. Staging: `prepare-workflow`, `prepare-family-training`,
 `prepare-release`, `check-release`, `check-preparation`, `check-acceptance`, `package`,
-`source-dependencies`, `preflight`, `plan-prospective`, `launch-receipt`, `workflow-info`, `terminal`,
+`source-dependencies`, `plan-prospective`, `launch-receipt`, `workflow-info`, `terminal`,
 `accept-terminal`. `platforms/local/accept_run.py` wraps `accept-workflow`.
 
 ## Closure rules

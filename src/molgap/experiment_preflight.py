@@ -1,4 +1,4 @@
-"""Source-bound CPU diagnostics; not scientific admission.
+"""Release and workflow-binding checks plus safe source unpacking; not scientific admission.
 
 This file also serves as the isolated stdlib bootstrap. Family imports happen
 only in a fresh -I -S interpreter after installing the unpacked-source guard.
@@ -12,7 +12,6 @@ import importlib.abc
 import importlib.machinery
 import io
 import json
-import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -25,37 +24,13 @@ import tarfile
 import tempfile
 from contextvars import ContextVar
 
-__all__ = ["run_experiment_preflight", "validate_real_shard_manifest"]
-
-
 def require(condition, message):
     # Self-contained: this file is copied alone into the isolated worker.
     if not condition:
         raise ValueError(message)
 
 
-MANIFEST_FORMAT = "molgap-real-shard-preflight-manifest-v1"
-REPORT_FORMAT = "molgap-experiment-preflight-v1"
-LOADER_MODE = "loader-only-v1"
-MODEL_MODE = "gptrans-model-smoke-v1"
-MODEL_CHECKS = ("forward_checked", "backward_checked", "optimizer_step_checked", "checkpoint_roundtrip_checked")
-CHECKS = ("package_verified", "shard_verified", "loader_batch_built", *MODEL_CHECKS)
-# Observation fields shared by the worker response and every per-arm report.
-OBSERVATIONS = {"shard_verified": False, "loader_batch_built": False, **{key: False for key in MODEL_CHECKS},
-                "initial_state_checked": False, "initial_state_sha256": None, "normalized_gap_l1": None,
-                "import_origins": {}, "batches": {}, "device": None, "scope": None, "error": None}
-TOPOLOGY_FAMILIES = {("neural_atom_k1", "1"), ("edge_state_gps", "1")}
 RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(10)), *(f"LPT{i}" for i in range(10))}
-LIMITATIONS = [
-    "CPU diagnostic only; loader-only is the default and model smoke is opt-in.",
-    "Frozen loader worker count is set to zero for isolated CPU inspection.",
-    "No training, platform submission, scientific acceptance or downstream authority.",
-    "Source and packed pickle inputs must be trusted; isolation is not a security sandbox.",
-    "Manifest identities bind declarations, not independent scientific provenance.",
-    "K1/EdgeState loader checks cover one selected topology shard per role, not the full dataset.",
-]
-
-
 def _canonical(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"),
                       ensure_ascii=True, allow_nan=False).encode("utf-8")
@@ -88,16 +63,8 @@ def _load(raw):
     return result
 
 
-def _fields(value, names):
-    require(type(value) is dict and set(value) == set(names.split()), "Unexpected manifest fields")
-
-
 def _digest(value):
     require(type(value) is str and re.fullmatch('[0-9a-f]{64}', value) is not None, "Expected lowercase SHA256")
-
-
-def _family(arm):
-    return (arm["family"]["name"], arm["family"]["version"]) if arm else None
 
 
 def _relative(name):
@@ -158,60 +125,6 @@ def _atomic(path, value):
                     failure.add_note("Temporary preflight cleanup failed: " + type(cleanup).__name__)
 
 
-def validate_real_shard_manifest(spec, manifest_path, expected_sha256):
-    """Validate authorization declarations, not files or loader success.
-
-    A trusted caller must pin the digest separately. Each entry repeats exactly
-    its arm's data identity and lists only authorized train/development files.
-    Arms may be omitted; omitted arms remain MISSING_REAL_SHARD.
-    """
-    from .experiment_spec import ExperimentSpec
-    from .screen_policy import canonical_fingerprint
-
-    if type(spec) is not ExperimentSpec:
-        raise TypeError("Expected exactly ExperimentSpec")
-    _digest(expected_sha256)
-    raw = _regular(Path(manifest_path).absolute()).read_bytes()
-    require(_sha(raw) == expected_sha256, "Shard manifest digest mismatch")
-    manifest = _load(raw)
-    _fields(manifest, "format spec_identity arms")
-    require(manifest["format"] == MANIFEST_FORMAT and manifest["spec_identity"] == spec.identity,
-            "Shard manifest format/spec identity mismatch")
-    require(type(manifest["arms"]) is list, "Expected manifest arms array")
-    arms = {arm["arm_id"]: arm for arm in spec.to_dict()["arms"]}
-    seen = set()
-    for entry in manifest["arms"]:
-        _fields(entry, "arm_id arm_identity data kind fixed_manifest files")
-        arm_id = entry["arm_id"]
-        require(type(arm_id) is str and arm_id in arms and (arm_id not in seen), "Unknown or duplicate shard arm")
-        seen.add(arm_id)
-        arm = arms[arm_id]
-        require(entry["arm_identity"] == canonical_fingerprint(arm) and entry["data"] == arm["data"],
-                "Shard arm/data identity mismatch")
-        require(entry["kind"] == "real-packed-pcqm", "Only explicitly authorized real packed shards are supported")
-        _fields(entry["fixed_manifest"], "path sha256")
-        _relative(entry["fixed_manifest"]["path"])
-        _digest(entry["fixed_manifest"]["sha256"])
-        require(type(entry["files"]) is list and entry["files"], "Missing real shard files")
-        roles = {role["role"] for role in arm["data"]["roles"]}
-        paths = {entry["fixed_manifest"]["path"].casefold()}
-        observed_roles = set()
-        for item in entry["files"]:
-            _fields(item, "path sha256 bytes role")
-            name = _relative(item["path"])
-            _digest(item["sha256"])
-            require(type(item["bytes"]) is int and (not item["bytes"] <= 0), "Invalid shard byte count")
-            require(type(item["role"]) is str and item["role"] in roles & {"train", "development"},
-                    "Protected or undeclared role")
-            require(name.casefold() not in paths, "Duplicate/case-colliding shard path")
-            paths.add(name.casefold())
-            observed_roles.add(item["role"])
-        require(observed_roles == roles, "Incomplete authorized role coverage")
-        require(_family(arm) not in TOPOLOGY_FAMILIES or len(entry["files"]) == len(roles),
-                "Select exactly one topology shard per role")
-    return manifest
-
-
 def _unpack(package, root, *, archive_bytes=None):
     """Defense in depth after the existing package verifier; never extractall."""
     seen = set()
@@ -229,20 +142,6 @@ def _unpack(package, root, *, archive_bytes=None):
             require(stream is not None, "Missing archive member stream")
             with stream, target.open("xb") as handle:
                 shutil.copyfileobj(stream, handle)
-
-
-def _stage_files(entry, root, destination):
-    _no_links(root)
-    if not root.is_dir():
-        raise FileNotFoundError("Real shard root missing")
-    for item in [entry["fixed_manifest"], *entry["files"]]:
-        source = _regular(_under(root, item["path"]))
-        target = _under(destination, item["path"])
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with source.open("rb") as src, target.open("xb") as dst:
-            shutil.copyfileobj(src, dst)
-        require(_file_sha(target) == item["sha256"], "Real shard file hash mismatch")
-        require("bytes" not in item or target.stat().st_size == item["bytes"], "Real shard file size mismatch")
 
 
 class _PackageOnly(importlib.abc.MetaPathFinder):
@@ -275,123 +174,6 @@ def _origins(root):
     return observed
 
 
-def _exact_state(left, right):
-    """Compare serialized diagnostic state without tolerances or coercion."""
-    import numpy as np
-    import torch
-
-    if type(left) is not type(right):
-        return False
-    if torch.is_tensor(left):
-        return (left.dtype == right.dtype and left.shape == right.shape
-                and left.device == right.device
-                and left.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes()
-                == right.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes())
-    if isinstance(left, np.ndarray):
-        return left.dtype == right.dtype and left.shape == right.shape and left.tobytes() == right.tobytes()
-    if isinstance(left, dict):
-        return left.keys() == right.keys() and all(_exact_state(left[k], right[k]) for k in left)
-    if isinstance(left, (list, tuple)):
-        return len(left) == len(right) and all(_exact_state(a, b) for a, b in zip(left, right))
-    return left == right
-
-
-def _diagnostic_roundtrip(runtime, model, optimizer, scheduler, path, loader_generator):
-    import random
-    import numpy as np
-    import torch
-
-    def snapshot():
-        return copy.deepcopy({
-            "format": "molgap-diagnostic-checkpoint-v1",
-            "model": model.state_dict(), "optimizer": optimizer.state_dict(),
-            "scheduler": scheduler.state_dict(),
-            "rng": runtime.capture_rng_state(loader_generator=loader_generator),
-        })
-
-    expected = snapshot()
-    runtime.atomic_torch_save(path, expected)
-    loaded = runtime.torch_load_compat(path, map_location="cpu", weights_only=False)
-    require(_exact_state(expected, loaded), "Diagnostic checkpoint serialized state mismatch")
-    # Exercise restoration rather than loading over an already identical state.
-    with torch.no_grad():
-        for value in model.state_dict().values():
-            if torch.is_tensor(value):
-                value.zero_()
-    if hasattr(optimizer, "state"):
-        optimizer.state.clear()
-    if hasattr(scheduler, "epoch"):
-        scheduler.epoch = -999
-    random.random()
-    np.random.random()
-    torch.rand(1)
-    if loader_generator is not None:
-        torch.rand(1, generator=loader_generator)
-    model.load_state_dict(loaded["model"], strict=True)
-    optimizer.load_state_dict(loaded["optimizer"])
-    scheduler.load_state_dict(loaded["scheduler"])
-    runtime.restore_rng_state(loaded["rng"], loader_generator=loader_generator)
-    require(_exact_state(expected, snapshot()), "Diagnostic checkpoint restored state mismatch")
-
-
-def _smoke_variant(arm):
-    require(arm["family"] == {"name": "gptrans_t", "version": "1"}, "Unsupported model smoke family/version")
-    require(arm["initialization"]["kind"] == "random", "Model smoke v1 requires declared random initialization")
-    names = tuple((a["name"], a["version"]) for a in arm["addons"])
-    dispatch = {(): "reference", (("pair_prenorm", "1"),): "pair_prenorm",
-                (("centered_logits", "1"),): "centered_logits"}
-    require(names in dispatch, "Unsupported model smoke addon dispatch")
-    return dispatch[names]
-
-
-def _model_smoke(runtime, arm, batch, stats, path, generator, result):
-    import torch
-    import torch.nn.functional as functional
-
-    variant = _smoke_variant(arm)
-    runtime.configure_fp32_determinism(arm["initialization"]["seed"])
-    model = runtime._make_model(variant=variant).to("cpu")
-    observed = runtime.model_state_sha256(model)
-    result["initial_state_sha256"] = observed
-    require(observed == arm["initialization"]["state_sha256"], "Declared random initial state hash mismatch")
-    result["initial_state_checked"] = True
-    optimizer = runtime.make_adamw_compat(
-        model.parameters(), lr=runtime.LEARNING_RATE,
-        weight_decay=runtime.WEIGHT_DECAY, fused=False, foreach=True)
-    scheduler = runtime.FrozenEpochScheduler(optimizer)
-    scheduler.step(0)
-    model.train()
-    optimizer.zero_grad(set_to_none=True)
-    mean, std = stats
-    require(math.isfinite(mean) and math.isfinite(std) and (not std <= 0), "Invalid real training target statistics")
-    execution = importlib.import_module("molgap.gptrans_execution_backend")
-    execution.bind_model_layout(model)
-    prediction = execution.prepared_forward(model, batch)
-    target = (batch.y.view(-1).float() - mean) / std
-    require(prediction.shape == target.shape and bool(torch.isfinite(prediction).all()),
-            "Nonfinite or incorrectly shaped model output")
-    loss = functional.l1_loss(prediction, target)
-    require(bool(torch.isfinite(loss)), "Nonfinite normalized-gap-L1")
-    result.update(forward_checked=True, normalized_gap_l1=float(loss.detach()))
-    loss.backward()
-    gradients = [p.grad for p in model.parameters() if p.grad is not None]
-    require(gradients and all((bool(torch.isfinite(g).all()) for g in gradients)), "Missing or nonfinite gradients")
-    norm = torch.nn.utils.clip_grad_norm_(model.parameters(), runtime.GRADIENT_CLIP)
-    require(bool(torch.isfinite(norm)), "Nonfinite gradient norm")
-    result["backward_checked"] = True
-    optimizer.step()
-    runtime.assert_finite_state_dict(model.state_dict(), label="diagnostic model")
-    for state in optimizer.state.values():
-        runtime.assert_finite_state_dict(state, label="diagnostic optimizer")
-    result["optimizer_step_checked"] = True
-    _diagnostic_roundtrip(runtime, model, optimizer, scheduler, path, generator)
-    result["checkpoint_roundtrip_checked"] = True
-
-
-def _error(exc):
-    return {"type": type(exc).__name__, "message": str(exc)}
-
-
 def _abs(path):
     return str(Path(path).absolute()) if path else None
 
@@ -412,276 +194,6 @@ def _run_worker(workspace, request, timeout, check):
         child = subprocess.run([sys.executable, "-I", "-S", str(bootstrap), str(request_path), str(response_path)],
                                cwd=workspace, env=env, stdout=log, stderr=log, timeout=timeout, check=check)
     return child, response_path
-
-
-def _worker(request):
-    root = Path(request["source_root"])
-    if any(name == "molgap" or name.startswith("molgap.") for name in sys.modules):
-        raise ImportError("Bootstrap already imported host molgap")
-    sys.path[:] = [str(root / "src"), *request["dependency_paths"], *sys.path]
-    sys.meta_path.insert(0, _PackageOnly(root))
-    result = {"status": "LOADER_FAILED", **copy.deepcopy(OBSERVATIONS)}
-
-    def fixed_manifest():
-        entry, data_root = request["entry"], Path(request["data_root"])
-        return entry, data_root, _under(data_root, entry["fixed_manifest"]["path"])
-
-    try:
-        arm = request["arm"]
-        family = _family(arm) or ("gptrans_t", "1")
-        if family in TOPOLOGY_FAMILIES:
-            require(request["mode"] == LOADER_MODE, "K1/EdgeState support is loader-only")
-            topology = importlib.import_module("molgap.pcqm_topology")
-            result["import_origins"] = _origins(root)
-            entry, data_root, fixed = fixed_manifest()
-            require(_file_sha(fixed) == entry["fixed_manifest"]["sha256"],
-                    "Frozen topology manifest bytes changed after staging")
-            result["batches"] = topology.inspect_selected_topology_shards(data_root, entry, arm)
-            result["import_origins"] = _origins(root)
-            result.update(status="PARTIAL_LOADER_VERIFIED_ONLY", shard_verified=True,
-                          loader_batch_built=True, device="cpu", scope="selected-topology-shards")
-            return result
-        runtime = importlib.import_module("molgap.pcqm_gptrans_v4")
-        result["import_origins"] = _origins(root)
-        if (not all(callable(getattr(runtime, name, None)) for name in (
-                "validate_fixed_assets", "_load_datasets", "_training_loader", "_development_loader"))
-                or not isinstance(getattr(runtime, "MANIFEST_SHA256", None), str)):
-            result.update(status="UNSUPPORTED_FAMILY_PREFLIGHT",
-                          error={"type": "UnsupportedLoader", "message": "Frozen GPTrans loader contract absent"})
-            return result
-        entry, data_root, fixed = fixed_manifest()
-        # Pinned frozen reference bytes prevent a synthetic pickle becoming a
-        # real-shard observation merely by labeling it "real" in a manifest.
-        require(_file_sha(fixed) == runtime.MANIFEST_SHA256, "Not the frozen real PCQM manifest")
-        declared = [{"file": f["path"], "sha256": f["sha256"], "bytes": f["bytes"], "role": f["role"]}
-                    for f in entry["files"]]
-        actual = [{key: row[key] for key in ("file", "sha256", "bytes", "role")}
-                  for row in json.loads(fixed.read_bytes())["geometry_shards"]]
-        require(declared == actual, "Authorized shard list differs from frozen manifest")
-        assets = runtime.validate_fixed_assets(data_root, fixed, verify_content=True)
-        result["shard_verified"] = True
-        runtime.LOADER_WORKERS = 0
-        train_batch = stats = generator = None
-        for role, paths in (("train", assets.train_paths), ("development", assets.development_paths)):
-            graphs, shards = runtime._load_datasets(paths)
-            require(len(graphs) == (runtime.TRAIN_ROWS if role == "train" else runtime.DEVELOPMENT_ROWS),
-                    "Frozen loader row count mismatch")
-            loader = (runtime._training_loader(graphs, epoch=0) if role == "train"
-                      else runtime._development_loader(graphs))
-            batch = next(iter(loader))
-            import torch
-            require(int(batch.num_graphs) == runtime.PHYSICAL_BATCH
-                    and batch.x.ndim == 2 and batch.x.shape[1] == 9
-                    and batch.edge_attr.ndim == 2 and batch.edge_attr.shape[1] == 3
-                    and batch.y.numel() == batch.num_graphs and bool(torch.isfinite(batch.y).all())
-                    and batch.x.device.type == "cpu", "Invalid real loader batch")
-            result["batches"][role] = {"graphs": int(batch.num_graphs), "rows": len(graphs),
-                                       "device": str(batch.x.device)}
-            result["device"] = str(batch.x.device)
-            if role == "train" and request["mode"] == MODEL_MODE:
-                train_batch = batch
-                stats = runtime._target_stats(shards)
-                generator = getattr(loader, "generator", None)
-            del batch, loader, graphs, shards
-        result["import_origins"] = _origins(root)
-        result.update(status="LOADER_VERIFIED_ONLY", loader_batch_built=True, scope="complete-frozen-shards")
-        if request["mode"] == MODEL_MODE:
-            result["status"] = "MODEL_SMOKE_FAILED"
-            _model_smoke(runtime, request["arm"], train_batch, stats,
-                         Path(request["checkpoint_path"]), generator, result)
-            result["import_origins"] = _origins(root)
-            result["status"] = "MODEL_SMOKE_VERIFIED_ONLY"
-    except Exception as exc:
-        result["error"] = _error(exc)
-    return result
-
-
-WORKER_STATUSES = {"LOADER_VERIFIED_ONLY", "PARTIAL_LOADER_VERIFIED_ONLY", "LOADER_FAILED",
-                   "UNSUPPORTED_FAMILY_PREFLIGHT", "MODEL_SMOKE_FAILED", "MODEL_SMOKE_VERIFIED_ONLY"}
-RECEIPT_FIELDS = {"graphs", "rows", "device", "shard", "sha256", "source_idx_min", "source_idx_max"}
-
-
-def _check_worker_result(result, *, mode, arm, entry):
-    """Reject any worker response that claims more (or other) than the request allows."""
-    status = result["status"]
-    require(status in WORKER_STATUSES, "Invalid worker status")
-    require(all(type(result[key]) is bool for key in (
-        "shard_verified", "loader_batch_built", "initial_state_checked", *MODEL_CHECKS)), "Invalid worker observations")
-    loaded = (result["shard_verified"] and result["loader_batch_built"] and result["error"] is None
-              and result["device"] == "cpu")
-    if status == "PARTIAL_LOADER_VERIFIED_ONLY":
-        family = _family(arm)
-        roles = {"train"} if family == ("neural_atom_k1", "1") else {"train", "development"}
-        require(family in TOPOLOGY_FAMILIES and mode == LOADER_MODE and loaded
-                and set(result["batches"]) == roles and "molgap.pcqm_topology" in result["import_origins"]
-                and result["scope"] == "selected-topology-shards", "Incomplete partial topology loader observations")
-        selected = {item["role"]: item for item in entry["files"]}
-        for role, seen in result["batches"].items():
-            require(type(seen) is dict and set(seen) == RECEIPT_FIELDS
-                    and type(seen["graphs"]) is int and seen["graphs"] == 128
-                    and type(seen["rows"]) is int and seen["rows"] >= 128 and seen["device"] == "cpu"
-                    and seen["shard"] == selected[role]["path"] and seen["sha256"] == selected[role]["sha256"]
-                    and type(seen["source_idx_min"]) is int and type(seen["source_idx_max"]) is int
-                    and seen["source_idx_min"] >= 0
-                    and seen["source_idx_max"] - seen["source_idx_min"] + 1 == seen["rows"],
-                    "Invalid selected topology batch receipt")
-    elif status in {"LOADER_VERIFIED_ONLY", "MODEL_SMOKE_VERIFIED_ONLY"}:
-        require(loaded and set(result["batches"]) == {"train", "development"}
-                and "molgap.pcqm_gptrans_v4" in result["import_origins"]
-                and result["scope"] == "complete-frozen-shards", "Incomplete worker observations")
-    else:
-        require(not result["loader_batch_built"] or status == "MODEL_SMOKE_FAILED",
-                "Failed worker claimed completed loader observation")
-    require(mode != LOADER_MODE or not (any(result[key] for key in MODEL_CHECKS)
-                                        or result["initial_state_checked"]
-                                        or result["initial_state_sha256"] is not None
-                                        or result["normalized_gap_l1"] is not None
-                                        or status.startswith("MODEL_")), "Loader-only worker claimed model observations")
-    require(mode != MODEL_MODE or status not in {"LOADER_VERIFIED_ONLY", "PARTIAL_LOADER_VERIFIED_ONLY"},
-            "Explicit model smoke request returned only loader observations")
-    if status == "MODEL_SMOKE_VERIFIED_ONLY":
-        require(mode == MODEL_MODE and all(result[key] for key in MODEL_CHECKS) and result["initial_state_checked"]
-                and result["initial_state_sha256"] == arm["initialization"]["state_sha256"]
-                and type(result["normalized_gap_l1"]) in (float, int) and math.isfinite(result["normalized_gap_l1"]),
-                "Incomplete model smoke observations")
-
-
-def _launch(source_root, data_root, entry, timeout_seconds, workspace, *, mode=LOADER_MODE, arm=None):
-    request = {"source_root": str(source_root), "data_root": str(data_root), "entry": entry,
-               "mode": mode, "arm": arm, "checkpoint_path": str(workspace / "diagnostic.pt"),
-               "dependency_paths": _dependency_paths()}
-    child, response_path = _run_worker(workspace, request, timeout_seconds, False)
-    if child.returncode != 0:
-        raise RuntimeError(f"Isolated loader exited {child.returncode}")
-    result = _load(_regular(response_path).read_bytes())
-    _fields(result, "status " + " ".join(OBSERVATIONS))
-    _check_worker_result(result, mode=mode, arm=arm, entry=entry)
-    for name in result["import_origins"].values():
-        _regular(_under(source_root, name))
-    return result
-
-
-def _blank(spec, arm, package_identity, manifest_digest):
-    from .screen_policy import canonical_fingerprint
-    return {"format": REPORT_FORMAT, "spec_identity": spec.identity,
-            "package_identity": package_identity, "shard_manifest_sha256": manifest_digest,
-            "arm_id": arm["arm_id"], "arm_identity": canonical_fingerprint(arm),
-            "status": "NOT_RUN", **{key: False for key in CHECKS}, "requested_device": "cpu",
-            **copy.deepcopy(OBSERVATIONS), "limitations": list(LIMITATIONS), "missing_evidence": list(CHECKS)}
-
-
-def run_experiment_preflight(spec, package_dir, output_root, *, expected_package_identity,
-                             shard_manifest=None, shard_root=None,
-                             expected_shard_manifest_sha256=None, timeout_seconds=300.0,
-                             mode=LOADER_MODE):
-    """Publish independent arm reports and a summary in a *new* output directory.
-
-    Default loader-only-v1 never constructs a model. gptrans-model-smoke-v1
-    explicitly enables one CPU diagnostic update, without training authority.
-    Invalid output/spec/API arguments raise; artifact failures are structured.
-    """
-    from .experiment_package import SIDECARS, verify_experiment_source_package
-    from .experiment_spec import ExperimentSpec
-
-    if type(spec) is not ExperimentSpec:
-        raise TypeError("Expected exactly ExperimentSpec")
-    rebuilt = ExperimentSpec.from_json(spec.to_json())
-    require(rebuilt.to_json() == spec.to_json() and rebuilt.identity == spec.identity, "Invalid spec identity")
-    spec = rebuilt
-    require(mode in (LOADER_MODE, MODEL_MODE), "Unsupported preflight mode/version")
-    _digest(expected_package_identity)
-    require(type(timeout_seconds) in (int, float) and math.isfinite(timeout_seconds) and timeout_seconds > 0,
-            "Invalid timeout")
-    output = Path(output_root).absolute()
-    _no_links(output)
-    require(not output.exists() and output.parent.is_dir() and ".." not in output.parts,
-            "Output must be new, with an existing parent and no traversal")
-    for supplied in (package_dir, shard_root):
-        if supplied is not None:
-            path = Path(supplied).resolve()
-            require(not (output.resolve().is_relative_to(path) or path.is_relative_to(output.resolve())),
-                    "Output overlaps an input root")
-    arms = spec.to_dict()["arms"]
-    for arm in arms:
-        _relative(arm["arm_id"])
-        require(arm["arm_id"].casefold() != "preflight.json", "Arm ID collides with summary path")
-    require(len({a["arm_id"].casefold() for a in arms}) == len(arms), "Case-colliding arm IDs")
-    output.mkdir(exist_ok=False)
-    reports = [{**_blank(spec, arm, None, None), "mode": mode} for arm in arms]
-    (output / "arms").mkdir()
-    package_error = manifest_error = manifest = None
-    with tempfile.TemporaryDirectory(prefix="molgap-preflight-") as temporary:
-        workspace = Path(temporary)
-        snapshot = workspace / "package"
-        snapshot.mkdir()
-        try:
-            source = Path(package_dir).absolute()
-            _no_links(source)
-            require({p.name for p in source.iterdir()} == SIDECARS, "Package sidecar set mismatch")
-            for name in SIDECARS:
-                shutil.copyfile(_regular(source / name), snapshot / name)
-            receipt = verify_experiment_source_package(snapshot)
-            require(receipt["spec_identity"] == spec.identity
-                    and receipt["package_identity"] == expected_package_identity,
-                    "Pinned package/spec identity mismatch")
-            for report in reports:
-                report.update(package_verified=True, package_identity=receipt["package_identity"])
-        except Exception as exc:
-            package_error = _error(exc)
-        if shard_manifest is not None:
-            try:
-                manifest = validate_real_shard_manifest(spec, shard_manifest, expected_shard_manifest_sha256)
-                for report in reports:
-                    report["shard_manifest_sha256"] = expected_shard_manifest_sha256
-            except Exception as exc:
-                manifest_error = _error(exc)
-        entries = {entry["arm_id"]: entry for entry in manifest["arms"]} if manifest else {}
-        for index, (arm, report) in enumerate(zip(arms, reports)):
-            name, family = arm["family"]["name"], _family(arm)
-            if package_error:
-                report.update(status="PACKAGE_INVALID", error=package_error)
-            elif manifest_error:
-                report.update(status="SHARD_MANIFEST_INVALID", error=manifest_error)
-            elif (family not in TOPOLOGY_FAMILIES | {("gptrans_t", "1")}
-                  or (mode == MODEL_MODE and name != "gptrans_t")):
-                report["status"] = "UNSUPPORTED_FAMILY_PREFLIGHT"
-                report["limitations"].append(f"No {mode} support for {name} in this boundary.")
-            elif arm["arm_id"] not in entries or shard_root is None:
-                report["status"] = "MISSING_REAL_SHARD"
-            else:
-                stage = workspace / f"arm-{index}"
-                source_root, data_root = stage / "source", stage / "data"
-                for directory in (stage, source_root, data_root):
-                    directory.mkdir()
-                try:
-                    _unpack(snapshot, source_root)
-                    module = "pcqm_gptrans_v4" if name == "gptrans_t" else "pcqm_topology"
-                    if not (source_root / f"src/molgap/{module}.py").is_file():
-                        report["status"] = "UNSUPPORTED_FAMILY_PREFLIGHT"
-                    else:
-                        entry = entries[arm["arm_id"]]
-                        _stage_files(entry, Path(shard_root).absolute(), data_root)
-                        report.update(_launch(source_root, data_root, entry, timeout_seconds, stage,
-                                              mode=mode, arm=arm))
-                except FileNotFoundError as exc:
-                    report.update(status="MISSING_REAL_SHARD", error=_error(exc))
-                except Exception as exc:
-                    report.update(status="PREFLIGHT_FAILED", error=_error(exc))
-            report["missing_evidence"] = [key for key in CHECKS if not report[key]]
-            directory = output / "arms" / arm["arm_id"]
-            directory.mkdir()
-            _atomic(directory / "preflight.json", report)
-    statuses = {r["status"] for r in reports}
-    summary = {"format": REPORT_FORMAT, "spec_identity": spec.identity,
-               "expected_package_identity": expected_package_identity,
-               "expected_shard_manifest_sha256": expected_shard_manifest_sha256,
-               "package_identity": reports[0]["package_identity"],
-               "shard_manifest_sha256": reports[0]["shard_manifest_sha256"],
-               "status": next(iter(statuses)) if len(statuses) == 1 else "MIXED_NONPASS",
-               "mode": mode, "requested_device": "cpu", "arms": reports, "limitations": list(LIMITATIONS),
-               "missing_evidence": sorted({item for r in reports for item in r["missing_evidence"]})}
-    _atomic(output / "preflight_summary.json", summary)
-    return summary
 
 
 def _release_error(check, item, error):
@@ -1095,4 +607,4 @@ def check_workflow_binding(spec, *, launch_config, kernel_metadata, entry_script
 if __name__ == "__main__":
     # Internal bootstrap only, not a public CLI or a platform entrypoint.
     request = _load(Path(sys.argv[1]).read_bytes())
-    _atomic(Path(sys.argv[2]), _release_imports(request) if request.get("mode") == "release-imports" else _worker(request))
+    _atomic(Path(sys.argv[2]), _release_imports(request))

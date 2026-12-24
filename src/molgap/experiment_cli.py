@@ -9,7 +9,7 @@ from .common.io import _safe_local
 from .common.spec import require
 from .experiment_launch import build_launch_receipt, canonical_json, reconcile_platform_response, write_launch_receipt
 from .experiment_package import build_experiment_source_package
-from .experiment_preflight import run_experiment_preflight, check_release_inputs, _atomic
+from .experiment_preflight import check_release_inputs, _atomic
 from .experiment_prospective import plan_prospective
 from .experiment_spec import ExperimentSpec
 from .experiment_workflow import check_experiment_preparation, prepare_experiment_release
@@ -191,20 +191,6 @@ def _dispatch(args) -> tuple[dict, int]:
         if args.output_report:
             _atomic(args.output_report, result)
         return result, 1 if result["errors"] else 0
-    if args.command == "preflight":
-        manifest = args.shard_root / "shard_manifest.json"
-        _safe_local(manifest)
-        result = run_experiment_preflight(
-            spec, args.package, args.output,
-            expected_package_identity=args.expected_package_identity,
-            shard_manifest=manifest if manifest.exists() else None,
-            shard_root=args.shard_root,
-            expected_shard_manifest_sha256=args.expected_shard_manifest_sha256,
-            mode=args.mode,
-        )
-        return result, 0 if result["status"] in {
-            "LOADER_VERIFIED_ONLY", "MODEL_SMOKE_VERIFIED_ONLY",
-        } else 1
     if args.command == "launch-receipt":
         if args.response is None:
             result = build_launch_receipt(

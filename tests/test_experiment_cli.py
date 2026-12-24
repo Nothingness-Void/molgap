@@ -33,7 +33,7 @@ def invoke(capsys, args, expected=0):
     return value
 
 
-@pytest.mark.parametrize("command", [None, "validate-spec", "package", "preflight",
+@pytest.mark.parametrize("command", [None, "validate-spec", "package",
                                      "launch-receipt", "terminal",
                                      "plan-prospective", "check-release",
                                      "source-dependencies", "whoami", "submit", "status"])
@@ -256,40 +256,6 @@ def test_package_rejects_escape_in_core(capsys, spec_file, repo, tmp_path):
     invoke(capsys, ["package", "--spec", spec_file, "--repo-root", repo,
                     "--output", tmp_path / "pkg", "--allowlist", "../escape.py"], 2)
     assert not (tmp_path / "pkg").exists()
-
-
-@pytest.mark.parametrize("mode", ["loader-only-v1", "gptrans-model-smoke-v1"])
-def test_preflight_passthrough(capsys, monkeypatch, spec_file, tmp_path, mode):
-    shard = tmp_path / "shard"
-    shard.mkdir()
-    manifest = shard / "shard_manifest.json"
-    manifest.write_bytes(b"{}")
-    preflight = Mock(return_value={"status": "MISSING_REAL_SHARD"})
-    monkeypatch.setattr(cli, "run_experiment_preflight", preflight)
-    invoke(capsys, ["preflight", "--spec", spec_file, "--package", tmp_path / "pkg",
-                    "--output", tmp_path / "out", "--shard-root", shard,
-                    "--expected-package-identity", SHA,
-                    "--expected-shard-manifest-sha256", "1" * 64, "--mode", mode], 1)
-    preflight.assert_called_once_with(
-        ExperimentSpec.from_json(spec_file.read_text()), tmp_path / "pkg", tmp_path / "out",
-        expected_package_identity=SHA, shard_manifest=manifest, shard_root=shard,
-        expected_shard_manifest_sha256="1" * 64, mode=mode,
-    )
-
-
-def test_real_core_missing_shard_no_worker(capsys, monkeypatch, package, spec_file, tmp_path):
-    from molgap import experiment_preflight as preflight
-    worker = Mock(side_effect=AssertionError("Missing real data must not run a worker"))
-    monkeypatch.setattr(preflight, "_launch", worker)
-    manifest = json.loads((package / "package_manifest.json").read_bytes())
-    result = invoke(capsys, ["preflight", "--spec", spec_file, "--package", package,
-                            "--output", tmp_path / "out", "--shard-root", tmp_path / "absent",
-                            "--expected-package-identity", manifest["package_identity"],
-                            "--expected-shard-manifest-sha256", SHA], 1)
-    # Only the shared-session family is active, and it has no isolated loader preflight.
-    assert result["arms"][0]["status"] == "UNSUPPORTED_FAMILY_PREFLIGHT"
-    assert all(not arm["loader_batch_built"] for arm in result["arms"])
-    worker.assert_not_called()
 
 
 @pytest.mark.parametrize("response", [False, True])

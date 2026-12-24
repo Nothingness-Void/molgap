@@ -8,7 +8,6 @@ import sys
 from .common.io import _safe_local
 from .common.spec import require
 from .experiment_launch import canonical_json
-from .experiment_preflight import LOADER_MODE, MODEL_MODE
 from .research_memory.schemas import TRAJECTORY_OUTCOMES
 
 
@@ -30,7 +29,6 @@ _LOOP_HELP = {
 _LOOP_DESC = {
     "validate-spec": "Validate canonical ExperimentSpec JSON and print its spec identity.",
     "package": "Build a deterministic commit-bound source package from allowlist or AST dependencies.",
-    "preflight": "Run local loader/model preflight against a pinned dataset shard manifest.",
     "launch-receipt": "Build or reconcile a verified local launch receipt.",
     "terminal": "Translate or execute a canonical TerminalDescriptor JSON.",
     "plan-prospective": "Generate prospective RML planning records from a frozen spec.",
@@ -155,9 +153,9 @@ def _parser() -> argparse.ArgumentParser:
             _add(command, "--repo-root", type=_local)
         if name in {"package", "terminal", "plan-prospective", "check-acceptance", "accept-terminal", "prepare-workflow", "prepare-family-training", "accept-workflow", "prepare-release", "check-preparation", "build-terminal", "build-resume", "prepare-resume", "source-dependencies", "check-workflow"}:
             _add(command, "--repo-root", required=True, type=_local)
-        if name in {"package", "preflight", "prepare-workflow", "prepare-family-training", "prepare-release", "build-resume", "prepare-resume"}:
+        if name in {"package", "prepare-workflow", "prepare-family-training", "prepare-release", "build-resume", "prepare-resume"}:
             _add(command, "--output", required=True, type=_local)
-        if name in {"preflight", "launch-receipt", "check-release", "inspect-output", "accept-terminal", "accept-workflow", "build-terminal", "build-resume", "prepare-resume"}:
+        if name in {"launch-receipt", "check-release", "inspect-output", "accept-terminal", "accept-workflow", "build-terminal", "build-resume", "prepare-resume"}:
             _add(command, "--package", required=not by_run, type=_local)
             _add(command, "--expected-package-identity", required=not by_run)
         if name in {"build-resume", "prepare-resume"}:
@@ -237,10 +235,6 @@ def _parser() -> argparse.ArgumentParser:
             _add(command, "--required-module", required=True, action="append")
             _add(command, "--pickle-input", action="append", default=[], type=_local)
             _add(command, "--entry-script --input-root --output-report", type=_local)
-        elif name == "preflight":
-            _add(command, "--shard-root", required=True, type=_local)
-            _add(command, "--expected-shard-manifest-sha256", required=True)
-            _add(command, "--mode", choices=(LOADER_MODE, MODEL_MODE), default=LOADER_MODE)
         elif name == "launch-receipt":
             _add(command, "--output-dir", required=True, type=_local)
             _add(command, "--response", type=_local)
