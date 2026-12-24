@@ -207,6 +207,10 @@ def discover_source_dependencies(repo_root, roots, *, require_static=False, sear
         seen.add(relative)
         if path.suffix != ".py":
             continue
+        if relative == "src/molgap/model_families/__init__.py":
+            # Contract files are discovered at run time, so no static import names them.
+            for sibling in sorted(path.parent.glob("[!_]*.py")):
+                include(relative, "molgap.model_families." + sibling.stem)
         tree = tree_for(relative)
         nodes = [(relative, node) for node in _import_nodes(tree,
                     package_startup=relative.endswith("/__init__.py"))]

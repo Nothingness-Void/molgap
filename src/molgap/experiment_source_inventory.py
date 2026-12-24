@@ -3,6 +3,7 @@
 Explicit tracked paths; update once when an adapter gains a dependency.
 This is not runtime dependency discovery. Extra addon paths remain explicit.
 """
+from .experiment_catalog import FAMILY_SOURCE_FILES
 from .platform_registry import field_union
 
 COMMON_SOURCE_FILES = (
@@ -107,17 +108,9 @@ COMMON_SOURCE_FILES = (
     'src/molgap/v4_runtime.py',
     'src/molgap/v5_common.py',
     'src/molgap/platform_registry.py',
+    *FAMILY_SOURCE_FILES,
     *field_union("worker_source_files"),
 )
-
-# The retained shared-session implementation needs these family owners. A new
-# generic graph family has its own reviewed model/input owner and must not
-# inherit a legacy model/trainer merely because both use the lifecycle.
-_FAMILY_SOURCE_FILES = frozenset(path for path in COMMON_SOURCE_FILES if path.startswith((
-    "src/molgap/family_", "src/molgap/gptrans_")) or path in {
-    "src/molgap/gps.py", "src/molgap/gptrans.py", "src/molgap/pcqm_gptrans_v4.py",
-})
-
 
 def registered_source_files(spec, extras=(), *, repo_root=None, auto_dependencies=False):
     """Select reviewed roots, optionally following static import dependencies."""
@@ -129,8 +122,6 @@ def registered_source_files(spec, extras=(), *, repo_root=None, auto_dependencie
     arms = spec.to_dict()["arms"]
     adapters = [training_adapter(arm) for arm in arms]
     names = set(COMMON_SOURCE_FILES)
-    if all(adapter.model_factory is not None for adapter in adapters):
-        names.difference_update(_FAMILY_SOURCE_FILES)
     names.update(_allowlist(extras) if extras else ())
     for arm, adapter in zip(arms, adapters):
         names.update(adapter.source_files)

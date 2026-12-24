@@ -8,34 +8,33 @@ from __future__ import annotations
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from .experiment_catalog import FAMILIES
+
 
 @dataclass(frozen=True)
 class ArtifactAdapter:
     name: str
-    family: tuple[str, str] | None
+    family: tuple[str, str]
     resume_keys: tuple[str, ...]
     ema_required: bool
     protocol: str = "screen"
     inspector: str | None = None  # "module:function"; the output owner is selected, never imported statically
 
 
-_SESSION_INSPECTOR = "molgap.family_training_outputs:inspect_session_output"
-
-
-ADAPTERS = MappingProxyType({
-    "graph-screen-v1": ArtifactAdapter("graph-screen-v1", None,
-        ("model", "optimizer", "scheduler", "rng_state"), False),
-    "k1-session-v1": ArtifactAdapter("k1-session-v1", ("neural_atom_k1", "3"),
-        ("model", "optimizer", "scheduler", "rng_state"), False, "family-session", _SESSION_INSPECTOR),
-    "gptrans-session-v1": ArtifactAdapter("gptrans-session-v1", ("gptrans_t", "2"),
-        ("model", "optimizer", "scheduler", "rng_state"), False, "family-session", _SESSION_INSPECTOR),
-    "k1-screen-v1": ArtifactAdapter("k1-screen-v1", ("neural_atom_k1", "2"),
-                                    ("model", "optimizer", "scheduler", "rng_state"), False),
-    "k1-v1": ArtifactAdapter("k1-v1", ("neural_atom_k1", "1"),
-                             ("model", "optimizer", "scheduler", "rng_state"), False),
-    "gptrans-v1": ArtifactAdapter("gptrans-v1", ("gptrans_t", "1"),
-                                  ("model", "ema", "optimizer", "rng_state"), True),
-})
+# Retired profiles kept only so retained outputs stay readable.
+_RETAINED = {name: ArtifactAdapter(name, family, resume, ema, *rest) for name, family, resume, ema, *rest in (
+    ("k1-session-v1", ("neural_atom_k1", "3"), ("model", "optimizer", "scheduler", "rng_state"), False,
+     "family-session", "molgap.family_training_outputs:inspect_session_output"),
+    ("k1-screen-v1", ("neural_atom_k1", "2"), ("model", "optimizer", "scheduler", "rng_state"), False),
+    ("k1-v1", ("neural_atom_k1", "1"), ("model", "optimizer", "scheduler", "rng_state"), False),
+    ("gptrans-v1", ("gptrans_t", "1"), ("model", "ema", "optimizer", "rng_state"), True),
+)}
+_CURRENT = {e.artifact_adapter: ArtifactAdapter(e.artifact_adapter, key, e.resume_keys, e.ema_required,
+                                                e.artifact_protocol, e.inspector)
+            for key, c in FAMILIES.items() if (e := c.execution) is not None}
+if set(_CURRENT) & set(_RETAINED):
+    raise ValueError("A family file reuses a retired artifact adapter name")
+ADAPTERS = MappingProxyType({**_RETAINED, **_CURRENT})
 
 
 def session_inspector(family: tuple[str, str]) -> str | None:
@@ -47,12 +46,6 @@ def artifact_adapter(name: str, family: tuple[str, str]) -> ArtifactAdapter:
         adapter = ADAPTERS[name]
     except (KeyError, TypeError) as exc:
         raise ValueError(f"Unsupported artifact adapter: {name}") from exc
-    if adapter.family is None:
-        from .experiment_spec import TRAINING_ADAPTERS
-        owner = TRAINING_ADAPTERS.get(family)
-        if (owner is None or owner.artifact_adapter != name
-                or owner.module != "molgap.graph_screen_training" or not owner.model_factory):
-            raise ValueError("Generic artifact profile requires a reviewed graph training registration")
-    elif adapter.family != family:
+    if adapter.family != family:
         raise ValueError("Artifact adapter/family mismatch")
     return adapter

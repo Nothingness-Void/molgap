@@ -89,7 +89,7 @@ class PreparedDevelopmentCache:
     def __init__(self, source, *, rows, batch_size, max_bytes, source_start=100000,
                  retain_model_inputs=False, retain_random_walk_pe=False, extra_fields=()):
         if (type(rows) is not int or rows < 1 or type(max_bytes) is not int or max_bytes < 1
-                or batch_size != 128 or type(source_start) is not int or source_start < 0
+                or type(batch_size) is not int or batch_size < 1 or type(source_start) is not int or source_start < 0
                 or type(retain_model_inputs) is not bool or type(retain_random_walk_pe) is not bool
                 or (retain_random_walk_pe and not retain_model_inputs)):
             raise ValueError("Invalid cache rows, budget or physical batch")

@@ -18,6 +18,7 @@ RECIPE_FORMAT = "molgap-family-training-recipe-v1"
 ADAMW_BETAS = (.9, .999)
 ADAMW_EPSILON = 1e-8
 from .experiment_spec import AUX_EMA_FILES, AUX_EMA_ROLES, aux_ema_names, ema_label, shared_training_adapters
+from .experiment_catalog import FAMILIES
 from .family_training_policy import mode_policy
 
 # Reviewed normalization owners. Recipes name the kind; classes stay in code.
@@ -33,6 +34,8 @@ def optimizer_identity(record):
 
 MODES = {family: tuple(dict.fromkeys(("reference", *(entry.mode for entry in adapter.addons))))
     for family, adapter in shared_training_adapters().items()}
+# Runtime flags from each shared family's contract file.
+EXECUTION = {family: FAMILIES[adapter.family].execution for family, adapter in shared_training_adapters().items()}
 
 
 @dataclass(frozen=True)
@@ -109,8 +112,9 @@ class FamilyRecipe:
         for key in ("train_rows", "optimizer_steps", "checkpoint_every", "finite_check_every", "batch_size"):
             _integer(getattr(self, key), key)
         _integer(self.development_rows, "development_rows", 0)
-        if self.batch_size != 128:
-            raise ValueError("Live family training retains physical batch 128")
+        batch = EXECUTION[self.family].batch_size
+        if self.batch_size != batch:
+            raise ValueError(f"Live family training retains physical batch {batch}")
         for key in ("learning_rate", "weight_decay", "gradient_clip"):
             _number(getattr(self, key), key)
         _number(self.target_mean_eV, "target_mean_eV")
@@ -178,7 +182,7 @@ class FamilyRecipe:
     def execution_policy(self):
         policy = {"name": "shared-family-accelerated", "family": self.family,
             "cpu_layout": True, "precision": "fp32", "tf32": False,
-            "optimizer": "native-adamw" if self.family == "neural_atom_k1" else "foreach-adamw",
+            "optimizer": "foreach-adamw",
             "adamw_betas": list(ADAMW_BETAS), "adamw_epsilon": ADAMW_EPSILON,
             "ema": "bound-foreach" if self.ema_decay is not None else None,
             "torch_version": self.torch_version}

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from .family_training_data import PassBatchSampler, TrainingData
-from .family_training_recipe import FamilyRecipe
+from .family_training_recipe import EXECUTION, FamilyRecipe
 
 
 def training_loader_options(workers):
@@ -54,11 +54,12 @@ class FamilyLoaders:
             self.development = DataLoader(data.development, batch_size=recipe.batch_size,
                 shuffle=False, generator=torch.Generator().manual_seed(recipe.seed),
                 **training_loader_options(tuning.development_workers))
-            source = PreparedLoader(self.development) if recipe.family == "gptrans_t" else self.development
+            source = (PreparedLoader(self.development) if EXECUTION[recipe.family].prepared_loader
+                      else self.development)
             self.development_cache = PreparedDevelopmentCache(source, rows=data.development_rows,
                 batch_size=recipe.batch_size, max_bytes=tuning.development_cache_bytes,
                 source_start=data.development_source_start, retain_model_inputs=True,
-                retain_random_walk_pe=recipe.family == "neural_atom_k1", extra_fields=extra_fields)
+                extra_fields=extra_fields)
 
     def train(self, pass_index, start_batch):
         if self.closed:

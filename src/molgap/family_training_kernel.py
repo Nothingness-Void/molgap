@@ -6,9 +6,10 @@ package or terminal evidence is selected by this module.
 from __future__ import annotations
 
 from copy import copy
+from importlib import import_module
 from pathlib import Path
 
-from .family_training_recipe import ADAMW_BETAS, ADAMW_EPSILON, FamilyRecipe, ema_label
+from .family_training_recipe import ADAMW_BETAS, ADAMW_EPSILON, EXECUTION, FamilyRecipe, ema_label
 from .family_training_policy import mode_policy
 
 
@@ -30,28 +31,32 @@ def load_family_model(recipe, initial_state):
                 for key, value in state.items()):
             raise ValueError("Frozen initialization tensor keys/shape/dtype differ from the base model")
         model.load_state_dict(state, strict=True)
-    if recipe.family == "neural_atom_k1":
-        raise RuntimeError("Sealed K1 encoder archived at git tag pre-infra-slim-20261209")
-    elif policy.standalone_model:
+    if policy.standalone_model:
         with torch.random.fork_rng(devices=[]):
             torch.random.default_generator.manual_seed(recipe.seed)
             model = policy.construct(recipe, None)
         if not getattr(model, "accepts_prepared_batch", False):
             raise ValueError("Standalone family model must set accepts_prepared_batch = True")
     else:
-        from .family_model_ops import make_gptrans_backbone
         from .gptrans_execution_backend import bind_model_layout
         construct = policy.construct
-        model = (construct(recipe, state) if construct is not None else
-                 make_gptrans_backbone(variant="reference" if recipe.mode == "composed" else recipe.mode))
+        if construct is not None:
+            model = construct(recipe, state)
+        else:
+            hook = EXECUTION[recipe.family].backbone
+            if hook is None:
+                raise ValueError("Family declares no backbone; its mode policy must construct the model")
+            module, function = hook.split(":")
+            model = getattr(import_module(module), function)(
+                variant="reference" if recipe.mode == "composed" else recipe.mode)
         exact_load(model)
         bind_model_layout(model)
     if policy.mount is not None:
         model = policy.mount(recipe, model)
     if recipe.addons:
         from .experiment_execution import apply_reviewed_addons
-        from .experiment_spec import TRAINING_ADAPTERS
-        model = apply_reviewed_addons(TRAINING_ADAPTERS[(recipe.family, "2")],
+        from .experiment_spec import shared_training_adapters
+        model = apply_reviewed_addons(shared_training_adapters()[recipe.family],
             {"addons": list(recipe.addons)}, model)
     if recipe.addons or policy.mount is not None:
         substrate = getattr(model, "_molgap_substrate", None)
@@ -94,7 +99,7 @@ def make_family_optimizer(recipe, parameters):
     """One optimizer owner; explicit constants equal the existing native defaults."""
     import torch
     from .v4_runtime import make_adamw_compat
-    if recipe.optimizer != "adamw" or recipe.family == "neural_atom_k1":
+    if recipe.optimizer != "adamw":
         raise RuntimeError("Sealed K1 optimizers archived at git tag pre-infra-slim-20261209")
     return make_adamw_compat(parameters, lr=recipe.learning_rate, weight_decay=recipe.weight_decay,
         betas=ADAMW_BETAS, eps=ADAMW_EPSILON, fused=False, foreach=True)

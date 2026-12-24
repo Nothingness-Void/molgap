@@ -1,7 +1,7 @@
 # Fixed OGB PCQM4Mv2 Datasets
 
-This adapter creates immutable manifest views over already accepted official
-PCQM4Mv2 assets on the molecular research server. It does not rebuild graphs or
+These are immutable manifest views over already accepted official
+PCQM4Mv2 assets on the molecular research server. They do not rebuild graphs or
 copy the multi-gigabyte payloads. One hardlinked content store serves four
 nested official-train scales:
 
@@ -21,13 +21,6 @@ RWSE16, and the accepted ETKDGv3 plus MMFF94s geometry where geometry is used.
 The full official archive is retained as provenance. Official validation is
 not a development role, and test roles are never materialized by this adapter.
 
-Submit `build_and_accept.pbs` from the code staging root. Final state is valid
-only when `pcqm4mv2-fixed-v1/acceptance.json` reports `accepted` with
-`verify_content: true`.
-
-After acceptance, `export_kaggle1.py` creates hardlinked upload directories for
-only the 100K and 500K identities. The export metadata attributes the derived
-cache to OGB PCQM4Mv2 under CC BY 4.0 and defaults to private visibility; it
-never exports the 1M or full identities. Raw row gzip files remain only in the
-IMS canonical store because Kaggle rewrites compressed CSV paths; Kaggle graph
-payloads retain source indices and labels directly.
+These datasets are built and accepted, and must never be rebuilt. The builder
+and Kaggle export scripts are removed (Git history); their hashes and the
+acceptance are recorded in `platforms/_records/ims/pcqm_fixed_datasets_v1/`.

@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from enum import Enum
 import re
 
+from ..experiment_catalog import SUBSTRATE_FAMILIES
+
 
 class SlotName(str, Enum):
     PRE_MESSAGE = "pre_message"
@@ -25,7 +27,7 @@ class SlotBinding:
     layer: int | None = None
 
     def __post_init__(self):
-        if self.family not in {"neural_atom_k1", "gptrans_t"}:
+        if self.family not in SUBSTRATE_FAMILIES:
             raise ValueError("Unsupported substrate family")
         if type(self.slot) is not SlotName:
             raise TypeError("Expected a typed SlotName")
@@ -122,7 +124,7 @@ class ModelSubstrate:
         import torch
         if not isinstance(model, torch.nn.Module):
             raise TypeError("Expected torch.nn.Module substrate")
-        if family not in {"neural_atom_k1", "gptrans_t"}:
+        if family not in SUBSTRATE_FAMILIES:
             raise ValueError("Unsupported substrate family")
         if hasattr(model, self.namespace) or hasattr(model, "_molgap_substrate"):
             raise ValueError("Model already has an addon owner or reserved namespace")
