@@ -226,3 +226,23 @@ def test_memory_fill_proof_verifies_content_not_only_declared_fingerprint(tmp_pa
     proof["sha256"] = runner.normalized_file_sha(path)
     with pytest.raises(ValueError, match="differs"):
         runner._verify_memory_fill_proof(tmp_path, probe, proof, expected, provenance)
+
+
+def test_legacy_evaluation_adapter_fails_before_any_optimizer_update():
+    session = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
+    session.kernel.evaluate = lambda loaders: None
+    before = deepcopy(session.kernel.model.state_dict())
+    with pytest.raises(TypeError, match="on_evaluation"):
+        session.run()
+    assert session.progress.optimizer_step == 0 and session.closed
+    assert not session.kernel.optimizer.state
+    assert_equal(before, session.kernel.model.state_dict())
+
+
+def test_evaluation_adapter_cannot_silently_discard_the_selection_observer():
+    session = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
+    original = session.kernel.evaluate
+    session.kernel.evaluate = lambda loaders, **kwargs: original(loaders)
+    with pytest.raises(RuntimeError, match="observed result"):
+        session.run()
+    assert session.best is None and session.selected_step is None

@@ -179,13 +179,15 @@ def test_bundle_binds_captured_allocation_sidecar_during_atomic_refresh(bundle_c
     assert transport.validate_resume_bundle(destination, context=ctx)["status"] == "TRANSPORT_VERIFIED"
 
 
-@pytest.mark.parametrize("defect", ["hash", "escape", "context"])
+@pytest.mark.parametrize("defect", ["hash", "cursor", "escape", "context"])
 def test_transport_rejects_unbound_or_changed_evidence(bundle_case, defect):
     _, bundle, context, trajectory, _ = bundle_case
     manifest_path = bundle / "resume_bundle.json"
     manifest = json.loads(manifest_path.read_bytes())
     if defect == "hash":
         manifest["artifacts"]["checkpoint"]["sha256"] = "0" * 64
+    elif defect == "cursor":
+        manifest["cursor"]["optimizer_step"] += 1
     elif defect == "escape":
         manifest["artifacts"]["checkpoint"]["path"] = "../checkpoint.pt"
     else:

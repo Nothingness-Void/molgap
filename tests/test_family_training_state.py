@@ -91,7 +91,7 @@ def test_native_calibration_changes_only_clean_bn_and_persists_across_return_sav
     equal(restored.clean_model.state_dict(), clean)
 
 
-@pytest.mark.parametrize("fault", ["exception", "nonfinite", "row-order", "parameter-write"])
+@pytest.mark.parametrize("fault", ["exception", "nonfinite", "row-order", "boundary", "parameter-write"])
 def test_failed_calibration_rolls_back_prior_clean_live_raw_and_rng(fault):
     owner, optimizer, batches, policy = make_case()
     calibrate(owner, batches, policy)
@@ -175,7 +175,7 @@ def test_live_and_raw_evaluation_reuse_existing_view_and_restore_live_modes_and_
     equal(owner.live_model.state_dict(), live)
 
 
-@pytest.mark.parametrize("mutation", ["buffer", "policy", "schema"])
+@pytest.mark.parametrize("mutation", ["buffer", "policy", "staleness", "schema"])
 def test_checkpoint_corruption_is_rejected_without_mutation(mutation):
     owner, _, batches, policy = make_case()
     calibrate(owner, batches, policy)
@@ -185,6 +185,8 @@ def test_checkpoint_corruption_is_rejected_without_mutation(mutation):
         wrong["clean"]["model"]["1.running_mean"].add_(1.)
     elif mutation == "policy":
         wrong["clean"]["calibration"]["policy"]["batches"] += 1
+    elif mutation == "staleness":
+        wrong["clean"]["stale"] = True
     else:
         wrong["live"]["0.weight"] = torch.ones(1)
     rng = capture_rng_state()
@@ -280,3 +282,14 @@ def test_clean_factory_rejects_overlapping_views_at_different_storage_offsets_be
 def test_source_order_requires_exact_nonnegative_int64_vector(indices):
     with pytest.raises(ValueError):
         source_order_sha256(indices)
+
+
+def test_clean_evaluation_and_checkpoint_reject_post_calibration_buffer_changes():
+    owner, _, batches, policy = make_case()
+    calibrate(owner, batches, policy)
+    with torch.no_grad():
+        owner.clean_model[1].running_mean.add_(1.)
+    with pytest.raises(ValueError, match="tensors changed"):
+        owner.evaluate("clean-ema", lambda model: None, calibration_policy=policy)
+    with pytest.raises(ValueError, match="tensors changed"):
+        owner.state_dict()

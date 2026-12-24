@@ -95,11 +95,13 @@ def test_identity_validation_is_pure_and_keeps_attempt_semantics(same_run):
     assert trajectory == before
 
 
-@pytest.mark.parametrize("defect", ["state", "attempt", "duplicate"])
+@pytest.mark.parametrize("defect", ["state", "action", "attempt", "duplicate"])
 def test_common_identity_cannot_rewrite_away_a_mismatch(defect):
     spec, trajectory = _identity()
     if defect == "state":
         trajectory["state_at_start"]["source_commit"] = "b" * 40
+    elif defect == "action":
+        trajectory["actions"][0]["source_commit"] = "b" * 40
     elif defect == "attempt":
         trajectory["actions"][0]["attempt_ids"] = ["other-v1"]
     else:

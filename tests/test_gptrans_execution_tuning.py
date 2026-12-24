@@ -264,3 +264,11 @@ def test_missing_owner_hook_fails_before_threads_or_environment_change(monkeypat
             pass
     assert torch.get_num_threads() == threads
     assert os.environ['OMP_NUM_THREADS'] == '7'
+
+
+def test_context_does_not_accept_a_different_physical_batch():
+    native = owner()
+    native.PHYSICAL_BATCH = 64
+    with pytest.raises(ValueError, match='BS128'):
+        with tuned_backend(native, profile()):
+            pass
