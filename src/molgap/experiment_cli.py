@@ -13,7 +13,7 @@ import sys
 from . import platform_registry as _reg
 from .common.io import _safe_local
 from .common.spec import require
-from .closure_prep import is_cpu_test
+from .closure_prep import current_state_missing
 from .experiment_launch import (
     build_launch_receipt, canonical_json,
     reconcile_platform_response, write_launch_receipt,
@@ -821,7 +821,7 @@ def _exp_rel(experiment: str) -> str:
 
 
 def _hand_queued_spec(repo: Path, exp_rel: str) -> dict | None:
-    """A scheduler-queued experiment has no experiment.json: decision.md plus RML records (rml*/trajectory.json, finalized or not; rml_closure/terminal.json). A pair experiment is also this layout: pair.json, no experiment.json."""
+    """A small experiment may hold only decision.md. A scheduler-queued one has no experiment.json: decision.md plus RML records (rml*/trajectory.json, finalized or not; rml_closure/terminal.json). A pair experiment is also this layout: pair.json, no experiment.json."""
     exp = repo / exp_rel
     if (exp / "experiment.json").exists() or not (exp / "decision.md").is_file(): return None
     ids = []
@@ -829,6 +829,8 @@ def _hand_queued_spec(repo: Path, exp_rel: str) -> dict | None:
         try: tid = json.loads(path.read_text(encoding="utf-8")).get("trajectory_id")
         except (OSError, ValueError, AttributeError): continue
         if isinstance(tid, str) and tid not in ids: ids.append(tid)
+    small = not ids and not (exp / "rml_closure").is_dir() and not any(exp.rglob("trajectory.json"))
+    if small: return {"trajectory_id": None, "trajectory_ids": [], "arms": [], "hand_queued": True, "small": True}
     return {"trajectory_id": ids[0], "trajectory_ids": ids, "arms": [], "hand_queued": True} if ids else None
 
 
@@ -902,14 +904,10 @@ def _terminal_reason(repo_root: Path, exp_rel: str, adapter: Path) -> str | None
 
 
 def _cmd_submit(args) -> tuple[dict, int]:
-    import shutil
-    from .local_storage import TIER1_LOW_DISK_WARN_GB
     if args.dry_run and args.execute: raise ValueError("--dry-run and --execute are exclusive")
     plat, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
     if reason := _terminal_reason(args.repo_root, exp_rel, adapter): return {"ok": False, "state": "TERMINAL", "reason": reason, "next": "none: experiment is finished; use status or retrieve, or open a new experiments/<q> to rerun"}, 1
-    local = args.execute and _reg.flag(plat["name"], "local_gpu", args.repo_root)  # only a local job writes to this machine's disk or card
-    if local and Path("D:/").exists() and shutil.disk_usage("D:/").free / (1 << 30) < TIER1_LOW_DISK_WARN_GB:
-        return {"ok": False, "state": "BLOCKED", "reason": "low_disk", "next": "reclaim_storage"}, 1
+    local = args.execute and _reg.flag(plat["name"], "local_gpu", args.repo_root)  # only a local job needs this machine's card
     if local and str(plat.get("accelerator", "")).lower() != "cpu":
         ok_gpu, gpu = _local_gpu_preflight(device_count=int(plat.get("device_count", 1)))
         if not ok_gpu and "util_pct" not in gpu:  # a busy card is not a refusal: the local scheduler queues the job until it is free
@@ -1136,12 +1134,6 @@ def _disposable(path: Path) -> bool:
     return any(p.lower().startswith(_EPHEMERAL_PREFIXES) or p.lower().endswith(_EPHEMERAL_SUFFIXES) for p in own)
 
 
-def _mentions_state(root: Path, keys) -> bool:
-    try: text = (root / "CURRENT_STATE.md").read_text(encoding="utf-8", errors="replace")
-    except OSError: return False
-    return any(k and re.search(rf"(?<![A-Za-z0-9_-]){re.escape(k)}(?![A-Za-z0-9_-])", text) for k in keys)
-
-
 def _is_exp_ref(ref, exp_rel: str) -> bool:
     p = Path(ref.replace("\\", "/")) if isinstance(ref, str) and ref else None
     return bool(p and not p.anchor and ".." not in p.parts and p.as_posix().startswith(exp_rel + "/"))
@@ -1149,6 +1141,8 @@ def _is_exp_ref(ref, exp_rel: str) -> bool:
 
 def _rml_is_finalized(repo_root: Path, exp_rel: str, spec: dict, verdict: str) -> bool:
     """Step 1 postcondition: an indexed finalized record names this experiment and agrees with the verdict."""
+    if spec.get("small"):  # no research record to finalize
+        return True
     index = repo_root / "research_memory/derived/trajectory_index.json"
     if not index.exists():
         return False
@@ -1309,7 +1303,8 @@ def _close_preconditions(args, exp_rel: str, adapter: Path, spec: dict, spec_roo
         blocked[0]["next"] = f"RML already finalized this experiment (not an open run); weights are absent here. Do not retrieve again; check the rest with close_experiment_gate.py --experiment {exp_rel} --verdict {args.verdict} --no-reclaim"
     if blocked: return blocked
     name = exp_rel.split("/")[1]
-    if args.verdict == "KEEP" and not is_cpu_test(spec_root / exp_rel) and not _mentions_state(spec_root if (spec_root / "CURRENT_STATE.md").is_file() else args.repo_root, (name, spec.get("trajectory_id"))):  # a route test is not project state
+    state_root = spec_root if (spec_root / "CURRENT_STATE.md").is_file() else args.repo_root
+    if args.verdict == "KEEP" and current_state_missing(state_root, spec_root / exp_rel, (name, spec.get("trajectory_id"))):
         return _stop("BLOCKED", f"CURRENT_STATE.md must mention {name} or its trajectory id")
     blocker = None if _rml_is_finalized(args.repo_root, exp_rel, spec, args.verdict) else _rml_inputs_blocker(args, exp_rel, spec, args.verdict)
     return _stop("BLOCKED", blocker) if blocker else None
@@ -1518,6 +1513,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     else:
         _, exp_rel, adapter = _load_validated_spec(spec_root, args.experiment)
         spec = json.loads((spec_root / exp_rel / "experiment.json").read_text(encoding="utf-8"))
+    if args.trajectory or args.terminal: spec.pop("small", None)  # terminal inputs were given: publish them
     blocked = _close_preconditions(args, exp_rel, adapter, spec, spec_root)
     rml_done = False if blocked else _rml_is_finalized(repo, exp_rel, spec, verdict)
     allow_derived = rml_done and any("rml_finalized" in Path(p).parts for _, p in _status_entries(repo, exp_rel))
@@ -1631,7 +1627,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
     else:
         _, _, adapter = _load_validated_spec(repo, args.experiment)
         spec = json.loads((repo / exp_rel / "experiment.json").read_text(encoding="utf-8"))
-    if verdict == "KEEP" and not is_cpu_test(repo / exp_rel) and not _mentions_state(repo, (exp_rel.split("/")[1], spec.get("trajectory_id"))):
+    if verdict == "KEEP" and current_state_missing(repo, repo / exp_rel, (exp_rel.split("/")[1], spec.get("trajectory_id"))):
         return _stop("BLOCKED", f"CURRENT_STATE.md on {target} must mention {exp_rel.split('/')[1]} or its trajectory id")
     blocked = _arms_and_weights(args, exp_rel, adapter, spec, repo)
     if blocked: return blocked
@@ -1651,11 +1647,12 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
         low = {"low_disk_warning": True} if isinstance(reclaim, dict) and reclaim.get("low_disk_warning") else {}
         reclaim_ok = isinstance(reclaim, dict) and str(reclaim.get("status", "")).upper() in _RECLAIM_OK
         expected = (repo / "platforms/local/reclaim_storage.py").is_file() and os.environ.get("MOLGAP_CLOSURE_RECLAIM") != "0"
-        if passed and ((reclaim is not None) if verdict == "INCONCLUSIVE" else (not reclaim_ok if reclaim is not None else expected)):
+        unreclaimed = verdict == "INCONCLUSIVE" or spec.get("small")  # their checkpoints may still be needed
+        if passed and ((reclaim is not None) if unreclaimed else (not reclaim_ok if reclaim is not None else expected)):
             return _stop("CLOSED_RECLAIM_FAILED", "platforms/local/reclaim_storage.py --auto-closed --include-host-caches --execute", reclaim=reclaim, steps_run=[*ran, "gate"], steps_skipped=skipped, **low)
         if gate.returncode or not passed:
             return _stop("GATE_FAILED", "fix failing closure gates and rerun close", reclaim=reclaim, gates=data.get("gates") if isinstance(data, dict) else gate.stderr[-400:], **low)
-        if reclaim_ok or (verdict == "INCONCLUSIVE" and reclaim is None):
+        if reclaim_ok or (unreclaimed and reclaim is None):
             store[exp_rel] = {"commit": head, "verdict": verdict, "reclaim_ok": True, "low_disk_warning": bool(low)}
             marker_path.write_text(json.dumps(store), encoding="utf-8")
         ran.append("gate")

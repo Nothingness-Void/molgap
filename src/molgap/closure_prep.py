@@ -7,6 +7,7 @@ and the RML trajectory flagged cpu_test (a prospective record needs supporting e
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from datetime import datetime
 from pathlib import Path
@@ -22,6 +23,31 @@ def is_cpu_test(exp: Path) -> bool:
         except (OSError, ValueError, AttributeError):
             pass
     return False
+
+
+FULL_SCALE_ROWS = 3_000_000  # the PCQM full training set is 3.25M rows; 100K and 500K runs are small
+
+
+def current_state_missing(root: Path, exp: Path, keys) -> bool:
+    """A full-scale run or a recommended-model change needs a CURRENT_STATE.md line; so does a run of unknown scale."""
+    if is_cpu_test(exp):  # a route test is not project state
+        return False
+    rows, changes = [], False
+    for path in (*exp.glob("*.json"), *exp.glob("*/recipe.json")):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(record, dict):
+            changes = changes or record.get("recommended_model_change") is True
+            rows += [record["train_rows"]] if type(record.get("train_rows")) is int else []
+    if rows and max(rows) < FULL_SCALE_ROWS and not changes:
+        return False
+    try:
+        state = (root / "CURRENT_STATE.md").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return True
+    return not any(k and re.search(rf"(?<![A-Za-z0-9_-]){re.escape(k)}(?![A-Za-z0-9_-])", state) for k in keys)
 
 
 def cpu_test_judgement(repo: Path, exp: Path, run_id: str) -> dict:

@@ -2,6 +2,7 @@
 from unittest.mock import Mock
 import json
 
+from molgap.closure_prep import current_state_missing
 from molgap import experiment_cli as cli
 from test_experiment_cli import invoke as _invoke, spec_file
 from test_experiment_spec import payload
@@ -1079,6 +1080,28 @@ def test_close_merges_into_the_branch_it_is_told_to(capsys, tmp_path):
     code, out = _close(capsys, tmp_path, "KEEP", "--target-branch", "infra-scratch", execute=False)
     assert (code, out["state"], out["steps"]["published"]) == (0, "DRY_RUN", True)
     code, out = _close(capsys, tmp_path, "KEEP", "--target-branch", "infra-scratch")
+    assert (code, out["state"]) == (0, "CLOSED")
+
+
+def test_close_accepts_a_small_experiment_with_only_decision_md(capsys, tmp_path):
+    """No research record: nothing to publish or reclaim. CURRENT_STATE is asked for unless the run is known small."""
+    _git_repo(tmp_path)
+    (tmp_path / EXP).mkdir(parents=True)
+    (tmp_path / EXP / "decision.md").write_text("decision\n", encoding="utf-8")
+    (tmp_path / "CURRENT_STATE.md").write_text("nothing here\n", encoding="utf-8")
+    (tmp_path / "gate_out.json").write_text(json.dumps({"ok": True, "gates": [], "reclaim": None}), encoding="utf-8")
+    _sh(tmp_path, "add", "-A")
+    _sh(tmp_path, "commit", "-q", "-m", "experiment")
+    _sh(tmp_path, "push", "-q")
+    for declared, required in (({}, True), ({"train_rows": 3_250_000}, True),
+                               ({"train_rows": 500_000, "recommended_model_change": True}, True),
+                               ({"train_rows": 500_000}, False)):
+        (tmp_path / EXP / "recipe.json").write_text(json.dumps(declared), encoding="utf-8")
+        assert current_state_missing(tmp_path, tmp_path / EXP, ("synth_q",)) is required, declared
+    _sh(tmp_path, "add", "-A")
+    _sh(tmp_path, "commit", "-q", "-m", "scale")
+    _sh(tmp_path, "push", "-q")
+    code, out = _close(capsys, tmp_path, "KEEP")
     assert (code, out["state"]) == (0, "CLOSED")
 
 
