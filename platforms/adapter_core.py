@@ -23,27 +23,36 @@ def _tail_value(key: str, value: str, any_key: bool) -> bool:
     lines); past its end, and in config files, only a row-like name makes a number a row number."""
     if TAIL_SHARD.search(value):
         return True
+    value = re.sub(r"(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])", lambda m: m[0].replace(",", ""), value)  # 3,378,606
     words = set(re.split(r"[^a-z]+", key.lower()))
     numbers = [int(n.replace("_", "")) for n in re.findall(r"(?<![\w.])\d[\d_]*(?![\w.])", value)]
-    if words & {"shard", "shards"}:  # "0065" is a shard; a bare "shards=65", num_shards or shard_size is a count
-        count = words & {"num", "n", "count", "total", "size"} or "shards" in words and value.isdigit() and not value.startswith("0")
-        return not count and any(65 <= n <= 67 for n in numbers)
+    numbers += [int(float(n)) for n in re.findall(r"(?<![\w.])\d+(?:\.\d+)?[eE]\+?\d{1,2}(?![\w.])", value)]  # 3.3e6
+    if words & {"shard", "shards"}:
+        if words & {"size", "bytes"}:  # rows or bytes per shard, not a shard number
+            return False
+        if span := re.fullmatch(r"\s*(\d+)\s*(:|-|\.\.)\s*(\d+)\s*", value):  # a range; only ":" excludes its stop
+            return int(span[1]) <= 67 and int(span[3]) - (span[2] == ":") >= 65
+        # a count or exclusive stop ("shards 66" is 0..65); "0065", a list entry or "--shard 66" names a shard
+        count = words & {"num", "n", "count", "total", "stop", "end"} or (
+            "shards" in words and "id" not in words and value.isdigit() and not value.startswith("0"))
+        return any(n > 65 if count else 65 <= n <= 67 for n in numbers)
     if re.search(r"[\\/]", value) and re.search(r"[A-Za-z]", value):
         return False  # a path: its date stamps are not row numbers
-    rowish = words & {"row", "rows", "idx", "index", "range", "start", "stop", "end", "first", "offset", "skip", "train", "dev"} and not words & {
-        "step", "steps", "evaluations", "bytes", "params", "seed", "time", "ts", "utc", "unix"}
+    rowish = (words >= {"n", "samples"} or words & {"row", "rows", "idx", "index", "range", "start", "stop", "end", "first", "offset", "skip", "train", "dev",
+                      "limit"}) and not words & {
+        "step", "steps", "evaluations", "bytes", "params", "seed", "time", "ts", "utc", "unix", "memory", "mem", "mib", "gb", "ram", "presentations", "optimizer", "updates", "forward"}
     floor = TAIL_START + (not words & {"start", "first", "offset", "skip"})
     return any(n >= floor and (rowish or any_key and n <= TAIL_END) for n in numbers)
-
 
 def tail_holdout_token(tokens, root: Path | None = None) -> str | None:
     """The first command token that reaches the tail holdout, else None. A row count or exclusive stop of exactly
     3,250,000 is legal; a start there is not. With root, a token naming a local .json config there is read too.
     Rows chosen inside a script are not visible here."""
-    flag = ""
+    flag, values = "", 0
     for token in map(str, tokens):
         name, eq, value = token.partition("=")
-        if TAIL_SHARD.search(token) or _tail_value(name if eq else flag, value if eq else token, True):
+        key = name if eq else flag + "-id" if values else flag  # a second value of one flag is a list entry
+        if TAIL_SHARD.search(token) or _tail_value(key, value if eq else token, True):
             return token
         if root is not None:
             ref = (value if eq else token).removeprefix("{source}/")
@@ -56,7 +65,9 @@ def tail_holdout_token(tokens, root: Path | None = None) -> str | None:
                 if bad:
                     return f"{ref}: {bad}"
         if token.startswith("-"):
-            flag = "" if eq else token
+            flag, values = "" if eq else token, 0
+        else:
+            values += 1
     return None
 
 
@@ -67,6 +78,12 @@ def tail_holdout_config(node, key: str = "") -> str | None:
     elif isinstance(node, list):
         if any(isinstance(x, str) and x.startswith("-") for x in node):
             return tail_holdout_token(node)
+        if "shard" in key.lower() and all(isinstance(x, (int, str)) for x in node):
+            if "range" in key.lower() and len(node) == 2:
+                bad = _tail_value(key, f"{node[0]}:{node[1]}", False)
+            else:
+                bad = any(_tail_value(f"{key} id", str(x), False) for x in node)
+            return f"{key}={node}" if bad else None
         items = ((key, x) for x in node)
     else:
         text = str(node)
