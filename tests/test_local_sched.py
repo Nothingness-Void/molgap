@@ -285,3 +285,66 @@ def test_submit_refuses_reserved_rows_and_queues_nothing(sched, monkeypatch, cap
         assert sched.ls.main() == 2 and "tail holdout" in capsys.readouterr().err
     assert not list(sched.root.glob("jobs/*.json"))
     sched.submit("fine", "pass", "--env", "ROWS=3250000")
+
+
+def test_wake_tells_each_event_once_and_keeps_the_idle_clock(sched, monkeypatch, capsys):
+    ls, root, now = sched.ls, sched.root, time.time()
+    monkeypatch.setenv("MOLGAP_ARTIFACT_ROOT", str(root))
+    monkeypatch.setattr(ls.gpu_lock, "card_free", lambda: (True, "idle"))
+    done = sched.submit("ran", "pass", "--gpu")
+    ls.put(ls.jp(done), {**sched.state(done), "state": "DONE", "started": now - 90, "ended": now - 30})
+
+    def wake(at):
+        monkeypatch.setattr(ls.time, "time", lambda: at)
+        naps = []
+        monkeypatch.setattr(ls.time, "sleep", lambda s: naps.append(s) if len(naps) < 2 else (_ for _ in ()).throw(TimeoutError))
+        monkeypatch.setattr(sys, "argv", ["x", "wake"])
+        try:
+            assert ls.main() == 0
+        except TimeoutError:
+            pass  # still waiting after three looks
+        return capsys.readouterr().out
+
+    assert f"job DONE {done}" in wake(now)
+    assert wake(now + 1) == ""  # a restart does not report it again
+    assert "GPU idle 5 min" in wake(now + 301) and wake(now + 600) == ""
+    queued = sched.submit("later", "pass", "--gpu")
+    ls.put(ls.jp(queued), {**sched.state(queued), "submitted": now - 2000})
+    text = wake(now + 700)
+    assert f"queued 45 min {queued}" in text and "scheduler dead" not in text  # dead only after DOWN_S
+    assert "scheduler dead" in wake(now + 730) and wake(now + 740) == ""
+    ls.put(ls.jp(queued), {**sched.state(queued), "state": "FAILED", "started": now + 750, "ended": now + 800, "reason": "exit 1"})
+    (root / "watch").mkdir()
+    state = {"experiment": "e", "arm": "a", "done": False, "state": "RUNNING", "since": now, "alerts": [], "pid": 1, "pid_started": 0}
+    (root / "watch" / "e.a.json").write_text(json.dumps(state), encoding="utf-8")
+    text = wake(now + 900)
+    assert f"job FAILED {queued}: exit 1" in text and "watcher dead e.a" in text
+    assert "GPU idle 5 min" in wake(now + 1201)  # a new idle spell after the job, timed from the look at +900
+    (root / "watch" / "e.a.json").write_text(json.dumps({**state, "done": True, "state": "COMPLETE"}), encoding="utf-8")
+    assert "watch COMPLETE e.a" in wake(time.time())
+
+
+def test_a_reused_pid_is_neither_counted_nor_killed(sched, monkeypatch):
+    """A job's short-lived helper ends and another program gets its pid: not the job's memory, and nothing of it is killed."""
+    hold = ("import subprocess, sys, time; c = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
+            "x = bytearray(300_000_000); print(c.pid, flush=True); time.sleep(60)")
+    stranger = subprocess.Popen([sys.executable, "-c", hold], stdout=subprocess.PIPE, text=True)
+    pid_file, gone = sched.root / "helper.pid", sched.root / "helper.gone"
+    real = psutil.Process
+
+    def process(pid=None):  # once the helper has ended, its pid leads to the other program
+        if gone.exists() and pid == int(pid_file.read_text()):
+            return real(stranger.pid)
+        return real(pid)
+
+    try:
+        theirs = real(int(stranger.stdout.readline()))
+        monkeypatch.setattr(sched.ls, "psutil", types.SimpleNamespace(**{**vars(sched.ls.psutil), "Process": process}))
+        code = ("import pathlib, subprocess, sys, time; h = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3)']); "
+                f"pathlib.Path({str(pid_file)!r}).write_text(str(h.pid)); h.wait(); pathlib.Path({str(gone)!r}).touch(); time.sleep(3)")
+        done = sched.run_once(sched.submit("watcher", code, "--ram-gb=0.15"))
+        assert done["state"] == "DONE" and done["ram_seen_gb"] < 0.15, done
+        assert theirs.is_running() and stranger.poll() is None
+    finally:
+        for p in [*real(stranger.pid).children(recursive=True), stranger] if stranger.poll() is None else []:
+            p.kill()
