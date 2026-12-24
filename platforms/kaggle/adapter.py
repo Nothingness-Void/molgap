@@ -137,6 +137,9 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         out_dir = Path(tempfile.gettempdir()) / f"kaggle-pair-{hashlib.sha1(str(args.repo_root).encode()).hexdigest()[:8]}-{exp_dir.name}"
         shutil.rmtree(out_dir, ignore_errors=True)
     try:
+        if made:  # refused before lanes.build writes anything
+            from molgap.kaggle_unified import check_arm_count
+            check_arm_count(len(arm_ids), args.allow_idle_gpu, cpu)
         path = lanes.build(spec, exp_dir, arm_ids, args.repo_root, out_dir, owner, slug, args.resume) if made else args.repo_root / pair_rel
         kernel, arms = _check_pair(path, args, cpu)
     except Exception as exc:  # noqa: BLE001 - any failure is a blocked submit, not a crash

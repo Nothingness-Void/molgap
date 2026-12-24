@@ -15,12 +15,14 @@ from pathlib import Path
 import pytest
 import torch
 
+if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file():
+    pytest.skip("Kaggle platform is absent", allow_module_level=True)
 pytest_plugins = ["test_experiment_workflow"]
 
 from molgap import experiment_launch as launch
 from molgap import experiment_workflow as workflow
 from molgap import experiment_workflow_resume as resume_workflow
-kaggle_workflow = pytest.importorskip("molgap.kaggle_workflow")  # the resume path under test is the Kaggle backend's
+from molgap import kaggle_workflow
 from molgap import kaggle_pair_runtime
 from molgap.experiment_family_workflow import RunContext, incomplete_observations_from_execution
 from molgap.experiment_package import read_packaged_text, verify_experiment_source_package

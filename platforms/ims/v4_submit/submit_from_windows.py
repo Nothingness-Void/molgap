@@ -52,9 +52,6 @@ def check_archive(archive: Path, spec: dict, repo: Path) -> list[str]:
 def package(repo: Path, template: Path, output: Path) -> dict:
     if output.exists():
         raise FileExistsError(output)
-    status = run(["git", "status", "--porcelain"], cwd=repo, capture=True)
-    if status:
-        raise RuntimeError("Source repository must be clean before V4 packaging")
     commit = run(["git", "rev-parse", "HEAD"], cwd=repo, capture=True)
     spec = json.loads(template.read_text(encoding="utf-8"))
     run_id = str(spec.get("run_id", ""))
@@ -158,6 +155,14 @@ def main() -> None:
         run_id = json.loads(template.read_text(encoding="utf-8")).get("run_id", "")
         if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
             parser.error("Unsafe run_id")
+    if not (args.status or args.retrieve_to) and (args.repo or template):  # every send, a retained payload included
+        try:
+            repo = args.repo or Path(run(["git", "rev-parse", "--show-toplevel"], cwd=template.parent, capture=True))
+            if run(["git", "status", "--porcelain"], cwd=repo, capture=True):
+                raise RuntimeError("Source repository must be clean before an IMS submission")
+        except Exception as error:
+            print(f"{type(error).__name__}: {error}", file=sys.stderr)
+            raise SystemExit(NOT_SENT) from None
     payload = (args.payload or Path(os.getenv("MOLGAP_IMS_PAYLOAD_ROOT",
                Path.home() / "molgap-ims-payloads")) / run_id).resolve()
     retained = payload.exists()

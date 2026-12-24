@@ -68,8 +68,8 @@ def resources(root) -> dict:
 
 
 def platform_name(spec) -> str | None:
-    """experiment.json names its platform as platform.name or, in the prospective form, profile.platform."""
-    return next((part[key] for block, key in (("platform", "name"), ("profile", "platform"))
+    """experiment.json names its platform as profile.platform (prospective form) or platform.name."""
+    return next((part[key] for block, key in (("profile", "platform"), ("platform", "name"))
                  if isinstance(part := spec.get(block), dict) and part.get(key)), None)
 
 

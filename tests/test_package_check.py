@@ -10,7 +10,9 @@ from pathlib import Path
 
 import pytest
 
-ku = pytest.importorskip("molgap.kaggle_unified")  # a Kaggle stage: nothing to check without that platform
+if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file():
+    pytest.skip("Kaggle platform is absent", allow_module_level=True)
+from molgap import kaggle_unified as ku  # noqa: E402
 from molgap import kaggle_image as package_check  # noqa: E402
 
 

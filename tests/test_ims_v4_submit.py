@@ -626,7 +626,7 @@ def test_cpu_job_local_rehearsal_submit_pause_resume_complete(tmp_path, monkeypa
     print(json.dumps({"jobs": [" ".join(c) for c in jobs], "preflight": final["stages"]["preflight"]["status"], "train": final["stages"]["train"], "completion": done}, indent=1))
 
 
-def test_ims_archive_missing_a_project_module_is_refused(tmp_path: Path) -> None:
+def test_ims_archive_missing_a_project_module_is_refused(tmp_path: Path, monkeypatch) -> None:
     sys.path.insert(0, str(ROOT / "platforms" / "ims" / "v4_submit"))
     try:
         import submit_from_windows as ims
@@ -647,3 +647,10 @@ def test_ims_archive_missing_a_project_module_is_refused(tmp_path: Path) -> None
     for step in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "y"]):
         subprocess.run(["git", "-C", str(repo), *step], check=True, capture_output=True)
     assert ims.package(repo, template, tmp_path / "payload2")["run_id"] == "probe-run"
+    (repo / "exp/run.py").write_text("", encoding="utf-8")  # a dirty tree sends nothing, also with the payload already frozen
+    real = subprocess.run
+    monkeypatch.setattr(ims.subprocess, "run", lambda cmd, **kw: real(cmd, **kw) if cmd[0] == "git" else pytest.fail("reached IMS"))
+    monkeypatch.setattr(sys, "argv", ["x", "--repo", str(repo), "--spec", str(template), "--payload", str(tmp_path / "payload2"), "--key", "unused"])
+    with pytest.raises(SystemExit) as refused:
+        ims.main()
+    assert refused.value.code == ims.NOT_SENT
