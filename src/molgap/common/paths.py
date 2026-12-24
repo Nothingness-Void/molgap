@@ -1,7 +1,10 @@
 """One portable relative-path check, reused by descriptors and transport."""
+import os
+from functools import lru_cache
 from pathlib import Path, PureWindowsPath
 from typing import Any
-from .spec import _text
+from .io import memoized
+from .spec import _text, require
 
 
 class MachinePaths:
@@ -83,3 +86,23 @@ def validate_relative_path(value: Any) -> None:
                 or any(ord(c) < 32 or c in '<>"|?*' for c in part)
                 or PureWindowsPath(part).is_reserved()):
             raise ValueError("invalid descriptor path or path traversal")
+
+
+@lru_cache(maxsize=16)
+def _resolved_root(repo_root: str) -> Path:
+    return Path(repo_root).resolve()
+
+
+def repo_local_path(repo_root: str | Path, value: str | Path) -> Path:
+    """Reject traversal before normalization and escapes through existing links."""
+    root = _resolved_root(str(repo_root))
+    raw = str(value)
+    require(not (not raw or "://" in raw), "a local filesystem path is required, not a metadata URI")
+    require(not (".." in Path(raw).parts or ".." in PureWindowsPath(raw).parts), f"repository path traversal is forbidden: {value}")
+    spelling = os.path.normcase(os.path.normpath(os.path.join(root, raw)))  # one key per lexical path
+    path = memoized(("resolve", spelling), lambda: (root / value).resolve())
+    try:
+        path.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(f"filesystem path escapes repository: {value}") from exc
+    return path

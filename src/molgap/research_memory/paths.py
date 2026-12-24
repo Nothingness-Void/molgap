@@ -7,18 +7,13 @@ import json
 import os
 import subprocess
 from contextlib import contextmanager
-from functools import lru_cache
 from pathlib import Path, PureWindowsPath
 from urllib.parse import quote, unquote, urlparse
 
 from molgap.common.io import file_digest, memoized  # noqa: F401  shared owner
+from molgap.common.paths import _resolved_root, repo_local_path
 from molgap.evidence_pointers import ALLOWED_REMOTE_SCHEMES
 from molgap.common.spec import require
-
-
-@lru_cache(maxsize=16)
-def _resolved_root(repo_root: str) -> Path:
-    return Path(repo_root).resolve()
 
 
 ARCHIVED_REGISTRY = "research_memory/archived_artifacts.json"
@@ -50,21 +45,6 @@ def archived_prefix(root: str | Path, rel: str) -> str | None:
             _archived_skips.append(rel)
             return prefix
     return None
-
-
-def repo_local_path(repo_root: str | Path, value: str | Path) -> Path:
-    """Reject traversal before normalization and escapes through existing links."""
-    root = _resolved_root(str(repo_root))
-    raw = str(value)
-    require(not (not raw or "://" in raw), "a local filesystem path is required, not a metadata URI")
-    require(not (".." in Path(raw).parts or ".." in PureWindowsPath(raw).parts), f"repository path traversal is forbidden: {value}")
-    spelling = os.path.normcase(os.path.normpath(os.path.join(root, raw)))  # one key per lexical path
-    path = memoized(("resolve", spelling), lambda: (root / value).resolve())
-    try:
-        path.relative_to(root)
-    except ValueError as exc:
-        raise ValueError(f"filesystem path escapes repository: {value}") from exc
-    return path
 
 
 def resolve_repo_pointer(repo_root: str | Path, pointer: str) -> Path | None:

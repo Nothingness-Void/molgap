@@ -237,7 +237,7 @@ def build_terminal_continuation(root: Path, *, package_dir: Path, origin_receipt
         actual_resume_root: Path, recovery_repair: Path | None = None, repair_source_root: Path | None = None) -> dict:
     """Stage existing continuation evidence without changing a prospective plan."""
     from molgap.experiment_family_workflow import RunContext, terminal_attempt_id
-    from molgap.experiment_launch import publish_immutable_bytes
+    from molgap.common.io import publish_immutable_bytes
     from molgap.experiment_package import verify_experiment_source_package
     from molgap.experiment_resume import validate_resume_bundle
     from molgap.experiment_spec import ExperimentSpec

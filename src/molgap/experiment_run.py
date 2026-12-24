@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .experiment_family_workflow import _json
 from .experiment_input import locate_run
-from .experiment_launch import _safe_local
+from .common.io import _safe_local
 from .experiment_spec import ExperimentSpec
 from .common.spec import require
 

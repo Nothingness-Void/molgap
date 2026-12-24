@@ -23,6 +23,7 @@ COMMON_SOURCE_FILES = (
     "src/molgap/data/fixed_records.py",
     "src/molgap/compat/__init__.py",
     "src/molgap/compat/legacy_constants.py",
+    "src/molgap/common/atomic.py",
     "src/molgap/common/io.py",
     "src/molgap/common/paths.py",
     "src/molgap/common/spec.py",

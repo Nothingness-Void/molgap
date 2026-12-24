@@ -12,7 +12,7 @@ import math
 from pathlib import Path
 
 from .common.spec import require, require_dict
-from .common.io import read_memo
+from .common.io import _safe_local, publish_immutable_bytes, read_memo
 from . import comparison_readiness as _comparison_owner
 from .comparison_readiness import (
     CAUSAL_REQUIRED_ROLE_KINDS, REQUIRED_REFERENCE_ARTIFACTS, ROLE_EVENT_KINDS, _validate_intervention_scope,
@@ -20,7 +20,7 @@ from .comparison_readiness import (
     validate_comparison_prelaunch, validate_comparison_readiness, validate_reference_bundle,
     validate_target_transform_asset)
 from .experiment_family_artifacts import artifact_adapter
-from .experiment_launch import _safe_local, read_launch_receipt, publish_immutable_bytes, build_launch_receipt
+from .experiment_launch import read_launch_receipt, build_launch_receipt
 from .experiment_spec import ExperimentSpec, TERMINAL_PROTOCOL, _canonical, _digest, _identifier, _text, _unique_object
 from .research_memory import paths as _rml_paths
 from .research_memory.paths import artifact_locator, repo_local_path, verify_bound_artifact

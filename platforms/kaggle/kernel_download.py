@@ -7,7 +7,7 @@ import argparse
 from pathlib import Path
 
 from molgap.kaggle_output_retrieval import _list_selected_urls, retrieve_pinned_exact_files
-from molgap.research_memory.trace import file_digest
+from molgap.common.io import file_digest
 
 
 class _FiniteParser(argparse.ArgumentParser):
@@ -22,7 +22,7 @@ def _fetch_one_kernel(kernel: str, credentials: Path, destination: Path | None, 
     from datetime import datetime, timezone
     from types import SimpleNamespace
     from molgap.common.kaggle import connect_kaggle, kernel_source
-    from molgap.research_memory.trace import atomic_write
+    from molgap.common.atomic import atomic_write
     owner = kernel.partition("/")[0]
     api = connect_kaggle(credentials)
     meta = kernel_source(api, kernel).metadata
@@ -134,7 +134,7 @@ def retrieve_kernels(argv):
         payload = {"status": "RETRIEVED" if ok else "PARTIAL_OR_BLOCKED", "kernels": results,
                    "total_bytes": sum(r.get("total_bytes", 0) for r in results)}
         if args.destination_root is not None:
-            from molgap.research_memory.trace import atomic_write
+            from molgap.common.atomic import atomic_write
             args.destination_root.mkdir(parents=True, exist_ok=True)
             atomic_write(args.destination_root / "_batch_retrieval.json",
                          json.dumps(payload, indent=1, sort_keys=True).encode())

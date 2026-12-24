@@ -13,7 +13,7 @@ import shutil
 from tempfile import TemporaryDirectory
 
 from .experiment_family_workflow import RunContext, TargetIdentityBinding, _artifact_path, _check_context, _json
-from .experiment_launch import _safe_local
+from .common.io import _safe_local
 from .experiment_launch_config import validate_launch_config, RECOVERY_REPAIR_PATHS, validate_recovery_repair
 from .experiment_package import _PackageVerification, verify_experiment_source_package, read_packaged_text
 from .experiment_preflight import check_release_inputs, _atomic
@@ -79,8 +79,8 @@ def _repair_payloads(spec, root, package, manifest, declaration):
 
 def resolve_terminal_resume(resolved, prepared, authority=None, *, strict_inputs=None):
     """Reuse prepared resume pins at acceptance; do not rerun release checks."""
-    from .research_memory.paths import repo_local_path
-    from .research_memory.trace import file_digest
+    from .common.paths import repo_local_path
+    from .common.io import file_digest
 
     options, spec = resolved["options"], resolved["spec"]
     root = Path(options["repo_root"])
