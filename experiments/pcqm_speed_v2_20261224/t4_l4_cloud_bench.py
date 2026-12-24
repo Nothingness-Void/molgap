@@ -43,7 +43,7 @@ def _load_prefix_store(args, device):
         return store, shapes, ballast
 
     shards = rt.load_shards(args)
-    cohort = rt.VerificationPrefix(args.fixed, shards, "train")
+    cohort = rt.VerificationPrefix(args.fixed, shards, "train") if args.smoke else rt.Cohort(args.fixed, shards, "train")
     if args.polar_h is not None:
         overlay = torch.load(args.polar_h, map_location="cpu", weights_only=False)
         if overlay["format"] != "molgap-polar-h-overlay-v1" or overlay["rows"] < cohort.num_rows:
@@ -140,7 +140,7 @@ def main(argv=None) -> int:
     parser.add_argument("--test-warm-cache", action="store_true")
     parser.add_argument("--warm-child", action="store_true")
     parser.add_argument("--ready-file", type=Path, default=None)
-    parser.add_argument("--wall-seconds", type=int, default=0)
+    parser.add_argument("--wall-seconds", type=float, default=0.0)
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args(argv)
 
@@ -327,7 +327,69 @@ def main(argv=None) -> int:
         peak_alloc_gb=round(torch.cuda.max_memory_allocated(device) / 1e9, 3) if is_cuda else 0.0,
         peak_res_gb=round(torch.cuda.max_memory_reserved(device) / 1e9, 3) if is_cuda else 0.0,
         widest_step=max(per_shape, key=lambda d: (d["width"], d["rows"])) if per_shape else None,
+        per_shape=per_shape,
     )
+
+    if is_cuda and not args.warm_child and not args.smoke:
+        # Micro-benchmark V3-1 exact BondLocalBlock algebraic factorization across widths (d256/d384/d512).
+        import torch.nn as nn
+        import torch.nn.functional as F
+        from molgap.gptrans_bond_local import BondLocalBlock
+
+        class _Id(nn.Module):
+            def forward(self, n, p, pad):
+                return n, p
+
+        bl_bench = {}
+        dt = torch.float16 if eff_mode == "fp16" else torch.float32
+        B_bl, W_bl, P_bl, E_per = 1024, 18, 32, 32
+        g_bl = torch.arange(B_bl, device=device).repeat_interleave(E_per)
+        src_bl = torch.randint(1, W_bl, (B_bl * E_per,), device=device)
+        tgt_bl = torch.randint(1, W_bl, (B_bl * E_per,), device=device)
+        ft_bl = g_bl * W_bl + tgt_bl
+        deg_bl = torch.zeros(B_bl * W_bl, device=device, dtype=dt)
+        deg_bl.index_add_(0, ft_bl, torch.ones_like(ft_bl, dtype=dt))
+        for D_bl in (256, 384, 512):
+            blk = BondLocalBlock(_Id(), channels=D_bl, pair_channels=P_bl).to(device=device, dtype=dt)
+            nn.init.normal_(blk.output.weight, std=0.02)
+            node_bl = torch.randn(B_bl, W_bl, D_bl, device=device, dtype=dt)
+            pair_cl_bl = torch.randn(B_bl, W_bl, W_bl, P_bl, device=device, dtype=dt)
+            pair_nchw_bl = pair_cl_bl.permute(0, 3, 1, 2).contiguous()
+            w_st = torch.cat((blk.message[0].weight[:, :D_bl], blk.message[0].weight[:, D_bl:2 * D_bl]), dim=0).contiguous()
+            w_p = blk.message[0].weight[:, 2 * D_bl:].contiguous()
+            b_in = blk.message[0].bias
+            w_out, b_out = blk.output.weight, blk.output.bias
+
+            def _orig():
+                return blk(node_bl, pair_nchw_bl, None, (g_bl, src_bl, tgt_bl), flat_target=ft_bl)[0]
+
+            def _factored():
+                cl = blk.norm(node_bl)
+                h_st = F.linear(cl, w_st)
+                h_s, h_t = h_st.chunk(2, dim=-1)
+                pe = pair_cl_bl[g_bl, src_bl, tgt_bl]
+                me = F.gelu(h_s[g_bl, src_bl] + h_t[g_bl, tgt_bl] + F.linear(pe, w_p, b_in))
+                agg = me.new_zeros(B_bl * W_bl, 64)
+                agg.index_add_(0, ft_bl, me)
+                upd = F.linear(agg, w_out) + deg_bl[:, None] * b_out
+                return node_bl + upd.view_as(node_bl)
+
+            for _ in range(5):
+                _orig(); _factored()
+            torch.cuda.synchronize(device)
+            t0 = time.perf_counter()
+            for _ in range(30):
+                _orig()
+            torch.cuda.synchronize(device)
+            ms_orig = (time.perf_counter() - t0) * 1000.0 / 30.0
+            t0 = time.perf_counter()
+            for _ in range(30):
+                _factored()
+            torch.cuda.synchronize(device)
+            ms_fac = (time.perf_counter() - t0) * 1000.0 / 30.0
+            bl_bench[f"d{D_bl}"] = dict(orig_ms=round(ms_orig, 3), factored_ms=round(ms_fac, 3), speedup=round(ms_orig / ms_fac, 2))
+            del blk, node_bl, pair_cl_bl, pair_nchw_bl
+        report["bond_local_v3_microbench"] = bl_bench
 
     # Optional warm-cache child verification using the exact same persistent --cache-dir.
     if args.test_warm_cache and not args.warm_child:
