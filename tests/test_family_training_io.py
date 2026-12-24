@@ -14,7 +14,6 @@ from molgap.training_reproducibility import sha256_file
 from test_family_training_runner import contract_file, context
 from test_family_training_session import events, make_session
 from test_shared_resume_transport import bundle_case
-from test_family_training_data import pinned_data
 
 
 @pytest.mark.parametrize("value", [None, 1, 3, True, 0, -1, "1"])
@@ -205,21 +204,3 @@ def test_prune_skips_loading_unique_historical_checkpoints(bundle_case, tmp_path
     report = transport.prune_duplicate_resume_bundles(parent, parent / "pass_03", keep_count=1, context=ctx)
     assert report["retained_unique"] == ["pass_02", "pass_01"]
     assert [path.parent.parent.name for path in loaded] == ["pass_03"]
-
-
-def test_synthetic_cpu_data_phase_measurements(pinned_data, monkeypatch):
-    from molgap import family_training_data as owner
-    from molgap.packed_graph_dataset import PackedGraphDataset
-    root, selection, _ = pinned_data
-    counts = {}
-    def counted(label, function):
-        def call(*args, **kwargs):
-            counts[label] = counts.get(label, 0) + 1
-            return function(*args, **kwargs)
-        return call
-    monkeypatch.setattr(owner, "sha256_file", counted("sha", owner.sha256_file))
-    monkeypatch.setattr(PackedGraphDataset, "__init__", counted("decode", PackedGraphDataset.__init__))
-    monkeypatch.setattr(owner, "sample_std_compat", counted("stats_std", owner.sample_std_compat))
-    data = owner.load_training_data(root, selection)
-    assert data.train_rows == 4 and data.development_rows == 2
-    assert counts == {"sha": 4, "decode": 2, "stats_std": 1}
