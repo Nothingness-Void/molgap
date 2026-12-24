@@ -15,7 +15,7 @@ owned by `CURRENT_STATE.md`; downloaded evidence belongs in
 
 ## Paid-Accelerator Gate
 
-A Colab training notebook must fail before epoch 0 unless all of these pass:
+For notebooks only; a `colab_job.json` job follows the [skill](../../skills/colab-molgap-workloads/SKILL.md) instead. A Colab training notebook must fail before epoch 0 unless all of these pass:
 
 1. the notebook requires exactly one project wheel and its declared SHA256;
 2. the accepted input manifest and every staged shard match SHA256;

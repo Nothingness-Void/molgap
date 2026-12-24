@@ -20,6 +20,8 @@ Chinese path) and restores every account. No Antigravity plugin, no environment 
 
 1. Copy `experiments/infra_colab_smoke_20261224/`: `experiment.json`, `colab_job.json` (keys: `adapter.py --help`) and an entry script that
    writes its checkpoint and `PAUSED.json` / `completion.json` like `train.py`. Set your own `session`, `remote_root` and `cu_cap`. Commit.
+   `cu_cap` (compute units) covers all runtimes of the member; at the cap the run is pulled and given up. Count 3 CU/h for an L4, 1.9 for
+   a T4, 6.8 for an A100 (upper bounds) and add 30%. The dry run prints `hours_within_cap`.
 2. Dry run, then start the watcher as a local CPU job. It submits, waits for a card, pulls, resumes and stops:
 
 ```powershell
@@ -30,6 +32,8 @@ $job = "--experiment", "experiments/<q>", "--repo-root", ".", "--arm", "<member>
 & $python platforms/watch.py show                                            # every watched run, now
 ```
 
+PowerShell syntax; in Bash write the flags out. The computer must stay awake: while it sleeps nobody polls and the runtime keeps billing.
+Limits, alerts and retry rules: `platforms/watch.py --help`.
 Start members one after another (`--after <job id>`, or wait for the first card): two submits at once may pick the same account.
 Results: `D:/molgap-artifacts/watch/pull/<q>.<member>/`. Never write a per-experiment watcher, account picker or bundle script.
 
@@ -52,7 +56,7 @@ Results: `D:/molgap-artifacts/watch/pull/<q>.<member>/`. Never write a per-exper
 
 - Fixed PCQM 100K/500K datasets are read-only on Colab: mount them, never rebuild. Tail-holdout rows and official valid/test data never go to Colab.
 - The job file needs `outputs`; a missing output list, an unfilled `<placeholder>` or a bad remote path is refused before any upload.
-- Only a clean committed tree is submitted with `--execute`. A paid GPU run needs the user's go-ahead as in `AGENTS.md`.
+- Only a clean committed tree is submitted with `--execute` (the dry run does not check this). A paid run needs the user's go-ahead.
 - Closing a retrieved run follows the Kaggle skill's "Close a retrieved run".
 
 See `platforms/colab/README.md` for the paid-accelerator gate and read-only checks.

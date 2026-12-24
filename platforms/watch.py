@@ -1,7 +1,7 @@
 """Watch one remote arm to its end: submit, poll, pull, stop, resume. Replaces every per-experiment watcher.
 
   watch.py run  --experiment experiments/<q> --repo-root . --arm <arm> --execute   (without --execute: the adapter's dry run)
-  watch.py wait [--since EPOCH]   block until a new alert, a finished watch or a dead watcher; print one JSON line, exit
+  watch.py wait [--since EPOCH]   block (no timeout) until a new alert, a finished watch or a dead watcher; print one JSON line, exit 0
   watch.py show                   every watch state, one JSON line
 
 One watcher per arm (locked); order between arms is `local_sched.py submit --after` (run exits 0 only on COMPLETE). Run
@@ -451,7 +451,11 @@ def run(args) -> int:
 
 def _run(args, watch) -> int:
     if not args.execute:
-        print(json.dumps(watch.adapter("submit", *watch.cfg.get("submit_flags", []), *watch.resume_flags())))
+        dry = watch.adapter("submit", *watch.cfg.get("submit_flags", []), *watch.resume_flags())
+        cap = watch.cap if watch.cap is not None else dry.get("cap")
+        hours = {c: round(cap / watch.rates[c], 1) for c in dry.get("gpus") or [] if cap and watch.rates.get(c)}
+        print(json.dumps({**dry, "cap": cap, "unit": watch.cfg.get("unit"), "hours_within_cap": hours, "next": "commit, then the same command with --execute"
+                          if dry.get("state") == "DRY_RUN" else dry.get("next")}))
         return 0
     if watch.s["done"]:
         watch.log(f"finished before as {watch.s['state']}: not run again (move {watch.path} aside to do so)")

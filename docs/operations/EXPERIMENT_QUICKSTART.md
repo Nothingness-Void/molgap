@@ -1,7 +1,7 @@
 # Experiment infrastructure quickstart
 
-This page owns the Kaggle T4x2 paired-experiment path, failure recovery, ordering
-and quota rules. The [lifecycle map](LIFECYCLE_MAP.md) owns the command order; the
+This page owns the Kaggle T4x2 path, failure recovery, ordering and quota rules
+(Colab, Modal: their skill in `skills/`). The [lifecycle map](LIFECYCLE_MAP.md) owns the command order; the
 [CLI reference](EXPERIMENT_CLI.md) owns flags. Preparation grants no compute,
 protected role, acceptance or promotion.
 
