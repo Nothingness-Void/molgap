@@ -5,109 +5,14 @@ callbacks are accepted. A supported recipe is still not execution authority.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from importlib import import_module
 from pathlib import Path
 import re
-from types import MappingProxyType
 
-from .experiment_spec import ADDONS, FAMILIES, ExperimentSpec, SCHEMA_VERSION_V2, validate_addon_config
+from . import experiment_spec as registry
+from .experiment_spec import (
+    ADDONS, FAMILIES, ExperimentSpec, SCHEMA_VERSION_V2, validate_addon_config, _hook_source, shared_training_adapters, training_adapter)
 from .common.spec import require
-
-
-@dataclass(frozen=True)
-class TrainingAddon:
-    """Reviewed execution delta; declaration and source identity stay with Spec."""
-    name: str
-    version: str
-    mode: str
-    extra_source_files: tuple[str, ...] = ()
-    apply_hook: str | None = None
-    policy_hook: str | None = None
-
-
-@dataclass(frozen=True)
-class TrainingAdapter:
-    family: tuple[str, str]
-    module: str
-    artifact_adapter: str
-    addons: tuple[TrainingAddon, ...]
-    serialization_modules: tuple[str, ...] = ()
-    source_files: tuple[str, ...] = ()
-    model_factory: str | None = None
-    target_identity_in_completion: bool = False
-    profile_adapter: str | None = None
-    cpu_synthetic_only: bool = False
-
-    def __post_init__(self):
-        # Preserve reviewed legacy tuple registrations while exposing typed hooks.
-        addons = tuple(a if isinstance(a, TrainingAddon) else TrainingAddon(a[0], "1", a[1])
-                       for a in self.addons)
-        object.__setattr__(self, "addons", addons)
-        if not self.source_files:
-            object.__setattr__(self, "source_files",
-                               ("src/" + self.module.replace(".", "/") + ".py",))
-
-    @property
-    def addon_modes(self) -> tuple[tuple[str, str], ...]:
-        return tuple((addon.name, addon.mode) for addon in self.addons)
-
-    def addon(self, name: str, version: str = "1") -> TrainingAddon:
-        match = next((a for a in self.addons if (a.name, a.version) == (name, version)), None)
-        require(match is not None, "Addon has no executable family adapter")
-        return match
-
-    def mode(self, arm: dict) -> str:
-        addons = arm["addons"]
-        if not addons:
-            return "reference"
-        if self.module == "molgap.family_training_runner":
-            entries = [self.addon(a["name"], a["version"]) for a in addons]
-            if any(entry.apply_hook is not None for entry in entries):
-                require(all((entry.apply_hook is not None for entry in entries)), "Slot composition cannot mix frozen mode dispatch")
-                return "composed"
-        if self.model_factory is not None:
-            modes = [self.addon(a["name"], a["version"]).mode for a in addons]
-            return modes[0] if len(modes) == 1 else "composed"
-        require(len(addons) == 1, "Execution requires one supported addon")
-        return self.addon(addons[0]["name"], addons[0]["version"]).mode
-
-
-def _hook_source(hook: str) -> str:
-    if type(hook) is not str or re.fullmatch(r"molgap(?:\.[A-Za-z_][A-Za-z0-9_]*)+:[A-Za-z_][A-Za-z0-9_]*", hook) is None:
-        raise ValueError("Expected a reviewed molgap module:function hook")
-    return "src/" + hook.split(":", 1)[0].replace(".", "/") + ".py"
-
-
-def catalog_addons(family):
-    """Read-only execution projection of the single human-maintained catalog."""
-    result=[]
-    for (name,version), contract in ADDONS.items():
-        if contract.family != family[0]:
-            continue
-        modes=dict(contract.execution_modes)
-        require(len(modes) == len(contract.execution_modes), "Duplicate catalog execution family version")
-        if family[1] in modes:
-            result.append(TrainingAddon(name,version,modes[family[1]],contract.extra_source_files,
-                                        contract.apply_hook,contract.policy_hook))
-    return tuple(result)
-
-
-def _catalog_training_adapters():
-    result={}
-    for key, contract in FAMILIES.items():
-        entry=contract.execution
-        if entry is None:
-            continue
-        require(entry.model_factory is None, "Graph-screen model factories are archived at git tag pre-infra-slim-20261209")
-        adapter=TrainingAdapter(key,entry.module,entry.artifact_adapter,catalog_addons(key),
-            entry.serialization_modules,entry.source_files,entry.model_factory,
-            entry.target_identity_in_completion,entry.profile_adapter,entry.cpu_synthetic_only)
-        result[key]=adapter
-    return result
-
-
-TRAINING_ADAPTERS = MappingProxyType(_catalog_training_adapters())
 
 
 ADDON_HOOK_NAME = "apply_addon"
@@ -157,42 +62,10 @@ def apply_reviewed_addons(adapter, arm: dict, model, *, addon_observer=None):
     return model
 
 
-def validate_family_addons(family, addons):
-    """Reuse static Spec/execution registrations for accelerated slot composition."""
-    from .experiment_spec import _digest
-    adapter = TRAINING_ADAPTERS[(family, "2")]
-    names, groups = set(), set()
-    for addon in addons:
-        require(not (type(addon) is not dict or set(addon) != {'name', 'version', 'config', 'source_sha256'}), "Invalid reviewed slot declaration")
-        entry = adapter.addon(addon["name"], addon["version"])
-        contract = ADDONS[(addon["name"], addon["version"])]
-        if (entry.apply_hook is None or addon["name"] in names or
-                contract.exclusive_group in groups or contract.single_addon):
-            raise ValueError("Unsupported ordered slot composition")
-        validate_addon_config(contract, addon["config"], name=addon["name"])
-        _digest(addon["source_sha256"], "addon source")
-        names.add(addon["name"])
-        groups.add(contract.exclusive_group)
-    return adapter
-
-
-def shared_training_adapters():
-    """Project the shared recipe owners without guessing a family version."""
-    result = {}
-    for adapter in TRAINING_ADAPTERS.values():
-        if adapter.module != "molgap.family_training_runner" or adapter.model_factory is not None:
-            continue
-        name = adapter.family[0]
-        if name in result:
-            raise ValueError("Ambiguous shared training family version: " + name)
-        result[name] = adapter
-    return MappingProxyType(result)
-
-
 def validate_training_registry() -> None:
     """Check cross-owner registrations without importing or executing trainers."""
     from .experiment_family_artifacts import artifact_adapter
-    for family, adapter in TRAINING_ADAPTERS.items():
+    for family, adapter in registry.TRAINING_ADAPTERS.items():
         require(not (family != adapter.family or family not in FAMILIES), "Training registration differs from its family contract")
         artifact_adapter(adapter.artifact_adapter, family)
         require('src/' + adapter.module.replace('.', '/') + '.py' in adapter.source_files, "Training registration omits its owning source module")
@@ -223,7 +96,7 @@ def build_addon_declaration(family, addon, *, repo_root, config=None, version="1
     """Bind a reviewed addon source; its owning Spec validates configuration."""
     from .experiment_package import _source
     from .v4_runtime import normalized_source_sha256
-    adapter = TRAINING_ADAPTERS.get(tuple(family))
+    adapter = registry.TRAINING_ADAPTERS.get(tuple(family))
     require(adapter is not None, "No executable family adapter")
     adapter.addon(addon, version)
     contract = ADDONS[(addon, version)]
@@ -260,7 +133,7 @@ def workflow_capabilities(spec: ExperimentSpec) -> dict:
     if not unsupported and declaration["schema_version"] == SCHEMA_VERSION_V2:
         if reg.all_platforms().get(declaration["platform"]["name"], {}).get("workflow_module"):
             entry, reason = "prepare-workflow", None
-        elif all(TRAINING_ADAPTERS[(a["family"]["name"], a["family"]["version"])].module
+        elif all(registry.TRAINING_ADAPTERS[(a["family"]["name"], a["family"]["version"])].module
                  == "molgap.family_training_runner" for a in declaration["arms"]):
             entry, reason = "prepare-family-training", None
     return {"spec_identity": spec.identity, "registered_training_arms": supported,
@@ -268,16 +141,6 @@ def workflow_capabilities(spec: ExperimentSpec) -> dict:
             "preparation_entry": entry, "preparation_unavailable_reason": reason,
             "execution_qualification": "requires_owning_contract_and_runtime",
             "submitted": False}
-
-
-def training_adapter(arm: dict) -> TrainingAdapter:
-    key = (arm["family"]["name"], arm["family"]["version"])
-    try:
-        adapter = TRAINING_ADAPTERS[key]
-    except KeyError as exc:
-        raise ValueError(f"Family {key} has declaration/model support only; no training adapter") from exc
-    adapter.mode(arm)
-    return adapter
 
 
 def build_family_recipe(family: tuple[str, str], *, addon: str | tuple[str, ...] | None = None,
@@ -288,7 +151,7 @@ def build_family_recipe(family: tuple[str, str], *, addon: str | tuple[str, ...]
                         configuration=None, train_role_identity=None, development_role_identity=None,
                         logging=None, resume_keep_count=None) -> dict:
     """Build owned constants before freezing the Spec; never read development rows."""
-    adapter = TRAINING_ADAPTERS.get(family)
+    adapter = registry.TRAINING_ADAPTERS.get(family)
     require(adapter is not None, "No executable family recipe builder")
     if logging is not None and adapter.module != "molgap.family_training_runner":
         raise ValueError("Configurable training logging requires the shared family session")

@@ -975,7 +975,7 @@ def diagnose_run(profile, repo_root, run_id, attempt_id, *, retrieved_root=None,
     Missing comparators remain insufficient evidence. This does not accept a
     scientific result, close RML, fetch artifacts, or train a replacement reference.
     """
-    from .experiment_run import resolve_run_acceptance_inputs
+    from .experiment_run_acceptance import resolve_run_acceptance_inputs
     from .experiment_family_workflow import inspect_terminal_output
 
     require(not (type(n_bootstrap) is not int or n_bootstrap < 0), "Bootstrap samples must be a nonnegative integer")

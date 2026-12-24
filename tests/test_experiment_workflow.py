@@ -463,7 +463,7 @@ def test_readiness_cli_routes_without_preparation(workflow_case, tmp_path, monke
 
 
 def test_capability_registry_advertises_only_available_profilers():
-    from molgap.experiment_execution import TRAINING_ADAPTERS
+    from molgap.experiment_spec import TRAINING_ADAPTERS
     assert TRAINING_ADAPTERS[("gptrans_t", "2")].profile_adapter is None
     assert ("neural_atom_k1", "3") not in TRAINING_ADAPTERS
 

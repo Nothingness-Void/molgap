@@ -365,7 +365,7 @@ def _closure_facts(root, ref, arm_id, hashes, predictions, outcome):
 def draft_run_role_audits(profile, repo_root, run_id, attempt_id, *, retrieved_root, output_dir,
                           protected_role_use=None, continuation_receipt=None, _resolved=None):
     """Write ``roles_<arm>.json`` for every arm of a run; return {arm: repo-relative path}."""
-    from .experiment_run import resolve_run_acceptance_inputs
+    from .experiment_run_acceptance import resolve_run_acceptance_inputs
     resolved = _resolved if _resolved is not None else resolve_run_acceptance_inputs(
         profile, repo_root, run_id, attempt_id,
         retrieved_root=retrieved_root, continuation_receipt=continuation_receipt)
@@ -387,7 +387,7 @@ def draft_closure(profile, repo_root, run_id, attempt_id, *, retrieved_root, out
     """
     if Path(output_dir).name in {"roles", "costs", "handoff"}:  # RML discovery reads these folders as records
         raise ValueError("draft-closure output directory must not be named roles, costs or handoff")
-    from .experiment_run import resolve_run_acceptance_inputs
+    from .experiment_run_acceptance import resolve_run_acceptance_inputs
     from .research_memory.saved_analysis import run as analyze
     resolved = resolve_run_acceptance_inputs(profile, repo_root, run_id, attempt_id,
         retrieved_root=retrieved_root, continuation_receipt=continuation_receipt,
@@ -486,7 +486,7 @@ def stage_verified_terminal_packages(profile, repo_root, run_id, attempt_id, *,
     run owner's strict transaction; that owner qualifies the pair before closure.
     """
     if resolved is None:
-        from .experiment_run import resolve_run_acceptance_inputs
+        from .experiment_run_acceptance import resolve_run_acceptance_inputs
         resolved = resolve_run_acceptance_inputs(profile, repo_root, run_id, attempt_id,
             retrieved_root=retrieved_root, supplied=supplied, locations=locations)
     root = Path(repo_root).resolve()
@@ -710,7 +710,7 @@ def stage_verified_terminal_packages(profile, repo_root, run_id, attempt_id, *,
 def stage_incomplete_run(profile, repo_root, run_id, attempt_id, *, retrieved_root,
                          execution_state, outcome, decision_ref, output):
     """Use retained failed-worker metadata to stage the existing terminal package."""
-    from .experiment_run import resolve_run_acceptance_inputs
+    from .experiment_run_acceptance import resolve_run_acceptance_inputs
     from .experiment_terminal import build_incomplete_terminal_descriptor, incomplete_observations_from_execution
     from .experiment_retention import validate_execution_retention_manifest, validate_allocation_ledger
     if any(value is None for value in (retrieved_root, execution_state, outcome, decision_ref)):

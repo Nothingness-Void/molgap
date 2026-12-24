@@ -457,7 +457,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
             assert first["protected_role_evidence"]["status"] == "recorder_expected_record_missing"
     record_path.write_bytes(intact)
     manifest_path.write_bytes(manifest_bytes)
-    from molgap import experiment_run as run_owner
+    from molgap import experiment_run_acceptance as run_owner
     resolve = run_owner.resolve_run_acceptance_inputs
     resolutions = []
     def count_resolution(*args, **kwargs):

@@ -49,7 +49,7 @@ class FamilyModePolicy:
 
 @lru_cache(maxsize=None)
 def mode_policy(family, mode):
-    from .experiment_execution import shared_training_adapters
+    from .experiment_spec import shared_training_adapters
     adapter = shared_training_adapters()[family]
     if mode in {"reference", "composed"}:
         return FamilyModePolicy()

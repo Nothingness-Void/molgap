@@ -14,7 +14,7 @@ from .experiment_family_workflow import (
 )
 from .common.io import _safe_local, publish_immutable_bytes
 from .research_memory.trace import atomic_write, file_digest, json_bytes, sync_directory, validate_canonical_trace
-from .family_training_recipe import AUX_EMA_FILES, AUX_EMA_ROLES, aux_ema_names
+from .experiment_spec import AUX_EMA_FILES, AUX_EMA_ROLES, aux_ema_names
 from .family_training_session import validate_session_resume
 from .training_reproducibility import atomic_torch_save
 from .common.spec import require

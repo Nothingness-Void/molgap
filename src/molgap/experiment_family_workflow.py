@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 import hashlib
+from importlib import import_module
 import json
 import math
 from pathlib import Path
@@ -16,7 +17,7 @@ from .common.io import _safe_local, publish_immutable_bytes
 from .comparison_readiness import (
     REQUIRED_REFERENCE_ARTIFACTS, _validate_intervention_scope, reference_bundle_digest,
     validate_comparison_prelaunch, validate_reference_bundle)
-from .experiment_family_artifacts import artifact_adapter
+from .experiment_family_artifacts import artifact_adapter, session_inspector
 from .experiment_launch import read_launch_receipt, build_launch_receipt
 from .experiment_spec import ExperimentSpec, _canonical, _digest, _identifier, _text, _unique_object
 from .research_memory import paths as _rml_paths
@@ -285,7 +286,7 @@ def write_output_manifest(output_dir: Path, context: RunContext, *, adapter: str
     if profile.protocol == "family-session" and "predictions" not in artifacts:
         roles = ROLES - {"predictions"}
     if profile.protocol == "family-session":
-        from .family_training_recipe import AUX_EMA_ROLES
+        from .experiment_spec import AUX_EMA_ROLES
         for model_role, pred_role in AUX_EMA_ROLES.values():
             if model_role in artifacts or pred_role in artifacts:
                 roles = roles | ({model_role, pred_role} if "predictions" in artifacts else {model_role})
@@ -690,9 +691,11 @@ def inspect_output(output_dir: Path, *, context: RunContext, expected: dict,
     from .training_reproducibility import assert_finite_state_dict
     root = Path(output_dir).absolute()
     _safe_local(root)
-    if (context.family_name, context.family_version) in {("neural_atom_k1", "3"), ("gptrans_t", "2")}:
-        from .family_training_outputs import inspect_session_output
-        return inspect_session_output(root, context=context, expected=expected, target_identity=target_identity)
+    hook = session_inspector((context.family_name, context.family_version))
+    if hook is not None:
+        module, function = hook.split(":")
+        return getattr(import_module(module), function)(
+            root, context=context, expected=expected, target_identity=target_identity)
     blockers, observed = [], {}
     try:
         _check_expected(expected, (EXPECTED,), "Missing or unknown acceptance expectations")

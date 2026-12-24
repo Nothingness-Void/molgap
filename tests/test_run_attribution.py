@@ -35,7 +35,7 @@ def _resolved(tmp_path, arms, *, same_run=True):
 
 
 def _bind(monkeypatch, resolved):
-    import molgap.experiment_run as owner
+    import molgap.experiment_run_acceptance as owner
     monkeypatch.setattr(owner, "resolve_run_acceptance_inputs", lambda *args, **kwargs: resolved)
 
 

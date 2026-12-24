@@ -388,7 +388,7 @@ def _dispatch(args) -> tuple[dict, int]:
             continuation_receipt=args.continuation_receipt, resume_prepared=args.resume_prepared), 0
     if args.command == "catalog":
         from dataclasses import asdict
-        from .experiment_execution import TRAINING_ADAPTERS, shared_training_adapters
+        from .experiment_spec import TRAINING_ADAPTERS, shared_training_adapters
         from .experiment_catalog import FAMILIES,ADDONS
         # The scientific input compiler accepts exactly the shared recipe owners
         # (family_training_runner.INTERFACES) and only the addons they register.

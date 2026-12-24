@@ -14,12 +14,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path
 import re
 import tarfile
 from typing import Any
 
-from .experiment_package import verify_experiment_source_package
+from .experiment_package import _relative, verify_experiment_source_package
 from .experiment_spec import ExperimentSpec
 
 
@@ -122,19 +122,6 @@ def _identity(value: Any, label: str) -> str:
         raise ValueError(f"{label} must be an opaque identity")
     if any(token in value for token in ("?", "@", "#")):
         raise ValueError(f"{label} must not contain credentials or query text")
-    return value
-
-
-def _relative(value: Any, label: str) -> str:
-    if (type(value) is not str or not value or "\\" in value or ":" in value
-            or value.startswith("/") or PurePosixPath(value).is_absolute()
-            or PureWindowsPath(value).drive):
-        raise ValueError(f"{label} must be a relative POSIX path")
-    parts = value.split("/")
-    if any(part in {"", ".", ".."} for part in parts):
-        raise ValueError(f"{label} must be a normalized relative POSIX path")
-    if any(part.endswith((".", " ")) for part in parts):
-        raise ValueError(f"{label} contains an unsafe path component")
     return value
 
 
