@@ -95,8 +95,9 @@ def alive(pid: int | None, ct: float | None) -> bool:
 def kill_tree(seen: dict[int, float]) -> None:
     for pid, ct in seen.items():
         try:
-            if abs(psutil.Process(pid).create_time() - ct) < 2:
-                psutil.Process(pid).kill()
+            pr = psutil.Process(pid)
+            if pr.create_time() == ct:
+                pr.kill()
         except psutil.Error:
             pass
 
@@ -107,26 +108,22 @@ def tree_bytes(seen: dict[int, float]) -> int:
     Windows reuses pids quickly: an entry that ended, or whose pid now belongs to another program, is dropped (start
     times compared exactly). Children are taken one level at a time, so psutil checks each against its own parent's start
     time, not the root's."""
-    for pid, ct in list(seen.items()):
-        try:
-            same = psutil.Process(pid).create_time() == ct
-        except psutil.NoSuchProcess:
-            same = False
-        except psutil.Error:  # cannot be read just now: keep it, kill_tree checks again
-            same = True
-        if not same:
-            del seen[pid]
     total, todo = 0, list(seen)
     for pid in todo:  # grows as children are found
         try:
             pr = psutil.Process(pid)
+            if pr.create_time() != seen[pid]:  # checked where it is read: a round takes long enough for a pid to change hands
+                del seen[pid]
+                continue
             for c in pr.children():
                 if c.pid not in seen:
                     seen[c.pid] = c.create_time()
                     todo.append(c.pid)
             mi = pr.memory_info()
             total += getattr(mi, "private", mi.rss)
-        except psutil.Error:
+        except psutil.NoSuchProcess:
+            seen.pop(pid, None)
+        except psutil.Error:  # cannot be read just now: keep it, kill_tree checks again
             pass
     return total
 
