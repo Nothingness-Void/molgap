@@ -1,0 +1,125 @@
+"""Run one stage of the chain into --out. Exit: 0 done, 2 paused at a pass boundary (rerun the same command).
+
+  --stage pretrain                 M2, 50 passes
+  --stage front                    M1, 35 passes (--set half=true passes=60 for the 3.0M front)
+  --stage back --front F --pretrained M2   C1, 20 passes; F and M2 are final_ema.pt files of the two stages above
+
+--set KEY=VALUE overrides any recipe value (seed, init_seed, passes, lambda_denoise, ...); it is part of the
+checkpoint identity. --polar-h adds explicit N-H/O-H/S-H nodes (front and pretrain must have had them too).
+--compile inductor|aot_eager|eager switches to the ported forward.
+"""
+import argparse
+import json
+import signal
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from molgap.training_reproducibility import sha256_file
+
+from . import fast
+from .data import LOCAL, Batches, Cohort, add_polar_h, load_polar_h, sidecar_shards
+from .engine import Engine
+from .model import load
+from .tasks import TASKS
+
+BASE = dict(seed=42, init_seed=42, batch_size=256, lr=1e-3, min_lr=1e-6, weight_decay=0.05, ema=0.999, clip=1.0,
+            warmup=4)
+STAGES = dict(
+    pretrain=dict(passes=50, lambda_denoise=1.0, noise_sigma=0.15, noise_nu=1.0, noise_normalize=True),
+    front=dict(passes=35, half=False),
+    back=dict(passes=20, lr=0.000275, warmup=0, lambda_denoise=0.5))
+
+
+def config(stage, overrides=None):
+    cfg = dict(BASE, **STAGES[stage])
+    unknown = set(overrides or {}) - set(cfg)
+    if unknown:
+        raise ValueError(f"Unknown recipe keys for {stage}: {sorted(unknown)}")
+    cfg.update(overrides or {})
+    if cfg["warmup"] >= cfg["passes"]:  # short smoke schedules keep a cosine tail
+        cfg["warmup"] = max(cfg["passes"] // 2, 1)
+    return cfg
+
+
+def run(stage, out, *, task=None, overrides=None, data=None, front=None, pretrained=None, polar_h=None, compile=None,
+        rows=None, dev_rows=None, wall_seconds=0, deterministic=False, ready_file=None, device="cuda"):
+    """Returns 0 when complete, 2 when paused. task: a subclass of the stage's task; overrides: recipe values."""
+    cfg = config(stage, overrides)
+    paths = dict(LOCAL, **{k: v for k, v in (data or {}).items() if v is not None})
+    if stage == "back" and not (front and pretrained):
+        raise ValueError("The back needs front and pretrained checkpoints")
+    if deterministic:
+        torch.use_deterministic_algorithms(True, warn_only=True)
+    # The back's recipe ran without TF32 convolutions; the other two with torch's default.
+    torch.backends.cudnn.allow_tf32 = stage != "back"
+    shards = sidecar_shards(paths)
+    train, dev = (Cohort(paths, shards, role, rows=n)
+                  for role, n in (("train", rows), ("development", dev_rows)))
+    norm = (float(train.labels.mean(dtype=np.float64)), float(train.labels.std(dtype=np.float64)))
+    extra = {}
+    if polar_h is not None:
+        overlay, extra["polar_h"] = load_polar_h(polar_h)
+        add_polar_h(train, overlay)
+        add_polar_h(dev, overlay)
+    if compile:
+        extra["compile"] = compile
+    if rows or dev_rows:
+        extra.update(rows=rows, dev_rows=dev_rows)
+    prepare = lambda: fast.cached_paths() if compile else None  # noqa: E731  # one path cache per cohort
+    dev_batches = Batches(dev, cfg["batch_size"], keep=True, prepare=prepare())
+    torch.manual_seed(cfg["seed"])
+    kwargs = {}
+    if stage == "back":
+        kwargs = dict(front=load("m1", front, device), pretrained=load("m2", pretrained, device),
+                      truth=dev.labels[:dev.num_rows],
+                      data={name: sha256_file(paths[key]) for name, key in
+                            (("train_dft", "train_manifest"), ("dev_dft", "dev_manifest"))})
+    job = (task or TASKS[stage])(cfg, dev_batches, norm, device, **kwargs)
+    if compile:
+        for net in (job.front, job.model) if stage == "back" else (getattr(job, "net", job.model),):
+            fast.enable(net, compile)
+    engine = Engine(job, dict(cfg, **extra), out, device)
+    batches = Batches(train, cfg["batch_size"], cfg["seed"], keep=stage != "back", prepare=prepare())
+    if ready_file:  # lets another arm of the node start its own data build
+        Path(ready_file).write_text("ready", encoding="utf-8")
+    stop = []
+    for number in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(number, lambda *_: stop.append(True))
+    if not engine.run(batches, wall_seconds=wall_seconds, stop=lambda: bool(stop)):
+        return 2
+    job.finalize(engine)
+    if compile and compile != "eager":
+        print(f"COMPILE unique_graphs={int(torch._dynamo.utils.counters['stats']['unique_graphs'])}", flush=True)
+    return 0
+
+
+def _value(text):
+    key, _, value = text.partition("=")
+    return key, json.loads(value)
+
+
+def main(argv=None, **fixed):
+    """Command line of run(); an experiment's entry script passes its own choices as keywords (task=..., stage=...)."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+                                     allow_abbrev=False)
+    parser.add_argument("--stage", choices=tuple(STAGES), required="stage" not in fixed)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--set", dest="overrides", type=_value, nargs="*", default=[], metavar="KEY=JSON")
+    for key, default in LOCAL.items():
+        parser.add_argument("--" + key.replace("_", "-"), default=default)
+    parser.add_argument("--front", type=Path)
+    parser.add_argument("--pretrained", type=Path)
+    parser.add_argument("--polar-h", type=Path)
+    parser.add_argument("--compile", choices=("inductor", "aot_eager", "eager"))
+    parser.add_argument("--rows", type=int, help="smoke: first N train molecules")
+    parser.add_argument("--dev-rows", type=int)
+    parser.add_argument("--wall-seconds", type=float, default=0)
+    parser.add_argument("--deterministic", action="store_true")
+    parser.add_argument("--ready-file", type=Path)
+    args = vars(parser.parse_args(argv))
+    data = {key: args.pop(key) for key in LOCAL}
+    args["overrides"] = {**dict(args["overrides"]), **fixed.pop("overrides", {})}
+    args.update(data=data, **fixed)
+    return run(args.pop("stage"), args.pop("out"), **args)
