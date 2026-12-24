@@ -782,3 +782,6 @@ def test_reclaim_guards_fail_closed_and_closed_slugs_match_one_way(tmp_path):
     closed = {"demo-closed-100k-20261201"}
     assert mod._slug_matches("pcqm_demo_closed_100k_20261201_extra", closed)
     assert not mod._slug_matches("pcqm_demo", closed)
+    for kept in ("source.tar.gz", "best_model.pt", "selected_model.pt", "live_ema.pt", "predictions.npz"):
+        assert mod._is_protected_file(kept), kept  # results and weights survive a closed experiment's reclaim
+    assert not mod._is_protected_file("optimizer_scratch.bin")

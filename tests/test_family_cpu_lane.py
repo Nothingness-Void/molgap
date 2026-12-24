@@ -22,6 +22,15 @@ def test_fixed_root_manifest_needs_no_mount(tmp_path):
     assert family_recipe_run._dataset_mount(tmp_path, DatasetSelection("manifest.json", "0" * 64, False), tmp_path / "out") == tmp_path
 
 
+@pytest.mark.parametrize("stop,development", [(3_250_001, False), (100, True)])
+def test_train_only_binding_refuses_tail_holdout_rows(tmp_path, stop, development):
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"roles": {"train": {"source_idx_start": 0, "source_idx_stop": stop}}}), encoding="utf-8")
+    record = {"dataset": {"manifest_sha256": family_recipe_run.sha256(manifest), "development": development}}
+    with pytest.raises(ValueError, match="Only unprotected training rows"):
+        family_recipe_run.bind_train_only_recipe(record, manifest, tmp_path / "out.json", passes=1)
+
+
 @pytest.mark.skipif(not (DATA / "manifest.json").is_file(), reason="needs the local fixed 100K dataset")
 def test_cpu_run_pauses_and_resumes(tmp_path):
     import torch
