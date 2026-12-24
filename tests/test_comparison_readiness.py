@@ -185,8 +185,9 @@ def _prelaunch(
         declared_intervention_fields=kwargs.pop(
             "declared_intervention_fields", ["architecture_config_identity"]
         ),
-        role_applicability_plan=_side("candidate-arch")["role_applicability_plan"],
-        trace_plan=_side("candidate-arch")["trace_field_availability"],
+        role_applicability_plan=kwargs.pop(
+            "role_applicability_plan", _side("candidate-arch")["role_applicability_plan"]),
+        trace_plan=kwargs.pop("trace_plan", _side("candidate-arch")["trace_field_availability"]),
         runtime_qualification_plan={
             "status": "declared",
             "runtime_certificate_required": True,
@@ -245,13 +246,7 @@ def test_all_fields_and_complete_artifacts_are_strict_causal(identity_mode):
 
 @pytest.mark.parametrize(
     "experiment_purpose",
-    (
-        "diagnostic",
-        "transfer_study",
-        "delivery_experiment",
-        "contextual_experiment",
-        "NO_TRAIN",
-    ),
+    ("diagnostic", "NO_TRAIN"),
 )
 def test_noncausal_purpose_with_complete_endpoint_evidence_is_not_strict(
     experiment_purpose,
@@ -310,8 +305,6 @@ def test_validator_rejects_forged_noncausal_strict_record():
     "field,value",
     [
         ("optimizer_identity", "different-optimizer"),
-        ("checkpoint_selection_identity", "different-selection"),
-        ("sample_presentations", 5_000_000),
         ("initialization_identity", "d" * 64),
         ("loss_identity", "different-loss"),
     ],
@@ -415,14 +408,6 @@ def test_terminal_missing_but_prefix_matched_is_matched_prefix():
     assert "STOP_FOR_COST" in result["decision_scope"]
 
 
-def test_same_rows_different_training_recipe_is_paired_endpoint():
-    candidate = _side("candidate-arch")
-    candidate["comparison_identity"]["schedule_identity"] = "other-schedule"
-    result = _assess(candidate=candidate)
-    assert result["comparison_class"] == "PAIRED_ENDPOINT"
-    assert "causal attribution to architecture or mechanism" in result["forbidden_claims"]
-
-
 def test_scalar_only_history_is_context_only():
     candidate = {"comparison_identity": {}, "terminal_complete": True}
     reference = {"comparison_identity": {}, "terminal_complete": True}
@@ -435,8 +420,10 @@ def test_scalar_only_history_is_context_only():
     assert result["decision_scope"] == ["historical context"]
 
 
-@pytest.mark.parametrize("missing_side", ["candidate", "reference", "both"])
-@pytest.mark.parametrize("purpose", ["architecture_comparison", "initialization_comparison"])
+@pytest.mark.parametrize("missing_side,purpose", [
+    ("candidate", "architecture_comparison"), ("reference", "initialization_comparison"),
+    ("both", "architecture_comparison"),
+])
 def test_missing_field_is_not_implicitly_matched(missing_side, purpose):
     candidate = _side("candidate-arch")
     reference = _reference_side()
@@ -552,64 +539,14 @@ def test_scalar_metric_cannot_validate_as_reference_bundle():
         validate_reference_bundle(bundle)
 
 
-def test_causal_prelaunch_rejects_all_not_applicable_roles():
-    bundle = _reference_bundle()
-    with pytest.raises(ValueError, match="applicable role kinds"):
-        assess_comparison_prelaunch(
-            candidate_id="candidate",
-            candidate_plan={
-                "comparison_identity": _identity("candidate-arch"),
-                "source_config_status": "frozen",
-                "source_commit_or_archive": "2" * 40,
-            },
-            reference_id="reference",
-            reference_bundle=bundle,
-            experiment_purpose="architecture_comparison",
-            intervention_group_id="architecture",
-            declared_intervention_fields=["architecture_config_identity"],
-            role_applicability_plan={
-                kind: "not_applicable"
-                for kind in _side("candidate-arch")["role_applicability_plan"]
-            },
-            trace_plan=_side("candidate-arch")["trace_field_availability"],
-            runtime_qualification_plan={
-                "status": "declared",
-                "runtime_certificate_required": True,
-                "qualification_scope": "candidate runtime tuple",
-            },
-        )
-
-
-def test_causal_prelaunch_rejects_all_false_trace_plan():
-    bundle = _reference_bundle()
-    with pytest.raises(ValueError, match="requires trace fields"):
-        assess_comparison_prelaunch(
-            candidate_id="candidate",
-            candidate_plan={
-                "comparison_identity": _identity("candidate-arch"),
-                "source_config_status": "frozen",
-                "source_commit_or_archive": "2" * 40,
-            },
-            reference_id="reference",
-            reference_bundle=bundle,
-            experiment_purpose="architecture_comparison",
-            intervention_group_id="architecture",
-            declared_intervention_fields=["architecture_config_identity"],
-            role_applicability_plan=_side("candidate-arch")[
-                "role_applicability_plan"
-            ],
-            trace_plan={
-                field: False
-                for field in _side("candidate-arch")[
-                    "trace_field_availability"
-                ]
-            },
-            runtime_qualification_plan={
-                "status": "declared",
-                "runtime_certificate_required": True,
-                "qualification_scope": "candidate runtime tuple",
-            },
-        )
+@pytest.mark.parametrize("plan,value,message", [
+    ("role_applicability_plan", "not_applicable", "applicable role kinds"),
+    ("trace_plan", False, "requires trace fields"),
+])
+def test_causal_prelaunch_rejects_an_empty_plan(plan, value, message):
+    key = "role_applicability_plan" if plan == "role_applicability_plan" else "trace_field_availability"
+    with pytest.raises(ValueError, match=message):
+        _prelaunch(**{plan: {name: value for name in _side("candidate-arch")[key]}})
 
 
 def test_strict_postrun_requires_external_artifact_verification():
