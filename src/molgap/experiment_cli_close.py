@@ -210,7 +210,7 @@ def _close_preconditions(args, exp_rel: str, adapter: Path, spec: dict, spec_roo
     name = exp_rel.split("/")[1]
     state_root = spec_root if (spec_root / "CURRENT_STATE.md").is_file() else args.repo_root
     if args.verdict == "KEEP" and current_state_missing(state_root, spec_root / exp_rel, (name, spec.get("trajectory_id"))):
-        return _stop("BLOCKED", f"CURRENT_STATE.md must mention {name} or its trajectory id")
+        return _stop("BLOCKED", f"CURRENT_STATE.md must mention {name} or its trajectory id (a small run is exempt once a JSON file in the experiment states its train_rows)")
     blocker = None if _rml_is_finalized(args.repo_root, exp_rel, spec, args.verdict) else _rml_inputs_blocker(args, exp_rel, spec, args.verdict)
     return _stop("BLOCKED", blocker) if blocker else None
 
@@ -535,7 +535,7 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
         _, _, adapter = _load_validated_spec(repo, args.experiment)
         spec = json.loads((repo / exp_rel / "experiment.json").read_text(encoding="utf-8"))
     if verdict == "KEEP" and current_state_missing(repo, repo / exp_rel, (exp_rel.split("/")[1], spec.get("trajectory_id"))):
-        return _stop("BLOCKED", f"CURRENT_STATE.md on {target} must mention {exp_rel.split('/')[1]} or its trajectory id")
+        return _stop("BLOCKED", f"CURRENT_STATE.md on {target} must mention {exp_rel.split('/')[1]} or its trajectory id (a small run is exempt once a JSON file in the experiment states its train_rows)")
     blocked = _arms_and_weights(args, exp_rel, adapter, spec, repo)
     if blocked: return blocked
     reclaim, low = None, {}
