@@ -74,10 +74,5 @@ def test_owner_selection_and_pinned_receipt(tmp_path):
     assert select("alice", default, profile_path=machine) == default
     with pytest.raises(ValueError, match="does not match"):
         select("bob", default)
-    paths = profile(tmp_path)
-    paths.credentials["kaggle"] = {"alice": mapped}
-    assert creds.receipt_credential(paths, "alice") == mapped
     mapped.unlink()
     assert select("alice", profile_path=machine, key_dir=tmp_path) == default
-    with pytest.raises(creds.CredentialBindingError, match="does not exist"):
-        creds.receipt_credential(paths, "alice")

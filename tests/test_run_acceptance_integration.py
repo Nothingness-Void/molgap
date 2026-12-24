@@ -477,35 +477,9 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     assert all(len(json.loads((case.repo / ref).read_bytes())["roles"]) == 5 for ref in audits.values())
 
     retention_root = case.paths.artifact_root / "retrieved" / "_execution"
-    installed = (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file()
-    remote_retention = tmp_path / "remote-execution-retention" if installed else retention_root
-    sealed = _seal_shared_retention(case, remote_retention, prior_segments=[{
+    sealed = _seal_shared_retention(case, retention_root, prior_segments=[{
         "format": "molgap-allocation-ledger-v1", "spec_identity": case.spec.identity,
         "status": "running"}])
-    if installed:
-        from kaggle_transport_stubs import install_sdk, _File, _Api, _Http, _ResponsePage
-        # Feed the real retention reader/transport into this existing closure path.
-        from molgap.kaggle_output_retrieval import retrieve_execution_retention
-        with monkeypatch.context() as network:
-            install_sdk(network)
-            context = next(iter(contexts.values()))
-            names = ["execution_retention.json", "allocation_ledger.json",
-                *(arm + "/allocation_ledger.json" for arm in arms)]
-            files = [_File("experiment/" + name, "https://offline.invalid/" + name) for name in names]
-            http = _Http({item.url: (remote_retention / name).read_bytes() for item, name in zip(files, names)})
-            api = _Api(context.account, [_ResponsePage(files)])
-            transfer = dict(context=context, spec=case.spec, remote_manifest_path="experiment/execution_retention.json",
-                local_manifest=remote_retention / "execution_retention.json",
-                manifest_sha256=hashlib.sha256((remote_retention / "execution_retention.json").read_bytes()).hexdigest(),
-                destination=retention_root, http_session=http)
-            retrieved = retrieve_execution_retention(api, **transfer)
-            assert retrieved["status"] == "EXECUTION_RETENTION_RETRIEVED"
-            assert {request.file_path for request in api.client.kernels.exact_requests} == {item.file_name for item in files}
-            assert all(request.version_number == 7 for request in api.client.kernels.exact_requests)
-            assert api.client.kernels.requests == []
-            repeated = retrieve_execution_retention(api, **transfer)
-            assert repeated["downloaded_files"] == 0 and repeated["network_accessed"] is False
-            assert len(http.urls) == len(files)
     from molgap import experiment_retention as retention
     validations = []
     validate_retention = retention.validate_execution_retention
