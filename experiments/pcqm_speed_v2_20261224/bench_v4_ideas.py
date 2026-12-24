@@ -138,7 +138,7 @@ class FrozenM1PrepackedFP16:
         self.head_b2 = m1.head[3].bias.detach().to(torch.float16).contiguous()
 
     @torch.no_grad()
-    def probs(self, sb, consts: dict[str, torch.Tensor], use_nchw_softmax: bool = True) -> torch.Tensor:
+    def probs(self, sb, consts: dict[str, torch.Tensor], use_nchw_softmax: bool = True, edge_mask: torch.Tensor | None = None) -> torch.Tensor:
         layout = sb.execution_layout
         mask = layout["mask"]
         size, widest = mask.shape
@@ -147,15 +147,18 @@ class FrozenM1PrepackedFP16:
         graph, source, target = layout["edges"]
 
         atoms = self.atom_encoder(sb.x.long())
-        dense = atoms.new_zeros((size * widest, atoms.shape[-1]))
+        dense = atoms.new_zeros((size * widest + 1, atoms.shape[-1]))
         dense[layout["flat_index"]] = atoms
         degree = (sp == 1).sum(-1).clamp_max(511)
-        nodes = dense.view(size, widest, -1) + self.in_degree_encoder(degree) + self.out_degree_encoder(degree)
+        nodes = dense[:size * widest].view(size, widest, -1) + self.in_degree_encoder(degree) + self.out_degree_encoder(degree)
         node = torch.cat((self.graph_token.expand(size, -1, -1), nodes), dim=1)
         node = self.input_dropout(self.node_norm(node)).to(torch.float16)
 
         inner = self.spatial_encoder(sp)
-        inner[graph, source, target] += self.bond_encoder(sb.edge_attr.long())
+        bond_emb = self.bond_encoder(sb.edge_attr.long())
+        if edge_mask is not None:
+            bond_emb = bond_emb * edge_mask[:, None].to(bond_emb.dtype)
+        inner[graph, source, target] += bond_emb
         pair = inner.new_zeros((size, length, length, inner.shape[-1]), dtype=torch.float16)
         pair[:, 1:, 1:] = inner.to(torch.float16)
         pair[:, 0:1, :] += self.virtual_pair_cl
@@ -169,7 +172,8 @@ class FrozenM1PrepackedFP16:
         target_flat = graph * length + target + 1
         edge_flat = source_flat * length + target + 1
         edge_degree = torch.zeros(size * length, dtype=torch.float32, device=mask.device)
-        edge_degree.index_add_(0, target_flat, torch.ones_like(target_flat, dtype=torch.float32))
+        edge_ones = edge_mask.float() if edge_mask is not None else torch.ones_like(target_flat, dtype=torch.float32)
+        edge_degree.index_add_(0, target_flat, edge_ones)
 
         channels = node.shape[-1]
         p_dim = pair.shape[-1]
@@ -182,6 +186,8 @@ class FrozenM1PrepackedFP16:
                 + h_tgt.reshape(size * length, -1).index_select(0, target_flat)
                 + from_edge
             )
+            if edge_mask is not None:
+                hidden = hidden * edge_mask[:, None].to(hidden.dtype)
             agg = torch.zeros((size * length, hidden.shape[-1]), dtype=torch.float32, device=mask.device)
             agg.index_add_(0, target_flat, hidden.float())
             out_upd = F.linear(agg, b["w_out_f32"]) + edge_degree[:, None] * b["b_out_f32"]

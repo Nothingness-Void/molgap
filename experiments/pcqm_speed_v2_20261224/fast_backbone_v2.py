@@ -124,6 +124,7 @@ def _block_v2(
     res_dtype: torch.dtype,
     bond_sum_fp32: bool,
     use_triton_v4: bool = False,
+    edge_mask: torch.Tensor | None = None,
 ):
     """BondLocalBlock + PairStateNormalizationBlock with true half-precision residual stream
     and V3 exact algebraic factorization of BondLocalBlock.
@@ -148,6 +149,8 @@ def _block_v2(
     hidden = block.message[1](
         from_source.index_select(0, source_flat) + from_target.index_select(0, target_flat) + from_edge
     )
+    if edge_mask is not None:
+        hidden = hidden * edge_mask[:, None].to(hidden.dtype)
     hidden_dim = hidden.shape[-1]
     if bond_sum_fp32:
         agg = torch.zeros((batch * length, hidden_dim), dtype=torch.float32, device=node.device)
@@ -214,6 +217,7 @@ def pair_core_v2(
     delta_cl: torch.Tensor | None,
     precision_mode: str = "fp32",
     use_triton_v4: bool = False,
+    edge_mask: torch.Tensor | None = None,
 ):
     """Compiled tensor-only backbone region.
 
@@ -235,15 +239,19 @@ def pair_core_v2(
 
     with torch.autocast(mask.device.type, dtype=amp_dtype, enabled=use_amp):
         atoms = backbone.atom_encoder(x)
-        dense = atoms.new_zeros((size * widest, atoms.shape[-1]))
+        # Allocate +1 sentinel slot at index `size * widest` so padded CUDA-graph node tails never overwrite slot 0!
+        dense = atoms.new_zeros((size * widest + 1, atoms.shape[-1]))
         dense[flat_index] = atoms
         degree = (spatial == 1).sum(-1).clamp_max(511)
-        nodes = dense.view(size, widest, -1) + backbone.in_degree_encoder(degree) + backbone.out_degree_encoder(degree)
+        nodes = dense[:size * widest].view(size, widest, -1) + backbone.in_degree_encoder(degree) + backbone.out_degree_encoder(degree)
         node = torch.cat((backbone.graph_token.expand(size, -1, -1), nodes), dim=1)
         node = backbone.input_dropout(backbone.node_norm(node))
 
         inner = backbone.spatial_encoder(spatial)
-        inner[graph, source, target] += backbone.bond_encoder(edge_attr)
+        bond_emb = backbone.bond_encoder(edge_attr)
+        if edge_mask is not None:
+            bond_emb = bond_emb * edge_mask[:, None].to(bond_emb.dtype)
+        inner[graph, source, target] += bond_emb
         pair = inner.new_zeros((size, length, length, inner.shape[-1]))
         pair[:, 1:, 1:] = inner
         virtual = backbone.virtual_pair.permute(0, 2, 3, 1)
@@ -263,13 +271,14 @@ def pair_core_v2(
         edge_flat = source_flat * length + target + 1
         deg_dtype = torch.float64 if base_dtype == torch.float64 else torch.float32
         edge_degree = torch.zeros(size * length, dtype=deg_dtype, device=mask.device)
-        edge_degree.index_add_(0, target_flat, torch.ones_like(target_flat, dtype=deg_dtype))
+        edge_ones = edge_mask.to(deg_dtype) if edge_mask is not None else torch.ones_like(target_flat, dtype=deg_dtype)
+        edge_degree.index_add_(0, target_flat, edge_ones)
         for block in backbone.blocks:
             node, pair = _block_v2(
                 block, node, pair, pad_attention, pad_pair, full,
                 source_flat, target_flat, edge_flat, edge_degree,
                 res_dtype=res_dtype, bond_sum_fp32=bond_sum_fp32,
-                use_triton_v4=use_triton_v4,
+                use_triton_v4=use_triton_v4, edge_mask=edge_mask,
             )
 
     high_dtype = torch.float64 if base_dtype == torch.float64 else torch.float32

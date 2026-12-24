@@ -10,6 +10,24 @@
 
 ## Measured Results Summary
 
+### 0d. Speed-v5 Multi-Bucket CUDA Graph Trainer, Lossless Width Expansion, Graph Inference & Blackwell FP8 Probe (`v5_gpu_report.json`)
+- **Lossless Function-Preserving Width Expansion (`width_expand_v5.py`, verified on real 500K C1 weights)**:
+  - `5.89M -> 10.61M` (`expand_ffn_width` 4x GELU, zero `O(N^2)` VRAM): step-0 max Gap diff = **`0.000277 meV`**, pair diff `6.0e-6`.
+  - `5.89M -> 21.30M` (`expand_node_width_2x_exact` `d256/h8 -> d512/h16` Net2WiderNet): step-0 max Gap diff = **`0.000692 meV`**, pair diff `1.68e-5`; `mup_param_groups` (3 groups) ready.
+- **Multi-Bucket Production CUDA Graph Trainer (`cudagraph_engine_v5.py`, 4 shuffled real buckets `w=14,16,18,19`, sentinel node slot + `edge_mask` zero-corruption, live GPU LR + Uni-Mol+ aux decay + `CapturableMultiEMA`)**:
+  - 1-member: capture `3.31 s`, **`73.65–80.52 ms/step`** (`1.88–2.06x` vs old `151.61 ms`), `2.047 GB`, `bad_steps=[0]`, `all_finite=true`.
+  - 3-member Shared-M1: capture `4.65 s`, **`183.01–214.91 ms` = `61.0–71.6 ms/member`** (`2.12–2.49x`), `2.584 GB`, `bad_steps=[0,0,0]`, `all_finite=true`.
+- **Wide-FFN + Wide-Node CUDA Graph (`w=18`, vs old 5.89M FP32 `151.61 ms / 2.869 GB`)**:
+  - `d256_ffn4x_gelu` (`10.61M`): `90.39–104.31 ms` (`1.45–1.68x` faster than old 5.89M), `2.466 GB`.
+  - `d256_ffn267x_swiglu` (`10.62M`): `90.20–106.75 ms` (`1.42–1.68x` faster), `2.651 GB`.
+  - `d512_ffn1x_exact2x` (`21.30M`, `3.62x` params): `111.70–134.61 ms` (`1.13–1.36x` faster), `3.504 GB`.
+  - `d512_ffn2x_gelu` (`27.60M`, `4.69x` params): **`124.84–145.89 ms` (`1.04–1.21x` STILL faster than old 5.89M!)**, `4.043 GB`.
+- **3-Member CUDA Graph Shared-M1 Inference (`CUDAGraphSharedM1Infer`, 2,048 rows)**:
+  - K=1 FP16: **`0.305–0.371 ms/mol` (`20.6–25.0x` vs old `7.643 ms/mol`)**, mean diff `0.74 meV` (fixed tail-padding corruption that previously caused `1.47 meV`).
+  - K=8 FP16 (`mean` / `median`): **`2.48–2.97 ms/mol` (`2.57–3.09x` vs old `7.643 ms/mol`)**.
+- **Blackwell `sm_120` Native FP8 (`float8_e4m3fn`) Probe (`4864x512x2048` d512 FFN GEMM)**:
+  - Pure GEMM `2.18–2.26x`, e2e with dynamic quant only `1.21–1.29x`, single-GEMM rel error **`3.74%`** (`180x` worse than FP16 `0.02%`) -> **REJECT FP8** (same conclusion as BF16; stick with 10-bit FP16).
+
 ### 0c. Speed-v4 Operator Profile, Pre-Packed Frozen M1, Windows CUDA Graph & Linux Triton Kernels (`v4_profile_report.json`, `v4_ablation_gpu.json`, `v4_final_cpu.json`, `v4_final_gpu.json`)
 - **Bottleneck profile (`B=256, w=18`, RTX 5060, `97.88 ms` v3 step)**:
   - `m1_core 23.93 ms`, `backward 40.76 ms`, `opt_step 5.62 ms`; inside 12-block C1 forward (`23.90 ms`): **`c1_pair_epi 11.98 ms (50.1%)`**, **`c1_attn 4.99 ms (20.9%)`**, `c1_bond 4.38 ms (18.3%)`, `c1_ffn 2.55 ms (10.7%)`.
