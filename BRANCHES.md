@@ -6,7 +6,7 @@ ROADMAP.md owns queue order; experiment decisions own dated evidence. Fetch befo
 | Long-lived branch | Role |
 |---|---|
 | master | Stable delivery; promotion is a separate reviewed action |
-| molgap-desktop | Desktop integration, SCNet work, full training and official evaluation |
+| molgap-desktop | Desktop integration, full training and official evaluation |
 | molgap-server | Independent server discovery; read its own CURRENT_STATE.md |
 | archive | Inactive/rejected histories; never infer live state here |
 

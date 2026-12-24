@@ -9,8 +9,7 @@ download and never returns signed URLs in an error or result.
 from __future__ import annotations
 
 from collections.abc import Mapping
-import hashlib
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any
 
 from .common.transport import download_pinned_files as _download_selected
@@ -25,81 +24,11 @@ def _need(ok, exc, *args):
         raise exc(*args)
 
 
-class ExactMetadataRetrievalError(RuntimeError):
-    """Transport failure containing only safe file, stage and status facts."""
-
-
 def _digest(value: Any, label: str) -> str:
     from .experiment_spec import _digest as validate_digest
 
     validate_digest(value, label)
     return value
-
-
-def retrieve_exact_metadata(api, *, account: str, kernel: str, version: int,
-                            paths: list[str], destination: Path, http_session=None,
-                            max_bytes: int = 1024 * 1024) -> dict:
-    """Pin small version-specific outputs without listing worker environments.
-
-    Hashes here describe retrieved bytes, not scientific acceptance. The caller
-    reconciles the actual attempt and then validates the owning source/manifest.
-    Larger scheduled diagnostic JSON may explicitly raise the per-file bound;
-    the default remains 1 MiB and no caller can exceed 16 MiB.
-    """
-    from kagglesdk.kernels.types.kernels_api_service import ApiDownloadKernelOutputRequest
-    from .research_memory.trace import atomic_write
-    _need(type(max_bytes) is int and 0 < max_bytes <= 16 * 1024 * 1024, ValueError, "Exact metadata byte limit must be within 1..16 MiB")
-    _need(api.get_config_value(api.CONFIG_NAME_USER) == account and kernel.count("/") == 1 and kernel.split("/")[0] == account and type(version) is int and version >= 1 and paths and len(paths) == len(set(paths)) and len(paths) <= 32, ValueError, "Exact output account/version/allowlist differs")
-    for path in paths:
-        _path(path)
-        _need(PurePosixPath(path).suffix == ".json", ValueError, "Exact metadata retrieval permits JSON only")
-    if http_session is None:
-        import requests
-        http_session = requests.Session()
-    root = Path(destination).absolute()
-    _safe_local(root)
-    root.mkdir(parents=True, exist_ok=True)
-    retained = []
-    with api.build_kaggle_client() as client:
-        for path in paths:
-            target = repo_local_path(root, path)
-            request = ApiDownloadKernelOutputRequest()
-            request.owner_slug, request.kernel_slug = account, kernel.split("/")[1]
-            request.version_number, request.file_path = version, path
-            phase, status = "redirect", None
-            try:
-                redirect = client.kernels.kernels_api_client.download_kernel_output(request)
-                phase = "http"
-                with http_session.get(redirect.url, stream=True, timeout=(30, 60)) as response:
-                    status = response.status_code
-                    _need(response.status_code == 200, RuntimeError, "Exact metadata response was not successful")
-                    phase = "body"
-                    data = bytearray()
-                    for chunk in response.iter_content(65536):
-                        data.extend(chunk)
-                        if len(data) > max_bytes:
-                            phase = "byte_limit"
-                            raise ValueError("Exact metadata exceeds its explicit byte limit")
-            except Exception as error:
-                if status is None:
-                    observed = getattr(error, "status_code", None)
-                    if observed is None:
-                        observed = getattr(getattr(error, "response", None), "status_code", None)
-                    status = observed if type(observed) is int else None
-                # Finite transport facts only; SDK text can contain signed URLs.
-                raise ExactMetadataRetrievalError(f"Exact metadata retrieval failed; path={path}; stage={phase}; "
-                    f"status={status}; error_type={type(error).__name__}; no bulk fallback") from None
-            import json
-            json.loads(data)
-            pin = hashlib.sha256(data).hexdigest()
-            _need(not target.exists() or file_digest(target) == pin, ValueError, "Retained exact metadata differs")
-            if not target.exists():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                atomic_write(target, bytes(data))
-            retained.append(dict(path=path, sha256=pin))
-    return dict(kernel=kernel, version=version, files=retained,
-        transport="version_specific_exact_file", scientific_acceptance=False,
-        unselected_outputs_downloaded=False)
 
 
 def _selected_files(files: Mapping[str, Any], *, observe: bool = False) -> dict[str, tuple[str, str | None]]:
@@ -152,26 +81,6 @@ def _list_selected_urls(api, context, required: Mapping[str, tuple[str, str]]) -
             raise ValueError("Unbounded output listing")
     _need(required is None or set(urls) == set(required), ValueError, "Required remote output files are missing; no bulk fallback")
     return urls
-
-
-def retrieve_selected_kaggle_files(api, *, context, remote_manifest_path: str,
-                                   files: Mapping[str, Any], destination: Path,
-                                   http_session=None) -> dict:
-    """Retrieve exactly ``files`` from the reconciled kernel output.
-
-    ``files`` maps each full remote output path to ``(local_relative_path,
-    sha256)``.  Callers must first validate their pinned manifest and build this
-    allowlist; this function only performs account, listing, download, and
-    atomic hash verification.
-    """
-    _path(remote_manifest_path)
-    required = _selected_files(files)
-    urls = _list_selected_urls(api, context, required)
-    retained = _download_selected(urls=urls, required=required,
-                                  destination=Path(destination), http_session=http_session)
-    return {"kernel": context.run_reference, "receipt_version": context.platform_version,
-            "files": retained, "unselected_outputs_downloaded": False,
-            "platform_version_verified_by_output_api": False}
 
 
 def retrieve_pinned_exact_files(api, *, context, remote_manifest_path: str,
@@ -243,95 +152,3 @@ def plan_pinned_files(files, destination, *, sizes=None, observe=False):
         "unknown_size_files": sum(row["size_bytes"] is None for row in missing)}
 
 
-def retrieve_execution_retention(
-    api,
-    *,
-    context,
-    spec,
-    remote_manifest_path: str,
-    local_manifest: Path,
-    manifest_sha256: str,
-    destination: Path,
-    http_session=None,
-    _plan=None,
-) -> dict:
-    """Retrieve and verify one compact execution-retention manifest.
-
-    The pinned manifest is checked against the caller's Spec/package/source
-    context before any remote listing.  Its fixed root/arm ledger paths and
-    optional execution report become the complete allowlist passed to the
-    bounded transport helper; the retention owner then verifies every
-    downloaded byte and ledger field.
-    """
-    from .experiment_retention import (
-        EXECUTION_REPORT_FILENAME,
-        RETENTION_FILENAME,
-        _load_json,
-        _manifest_bytes,
-        validate_execution_retention,
-        validate_execution_retention_manifest,
-    )
-    from .experiment_spec import _digest as validate_digest
-
-    pinned = Path(local_manifest).absolute()
-    _safe_local(pinned)
-    _need(pinned.is_file() and file_digest(pinned) == manifest_sha256, ValueError, "Pinned remote manifest hash mismatch")
-    validate_digest(manifest_sha256, "manifest_sha256")
-    raw = pinned.read_bytes()
-    manifest = _load_json(pinned, "execution retention manifest")
-    _need(_manifest_bytes(manifest) == raw, ValueError, "Execution retention manifest must use canonical JSON bytes")
-    _need(spec.identity == context.spec_identity, ValueError, "Execution retention Spec identity mismatch")
-    validate_execution_retention_manifest(
-        manifest,
-        spec,
-        package_identity=context.package_identity,
-        source_commit=context.source_commit,
-        source_archive_sha256=context.source_archive_sha256,
-    )
-
-    prefix = PurePosixPath(remote_manifest_path).parent
-    required: dict[str, tuple[str, str]] = {
-        remote_manifest_path: (RETENTION_FILENAME, manifest_sha256),
-    }
-    root_ref = manifest["allocation_ledger"]["root"]
-    root_remote = (prefix / root_ref["path"]).as_posix()
-    required[root_remote] = (root_ref["path"], root_ref["sha256"])
-    for arm_id, reference in manifest["allocation_ledger"]["arms"].items():
-        remote = (prefix / reference["path"]).as_posix()
-        required[remote] = (reference["path"], reference["sha256"])
-    report = manifest["execution_report"]
-    if report is not None:
-        remote = (prefix / report["path"]).as_posix()
-        required[remote] = (EXECUTION_REPORT_FILENAME, report["sha256"])
-
-    version = context.platform_version
-    transport = (retrieve_pinned_exact_files if isinstance(version, str) and version.isascii()
-        and version.isdecimal() else retrieve_selected_kaggle_files)
-    result = transport(
-        api,
-        context=context,
-        remote_manifest_path=remote_manifest_path,
-        files=required,
-        destination=destination,
-        http_session=http_session,
-        **({"_plan": _plan} if transport is retrieve_pinned_exact_files else {}),
-    )
-    checked = validate_execution_retention(
-        Path(destination),
-        spec,
-        package_identity=context.package_identity,
-        source_commit=context.source_commit,
-        source_archive_sha256=context.source_archive_sha256,
-    )
-    result.update({
-        "status": "EXECUTION_RETENTION_RETRIEVED",
-        "manifest_sha256": manifest_sha256,
-        "execution_retention": {
-            "status": checked["status"],
-            "manifest": checked["manifest"],
-        },
-    })
-    return result
-
-
-__all__ = ["retrieve_selected_kaggle_files", "retrieve_execution_retention"]

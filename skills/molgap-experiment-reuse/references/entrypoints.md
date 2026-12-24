@@ -66,7 +66,7 @@ import an experiment-local implementation as a universal model adapter.
   an explicit tracked allowlist. The preflight mode must support the family;
   loader-only does not certify model execution. A launch receipt is a local
   observation, not a platform submission.
-- For a real remote submit, use the applicable Kaggle, IMS, or SCNet adapter
+- For a real remote submit, use the applicable Kaggle or IMS adapter
   and workload skill. Verify the returned run and source identity separately.
 
 ## Terminal acceptance and RML

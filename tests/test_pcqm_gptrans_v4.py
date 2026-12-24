@@ -115,12 +115,7 @@ def test_schedule_and_contract_are_frozen():
     assert fields["optimizer_fingerprint"] != contract["optimizer_fingerprint"]
 
 
-def test_remote_payload_requires_v4_guards():
-    slurm = (ROOT / "platforms/scnet/pcqm_gptrans_t_100k_v4_kunshan.slurm").read_text()
-    assert "--gres=dcu:Hygon:1" in slurm
-    assert "--cpus-per-task=8" in slurm
-    assert "test -f \"$PREFLIGHT\"" in slurm
-    assert "SOURCE_ARCHIVE_SHA256" in slurm
+def test_v4_runner_requires_guards():
     runner = (ROOT / "src/molgap/pcqm_gptrans_v4.py").read_text()
     assert "configure_fp32_determinism" in runner
     assert "validate_runtime_certificate" in runner

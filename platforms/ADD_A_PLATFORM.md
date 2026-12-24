@@ -14,7 +14,7 @@ A platform is one directory, `platforms/<name>/`. Shared code (`src/molgap/*.py`
 
 - Change hardware limits in `platforms/<name>/resources.json` only. Supply `gpu`, `gpus`, `vram_gb`, `wall_cap_h` and `internet`. Use `null` for unknowns and a zero wall cap for unlimited time.
 - For live state set `"monitor": true` and implement `collect(alert)` in the same directory's `resource_monitor.py`. Return `([alert(rule, target, detail), ...], state)`. Set `opt_in` to the help text for a probe that must wait for `--<name>`. A platform with `"quota": true` supplies `quota_hours()` for routing. Return the best available hours or `None`.
-- Machine profiles map accounts to absolute paths under `<name>_credentials`. Shared code exposes `paths.credentials[name]` without opening a key. The platform owns file validation and account selection. For Kaggle edit defaults in `platform.json` under `accounts`, and selection rules in `molgap/kaggle_credentials.py`. A missing file explicitly bound to a receipt is an error.
+- Machine profiles map accounts to absolute paths under `<name>_credentials`. Shared code exposes `paths.credentials[name]` without opening a key. The platform owns file validation and account selection. For Kaggle edit defaults in `platform.json` under `accounts`, and selection rules in `molgap/kaggle_credentials.py`.
 
 ## 2. `platform.json` fields (all optional except `name`)
 ```json

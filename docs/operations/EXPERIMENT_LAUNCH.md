@@ -1,7 +1,7 @@
 # Experiment Launch Receipt V1
 
 `molgap.experiment_launch` is a pure local receipt/reconcile core, **not a
-submitter**. It does not contact Kaggle, SCNet, IMS, or any other service. No
+submitter**. It does not contact Kaggle, IMS, or any other service. No
 verified platform response adapter is supplied by this module. Its submitter
 status is always `SUBMIT_UNIMPLEMENTED`. It does not import model runtimes,
 construct models, consume data roles, run preflight, or invoke subprocesses.
@@ -92,7 +92,7 @@ Known timestamps use UTC ISO8601 with `+00:00`.
 
 The strict neutral envelope has exactly the fields below. Use `canonical_json`
 to encode it before calling reconcile. This is a **synthetic dry-run** example,
-not a Kaggle/SCNet/IMS response schema:
+not a Kaggle/IMS response schema:
 
 ```python
 missing = {"value": None, "missing_reason": "not_reported"}

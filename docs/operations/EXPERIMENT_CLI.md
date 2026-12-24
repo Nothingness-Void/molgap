@@ -16,7 +16,7 @@ $profilePath = 'D:/molgap-machine-profile.json'
 `<command> --help` is the authoritative source for flags and valid schema choices (emitted as canonical JSON).
 This CLI stages local identity, evidence, diagnosis and closure inputs, and dispatches `whoami`, `submit` (dry-run by
 default; `--execute` delegates to `platforms/<name>/adapter.py`), `status`, `retrieve` via thin subprocess platform adapters, and `close` (postcondition-driven closure).
-Platform reconciliation, retrieval details and low-level workflows stay in the platform skills (`kaggle-molgap-workloads`, `ims-molgap-workloads`, `scnet-bw-dcu-molgap`) and adapters.
+Platform reconciliation, retrieval details and low-level workflows stay in the platform skills (`kaggle-molgap-workloads`, `ims-molgap-workloads`) and adapters.
 For modular runtime details (`contract` block, `whoami`/`submit`/`status`/`retrieve`, `source-dependencies`, `--auto-dependencies`), see
 [MODULAR_EXPERIMENT_RUNTIME.md](MODULAR_EXPERIMENT_RUNTIME.md); for shared K1/GPTrans staging, see
 [FAMILY_TRAINING_CORE.md](FAMILY_TRAINING_CORE.md) and [EXPERIMENT_WORKFLOW.md](EXPERIMENT_WORKFLOW.md); for training log cadences, see [TRAINING_LOGGING.md](TRAINING_LOGGING.md).

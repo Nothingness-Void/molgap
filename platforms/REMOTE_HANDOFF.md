@@ -54,7 +54,6 @@ fusion after an immutable graph cache passes acceptance.
 
 | Platform | Preferred work | Adapter |
 |---|---|---|
-| SCNet | Formal 2D graph build, GPS training/re-embedding, high-memory CPU graph jobs | `platforms/scnet/` |
 | Kaggle | Acquisition, external evaluation, GPU 3D, embedding/fusion, portable long jobs | `platforms/kaggle/` and experiment-local Kaggle packages |
 | Colab | User-operated Drive-backed 3D graph/training notebooks | `platforms/colab/` |
 | IMS/RCCS, called the molecular research server in user-facing Chinese | NVIDIA A100/CPU jobs that fit the strict user directory and scheduler contract | `platforms/ims/` |
@@ -118,92 +117,17 @@ Remote root:
 
 `/lustre/home/users/sm2/chou/molgap-pcqm-route-b`
 
-Adapter:
-
-`platforms/ims/pcqm_route_b/README.md`
-
-Submission order and scripts: the adapter README above.
-
-Do not rerun the sequence blindly. The four encoders and embeddings are
+The four encoders and embeddings are
 already accepted; inspect `CURRENT_STATE.md`,
 `experiments/pcqm_route_b/results/run_plan.json`, and
 `platforms/_records/ims/pcqm_route_b_migration/remote_acceptance/` first.
-`train_encoder.py` resumes only when `outputs/<encoder>/last.pt` matches the
-current configuration exactly. A completion manifest means that encoder should
-not be rerun.
+The route scripts were removed on 2026-12-24; restore them from tag
+`pre-repo-cleanup-20261224` only to replay old evidence.
 
 The environment depends on the versioned
 `molgap_portable_torch_radius_v1` shim being first on `PYTHONPATH`. The official
 `torch_cluster` wheel is incompatible with this host's glibc. Do not remove or
 reorder the shim.
-
-At handoff time no new PCQM Fusion job had been submitted. The next authorized
-step is a development-only identity screen; official-validation labels,
-official test, sealed 20K, and the production registry remain untouched.
-
-### Repaired-2M secondary conformers
-
-Remote root:
-
-`/lustre/home/users/sm2/chou/molgap-phase8-secondary`
-
-Adapter:
-
-`platforms/ims/repaired_2m_secondary/README.md`
-
-Each 20K shard is independent and atomic. Inspect existing shard reports before
-submission. The prior broad array was stopped after excessive concurrency;
-future IMS work is capped at four concurrent shard tasks. Do not cancel another
-platform's builder until the corresponding replacement shards are accepted.
-
-## SCNet
-
-Read the `scnet-bw-dcu-molgap` skill and `platforms/scnet/` before acting.
-Connection details live only in the user's local credential inventory.
-
-### Connection and scheduler pattern
-
-```powershell
-ssh -i "<key>" -p <port> <user>@<host>
-```
-
-On the remote login node:
-
-```bash
-squeue -u "$USER"
-sacct -u "$USER" --starttime today
-sbatch job.slurm
-scancel JOB_ID
-```
-
-Use the login node only for inspection, editing, upload, and submission. Confirm
-the current partition, GRES, CPU, memory, and QOS before copying an old Slurm
-template. Never resubmit a pending/quiet job. Diagnose logs and `sacct` first.
-
-### Storage and resume
-
-- On the A-zone account, large assets belong under
-  `/work1/share/acf9jvb3sm`; the quota-limited home previously filled.
-- Keep each run in a dedicated result directory.
-- Build graphs with `--resume`, bounded shards, atomic progress, and a final
-  acceptance manifest.
-- Train with `--checkpoint-out`, `--checkpoint-every 1`, and an explicit
-  `--resume-from` only after configuration identity is checked.
-- Keep accepted multi-GB graph and embedding assets in team/project storage.
-- For files over the platform uploader threshold, use SCNet's uploader; compare
-  hashes after transfer.
-
-### DCU environment
-
-Preserve platform Torch. Do not install a generic CUDA Torch wheel. The tested
-DTK 24.04.3 Python 3.10 pairing is:
-
-- `torch-2.1.0+das.opt2.dtk24043`
-- `torch_cluster-1.6.0+das.opt1.dtk24043`
-
-Confirm Python ABI and compute-node imports before using these on another
-region/account. A login-node import is not a compute-node portability result.
-Run smoke, bounded trainability, then formal training.
 
 ## Kaggle
 

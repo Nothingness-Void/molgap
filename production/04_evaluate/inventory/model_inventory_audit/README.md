@@ -6,9 +6,7 @@ constraints. Original metric JSON/CSV files remain the immutable evidence.
 
 ## Rebuild
 
-```powershell
-.venv\Scripts\python.exe scripts\pipeline\build_model_experiment_db.py --hash-artifacts
-```
+The builder is gone and these outputs are frozen. Removed on 2026-12-24; restore from tag `pre-repo-cleanup-20261224` if needed.
 
 Outputs:
 
