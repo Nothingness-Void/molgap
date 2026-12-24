@@ -27,7 +27,7 @@ To add a platform (one directory, `platform.json` descriptor, no shared-code edi
 
 Run `.venv\Scripts\python.exe platforms/local/resources.py` once from the checkout for installed monitors. Read the JSON even on exit 3. Each alert names its target, such as a job ID for `job_failed` or a kernel for `push_unconfirmed`. The same report includes the state of every default source. IMS requires `--ims` after [REMOTE_HANDOFF](REMOTE_HANDOFF.md). For scheduling, append `route --hours H` to check platform limits. Each platform owns its [limits and probes](ADD_A_PLATFORM.md#resource-monitors-and-accounts).
 
-Before leaving runs unattended, start `platforms/local/local_sched.py wake` in the background; it exits, saying why, when a local job or a `watch.py` run needs attention or the local card sits idle (`wake --help`).
+Before leaving runs unattended, start `platforms/local/local_sched.py wake` in the background (a second session: its own `--state`); it exits, saying why, when a local job ends or waits long, the card sits idle, the scheduler is dead or a `watch.py` run ends or loses its watcher (`wake --help`). For a `watch.py` run's alerts during the run, use `watch.py wait`.
 
 The complete 2026-08-25 IMS experiment-record snapshot and its remote/local
 SHA-256 verification are indexed in `_records/ims/README.md`.
