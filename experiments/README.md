@@ -270,8 +270,7 @@ Experiment CLIs resolve paths from the [stage roots](../src/molgap/constants.py)
 - [pcqm_unified_graph_gt_100k_20261128](pcqm_unified_graph_gt_100k_20261128/decision.md)
 - [pcqm_wave1_demol_blend_20261125](pcqm_wave1_demol_blend_20261125/decision.md)
 
-Each experiment has an entry page (`README.md` or `protocol.md`) and appears in this index
-(`tests/test_repository_layout.py`).
+Each experiment has an entry page: `README.md` or `protocol.md`.
 
 ## File roles inside an experiment
 
