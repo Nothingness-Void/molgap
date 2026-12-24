@@ -38,7 +38,7 @@ def _read(relative: str) -> str:
 
 def _removed_plugin(target):
     parts = target.relative_to(ROOT).parts
-    return (len(parts) > 1 and parts[0] == "platforms" and parts[1] in {"ims", "kaggle", "colab"}
+    return (len(parts) > 1 and parts[0] == "platforms" and "." not in parts[1]  # a platform directory, not a shared file
             and not (ROOT / "platforms" / parts[1]).exists())
 
 

@@ -2,25 +2,11 @@
 import json
 import os
 from pathlib import Path
-from .common.kaggle import api_for_credentials
+from .common.kaggle import api_for_credentials, read_credentials
 from .platform_registry import get
 
 DEFAULT_PROFILE = Path("D:/molgap-machine-profile.json")
 DEFAULT_KEY_DIR = Path(os.environ.get("MOLGAP_KAGGLE_KEY_DIR", "D:/\u4e0b\u8f7d/Key"))
-
-
-def read_credentials(path):
-    from .common.io import _safe_local
-    from .common.spec import _unique_object
-    path = Path(path).absolute()
-    _safe_local(path)
-    if any((parent / ".git").exists() for parent in path.parents):
-        raise ValueError("Keep Kaggle credentials outside Git checkouts")
-    value = json.loads(path.read_bytes(), object_pairs_hook=_unique_object,
-                       parse_constant=lambda _: (_ for _ in ()).throw(ValueError("Nonfinite JSON")))
-    if type(value) is not dict or not all(type(value.get(key)) is str and value[key] for key in ("username", "key")):
-        raise ValueError("Kaggle credential file is incomplete")
-    return value
 
 
 def _resolve_targets(cred_args: list[str] | None, key_dir: Path) -> list[tuple[str, Path]]:

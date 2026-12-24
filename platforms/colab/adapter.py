@@ -588,7 +588,7 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
         raise ValueError(f"{bad!r} reaches the tail holdout (rows 3,250,000..3,378,605, shards 0065-0067): never train on it or upload it")
     view.update(entry=entry, inputs={i["name"]: {"bytes": i["bytes"], "sha256": i["sha256"]} for i in inputs}, code=job.get("code") or [])
     if not args.execute:
-        return reply("DRY_RUN", f"CONFIRM_COLAB -> submit --experiment {exp_rel} --arm {arm} --execute")
+        return reply("DRY_RUN", f"submit --experiment {exp_rel} --arm {arm} --execute")
     later = args.resume or args.resume_from or old.get("state") in LIVE
     commit = (old.get("commit") if later else None) or _git_clean_head(args.repo_root)
     unpack = []

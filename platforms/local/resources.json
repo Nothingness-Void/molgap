@@ -1,9 +1,0 @@
-{
-  "gpu": "1x RTX 5060 8 GB",
-  "gpus": 1,
-  "vram_gb": 8,
-  "wall_cap_h": 0,
-  "internet": true,
-  "source": "machine profile; skills/ims-molgap-workloads/SKILL.md (local card is 8 GB)",
-  "monitor": true
-}

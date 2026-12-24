@@ -638,8 +638,8 @@ def test_monitor_needs_only_its_own_directory(tmp_path):
     cli.write_bytes((root / "platforms/local/resources.py").read_bytes())
     plugin = tmp_path / "platforms/demo"
     plugin.mkdir()
-    facts = plugin / "resources.json"
-    facts.write_text('{"monitor":true}')
+    facts = plugin / "platform.json"
+    facts.write_text('{"name":"demo","resources":{"monitor":true}}')
     (plugin / "resource_monitor.py").write_text('def collect(alert): return [], {"ok": True}')
 
     def snapshot():
@@ -675,6 +675,7 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
     monkeypatch.setattr(cloud.check_quota, "quota_rows", lambda: quota)
     if (Path(__file__).resolve().parents[1] / "platforms/colab/resource_monitor.py").is_file():  # no live Colab call in a fixture machine
         from platforms.colab import resource_monitor as colab
+        monkeypatch.setattr(colab, "ART", art)
         monkeypatch.setattr(colab, "_scan", lambda: ([{"id": "z", "balance": 50.0, "rate_hourly": 0.0, "gpus": [], "active": [], "error": None}], 6.77))
     statuses = {"o/slow": ("RUNNING", ""), "o/bad": ("ERROR", "out of memory"), "o/lost": ("COMPLETE", "")}
     monkeypatch.setattr(check_logs, "_load_accounts", lambda key_dir, overrides: {})
@@ -725,6 +726,8 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
     statuses.update({"o/slow": ("COMPLETE", ""), "o/bad": ("COMPLETE", "")})
     stage("o/lost", 1, "SUBMITTED")
     monkeypatch.setattr(res, "ART", tmp_path / "no-watches")
+    if "colab" in cli.FACTS:
+        monkeypatch.setattr(colab, "ART", tmp_path / "no-watches")
     code, found, _ = run()
     assert code == 3 and found == [("local_gpu_idle", "local")]  # every problem is gone; now the card has nothing to do
 

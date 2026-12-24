@@ -11,8 +11,25 @@ import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import submit_latency
-from adapter_core import _count_arm_files, _emit, _find_arm_dir, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, run_adapter
+from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, run_adapter
 
+
+def _ims_layout(exp_rel: str, exp_dir: Path) -> dict | None:
+    """An IMS experiment has no experiment.json: its spec is serial_spec.json (preferred) or run_spec.json. Returns a spec the adapter can use."""
+    serial, run = exp_dir / "serial_spec.json", exp_dir / "run_spec.json"
+    for path, key in ((serial, "items"), (run, None)):
+        if not path.is_file() or _is_reparse(path):
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        fmt = str(data.get("format", "")) if isinstance(data, dict) else ""
+        if not fmt.startswith("molgap-ims-"):
+            continue
+        ids = [i["name"] for i in data[key]] if key else [data.get("run_id")]
+        if not ids or not all(isinstance(i, str) and SAFE_ID.fullmatch(i) for i in ids):
+            raise ValueError(f"{path.name}: unsafe or missing item names / run_id")
+        return {"platform": {"name": "ims"}, "arms": [{"arm_id": i} for i in ids], "logical_run_id": data.get("run_id") or exp_dir.name,
+                "ims": {"kind": "serial" if key else "run", "spec": f"{exp_rel}/{path.name}"}}
+    return None
 
 def _ims_submit_script(repo_root: Path) -> Path:
     local = repo_root / "platforms/ims/v4_submit/submit_from_windows.py"
@@ -138,11 +155,9 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
                 return blocked(f"submit artifact rejected: {exc}")
         return _emit({"ok": True, "state": "DRY_RUN", "job": job, "arms": arm_ids, "receipt": None, **extra,
                       "next": f"CONFIRM_IMS -> submit --experiment {exp_rel}{' --resume' if resume else ''} --execute"}, 0)
-    st = subprocess.run(["git", "-C", str(args.repo_root), "status", "--porcelain"],
-                        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     script = _ims_submit_script(args.repo_root)
     bound = _bound_ims_spec(args.repo_root, exp_rel, exp_dir, ims_spec_rel, job, require_tracked=True)
-    if st.returncode != 0 or st.stdout.strip() or not script.is_file() or bound is None:
+    if not script.is_file() or bound is None:  # submit_from_windows.py refuses a dirty tree when it packages
         return blocked(f"commit {ims_spec_rel or 'the IMS run spec'} under {exp_rel}/ and run --execute from a clean git worktree")
     try:
         _cpu_gate(json.loads(bound.read_text(encoding="utf-8")), cpu_test)
@@ -159,6 +174,8 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
             return blocked(f"remote IMS state is {folded or 'unreadable'}, not PAUSED")
         cmd.append("--resume")
     proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+    if proc.returncode == 3:  # NOT_SENT: the script refused to package, nothing reached IMS
+        return blocked(proc.stderr.strip()[-400:])
     if proc.returncode == 0:
         submit_latency.record("ims", exp_rel)
         return _emit({"ok": True, "state": "SUBMITTED", "job": job, "arms": arm_ids, "receipt": None,
@@ -282,7 +299,7 @@ def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[s
 
 
 def main(argv=None) -> int:
-    return run_adapter(__doc__, _cmd_submit, _cmd_status, _cmd_retrieve, argv)
+    return run_adapter(__doc__, _cmd_submit, _cmd_status, _cmd_retrieve, argv, layout=_ims_layout)
 
 if __name__ == "__main__":
     raise SystemExit(main())

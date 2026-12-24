@@ -6,7 +6,7 @@
 
 One watcher per arm (locked); order between arms is `local_sched.py submit --after` (run exits 0 only on COMPLETE). Run
 it as a CPU job there. It calls only `platforms/<platform>/adapter.py` verbs; the platform is experiment.json
-profile.platform (or --platform). State: <MOLGAP_ARTIFACT_ROOT or D:/molgap-artifacts>/watch/<experiment>.<arm>.json.
+platform.name or profile.platform (or --platform). State: <MOLGAP_ARTIFACT_ROOT or D:/molgap-artifacts>/watch/<experiment>.<arm>.json.
 Pulls: watch/pull/<experiment>.<arm>/ (earlier runtimes: .old<n>); resume only from the last clean copy in watch/good/.
 
 Rules: a runtime is stopped only after a clean pull (torn or blocked: alert, keep it until the cap) and counts as
@@ -40,6 +40,9 @@ import traceback
 from pathlib import Path
 
 import psutil
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from molgap.platform_registry import platform_name  # noqa: E402
 
 STALE_S, HEARTBEAT_S = 300, 30
 
@@ -84,10 +87,10 @@ class Watch:
     def __init__(self, args):
         self.args, self.repo, arm = args, args.repo_root.resolve(), args.arm
         exp = self.repo / args.experiment
-        platform = args.platform or (_read(exp / "experiment.json").get("profile") or {}).get("platform")
+        platform = args.platform or platform_name(_read(exp / "experiment.json"))
         self.cfg = _read(self.repo / "platforms" / str(platform) / "platform.json").get("watch")
         if not self.cfg:
-            raise SystemExit(f"no \"watch\" block for platform {platform!r} (experiment.json profile.platform or --platform)")
+            raise SystemExit(f"no \"watch\" block for platform {platform!r} (experiment.json platform.name or profile.platform, or --platform)")
         job = _read(exp / self.cfg["job_file"]) if self.cfg.get("job_file") else {}
         member = (job.get("members") or {}).get(arm) or {}
         self.cap, self.worst, self.gpus, self.rates = member.get(self.cfg.get("cap_key")), 0, None, self.cfg.get("rates") or {}
@@ -513,7 +516,7 @@ def main(argv=None) -> int:
     p.add_argument("--experiment", required=True, help="experiments/<q>")
     p.add_argument("--repo-root", type=Path, required=True)
     p.add_argument("--arm", required=True)
-    p.add_argument("--platform", help="default: experiment.json profile.platform")
+    p.add_argument("--platform", help="default: experiment.json platform.name or profile.platform")
     p.add_argument("--execute", action="store_true", help="really submit and spend; without it only the adapter's dry run")
     w = sub.add_parser("wait", help="block until something needs a look")
     w.add_argument("--since", type=float, help="report alerts after this epoch (default now); pass the printed \"since\" next time")

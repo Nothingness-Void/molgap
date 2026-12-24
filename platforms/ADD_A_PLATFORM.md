@@ -6,13 +6,13 @@ A platform is one directory, `platforms/<name>/`. Shared code (`src/molgap/*.py`
 ## 1. Files in your directory
 | File | Required | Purpose |
 |---|---|---|
-| `platform.json` | for execution | Registers an execution platform. Monitors can stand alone. `name` must equal the directory name. |
+| `platform.json` | for execution | Registers the platform and its `resources`; a monitor needs no `adapter.py`. `name` must equal the directory name. |
 | `adapter.py` | to submit | Command line with three verbs: `submit`, `status`, `retrieve`. Runs as a subprocess, prints ONE JSON line. |
-| anything else | no | Your scripts, README, monitors. Put your own tests in `tests/test_<name>_*.py` and skip them when the directory is absent. |
+| anything else | no | Your scripts, README, monitors. Put your own tests in `tests/test_<name>_*.py` and name `platforms/<name>/` in them: they are not collected when the directory is absent. |
 
 ### Resource monitors and accounts
 
-- Change hardware limits in `platforms/<name>/resources.json` only. Supply `gpu`, `gpus`, `vram_gb`, `wall_cap_h` and `internet`. Use `null` for unknowns and a zero wall cap for unlimited time.
+- Change hardware limits in the `resources` key of `platforms/<name>/platform.json` only. Supply `gpu`, `gpus`, `vram_gb`, `wall_cap_h` and `internet`. Use `null` for unknowns and a zero wall cap for unlimited time.
 - For live state set `"monitor": true` and implement `collect(alert)` in the same directory's `resource_monitor.py`. Return `([alert(rule, target, detail), ...], state)`. Set `opt_in` to the help text for a probe that must wait for `--<name>`. A platform with `"quota": true` supplies `quota_hours()` for routing. Return the best available hours or `None`.
 - Machine profiles map accounts to absolute paths under `<name>_credentials`. Shared code exposes `paths.credentials[name]` without opening a key. The platform owns file validation and account selection. For Kaggle edit defaults in `platform.json` under `accounts`, and selection rules in `molgap/kaggle_credentials.py`.
 
@@ -26,6 +26,7 @@ A platform is one directory, `platforms/<name>/`. Shared code (`src/molgap/*.py`
  "host_only_files": [],
  "test_support_files": [],
  "layout_files": [],
+ "resources": {"gpu": "1x T4", "gpus": 1, "vram_gb": 16, "wall_cap_h": null, "internet": true, "monitor": false},
  "local_gpu": false}
 ```
 - Submittable = `platforms/<name>/adapter.py` exists (no flag). The CLI routes `submit/status/retrieve` for an experiment whose `experiment.json` has `platform.name == <name>` to it. No adapter = listed, not submittable.
@@ -33,7 +34,7 @@ A platform is one directory, `platforms/<name>/`. Shared code (`src/molgap/*.py`
 - `workflow_module`: dotted module that prepares a staged workflow (the "prepare-workflow" route). Needs `validate_plan`, `stage_inputs` (see `molgap.kaggle_workflow`). Omit it if your platform is submit-only.
 - `bootstrap_entry`: worker entry file added to the source package.
 - `worker_source_files`: files shipped to the worker; `host_only_files`: shared files left out of the runtime package (credentials, controllers; a file may also be a worker file for the older registered inventory); `test_support_files`: extra files the host test package needs.
-- `layout_files`: names of spec files (inside `experiments/<q>/`) that mark an experiment as yours when it has no `experiment.json`.
+- `layout_files`: names of spec files (inside `experiments/<q>/`) that mark an experiment as yours when it has no `experiment.json`; your adapter passes `run_adapter(..., layout=...)` to read them.
 - `local_gpu`: true if the platform runs on this machine's GPU: a non-CPU `--execute` first passes the local GPU check, and the shared trainer pauses on GPU memory pressure.
 Place importable implementations in `platforms/<name>/molgap/` with unique module names. The host and worker can use the same `molgap.<module>` import. Workers receive only declared runtime files and must work without descriptors.
 - For measured allocations, declare `execution_format`, `allocation_format` and `device_model`. Set `submission_journal` for bound resume receipts.
@@ -64,8 +65,8 @@ if __name__ == "__main__": raise SystemExit(main())
 Rules: exactly one stdout line of JSON (`ok`, `state`, `next` always); dry run is the default and must change nothing; arm states are `COMPLETE`, `PAUSED`, `FAILED`, `UNKNOWN`; never touch paths with protected markers (`adapter_core._has_protected_path`).
 
 ## 4. Check it works
-1. `.venv\Scripts\python.exe platforms/local/run.py -- --repo-root . whoami` lists your name under `adapters`.
-2. `.venv\Scripts\python.exe platforms/local/run.py -- --repo-root . submit --experiment experiments/<q>` (no `--execute`) prints `"state":"DRY_RUN"`.
+1. `.venv\Scripts\python.exe platforms/local/run.py -- whoami --repo-root .` lists your name under `adapters`.
+2. `.venv\Scripts\python.exe platforms/local/run.py -- submit --repo-root . --experiment experiments/<q>` (no `--execute`) prints `"state":"DRY_RUN"`.
 3. Test: copy `tests/test_platform_registry.py::test_fake_platform_listed_and_dry_run`; it builds a temp repo that holds only `platforms/fakeplat/{platform.json,adapter.py}` and one experiment, and asserts both lines above. Run the tests that touch your platform.
 4. Platform removal check, only when you add a platform or change the platform interface: run
    `tests/test_platform_registry.py` and `scripts/acceptance_matrix.py`. A script or config change needs neither.

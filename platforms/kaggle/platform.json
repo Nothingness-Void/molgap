@@ -41,5 +41,15 @@
   "remote_scheme": "kaggle",
   "credential_module": "platforms/kaggle/molgap/kaggle_credentials.py",
   "submission_journal": "molgap.kaggle_journal",
-  "fixed_mirror_module": "molgap.kaggle_fixed_mirror"
+  "fixed_mirror_module": "molgap.kaggle_fixed_mirror",
+  "resources": {
+    "gpu": "2x T4 16 GB, weekly quota per account",
+    "gpus": 2,
+    "vram_gb": 16,
+    "wall_cap_h": 11,
+    "internet": true,
+    "source": "platforms/kaggle/molgap/kaggle_unified.py (2 T4, 11 h cap, internet on); T4 memory is NVIDIA's spec",
+    "monitor": true,
+    "quota": true
+  }
 }
