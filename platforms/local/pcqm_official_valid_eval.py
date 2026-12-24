@@ -55,7 +55,7 @@ def build_graph(smiles, label, pe):
 
 
 def add_scorer_arguments(parser):
-    parser.add_argument("--scorer", default=str(Path(__file__).with_name("pcqm_gptrans_scorer.py")), help="scorer file (default: gptrans_t)")
+    parser.add_argument("--scorer", default=str(Path(__file__).with_name("pcqm_gptrans_scorer.py")), help="scorer file (default: gptrans_t; contract: docstring of pcqm_gptrans_scorer.py)")
     parser.add_argument("--recipe", help="frozen training_contract.json of the run")
     parser.add_argument("--initial-state", help="the run's frozen initial state file")
     parser.add_argument("--weights-key", default="model", choices=["model", "ema"])
@@ -66,6 +66,7 @@ def load_scorer(args):
     path = Path(args.scorer).resolve()
     spec = importlib.util.spec_from_file_location(path.stem, path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses in a scorer file need this
     spec.loader.exec_module(module)
     record = {"file": path.name, "sha256": sha256(path), "weights_key": args.weights_key,
               **{f"{name}_sha256": sha256(getattr(args, name)) for name in ("recipe", "initial_state") if getattr(args, name)}}
@@ -85,6 +86,7 @@ def predict_only(predict, model, graphs, mean, std, device):
 
 def csv_labels(path, rows):
     """float32 labels of the first `rows` csv rows; no later label is parsed."""
+    assert 0 < rows <= TRAIN_ROWS, f"only train rows 1..{TRAIN_ROWS} may be read, got {rows}"
     return torch.tensor([float(row[2]) for row in itertools.islice(csv_rows(path), rows)], dtype=torch.float32)
 
 
@@ -141,7 +143,7 @@ def run_gate(args):
         failures += [[idx, field] for field in EXACT_FIELDS if not torch.equal(new[field], ref[field])]
         a, b = new.random_walk_pe, ref.random_walk_pe
         diff = float((a - b).abs().max()) if a.shape == b.shape else float("inf")
-        if diff > RWPE_TOL:
+        if not diff <= RWPE_TOL:  # NaN fails too
             failures.append([idx, "random_walk_pe"])
         if a.shape == b.shape and not torch.equal(a, b):
             rwpe_bad.append(idx)
@@ -160,8 +162,7 @@ def run_gate(args):
                  "noise_floor_max_abs_diff_stored_twice_ev": float((first - again).abs().max())}
         entry["mae_delta_ev"] = abs(entry["mae_stored_ev"] - entry["mae_rebuilt_ev"])
         entry["passed"] = (entry["max_abs_pred_diff_stored_vs_rebuilt_ev"] <= PRED_TOL_EV and entry["mae_delta_ev"] <= MAE_TOL_EV)
-        predictions[name] = entry
-        passed = passed and entry["passed"]
+        predictions[name], passed = entry, passed and entry["passed"]
     evidence = {
         "format": "molgap-official-valid-gate-v2", "passed": passed, "protected_roles_read": {
             "official_validation": False, "test_dev": False, "test_challenge": False},
@@ -196,8 +197,7 @@ def run_valid(args):
     load, predict, _, scorer = load_scorer(args)
     if scorer != gate["scorer"]:
         raise SystemExit("STOP: scorer, recipe, initial state or weights key changed since the gate")
-    device = torch.device(args.device)
-    raw_dir = Path(args.raw_dir) / "pcqm4m-v2"
+    device, raw_dir = torch.device(args.device), Path(args.raw_dir) / "pcqm4m-v2"
     raw_csv = raw_dir / "raw" / "data.csv.gz"
     # Pickled numpy index arrays from the official archive, whose sha256 equals the manifest value.
     split = torch.load(raw_dir / "split_dict.pt", weights_only=False)
