@@ -1596,9 +1596,10 @@ def _close_run(args, locks: list[Path] | None = None) -> tuple[dict, int]:
                 "next": " ".join(_quote(x) for x in more), "next_argv": more, "next_needs_user_yes": "--push merges or archives and pushes"}, 0
     if not git_state["done"]:
         wt = git_state["worktree"]
-        now = _gitx(repo, "rev-parse", "--verify", "HEAD").strip()
+        now, git_state = _gitx(repo, "rev-parse", "--verify", "HEAD").strip(), _close_git_state(repo, exp_rel, target, branch)  # after the commit above
         early = push_violations(now, _git(repo, "rev-list", "--count", f"{args.remote}/{work_branch}..{now}").stdout.strip(),
                                 _git(repo, "rev-list", "--count", f"{args.remote}/archive..archive").stdout.strip() if arch_wt else "0")
+        early = [v for v in early if not v.startswith(("merge conflict with", "cannot preview merge"))]  # the merge below reports those itself
         if early: return _stop("PUSH_BLOCKED", "nothing was merged or removed; out-of-allowlist changes require explicit PUSH_OK", violations=early[:50])
         if wt and (busy := _worktree_in_use(Path(wt))):
             return _stop("BLOCKED", "a queued or running job still uses this worktree; let it finish before close removes it", used_by=busy)

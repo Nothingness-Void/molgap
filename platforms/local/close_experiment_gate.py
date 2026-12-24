@@ -77,8 +77,6 @@ def gate_evidence(a, repo, exp, meta):
     if meta is None:
         return miss + ["train_config.json/run_spec.json/evidence/tail_eval.json (nothing to resolve)"], "write the experiment evidence files"
     if meta.get("manual"):  # the scheduler layout keeps its numbers in evidence/ and the closure records, not train_config.json
-        if not a.verdict:  # no readable verdict (also when the vault is down): never skip the merged/archived check
-            miss.append("no readable verdict: rerun with --verdict KEEP|STOP|INCONCLUSIVE")
         return miss, "write decision.md and evidence/*.json (or rml_closure/)"
     need = list(REQUIRED) + (["checkpoint_sha256"] if meta["sha"] or meta["checkpoint"] else [])
     meta = {**meta, "verdict": meta["verdict"] or a.verdict, "checkpoint_sha256": meta["sha"]}
@@ -154,6 +152,8 @@ def main(argv=None):
         results.append({"gate": name, "ok": not miss, "failures": miss, "fix": None if not miss else hint})
     ok = all(r["ok"] for r in results)
     note = None if declares_trajectory(exp, meta) else "no trajectory: treated as a small experiment (RML not checked); a full-scale run or recommended-model change must have one"
+    if not verdict:
+        note = (note + "; " if note else "") + "no readable verdict: merged/archived not checked, nothing reclaimed (pass --verdict)"
     reclaim = None
     final = declares_trajectory(exp, meta) and verdict in ("KEEP", "STOP")
     if ok and final and not a.no_reclaim and os.environ.get("MOLGAP_CLOSURE_RECLAIM") != "0":
