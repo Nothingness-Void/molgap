@@ -392,8 +392,7 @@ def _seed_reference_records(case):
 
 @pytest.mark.parametrize("comparison_purpose", ["single_module_ablation", "optimizer_comparison", "initialization_comparison"])
 def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, monkeypatch, capsys, comparison_purpose):
-    canonical_purpose = "mechanism_comparison" if comparison_purpose == "single_module_ablation" else comparison_purpose
-    full = comparison_purpose == "optimizer_comparison"  # steps that do not depend on the purpose run for one
+    canonical_purpose, full = ("mechanism_comparison" if comparison_purpose == "single_module_ablation" else comparison_purpose), comparison_purpose == "optimizer_comparison"  # purpose-independent steps run once
     case = frozen_shared_acceptance_run(tmp_path, repo, retain_training_target=False,
                                        comparison_purpose=comparison_purpose)
     declaration, arms, locations, contexts = _materialize_shared_case(case)

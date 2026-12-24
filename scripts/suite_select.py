@@ -113,6 +113,16 @@ def naming(path):
     return re.compile("|".join(options))
 
 
+def reaching(buckets, hit):
+    """``hit`` and every bucket that reaches one of them through modules and shared fixtures."""
+    while True:
+        more = {f"m:{n}" for n in hit}
+        grown = {n for n, items in buckets.items() if n not in hit and items & more}
+        if not grown:
+            return hit
+        hit |= grown
+
+
 def select(base, data):
     """(keep, test files that may hold unrecorded cases to run, notes) from ``base``; keep is None for all."""
     changed, notes = changes(base), []
@@ -121,8 +131,6 @@ def select(base, data):
     buckets, recorded = data["buckets"], set().union(*data["buckets"].values())
     tests = {f.relative_to(ROOT).as_posix(): re.sub(r"""["']\s*/\s*["']""", "/", f.read_text("utf-8"))
              for f in (ROOT / "tests").rglob("test_*.py")}
-    for name in [n for n in buckets if n.endswith("conftest.py")]:  # its listings set up collection for every test
-        buckets[name] = {i for i in buckets[name] if not i.startswith("d:")}
     mapped = set(git("ls-tree", "-r", "--name-only", "-z", data["commit"]).split("\0"))
     # named: test files whose unrecorded parts (isolated children, source reads, new cases) may use the change.
     wanted, named, unreached = set(), set(), set()
@@ -147,8 +155,6 @@ def select(base, data):
         if (path.endswith(".py") and not mention and not used and path not in mapped
                 and path.startswith(("src/", "platforms/", "scripts/", "tests/"))):
             return None, set(), [f"no test is known to reach {path}"]
-    if set(changed.values()) - {"M"}:
-        wanted.add("d:+")
     # The map may be older than the base: a test through code that moved since then is matched by module.
     stale, moved = set(), changes(data["commit"], base)
     for path, status in moved.items():
@@ -159,21 +165,15 @@ def select(base, data):
         imported = re.compile(rf"^\s*(import|from)\b.*\b{re.escape(Path(path).stem)}\b", re.M)
         wanted |= {f"m:{other}" for other, source in newer.items() if other != path and imported.search(source)}
     modules = {f"m:{i.split(':')[1]}" for i in wanted if i.startswith("u:")}
-    hit = {n for n, items in buckets.items() if items & wanted or (items & stale and items & modules)}
-    while True:
-        more = {f"m:{n}" for n in hit}
-        grown = {n for n, items in buckets.items() if n not in hit and items & more}
-        if not grown:
-            break
-        hit |= grown
-    unrecorded = {"isolated"} | {f"p:{p}" for p in changed}
-    for name, items in list(buckets.items()):  # a shared fixture's isolated start counts for its users
-        if "isolated" in items:
-            for case, used in buckets.items():
-                if f"m:{name}" in used:
-                    used.add("isolated")
+    # A folder listing counts for the test that did it, not for everything that imports a module that listed.
+    listed = {i for i in wanted if i.startswith("d:")}
+    hit = reaching(buckets, {n for n, items in buckets.items()
+                             if items & (wanted - listed) or (items & stale and items & modules)})
+    isolated = reaching(buckets, {n for n, items in buckets.items() if "isolated" in items})
+    source = {f"p:{p}" for p in changed}
     keep = {case for case in data["cases"] if (file := case.split("::")[0]) in tests
-            and (case in hit or file in unreached or (file in named and buckets.get(case, set()) & unrecorded))}
+            and (case in hit or file in unreached or buckets.get(case, set()) & listed
+                 or (file in named and (case in isolated or buckets.get(case, set()) & source)))}
     recent, known = changes(data["commit"]), {case.split("::")[0] for case in data["cases"]}
     fresh = {name for name in tests if name in changed or (name in named and (name in recent or name not in known))}
     return keep, fresh, notes
