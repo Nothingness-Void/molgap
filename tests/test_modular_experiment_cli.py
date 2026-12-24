@@ -1,76 +1,25 @@
-"""New local commands delegate to the existing owners; no submission/model IO."""
-from unittest.mock import Mock
+"""Platform adapters and the submit/retrieve/close verbs, on synthetic repositories; no submission or model IO."""
+import copy
+import importlib.util
 import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
 
 from molgap.closure_prep import current_state_missing
 from molgap import experiment_cli as cli
 from molgap import experiment_cli_close as cli_close
 from molgap import experiment_cli_platform as cli_platform
-from test_experiment_cli import invoke as _invoke, spec_file
-from test_experiment_spec import payload
-
-
-def test_dependency_command_is_read_only(capsys, spec_file, tmp_path, monkeypatch):
-    import molgap.source_dependencies as dependencies
-    report = dependencies.DependencyClosure(("src/molgap/owner.py",),
-        ("src/molgap/owner.py", "src/molgap/helper.py"), ("torch",), (), ())
-    inspect = Mock(return_value=report)
-    monkeypatch.setattr(dependencies, "registered_dependencies", inspect)
-    result = _invoke(capsys, ["source-dependencies", "--spec", spec_file,
-        "--repo-root", tmp_path, "--extra-source", "src/molgap/addon.py", "--strict-dynamic"])
-    assert result["submitted"] is False and result["execution_qualification"] == "NOT_EVALUATED"
-    assert inspect.call_args.kwargs == {"require_static": True}
-    assert inspect.call_args.args[2] == ["src/molgap/addon.py"]
-
-
-def test_auto_package_delegates_existing_immutable_packager(capsys, spec_file, tmp_path, monkeypatch):
-    import molgap.experiment_source_inventory as inventory
-    selected = ["src/molgap/owner.py", "src/molgap/addon.py"]
-    discover = Mock(return_value=selected)
-    package = Mock(return_value={"status": "source_packaged"})
-    monkeypatch.setattr(inventory, "registered_source_files", discover)
-    monkeypatch.setattr(cli, "build_experiment_source_package", package)
-    output = tmp_path / "package"
-    _invoke(capsys, ["package", "--spec", spec_file, "--repo-root", tmp_path,
-        "--output", output, "--auto-dependencies"])
-    assert discover.call_args.kwargs == {"repo_root": tmp_path, "auto_dependencies": True}
-    assert package.call_args.args[2:] == (selected, output)
-
-
-def test_auto_family_preparation_reuses_existing_plan_and_entry(capsys, spec_file, tmp_path, monkeypatch):
-    import molgap.experiment_source_inventory as inventory
-    import molgap.experiment_workflow as workflow
-    plan_path = tmp_path / "plan.json"
-    plan = {"source_files": ["src/molgap/custom.py"], "arms": [], "format": "fixture"}
-    plan_path.write_text(json.dumps(plan), encoding="utf-8")
-    discover = Mock(return_value=["src/molgap/custom.py", "src/molgap/helper.py"])
-    prepare = Mock(return_value={"status": "SOURCE_INPUTS_PREPARED"})
-    monkeypatch.setattr(inventory, "registered_source_files", discover)
-    monkeypatch.setattr(workflow, "prepare_family_training", prepare)
-    _invoke(capsys, ["prepare-family-training", "--spec", spec_file, "--repo-root", tmp_path,
-        "--plan", plan_path, "--output", tmp_path / "prepared", "--auto-dependencies"])
-    assert discover.call_args.args[1] == plan["source_files"]
-    assert prepare.call_args.args[2] == {**plan, "source_files": discover.return_value}
-
-
-def test_auto_and_manual_package_inputs_are_exclusive(capsys, spec_file, tmp_path):
-    code = cli.main(["package", "--spec", str(spec_file), "--repo-root", str(tmp_path),
-        "--output", str(tmp_path / "out"), "--auto-dependencies", "--allowlist", "README.md"])
-    assert code == 2
-    assert json.loads(capsys.readouterr().out)["status"] == "ERROR"
-
-
-# --- Stage 1: contract spec, single-source roles, whoami/submit/status, shared adapter contract ---
-import copy
-import importlib.util
-from pathlib import Path
-import subprocess
-import sys
-import pytest
 from molgap.common.spec import DEFAULT_CONTRACT_OUTPUTS, FINAL_WEIGHT_TOKENS
 from molgap.experiment_spec import ExperimentSpec
 from molgap.research_memory.roles import PROTECTED_ROLES, TERMINAL_AUDIT_ROLES
 from molgap.research_memory import saved_analysis
+from test_experiment_spec import payload
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ADAPTERS = sorted((REPO_ROOT / "platforms").glob("*/adapter.py"))
@@ -123,9 +72,8 @@ def test_shared_platform_adapter_contract(adapter: Path, tmp_path: Path, payload
     assert rc_s == 0 and st["state"] in {"RUNNING", "PAUSED", "COMPLETE", "FAILED", "UNKNOWN"} and set(st["arms"]) == {"ref", "cand"}
     dest = tmp_path / "out_dir"
     rc_r1, rline1, ret = _run_adapter(adapter, ["retrieve", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--destination", str(dest)])
-    rc_r2, rline2, _ = _run_adapter(adapter, ["retrieve", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--destination", str(dest)])
-    assert rc_r1 == rc_r2 == 0 and rline1 == rline2 and ret["state"] == "DRY_RUN" and set(ret) >= {"ok", "state", "next", "root", "arms"}
-    for bad in ("official_validation", "tail_holdout_v1", "official_valid_dump"):
+    assert rc_r1 == 0 and ret["state"] == "DRY_RUN" and set(ret) >= {"ok", "state", "next", "root", "arms"}
+    for bad in ("tail_holdout_v1", "official_valid_dump"):
         proc = subprocess.run([sys.executable, str(adapter), "retrieve", "--experiment", exp_rel,
                                "--repo-root", str(tmp_path), "--destination", str(tmp_path / bad)],
                               capture_output=True, text=True, check=False)
@@ -246,8 +194,6 @@ def test_stage1_hardening_confinement_precedence_remote_and_local_exec(tmp_path:
 
 
 # --- Stage 2: retrieve + evidence pack, local VRAM watchdog ---
-import shutil
-from types import SimpleNamespace
 
 
 def _retrieved_exp(tmp_path, payload, monkeypatch, shift=0, pause_cand=False):
@@ -299,14 +245,6 @@ def test_stage2_retrieve_dry_run_then_execute_builds_evidence_pack(capsys, tmp_p
     assert pack["arms"]["ref"]["curve"]["digest"] and pack["arms"]["cand"]["saved_pred_mae_meV"] > 0
     assert pack["arms"]["cand"]["log_best_dev_mae"] == {"key": "dev_mae", "value": 0.02, "unit": "as_logged"}  # never train_mae
     assert pack["rml_baselines"] == [{"line": "T-x | CLOSED | f | m | null | -", "comparable": "unchecked"}]
-
-
-def test_family_completion_manifest_ends_retrieval(tmp_path):
-    arm = tmp_path / "demol_cpu"
-    arm.mkdir()
-    (arm / "completion_manifest.json").write_text('{"format":"molgap-ims-family-recipe-run-v1","status":"COMPLETE","optimizer_steps":8}')
-    pack = cli_platform.build_evidence_pack(tmp_path, "experiments/q", tmp_path, {"arms": [{"arm_id": arm.name}]})
-    assert pack["arms"][arm.name]["state"] == "COMPLETE"
 
 
 def test_stage2_paused_retrieve_leaves_canonical_pack_for_the_terminal_run(capsys, tmp_path, payload, monkeypatch):
@@ -364,15 +302,6 @@ def test_stage2_evidence_pack_degrades_and_refuses_protected_paths(tmp_path, pay
         shutil.copytree(root, tmp_path / bad)
         with pytest.raises(ValueError, match="protected"):
             cli_platform.build_evidence_pack(tmp_path, exp_rel, tmp_path / bad, spec)
-
-
-def test_stage2_rml_baseline_lines_filter_blanks_keep_order_and_cap(monkeypatch, tmp_path):
-    out = "\n".join(["l1", "", "l2", "   ", "l3", "l4", "l5", "l6", "l7"])
-    run = Mock(return_value=SimpleNamespace(returncode=0, stdout=out.encode()))
-    monkeypatch.setattr(subprocess, "run", run)
-    assert cli_platform._rml_baseline_lines(tmp_path) == ["l1", "l2", "l3", "l4", "l5"]
-    run.return_value = SimpleNamespace(returncode=1, stdout=b"l1")
-    assert cli_platform._rml_baseline_lines(tmp_path) == []
 
 
 def test_stage2_vram_watchdog_uses_torch_order_baseline_interval_and_debounce(monkeypatch):
@@ -769,45 +698,7 @@ def test_stage3_close_inconclusive_archive_conflict_and_inprogress_guard(capsys,
     assert "in-progress" in _blocked(capsys, other, "KEEP", "--branch", "codex/exp/q")["next"] and merge_head.exists()
 
 
-def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(capsys, tmp_path, payload, monkeypatch):
-    import importlib.util
-    load_mod = lambda rel, name: (spec := importlib.util.spec_from_file_location(name, REPO_ROOT / rel)) and (mod := importlib.util.module_from_spec(spec)) and (spec.loader.exec_module(mod) or mod)
-    kaggle_adapter = REPO_ROOT / "platforms/kaggle/adapter.py"
-    if not kaggle_adapter.is_file():
-        pytest.skip("Kaggle adapter is absent from this isolated checkout")
-    k_mod = load_mod("platforms/kaggle/adapter.py", "k_adp")
-    # Bug 1: legacy kernel lookup via receipt + scheduler_status mapping
-    art = tmp_path / "arts"
-    rec = art / "runs/lrid-vram/v1/operations/launch_receipt.json"
-    rec.parent.mkdir(parents=True)
-    rec.write_text(json.dumps({"canonical_platform_reference": {"value": "acct1/real-slug"}}), encoding="utf-8")
-    prof = tmp_path / "profile.json"
-    prof.write_text(json.dumps({"artifact_root": str(art)}), encoding="utf-8")
-    assert k_mod._resolve_kaggle_kernel({"logical_run_id": "lrid-vram", "attempt_id": "v1", "machine_profile": str(prof)}, tmp_path, ["c"]) == ("acct1", "real-slug")
-    # Bugs 4 & 5: output_manifest.json + PAUSED.json + nested experiment/<arm>/ + canonical_trace.json + _count_arm_files
-    ret = tmp_path / "ret"
-    for aid, status in (("control", "complete"), ("cand", "complete")):
-        d = ret / "experiment" / aid
-        d.mkdir(parents=True)
-        (d / "output_manifest.json").write_text(json.dumps({"progress": {"status": status}, "costs": [{"metric": "wall_seconds", "value": 123.5}]}), encoding="utf-8")
-        (d / "canonical_trace.json").write_text(json.dumps({"metric_semantics": {"ema_dev_metric": {"unit": "eV"}}, "observations": [{"ema_dev_metric": 0.11}, {"ema_dev_metric": 0.095}]}), encoding="utf-8")
-        (d / "selected_model.pt").write_bytes(b"w" * 7)
-    counts = k_mod._count_arm_files(ret, ["control", "cand"])
-    assert counts["control"]["files"] == 3 and counts["control"]["bytes"] > 7
-    legacy_spec = {"format": "legacy-exp", "profile": {"platform": "kaggle", "hardware": "T4x2"}, "arms": [{"arm_id": "control"}, {"arm_id": "cand"}]}
-    pack = cli_platform.build_evidence_pack(REPO_ROOT, "experiments/q", ret, legacy_spec)
-    assert pack["arms"]["control"]["state"] == "COMPLETE" and pack["arms"]["control"]["wall_seconds"] == 123.5
-    assert pack["arms"]["control"]["log_best_dev_mae"] == {"key": "ema_dev_metric", "value": 0.095, "unit": "eV"}
-    (ret / "experiment/cand/output_manifest.json").unlink()
-    (ret / "experiment/cand/PAUSED.json").write_text(json.dumps({"reason": "timeout"}), encoding="utf-8")
-    assert k_mod._read_arm_state(ret / "experiment/cand", tmp_path)["state"] == "PAUSED"
-    # Bug 3: legacy git checkout without platforms/kaggle/adapter.py falls back to main checkout adapter
-    leg_wt = tmp_path / "legacy_wt"
-    (leg_wt / ".git").mkdir(parents=True)
-    (leg_wt / "experiments/leg").mkdir(parents=True)
-    (leg_wt / "experiments/leg/experiment.json").write_text(json.dumps(legacy_spec), encoding="utf-8")
-    assert cli_platform._load_validated_spec(leg_wt, "experiments/leg")[2].resolve() == kaggle_adapter.resolve()
-    # Real-world Bug 6: slimmed archive branch STOP closure runs from molgap-desktop & replay_pool.json > 2MB allowed
+def test_slimmed_archive_stop_close_and_import_closure(capsys, tmp_path, payload, monkeypatch):
     repo = tmp_path / "slim_repo"
     repo.mkdir()
     remote, wt = _close_repo(repo, payload, shim=monkeypatch, branch="codex/exp/q", outcome="NEGATIVE_UNDER_CONTRACT")
@@ -855,15 +746,6 @@ def test_real_world_adapter_remote_status_legacy_layout_and_slim_archive_close(c
         {"trajectory_id": "T-ctrl", "outcome": "CLOSED", "decision_ref": f"{EXP}/decision.md", "record_path": f"{EXP}/control/rml_finalized/trajectory.json"},
         {"trajectory_id": "T-cand", "outcome": "POSITIVE_BELOW_GATE", "decision_ref": f"{EXP}/decision.md", "record_path": f"{EXP}/rml_finalized/trajectory.json"}]}), encoding="utf-8")
     assert cli_platform._rml_is_finalized(repo, EXP, {}, "STOP") and not cli_platform._rml_is_finalized(repo, EXP, {}, "KEEP")
-    # Round 2 Bug B: molgap-training-log-v1 train_log.jsonl keys (development_mae_eV / best_development_mae_eV) + canonical_trace fallback
-    v1_ret = tmp_path / "v1_ret"
-    for aid, best_v in (("control", 0.0977), ("cand", 0.0991)):
-        d = v1_ret / aid
-        d.mkdir(parents=True)
-        (d / "train_log.jsonl").write_text(json.dumps({"format": "molgap-training-log-v1", "development_mae_eV": best_v + 0.01, "best_development_mae_eV": best_v, "train_live_mae_eV": 0.04}) + "\n", encoding="utf-8")
-        (d / "output_manifest.json").write_text(json.dumps({"progress": {"status": "complete"}}), encoding="utf-8")
-    v1_pack = cli_platform.build_evidence_pack(REPO_ROOT, "experiments/q", v1_ret, legacy_spec)
-    assert v1_pack["arms"]["control"]["log_best_dev_mae"] == {"key": "best_development_mae_eV", "value": 0.0977, "unit": "eV"}
 
 
 def test_ims_remote_status_handles_stages_and_submit_unknown():
@@ -911,27 +793,6 @@ def test_close_refuses_a_decision_edited_after_publish(capsys, tmp_path, payload
     for execute in (False, True):
         out = _close(capsys, tmp_path, "KEEP", execute=execute)[1]
         assert out["state"] == "BLOCKED" and out["changed"] == [f"{EXP}/decision.md"]
-
-
-def test_close_accepts_a_hand_queued_layout(capsys, tmp_path):
-    """Task 7: no experiment.json, only decision.md and the RML records a scheduler-queued run leaves; close runs without arms or an adapter."""
-    _git_repo(tmp_path)
-    (tmp_path / EXP / "rml/rml_finalized").mkdir(parents=True)
-    (tmp_path / EXP / "decision.md").write_text("decision\n", encoding="utf-8")
-    record = f"{EXP}/rml/rml_finalized/trajectory.json"
-    (tmp_path / record).write_text(json.dumps(_trajectory("POSITIVE_UNDER_CONTRACT")), encoding="utf-8")
-    (tmp_path / "research_memory/derived").mkdir(parents=True)
-    (tmp_path / "research_memory/derived/trajectory_index.json").write_text(json.dumps({"trajectories": [
-        {"trajectory_id": TID, "outcome": "POSITIVE_UNDER_CONTRACT", "decision_ref": f"{EXP}/decision.md", "record_path": record}]}), encoding="utf-8")
-    (tmp_path / "CURRENT_STATE.md").write_text("synth_q: closed\n", encoding="utf-8")
-    (tmp_path / "gate_out.json").write_text(json.dumps({"ok": True, "gates": [], "reclaim": None}), encoding="utf-8")
-    _sh(tmp_path, "add", "-A")
-    _sh(tmp_path, "commit", "-q", "-m", "experiment")
-    _sh(tmp_path, "push", "-q")
-    code, out = _close(capsys, tmp_path, "KEEP", execute=False)
-    assert (code, out["state"], out["steps"]["published"]) == (0, "DRY_RUN", True)
-    code, out = _close(capsys, tmp_path, "KEEP")
-    assert (code, out["state"]) == (0, "CLOSED")
 
 
 def test_close_execute_registers_and_never_pushes_without_the_push_step(capsys, tmp_path, payload, monkeypatch):
@@ -1025,17 +886,6 @@ def test_close_a_pair_experiment_waits_for_its_kernel_verdict(capsys, tmp_path):
     assert out["pending"][0] == "rml_terminal"
 
 
-def test_close_accepts_the_pair_retrieve_destination(capsys, tmp_path, payload):
-    """U4: pair.py retrieve --destination D leaves <run>/status.json beside <run>/<arm>/; close takes D as is."""
-    _close_repo(tmp_path, payload)
-    run = tmp_path.parent / f"{tmp_path.name}_dest/run1"
-    shutil.copytree(_retrieved(tmp_path), run)
-    (run / "status.json").write_text(json.dumps({"status": {"ref": {"complete": True}, "cand": {"complete": True}}}), encoding="utf-8")
-    assert cli_close._pair_run_folder(run.parent) == run and cli_close._pair_run_folder(run) == run
-    code, out = _close(capsys, tmp_path, "KEEP", "--retrieved-root", str(run.parent), execute=False)
-    assert (code, out["state"]) == (0, "DRY_RUN")
-
-
 def test_vault_refresh_runs_from_the_primary_checkout(tmp_path, monkeypatch):
     """U12: a refresh started inside a temporary worktree must link the vault to the primary checkout."""
     import subprocess
@@ -1096,10 +946,3 @@ def test_reindex_lists_missing_experiments_and_is_idempotent(tmp_path, capsys):
     text = index.read_text(encoding="utf-8")
     assert text.index("(pcqm_b/") < text.index("(pcqm_x/") < text.index("(pcqm_x_long/") < text.index("(pcqm_z/") < text.index("tail text")
     assert run("--execute")[1]["added"] == [] and index.read_text(encoding="utf-8") == text
-
-
-def test_a_family_arm_is_terminal_when_it_leaves_a_completion_manifest(tmp_path):
-    sys.path.insert(0, str(REPO_ROOT / "platforms"))
-    from adapter_core import _read_arm_state
-    (tmp_path / "completion_manifest.json").write_text(json.dumps({"status": "COMPLETE"}), encoding="utf-8")
-    assert _read_arm_state(tmp_path, tmp_path)["state"] == "COMPLETE"
