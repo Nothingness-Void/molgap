@@ -10,6 +10,20 @@
 
 ## Measured Results Summary
 
+### 0b. Speed-v3 Local CPU + RTX 5060 Verification (`v3_cpu_report.json`, `v3_gpu_report.json`)
+- **Factored `BondLocalBlock` (input `D->128` + `index_add_` on 64ch + FP32-guarded output `64->D`)**:
+  - CPU FP64 exact parity vs `models.py`: `loss_abs = 2.22e-16`, `grad rel_norm = 0.0`, `cos = 1.0`.
+  - RTX 5060 GPU parity (real 500K weights, dropout off): `v3_fp32` `rel_norm = 1e-6` (`cos = 1.0`); `v3_fp16 + frozen_m1_fp16` `rel_norm = 0.001596`, `max_abs = 0.001016`, `cos = 0.999999` (fixed silent autocast downcast on `out_upd` that initially caused `0.0475`).
+  - Single C1 step (`B=256, w=21`, Windows eager): `151.61 ms / 2.869 GB` (old FP32) `-> 116.44 ms / 2.183 GB` (`v2_fp16`) `-> 99.25–101.00 ms / 1.747–1.940 GB` (`v3_fp16`, **`1.53x`** vs old baseline, **`-39%` VRAM**, `0` skips).
+- **Same-GPU Shared-M1 3-Member C1 (`shared_m1_multi_c1_step`, `N=3`)**:
+  - `254.05 ms` vs `303.00 ms` (`3x` separate) = **`1.193x` (`-16.2%` wall time)** at **`1.955 GB` peak reserved** (only `+0.015 GB` vs 1 member!), `[0, 0, 0]` skips.
+- **Wide-Model FP16 Benchmark on RTX 5060 (`B=256, w=21`, Windows eager, vs old FP32 `d256` `151.61 ms / 2.869 GB`)**:
+  - `d256/p32/h8` (`5.89M`): `99.25 ms`, `1.747 GB`, `0` skips.
+  - `d384/p32/h12` (`12.40M`, `2.11x` params): **`122.59 ms` (`-19%` faster than old `d256` FP32)**, **`2.150 GB` (`-25%` VRAM)**, `0` skips.
+  - `d512/p32/h16` (`21.30M`, `3.62x` params): **`128.91 ms` (`-15%` faster than old `d256` FP32)**, **`2.682 GB` (`-6.5%` VRAM)**, `0` skips.
+  - `d384/p64/h12` (`12.60M`, `2x` pair dim): **`140.06 ms` (`-8%` faster than old `d256` FP32)**, **`2.571 GB` (`-10%` VRAM)**, `0` skips.
+- **Top-10 Open-Source Training Utilities Added**: `linear_aux_weight` (Uni-Mol+ aux loss decay), `warmup_decay_lr` (linear/cosine + Stage-3 warmup), `MultiEMA` (`0.996 + 0.999`).
+
 ### 0. Gate 3 — Linux Tesla T4 `torch.compile(inductor)` + Full 3.25M Polar-H Ballast (`B=1024`, Shuffled `w=5..30`)
 - **Steady-state C1 step speed (22 matched non-compile shapes)**:
   - `v2_fp32` compiled: `585.9 ms/step` (weighted full 3.25M polar-H pass `2,013 s`, `11.18 h` / 20 passes).
