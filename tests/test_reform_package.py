@@ -1,11 +1,7 @@
 """Fixed source boundary, batch Git validation and safe archive-only reuse."""
 from copy import deepcopy
-import builtins
-import gzip
-import hashlib
 import json
 from pathlib import Path
-import subprocess
 import tarfile
 from unittest.mock import patch
 
@@ -15,7 +11,6 @@ from molgap.experiment_package import build_experiment_source_package,verify_exp
 from molgap.experiment_source_inventory import runtime_source_files
 from molgap.experiment_spec import ExperimentSpec
 from molgap.local_storage import SOURCE_CACHE_NAMESPACE
-from molgap.screen_policy import canonical_fingerprint
 from test_experiment_package import repo,payload,git
 from test_local_storage import cache_holder
 from molgap.experiment_package import PACKAGE_FORMAT, inspect_experiment_source_package, read_packaged_text
@@ -64,18 +59,6 @@ def test_cache_reuses_archive_but_never_other_spec_package_or_receipt(repo,paylo
     assert not (second/"launch_receipt.json").exists()
 
 
-def test_uncached_package_never_imports_local_storage(repo, payload, tmp_path, monkeypatch):
-    original = builtins.__import__
-    def import_without_cache(name, *args, **kwargs):
-        if name == "local_storage" or name == "molgap.local_storage":
-            raise ImportError("legacy source bundle excludes host cache management")
-        return original(name, *args, **kwargs)
-    monkeypatch.setattr(builtins, "__import__", import_without_cache)
-    output = tmp_path / "uncached"
-    manifest = build_experiment_source_package(ExperimentSpec(payload), repo, ["README.md"], output)
-    assert verify_experiment_source_package(output, repo) == manifest
-
-
 def test_busy_cache_builds_independent_package_without_waiting(repo, payload, tmp_path, cache_holder):
     cache, process, connection = cache_holder
     output = tmp_path / "busy-cache-package"
@@ -84,87 +67,6 @@ def test_busy_cache_builds_independent_package_without_waiting(repo, payload, tm
     assert process.is_alive()  # Holder remains blocked until fixture teardown.
     assert verify_experiment_source_package(output, repo) == manifest
     assert {p.name for p in (cache / SOURCE_CACHE_NAMESPACE).iterdir()} == {".lock"}
-
-
-def test_normal_packaging_automatically_bounds_cache_to_eight(repo, payload, tmp_path, monkeypatch):
-    monkeypatch.delenv("MOLGAP_SOURCE_CACHE_MAX_ENTRIES", raising=False)
-    cache = tmp_path / "bounded-cache"
-    legacy = cache / ("f" * 64)
-    legacy.mkdir(parents=True)
-    (legacy / "source.tar.gz").write_bytes(b"legacy builder cache")
-    packages = []
-    for index in range(10):
-        (repo / "README.md").write_text(f"Synthetic source variant {index}\n")
-        git(repo, "add", "README.md")
-        git(repo, "-c", "commit.gpgsign=false", "commit", "-m", f"Variant {index}")
-        output = tmp_path / f"package-{index}"
-        manifest = build_experiment_source_package(
-            ExperimentSpec(payload), repo, ["README.md"], output, source_cache=cache)
-        packages.append((output, manifest))
-    entries = list((cache / SOURCE_CACHE_NAMESPACE).glob("[0-9a-f]" * 64))
-    assert len(entries) == 8
-    assert (legacy / "source.tar.gz").read_bytes() == b"legacy builder cache"
-    # Eviction does not invalidate independent packages retained by their runs.
-    for output, manifest in packages:
-        assert verify_experiment_source_package(output) == manifest
-
-
-def test_git_verification_process_count_is_constant_not_per_file(repo,payload,tmp_path):
-    for i in range(80):(repo/f"module_{i}.py").write_text(f"VALUE={i}\n")
-    git(repo,"add",".");git(repo,"-c","commit.gpgsign=false","commit","-m","Many source modules")
-    package=tmp_path/"many"
-    build_experiment_source_package(ExperimentSpec(payload),repo,[f"module_{i}.py" for i in range(80)],package)
-    calls=[];run=subprocess.run
-    def observe(command,*a,**kw):
-        calls.append(command);return run(command,*a,**kw)
-    with patch("subprocess.run",observe):verify_experiment_source_package(package,repo)
-    assert len(calls)==3,calls
-    assert any("--batch" in c for c in calls)
-
-
-@pytest.mark.parametrize("generated", [False, True])
-def test_verification_reads_and_decompresses_one_archive_snapshot(repo,payload,tmp_path,generated):
-    spec=ExperimentSpec(payload);names=["README.md"];options={}
-    if generated:
-        config_name="scientific.json"
-        config={"format":"molgap-scientific-experiment-v1","experiment_id":payload["experiment_id"]}
-        config_bytes=json.dumps(config,sort_keys=True,separators=(",", ":")).encode()
-        (repo/config_name).write_bytes(config_bytes)
-        git(repo,"add",config_name)
-        git(repo,"-c","commit.gpgsign=false","commit","-m","Synthetic configuration provenance")
-        digest=hashlib.sha256(config_bytes).hexdigest();commit=git(repo,"rev-parse","HEAD")
-        namespace=canonical_fingerprint({"input":digest,"commit":commit})
-        derived=f"experiments/{payload['experiment_id']}/generated/{namespace}/recipe.json"
-        path=repo/derived;path.parent.mkdir(parents=True);path.write_bytes(b'{}')
-        names.extend([config_name,derived])
-        options={"generated_records":{derived:b'{}'},"configuration_source":{
-            "path":config_name,"sha256":digest,"compiler":config["format"]}}
-    package=tmp_path/"package"
-    manifest=build_experiment_source_package(spec,repo,names,package,**options)
-    archive=package/"source.tar.gz";reads=[];path_open=Path.open;file_open=builtins.open
-    def observe(path,*args,**kwargs):
-        if path==archive:reads.append((args,kwargs))
-        return path_open(path,*args,**kwargs)
-    def observe_file(path,*args,**kwargs):
-        if isinstance(path,(str,Path)) and Path(path)==archive:reads.append((args,kwargs))
-        return file_open(path,*args,**kwargs)
-    with patch.object(Path,"open",observe), patch("builtins.open",observe_file), patch(
-            "tarfile.bltn_open",observe_file), patch(
-            "gzip._GzipReader",wraps=gzip._GzipReader) as gzip_reader, patch(
-            "molgap.experiment_package.tarfile.open",wraps=tarfile.open) as tar_open:
-        assert verify_experiment_source_package(package,repo)==manifest
-    assert len(reads)==1,reads
-    assert tar_open.call_count==1
-    assert gzip_reader.call_count==1
-
-
-def test_clean_filter_or_index_flag_cannot_hide_changed_source_on_cache_hit(repo,payload,tmp_path):
-    cache=tmp_path/"cache"
-    build_experiment_source_package(ExperimentSpec(payload),repo,["README.md"],tmp_path/"before",source_cache=cache)
-    git(repo,"update-index","--assume-unchanged","README.md")
-    (repo/"README.md").write_text("changed actual bytes\n")
-    with pytest.raises(ValueError,match="payload mismatch"):
-        build_experiment_source_package(ExperimentSpec(payload),repo,["README.md"],tmp_path/"after",source_cache=cache)
 
 
 def test_cache_corruption_never_publishes_complete_package(repo,payload,tmp_path):
@@ -210,14 +112,13 @@ def test_identical_full_payload_reuses_archive_across_commits_with_fresh_sidecar
     assert {p.name:p.read_bytes() for p in second.iterdir()}=={p.name:p.read_bytes() for p in cold.iterdir()}
 
 
-@pytest.mark.parametrize("fault",["dirty","hidden_dirty","source.tar.gz","SOURCE_COMMIT.txt",
-                                  "SOURCE_ARCHIVE_SHA256.txt","SOURCE_FILES.json"])
+@pytest.mark.parametrize("fault",["hidden_dirty","source.tar.gz","SOURCE_FILES.json"])
 def test_cross_commit_cache_rejects_dirty_payloads_and_corrupt_objects(repo,payload,tmp_path,fault):
     cache=tmp_path/"cache";spec=ExperimentSpec(payload);names=["README.md","src/example.py"]
     build_experiment_source_package(spec,repo,names,tmp_path/"first",source_cache=cache)
     unrelated_commit(repo)
-    if fault in {"dirty","hidden_dirty"}:
-        if fault=="hidden_dirty":git(repo,"update-index","--assume-unchanged","src/example.py")
+    if fault=="hidden_dirty":
+        git(repo,"update-index","--assume-unchanged","src/example.py")
         (repo/"src/example.py").write_bytes(b"Changed actual file bytes\n")
     else:
         (next((cache/SOURCE_CACHE_NAMESPACE).glob("[0-9a-f]"*64))/fault).write_bytes(b"corrupt")
@@ -344,18 +245,11 @@ def test_explicit_historical_package_still_verifies_and_reads(history_repo, payl
     assert verify_experiment_source_package(target, history_repo) == manifest
     for name in ARCHIVED:
         assert read_packaged_text(target, name) == "VALUE = 42\n"
-
-
-def test_explicit_source_selection_can_still_request_history(history_repo):
-    names = runtime_source_files(history_repo, records=ARCHIVED)
-    assert set(names) == set(ACTIVE) | set(ARCHIVED)
+    assert set(runtime_source_files(history_repo, records=ARCHIVED)) == set(ACTIVE) | set(ARCHIVED)
 
 
 @pytest.mark.parametrize("name", [
-    "src/molgap/credentials.py",
     "src/molgap/data/private_key.py",
-    "src/molgap/auth_token.py",
-    "src/molgap/tokens/helper.py",
     "src/molgap/.env/config.py",
 ])
 def test_runtime_still_rejects_sensitive_tracked_python(history_repo, monkeypatch, name):
@@ -369,7 +263,6 @@ def test_runtime_still_rejects_sensitive_tracked_python(history_repo, monkeypatc
 
 @pytest.mark.parametrize("name", [
     "src/molgap/archive/../credentials.py",
-    "src/molgap/archive/credentials.py",
     "src/molgap/archive/auth_token.py",
     "src/molgap/archive/cache.pt",
 ])

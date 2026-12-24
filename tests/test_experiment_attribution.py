@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
-from pathlib import Path
 
 import pytest
 import torch
@@ -11,7 +10,6 @@ from molgap.experiment_attribution import (
     ATTRIBUTION_FORMAT, _compare_paired_errors, _optimal_constant_shift, analyze_family_pair,
 )
 from molgap.experiment_cli import main as cli_main
-from molgap.models.substrate import ModelSubstrate
 from molgap.training_reproducibility import sha256_file
 from test_family_training_runner import contract_file, context
 from test_family_training_session import SyntheticKernel, events, make_session
@@ -186,3 +184,12 @@ def test_leak_guard_block_ci_is_wider_on_clustered_rows():
         assert_disjoint_split(np.arange(0, 500_000), np.arange(500_000, 550_000))
     with pytest.raises(ValueError):
         assert_disjoint_split(np.arange(0, 500_000), np.array([3_250_000]))
+
+
+@pytest.mark.parametrize("relative", ["tail_holdout_v1/predictions.npy", "official_valid/predictions.npy"])
+def test_retrieved_paths_under_protected_roles_are_refused_before_any_read(tmp_path, relative):
+    from molgap.experiment_cli_platform import _refuse_protected
+
+    with pytest.raises(ValueError, match="protected-role"):
+        _refuse_protected(tmp_path / relative)
+    assert _refuse_protected(tmp_path / "development" / "predictions.npy").name == "predictions.npy"

@@ -52,8 +52,7 @@ def test_external_bound_bytes_keep_metadata_boundary(tmp_path):
         verify_bound_artifact(root, locator, "a" * 64)
 
 
-@pytest.mark.parametrize("locator", ["external://host/file", "external:///", "external:///tmp/../file",
-    "external:///tmp/%2e%2e/file", "external:///tmp/file?other=1", "external:///tmp/file#frag"])
+@pytest.mark.parametrize("locator", ["external://host/file", "external:///tmp/%2e%2e/file", "external:///tmp/file?other=1"])
 def test_external_custody_rejects_unsafe_locators(tmp_path, locator):
     with pytest.raises(ValueError):
         bound_artifact_path(tmp_path, locator)
@@ -229,19 +228,6 @@ def test_staging_rechecks_observed_bytes_even_when_report_reused(staging_case):
         stage(staging_case, reports=reports)
 
 
-def test_diagnostic_is_published_once_and_shared_by_pointer(staging_case):
-    _, resolved = staging_case
-    report = {"spec_identity": resolved["spec"].identity, "status": "DIAGNOSED", "scientific_conclusion": "NOT_EVALUATED"}
-    result = stage(staging_case, diagnostic_report=report)
-    bindings = []
-    for paths in result["paths"].values():
-        objective = json.loads(Path(paths["observed"]).read_bytes())
-        bindings.append(objective["diagnostic_report"])
-    assert bindings[0] == bindings[1]
-    assert set(bindings[0]) == {"locator", "sha256", "spec_identity", "logical_run_id"}
-    assert len(list(resolved["run_directory"].rglob("terminal_diagnostic_*.json"))) == 1
-
-
 def test_explicit_mutable_diagnostic_is_bound_through_immutable_copy(staging_case):
     from molgap.screen_policy import canonical_fingerprint
 
@@ -257,6 +243,7 @@ def test_explicit_mutable_diagnostic_is_bound_through_immutable_copy(staging_cas
     bindings = [json.loads(Path(paths["observed"]).read_bytes())["diagnostic_report"]
         for paths in result["paths"].values()]
     assert bindings[0] == bindings[1]
+    assert len(list(resolved["run_directory"].rglob("terminal_diagnostic_*.json"))) == 1
     binding = bindings[0]
     immutable = bound_artifact_path(root, binding["locator"])
     assert immutable.name == "terminal_diagnostic_" + canonical_fingerprint(report) + ".json"

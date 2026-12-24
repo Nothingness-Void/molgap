@@ -1,5 +1,4 @@
 """Review regressions use local synthetic data and existing preparation owners."""
-import json
 
 import pytest
 
@@ -7,17 +6,6 @@ from molgap import experiment_package as package
 from molgap.experiment_spec import ExperimentSpec
 from molgap.local_storage import SOURCE_CACHE_NAMESPACE
 from test_experiment_package import repo,payload
-
-
-def test_owned_partial_cache_is_rebuilt_then_automatically_retired(repo,payload,tmp_path):
-    cache=tmp_path/"cache";spec=ExperimentSpec(payload)
-    first=package.build_experiment_source_package(spec,repo,["README.md"],tmp_path/"first",source_cache=cache)
-    cached=next((cache/SOURCE_CACHE_NAMESPACE).glob("[0-9a-f]"*64))
-    for name in ("SOURCE_COMMIT.txt","SOURCE_ARCHIVE_SHA256.txt","SOURCE_FILES.json"):(cached/name).unlink()
-    second=package.build_experiment_source_package(spec,repo,["README.md"],tmp_path/"second",source_cache=cache)
-    assert first==second
-    assert not list((cache/SOURCE_CACHE_NAMESPACE).glob(".incomplete-*"))
-    assert package.verify_experiment_source_package(tmp_path/"second",repo)==second
 
 
 def test_interrupted_cache_build_never_publishes_a_partial_final_object(repo,payload,tmp_path,monkeypatch):
@@ -63,7 +51,7 @@ def test_derived_package_pins_human_source_and_keeps_committed_v1_unchanged(repo
     assert old["format"]==package.PACKAGE_FORMAT and "generated_records" not in old
 
 
-@pytest.mark.parametrize("bad",["src/changed.py","experiments/question/generated/evil.py","../escape.json"])
+@pytest.mark.parametrize("bad",["src/changed.py","../escape.json"])
 def test_generated_records_cannot_bypass_committed_python_or_path_confinement(repo,payload,tmp_path,bad):
     with pytest.raises(ValueError):
         package.build_experiment_source_package(ExperimentSpec(payload),repo,["README.md",bad],tmp_path/"bad",

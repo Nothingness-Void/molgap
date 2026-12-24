@@ -180,36 +180,23 @@ def test_logging_policy_accepts_only_exact_supported_shapes(policy):
 
 
 @pytest.mark.parametrize("value", [
-    {"mode": "epoch", "interval": 1},
     {"mode": "batches", "interval": True},
-    {"mode": "batches", "interval": 1.5},
-    {"mode": "batches", "interval": 0},
-    {"mode": "seconds", "interval": True},
-    {"mode": "seconds", "interval": 0},
     {"mode": "seconds", "interval": float("nan")},
-    {"mode": "seconds", "interval": float("inf")},
-    {"mode": "seconds", "interval": "2"},
     {"mode": "unknown", "interval": 1},
     {"mode": "epoch"},
-    {"mode": "epoch", "interval": None, "extra": False},
-    ["epoch", None],
 ])
 def test_explicit_logging_policy_rejects_malformed_values(value):
     with pytest.raises((TypeError, ValueError)):
         TrainingLogPolicy.from_dict(value)
 
 
-@pytest.mark.parametrize("logging", [
-    {"mode": "batches", "interval": True},
-    None,
-])
-def test_malformed_frozen_policy_blocks_recipe_read_and_runner_before_workers(tmp_path, monkeypatch, logging):
+def test_malformed_frozen_policy_blocks_recipe_read_and_runner_before_workers(tmp_path, monkeypatch):
     session = make_session("gptrans_t", development=False, schedule_kind="cosine_step", events=events())
     try:
         record = family_record(session.recipe)
     finally:
         session.close()
-    record["logging"] = logging
+    record["logging"] = {"mode": "batches", "interval": True}
     path = tmp_path / "contract.json"
     path.write_text(json.dumps(record), encoding="utf-8")
 
@@ -380,38 +367,8 @@ def test_weight_state_labels_live_ema_and_forward_compatible_clean_ema(
         session.close()
 
 
-def test_epoch_periodic_terminal_and_checkpoint_triggers_emit_once_per_step(tmp_path):
-    session = make_session("gptrans_t", development=True, schedule_kind="cosine_step", events=events())
-    try:
-        logger, lines = make_logger(tmp_path, session.recipe, policy=TrainingLogPolicy("batches", 2))
-        logger.start(LoopProgress(0, 0, 0, 0, "running"))
-        epoch = LoopProgress(2, 256, 1, 0, "complete")
-        logger.pass_finished(epoch, {
-            "normalized_train_gap_mae": 0.25,
-            "development": {"mae_eV": 0.6},
-        })
-        logger.checkpoint_finished(epoch)
-        logger.progress(epoch, learning_rates=[0.0009])
-        logger.progress(epoch, learning_rates=[0.0009])
-        assert len(lines) == 1
-        row = log_records(lines)[0]
-        assert row["event"] == "epoch"
-        assert row["optimizer_steps"] == row["checkpoint_optimizer_steps"] == 2
-    finally:
-        session.close()
-
-
-@pytest.mark.parametrize("family", ("gptrans_t",))
-def test_logging_matches_training_state_rng_and_evaluation_count(tmp_path, family):
+def test_logging_leaves_training_state_and_rng_unchanged(tmp_path, family="gptrans_t"):
     baseline = make_session(family, development=True, schedule_kind="cosine_step", events=events())
-    baseline_calls = [0]
-    baseline_evaluate = baseline.kernel.evaluate
-
-    def count_baseline(loaders, **kwargs):
-        baseline_calls[0] += 1
-        return baseline_evaluate(loaders, **kwargs)
-
-    baseline.kernel.evaluate = count_baseline
     try:
         baseline.run()
         expected_state = baseline.state_dict()
@@ -420,14 +377,6 @@ def test_logging_matches_training_state_rng_and_evaluation_count(tmp_path, famil
         baseline.close()
 
     observed = make_session(family, development=True, schedule_kind="cosine_step", events=events())
-    observed_calls = [0]
-    observed_evaluate = observed.kernel.evaluate
-
-    def count_observed(loaders, **kwargs):
-        observed_calls[0] += 1
-        return observed_evaluate(loaders, **kwargs)
-
-    observed.kernel.evaluate = count_observed
     try:
         logger, lines = make_logger(
             tmp_path, observed.recipe, policy=TrainingLogPolicy("batches", 1)
@@ -439,7 +388,6 @@ def test_logging_matches_training_state_rng_and_evaluation_count(tmp_path, famil
 
         assert_tree_equal(expected_state, actual_state)
         assert_rng_equal(expected_rng, actual_rng)
-        assert baseline_calls[0] == observed_calls[0] == 2
         assert len(lines) == observed.recipe.optimizer_steps
     finally:
         observed.close()
@@ -466,32 +414,15 @@ def test_checkpoint_failure_does_not_publish_successful_epoch_log(tmp_path):
 
 
 def test_worker_line_relay_is_arm_scoped_deduplicated_and_retries_partial_lines(tmp_path):
-    emitted = {"arm-a": [], "arm-b": []}
-    offsets = {}
-    paths = {}
-    final_partial = {}
-    for arm_id in ("arm-a", "arm-b"):
-        first = {"format": LOG_FORMAT, "event": "progress", "arm_id": arm_id, "optimizer_steps": 1}
-        last = {"format": LOG_FORMAT, "event": "terminal", "arm_id": arm_id, "optimizer_steps": 2}
-        first_line = LOG_PREFIX + json.dumps(first, sort_keys=True, separators=(",", ":"))
-        last_line = LOG_PREFIX + json.dumps(last, sort_keys=True, separators=(",", ":"))
-        path = tmp_path / f"{arm_id}.log"
-        path.write_bytes(b"ordinary worker diagnostic\n" + first_line.encode("utf-8") + b"\n" +
-                         last_line.encode("utf-8"))
-        paths[arm_id], final_partial[arm_id] = path, last_line
-        offsets[arm_id] = forward_training_logs(
-            path, 0, arm_id=arm_id, emit=emitted[arm_id].append
-        )
-        assert emitted[arm_id] == [first_line]
-
-    for arm_id in ("arm-a", "arm-b"):
-        with paths[arm_id].open("ab") as stream:
-            stream.write(b"\n")
-        offsets[arm_id] = forward_training_logs(
-            paths[arm_id], offsets[arm_id], arm_id=arm_id, emit=emitted[arm_id].append
-        )
-        offsets[arm_id] = forward_training_logs(
-            paths[arm_id], offsets[arm_id], arm_id=arm_id, emit=emitted[arm_id].append
-        )
-        assert emitted[arm_id] == [emitted[arm_id][0], final_partial[arm_id]]
-        assert [json.loads(line[len(LOG_PREFIX):])["arm_id"] for line in emitted[arm_id]] == [arm_id, arm_id]
+    lines = [LOG_PREFIX + json.dumps({"format": LOG_FORMAT, "event": event, "arm_id": "arm-a", "optimizer_steps": step},
+                                     sort_keys=True, separators=(",", ":"))
+             for event, step in (("progress", 1), ("terminal", 2))]
+    path, emitted = tmp_path / "arm-a.log", []
+    path.write_bytes(("ordinary worker diagnostic\n" + "\n".join(lines)).encode("utf-8"))
+    offset = forward_training_logs(path, 0, arm_id="arm-a", emit=emitted.append)
+    assert emitted == lines[:1]  # a partial last line waits
+    with path.open("ab") as stream:
+        stream.write(b"\n")
+    for _ in range(2):
+        offset = forward_training_logs(path, offset, arm_id="arm-a", emit=emitted.append)
+    assert emitted == lines

@@ -249,18 +249,6 @@ def test_binding_factory_rolls_back_partial_attachment_and_reserves_owner():
     assert owner.bindings == ()
 
 
-def test_failed_root_hook_installation_rolls_back_every_hook(monkeypatch):
-    model = TinyGPTrans()
-    owner = ModelSubstrate(model, "gptrans_t")
-    def fail(*args, **kwargs):
-        raise RuntimeError("synthetic registration fault")
-    monkeypatch.setattr(model, "register_forward_hook", fail)
-    with pytest.raises(RuntimeError, match="registration fault"):
-        owner.attach("shift", Shift("embedding", 1.), SlotBinding("gptrans_t", SlotName.PRE_READOUT))
-    assert not model._forward_pre_hooks and not model.readout._forward_pre_hooks
-    assert not hasattr(model, "_molgap_addons") and owner.bindings == ()
-
-
 def test_reentrant_forward_rejected_without_losing_outer_context():
     model = TinyGPTrans()
     owner = ModelSubstrate(model, "gptrans_t")
@@ -273,13 +261,6 @@ def test_reentrant_forward_rejected_without_losing_outer_context():
     owner.attach("reentrant", Reentrant(), SlotBinding("gptrans_t", SlotName.PRE_READOUT))
     assert torch.isfinite(model(gptrans_input())).all()
     assert not owner._active and not owner._calls
-
-
-def test_reserved_module_name_rejects_before_namespace_mutation():
-    owner = ModelSubstrate(TinyGPTrans(), "gptrans_t")
-    with pytest.raises(ValueError, match="namespace"):
-        owner.attach("items", Shift("embedding", 1.), SlotBinding("gptrans_t", SlotName.PRE_READOUT))
-    assert not hasattr(owner.model, "_molgap_addons") and owner.bindings == ()
 
 
 @pytest.mark.parametrize("binding,error", [

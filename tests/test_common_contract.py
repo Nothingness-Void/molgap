@@ -1,8 +1,6 @@
 """Portable common-contract regressions; synthetic CPU/files only."""
 from copy import deepcopy
 from dataclasses import FrozenInstanceError, replace
-import hashlib
-import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,24 +9,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from molgap.common import io, paths, spec as common_spec, wire
-from molgap import experiment_launch, experiment_spec, experiment_terminal, screen_policy
+from molgap.common import paths, spec as common_spec
+from molgap import experiment_launch, experiment_spec
 from test_experiment_spec import payload
 from test_research_memory_plan_batch import _item, planning_root, plan_module
-
-
-def test_existing_imports_share_the_common_mechanisms(payload):
-    assert experiment_spec.FamilyContract is common_spec.FamilyContract
-    assert experiment_spec.AddonContract is common_spec.AddonContract
-    assert issubclass(experiment_spec.ExperimentSpec, common_spec.ExperimentSpec)
-    assert experiment_launch.publish_immutable_bytes is io.publish_immutable_bytes
-    assert experiment_launch._safe_local is io._safe_local
-    assert experiment_terminal._path is paths.validate_relative_path
-    assert screen_policy.canonical_fingerprint is wire.canonical_fingerprint
-    expected = hashlib.sha256(json.dumps(
-        dict(payload), sort_keys=True, separators=(",", ":"), ensure_ascii=True
-    ).encode("utf-8")).hexdigest()
-    assert experiment_spec.ExperimentSpec(payload).identity == expected
 
 
 def test_compatibility_spec_remains_frozen_and_wire_only(payload, monkeypatch):

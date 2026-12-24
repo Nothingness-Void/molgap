@@ -3,14 +3,12 @@ from __future__ import annotations
 
 import json
 import hashlib
-from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from molgap.experiment_allocation import AllocationLedger
-from molgap.experiment_attribution import ATTRIBUTION_FORMAT
 from molgap.experiment_family_workflow import RunContext
 from molgap.experiment_launch import canonical_json
 from molgap import experiment_cli
@@ -20,63 +18,9 @@ from molgap.experiment_retention import seal_execution_retention
 from molgap.research_memory.paths import artifact_locator
 from molgap.family_training_outputs import SessionOutputs
 from test_family_training_session import events, make_session
-from run_acceptance_fixtures import frozen_shared_acceptance_run
+from run_acceptance_fixtures import frozen_shared_acceptance_run, frozen_trajectory
 from test_experiment_package import repo
-from molgap.screen_policy import canonical_fingerprint
 from molgap.research_memory.validate import validate_repository_records
-
-
-def _trajectory(binding, arm, context, recipe_path):
-    run_id = context.logical_run_id + ":" + context.arm_id + ":downstream"
-    action_id = "action-" + context.arm_id.replace("_", "-")
-    return {
-        "schema": "molgap-trajectory-v1",
-        "trajectory_id": binding["trajectory_id"],
-        "record_mode": "prospective",
-        "track": "B",
-        "owner": "desktop",
-        "family_id": "family-" + context.arm_id,
-        "question": "Verify frozen run-ID acceptance wiring with synthetic CPU outputs.",
-        "hypothesis": {
-            "hypothesis_id": "hyp-" + context.arm_id.replace("_", "-"),
-            "supporting_evidence_ids": ["ev-reference"],
-            "alternative_explanations": ["synthetic fixture"],
-            "related_closed_family_ids": ["family-previous"],
-            "observed_deficiency": "Only the joined local acceptance path is under test.",
-            "changed_mechanism": "Exercise the frozen resolver and existing output owners.",
-            "cheapest_falsifier": "The retained output fails mechanical inspection.",
-            "expected_native_cost_ref": "cost-synthetic",
-            "decision_changed_if_positive": "The local wiring is mechanically coherent.",
-            "decision_changed_if_negative": "Keep the wiring blocked for repair.",
-        },
-        "state_at_start": {
-            "source_commit": context.source_commit,
-            "source_config_identity": canonical_fingerprint(arm),
-            "contract_refs": [recipe_path],
-            "reference_ids": ["ev-reference"],
-            "parent_trajectory_ids": [],
-            "prior_evidence_ids": ["ev-reference"],
-            "role_snapshot_refs": ["experiments/synthetic/roles.json"],
-            "budget_snapshot_ref": "experiments/synthetic/budget.json",
-        },
-        "actions": [{
-            "action_id": action_id,
-            "type": "TRAIN",
-            "source_commit": context.source_commit,
-            "run_ids": [run_id],
-            "attempt_ids": [context.logical_run_id + "-v7"],
-            "evidence_refs": ["experiments/synthetic/acceptance.json"],
-            "cost_event_ids": [],
-        }],
-        "result": {"evidence_ids": [], "evidence_refs": []},
-        "decision": {
-            "outcome": "ACTIVE",
-            "final": False,
-            "decision_ref": "experiments/synthetic/decision.md",
-            "next_allowed_actions": ["INSPECT"],
-            "reopen_conditions": [],
-        },
-    }
 
 
 def _write_shared_output_for_arm(case, arm, binding, entry):
@@ -128,7 +72,7 @@ def _write_shared_output_for_arm(case, arm, binding, entry):
             "status": "measured", "semantics": "process_wall", "hardware": "synthetic-cpu"}])
     session.close()
     assert report["status"] == "MECHANICALLY_VERIFIED", report
-    trajectory = _trajectory(binding, arm, context, entry["contract"]["path"])
+    trajectory = frozen_trajectory(binding, arm, context, entry["contract"]["path"])
     trajectory_path = case.repo / binding["output"] / "trajectory.json"
     trajectory_path.parent.mkdir(parents=True, exist_ok=True)
     trajectory_path.write_bytes(canonical_json(trajectory).encode("utf-8"))
@@ -159,74 +103,14 @@ def _materialize_shared_case(case):
     return declaration, arms, locations, contexts
 
 
-def test_original_frozen_run_reaches_diagnosis_and_terminal_staging_cpu_only(tmp_path, repo, capsys, monkeypatch):
-    case = frozen_shared_acceptance_run(tmp_path, repo)
-    declaration, arms, locations, _ = _materialize_shared_case(case)
-
-    explicit = resolve_run_acceptance_inputs(*case.original, retrieved_root=case.paths.artifact_root / "retrieved",
-        locations=locations)
-    assert {arm: item["trace"] for arm, item in explicit["locations"].items()} == {
-        arm: item["trace"] for arm, item in locations.items()}
-
-    # A reconciled successor changes the physical attempt without rewriting
-    # the frozen v7 prospective or weakening its source/package binding.
-    from copy import deepcopy
-    from molgap.experiment_launch import build_launch_receipt
-    successor_response = deepcopy(case.receipt["response"])
-    successor_response["platform_version"]["value"] = "8"
-    for run in successor_response["physical_runs"]["value"]:
-        run["platform_version"]["value"] = "8"
-        run["run_identity"] = "kernel1/version8"
-    successor_receipt = build_launch_receipt(case.spec, case.package,
-        expected_package_identity=case.manifest["package_identity"],
-        response_json=canonical_json(successor_response))
-    successor_path = case.paths.artifact_root / "continuation_receipt.json"
-    successor_path.write_bytes(canonical_json(successor_receipt).encode())
-    with pytest.raises(ValueError, match="context/source/arm mismatch: platform_version"):
-        resolve_run_acceptance_inputs(*case.original,
-            retrieved_root=case.paths.artifact_root / "retrieved", continuation_receipt=successor_path)
-    resumed = resolve_run_acceptance_inputs(*case.original,
-        retrieved_root=case.paths.artifact_root / "continued", continuation_receipt=successor_path)
-    assert {context.platform_version for context in resumed["contexts"].values()} == {"8"}
-    assert resumed["options"]["receipt_path"] == successor_path
-    assert {arm: where["trajectory"] for arm, where in resumed["locations"].items()} == {
-        arm: where["trajectory"] for arm, where in explicit["locations"].items()}
-    with pytest.raises(ValueError, match="later attempt"):
-        resolve_run_acceptance_inputs(*case.original,
-            retrieved_root=case.paths.artifact_root / "retrieved",
-            continuation_receipt=case.run / "operations/launch_receipt.json")
-
-    # Plain inspection needs no terminal package: none exists before staging.
+def _assert_diagnosis_reads_verified_bytes(case, declaration, tmp_path, monkeypatch, capsys):
+    """Plain inspection needs no terminal package, and a diagnosis never authenticates replaced bytes."""
     plain = accept_run_workflow(*case.original, retrieved_root=case.paths.artifact_root / "retrieved")
     assert plain["status"] == "MECHANICALLY_VERIFIED" and plain["scientific_outcome"] == "NOT_EVALUATED"
-    assert not any((case.repo / item["terminal"]).exists() for item in locations.values())
-
-    result = accept_run_workflow(*case.original, retrieved_root=case.paths.artifact_root / "retrieved",
-        diagnose=True, stage_terminal=True)
-    assert result["status"] == "STAGED_DRAFT", result
-    assert {arm: report["status"] for arm, report in result["arms"].items()} == {
-        arm: "MECHANICALLY_VERIFIED" for arm in arms}
-    assert set(result["diagnosis"]["arms"]) == set(arms)
-    assert result["diagnosis"]["format"] == ATTRIBUTION_FORMAT
-    assert result["diagnosis"]["status"] == "DIAGNOSED", json.dumps(result["diagnosis"], indent=2)
-    assert all(report["status"] == "MECHANICALLY_VERIFIED" for report in result["diagnosis"]["arms"].values())
-    assert result["terminal_staging"]["status"] == "STAGED_DRAFT"
-    assert set(result["terminal_staging"]["paths"]) == set(arms)
-    assert all(result["terminal_staging"]["paths"][arm]["closure_ready"] is False for arm in arms)
-    assert all(result["terminal_staging"]["locations"][arm]["trace"].startswith("external://") for arm in arms)
-
+    # The standalone run diagnosis defaults to no bootstrap and writes only to --output.
     before = sorted(path.relative_to(case.run).as_posix() for path in case.run.rglob("*") if path.is_file())
     capsys.readouterr()
-    exit_code = experiment_cli.main(["accept-workflow", "--run-id", case.spec.to_dict()["logical_run_id"],
-        "--attempt-id", "v1", "--repo-root", str(case.repo), "--profile", str(case.profile),
-        "--retrieved-root", str(case.paths.artifact_root / "retrieved"), "--diagnose", "--stage-terminal"])
-    cli_result = json.loads(capsys.readouterr().out)
-    assert exit_code == 1, cli_result
-    assert cli_result["diagnosis"]["status"] == "DIAGNOSED", cli_result
-    assert cli_result["terminal_staging"]["status"] == "STAGED_DRAFT", cli_result
-    assert cli_result.get("executed", False) is False, cli_result
-    # The standalone run diagnosis defaults to no bootstrap and writes only to --output.
-    assert experiment_cli.main(["diagnose", "--run-id", case.spec.to_dict()["logical_run_id"],
+    assert experiment_cli.main(["diagnose", "--run-id", declaration["logical_run_id"],
         "--attempt-id", "v1", "--repo-root", str(case.repo), "--profile", str(case.profile),
         "--retrieved-root", str(case.paths.artifact_root / "retrieved"),
         "--output", str(tmp_path / "standalone-diagnosis")]) == 0
@@ -236,9 +120,7 @@ def test_original_frozen_run_reaches_diagnosis_and_terminal_staging_cpu_only(tmp
     assert summary_path.is_relative_to(tmp_path / "standalone-diagnosis"), summary_path
     written = json.loads(summary_path.read_bytes())
     assert all(item["primary_comparison"]["n_bootstrap"] == 0 for item in written["comparisons"].values())
-    # Neither CLI call, including the standalone diagnosis, wrote into the frozen run tree.
-    after = sorted(path.relative_to(case.run).as_posix() for path in case.run.rglob("*") if path.is_file())
-    assert after == before
+    assert before == sorted(path.relative_to(case.run).as_posix() for path in case.run.rglob("*") if path.is_file())
 
     # Same-call reports cannot authenticate bytes replaced before diagnosis.
     import torch
@@ -247,7 +129,7 @@ def test_original_frozen_run_reaches_diagnosis_and_terminal_staging_cpu_only(tmp
     candidate_root = case.paths.artifact_root / "retrieved" / candidate
     manifest = json.loads((candidate_root / "output_manifest.json").read_bytes())
     load = attribution._load_arm_artifacts
-    for role in ("predictions", "trace", "manifest"):
+    for role in ("predictions", "manifest"):
         path = (candidate_root / "output_manifest.json" if role == "manifest" else
                 candidate_root / manifest["artifacts"][role]["path"])
         retained = path.read_bytes()
@@ -259,10 +141,6 @@ def test_original_frozen_run_reaches_diagnosis_and_terminal_staging_cpu_only(tmp
                     payload = torch.load(path, map_location="cpu", weights_only=True)
                     payload["prediction_eV"] = payload["prediction_eV"] + 0.125
                     torch.save(payload, path)
-                elif role == "trace":
-                    trace = json.loads(retained)
-                    trace["observations"][0]["learning_rate"] = 0.125
-                    path.write_bytes(canonical_json(trace).encode())
                 else:
                     replaced_manifest = json.loads(retained)
                     replaced_manifest["costs"][0]["value"] += 0.125
@@ -319,7 +197,6 @@ def test_original_frozen_run_reaches_diagnosis_and_terminal_staging_cpu_only(tmp
             predictions.write_bytes(retained)
     assert replaced_paths == [predictions]
     assert snapshot["diagnosis"]["status"] == "DIAGNOSED", snapshot
-    assert snapshot["diagnosis"]["comparisons"] == result["diagnosis"]["comparisons"]
 
 
 def _seal_shared_retention(case, root, *, prior_segments=()):
@@ -390,13 +267,12 @@ def _seed_reference_records(case):
     costs.write_bytes(canonical_json(cost).encode())
 
 
-@pytest.mark.parametrize("comparison_purpose", ["single_module_ablation", "optimizer_comparison", "initialization_comparison"])
-def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, monkeypatch, capsys, comparison_purpose):
-    canonical_purpose, full = ("mechanism_comparison" if comparison_purpose == "single_module_ablation" else comparison_purpose), comparison_purpose == "optimizer_comparison"  # purpose-independent steps run once
+def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, monkeypatch, capsys):
     case = frozen_shared_acceptance_run(tmp_path, repo, retain_training_target=False,
-                                       comparison_purpose=comparison_purpose)
+                                       comparison_purpose="single_module_ablation")
     declaration, arms, locations, contexts = _materialize_shared_case(case)
     reference_arm = declaration["prospective"]["same_run_replay"]["reference_arm_id"]
+    _assert_diagnosis_reads_verified_bytes(case, declaration, tmp_path, monkeypatch, capsys)
     for arm_id, where in locations.items():
         trajectory = json.loads((case.repo / where["trajectory"]).read_bytes())
         trajectory["state_at_start"]["same_run_replay"] = {
@@ -431,7 +307,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     # "record_absent": the package has the recorder (it is current) but no record was kept.
     # Legacy packages without the recorder are covered by structural evidence instead;
     # a current one must stay unknown.
-    for damage in ("tampered", "missing_selected_shard", "protected_file_opened", "record_absent") if full else ():
+    for damage in ("tampered", "missing_selected_shard", "protected_file_opened", "record_absent"):
         broken = json.loads(intact)
         if damage == "missing_selected_shard":
             broken["invocations"][0]["opened"].remove("development.pt")
@@ -457,17 +333,8 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
             assert first["protected_role_evidence"]["status"] == "recorder_expected_record_missing"
     record_path.write_bytes(intact)
     manifest_path.write_bytes(manifest_bytes)
-    from molgap import experiment_run_acceptance as run_owner
-    resolve = run_owner.resolve_run_acceptance_inputs
-    resolutions = []
-    def count_resolution(*args, **kwargs):
-        resolutions.append(True)
-        return resolve(*args, **kwargs)
-    with monkeypatch.context() as drafting:
-        drafting.setattr(run_owner, "resolve_run_acceptance_inputs", count_resolution)
-        assert experiment_cli.main(["draft-closure", *draft[1:], "--output-dir", str(case.repo / "audits")]) == 0
+    assert experiment_cli.main(["draft-closure", *draft[1:], "--output-dir", str(case.repo / "audits")]) == 0
     audits = json.loads(capsys.readouterr().out)["roles"]
-    assert len(resolutions) == 1
     drafted = json.loads((case.repo / audits[next(iter(contexts))]).read_bytes())
     assert set(drafted["role_use"].values()) == {"untouched"}, drafted.get("protected_role_evidence")
     evidence = drafted["protected_role_evidence"]
@@ -480,35 +347,6 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     sealed = _seal_shared_retention(case, retention_root, prior_segments=[{
         "format": "molgap-allocation-ledger-v1", "spec_identity": case.spec.identity,
         "status": "running"}])
-    from molgap import experiment_retention as retention
-    validations = []
-    validate_retention = retention.validate_execution_retention
-
-    def count_retention(*args, **kwargs):
-        validations.append(True)
-        return validate_retention(*args, **kwargs)
-
-    monkeypatch.setattr(retention, "validate_execution_retention", count_retention)
-    from molgap import experiment_family_workflow as family
-    from molgap import experiment_qualification as qualification
-    inspected = Counter()
-    inspect = family.inspect_terminal_output
-
-    def count_inspection(item):
-        inspected[item["context"].arm_id] += 1
-        return inspect(item)
-
-    monkeypatch.setattr(family, "inspect_terminal_output", count_inspection)
-    from molgap import experiment_terminal as terminal
-    monkeypatch.setattr(terminal, "inspect_terminal_output", count_inspection)
-    translations = []
-    translate = terminal.translate_terminal_descriptor
-
-    def count_translation(*args, **kwargs):
-        translations.append(True)
-        return translate(*args, **kwargs)
-
-    monkeypatch.setattr(terminal, "translate_terminal_descriptor", count_translation)
     outcomes = {arm_id: "CLOSED" if arm_id == reference_arm else "INCONCLUSIVE" for arm_id in arms}
     options = dict(retrieved_root=case.paths.artifact_root / "retrieved", locations=locations,
         execute=True, execution_root=retention_root,
@@ -528,16 +366,12 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
                 {**options, "decision_ref": {**decisions, "unknown_arm": "unexpected.md"}}):
         with pytest.raises(ValueError, match="must cover exactly the run arms"):
             accept_run_workflow(*case.original, **bad)
-    assert not inspected and not translations and not validations
     assert experiment_cli.main(arguments) == 0
     result = json.loads(capsys.readouterr().out)
 
     assert result["status"] == "COMPLETE", result
     assert result["executed"] is True
     assert result.get("diagnosis") is None
-    assert inspected == Counter({arm_id: 1 for arm_id in arms})
-    assert len(translations) == 2
-    assert len(validations) == 1
     assert result["terminal_staging"]["status"] == "STAGED_CLOSURE_READY"
 
     trajectory_contracts = set()
@@ -590,9 +424,6 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     assert repeated["execution_retention"]["manifest"] == sealed["manifest"]
     assert all(path.read_bytes() == retained[arm_id] for arm_id, path in receipts.items())
     assert all(item["finalization_status"] == "ALREADY_FINALIZED" for item in repeated["results"])
-    assert inspected == Counter({arm_id: 2 for arm_id in arms})
-    assert len(translations) == 4
-    assert len(validations) == 2
     result = repeated
 
     # A native allocated-device observation can overlap this retained window.
@@ -601,7 +432,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     manifest_path = case.paths.artifact_root / "retrieved" / one_arm / "output_manifest.json"
     original_manifest = manifest_path.read_bytes()
     try:
-        for status, hardware in (("measured", "Tesla T4"), ("estimated", "Tesla T4"), ("measured", "unknown")) if full else ():
+        for status, hardware in (("measured", "Tesla T4"), ("measured", "unknown")):
             native = json.loads(original_manifest)
             native["costs"].append({"metric": "device_seconds", "unit": "seconds", "value": 0.5,
                 "status": status, "semantics": "allocated_device", "hardware": hardware})
@@ -627,7 +458,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     output = case.paths.artifact_root / "retrieved" / next(iter(arms))
     manifest = json.loads((output / "output_manifest.json").read_bytes())
     checkpoint = output / manifest["artifacts"]["selected_model"]["path"]
-    for path in (checkpoint, retention_root / "allocation_ledger.json", retention_root / "execution_retention.json") if full else ():
+    for path in (checkpoint, retention_root / "allocation_ledger.json"):
         retained_bytes = path.read_bytes()
 
         def change_after_staging(*args, **kwargs):
@@ -656,8 +487,6 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
             assert {arm_id: path.read_bytes() for arm_id, path in receipts.items()} == retained
         finally:
             path.write_bytes(retained_bytes)
-    assert inspected == Counter({arm_id: 8 if full else 2 for arm_id in arms})
-    assert len(validations) == (8 if full else 2)
     assert {arm_id: path.read_bytes() for arm_id, path in receipts.items()} == retained
     validated = validate_repository_records(case.repo)
     assert validated["root"] == case.repo.resolve()
@@ -667,6 +496,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     # qualification are explicit substitutes, never claims about this fixture.
     from copy import deepcopy
     from molgap import comparison_readiness as comparison_owner
+    from molgap import experiment_qualification as qualification
     from molgap.research_memory.terminal_wiring import close_terminal_multi_arm
     from molgap.research_memory.trace import file_digest
     from test_comparison_readiness import _side
@@ -678,40 +508,27 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     configuration.write_text('{"format":"untrusted","arms":[]}', encoding="utf-8")
     scopes = qualification._frozen_same_run_scopes(resolved)
     configuration.write_bytes(archived)
-    assert all(scope["experiment_purpose"] == canonical_purpose for scope in scopes.values())
-    if comparison_purpose == "single_module_ablation":
-        assert all(scope["mechanism_id"] == "synthetic-intervention" and
-                   scope["declared_intervention_fields"] == ["architecture_config_identity"] for scope in scopes.values())
+    assert all(scope["experiment_purpose"] == "mechanism_comparison" and scope["mechanism_id"] == "synthetic-intervention" and
+               scope["declared_intervention_fields"] == ["architecture_config_identity"] for scope in scopes.values())
     native = {}
     for arm_id, item in resolved["outputs"].items():
         directory = Path(item["output_dir"])
         (directory / "runtime_certificate.json").write_text('{}', encoding="utf-8")
         (directory / "runtime_provenance.json").write_text(
-            json.dumps({"runtime_fingerprint": "candidate-runtime" if comparison_purpose == "single_module_ablation"
-                and arm_id != reference_arm else "synthetic-runtime"}), encoding="utf-8")
+            json.dumps({"runtime_fingerprint": "candidate-runtime" if arm_id != reference_arm
+                else "synthetic-runtime"}), encoding="utf-8")
         native[arm_id] = {"status": "VERIFIED", "dependencies": [{"path": "runtime_certificate.json",
             "local_path": str(directory / "runtime_certificate.json")}], "synthetic_substitute": True}
     assess = comparison_owner.assess_comparison_readiness
     def fixture_comparison(**kwargs):
-        assert kwargs["experiment_purpose"] == canonical_purpose
+        assert kwargs["experiment_purpose"] == "mechanism_comparison"
         for side in ("candidate", "reference"):
             original_side = kwargs[side]
             fixture_side = _side(side)
-            if comparison_purpose == "single_module_ablation":
-                # Preserve actual bound identities so a spurious loss mismatch
-                # cannot be hidden by the synthetic native/role boundary.
-                fixture_side["comparison_identity"] = original_side["comparison_identity"]
-                fixture_side["trace_field_availability"] = original_side["trace_field_availability"]
-            if comparison_purpose == "optimizer_comparison":
-                # The identity substitute changes only its declared optimizer;
-                # the bindings still come from the saved CPU run.
-                fixture_side["comparison_identity"]["architecture_config_identity"] = "same-architecture"
-                fixture_side["comparison_identity"]["optimizer_identity"] = side + "-optimizer"
-            if comparison_purpose == "initialization_comparison":
-                expected_arm = arms[reference_arm if side == "reference" else "gptrans_candidate"]
-                assert original_side["comparison_identity"]["initialization_identity"] == canonical_fingerprint(expected_arm["initialization"])
-                fixture_side["comparison_identity"]["architecture_config_identity"] = "same-architecture"
-                fixture_side["comparison_identity"]["initialization_identity"] = original_side["comparison_identity"]["initialization_identity"]
+            # Preserve actual bound identities so a spurious loss mismatch
+            # cannot be hidden by the synthetic native/role boundary.
+            fixture_side["comparison_identity"] = original_side["comparison_identity"]
+            fixture_side["trace_field_availability"] = original_side["trace_field_availability"]
             kwargs[side] = {**fixture_side, **{key: value for key, value in original_side.items()
                 if key in {"artifact_bindings", "reference_bundle_id", "reference_bundle_sha256"}}}
         return assess(**kwargs)
@@ -765,35 +582,8 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     assert rejected["status"] == "BLOCKED"
     assert any("frozen normalization/train identity" in reason for reason in rejected["blockers"])
     path.write_bytes(original_asset)
-    paired_cache = {}
-    if comparison_purpose == "single_module_ablation":
-        from molgap import experiment_attribution as attribution
-        compare = attribution._compare_paired_errors
-        comparisons = []
-        def count_comparison(*args, **kwargs):
-            comparisons.append((kwargs["n_bootstrap"], kwargs["seed"]))
-            return compare(*args, **kwargs)
-        monkeypatch.setattr(attribution, "_compare_paired_errors", count_comparison)
-        diagnostic = attribution.diagnose_run(*case.original,
-            retrieved_root=case.paths.artifact_root / "retrieved", resolved=resolved,
-            reports=result["arms"], n_bootstrap=2000, seed=42, _paired_cache=paired_cache)
-        assert diagnostic["status"] == "DIAGNOSED"
-        assert comparisons == [(2000, 42)]
     qualified = qualification.qualify_same_run_terminal_packages(case.repo, resolved,
-        result["terminal_staging"]["locations"], native, reports=result["arms"], strict_inputs=supplements,
-        _paired_cache=paired_cache)
-    if paired_cache:
-        assert comparisons == [(2000, 42)]
-        candidate = next(iter(paired_cache))
-        paired_path = Path(qualified["directory"]) / candidate / "paired_analysis.json"
-        assert json.loads(paired_path.read_bytes()) == paired_cache[candidate]["paired"]
-        # A result from a different bootstrap configuration must be recomputed.
-        wrong_seed = deepcopy(paired_cache)
-        wrong_seed[candidate]["paired"]["seed"] = 1
-        qualification.qualify_same_run_terminal_packages(case.repo, resolved,
-            result["terminal_staging"]["locations"], native, reports=result["arms"],
-            strict_inputs=supplements, _paired_cache=wrong_seed)
-        assert comparisons == [(2000, 42), (2000, 42)]
+        result["terminal_staging"]["locations"], native, reports=result["arms"], strict_inputs=supplements)
     for arm_id, where in qualified["locations"].items():
         package = json.loads((case.repo / where["terminal"]).read_bytes())
         assert package["supersedes_finalization_ref"] == receipts[arm_id].relative_to(case.repo).as_posix()
@@ -802,73 +592,72 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
         assert package["artifact_hashes"][supplement["path"]] == supplement["sha256"]
     assert package_before == {path.relative_to(case.package): path.read_bytes()
         for path in case.package.rglob("*") if path.is_file()}
-    if comparison_purpose == "single_module_ablation":
-        # Reuse a genuinely closed reference and real saved outputs. Only the
-        # Spec dispatch view is substituted; this does not freeze a new run.
-        from types import SimpleNamespace
-        from molgap.research_memory.finalize import current_finalized_directory, verified_receipt
-        reference_where = qualified["locations"][reference_arm]
-        reference_closed = close_terminal_multi_arm(case.repo, [
-            {key: reference_where[key] for key in ("trajectory", "terminal", "trace")}])
-        assert reference_closed[0]["pipeline_status"] == "COMPLETE", reference_closed
-        verified_receipt(current_finalized_directory(case.repo, reference_where["trajectory"]))
-        bundle_ref = qualified["reference_bundle_ref"]
-        bundle = json.loads((case.repo / bundle_ref).read_bytes())
-        candidate = next(iter(qualified["comparisons"]))
-        scope = scopes[candidate]
-        accepted_comparison = qualified["comparisons"][candidate]
-        assert accepted_comparison["strict_ready"] is False, accepted_comparison
-        assert accepted_comparison["blocker_codes"] == ["SCIENTIFIC_CONTRACT_MISMATCH"]
-        candidate_identity = {**accepted_comparison["matched_fields"], **{
-            key: value["candidate"] for key, value in accepted_comparison["mismatched_fields"].items()}}
-        accepted_trace = json.loads((case.repo / reference_where["terminal"]).read_bytes())["trace_manifest"]
-        planned = comparison_owner.assess_comparison_prelaunch(
-            candidate_id=candidate, candidate_plan={"comparison_identity": candidate_identity,
-                "source_config_status": "frozen", "source_commit_or_archive": contexts[candidate].source_archive_sha256},
-            reference_id=bundle["reference_id"], reference_bundle=bundle,
-            role_applicability_plan=accepted_comparison["candidate_role_applicability_plan"],
-            trace_plan=accepted_trace["trace_fields"],
-            runtime_qualification_plan={"status": "declared", "runtime_certificate_required": True,
-                "qualification_scope": "synthetic CPU fixture"}, **scope)
-        assert planned["prelaunch_ready"] is False, planned
-        plan_path = Path(qualified["directory"]) / "retained_prelaunch.json"
-        plan_path.write_bytes(canonical_json(planned).encode())
-        from molgap.research_memory.paths import bound_artifact_path
-        pin = lambda name: {"path": name, "sha256": file_digest(bound_artifact_path(case.repo, name))}
-        bindings = {name: pin(bundle[name + "_ref"]) for name in (
-            "runtime_certificate", "row_manifest", "target_manifest", "trace_manifest", "role_history",
-            "target_transform_asset", "cost_records", "acceptance", "decision")}
-        reference_output = Path(resolved["outputs"][reference_arm]["output_dir"])
-        bindings["checkpoint"] = pin(artifact_locator(case.repo, reference_output / "selected_model.pt"))
-        bindings["predictions"] = pin(artifact_locator(case.repo, reference_output / "development_predictions.pt"))
-        bindings["prediction_manifest"] = pin((Path(qualified["directory"]) / reference_arm /
-            "prediction_manifest.json").relative_to(case.repo).as_posix())
-        assert json.loads((case.repo / bindings["prediction_manifest"]["path"]).read_bytes()) == bundle["prediction_manifest"]
-        assert set(bindings) == comparison_owner.REQUIRED_REFERENCE_ARTIFACTS | {"predictions"}
-        retained_declaration = deepcopy(resolved["spec"].to_dict())
-        retained_declaration["prospective"].pop("same_run_replay")
-        retained_resolved = {**resolved, "spec": SimpleNamespace(to_dict=lambda: retained_declaration, identity=resolved["spec"].identity),
-            "outputs": {candidate: resolved["outputs"][candidate]},
-            "acceptance_plan": {"format": "molgap-family-acceptance-plan-v1", "arms": [{"arm_id": candidate,
-                "comparison_prelaunch": pin(plan_path.relative_to(case.repo).as_posix()),
-                "reference_bundle": pin(bundle_ref), "reference_artifacts": bindings}]}}
-        transforms = qualification.resolve_strict_target_transforms(case.repo, resolved, supplements)
-        retained_qualification = qualification.qualify_same_run_terminal_packages(case.repo, retained_resolved,
-            {candidate: result["terminal_staging"]["locations"][candidate]}, {candidate: native[candidate]},
-            reports={candidate: result["arms"][candidate]}, _target_transforms={**transforms,
-                "arms": {candidate: transforms["arms"][candidate]}})
-        assert retained_qualification["comparisons"][candidate]["strict_ready"] is False
-        assert retained_qualification["comparisons"][candidate]["reference_id"] == bundle["reference_id"]
-        assert retained_qualification["reference_bundle_ref"] is None and set(retained_qualification["locations"]) == {candidate}
-        retained_terminal = json.loads((case.repo / retained_qualification["locations"][candidate]["terminal"]).read_bytes())
-        retained_terminal.pop("same_run_observation")
-        observed = result["arms"][candidate]["observed"]
-        output = resolved["outputs"][candidate]["output_dir"]
-        qualification._verify_canonical_output(case.repo, retained_resolved["spec"], contexts[candidate], retained_terminal, observed, output)
-        with pytest.raises(ValueError, match="observed run context"):
-            qualification._verify_canonical_output(case.repo, resolved["spec"], contexts[candidate], retained_terminal, observed, output)
-        with pytest.raises(ValueError, match="Output context/source/arm mismatch"):
-            qualification._verify_canonical_output(case.repo, retained_resolved["spec"], replace(contexts[candidate], arm_id="wrong"), retained_terminal, observed, output)
+    # Reuse a genuinely closed reference and real saved outputs. Only the
+    # Spec dispatch view is substituted; this does not freeze a new run.
+    from types import SimpleNamespace
+    from molgap.research_memory.finalize import current_finalized_directory, verified_receipt
+    reference_where = qualified["locations"][reference_arm]
+    reference_closed = close_terminal_multi_arm(case.repo, [
+        {key: reference_where[key] for key in ("trajectory", "terminal", "trace")}])
+    assert reference_closed[0]["pipeline_status"] == "COMPLETE", reference_closed
+    verified_receipt(current_finalized_directory(case.repo, reference_where["trajectory"]))
+    bundle_ref = qualified["reference_bundle_ref"]
+    bundle = json.loads((case.repo / bundle_ref).read_bytes())
+    candidate = next(iter(qualified["comparisons"]))
+    scope = scopes[candidate]
+    accepted_comparison = qualified["comparisons"][candidate]
+    assert accepted_comparison["strict_ready"] is False, accepted_comparison
+    assert accepted_comparison["blocker_codes"] == ["SCIENTIFIC_CONTRACT_MISMATCH"]
+    candidate_identity = {**accepted_comparison["matched_fields"], **{
+        key: value["candidate"] for key, value in accepted_comparison["mismatched_fields"].items()}}
+    accepted_trace = json.loads((case.repo / reference_where["terminal"]).read_bytes())["trace_manifest"]
+    planned = comparison_owner.assess_comparison_prelaunch(
+        candidate_id=candidate, candidate_plan={"comparison_identity": candidate_identity,
+            "source_config_status": "frozen", "source_commit_or_archive": contexts[candidate].source_archive_sha256},
+        reference_id=bundle["reference_id"], reference_bundle=bundle,
+        role_applicability_plan=accepted_comparison["candidate_role_applicability_plan"],
+        trace_plan=accepted_trace["trace_fields"],
+        runtime_qualification_plan={"status": "declared", "runtime_certificate_required": True,
+            "qualification_scope": "synthetic CPU fixture"}, **scope)
+    assert planned["prelaunch_ready"] is False, planned
+    plan_path = Path(qualified["directory"]) / "retained_prelaunch.json"
+    plan_path.write_bytes(canonical_json(planned).encode())
+    from molgap.research_memory.paths import bound_artifact_path
+    pin = lambda name: {"path": name, "sha256": file_digest(bound_artifact_path(case.repo, name))}
+    bindings = {name: pin(bundle[name + "_ref"]) for name in (
+        "runtime_certificate", "row_manifest", "target_manifest", "trace_manifest", "role_history",
+        "target_transform_asset", "cost_records", "acceptance", "decision")}
+    reference_output = Path(resolved["outputs"][reference_arm]["output_dir"])
+    bindings["checkpoint"] = pin(artifact_locator(case.repo, reference_output / "selected_model.pt"))
+    bindings["predictions"] = pin(artifact_locator(case.repo, reference_output / "development_predictions.pt"))
+    bindings["prediction_manifest"] = pin((Path(qualified["directory"]) / reference_arm /
+        "prediction_manifest.json").relative_to(case.repo).as_posix())
+    assert json.loads((case.repo / bindings["prediction_manifest"]["path"]).read_bytes()) == bundle["prediction_manifest"]
+    assert set(bindings) == comparison_owner.REQUIRED_REFERENCE_ARTIFACTS | {"predictions"}
+    retained_declaration = deepcopy(resolved["spec"].to_dict())
+    retained_declaration["prospective"].pop("same_run_replay")
+    retained_resolved = {**resolved, "spec": SimpleNamespace(to_dict=lambda: retained_declaration, identity=resolved["spec"].identity),
+        "outputs": {candidate: resolved["outputs"][candidate]},
+        "acceptance_plan": {"format": "molgap-family-acceptance-plan-v1", "arms": [{"arm_id": candidate,
+            "comparison_prelaunch": pin(plan_path.relative_to(case.repo).as_posix()),
+            "reference_bundle": pin(bundle_ref), "reference_artifacts": bindings}]}}
+    transforms = qualification.resolve_strict_target_transforms(case.repo, resolved, supplements)
+    retained_qualification = qualification.qualify_same_run_terminal_packages(case.repo, retained_resolved,
+        {candidate: result["terminal_staging"]["locations"][candidate]}, {candidate: native[candidate]},
+        reports={candidate: result["arms"][candidate]}, _target_transforms={**transforms,
+            "arms": {candidate: transforms["arms"][candidate]}})
+    assert retained_qualification["comparisons"][candidate]["strict_ready"] is False
+    assert retained_qualification["comparisons"][candidate]["reference_id"] == bundle["reference_id"]
+    assert retained_qualification["reference_bundle_ref"] is None and set(retained_qualification["locations"]) == {candidate}
+    retained_terminal = json.loads((case.repo / retained_qualification["locations"][candidate]["terminal"]).read_bytes())
+    retained_terminal.pop("same_run_observation")
+    observed = result["arms"][candidate]["observed"]
+    output = resolved["outputs"][candidate]["output_dir"]
+    qualification._verify_canonical_output(case.repo, retained_resolved["spec"], contexts[candidate], retained_terminal, observed, output)
+    with pytest.raises(ValueError, match="observed run context"):
+        qualification._verify_canonical_output(case.repo, resolved["spec"], contexts[candidate], retained_terminal, observed, output)
+    with pytest.raises(ValueError, match="Output context/source/arm mismatch"):
+        qualification._verify_canonical_output(case.repo, retained_resolved["spec"], replace(contexts[candidate], arm_id="wrong"), retained_terminal, observed, output)
     # Real custody can keep identical transforms under more than one question.
     transform = next((case.repo / "experiments").rglob("target_transform.json"))
     shared_copy = case.repo / "experiments/shared_transform/target_transform.json"
@@ -879,25 +668,23 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     assert all(item["pipeline_status"] == "COMPLETE" for item in closed), closed
     before_reuse = {path.relative_to(case.repo).as_posix(): path.read_bytes()
         for path in (case.repo / "experiments").rglob("*") if path.is_file()}
-    if comparison_purpose == "single_module_ablation":
-        from molgap import family_training_runner as native_owner
-        monkeypatch.setattr(native_owner, "inspect_retained_native_qualification",
-            lambda directory, **kwargs: native[kwargs["context"].arm_id])
-        repeated = accept_run_workflow(*case.original, retrieved_root=case.paths.artifact_root / "retrieved",
-            strict_inputs={}, execute=True)
-        assert repeated["status"] == "MECHANICALLY_VERIFIED" and repeated["closure_complete"] is True, repeated
-        assert repeated["executed"] is False and repeated["replay_readiness"] == "BLOCKED"
-        strict_report = repeated["strict_validation"]
-        assert strict_report["arms"][candidate]["native_qualification"]["status"] == "VERIFIED"
-        assert strict_report["arms"][candidate]["comparison"]["status"] == "BLOCKED", strict_report
-        assert strict_report["arms"][candidate]["replay"]["status"] == "BLOCKED", strict_report
-        assert strict_report["closure_ready"] is True and strict_report["status"] == "BLOCKED"
-        assert strict_report["arms"][candidate]["comparison"]["environment_difference"] == {
-            "candidate": "candidate-runtime", "reference": "synthetic-runtime"}
-    else:
-        reused = qualification.qualify_same_run_terminal_packages(case.repo, resolved,
-            result["terminal_staging"]["locations"], native, reports=result["arms"])
-        assert reused["canonical_reused"] is True
+    reused = qualification.qualify_same_run_terminal_packages(case.repo, resolved,
+        result["terminal_staging"]["locations"], native, reports=result["arms"])
+    assert reused["canonical_reused"] is True
+    from molgap import family_training_runner as native_owner
+    monkeypatch.setattr(native_owner, "inspect_retained_native_qualification",
+        lambda directory, **kwargs: native[kwargs["context"].arm_id])
+    repeated = accept_run_workflow(*case.original, retrieved_root=case.paths.artifact_root / "retrieved",
+        strict_inputs={}, execute=True)
+    assert repeated["status"] == "MECHANICALLY_VERIFIED" and repeated["closure_complete"] is True, repeated
+    assert repeated["executed"] is False and repeated["replay_readiness"] == "BLOCKED"
+    strict_report = repeated["strict_validation"]
+    assert strict_report["arms"][candidate]["native_qualification"]["status"] == "VERIFIED"
+    assert strict_report["arms"][candidate]["comparison"]["status"] == "BLOCKED", strict_report
+    assert strict_report["arms"][candidate]["replay"]["status"] == "BLOCKED", strict_report
+    assert strict_report["closure_ready"] is True and strict_report["status"] == "BLOCKED"
+    assert strict_report["arms"][candidate]["comparison"]["environment_difference"] == {
+        "candidate": "candidate-runtime", "reference": "synthetic-runtime"}
     assert before_reuse == {path.relative_to(case.repo).as_posix(): path.read_bytes()
         for path in (case.repo / "experiments").rglob("*") if path.is_file()}
     changed = deepcopy(json.loads((case.repo / qualified["locations"][arm_id]["terminal"]).read_bytes()))

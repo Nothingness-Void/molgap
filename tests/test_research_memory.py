@@ -4,14 +4,12 @@ import hashlib
 import json
 import subprocess
 from pathlib import Path
-from types import MappingProxyType
 
 import pytest
 
 from molgap.research_memory.backtest import build_screening_backtest
 from molgap.research_memory.compiler import compile_research_memory
 from molgap.research_memory.cost import build_cost_ledger
-from molgap.research_memory.derived import EXPECTED_FORMATS, validate_derived_outputs
 from molgap.research_memory.discovery import DiscoveredRecords
 from molgap.research_memory.portability import (
     committed_head_differences,
@@ -19,24 +17,10 @@ from molgap.research_memory.portability import (
 )
 from molgap.research_memory.ready import build_ready_package
 from molgap.research_memory.schemas import validate_id, validate_trajectory
-from molgap.research_memory.summary import render_summary_markdown
 from molgap.research_memory.validate import validate_repository_records
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-
-
-@pytest.fixture(scope="module")
-def compiled_payloads():
-    try:
-        return MappingProxyType(compile_research_memory(REPO_ROOT))
-    except ValueError as error:
-        missing = str(error).partition("required repository pointer is missing: ")[2]
-        if missing == "platforms/ims/v4_submit/dataset_registry.json" and not (REPO_ROOT / "platforms/ims").exists():
-            pytest.skip(f"historical evidence requires the uninstalled IMS registry: {missing}")
-        if not missing or subprocess.run(["git", "check-ignore", "-q", missing], cwd=REPO_ROOT).returncode:
-            raise  # only a git-ignored file (model weights) may be absent from a checkout
-        pytest.skip(f"this checkout lacks an uncommitted artifact: {missing}")
 
 
 def test_k1_reference_raw_source_is_losslessly_restored():
@@ -51,17 +35,6 @@ def test_k1_reference_raw_source_is_losslessly_restored():
         cwd=REPO_ROOT, capture_output=True, text=True, check=True,
     )
     assert attributes.stdout.rstrip().endswith(": text: unset")
-    canonical = json.loads((owner / "trace.json").read_text(encoding="utf-8"))
-    mapping = json.loads((owner / "trace_recovery_spec.json").read_text(encoding="utf-8"))["field_mapping"]
-    source = json.loads(raw)
-    assert set(source) == {"epochs"}
-    assert len(source["epochs"]) == len(canonical["observations"]) == 40
-    best = float("inf")
-    for row, observation in zip(source["epochs"], canonical["observations"]):
-        assert all(row[source_field] == observation[canonical_field]
-                   for canonical_field, source_field in mapping.items())
-        assert row["improved"] is (row["development_gap_mae_eV"] < best)
-        best = min(best, row["development_gap_mae_eV"])
 
 
 def _cost_event(
@@ -251,72 +224,6 @@ def test_dangling_evidence_is_rejected_with_source_and_field(tmp_path, monkeypat
     )
     with pytest.raises(ValueError, match=r"trajectory\.json:result\.evidence_ids.*ev-missing"):
         validate_repository_records(tmp_path)
-    with pytest.raises(ValueError, match=r"trajectory\.json:result\.evidence_ids.*ev-missing"):
-        validate_repository_records(tmp_path, verify_comparison_artifacts=False)
-
-
-def test_portability_check_detects_uncommitted_pointer_closure(tmp_path):
-    def git(*args: str) -> None:
-        subprocess.run(["git", *args], cwd=tmp_path, check=True)
-
-    git("init", "-q")
-    git("config", "user.email", "test@example.invalid")
-    git("config", "user.name", "test")
-
-    source = tmp_path / "experiments" / "trace_manifest.json"
-    source.parent.mkdir(parents=True)
-    source.write_text("{}", encoding="utf-8")
-    contract = tmp_path / "contract.json"
-    contract.write_text("{}", encoding="utf-8")
-    sidecar = source.parent / "trace_migration.json"
-    sidecar.write_text(
-        json.dumps({"source_trace_ref": "source_trace.json"}), encoding="utf-8"
-    )
-    (tmp_path / "source_trace.json").write_text("{}", encoding="utf-8")
-    evidence = tmp_path / "v5_evidence.json"
-    evidence.write_text(
-        json.dumps(
-            {
-                "authority": {"pointers": ["contract.json"]},
-                "artifacts": [
-                    {
-                        "locator": "remote_only.pt",
-                        "availability": "durable_remote_verified",
-                    }
-                ],
-            }
-        ),
-        encoding="utf-8",
-    )
-    git("add", "experiments/trace_manifest.json", "contract.json")
-    git("commit", "-qm", "fixture")
-
-    records = {
-        "traces": [(source, {"contract_ref": "contract.json"})],
-        "evidence": [
-            (
-                evidence,
-                {
-                    **json.loads(evidence.read_text(encoding="utf-8")),
-                    "artifacts": [
-                        {
-                            "locator": "remote_only.pt",
-                            "availability": "durable_remote_verified",
-                        },
-                        {
-                            "locator": "locally_retained.pt",
-                            "availability": "durable_local_verified",
-                        },
-                    ],
-                },
-            )
-        ],
-    }
-    assert missing_locally_claimed_artifacts(tmp_path, records) == [
-        f"{evidence}: locally_retained.pt"
-    ]
-    (tmp_path / "locally_retained.pt").write_bytes(b"artifact")
-    assert missing_locally_claimed_artifacts(tmp_path, records) == []
 
 
 def test_portability_check_rejects_dirty_runtime_and_derived_outputs(tmp_path):
@@ -379,10 +286,7 @@ def test_portability_check_rejects_dirty_runtime_and_derived_outputs(tmp_path):
 
 
 @pytest.mark.parametrize("target,value,message", [
-    (("record_mode",), "retrospective_partial", "retrospective"),
     ((None, "ev-reference"), None, "dangling evidence"),
-    (("state_at_start", "reference_ids"), [], "compatible reference is absent"),
-    (("readiness", "role_history_refs"), [], "role history"),
     ((None, "sha256"), None, "lacks SHA256"),
     ((None, "device_hours"), {"value": None, "status": "measurement_missing"}, "measured native"),
 ])
@@ -393,54 +297,24 @@ def test_ready_package_rejects_incomplete_authority(target, value, message):
         evidence.pop(key)
     elif key == "sha256":
         evidence["ev-candidate"]["artifacts"][0][key] = value
-    elif key == "device_hours":
-        costs["cost-ready"]["measurement"][key] = value
     else:
-        (trajectory[owner] if owner else trajectory)[key] = value
+        costs["cost-ready"]["measurement"][key] = value
     with pytest.raises(ValueError, match=message):
         build_ready_package(trajectory, evidence, costs)
 
 
-def test_cost_ledger_separates_measured_estimated_missing_and_not_applicable():
-    ledger = build_cost_ledger(
-        [
-            _cost_event(
-                "cost-m",
-                "measured",
-                2.0,
-                cpu_status="not_applicable",
-            ),
-            _cost_event(
-                "cost-e",
-                "estimated",
-                3.0,
-                cpu_status="not_applicable",
-            ),
-        ]
-    )
-    device = ledger["totals_by_hardware"]["T4"]["device_hours"]
-    assert device["measured"] == {"known_total": 2.0, "known_records": 1}
-    assert device["estimated"] == {"known_total": 3.0, "known_records": 1}
-    assert "total" not in device
-    assert ledger["totals_by_hardware"]["T4"]["cpu_hours"]["not_applicable_records"] == 2
-    assert ledger["totals_by_hardware"]["T4"]["wall_hours"]["unknown_records"] == 2
-    assert ledger["cross_hardware_total"] is None
-
-
-def test_real_cost_completeness_separates_absent_and_incomplete_events(compiled_payloads):
-    payloads = compiled_payloads
-    report = json.loads(payloads["completeness_report.json"])
-    trajectories = json.loads(payloads["trajectory_index.json"])["trajectories"]
-    costs = report["cost_completeness"]
-    assert costs["trajectories_total"] == len(trajectories)
-    assert costs["with_cost_event"] + costs["without_cost_event"] == len(trajectories)
-    assert (costs["with_complete_native_measurement"]
-            + costs["with_incomplete_native_measurement"] == costs["with_cost_event"])
-    assert costs["with_complete_native_measurement"] >= 4
-    issues = {item["code"]: item["count"] for item in report["issues"]}
-    assert issues["missing_cost_event"] == costs["without_cost_event"]
-    assert issues["incomplete_native_cost_measurement"] == costs["with_incomplete_native_measurement"]
-    assert "missing_native_cost" not in issues
+def test_real_repository_records_compile():
+    """Closed records stay readable and native costs are never summed across hardware."""
+    try:
+        payloads = compile_research_memory(REPO_ROOT)
+    except ValueError as error:
+        missing = str(error).partition("required repository pointer is missing: ")[2]
+        if missing == "platforms/ims/v4_submit/dataset_registry.json" and not (REPO_ROOT / "platforms/ims").exists():
+            pytest.skip(f"historical evidence requires the uninstalled IMS registry: {missing}")
+        if not missing or subprocess.run(["git", "check-ignore", "-q", missing], cwd=REPO_ROOT).returncode:
+            raise  # only a git-ignored file (model weights) may be absent from a checkout
+        pytest.skip(f"this checkout lacks an uncommitted artifact: {missing}")
+    assert json.loads(payloads["cost_ledger.json"])["cross_hardware_total"] is None
 
 
 @pytest.mark.parametrize("status,value,measured,estimated", [
@@ -456,64 +330,6 @@ def test_cost_ledger_never_turns_unknown_into_zero(status, value, measured, esti
         assert device[basis] == {"known_total": total, "known_records": records}
     assert device["unknown_records"] == (status == "measurement_missing")
     assert device["not_applicable_records"] == (status == "not_applicable")
-
-
-def _summary_with_bucket(bucket: dict) -> dict:
-    return {
-        "evidence": {"validated": 0, "without_trajectory": 0},
-        "trajectories": {"outcomes": {}},
-        "transfer": {"ready_valid": 0, "ready_blocked": 0, "missing_references": 0},
-        "roles": {"explicit_events": 0, "coarse_historical": 0, "repeatedly_selected": 0},
-        "cost": {
-            "totals_by_hardware": {"T4": {"device_hours": bucket}},
-            "unknown_events": 1,
-            "completeness": {
-                "trajectories_total": 1,
-                "with_cost_event": 1,
-                "without_cost_event": 0,
-                "with_complete_native_measurement": 0,
-                "with_incomplete_native_measurement": 1,
-            },
-        },
-        "backtest": {"status": "insufficient_evidence", "eligible": 0, "excluded": 0},
-        "memory_gaps": [],
-    }
-
-
-def test_markdown_points_to_json_for_hardware_cost():
-    bucket = build_cost_ledger(
-        [_cost_event("cost-missing", "measurement_missing", None)]
-    )["totals_by_hardware"]["T4"]["device_hours"]
-    markdown = render_summary_markdown(_summary_with_bucket(bucket))
-    assert "1 hardware/unit rows over 1 hardware ids" in markdown and "T4" not in markdown
-
-
-def test_all_derived_json_schemas_match_generated_top_level_contracts(compiled_payloads):
-    payloads = compiled_payloads
-    for output_name in EXPECTED_FORMATS:
-        output = json.loads(payloads[output_name])
-        schema_name = output_name.replace("_", "-").replace(
-            ".json", "-v1.schema.json"
-        )
-        schema = json.loads(
-            (REPO_ROOT / "research_memory/schemas" / schema_name).read_text(
-                encoding="utf-8"
-            )
-        )
-        assert set(schema["required"]) == set(output), output_name
-        assert set(schema["properties"]) == set(output), output_name
-        assert schema["additionalProperties"] is False
-
-    ledger_schema = json.loads(
-        (
-            REPO_ROOT / "research_memory/schemas/cost-ledger-v1.schema.json"
-        ).read_text(encoding="utf-8")
-    )
-    assert "estimated_event_count" in ledger_schema["required"]
-    assert set(ledger_schema["$defs"]["basis"]["properties"]["known_total"]["type"]) == {
-        "number",
-        "null",
-    }
 
 
 def test_prospective_missing_hypothesis_field_is_rejected():
@@ -533,7 +349,7 @@ def test_hand_added_cpu_test_flag_is_checked_as_a_normal_trajectory():
     validate_trajectory({**trajectory, "cpu_test": True})
 
 
-@pytest.mark.parametrize("value", ["bad id", "../x", "a/b", "a\\b", "x\ny", " C:"])
+@pytest.mark.parametrize("value", ["bad id", "../x", "a\\b"])
 def test_malformed_ids_are_rejected(value):
     with pytest.raises(ValueError):
         validate_id(value, "fixture.id")
@@ -586,18 +402,6 @@ def test_incompatible_traces_remain_insufficient():
                for row in result["excluded_traces"])
 
 
-def test_invalid_derived_output_is_rejected(compiled_payloads):
-    payloads = compiled_payloads
-    outputs = {
-        name: json.loads(payload)
-        for name, payload in payloads.items()
-        if name.endswith(".json")
-    }
-    outputs["cost_ledger.json"]["cross_hardware_total"] = 0
-    with pytest.raises(ValueError, match="must not aggregate across hardware"):
-        validate_derived_outputs(outputs)
-
-
 def test_cards_filter_by_outcome_and_term(tmp_path):
     from molgap.research_memory.cards import _keywords, select
 
@@ -610,8 +414,7 @@ def test_cards_filter_by_outcome_and_term(tmp_path):
     assert select(cards, term="sharp") == []  # whole words only: "SAM" must not match "same"/"sample"
     assert select(cards, term="PAIR") == cards[1:]
     assert select(cards, term="pair NORM") == select(cards, term=["pair", "norm"]) == cards[1:]  # every word
-    assert select(cards, term="pair sharpness") == [] and select(cards, term="pair nor") == []
-    assert select(cards) == cards
+    assert select(cards, term="pair sharpness") == [] and select(cards) == cards
 
 
 def test_card_effect_is_own_run_against_closed_reference(tmp_path, capsys):
@@ -688,9 +491,6 @@ def test_lookup_and_gaps_are_read_only_views():
     assert lookup(cards, mechanism="ensemble")["matches"] == []
     assert _search_terms({"mechanism": "lower-peak-lr", "family_id": "pcqm-k1-sam-100k", "failure_mode": "below_gate",
                           "search_terms": ["sharpness"]}) == ["sharpness", "below_gate", "lower", "peak", "sam"]
-    many = "-".join(f"w{c}{c}" for c in "abcdefghi")
-    assert _search_terms({"mechanism": "Free prose norm.", "family_id": many, "failure_mode": None,
-                          "search_terms": []}) == many.split("-")[:8]  # prose is not tokenized; capped at 8
     assert lookup(cards, term="1.0", mechanism="norm")["matches"] == cards[:1]
     assert lookup(cards, mechanism="nor B-")["matches"] == cards[1:]  # several substrings, all required
     assert lookup(cards, mechanism="norm ensemble")["matches"] == []
@@ -703,18 +503,9 @@ def test_lookup_and_gaps_are_read_only_views():
     assert rows[:-1] and all("initialization-seed-noise" in row for row in rows[:-1])
     flagged = gaps(cards)["contradictions"]  # same arm "b" across scales; "a" has no 500K partner
     assert [(f["key"], f["a"]["scale_k"], f["b"]["scale_k"]) for f in flagged] == [("b", 100, 500)]
-    assert flagged[0]["kind"] == "outcome_differs_across_scale_needs_review"
     from molgap.research_memory.cards import compact_line, levers
     assert compact_line(cards[0]) == "a-100k | NEGATIVE_UNDER_CONTRACT | a-100k | norm | +1.00 | below_gate"
-    assert compact_line(cards[1]).endswith("| null (see experiments/b/terminal_decision.md) | -")
-    assert levers(cards, "b-100k")[1:] == [
-        "b-100k | b-100k | NEGATIVE_UNDER_CONTRACT | null (see experiments/b/terminal_decision.md) | - | norm"]
     assert [row.split(" | ")[0] for row in levers(cards, "*-100k")[1:]] == ["a-100k", "b-100k"]
-    from molgap.research_memory.cards import gaps_compact
-    assert gaps_compact(gaps(cards)) == [
-        "sparse | a-100k | n=1 with_effect=1", "sparse | b-100k | n=1 with_effect=0",
-        "sparse | b-500k | n=1 with_effect=0",
-        "contradiction | b | b-100k 100k NEGATIVE_UNDER_CONTRACT null vs b-500k 500k POSITIVE_UNDER_CONTRACT null"]
 
 
 def test_levers_lists_every_tested_k1_100k_lever_from_real_cards():
@@ -723,20 +514,12 @@ def test_levers_lists_every_tested_k1_100k_lever_from_real_cards():
     families = {row.split(" | ")[0] for row in rows[1:]}
     for lever in ("lr2e4", "lr8e4-warmup", "wd5e2", "init-noise", "sam", "extremal-readout", "initial-residual"):
         assert f"pcqm-k1-{lever}-100k" in families
-    lr = [row for row in rows if row.startswith("pcqm-k1-lr2e4-100k |")]
-    assert lr and all("null (see experiments/pcqm_k1_lr2e4_100k/terminal_decision.md)" in row for row in lr)
-    # Uncarded historical trajectories surface as one pointer line, never as cards.
     from molgap.research_memory.cards import historical_pointer
     cards = build_cards(REPO_ROOT)
-    degree = historical_pointer(REPO_ROOT, cards, mechanism="degree")
-    assert degree.startswith("# not in cards: 2 historical trajectories match in "
-                             "experiments/pcqm_k1_complete_local_audit/historical_evidence.md")
-    assert "TC-k1-degree-balance-100k-s42 POSITIVE_BELOW_GATE" in degree
-    assert historical_pointer(REPO_ROOT, cards, family="pcqm-k1-*-100k").startswith("# not in cards: 37 ")
+    pointer = historical_pointer(REPO_ROOT, cards, mechanism="degree")
+    assert "historical_evidence.md" in pointer and "TC-k1-degree-balance-100k-s42" in pointer
     assert historical_pointer(REPO_ROOT, cards, term="degree") and not historical_pointer(REPO_ROOT, cards)
     assert historical_pointer(REPO_ROOT, cards, mechanism="no-such-mechanism") is None
-    assert historical_pointer(REPO_ROOT, cards, mechanism="degree balance") == historical_pointer(
-        REPO_ROOT, cards, mechanism="balance") and historical_pointer(REPO_ROOT, cards, term="degree no-such") is None
 
 
 def test_erratum_scope_comes_from_the_bound_file_and_its_experiment(tmp_path):

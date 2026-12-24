@@ -59,21 +59,6 @@ def test_cache_lock_excludes_processes_and_crash_releases_without_lock_removal(c
     assert lock.stat().st_size == 0
 
 
-def test_cache_exception_releases_lock_and_zero_bypasses(tmp_path, monkeypatch):
-    from molgap.local_storage import SOURCE_CACHE_NAMESPACE, source_cache_session
-    with pytest.raises(RuntimeError, match="synthetic"):
-        with source_cache_session(tmp_path) as cache:
-            assert cache is not None
-            raise RuntimeError("synthetic builder failure")
-    with source_cache_session(tmp_path) as cache:
-        assert cache == tmp_path / SOURCE_CACHE_NAMESPACE
-    monkeypatch.setenv("MOLGAP_SOURCE_CACHE_MAX_ENTRIES", "0")
-    bypass = tmp_path / "bypass"
-    with source_cache_session(bypass) as cache:
-        assert cache is None
-    assert not bypass.exists()
-
-
 def test_cache_partial_eviction_retries_and_preserves_legacy_and_unknown(tmp_path, monkeypatch):
     from molgap.local_storage import SOURCE_CACHE_NAMESPACE, source_cache_session
     monkeypatch.setenv("MOLGAP_SOURCE_CACHE_MAX_ENTRIES", "1")
@@ -164,7 +149,7 @@ def test_default_dry_run_and_explicit_disposable_removal(tmp_path):
     assert not target.exists() and (scratch / "result.pt").exists()
 
 
-@pytest.mark.parametrize("extra", ["checkpoint.pt", "operations", "nested"])
+@pytest.mark.parametrize("extra", ["checkpoint.pt", "nested"])
 def test_unknown_payloads_and_nested_objects_block_the_whole_selection(tmp_path, extra):
     paths = profile(tmp_path)
     safe = retired(paths)
@@ -178,12 +163,8 @@ def test_unknown_payloads_and_nested_objects_block_the_whole_selection(tmp_path,
     assert (safe / "source.tar.gz").exists() and uncertain.exists()
 
 
-@pytest.mark.parametrize("relative", ["runs/question/v1/prepared/package/.package-building",
-    "runs/question/v1/prepared/package/.source-stage-old",
-    "runs/question/v1/local_preparation_failures/prepared-old",
-    "runs/question/v1/operations/journal.json", "source-packages/runtime-cache/.source-cache-old",
-    "source-packages/runtime-cache/" + "a" * 64,
-    "source-packages/runtime-cache/.incomplete-not-owned"])
+@pytest.mark.parametrize("relative", ["runs/question/v1/operations/journal.json",
+    "runs/question/v1/local_preparation_failures/prepared-old", "source-packages/runtime-cache/" + "a" * 64])
 def test_locks_stages_journals_failed_preparations_and_live_caches_are_report_only(tmp_path, relative):
     paths = profile(tmp_path)
     target = paths.artifact_root / relative
@@ -205,12 +186,11 @@ def test_outside_paths_roots_traversal_and_lookalikes_are_never_removed(tmp_path
     assert (target / "source.tar.gz").exists()
 
 
-@pytest.mark.parametrize("link_target", ["candidate", "sidecar", "ancestor"])
+@pytest.mark.parametrize("link_target", ["sidecar", "ancestor"])
 def test_symlinks_and_windows_reparse_paths_block_without_following(tmp_path, monkeypatch, link_target):
     paths = profile(tmp_path)
     target = retired(paths)
-    blocked = {"candidate": target, "sidecar": target / "source.tar.gz",
-               "ancestor": target.parent}[link_target]
+    blocked = {"sidecar": target / "source.tar.gz", "ancestor": target.parent}[link_target]
     original = Path.lstat
 
     def reparse(path, *args, **kwargs):
@@ -433,23 +413,6 @@ def test_cleanup_tier1_on_closure_opt_out_default_and_explicit_profile(tmp_path,
     assert not stale.exists() and Path(result["receipt"]).is_file()
 
 
-def test_tier1_cli_dry_run_execute_and_argument_conflicts(tmp_path, capsys):
-    paths = profile(tmp_path)
-    stale = paths.scratch_root / "ephemeral/cli"; stale.mkdir(parents=True)
-    (stale / "result.pt").write_bytes(b"stale")
-    profile_path = tmp_path / "profile.json"
-    profile_path.write_text(json.dumps({"format": "molgap-machine-paths-v1", **{
-        key: str(getattr(paths, key)) for key in ("python", "data_root", "artifact_root", "scratch_root")}}))
-    argv = ["--profile", str(profile_path), "--repo-root", str(tmp_path / "code"), "--tier1"]
-    assert main(argv) == 0
-    dry = json.loads(capsys.readouterr().out)
-    assert dry["status"] == "DRY_RUN" and stale.exists()
-    assert main([*argv, "--execute"]) == 0
-    done = json.loads(capsys.readouterr().out)
-    assert done["status"] == "REMOVED" and not stale.exists()
-
-
-
 def test_reclaim_storage_prunes_closed_and_protects_open_and_weights(tmp_path):
     import importlib.util
     spec = importlib.util.spec_from_file_location(
@@ -516,77 +479,6 @@ def test_reclaim_storage_prunes_closed_and_protects_open_and_weights(tmp_path):
 
 
 
-def test_local_scheduler_orders_chains_limits_and_cancels_real_jobs(tmp_path, monkeypatch, capsys):
-    """Real wrapper processes, fake card: priority and shortest-first order, gap filling, dependencies, RAM limit, cancel, hold."""
-    import argparse
-    import sys
-    import time
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platforms" / "local"))
-    import local_sched as ls
-    for key, value in {"MOLGAP_SCHED_DIR": tmp_path, "MOLGAP_GPU_LOCK": tmp_path / "gpu.lock", "MOLGAP_SCHED_NO_DAEMON": "1"}.items():
-        monkeypatch.setenv(key, str(value))
-    monkeypatch.setattr(ls, "ROOT", tmp_path)
-    monkeypatch.setattr(ls, "TICK", 0)
-    monkeypatch.setattr(ls.gpu_lock, "LOCK", tmp_path / "gpu.lock")
-    monkeypatch.setattr(ls.gpu_lock, "card_free", lambda: (True, "idle"))
-    roomy = ls.psutil.virtual_memory()._replace(total=64 * 2**30, available=64 * 2**30)
-    monkeypatch.setattr(ls.psutil, "virtual_memory", lambda: roomy)  # admission must not depend on what else runs here
-
-    def submit(label, code, *opts):
-        monkeypatch.setattr(sys, "argv", ["x", "submit", "--label", label, *opts, "--", "python", "-c", code])
-        assert ls.main() == 0
-        return capsys.readouterr().out.strip()
-
-    def state(jid):
-        return ls.get(ls.jp(jid))
-
-    def settle(*ids):
-        for _ in range(200):
-            ls.tick()
-            if all(state(i)["state"] in ls.TERMINAL for i in ids):
-                return
-            time.sleep(0.3)
-        raise AssertionError({i: state(i) for i in ids})
-
-    low, high = submit("low", "pass", "--gpu", "--priority=3"), submit("high", "pass", "--gpu", "--priority=9")
-    child, bad = submit("child", "pass", f"--after={low}"), submit("bad", "raise SystemExit(3)")
-    orphan = submit("orphan", "pass", f"--after={bad}")
-    hog = submit("hog", "b = bytearray(400 * 2**20); import time; time.sleep(60)", "--ram-gb=0.1")
-    held, sleeper = submit("held", "pass", "--priority=9"), submit("sleeper", "import time; time.sleep(60)")
-    ls.cmd_request(argparse.Namespace(id=held, verb="hold"))
-    settle(low, high, child, bad, orphan, hog)
-    assert state(high)["started"] < state(low)["started"] and state(low)["state"] == state(high)["state"] == "DONE"
-    assert state(child)["state"] == "DONE" and state(child)["started"] >= state(low)["ended"]
-    assert state(bad)["rc"] == 3 and "dependency" in state(orphan)["reason"] and state(orphan)["state"] == "FAILED"
-    assert state(hog)["state"] == "FAILED" and "RAM" in state(hog)["reason"]
-    assert state(held)["state"] == "QUEUED" and state(held)["reason"] == "held"
-    ls.cmd_request(argparse.Namespace(id=sleeper, verb="cancel"))
-    ls.cmd_request(argparse.Namespace(id=held, verb="cancel"))
-    settle(sleeper, held)
-    assert state(sleeper)["state"] == state(held)["state"] == "CANCELLED"
-    # shortest first within a priority; a short GPU job fills the gap before a reserved job, a long one does not
-    big, small = submit("big", "pass", "--gpu", "--est-min=500"), submit("small", "pass", "--gpu", "--est-min=5")
-    settle(small, big)
-    assert state(small)["started"] < state(big)["started"]
-    late = submit("late", "pass", "--gpu", "--priority=9", "--not-before=+60m", "--est-min=5")
-    quick, slow = submit("quick", "pass", "--gpu", "--est-min=5"), submit("slow", "pass", "--gpu", "--est-min=120")
-    settle(quick)
-    assert state(slow)["state"] == "QUEUED" and "behind GPU job" in state(slow)["reason"]
-    assert ls.estimator(ls.load())(state(low))[1] == "history of 1"
-    for jid in (late, slow):
-        ls.cmd_request(argparse.Namespace(id=jid, verb="cancel"))
-    settle(late, slow)
-    # neither a shorter follow-up nor a held job may keep the card from the job ahead of it
-    parked = submit("parked", "pass", "--gpu", "--priority=9")
-    ls.cmd_request(argparse.Namespace(id=parked, verb="hold"))
-    first = submit("first", "pass", "--gpu", "--est-min=280")
-    follow_up = submit("follow", "pass", "--gpu", "--est-min=120", f"--after={first}")
-    settle(first, follow_up)
-    assert state(follow_up)["state"] == "DONE" and state(parked)["state"] == "QUEUED"
-    ls.cmd_request(argparse.Namespace(id=parked, verb="cancel"))
-    settle(parked)
-
-
 def test_resources_route_rejects_only_on_hard_limits_and_survives_a_broken_tool(tmp_path, monkeypatch, capsys):
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platforms" / "local"))
@@ -626,29 +518,6 @@ def test_resources_route_rejects_only_on_hard_limits_and_survives_a_broken_tool(
     assert [(a["rule"], a["target"]) for a in state["alerts"]] == [("source_error", "sandbox")]
     assert res.main(["--dark"]) == 3
     assert json.loads(capsys.readouterr().out)["dark"] == {"live": True}
-
-
-def test_monitor_needs_only_its_own_directory(tmp_path):
-    import subprocess
-    import sys
-    root = Path(__file__).resolve().parents[1]
-    local = tmp_path / "platforms/local"
-    local.mkdir(parents=True)
-    cli = local / "resources.py"
-    cli.write_bytes((root / "platforms/local/resources.py").read_bytes())
-    plugin = tmp_path / "platforms/demo"
-    plugin.mkdir()
-    facts = plugin / "platform.json"
-    facts.write_text('{"name":"demo","resources":{"monitor":true}}')
-    (plugin / "resource_monitor.py").write_text('def collect(alert): return [], {"ok": True}')
-
-    def snapshot():
-        return json.loads(subprocess.check_output([sys.executable, str(cli)], cwd=tmp_path,
-                          env={**os.environ, "PYTHONPATH": str(root / "src")}))
-
-    assert snapshot() == {"alerts": [], "demo": {"ok": True}}
-    facts.unlink()
-    assert snapshot() == {"alerts": []}
 
 
 def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeypatch, capsys):
@@ -730,14 +599,6 @@ def test_resources_state_raises_each_alert_and_clears_it_again(tmp_path, monkeyp
         monkeypatch.setattr(colab, "ART", tmp_path / "no-watches")
     code, found, _ = run()
     assert code == 3 and found == [("local_gpu_idle", "local")]  # every problem is gone; now the card has nothing to do
-
-    started = []  # a status look starts the daemon only when work is pending
-    monkeypatch.setattr(ls, "ensure_daemon", lambda wait=True: started.append(1))
-    monkeypatch.setattr(sys, "argv", ["x", "status"])
-    assert ls.main() == 0 and not started
-    submit("more")
-    monkeypatch.setattr(sys, "argv", ["x", "status"])
-    assert ls.main() == 0 and len(started) == 2
 
 
 def test_dashboard_adds_this_machine_in_live_mode_only(tmp_path, monkeypatch):

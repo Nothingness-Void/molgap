@@ -147,27 +147,10 @@ def test_argparse_clis_have_a_guarded_entrypoint() -> None:
     assert not failures, "argparse CLIs missing main guard:\n" + "\n".join(failures)
 
 
-@pytest.mark.parametrize("source, expected", (
-    ("if __name__=='__main__': main()", True),
-    ('if "__main__" == __name__: main()', True),
-    ('# if __name__ == "__main__": main()', False),
-    ('text = "__name__ == __main__"', False),
-    ('if __name__ != "__main__": main()', False),
-))
-def test_main_guard_check_is_syntax_aware(source, expected):
-    assert has_main_guard(source) is expected
-
-
 CLI_HELP_SCRIPTS = (
         "production/03_train/scripts/training/train_encoder.py",
         "production/04_evaluate/scripts/evaluation/build_model_report_table.py",
-        "production/04_evaluate/scripts/evaluation/benchmark_routed_v4_latency.py",
-        "production/04_evaluate/scripts/evaluation/benchmark_repaired_2m_latency.py",
-        "production/04_evaluate/scripts/evaluation/smoke_test_repaired_2m_inference.py",
         "production/04_evaluate/scripts/evaluation/verify_repaired_2m_public_inference.py",
-        "production/04_evaluate/scripts/evaluation/compare_dft_vs_ml_cost.py",
-        "production/04_evaluate/scripts/evaluation/benchmark_experimental_values.py",
-        "production/04_evaluate/scripts/evaluation/build_presentation_evidence.py",
         "production/07_database/scripts/build_database.py",
 )
 

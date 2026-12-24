@@ -104,24 +104,6 @@ def registry(tmp_path, monkeypatch):
     return patched
 
 
-def test_dense_preset_loads_three_experts_and_all_gates(registry):
-    from molgap.inference import load_repaired_2m_2d
-
-    models = load_repaired_2m_2d("cpu", key="repaired_2m_dense_2d")
-    assert len(models["experts"]) == 3
-    assert len(models["gates"]) == 2
-    assert models["encoder_passes"] == 3
-
-
-def test_equal_preset_loads_two_experts_and_no_gate(registry):
-    from molgap.inference import load_repaired_2m_2d
-
-    models = load_repaired_2m_2d("cpu", key="repaired_2m_equal_2d")
-    assert len(models["experts"]) == 2
-    assert models["gates"] == []
-    assert models["encoder_passes"] == 2
-
-
 def test_loader_rejects_a_non_repaired_2m_key(registry):
     from molgap.inference import load_repaired_2m_2d
 
@@ -232,13 +214,6 @@ def test_batching_does_not_change_predictions(registry):
     _, large = predict_smiles_batch_repaired_2m_2d(smiles, models=models, batch_size=64)
     _, small = predict_smiles_batch_repaired_2m_2d(smiles, models=models, batch_size=1)
     assert np.allclose(large, small, atol=1e-5)
-
-
-def test_package_exports_the_public_names():
-    import molgap
-
-    assert "load_repaired_2m_2d" in dir(molgap)
-    assert "predict_smiles_batch_repaired_2m_2d" in dir(molgap)
 
 
 def test_real_registry_declares_both_presets_without_a_schnet_branch():

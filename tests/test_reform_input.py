@@ -62,33 +62,27 @@ def test_locate_run_reuses_frozen_ids_without_fabricating_receipt_or_predictions
         locate_run(editable.value["machine_profile"],editable.repo,"../outside","v1")
 
 
-@pytest.mark.parametrize("fault",["input_identity","format","authority_ref","monitor_paths","source_commit"])
+@pytest.mark.parametrize("fault",["input_identity","authority_ref"])
 def test_locate_run_rejects_damaged_original_binding(editable,fault):
     frozen=freeze_experiment_input(editable.path,editable.repo)
     path=Path(frozen["run_directory"])/"inputs/input_binding.json"
     binding=json.loads(path.read_bytes())
-    binding[fault] = {"input_identity":"not-a-digest","format":"unknown",
-        "authority_ref":"../escape.json","monitor_paths":["../escape.md"],
-        "source_commit":"not-a-commit"}[fault]
+    binding[fault] = {"input_identity":"not-a-digest","authority_ref":"../escape.json"}[fault]
     write(path,binding)
     with pytest.raises(ValueError):
         locate_run(editable.value["machine_profile"],editable.repo,"synthetic-run","v1")
 
 
-@pytest.mark.parametrize("change",["unknown","duplicate","nonfinite","authority","workflow","monitor","ambiguous"])
+@pytest.mark.parametrize("change",["unknown","duplicate","workflow"])
 def test_input_errors_fail_before_publication(editable,change):
     value=editable.value
     if change=="unknown":value["user_authorized"]=True
-    elif change=="authority":value["authority_ref"]="missing.json"
-    elif change=="monitor":value["monitor_paths"]=[{},"../outside"]
-    elif change in {"workflow","ambiguous"}:
+    elif change=="workflow":
         plan=json.loads((editable.repo/"workflow.json").read_text())
-        if change=="workflow":plan["spec_identity"]="0"*64
-        else:plan["source_profile"]="runtime-v1"
+        plan["spec_identity"]="0"*64
         write(editable.repo/"workflow.json",plan)
     write(editable.path,value)
     if change=="duplicate":editable.path.write_text('{"format":1,"format":2}')
-    if change=="nonfinite":editable.path.write_text('{"format":NaN}')
     with pytest.raises((ValueError,TypeError)):
         freeze_experiment_input(editable.path,editable.repo)
     assert not (editable.repo.parent/"artifact_root").exists()

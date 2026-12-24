@@ -111,14 +111,14 @@ def test_kernel_preserves_original_optimizer_weights_gradients_and_rng(family, s
         optimizer.zero_grad(set_to_none=True)
         loss = functional.l1_loss(original(x).view(-1), (y - .3) / 1.7)
         loss.backward()
-        torch.nn.utils.clip_grad_norm_(original.parameters(), 1.)
+        torch.nn.utils.clip_grad_norm_(original.parameters(), .05)  # small enough to clip
         optimizer.step()
     expected_rng = torch.get_rng_state()
     torch.set_rng_state(rng)
     for _ in range(steps):
         actual = normalized_gap_update(migrated, migrated_optimizer, batch, .3, 1.7,
             forward=lambda model, batch: model(batch.x).view(-1),
-            clip_norm=1., check_finite=False, cast_target_float=family == "gptrans_t")
+            clip_norm=.05, check_finite=False, cast_target_float=family == "gptrans_t")
     assert torch.equal(actual, loss.detach())
     _equal(original.state_dict(), migrated.state_dict())
     _equal(optimizer.state_dict(), migrated_optimizer.state_dict())
