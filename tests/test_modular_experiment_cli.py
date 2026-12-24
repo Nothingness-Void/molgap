@@ -885,108 +885,69 @@ def test_ims_remote_status_handles_stages_and_submit_unknown():
     assert module._parse_ims_remote_status(uncertain, ["a"], "r1")[0] == "UNKNOWN"
 
 
-def test_colab_adapter_execute_and_retrieve_with_mocked_bridge(tmp_path: Path, payload, monkeypatch, capsys):
+def test_colab_adapter_never_doubles_a_runtime_and_reports_capacity_and_loss(tmp_path: Path, monkeypatch, capsys):
     if not (REPO_ROOT / "platforms/colab/adapter.py").is_file(): pytest.skip("colab adapter absent")
     spec_mod = importlib.util.spec_from_file_location("colab_adapter", REPO_ROOT / "platforms/colab/adapter.py")
     colab = importlib.util.module_from_spec(spec_mod)
     spec_mod.loader.exec_module(colab)
-    repo = tmp_path / "repo"
-    exp_rel = _write_contract_exp(repo, payload, platform_name="colab", arms=("ref",))
-    exp = repo / exp_rel
-    (exp / "train_ref.py").write_text("print(1)", encoding="utf-8")
-    (exp / "cfg_ref.json").write_text("{}", encoding="utf-8")
-    (repo / ".gitignore").write_text("ignored.txt" + chr(10), encoding="utf-8")
-    (exp / "ignored.txt").write_text("secret", encoding="utf-8")
-    spec = json.loads((exp / "experiment.json").read_text(encoding="utf-8"))
-    spec["contract"]["submit"] = {"accelerator": "l4", "local_output_root": str(tmp_path / "got")}
-    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
-    for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
-        subprocess.run(["git", "-C", str(repo), *cmd], check=True)
-    (tmp_path / "art").mkdir()
-    monkeypatch.setenv("MOLGAP_ARTIFACT_ROOT", str(tmp_path / "art"))
-    calls, scans, mode = [], [], {"submit": "ok", "stop": True, "probe": None}
-    rows = [{"id": "a", "balance": 90.0, "active": [{"name": "x", "accelerator": "T4"}], "error": None},
-            {"id": "b", "balance": 20.0, "active": [], "error": None}, {"id": "c", "balance": None, "active": [], "error": "token expired"}]
+    repo, art = tmp_path / "repo", tmp_path / "art"
+    exp = repo / "experiments/q"
+    for d in (exp, repo / "src", art / "watch/pull/q.one/one"):
+        d.mkdir(parents=True)
+    (repo / "src/m.py").write_text("V = 1", encoding="utf-8")
+    (exp / "experiment.json").write_text(json.dumps({"format": "molgap-scientific-experiment-v1", "arms": [{"arm_id": "one"}, {"arm_id": "two"}]}), encoding="utf-8")
+    commit = lambda: [subprocess.run(["git", "-C", str(repo), *c], check=True) for c in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"])]
+    subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
+    commit()
+    monkeypatch.setenv("MOLGAP_ARTIFACT_ROOT", str(art))
+    starts, reply = [], {"start": {"ok": True, "state": "SUBMITTED"}, "status": {"ok": True, "active": False, "unnamed": 0}}
+    rows = [{"id": "c@x", "label": "C", "balance": None, "active": [], "error": "token expired"}]
+    monkeypatch.setattr(colab, "_bridge", lambda op, body: {"ok": True, "accounts": rows} if op == "accounts" else (starts.append(body) if op == "start" else None) or reply[op])
 
-    def fake_bridge(op, body):
-        if op == "accounts":
-            scans.append(body)
-            return {"ok": True, "accounts": rows, "a100_cu_per_hour": 6.77}
-        calls.append((op, body))
-        if op == "submit":
-            assert sorted(q.name for q in Path(body["local_dir"]).iterdir()) == ["cfg_ref.json", "experiment.json", "train_ref.py"]
-            if mode["submit"] == "timeout":
-                return {"ok": False, "error": "bridge timed out"}
-            Path(body["staging"]).mkdir(parents=True)
-            (Path(body["staging"]) / "ref").mkdir()
-            (Path(body["staging"]) / "ref" / "completion.json").write_text('{"status":"COMPLETE"}', encoding="utf-8")
-            return {"ok": True, "results": [{"arm": "ref", "ok": True}], "downloaded": True, "stopped": mode["submit"] == "ok"}
-        if op == "retrieve":
-            Path(body["staging"]).mkdir(parents=True)
-            (Path(body["staging"]) / ("official_valid_dump.txt" if body["session"] == "bad" else "w.pt")).write_bytes(b"abc")
-            return {"ok": True}
-        if op == "status":
-            return {"ok": True, "active": True, "markers": {}, "marker_errors": ["."], "ccu": {"balance": 1.0, "rate_hourly": 0.0}, "probe": mode["probe"]}
-        return {"ok": True, "stopped": mode["stop"]}
+    def run(verb, arm, *more):
+        colab.main([verb, "--experiment", "experiments/q", "--repo-root", str(repo), "--arm", arm, *more])
+        return json.loads(capsys.readouterr().out)
 
-    monkeypatch.setattr(colab, "_bridge", fake_bridge)
-
-    def run(*argv):
-        rc = colab.main(list(argv))
-        lines = capsys.readouterr().out.splitlines()
-        assert len(lines) == 1
-        data = json.loads(lines[0])
-        assert (rc == 0) is data["ok"]
-        return rc, data
-
-    base = ["--experiment", exp_rel, "--repo-root", str(repo)]
-    assert run("submit", *base, "--allow-idle-gpu")[1]["state"] == "DRY_RUN" and not calls and not scans
-    rc, data = run("submit", *base, "--execute", "--allow-idle-gpu")
-    assert data["state"] == "COMPLETE" and calls[0][1]["accelerator"] == "L4" and calls[0][1]["auto_stop"] is True
-    # blank account: the idle account with CU left wins over the richer busy one, and the receipt keeps it
-    assert calls[0][1]["account"] == "b" and json.loads(Path(data["receipt"]).read_text(encoding="utf-8"))["account"] == "b"
-    assert calls[0][1]["remote_root"] == "/content/molgap_runs/synth_q"
-    assert (tmp_path / "got" / "ref" / "completion.json").is_file()
-    # bridge dies before its finally: parent-side stop runs; unconfirmed stop is never ok
-    (tmp_path / "got" / "ref" / "completion.json").unlink()
-    (tmp_path / "got" / "ref").rmdir()
-    mode["submit"] = "timeout"
-    calls.clear()
-    rc, data = run("submit", *base, "--execute")
-    assert [c[0] for c in calls] == ["submit", "stop"] and data["state"] == "RECONCILE"
-    mode["stop"] = False
-    rc, data = run("submit", *base, "--execute")
-    assert rc == 1 and "STOP RUNTIME molgap-synth_q NOW" in data["next"]
-    mode["submit"] = "nostop"
-    rc, data = run("submit", *base, "--execute")
-    assert rc == 1 and data["state"] == "RECONCILE"
-    mode["stop"] = True
-    # retrieve: good download commits and stops; protected file is rejected with a runtime warning
-    dest = tmp_path / "ret"
-    assert run("retrieve", *base[:2], "--repo-root", str(repo), "--destination", str(dest), "--execute")[0] == 0
-    assert (dest / "w.pt").read_bytes() == b"abc" and calls[-1][0] == "stop"
-    assert calls[-2][1]["account"] == calls[-1][1]["account"] == "b"  # retrieve and stop follow the receipt
-    spec["contract"]["submit"]["session"] = "bad"
-    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
-    bad_dest = tmp_path / "bad_ret"
-    rc, data = run("retrieve", *base, "--destination", str(bad_dest), "--execute")
-    assert rc == 1 and not bad_dest.exists() and "may still be running" in data["next"]
-    del spec["contract"]["submit"]["session"]  # receipts are keyed by session: back to the one that has a receipt
-    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
-    # remote status: unlistable files on an active runtime are UNKNOWN, not RUNNING
-    assert run("status", *base, "--remote")[1]["state"] == "UNKNOWN" and calls[-1][1]["account"] == "b"
-    spec["contract"]["submit"]["account"] = "a"  # an account written in the contract is never replaced
-    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
-    n = len(scans)
-    run("status", *base, "--remote")
-    assert calls[-1][1]["account"] == "a" and len(scans) == n
-    rows[:] = [rows[2]]
-    spec["contract"]["submit"]["account"] = "auto"
-    (exp / "experiment.json").write_text(json.dumps(spec), encoding="utf-8")
-    assert run("submit", *base, "--execute")[1]["state"] == "BLOCKED"  # no readable account: nothing is created
-    spec["contract"]["submit"]["remote_root"] = "/tmp/x"
-    with pytest.raises(ValueError, match="remote_root"):
-        colab._colab_cfg(spec, exp_rel, "synth_q")
+    for verb, more in (("submit", ["--execute"]), ("stop", []), ("status", ["--remote"]), ("retrieve", ["--destination", str(tmp_path / "d"), "--execute"])):
+        assert run(verb, "one", *more)["error"].startswith("no experiments/q/colab_job.json")
+    job = {"format": "molgap-colab-job-spec-v1", "entry": "echo {arm}", "code": ["src"], "gpu": {"preferred": "L4"}, "outputs": ["{arm}"],
+           "members": {"one": {"session": "s1", "cu_cap": 30}, "two": {"session": "s2", "accounts": ["C"], "from_members": {"teacher/": ["one", "one/w.pt"]}}}}
+    (exp / "colab_job.json").write_text(json.dumps(job), encoding="utf-8")
+    commit()
+    assert run("status", "one", "--remote")["state"] == "UNKNOWN"  # no receipt, no account: never LOST
+    assert run("submit", "one", "--execute")["state"] == "NO_CAPACITY" and not starts  # unreadable accounts are retried, not BLOCKED
+    rows[:] = [{"id": "a@x", "label": "A", "balance": 90.0, "active": [{"name": "other", "accelerator": "T4"}], "error": None},
+               {"id": "b@x", "label": "B", "balance": 20.0, "active": [], "error": None}, {"id": "c@x", "label": "C", "balance": 80.0, "active": [], "error": None}]
+    assert run("submit", "one", "--execute")["account"] == "c@x"  # never the busy a, never b under the cap
+    receipt = lambda: json.loads((art / "colab_receipts/s1.json").read_text(encoding="utf-8"))
+    first = receipt()["commit"]
+    assert starts[-1]["inputs"][-1]["name"] == "code_bundle_git" and starts[-1]["unpack"] == [starts[-1]["inputs"][-1]["remote"]]
+    rows[2]["active"] = [{"name": "s1", "accelerator": "L4"}]
+    assert run("submit", "one", "--execute")["state"] == "RECONCILE" and len(starts) == 1
+    rows[2].update(active=[], error="timeout")  # the account that may still hold s1 cannot be asked: nothing is created elsewhere
+    assert run("submit", "one", "--execute")["state"] == "NO_CAPACITY" and len(starts) == 1
+    assert run("status", "one", "--remote")["state"] == "LOST"
+    reply["status"] = {"ok": True, "active": False, "unnamed": 1}
+    assert run("status", "one", "--remote")["state"] == "UNKNOWN"
+    rows[2]["error"] = None
+    reply["start"] = {"ok": False, "state": "FAILED", "kept": True, "error": "Connection was lost."}
+    data = run("submit", "one", "--execute")
+    assert data["state"] == "FAILED" and "STILL BILLING" in data["next"] and (receipt()["state"], receipt()["fails"]) == ("KEPT", 1)
+    (repo / "src/m.py").write_text("V = 2", encoding="utf-8")
+    commit()
+    rows[2].update(balance=1.0, active=[{"name": "s1", "accelerator": "L4"}])
+    reply["start"] = {"ok": False, "state": "NO_CAPACITY"}
+    run("submit", "one", "--execute")  # the retry reuses the kept runtime, whatever it has left, with the first commit's code
+    assert starts[-1]["reuse"] is True and starts[-1]["account"] == "c@x" and receipt()["commit"] == first
+    assert "not COMPLETE" in run("submit", "two", "--execute")["error"]
+    (art / "watch/pull/q.one/one/w.pt").write_bytes(b"w")
+    (art / "watch/q.one.json").write_text(json.dumps({"done": True, "state": "COMPLETE"}), encoding="utf-8")
+    rows[2].update(balance=80.0, active=[])
+    assert run("submit", "two", "--execute")["account"] == "c@x"
+    assert starts[-1]["inputs"][0]["remote"] == "/content/molgap_runs/q/two/extras/teacher/w.pt"
+    (exp / "colab_job.json").write_text(json.dumps({**job, "code": ["data/shard_0066"]}), encoding="utf-8")
+    commit()
+    assert "unprotected" in run("submit", "one", "--execute")["error"]
 
 
 def test_colab_plugin_lookup_decodes_git_path_as_utf8(monkeypatch):

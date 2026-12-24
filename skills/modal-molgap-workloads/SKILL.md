@@ -6,7 +6,8 @@ description: Submit, watch, resume and retrieve a MolGap GPU job on Modal (paid 
 # Modal MolGap
 
 One arm on one GPU per job. Verified on Tesla T4 (2026-12-24): pause, resume, retrieval. `$python` is `D:/文档/molgap/.venv/Scripts/python.exe`. The whole manual (the `modal` block,
-lane keys, placeholders, receipts, resume rules) is `& $python platforms/modal/adapter.py --help`.
+lane keys, placeholders, receipts, resume rules) is `& $python platforms/modal/adapter.py --help`; unattended: `platforms/watch.py --help`
+(`modal.max_total_usd` caps all launches of one job, default `max_cost_usd`).
 
 ```powershell
 & $python platforms/local/run.py -- submit --experiment experiments/<q>                      # dry run, no network
@@ -15,6 +16,7 @@ lane keys, placeholders, receipts, resume rules) is `& $python platforms/modal/a
 & $python platforms/local/run.py -- submit --experiment experiments/<q> --execute --resume   # after PAUSED or FAILED, same commit
 & $python platforms/local/run.py -- retrieve --experiment experiments/<q> --destination <new dir> --execute
 & $python platforms/local/resources.py --modal                                               # this month's bill against the cap
+& $python platforms/watch.py run --experiment experiments/<q> --repo-root . --arm <arm> --execute   # submit, resume, retrieve
 ```
 
 Copy `experiments/infra_modal_smoke_20261224/` for a new job: `experiment.json` (the `modal` block) and one `arm.json`.

@@ -1,8 +1,7 @@
-"""Run without arguments once to get all default sources as one JSON object.
-Read alerts first. Exit 3 means the JSON contains alerts. Use that output even when a probe fails.
-Each alert identifies the rule, target and detail. Optional probes stay off unless requested.
-Use route --hours H to reject incompatible platforms without ranking the rest."""
+"""Run once without arguments: all default sources as one JSON object, alerts (rule, target, detail) first.
+Exit 3 means it has alerts; use it even when a probe fails. route --hours H only rejects platforms that cannot run a job."""
 import argparse
+import contextlib
 import json
 from pathlib import Path
 import sys
@@ -15,7 +14,11 @@ FACTS = {p.parent.name: json.loads(p.read_bytes()) for p in sorted((ROOT / "plat
 
 
 def collect(enabled=()):
-    return collect_resources(FACTS, enabled)
+    state = collect_resources(FACTS, enabled)
+    for name in ((state.get("local") or {}).get("waiting") or [])[:1]:  # a Colab watch waits for a card: who could pay for one
+        state["alerts"] += [{"rule": "colab_account_unused", "target": a["id"], "detail": f"{a['balance']:g} CU and no runtime while {name} waits for a card"}
+                            for a in (state.get("colab") or {}).get("accounts", []) if (a["balance"] or 0) >= 1 and not a["active"]]
+    return state
 
 
 def route(args):
@@ -30,10 +33,9 @@ def route(args):
             bad.append("no internet on its compute nodes")
         unchecked = [k for k in ("gpus", "vram_gb", "wall_cap_h", "internet") if f[k] is None]
         if f.get("quota"):
-            try:
+            best = None
+            with contextlib.suppress(Exception):  # a monitor outage leaves the offline constraints usable
                 best = resource_monitor(name).quota_hours()
-            except Exception:  # a monitor outage leaves the offline constraints usable
-                best = None
             if best is None:
                 unchecked.append("quota")
             elif best < need:
@@ -42,9 +44,8 @@ def route(args):
 
 
 def main(argv=None):
-    defaults = [name for name, facts in FACTS.items() if facts.get("monitor") and not facts.get("opt_in")]
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
-                                     epilog="Default sources: " + ", ".join(defaults))
+                                     epilog="Default sources: " + ", ".join(n for n, f in FACTS.items() if f.get("monitor") and not f.get("opt_in")))
     parser.set_defaults(enabled=[])
     for name, facts in FACTS.items():
         if facts.get("opt_in"):

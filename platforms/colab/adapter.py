@@ -1,17 +1,21 @@
-"""Thin Colab platform adapter implementing the subprocess JSON contract.
+"""Colab platform adapter (subprocess JSON contract). Dry run and local status run in the caller's Python with no network;
+remote verbs re-exec this file (hidden ``_bridge`` verb) under the colab-monitor plugin's own Python, which owns the Colab client.
 
-Dry-run and local status run in the caller's Python with no network. Remote verbs re-exec this file
-(hidden ``_bridge`` verb) under the colab-monitor plugin's own Python, which owns the Colab client.
-
-Long jobs (submit --detach, status, retrieve --keep-running|--wait, stop) read experiments/<q>/colab_job.json, one --arm per call:
-  format "molgap-colab-job-spec-v1"; members {arm: {config, session, account (plugin id or "auto"), remote_root}};
+submit, stop, retrieve and status --remote read experiments/<q>/colab_job.json, one --arm per call:
+  format "molgap-colab-job-spec-v1"; members {arm: {config, session, account (id or "auto"), accounts[], cu_cap, remote_root, from_members}};
   entry   command run with cwd remote_root; {arm} {gpu} {config} {remote_root} are filled in; no other {..} or <..> may remain
-  gpu {preferred, fallback[], forbidden[], high_mem}; packages[]; budget_cu {per_member_cap}: the account must hold at least that
-  inputs_outward[] {name, local, bytes?, sha256?, remote}: local files sent in 16 MiB pieces, sha256 checked on the VM (--input NAME=PATH sets a built file)
+  gpu {preferred, fallback[], forbidden[], high_mem}; packages[]; code[] repo paths: `git archive` of the submitted commit, unpacked in
+          remote_root; a later segment (--resume, --resume-from, retry) reuses that commit
+  accounts[] id or label prefixes limit the pick (member or job); cu_cap (member; else budget_cu.per_member_cap): CU the account must hold
+  from_members {"<dir>": ["<arm>", "<path under that arm's watch pull>"]} -> {remote_root}/extras/<dir>/, only once that arm's watch is COMPLETE
+  inputs_outward[] {name, local, bytes?, sha256?, remote}: sent in 16 MiB pieces, sha256 checked on the VM (--input NAME=PATH sets a built file)
   setup[] shell commands after the upload; verify[] {path, sha256} checked after setup; remote paths start with /content/ ({remote_root} allowed)
-  outputs[] paths below remote_root pulled by retrieve ({arm} allowed; required: no outputs, no run); resume_files[] sent by --resume-from DIR
-The entry runs in a background wrapper; <remote_root>/.job/ holds job.log and exit_code. Exit 0 plus completion.json is COMPLETE, 2 or PAUSED.json is PAUSED,
-anything else or FAILED.json is FAILED. Only a local `retrieve --wait HOURS` (or a later retrieve/stop) ends the runtime: an unpolled finished VM keeps burning CU.
+  outputs[] paths below remote_root pulled by retrieve ({arm} allowed; required); resume_files[] sent by --resume-from DIR
+The entry runs in a background wrapper; <remote_root>/.job/ holds job.log, exit_code and a heartbeat. Exit 0 plus completion.json is COMPLETE,
+2 or PAUSED.json is PAUSED; a heartbeat dead for 10 minutes, any other exit or FAILED.json is FAILED. An unpolled VM keeps burning CU.
+submit states: SUBMITTED; NO_CAPACITY (card refused, no idle readable account: retry); FAILED (start failed: the runtime is kept and the next
+submit reuses it; stopped from the 3rd failure in a row); RECONCILE (a runtime may exist: poll, do not resubmit); BLOCKED (configuration).
+status --remote adds LOST (the session's account was asked and holds no such runtime); UNKNOWN means it could not be told.
 """
 from __future__ import annotations
 
@@ -19,11 +23,13 @@ import hashlib
 import json
 import os
 import posixpath
+import random
 import re
 import shlex
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 from pathlib import Path
@@ -40,7 +46,9 @@ FAIL_MARKERS = ("FAILED.json", "failure.json")
 PAUSE_MARKERS = ("PAUSED.json", "pause_receipt.json")
 MARKERS = ("completion.json", *FAIL_MARKERS, *PAUSE_MARKERS)
 PART = 16 * 1024 * 1024  # largest piece sent or fetched in one call (the plugin's direct-upload limit is 20 MB)
-WAIT_POLL = 300
+ACCOUNT_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._@+-]{0,127}$")
+REFUSED = ("412", "503", "Service Unavailable", "TooManyAssignments", "暂无")  # create_runtime messages that mean "no card now"
+LIVE = ("STARTING", "RUNNING", "KEPT", "RECONCILE", "START_FAILED")  # receipt states that may still have a runtime
 VM_SRC = (Path(__file__).parent / "vm_helper.py").read_text(encoding="utf-8")
 
 
@@ -72,6 +80,11 @@ def _clean_remote(path, what: str) -> str:
     return path
 
 
+def _refused(path: Path) -> bool:
+    """Protected roles and the tail-holdout shards never leave this machine."""
+    return _has_protected_path(path) or bool(re.search(r"shard_006[5-7]", path.as_posix()))
+
+
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -87,48 +100,11 @@ def _overrides(cfg: dict, args) -> dict:
         raise ValueError(f"--gpu must be one of {ACCELERATORS}: {gpu!r}")
     for key in ("account", "session"):
         val = getattr(args, key, None) or cfg[key]
-        if val not in ("", "auto") and not SAFE_ID.fullmatch(val):
-            raise ValueError(f"{key} must be a registered id (letters, digits, . _ -): {val!r}")
+        if val not in ("", "auto") and not (ACCOUNT_ID if key == "account" else SAFE_ID).fullmatch(val):
+            raise ValueError(f"{key} must be a registered id or prefix (no spaces): {val!r}")
         cfg[key] = val
     cfg["accelerator"] = gpu or cfg["accelerator"]
     return cfg
-
-
-def _colab_cfg(spec: dict, exp_rel: str, job: str, args=None) -> dict:
-    sub = (spec.get("contract") or {}).get("submit") or {}
-    accel = str(sub.get("accelerator") or "").upper()
-    if sub.get("accelerator") and accel not in ACCELERATORS:
-        raise ValueError(f"accelerator must be one of {ACCELERATORS}: {accel!r}")
-    if not accel:  # platform.accelerator is free text on other platforms; only trust a known value
-        accel = str((spec.get("platform") or {}).get("accelerator") or "").upper()
-        accel = accel if accel in ACCELERATORS else "T4"
-    remote_root = _clean_remote(str(sub.get("remote_root") or f"/content/molgap_runs/{job}"), "remote_root")
-    notebook = sub.get("notebook")
-    if notebook is not None:
-        nparts = str(notebook).split("/")
-        if ("\\" in str(notebook) or ":" in str(notebook) or not str(notebook).startswith(exp_rel + "/")
-                or any(p in {"", ".", ".."} for p in nparts)):
-            raise ValueError(f"notebook must be strictly inside {exp_rel}/")
-    packages = sub.get("packages") or []
-    if not isinstance(packages, list) or not all(isinstance(p, str) and p.strip() for p in packages):
-        raise ValueError("packages must be a list of non-empty strings")
-    for key in ("high_mem", "auto_stop", "stop_after_retrieve"):
-        if key in sub and not isinstance(sub[key], bool):
-            raise ValueError(f"{key} must be a boolean")
-    timeout = sub.get("timeout", 1800)
-    if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout <= 0:
-        raise ValueError("timeout must be a positive integer")
-    lor = sub.get("local_output_root")
-    if lor is not None:
-        if not isinstance(lor, str) or not lor.strip() or not Path(lor).is_absolute():
-            raise ValueError("local_output_root must be a non-empty absolute path")
-        if _has_protected_path(Path(lor)):
-            raise ValueError("local_output_root has protected markers or reparse points")
-    return _overrides({"accelerator": accel, "high_mem": bool(sub.get("high_mem", False)), "account": str(sub.get("account") or ""),
-                       "session": str(sub.get("session") or f"molgap-{job}"[:60]), "remote_root": remote_root,
-                       "notebook": str(notebook) if notebook else None, "packages": [p.strip() for p in packages],
-                       "timeout": timeout, "auto_stop": bool(sub.get("auto_stop", True)),
-                       "stop_after_retrieve": bool(sub.get("stop_after_retrieve", True)), "local_output_root": lor}, args)
 
 
 def _plugin_python() -> list[str]:
@@ -155,12 +131,6 @@ def _bridge(op: str, payload: dict) -> dict:
     if not isinstance(out, dict):
         return {"ok": False, "error": f"bridge output malformed (rc={proc.returncode}): {proc.stderr[-300:]}"}
     return out
-
-
-def pick_account(rows: list[dict]) -> dict | None:
-    """Best readable account: no running instance first, then the most CU left."""
-    ok = [r for r in rows if not r.get("error") and r.get("balance") is not None]
-    return min(ok, key=lambda r: (bool(r["active"]), -r["balance"]), default=None)
 
 
 def _scan_accounts(engine, auth_adapter, plugin_settings) -> list[dict]:  # plugin Python only; read-only, never prints a token
@@ -226,38 +196,66 @@ def _get_file(engine, p: dict, remote: str, local: Path, nbytes: int) -> None:
     _vm(engine, p, "rmtree", path=parts)
 
 
+def _unnamed(synced: dict, assignments: list) -> list[str]:
+    """GPU/TPU runtimes on the account that no local session names: one of them may be ours."""
+    known = {getattr(s, "endpoint", None) for s in synced.values()}
+    return [a.endpoint for a in assignments if a.endpoint not in known and a.accelerator.value != "NONE"]
+
+
 def _start(engine, p: dict) -> dict:
-    """Detached start: create or reuse the runtime, stage code and inputs (sha256 checked on the VM), launch the entry, return."""
-    root, out = p["remote_root"], {"ok": False, "created": False, "stopped": False, "staged": {}}
+    """Detached start: create or reuse the runtime, stage code and inputs (sha256 checked on the VM), launch the entry, return.
+    A failed start keeps the runtime (the upload resumes on it) until the 3rd failure in a row."""
+    root, name, acct = p["remote_root"], p["session"], p["account"]
+    out, before = {"ok": False, "state": "FAILED", "created": False, "kept": False, "stopped": False, "staged": {}}, None
     try:
-        synced, _ = engine.sync_sessions(account=p["account"])
-        if p["session"] in synced:
-            if not p["resume"]:
-                raise RuntimeError("a runtime with this session already exists: use --resume to reuse it, or stop it first")
+        synced, assigned = engine.sync_sessions(account=acct)
+        if name in synced:
+            seen = _vm(engine, p, "probe", root=root) if p["reuse"] else None
+            if seen is None or seen["running"] or (seen["launched"] and not p["resume"]):  # never relaunch over unpulled results
+                out["state"] = "RECONCILE"
+                raise RuntimeError("a runtime with this session already exists and its job ran or runs: poll, pull or stop it")
         else:
+            before = {a.endpoint for a in assigned}
+            engine.create_runtime(accelerator=p["accelerator"], name=name, high_mem=p["high_mem"], packages=[], account=acct)
             out["created"] = True
-            engine.create_runtime(accelerator=p["accelerator"], name=p["session"], high_mem=p["high_mem"], packages=p["packages"], account=p["account"])
-        if _vm(engine, p, "probe", root=root)["running"]:
-            raise RuntimeError("the entry is still running on this runtime")
-        engine.upload_file(p["local_dir"], f"{root}/{p['exp_rel']}", session=p["session"], auto_create=False, account=p["account"])
+        engine.upload_file(p["local_dir"], f"{root}/{p['exp_rel']}", session=name, auto_create=False, account=acct)
         for it in p["inputs"]:
             out["staged"][it["name"]] = _put_file(engine, p, Path(it["local"]), it["remote"], it["sha256"])
-        for cmd in p["setup"]:
-            if not engine.run_shell(cmd, session=p["session"], auto_create=False, timeout=p["timeout"], cwd=root, account=p["account"]).get("ok"):
+        # packages go here, not to create_runtime: it only warns on a failed install and a reused runtime skips it
+        pip = ["pip install -q " + " ".join(map(shlex.quote, p["packages"]))] if p["packages"] else []
+        unpack = [f"tar -xzf {shlex.quote(t)} -C {shlex.quote(root)}" for t in p.get("unpack", [])]
+        for cmd in [*pip, *unpack, *p["setup"]]:
+            if not engine.run_shell(cmd, session=name, auto_create=False, timeout=p["timeout"], cwd=root, account=acct).get("ok"):
                 raise RuntimeError(f"setup command failed: {cmd[:100]}")
         for v in p["verify"]:
             if _vm(engine, p, "sha", path=v["path"]) != v["sha256"]:
                 raise RuntimeError(f"sha256 mismatch on the VM: {v['path']}")
-        out.update(_vm(engine, p, "launch", root=root, cmd=p["entry"]))
+        try:
+            out.update(_vm(engine, p, "launch", root=root, cmd=p["entry"]))
+        except Exception:
+            if not _vm(engine, p, "probe", root=root)["running"]:
+                raise
+            out["ok"] = True  # only the reply was lost: the job runs
+        if not out["ok"]:
+            out["state"] = "RECONCILE"  # another entry is running there
     except Exception as exc:
         out["error"] = str(exc)[:300]
-    if not out["ok"] and out["created"] and p["auto_stop"]:  # a start that failed (even inside create_runtime) must not leave a VM burning CU
-        try:
-            if p["session"] in engine.sync_sessions(account=p["account"])[0]:
-                engine.stop_runtime(p["session"], account=p["account"])
-            out["stopped"] = True
-        except Exception as exc:
-            out["stop_error"] = str(exc)[:200]
+    if out["ok"]:
+        return {**out, "state": "SUBMITTED"}
+    try:
+        synced, assigned = engine.sync_sessions(account=acct)
+        if name in synced and out["state"] != "RECONCILE":
+            out["kept"] = True
+            if p["auto_stop"] and p["fails"] >= 2:
+                engine.stop_runtime(name, account=acct)
+                out.update(kept=False, stopped=True)
+        elif name not in synced and before is not None and not out["created"]:  # create_runtime itself raised
+            if set(_unnamed(synced, assigned)) - before:
+                out["state"] = "RECONCILE"
+            elif any(word in out.get("error", "") for word in REFUSED):
+                out["state"] = "NO_CAPACITY"
+    except Exception as exc:  # cannot tell, so assume it still bills
+        out.update(kept=True, stop_error=str(exc)[:200])
     return out
 
 
@@ -303,9 +301,15 @@ def _run_bridge_op(op: str, payload: dict) -> dict:  # executes inside the plugi
         a100 = pricing.load_bundled_pricing().get("models", {}).get("A100", {})
         rates = [a100[k] for k in ("rate_standard", "rate_high_mem") if a100.get(k)]
         return {"ok": True, "accounts": _scan_accounts(engine, auth_adapter, plugin_settings), "a100_cu_per_hour": max(rates, default=None)}
+    known = plugin_settings.list_registered_accounts(plugin_settings.load_settings())
+    if acct and not any(a["id"] == acct for a in known):  # --account may be a prefix of an id or label
+        hits = [a["id"] for a in known if a["id"].startswith(acct) or str(a.get("label") or "").startswith(acct)]
+        if len(hits) != 1:
+            return {"ok": False, "error": f"--account matches {len(hits)} connected accounts"}
+        acct = payload["account"] = hits[0]
     if op == "status":  # strictly read-only: never creates a runtime
         synced, assignments = engine.sync_sessions(account=acct)
-        out = {"ok": True, "active": sess in synced, "assignments": len(assignments), "markers": {}, "marker_errors": [], "ccu": None}
+        out = {"ok": True, "active": sess in synced, "assignments": len(assignments), "unnamed": len(_unnamed(synced, assignments)), "ccu": None}
         try:
             creds, _, _ = auth_adapter.load_credentials_for_account(acct)
             from google.auth.transport.requests import AuthorizedSession
@@ -314,54 +318,16 @@ def _run_bridge_op(op: str, payload: dict) -> dict:  # executes inside the plugi
                           "rate_hourly": round(float(raw.get("consumptionRateHourly", 0.0)), 2)}
         except Exception as exc:
             out["ccu_error"] = str(exc)[:200]
-        if out["active"] and payload.get("probe"):
+        if out["active"]:
             out["probe"] = _vm(engine, payload, "probe", root=root, dirs=payload["dirs"])
-        elif out["active"]:
-            for rel in ["", *payload.get("arms", []), *[f"experiment/{a}" for a in payload.get("arms", [])]]:
-                try:
-                    res = engine.list_files(path=f"{root}/{rel}".rstrip("/"), session=sess, account=acct)
-                    out["markers"][rel or "."] = [e["name"] for e in res.get("entries", []) if e.get("type") == "file"]
-                except Exception as exc:
-                    if "404" not in str(exc) and "not found" not in str(exc).lower() and "No such" not in str(exc):
-                        out["marker_errors"].append(rel or ".")
         return out
-    if op in ("start", "pull"):
-        return {"start": _start, "pull": _pull}[op](engine, payload)
-    if op == "stop":
-        engine.stop_runtime(sess, account=acct)
-        return {"ok": True, "stopped": True}
-    if op == "retrieve":
-        res = engine.download_file(root, local_path=payload["staging"], session=sess, account=acct)
-        return {"ok": bool(res.get("ok")), "local_path": res.get("local_path")}
-    # submit: create, run, optionally download BEFORE shutdown, always stop in finally when auto_stop
-    out = {"ok": False, "results": [], "downloaded": False, "stopped": False}
-    try:
-        engine.create_runtime(accelerator=payload["accelerator"], name=sess, high_mem=payload["high_mem"],
-                              packages=payload["packages"], account=acct)
-        engine.upload_file(payload["local_dir"], f"{root}/{payload['exp_rel']}", session=sess, auto_create=False, account=acct)
-        if payload.get("notebook"):
-            res = engine.run_notebook(payload["notebook"], session=sess, auto_create=False, in_place=False,
-                                      timeout=payload["timeout"], account=acct)
-            out["results"].append({"arm": None, "ok": bool(res.get("ok"))})
-        else:
-            for arm in payload["arms"]:
-                cmd = f"python {shlex.quote(arm['entry'])} --config {shlex.quote(arm['config'])}"
-                res = engine.run_shell(cmd, session=sess, auto_create=False, timeout=payload["timeout"], cwd=root, account=acct)
-                out["results"].append({"arm": arm["arm_id"], "ok": bool(res.get("ok"))})
-        if payload.get("staging"):
-            dl_res = engine.download_file(root, local_path=payload["staging"], session=sess, account=acct)
-            out["downloaded"] = bool(dl_res.get("ok"))
-        out["ok"] = all(r["ok"] for r in out["results"])
-    except Exception as exc:
-        out["error"] = str(exc)[:300]
-    finally:
-        if payload.get("auto_stop"):
-            try:
-                engine.stop_runtime(sess, account=acct)
-                out["stopped"] = True
-            except Exception as exc:
-                out["stop_error"] = str(exc)[:200]
-    return out
+    if op == "stop":  # STOPPED only when we stopped it, or the account holds nothing that could be it
+        synced, assignments = engine.sync_sessions(account=acct)
+        if sess in synced:
+            engine.stop_runtime(sess, account=acct)
+            return {"ok": True, "stopped": True}
+        return {"ok": True, "stopped": not _unnamed(synced, assignments)}
+    return {"start": _start, "pull": _pull}[op](engine, payload)
 
 
 def _validate_tree(staged: Path) -> bool:
@@ -382,19 +348,13 @@ def _receipt_path(session: str) -> Path | None:  # keyed by session so two jobs 
     return path
 
 
-def _bind_account(cfg: dict) -> dict:
-    """An account named in the contract is used as written; blank or "auto" follows the account recorded in the session's receipt."""
-    if cfg["account"] in ("", "auto"):
-        cfg["account"] = _receipt_account(cfg["session"])
-    return cfg
-
-
-def _receipt_account(session: str) -> str:
+def _receipt_read(session: str) -> dict:
     path = _receipt_path(session)
     try:
-        return str(json.loads(path.read_text(encoding="utf-8")).get("account") or "") if path and path.is_file() else ""
+        data = json.loads(path.read_text(encoding="utf-8")) if path and path.is_file() else {}
     except (OSError, ValueError):
-        return ""
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def _receipt(session: str, payload: dict) -> str | None:
@@ -408,26 +368,24 @@ def _receipt(session: str, payload: dict) -> str | None:
     return str(path)
 
 
-def _commit_staged(staged: Path, dest: Path) -> bool:
-    if not _validate_tree(staged):
-        return False
+def _watch_state(job_name: str, arm: str) -> tuple[dict, Path]:
+    """(state of platforms/watch.py for one arm, its pull directory)."""
+    root = Path(os.environ.get("MOLGAP_ARTIFACT_ROOT", "D:/molgap-artifacts")) / "watch"
     try:
-        if dest.exists():
-            dest.rmdir()
-        os.rename(str(staged), str(dest))
-    except OSError:
-        return False
-    return True
+        state = json.loads((root / f"{job_name}.{arm}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        state = {}
+    return state, root / "pull" / f"{job_name}.{arm}"
 
 
-# --- long detached jobs: colab_job.json ---------------------------------------------------------
+# --- the job file: colab_job.json ---------------------------------------------------------
 # The job file replaces experiment.json's contract block (strict spec validation only applies to documents with schema_version or
 # contract, so a v1 scientific experiment.json can stay as it is). It names the members (arms), inputs to stage, the entry and the outputs.
 
-def _load_job(exp_dir: Path) -> dict | None:
+def _load_job(exp_dir: Path) -> dict:
     path = exp_dir / "colab_job.json"
     if not path.is_file() or _is_reparse(path):
-        return None
+        raise ValueError(f"no experiments/{exp_dir.name}/colab_job.json: every Colab verb except the local status reads it (keys: adapter.py --help)")
     job = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(job, dict) or job.get("format") != "molgap-colab-job-spec-v1" or not isinstance(job.get("members"), dict):
         raise ValueError("colab_job.json: expected format molgap-colab-job-spec-v1 with a members object")
@@ -446,13 +404,15 @@ def _job_cfg(job: dict, job_name: str, arm_ids: list[str], args) -> dict:
     if not isinstance(member, dict):
         raise ValueError(f"--arm must be one of {sorted(job['members'])}")
     g = job.get("gpu") or {}
-    cfg = _overrides({"arm": arm, "account": str(member.get("account") or ""), "session": str(member.get("session") or f"molgap-{job_name}-{arm}"[:60]),
+    cfg = _overrides({"job": job_name, "arm": arm, "account": str(member.get("account") or ""), "session": str(member.get("session") or f"molgap-{job_name}-{arm}"[:60]),
                       "remote_root": _clean_remote(member.get("remote_root") or f"/content/molgap_runs/{job_name}/{arm}", "remote_root"),
                       "accelerator": "", "high_mem": bool(g.get("high_mem", False)), "packages": list(job.get("packages") or []),
                       "auto_stop": bool(job.get("auto_stop", True)), "timeout": int(job.get("setup_timeout", 1800))}, args)
+    forbidden = [str(x).upper() for x in g.get("forbidden", [])]
     allowed = [str(x).upper() for x in [g.get("preferred", "A100"), *g.get("fallback", [])]]
-    cfg["accelerator"] = cfg["accelerator"] or allowed[0]
-    if cfg["accelerator"] not in allowed or cfg["accelerator"] in [str(x).upper() for x in g.get("forbidden", [])]:
+    cfg["gpus"] = [a for a in allowed if a not in forbidden]
+    cfg["accelerator"] = cfg["accelerator"] or next(iter(cfg["gpus"]), allowed[0])
+    if cfg["accelerator"] not in cfg["gpus"]:
         raise ValueError(f"gpu {cfg['accelerator']} is not allowed by colab_job.json (allowed: {allowed})")
     if not job.get("outputs") and getattr(args, "verb", "") in ("submit", "retrieve"):
         raise ValueError("colab_job.json needs outputs: without them nothing is pulled and a finished VM would be stopped with its results on it")
@@ -476,18 +436,50 @@ def _job_inputs(job: dict, cfg: dict, args) -> list[dict]:
     if args.resume_from and (not resume or (absent := [r for r in resume if not _safe_rel(r) or not (args.resume_from / r).is_file()])):
         raise ValueError(f"--resume-from {args.resume_from} lacks resume_files, so the job would start from scratch: {absent if resume else 'none declared in colab_job.json'}")
     wanted += [(f"resume:{rel}", args.resume_from / rel, None, None, f"{cfg['remote_root']}/{rel}") for rel in resume]
+    for into, (arm, rel) in (job["members"][cfg["arm"]].get("from_members") or {}).items():
+        state, pulled = _watch_state(cfg["job"], arm)
+        if arm not in job["members"] or not _safe_rel(into.rstrip("/")) or not _safe_rel(rel):
+            raise ValueError(f"from_members: unknown arm or unclean path: {into!r}: {arm}, {rel}")
+        if not (state.get("done") and state.get("state") == "COMPLETE"):
+            raise ValueError(f"from_members: the watch of arm {arm} is not COMPLETE")
+        src = pulled / rel
+        files = sorted(f for f in src.rglob("*") if f.is_file()) if src.is_dir() else [src]
+        if not files or not _no_reparse_between(pulled, src):
+            raise ValueError(f"from_members: nothing plain to send at {src}")
+        for f in files:
+            tail = f.relative_to(src).as_posix() if src.is_dir() else f.name
+            wanted.append((f"{arm}:{rel}:{tail}", f, None, None, f"{cfg['remote_root']}/extras/{into.rstrip('/')}/{tail}"))
     items = []
     for name, local, sha, nbytes, remote in wanted:
         if not local:
             raise ValueError(f"input {name} has no local path: build it and pass --input {name}=PATH")
         path = Path(local) if Path(local).is_absolute() else args.repo_root / local
-        if not path.is_file() or _is_reparse(path) or _has_protected_path(path):
+        if not path.is_file() or _is_reparse(path) or _refused(path):
             raise ValueError(f"input {name} is not a plain, unprotected file: {path}")
         digest = _sha256(path)
         if (sha and sha != digest) or (nbytes is not None and nbytes != path.stat().st_size):
             raise ValueError(f"input {name}: {path} does not match the sha256/bytes in colab_job.json")
         items.append({"name": name, "local": str(path), "remote": _clean_remote(remote, f"input {name} remote"), "sha256": digest, "bytes": path.stat().st_size})
     return items
+
+
+def _code_bundle(paths: list, cfg: dict, args, commit: str) -> dict:
+    """git archive of exactly one commit, kept beside the receipt so that every later segment sends the same bytes."""
+    if bad := [r for r in paths if not _safe_rel(r) or r.startswith("-") or _refused(args.repo_root / r)]:
+        raise ValueError(f"code takes clean, unprotected repo-relative paths: {bad}")
+    out = _receipt_path(cfg["session"]).with_name(f"{cfg['session']}.{commit[:12]}.tar.gz")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not out.is_file():
+        tmp = out.with_suffix(".tmp")
+        done = subprocess.run(["git", "-C", str(args.repo_root), "-c", "core.autocrlf=false", "archive", "--format=tar.gz", "-o", str(tmp), commit, "--", *paths],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+        if done.returncode != 0:
+            raise ValueError(f"git archive of code failed: {done.stderr[-200:]}")
+        os.replace(tmp, out)
+    with tarfile.open(out) as tar:
+        if bad := [n for n in tar.getnames() if re.search(r"shard_006[5-7]", n)]:
+            raise ValueError(f"code holds tail-holdout shards: {bad[:3]}")
+    return {"name": "code_bundle_git", "local": str(out), "remote": f"{cfg['remote_root']}/code_{commit[:12]}.tar.gz", "sha256": _sha256(out), "bytes": out.stat().st_size}
 
 
 def _job_state(pr: dict) -> str:
@@ -498,141 +490,9 @@ def _job_state(pr: dict) -> str:
         return "FAILED"
     if rc == 2 or names & set(PAUSE_MARKERS):  # a stale completion.json never outranks a pause
         return "PAUSED"
-    return "COMPLETE" if rc == 0 and "completion.json" in names else ("UNKNOWN" if rc is None else "FAILED")
-
-
-def _detach_submit(args, exp_rel: str, exp_dir: Path, arm_ids: list[str]) -> int:
-    if (job := _load_job(exp_dir)) is None:
-        raise ValueError("--detach needs colab_job.json in the experiment directory")
-    cfg = _job_cfg(job, exp_dir.name, arm_ids, args)
-    root, arm = cfg["remote_root"], cfg["arm"]
-    inputs = _job_inputs(job, cfg, args)
-    fill = {"remote_root": root, "arm": arm, "gpu": cfg["accelerator"], "config": str(job["members"][arm].get("config", ""))}
-    entry = _fmt(job["entry"], **fill)
-    if re.search(r"\{\w+\}|<[\w|. -]+>", entry):
-        raise ValueError(f"entry still has an unfilled placeholder: {entry}")
-    entry += "".join(" " + shlex.quote(t) for t in shlex.split(args.entry_args or ""))
-    view = {"job": exp_dir.name, "arms": [arm], "gpu": cfg["accelerator"], "session": cfg["session"], "account": cfg["account"] or "auto", "entry": entry,
-            "inputs": {i["name"]: {"bytes": i["bytes"], "sha256": i["sha256"]} for i in inputs}}
-    nxt = f"submit --experiment {exp_rel} --arm {arm} --detach --execute"
-    if not args.execute:
-        return _emit({"ok": True, "state": "DRY_RUN", **view, "receipt": None, "next": f"CONFIRM_COLAB -> {nxt}"}, 0)
-    blocked = lambda msg: _emit({"ok": False, "state": "BLOCKED", **view, "receipt": None, "next": msg}, 1)
-    if not _ready(args, exp_rel):
-        return blocked("commit experiment.json and run --execute from a clean git worktree")
-    if (tracked := _tracked_files(args, exp_rel, exp_dir)) is None:
-        return blocked("tracked experiment files must be regular, non-protected files with no symlinks/junctions")
-    if args.resume and not args.resume_from and not args.account:  # the next segment runs on the VM that already exists, never on a second one elsewhere
-        cfg["account"] = _receipt_account(cfg["session"]) or cfg["account"]
-    if why := _choose_account(cfg, float((job.get("budget_cu") or {}).get("per_member_cap", 0))):
-        return blocked(why)
-    mine = {"job": exp_dir.name, "arm": arm, "session": cfg["session"], "account": cfg["account"], "remote_root": root, "gpu": cfg["accelerator"],
-            "entry": entry, "started": time.strftime("%Y-%m-%d %H:%M:%S")}
-    receipt = _receipt(cfg["session"], {**mine, "state": "STARTING"})  # written first: a killed parent still leaves the account and session
-    clean = Path(tempfile.mkdtemp(prefix=".colab-upload-"))
-    try:
-        for t in tracked:
-            (clean / t).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(args.repo_root / t, clean / t)
-        out = _bridge("start", {**cfg, "entry": entry, "inputs": inputs, "resume": bool(args.resume), "local_dir": str(clean / exp_rel), "exp_rel": exp_rel,
-                                "setup": [_fmt(c, **fill) for c in job.get("setup", [])], "bridge_timeout": 8 * 3600,
-                                "verify": [{"path": _clean_remote(_fmt(v["path"], **fill), "verify path"), "sha256": v["sha256"]} for v in job.get("verify", [])]})
-    finally:
-        shutil.rmtree(clean, ignore_errors=True)
-    _receipt(cfg["session"], {**mine, "state": "RUNNING" if out.get("ok") else "START_FAILED", "bridge": out})
-    if out.get("ok"):  # no stop here: the runtime keeps training; retrieve stops it after the final pull
-        return _emit({"ok": True, "state": "SUBMITTED", **view, "receipt": receipt, "next": f"status --experiment {exp_rel} --arm {arm} --remote"}, 0)
-    lost = "created" not in out  # the bridge died without answering: the VM may exist and may be running
-    return _emit({"ok": False, "state": "RECONCILE" if lost or out.get("stop_error") else "FAILED", **view, "receipt": receipt,
-                  "next": (f"status --experiment {exp_rel} --arm {arm} --remote, then stop if no job runs" if lost else str(out.get("error", ""))[:300])}, 1)
-
-
-def _detach_status(args, exp_rel: str, exp_dir: Path, job: dict, arm_ids: list[str]) -> int:
-    cfg = _bind_account(_job_cfg(job, exp_dir.name, arm_ids, args))
-    arm, session = cfg["arm"], cfg["session"]
-    out = _bridge("status", {"account": cfg["account"], "session": session, "remote_root": cfg["remote_root"], "probe": True, "dirs": cfg["dirs"], "timeout": 600})
-    reply = lambda state, nxt, ok=True, mk=None, **more: _emit({"ok": ok, "state": state, "arms": {arm: {"state": state, "marker": f"colab:{session}/{mk}" if mk else f"colab:{session}", "reason": None}},
-                                                            **more, "next": nxt}, 0 if ok else 1)
-    if not out.get("ok"):
-        return reply("UNKNOWN", f"remote status failed: {out.get('error', '')}"[:300], False)
-    burn = _burn(out)
-    if not out.get("active"):
-        return reply("UNKNOWN", f"no active runtime named {session} ({out.get('assignments', 0)} other assignments; {burn})")
-    pr = out.get("probe") or {}
-    state = _job_state(pr)
-    nxt = {"RUNNING": f"retrieve --keep-running pulls a copy; {burn}", "PAUSED": f"retrieve --keep-running, then submit --detach --resume to run the next segment; {burn}"}.get(state, f"retrieve --experiment {exp_rel} --arm {arm} (pulls and stops); {burn}")
-    return reply(state, nxt, mk=next((n for n in MARKERS if n in (pr.get("names") or [])), None), detail={k: pr.get(k) for k in ("exit_code", "gpu", "free_gb", "alive_age", "log_tail")})
-
-
-def _detach_retrieve(args, exp_rel: str, exp_dir: Path, job: dict, arm_ids: list[str], dest: Path) -> int:
-    cfg = _bind_account(_job_cfg(job, exp_dir.name, arm_ids, args))
-    arm, session = cfg["arm"], cfg["session"]
-    arms = {arm: {"files": 0, "bytes": 0}}
-    if not args.execute:
-        return _emit({"ok": True, "state": "DRY_RUN", "root": str(dest), "arms": arms, "next": f"retrieve --experiment {exp_rel} --arm {arm} --destination {dest} --execute"}, 0)
-    blocked = lambda msg: _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms, "next": msg}, 1)
-    ask = {"account": cfg["account"], "session": session, "remote_root": cfg["remote_root"], "dirs": cfg["dirs"], "rels": cfg["rels"], "outputs": cfg["outputs"], "timeout": 600}
-    end = time.monotonic() + (args.wait or 0) * 3600
-    while args.wait:  # poll until the entry is no longer running (done, paused or failed)
-        st = _bridge("status", {**ask, "probe": True})
-        if not st.get("ok") or not st.get("active"):
-            return blocked(f"cannot wait: {st.get('error') or 'no active runtime named ' + session}"[:300])
-        if _job_state(st.get("probe") or {}) != "RUNNING":
-            break
-        if time.monotonic() > end:
-            return blocked("--wait ran out while the entry is still running")
-        time.sleep(WAIT_POLL)
-    dest.mkdir(parents=True, exist_ok=True)
-    stage = Path(tempfile.mkdtemp(dir=str(dest.parent), prefix=".colab-pull-"))
-    try:
-        out = _bridge("pull", {**ask, "dest": str(dest), "staging": str(stage), "bridge_timeout": 4 * 3600})
-        if not out.get("ok"):
-            return blocked(f"download failed: {out.get('error', '')}"[:300])
-        if not _validate_tree(stage):
-            return blocked("protected or symlinked file blocked before commit to destination")
-        if not _merge_tree(stage, dest, out["got"]):
-            return blocked("unsafe path or junction/symlink in the destination: nothing was committed past the first refusal; the runtime is left running")
-    finally:
-        shutil.rmtree(stage, ignore_errors=True)
-    state = _job_state(out["probe"])
-    if state == "COMPLETE" and out.get("missing"):  # never destroy the only copy of results the job file declared
-        return _emit({"ok": False, "state": "BLOCKED", "root": str(dest.resolve()), "arms": _count_arm_files(dest, [arm]), "job_state": state, "missing": out["missing"],
-                      "next": f"declared outputs missing on the VM: {out['missing']}; runtime {session} left running: inspect it, then stop it"}, 1)
-    note = f"runtime {session} left running (job {state}); the stop verb ends it" if not args.keep_running else ""
-    if cfg["auto_stop"] and not args.keep_running and state in ("COMPLETE", "FAILED") and not out["torn"]:  # stop only after a clean pull of a finished job
-        note = "" if _bridge("stop", {"account": cfg["account"], "session": session, "timeout": 120}).get("stopped") else f"RETRIEVED but runtime {session} not stopped; stop it to end CU burn"
-    return _emit({"ok": True, "state": "RETRIEVED", "root": str(dest.resolve()), "arms": _count_arm_files(dest, [arm]), "job_state": state,
-                  "pulled": len(out["got"]), "skipped": out["skipped"], "torn": out["torn"], "next": note}, 0)
-
-
-def _cmd_stop(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
-    job = _load_job(exp_dir)
-    cfg = _bind_account(_job_cfg(job, exp_dir.name, arm_ids, args) if job else _colab_cfg(spec, exp_rel, exp_dir.name, args))
-    if not args.execute:
-        return _emit({"ok": True, "state": "DRY_RUN", "session": cfg["session"], "next": f"stop --experiment {exp_rel} --execute (anything not pulled is lost)"}, 0)
-    stopped = bool(_bridge("stop", {"account": cfg["account"], "session": cfg["session"], "timeout": 120}).get("stopped"))
-    return _emit({"ok": stopped, "state": "STOPPED" if stopped else "RECONCILE", "session": cfg["session"], "next": "" if stopped else f"runtime {cfg['session']} may still burn CU"}, 0 if stopped else 1)
-
-
-def _extend(sub, parsers) -> dict:
-    stop = parsers["stop"] = sub.add_parser("stop", help="stop a runtime; files not pulled yet are lost")
-    stop.add_argument("--experiment", required=True)
-    stop.add_argument("--repo-root", type=Path, required=True)
-    stop.add_argument("--execute", action="store_true")
-    for p in parsers.values():
-        p.add_argument("--arm", help="colab_job.json member to act on (needed when the job file has several)")
-        p.add_argument("--session", help="runtime name; default is the member's session in colab_job.json. Receipts are keyed by it")
-        p.add_argument("--account", help="plugin account id; default: the spec's, else the session's receipt, else the idle account with most CU")
-    sb, rt = parsers["submit"], parsers["retrieve"]
-    next(a for a in sb._actions if a.dest == "resume").help = "with --detach: reuse the active runtime of this session for the next segment (otherwise an existing session is refused)"
-    sb.add_argument("--detach", action="store_true", help="long job from colab_job.json: stage inputs (sha256 checked on the VM), start the entry in the background, return. One member per call (--arm)")
-    sb.add_argument("--gpu", help=f"accelerator, one of {ACCELERATORS}; must be allowed by the job file (T4 is refused when it lists T4 as forbidden)")
-    sb.add_argument("--entry-args", help="extra arguments appended to the entry command, e.g. '--stop-after-pass 25'")
-    sb.add_argument("--input", action="append", default=[], metavar="NAME=PATH", help="local file for a colab_job.json input that has no fixed path (built files)")
-    sb.add_argument("--resume-from", type=Path, help="folder of an earlier pull; its resume_files go to a new VM before the entry starts")
-    rt.add_argument("--keep-running", action="store_true", help="pull but never stop the runtime; the destination may be reused: only changed files (by sha256) are fetched")
-    rt.add_argument("--wait", type=float, metavar="HOURS", help="poll every 5 min until the entry stops running, then pull; a finished or failed job is pulled and its runtime stopped")
-    return {"stop": _cmd_stop}
+    if rc is None:  # never launched, or the wrapper died without an exit code; a young heartbeat may only be late
+        return "FAILED" if pr.get("launched") is False or (pr.get("alive_age") or 0) > 600 else "UNKNOWN"
+    return "COMPLETE" if rc == 0 and "completion.json" in names else "FAILED"
 
 
 def _ready(args, exp_rel: str) -> bool:
@@ -652,130 +512,231 @@ def _tracked_files(args, exp_rel: str, exp_dir: Path) -> list[str] | None:
     return tracked if ok else None
 
 
-def _choose_account(cfg: dict, min_cu: float = 0.0) -> str | None:
-    """Fill cfg['account'] (auto-pick, or check the named one); returns an error text, or None when the account is readable and has min_cu left."""
-    scan = _bridge("accounts", {"bridge_timeout": 180})
-    rows = scan.get("accounts") or [] if scan.get("ok") else []
-    auto = cfg["account"] in ("", "auto")
-    row = pick_account(rows) if auto else next((r for r in rows if r["id"] == cfg["account"]), None)
-    if row is None or row.get("error") or row.get("balance") is None:
-        return f"no readable Colab account{' to auto-pick' if auto else ' ' + cfg['account']}: {scan.get('error') or 'all accounts unreadable'}"[:300]
-    if row["balance"] < min_cu:
-        return f"account {row['id']} has {row['balance']} CU, below the job's cap of {min_cu}"
-    cfg["account"] = row["id"]
-    return None
-
-
-def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
-    if args.detach:
-        return _detach_submit(args, exp_rel, exp_dir, arm_ids)
-    job = exp_dir.name
-    cfg = _colab_cfg(spec, exp_rel, job, args)
-    if not args.execute:
-        return _emit({"ok": True, "state": "DRY_RUN", "job": job, "arms": arm_ids, "receipt": None,
-                      "next": f"CONFIRM_COLAB -> submit --experiment {exp_rel} --execute"}, 0)
-    blocked = lambda msg: _emit({"ok": False, "state": "BLOCKED", "job": job, "arms": arm_ids, "receipt": None, "next": msg}, 1)
-    if not _ready(args, exp_rel):
-        return blocked("commit experiment.json and run --execute from a clean git worktree")
-    arms = []
-    c_arms = (spec.get("contract") or {}).get("arms") or {}
-    for aid in arm_ids:
-        entry, conf = (c_arms.get(aid) or {}).get("entry"), (c_arms.get(aid) or {}).get("config")
-        if not cfg["notebook"] and not (entry and conf):
-            return blocked(f"contract.arms.{aid} needs entry and config, or set contract.submit.notebook")
-        arms.append({"arm_id": aid, "entry": entry, "config": conf})
-    paths = [args.repo_root / a[k] for a in arms for k in ("entry", "config") if a[k]]
-    if cfg["notebook"]:
-        paths.append(args.repo_root / cfg["notebook"])
-    if not all(p.is_file() and _no_reparse_between(args.repo_root, p) for p in paths) or not _no_reparse_between(args.repo_root, exp_dir):
-        return blocked("entry/config/notebook must exist inside the experiment with no symlinks/junctions")
-    if (tracked := _tracked_files(args, exp_rel, exp_dir)) is None:
-        return blocked("tracked experiment files must be regular, non-protected files with no symlinks/junctions")
-    lor = Path(cfg["local_output_root"]) if cfg["local_output_root"] else None
-    if lor and lor.exists() and any(lor.iterdir()):
-        return blocked("local_output_root must be new or empty")
-    staging = None
-    if lor:
-        lor.parent.mkdir(parents=True, exist_ok=True)
-        staging = Path(tempfile.mkdtemp(dir=str(lor.parent), prefix=".colab-submit-")) / "out"
-    if cfg["account"] in ("", "auto") and (why := _choose_account(cfg)):  # pick before uploading; the receipt and every later verb keep this account
-        return blocked(why)
-    clean = Path(tempfile.mkdtemp(prefix=".colab-upload-"))
-    try:
-        for t in tracked:  # upload only verified git-tracked files, never ignored or untracked leftovers
-            (clean / t).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(args.repo_root / t, clean / t)
-        out = _bridge("submit", {**cfg, "arms": arms, "local_dir": str(clean / exp_rel), "exp_rel": exp_rel,
-                                "staging": str(staging) if staging else None,
-                                "notebook": str(clean / cfg["notebook"]) if cfg["notebook"] else None})
-    finally:
-        shutil.rmtree(clean, ignore_errors=True)
-    if cfg["auto_stop"] and not out.get("stopped"):  # parent-side fallback if the bridge died before its finally
-        out["stopped"] = bool(_bridge("stop", {"account": cfg["account"], "session": cfg["session"], "timeout": 60}).get("stopped"))
-        out["fallback_stop"] = out["stopped"]
-    committed = None
-    if staging is not None:
-        if out.get("downloaded") and staging.is_dir():
-            committed = _commit_staged(staging, lor)
-        shutil.rmtree(staging.parent, ignore_errors=True)
-    receipt = _receipt(cfg["session"], {"job": job, "bridge": out, "remote_root": cfg["remote_root"], "session": cfg["session"], "account": cfg["account"]})
-    nxt = f"status --experiment {exp_rel} --remote"
-    unstopped = cfg["auto_stop"] and not out.get("stopped")
-    if unstopped:
-        nxt = f"STOP RUNTIME {cfg['session']} NOW (auto_stop not confirmed); then " + nxt
-    if unstopped or not out.get("ok") or (staging is not None and committed is not True):
-        state = "RECONCILE" if unstopped or not out.get("results") else "FAILED"
-        return _emit({"ok": False, "state": state, "job": job, "arms": arm_ids, "receipt": receipt, "next": nxt}, 1)
-    if cfg["auto_stop"] and not committed:
-        nxt = f"runtime {cfg['session']} stopped; outputs are lost unless local_output_root is set"
-    return _emit({"ok": True, "state": "COMPLETE" if out.get("results") else "SUBMITTED", "job": job, "arms": arm_ids,
-                  "receipt": receipt, "next": nxt if cfg["auto_stop"] and not committed else ""}, 0)
-
-
-def _remote_arm_states(cfg: dict, arm_ids: list[str], out: dict) -> dict[str, dict]:
-    arms = {}
-    for aid in arm_ids:
-        names = set(out["markers"].get(aid, [])) | set(out["markers"].get(f"experiment/{aid}", []))
-        if len(arm_ids) == 1:
-            names |= set(out["markers"].get(".", []))
-        if names & set(FAIL_MARKERS):
-            st, mk = "FAILED", next(n for n in FAIL_MARKERS if n in names)
-        elif "completion.json" in names:
-            st, mk = "COMPLETE", "completion.json"
-        elif names & set(PAUSE_MARKERS):
-            st, mk = "PAUSED", next(n for n in PAUSE_MARKERS if n in names)
-        else:
-            st, mk = "RUNNING", None
-        arms[aid] = {"state": st, "marker": f"colab:{cfg['session']}/{mk}" if mk else f"colab:{cfg['session']}", "reason": None}
-    return arms
-
-
 def _burn(out: dict) -> str:
     ccu = out.get("ccu") or {}
     return f"CU balance {ccu.get('balance')}, burn {ccu['rate_hourly']:.2f}/hr" if ccu.get("rate_hourly") is not None else "CU unknown"
 
 
+def _choose_account(cfg: dict, prefixes: list, need: float, old: dict, resume_only: bool) -> tuple[str, str] | None:
+    """Fill cfg['account'] (and reuse); None, or (state, why). A runtime of this session is found before anything is created."""
+    scan = _bridge("accounts", {"bridge_timeout": 180})
+    if not scan.get("ok"):
+        return "NO_CAPACITY", f"account scan failed: {scan.get('error')}"[:300]
+    rows, session = scan.get("accounts") or [], cfg["session"]
+    for r in rows:
+        for x in r.get("active") or []:
+            if x["name"] == session:
+                if not (cfg["resume"] or old.get("state") == "KEPT"):
+                    return "RECONCILE", f"a runtime named {session} already exists on {r['id']}: poll it, or stop it first"
+                cfg.update(account=r["id"], reuse=True, accelerator=x["accelerator"] if x["accelerator"] in ACCELERATORS else "CPU")
+                return None
+    if old.get("state") in LIVE and old.get("account"):  # no second runtime until the first account shows it is gone
+        held = next((r for r in rows if r["id"] == old["account"]), None)
+        if held is None or held.get("error"):
+            return "NO_CAPACITY", f"cannot confirm that {old['account']} no longer runs {session}"
+        if any(x["name"].startswith("web-") and x["accelerator"] != "NONE" for x in held.get("active") or []):
+            return "RECONCILE", f"{old['account']} holds an unnamed runtime that may be {session}: check it in Colab"
+    if resume_only:
+        return "BLOCKED", f"--resume found no runtime named {session}: pass --resume-from DIR to continue on a new one"
+    named = cfg["account"] if cfg["account"] not in ("", "auto") else ""
+    if named:
+        prefixes, rows = [named], [r for r in rows if r["id"] == named] or rows
+    if prefixes:
+        rows = [r for r in rows if any(str(r["id"]).startswith(x) or str(r.get("label") or "").startswith(x) for x in prefixes)]
+        if not rows:
+            return "BLOCKED", f"no connected account starts with {prefixes}"
+    readable = [r for r in rows if not r.get("error") and r.get("balance") is not None]
+    rich = [r for r in readable if r["balance"] >= need]
+    if readable and len(readable) == len(rows) and not rich:
+        return "BLOCKED", f"no account holds the {need:g} CU this job still needs"
+    free = [r for r in rich if not r.get("active")]
+    if not free:
+        return "NO_CAPACITY", "no idle readable account that can pay"
+    cfg["account"] = random.choice(free)["id"]  # random: a retry must not stick to an account that keeps being refused
+    return None
+
+
+def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
+    if not args.execute and not (exp_dir / "colab_job.json").is_file():  # the shared dry run; --execute is BLOCKED
+        return _emit({"ok": True, "state": "DRY_RUN", "job": exp_dir.name, "arms": arm_ids, "receipt": None, "next": f"{exp_rel}/colab_job.json is needed before --execute (keys: adapter.py --help)"}, 0)
+    job = _load_job(exp_dir)
+    cfg = _job_cfg(job, exp_dir.name, arm_ids, args)
+    root, arm, session = cfg["remote_root"], cfg["arm"], cfg["session"]
+    member, old = job["members"][arm], _receipt_read(session)
+    cfg.update(resume=bool(args.resume), reuse=False)
+    view = {"job": exp_dir.name, "arms": [arm], "session": session, "gpus": cfg["gpus"]}
+    reply = lambda state, nxt, **more: _emit({"ok": state in ("DRY_RUN", "SUBMITTED"), "state": state, **view, "gpu": cfg["accelerator"],
+                                             "account": cfg["account"] or "auto", "receipt": None, **more, "next": nxt}, 0 if state in ("DRY_RUN", "SUBMITTED") else 1)
+    inputs = _job_inputs(job, cfg, args)  # every local check comes before the first account is asked
+    if args.execute:
+        if not _ready(args, exp_rel):
+            return reply("BLOCKED", "commit experiment.json and run --execute from a clean git worktree")
+        if (tracked := _tracked_files(args, exp_rel, exp_dir)) is None:
+            return reply("BLOCKED", "tracked experiment files must be regular, non-protected files with no symlinks/junctions")
+        if _receipt_path(session) is None:
+            return reply("BLOCKED", "MOLGAP_ARTIFACT_ROOT is not a usable directory: without receipts a runtime could be lost")
+        need = float(member.get("cu_cap", (job.get("budget_cu") or {}).get("per_member_cap", 0)))
+        need = max(need - float(_watch_state(exp_dir.name, arm)[0].get("cu_used") or 0), 0)  # a later segment needs only what is left
+        if why := _choose_account(cfg, list(member.get("accounts") or job.get("accounts") or []), need, old, args.resume and not args.resume_from):
+            return reply(*why)
+    fill = {"remote_root": root, "arm": arm, "gpu": cfg["accelerator"], "config": str(member.get("config", ""))}
+    entry = _fmt(job["entry"], **fill)
+    if re.search(r"\{\w+\}|<[\w|. -]+>", entry):
+        raise ValueError(f"entry still has an unfilled placeholder: {entry}")
+    entry += "".join(" " + shlex.quote(t) for t in shlex.split(args.entry_args or ""))
+    view.update(entry=entry, inputs={i["name"]: {"bytes": i["bytes"], "sha256": i["sha256"]} for i in inputs}, code=job.get("code") or [])
+    if not args.execute:
+        return reply("DRY_RUN", f"CONFIRM_COLAB -> submit --experiment {exp_rel} --arm {arm} --execute")
+    later = args.resume or args.resume_from or old.get("state") in LIVE
+    commit = (old.get("commit") if later else None) or _git_clean_head(args.repo_root)
+    unpack = []
+    if job.get("code"):
+        bundle = _code_bundle(job["code"], cfg, args, commit)
+        inputs, unpack = [*inputs, bundle], [bundle["remote"]]
+    mine = {"job": exp_dir.name, "arm": arm, "session": session, "account": cfg["account"], "remote_root": root, "gpu": cfg["accelerator"],
+            "entry": entry, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "commit": commit, "fails": int(old.get("fails") or 0),
+            "inputs": {i["name"]: i["sha256"] for i in inputs},
+            "from_commits": {a: _receipt_read(job["members"][a].get("session") or f"molgap-{exp_dir.name}-{a}"[:60]).get("commit")
+                             for a, _ in (member.get("from_members") or {}).values()}}
+    receipt = _receipt(session, {**mine, "state": "STARTING"})  # written first: a killed parent still leaves the account and session
+    clean = Path(tempfile.mkdtemp(prefix=".colab-upload-"))
+    try:
+        for t in tracked:
+            (clean / t).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(args.repo_root / t, clean / t)
+        out = _bridge("start", {**cfg, "entry": entry, "inputs": inputs, "unpack": unpack, "fails": mine["fails"], "local_dir": str(clean / exp_rel),
+                                "exp_rel": exp_rel, "setup": [_fmt(c, **fill) for c in job.get("setup", [])], "bridge_timeout": 8 * 3600,
+                                "verify": [{"path": _clean_remote(_fmt(v["path"], **fill), "verify path"), "sha256": v["sha256"]} for v in job.get("verify", [])]})
+    finally:
+        shutil.rmtree(clean, ignore_errors=True)
+    state = out.get("state") or "RECONCILE"  # no answer: the VM may exist and may be running
+    saved = {"SUBMITTED": "RUNNING", "RECONCILE": "RECONCILE", "NO_CAPACITY": "NONE"}.get(state, "KEPT" if out.get("kept") else "STOPPED")
+    fails = 0 if state == "SUBMITTED" else mine["fails"] + (state == "FAILED")
+    _receipt(session, {**mine, "state": saved, "fails": fails, "bridge": out})
+    status = f"status --experiment {exp_rel} --arm {arm} --remote"  # no stop after a start: the runtime keeps training
+    why = str(out.get("error", ""))[:300]
+    if out.get("kept"):
+        why = f"runtime {session} kept and STILL BILLING (failed start {fails}): submit again to reuse it, or stop. {why}"
+    return reply(state, status if state == "SUBMITTED" else (f"{status}; do not resubmit. {why}" if state == "RECONCILE" else why), receipt=receipt)
+
+
+def _bound(job: dict, exp_dir: Path, arm_ids: list[str], args) -> tuple[dict, dict]:
+    """(cfg, receipt) for a later verb: --account, else the receipt's account, else the job file's."""
+    cfg = _job_cfg(job, exp_dir.name, arm_ids, args)
+    old = _receipt_read(cfg["session"])
+    if not args.account and old.get("account"):
+        cfg["account"] = old["account"]
+    cfg["account"] = "" if cfg["account"] == "auto" else cfg["account"]
+    return cfg, old
+
+
+def _state_of(probe: dict, old: dict) -> str:
+    state = _job_state(probe)
+    return "UNKNOWN" if state == "FAILED" and probe.get("launched") is False and old.get("state") == "STARTING" else state
+
+
+def _stop(cfg: dict, old: dict) -> bool:
+    stopped = bool(cfg["account"]) and bool(_bridge("stop", {"account": cfg["account"], "session": cfg["session"], "timeout": 120}).get("stopped"))
+    if stopped and old:
+        _receipt(cfg["session"], {**old, "state": "STOPPED"})
+    return stopped
+
+
+def _remote_status(args, exp_rel: str, exp_dir: Path, arm_ids: list[str]) -> int:
+    cfg, old = _bound(_load_job(exp_dir), exp_dir, arm_ids, args)
+    arm, session = cfg["arm"], cfg["session"]
+    reply = lambda state, nxt, ok=True, mk=None, **more: _emit({"ok": ok, "state": state, "arms": {arm: {"state": state, "marker": f"colab:{session}/{mk}" if mk else f"colab:{session}", "reason": None}},
+                                                            **more, "next": nxt}, 0 if ok else 1)
+    if not cfg["account"]:
+        return reply("UNKNOWN", "no receipt and no --account: cannot tell which account to ask")
+    out = _bridge("status", {"account": cfg["account"], "session": session, "remote_root": cfg["remote_root"], "dirs": cfg["dirs"], "timeout": 600})
+    if not out.get("ok"):
+        return reply("UNKNOWN", f"remote status failed: {out.get('error', '')}"[:300], False)
+    burn = _burn(out)
+    if not out.get("active"):
+        state = "UNKNOWN" if out.get("unnamed") else "LOST"
+        return reply(state, f"no runtime named {session} ({out.get('assignments', 0)} other assignments, {out.get('unnamed', 0)} unnamed; {burn})")
+    pr = out.get("probe") or {}
+    state = _state_of(pr, old)
+    nxt = {"RUNNING": f"retrieve --keep-running pulls a copy; {burn}", "PAUSED": f"retrieve --keep-running, then submit --resume to run the next segment; {burn}"}.get(state, f"retrieve --experiment {exp_rel} --arm {arm} (pulls and stops); {burn}")
+    return reply(state, nxt, mk=next((n for n in MARKERS if n in (pr.get("names") or [])), None), detail={k: pr.get(k) for k in ("exit_code", "gpu", "free_gb", "alive_age", "log_tail")})
+
+
+def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
+    dest = Path(args.destination)
+    if _has_protected_path(dest):
+        return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": {}, "next": ""}, 2)
+    if not args.execute:
+        return _emit({"ok": True, "state": "DRY_RUN", "root": str(dest), "arms": {a: {"files": 0, "bytes": 0} for a in ([args.arm] if args.arm else arm_ids)},
+                      "next": f"retrieve --experiment {exp_rel} --destination {dest} --execute"}, 0)
+    cfg, old = _bound(_load_job(exp_dir), exp_dir, arm_ids, args)
+    arm, session = cfg["arm"], cfg["session"]
+    arms = {arm: {"files": 0, "bytes": 0}}
+    blocked = lambda msg: _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms, "next": msg}, 1)
+    if not cfg["account"]:
+        return blocked("no receipt and no --account: cannot tell which account holds the runtime")
+    ask = {"account": cfg["account"], "session": session, "remote_root": cfg["remote_root"], "dirs": cfg["dirs"], "rels": cfg["rels"], "outputs": cfg["outputs"], "timeout": 600}
+    dest.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(dir=str(dest.parent), prefix=".colab-pull-"))
+    try:
+        out = _bridge("pull", {**ask, "dest": str(dest), "staging": str(stage), "bridge_timeout": 4 * 3600})
+        if not out.get("ok"):
+            return blocked(f"download failed: {out.get('error', '')}"[:300])
+        if not _validate_tree(stage):
+            return blocked("protected or symlinked file blocked before commit to destination")
+        if not _merge_tree(stage, dest, out["got"]):
+            return blocked("unsafe path or junction/symlink in the destination: nothing was committed past the first refusal; the runtime is left running")
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    state = _state_of(out["probe"], old)
+    if state == "COMPLETE" and out.get("missing"):  # never destroy the only copy of results the job file declared
+        return _emit({"ok": False, "state": "BLOCKED", "root": str(dest.resolve()), "arms": _count_arm_files(dest, [arm]), "job_state": state, "missing": out["missing"],
+                      "next": f"declared outputs missing on the VM: {out['missing']}; runtime {session} left running: inspect it, then stop it"}, 1)
+    note = f"runtime {session} left running (job {state}); the stop verb ends it" if not args.keep_running else ""
+    stopped = False
+    if cfg["auto_stop"] and not args.keep_running and state in ("COMPLETE", "FAILED") and not out["torn"]:  # stop only after a clean pull of a finished job
+        stopped = _stop(cfg, old)
+        note = "" if stopped else f"RETRIEVED but runtime {session} not stopped; stop it to end CU burn"
+    return _emit({"ok": True, "state": "RETRIEVED", "root": str(dest.resolve()), "arms": _count_arm_files(dest, [arm]), "job_state": state, "stopped": stopped,
+                  "pulled": len(out["got"]), "skipped": out["skipped"], "torn": out["torn"], "next": note}, 0)
+
+
+def _cmd_stop(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
+    cfg, old = _bound(_load_job(exp_dir), exp_dir, arm_ids, args)
+    if not args.execute:
+        return _emit({"ok": True, "state": "DRY_RUN", "session": cfg["session"], "next": f"stop --experiment {exp_rel} --arm {cfg['arm']} --execute (anything not pulled is lost)"}, 0)
+    stopped = _stop(cfg, old)
+    why = f"runtime {cfg['session']} may still burn CU" + ("" if cfg["account"] else ": no receipt, pass --account")
+    return _emit({"ok": stopped, "state": "STOPPED" if stopped else "RECONCILE", "session": cfg["session"], "next": "" if stopped else why}, 0 if stopped else 1)
+
+
+def _extend(sub, parsers) -> dict:
+    stop = parsers["stop"] = sub.add_parser("stop", help="stop a runtime; files not pulled yet are lost")
+    stop.add_argument("--experiment", required=True)
+    stop.add_argument("--repo-root", type=Path, required=True)
+    stop.add_argument("--execute", action="store_true")
+    for p in parsers.values():
+        p.add_argument("--arm", help="colab_job.json member to act on (needed when the job file has several)")
+        p.add_argument("--session", help="runtime name; default is the member's session in colab_job.json. Receipts are keyed by it")
+        p.add_argument("--account", help="plugin account id, or a prefix of an id or label; default: the session's receipt, else the job file, else an idle account that can pay")
+    sb, rt = parsers["submit"], parsers["retrieve"]
+    helps = {"resume": "reuse this session's runtime for the next segment; BLOCKED when it is gone (then use --resume-from)",
+             "allow_idle_gpu": "accepted for the shared command line; no effect on Colab", "cpu_test": "accepted for the shared command line; no effect on Colab"}
+    for action in sb._actions:
+        action.help = helps.get(action.dest, action.help)
+    sb.add_argument("--detach", action="store_true", help="accepted, no effect: every submit starts the entry in the background and returns")
+    sb.add_argument("--gpu", help=f"accelerator, one of {ACCELERATORS}; must be allowed by the job file")
+    sb.add_argument("--entry-args", help="extra arguments appended to the entry command, e.g. '--stop-after-pass 25'")
+    sb.add_argument("--input", action="append", default=[], metavar="NAME=PATH", help="local file for a colab_job.json input that has no fixed path (built files)")
+    sb.add_argument("--resume-from", type=Path, help="folder of an earlier pull; its resume_files go to the runtime before the entry starts")
+    rt.add_argument("--keep-running", action="store_true", help="pull but never stop the runtime; the destination may be reused: only changed files (by sha256) are fetched")
+    return {"stop": _cmd_stop}
+
+
 def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
     unknown = {a: {"state": "UNKNOWN", "marker": None, "reason": None} for a in arm_ids}
-    if args.remote and (job := _load_job(exp_dir)):
-        return _detach_status(args, exp_rel, exp_dir, job, arm_ids)
     if args.remote:
-        cfg = _bind_account(_colab_cfg(spec, exp_rel, exp_dir.name, args))
-        out = _bridge("status", {"account": cfg["account"], "session": cfg["session"], "remote_root": cfg["remote_root"],
-                                 "arms": arm_ids, "timeout": 120})
-        if not out.get("ok"):
-            return _emit({"ok": False, "state": "UNKNOWN", "arms": unknown, "next": f"remote status failed: {out.get('error', '')}"[:300]}, 1)
-        burn = _burn(out)
-        if not out.get("active"):
-            return _emit({"ok": True, "state": "UNKNOWN", "arms": unknown,
-                          "next": f"no active runtime named {cfg['session']} ({out.get('assignments', 0)} other assignments; {burn})"}, 0)
-        if out.get("marker_errors") and not out.get("markers"):
-            return _emit({"ok": True, "state": "UNKNOWN", "arms": unknown,
-                          "next": f"runtime {cfg['session']} is active but its files could not be listed; {burn}"}, 0)
-        arms = _remote_arm_states(cfg, arm_ids, out)
-        state = _fold(arms)
-        return _emit({"ok": True, "state": state, "arms": arms,
-                      "next": burn + (f"; retrieve --experiment {exp_rel}" if state in {"COMPLETE", "PAUSED"} else "")}, 0)
+        return _remote_status(args, exp_rel, exp_dir, arm_ids)
     base = args.retrieved_root if args.retrieved_root else exp_dir
     if (args.retrieved_root and _has_protected_path(base)) or _is_reparse(base):
         return _emit({"ok": False, "state": "UNKNOWN", "arms": unknown,
@@ -784,42 +745,6 @@ def _cmd_status(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     state = _fold(arms)
     return _emit({"ok": True, "state": state, "arms": arms,
                   "next": f"retrieve --experiment {exp_rel}" if state in {"COMPLETE", "PAUSED"} else ""}, 0)
-
-
-def _cmd_retrieve(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str]) -> int:
-    dest = Path(args.destination)
-    if _has_protected_path(dest):
-        return _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": {}, "next": ""}, 2)
-    if job := _load_job(exp_dir):
-        return _detach_retrieve(args, exp_rel, exp_dir, job, arm_ids, dest)
-    arms = {aid: {"files": 0, "bytes": 0} for aid in arm_ids}
-    if not args.execute:
-        return _emit({"ok": True, "state": "DRY_RUN", "root": str(dest), "arms": arms,
-                      "next": f"retrieve --experiment {exp_rel} --destination {dest} --execute"}, 0)
-    base_blocked = lambda msg: _emit({"ok": False, "state": "BLOCKED", "root": str(dest), "arms": arms, "next": msg}, 1)
-    if dest.exists() and any(dest.iterdir()):
-        return base_blocked("destination must be new or empty")
-    cfg = _bind_account(_colab_cfg(spec, exp_rel, exp_dir.name, args))
-    warn = f"; runtime {cfg['session']} may still be running: stop it manually or retry retrieve" if cfg["stop_after_retrieve"] else ""
-    blocked = lambda msg: base_blocked(msg + warn)
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=str(dest.parent), prefix=".colab-retrieve-") as tmp:
-        staged = Path(tmp) / "out"
-        out = _bridge("retrieve", {"account": cfg["account"], "session": cfg["session"], "remote_root": cfg["remote_root"],
-                                   "staging": str(staged), "timeout": cfg["timeout"]})
-        if not out.get("ok") or not staged.is_dir():
-            return blocked(f"download failed: {out.get('error', '')}"[:300])
-        if not _validate_tree(staged):
-            return blocked("protected or symlinked file blocked before commit to destination")
-        arms = _count_arm_files(staged, arm_ids)
-        if not _commit_staged(staged, dest):
-            return blocked("destination claimed concurrently; retry with a fresh path")
-    note = ""
-    if cfg["stop_after_retrieve"]:
-        stop = _bridge("stop", {"account": cfg["account"], "session": cfg["session"], "timeout": 120})
-        if not stop.get("stopped"):
-            note = f"RETRIEVED but runtime {cfg['session']} not stopped; stop it to end CU burn"
-    return _emit({"ok": True, "state": "RETRIEVED", "root": str(dest.resolve()), "arms": arms, "next": note}, 0)
 
 
 def main(argv=None) -> int:

@@ -18,23 +18,22 @@ Chinese path) and restores every account. No Antigravity plugin, no environment 
 
 ## Long job: one member per call
 
-The job is `experiments/<q>/colab_job.json` (`molgap-colab-job-spec-v1`). The module docstring of `platforms/colab/adapter.py` and `--help` list every key.
+The job is `experiments/<q>/colab_job.json`; `adapter.py --help` lists every key and reply state. Unattended runs go through
+`platforms/watch.py` (`--help`); never write a per-experiment watcher, account picker or bundle script.
 
 ```powershell
 $job = "--experiment", "experiments/<q>", "--repo-root", ".", "--arm", "<member>"
-& $python platforms/colab/adapter.py submit $job --detach                    # dry run; read gpu, inputs and entry first
-& $python platforms/colab/adapter.py submit $job --detach --execute [--gpu A100] [--account ID] [--session NAME] [--input NAME=PATH] [--resume-from DIR]
+& $python platforms/colab/adapter.py submit $job                             # dry run; read gpus, inputs and entry first
+& $python platforms/colab/adapter.py submit $job --execute [--gpu L4] [--account ID] [--resume | --resume-from DIR]
 & $python platforms/colab/adapter.py status $job --remote
-& $python platforms/colab/adapter.py retrieve $job --destination $out --execute [--keep-running | --wait HOURS]
+& $python platforms/colab/adapter.py retrieve $job --destination $out --execute [--keep-running]
 & $python platforms/colab/adapter.py stop $job --execute
 ```
 
-- The runtime bills CU while it exists. A finished or failed job is stopped only by `retrieve` or `stop`: never leave one unpolled. `retrieve --wait HOURS` polls every 5
-  minutes, then pulls and stops.
-- A paused job (`PAUSED.json`, exit 2) keeps its runtime. Continue on the same VM with `submit $job --detach --resume --execute` (account from the receipt), or give `--resume-from` an earlier pull holding every `resume_files` entry to start on a new VM.
+- The runtime bills CU while it exists. A finished job is stopped only by `retrieve` (without `--keep-running`) or `stop`.
+- A paused job (`PAUSED.json`, exit 2) continues on the same VM with `submit $job --resume --execute`, or on a new one with `--resume-from <pull>`.
+- A failed start keeps the runtime and STILL BILLS: submit again to reuse it (stopped at the 3rd failure in a row), or `stop`.
 - `retrieve` never stops a COMPLETE job whose declared `outputs` are missing on the VM: it reports BLOCKED and leaves the runtime for you to inspect.
-- `--gpu` must be allowed by the job file; the account must hold at least `budget_cu.per_member_cap`. Blank account picks the idle one with the most CU.
-- Receipts are keyed by session, so two members never share one. Dry runs (no `--execute`) never start a runtime.
 
 ## Rules that stop real losses
 

@@ -5,7 +5,7 @@ WRAP = ("import os, subprocess, sys, threading, time\n"
         "d, root, cmd = sys.argv[1:4]\n"
         "def beat():\n"
         "    while True:\n"
-        "        open(d + '/alive', 'w').write(str(time.time())); time.sleep(20)\n"
+        "        open(d + '/alive.tmp', 'w').write(str(time.time())); os.replace(d + '/alive.tmp', d + '/alive'); time.sleep(20)\n"
         "threading.Thread(target=beat, daemon=True).start()\n"
         "rc = subprocess.call(cmd, shell=True, cwd=root)\n"
         "open(d + '/exit_code.tmp', 'w').write(str(rc)); os.replace(d + '/exit_code.tmp', d + '/exit_code')\n")
@@ -93,6 +93,7 @@ def probe(root, dirs=("",)):
     except (OSError, subprocess.SubprocessError):
         pass
     return {"names": names, "exit_code": rc, "alive_age": age, "running": rc is None and age is not None and age < 120,
+            "launched": os.path.exists(d + "/alive") or os.path.exists(d + "/exit_code"),
             "log_tail": _read(d + "/job.log", 1500) or "", "gpu": gpu, "free_gb": shutil.disk_usage(root if os.path.isdir(root) else os.getcwd()).free // 2 ** 30}
 
 
