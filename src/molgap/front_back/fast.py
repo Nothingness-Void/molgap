@@ -110,7 +110,7 @@ def _compiled(backend):
     torch._dynamo.reset()
     if backend == "inductor":
         from torch._inductor import config
-        # torch 2.11 (Kaggle T4) asserts in this tiling heuristic on dynamic shapes; 2.7 has no such option.
+        # torch 2.11 on a T4 asserts in this tiling heuristic on dynamic shapes; 2.7 has no such option.
         if hasattr(config.triton, "coalesce_tiling_analysis"):
             config.triton.coalesce_tiling_analysis = False
     # Train, no-grad and eval modes specialize one code object; past the limit dynamo silently runs eager.

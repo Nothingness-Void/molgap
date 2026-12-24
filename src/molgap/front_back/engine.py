@@ -74,7 +74,7 @@ class Engine:
         self.optimizer.load_state_dict(saved["optimizer"])
         self.ema.load_state_dict(saved["ema"])
         self.completed, self.logs = saved["completed"], saved["logs"]
-        if saved["torch_version"] != torch.__version__.split("+")[0]:  # a Kaggle image bump must not kill a resume
+        if saved["torch_version"] != torch.__version__.split("+")[0]:  # a remote image bump must not kill a resume
             print(f"WARNING resuming a torch {saved['torch_version']} checkpoint under {torch.__version__}", flush=True)
 
     def lr_at(self, epoch):
