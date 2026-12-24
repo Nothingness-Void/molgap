@@ -13,6 +13,28 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 - Model assets live in `models/` (authoritative registry in `src/molgap/constants.py`); archived code lives on `archive` branch.
 - Active CLIs resolve paths from the stage roots in [constants.py](src/molgap/constants.py).
 
+## The 500K distance-front / Gap-back chain
+
+`src/molgap/front_back/` owns the three stages `pretrain` (M2), `front` (M1, or the 3.0M half front) and `back` (C1),
+polar-H nodes and the compiled forward; `run.py --help` text lists the choices. A new experiment keeps only its own
+folder: its entry script calls `main`, fixing what it changes, and a new loss is a subclass of a task in `tasks.py`,
+whose file joins the checkpoint identity.
+Experiments before 2026-12-24 keep their own copies; their checkpoints load here but do not resume here.
+
+```python
+# experiments/<q>/train.py  (pair.py or local_sched runs it with --out DIR --front F --pretrained M2)
+from molgap.front_back.run import main
+from molgap.front_back.tasks import BackTask
+
+class Weighted(BackTask):
+    def loss(self, batch, rows, step):
+        total, metrics = super().loss(batch, rows, step)
+        return total + 1e-4 * self.model.dist_in.mlp[2].weight.square().sum(), metrics  # your change
+
+if __name__ == "__main__":
+    raise SystemExit(main(stage="back", task=Weighted, overrides={"lambda_denoise": 0.1}))
+```
+
 ## Active Core Ownership
 
 ### Local CLI, Launchers, Platform Adapters & Dashboards
