@@ -73,9 +73,8 @@ extraction; it is not the strict common identity API. Sharing a module does not
 make differing historical acceptance schemas equivalent. Further convergence
 must adapt these explicit contracts, not merge an entire machine branch.
 
-For a change to these modules, use one reviewed common patch in both owner
-branches; adapters may differ, the common files must not. Run
-`tests/test_common_api.py` plus the affected adapter suites on both snapshots.
+For a change to these modules, run
+`tests/test_common_api.py` plus the affected adapter suites.
 The common suite checks pure declarations for both owners and several platforms,
 legacy forwarding, provenance rejection, SDK call shape, no-global-auth behavior,
 pinned no-clobber downloads and actual static package closure. It uses synthetic
@@ -86,6 +85,5 @@ immutable Spec compatibility, static inventory plus isolated imports, explicit
 planning ownership, retained metric units and unchanged default optimizer update.
 Catalogs intentionally differ by reviewed capabilities. Shared parsing does not
 make an unregistered family/addon executable or authorize a previously forbidden
-role. The exact source inventory is `docs/operations/SHARED_TRAINING_CORE_FILES.json`;
-the archived adoption record is in the docs archive tag (see the
+role. The archived adoption record is in the docs archive tag (see the
 [docs map](../../../docs/README.md#archived-pages)).

@@ -21,12 +21,7 @@ from .references import build_reference_reuse_index
 from .roles import build_role_reuse_index
 from .summary import render_summary_markdown
 from .validate import validate_repository_records
-from .paths import repo_local_path
-
-
-DERIVED_FILENAMES = ("trajectory_index.json", "cost_ledger.json", "role_reuse_index.json", "reference_reuse_index.json",
-    "screening_backtest.json", "replay_pool.json", "policy_backtest.json", "completeness_report.json",
-    "research_summary.json", "research_summary.md", "families.md")
+from .paths import DERIVED_FILENAMES, repo_local_path
 
 
 def stable_json(value: Any) -> bytes:

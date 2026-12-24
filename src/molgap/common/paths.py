@@ -3,6 +3,7 @@ import os
 from functools import lru_cache
 from pathlib import Path, PureWindowsPath
 from typing import Any
+from urllib.parse import quote, unquote, urlparse
 from .io import memoized
 from .spec import _text, require
 
@@ -106,3 +107,38 @@ def repo_local_path(repo_root: str | Path, value: str | Path) -> Path:
     except ValueError as exc:
         raise ValueError(f"filesystem path escapes repository: {value}") from exc
     return path
+
+
+def bound_artifact_path(root: str | Path, pointer: str | Path) -> Path:
+    """Resolve retained bytes, keeping metadata confined to ``repo_local_path``.
+
+    Existing external locators may name an absolute file on this machine. They
+    confer neither portability nor availability elsewhere; every consumer still
+    verifies the frozen digest. No network retrieval or fallback is performed.
+    """
+    raw = str(pointer)
+    if not raw.startswith("external://"):
+        return repo_local_path(root, pointer)
+    parsed = urlparse(raw)
+    require(not (parsed.netloc or parsed.query or parsed.fragment), "external artifact requires an absolute local path without a host")
+    value = unquote(parsed.path)
+    if len(value) >= 4 and value[0] == "/" and PureWindowsPath(value[1:]).drive:
+        value = value[1:]
+    path = Path(value)
+    require(not (not path.is_absolute() or path == Path(path.anchor)), "external artifact requires an absolute file path")
+    from .io import _safe_local
+    _safe_local(path)
+    return path.resolve()
+
+
+def artifact_locator(root: str | Path, path: str | Path) -> str:
+    """Use a portable repo pointer when possible, otherwise explicit local custody."""
+    path = Path(path).absolute()
+    from .io import _safe_local
+    _safe_local(path)
+    try:
+        return path.relative_to(Path(root).resolve()).as_posix()
+    except ValueError:
+        locator = "external:///" + quote(path.as_posix().lstrip("/"), safe="/:")
+        bound_artifact_path(root, locator)
+        return locator

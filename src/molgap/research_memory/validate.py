@@ -11,7 +11,8 @@ from typing import Any
 from molgap.evidence_pointers import (load_json_object as load_json)
 from molgap.common.io import prefetch, read_memo
 from .paths import file_digest, resolve_repo_pointer, verify_bound_artifact
-from .paired import pair_binding, reference_trajectory
+from .published import reference_trajectory
+from .schemas import pair_binding
 from molgap.v5_common import (reference_bundle_digest, validate_comparison_prelaunch, validate_comparison_readiness,
     validate_reference_bundle, validate_target_transform_asset, validate_v5_evidence_envelope)
 

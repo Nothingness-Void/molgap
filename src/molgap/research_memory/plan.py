@@ -16,7 +16,7 @@ from molgap.common.io import replace_retrying
 from molgap.evidence_pointers import load_json_object
 from .paths import repo_local_path, resolve_repo_pointer, verify_bound_artifact
 from .discovery import DiscoveredRecords, discover_records
-from .paired import pair_binding
+from .schemas import _SHARED_FIELDS, pair_binding, validate_decision_state
 from .schemas import validate_cost_event, validate_id, validate_trajectory
 from .trace import atomic_write, file_digest, json_bytes, sync_directory
 from molgap.common.spec import require
@@ -67,10 +67,6 @@ def _source_pointers(root: Path, trajectory: dict[str, Any], discovered: Discove
     return pointers
 
 
-_SHARED_FIELDS = frozenset({"known_trajectory_ids", "known_evidence_ids", "source_commit",
-                            "source_hashes", "policy_sha256", "policy_snapshot"})
-
-
 def resolve_decision_state(repo_root: str | Path, trajectory: dict[str, Any]) -> dict[str, Any]:
     """Expand immutable v2 knowledge pointers for existing validators/replay readers."""
     record = copy.deepcopy(trajectory)
@@ -90,34 +86,6 @@ def resolve_decision_state(repo_root: str | Path, trajectory: dict[str, Any]) ->
     record["decision_state"] = {**common, **state}
     validate_decision_state(record["decision_state"])
     return record
-
-
-def validate_decision_state(state: dict[str, Any]) -> None:
-    if state.get("schema") == "molgap-decision-state-v2":
-        from .schemas import SHA256_PATTERN
-        require(not (not isinstance(state.get("snapshot_ref"), str) or not state["snapshot_ref"]), "decision state requires shared snapshot_ref")
-        require(SHA256_PATTERN.fullmatch(str(state.get("snapshot_sha256", ""))), "decision state requires shared snapshot_sha256")
-        if "known_evidence_ids" not in state:
-            require(not (_SHARED_FIELDS & state.keys()), "compact decision state cannot override shared knowledge")
-            # Validate arm fields structurally; repository readers validate the resolved view.
-            probe = {**state, "known_trajectory_ids": [], "known_evidence_ids": state.get("active_reference_ids", []),
-                     "source_commit": "shared-snapshot"}
-            probe.pop("schema")
-            validate_decision_state(probe)
-            return
-    elif "schema" in state:
-        raise ValueError("unsupported decision state schema")
-    for key in ("known_trajectory_ids", "known_evidence_ids", "active_reference_ids",
-                "available_actions", "role_snapshot_refs"):
-        values = state.get(key)
-        if not isinstance(values, list) or any(not isinstance(v, str) or not v for v in values):
-            raise ValueError(f"decision_state.{key} must be a string array")
-        require(len(set(values)) == len(values), f"duplicate decision_state.{key}")
-    for key in ("chosen_action", "policy_id", "policy_version", "budget_snapshot_ref",
-                "state_timestamp", "source_commit"):
-        require(not (not isinstance(state.get(key), str) or not state[key]), f"missing decision_state.{key}")
-    require(state["chosen_action"] in state["available_actions"], "chosen action unavailable at decision time")
-    require(set(state["active_reference_ids"]) <= set(state["known_evidence_ids"]), "reference unknown at decision time")
 
 
 def _prepare_plan(repo_root: str | Path, spec: dict[str, Any], output: str | Path,

@@ -1,9 +1,15 @@
 """Durable replace-style file writes, without research-record imports."""
+import json
 import os
 import tempfile
 from pathlib import Path
+from typing import Any
 
 from .io import replace_retrying
+
+
+def json_bytes(value: Any) -> bytes:
+    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
 
 
 def atomic_write(path: str | Path, payload: bytes) -> None:

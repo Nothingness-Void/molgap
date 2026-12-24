@@ -96,7 +96,7 @@ def discover_records(repo_root: str | Path) -> DiscoveredRecords:
                 collect(path / "READY_FOR_DESKTOP.json", suffix_only=True)
 
     walk_experiments(root, visit)
-    from .finalize import current_finalized_directory, verified_receipt
+    from .published import current_finalized_directory, verified_receipt
 
     prefetch(verified_receipt, sorted(finalized))
     inventory = {kind: set(candidates) for kind, candidates in paths.items()}
