@@ -5,6 +5,7 @@ keep their original custody and exact digests. Staging never finalizes RML.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -15,11 +16,13 @@ import sys
 from .common.io import publish_immutable_bytes
 from .platform_registry import PLAN_KEY
 from .experiment_family_workflow import _artifact_path, _check_context, _json, _runtime, inspect_terminal_output, terminal_attempt_id
-from .research_memory.paths import artifact_locator, bound_artifact_path, repo_local_path, verify_bound_artifact
+from .common.paths import artifact_locator, bound_artifact_path, repo_local_path
+from .research_memory.paths import verify_bound_artifact
 from .research_memory.roles import TERMINAL_AUDIT_ROLES as PROTECTED_ROLES, validate_observed_role_truth
 from .research_memory.schemas import (CLOSURE_FACTS_FORMAT, TRAJECTORY_OUTCOMES, validate_closure_facts,
     validate_cost_event, validate_role_event, validate_trajectory)
-from .research_memory.trace import file_digest, json_bytes, load_canonical_trace
+from .research_memory.trace import file_digest, load_canonical_trace
+from .common.atomic import json_bytes
 from .screen_policy import canonical_fingerprint
 from .common.spec import require
 
@@ -39,6 +42,59 @@ LEGACY_TRAINING_DATA_SHA256 = "8f7539309cb86083104ae3ded83e6606a3a2bbd31b4c0cc61
 # each calls load_training_data once and opens no other dataset file.
 LEGACY_RUNNER_SHA256 = frozenset({"1711486e74211f7a430ef9814000f1bdbf27208ee9e00a4c54499db3107175fb",
                                   "fe382d03a98067f5b3a6a184ff511f21fb5799c30bab568e36b46ff4d8b4065e"})
+
+
+def _generated_metadata_refs(trajectory: Mapping[str, Any]) -> list[str]:
+    """Return only generated JSON pointers already frozen by the trajectory."""
+    state = trajectory.get("state_at_start", {})
+    readiness = trajectory.get("readiness")
+    readiness = readiness if isinstance(readiness, Mapping) else {}
+    values = [*state.get("contract_refs", []), *state.get("role_snapshot_refs", []), state.get("budget_snapshot_ref"),
+              *(ref for action in trajectory.get("actions", []) for ref in action.get("evidence_refs", [])),
+              *trajectory.get("result", {}).get("evidence_refs", []), trajectory.get("decision", {}).get("decision_ref"),
+              readiness.get("paired_comparison_ref"), *readiness.get("role_history_refs", []),
+              trajectory.get("comparison_readiness_ref")]
+    result = []
+    for value in values:
+        if (isinstance(value, str) and value not in result and value.lower().endswith(".json")
+                and "generated" in value.replace("\\", "/").split("/")):
+            result.append(value)
+    return result
+
+
+def _restore_frozen_generated_metadata(root: Path, trajectory: Mapping[str, Any], package_dir: str | Path | None, *,
+        _verification=None) -> dict[str, str]:
+    """Restore missing generated JSON pins without replacing existing bytes."""
+    if package_dir is None:
+        return {}
+    from .experiment_package import (_PackageVerification, read_packaged_text, verify_experiment_source_package)
+
+    package = Path(package_dir).absolute()
+    verification = _verification or _PackageVerification()
+    manifest = verify_experiment_source_package(package, _verification=verification)
+    source_commit = trajectory.get("state_at_start", {}).get("source_commit")
+    require(manifest.get("source_commit") == source_commit, "Frozen source package differs from trajectory source commit")
+    # V2 packages carry immutable generated-record pins in the verified manifest. The V1 fallback reads only
+    # the small sidecar and never reparses the source archive.
+    pins = dict(manifest.get("generated_records") or {})
+    if not pins:
+        inventory = json.loads((package / "SOURCE_FILES.json").read_text(encoding="utf-8"))
+        pins = {entry["path"]: entry["sha256"] for entry in inventory.get("files", [])}
+    allowlist = set(manifest.get("relative_allowlist", []))
+    restored = {}
+    for relative in _generated_metadata_refs(trajectory):
+        require(relative in allowlist, "Frozen package does not contain generated metadata: " + relative)
+        expected = pins.get(relative)
+        require(isinstance(expected, str), "Generated metadata is not pinned by the frozen package: " + relative)
+        raw = read_packaged_text(package, relative, _verification=verification).encode("utf-8")
+        require(hashlib.sha256(raw).hexdigest() == expected, "Frozen generated metadata hash mismatch: " + relative)
+        target = repo_local_path(root, relative)
+        if target.exists():
+            require(target.read_bytes() == raw, "Existing generated metadata differs from its frozen pin: " + relative)
+        else:
+            publish_immutable_bytes(target, raw)
+        restored[relative] = expected
+    return restored
 
 
 def _per_arm(value, arm_id):
@@ -365,7 +421,7 @@ def _closure_facts(root, ref, arm_id, hashes, predictions, outcome):
 def draft_run_role_audits(profile, repo_root, run_id, attempt_id, *, retrieved_root, output_dir,
                           protected_role_use=None, continuation_receipt=None, _resolved=None):
     """Write ``roles_<arm>.json`` for every arm of a run; return {arm: repo-relative path}."""
-    from .experiment_run import resolve_run_acceptance_inputs
+    from .experiment_run_acceptance import resolve_run_acceptance_inputs
     resolved = _resolved if _resolved is not None else resolve_run_acceptance_inputs(
         profile, repo_root, run_id, attempt_id,
         retrieved_root=retrieved_root, continuation_receipt=continuation_receipt)
@@ -387,7 +443,7 @@ def draft_closure(profile, repo_root, run_id, attempt_id, *, retrieved_root, out
     """
     if Path(output_dir).name in {"roles", "costs", "handoff"}:  # RML discovery reads these folders as records
         raise ValueError("draft-closure output directory must not be named roles, costs or handoff")
-    from .experiment_run import resolve_run_acceptance_inputs
+    from .experiment_run_acceptance import resolve_run_acceptance_inputs
     from .research_memory.saved_analysis import run as analyze
     resolved = resolve_run_acceptance_inputs(profile, repo_root, run_id, attempt_id,
         retrieved_root=retrieved_root, continuation_receipt=continuation_receipt,
@@ -486,7 +542,7 @@ def stage_verified_terminal_packages(profile, repo_root, run_id, attempt_id, *,
     run owner's strict transaction; that owner qualifies the pair before closure.
     """
     if resolved is None:
-        from .experiment_run import resolve_run_acceptance_inputs
+        from .experiment_run_acceptance import resolve_run_acceptance_inputs
         resolved = resolve_run_acceptance_inputs(profile, repo_root, run_id, attempt_id,
             retrieved_root=retrieved_root, supplied=supplied, locations=locations)
     root = Path(repo_root).resolve()
@@ -529,7 +585,6 @@ def stage_verified_terminal_packages(profile, repo_root, run_id, attempt_id, *,
         trajectory_path = repo_local_path(root, where["trajectory"])
         trajectory = validate_trajectory(resolve_decision_state(root, _json(trajectory_path)))
         # Restore only exact metadata pins from the original source package.
-        from .research_memory.terminal_wiring import _restore_frozen_generated_metadata
         restored = _restore_frozen_generated_metadata(
             root, trajectory, frozen_package, _verification=verification)
         if trajectory["trajectory_id"] != where["trajectory_id"] or trajectory["record_mode"] != "prospective":
@@ -679,7 +734,7 @@ def stage_verified_terminal_packages(profile, repo_root, run_id, attempt_id, *,
             "decision": final_decision, "evidence": evidence, "costs": costs, "roles": roles,
             "role_use": role_use, "artifact_hashes": hashes, "trace_manifest": trace_manifest,
             "closure_blockers": blockers, "requested_outcome": explicit_outcome}
-        from .research_memory.paired import pair_binding
+        from .research_memory.schemas import pair_binding
         paired = pair_binding(trajectory)
         if paired is not None:
             trace_manifest["comparison_role"] = paired["comparison_role"]
@@ -710,8 +765,8 @@ def stage_verified_terminal_packages(profile, repo_root, run_id, attempt_id, *,
 def stage_incomplete_run(profile, repo_root, run_id, attempt_id, *, retrieved_root,
                          execution_state, outcome, decision_ref, output):
     """Use retained failed-worker metadata to stage the existing terminal package."""
-    from .experiment_run import resolve_run_acceptance_inputs
-    from .experiment_family_workflow import build_incomplete_terminal_descriptor, incomplete_observations_from_execution
+    from .experiment_run_acceptance import resolve_run_acceptance_inputs
+    from .experiment_terminal import build_incomplete_terminal_descriptor, incomplete_observations_from_execution
     from .experiment_retention import validate_execution_retention_manifest, validate_allocation_ledger
     if any(value is None for value in (retrieved_root, execution_state, outcome, decision_ref)):
         raise ValueError("Incomplete run staging requires --retrieved-root, --execution-state, --outcome and --decision-ref")

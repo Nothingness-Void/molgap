@@ -9,14 +9,9 @@ import hashlib
 from pathlib import Path
 
 from .experiment_family_workflow import _json
-from .experiment_input import locate_run
+from .experiment_run_acceptance import RunReconciliationRequired, _original_run  # noqa: F401 (callers catch it here)
 from .common.io import _safe_local
-from .experiment_spec import ExperimentSpec
 from .common.spec import require
-
-
-class RunReconciliationRequired(ValueError):
-    """The original operation journal or launch still needs its owning adapter."""
 
 
 def _validate_strict_inputs(inputs, outputs):
@@ -38,61 +33,6 @@ def stage_verified_terminal_packages(*args, **kwargs):
     """Stage through the existing terminal owner without importing it at lookup."""
     from .experiment_terminal_staging import stage_verified_terminal_packages as stage
     return stage(*args, **kwargs)
-
-
-def _original_run(profile, repo_root, run_id, attempt_id, *, _verification=None):
-    located = locate_run(profile, repo_root, run_id, attempt_id,
-        **({"_verification": _verification} if _verification is not None else {}))
-    run = Path(located["run_directory"])
-
-    def original(name):
-        record = located["files"][name]
-        if record is None:
-            raise ValueError("Missing original run file: " + name)
-        path = Path(record["path"])
-        _safe_local(path)
-        if hashlib.sha256(path.read_bytes()).hexdigest() != record["sha256"]:
-            raise ValueError("Original run file changed during resolution: " + name)
-        return path
-
-    spec = ExperimentSpec.from_frozen_json(original("inputs/experiment_spec.json").read_text(encoding="utf-8"))
-    require(spec.identity == located['spec_identity'], "Original Spec changed during resolution")
-    binding = _json(original("inputs/input_binding.json"))
-    plan = _json(original("inputs/workflow_plan.json"))
-    journal_record = located["files"]["operations/submission_state.json"]
-    journal = _json(original("operations/submission_state.json")) if journal_record else None
-    # A retained receipt must never bypass the original journal's uncertainty.
-    if journal is not None and journal.get("phase") != "BOUND":
-        raise RunReconciliationRequired("Reconcile the original submission journal before local lifecycle actions")
-    receipt = located["receipt"]
-    if receipt is None or receipt["submission_state"] not in {"ACCEPTED", "RECONCILED_EXISTING"}:
-        raise RunReconciliationRequired("An original reconciled observed launch receipt is required")
-    report = _json(original("prepared/workflow_report.json"))
-    identity = located["package_identity"]
-    source = receipt["binding"]["source_commit"]
-    if (report.get("status") != "PREPARED_FOR_PLATFORM"
-            or report.get("spec_identity") != spec.identity
-            or report.get("package_identity") != identity
-            or report.get("source_commit") != source
-            or (binding.get("source_commit") is not None and binding["source_commit"] != source)):
-        raise ValueError("Original preparation/package/source binding changed")
-    if journal is not None:
-        bound = journal.get("binding", {})
-        response = journal.get("kernel_response", {})
-        reference = receipt["canonical_platform_reference"]["value"]
-        version = receipt["platform_version"]["value"]
-        if (bound.get("package_identity") != identity
-                or bound.get("authority_ref") != binding.get("authority_ref")
-                or bound.get("monitor_paths") != binding.get("monitor_paths")
-                or bound.get("kernel") != reference
-                or response.get("kernel") != reference
-                or str(response.get("version_number")) != version
-                or ("platform" in plan and bound.get("dataset") != plan["platform"]["source_dataset"])):
-            raise ValueError("Original journal differs from the frozen run/receipt")
-    return spec, dict(repo_root=Path(repo_root).absolute(), package_dir=run / "prepared/package",
-                      expected_package_identity=identity,
-                      receipt_path=original("operations/launch_receipt.json"),
-                      **({"_verification": _verification} if _verification is not None else {})), run / "prepared"
 
 
 def inspect_run_output(profile, repo_root, run_id, attempt_id, *, arm_id, artifact_root, expectations):
@@ -181,7 +121,7 @@ def accept_run_workflow(profile, repo_root, run_id, attempt_id, *, supplied=None
                         and not execute and not stage_terminal and outcome is None)
     canonical_inputs = False
     if strict_inputs is not None and outcome is None and decision_ref is None and role_audit is None:
-        from .research_memory.finalize import current_finalized_directory, verified_receipt, load_terminal_input
+        from .research_memory.published import current_finalized_directory, verified_receipt, load_terminal_input
         canonical = {}
         canonical_eligible = True
         for arm_id, where in resolved["locations"].items():
@@ -209,7 +149,7 @@ def accept_run_workflow(profile, repo_root, run_id, attempt_id, *, supplied=None
     same_run = spec.to_dict().get("prospective", {}).get("same_run_replay")
     has_strict_plan = same_run is not None or resolved.get("acceptance_plan", {}).get("format") == "molgap-family-acceptance-plan-v1"
     if strict_inputs is not None and not read_only_strict and has_strict_plan:
-        from .experiment_family_workflow import resolve_strict_target_transforms
+        from .experiment_qualification import resolve_strict_target_transforms
         target_transforms = resolve_strict_target_transforms(repo_root, resolved, strict_inputs)
         if target_transforms["status"] == "BLOCKED":
             return {**result, "status": "BLOCKED", "executed": False,
@@ -311,7 +251,7 @@ def accept_run_workflow(profile, repo_root, run_id, attempt_id, *, supplied=None
                 target_identities=resolved.get("target_identities"), _reports=result["arms"], **options)
             return {**result, **closed, **identity, "diagnosis": result.get("diagnosis"), "terminal_staging": staged}
     if strict_inputs is not None:
-        from .experiment_family_workflow import qualify_same_run_terminal_packages
+        from .experiment_qualification import qualify_same_run_terminal_packages
         active_locations = result.get("terminal_staging", {}).get("locations", resolved["locations"])
         if has_strict_plan:
             qualification = qualify_same_run_terminal_packages(repo_root, resolved, active_locations, native,
@@ -366,8 +306,10 @@ def inspect_run_strict_evidence(repo_root, resolved, inputs, *, require_finalize
     from .comparison_readiness import validate_comparison_readiness
     from .experiment_family_workflow import _artifact_path
     from .family_training_runner import inspect_retained_native_qualification
-    from .research_memory.finalize import current_finalized_directory, verified_receipt, load_terminal_input, _bindings
-    from .research_memory.paths import repo_local_path, bound_artifact_path, verify_bound_artifact
+    from .research_memory.published import current_finalized_directory, verified_receipt, load_terminal_input
+    from .research_memory.finalize import _bindings
+    from .common.paths import repo_local_path, bound_artifact_path
+    from .research_memory.paths import verify_bound_artifact
     from .research_memory.replay import build_replay_pool
     from .research_memory.schemas import validate_trace_manifest, validate_trajectory
     from .research_memory.trace import file_digest, load_canonical_trace, validate_manifest_trace
@@ -442,7 +384,7 @@ def inspect_run_strict_evidence(repo_root, resolved, inputs, *, require_finalize
                 raise metadata_error
             _bindings(root, terminal.get("artifact_hashes"))
             if require_finalized and "mechanical_reports" in resolved:
-                from .experiment_family_workflow import _verify_canonical_output
+                from .experiment_qualification import _verify_canonical_output
                 _verify_canonical_output(root, resolved["spec"], context, terminal,
                     resolved["mechanical_reports"][arm_id]["observed"], output)
             if terminal.get("continuation_ref") is not None:

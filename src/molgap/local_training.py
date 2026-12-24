@@ -200,7 +200,8 @@ def accept_local_training(prepared, repo_root, output, *, acceptance_plan=None,
                           outcome=None, decision_ref=None, role_audit=None, execute=False,
                           draft_role_audit_dir=None, protected_role_use=None, closure_arm=None, facts_ref=None):
     """Use the existing mechanical inspector, terminal staging and RML closure."""
-    from .experiment_family_workflow import prepare_terminal_outputs, TargetIdentityBinding
+    from .experiment_family_workflow import TargetIdentityBinding
+    from .experiment_terminal import prepare_terminal_outputs
     from .experiment_package import read_packaged_text
     from .experiment_spec import ExperimentSpec
     from .experiment_terminal_staging import stage_verified_terminal_packages

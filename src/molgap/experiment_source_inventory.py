@@ -121,7 +121,8 @@ _FAMILY_SOURCE_FILES = frozenset(path for path in COMMON_SOURCE_FILES if path.st
 
 def registered_source_files(spec, extras=(), *, repo_root=None, auto_dependencies=False):
     """Select reviewed roots, optionally following static import dependencies."""
-    from .experiment_execution import training_adapter, validate_training_registry
+    from .experiment_execution import validate_training_registry
+    from .experiment_spec import _hook_source, training_adapter
     from .experiment_package import _allowlist
     from .experiment_spec import ADDONS
     validate_training_registry()
@@ -141,7 +142,6 @@ def registered_source_files(spec, extras=(), *, repo_root=None, auto_dependencie
             names.add("src/" + declaration.source_module.replace(".", "/") + ".py")
             names.update(execution.extra_source_files)
             if execution.policy_hook is not None:
-                from .experiment_execution import _hook_source
                 names.add(_hook_source(execution.policy_hook))
     selected = _allowlist(sorted(names))
     if auto_dependencies:
@@ -153,8 +153,7 @@ def registered_source_files(spec, extras=(), *, repo_root=None, auto_dependencie
 
 
 def _all_registered_sources():
-    from .experiment_execution import TRAINING_ADAPTERS
-    from .experiment_spec import ADDONS
+    from .experiment_spec import ADDONS, TRAINING_ADAPTERS
     names = set(COMMON_SOURCE_FILES)
     for adapter in TRAINING_ADAPTERS.values():
         names.update(adapter.source_files)
@@ -178,7 +177,8 @@ _HOST_ONLY = frozenset({"src/molgap/common/transport.py",
     "src/molgap/local_runtime.py", "src/molgap/local_training.py", "src/molgap/experiment_input.py",
     "src/molgap/artifact_inventory.py", "src/molgap/experiment_run.py", "src/molgap/experiment_timings.py",
     "src/molgap/server_control.py", "src/molgap/server_acceptance.py",
-    "src/molgap/experiment_attribution.py", *field_union("host_only_files")})
+    "src/molgap/experiment_attribution.py",
+    "src/molgap/experiment_qualification.py", *field_union("host_only_files")})
 
 
 def runtime_source_files(repo_root, records=()):

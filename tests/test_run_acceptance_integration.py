@@ -457,7 +457,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
             assert first["protected_role_evidence"]["status"] == "recorder_expected_record_missing"
     record_path.write_bytes(intact)
     manifest_path.write_bytes(manifest_bytes)
-    from molgap import experiment_run as run_owner
+    from molgap import experiment_run_acceptance as run_owner
     resolve = run_owner.resolve_run_acceptance_inputs
     resolutions = []
     def count_resolution(*args, **kwargs):
@@ -490,6 +490,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
 
     monkeypatch.setattr(retention, "validate_execution_retention", count_retention)
     from molgap import experiment_family_workflow as family
+    from molgap import experiment_qualification as qualification
     inspected = Counter()
     inspect = family.inspect_terminal_output
 
@@ -499,6 +500,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
 
     monkeypatch.setattr(family, "inspect_terminal_output", count_inspection)
     from molgap import experiment_terminal as terminal
+    monkeypatch.setattr(terminal, "inspect_terminal_output", count_inspection)
     translations = []
     translate = terminal.translate_terminal_descriptor
 
@@ -674,7 +676,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     configuration = case.repo / "experiments/synthetic/config.json"
     archived = configuration.read_bytes()
     configuration.write_text('{"format":"untrusted","arms":[]}', encoding="utf-8")
-    scopes = family._frozen_same_run_scopes(resolved)
+    scopes = qualification._frozen_same_run_scopes(resolved)
     configuration.write_bytes(archived)
     assert all(scope["experiment_purpose"] == canonical_purpose for scope in scopes.values())
     if comparison_purpose == "single_module_ablation":
@@ -745,7 +747,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
             "path": path.relative_to(case.repo).as_posix(), "sha256": file_digest(path)}}
     invalid = deepcopy(supplements)
     invalid[next(iter(invalid))]["target_transform_asset"]["sha256"] = "0" * 64
-    rejected = family.qualify_same_run_terminal_packages(case.repo, resolved,
+    rejected = qualification.qualify_same_run_terminal_packages(case.repo, resolved,
         result["terminal_staging"]["locations"], native, reports=result["arms"], strict_inputs=invalid)
     assert rejected["status"] == "BLOCKED"
     assert not list((case.repo / "experiments").rglob("strict_qualification"))
@@ -759,7 +761,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     changed["asset_sha256"] = comparison_owner.target_transform_asset_digest(changed)
     path.write_bytes(canonical_json(changed).encode())
     invalid[selected_arm]["target_transform_asset"]["sha256"] = file_digest(path)
-    rejected = family.resolve_strict_target_transforms(case.repo, resolved, invalid)
+    rejected = qualification.resolve_strict_target_transforms(case.repo, resolved, invalid)
     assert rejected["status"] == "BLOCKED"
     assert any("frozen normalization/train identity" in reason for reason in rejected["blockers"])
     path.write_bytes(original_asset)
@@ -777,7 +779,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
             reports=result["arms"], n_bootstrap=2000, seed=42, _paired_cache=paired_cache)
         assert diagnostic["status"] == "DIAGNOSED"
         assert comparisons == [(2000, 42)]
-    qualified = family.qualify_same_run_terminal_packages(case.repo, resolved,
+    qualified = qualification.qualify_same_run_terminal_packages(case.repo, resolved,
         result["terminal_staging"]["locations"], native, reports=result["arms"], strict_inputs=supplements,
         _paired_cache=paired_cache)
     if paired_cache:
@@ -788,7 +790,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
         # A result from a different bootstrap configuration must be recomputed.
         wrong_seed = deepcopy(paired_cache)
         wrong_seed[candidate]["paired"]["seed"] = 1
-        family.qualify_same_run_terminal_packages(case.repo, resolved,
+        qualification.qualify_same_run_terminal_packages(case.repo, resolved,
             result["terminal_staging"]["locations"], native, reports=result["arms"],
             strict_inputs=supplements, _paired_cache=wrong_seed)
         assert comparisons == [(2000, 42), (2000, 42)]
@@ -850,8 +852,8 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
             "acceptance_plan": {"format": "molgap-family-acceptance-plan-v1", "arms": [{"arm_id": candidate,
                 "comparison_prelaunch": pin(plan_path.relative_to(case.repo).as_posix()),
                 "reference_bundle": pin(bundle_ref), "reference_artifacts": bindings}]}}
-        transforms = family.resolve_strict_target_transforms(case.repo, resolved, supplements)
-        retained_qualification = family.qualify_same_run_terminal_packages(case.repo, retained_resolved,
+        transforms = qualification.resolve_strict_target_transforms(case.repo, resolved, supplements)
+        retained_qualification = qualification.qualify_same_run_terminal_packages(case.repo, retained_resolved,
             {candidate: result["terminal_staging"]["locations"][candidate]}, {candidate: native[candidate]},
             reports={candidate: result["arms"][candidate]}, _target_transforms={**transforms,
                 "arms": {candidate: transforms["arms"][candidate]}})
@@ -862,11 +864,11 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
         retained_terminal.pop("same_run_observation")
         observed = result["arms"][candidate]["observed"]
         output = resolved["outputs"][candidate]["output_dir"]
-        family._verify_canonical_output(case.repo, retained_resolved["spec"], contexts[candidate], retained_terminal, observed, output)
+        qualification._verify_canonical_output(case.repo, retained_resolved["spec"], contexts[candidate], retained_terminal, observed, output)
         with pytest.raises(ValueError, match="observed run context"):
-            family._verify_canonical_output(case.repo, resolved["spec"], contexts[candidate], retained_terminal, observed, output)
+            qualification._verify_canonical_output(case.repo, resolved["spec"], contexts[candidate], retained_terminal, observed, output)
         with pytest.raises(ValueError, match="Output context/source/arm mismatch"):
-            family._verify_canonical_output(case.repo, retained_resolved["spec"], replace(contexts[candidate], arm_id="wrong"), retained_terminal, observed, output)
+            qualification._verify_canonical_output(case.repo, retained_resolved["spec"], replace(contexts[candidate], arm_id="wrong"), retained_terminal, observed, output)
     # Real custody can keep identical transforms under more than one question.
     transform = next((case.repo / "experiments").rglob("target_transform.json"))
     shared_copy = case.repo / "experiments/shared_transform/target_transform.json"
@@ -893,7 +895,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
         assert strict_report["arms"][candidate]["comparison"]["environment_difference"] == {
             "candidate": "candidate-runtime", "reference": "synthetic-runtime"}
     else:
-        reused = family.qualify_same_run_terminal_packages(case.repo, resolved,
+        reused = qualification.qualify_same_run_terminal_packages(case.repo, resolved,
             result["terminal_staging"]["locations"], native, reports=result["arms"])
         assert reused["canonical_reused"] is True
     assert before_reuse == {path.relative_to(case.repo).as_posix(): path.read_bytes()
@@ -905,7 +907,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     changed_locations = deepcopy(qualified["locations"])
     changed_locations[arm_id]["terminal"] = changed_path.relative_to(case.repo).as_posix()
     with pytest.raises(ValueError, match="changed accepted decision"):
-        family.qualify_same_run_terminal_packages(case.repo, resolved, changed_locations, native, reports=result["arms"])
+        qualification.qualify_same_run_terminal_packages(case.repo, resolved, changed_locations, native, reports=result["arms"])
     assert all(path.read_bytes() == retained[arm] for arm, path in receipts.items())
     # A valid self-digest does not permit rebinding an existing transform ID.
     from molgap.comparison_readiness import target_transform_asset_digest

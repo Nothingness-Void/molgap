@@ -23,9 +23,7 @@ from molgap.experiment_family_workflow import (
     RunContext,
     StageRecorder,
     TargetIdentityBinding,
-    build_verified_terminal_descriptor,
     check_acceptance_plan,
-    close_verified_outputs,
     inspect_terminal_output,
     inspect_output,
     tensor_digest,
@@ -33,6 +31,7 @@ from molgap.experiment_family_workflow import (
     write_output_manifest,
     write_selected_state,
 )
+from molgap.experiment_terminal import build_verified_terminal_descriptor, close_verified_outputs
 from molgap.experiment_package import (
     verify_experiment_source_package,
 )

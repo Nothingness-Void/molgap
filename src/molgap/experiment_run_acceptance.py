@@ -8,16 +8,77 @@ from pathlib import Path
 
 from .common.identity import validate_execution_identity
 from .common.paths import MachinePaths, validate_relative_path
+from .common.spec import require
 from .experiment_family_artifacts import artifact_adapter
 from .experiment_family_workflow import (EXPECTED, EXPECTED_FAMILY, RunContext,
                                          TargetIdentityBinding, _check_context, _json)
 from .experiment_launch import canonical_json
 from .common.io import _safe_local, publish_immutable_bytes, read_memo
 from .experiment_package import _PackageVerification, read_packaged_text
-from .experiment_spec import _canonical, _digest, _unique_object
-from .research_memory.paths import artifact_locator, bound_artifact_path, repo_local_path
+from .experiment_input import locate_run
+from .experiment_spec import ExperimentSpec, _canonical, _digest, _unique_object
+from .common.paths import artifact_locator, bound_artifact_path, repo_local_path
 from .research_memory.trace import file_digest
 from .screen_policy import canonical_fingerprint
+
+
+class RunReconciliationRequired(ValueError):
+    """The original operation journal or launch still needs its owning adapter."""
+
+
+def _original_run(profile, repo_root, run_id, attempt_id, *, _verification=None):
+    located = locate_run(profile, repo_root, run_id, attempt_id,
+        **({"_verification": _verification} if _verification is not None else {}))
+    run = Path(located["run_directory"])
+
+    def original(name):
+        record = located["files"][name]
+        if record is None:
+            raise ValueError("Missing original run file: " + name)
+        path = Path(record["path"])
+        _safe_local(path)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != record["sha256"]:
+            raise ValueError("Original run file changed during resolution: " + name)
+        return path
+
+    spec = ExperimentSpec.from_frozen_json(original("inputs/experiment_spec.json").read_text(encoding="utf-8"))
+    require(spec.identity == located['spec_identity'], "Original Spec changed during resolution")
+    binding = _json(original("inputs/input_binding.json"))
+    plan = _json(original("inputs/workflow_plan.json"))
+    journal_record = located["files"]["operations/submission_state.json"]
+    journal = _json(original("operations/submission_state.json")) if journal_record else None
+    # A retained receipt must never bypass the original journal's uncertainty.
+    if journal is not None and journal.get("phase") != "BOUND":
+        raise RunReconciliationRequired("Reconcile the original submission journal before local lifecycle actions")
+    receipt = located["receipt"]
+    if receipt is None or receipt["submission_state"] not in {"ACCEPTED", "RECONCILED_EXISTING"}:
+        raise RunReconciliationRequired("An original reconciled observed launch receipt is required")
+    report = _json(original("prepared/workflow_report.json"))
+    identity = located["package_identity"]
+    source = receipt["binding"]["source_commit"]
+    if (report.get("status") != "PREPARED_FOR_PLATFORM"
+            or report.get("spec_identity") != spec.identity
+            or report.get("package_identity") != identity
+            or report.get("source_commit") != source
+            or (binding.get("source_commit") is not None and binding["source_commit"] != source)):
+        raise ValueError("Original preparation/package/source binding changed")
+    if journal is not None:
+        bound = journal.get("binding", {})
+        response = journal.get("kernel_response", {})
+        reference = receipt["canonical_platform_reference"]["value"]
+        version = receipt["platform_version"]["value"]
+        if (bound.get("package_identity") != identity
+                or bound.get("authority_ref") != binding.get("authority_ref")
+                or bound.get("monitor_paths") != binding.get("monitor_paths")
+                or bound.get("kernel") != reference
+                or response.get("kernel") != reference
+                or str(response.get("version_number")) != version
+                or ("platform" in plan and bound.get("dataset") != plan["platform"]["source_dataset"])):
+            raise ValueError("Original journal differs from the frozen run/receipt")
+    return spec, dict(repo_root=Path(repo_root).absolute(), package_dir=run / "prepared/package",
+                      expected_package_identity=identity,
+                      receipt_path=original("operations/launch_receipt.json"),
+                      **({"_verification": _verification} if _verification is not None else {})), run / "prepared"
 
 
 def _packaged_json(package, name, digest=None, *, _verification=None):
@@ -136,7 +197,6 @@ def record_run_retrieval(profile, repo_root, run_id, attempt_id, *, context,
                          destination, manifest_sha256, continuation_receipt=None, _verification=None,
                          _retained_files=None):
     """Record only successfully retained manifest-bound bytes; never copy outputs."""
-    from .experiment_run import _original_run
     spec, options, prepared = _original_run(profile, repo_root, run_id, attempt_id,
                                            _verification=_verification)
     options = _continuation_options(spec, options, continuation_receipt, repo_root, _verification)
@@ -178,7 +238,6 @@ def resolve_run_acceptance_inputs(profile, repo_root, run_id, attempt_id, *,
                                   retrieved_root=None, supplied=None, locations=None,
                                   continuation_receipt=None, resume_prepared=None):
     """Resolve all arms from frozen plans, explicit paths or verified retrieval maps."""
-    from .experiment_run import _original_run
     verification = _PackageVerification()
     spec, options, prepared = _original_run(profile, repo_root, run_id, attempt_id,
                                            _verification=verification)

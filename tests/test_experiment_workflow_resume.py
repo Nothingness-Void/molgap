@@ -24,7 +24,8 @@ from molgap import experiment_workflow as workflow
 from molgap import experiment_workflow_resume as resume_workflow
 from molgap import kaggle_workflow
 from molgap import kaggle_pair_runtime
-from molgap.experiment_family_workflow import RunContext, incomplete_observations_from_execution
+from molgap.experiment_family_workflow import RunContext
+from molgap.experiment_terminal import incomplete_observations_from_execution
 from molgap.experiment_package import read_packaged_text, verify_experiment_source_package
 from molgap.experiment_resume import RESUME_BUNDLE_FILE
 from molgap.experiment_workflow_resume import (

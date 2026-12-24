@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from molgap.experiment_family_workflow import build_verified_terminal_descriptor, close_verified_outputs, inspect_terminal_output
+from molgap.experiment_family_workflow import inspect_terminal_output
+from molgap.experiment_terminal import build_verified_terminal_descriptor, close_verified_outputs
 from molgap.experiment_terminal_staging import _cost_events, stage_verified_terminal_packages
 from molgap.research_memory.paths import artifact_locator, bound_artifact_path, repo_local_path, verify_bound_artifact
 from molgap.research_memory.trace import file_digest
@@ -78,7 +79,7 @@ def test_stage_draft_needs_no_existing_terminal_and_preserves_large_bytes(stagin
     assert not list(root.rglob("*.pt"))
     assert stage(staging_case) == result
     # A worker can retain a trace and then fail before publishing its final manifest.
-    from molgap.experiment_family_workflow import build_incomplete_terminal_descriptor
+    from molgap.experiment_terminal import build_incomplete_terminal_descriptor
     from molgap.experiment_terminal import execute_terminal_descriptor
     reports = {arm: inspect_terminal_output(item) for arm, item in resolved["outputs"].items()}
     (root / "decision.md").write_text("Incomplete execution; no scientific conclusion.", encoding="utf-8")

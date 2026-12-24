@@ -8,14 +8,12 @@ finalize with trace_status=unavailable.  Maintains RML core 1:1 finalization mod
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 from molgap.evidence_pointers import load_json_object
-from molgap.common.io import publish_immutable_bytes
 from .paths import artifact_locator, bound_artifact_path, repo_local_path
 from .pipeline import finalize_rebuild_backtest
 from .recovery import recover_trace
@@ -34,59 +32,6 @@ _RAW_ROW_KEYS = {"epoch_or_pass": ("epoch", "epoch_or_pass"), "optimizer_step": 
                  "live_dev_metric": ("live_dev_metric",),
                  "ema_dev_metric": ("development_mae_eV", "dev_mae_eV", "ema_dev_metric"),
                  "wall_time_seconds": ("elapsed_seconds", "wall_time_seconds")}
-
-
-def _generated_metadata_refs(trajectory: Mapping[str, Any]) -> list[str]:
-    """Return only generated JSON pointers already frozen by the trajectory."""
-    state = trajectory.get("state_at_start", {})
-    readiness = trajectory.get("readiness")
-    readiness = readiness if isinstance(readiness, Mapping) else {}
-    values = [*state.get("contract_refs", []), *state.get("role_snapshot_refs", []), state.get("budget_snapshot_ref"),
-              *(ref for action in trajectory.get("actions", []) for ref in action.get("evidence_refs", [])),
-              *trajectory.get("result", {}).get("evidence_refs", []), trajectory.get("decision", {}).get("decision_ref"),
-              readiness.get("paired_comparison_ref"), *readiness.get("role_history_refs", []),
-              trajectory.get("comparison_readiness_ref")]
-    result = []
-    for value in values:
-        if (isinstance(value, str) and value not in result and value.lower().endswith(".json")
-                and "generated" in value.replace("\\", "/").split("/")):
-            result.append(value)
-    return result
-
-
-def _restore_frozen_generated_metadata(root: Path, trajectory: Mapping[str, Any], package_dir: str | Path | None, *,
-        _verification=None) -> dict[str, str]:
-    """Restore missing generated JSON pins without replacing existing bytes."""
-    if package_dir is None:
-        return {}
-    from molgap.experiment_package import (_PackageVerification, read_packaged_text, verify_experiment_source_package)
-
-    package = Path(package_dir).absolute()
-    verification = _verification or _PackageVerification()
-    manifest = verify_experiment_source_package(package, _verification=verification)
-    source_commit = trajectory.get("state_at_start", {}).get("source_commit")
-    require(manifest.get("source_commit") == source_commit, "Frozen source package differs from trajectory source commit")
-    # V2 packages carry immutable generated-record pins in the verified manifest. The V1 fallback reads only
-    # the small sidecar and never reparses the source archive.
-    pins = dict(manifest.get("generated_records") or {})
-    if not pins:
-        inventory = json.loads((package / "SOURCE_FILES.json").read_text(encoding="utf-8"))
-        pins = {entry["path"]: entry["sha256"] for entry in inventory.get("files", [])}
-    allowlist = set(manifest.get("relative_allowlist", []))
-    restored = {}
-    for relative in _generated_metadata_refs(trajectory):
-        require(relative in allowlist, "Frozen package does not contain generated metadata: " + relative)
-        expected = pins.get(relative)
-        require(isinstance(expected, str), "Generated metadata is not pinned by the frozen package: " + relative)
-        raw = read_packaged_text(package, relative, _verification=verification).encode("utf-8")
-        require(hashlib.sha256(raw).hexdigest() == expected, "Frozen generated metadata hash mismatch: " + relative)
-        target = repo_local_path(root, relative)
-        if target.exists():
-            require(target.read_bytes() == raw, "Existing generated metadata differs from its frozen pin: " + relative)
-        else:
-            publish_immutable_bytes(target, raw)
-        restored[relative] = expected
-    return restored
 
 
 def is_trace_artifact(artifact: Mapping[str, Any]) -> bool:

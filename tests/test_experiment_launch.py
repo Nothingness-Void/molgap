@@ -75,7 +75,8 @@ def test_exact_binding_and_source_unchanged(context, tmp_path):
 def test_local_process_receipt_and_resume_reuse_real_launch_validation(repo, tmp_path, monkeypatch):
     """Only the native phase is substituted; package and receipt IO are real."""
     from molgap import experiment_execution as execution
-    from molgap.experiment_family_workflow import RunContext, prepare_terminal_outputs
+    from molgap.experiment_family_workflow import RunContext
+    from molgap.experiment_terminal import prepare_terminal_outputs
     from molgap.experiment_package import build_experiment_source_package
     from molgap.local_training import run_local_training
     from test_experiment_workflow import _arm, _spec_payload

@@ -8,6 +8,7 @@ import pytest
 
 from molgap import experiment_cli as cli
 from molgap import experiment_run as runs
+from molgap import experiment_cli_parser as cli_parser
 
 
 def test_accept_workflow_cli_rejects_ambiguous_options_and_forwards_unexercised_ones(tmp_path, monkeypatch, capsys):
@@ -110,7 +111,7 @@ def test_closure_input_expands_to_per_arm_options_and_rejects_mixing(tmp_path, m
     assert arguments.count("--arm-facts-ref") == 1
     options = Mock(return_value={"status": "MECHANICALLY_VERIFIED"})
     monkeypatch.setattr(runs, "accept_run_workflow", options)
-    assert cli._dispatch(cli._parser().parse_args(arguments))[1] == 0
+    assert cli._dispatch(cli_parser._parser().parse_args(arguments))[1] == 0
     assert options.call_args.kwargs["facts_ref"] == {"candidate": "experiments/q/closure_facts_candidate.json"}
     assert "--stage-terminal" in arguments
     owner.reset_mock()
@@ -136,7 +137,7 @@ def test_outcome_cannot_be_supplied_without_decision(tmp_path):
 @pytest.mark.parametrize("read_only", [False, True])
 def test_missing_strict_evidence_cannot_execute_terminal_closure(tmp_path, monkeypatch, read_only):
     from molgap import experiment_workflow as workflow
-    from molgap import experiment_family_workflow as family
+    from molgap import experiment_qualification as qualification
     spec = Mock(identity="f" * 64)
     spec.to_dict.return_value = {"prospective": {}}
     resolved = {"spec": spec, "options": {}, "outputs": {}, "contexts": {}, "locations": {}}
@@ -146,7 +147,7 @@ def test_missing_strict_evidence_cannot_execute_terminal_closure(tmp_path, monke
     monkeypatch.setattr(runs, "inspect_run_strict_evidence", Mock(return_value={
         "status": "BLOCKED", "closure_ready": False, "blockers": ["native_proof_dependencies_missing"]}))
     qualify = Mock(return_value={"locations": {}})
-    monkeypatch.setattr(family, "qualify_same_run_terminal_packages", qualify)
+    monkeypatch.setattr(qualification, "qualify_same_run_terminal_packages", qualify)
     stage = Mock(return_value={"locations": {}, "blockers": []})
     monkeypatch.setattr("molgap.experiment_terminal_staging.stage_verified_terminal_packages",
         stage)

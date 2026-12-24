@@ -13,6 +13,7 @@ import tarfile
 import tempfile
 from uuid import uuid4
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from typing import Any
 
 from .common.io import read_memo
 from .experiment_spec import ExperimentSpec
@@ -41,6 +42,19 @@ _BLOCKED_SUFFIXES = frozenset({
     ".pickle", ".npy", ".npz", ".parquet", ".csv", ".tsv", ".sdf",
     ".h5", ".hdf5", ".sqlite", ".db", ".zip", ".gz", ".tar",
 })
+
+
+def _relative(value: Any, label: str) -> str:
+    if (type(value) is not str or not value or "\\" in value or ":" in value
+            or value.startswith("/") or PurePosixPath(value).is_absolute()
+            or PureWindowsPath(value).drive):
+        raise ValueError(f"{label} must be a relative POSIX path")
+    parts = value.split("/")
+    if any(part in {"", ".", ".."} for part in parts):
+        raise ValueError(f"{label} must be a normalized relative POSIX path")
+    if any(part.endswith((".", " ")) for part in parts):
+        raise ValueError(f"{label} contains an unsafe path component")
+    return value
 
 
 def _sha(payload: bytes) -> str:
@@ -162,7 +176,6 @@ def stage_source_inputs(package_dir: Path, destination: Path, initial_states: di
                         initial_paths=None, _verification=None) -> Path:
     """Common immutable worker inputs; no platform metadata or submission."""
     from .common.io import _safe_local, publish_immutable_bytes
-    from .experiment_launch_config import _relative
     from .experiment_spec import _identifier
     package_dir, destination = Path(package_dir).absolute(), Path(destination).absolute()
     raw, _ = _read_verified_package(package_dir, _verification=_verification)

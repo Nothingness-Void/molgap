@@ -130,7 +130,7 @@ def test_inspect_resolves_original_run_and_explicit_external_output(frozen_run, 
     case = frozen_run
     before = snapshot(case.run)
     locator = Mock(wraps=locate_run)
-    monkeypatch.setattr(runs, "locate_run", locator)
+    monkeypatch.setattr("molgap.experiment_run_acceptance.locate_run", locator)
     owner = Mock(return_value={"status": "MECHANICALLY_VERIFIED"})
     monkeypatch.setattr("molgap.experiment_family_workflow.inspect_output", owner)
     expected = {"frozen_expectations": True}

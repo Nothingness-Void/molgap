@@ -368,7 +368,7 @@ def test_a_lost_push_at_an_earlier_commit_blocks_the_next_push(tmp_path: Path) -
 def test_retrieved_pair_run_reads_terminal_and_closes_with_staged_files(tmp_path: Path) -> None:
     import subprocess, sys
     from types import SimpleNamespace
-    from molgap import experiment_cli as cli
+    from molgap import experiment_cli_close as cli
     repo, run = tmp_path / "repo", tmp_path / "dest" / "run"
     (repo / "experiments/q").mkdir(parents=True)
     spec = {"arms": [{"arm_id": "A"}, {"arm_id": "B"}]}

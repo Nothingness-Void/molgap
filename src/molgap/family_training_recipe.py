@@ -17,7 +17,7 @@ from .common.spec import ScheduleSpec, _recipe_integer as _integer, _recipe_numb
 RECIPE_FORMAT = "molgap-family-training-recipe-v1"
 ADAMW_BETAS = (.9, .999)
 ADAMW_EPSILON = 1e-8
-from .experiment_execution import shared_training_adapters
+from .experiment_spec import AUX_EMA_FILES, AUX_EMA_ROLES, aux_ema_names, ema_label, shared_training_adapters
 from .family_training_policy import mode_policy
 
 # Reviewed normalization owners. Recipes name the kind; classes stay in code.
@@ -29,22 +29,6 @@ def optimizer_identity(record):
         "learning_rate", "weight_decay", "gradient_clip", "no_decay_modules", "optimizer") if k in record},
         "policy": {k: record["execution_policy"][k] for k in (
             "adamw_betas", "adamw_epsilon", "muon", "soap") if k in record["execution_policy"]}})
-
-
-def ema_label(decay):
-    """One stable text key for a decay in checkpoints, artifacts and roles."""
-    return repr(float(decay))
-
-
-def aux_ema_names(decay):
-    label = ema_label(decay)
-    slug = label.replace(".", "p")
-    return (label, slug, f"selected_model_ema_{slug}", f"predictions_ema_{slug}",
-            f"selected_model_ema{label}.pt", f"development_predictions_ema{label}.pt", f"ema_{slug}_dev_metric")
-
-
-AUX_EMA_ROLES = {d: aux_ema_names(d)[2:4] for d in (.999, .9999)}
-AUX_EMA_FILES = tuple(f for d in (.999, .9999) for f in aux_ema_names(d)[4:6])
 
 
 MODES = {family: tuple(dict.fromkeys(("reference", *(entry.mode for entry in adapter.addons))))
@@ -106,7 +90,7 @@ class FamilyRecipe:
                 for addon in self.addons:
                     _addon_declaration(addon)
             else:
-                from .experiment_execution import validate_family_addons
+                from .experiment_spec import validate_family_addons
                 validate_family_addons(self.family, self.addons)
         if self.k1_execution is not None and not _frozen_read:
             raise ValueError("K1 execution options archived at git tag pre-infra-slim-20261209")
