@@ -276,6 +276,10 @@ def _build_workflow_repo(repo, recipes, recipe_bytes):
 
 @pytest.fixture
 def workflow_case(tmp_path, monkeypatch):
+    return build_workflow_case(tmp_path, monkeypatch)
+
+
+def build_workflow_case(tmp_path, monkeypatch):
     if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file():
         pytest.skip("This fixture stages a two-device kernel with the Kaggle workflow")
     # These orchestration fixtures deliberately omit scientific policy/hypothesis.

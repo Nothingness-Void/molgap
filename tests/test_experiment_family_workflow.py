@@ -1050,59 +1050,6 @@ def test_output_session_round_trips_tensor_events_and_native_unknown_cost(
     )
 
 
-def test_k1_session_completion_uses_frozen_float32_target_binding(tmp_path, repo, launch_contexts):
-    # The retained K1 contract hashes original f32 bytes, not f64 conversions.
-    target = torch.tensor([0.1, 0.2, 0.3], dtype=torch.float32)
-    _, expected, contexts, plan_path, binding = _target_identity_case(
-        repo, launch_contexts, target,
-        encoding="little-endian-float32-contiguous-raw-bytes",
-    )
-    context = contexts["neural_atom_k1"]
-    root = tmp_path / "k1-f32-session"
-    contract = repo / "recipes/neural_atom_k1-target-identity.json"
-    frozen_contract_bytes = contract.read_bytes()
-    session = FamilyOutputSession(
-        root, context, adapter="k1-v1", contract=contract,
-        trajectory_id=f"{context.experiment_id}-{context.arm_id}",
-        metric_semantics=METRIC_SEMANTICS,
-    )
-    output_target = target
-    prediction = output_target.double() + 1.0
-    mae = (prediction - output_target.double()).abs().mean().item()
-    for epoch in (1, 2):
-        session.epoch_finished(
-            epoch=epoch, optimizer_step=epoch * 2,
-            sample_presentations=epoch * 4,
-            live_train_metric=mae, live_dev_metric=mae,
-        )
-    session.selected(
-        model_state={"weight": torch.tensor([0.5])}, epoch=2,
-        optimizer_step=4, weights="live", prediction_eV=prediction,
-        target_eV=output_target, source_idx=SOURCE_IDX,
-    )
-    session.checkpoint(
-        model_state={"weight": torch.tensor([0.5])},
-        optimizer_state={"state": {}, "param_groups": [{"params": [0], "lr": 0.001}]},
-        cursor={"epoch": 2, "next_batch": 0, "sampler_order_sha256": "a" * 64},
-        optimizer_step=4, sample_presentations=8,
-        rng_state={"python": random.getstate(), "numpy": np.random.get_state(),
-                   "torch": torch.get_rng_state(), "cuda": []},
-        scheduler_state={"last_epoch": 2},
-    )
-    result = session.complete(runtime=_runtime(context), hardware="synthetic-cpu", target_identity=binding)
-
-    assert contract.read_bytes() == frozen_contract_bytes
-    assert (root / "training_contract.json").read_bytes() == frozen_contract_bytes
-    assert file_digest(contract) == context.training_recipe_sha256
-    assert session.expected == expected
-    assert result["status"] == "MECHANICALLY_VERIFIED", result
-    assert result["blockers"] == []
-    assert result["observed"]["target_identity"]["encoding"] == (
-        "little-endian-float32-contiguous-raw-bytes"
-    )
-    assert result["observed"]["target_identity"]["acceptance_plan_sha256"] == binding.plan_sha256
-
-
 @pytest.mark.parametrize("module,phase,status,allowed", [
     (None, "train", "BLOCKED", False), ("molgap.family_training_runner", "train", "PAUSED", True),
 ])

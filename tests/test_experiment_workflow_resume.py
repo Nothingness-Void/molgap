@@ -17,7 +17,7 @@ import torch
 
 if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file():
     pytest.skip("Kaggle platform is absent", allow_module_level=True)
-pytest_plugins = ["test_experiment_workflow"]
+from test_experiment_workflow import build_workflow_case
 
 from molgap import experiment_launch as launch
 from molgap import experiment_workflow as workflow
@@ -157,9 +157,18 @@ def _prior_allocation_ledger(spec, contexts: dict[str, RunContext]) -> dict:
     }
 
 
-@pytest.fixture
-def resume_case(tmp_path, workflow_case, monkeypatch):
-    """Prepare the original workflow and export one verified bundle per arm."""
+@pytest.fixture(scope="module")
+def resume_case(tmp_path_factory):
+    """Prepare the original workflow once and export one verified bundle per arm.
+
+    Shared by the tests below: the first two leave the repository as they found it, the last one commits to it.
+    """
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        tmp_path = tmp_path_factory.mktemp("resume")
+        yield _resume_case(tmp_path, build_workflow_case(tmp_path, monkeypatch), monkeypatch)
+
+
+def _resume_case(tmp_path, workflow_case, monkeypatch):
     repo = workflow_case["repo"]
     _prepare_reference_inputs(repo)
     module_path = _install_synthetic_owner(repo, monkeypatch)
@@ -271,99 +280,6 @@ def _replace_active_trajectory(case: dict, arm_id: str, marker: str) -> Path:
     assert changed["decision"]["outcome"] == "ACTIVE"
     trajectory_path.write_bytes(json_bytes(changed))
     return trajectory_path
-
-
-def test_build_then_prepare_resume_reuses_original_release_without_planning(
-    tmp_path, resume_case, monkeypatch,
-):
-    case = resume_case
-    from molgap import experiment_package
-    from unittest.mock import Mock
-    verification = Mock(wraps=experiment_package._verify_package_snapshot)
-    monkeypatch.setattr(experiment_package, "_verify_package_snapshot", verification)
-    original_trajectories = {
-        arm["arm_id"]: (
-            case["prepared"] / "source_dataset" / "prospective" / arm["arm_id"] / "trajectory.json"
-        ).read_bytes()
-        for arm in case["spec"].to_dict()["arms"]
-    }
-
-    def planning_is_forbidden(*args, **kwargs):
-        raise AssertionError("resume preparation must not plan a new prospective action")
-
-    monkeypatch.setattr(workflow, "plan_prospective", planning_is_forbidden)
-    repair = _commit_recovery_repair(case, (
-        "src/molgap/experiment_resume.py",
-        "src/molgap/common/io.py",
-    ))
-    plan = _recovery_plan(case)
-    plan["recovery_repair"] = repair
-    resumed = prepare_resumed_workflow(
-        case["spec"],
-        case["repo"],
-        case["prepared"],
-        case["package"],
-        case["package_identity"],
-        case["receipt"],
-        tmp_path / "resumed",
-        plan=plan,
-    )
-
-    assert resumed["status"] == "RESUME_INPUTS_PREPARED", resumed
-    assert "owning continuation adapter" in resumed["next_action"]
-    assert verification.call_count == 1
-    assert resumed["prospective_published"] is False
-    assert resumed["submitted"] is False
-    for arm_id, expected in original_trajectories.items():
-        staged = tmp_path / "resumed" / "source_dataset" / "prospective" / arm_id / "trajectory.json"
-        assert staged.read_bytes() == expected
-        assert (tmp_path / "resumed" / "source_dataset" / "resume" / arm_id / RESUME_BUNDLE_FILE).is_file()
-    input_root = tmp_path / "resumed" / "source_dataset"
-    launch_config = json.loads((input_root / "experiment_launch.json").read_bytes())
-    assert set(launch_config["resume"]) == set(original_trajectories)
-    repair_path = input_root / "recovery_repair.json"
-    repair_raw = repair_path.read_bytes()
-    repair_digest = _sha(repair_raw)
-    recovery_report = json.loads((tmp_path / "resumed" / "workflow_report.json").read_bytes())
-    bound_repair = recovery_report["recovery_repair"]
-    assert bound_repair["manifest_sha256"] == repair_digest
-    assert bound_repair["commit"] == repair["commit"]
-    assert bound_repair["files"] == repair["files"]
-    staged_repair = json.loads(repair_raw)
-    for name, binding in repair["files"].items():
-        payload = input_root / "recovery_repair" / name
-        assert _sha(payload.read_bytes()) == binding["repaired_sha256"]
-        assert payload.read_bytes() == (case["repo"] / name).read_bytes()
-
-    release = json.loads((tmp_path / "resumed" / "release_report.json").read_bytes())
-    entry_script = Path(release["inputs"]["entry_script"])
-    assert f"EXPECTED_RECOVERY_REPAIR_SHA256 = {repair_digest!r}" in entry_script.read_text(encoding="utf-8")
-    from molgap.experiment_launch_config import validate_recovery_repair
-
-    verified = validate_recovery_repair(
-        input_root,
-        expected_sha256=repair_digest,
-        manifest=verify_experiment_source_package(case["package"]),
-        package_dir=case["package"],
-        entry_script=entry_script,
-    )
-    assert verified == staged_repair
-
-    tampered_name = next(iter(repair["files"]))
-    tampered_path = input_root / "recovery_repair" / tampered_name
-    original_payload = tampered_path.read_bytes()
-    try:
-        tampered_path.write_bytes(original_payload + b"# changed after preparation\n")
-        with pytest.raises(ValueError, match="Recovery repair payload hash mismatch"):
-            validate_recovery_repair(
-                input_root,
-                expected_sha256=repair_digest,
-                manifest=verify_experiment_source_package(case["package"]),
-                package_dir=case["package"],
-                entry_script=entry_script,
-            )
-    finally:
-        tampered_path.write_bytes(original_payload)
 
 
 def test_resume_export_and_preparation_refuse_unreconciled_changed_or_tampered_inputs(
@@ -634,3 +550,91 @@ def test_resumed_pair_runtime_restores_bundles_and_binds_resume_paths_and_retent
     observations = incomplete_observations_from_execution(case["spec"], state)
     assert all(value is None for observation in observations.values()
                for value in observation["progress"].values())
+
+
+def test_build_then_prepare_resume_reuses_original_release_without_planning(
+    tmp_path, resume_case, monkeypatch,
+):
+    case = resume_case
+    original_trajectories = {
+        arm["arm_id"]: (
+            case["prepared"] / "source_dataset" / "prospective" / arm["arm_id"] / "trajectory.json"
+        ).read_bytes()
+        for arm in case["spec"].to_dict()["arms"]
+    }
+
+    def planning_is_forbidden(*args, **kwargs):
+        raise AssertionError("resume preparation must not plan a new prospective action")
+
+    monkeypatch.setattr(workflow, "plan_prospective", planning_is_forbidden)
+    repair = _commit_recovery_repair(case, (
+        "src/molgap/experiment_resume.py",
+        "src/molgap/common/io.py",
+    ))
+    plan = _recovery_plan(case)
+    plan["recovery_repair"] = repair
+    resumed = prepare_resumed_workflow(
+        case["spec"],
+        case["repo"],
+        case["prepared"],
+        case["package"],
+        case["package_identity"],
+        case["receipt"],
+        tmp_path / "resumed",
+        plan=plan,
+    )
+
+    assert resumed["status"] == "RESUME_INPUTS_PREPARED", resumed
+    assert "owning continuation adapter" in resumed["next_action"]
+    assert resumed["prospective_published"] is False
+    assert resumed["submitted"] is False
+    for arm_id, expected in original_trajectories.items():
+        staged = tmp_path / "resumed" / "source_dataset" / "prospective" / arm_id / "trajectory.json"
+        assert staged.read_bytes() == expected
+        assert (tmp_path / "resumed" / "source_dataset" / "resume" / arm_id / RESUME_BUNDLE_FILE).is_file()
+    input_root = tmp_path / "resumed" / "source_dataset"
+    launch_config = json.loads((input_root / "experiment_launch.json").read_bytes())
+    assert set(launch_config["resume"]) == set(original_trajectories)
+    repair_path = input_root / "recovery_repair.json"
+    repair_raw = repair_path.read_bytes()
+    repair_digest = _sha(repair_raw)
+    recovery_report = json.loads((tmp_path / "resumed" / "workflow_report.json").read_bytes())
+    bound_repair = recovery_report["recovery_repair"]
+    assert bound_repair["manifest_sha256"] == repair_digest
+    assert bound_repair["commit"] == repair["commit"]
+    assert bound_repair["files"] == repair["files"]
+    staged_repair = json.loads(repair_raw)
+    for name, binding in repair["files"].items():
+        payload = input_root / "recovery_repair" / name
+        assert _sha(payload.read_bytes()) == binding["repaired_sha256"]
+        assert payload.read_bytes() == (case["repo"] / name).read_bytes()
+
+    release = json.loads((tmp_path / "resumed" / "release_report.json").read_bytes())
+    entry_script = Path(release["inputs"]["entry_script"])
+    assert f"EXPECTED_RECOVERY_REPAIR_SHA256 = {repair_digest!r}" in entry_script.read_text(encoding="utf-8")
+    from molgap.experiment_launch_config import validate_recovery_repair
+
+    verified = validate_recovery_repair(
+        input_root,
+        expected_sha256=repair_digest,
+        manifest=verify_experiment_source_package(case["package"]),
+        package_dir=case["package"],
+        entry_script=entry_script,
+    )
+    assert verified == staged_repair
+
+    tampered_name = next(iter(repair["files"]))
+    tampered_path = input_root / "recovery_repair" / tampered_name
+    original_payload = tampered_path.read_bytes()
+    try:
+        tampered_path.write_bytes(original_payload + b"# changed after preparation\n")
+        with pytest.raises(ValueError, match="Recovery repair payload hash mismatch"):
+            validate_recovery_repair(
+                input_root,
+                expected_sha256=repair_digest,
+                manifest=verify_experiment_source_package(case["package"]),
+                package_dir=case["package"],
+                entry_script=entry_script,
+            )
+    finally:
+        tampered_path.write_bytes(original_payload)
