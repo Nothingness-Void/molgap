@@ -8,7 +8,7 @@ First use the [quickstart](docs/operations/EXPERIMENT_QUICKSTART.md), then the
 [workflow reference](docs/operations/EXPERIMENT_WORKFLOW.md) or
 the [operation map](docs/operations/EXPERIMENT_ADDON_GUIDE.md#pick-the-operation)
 and [local CLI](docs/operations/EXPERIMENT_CLI.md). Platform work stays in
-`kaggle-molgap-workloads`, `ims-molgap-workloads` and `scnet-bw-dcu-molgap`.
+`kaggle-molgap-workloads` and `ims-molgap-workloads`.
 Reuse existing family, analysis and acceptance owners; this is not execution authority.
 
 ## Goal and Active Queue

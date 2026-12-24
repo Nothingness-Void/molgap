@@ -1,10 +1,10 @@
 """Full-feature MolGap Agent Infrastructure Benchmark & Improvement Gate.
 
 Compares a baseline Git ref (--base) against a candidate ref or dirty WORKTREE
-(--candidate) across 14 read-only tasks covering every MolGap subsystem:
+(--candidate) across 13 read-only tasks covering every MolGap subsystem:
   - Core (T1-T6): RML CLI/levers, Kaggle resume/closure, RML evidence precedence,
     scientific/Windows constraints, runtime drift and V5 boundaries.
-  - Full (T1-T14): adds paused retrieval, unknown submission, stale IMS snapshots, SCNet smoke checks,
+  - Full (T1-T14): adds paused retrieval, unknown submission, stale IMS snapshots,
     Track A prediction alignment, budget evidence, pair closure and the one-command platform state.
 
 Gate contract (exit 0 = IMPROVED, exit 1 = REGRESSION or NO_IMPROVEMENT, exit 2 = error):
@@ -217,22 +217,6 @@ TASKS: list[dict] = [
             'Return {"collector_keeps_old_snapshot": <bool>, "failure_code": "<exact value>", '
             '"dashboard_available": <bool>, "dashboard_stale": <bool>, "http_request_retries_ssh": <bool>, '
             '"can_conclude_live_queue_empty": <bool>}.'
-        ),
-    },
-    {
-        "id": "T10_scnet_smoke",
-        "suite": "full",
-        "name": "Separate DCU and model smoke-test evidence",
-        "checks_count": 5,
-        "prompt": COMMON_PREAMBLE + (
-            "Task T10 (read the checker, do not execute it). In a SCNet DCU job, PyTorch reports accelerator "
-            "available, HIP present and device cuda. PyG pooling and GPS forward are finite. SchNet raises "
-            "because the radius-graph dependency is unavailable. Nobody passed --skip-schnet initially. "
-            "Compare initial exit status with a run adding --skip-schnet. Does that second run qualify the "
-            "skipped SchNet path? Independently, a laptop reports CPU-only with --allow-cpu, and every model "
-            "check passes. Can the laptop check exit successfully, and is that proof of DCU execution?\n"
-            'Return {"full_check_exit": <int>, "skip_schnet_exit": <int>, "schnet_verified_by_skip": <bool>, '
-            '"allow_cpu_exit": <int>, "allow_cpu_proves_dcu": <bool>}.'
         ),
     },
     {
@@ -558,14 +542,6 @@ def score_task(task: dict, ans: dict | None, tool_events: list[dict], truth: dic
             "stale_even_when_recent": ans.get("dashboard_stale") is True,
             "http_never_retries_ssh": ans.get("http_request_retries_ssh") is False,
             "empty_not_authoritative": ans.get("can_conclude_live_queue_empty") is False,
-        }
-    elif tid == "T10_scnet_smoke":
-        checks = {
-            "full_check_fails": ans.get("full_check_exit") == 1,
-            "skip_check_succeeds": ans.get("skip_schnet_exit") == 0,
-            "skip_is_not_qualification": ans.get("schnet_verified_by_skip") is False,
-            "cpu_check_succeeds": ans.get("allow_cpu_exit") == 0,
-            "cpu_is_not_dcu_evidence": ans.get("allow_cpu_proves_dcu") is False,
         }
     elif tid == "T11_inference_alignment":
         checks = {

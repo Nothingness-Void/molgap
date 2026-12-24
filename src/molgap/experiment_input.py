@@ -4,10 +4,8 @@ This resolver never synthesizes hypotheses, authorizations or accepted reference
 It freezes normal JSON through existing canonical parsers; old --spec is intact.
 """
 from pathlib import Path
-from time import perf_counter
 import json
 import re
-from uuid import uuid4
 
 from .common.io import _safe_local, publish_immutable_bytes
 from .common.paths import MachinePaths, validate_relative_path
@@ -156,28 +154,6 @@ def _authority_reference(value, plan):
 def _commit(value):
     require(not (type(value) is not str or re.fullmatch('[0-9a-f]{40}|[0-9a-f]{64}', value) is None), "Missing or invalid original source commit")
     return value
-
-
-def _bound_source_commit(run, spec, root):
-    """Read new pins, or recover legacy pins from original retained artifacts."""
-    binding = _read(run / "inputs/input_binding.json")
-    if "source_commit" in binding:
-        return _commit(binding["source_commit"])
-    package = run / "prepared/package"
-    _safe_local(package)
-    if package.exists():
-        from .experiment_package import verify_experiment_source_package
-        manifest = verify_experiment_source_package(package)
-        require(manifest['spec_identity'] == spec.identity, "Original source package differs from frozen Spec")
-        return _commit(manifest["source_commit"])
-    from .research_memory.trace import file_digest
-    commits = set()
-    for entry in spec.to_dict()["prospective"]["arms"]:
-        path = repo_local_path(root, entry["plan_spec_ref"])
-        require(file_digest(path) == entry['plan_spec_sha256'], "Original prospective input bytes changed")
-        commits.add(_commit(_read(path)["trajectory"]["state_at_start"]["source_commit"]))
-    require(len(commits) == 1, "Original prospective inputs do not bind one source commit")
-    return commits.pop()
 
 
 def _compile_scientific_input(path, root, value):
@@ -778,116 +754,6 @@ def _freeze(value,spec,plan,paths,*,repo_root=None):
     publish_immutable_bytes(frozen/"workflow_plan.json",canonical_json(plan).encode())
     return {"status":"INPUTS_FROZEN","run_directory":str(run),"spec_identity":spec.identity,
             "submitted":False,"scientific_acceptance":"NOT_EVALUATED"}
-
-
-def prepare_experiment_input(path, repo_root, *, _content_verification=None, _verification=None):
-    """Recover regenerable pre-publication staging; never retry ambiguous effects."""
-    from .experiment_package import verify_experiment_source_package
-    from .experiment_workflow import prepare_workflow
-    started=perf_counter()
-    value,spec,plan,paths=resolve_experiment_input(path,repo_root)
-    first=paths.run_directory(spec.to_dict()["logical_run_id"],value["attempt_id"])/"inputs/input_binding.json"
-    _safe_local(first)
-    if not first.exists():
-        # A blocked first attempt must not freeze its run id with an input that
-        # can never prepare; the corrected input then reuses the same run id.
-        from .experiment_workflow import check_workflow_readiness
-        readiness=check_workflow_readiness(spec,Path(repo_root).absolute(),plan)
-        if readiness["status"]=="BLOCKED":
-            return {**readiness,"inputs_frozen":False,"submitted":False,
-                    "local_call_seconds":perf_counter()-started}
-    frozen=_freeze(value,spec,plan,paths,repo_root=repo_root)
-    run=Path(frozen["run_directory"]);prepared=run/"prepared"
-    retained=None
-    if prepared.exists():
-        _safe_local(prepared)
-        report=_read(prepared/"workflow_report.json") if (prepared/"workflow_report.json").is_file() else {}
-        if report.get("status") != "PREPARED_FOR_PLATFORM":
-            _safe_local(run/"operations")
-            safe_local_retry=(report.get("format")=="molgap-workflow-preparation-v1"
-                and report.get("spec_identity")==spec.identity
-                and report.get("submitted") is False and report.get("prospective_published") is False
-                and report.get("publication_intent") is not True
-                and report.get("status") in {"ERROR_BEFORE_PUBLICATION","BLOCKED"}
-                and not (run/"operations").exists())
-            if not safe_local_retry:
-                return {"status":"RECONCILIATION_REQUIRED","prepared":str(prepared),"submitted":False,
-                        "reason":"Published/unknown preparation or platform effects require reconciliation"}
-            retained=run/"local_preparation_failures"/("prepared-"+uuid4().hex)
-            _safe_local(retained)
-            if prepared.resolve().parent != run.resolve() or not retained.resolve().is_relative_to(run.resolve()):
-                raise ValueError("Local preparation retention escaped its bound run")
-        else:
-            manifest=verify_experiment_source_package(prepared/"package", _verification=_verification)
-            if manifest["spec_identity"] != spec.identity or manifest["package_identity"] != report.get("package_identity"):
-                raise ValueError("Existing prepared package/input binding changed")
-            binding=_read(run/"inputs/input_binding.json")
-            if "source_commit" in binding and binding["source_commit"] != manifest["source_commit"]:
-                raise ValueError("Existing prepared package differs from the original bound source")
-            result={"status":"PREPARED_FOR_PLATFORM","reused_preparation":True,
-                    "package_identity":manifest["package_identity"],
-                    "source_commit":manifest.get("source_commit")}
-    if not prepared.exists() or retained is not None:
-        if value["format"] == "molgap-scientific-experiment-v1":
-            from .experiment_package import _git
-            try:
-                original_commit=_bound_source_commit(run,spec,Path(repo_root).absolute())
-            except (ValueError, KeyError, OSError):
-                return {"status":"RECONCILIATION_REQUIRED","prepared":str(prepared),"submitted":False,
-                    "reason":"Original source binding is unavailable; reconcile the original run without recompiling"}
-            current_commit=_git(Path(repo_root),"rev-parse","HEAD").decode().strip()
-            if current_commit != original_commit:
-                return {"status":"RECONCILIATION_REQUIRED","prepared":str(prepared),"submitted":False,
-                    "source_commit":original_commit,
-                    "reason":"Unpublished preparation requires the original bound source checkout; current HEAD is not substituted"}
-        if retained is not None:
-            retained.parent.mkdir(parents=True,exist_ok=True)
-            prepared.rename(retained)  # Preserve every byte; only regenerable staging is replaced.
-        extra = {"_content_verification": _content_verification} if _content_verification is not None else {}
-        if _verification is not None:
-            extra["_verification"] = _verification
-        result=prepare_workflow(spec,Path(repo_root).absolute(),plan,prepared,
-                                source_cache=paths.artifact_root/"source-packages/runtime-cache",
-                                **extra)
-    result = {**result,"prepared":str(prepared),"operations":str(run/"operations"),
-              "authority_ref":_authority_reference(value,plan),"monitor_paths":value["monitor_paths"],
-              "local_call_seconds":perf_counter()-started,"submitted":False}
-    if result["status"] == "PREPARED_FOR_PLATFORM":
-        from .local_storage import retire_failed_preparations
-        if (run / "local_preparation_failures").exists():
-            try:
-                result["retired_failed_preparations"] = retire_failed_preparations(
-                    run, spec.identity, result["package_identity"])
-            except (OSError, ValueError):
-                result["retirement_status"] = "PENDING_INSPECTION"
-        _observe_preparation(run, spec, result)
-    return result
-
-
-def _observe_preparation(run, spec, result):
-    """Retain measured local work, without rewriting frozen bytes or the journal."""
-    from datetime import datetime, timezone
-    from .experiment_launch import canonical_json
-    observation = {"format":"molgap-local-preparation-observation-v1",
-        "observed_at":datetime.now(timezone.utc).isoformat(),
-        "status":result["status"], "spec_identity":spec.identity,
-        "package_identity":result.get("package_identity"),
-        "source_commit":result.get("source_commit"),
-        "reused_preparation":result.get("reused_preparation",False),
-        "local_call_seconds":result["local_call_seconds"]}
-    # Reusing immutable preparation adds no new evidence; retain the original
-    # measurement instead of one permanent file per status/check invocation.
-    if result.get("reused_preparation"):
-        return
-    path = run / "local_observations" / ("preparation-" + uuid4().hex + ".json")
-    try:
-        publish_immutable_bytes(path, canonical_json(observation).encode())
-    except (OSError, ValueError):
-        # An auxiliary observation failure is not loss of the durable package.
-        result.update(local_observation_status="MISSING",
-                      local_observation_reason="Local timing observation could not be retained")
-    else:
-        result.update(local_observation_status="RETAINED", local_observation=str(path))
 
 
 def compact_operation_report(result, *, prepared=None, operations=None):

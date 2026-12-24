@@ -25,14 +25,13 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 | `platforms/local/local_sched.py` | Local job scheduler: durable priority queue for the one GPU and the CPU/RAM budget, per-job RAM/wall/VRAM limits, survives agent sessions (`gpu_lock.py` is its card-lock library) |
 | `platforms/local/infra_budget.py` | Standalone infra size check against `docs/operations/INFRA_BUDGET.json` |
 | `platforms/local/reclaim_storage.py` | Automatic closed-experiment & host-cache storage reclamation (receipted; invoked by closure gate and RML closure) |
-| `platforms/local/agent_infra_bench.py` | Full 14-task agent infra A/B benchmark & `IMPROVED` gate (`--base` vs `--candidate`) |
+| `platforms/local/agent_infra_bench.py` | Full 13-task agent infra A/B benchmark & `IMPROVED` gate (`--base` vs `--candidate`) |
 | `src/molgap/experiment_cli.py`, `src/molgap/experiment_input.py`, `src/molgap/experiment_run.py`, `src/molgap/local_runtime.py` | Unified local CLI ([EXPERIMENT_CLI.md](docs/operations/EXPERIMENT_CLI.md)), human-input freeze/compile, frozen-run lifecycle |
 | `src/molgap/experiment_workflow.py`, `platforms/kaggle/molgap/kaggle_workflow.py`, `platforms/kaggle/molgap/kaggle_journal.py` | Platform-neutral preparation, Kaggle release binding, journaled submission state machine (`PHASE_NEXT`, `SUBMIT_UNKNOWN`) |
 | `platforms/<name>/adapter.py` (kaggle, colab, ims, local), `platforms/adapter_core.py` | Platform plugins: subprocess 1-line JSON adapters (`submit`/`status`/`retrieve`) invoked by `experiment_cli.py`; shared helpers live in `adapter_core.py`, so a new platform is one small adapter; `platforms/watch.py` runs any adapter with a `watch` block in `platform.json` to its end (no per-experiment watcher) |
 | `platforms/kaggle/pair.py`, `platforms/kaggle/kernel_download.py` | Kaggle pair submission, retrieval of the latest kernel version and legacy closure (`pair.py close`; IMS: `platforms/ims/close.py`; shared checks and package: `src/molgap/closure_prep.py`); frozen family route on git branch `archive` (`gptrans_t/2` only) |
 | `platforms/ims/check_queue.py`, `platforms/kaggle/dashboard.py` | Independent IMS queue and Kaggle quota collectors. IMS filters public snapshots before serving. |
 | `platforms/dashboard_core.py`, `platforms/dashboard/en.json` | Shared HTTP view, language catalog and atomic snapshots. A stale snapshot describes the last collection. Check the scheduler before acting. |
-| `platforms/scnet/check_dcu_environment.py` | SCNet DTK/DCU & PyG/GPS/SchNet smoke checker (`--skip-schnet`, `--allow-cpu` exit & evidence semantics) |
 
 ### Model Registry, Active Backbones & Shared Training
 | Path | Owns |

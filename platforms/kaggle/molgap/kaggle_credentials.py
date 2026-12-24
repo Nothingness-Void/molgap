@@ -61,22 +61,3 @@ def resolve_owner_credentials(owner: str, explicit: Path | None = None, *, profi
         if _matches(path.expanduser(), owner):
             return path.expanduser()
     raise ValueError(f"No Kaggle credential file found for owner {owner!r}; pass --credentials")
-
-
-class CredentialBindingError(ValueError):
-    """A frozen receipt requires its own account."""
-
-
-def receipt_credential(paths, account):
-    entries = paths.credentials.get("kaggle", {})
-    if account in entries:
-        path = entries[account]
-        if not path.is_file():
-            raise CredentialBindingError(f"kaggle_credentials file mapped for account {account} does not exist")
-        return path
-    pattern = get("kaggle")["credential_glob"]
-    for root in sorted({p.parent.parent for p in entries.values()}):
-        for path in sorted(root.glob(pattern)):
-            if _matches(path, account):
-                return path
-    raise CredentialBindingError(f"No kaggle_credentials entry for receipt account {account}. Pass --credentials.")

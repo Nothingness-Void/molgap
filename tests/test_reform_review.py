@@ -1,57 +1,12 @@
 """Review regressions use local synthetic data and existing preparation owners."""
 import json
-from pathlib import Path
-from unittest.mock import Mock
 
 import pytest
 
 from molgap import experiment_package as package
-from molgap.experiment_input import freeze_experiment_input,prepare_experiment_input
 from molgap.experiment_spec import ExperimentSpec
 from molgap.local_storage import SOURCE_CACHE_NAMESPACE
-from test_reform_input import editable,write
 from test_experiment_package import repo,payload
-
-
-def test_prepublication_io_failure_recovers_same_identity_without_losing_failed_bytes(editable,monkeypatch):
-    calls=[]
-    def owner(spec,root,plan,output,**kwargs):
-        calls.append(spec.identity)
-        if len(calls)==1:
-            write(output/"workflow_report.json",{"format":"molgap-workflow-preparation-v1",
-                "spec_identity":spec.identity,"status":"ERROR_BEFORE_PUBLICATION",
-                "prospective_published":False,"submitted":False,"publication_intent":False})
-            (output/"failed-byte-evidence.txt").write_bytes(b"original failed attempt")
-            raise OSError("injected local IO interruption")
-        write(output/"workflow_report.json",{"status":"PREPARED_FOR_PLATFORM","package_identity":"a"*64})
-        return {"status":"PREPARED_FOR_PLATFORM","package_identity":"a"*64}
-    monkeypatch.setattr("molgap.experiment_workflow.prepare_workflow",owner)
-    monkeypatch.setattr("molgap.experiment_workflow.check_workflow_readiness",lambda *a:{"status":"WORKFLOW_INPUTS_READY"})
-    with pytest.raises(OSError):prepare_experiment_input(editable.path,editable.repo)
-    result=prepare_experiment_input(editable.path,editable.repo)
-    assert result["status"]=="PREPARED_FOR_PLATFORM" and len(set(calls))==1 and len(calls)==2
-    retained=Path(result["prepared"]).parent/"local_preparation_failures"
-    assert len(list(retained.iterdir()))==1
-    assert next(retained.glob("*/failed-byte-evidence.txt")).read_bytes()==b"original failed attempt"
-    assert not (Path(result["operations"])).exists()
-
-
-@pytest.mark.parametrize("fault",["intent","published","operations","unknown","in_progress"])
-def test_local_retry_never_crosses_published_or_platform_uncertainty(editable,monkeypatch,fault):
-    frozen=freeze_experiment_input(editable.path,editable.repo)
-    run=Path(frozen["run_directory"])
-    report={"format":"molgap-workflow-preparation-v1","spec_identity":frozen["spec_identity"],
-        "status":"ERROR_BEFORE_PUBLICATION","prospective_published":False,"submitted":False}
-    if fault=="intent":report["publication_intent"]=True
-    if fault=="published":report["prospective_published"]="inspect_plan_result"
-    if fault=="operations":write(run/"operations/submission_state.json",{"phase":"SUBMIT_UNKNOWN"})
-    if fault=="unknown":report={}
-    if fault=="in_progress":report.update(status="PREPARING",publication_intent=False)
-    write(run/"prepared/workflow_report.json",report)
-    owner=Mock(side_effect=AssertionError("unsafe retry"))
-    monkeypatch.setattr("molgap.experiment_workflow.prepare_workflow",owner)
-    assert prepare_experiment_input(editable.path,editable.repo)["status"]=="RECONCILIATION_REQUIRED"
-    owner.assert_not_called()
 
 
 def test_owned_partial_cache_is_rebuilt_then_automatically_retired(repo,payload,tmp_path):
