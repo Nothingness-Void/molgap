@@ -1,5 +1,5 @@
-"""Run once without arguments: all default sources as one JSON object, alerts (rule, target, detail) first.
-Exit 3 means it has alerts; use it even when a probe fails. route --hours H only rejects platforms that cannot run a job."""
+"""Run without arguments once to get all default sources, watch.py runs included, as one JSON object. Read alerts first. Exit 3 means the JSON contains alerts. Use that output even when a probe fails.
+Each alert identifies the rule, target and detail. Optional probes stay off unless requested. Use route --hours H to reject incompatible platforms without ranking the rest."""
 import argparse
 import contextlib
 import json

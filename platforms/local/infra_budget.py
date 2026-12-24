@@ -1,6 +1,6 @@
 """Report infrastructure size against docs/operations/INFRA_BUDGET.json.
 
-Exit 1 when any metric exceeds its limit. Used by the closure gate.
+Exit 1 when any metric exceeds its limit; the printed counts are valid measurements either way. Used by the closure gate.
 """
 import json
 import re

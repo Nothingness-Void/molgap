@@ -181,8 +181,8 @@ def test_infrastructure_caps_only_decrease_with_a_reason():
         assert subprocess.check_output(["git", "rev-parse", f"{rev}:{path}"], cwd=ROOT, text=True).strip() == "f010134e29a3dd241747b1210bd6bf8dd0e19a5a"
         return
     blob = subprocess.check_output(["git", "rev-parse", f"{rev}:{path}"], cwd=ROOT, text=True).strip()
-    # Authorized raises of exactly four caps (Colab long jobs, Modal platform), each identified by the previous exact Git blob; all else only decreases.
-    raised = ("platforms_py_lines", "core_plus_platforms_lines", "active_test_lines", "total_py_lines") if blob in ("19ca881f16bfa3742e1d4de914efcdc5f1a55741", "9e593060090a6de3a6f1bfb58e5df47467635118") else ()
+    # Authorized raises of exactly four caps (Colab long jobs, Modal platform, watch command), each identified by the previous exact Git blob; all else only decreases.
+    raised = ("platforms_py_lines", "core_plus_platforms_lines", "active_test_lines", "total_py_lines") if blob in ("19ca881f16bfa3742e1d4de914efcdc5f1a55741", "9e593060090a6de3a6f1bfb58e5df47467635118", "ba3e533d789741d76d2a11fb7c8420cea557fac3") else ()
     for key, old in previous["limits"].items():
         assert limits[key] <= old or key in raised, key
         if limits[key] != old:

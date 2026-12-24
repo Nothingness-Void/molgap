@@ -89,7 +89,7 @@ def probe(root, dirs=("",)):
     age = round(time.time() - float(beat), 1) if beat and beat.replace(".", "", 1).isdigit() else None
     gpu = None
     try:
-        gpu = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.used,utilization.gpu", "--format=csv,noheader"], capture_output=True, text=True, timeout=20).stdout.strip() or None
+        gpu = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.used,utilization.gpu", "--format=csv,noheader"], capture_output=True, text=True, encoding="utf-8", timeout=20).stdout.strip() or None
     except (OSError, subprocess.SubprocessError):
         pass
     return {"names": names, "exit_code": rc, "alive_age": age, "running": rc is None and age is not None and age < 120,
