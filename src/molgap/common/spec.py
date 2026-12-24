@@ -29,26 +29,10 @@ DEFAULT_CONTRACT_OUTPUTS = {"final_weight": "selected_model.pt", "predictions": 
 class FamilyExecution:
     """Pure catalog data; parsing never imports these implementation strings."""
     module: str
-    artifact_adapter: str
-    serialization_modules: tuple[str, ...] = ()
-    source_files: tuple[str, ...] = ()
-    model_factory: str | None = None
-    target_identity_in_completion: bool = False
-    profile_adapter: str | None = None
-    cpu_synthetic_only: bool = False
-    # Everything below is runtime-only and stays out of the catalog listing.
-    resume_keys: tuple[str, ...] = ("model", "optimizer", "scheduler", "rng_state")
-    ema_required: bool = False
-    artifact_protocol: str = "family-session"
-    inspector: str = "molgap.family_training_outputs:inspect_session_output"
     batch_size: int = 128
     prepared_loader: bool = False
     substrate: bool = False
     backbone: str | None = None  # "module:function(variant=)" for policies without their own construct
-
-
-EXECUTION_RUNTIME_FIELDS = ("resume_keys", "ema_required", "artifact_protocol", "inspector",
-                            "batch_size", "prepared_loader", "substrate", "backbone")
 
 
 @dataclass(frozen=True)
@@ -89,9 +73,7 @@ class AddonContract:
     family_versions: tuple[str, ...] = ()
     single_addon: bool = False
     execution_modes: tuple[tuple[str, str], ...] = ()
-    apply_hook: str | None = None
     policy_hook: str | None = None
-    extra_source_files: tuple[str, ...] = ()
 
 
 def validate_addon_config(contract: AddonContract, config: dict, *, name="addon",

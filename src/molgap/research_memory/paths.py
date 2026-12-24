@@ -15,8 +15,7 @@ from molgap.evidence_pointers import ALLOWED_REMOTE_SCHEMES
 from molgap.common.spec import require
 
 
-DERIVED_FILENAMES = ("trajectory_index.json", "cost_ledger.json", "role_reuse_index.json", "reference_reuse_index.json",
-    "screening_backtest.json", "replay_pool.json", "policy_backtest.json", "completeness_report.json",
+DERIVED_FILENAMES = ("trajectory_index.json", "cost_ledger.json", "role_reuse_index.json", "completeness_report.json",
     "research_summary.json", "research_summary.md", "families.md")
 ARCHIVED_REGISTRY = "research_memory/archived_artifacts.json"
 _archived_skips: list[str] | None = None  # set only inside tolerate_archived_records

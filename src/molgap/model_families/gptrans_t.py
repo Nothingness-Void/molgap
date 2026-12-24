@@ -1,31 +1,18 @@
 """GPTrans-T on the shared family session."""
-from ..common.spec import AddonConfigField, AddonContract, FamilyContract, FamilyExecution
+from ..common.spec import AddonContract, FamilyContract, FamilyExecution
 
 
 FAMILY = FamilyContract(
-    "gptrans_t", "2", "molgap.family_training_runner", "shared-family-training",
+    "gptrans_t", "2", "molgap.family_recipe_run", "shared-family-training",
     "ogb-atom9-bond3-shortest-path-cap20", ("train",), "frozen-family-pass-order",
     "frozen-train-mean-sample-std", optional_roles=("development",), allow_any_seed=True,
-    execution=FamilyExecution("molgap.family_training_runner", "gptrans-session-v1", ("molgap.pcqm_wedge",),
-                              target_identity_in_completion=True, prepared_loader=True, substrate=True,
+    execution=FamilyExecution("molgap.family_recipe_run", prepared_loader=True, substrate=True,
                               backbone="molgap.family_model_ops:make_gptrans_backbone"),
 )
 
 
-# Replacement groups are exclusive; independent registered slots may compose.
+# Replacement groups are exclusive.
 ADDONS = {
-    **{
-        ("gptrans_" + suffix + "_scale", "1"): AddonContract(
-            "gptrans_t", "slot-" + suffix, "molgap.substrate_scale_addon",
-            tuple(AddonConfigField(key, value=value) for key, value in (
-                ("family", "gptrans_t"), ("slot", slot), ("name", suffix + "_scale"))),
-            ("2",),
-            execution_modes=(("2", "composed"),),
-            apply_hook="molgap.substrate_scale_addon:apply_addon",
-        )
-        for suffix, slot in (("node", "pre_message"), ("aggregate", "post_aggregation"),
-                             ("readout", "pre_readout"))
-    },
     ("gptrans_degree_bond_local", "1"): AddonContract(
         "gptrans_t", "local-bond-architecture", "molgap.gptrans_bond_local",
         family_versions=("2",), single_addon=True,

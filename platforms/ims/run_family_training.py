@@ -12,10 +12,7 @@ def main(argv=None):
     if any(not value.strip() or value != value.strip() for value in assigned) or not 0 <= args.device < len(assigned):
         raise ValueError("IMS requires an explicit index within scheduler CUDA_VISIBLE_DEVICES")
     os.environ["CUDA_VISIBLE_DEVICES"] = assigned[args.device]
-    if "--recipe" in worker_args:  # frozen-recipe route for standalone models; returns 2 when paused
-        from family_recipe_run import main as recipe_worker
-        return recipe_worker(worker_args)
-    from molgap.experiment_training_worker import main as worker
+    from family_recipe_run import main as worker  # returns 2 when paused
     return worker(worker_args)
 
 

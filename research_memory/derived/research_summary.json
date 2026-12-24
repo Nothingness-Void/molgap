@@ -1,9 +1,4 @@
 {
-  "backtest": {
-    "eligible": 122,
-    "excluded": 63,
-    "status": "available"
-  },
   "cost": {
     "completeness": {
       "trajectories_total": 457,
@@ -7723,11 +7718,6 @@
   "format": "molgap-rml-research-summary-v1",
   "memory_gaps": [
     {
-      "code": "trace_unavailable_for_backtest",
-      "count": 272,
-      "severity": "INFO"
-    },
-    {
       "code": "historical_partial_record",
       "count": 27,
       "severity": "WARN"
@@ -7758,7 +7748,7 @@
     "explicit_events": 1649,
     "repeatedly_selected": 55
   },
-  "source_digest": "21f346911c433baa5cab1d65b8a0b9043f4f02ed0d70f7410403064b7330dd4c",
+  "source_digest": "c5bdc507cc11aa7510e5c6bdc98b5a0f8e23ff373393d61dc5bd3e409b643a29",
   "trajectories": {
     "count": 457,
     "outcomes": {
@@ -7772,10 +7762,5 @@
       "POSITIVE_UNDER_CONTRACT": 32,
       "STOP_FOR_COST": 10
     }
-  },
-  "transfer": {
-    "missing_references": 0,
-    "ready_blocked": 0,
-    "ready_valid": 0
   }
 }

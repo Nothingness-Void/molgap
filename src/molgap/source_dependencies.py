@@ -7,10 +7,13 @@ Dynamic imports are reported and still require registry/runtime qualification.
 from __future__ import annotations
 
 import ast
-from dataclasses import asdict, dataclass
-from pathlib import Path
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath, PureWindowsPath
+import re
+import stat
 
-from .experiment_package import _allowlist, _source
+from .common.io import _safe_local
+from .common.spec import require
 
 
 @dataclass(frozen=True)
@@ -21,8 +24,71 @@ class DependencyClosure:
     dynamic_imports: tuple[str, ...]
     edges: tuple[tuple[str, str], ...]
 
-    def to_dict(self):
-        return asdict(self)
+
+_BLOCKED_PARTS = frozenset({
+    ".git", ".ssh", ".aws", ".azure", "credential", "credentials", "secret",
+    "secrets", "key", "keys", "password", "passwords", "token", "tokens",
+    "data", "dataset", "datasets", "checkpoint",
+    "checkpoints", "_records", "records", "output", "outputs", "result",
+    "results", "artifacts", "receipt", "receipts",
+})
+_BLOCKED_SUFFIXES = frozenset({
+    ".pem", ".key", ".p12", ".pfx", ".pt", ".pth", ".ckpt", ".pkl",
+    ".pickle", ".npy", ".npz", ".parquet", ".csv", ".tsv", ".sdf",
+    ".h5", ".hdf5", ".sqlite", ".db", ".zip", ".gz", ".tar",
+})
+
+
+def _name(value) -> str:
+    # Reject aliases instead of silently changing the caller's allowlist.
+    require(not (type(value) is not str or not value or '\\' in value or (':' in value)), "Source paths must be nonempty POSIX relative strings")
+    path = PurePosixPath(value)
+    if (path.is_absolute() or PureWindowsPath(value).drive
+            or any(part in {"", ".", ".."} for part in value.split("/"))
+            or any(ord(c) < 32 for c in value)
+            or any(part.endswith((".", " ")) for part in path.parts)):
+        raise ValueError(f"Unsafe source path: {value}")
+    lowered = [part.lower() for part in path.parts]
+    tokens = {token for part in lowered for token in re.split(r"[._-]+", part)}
+    # A Python module under the reviewed package is source, even when its
+    # responsibility is data/checkpoint IO. Directories and credential names
+    # retain their existing confinement; artifact payload suffixes stay blocked.
+    if (value.startswith(("src/molgap/", "platforms/")) and path.suffix == ".py"
+            and path.name == path.name.lower()):
+        io_tokens = {"data", "dataset", "datasets", "checkpoint", "checkpoints",
+                     "records", "output", "outputs", "result", "results", "artifacts"}
+        # Token model source is not an authentication payload. Credential-like
+        # token names and directories remain blocked, even under the source root.
+        leaf_tokens = set(re.split(r"[._-]+", lowered[-1]))
+        if ("token" in leaf_tokens and path.stem not in {"token","tokens"} and
+                not leaf_tokens & {"auth","access","refresh","bearer","api","private"}):
+            io_tokens.add("token")
+        lowered = [part for part in lowered if part not in io_tokens]
+        directory_tokens = {token for part in lowered[:-1] for token in re.split(r"[._-]+", part)}
+        filename_tokens = set(re.split(r"[._-]+", lowered[-1])) - io_tokens
+        tokens = directory_tokens | filename_tokens
+    if (set(lowered) & _BLOCKED_PARTS or tokens & _BLOCKED_PARTS
+            or any(part == ".env" or part.startswith(".env.") for part in lowered)
+            or path.suffix.lower() in _BLOCKED_SUFFIXES
+            or path.name.lower().startswith(("id_rsa", "id_ed25519"))):
+        raise ValueError(f"Source allowlist includes reserved or sensitive path: {value}")
+    return value
+
+
+def _allowlist(relative_paths) -> list[str]:
+    require(not isinstance(relative_paths, (str, bytes)), "Expected an explicit collection of relative paths")
+    names = [_name(value) for value in relative_paths]
+    require(not (not names or len(names) != len(set(names))), "Source allowlist must be nonempty and unique")
+    require(len({name.casefold() for name in names}) == len(names), "Case-colliding source names are not portable")
+    return names
+
+
+def _source(root: Path, name: str) -> Path:
+    path = root / name
+    _safe_local(path)
+    require(not (not path.resolve().is_relative_to(root) or not path.is_file()), f"Source must be a regular repository file: {name}")
+    require(stat.S_ISREG(path.stat().st_mode), f"Nonregular source: {name}")
+    return path
 
 
 def _module(path: str) -> str | None:
@@ -302,13 +368,3 @@ def discover_source_dependencies(repo_root, roots, *, require_static=False, sear
                          "; ".join(sorted(dynamic)))
     return DependencyClosure(seeds, tuple(_allowlist(sorted(seen))), tuple(sorted(external)),
                              tuple(sorted(dynamic)), tuple(sorted(edges)))
-
-
-def registered_dependencies(spec, repo_root, extras=(), *, require_static=False):
-    """Reuse Spec/execution roots and resolve addon import closure automatically."""
-    from .experiment_source_inventory import registered_source_files
-    return discover_source_dependencies(repo_root, registered_source_files(spec, extras),
-                                        require_static=require_static)
-
-
-__all__ = ["DependencyClosure", "discover_source_dependencies", "registered_dependencies"]

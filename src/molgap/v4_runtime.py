@@ -149,41 +149,6 @@ def inspect_frozen_state_artifact(path: Path, *, expected_state_sha256: str) -> 
     return read_frozen_state_artifact(path, expected_state_sha256=expected_state_sha256)[1]
 
 
-def load_frozen_initial_state(
-    model,
-    path: Path,
-    *,
-    expected_file_sha256: str,
-    expected_state_sha256: str,
-    expected_format: str,
-    allowed_missing_keys: tuple[str, ...] = (),
-):
-    """Load and verify a framework-independent frozen initialization."""
-    if sha256_file(path) != expected_file_sha256:
-        raise RuntimeError("Frozen initial-state artifact changed")
-    payload = torch_load_compat(path, map_location="cpu", weights_only=False)
-    if not isinstance(payload, Mapping) or payload.get("format") != expected_format:
-        raise RuntimeError("Frozen initial-state artifact format changed")
-    if "model_state" not in payload:
-        raise RuntimeError("Frozen initial-state artifact has no model_state")
-    missing, unexpected = model.load_state_dict(
-        payload["model_state"], strict=not allowed_missing_keys
-    )
-    if set(missing) != set(allowed_missing_keys) or unexpected:
-        raise RuntimeError("Frozen initial-state extra parameter keys changed")
-    observed = state_dict_sha256({
-        name: value for name, value in model.state_dict().items()
-        if name not in allowed_missing_keys
-    })
-    if payload.get("state_sha256") != observed or observed != expected_state_sha256:
-        raise RuntimeError("Frozen initial-state tensor identity changed")
-    return {
-        "format": expected_format,
-        "file_sha256": expected_file_sha256,
-        "state_sha256": observed,
-    }
-
-
 def certify_numerical_repeatability(
     *,
     losses,

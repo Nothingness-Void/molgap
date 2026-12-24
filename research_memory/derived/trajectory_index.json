@@ -1,6 +1,6 @@
 {
   "format": "molgap-rml-trajectory-index-v1",
-  "source_digest": "21f346911c433baa5cab1d65b8a0b9043f4f02ed0d70f7410403064b7330dd4c",
+  "source_digest": "c5bdc507cc11aa7510e5c6bdc98b5a0f8e23ff373393d61dc5bd3e409b643a29",
   "trajectories": [
     {
       "completeness_status": "complete",
@@ -9,7 +9,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_chemical_aux/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -25,7 +24,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_late_giveback_20261119/prospective/a36/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -43,7 +41,6 @@
       "parent_trajectory_ids": [
         "T-local-pcqm-demol-cin-late-giveback-a36-100k-20261119-s42-demol_cin"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_late_giveback_20261119/prospective/a36-spawn-fix-v2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -59,7 +56,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_back_front_pair_500k_20261223/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -75,7 +71,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_back_modules_500k_20261223/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -91,7 +86,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_beyond_tgt_coord3d_500k_20261210/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -107,7 +101,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_addons_500k_20261222/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -125,7 +118,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-front-short35-500k-20261215"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_aux_timing_500k_20261220/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -143,7 +135,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-c1-capacity-500k-local-20261214-s43"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_ncl/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -159,7 +150,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_capacity_500k_local_20261214/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -177,7 +167,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-c1-capacity-500k-local-20261214-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_capacity_500k_local_20261214/rml_s43/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -193,7 +182,6 @@
       "outcome": "ACTIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_indep_distill_500k_20261222/rml/trajectory.json",
       "result_evidence_ids": [],
@@ -207,7 +195,6 @@
       "outcome": "ACTIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_indep_distill_500k_20261222/rml_step1/trajectory.json",
       "result_evidence_ids": [],
@@ -221,7 +208,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_indep_m2_500k_20261216/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -237,7 +223,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_indep_m2_500k_20261216/rml_v2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -253,7 +238,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_indep_m2_kaggle_500k_20261219/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -271,7 +255,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-front-short35-500k-20261215"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_lambda_denoise_500k_20261219/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -289,7 +272,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-stage3-exrbf-500k-20261206"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_passes40_500k_20261216/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -305,7 +287,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -323,7 +304,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-c1-polar-lambda-500k-20261223"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_polar_lambda_500k_20261223/rml_local/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -339,7 +319,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c1_source_dropout_500k_20261222/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -357,7 +336,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-front-short35-500k-20261215"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_cip_chirality_500k_20261219/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -375,7 +353,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-distance-oracle-bands-500k-20261219"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_conformer_response_a0_20261220/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -391,7 +368,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_cutlass_gt_100k_20261118/runs/pcqm-cutlass-gt-100k-20261118-r2-s42/prospective/cutlass_gt/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -407,7 +383,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_cutlass_gt_100k_20261118/runs/pcqm-cutlass-gt-100k-20261118-r2-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -423,7 +398,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_cutlass_gt_100k_20261118/runs/pcqm-cutlass-gt-100k-20261118-s42/prospective/cutlass_gt/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -439,7 +413,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_cutlass_gt_100k_20261118/runs/pcqm-cutlass-gt-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -455,7 +428,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_cutlass_gt_500k_20261118/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -471,7 +443,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-s42/prospective/control/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -487,7 +458,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-s42/prospective/l12/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -503,7 +473,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/control/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -519,7 +488,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/l12/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -535,7 +503,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-r2-s42/prospective/demol_cin/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -551,7 +518,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-r2-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -567,7 +533,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-s42/prospective/demol_cin/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -583,7 +548,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -599,7 +563,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j3/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -615,7 +578,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j4/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -631,7 +593,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j5/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -647,7 +608,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_s43_100k_ims_20261120/prospective_j1/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -665,7 +625,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-demol-cin-ims-replication-20261120-s43-demol_cin"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j1_chain/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -681,7 +640,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_s43_100k_ims_20261120/prospective_j2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -699,7 +657,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-demol-cin-ims-replication-20261120-s43-pair_update_norm"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_cin_500k_chain_20261121/prospective_j2_chain/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -715,7 +672,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_droppath_100k_20261125/runs/pcqm-demol-droppath-100k-20261125-s42/prospective/droppath010/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -731,7 +687,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_droppath_100k_20261125/runs/pcqm-demol-droppath-100k-20261125-s42/prospective/no_droppath/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -747,7 +702,6 @@
       "outcome": "STOP_FOR_COST",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/droppath010/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -763,7 +717,6 @@
       "outcome": "STOP_FOR_COST",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_droppath_500k_20261126/runs/pcqm-demol-droppath-500k-20261126-s42/prospective/no_droppath/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -779,7 +732,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_droppath_depth_100k_20261126/runs/pcqm-demol-droppath-depth-100k-20261126-s42/prospective/depth_scaled010/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -795,7 +747,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_droppath_depth_100k_20261126/runs/pcqm-demol-droppath-depth-100k-20261126-s42/prospective/uniform010/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -811,7 +762,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_droppath_fast_500k_20261127/runs/pcqm-demol-droppath-fast-500k-20261127-s42/prospective/droppath010/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -827,7 +777,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_droppath_fast_500k_20261127/runs/pcqm-demol-droppath-fast-500k-20261127-s42/prospective/no_droppath/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -843,7 +792,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_fast_accuracy_500k_20261223/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -859,7 +807,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_full_scale_ims_20261129/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -875,7 +822,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_ring_identity_100k_20261125/runs/pcqm-demol-ring-identity-100k-20261125-s42/prospective/ring_mean/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -891,7 +837,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_ring_identity_100k_20261125/runs/pcqm-demol-ring-identity-100k-20261125-s42/prospective/ring_specific/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -907,7 +852,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_scale_prep_500k_20261129/runs/pcqm-demol-scale-prep-500k-20261129-s42/prospective/fixed_b256_fp16/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -923,7 +867,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_scale_prep_500k_20261129/runs/pcqm-demol-scale-prep-500k-20261129-s42/prospective/legacy_b256_fp16/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -939,7 +882,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_scale_prep_500k_20261129/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -955,7 +897,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_shared_bond_rings_100k_20261126/runs/pcqm-demol-shared-bond-rings-100k-20261126-s42/prospective/self_ring/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -971,7 +912,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_shared_bond_rings_100k_20261126/runs/pcqm-demol-shared-bond-rings-100k-20261126-s42/prospective/shared_bond_ring/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -987,7 +927,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/wd005/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1003,7 +942,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/wd010/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1021,7 +959,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-stage3-exrbf-500k-20261206"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_disagreement_500k_20261219/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1039,7 +976,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-stage3-exrbf-500k-20261206"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_distance_oracle_bands_500k_20261219/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1055,7 +991,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n100000/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1071,7 +1006,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n12500/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1087,7 +1021,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n25000/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1103,7 +1036,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/fpmlp_n50000/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1119,7 +1051,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n100000/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1135,7 +1066,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n12500/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1151,7 +1081,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n25000/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1167,7 +1096,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_n50000/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1183,7 +1111,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_n12500/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1199,7 +1126,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_n25000/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1215,7 +1141,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_n50000/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1231,7 +1156,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_h192_l12/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1247,7 +1171,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_h384_l6/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1263,7 +1186,6 @@
       "outcome": "CLOSED",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_h96_l6/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1279,7 +1201,6 @@
       "outcome": "NO_TRAIN",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_ep20/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1295,7 +1216,6 @@
       "outcome": "NO_TRAIN",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_ep80/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1311,7 +1231,6 @@
       "outcome": "NO_TRAIN",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lr1e4/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1327,7 +1246,6 @@
       "outcome": "NO_TRAIN",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lr1p6e3/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1343,7 +1261,6 @@
       "outcome": "NO_TRAIN",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_soap/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1359,7 +1276,6 @@
       "outcome": "NO_TRAIN",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_wd0p1/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1375,7 +1291,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_binhyb/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1391,7 +1306,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_huber/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1407,7 +1321,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_laplace/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1423,7 +1336,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_lds/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1439,7 +1351,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_mse/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1455,7 +1366,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/gine_oversample/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1471,7 +1381,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_binhyb/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1487,7 +1396,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_huber/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1503,7 +1411,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_laplace/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1519,7 +1426,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_lds/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1535,7 +1441,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_mse/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1551,7 +1456,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_oversample/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1567,7 +1471,6 @@
       "outcome": "NO_TRAIN",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/smilest_n100000/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1583,7 +1486,6 @@
       "outcome": "NO_TRAIN",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_s42_a100/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1599,7 +1501,6 @@
       "outcome": "NO_TRAIN",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_s45/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1615,7 +1516,6 @@
       "outcome": "NO_TRAIN",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/k1_s46/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1631,7 +1531,6 @@
       "outcome": "NO_TRAIN",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_direction_screen_100k_20261114/prospective/d8_residual_lgbm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1649,7 +1548,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-duplicate-graph-floor-20261219"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_dup_floor_train_rows_20261221/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1667,7 +1565,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-stage3-exrbf-500k-20261206"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_duplicate_graph_floor_20261219/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1683,7 +1580,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_fast_backbone_500k_20261223/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1699,7 +1595,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_fast_engine_200ep_ims_20261126/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1715,7 +1610,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_fast_engine_500k_ims_20261125/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1731,7 +1625,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_fast_half_front_500k_20261223/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1749,7 +1642,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-stage1-ceiling-push-20261211"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_fine_front35_500k_20261222/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1767,7 +1659,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-stage1-ceiling-push-20261211"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_finebin_front43_colab_500k_20261222/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1785,7 +1676,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-stage1-ceiling-push-20261211"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_finebin_paired_500k_20261222/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1803,7 +1693,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-polar-h-replicate-500k-20261216"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_front_hreg_500k_20261224/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1821,7 +1710,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-polar-h-replicate-500k-20261216"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_front_polar_hreg_500k_20261224/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1839,7 +1727,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-stage3-exrbf-500k-20261206"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_front_short35_500k_20261215/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1857,7 +1744,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-stage3-exrbf-500k-20261206"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_front_triangle_500k_20261219/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1875,7 +1761,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-325m-s2s3-colab-20261207"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_full_indep_members_colab_20261219/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1891,7 +1776,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gated_chebyshev_100k_20261126/runs/pcqm-gated-chebyshev-100k-20261126-s42/prospective/chebyshev4/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1907,7 +1791,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gated_chebyshev_100k_20261126/runs/pcqm-gated-chebyshev-100k-20261126-s42/prospective/local_filter/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1923,7 +1806,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/geco_2d/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1939,7 +1821,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1955,7 +1836,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gpspp_mpnn_100k_20261124/runs/pcqm-gpspp-mpnn-100k-20261124-s42/prospective/gpspp_mpnn/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1971,7 +1851,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gpspp_mpnn_100k_20261124/runs/pcqm-gpspp-mpnn-100k-20261124-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -1987,7 +1866,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_bondlocal_pairnorm_100k/runs/pcqm-gptrans-bondlocal-pairnorm-100k-s42/prospective/bond_local/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2003,7 +1881,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_bondlocal_pairnorm_100k/runs/pcqm-gptrans-bondlocal-pairnorm-100k-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2019,7 +1896,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_dft_distance_aux_20261121/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2035,7 +1911,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_dft_input_p1_20261123/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2051,7 +1926,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_hl_gauss_100k_20261118/runs/pcqm-gptrans-hl-gauss-100k-20261118-s42/prospective/hl_gauss_512/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2067,7 +1941,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_hl_gauss_100k_20261118/runs/pcqm-gptrans-hl-gauss-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2083,7 +1956,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_l20_200ep_ims_20261127/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2099,7 +1971,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_norm_ema_100k_20261104/runs/pcqm-gptrans-norm-ema-100k-20261104-s42/prospective/norm_no_decay_multi_ema/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2115,7 +1986,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_norm_ema_100k_20261104/runs/pcqm-gptrans-norm-ema-100k-20261104-s42/prospective/uniform_wd_multi_ema/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2131,7 +2001,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pairnorm_init_noise_500k/runs/pcqm-gptrans-pairnorm-init-noise-500k-s43/prospective/init_s43/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2147,7 +2016,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pairnorm_init_noise_500k/runs/pcqm-gptrans-pairnorm-init-noise-500k-s43/prospective/init_s44/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2163,7 +2031,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pairnorm_init_noise_500k/runs/pcqm-gptrans-pairnorm-init-noise-500k-s45/prospective/init_s45/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2179,7 +2046,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pairnorm_init_noise_500k/runs/pcqm-gptrans-pairnorm-init-noise-500k-s45/prospective/init_s46/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2195,7 +2061,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_bondlocal_pairnorm_lr_500k/runs/pcqm-gptrans-pairnorm-lr-500k-s42/prospective/pairnorm_lr1e3/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2211,7 +2076,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_bondlocal_pairnorm_lr_500k/runs/pcqm-gptrans-pairnorm-lr-500k-s42/prospective/pairnorm_lr5e4/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2227,7 +2091,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pairnorm_wd_500k_s43/runs/pcqm-gptrans-pairnorm-wd-500k-s43-20261103/prospective/wd_high/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2243,7 +2106,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pairnorm_wd_500k_s43/runs/pcqm-gptrans-pairnorm-wd-500k-s43-20261103/prospective/wd_low/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2259,7 +2121,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pairnorm_wd_500k_s44/runs/pcqm-gptrans-pairnorm-wd-500k-s44-20261103/prospective/wd_high/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2275,7 +2136,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pairnorm_wd_500k_s44/runs/pcqm-gptrans-pairnorm-wd-500k-s44-20261103/prospective/wd_low/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2291,7 +2151,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_query_readout_ad_100k_20261105/runs/pcqm-gptrans-query-readout-ad-100k-20261105-s42/prospective/full12/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2307,7 +2166,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_query_readout_ad_100k_20261105/runs/pcqm-gptrans-query-readout-ad-100k-20261105-s42/prospective/full8_query4/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2323,7 +2181,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_query_readout_bc_100k_20261105/runs/pcqm-gptrans-query-readout-bc-100k-20261105-s42/prospective/full6/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2339,7 +2196,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_query_readout_bc_100k_20261105/runs/pcqm-gptrans-query-readout-bc-100k-20261105-s42/prospective/full6_query6/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2355,7 +2211,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/runs/pcqm-gptrans-real-tri-late3-100k-20261118-r2-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2371,7 +2226,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/runs/pcqm-gptrans-real-tri-late3-100k-20261118-r2-s42/prospective/real_tri_late3/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2387,7 +2241,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/runs/pcqm-gptrans-real-tri-late3-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2403,7 +2256,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/runs/pcqm-gptrans-real-tri-late3-100k-20261118-s42/prospective/real_tri_late3/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2419,7 +2271,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_p2n_100k_20261118/runs/pcqm-gptrans-real-tri-p2n-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2435,7 +2286,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_p2n_100k_20261118/runs/pcqm-gptrans-real-tri-p2n-100k-20261118-s42/prospective/real_tri_p2n/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2451,7 +2301,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_pair_100k_20261118/runs/pcqm-gptrans-real-tri-pair-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2467,7 +2316,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_pair_100k_20261118/runs/pcqm-gptrans-real-tri-pair-100k-20261118-s42/prospective/real_tri_pair/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2485,7 +2333,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-gptrans-real-tri-pair-100k-20261118-s42-real_tri_pair"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_pair_500k_20261118/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2501,7 +2348,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_rcdrop_100k_20261118/runs/pcqm-gptrans-real-tri-rcdrop-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2517,7 +2363,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_rcdrop_100k_20261118/runs/pcqm-gptrans-real-tri-rcdrop-100k-20261118-s42/prospective/real_tri_rcdrop/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2533,7 +2378,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/runs/pcqm-gptrans-real-tri-vread-100k-20261118-r2-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2549,7 +2393,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/runs/pcqm-gptrans-real-tri-vread-100k-20261118-r2-s42/prospective/real_tri_vread/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2565,7 +2408,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/runs/pcqm-gptrans-real-tri-vread-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2581,7 +2423,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/runs/pcqm-gptrans-real-tri-vread-100k-20261118-s42/prospective/real_tri_vread/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2597,7 +2438,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_rrwp_pairffn_100k_20261118/runs/pcqm-gptrans-rrwp-pairffn-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2613,7 +2453,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_rrwp_pairffn_100k_20261118/runs/pcqm-gptrans-rrwp-pairffn-100k-20261118-s42/prospective/rrwp_pairffn/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2629,7 +2468,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_split_ensemble_500k_20261112/runs/pcqm-gptrans-split-ensemble-500k-20261112-s42/prospective/split_s43/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2645,7 +2483,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_split_ensemble_500k_20261112/runs/pcqm-gptrans-split-ensemble-500k-20261112-s42/prospective/split_s44/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2661,7 +2498,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_tokengt_100k_20261113/prospective/tokengt/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2677,7 +2513,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_tokengt_bond_100k_20261117/runs/pcqm-gptrans-tokengt-bond-100k-20261117-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2693,7 +2528,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_tokengt_bond_100k_20261117/runs/pcqm-gptrans-tokengt-bond-100k-20261117-s42/prospective/tokengt_bond/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2709,7 +2543,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42/prospective/joint_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2725,7 +2558,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42-r2/prospective/joint_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2741,7 +2573,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42-r2/prospective/separate_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2757,7 +2588,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42-r3/prospective/joint_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2773,7 +2603,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42-r3/prospective/separate_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2789,7 +2618,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42/prospective/separate_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2805,7 +2633,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42-v2/prospective/joint_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2821,7 +2648,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42-v2/prospective/separate_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2837,7 +2663,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_grit_spse_100k_20261118/runs/pcqm-grit-spse-100k-20261118-r2-s42/prospective/grit_spse/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2853,7 +2678,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_grit_spse_100k_20261118/runs/pcqm-grit-spse-100k-20261118-r2-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2869,7 +2693,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_grit_spse_100k_20261118/runs/pcqm-grit-spse-100k-20261118-s42/prospective/grit_spse/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2885,7 +2708,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_grit_spse_100k_20261118/runs/pcqm-grit-spse-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2901,7 +2723,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_grit_spse_500k_20261118/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2917,7 +2738,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_hardmol_backbone_100k_20261203/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2935,7 +2755,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-distance-oracle-bands-500k-20261219"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_interp_dist_diag_20261220/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2953,7 +2772,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-interp-dist-diag-20261220"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_interp_train_500k_20261221/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2969,7 +2787,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_batch_renorm_100k/runs/pcqm-k1-batch-renorm-100k-s42/prospective/brn_affine/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -2985,7 +2802,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_batch_renorm_100k/runs/pcqm-k1-batch-renorm-100k-s42/prospective/brn_scale/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3001,7 +2817,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_degree_calibration_100k_20261107/runs/pcqm-k1-degree-calibration-100k-20261107-s42-r2/prospective/degree_gate/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3017,7 +2832,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_degree_calibration_100k_20261107/runs/pcqm-k1-degree-calibration-100k-20261107-s42-r2/prospective/muon/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3033,7 +2847,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_devinput_speed_pair2_20261110/runs/pcqm-k1-devinput-speed-pair2-20261110-s42/prospective/muon_off/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3049,7 +2862,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_devinput_speed_pair2_20261110/runs/pcqm-k1-devinput-speed-pair2-20261110-s42/prospective/muon_on/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3065,7 +2877,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_ec_gate_100k_20261106/runs/pcqm-k1-ec-gate-100k-20261106-s42/prospective/degree_gate/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3081,7 +2892,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_ec_gate_100k_20261106/runs/pcqm-k1-ec-gate-100k-20261106-s42/prospective/expansion_gate/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3097,7 +2907,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_extremal_readout_100k/runs/pcqm-k1-extremal-readout-100k-s42/prospective/baseline/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3113,7 +2922,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_extremal_readout_100k/runs/pcqm-k1-extremal-readout-100k-s42/prospective/candidate/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3129,7 +2937,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_graph_rms_muon_500k_20261117/runs/pcqm-k1-graph-rms-muon-500k-20261117-s42/prospective/muon_bn/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3145,7 +2952,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_graph_rms_muon_500k_20261117/runs/pcqm-k1-graph-rms-muon-500k-20261117-s42/prospective/muon_graph_rms/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3161,7 +2967,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_history_read_100k_20261106/runs/pcqm-k1-history-read-100k-20261106-s42/prospective/current_read/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3177,7 +2982,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_history_read_100k_20261106/runs/pcqm-k1-history-read-100k-20261106-s42/prospective/history_read/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3193,7 +2997,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_hop_shell_100k/runs/pcqm-k1-hop-shell-100k-s42/prospective/hop_mixed/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3209,7 +3012,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_hop_shell_100k/runs/pcqm-k1-hop-shell-100k-s42/prospective/hop_ordered/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3225,7 +3027,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-mean2-s42/prospective/pretrained/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3241,7 +3042,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-mean2-s42/prospective/scratch/qualification_revisions/334b73df9e4e5ab7ce81ad17ef9e18f98f8a3b01f42af21341f9a11f16eada9a/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3257,7 +3057,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-single-s42/prospective/pretrained/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3273,7 +3072,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-single-s42/prospective/scratch/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3289,7 +3087,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_init_noise_100k/runs/pcqm-k1-init-noise-100k-s43/prospective/init_s43/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3305,7 +3102,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_init_noise_100k/runs/pcqm-k1-init-noise-100k-s43/prospective/ref_s42/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3321,7 +3117,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_init_noise_100k/runs/pcqm-k1-init-noise-100k-s44/prospective/init_s44/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3337,7 +3132,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_init_noise_100k/runs/pcqm-k1-init-noise-100k-s44/prospective/ref_s42/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3353,7 +3147,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_initial_residual_100k/runs/pcqm-k1-initial-residual-100k-s42/prospective/baseline/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3369,7 +3162,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_initial_residual_100k/runs/pcqm-k1-initial-residual-100k-s42/prospective/initial_residual/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3385,7 +3177,6 @@
       "outcome": "STOP_FOR_COST",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_line_graph_bond_500k_20261118/runs/pcqm-k1-line-graph-bond-500k-20261118-s42/prospective/muon_bn/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3401,7 +3192,6 @@
       "outcome": "STOP_FOR_COST",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_line_graph_bond_500k_20261118/runs/pcqm-k1-line-graph-bond-500k-20261118-s42/prospective/muon_line_graph/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3417,7 +3207,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_lr2e4_100k/runs/pcqm-k1-lr2e4-100k-s42/prospective/lr2e4_i43/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3433,7 +3222,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_lr2e4_100k/runs/pcqm-k1-lr2e4-100k-s42/prospective/lr2e4_i44/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3449,7 +3237,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_lr8e4_warmup_100k/runs/pcqm-k1-lr8e4-warmup-100k-s42/prospective/lr8e4w3_i43/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3465,7 +3252,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_lr8e4_warmup_100k/runs/pcqm-k1-lr8e4-warmup-100k-s42/prospective/lr8e4w3_i44/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3481,7 +3267,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_message_droppath_100k/runs/pcqm-k1-message-droppath-100k-s42/prospective/baseline/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3497,7 +3282,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_message_droppath_100k/runs/pcqm-k1-message-droppath-100k-s42/prospective/message_droppath/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3513,7 +3297,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_message_norm_100k/runs/pcqm-k1-message-norm-100k-s42/prospective/msgnorm_fixed/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3529,7 +3312,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_message_norm_100k/runs/pcqm-k1-message-norm-100k-s42/prospective/msgnorm_learned/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3545,7 +3327,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_message_statistics_100k_20261106/runs/pcqm-k1-message-statistics-100k-20261106-s42/prospective/message_mean/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3561,7 +3342,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_message_statistics_100k_20261106/runs/pcqm-k1-message-statistics-100k-20261106-s42/prospective/message_std/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3577,7 +3357,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_muon_100k_20261106/runs/pcqm-k1-muon-100k-20261106-s42/prospective/adamw/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3593,7 +3372,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_muon_100k_20261106/runs/pcqm-k1-muon-100k-20261106-s42/prospective/muon/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3609,7 +3387,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_muon_500k_20261106/runs/pcqm-k1-muon-500k-20261106-s42/prospective/adamw/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3625,7 +3402,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_muon_500k_20261106/runs/pcqm-k1-muon-500k-20261106-s42/prospective/muon/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3641,7 +3417,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_muon_wd_500k_20261111/runs/pcqm-k1-muon-wd-500k-20261111-s42/prospective/muon_wd1e5/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3657,7 +3432,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_muon_wd_500k_20261111/runs/pcqm-k1-muon-wd-500k-20261111-s42/prospective/muon_wd5e2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3673,7 +3447,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_muon_wd_500k_20261111_s43/runs/pcqm-k1-muon-wd-500k-20261111-s43/prospective/muon_wd1e5/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3689,7 +3462,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_muon_wd_500k_20261111_s43/runs/pcqm-k1-muon-wd-500k-20261111-s43/prospective/muon_wd5e2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3705,7 +3477,6 @@
       "outcome": "STOP_FOR_COST",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_nb_topa_500k_20261118/runs/pcqm-k1-nb-topa-500k-20261118-s42/prospective/muon_bn/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3721,7 +3492,6 @@
       "outcome": "STOP_FOR_COST",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_nb_topa_500k_20261118/runs/pcqm-k1-nb-topa-500k-20261118-s42/prospective/muon_nb_topa/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3737,7 +3507,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_nested_subgraph_100k_20261113/prospective/nested_subgraph/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3753,7 +3522,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_read_batched_muon_500k_20261107/runs/pcqm-k1-read-batched-muon-500k-20261107-s42/prospective/current_read/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3769,7 +3537,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_read_batched_muon_500k_20261107/runs/pcqm-k1-read-batched-muon-500k-20261107-s42/prospective/muon/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3785,7 +3552,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_read_calibration_100k_20261107/runs/pcqm-k1-read-calibration-100k-20261107-s42-r2/prospective/current_read/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3801,7 +3567,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_read_calibration_100k_20261107/runs/pcqm-k1-read-calibration-100k-20261107-s42-r2/prospective/muon/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3817,7 +3582,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_norm_mechanisms_100k/runs/pcqm-k1-rms-position-160ep-100k-s42-20261022/prospective/post_node_rms/qualification_revisions/e7fe6d9cde0cb42ef848a43b5983a1f742f5f805db1a8f9060a7cfaaa5f39578/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3833,7 +3597,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_norm_mechanisms_100k/runs/pcqm-k1-rms-position-160ep-100k-s42-20261022/prospective/pre_node_rms/qualification_revisions/588cdb4943886d98bf88aa09c46a1a10ee193598b197b5b6767450fd3b5350e3/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3849,7 +3612,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_norm_mechanisms_100k/runs/pcqm-k1-rms-scope-gain-160ep-100k-s42-20261022/prospective/post_graph_rms/qualification_revisions/f408e1027804ec1f15ddd70e23548511c1a710634127ee860c532a25038b2f40/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3865,7 +3627,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_norm_mechanisms_100k/runs/pcqm-k1-rms-scope-gain-160ep-100k-s42-20261022/prospective/post_node_ada/qualification_revisions/e98fcfd5dd49c86bf94694d93654a6cf710ccc0d323d56fba4dca610f5d0f420/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3881,7 +3642,6 @@
       "outcome": "STOP_FOR_COST",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_rrwp_mixer_500k_20261118/runs/pcqm-k1-rrwp-mixer-500k-20261118-s42/prospective/muon_bn/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3897,7 +3657,6 @@
       "outcome": "STOP_FOR_COST",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_rrwp_mixer_500k_20261118/runs/pcqm-k1-rrwp-mixer-500k-20261118-s42/prospective/muon_rrwp_mixer/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3913,7 +3672,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_sam_100k/runs/pcqm-k1-sam-100k-s42-r2/prospective/baseline/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3929,7 +3687,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_sam_100k/runs/pcqm-k1-sam-100k-s42-r2/prospective/sam/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3945,7 +3702,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_short_ensemble_100k/runs/pcqm-k1-short-ensemble-100k-k2-r2/prospective/short_s43/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3961,7 +3717,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_short_ensemble_100k/runs/pcqm-k1-short-ensemble-100k-k2-r2/prospective/short_s44/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3977,7 +3732,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_soap_100k_20261106/runs/pcqm-k1-soap-100k-20261106-s42/prospective/muon/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -3993,7 +3747,6 @@
       "outcome": "POSITIVE_BELOW_GATE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_soap_100k_20261106/runs/pcqm-k1-soap-100k-20261106-s42/prospective/soap/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4009,7 +3762,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_swiglu_100k_20261106/runs/pcqm-k1-swiglu-100k-20261106-s42/prospective/swiglu/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4025,7 +3777,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_swiglu_prenorm_100k_20261106/runs/pcqm-k1-swiglu-prenorm-100k-20261106-s42/prospective/swiglu_prenorm/qualification_revisions/b9f39461d51a1ea3047f7c86b11c445240aaeef03508fada5d8b122d03769231/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4041,7 +3792,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_tail_regularization_500k/runs/pcqm-k1-tail-regularization-500k-s42/prospective/tail_wd1e2/qualification_revisions/e8ce9a5cb1f851ce0922ce379be1348d66e27cf638691e0e03ea1f3f9b50ce42/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4057,7 +3807,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_tail_regularization_500k/runs/pcqm-k1-tail-regularization-500k-s42/prospective/tail_wd1e3/qualification_revisions/b263d47c4b41bcedff4114c6351c4eb865e41d38db7297505c1c15192f9d920b/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4073,7 +3822,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_wd5e2_100k/runs/pcqm-k1-wd5e2-100k-s42/prospective/wd5e2_i43/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4089,7 +3837,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_wd5e2_100k/runs/pcqm-k1-wd5e2-100k-s42/prospective/wd5e2_i44/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4105,7 +3852,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_m2_noise_coherence_kaggle_500k_20261222/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4121,7 +3867,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_m2_recipe_500k_20261223/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4137,7 +3882,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_m2_schedule_500k_20261222/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4155,7 +3899,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-interp-train-500k-20261221"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_muon_c1_500k_20261221/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4173,7 +3916,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-stage3-exrbf-500k-20261206"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_polar_h_replicate_500k_20261216/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4189,7 +3931,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_ppgn_sswl_500k_20261203/ppgn/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4207,7 +3948,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_rank1_valence_paths_100k_20261203/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4225,7 +3965,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_rank2_ez_stereo_100k_20261203/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4243,7 +3982,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-pair_update_norm"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_rank4_rand_smiles_100k_20261204/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4261,7 +3999,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-stage3-exrbf-500k-20261206"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_same_axis_bound_500k_20261219/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4277,7 +4014,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_single_model_total_budget/runs/pcqm-single-model-total-budget-500k-s42/prospective/a_12x384/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4293,7 +4029,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_single_model_total_budget/runs/pcqm-single-model-total-budget-500k-s42/prospective/b_16x256/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4309,7 +4044,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_spectralpath_gramnet_500k_20261211/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4325,7 +4059,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_spectralpath_v2_500k_20261211/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4341,7 +4074,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_spectralpath_v2r2_500k_20261211/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4357,7 +4089,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_ppgn_sswl_500k_20261203/sswl/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4375,7 +4106,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-sswl-500k-20261203-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_sswl_scale_500k_20261203/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4393,7 +4123,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-sswl-scale-500k-20261203-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_sswl_x_full_bf16_ims_20261204/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4409,7 +4138,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_stack_polar_half_500k_20261223/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4425,7 +4153,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_stage1_ceiling_push_20261211/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4441,7 +4168,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_stage1b_matched_500k_20261202/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4457,7 +4183,6 @@
       "outcome": "STOP_FOR_COST",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tb_eigengnn_100k_20261118/runs/pcqm-tb-eigengnn-100k-20261118-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4473,7 +4198,6 @@
       "outcome": "STOP_FOR_COST",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tb_eigengnn_100k_20261118/runs/pcqm-tb-eigengnn-100k-20261118-s42/prospective/tb_eigengnn/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4491,7 +4215,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-m1-full-hreg-ims-20261205"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tgt_325m_demol3d_ims_20261207/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4509,7 +4232,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-m1-full-hreg-ims-20261205"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tgt_325m_s2s3_colab_20261207/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4527,7 +4249,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-neural-dist-500k-20261204"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tgt_demol_3d_500k_20261205/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4545,7 +4266,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-neural-dist-500k-20261204"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tgt_m1_full_hreg_ims_20261205/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4561,7 +4281,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tgt_neural_dist_500k_20261204/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4579,7 +4298,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-neural-dist-500k-20261204"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tgt_stage3_distill_500k_20261206/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4597,7 +4315,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-neural-dist-500k-20261204"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tgt_stage3_expbias_500k_20261206/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4615,7 +4332,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-neural-dist-500k-20261204"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tgt_stage3_exrbf_500k_20261206/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4633,7 +4349,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-tgt-neural-dist-500k-20261204"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tgt_stage3_pairbridge_500k_20261206/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4649,7 +4364,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tgt_sub20m_500k_20261208/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4665,7 +4379,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/pair_update_norm/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4681,7 +4394,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/unified_graph_gt/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4699,7 +4411,6 @@
       "parent_trajectory_ids": [
         "TB-chemical-aux-fixed-train-cache-20260930"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_chemical_aux/cache_retry_prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4715,7 +4426,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_chemical_aux/cache_prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4731,7 +4441,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_distance_angle_500k/trajectory.json",
       "result_evidence_ids": [
@@ -4747,7 +4456,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_edge_state_full/trajectory.json",
       "result_evidence_ids": [
@@ -4763,7 +4471,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/family_100k_operator_profile/rml/gptrans_local/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4779,7 +4486,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/family_100k_operator_profile/rml/k1_mean2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4795,7 +4501,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/family_checkpoint_efficiency/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4811,7 +4516,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/family_session_execution_speed/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4829,7 +4533,6 @@
       "parent_trajectory_ids": [
         "TB-family-100k-operator-profile-gptrans_local-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/family_topology_t4_100k/rml/gptrans_local/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4847,7 +4550,6 @@
       "parent_trajectory_ids": [
         "TB-family-100k-operator-profile-k1_mean2-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/family_topology_t4_100k/rml/k1_mean2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -4863,7 +4565,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_geometry_transfer_500k/trajectory.json",
       "result_evidence_ids": [
@@ -4879,7 +4580,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_gine_expert/trajectory.json",
       "result_evidence_ids": [
@@ -4897,7 +4597,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-100k-transfer-control-local-20260925"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_100k_transfer_control/paired/joint/trajectory.json",
       "result_evidence_ids": [
@@ -4915,7 +4614,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-100k-transfer-control-local-20260925"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_100k_transfer_control/paired/reference/trajectory.json",
       "result_evidence_ids": [
@@ -4934,7 +4632,6 @@
         "TB-gptrans-t-100k-v4-reference",
         "TB-pcqm-scale-transfer-attribution"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_100k_transfer_control/trajectory.json",
       "result_evidence_ids": [],
@@ -4952,7 +4649,6 @@
         "TB-gptrans-pair-norm-500k-s42",
         "TB-gptrans-noisy-pair-norm-500k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_500k_frozen_readout/trajectory.json",
       "result_evidence_ids": [
@@ -4970,7 +4666,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_centered_logits_100k/prospective/trajectory.json",
       "result_evidence_ids": [],
@@ -4986,7 +4681,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_centered_logits_100k_kaggle1_pair/prospective/centered-logits/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5005,7 +4699,6 @@
         "TB-gptrans-t-100k-v4-reference",
         "TB-chemical-aux-component-cache-retry2-20260930"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_chemical_aux/training_prospective/descriptor_aux/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5024,7 +4717,6 @@
         "TB-gptrans-t-100k-v4-reference",
         "TB-chemical-aux-component-cache-retry2-20260930"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_chemical_aux/training_prospective_v2/descriptor_aux/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5044,7 +4736,6 @@
         "TB-chemical-aux-component-cache-retry2-20260930",
         "TB-gptrans-chemical-descriptor-aux-100k-s42-v2"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_chemical_aux/training_prospective_v3/descriptor_aux/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5064,7 +4755,6 @@
         "TB-chemical-aux-component-cache-retry2-20260930",
         "TB-gptrans-chemical-descriptor-aux-100k-s42-v3"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_chemical_aux/training_prospective_v4/descriptor_aux/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5083,7 +4773,6 @@
         "TB-gptrans-t-100k-v4-reference",
         "TB-chemical-aux-component-cache-retry2-20260930"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_chemical_aux/training_prospective/fingerprint_aux/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5102,7 +4791,6 @@
         "TB-gptrans-t-100k-v4-reference",
         "TB-chemical-aux-component-cache-retry2-20260930"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_chemical_aux/training_prospective_v2/fingerprint_aux/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5122,7 +4810,6 @@
         "TB-chemical-aux-component-cache-retry2-20260930",
         "TB-gptrans-chemical-fingerprint-aux-100k-s42-v2"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_chemical_aux/training_prospective_v3/fingerprint_aux/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5142,7 +4829,6 @@
         "TB-chemical-aux-component-cache-retry2-20260930",
         "TB-gptrans-chemical-fingerprint-aux-100k-s42-v3"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_chemical_aux/training_prospective_v4/fingerprint_aux/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5160,7 +4846,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-noisy-pair-norm-100k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_feature_denoising_100k/full_atom/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5178,7 +4863,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-noisy-pair-norm-100k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_feature_denoising_100k/full_atom_bond/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5197,7 +4881,6 @@
         "TB-pcqm-scale-transfer-attribution",
         "TB-gptrans-pair-norm-500k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_gptrans_frozen_transfer_probe/trajectory.json",
       "result_evidence_ids": [],
@@ -5213,7 +4896,6 @@
       "parent_trajectory_ids": [
         "TB-k1-gptrans-full-fusion-r3"
       ],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_gptrans_full_convergence/trajectory.json",
       "result_evidence_ids": [
@@ -5232,7 +4914,6 @@
         "TB-pcqm-geometry-reliability-screen-20260928",
         "TB-geometry-transfer-500k-context"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_geometry_channels_100k_kaggle1/prospective/distance_only/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5252,7 +4933,6 @@
         "TB-geometry-transfer-500k-context",
         "TB-gptrans-geometry-distance-100k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_geometry_channels_100k_kaggle1/prospective_attempt_002/distance_only/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5271,7 +4951,6 @@
         "TB-pcqm-geometry-reliability-screen-20260928",
         "TB-geometry-transfer-500k-context"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_geometry_channels_100k_kaggle1/prospective/distance_angle/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5291,7 +4970,6 @@
         "TB-geometry-transfer-500k-context",
         "TB-gptrans-geometry-distance-angle-100k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_geometry_channels_100k_kaggle1/prospective_attempt_002/distance_angle/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5309,7 +4987,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_input_init_100k/prospective/trajectory.json",
       "result_evidence_ids": [],
@@ -5325,7 +5002,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_input_init_100k/prospective_t4/trajectory.json",
       "result_evidence_ids": [],
@@ -5341,7 +5017,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_input_init_100k/prospective_kaggle1_pair/candidate/trajectory.json",
       "result_evidence_ids": [],
@@ -5357,7 +5032,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_input_init_100k/prospective_kaggle1_pair_retry2/candidate/trajectory.json",
       "result_evidence_ids": [],
@@ -5373,7 +5047,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_input_init_100k/prospective_kaggle1_pair_retry3/candidate/trajectory.json",
       "result_evidence_ids": [
@@ -5391,7 +5064,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_input_init_100k/prospective_kaggle1_pair/reference/trajectory.json",
       "result_evidence_ids": [],
@@ -5407,7 +5079,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_input_init_100k/prospective_kaggle1_pair_retry2/reference/trajectory.json",
       "result_evidence_ids": [],
@@ -5423,7 +5094,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_input_init_100k/prospective_kaggle1_pair_retry3/reference/trajectory.json",
       "result_evidence_ids": [
@@ -5439,7 +5109,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_local_inductive_bias_100k_kaggle1/prospective/rwse16/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5457,7 +5126,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-local-bias-rwse16-100k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_local_inductive_bias_100k_kaggle1/prospective_attempt_002/rwse16/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5473,7 +5141,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_local_inductive_bias_100k_kaggle1/prospective/rwse16_local_edge/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5491,7 +5158,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-local-bias-rwse16-local-edge-100k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_local_inductive_bias_100k_kaggle1/prospective_attempt_002/rwse16_local_edge/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5510,7 +5176,6 @@
         "TB-gptrans-100k-local-reference-control-20260925",
         "TB-gptrans-100k-local-joint-control-20260925"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_100k_transfer_control/selection_probe/trajectory.json",
       "result_evidence_ids": [
@@ -5528,7 +5193,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_memory_value_100k_kaggle1_pair/prospective/memory-value/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5546,7 +5210,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_memory_value_100k_kaggle1_pair/prospective/reference/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5564,7 +5227,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_noisy_nodes_100k/trajectory.json",
       "result_evidence_ids": [
@@ -5583,7 +5245,6 @@
         "TB-gptrans-noisy-nodes-100k-s42",
         "TB-matched-500k-v4-three-arm"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_noisy_nodes_500k/trajectory.json",
       "result_evidence_ids": [
@@ -5602,7 +5263,6 @@
         "TB-gptrans-noisy-nodes-100k-s42",
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_noisy_pair_norm_100k/trajectory.json",
       "result_evidence_ids": [
@@ -5621,7 +5281,6 @@
         "TB-gptrans-noisy-pair-norm-100k-s42",
         "TB-pcqm-scale-transfer-diagnostic"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_noisy_pair_norm_500k/trajectory.json",
       "result_evidence_ids": [
@@ -5639,7 +5298,6 @@
       "parent_trajectory_ids": [
         "TC-gptrans-flow-ablation-100k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pair_memory_dual_100k_kaggle1/prospective/memory-message/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5657,7 +5315,6 @@
       "parent_trajectory_ids": [
         "TC-gptrans-flow-ablation-100k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pair_memory_dual_100k_kaggle1/prospective/memory-value/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5675,7 +5332,6 @@
       "parent_trajectory_ids": [
         "TC-gptrans-flow-ablation-100k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pair_memory_dual_100k_kaggle1/prospective_replay/memory-message/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5693,7 +5349,6 @@
       "parent_trajectory_ids": [
         "TC-gptrans-flow-ablation-100k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pair_memory_dual_100k_kaggle1/prospective_replay/memory-value/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5711,7 +5366,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_pair_norm_500k/trajectory.json",
       "result_evidence_ids": [
@@ -5729,7 +5383,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_centered_logits_100k_kaggle1_pair/prospective/reference/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5745,7 +5398,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_gptrans_t_100k_v4/trajectory.json",
       "result_evidence_ids": [
@@ -5761,7 +5413,6 @@
       "outcome": "CLOSED",
       "owner": "historical",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_gptrans_t_500k/trajectory.json",
       "result_evidence_ids": [
@@ -5777,7 +5428,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_input_pipeline/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5793,7 +5443,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_500k_bn_calibration/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5809,7 +5458,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_500k_bottleneck_diagnostic/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5825,7 +5473,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_bn_mechanism_a100/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5844,7 +5491,6 @@
         "T-pcqm-k1-batch-renorm-100k-s42-brn_scale",
         "T-pcqm-k1-batch-renorm-100k-s42-brn_affine"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_batch_renorm_100k/calibration/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5864,7 +5510,6 @@
         "T-pcqm-k1-batch-renorm-100k-s42-brn_affine",
         "TB-k1-brn-clean-bn-100k-20261024"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_batch_renorm_100k/calibration_local_runtime/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5880,7 +5525,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_clean_fit_generalization_500k/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5896,7 +5540,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_colab_execution_profile/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5912,7 +5555,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_complete_local_audit/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5933,7 +5575,6 @@
         "TB-k1-500k-bn-calibration-20261007",
         "TB-k1-500k-bottleneck-diagnostic-20261007"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_consistency_ablation_500k/kaggle1_v1/k1_pretrained_consistency/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5954,7 +5595,6 @@
         "TB-k1-500k-bn-calibration-20261007",
         "TB-k1-500k-bottleneck-diagnostic-20261007"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_consistency_ablation_500k/kaggle1_v1/k1_pretrained_mean2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5972,7 +5612,6 @@
       "parent_trajectory_ids": [
         "TB-k1-consistency-residual-screen-20261004"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_consistency_fusion_transfer/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -5991,7 +5630,6 @@
         "TB-k1-dropout-mean2-kaggle3-100k-s42-v1",
         "TB-k1-dropout-consistency2-kaggle3-100k-s42-v1"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_consistency_residual_screen/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6009,7 +5647,6 @@
       "parent_trajectory_ids": [
         "TB-k1-flag-kaggle3-100k-s42-v1"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_dropout_consistency/kaggle3_v1/dropout_consistency2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6027,7 +5664,6 @@
       "parent_trajectory_ids": [
         "TB-k1-flag-kaggle3-100k-s42-v1"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_dropout_consistency/kaggle3_v1/dropout_mean2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6045,7 +5681,6 @@
       "parent_trajectory_ids": [
         "TB-k1-slot-width96-kaggle3-100k-s42-v1"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_flag/cpu_prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6063,7 +5698,6 @@
       "parent_trajectory_ids": [
         "TB-k1-flag-cpu-qualification-20261002"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_flag/kaggle3_v1/flag/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6081,7 +5715,6 @@
       "parent_trajectory_ids": [
         "TB-k1-gptrans-full-fusion-r3"
       ],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_k1_full_convergence/trajectory.json",
       "result_evidence_ids": [
@@ -6099,7 +5732,6 @@
       "parent_trajectory_ids": [
         "TB-k1-consistency-fusion-transfer-20261004"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_fusion_distillation/kaggle3_v1/distill_strong/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6117,7 +5749,6 @@
       "parent_trajectory_ids": [
         "TB-k1-consistency-fusion-transfer-20261004"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_fusion_distillation/kaggle3_v1/distill_weak/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6135,7 +5766,6 @@
       "parent_trajectory_ids": [
         "TB-matched-500k-v4-three-arm"
       ],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_k1_gptrans_full_fusion/trajectory.json",
       "result_evidence_ids": [
@@ -6151,7 +5781,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_gptrans_pairnorm_fusion_500k/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6170,7 +5799,6 @@
         "T-pcqm-k1-hop-shell-100k-s42-hop_mixed",
         "T-pcqm-k1-hop-shell-100k-s42-hop_ordered"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_hop_fusion_qualification/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6188,7 +5816,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-k1-hop-shell-100k-s42-hop_ordered"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_hop_shell_100k/frozen_shell/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6207,7 +5834,6 @@
         "T-pcqm-k1-hop-shell-100k-s42-hop_ordered",
         "TB-k1-hop-shell-frozen-100k-20261024"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_hop_shell_100k/frozen_shell/attempt_002/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6223,7 +5849,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_late_weight_average/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6239,7 +5864,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_fused_layout_speed/fused_layout/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6255,7 +5879,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_fused_layout_speed/reference/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6271,7 +5894,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_muon_gptrans_fusion_500k_20261108/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6289,7 +5911,6 @@
       "parent_trajectory_ids": [
         "TB-k1-reference-kaggle3-100k-s42-v2"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_local_mixing_clean_aux/kaggle3_accuracy_v1/reference/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6305,7 +5926,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_local_mixing_clean_aux/kaggle3_v1/reference/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6321,7 +5941,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_local_mixing_clean_aux/kaggle3_v2/reference/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6339,7 +5958,6 @@
       "parent_trajectory_ids": [
         "TB-matched-500k-v4-three-arm"
       ],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_k1_residual_reconciliation/trajectory.json",
       "result_evidence_ids": [
@@ -6355,7 +5973,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_bn_row_attribution/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6371,7 +5988,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_consistency_stage_analysis/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6387,7 +6003,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_consistency_stage_analysis/attempt_002/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6403,7 +6018,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_scale_attribution_20261025/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6419,7 +6033,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_scale_attribution_20261025/attempt_002/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6435,7 +6048,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_slot_readout_diagnostic/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6453,7 +6065,6 @@
       "parent_trajectory_ids": [
         "TB-k1-slot96-cpu-qualification-20261002"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_slot_width96/kaggle3_v1/slot96/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6471,7 +6082,6 @@
       "parent_trajectory_ids": [
         "TB-k1-slot-readout-diagnostic-20261002"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_slot_width96/qualification/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6489,7 +6099,6 @@
       "parent_trajectory_ids": [
         "TB-k1-ssma-kaggle3-100k-s42-v2"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_local_mixing_clean_aux/kaggle3_accuracy_v1/ssma/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6505,7 +6114,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_local_mixing_clean_aux/kaggle3_v1/ssma/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6521,7 +6129,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_local_mixing_clean_aux/kaggle3_v2/ssma/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6537,7 +6144,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_k1_slot_width96/reference_binding/trajectory.json",
       "result_evidence_ids": [
@@ -6553,7 +6159,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/local_k1_ten_epoch_flow/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6569,7 +6174,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/local_k1_ten_epoch_flow/attempt_2/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6585,7 +6189,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/local_k1_ten_epoch_flow/attempt_3/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6603,7 +6206,6 @@
       "parent_trajectory_ids": [
         "TB-gptrans-t-100k-v4-reference"
       ],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_500k_v4_evidence/trajectory.json",
       "result_evidence_ids": [
@@ -6619,7 +6221,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_clean_second_100k/rml/clean_second/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6635,7 +6236,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_clean_second_100k/rml/mean2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6651,7 +6251,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_t4_cost_quality/replication_s43/rml/mean2/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6667,7 +6266,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_t4_cost_quality/replication_s43/rml/single/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6683,7 +6281,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_bridge_forest_diag_20261129/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6701,7 +6298,6 @@
       "parent_trajectory_ids": [
         "TB-pcqm-c3-checkpoint-space"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c2_xtb_diagnostic/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6719,7 +6315,6 @@
       "parent_trajectory_ids": [
         "TB-pcqm-residual-spread-fit"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c3_checkpoint_space/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6737,7 +6332,6 @@
       "parent_trajectory_ids": [
         "TB-pcqm-c3-checkpoint-space"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_c3_full_tail_20261123/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6756,7 +6350,6 @@
         "TB-pcqm-residual-spread-fit",
         "TB-pcqm-c3-checkpoint-space"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_delta_gap_mmp_diag_20261124/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6774,7 +6367,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-demol-droppath-100k-20261125-s42-droppath010"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_demol_fused_position_diag_20261127/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6790,7 +6382,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_demol_speed_20261223/trajectory.json",
       "result_evidence_ids": [],
@@ -6806,7 +6397,6 @@
       "parent_trajectory_ids": [
         "TB-k1-residual-reconciliation"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_expert_oracle_feasibility/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6822,7 +6412,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_full_scale_probe_t4_20261224/trajectory.json",
       "result_evidence_ids": [],
@@ -6838,7 +6427,6 @@
       "parent_trajectory_ids": [
         "TB-distance-angle-triangle-500k-20260911"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_geometry_component_attribution/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6857,7 +6445,6 @@
         "TB-distance-angle-triangle-500k-20260911",
         "TB-pcqm-geometry-component-attribution-20260928"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_geometry_reliability_gate/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6873,7 +6460,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_full_wd_c4_20261123/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6891,7 +6477,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-gptrans-dft-input-p1-20261123"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_p1_full_20261201/prospective/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6907,7 +6492,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_structural_bias_norm_100k/gptrans/rml/bond_local/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6923,7 +6507,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_structural_bias_norm_100k/gptrans/attempt_002/rml/bond_local/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6939,7 +6522,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_structural_bias_norm_100k/gptrans/rml/resistance/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6955,7 +6537,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_structural_bias_norm_100k/gptrans/attempt_002/rml/resistance/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6971,7 +6552,6 @@
       "outcome": "INCONCLUSIVE",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_gptrans_width_500k_20261117/prospective/width_500k/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -6989,7 +6569,6 @@
       "parent_trajectory_ids": [
         "TB-pcqm-pairnorm-residual-2d-p0"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_h1_heldout_budget/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7007,7 +6586,6 @@
       "parent_trajectory_ids": [
         "TB-pcqm-h1-heldout-budget"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_h1_heldout_budget/worker_rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7023,7 +6601,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_norm_exposure_100k/norm_release1/rml/bn_long/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7039,7 +6616,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_norm_exposure_100k/norm_release1/rml/ln_long/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7055,7 +6631,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_norm_exposure_100k/optimization_release1/rml/ln_low_lr/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7071,7 +6646,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_norm_exposure_100k/optimization_release1/rml/ln_low_lr_warmup/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7087,7 +6661,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_structural_bias_norm_100k/k1/rml/post_bn/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7103,7 +6676,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_structural_bias_norm_100k/k1/attempt_002/rml/post_bn/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7119,7 +6691,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_structural_bias_norm_100k/k1/rml/post_ln/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7135,7 +6706,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_structural_bias_norm_100k/k1/attempt_002/rml/post_ln/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7151,7 +6721,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_prenorm_norm_100k/rml/k1_pre_ada/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7167,7 +6736,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_prenorm_norm_100k/rml/k1_pre_bn/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7185,7 +6753,6 @@
       "parent_trajectory_ids": [
         "TB-molgap-k1-clean-second-100k-s42-v1-mean2"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_single_true_ema_100k/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7201,7 +6768,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_pairnorm_prediction_router_500k/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7220,7 +6786,6 @@
         "T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43",
         "T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s44"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_pairnorm_residual_2d_p0/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7238,7 +6803,6 @@
       "parent_trajectory_ids": [
         "TB-pcqm-h1-heldout-budget"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_residual_block_transfer/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7256,7 +6820,6 @@
       "parent_trajectory_ids": [
         "TB-pcqm-residual-block-transfer"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_residual_spread_fit/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7272,7 +6835,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_scaffold_interleave_diag_20261129/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7291,7 +6853,6 @@
         "TB-gptrans-local-selection-probe-20260925",
         "TB-pcqm-scale-transfer-reassessment-20260925"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_scale_fit_retained/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7311,7 +6872,6 @@
         "TB-gptrans-t-100k-v4-reference",
         "TB-gptrans-t-500k-bridge"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_scale_transfer_attribution/trajectory.json",
       "result_evidence_ids": [
@@ -7330,7 +6890,6 @@
         "TB-pcqm-scale-transfer-attribution",
         "TB-gptrans-noisy-pair-norm-100k-s42"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_scale_transfer_diagnostic/trajectory.json",
       "result_evidence_ids": [
@@ -7350,7 +6909,6 @@
         "TB-pcqm-scale-transfer-diagnostic",
         "TB-matched-500k-v4-three-arm"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_scale_transfer_reassessment/trajectory.json",
       "result_evidence_ids": [
@@ -7366,7 +6924,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_step_graph_20261223/trajectory.json",
       "result_evidence_ids": [],
@@ -7380,7 +6937,6 @@
       "outcome": "NO_TRAIN",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_tree_view_corr_probe_20261129/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7398,7 +6954,6 @@
       "parent_trajectory_ids": [
         "T-pcqm-gptrans-split-ensemble-500k-20261112-s42-split_s43"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_wave1_demol_blend_20261125/rml/rml_finalized/trajectory.json",
       "result_evidence_ids": [
@@ -7414,7 +6969,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "historical",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_gap_architecture/trajectory.json",
       "result_evidence_ids": [
@@ -7430,7 +6984,6 @@
       "outcome": "POSITIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_route_b/trajectory.json",
       "result_evidence_ids": [
@@ -7446,7 +6999,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_xian_determinism/trajectory.json",
       "result_evidence_ids": [
@@ -7462,7 +7014,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "server",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_gptrans_flow_ablation_100k/trajectory.json",
       "result_evidence_ids": [
@@ -7478,7 +7029,6 @@
       "outcome": "CLOSED",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_ims_newroutes_100k_20261128/base_100k/rml_closure/trajectory.json",
       "result_evidence_ids": [
@@ -7494,7 +7044,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_ims_newroutes_100k_20261128/clg_self_100k/rml_closure/trajectory.json",
       "result_evidence_ids": [
@@ -7510,7 +7059,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_ims_newroutes_100k_20261128/clg_shallow_100k/rml_closure/trajectory.json",
       "result_evidence_ids": [
@@ -7526,7 +7074,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "desktop",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_ims_newroutes_100k_20261128/motif_site_100k/rml_closure/trajectory.json",
       "result_evidence_ids": [
@@ -7544,7 +7091,6 @@
       "parent_trajectory_ids": [
         "TB-pcqm-scale-transfer-attribution"
       ],
-      "ready_package_ids": [],
       "record_mode": "prospective",
       "record_path": "experiments/pcqm_k1_pair_value_100k/trajectory.json",
       "result_evidence_ids": [
@@ -7560,7 +7106,6 @@
       "outcome": "INFRASTRUCTURE_ONLY",
       "owner": "historical",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/v5_legacy_evidence_migration/k1_v4_100k_reference/trajectory.json",
       "result_evidence_ids": [
@@ -7576,7 +7121,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "historical",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_gptrans_conditional_flow_history/conditional_pair_readback/trajectory.json",
       "result_evidence_ids": [],
@@ -7590,7 +7134,6 @@
       "outcome": "NEGATIVE_UNDER_CONTRACT",
       "owner": "historical",
       "parent_trajectory_ids": [],
-      "ready_package_ids": [],
       "record_mode": "retrospective_partial",
       "record_path": "experiments/pcqm_gptrans_conditional_flow_history/conditional_pair_recurrence/trajectory.json",
       "result_evidence_ids": [],

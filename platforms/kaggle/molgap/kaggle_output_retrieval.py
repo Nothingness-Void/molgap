@@ -14,8 +14,7 @@ from typing import Any
 
 from .common.transport import download_pinned_files as _download_selected
 from .common.io import _safe_local, file_digest
-from .experiment_terminal import _path
-from .common.paths import repo_local_path
+from .common.paths import repo_local_path, validate_relative_path as _path
 
 
 def _need(ok, exc, *args):
@@ -24,7 +23,7 @@ def _need(ok, exc, *args):
 
 
 def _digest(value: Any, label: str) -> str:
-    from .experiment_spec import _digest as validate_digest
+    from .common.spec import _digest as validate_digest
 
     validate_digest(value, label)
     return value

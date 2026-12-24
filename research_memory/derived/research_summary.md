@@ -15,11 +15,6 @@
 - POSITIVE_UNDER_CONTRACT: 32
 - STOP_FOR_COST: 10
 
-## Transfer
-- READY_FOR_DESKTOP valid: 0
-- READY blocked/invalid: 0
-- Missing references: 0
-
 ## Roles
 - Explicit role events: 1649
 - Coarse historical role records: 1998
@@ -30,13 +25,7 @@
 - Measurement-missing cost events: 1062
 - Cost-event coverage: 446/457 trajectories; incomplete native measurement=406
 
-## Screening Backtest
-- Status: available
-- Eligible traces: 122
-- Excluded traces: 63
-
 ## Memory Gaps
-- [INFO] trace_unavailable_for_backtest: 272
 - [WARN] historical_partial_record: 27
 - [WARN] incomplete_native_cost_measurement: 406
 - [WARN] missing_cost_event: 11

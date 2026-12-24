@@ -1,7 +1,7 @@
 """Controller-neutral terminal handoff; never dispatches a successor."""
 from __future__ import annotations
 
-import json, os, subprocess, sys, time
+import os, subprocess, sys, time
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +14,7 @@ from .paths import repo_local_path
 def terminal_handoff(result: dict[str, Any]) -> dict[str, Any]:
     return {"trajectory_id": result["trajectory_id"], "finalization_status": result["status"],
         "finalization_id": result["finalization_id"], "outcome": result["outcome"], "validation_status": "NOT_RUN",
-        "replay_pool_delta": None, "candidate_policy_deltas": None, "next_decision": "SOL_REQUIRED",
+        "next_decision": "SOL_REQUIRED",
         "pipeline_status": "CANONICAL_FINALIZED"}
 
 
@@ -44,24 +44,13 @@ def rebuild_terminal_handoffs(repo_root: str | Path, handoffs: list[dict[str, An
     completed = [item for item in handoffs if item.get("finalization_id")]
     if not completed: return handoffs
     try:
-        derived = repo_local_path(root, "research_memory/derived")
-        previous_pool = _prior(derived / "replay_pool.json", {"entries": []})
-        previous_reports = _prior(derived / "policy_backtest.json", {"reports": []})
         # Compilation owns repository validation. Do not validate the same catalog twice.
-        payloads = rebuild_research_memory(root)
+        rebuild_research_memory(root)
         vault = refresh_vault(root)  # never raises: a vault problem cannot fail a closed run
         from ..local_storage import cleanup_tier1_on_closure
         tier1 = cleanup_tier1_on_closure(root)
-        pool = json.loads(payloads["replay_pool.json"])
-        reports = json.loads(payloads["policy_backtest.json"])
-        ids = lambda p: {(e["trajectory_id"], e["run_id"]) for e in p["entries"]}
-        delta = {"added": sorted(ids(pool) - ids(previous_pool)), "removed": sorted(ids(previous_pool) - ids(pool))}
-        old = {(p["policy_id"], p["policy_version"]): p for p in previous_reports["reports"]}
-        candidates = [p for p in reports["reports"] if p["policy_status"] == "candidate"
-                      and old.get((p["policy_id"], p["policy_version"])) != p]
         for item in completed:
-            item.update(validation_status="VALID", replay_pool_delta=delta, candidate_policy_deltas=candidates,
-                pipeline_status="COMPLETE", vault_refresh=vault, tier1_cleanup=tier1)
+            item.update(validation_status="VALID", pipeline_status="COMPLETE", vault_refresh=vault, tier1_cleanup=tier1)
     except (ValueError, OSError) as exc:
         for item in completed:
             item.update(pipeline_status="DERIVED_UPDATE_FAILED", validation_status="FAILED", error=str(exc),
@@ -69,8 +58,8 @@ def rebuild_terminal_handoffs(repo_root: str | Path, handoffs: list[dict[str, An
     return handoffs
 
 
-def finalize_rebuild_backtest(repo_root: str | Path, trajectory: str | Path,
-                             terminal: str | Path, trace: str | Path | None = None) -> dict[str, Any]:
+def finalize_and_rebuild(repo_root: str | Path, trajectory: str | Path,
+                         terminal: str | Path, trace: str | Path | None = None) -> dict[str, Any]:
     result = finalize(repo_root, trajectory, terminal, trace)
     return rebuild_terminal_handoffs(repo_root, [terminal_handoff(result)])[0]
 
@@ -88,7 +77,3 @@ def recover_terminal_derived(repo_root: str | Path, trajectories: list[str | Pat
         receipt = verified_receipt(directory)
         handoffs.append(terminal_handoff({**receipt, "status": "ALREADY_FINALIZED"}))
     return rebuild_terminal_handoffs(root, handoffs)
-
-
-def _prior(path: Path, default: dict[str, Any]) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else default

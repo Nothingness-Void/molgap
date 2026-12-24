@@ -359,34 +359,3 @@ def validate_trace_manifest(record: Mapping[str, Any]) -> dict[str, Any]:
         if set(fields) != expected or any(not isinstance(value, bool) for value in fields.values()):
             raise ValueError("trace manifest.trace_fields must explicitly mark every future trace field")
     return dict(record)
-
-
-def validate_ready_package(record: Mapping[str, Any]) -> dict[str, Any]:
-    record = _mapping(record, "READY package")
-    require(record.get("schema") == READY_SCHEMA, "unsupported READY package schema")
-    for field in ("package_id", "trajectory_id", "candidate_evidence_id"):
-        _id(record, field, "READY package")
-    for field in ("source_commit", "cost_summary_ref", "transfer_status", "desktop_question",
-            "candidate_contract_identity", "reference_contract_identity", "source_config_identity"):
-        _text(record, field, "READY package")
-    for field in ("contract_refs", "reference_ids", "comparison_refs", "role_history_refs", "artifact_refs",
-            "known_limitations", "qualification_100k_evidence_ids", "qualification_500k_evidence_ids",
-            "native_cost_event_ids"):
-        _texts(record, field, "READY package")
-    require(record.get("transfer_status") == "qualified", "READY package transfer_status must be qualified")
-    for field in ("reference_ids", "qualification_100k_evidence_ids", "qualification_500k_evidence_ids",
-            "native_cost_event_ids"):
-        for value in record[field]:
-            validate_id(value, f"READY package.{field}")
-    for field in ("contract_refs", "reference_ids", "comparison_refs", "role_history_refs", "artifact_refs",
-            "qualification_100k_evidence_ids", "native_cost_event_ids"):
-        require(record[field], f"READY package.{field} must not be empty")
-    requires_500k = record.get("funnel_requires_500k")
-    require(isinstance(requires_500k, bool), "READY package.funnel_requires_500k must be boolean")
-    require(not (requires_500k and not record["qualification_500k_evidence_ids"]), "READY package requires 500K qualification evidence")
-    artifact_hashes = _mapping(record.get("artifact_hashes"), "READY package.artifact_hashes")
-    require(set(artifact_hashes) == set(record["artifact_refs"]), "READY package artifact hashes must exactly cover artifact refs")
-    for locator, digest in artifact_hashes.items():
-        require(not (not isinstance(locator, str) or not locator.strip()), "READY package artifact hash locator is invalid")
-        require(not (not isinstance(digest, str) or not SHA256_PATTERN.fullmatch(digest)), f"READY package artifact SHA256 is invalid: {locator}")
-    return dict(record)

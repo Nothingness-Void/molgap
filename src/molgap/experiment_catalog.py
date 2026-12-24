@@ -10,17 +10,13 @@ from . import model_families
 
 
 def _discover():
-    families, addons, sources, artifacts = {}, {}, [], set()
+    families, addons, sources = {}, {}, []
     for name in sorted(info.name for info in iter_modules(model_families.__path__)):
         module = import_module(model_families.__name__ + "." + name)
         contract = module.FAMILY
         key = (contract.name, contract.version)
         if key in families or set(module.ADDONS) & set(addons):
             raise ValueError("Duplicate family or addon registration: " + name)
-        if contract.execution is not None:
-            if contract.execution.artifact_adapter in artifacts:
-                raise ValueError("Duplicate artifact adapter registration: " + name)
-            artifacts.add(contract.execution.artifact_adapter)
         families[key] = contract
         addons.update(module.ADDONS)
         sources.append("src/molgap/model_families/" + name + ".py")

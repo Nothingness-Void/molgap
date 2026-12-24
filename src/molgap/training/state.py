@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from ..screen_policy import canonical_fingerprint
+from ..common.wire import canonical_fingerprint
 
 
 STATE_FORMAT = "molgap-family-training-state-v1"

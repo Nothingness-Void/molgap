@@ -15,8 +15,6 @@ from .family_training_policy import mode_policy
 
 def load_family_model(recipe, initial_state):
     """One CPU factory/transport path for release checks and native execution."""
-    if recipe._frozen_read:
-        raise ValueError("Retained recipe metadata cannot execute; use the registered recipe reader")
     from .v4_runtime import read_frozen_state_artifact
     import torch
     if torch.get_default_dtype() != torch.float32:
@@ -48,20 +46,15 @@ def load_family_model(recipe, initial_state):
                 raise ValueError("Family declares no backbone; its mode policy must construct the model")
             module, function = hook.split(":")
             model = getattr(import_module(module), function)(
-                variant="reference" if recipe.mode == "composed" else recipe.mode)
+                variant=recipe.mode)
         exact_load(model)
         bind_model_layout(model)
     if policy.mount is not None:
         model = policy.mount(recipe, model)
-    if recipe.addons:
-        from .experiment_execution import apply_reviewed_addons
-        from .experiment_spec import shared_training_adapters
-        model = apply_reviewed_addons(shared_training_adapters()[recipe.family],
-            {"addons": list(recipe.addons)}, model)
-    if recipe.addons or policy.mount is not None:
+    if policy.mount is not None:
         substrate = getattr(model, "_molgap_substrate", None)
         if substrate is None or not (substrate.bindings or getattr(substrate, "mutations", ())):
-            raise ValueError("Accelerated addons must attach to the reviewed substrate slots")
+            raise ValueError("A mounted model must attach to the reviewed substrate slots")
         substrate.seal()
     if recipe.clean_bn is not None:
         from torch.nn.modules.batchnorm import _BatchNorm
@@ -112,8 +105,6 @@ class FamilyKernel:
 
         if type(recipe) is not FamilyRecipe:
             raise TypeError("Expected a frozen FamilyRecipe")
-        if recipe._frozen_read:
-            raise ValueError("Retained recipe metadata cannot execute; use the registered recipe reader")
         if str(torch.__version__).split("+", 1)[0] != recipe.torch_version:
             raise ValueError("Installed Torch differs from the frozen execution pin")
         self.recipe, self.device = recipe, torch.device(device)

@@ -14,7 +14,6 @@ import sys
 from collections.abc import Mapping
 from contextvars import ContextVar
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 
@@ -420,79 +419,3 @@ def sum_scalar_metrics(values) -> float:
     if not math.isfinite(total):
         raise ValueError("Nonfinite scalar metric total")
     return total
-
-
-def _safe_torch_tree(value: Any, label: str = "checkpoint") -> None:
-    """Reject objects outside the weights-only CPU inspection domain."""
-    import numpy as np
-    import torch
-
-    safe_scalars = (str, int, float, bool, bytes, type(None), np.generic, np.dtype)
-    if torch.is_tensor(value):
-        if value.device.type != "cpu":
-            raise ValueError(f"{label} contains a non-CPU tensor")
-        if value.is_floating_point() and not bool(torch.isfinite(value).all()):
-            raise ValueError(f"{label} contains a non-finite tensor")
-        return
-    if isinstance(value, Mapping):
-        for key, item in value.items():
-            if not isinstance(key, (str, int, float, bool, type(None))):
-                raise ValueError(f"{label} contains an unsafe mapping key")
-            _safe_torch_tree(item, label + "." + str(key))
-        return
-    if isinstance(value, (list, tuple)):
-        for item in value:
-            _safe_torch_tree(item, label)
-        return
-    if isinstance(value, np.ndarray):
-        if value.dtype.hasobject:
-            raise ValueError(f"{label} contains an object NumPy array")
-        if np.issubdtype(value.dtype, np.floating) and not bool(np.isfinite(value).all()):
-            raise ValueError(f"{label} contains a non-finite NumPy array")
-        return
-    if isinstance(value, safe_scalars):
-        if isinstance(value, (float, np.floating)) and not bool(np.isfinite(value)):
-            raise ValueError(f"{label} contains a non-finite scalar")
-        return
-    raise ValueError(f"{label} contains an unsupported object: {type(value).__name__}")
-
-
-def safe_cpu_torch_load(path: Path) -> dict:
-    """Load a trusted checkpoint with weights-only semantics and known NumPy RNG types."""
-    import numpy as np
-    import torch
-
-    from .v4_runtime import torch_load_compat
-
-    safe = []
-    try:
-        from numpy._core.multiarray import _reconstruct
-    except ImportError:  # pragma: no cover - old NumPy spelling
-        from numpy.core.multiarray import _reconstruct
-    safe.extend([_reconstruct, np.ndarray, np.dtype])
-    # GPTrans stores a NumPy uint32 RNG array.  NumPy 2 exposes concrete dtype
-    # classes that PyTorch's weights-only unpickler requires explicitly.
-    dtype_module = getattr(np, "dtypes", None)
-    if dtype_module is not None:
-        for name in dir(dtype_module):
-            candidate = getattr(dtype_module, name, None)
-            if isinstance(candidate, type) and name.endswith("DType"):
-                safe.append(candidate)
-    try:
-        context = torch.serialization.safe_globals(safe)
-    except AttributeError:  # pragma: no cover - PyTorch before 2.6
-        context = None
-    try:
-        if context is None:
-            for item in safe:
-                torch.serialization.add_safe_globals([item])
-            payload = torch_load_compat(path, map_location="cpu", weights_only=True)
-        else:
-            with context:
-                payload = torch_load_compat(path, map_location="cpu", weights_only=True)
-    except Exception as exc:
-        raise ValueError("Resume checkpoint is not a safe CPU tensor artifact") from exc
-    if not isinstance(payload, Mapping):
-        raise ValueError("Resume checkpoint must contain a mapping")
-    _safe_torch_tree(payload)
-    return dict(payload)

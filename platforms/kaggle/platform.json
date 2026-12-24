@@ -1,31 +1,5 @@
 {
   "name": "kaggle",
-  "default": true,
-  "workflow_module": "molgap.kaggle_workflow",
-  "bootstrap_entry": "platforms/kaggle/run_experiment.py",
-  "worker_source_files": [
-    "platforms/kaggle/run_experiment.py",
-    "platforms/kaggle/molgap/kaggle_pair_runtime.py",
-    "platforms/kaggle/molgap/kaggle_workflow.py",
-    "platforms/kaggle/molgap/kaggle_fixed_mirror.py"
-  ],
-  "host_only_files": [
-    "platforms/kaggle/molgap/common/kaggle.py",
-    "platforms/kaggle/molgap/kaggle_credentials.py",
-    "platforms/kaggle/molgap/kaggle_accelerator_push.py",
-    "platforms/kaggle/molgap/kaggle_output_retrieval.py",
-    "platforms/kaggle/molgap/kaggle_workflow.py",
-    "platforms/kaggle/molgap/kaggle_unified.py",
-    "platforms/kaggle/molgap/kaggle_image.py",
-    "platforms/kaggle/molgap/kaggle_journal.py"
-  ],
-  "test_support_files": [
-    "platforms/kaggle/run_experiment.py",
-    "platforms/kaggle/platform.json"
-  ],
-  "execution_format": "molgap-kaggle-two-phase-pair-v2",
-  "allocation_format": "molgap-kaggle-allocation-entry-v1",
-  "device_model": "T4",
   "accounts": {
     "kaggle1": ".kaggle1_default/kaggle.json",
     "kaggle2": ".kaggle2_cli/kaggle.json",
@@ -39,9 +13,6 @@
     "kaggle_secrets"
   ],
   "remote_scheme": "kaggle",
-  "credential_module": "platforms/kaggle/molgap/kaggle_credentials.py",
-  "submission_journal": "molgap.kaggle_journal",
-  "fixed_mirror_module": "molgap.kaggle_fixed_mirror",
   "resources": {
     "gpu": "2x T4 16 GB, weekly quota per account",
     "gpus": 2,

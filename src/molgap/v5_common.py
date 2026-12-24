@@ -12,42 +12,6 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from .comparison_readiness import (
-    COMPARISON_CLASSES,
-    COMPARISON_PRELAUNCH_FORMAT,
-    COMPARISON_READINESS_FORMAT,
-    CAUSAL_REQUIRED_ROLE_KINDS,
-    CAUSAL_REQUIRED_TRACE_FIELDS,
-    HISTORICAL_COMPARISON_CLASSES,
-    INTERVENTION_FIELDS_BY_PURPOSE,
-    PRELAUNCH_STRICT_STATUS,
-    PROSPECTIVE_REUSE_STATUSES,
-    REFERENCE_BUNDLE_FORMAT,
-    ROLE_APPLICABILITY_STATES,
-    ROLE_EVENT_KINDS,
-    REQUIRED_CANDIDATE_OBSERVED_BINDINGS,
-    REQUIRED_OBSERVED_BINDINGS,
-    STRICT_IDENTITY_FIELDS,
-    TARGET_TRANSFORM_FORMAT,
-    TRACE_FIELD_DECLARATIONS,
-    assess_comparison_prelaunch,
-    assess_comparison_readiness,
-    reference_bundle_digest,
-    target_transform_asset_digest,
-    validate_artifact_bindings,
-    validate_comparison_prelaunch,
-    validate_comparison_readiness,
-    validate_historical_comparison_metadata,
-    validate_observed_role_events,
-    validate_reference_bundle,
-    validate_role_applicability_plan,
-    validate_runtime_qualification_plan,
-    validate_stochasticity,
-    validate_target_transform_asset,
-    validate_trace_plan,
-)
-
-
 V5_CONTRACT_ID = "MOLGAP-COMMON-V5-FINAL"
 V5_EVIDENCE_FORMAT = "molgap-v5-evidence-envelope-v1"
 

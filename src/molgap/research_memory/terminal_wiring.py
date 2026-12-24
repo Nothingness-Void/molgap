@@ -15,7 +15,7 @@ from typing import Any
 
 from molgap.evidence_pointers import load_json_object
 from .paths import artifact_locator, bound_artifact_path, repo_local_path
-from .pipeline import finalize_rebuild_backtest
+from .pipeline import finalize_and_rebuild
 from .recovery import recover_trace
 from .trace import atomic_write, canonicalize_trace, file_digest, json_bytes, load_canonical_trace
 from molgap.common.spec import require
@@ -321,8 +321,7 @@ def build_default_trace_manifest(repo_root: str | Path, trajectory: Mapping[str,
 
 def close_terminal_arm(repo_root: str | Path, trajectory: str | Path, terminal: str | Path, *,
         trace: str | Path | None = None, arm_identifier: str | None = None, trace_source: str | Path | None = None,
-        canonical_trace_output: str | Path | None = None, recovery_spec: dict[str, Any] | None = None,
-        _defer_derived: bool = False) -> dict[str, Any]:
+        canonical_trace_output: str | Path | None = None, recovery_spec: dict[str, Any] | None = None) -> dict[str, Any]:
     """Execute terminal trace closure and invoke terminal-pipeline with strict fail-closed guard."""
     root = Path(repo_root).resolve()
     term_obj = load_json_object(repo_local_path(root, terminal))
@@ -349,15 +348,10 @@ def close_terminal_arm(repo_root: str | Path, trajectory: str | Path, terminal: 
             terminal_to_use = repo_local_path(root, terminal).parent / f"terminal_with_manifest_{traj_obj['trajectory_id']}.json"
             atomic_write(terminal_to_use, json_bytes(with_manifest))
 
-    if _defer_derived:
-        from .finalize import finalize
-        from .pipeline import terminal_handoff
-        result = terminal_handoff(finalize(root, trajectory, terminal_to_use, final_trace))
-    else:
-        result = finalize_rebuild_backtest(root, trajectory, terminal_to_use, trace=final_trace)
+    result = finalize_and_rebuild(root, trajectory, terminal_to_use, trace=final_trace)
 
     if trace_required:
-        if not _defer_derived and result.get("pipeline_status") != "COMPLETE":
+        if result.get("pipeline_status") != "COMPLETE":
             raise RuntimeError(f"FAIL CLOSED: terminal-pipeline failed for required trace: {result.get('error')}")
         # Verify durable receipt has trace_status = available
         from .finalize import current_finalized_directory
@@ -368,27 +362,3 @@ def close_terminal_arm(repo_root: str | Path, trajectory: str | Path, terminal: 
                 raise RuntimeError(f"FAIL CLOSED: trace was required but final receipt recorded "
                                    f"trace_status='{receipt.get('trace_status')}'")
     return result
-
-
-def close_terminal_multi_arm(repo_root: str | Path, arms: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Execute terminal closure independently across multiple arms of an experiment.
-
-    Each arm maintains its own 1 trajectory : 0/1 trace finalization transaction.
-    """
-    root = Path(repo_root).resolve()
-    results = []
-    for arm in arms:
-        try:
-            result = close_terminal_arm(repo_root=root, trajectory=arm["trajectory"], terminal=arm["terminal"],
-                trace=arm.get("trace"), arm_identifier=arm.get("arm_identifier") or arm.get("arm"),
-                trace_source=arm.get("trace_source") or arm.get("raw_trace_path"),
-                canonical_trace_output=arm.get("canonical_trace_output"), recovery_spec=arm.get("recovery_spec"),
-                _defer_derived=True)
-        except (ValueError, OSError, RuntimeError, KeyError, TypeError) as exc:
-            # One invalid arm cannot erase another arm's durable terminal result.
-            trajectory = arm.get("trajectory") if isinstance(arm, Mapping) else None
-            result = {"pipeline_status": "FINALIZATION_FAILED", "trajectory": str(trajectory),
-                      "error": str(exc), "next_decision": "SOL_REQUIRED"}
-        results.append(result)
-    from .pipeline import rebuild_terminal_handoffs
-    return rebuild_terminal_handoffs(root, results)

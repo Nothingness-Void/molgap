@@ -1,0 +1,1302 @@
+{
+ "format": "molgap-sealed-comparisons-v1",
+ "tag": "strict-route-final",
+ "commit": "db2358dcdccc583e494a451a889992502a2dbf21",
+ "sealed_at": "2026-12-25",
+ "verdict": "every record and every artifact it binds passed the full validator at the tag",
+ "known_gaps": [
+  "experiments/pcqm_k1_init_noise_100k/terminal_decision.md"
+ ],
+ "records": [
+  {
+   "path": "experiments/pcqm_cutlass_gt_100k_20261118/runs/pcqm-cutlass-gt-100k-20261118-r2-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_cutlass_gt_100k_20261118/runs/pcqm-cutlass-gt-100k-20261118-r2-s42/prospective/strict_qualification/91884a08be3866e6128a/cutlass_gt/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "10c77e13760255a57b3fb35dc67839784b4acef979ddfa3072c26bc4f51ec041",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_cutlass_gt_100k_20261118/runs/pcqm-cutlass-gt-100k-20261118-r2-s42/prospective/strict_qualification/91884a08be3866e6128a/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "5750853535161063fd33f707eec36046c3c6c6ed7400f925eb772b8940404b88",
+   "id": "ref-ev-terminal-T-pcqm-cutlass-gt-100k-20261118-r2-s42-pair_update_norm-91884a08be3866e6128a"
+  },
+  {
+   "path": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/comparison_assets/9633b247773bcfc322ad013a9c8a272b1014478eb229f598a996b9d566f45c27/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "4824c60a726b7844f9de458947a070341dc0bdf1e777c70939f0e82f8bcded32",
+   "id": "9c05be497123f3433e24f26c1baa327ffcef3b8c1cd17b91f9ca83eef868b83c"
+  },
+  {
+   "path": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/strict_qualification/8979714e8a6ed896129f/control/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "79f071bb15535af54b26bb80fadfeec02ba300d00c99370903c70b9f7847ee40",
+   "id": "ref-ev-terminal-T-pcqm-demol-capacity-depth-500k-20261130-vram-s42-control-8979714e8a6ed896129f"
+  },
+  {
+   "path": "experiments/pcqm_demol_capacity_depth_500k_20261130/runs/pcqm-demol-capacity-depth-500k-20261130-vram-s42/prospective/strict_qualification/8979714e8a6ed896129f/l12/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "c0088dcb9e3480fd1347fd1ad33b27300cd2102c9a507f1db329518f6dbd27eb",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-r2-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-r2-s42/prospective/strict_qualification/73fab5362a782d5c0a0f/demol_cin/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "add17bedb1dbfda7c45e3fc04ee6274e8d69fcb656bdbf64abe2658852382230",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-r2-s42/prospective/strict_qualification/73fab5362a782d5c0a0f/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "eab7ea2953fb0f842ed867281b1d35e560206be782cd47123731c8c3ae2adcad",
+   "id": "ref-ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-73fab5362a782d5c0a0f"
+  },
+  {
+   "path": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-r2-s42/prospective/strict_qualification/c8cc317d9de5a51468a5/demol_cin/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "d08d245c578db8ef8a91c8a41fff7fa7cad9fe8f4496d7fa116d061ecc015000",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-r2-s42/prospective/strict_qualification/c8cc317d9de5a51468a5/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "afa9e1758f63fe54f5bcad9e50769fa2d6d265af649d3520e630c599dd220200",
+   "id": "ref-ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-c8cc317d9de5a51468a5"
+  },
+  {
+   "path": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-r2-s42/prospective/strict_qualification/d0297347265eb88359e1/demol_cin/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "2dcfddc095798fd5e7298db11aa8d67981701967de963e397cb7347abc128488",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_demol_cin_100k_20261118/runs/pcqm-demol-cin-100k-20261118-r2-s42/prospective/strict_qualification/d0297347265eb88359e1/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "18eae6de8ad86b39d857dc9165ea12a447067715edf72bdb1ab96dbaa9a4a014",
+   "id": "ref-ev-terminal-T-pcqm-demol-cin-100k-20261118-r2-s42-pair_update_norm-d0297347265eb88359e1"
+  },
+  {
+   "path": "experiments/pcqm_demol_droppath_100k_20261125/runs/pcqm-demol-droppath-100k-20261125-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_demol_droppath_100k_20261125/runs/pcqm-demol-droppath-100k-20261125-s42/prospective/strict_qualification/e31507ddba328df0292c/droppath010/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "a782742f4745d901b2f17a5ad516d11fafd5312935ae660568989175ca93e239",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_demol_droppath_100k_20261125/runs/pcqm-demol-droppath-100k-20261125-s42/prospective/strict_qualification/e31507ddba328df0292c/no_droppath/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "37c6cd788f3211ed9fa50805049d06af9ed809628c10670504bc1f1c92377682",
+   "id": "ref-ev-terminal-T-pcqm-demol-droppath-100k-20261125-s42-no_droppath-e31507ddba328df0292c"
+  },
+  {
+   "path": "experiments/pcqm_demol_droppath_depth_100k_20261126/runs/pcqm-demol-droppath-depth-100k-20261126-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_demol_droppath_depth_100k_20261126/runs/pcqm-demol-droppath-depth-100k-20261126-s42/prospective/strict_qualification/eae8274ea07269282d1d/depth_scaled010/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "c5721c62a044b0ec1a6728cec2d75c17da4e1326b436f61500671eacf3d5a08a",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_demol_droppath_depth_100k_20261126/runs/pcqm-demol-droppath-depth-100k-20261126-s42/prospective/strict_qualification/eae8274ea07269282d1d/uniform010/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "2e9fa699ea27819835a7895e48bf988962831b227d907f27db724cdc0ab66232",
+   "id": "ref-ev-terminal-T-pcqm-demol-droppath-depth-100k-20261126-s42-uniform010-eae8274ea07269282d1d"
+  },
+  {
+   "path": "experiments/pcqm_demol_ring_identity_100k_20261125/runs/pcqm-demol-ring-identity-100k-20261125-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_demol_ring_identity_100k_20261125/runs/pcqm-demol-ring-identity-100k-20261125-s42/prospective/strict_qualification/0b013246a4f5b83e1e2b/ring_mean/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "fb0083587b72f1f63307280256e60e30c2624acf5cacb121ee4114ec20642b16",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_demol_ring_identity_100k_20261125/runs/pcqm-demol-ring-identity-100k-20261125-s42/prospective/strict_qualification/0b013246a4f5b83e1e2b/ring_specific/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "9ddfa76f281fa8367a7395e9faae87bf4280f805362cf9f42e1a8c92e53714f1",
+   "id": "ref-ev-terminal-T-pcqm-demol-ring-identity-100k-20261125-s42-ring_specific-0b013246a4f5b83e1e2b"
+  },
+  {
+   "path": "experiments/pcqm_demol_shared_bond_rings_100k_20261126/runs/pcqm-demol-shared-bond-rings-100k-20261126-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_demol_shared_bond_rings_100k_20261126/runs/pcqm-demol-shared-bond-rings-100k-20261126-s42/prospective/strict_qualification/13a76ee7f7ef104fb39d/self_ring/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "dc2820d985eb55a1253ea323388019aafd9b77a141e95a0805c5288f4ef3d1bd",
+   "id": "ref-ev-terminal-T-pcqm-demol-shared-bond-rings-100k-20261126-s42-self_ring-13a76ee7f7ef104fb39d"
+  },
+  {
+   "path": "experiments/pcqm_demol_shared_bond_rings_100k_20261126/runs/pcqm-demol-shared-bond-rings-100k-20261126-s42/prospective/strict_qualification/13a76ee7f7ef104fb39d/shared_bond_ring/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "690797f6b6e4daf686f27c4a7c9b148bc86b4bf73fd6e12f40ca648a3322cf9e",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/strict_qualification/5df20cd5f13489a6e574/wd005/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "76e5dbc2e93f15af65c1319112322689bda4a1e7217d3bb98d7a82fe80eb07fc",
+   "id": "ref-ev-terminal-T-pcqm-demol-wd-endpoint-100k-20261125-s42-wd005-5df20cd5f13489a6e574"
+  },
+  {
+   "path": "experiments/pcqm_demol_wd_endpoint_100k_20261125/runs/pcqm-demol-wd-endpoint-100k-20261125-s42/prospective/strict_qualification/5df20cd5f13489a6e574/wd010/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "7a99d324608a5424faff55afa1a3c6d3ffc5b83938e9ebcf24b76363e468cb20",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gated_chebyshev_100k_20261126/runs/pcqm-gated-chebyshev-100k-20261126-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gated_chebyshev_100k_20261126/runs/pcqm-gated-chebyshev-100k-20261126-s42/prospective/strict_qualification/9c63defd562aebe3f72f/chebyshev4/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "cd5abff68e4a4a8423b8d834efb1b5a1a1568b13966ddee2e0794f8339b79a55",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gated_chebyshev_100k_20261126/runs/pcqm-gated-chebyshev-100k-20261126-s42/prospective/strict_qualification/9c63defd562aebe3f72f/local_filter/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "cf794d94f41b1cb29822419747ecd809a625d7e7e4686d8c8fcf6aaf48b57e06",
+   "id": "ref-ev-terminal-T-pcqm-gated-chebyshev-100k-20261126-s42-local_filter-9c63defd562aebe3f72f"
+  },
+  {
+   "path": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/strict_qualification/a4db4a1ec355604c13a0/geco_2d/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "77265c170d892f81497ad378a2b16ec59c18d90d18509a6dc0c8d58383019598",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_geco_2d_100k_20261128/runs/pcqm-geco-2d-100k-20261128-s42/prospective/strict_qualification/a4db4a1ec355604c13a0/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "09b2b2f3d30736107bd2cead068906586f736717fb3a41464237ec18255b6779",
+   "id": "ref-ev-terminal-T-pcqm-geco-2d-100k-20261128-s42-pair_update_norm-a4db4a1ec355604c13a0"
+  },
+  {
+   "path": "experiments/pcqm_gpspp_mpnn_100k_20261124/runs/pcqm-gpspp-mpnn-100k-20261124-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gpspp_mpnn_100k_20261124/runs/pcqm-gpspp-mpnn-100k-20261124-s42/prospective/strict_qualification/d8223531d2b07850cc4a/gpspp_mpnn/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "b550f38761012471019cf244cd351dbb30a4ed1ca2d2a4bf46084cdf075ffada",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_gpspp_mpnn_100k_20261124/runs/pcqm-gpspp-mpnn-100k-20261124-s42/prospective/strict_qualification/d8223531d2b07850cc4a/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "70e22c73ee35c952d53f168d28ae403e844e1f39db4298008150255d4e305d7f",
+   "id": "ref-ev-terminal-T-pcqm-gpspp-mpnn-100k-20261124-s42-pair_update_norm-d8223531d2b07850cc4a"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_bondlocal_pairnorm_100k/runs/pcqm-gptrans-bondlocal-pairnorm-100k-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_bondlocal_pairnorm_100k/runs/pcqm-gptrans-bondlocal-pairnorm-100k-s42/prospective/strict_qualification/a14d2c31a7ad5a524880/bond_local/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "381177700c3ba072a2dfdf051527f8d7c6882b9499793b038c629d6683ca1819",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-bondlocal-pairnorm-100k-s42-bond_local-a14d2c31a7ad5a524880"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_bondlocal_pairnorm_100k/runs/pcqm-gptrans-bondlocal-pairnorm-100k-s42/prospective/strict_qualification/a14d2c31a7ad5a524880/pair_update_norm/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "e682c36cb03250d9177e2897b9bd7727710d3b4973d9107bc3dd756813037f4f",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_bondlocal_pairnorm_lr_500k/runs/pcqm-gptrans-pairnorm-lr-500k-s42/prospective/comparison_assets/9633b247773bcfc322ad013a9c8a272b1014478eb229f598a996b9d566f45c27/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "4824c60a726b7844f9de458947a070341dc0bdf1e777c70939f0e82f8bcded32",
+   "id": "9c05be497123f3433e24f26c1baa327ffcef3b8c1cd17b91f9ca83eef868b83c"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_bondlocal_pairnorm_lr_500k/runs/pcqm-gptrans-pairnorm-lr-500k-s42/prospective/strict_qualification/59b13f832d64ff5192df/pairnorm_lr1e3/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "1a207195afa95b69b9021ca458d272541c2857826a6feb13630b6f9515801fac",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-pairnorm-lr-500k-s42-pairnorm_lr1e3-59b13f832d64ff5192df"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_bondlocal_pairnorm_lr_500k/runs/pcqm-gptrans-pairnorm-lr-500k-s42/prospective/strict_qualification/59b13f832d64ff5192df/pairnorm_lr5e4/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "4b79cff9cc334667a997ce82a2e47d19799ddd2c4257ecb54fb32eb8c425b46b",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_feature_denoising_100k/full_atom/terminal_inputs/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "ae6c4390ccd9748f37858ee051f5918b928ea999ab6d3fdfc34732e73dba6226",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_gptrans_feature_denoising_100k/full_atom_bond/terminal_inputs/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "eaf05aaafcf1fc35fd3afaee19d5ea4433c4a6a51e2c08676c4e92a25f0c3cb7",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_gptrans_hl_gauss_100k_20261118/runs/pcqm-gptrans-hl-gauss-100k-20261118-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_hl_gauss_100k_20261118/runs/pcqm-gptrans-hl-gauss-100k-20261118-s42/prospective/strict_qualification/b6bd6bad19e3f5075e70/hl_gauss_512/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "4c9f512872143e9e03d6905a5f093f9e8e09db7ddc421dcd0cc1ce25ecd2a20a",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_hl_gauss_100k_20261118/runs/pcqm-gptrans-hl-gauss-100k-20261118-s42/prospective/strict_qualification/b6bd6bad19e3f5075e70/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "bdd0519af547cb235d66677e4ace0393be2353d6c44a84a2fa441b76f9a7006f",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-hl-gauss-100k-20261118-s42-pair_update_norm-b6bd6bad19e3f5075e70"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_local_inductive_bias_100k_kaggle1/results/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "fd07b72c5f62436d9fa1069f7cdb7bda0757d9eda857c393748da1f081916811",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_local_inductive_bias_100k_kaggle1/results/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "74dbbceb2758f83895ca3a067b8d6172ab81e4f1a8b3b880b25373783be77685",
+   "id": "bundle-local-bias-rwse16-100k-a2"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_local_inductive_bias_100k_kaggle1/results/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "b2770f515237346db37581e1b789c43c871a6c799eb1db62a174cfdf3c6f06cc",
+   "id": "pcqm-local-bias-100k-a2-train-gap-transform"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_norm_ema_100k_20261104/runs/pcqm-gptrans-norm-ema-100k-20261104-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_norm_ema_100k_20261104/runs/pcqm-gptrans-norm-ema-100k-20261104-s42/prospective/strict_qualification/59c1bdc2b16e2e04e975/norm_no_decay_multi_ema/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "20dfdd36c1d2f2e3a97128d866628edcdf7bf7a044c527cd6be239f39c2beda1",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_norm_ema_100k_20261104/runs/pcqm-gptrans-norm-ema-100k-20261104-s42/prospective/strict_qualification/59c1bdc2b16e2e04e975/uniform_wd_multi_ema/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "c216213907704f53a7773f89f45121aeea6a1f1b2c6fa27e06f7d00239db3d49",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-norm-ema-100k-20261104-s42-uniform_wd_multi_ema-59c1bdc2b16e2e04e975"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pair_memory_dual_100k_kaggle1/prospective_replay/memory-message/terminal_inputs/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "40cd6c666b39d3931c7654bf06935415d9fb19b1aef7ed31152d1f20f54debfa",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pair_memory_dual_100k_kaggle1/prospective_replay/memory-value/terminal_inputs/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "147f77af2a39ed5d88fdc507f7db9077c1476fe9c85f49bd59a2dd1b6a83fa4c",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_init_noise_500k/runs/pcqm-gptrans-pairnorm-init-noise-500k-s43/prospective/comparison_assets/9633b247773bcfc322ad013a9c8a272b1014478eb229f598a996b9d566f45c27/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "4824c60a726b7844f9de458947a070341dc0bdf1e777c70939f0e82f8bcded32",
+   "id": "9c05be497123f3433e24f26c1baa327ffcef3b8c1cd17b91f9ca83eef868b83c"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_init_noise_500k/runs/pcqm-gptrans-pairnorm-init-noise-500k-s43/prospective/strict_qualification/01674f002e108000c6cc/init_s43/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "3ad13b525b2ec9af4de23dea350846eb8e9741ad9938ab427913eb6cfb02de0a",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-pairnorm-init-noise-500k-s43-init_s43-01674f002e108000c6cc"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_init_noise_500k/runs/pcqm-gptrans-pairnorm-init-noise-500k-s43/prospective/strict_qualification/01674f002e108000c6cc/init_s44/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "a5fb286afc7ca6c9aefd3b4142b87d7623639c91395f0786256887d59036a0d4",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_init_noise_500k/runs/pcqm-gptrans-pairnorm-init-noise-500k-s45/prospective/comparison_assets/9633b247773bcfc322ad013a9c8a272b1014478eb229f598a996b9d566f45c27/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "4824c60a726b7844f9de458947a070341dc0bdf1e777c70939f0e82f8bcded32",
+   "id": "9c05be497123f3433e24f26c1baa327ffcef3b8c1cd17b91f9ca83eef868b83c"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_init_noise_500k/runs/pcqm-gptrans-pairnorm-init-noise-500k-s45/prospective/strict_qualification/96ff6bd696a223c080ec/init_s45/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "4dcf5d9b37d69f844c97dd96272b87ca440444cd2f34f98035c9fbd9f0b822e7",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-pairnorm-init-noise-500k-s45-init_s45-96ff6bd696a223c080ec"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_init_noise_500k/runs/pcqm-gptrans-pairnorm-init-noise-500k-s45/prospective/strict_qualification/96ff6bd696a223c080ec/init_s46/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "b7357beb651190a0814e08f1a446e01e102b213c3751b42e91c6e943d826406e",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_wd_500k_s43/runs/pcqm-gptrans-pairnorm-wd-500k-s43-20261103/prospective/comparison_assets/9633b247773bcfc322ad013a9c8a272b1014478eb229f598a996b9d566f45c27/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "4824c60a726b7844f9de458947a070341dc0bdf1e777c70939f0e82f8bcded32",
+   "id": "9c05be497123f3433e24f26c1baa327ffcef3b8c1cd17b91f9ca83eef868b83c"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_wd_500k_s43/runs/pcqm-gptrans-pairnorm-wd-500k-s43-20261103/prospective/strict_qualification/d33f7b4c1e03c4dfbad3/wd_high/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "e4d08336659efd71f6be1bd84e4664d7b45538517980ec89b546c714e21b733b",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_wd_500k_s43/runs/pcqm-gptrans-pairnorm-wd-500k-s43-20261103/prospective/strict_qualification/d33f7b4c1e03c4dfbad3/wd_low/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "e3ea572a7e789b05c1d4f301e4ea62d980742aeed1809f4c8f6069d6c55d4ee9",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-pairnorm-wd-500k-s43-20261103-wd_low-d33f7b4c1e03c4dfbad3"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_wd_500k_s44/runs/pcqm-gptrans-pairnorm-wd-500k-s44-20261103/prospective/comparison_assets/9633b247773bcfc322ad013a9c8a272b1014478eb229f598a996b9d566f45c27/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "4824c60a726b7844f9de458947a070341dc0bdf1e777c70939f0e82f8bcded32",
+   "id": "9c05be497123f3433e24f26c1baa327ffcef3b8c1cd17b91f9ca83eef868b83c"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_wd_500k_s44/runs/pcqm-gptrans-pairnorm-wd-500k-s44-20261103/prospective/strict_qualification/8caaec52c7fe94acebaf/wd_high/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "856baab79f5e4e97ae6f22c5f6af00dade49c3ca359e50ae1faffe57adf63c1b",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_pairnorm_wd_500k_s44/runs/pcqm-gptrans-pairnorm-wd-500k-s44-20261103/prospective/strict_qualification/8caaec52c7fe94acebaf/wd_low/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "11a63561682a05c8d1e67274b3cf3d73efd65e4fa6f36bb33ca816479a2ae417",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-pairnorm-wd-500k-s44-20261103-wd_low-8caaec52c7fe94acebaf"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_query_readout_ad_100k_20261105/runs/pcqm-gptrans-query-readout-ad-100k-20261105-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_query_readout_ad_100k_20261105/runs/pcqm-gptrans-query-readout-ad-100k-20261105-s42/prospective/strict_qualification/862596b7f71ca8435340/full12/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "aceca74c30a20fc39c4bc3bec0bfa2bfe118a601ceb807d7cf5fc09c9058733d",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-query-readout-ad-100k-20261105-s42-full12-862596b7f71ca8435340"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_query_readout_ad_100k_20261105/runs/pcqm-gptrans-query-readout-ad-100k-20261105-s42/prospective/strict_qualification/862596b7f71ca8435340/full8_query4/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "9b9f154765480e330808d010dbb32d428bb746419d721273621fcf94f5b63936",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_query_readout_bc_100k_20261105/runs/pcqm-gptrans-query-readout-bc-100k-20261105-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_query_readout_bc_100k_20261105/runs/pcqm-gptrans-query-readout-bc-100k-20261105-s42/prospective/strict_qualification/2b7467b0fbd1f2aae518/full6/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "95a9226e0612bb29997d1d6d319e503de2cd80c8b906f55d3c485bfb1ca7e893",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-query-readout-bc-100k-20261105-s42-full6-2b7467b0fbd1f2aae518"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_query_readout_bc_100k_20261105/runs/pcqm-gptrans-query-readout-bc-100k-20261105-s42/prospective/strict_qualification/2b7467b0fbd1f2aae518/full6_query6/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "53c22e4ae9633043d5db074acf6d7dbfdc2b10490be015a67396450a3587393b",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/runs/pcqm-gptrans-real-tri-late3-100k-20261118-r2-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/runs/pcqm-gptrans-real-tri-late3-100k-20261118-r2-s42/prospective/strict_qualification/5a6e1c665952a1ce7b89/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "36098dc522e5b1a25e32e78d29708faf6de3b3bd4f808563d28cb9f2118fa689",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-real-tri-late3-100k-20261118-r2-s42-pair_update_norm-5a6e1c665952a1ce7b89"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_late3_100k_20261118/runs/pcqm-gptrans-real-tri-late3-100k-20261118-r2-s42/prospective/strict_qualification/5a6e1c665952a1ce7b89/real_tri_late3/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "eeb79ab179469c5ad60efaf777f83b76da09effa1a4e1c8ef7f83e35ad041060",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_p2n_100k_20261118/runs/pcqm-gptrans-real-tri-p2n-100k-20261118-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_p2n_100k_20261118/runs/pcqm-gptrans-real-tri-p2n-100k-20261118-s42/prospective/strict_qualification/e5d4adba96c09e77de13/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "7778afdb70968d1bc9f8e74f8c7594450a53ffbf2f96be1552a35bb26f768ece",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-real-tri-p2n-100k-20261118-s42-pair_update_norm-e5d4adba96c09e77de13"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_p2n_100k_20261118/runs/pcqm-gptrans-real-tri-p2n-100k-20261118-s42/prospective/strict_qualification/e5d4adba96c09e77de13/real_tri_p2n/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "442a3a4578b08a3bb959edfdc184e2bf8ec5489975a825e2cc338a134e344366",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_pair_100k_20261118/runs/pcqm-gptrans-real-tri-pair-100k-20261118-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_pair_100k_20261118/runs/pcqm-gptrans-real-tri-pair-100k-20261118-s42/prospective/strict_qualification/6b2c48eeb15995d63b61/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "dd686a8d86fb6a5ca350d17733bc79bc9dd4f975ba71311e849e2d5c1a36caef",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-real-tri-pair-100k-20261118-s42-pair_update_norm-6b2c48eeb15995d63b61"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_pair_100k_20261118/runs/pcqm-gptrans-real-tri-pair-100k-20261118-s42/prospective/strict_qualification/6b2c48eeb15995d63b61/real_tri_pair/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "d74b28ba31ab939f2f61ee78aee9bc4822de386b78ac0f86e1bc370c4c4bcb59",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_rcdrop_100k_20261118/runs/pcqm-gptrans-real-tri-rcdrop-100k-20261118-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_rcdrop_100k_20261118/runs/pcqm-gptrans-real-tri-rcdrop-100k-20261118-s42/prospective/strict_qualification/c180cc31930ea503c537/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "436578bb40205978eb1b6e375fd547e51410bd1a35de00c667ecc731c18b9997",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-real-tri-rcdrop-100k-20261118-s42-pair_update_norm-c180cc31930ea503c537"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_rcdrop_100k_20261118/runs/pcqm-gptrans-real-tri-rcdrop-100k-20261118-s42/prospective/strict_qualification/c180cc31930ea503c537/real_tri_rcdrop/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "429404d44f69eabbbfe72cde7063d62b64b4b4804c06de8b81a0c5032a62ee05",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/runs/pcqm-gptrans-real-tri-vread-100k-20261118-r2-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/runs/pcqm-gptrans-real-tri-vread-100k-20261118-r2-s42/prospective/strict_qualification/a9641d37c11039b35510/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "021a5b3bbc08570165eef34837228990af05628688f89e77a6d15723937d39e5",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-real-tri-vread-100k-20261118-r2-s42-pair_update_norm-a9641d37c11039b35510"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_real_tri_vread_100k_20261118/runs/pcqm-gptrans-real-tri-vread-100k-20261118-r2-s42/prospective/strict_qualification/a9641d37c11039b35510/real_tri_vread/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "16ec5826782725635e0fc7c1cb5102220df0b7aa51794e2d4fe17b8d696c2928",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_rrwp_pairffn_100k_20261118/runs/pcqm-gptrans-rrwp-pairffn-100k-20261118-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_rrwp_pairffn_100k_20261118/runs/pcqm-gptrans-rrwp-pairffn-100k-20261118-s42/prospective/strict_qualification/2aa9f828548e5cfe6b22/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "278068fcbd624d42af1d043779c9a7822d8cc4d9502e4cc81be46c7986a0907d",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-rrwp-pairffn-100k-20261118-s42-pair_update_norm-2aa9f828548e5cfe6b22"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_rrwp_pairffn_100k_20261118/runs/pcqm-gptrans-rrwp-pairffn-100k-20261118-s42/prospective/strict_qualification/2aa9f828548e5cfe6b22/rrwp_pairffn/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "e94401089469144c06c35ef1c5d35ef2baa38f6f30149e1c5811743abd22662b",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_split_ensemble_500k_20261112/runs/pcqm-gptrans-split-ensemble-500k-20261112-s42/prospective/comparison_assets/9633b247773bcfc322ad013a9c8a272b1014478eb229f598a996b9d566f45c27/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "4824c60a726b7844f9de458947a070341dc0bdf1e777c70939f0e82f8bcded32",
+   "id": "9c05be497123f3433e24f26c1baa327ffcef3b8c1cd17b91f9ca83eef868b83c"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_split_ensemble_500k_20261112/runs/pcqm-gptrans-split-ensemble-500k-20261112-s42/prospective/strict_qualification/271dbad6c8913c0f539c/split_s43/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "6ef0287c85a45cf8e10e1610d4530eb41e2a6c171be2cdd500d7db5ad5caff64",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-split-ensemble-500k-20261112-s42-split_s43-271dbad6c8913c0f539c"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_split_ensemble_500k_20261112/runs/pcqm-gptrans-split-ensemble-500k-20261112-s42/prospective/strict_qualification/271dbad6c8913c0f539c/split_s44/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "82ffbeb099ce2ad7923c5a0113eb25f17b9552fa1703e3401c6a1147697d1ac0",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_tokengt_bond_100k_20261117/runs/pcqm-gptrans-tokengt-bond-100k-20261117-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_tokengt_bond_100k_20261117/runs/pcqm-gptrans-tokengt-bond-100k-20261117-s42/prospective/strict_qualification/e42c4415d6def7bef19c/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "7bf3908d23f5cb63b4edb30b8b69ad5c0a0610168f1292ad8c4b82880915f1c9",
+   "id": "ref-ev-terminal-T-pcqm-gptrans-tokengt-bond-100k-20261117-s42-pair_update_norm-e42c4415d6def7bef19c"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_tokengt_bond_100k_20261117/runs/pcqm-gptrans-tokengt-bond-100k-20261117-s42/prospective/strict_qualification/e42c4415d6def7bef19c/tokengt_bond/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "5e9ca10bdcb464ba2a26f76e2e21ac0b3ed932aa059fe3d1f5f3bb173c3a0425",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42-r3/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42-r3/prospective/strict_qualification/e5ad5163153ce93c280e/joint_norm/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "6a55fee873a3584268339e6f7e88c03215b8641e89f523a5558f60f6b1ad26bb",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_gptrans_triplet_norm_100k_20261104/runs/pcqm-gptrans-triplet-norm-100k-20261104-s42-r3/prospective/strict_qualification/e5ad5163153ce93c280e/separate_norm/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "c1cd51660211f870e9914ddaf57fca5187d7c219042b7011600a5a83602517c7",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_grit_spse_100k_20261118/runs/pcqm-grit-spse-100k-20261118-r2-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_grit_spse_100k_20261118/runs/pcqm-grit-spse-100k-20261118-r2-s42/prospective/strict_qualification/39a696150ed7e70b7575/grit_spse/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "e2bb14cb3faf79805e92380faaa1be5e9a341f44f016c461f89acced32524da7",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_grit_spse_100k_20261118/runs/pcqm-grit-spse-100k-20261118-r2-s42/prospective/strict_qualification/39a696150ed7e70b7575/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "07a39fcfdcc0c57a4f0eb209b0bdeeb7a6d65ead2a3e503b0920e4d3f7c3fa2d",
+   "id": "ref-ev-terminal-T-pcqm-grit-spse-100k-20261118-r2-s42-pair_update_norm-39a696150ed7e70b7575"
+  },
+  {
+   "path": "experiments/pcqm_k1_batch_renorm_100k/runs/pcqm-k1-batch-renorm-100k-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_batch_renorm_100k/runs/pcqm-k1-batch-renorm-100k-s42/prospective/strict_qualification/898d3ff195587f8c7eaf/brn_affine/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "0822f05a42416647fff84237d58813712c5951bef5df7247c79793e493891285",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_batch_renorm_100k/runs/pcqm-k1-batch-renorm-100k-s42/prospective/strict_qualification/898d3ff195587f8c7eaf/brn_scale/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "66a29f37ef0fa7540ddd2682d209a7e5c20026825db5ea4672e65bed48eb349b",
+   "id": "ref-ev-terminal-T-pcqm-k1-batch-renorm-100k-s42-brn_scale-898d3ff195587f8c7eaf"
+  },
+  {
+   "path": "experiments/pcqm_k1_clean_second_100k/terminal_acceptance/rml_support/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "604d8462fe86d5517898dc68ab05dba4d8584014156c43957e89c943bdd2f96c",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_k1_clean_second_100k/terminal_acceptance/rml_support/mean2/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "26b3aa3edf8ee5f4c5d9f56ac0974024d5f68b3c11a230013abe842e8964bfb2",
+   "id": "k1-clean-second-fresh-mean2-s42-v1-terminal-custody"
+  },
+  {
+   "path": "experiments/pcqm_k1_degree_calibration_100k_20261107/runs/pcqm-k1-degree-calibration-100k-20261107-s42-r2/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_degree_calibration_100k_20261107/runs/pcqm-k1-degree-calibration-100k-20261107-s42-r2/prospective/strict_qualification/b3428e6ae09de6818d5f/degree_gate/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "78da30f91652889f6375ed497b5a8123735c22c90e814147eee1cae548c324d8",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_degree_calibration_100k_20261107/runs/pcqm-k1-degree-calibration-100k-20261107-s42-r2/prospective/strict_qualification/b3428e6ae09de6818d5f/muon/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "64035ef2a7d39915bbd911bf898734a8da3dbb3a59ff7d1b68fee528f43b8c1e",
+   "id": "ref-ev-terminal-T-pcqm-k1-degree-calibration-100k-20261107-s42-r2-muon-b3428e6ae09de6818d5f"
+  },
+  {
+   "path": "experiments/pcqm_k1_ec_gate_100k_20261106/runs/pcqm-k1-ec-gate-100k-20261106-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_ec_gate_100k_20261106/runs/pcqm-k1-ec-gate-100k-20261106-s42/prospective/strict_qualification/0432debd2ecfee57e62a/degree_gate/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "31b2705ad8646370fcaf27423b0117fbb59ec78d04cfbf1e3f21b827af7d4994",
+   "id": "ref-ev-terminal-T-pcqm-k1-ec-gate-100k-20261106-s42-degree_gate-0432debd2ecfee57e62a"
+  },
+  {
+   "path": "experiments/pcqm_k1_ec_gate_100k_20261106/runs/pcqm-k1-ec-gate-100k-20261106-s42/prospective/strict_qualification/0432debd2ecfee57e62a/expansion_gate/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "ec9dfda281575133be1a2ad3bdb12ceb143a47c36a7c4e7b138b175fac9c40d0",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_extremal_readout_100k/runs/pcqm-k1-extremal-readout-100k-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_extremal_readout_100k/runs/pcqm-k1-extremal-readout-100k-s42/prospective/strict_qualification/c0ec06f4b4bce95d02aa/baseline/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "004e525f3d0909d714087d71d3e97cc4cd730ec7846558acd2034baf809d0b37",
+   "id": "ref-ev-terminal-T-pcqm-k1-extremal-readout-100k-s42-baseline-c0ec06f4b4bce95d02aa"
+  },
+  {
+   "path": "experiments/pcqm_k1_extremal_readout_100k/runs/pcqm-k1-extremal-readout-100k-s42/prospective/strict_qualification/c0ec06f4b4bce95d02aa/candidate/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "d0e0e15cecdf7da2e8ae0ed3bc78086b3ce453ae48ac0e9a00eab21acd0d2c08",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_graph_rms_muon_500k_20261117/runs/pcqm-k1-graph-rms-muon-500k-20261117-s42/prospective/comparison_assets/d1ea09976a9be1d1d2df1dba56df6dbfa3759ba2e1f34658a4c79bc8d711ae4a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "96a42f14e33c1ab9c22c7b14bcf6ef6a8fbdf739ae03c9bfdaf7a5288904b6be",
+   "id": "2d056ceed8135a62d602c5ee01bf1d5a2f15669b4a882d68d96edb8bc27783ca"
+  },
+  {
+   "path": "experiments/pcqm_k1_graph_rms_muon_500k_20261117/runs/pcqm-k1-graph-rms-muon-500k-20261117-s42/prospective/strict_qualification/2b1a2d32f3f003ad86e6/muon_bn/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "c71b9a6017fb18546e4648153e6a683a3519cb9760f285d3aa44b38aaf529c16",
+   "id": "ref-ev-terminal-T-pcqm-k1-graph-rms-muon-500k-20261117-s42-muon_bn-2b1a2d32f3f003ad86e6"
+  },
+  {
+   "path": "experiments/pcqm_k1_graph_rms_muon_500k_20261117/runs/pcqm-k1-graph-rms-muon-500k-20261117-s42/prospective/strict_qualification/2b1a2d32f3f003ad86e6/muon_graph_rms/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "e32f0f7af4ec1cd23fe260ed3eebfd3dbb44757b90855cf19d91b3534a474a0a",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_history_read_100k_20261106/runs/pcqm-k1-history-read-100k-20261106-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_history_read_100k_20261106/runs/pcqm-k1-history-read-100k-20261106-s42/prospective/strict_qualification/f364755fe334ab2c12b2/current_read/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "6165ff650e5e7d568e35e20c3d8497275249d34b98293dafc454cfbc7903989e",
+   "id": "ref-ev-terminal-T-pcqm-k1-history-read-100k-20261106-s42-current_read-f364755fe334ab2c12b2"
+  },
+  {
+   "path": "experiments/pcqm_k1_history_read_100k_20261106/runs/pcqm-k1-history-read-100k-20261106-s42/prospective/strict_qualification/f364755fe334ab2c12b2/history_read/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "d798fc2ca8c808f297c63384f8362cdae739568b5e22ed55c8dd941b547bcb6c",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_hop_shell_100k/runs/pcqm-k1-hop-shell-100k-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_hop_shell_100k/runs/pcqm-k1-hop-shell-100k-s42/prospective/strict_qualification/4094522f80bf47fa9df4/hop_mixed/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "fcb19c84d222686987e6116fc571e24f3c7d407c99bca5cc69536af904d8933d",
+   "id": "ref-ev-terminal-T-pcqm-k1-hop-shell-100k-s42-hop_mixed-4094522f80bf47fa9df4"
+  },
+  {
+   "path": "experiments/pcqm_k1_hop_shell_100k/runs/pcqm-k1-hop-shell-100k-s42/prospective/strict_qualification/4094522f80bf47fa9df4/hop_ordered/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "d65946fd1ac0c4bb8f8f965e43eac24cd05ec1f577fd821304b70816386a5ade",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_init_noise_100k/runs/pcqm-k1-init-noise-100k-s43/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_init_noise_100k/runs/pcqm-k1-init-noise-100k-s43/prospective/strict_qualification/0b8872da28e60f70d874/init_s43/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "661c00101460870a2c1b8137fc8a354d1661f25fefd514a409d486abba9fcc71",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_init_noise_100k/runs/pcqm-k1-init-noise-100k-s43/prospective/strict_qualification/0b8872da28e60f70d874/ref_s42/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "da9f0955e716d227e4e7ad0c1664070ba288d0b0d3d44e442821e1a48d7b9e86",
+   "id": "ref-ev-terminal-T-pcqm-k1-init-noise-100k-s43-ref_s42-0b8872da28e60f70d874"
+  },
+  {
+   "path": "experiments/pcqm_k1_init_noise_100k/runs/pcqm-k1-init-noise-100k-s44/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_init_noise_100k/runs/pcqm-k1-init-noise-100k-s44/prospective/strict_qualification/0da48d66475b327a96a2/init_s44/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "ee1cec85a243e578293347d53053f97b74ae51b06b7e5c248dc29c588cd4282a",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_init_noise_100k/runs/pcqm-k1-init-noise-100k-s44/prospective/strict_qualification/0da48d66475b327a96a2/ref_s42/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "a50abf0d09c32a0dc54cc4bf7948810be29be85e261ab54fe5e72a9824d09b73",
+   "id": "ref-ev-terminal-T-pcqm-k1-init-noise-100k-s44-ref_s42-0da48d66475b327a96a2"
+  },
+  {
+   "path": "experiments/pcqm_k1_initial_residual_100k/runs/pcqm-k1-initial-residual-100k-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_initial_residual_100k/runs/pcqm-k1-initial-residual-100k-s42/prospective/strict_qualification/fdf87144467f3cc8e3b5/baseline/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "410664e0c2cf4fc856c1fd400179dbd873bb58f3cf093d98d80c21bcf1eef36c",
+   "id": "ref-ev-terminal-T-pcqm-k1-initial-residual-100k-s42-baseline-fdf87144467f3cc8e3b5"
+  },
+  {
+   "path": "experiments/pcqm_k1_initial_residual_100k/runs/pcqm-k1-initial-residual-100k-s42/prospective/strict_qualification/fdf87144467f3cc8e3b5/initial_residual/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "cd8f7d8935d41234d82870e972a910302a58068385d285706996ddc121266451",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-mean2-s42/prospective/comparison_assets/d1ea09976a9be1d1d2df1dba56df6dbfa3759ba2e1f34658a4c79bc8d711ae4a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "96a42f14e33c1ab9c22c7b14bcf6ef6a8fbdf739ae03c9bfdaf7a5288904b6be",
+   "id": "2d056ceed8135a62d602c5ee01bf1d5a2f15669b4a882d68d96edb8bc27783ca"
+  },
+  {
+   "path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-mean2-s42/prospective/strict_qualification/a885854e8af7ede4780f/pretrained/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "0215e80dd0acbc03b5ac128a15a7a773769054aa97a1c1cbb70cabe484cb32e2",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-mean2-s42/prospective/strict_qualification/a885854e8af7ede4780f/scratch/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "4dff26825f293d1cc015b162cad0c74ca150c5dc6db7decdbc8132b418ca8e66",
+   "id": "ref-ev-terminal-T-pcqm-k1-init-forward-500k-mean2-s42-scratch-a885854e8af7ede4780f"
+  },
+  {
+   "path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-mean2-s42/prospective/strict_qualification/d5c3acd52a8ccecc0251/pretrained/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "ad7dd7038f46b7e349a6cd7a84cd4a3c3f7dbf857d51e84495baccb93f80a41c",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-mean2-s42/prospective/strict_qualification/d5c3acd52a8ccecc0251/scratch/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "43e7f7b149be63dff0607de147f03574b6823828abca83f9f17067f8b1e154fe",
+   "id": "ref-ev-terminal-T-pcqm-k1-init-forward-500k-mean2-s42-scratch-d5c3acd52a8ccecc0251"
+  },
+  {
+   "path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-single-s42/prospective/comparison_assets/d1ea09976a9be1d1d2df1dba56df6dbfa3759ba2e1f34658a4c79bc8d711ae4a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "96a42f14e33c1ab9c22c7b14bcf6ef6a8fbdf739ae03c9bfdaf7a5288904b6be",
+   "id": "2d056ceed8135a62d602c5ee01bf1d5a2f15669b4a882d68d96edb8bc27783ca"
+  },
+  {
+   "path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-single-s42/prospective/strict_qualification/6d219484a4c78cbc8d29/pretrained/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "794c616d39d6fbe6d47291ce94d01e7ce85749ba04ac68d917017bc8b59d02fa",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-single-s42/prospective/strict_qualification/6d219484a4c78cbc8d29/scratch/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "9564a74011c9e750bcbcf7a84fb8b7dbf12a417a65ccc8c453a129144607c68f",
+   "id": "ref-ev-terminal-T-pcqm-k1-init-forward-500k-single-s42-scratch-6d219484a4c78cbc8d29"
+  },
+  {
+   "path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-single-s42/prospective/strict_qualification/d3b34d283232ffdbe1da/pretrained/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "884914c1340fd402b94ffb4317522bcb078cb15a4c0545d7bc003ebb4eeb36fa",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_initialization_forward_500k/runs/pcqm-k1-init-forward-500k-single-s42/prospective/strict_qualification/d3b34d283232ffdbe1da/scratch/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "fb930d0cb9c20b39b07ff7fb7164cdfd4cc67b72d6570ee2309490b7b9b793b5",
+   "id": "ref-ev-terminal-T-pcqm-k1-init-forward-500k-single-s42-scratch-d3b34d283232ffdbe1da"
+  },
+  {
+   "path": "experiments/pcqm_k1_lr2e4_100k/runs/pcqm-k1-lr2e4-100k-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_lr2e4_100k/runs/pcqm-k1-lr2e4-100k-s42/prospective/strict_qualification/c6b3d09eca3d371fc018/lr2e4_i43/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "1f89d5979cd9aa2d6f387b1b161029a2eba68b22e7fe187184d9827ca42da537",
+   "id": "ref-ev-terminal-T-pcqm-k1-lr2e4-100k-s42-lr2e4_i43-c6b3d09eca3d371fc018"
+  },
+  {
+   "path": "experiments/pcqm_k1_lr2e4_100k/runs/pcqm-k1-lr2e4-100k-s42/prospective/strict_qualification/c6b3d09eca3d371fc018/lr2e4_i44/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "b64f4561fe126842d4643f22ae4739585874849f973282c503691644f442d870",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_lr8e4_warmup_100k/runs/pcqm-k1-lr8e4-warmup-100k-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_lr8e4_warmup_100k/runs/pcqm-k1-lr8e4-warmup-100k-s42/prospective/strict_qualification/2fecc89b735d6738891e/lr8e4w3_i43/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "927e7fa3f56f1cbd31ea826ff8ee4348f4fb751bb9bc50637b417ce456590c1a",
+   "id": "ref-ev-terminal-T-pcqm-k1-lr8e4-warmup-100k-s42-lr8e4w3_i43-2fecc89b735d6738891e"
+  },
+  {
+   "path": "experiments/pcqm_k1_lr8e4_warmup_100k/runs/pcqm-k1-lr8e4-warmup-100k-s42/prospective/strict_qualification/2fecc89b735d6738891e/lr8e4w3_i44/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "ee057fba4405e3e1fa91a60cd723cf5424adac35285472ab73bb0fcec2f5ceb5",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_message_droppath_100k/runs/pcqm-k1-message-droppath-100k-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_message_droppath_100k/runs/pcqm-k1-message-droppath-100k-s42/prospective/strict_qualification/9c363e4431ff81182b2a/baseline/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "47d1fd99441b0f9e0401c68fa62de5de78daed1a130eb4a1f3ab7bf52529b641",
+   "id": "ref-ev-terminal-T-pcqm-k1-message-droppath-100k-s42-baseline-9c363e4431ff81182b2a"
+  },
+  {
+   "path": "experiments/pcqm_k1_message_droppath_100k/runs/pcqm-k1-message-droppath-100k-s42/prospective/strict_qualification/9c363e4431ff81182b2a/message_droppath/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "6044f89725ca716373f95e246002013df5584c3e1de82058b9c89c3c2b9c5e2c",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_message_droppath_100k/runs/pcqm-k1-message-droppath-100k-s42/prospective/strict_qualification/e2e93664794ab66c5566/baseline/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "6137ad8d0dd6a2aa75bdc6010e4250d3cbbc9bfb4ade86807bd11b5f8e0ae1ab",
+   "id": "ref-ev-terminal-T-pcqm-k1-message-droppath-100k-s42-baseline-e2e93664794ab66c5566"
+  },
+  {
+   "path": "experiments/pcqm_k1_message_droppath_100k/runs/pcqm-k1-message-droppath-100k-s42/prospective/strict_qualification/e2e93664794ab66c5566/message_droppath/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "9fca6bd0b775b167be5414b5c4cca172be4288e61d0062dfef0d569d9a0ee04f",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_k1_message_norm_100k/runs/pcqm-k1-message-norm-100k-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_message_norm_100k/runs/pcqm-k1-message-norm-100k-s42/prospective/strict_qualification/0ea7be7ef4ac762fba34/msgnorm_fixed/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "7efcd1ee8805cbe2c981f38016b781a250617c7ceeb608870ade409d7fa507b8",
+   "id": "ref-ev-terminal-T-pcqm-k1-message-norm-100k-s42-msgnorm_fixed-0ea7be7ef4ac762fba34"
+  },
+  {
+   "path": "experiments/pcqm_k1_message_norm_100k/runs/pcqm-k1-message-norm-100k-s42/prospective/strict_qualification/0ea7be7ef4ac762fba34/msgnorm_learned/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "598e9725a621aba5a816606744ba51e5af4c55cf199bccfb80a2a4c7a394fe4f",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_message_norm_100k/runs/pcqm-k1-message-norm-100k-s42/prospective/strict_qualification/deec2ee2134ba29d072e/msgnorm_fixed/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "5d73f3f3818d069480e5e9cc65f8b3064316a264d4190a026c0a8b7574a9ebf7",
+   "id": "ref-ev-terminal-T-pcqm-k1-message-norm-100k-s42-msgnorm_fixed-deec2ee2134ba29d072e"
+  },
+  {
+   "path": "experiments/pcqm_k1_message_norm_100k/runs/pcqm-k1-message-norm-100k-s42/prospective/strict_qualification/deec2ee2134ba29d072e/msgnorm_learned/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "19f87017dc4a3f0f5c22a9d395d32133dd1cce1da165e05b38e8e93ed9c519ac",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_message_statistics_100k_20261106/runs/pcqm-k1-message-statistics-100k-20261106-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_message_statistics_100k_20261106/runs/pcqm-k1-message-statistics-100k-20261106-s42/prospective/strict_qualification/e2bebb83ded5821b1944/message_mean/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "71b52f9b9ffd6cceb1a2a448a79445af6ec53b74b43778ea2abcc3f6a56a4bea",
+   "id": "ref-ev-terminal-T-pcqm-k1-message-statistics-100k-20261106-s42-message_mean-e2bebb83ded5821b1944"
+  },
+  {
+   "path": "experiments/pcqm_k1_message_statistics_100k_20261106/runs/pcqm-k1-message-statistics-100k-20261106-s42/prospective/strict_qualification/e2bebb83ded5821b1944/message_std/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "c8548ea5bcd7ef447fef70199c3d2a1fb7944cc41ac7db134730847a262fbfcc",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_100k_20261106/runs/pcqm-k1-muon-100k-20261106-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_100k_20261106/runs/pcqm-k1-muon-100k-20261106-s42/prospective/strict_qualification/f4005a7e77752152c375/adamw/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "538dece57fc8ea5df498f7750c9036df1904432b33023f6c67050411b961cf25",
+   "id": "ref-ev-terminal-T-pcqm-k1-muon-100k-20261106-s42-adamw-f4005a7e77752152c375"
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_100k_20261106/runs/pcqm-k1-muon-100k-20261106-s42/prospective/strict_qualification/f4005a7e77752152c375/muon/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "75b120849e72ba62d5641940276ed0a95c4c96907fbd1e602a4a617b973e749f",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_500k_20261106/runs/pcqm-k1-muon-500k-20261106-s42/prospective/comparison_assets/d1ea09976a9be1d1d2df1dba56df6dbfa3759ba2e1f34658a4c79bc8d711ae4a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "96a42f14e33c1ab9c22c7b14bcf6ef6a8fbdf739ae03c9bfdaf7a5288904b6be",
+   "id": "2d056ceed8135a62d602c5ee01bf1d5a2f15669b4a882d68d96edb8bc27783ca"
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_500k_20261106/runs/pcqm-k1-muon-500k-20261106-s42/prospective/strict_qualification/d411ee4e7437ac9c94df/adamw/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "ef4b54cf5f0d9d77feea13e5030a7d9d8eb31c21c226a6d86ebbb903ec472810",
+   "id": "ref-ev-terminal-T-pcqm-k1-muon-500k-20261106-s42-adamw-d411ee4e7437ac9c94df"
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_500k_20261106/runs/pcqm-k1-muon-500k-20261106-s42/prospective/strict_qualification/d411ee4e7437ac9c94df/muon/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "c858d750c731b21d7c7e0d1ba3cd045d69fdcbe372eef87c439ab5c0f93c1850",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_wd_500k_20261111/runs/pcqm-k1-muon-wd-500k-20261111-s42/prospective/comparison_assets/d1ea09976a9be1d1d2df1dba56df6dbfa3759ba2e1f34658a4c79bc8d711ae4a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "96a42f14e33c1ab9c22c7b14bcf6ef6a8fbdf739ae03c9bfdaf7a5288904b6be",
+   "id": "2d056ceed8135a62d602c5ee01bf1d5a2f15669b4a882d68d96edb8bc27783ca"
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_wd_500k_20261111/runs/pcqm-k1-muon-wd-500k-20261111-s42/prospective/strict_qualification/2f6020012ef3b619b869/muon_wd1e5/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "a3e21925745170d6edec21d6380c7f12225e236799c3f1df7bbedd73e276a2ec",
+   "id": "ref-ev-terminal-T-pcqm-k1-muon-wd-500k-20261111-s42-muon_wd1e5-2f6020012ef3b619b869"
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_wd_500k_20261111/runs/pcqm-k1-muon-wd-500k-20261111-s42/prospective/strict_qualification/2f6020012ef3b619b869/muon_wd5e2/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "a71295e5e9de6d81122a0b3b08f64c59b2fb3b366ded7966da34905e03e6a7dd",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_wd_500k_20261111_s43/runs/pcqm-k1-muon-wd-500k-20261111-s43/prospective/comparison_assets/d1ea09976a9be1d1d2df1dba56df6dbfa3759ba2e1f34658a4c79bc8d711ae4a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "96a42f14e33c1ab9c22c7b14bcf6ef6a8fbdf739ae03c9bfdaf7a5288904b6be",
+   "id": "2d056ceed8135a62d602c5ee01bf1d5a2f15669b4a882d68d96edb8bc27783ca"
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_wd_500k_20261111_s43/runs/pcqm-k1-muon-wd-500k-20261111-s43/prospective/strict_qualification/8fa6e5678b9eca9cafcd/muon_wd1e5/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "6d01ed4bc3766e4de160a3c8d2ae9c29a160cfccc1cc168d521869e8b4d2217b",
+   "id": "ref-ev-terminal-T-pcqm-k1-muon-wd-500k-20261111-s43-muon_wd1e5-8fa6e5678b9eca9cafcd"
+  },
+  {
+   "path": "experiments/pcqm_k1_muon_wd_500k_20261111_s43/runs/pcqm-k1-muon-wd-500k-20261111-s43/prospective/strict_qualification/8fa6e5678b9eca9cafcd/muon_wd5e2/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "3fd95dc19486d0f6f5ba122768c722a10ac830633ece7e85125f130c20d56528",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_norm_mechanisms_100k/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_norm_mechanisms_100k/runs/pcqm-k1-rms-position-160ep-100k-s42-20261022/prospective/strict_qualification/347d22cc8113a7f81ef0/post_node_rms/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "c12608e5f7cbe5db6ea994f625a4dd0a77dab4ec6e19d12cf7b8948f26936da8",
+   "id": "ref-ev-terminal-T-pcqm-k1-rms-position-160ep-100k-s42-20261022-post_node_rms-347d22cc8113a7f81ef0"
+  },
+  {
+   "path": "experiments/pcqm_k1_norm_mechanisms_100k/runs/pcqm-k1-rms-position-160ep-100k-s42-20261022/prospective/strict_qualification/347d22cc8113a7f81ef0/pre_node_rms/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "05c7746661fb535f0d801254baa10df54a4cd956160558f46a9df5a06c0dee89",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_norm_mechanisms_100k/runs/pcqm-k1-rms-scope-gain-160ep-100k-s42-20261022/prospective/strict_qualification/5e26591ddef97400dd42/post_graph_rms/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "a01435a4bea23b068ac36747b8f7eb4f3b1b19c5002303a6cfd52a5dd5cafd50",
+   "id": "ref-ev-terminal-T-pcqm-k1-rms-scope-gain-160ep-100k-s42-20261022-post_graph_rms-5e26591ddef97400dd42"
+  },
+  {
+   "path": "experiments/pcqm_k1_norm_mechanisms_100k/runs/pcqm-k1-rms-scope-gain-160ep-100k-s42-20261022/prospective/strict_qualification/5e26591ddef97400dd42/post_node_ada/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "fcbf47847163eef678a023e48766921310873860afca39b3ed92fdf14215de62",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_read_batched_muon_500k_20261107/runs/pcqm-k1-read-batched-muon-500k-20261107-s42/prospective/comparison_assets/d1ea09976a9be1d1d2df1dba56df6dbfa3759ba2e1f34658a4c79bc8d711ae4a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "96a42f14e33c1ab9c22c7b14bcf6ef6a8fbdf739ae03c9bfdaf7a5288904b6be",
+   "id": "2d056ceed8135a62d602c5ee01bf1d5a2f15669b4a882d68d96edb8bc27783ca"
+  },
+  {
+   "path": "experiments/pcqm_k1_read_batched_muon_500k_20261107/runs/pcqm-k1-read-batched-muon-500k-20261107-s42/prospective/strict_qualification/fa8303df2196b371f36c/current_read/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "277281c305666623062a7e07926bc74bf96371b6929f7b9ef63d70ae52354b33",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_read_batched_muon_500k_20261107/runs/pcqm-k1-read-batched-muon-500k-20261107-s42/prospective/strict_qualification/fa8303df2196b371f36c/muon/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "0d7360cf4b5e87a5ff609fdc110a78b83b7c2e0bbb54c9973862d22d10116861",
+   "id": "ref-ev-terminal-T-pcqm-k1-read-batched-muon-500k-20261107-s42-muon-fa8303df2196b371f36c"
+  },
+  {
+   "path": "experiments/pcqm_k1_read_calibration_100k_20261107/runs/pcqm-k1-read-calibration-100k-20261107-s42-r2/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_read_calibration_100k_20261107/runs/pcqm-k1-read-calibration-100k-20261107-s42-r2/prospective/strict_qualification/67b8571f229648e4fef4/current_read/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "03cc37642d8455229c9692e233c4158a9d7309c8802d5034f69dfe69e59cb1fa",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_read_calibration_100k_20261107/runs/pcqm-k1-read-calibration-100k-20261107-s42-r2/prospective/strict_qualification/67b8571f229648e4fef4/muon/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "36722c5fbc57cc3878d50206a6e694873feabe5b5429eea728e06ec098aac2c2",
+   "id": "ref-ev-terminal-T-pcqm-k1-read-calibration-100k-20261107-s42-r2-muon-67b8571f229648e4fef4"
+  },
+  {
+   "path": "experiments/pcqm_k1_sam_100k/runs/pcqm-k1-sam-100k-s42-r2/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_sam_100k/runs/pcqm-k1-sam-100k-s42-r2/prospective/strict_qualification/5f87a861b9173d8a62b0/baseline/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "2b0944437304c746014e0824dae607672d52ff184638ae845769bc040edf54f6",
+   "id": "ref-ev-terminal-T-pcqm-k1-sam-100k-s42-r2-baseline-5f87a861b9173d8a62b0"
+  },
+  {
+   "path": "experiments/pcqm_k1_sam_100k/runs/pcqm-k1-sam-100k-s42-r2/prospective/strict_qualification/5f87a861b9173d8a62b0/sam/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "08ea606067d183f7696fba183089769d5fccbd2a15ba0ed2cd3139a3e5ffad51",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_short_ensemble_100k/runs/pcqm-k1-short-ensemble-100k-k2-r2/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_short_ensemble_100k/runs/pcqm-k1-short-ensemble-100k-k2-r2/prospective/strict_qualification/8d582f046ea41471c821/short_s43/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "c14c4cb8d13b819637266c990ccb80624e2c123bde4aa94ea465fb1470b31f89",
+   "id": "ref-ev-terminal-T-pcqm-k1-short-ensemble-100k-k2-r2-short_s43-8d582f046ea41471c821"
+  },
+  {
+   "path": "experiments/pcqm_k1_short_ensemble_100k/runs/pcqm-k1-short-ensemble-100k-k2-r2/prospective/strict_qualification/8d582f046ea41471c821/short_s44/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "be88c5ac51e1f1c029219658b22ba1909a8ed372c001cbdc8f2cf9c9e6a3de2a",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_slot_width96/qualification_reference_alias/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "0d197b635ba25dd8d74dbd5dd83ce0416f42fb35ed3e99658a4b54d5a2385d2a",
+   "id": "k1-v4-192-kaggle3-reference-custody-20261002"
+  },
+  {
+   "path": "experiments/pcqm_k1_slot_width96/reference_binding/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "ee6c871a4f20262253815a168f2de0b318e4ce2798c24629dae3e601e09f9c40",
+   "id": "k1-v4-192-kaggle3-reference-custody-s42-v1"
+  },
+  {
+   "path": "experiments/pcqm_k1_slot_width96/reference_binding/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "7633713dd6128407cdd3035275ec56f44153ac316f42d7bca283ec25ef75de3d",
+   "id": "k1-v4-fixed-train-100k-fp32-gap-transform"
+  },
+  {
+   "path": "experiments/pcqm_k1_soap_100k_20261106/runs/pcqm-k1-soap-100k-20261106-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_soap_100k_20261106/runs/pcqm-k1-soap-100k-20261106-s42/prospective/strict_qualification/c5043d78ec499488c50b/muon/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "14d4f71dd0e08fc854eaee70110979693674bfd7044106da003264d47cf7155b",
+   "id": "ref-ev-terminal-T-pcqm-k1-soap-100k-20261106-s42-muon-c5043d78ec499488c50b"
+  },
+  {
+   "path": "experiments/pcqm_k1_soap_100k_20261106/runs/pcqm-k1-soap-100k-20261106-s42/prospective/strict_qualification/c5043d78ec499488c50b/soap/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "4d2c715ff4f8a401edb152714251c7f6bd34dbfbde1cab02d0ec3759ac64e437",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_swiglu_prenorm_100k_20261106/runs/pcqm-k1-swiglu-prenorm-100k-20261106-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_swiglu_prenorm_100k_20261106/runs/pcqm-k1-swiglu-prenorm-100k-20261106-s42/prospective/strict_qualification/458d7b18e893a6484de2/swiglu_prenorm/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "b49eb645600f88932e14cef02d2457cac94ec4646fe49fbab66c3ea4d06c16be",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_k1_swiglu_prenorm_100k_20261106/runs/pcqm-k1-swiglu-prenorm-100k-20261106-s42/prospective/strict_qualification/78f89c3a4fb732933067/swiglu_prenorm/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "196a93f19a1d5e5b01066c9a874d854893016b3a62908536a6714049d4a86b6a",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/pcqm_k1_tail_regularization_500k/analysis/target_recovery_20261025/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "96a42f14e33c1ab9c22c7b14bcf6ef6a8fbdf739ae03c9bfdaf7a5288904b6be",
+   "id": "2d056ceed8135a62d602c5ee01bf1d5a2f15669b4a882d68d96edb8bc27783ca"
+  },
+  {
+   "path": "experiments/pcqm_k1_tail_regularization_500k/runs/pcqm-k1-tail-regularization-500k-s42/prospective/comparison_assets/d1ea09976a9be1d1d2df1dba56df6dbfa3759ba2e1f34658a4c79bc8d711ae4a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "96a42f14e33c1ab9c22c7b14bcf6ef6a8fbdf739ae03c9bfdaf7a5288904b6be",
+   "id": "2d056ceed8135a62d602c5ee01bf1d5a2f15669b4a882d68d96edb8bc27783ca"
+  },
+  {
+   "path": "experiments/pcqm_k1_tail_regularization_500k/runs/pcqm-k1-tail-regularization-500k-s42/prospective/strict_qualification/1d472f2abd3912cc6911/tail_wd1e2/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "1776f2cb43d6fb5316f8f16404be1052d014a7a0f11a361206a34ab96ac5ccef",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_k1_tail_regularization_500k/runs/pcqm-k1-tail-regularization-500k-s42/prospective/strict_qualification/1d472f2abd3912cc6911/tail_wd1e3/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "461b996faf31baac54752bbd5fc707e820fb371a70c1afd67058dcf13872d74d",
+   "id": "ref-ev-terminal-T-pcqm-k1-tail-regularization-500k-s42-tail_wd1e3-1d472f2abd3912cc6911"
+  },
+  {
+   "path": "experiments/pcqm_k1_wd5e2_100k/runs/pcqm-k1-wd5e2-100k-s42/prospective/comparison_assets/8f1048d1479b50e514d3d844f11d7ab169eac839abe796b6e7e76e3baae8ba3f/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "817895852612434ae9739f72fd39ade5f9c28a42326a858fbb6dfe4efac4f3dd",
+   "id": "b3950836b7fded7445e3b7425f5059570ef028e639c0c9e0c36cfa347a2cb04e"
+  },
+  {
+   "path": "experiments/pcqm_k1_wd5e2_100k/runs/pcqm-k1-wd5e2-100k-s42/prospective/strict_qualification/10d7340fa91b3f4aa190/wd5e2_i43/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "89b9cd25215e216a01935478e6aa85c794ea98d00a6e190b70dfd6b0b194557d",
+   "id": "ref-ev-terminal-T-pcqm-k1-wd5e2-100k-s42-wd5e2_i43-10d7340fa91b3f4aa190"
+  },
+  {
+   "path": "experiments/pcqm_k1_wd5e2_100k/runs/pcqm-k1-wd5e2-100k-s42/prospective/strict_qualification/10d7340fa91b3f4aa190/wd5e2_i44/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "7239c9ff9b8c2148cf225aecfe122948e511f55db154828b4f91ce14f927bab0",
+   "strict_ready": true
+  },
+  {
+   "path": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/comparison_assets/acaa8c90faf4b4859b1566ae8488fc77bbad8305bbf6d66c1441c5d213377f0a/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "931ebb7d9942ce24c335a7a661874c832af4ec441a0e54bcc3d9bd41efeea3a6",
+   "id": "75e8af62809b26d8459dcfe854c009602548c93bd1854036d8cb9b4276af146b"
+  },
+  {
+   "path": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/strict_qualification/ed2b8a93bce56b29c436/pair_update_norm/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "7ac03482c09bd06e36e2942df3fd499bd43cf4c2826289f5b1d999d94c442da9",
+   "id": "ref-ev-terminal-T-pcqm-unified-graph-gt-100k-20261128-s42-pair_update_norm-ed2b8a93bce56b29c436"
+  },
+  {
+   "path": "experiments/pcqm_unified_graph_gt_100k_20261128/runs/pcqm-unified-graph-gt-100k-20261128-s42/prospective/strict_qualification/ed2b8a93bce56b29c436/unified_graph_gt/comparison_readiness.json",
+   "kind": "comparison_readiness",
+   "sha256_lf": "3642ad074eb0cf426aa676c89af12f0a50cbefd0ea43df7ec6368560f5f2d54a",
+   "strict_ready": false
+  },
+  {
+   "path": "experiments/v5_legacy_evidence_migration/k1_v4_100k_reference/reference_bundle.json",
+   "kind": "reference_bundles",
+   "sha256_lf": "0c48f773b1bd6c54f7b254d41c7b70959253f1b4986c8cf4fb900822ddffce08",
+   "id": "reference-k1-v4-100k-s42-v5-recovered"
+  },
+  {
+   "path": "experiments/v5_legacy_evidence_migration/k1_v4_100k_reference/target_transform.json",
+   "kind": "target_transform_assets",
+   "sha256_lf": "3dfb50af4a82e5435740a20e77e0179f3af056ed7f7232b0470d6acb757fb47a",
+   "id": "a5ebd05f82f481020f2059c77a7bc7b9dee84081fdb9806fdc18d93a6b8d89d7"
+  }
+ ]
+}

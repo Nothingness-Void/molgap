@@ -68,7 +68,7 @@ def _source_pointers(root: Path, trajectory: dict[str, Any], discovered: Discove
 
 
 def resolve_decision_state(repo_root: str | Path, trajectory: dict[str, Any]) -> dict[str, Any]:
-    """Expand immutable v2 knowledge pointers for existing validators/replay readers."""
+    """Expand immutable v2 knowledge pointers for existing validators."""
     record = copy.deepcopy(trajectory)
     state = record.get("decision_state")
     if not isinstance(state, dict) or state.get("schema") != "molgap-decision-state-v2":
@@ -88,10 +88,14 @@ def resolve_decision_state(repo_root: str | Path, trajectory: dict[str, Any]) ->
     return record
 
 
+def load_policy_registry(repo_root: str | Path) -> list[dict[str, Any]]:
+    """The registered policy versions a plan may name; nothing evaluates their rules any more."""
+    folder = repo_local_path(repo_root, "research_memory/policies")
+    return sorted((load_json_object(path) for path in folder.glob("*.json")), key=lambda p: (p["policy_id"], p["version"]))
+
+
 def _prepare_plan(repo_root: str | Path, spec: dict[str, Any], output: str | Path,
                   *, _snapshot: _PlanningSnapshot | None = None) -> dict[str, Any]:
-    from .policy import load_policy_registry
-
     root = Path(repo_root).resolve()
     destination = repo_local_path(root, output)
     destination.relative_to(root / "experiments")
@@ -230,8 +234,6 @@ def plan(repo_root: str | Path, spec: dict[str, Any], output: str | Path,
 
 def plan_many(repo_root: str | Path, plans: list[dict[str, Any]], *, validate_only: bool = False) -> dict[str, Any]:
     """Publish independent prospective plans against one pre-publication snapshot."""
-    from .policy import load_policy_registry
-
     require(not (not isinstance(plans, list) or not plans), "plans must be a non-empty array")
     root = Path(repo_root).resolve()
     experiment_root = root / "experiments"
