@@ -116,12 +116,14 @@ def _block_v2(
     pair: torch.Tensor,
     pad_attention: torch.Tensor,
     pad_pair: torch.Tensor,
+    key_valid_mask: torch.Tensor,
     source_flat: torch.Tensor,
     target_flat: torch.Tensor,
     edge_flat: torch.Tensor,
     edge_degree: torch.Tensor,
     res_dtype: torch.dtype,
     bond_sum_fp32: bool,
+    use_triton_v4: bool = False,
 ):
     """BondLocalBlock + PairStateNormalizationBlock with true half-precision residual stream
     and V3 exact algebraic factorization of BondLocalBlock.
@@ -180,14 +182,20 @@ def _block_v2(
     pair_update = F.linear((weights + logits.to(weights.dtype)).permute(0, 2, 3, 1), back.weight.flatten(1), back.bias)
 
     # Pair softmax and pair_update_norm strictly in FP32 (or FP64) to protect 32-ch pair statistics.
-    pair_update_hi = pair_update.to(high_dtype)
-    pair_weights = torch.softmax(pair_update_hi.masked_fill(pad_pair, float("-inf")), dim=2)
-    pair_node = (pair_weights * pair_update_hi).sum(2).to(node_update.dtype)
+    # On Linux with Triton (L<=32, P<=64), dispatch directly to SRAM-resident Triton Pair Epilogue!
+    if use_triton_v4 and high_dtype == torch.float32:
+        from triton_kernels_v4 import fused_pair_epilogue
+        pair_node, pair = fused_pair_epilogue(pair, pair_update.to(res_dtype), key_valid_mask, use_triton=True)
+        pair_node = pair_node.to(node_update.dtype)
+    else:
+        pair_update_hi = pair_update.to(high_dtype)
+        pair_weights = torch.softmax(pair_update_hi.masked_fill(pad_pair, float("-inf")), dim=2)
+        pair_node = (pair_weights * pair_update_hi).sum(2).to(node_update.dtype)
+        pair_normed = F.layer_norm(pair_update_hi, (pair.shape[-1],)).to(res_dtype)
+        pair = pair + pair_normed
+
     node_update = node_update + attention.pair_to_node(pair_node)
     node_update = attention.output_dropout(attention.output(node_update))
-
-    pair_normed = F.layer_norm(pair_update_hi, (pair.shape[-1],)).to(res_dtype)
-    pair = pair + pair_normed
     node = node + core.drop_path((core.attention_scale * node_update).to(res_dtype))
     node = node + core.drop_path((core.ffn_scale * core.ffn(core.node_norm2(node))).to(res_dtype))
     return node, pair
@@ -205,6 +213,7 @@ def pair_core_v2(
     spatial: torch.Tensor,
     delta_cl: torch.Tensor | None,
     precision_mode: str = "fp32",
+    use_triton_v4: bool = False,
 ):
     """Compiled tensor-only backbone region.
 
@@ -257,9 +266,10 @@ def pair_core_v2(
         edge_degree.index_add_(0, target_flat, torch.ones_like(target_flat, dtype=deg_dtype))
         for block in backbone.blocks:
             node, pair = _block_v2(
-                block, node, pair, pad_attention, pad_pair,
+                block, node, pair, pad_attention, pad_pair, full,
                 source_flat, target_flat, edge_flat, edge_degree,
                 res_dtype=res_dtype, bond_sum_fp32=bond_sum_fp32,
+                use_triton_v4=use_triton_v4,
             )
 
     high_dtype = torch.float64 if base_dtype == torch.float64 else torch.float32

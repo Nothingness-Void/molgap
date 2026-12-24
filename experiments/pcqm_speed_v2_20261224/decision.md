@@ -10,6 +10,21 @@
 
 ## Measured Results Summary
 
+### 0c. Speed-v4 Operator Profile, Pre-Packed Frozen M1, Windows CUDA Graph & Linux Triton Kernels (`v4_profile_report.json`, `v4_ablation_gpu.json`, `v4_final_cpu.json`, `v4_final_gpu.json`)
+- **Bottleneck profile (`B=256, w=18`, RTX 5060, `97.88 ms` v3 step)**:
+  - `m1_core 23.93 ms`, `backward 40.76 ms`, `opt_step 5.62 ms`; inside 12-block C1 forward (`23.90 ms`): **`c1_pair_epi 11.98 ms (50.1%)`**, **`c1_attn 4.99 ms (20.9%)`**, `c1_bond 4.38 ms (18.3%)`, `c1_ffn 2.55 ms (10.7%)`.
+  - Pair epilogue + attention = **`71.0%`** of backbone runtime.
+- **Custom SRAM-resident Linux Triton kernels (`triton_kernels_v4.py`, exact forward + analytical backward, zero `(B,L,L,P)` `pair_weights` or `(B,H,L,L)` `attn` saved to HBM)**:
+  - `FusedPairEpilogue` (`L<=32, P<=64`) CPU FP64 exactness: fwd `1.33e-15`, bwd `rel_norm = 1.78e-16`.
+  - `FusedGPA` (`L<=32, D_H=32`, covers `d256/h8`, `d384/h12`, `d512/h16`) CPU FP64 exactness: fwd `1.33e-15`, bwd `dQ/dK/dV/dBias rel = 1.44e-16..2.91e-16`.
+  - Ready for Linux T4/L4/A100 benchmark once shared infra edits finish.
+- **Speed-v4 Local Windows RTX 5060 Complete Stack (`FrozenM1PrepackedFP16` `prob_mae=2.14e-5` + factored `BondLocal` + whole-step `CUDAGraph`, vs old FP32 baseline `151.61 ms / 2.869 GB`)**:
+  - **`v4_d256` single member**: **`75.75 ms/step` (`2.00x` vs old baseline!)**, **`1.741 GB` (`-39.3%` VRAM)**, `finite: true`.
+  - **`v4_d256` 3-member Shared-M1 + CUDAGraph (one GPU)**: **`189.26 ms` total = `63.09 ms/member` (`2.40x` vs old baseline!)**, **`1.996 GB` (`-30.4%` VRAM vs 1 old model!)**, `finite: true`.
+  - **`v4_d384/p32/h12` (`12.40M`, `2.11x` params)**: **`89.19 ms` (`1.70x` faster than old `5.89M`!)**, **`2.460 GB` (`-14.3%` VRAM)**, `finite: true`.
+  - **`v4_d512/p32/h16` (`21.30M`, `3.62x` params)**: **`108.63 ms` (`1.40x` faster than old `5.89M`!)**, **`3.062 GB`**, `finite: true`.
+  - **`v4_d384/p64/h12` (`12.60M`, `2x` pair dim)**: **`112.57 ms` (`1.35x` faster than old `5.89M`!)**, **`3.091 GB`**, `finite: true`.
+
 ### 0b. Speed-v3 Local CPU + RTX 5060 Verification (`v3_cpu_report.json`, `v3_gpu_report.json`)
 - **Factored `BondLocalBlock` (input `D->128` + `index_add_` on 64ch + FP32-guarded output `64->D`)**:
   - CPU FP64 exact parity vs `models.py`: `loss_abs = 2.22e-16`, `grad rel_norm = 0.0`, `cos = 1.0`.
