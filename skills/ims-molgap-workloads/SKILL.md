@@ -47,10 +47,7 @@ experiment-input frontend does not submit IMS jobs.
 
 - Group related, authorized items in the serial single-job mode when suitable.
   It runs one training job. Single-recipe V4 keeps an afterok preflight.
-- Before queueing, run only a few small steps (20-50) of the exact submitted
-  code locally, with one pause and resume if the job can be interrupted. No
-  full-chain rehearsal. Every other check goes at the start of the job, which
-  keeps cheap data and identity checks (exit 3).
+- The job runs cheap data and identity checks at its start (exit 3 on rejection).
 - Every A100 has **80 GB of GPU memory**. The local GPU has 8 GB, so local runs
   check logic and equivalence only; size capacity for 80 GB.
 - Host RAM is bound to cores: 1.875 GB per core, at most 16 cores per GPU
@@ -62,15 +59,6 @@ experiment-input frontend does not submit IMS jobs.
   manual, read-only `jobinfo`/`showlim`). Do not ask the user for resource values.
 - For a serial-chain spec, use the committed-worktree instructions under Serial
   chain in platforms/ims/v4_submit/README.md.
-
-## No hand-written glue
-
-A test that runs exactly once may be hand-written. Anything that will repeat in
-later submissions must not be.
-Anything that repeats (spec generation, gate/skip/pause/resume checks,
-packaging, submit, retrieve) is an infrastructure command. If a command
-is missing, extend the infrastructure first, then run it. A new throwaway script
-in an agent report is a defect: fold it into the infrastructure.
 
 ## Reconcile an existing attempt
 

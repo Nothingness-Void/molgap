@@ -28,8 +28,7 @@ a strict reference with aligned `source_idx`; finite predictions; artifact hashe
 with uncertainty; role history; actual cost.
 
 - A missing reference means pending, not an automatic baseline rerun.
-- Row bootstrap does not measure training noise; a material gate is not a measured variance.
-- A dev set reused for selection is not independent confirmation.
+- A material gate is not a measured variance.
 - Mechanical acceptance, scientific verdict, transfer, budget and full-scale handoff are separate
   states. Never collapse them into one `accepted=true`.
 - `READY_FOR_DESKTOP` is a strict evidence package, fail-closed under RML. It wakes nothing,

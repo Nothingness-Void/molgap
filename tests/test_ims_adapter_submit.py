@@ -146,7 +146,8 @@ def test_cpu_test_flag_refused_for_gpu_spec(tmp_path, capsys):
 
 def test_retrieve_builds_an_evidence_pack_for_an_ims_only_experiment(tmp_path, monkeypatch):
     from argparse import Namespace
-    from molgap import experiment_cli as cli
+    from molgap import experiment_cli as cli, local_storage
+    monkeypatch.setattr(local_storage, "TIER1_LOW_DISK_WARN_GB", 0)  # not a disk test
     exp = tmp_path / "experiments" / "q"
     exp.mkdir(parents=True)
     root = tmp_path / "out"

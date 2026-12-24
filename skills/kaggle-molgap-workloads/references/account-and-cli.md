@@ -28,10 +28,6 @@ version ID are different fields. On 403/404 after an accepted push, inspect that
 response and the owning account's authoritative observation before changing
 credentials. An absent physical identity remains unknown, not a new job.
 
-For `SOURCE_UNKNOWN` on the frozen family route, keep the original prepared directory and operations
-journal and rerun the same `submit_workflow.py` command; it may submit once the source is reconciled. Do not call
-dataset creation separately or delete a lock while its process is active.
-
 Retain pinned initial tensors when required: constructors with the same seed can
 differ across runtimes. Never weaken state hashes to bypass an initialization
-failure, and do not classify that infrastructure failure as a negative model.
+failure.

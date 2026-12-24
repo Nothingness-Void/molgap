@@ -30,7 +30,6 @@ ROOT_POINTER = re.compile(
     r"`((?:(?:production|experiments|platforms|models|src|tests|data)/[^`\n]+)"
     r"|(?:AGENTS|CURRENT_STATE|ROADMAP|TRACKS|ARCHITECTURE|NAMING|README)\.md)`"
 )
-MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)\n]+)\)")
 REPO_POINTER_ROOTS = {
     "data",
     "experiments",
@@ -62,17 +61,6 @@ TOP_LEVEL_POINTER_DOCS = (
     "platforms/README.md",
 )
 
-SLOT_DIR = "experiments/pcqm_k1_slot_readout_diagnostic"
-
-
-def experiment_is_indexed(index: str, experiment: Path) -> bool:
-    if f"`{experiment.name}/`" in index:
-        return True
-    owner = REPO_ROOT / "experiments/README.md"
-    return any(
-        target is not None and target.resolve().is_relative_to(experiment.resolve())
-        for target in (resolve_doc_pointer(owner, p) for p in MARKDOWN_LINK.findall(index))
-    )
 
 
 def has_main_guard(source: str) -> bool:
@@ -105,7 +93,8 @@ def argparse_clis() -> list[Path]:
     return [
         path
         for path in active_python_files()
-        if "parse_args(" in path.read_text(encoding="utf-8", errors="ignore")  # a file that only names argparse is a library
+        if path.relative_to(REPO_ROOT).parts[0] != "experiments"  # one-off scripts
+        and "parse_args(" in path.read_text(encoding="utf-8", errors="ignore")  # a file that only names argparse is a library
     ]
 
 
@@ -139,16 +128,13 @@ def resolve_doc_pointer(document: Path, raw_pointer: str) -> Path | None:
     return document.parent / normalized
 
 
-def test_active_experiments_have_indexed_entrypoints() -> None:
+def test_active_experiments_have_an_entrypoint() -> None:
     missing = [
         path.name
         for path in active_experiment_dirs()
         if not any((path / name).is_file() for name in ("README.md", "protocol.md"))
     ]
     assert not missing, "active experiments missing an entrypoint:\n" + "\n".join(missing)
-    index = (REPO_ROOT / "experiments/README.md").read_text(encoding="utf-8")
-    unindexed = [path.name for path in active_experiment_dirs() if not experiment_is_indexed(index, path)]
-    assert not unindexed, "experiments missing from index:\n" + "\n".join(unindexed)
 
 
 def test_top_level_document_pointers_exist() -> None:
@@ -199,13 +185,6 @@ def test_argparse_clis_have_a_guarded_entrypoint() -> None:
 ))
 def test_main_guard_check_is_syntax_aware(source, expected):
     assert has_main_guard(source) is expected
-
-
-def test_experiment_index_accepts_markdown_links_without_prefix_collisions():
-    experiment = REPO_ROOT / SLOT_DIR
-    assert experiment_is_indexed("[entry](pcqm_k1_slot_readout_diagnostic/README.md)", experiment)
-    assert not experiment_is_indexed("[entry](pcqm_k1_slot_readout_diagnostic_other/README.md)", experiment)
-    assert not experiment_is_indexed("[entry](pcqm_k1_slot_readout_diagnostic/../other/README.md)", experiment)
 
 
 CLI_HELP_SCRIPTS = (

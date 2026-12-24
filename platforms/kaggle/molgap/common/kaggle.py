@@ -127,8 +127,10 @@ def is_not_found(error):
 def owned_absence(api, ref, kind, error):
     """Resolve a private 403 through a complete authenticated target-owner listing."""
     status = getattr(getattr(error, "response", None), "status_code", None)
+    if status != 403:
+        return False
     owner = api.get_config_value(api.CONFIG_NAME_USER)
-    if status != 403 or ref.split("/")[0] != owner:
+    if ref.split("/")[0] != owner:
         return False
     seen = set()
     for page in range(1, 51):

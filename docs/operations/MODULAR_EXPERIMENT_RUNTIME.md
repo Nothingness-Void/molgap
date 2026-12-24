@@ -1,6 +1,6 @@
 # Four modular experiment layers
 
-This page owns the extension interfaces. These local tools grant no compute or role authority.
+This page owns the extension interfaces.
 
 | Layer | Owner | Boundary |
 |---|---|---|

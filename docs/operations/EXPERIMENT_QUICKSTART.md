@@ -1,8 +1,7 @@
 # Experiment quickstart
 
 Run from the experiment worktree with `.venv\Scripts\python.exe` and `platforms/local/run.py`. The
-[lifecycle map](LIFECYCLE_MAP.md) owns the command order, `--help` owns flags. Preparing something
-grants no compute, protected role or promotion.
+[lifecycle map](LIFECYCLE_MAP.md) owns the command order, `--help` owns flags.
 
 ## Supply one human input
 
@@ -20,8 +19,7 @@ from the `submit` field; IMS reads the experiment's own `run_spec.json` or `seri
 `<artifact_root>/runs/<logical_run_id>/<attempt_id>/inputs/`. Commit every input first
 (`experiment.json`, `protocol.md`, `decision.md`, `STATUS.md`, any `authority_ref` file) and make no
 commit until the submission is bound. A changed `experiment.json` needs a new `logical_run_id`; a new
-attempt needs `retry_of` and a reconciled terminal state. An uncertain submission is reconciled on the
-platform, never resent with a new name.
+attempt needs `retry_of` and a reconciled terminal state.
 
 ## Storage, addons and tests
 

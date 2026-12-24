@@ -31,10 +31,9 @@ For a slot addon on K1/3 or GPTrans/2, once its model is *repeated*
 2. **Catalog:** one `(name, "1"): AddonContract(...)` in `ADDONS`: `family`, a new `exclusive_group`,
    `source_module`, `config_fields`, `family_versions=("3",)`, `execution_modes=(("3", "composed"),)`,
    `apply_hook="molgap.<name>:apply_addon"`.
-3. **Nothing else to register.** Do not touch trainers, `experiment_execution.py`, the source
-   inventory, other addons, others' experiments or `research_memory/derived/`.
+3. **Nothing else to register.**
 4. **Check** on CPU: `platforms/local/run.py -- catalog --compact` shows it `runnable=true`.
 
 A frozen nondefault base uses a registered `policy_hook` returning
 `FamilyModePolicy(construct=..., mount=...)`. Unknown families, versions, modes and profiles fail
-closed. A structurally valid spec is not thereby executable, GPU-qualified or authorized.
+closed.

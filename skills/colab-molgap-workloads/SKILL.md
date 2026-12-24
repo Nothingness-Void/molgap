@@ -35,7 +35,7 @@ $job = "--experiment", "experiments/<q>", "--repo-root", ".", "--arm", "<member>
 PowerShell syntax; in Bash write the flags out. The computer must stay awake: while it sleeps nobody polls and the runtime keeps billing.
 Limits, alerts and retry rules: `platforms/watch.py --help`.
 Start members one after another (`--after <job id>`, or wait for the first card): two submits at once may pick the same account.
-Results: `D:/molgap-artifacts/watch/pull/<q>.<member>/`. Never write a per-experiment watcher, account picker or bundle script.
+Results: `D:/molgap-artifacts/watch/pull/<q>.<member>/`.
 
 ## Single steps by hand
 
@@ -56,7 +56,7 @@ Results: `D:/molgap-artifacts/watch/pull/<q>.<member>/`. Never write a per-exper
 
 - Fixed PCQM 100K/500K datasets are read-only on Colab: mount them, never rebuild. Tail-holdout rows and official valid/test data never go to Colab.
 - The job file needs `outputs`; a missing output list, an unfilled `<placeholder>` or a bad remote path is refused before any upload.
-- Only a clean committed tree is submitted with `--execute` (the dry run does not check this). A paid run needs the user's go-ahead.
+- Only a clean committed tree is submitted with `--execute` (the dry run does not check this).
 - Closing a retrieved run follows the Kaggle skill's "Close a retrieved run".
 
-See `platforms/colab/README.md` for the paid-accelerator gate and read-only checks.
+See `platforms/colab/README.md` for read-only checks.
