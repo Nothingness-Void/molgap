@@ -13,7 +13,7 @@ from molgap.family_training_recipe import FamilyRecipe, ScheduleSpec
 from molgap.family_training_session import FamilyTrainingSession
 from molgap.gptrans_execution_hotpath import BoundForeachEMA, ReusedWeightView
 from molgap.gptrans_execution_tuning import ExecutionTuning
-from molgap.training_reproducibility import capture_rng_state, configure_fp32_determinism
+from molgap.training_reproducibility import capture_rng_state, configure_fp32_determinism, sum_scalar_metrics
 
 
 class SyntheticKernel(FamilyKernel):
@@ -272,3 +272,31 @@ def test_resume_cannot_change_update_contract_even_with_same_recipe_identity(cor
         assert_equal(before, fresh.state_dict())
     finally:
         fresh.close()
+
+
+# Operation removal keeps exact results (not a speed claim).
+
+
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
+def test_metric_prefix_only_transfers_new_scalars_and_keeps_reporting_order(monkeypatch, dtype):
+    session = make_session("gptrans_t", development=False, schedule_kind="cosine_step", events=events())
+    values = [torch.tensor(value, dtype=dtype) for value in (1e12, .125, 3.25, 1e-6, .5)]
+    calls = []
+    native = torch.Tensor.cpu
+    def transfer(value, *args, **kwargs):
+        calls.append(value.numel())
+        return native(value, *args, **kwargs)
+    monkeypatch.setattr(torch.Tensor, "cpu", transfer)
+    try:
+        session.pending_absolute = values[:2]
+        first = session._cursor(session.kernel.optimizer.state_dict())
+        assert calls == [2]
+        first["pending_absolute"][0].zero_()
+        session.pending_absolute.extend(values[2:])
+        second = session._cursor(session.kernel.optimizer.state_dict())
+        assert calls == [2, 3]
+        assert torch.equal(torch.stack(second["pending_absolute"]), torch.stack(values))
+        assert sum_scalar_metrics(session._metric_host) == sum_scalar_metrics(values)
+        assert len(session._metric_host) == 5 and session.pending_absolute == []
+    finally:
+        session.close()

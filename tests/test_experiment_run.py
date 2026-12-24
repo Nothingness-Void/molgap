@@ -14,11 +14,10 @@ from molgap import experiment_run as runs
 from molgap.common.paths import MachinePaths
 from molgap.experiment_input import locate_run
 from molgap.experiment_launch import canonical_json
-from molgap.experiment_package import build_experiment_source_package
 from molgap.experiment_spec import ExperimentSpec
 from molgap.screen_policy import canonical_fingerprint
 from test_experiment_launch import build, envelope, known
-from test_experiment_package import repo
+from test_experiment_package import packed, repo
 from test_experiment_spec import payload
 
 
@@ -36,7 +35,8 @@ def frozen_run(tmp_path, repo, payload):
     run = MachinePaths.from_file(profile).run_directory("synthetic-run", "v1")
     prepared = run / "prepared"
     package = prepared / "package"
-    manifest = build_experiment_source_package(spec, repo, ["src/example.py", "README.md"], package)
+    packed(spec, repo, ["src/example.py", "README.md"], package)
+    manifest = json.loads((package / "package_manifest.json").read_bytes())
     plan = {"spec_identity": spec.identity,
             "platform": {"source_dataset": "synthetic-owner/source"}}
     binding = {"format": "molgap-experiment-input-v1", "input_identity": "f" * 64,

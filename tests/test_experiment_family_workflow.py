@@ -34,7 +34,6 @@ from molgap.experiment_family_workflow import (
     write_selected_state,
 )
 from molgap.experiment_package import (
-    build_experiment_source_package,
     verify_experiment_source_package,
 )
 from molgap.experiment_spec import ExperimentSpec
@@ -48,7 +47,7 @@ from molgap.research_memory.trace import (
 from molgap.screen_policy import canonical_fingerprint
 from test_comparison_readiness import _prelaunch, _reference_bundle
 from test_terminal_trace_closure import create_candidate_arm, setup_mock_repo
-from test_experiment_package import repo  # Synthetic local Git/package fixture.
+from test_experiment_package import FIXED_COMMIT_DATES, packed, repo  # Synthetic local Git/package fixtures.
 from test_experiment_spec import screen_payload as payload
 
 
@@ -271,15 +270,10 @@ def launch_contexts(tmp_path, repo, payload):
         cwd=repo,
         check=True,
         capture_output=True,
+        env={**os.environ, **FIXED_COMMIT_DATES},  # Same commit every test, so one package.
     )
     spec = ExperimentSpec(payload)
-    package_dir = tmp_path / "family-package"
-    build_experiment_source_package(
-        spec,
-        repo,
-        ["src/example.py", "README.md", *recipes],
-        package_dir,
-    )
+    package_dir = packed(spec, repo, ["src/example.py", "README.md", *recipes], tmp_path / "family-package")
     package_identity = verify_experiment_source_package(package_dir)["package_identity"]
     binding = launch.build_launch_receipt(
         spec, package_dir, expected_package_identity=package_identity
