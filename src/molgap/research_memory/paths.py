@@ -4,23 +4,20 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import subprocess
 from contextlib import contextmanager
-from functools import lru_cache
 from pathlib import Path, PureWindowsPath
-from urllib.parse import quote, unquote, urlparse
+from urllib.parse import urlparse
 
 from molgap.common.io import file_digest, memoized  # noqa: F401  shared owner
+from molgap.common.paths import _resolved_root, artifact_locator, bound_artifact_path, repo_local_path  # noqa: F401
 from molgap.evidence_pointers import ALLOWED_REMOTE_SCHEMES
 from molgap.common.spec import require
 
 
-@lru_cache(maxsize=16)
-def _resolved_root(repo_root: str) -> Path:
-    return Path(repo_root).resolve()
-
-
+DERIVED_FILENAMES = ("trajectory_index.json", "cost_ledger.json", "role_reuse_index.json", "reference_reuse_index.json",
+    "screening_backtest.json", "replay_pool.json", "policy_backtest.json", "completeness_report.json",
+    "research_summary.json", "research_summary.md", "families.md")
 ARCHIVED_REGISTRY = "research_memory/archived_artifacts.json"
 _archived_skips: list[str] | None = None  # set only inside tolerate_archived_records
 
@@ -52,21 +49,6 @@ def archived_prefix(root: str | Path, rel: str) -> str | None:
     return None
 
 
-def repo_local_path(repo_root: str | Path, value: str | Path) -> Path:
-    """Reject traversal before normalization and escapes through existing links."""
-    root = _resolved_root(str(repo_root))
-    raw = str(value)
-    require(not (not raw or "://" in raw), "a local filesystem path is required, not a metadata URI")
-    require(not (".." in Path(raw).parts or ".." in PureWindowsPath(raw).parts), f"repository path traversal is forbidden: {value}")
-    spelling = os.path.normcase(os.path.normpath(os.path.join(root, raw)))  # one key per lexical path
-    path = memoized(("resolve", spelling), lambda: (root / value).resolve())
-    try:
-        path.relative_to(root)
-    except ValueError as exc:
-        raise ValueError(f"filesystem path escapes repository: {value}") from exc
-    return path
-
-
 def resolve_repo_pointer(repo_root: str | Path, pointer: str) -> Path | None:
     """Remote metadata stays unresolved; local pointers use the shared boundary."""
     parsed = urlparse(pointer)
@@ -83,41 +65,6 @@ def resolve_repo_pointer(repo_root: str | Path, pointer: str) -> Path | None:
         if not is_archived_source(_resolved_root(str(repo_root)), rel) and not archived_prefix(repo_root, rel):
             raise ValueError(f"required repository pointer is missing: {pointer}")
     return path
-
-
-def bound_artifact_path(root: str | Path, pointer: str | Path) -> Path:
-    """Resolve retained bytes, keeping metadata confined to ``repo_local_path``.
-
-    Existing external locators may name an absolute file on this machine. They
-    confer neither portability nor availability elsewhere; every consumer still
-    verifies the frozen digest. No network retrieval or fallback is performed.
-    """
-    raw = str(pointer)
-    if not raw.startswith("external://"):
-        return repo_local_path(root, pointer)
-    parsed = urlparse(raw)
-    require(not (parsed.netloc or parsed.query or parsed.fragment), "external artifact requires an absolute local path without a host")
-    value = unquote(parsed.path)
-    if len(value) >= 4 and value[0] == "/" and PureWindowsPath(value[1:]).drive:
-        value = value[1:]
-    path = Path(value)
-    require(not (not path.is_absolute() or path == Path(path.anchor)), "external artifact requires an absolute file path")
-    from molgap.common.io import _safe_local
-    _safe_local(path)
-    return path.resolve()
-
-
-def artifact_locator(root: str | Path, path: str | Path) -> str:
-    """Use a portable repo pointer when possible, otherwise explicit local custody."""
-    path = Path(path).absolute()
-    from molgap.common.io import _safe_local
-    _safe_local(path)
-    try:
-        return path.relative_to(Path(root).resolve()).as_posix()
-    except ValueError:
-        locator = "external:///" + quote(path.as_posix().lstrip("/"), safe="/:")
-        bound_artifact_path(root, locator)
-        return locator
 
 
 def verify_bound_artifact(root: Path, pointer: str, expected_sha256: str) -> None:

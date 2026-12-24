@@ -6,13 +6,10 @@ import copy
 import hashlib
 import json
 import math
-import os
-import tempfile
 from pathlib import Path
 from typing import Any
 
-from molgap.common.io import replace_retrying
-
+from molgap.common.atomic import atomic_write, json_bytes, sync_directory  # noqa: F401  re-exported for existing callers
 from .paths import file_digest  # noqa: F401  re-exported for existing callers
 from .schemas import validate_id
 from molgap.common.spec import require
@@ -23,37 +20,6 @@ AUX_METRICS = ("ema_0p999_dev_metric", "ema_0p9999_dev_metric")
 NUMBERS = ("optimizer_step", "sample_presentations", "epoch_or_pass", "learning_rate", *METRICS, "wall_time_seconds",
     "cumulative_wall_time_seconds", "device_time_seconds", "cumulative_device_time_seconds")
 FIELDS = (*NUMBERS, "checkpoint_identity")
-
-
-def json_bytes(value: Any) -> bytes:
-    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
-
-
-def atomic_write(path: str | Path, payload: bytes) -> None:
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = None
-    try:
-        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
-            temporary = Path(stream.name)
-            stream.write(payload)
-            stream.flush()
-            os.fsync(stream.fileno())
-        replace_retrying(temporary, path)
-        sync_directory(path.parent)
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
-
-
-def sync_directory(path: Path) -> None:
-    # Windows does not expose directory fsync through the standard library.
-    if os.name != "nt":
-        descriptor = os.open(path, os.O_RDONLY)
-        try:
-            os.fsync(descriptor)
-        finally:
-            os.close(descriptor)
 
 
 def validate_canonical_trace(record: dict[str, Any]) -> dict[str, Any]:

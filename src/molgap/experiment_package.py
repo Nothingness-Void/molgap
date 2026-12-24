@@ -145,7 +145,7 @@ def read_packaged_text(package_dir: Path, relative_path: str, *, _verification=N
 
 def initial_state_paths(initial_states: dict) -> dict[str, str]:
     """Bind byte-identical initializations to one deterministic staged file."""
-    from .experiment_launch import _safe_local
+    from .common.io import _safe_local
     from .experiment_spec import _identifier
     from .training_reproducibility import sha256_file
     representatives, result = {}, {}
@@ -161,7 +161,7 @@ def initial_state_paths(initial_states: dict) -> dict[str, str]:
 def stage_source_inputs(package_dir: Path, destination: Path, initial_states: dict, *,
                         initial_paths=None, _verification=None) -> Path:
     """Common immutable worker inputs; no platform metadata or submission."""
-    from .experiment_launch import _safe_local, publish_immutable_bytes
+    from .common.io import _safe_local, publish_immutable_bytes
     from .experiment_launch_config import _relative
     from .experiment_spec import _identifier
     package_dir, destination = Path(package_dir).absolute(), Path(destination).absolute()

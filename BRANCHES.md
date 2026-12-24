@@ -22,18 +22,15 @@ never from another experiment, archive or server tip. A finished job is not a de
 | Negative | Merge the history into `archive`; bring only the decision and evidence to `molgap-desktop` |
 | Pending or undecided | Keep the branch or a recovery ref; a verified cold snapshot may replace the checkout |
 
-Merge locally without asking; push only with the user's yes. Delete a temporary ref only after its
-commits are reachable elsewhere.
+Merge locally without asking. Delete a temporary ref only after its commits are reachable elsewhere.
 
 ## Keeping conclusions valid
 
-- A dev set used for selection is not independent confirmation.
-- Runs of different training length are not causal comparisons.
 - Never merge `molgap-server` wholesale; take small reviewed commits and name their origin.
 - Desktop and server share evidence through Git only: no heartbeat, takeover or live handoff.
 - Before a full-scale launch check: frozen candidate; matching 100K/500K evidence; immutable
   reference with aligned predictions; statistical limits stated; cost on the target card; protected-role
-  history; recovery and schedule plan; no earlier full run of the same thing; the user's yes.
+  history; recovery and schedule plan; no earlier full run of the same thing.
 
 ## Retained Checkout Map
 

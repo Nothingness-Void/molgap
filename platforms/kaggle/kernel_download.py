@@ -4,10 +4,26 @@ Generic for every route; it knows nothing about registered runs. `--help` lists 
 from __future__ import annotations
 
 import argparse
+import json
+import sys
 from pathlib import Path
 
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "src"), str(Path(__file__).resolve().parents[1])]  # this checkout's code
+from adapter_core import _is_reparse  # noqa: E402
 from molgap.kaggle_output_retrieval import _list_selected_urls, retrieve_pinned_exact_files
-from molgap.research_memory.trace import file_digest
+from molgap.common.io import file_digest
+
+
+def kernel_verdict(base: Path) -> tuple[Path, dict]:
+    """A retrieved pair run keeps the kernel's own per-arm verdict in <run>/status.json beside <run>/<arm>/; accept the run folder or its parent."""
+    hits = [p for p in (base / "status.json", *sorted(base.glob("*/status.json"))) if p.is_file() and not _is_reparse(p)]
+    if len(hits) != 1:
+        return base, {}
+    try:
+        verdict = json.loads(hits[0].read_text(encoding="utf-8")).get("status")
+    except (OSError, ValueError, AttributeError):
+        verdict = None
+    return hits[0].parent, verdict if isinstance(verdict, dict) else {}
 
 
 class _FiniteParser(argparse.ArgumentParser):
@@ -22,7 +38,7 @@ def _fetch_one_kernel(kernel: str, credentials: Path, destination: Path | None, 
     from datetime import datetime, timezone
     from types import SimpleNamespace
     from molgap.common.kaggle import connect_kaggle, kernel_source
-    from molgap.research_memory.trace import atomic_write
+    from molgap.common.atomic import atomic_write
     owner = kernel.partition("/")[0]
     api = connect_kaggle(credentials)
     meta = kernel_source(api, kernel).metadata
@@ -134,7 +150,7 @@ def retrieve_kernels(argv):
         payload = {"status": "RETRIEVED" if ok else "PARTIAL_OR_BLOCKED", "kernels": results,
                    "total_bytes": sum(r.get("total_bytes", 0) for r in results)}
         if args.destination_root is not None:
-            from molgap.research_memory.trace import atomic_write
+            from molgap.common.atomic import atomic_write
             args.destination_root.mkdir(parents=True, exist_ok=True)
             atomic_write(args.destination_root / "_batch_retrieval.json",
                          json.dumps(payload, indent=1, sort_keys=True).encode())

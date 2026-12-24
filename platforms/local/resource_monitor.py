@@ -23,7 +23,6 @@ def collect(alert):
                if not (jobs or held) and j["state"] == "QUEUED" and now - max(j["submitted"], j.get("not_before") or 0) > BLOCKED_S]
     if any(j["state"] not in local_sched.TERMINAL for j in queue) and not local_sched.daemon_up():
         alerts.append(alert("scheduler_down", "local_sched", "jobs wait or run; `local_sched.py status` restarts it"))
-    waiting = []  # colab watches that wait for a card
     for path in sorted((ART / "watch").glob("*.json")):  # platforms/watch.py state files
         watch, age = local_sched.get(path) or {}, now - path.stat().st_mtime
         live = not watch.get("done")
@@ -32,8 +31,6 @@ def collect(alert):
         alerts += [alert(f"watch_{kind}", path.stem, text) for kind, text in found.items()]
         if live and age > STALE_S:
             alerts.append(alert("watch_stale", path.stem, f"no write for {age // 60:.0f} min; watcher {'alive (long pull or submit?)' if local_sched.alive(watch.get('pid'), watch.get('pid_started')) else 'process gone'}"))
-        if "waiting_capacity" in found and watch.get("platform") == "colab":
-            waiting.append(path.stem)
-    return alerts, {"waiting": waiting, "gpu": {"idle": not jobs and (mem or 0) < gpu_lock.FREE_MIB and not held, "used_mib": mem, "lock": held,
+    return alerts, {"gpu": {"idle": not jobs and (mem or 0) < gpu_lock.FREE_MIB and not held, "used_mib": mem, "lock": held,
                             "jobs": [f"pid {j['pid']} up {j['age_s'] // 60} min {j['cmd'][-100:]}" for j in jobs]},
                     "scheduler": local_sched.lines()}

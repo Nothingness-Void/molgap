@@ -333,3 +333,9 @@ def test_ordinary_addon_alias_does_not_waive_real_optimizer_confound(scientific)
     with pytest.raises(ValueError, match="outside one logical group.*optimizer_identity"):
         resolve_experiment_input(path, case.repo)
     assert not (case.repo / "experiments/mixed-confound/generated").exists()
+
+
+def test_submit_field_is_not_part_of_the_frozen_input_identity():
+    from molgap.experiment_input import _with_mechanical_defaults
+    base = {"experiment_id": "pcqm_x_100k", "format": "molgap-scientific-experiment-v1"}
+    assert _with_mechanical_defaults({**base, "submit": {"owner": "acct"}}, ROOT) == _with_mechanical_defaults(base, ROOT)

@@ -21,9 +21,9 @@ run takes `--resume-prepared`. Staging: `prepare-workflow`, `prepare-family-trai
 ## Closure rules
 
 - `close` has two steps: `--execute` registers (RML terminal, index, local commit); `--execute --push`
-  merges or archives, removes the worktree and pushes. Run the second only with the user's yes.
+  merges or archives, removes the worktree and pushes.
 - `draft-closure --output-dir` must sit under `experiments/<experiment>/` (a repository-root path exits `2`).
-- A successful closure already rebuilt the derived RML: do not run `rebuild`. If only that index update
+- A successful closure already rebuilt the derived RML. If only that index update
   failed: `platforms/local/run.py --module molgap.research_memory -- terminal-rebuild --trajectory TRAJECTORY`.
 - Strict qualification: runtime-certificate scope drift as the sole mismatch allows only an explicit
   `INCONCLUSIVE` closure, never a positive verdict, strict comparison or replay-pool entry.

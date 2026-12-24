@@ -13,7 +13,8 @@ from .paths import repo_local_path, resolve_repo_pointer, verify_bound_artifact
 from .backtest import BOUND_REPLAY_INTERVENTIONS, _comparison_key, build_screening_backtest
 from .trace import load_canonical_trace, json_bytes, trace_digest, validate_manifest_trace
 from .schemas import validate_trace_manifest
-from .paired import accepted_reference_evidence, pair_binding, terminal_reference_evidence
+from .published import accepted_reference_evidence, terminal_reference_evidence
+from .schemas import pair_binding
 from molgap.common.spec import require
 
 
@@ -92,7 +93,7 @@ def replay_manifests(root: Path, records: dict[str, list]) -> list[dict[str, Any
     by a canonical terminal input can supply candidate/reference identities;
     an unrelated comparison file or a mutable current recipe cannot repair them.
     """
-    from .finalize import load_terminal_input
+    from .published import load_terminal_input
 
     manifests = [_canonical_reference_manifest(root, p, m) for p, m in records["traces"]]
     # Frozen metadata cannot self-declare a grouping exemption.

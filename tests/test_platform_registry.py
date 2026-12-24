@@ -8,7 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from molgap import platform_registry as reg  # noqa: E402
 
-_NAME = re.compile(r"\b(kaggle|colab|ims|scnet)\b", re.I)
+_REMOTE = [n for n, d in reg.all_platforms().items() if not d.get("local_gpu")] + ["scnet"]  # scnet is retired
+_NAME = re.compile(rf"\b({'|'.join(_REMOTE)})\b", re.I)
 
 def test_shared_src_has_no_platform_names():
     found = []
@@ -29,13 +30,13 @@ def test_shared_src_has_no_platform_names():
 def test_descriptors_are_consistent():
     plats = reg.all_platforms()
     assert set(plats) == {p.parent.name for p in (ROOT / "platforms").glob("*/platform.json")}
-    if "kaggle" in plats:
-        assert reg.default_platform()["name"] == "kaggle" and sum(bool(d.get("default")) for d in plats.values()) == 1
+    if marked := [n for n, d in plats.items() if d.get("default")]:
+        assert [reg.default_platform()["name"]] == marked
     for name, d in plats.items():
         assert (ROOT / "platforms" / name).is_dir() and d["name"] == name
         for key in ("worker_source_files", "host_only_files", "test_support_files"):
             assert all((ROOT / f).is_file() for f in d.get(key, ())), (name, key)
-    assert not reg.flag("nope", "local_gpu") and reg.flag("local", "local_gpu")
+    assert not reg.flag("nope", "local_gpu") and reg.flag("local", "local_gpu") == ("local" in plats)
     with pytest.raises(ValueError):
         reg.backend("scnet")
 

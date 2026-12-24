@@ -93,9 +93,8 @@ def test_kaggle_adapter_records_submit_then_fills_start_from_remote_status(tmp_p
     spec = {"logical_run_id": "r", "contract": {"submit": {"owner": "o", "slug": "s", "pair": "experiments/a/pair.json"}}}
     args = Namespace(execute=True, allow_idle_gpu=False, resume=False, repo_root=tmp_path, remote=True, retrieved_root=None)
     (tmp_path / "experiments" / "a").mkdir(parents=True); (tmp_path / "experiments/a/pair.json").write_text("{}")  # a committed pair file
-    answers = iter([(None, {"status": "DRY_RUN", "kernel": "o/s", "arms": ["a1", "a2"]}), (SimpleNamespace(returncode=0), {"status": "SUBMITTED", "kernel": "o/s"})])
-    monkeypatch.setattr(kg, "_run_json", lambda command: next(answers))
-    monkeypatch.setattr(kg, "_git_clean_head", lambda repo: "abc")
+    monkeypatch.setattr(kg, "_run_json", lambda command: (SimpleNamespace(returncode=0), {"status": "SUBMITTED", "kernel": "o/s"}))
+    monkeypatch.setattr(kg, "_check_pair", lambda path, args, cpu: ("o/s", ["a1", "a2"]))
     monkeypatch.setattr(kg.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0, stdout="", stderr=""))
     assert kg._cmd_submit(args, "experiments/a", tmp_path, spec, ["a1", "a2"]) == 0
     assert rows(log)[0]["started_at"] is None

@@ -36,6 +36,7 @@ def _need(ok, exc, *args):
 
 LAYOUT_MANIFEST, METADATA_FILE = "_dataset_layout.json", "dataset-metadata.json"
 ACCELERATOR = "NvidiaTeslaT4"
+STARTUP_SECONDS = 900  # setup before the lanes start
 _FIXED_500K = {"ref": "pcqm4mv2-ogb-fixed-500k-scnet-v1", "witness": "manifest.json",
                "witness_digest": "630d30046d6cdc1f91fb169cd1eb4720bd5b352dc1ebeb641a11ead1ebae9751"}
 DATA_PRESETS = {"pcqm100k": {"fixed": {"ref": "pcqm4mv2-ogb-fixed-100k-v1", "witness": "manifest.json"}},
@@ -458,9 +459,14 @@ def _git(repo_root: Path, *args: str) -> str | None:
         return None
 
 
-def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow_dirty: bool = False,
-                         allow_idle_gpu: bool = False, check_imports: bool = True, cpu: bool = False) -> dict:
+def check_arm_count(count: int, allow_idle_gpu: bool, cpu: bool) -> None:
+    _need(count == 2 or count == 1 and (allow_idle_gpu or cpu), ValueError,
+          f"Dual-T4 needs exactly 2 arms (got {count}); a single arm needs --allow-idle-gpu")
+
+
+def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow_idle_gpu: bool = False, check_imports: bool = True, cpu: bool = False) -> dict:
     """Write kernel/{kernel.py,kernel-metadata.json} + build_receipt.json for one or two arms. Never contacts Kaggle.
+    pair.push refuses a dirty tree; this only records it.
 
     cpu: a route test with no accelerator (one or two arms, short slack and startup, no T4 check)."""
     from .experiment_package import _sha
@@ -469,7 +475,7 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     owner, slug = str(manifest["owner"]), str(manifest["slug"])
     _need(_SLUG_RE.fullmatch(slug), ValueError, f"Kernel slug must be 6-50 chars of [A-Za-z0-9_-]: {slug!r}")
     raw_arms = list(manifest.get("arms") or [])
-    _need((len(raw_arms) == 2 or len(raw_arms) == 1 and (allow_idle_gpu or cpu)) and raw_arms, ValueError, f"Dual-T4 needs exactly 2 arms (got {len(raw_arms)}); 1 arm requires allow_idle_gpu")
+    check_arm_count(len(raw_arms), allow_idle_gpu, cpu)
     datasets = {k: dict(v) for k, v in DATA_PRESETS.get(manifest.get("data_preset") or "", {}).items()}
     if manifest.get("data_preset") and manifest["data_preset"] not in DATA_PRESETS:
         raise ValueError(f"Unknown data_preset {manifest['data_preset']!r}")
@@ -480,7 +486,6 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     _need(len({a["arm_id"] for a in arms}) == len(arms), ValueError, "Duplicate arm_id")
     commit, dirty = _git(repo_root, "rev-parse", "HEAD"), _git(repo_root, "status", "--porcelain")
     dirty = dirty is None or bool(dirty)
-    _need(not dirty or allow_dirty, ValueError, "Commit the experiment before staging (or pass allow_dirty for a dry run)")
     _need(not output.exists() or next(output.iterdir(), None) is None, ValueError, f"Refusing to overwrite non-empty {output}")
     lanes = [([a["entry"], *(s["entry"] for s in a.get("stages", ()) if "entry" in s)], [p for p in a["pythonpath"] if p != "src"])
              for a in arms]
@@ -503,7 +508,7 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     release = {"owner": owner, "slug": slug, "run_name": manifest.get("run_name") or re.sub(r"[^A-Za-z0-9_-]", "_", slug),
                "wall_cap_hours": float(manifest.get("wall_cap_hours", 11.0)),
                "slack_seconds": float(manifest.get("slack_seconds", 120 if cpu else 1200)),
-               "startup_seconds": float(manifest.get("startup_seconds", 60 if cpu else 900)), "cpu": cpu,
+               "startup_seconds": float(manifest.get("startup_seconds", 60 if cpu else STARTUP_SECONDS)), "cpu": cpu,
                "pip_packages": packages, "datasets": datasets, "arms": arms,
                "embedded_files": names, "archive_digest": _sha(archive), "source_commit": commit, "source_dirty": dirty,
                "payload": base64.b85encode(archive).decode("ascii")}

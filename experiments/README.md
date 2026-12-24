@@ -200,8 +200,7 @@ Track C.
 | Does P0's corrector transfer to distant rows? | FAIL: its gain stays inside its own row block; closed NEGATIVE_UNDER_CONTRACT | `pcqm_residual_block_transfer/` |
 | Does a 120K spread fit rescue the post-hoc 2D corrector? | FAIL: under 0.8 meV after the fit range, hurts unseen scaffolds; the corrector line is closed | `pcqm_residual_spread_fit/` |
 
-`_closed/` holds branches that are settled and must not be rerun without a
-materially new hypothesis. `_scripts/` holds entrypoints shared by more than one
+`_closed/` holds settled branches. `_scripts/` holds entrypoints shared by more than one
 experiment; single-use runners live with their experiment, at its directory root
 (for example `pcqm_route_b/build_pcqm_route_b_1m.py`).
 
@@ -271,20 +270,7 @@ Experiment CLIs resolve paths from the [stage roots](../src/molgap/constants.py)
 - [pcqm_unified_graph_gt_100k_20261128](pcqm_unified_graph_gt_100k_20261128/decision.md)
 - [pcqm_wave1_demol_blend_20261125](pcqm_wave1_demol_blend_20261125/decision.md)
 
-## Evidence Contract
-
-Every active experiment must satisfy this chain:
-
-1. its row in this file points to the experiment directory;
-2. the experiment `README.md` points to at least one dated decision owned by
-   that directory;
-3. the decision points to compact machine evidence such as `metrics.json`,
-   `summary.json`, `acceptance.json`, or `manifest.json`;
-4. remote submission and retrieval provenance stays under `platforms/` or the
-   experiment's `STATUS.md`/`results/REMOTE_LOG.md`;
-5. live state links to the decision and never copies its metrics.
-
-`tests/test_repository_layout.py` checks that each experiment has an entry page and appears in this index.
+Each experiment has an entry page: `README.md` or `protocol.md`.
 
 ## File roles inside an experiment
 

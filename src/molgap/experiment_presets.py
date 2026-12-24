@@ -5,7 +5,7 @@ import re
 
 from .common.paths import validate_relative_path
 from .common.spec import _digest, _identifier, _object, _unique_object
-from .research_memory.trace import file_digest
+from .common.io import file_digest
 
 
 def expand_baseline_preset(item, *, read_local):

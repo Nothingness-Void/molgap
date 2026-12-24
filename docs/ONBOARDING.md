@@ -25,7 +25,7 @@ The staged idea and the locally smoothed 3D noise formula come from TGT
 heads and the training code are this project's own. Do not call the backbone TGT.
 
 For closed and open questions per family read `research_memory/derived/families.md` before
-proposing work. A closed negative releases no retry and no scale-up.
+proposing work.
 
 ## Where to start
 

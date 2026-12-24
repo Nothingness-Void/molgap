@@ -8,17 +8,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
-from molgap.platform_registry import collect_resources, resource_monitor
+from molgap.platform_registry import collect_resources, resource_monitor, resources
 
-FACTS = {p.parent.name: json.loads(p.read_bytes()) for p in sorted((ROOT / "platforms").glob("*/resources.json"))}
+FACTS = resources(ROOT)
 
 
 def collect(enabled=()):
-    state = collect_resources(FACTS, enabled)
-    for name in ((state.get("local") or {}).get("waiting") or [])[:1]:  # a Colab watch waits for a card: who could pay for one
-        state["alerts"] += [{"rule": "colab_account_unused", "target": a["id"], "detail": f"{a['balance']:g} CU and no runtime while {name} waits for a card"}
-                            for a in (state.get("colab") or {}).get("accounts", []) if (a["balance"] or 0) >= 1 and not a["active"]]
-    return state
+    return collect_resources(FACTS, enabled)
 
 
 def route(args):

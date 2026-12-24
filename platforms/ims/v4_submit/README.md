@@ -16,8 +16,7 @@ Mechanical infrastructure, not a scientific protocol. IMS access limits:
 
 1. Copy `run_spec.example.json` into the experiment and fill model, contract, resources, entrypoint,
    arguments and required outputs. Commit; the worktree must be clean.
-2. Run a few small steps of the exact code locally (no full-chain rehearsal).
-3. Run `.venv\Scripts\python.exe platforms\ims\v4_submit\submit_from_windows.py --spec D:\path\to\run_spec.json`
+2. Run `.venv\Scripts\python.exe platforms\ims\v4_submit\submit_from_windows.py --spec D:\path\to\run_spec.json`
    with `MOLGAP_IMS_SSH_KEY` or `--key`. The frozen payload stays in `~/molgap-ims-payloads/<run_id>`
    (`MOLGAP_IMS_PAYLOAD_ROOT` overrides); `--payload` alone addresses it without the checkout.
 
@@ -25,7 +24,7 @@ Each run is immutable under `molgap-v4-submit/runs/<run_id>/`; failed staging is
 record and nothing is deleted recursively. `submission.json` records `preflight_submitting` or
 `training_submitting` before each scheduler request; a lost reply becomes `*_unknown` and needs
 scheduler reconciliation. `--status` reads the durable records; resubmitting a bound run only returns
-the journal. Never change the run ID to get past an uncertain outcome.
+the journal.
 
 **Maintenance guard** (code is the rule): refuses a submission inside the 24 h before 09:00 JST on the
 first Monday of the month, or when now plus 1.25 x train walltime reaches it. It ignores queue wait, so
@@ -67,9 +66,6 @@ The start-of-job check replaces the preflight receipt (`run_provenance.json` say
 manifest hashes, complete manifest, train and development rows ending at or before 3,250,000, row
 identity, shard sizes, inputs, initial state, gate roles and CUDA device (`--accelerator`); any failure
 writes `early_exit.json`. Shard content hashes are not re-read in the job.
-
-The chain rehearsal tool `platforms/ims/family_serial_rehearsal.py` is optional, for changes to the
-chain code itself (`spec --repo <worktree> --run-spec <path> --fixed-root <root> --work <dir>`).
 
 ## CPU test job and execution policy
 

@@ -1,3 +1,4 @@
+"""platforms/kaggle/molgap/kaggle_fixed_mirror.py"""
 from __future__ import annotations
 
 import json

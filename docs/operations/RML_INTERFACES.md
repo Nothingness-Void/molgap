@@ -79,7 +79,7 @@ interval and prediction hashes match; otherwise `effect_meV`, `ci_meV` and `sour
 An erratum (`experiments/<q>/errata/*.json`, `molgap-erratum-v1`) excuses only a narrative `.md` hash
 mismatch inside its own experiment, only for `validate`, with both digests exact. It never covers
 checkpoints, predictions or JSON records. Bound artifact hashes fail closed in `validate` and strict
-acceptance; `check --frozen` proves index freshness only. Never hand-edit `research_memory/derived/`.
+acceptance; `check --frozen` proves index freshness only.
 Replay comparability comes from accepted strict comparison reports; equal unknown fields are not
 comparable. Change a policy selector only as a new policy version.
 

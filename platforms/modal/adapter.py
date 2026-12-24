@@ -28,7 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from adapter_core import (SAFE_ID, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse,  # noqa: E402
-                          _read_arm_state, run_adapter)
+                          _read_arm_state, run_adapter, tail_holdout_token)
 
 GPUS = {"T4": "t4", "L4": "l4", "L40S": "l40s", "A100-40GB": "a100_40gb", "A100-80GB": "a100_80gb"}  # gpu -> rate key
 LIMITS = {"cpu": (2, 1, 8), "memory_gib": (8, 1, 64), "timeout_s": (1800, 60, 86400), "max_attempts": (3, 1, 10),
@@ -168,6 +168,8 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     wanted = ["src", "platforms/modal/worker.py", exp_rel, lane["entry"], *lane["extra_source_files"], *lane["pythonpath"]]
     if any(_has_protected_path(args.repo_root / p) or any(s in p for s in TAIL_SHARDS) for p in wanted):
         return reply(False, "BLOCKED", "protected or tail data among the source files")
+    if bad := tail_holdout_token([*lane["args"], *(f"{k}={v}" for k, v in lane["env"].items())], args.repo_root):
+        return reply(False, "BLOCKED", f"{bad!r} reaches the tail holdout: never train on it")
     with tempfile.TemporaryDirectory(prefix="molgap-modal-") as tmp:
         tar = Path(tmp) / "source.tar"
         done = subprocess.run(["git", "-c", "core.autocrlf=false", "-C", str(args.repo_root), "archive", "--format=tar",

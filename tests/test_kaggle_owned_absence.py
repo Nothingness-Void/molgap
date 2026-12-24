@@ -1,4 +1,4 @@
-"""Synthetic Kaggle owner-list absence checks; no API or network access."""
+"""Synthetic Kaggle owner-list absence checks; no API or network access. (platforms/kaggle/molgap/common/kaggle.py)"""
 from types import SimpleNamespace as NS
 
 import pytest

@@ -23,16 +23,12 @@ Which tests to run, and what a passing check does and does not prove.
 ## Keep the suite small
 
 1. Reproduce a failure in the nearest existing flow first; fix the owner and strengthen that test.
-2. Add a test only when the same failure returns or a new behaviour or IO boundary appears; delete one
-   with nothing left to protect. Routine config changes add none.
-3. Substitute only external boundaries (network, accelerator, clock, injected IO faults); keep the real
+2. Substitute only external boundaries (network, accelerator, clock, injected IO faults); keep the real
    loader, kernel, optimizer and checkpoint owners.
-4. Assert observable outcomes with an independent expectation (exact updates and samples, continuous
+3. Assert observable outcomes with an independent expectation (exact updates and samples, continuous
    versus resumed state).
 
 ## Report
 
 Say what ran (checkout, extracted package or real candidate), which events occurred and what was
-substituted. Passing fixtures never mean "ready to submit". Before a submission run a few small steps
-of the exact submitted code, with one pause and resume if the job can be interrupted; no full-chain
-rehearsal. Do not run extra cloud jobs to replace a missing local check.
+substituted.

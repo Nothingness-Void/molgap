@@ -9,11 +9,7 @@ from typing import Any
 
 from molgap.comparison_readiness import INTERVENTION_FIELDS_BY_PURPOSE
 from molgap.common.spec import require
-
-
-BASE_COMPARABILITY_FIELDS = ("scientific_contract", "dataset_identity", "row_split_identity", "optimizer_identity",
-    "lr_schedule_identity", "target_transform_identity", "precision_identity", "ema_semantics",
-    "evaluation_role_identity", "selection_role_identity", "x_axis_semantics", "terminal_endpoint_identity")
+from .policy import BASE_COMPARABILITY_FIELDS
 
 
 # Keep supported projections separate from

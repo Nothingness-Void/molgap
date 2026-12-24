@@ -42,7 +42,7 @@ Who: M = machine, H = a person or reviewing agent decides.
 | Propose | `platforms/local/local_sched.py submit --label X --gpu` | M | command after `--` | queued job |
 | Propose | `platforms/kaggle/pair.py push --execute` | M | pair file, lane files | staged bundle, `push_intent.json`, kernel version |
 | Propose | `platforms/watch.py run --experiment experiments/<q> --repo-root . --arm A --execute` | M | `experiment.json`, job file | watch state and pulls under the artifact root |
-| Propose | `cli submit [--resume]` (dry run unless `--execute`; calls `platforms/<name>/adapter.py`; IMS uses `platforms/ims/v4_submit/submit_from_windows.py`) | M | committed `experiments/<q>/experiment.json` | submit file or submission. A lost Kaggle push response is `PUSH_STATE_UNKNOWN`: read `pair.py status`, never push blind |
+| Propose | `cli submit [--resume]` (dry run unless `--execute`; calls `platforms/<name>/adapter.py`; IMS uses `platforms/ims/v4_submit/submit_from_windows.py`) | M | committed `experiments/<q>/experiment.json` | submit file or submission. A lost Kaggle push response is `PUSH_STATE_UNKNOWN`: read `pair.py status` |
 | Observe | `platforms/kaggle/check_quota.py`, `platforms/kaggle/check_logs.py`, `platforms/kaggle/dashboard.py live` ([full snapshot](../../platforms/kaggle/dashboard/README.md)) | M | accounts, kernels | stdout |
 | Observe | `platforms/ims/check_queue.py --collect` with optional `--web --snapshot` ([dashboard](../../platforms/ims/dashboard/README.md)) | M | scheduler | snapshot |
 | Retrieve | `cli retrieve --destination <dir>` (`--execute` to copy; refuses protected roles), or `pair.py retrieve` | M | remote outputs | retrieved files, `_summary.json` or `evidence_pack.json` |
@@ -50,7 +50,7 @@ Who: M = machine, H = a person or reviewing agent decides.
 | Accept | `platforms/local/accept_run.py` (`--diagnose`, `--closure-input`), `cli draft-closure` (run-keyed runs) | M | retrieved files | diagnosis, closure draft, terminal records |
 | Accept | `platforms/kaggle/pair.py close` (IMS: `platforms/ims/close.py`) | H | your judgement file | RML closure package; prints the `cli close` command |
 | Archive | `rml check --frozen` (`--portable` lists missing artifacts) | M | RML records | pass or fail |
-| Archive | `cli close --experiment experiments/<q> --verdict KEEP\|STOP\|INCONCLUSIVE` (`--execute` registers; adding `--push` afterwards merges or archives, removes the worktree and pushes, only with the user's yes; INCONCLUSIVE needs `--route archive`) | M | terminal arms, final weight, RML inputs | RML terminal, index, local commit; merge and push only with `--push` |
+| Archive | `cli close --experiment experiments/<q> --verdict KEEP\|STOP\|INCONCLUSIVE` (`--execute` registers; adding `--push` afterwards merges or archives, removes the worktree and pushes; INCONCLUSIVE needs `--route archive`) | M | terminal arms, final weight, RML inputs | RML terminal, index, local commit; merge and push only with `--push` |
 | Archive | `platforms/local/close_experiment_gate.py --experiment experiments/<q>` (full-scale run or recommended-model change only) | M | evidence, RML, git | per-gate PASS/FAIL, storage reclaim |
 | Archive | `cli reindex` (`--execute`), `cli import-closure`, `rml doctor`, `rml terminal-rebuild --trajectory PATH` | M | entry files, branch, trajectory | index lines, imported evidence, derived RML repair |
 
@@ -58,11 +58,10 @@ Who: M = machine, H = a person or reviewing agent decides.
 
 1. **Question and decision line**, written in `protocol.md` before the first result. Read noise from
    `rml levers`; do not copy a gate from an older run.
-2. **Review of new training code:** one pass over the diff. The frozen Kaggle route also reads
-   `pre_submit_review.json`.
-3. **Outcome and reason** in `decision.md`; never edit a decision after closing it.
+2. **Review of new training code:** one pass over the diff. `cli check-workflow` and `prepare-workflow`
+   also read `pre_submit_review.json`.
+3. **Outcome and reason** in `decision.md`.
 4. **Role states:** give `--protected-role-use` only from observed facts.
-5. **Push:** only on the user's word.
 
 ## Obsidian vault
 

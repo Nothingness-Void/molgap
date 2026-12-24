@@ -11,8 +11,8 @@ from .common.paths import MachinePaths, validate_relative_path
 from .experiment_family_artifacts import artifact_adapter
 from .experiment_family_workflow import (EXPECTED, EXPECTED_FAMILY, RunContext,
                                          TargetIdentityBinding, _check_context, _json)
-from .experiment_launch import _safe_local, canonical_json, publish_immutable_bytes
-from .common.io import read_memo
+from .experiment_launch import canonical_json
+from .common.io import _safe_local, publish_immutable_bytes, read_memo
 from .experiment_package import _PackageVerification, read_packaged_text
 from .experiment_spec import _canonical, _digest, _unique_object
 from .research_memory.paths import artifact_locator, bound_artifact_path, repo_local_path
@@ -87,7 +87,7 @@ def _continuation_options(spec, options, receipt, repo_root, verification=None):
 
 def _accepted_continuation_receipt(spec, options, repo_root):
     """Discover only the common successor pinned by accepted canonical arms."""
-    from .research_memory.finalize import current_finalized_directory, load_terminal_input
+    from .research_memory.published import current_finalized_directory, load_terminal_input
     from .research_memory.paths import verify_bound_artifact
 
     root = Path(repo_root).resolve()

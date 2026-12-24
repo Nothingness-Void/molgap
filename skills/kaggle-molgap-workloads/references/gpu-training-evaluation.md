@@ -22,5 +22,5 @@ Before using a metric or embedding, verify model-state compatibility, sample
 identity and order, split and target definitions, finite values, and the
 experiment's comparison gate. For 3D routes, preserve the approved geometry
 relationship between training and inference; current generated-3D production
-inference uses ETKDG. Access a protected or sealed evaluation role only when
-the owning contract has released it.
+inference uses ETKDG. Protected and sealed evaluation roles follow the
+[hard constraints](../../../AGENTS.md#hard-constraints).

@@ -13,10 +13,9 @@ from pathlib import Path
 from typing import Any
 
 from .common.transport import download_pinned_files as _download_selected
-from .experiment_launch import _safe_local
+from .common.io import _safe_local, file_digest
 from .experiment_terminal import _path
-from .research_memory.paths import repo_local_path
-from .research_memory.trace import file_digest
+from .common.paths import repo_local_path
 
 
 def _need(ok, exc, *args):

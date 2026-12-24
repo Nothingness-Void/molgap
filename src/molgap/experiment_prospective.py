@@ -6,14 +6,14 @@ import json
 from pathlib import Path
 import stat
 
-from .experiment_launch import _safe_local
+from .common.io import _safe_local
 from .common.identity import validate_execution_identity
 from .experiment_spec import ExperimentSpec, SCHEMA_VERSION_V2, _canonical, _unique_object
 from .evidence_pointers import load_json_object
 from .research_memory.discovery import discover_records
 from .research_memory.paths import repo_local_path, resolve_repo_pointer, verify_bound_artifact
 from .research_memory.plan import PlanBatchError, plan_many
-from .research_memory.paired import PAIR_SCHEMA
+from .research_memory.schemas import PAIR_SCHEMA
 from .screen_policy import canonical_fingerprint
 from .v5_common import validate_comparison_readiness, validate_v5_evidence_envelope
 

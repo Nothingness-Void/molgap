@@ -4,11 +4,9 @@ import os
 from pathlib import Path
 import tempfile
 from collections.abc import Mapping
-from .io import _safe_local
+from .io import _safe_local, file_digest
 from .spec import _digest
-from .paths import validate_relative_path as _path
-from ..research_memory.paths import repo_local_path
-from ..research_memory.trace import file_digest
+from .paths import repo_local_path, validate_relative_path as _path
 
 
 def download_pinned_files(*, urls: Mapping[str, str], required: Mapping[str, tuple[str, str | None]],

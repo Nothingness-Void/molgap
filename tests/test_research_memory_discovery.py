@@ -113,7 +113,7 @@ def test_discovery_preserves_dangling_link_behavior(tmp_path, relative):
 
 def test_discovery_applies_only_verified_finalized_replacements(tmp_path, monkeypatch):
     from importlib import import_module
-    finalize_module = import_module("molgap.research_memory.finalize")
+    published_module = import_module("molgap.research_memory.published")
     original = _write(tmp_path, "experiments/q/trajectory.json")
     final = _write(tmp_path, "experiments/q/rml_finalized/trajectory.json")
     other = _write(tmp_path, "experiments/a/trajectory.json")
@@ -124,8 +124,8 @@ def test_discovery_applies_only_verified_finalized_replacements(tmp_path, monkey
         calls.append(directory)
         return {"replacements": {"trajectory.json": "experiments/q/trajectory.json"}}
 
-    monkeypatch.setattr(finalize_module, "_verified_receipt", receipt)
-    monkeypatch.setattr(finalize_module, "current_finalized_directory", lambda root, owner: final.parent)
+    monkeypatch.setattr(published_module, "_verified_receipt", receipt)
+    monkeypatch.setattr(published_module, "current_finalized_directory", lambda root, owner: final.parent)
     assert discover_records(tmp_path).trajectories == tuple(sorted((final, other)))
     assert calls == [final.parent]
     assert original.exists()
@@ -133,6 +133,6 @@ def test_discovery_applies_only_verified_finalized_replacements(tmp_path, monkey
     def invalid(directory):
         raise ValueError("finalized package changed")
 
-    monkeypatch.setattr(finalize_module, "_verified_receipt", invalid)
+    monkeypatch.setattr(published_module, "_verified_receipt", invalid)
     with pytest.raises(ValueError, match="finalized package changed"):
         discover_records(tmp_path)

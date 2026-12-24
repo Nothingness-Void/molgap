@@ -3,6 +3,7 @@
   local_sched.py submit --label X [--gpu] [--cpus 4] [--ram-gb 12] [--est-min 20] [--priority 5] [--after ID] -- <command...>
   local_sched.py status [--all] [--json]     # resources, running jobs, and why each queued job waits
   local_sched.py wait ID                     # block until ID ends; exit code 0 only if it finished OK
+  local_sched.py wake                        # run in the background: exits when anything needs a look (wake --help)
   local_sched.py log ID | cancel ID | bump ID N | hold ID | release ID | shutdown-when-idle
 
 Jobs live in D:/molgap-artifacts/sched/ (override: MOLGAP_SCHED_DIR). A background daemon (started for you when work
@@ -55,6 +56,7 @@ NO_WINDOW, NEW_GROUP = 0x08000000, 0x200
 PREEMPT_MAX, PREEMPT_RAM_PCT, PREEMPT_EXTRA_GB = 3, 85, 2
 PREEMPT_RE = re.compile(r"Watchdog: host RAM")  # what the experiments' own watchdogs raise (MemoryError)
 EXTERNAL_FREE_MIN, SNAPSHOT_MAX_AGE_S = 30, 120  # assumed time until a GPU user outside the scheduler lets go
+IDLE_GPU_S, QUEUED_LONG_S, DOWN_S, LOOK_BACK_S = 300, 1800, 20, 3600  # `wake`
 
 
 def put(path: Path, obj) -> None:
@@ -97,6 +99,36 @@ def kill_tree(seen: dict[int, float]) -> None:
                 psutil.Process(pid).kill()
         except psutil.Error:
             pass
+
+
+def tree_bytes(seen: dict[int, float]) -> int:
+    """Private bytes of a job's processes; `seen` (pid -> start time, what kill_tree kills) is brought up to date.
+
+    Windows reuses pids quickly: an entry that ended, or whose pid now belongs to another program, is dropped (start
+    times compared exactly). Children are taken one level at a time, so psutil checks each against its own parent's start
+    time, not the root's."""
+    for pid, ct in list(seen.items()):
+        try:
+            same = psutil.Process(pid).create_time() == ct
+        except psutil.NoSuchProcess:
+            same = False
+        except psutil.Error:  # cannot be read just now: keep it, kill_tree checks again
+            same = True
+        if not same:
+            del seen[pid]
+    total, todo = 0, list(seen)
+    for pid in todo:  # grows as children are found
+        try:
+            pr = psutil.Process(pid)
+            for c in pr.children():
+                if c.pid not in seen:
+                    seen[c.pid] = c.create_time()
+                    todo.append(c.pid)
+            mi = pr.memory_info()
+            total += getattr(mi, "private", mi.rss)
+        except psutil.Error:
+            pass
+    return total
 
 
 # ---- wrapper: one per job; owns the command, the limits, the card lock and the exit file ----
@@ -147,16 +179,7 @@ def wrap(jid: str) -> int:
             time.sleep(2)
             now = time.time()
             ran, last = ran + min(now - last, 4), now  # a sleep or hibernate gap must not count as run time
-            private = 0
-            for pid in list(seen):
-                try:
-                    pr = psutil.Process(pid)
-                    for c in pr.children(recursive=True):
-                        seen.setdefault(c.pid, c.create_time())
-                    mi = pr.memory_info()
-                    private += getattr(mi, "private", mi.rss)
-                except psutil.Error:
-                    pass
+            private = tree_bytes(seen)
             peak = max(peak, private)
             if jp(jid, "stop").exists():
                 reason = "cancelled"
@@ -602,6 +625,58 @@ def cmd_wait(a: argparse.Namespace) -> int:
         time.sleep(5)
 
 
+def look(memo: dict, now: float) -> dict[str, str]:
+    """What `wake` can report as of now, key -> line. "done:" keys happened once; "now:" keys last while the condition does."""
+    import watch  # platforms/watch.py; here only, the daemon and the wrappers do not need it
+    jobs, found, since = load(), {}, memo.setdefault("from", now - LOOK_BACK_S)
+    for j in jobs:
+        if j["state"] in TERMINAL and (j.get("ended") or 0) >= since:
+            found[f"done:{j['id']}"] = f"job {j['state']} {j['id']}: {j.get('reason') or 'exit 0'}"
+    waiting = [j for j in jobs if j["state"] == "QUEUED" and not j["held"] and not j["idle_only"]]
+    for j in waiting:
+        waited = now - max(j["submitted"], j.get("not_before") or 0)
+        if waited > QUEUED_LONG_S:
+            found[f"now:queued:{j['id']}"] = f"job queued {waited / 60:.0f} min {j['id']}: {j.get('reason') or ''}"
+    if not waiting or daemon_up():
+        memo.pop("down_since", None)
+    elif now - memo.setdefault("down_since", now) >= DOWN_S:  # not the moment in which a daemon is starting
+        found["now:daemon"] = f"scheduler dead, {len(waiting)} job(s) waiting; `local_sched.py status` restarts it"
+    if any(j["gpu"] and (j["state"] == "RUNNING" or j in waiting) for j in jobs) or not gpu_lock.card_free()[0]:
+        memo.pop("idle_since", None)
+    else:  # the clock is kept between runs; a GPU job that came and went meanwhile starts it again
+        ended = max((j.get("ended") or 0 for j in jobs if j["gpu"] and j.get("started")), default=0)
+        idle = memo["idle_since"] = max(memo.get("idle_since") or now, ended)
+        if now - idle >= IDLE_GPU_S:
+            found[f"now:idle:{idle:.0f}"] = f"GPU idle {(now - idle) / 60:.0f} min: nothing running or queued for it"
+    for s in watch._states():
+        name = f"{s['experiment']}.{s['arm']}"
+        if s["done"] and s["updated"] >= since:
+            text = s["alerts"][-1]["text"] if s["alerts"] else ""
+            found[f"done:watch:{name}:{s['since']:.0f}"] = f"watch {s['state']} {name}: {text}"
+        elif s["watcher_dead"]:
+            found[f"now:watch:{name}:{s.get('pid')}:{s.get('pid_started')}"] = f"watcher dead {name}, last state {s['state']}"
+    return found
+
+
+def cmd_wake(a: argparse.Namespace) -> int:
+    """Only reads scheduler and watcher state (never starts the daemon); writes its own memory of what it has told."""
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    path = Path(a.state) if a.state else ROOT / "wake.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    while True:
+        memo = get(path) or {}
+        told = set(memo.get("told", []))
+        found = look(memo, time.time())
+        # a finished thing stays told; a condition is forgotten once it is seen to be over, so it can be told again
+        memo["told"] = sorted({k for k in told if k.startswith("done:")} | set(found))
+        put(path, memo)
+        if news := [line for key, line in found.items() if key not in told]:
+            print("\n".join(news))
+            return 0
+        time.sleep(a.interval)
+
+
 def cmd_log(a: argparse.Namespace) -> int:
     try:
         print("\n".join((ROOT / "logs" / f"{a.id}.log").read_text(encoding="utf-8", errors="replace").splitlines()[-a.n:]))
@@ -655,6 +730,21 @@ def main() -> int:
     w.add_argument("id", help="job id printed by submit")
     w.add_argument("--timeout-min", type=float, help="stop waiting after this long (exit 124); the job keeps running")
     w.set_defaults(fn=cmd_wait)
+    wk = sub.add_parser("wake", help="block until anything needs a look (run in the background)",
+                        formatter_class=argparse.RawDescriptionHelpFormatter, description="""\
+Run in the background. It blocks, then prints what happened and exits 0, as soon as any of:
+  a local job ends (DONE, FAILED, CANCELLED)
+  the card is free and no GPU job is running or queued (held does not count) for 5 minutes
+  a job has been queued for more than 30 minutes
+  the scheduler daemon is dead while jobs wait
+  a platforms/watch.py run (Colab, Modal) ends, or its watcher dies
+Act, then start it again. Each event is told once (remembered in wake.json in the queue directory), so a restart
+waits for something new; what happened while it was not running is told at the next start. It restarts nothing.
+To keep the card busy, leave a `submit --gpu --priority 0` job queued as backlog: it starts when no higher job
+can use the card, and is not paused once started. To wait for one job only, use `wait ID`.""")
+    wk.add_argument("--interval", type=float, default=30, help="seconds between looks")
+    wk.add_argument("--state", help="memory file (default: wake.json in the queue directory); one per watching session")
+    wk.set_defaults(fn=cmd_wake)
     lg = sub.add_parser("log", help="tail the job's output")
     lg.add_argument("id", help="job id printed by submit")
     lg.add_argument("-n", type=int, default=40, help="last N lines (default 40)")

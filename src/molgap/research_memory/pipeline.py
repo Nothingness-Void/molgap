@@ -6,7 +6,8 @@ from pathlib import Path
 from typing import Any
 
 from .compiler import rebuild_research_memory
-from .finalize import current_finalized_directory, finalize, verified_receipt
+from .finalize import finalize
+from .published import current_finalized_directory, verified_receipt
 from .paths import repo_local_path
 
 

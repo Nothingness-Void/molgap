@@ -1,6 +1,6 @@
 # Kaggle Adapter
 
-Kaggle is the server-side queue: submit through `pair.py` (or `cli submit`), check the remote state, never start a local slot-trigger process. One route serves every model script; the procedure is in the [skill](../../skills/kaggle-molgap-workloads/SKILL.md).
+Kaggle is the server-side queue: submit through `pair.py` (or `cli submit`). One route serves every model script; the procedure is in the [skill](../../skills/kaggle-molgap-workloads/SKILL.md).
 
 ## Commands (all read-only except `pair.py push` and `upload-dataset`; each has `--help`)
 
@@ -13,17 +13,15 @@ Kaggle is the server-side queue: submit through `pair.py` (or `cli submit`), che
 | `dashboard.py live --open`, `open_kaggle_dashboard.bat` | local live dashboard ([server dashboard](dashboard/README.md)) |
 | `../local/resources.py` | one JSON across platforms, alerts first; `route` rejects platforms that cannot hold a job |
 
-Do not hand-poll `kaggle.exe` or write scratch status scripts. A queue response or a successful push is not training acceptance.
-
 ## What the code enforces before a push
 
 - Clean committed checkout only; the packaged source is exactly what runs.
 - Credentials come from the machine profile by the pair's `owner`; a key with another username is rejected.
-- Quota at least the run's wall cap (default 11 h; `--min-quota-hours 0` skips). A live version of the same pair blocks a new push.
+- Quota at least the longer lane's `est_hours` + startup + 1 h, capped by the wall cap (default 11 h, also used when a lane has no estimate; `--min-quota-hours 0` skips). A live version of the same pair blocks a new push.
 - Every imported module and `{source}` path is packed or listed in `pip_packages`; the isolated import check uses the image package list before upload.
-- The push intent is written just before the POST. A timeout or lost response is `PUSH_STATE_UNKNOWN`, also for an earlier commit: read `status`, never push again blind.
-- Exit 2 pauses a lane. Check remote status before resuming. A live version blocks another push. The lane's `resume` key restores `last_checkpoint.pt` and `train_log.jsonl` per stage by default and skips completed stages.
-- Retrieve while the pushed version is still the latest on Kaggle. Review `_summary.json` and the version pin before closing.
+- The push intent is written just before the POST. A timeout or lost response is `PUSH_STATE_UNKNOWN`, also for an earlier commit: read `status`.
+- Exit 2 pauses a lane. A live version blocks another push. The lane's `resume` key restores `last_checkpoint.pt` and `train_log.jsonl` per stage by default and skips completed stages.
+- Retrieve while the pushed version is still the latest on Kaggle.
 
 ## Accounts
 
@@ -37,7 +35,3 @@ All three hold the accepted, byte-identical private OGB PCQM4Mv2 100K and SCNet-
 references and hashes. Kaggle1 and Kaggle2 may not hold the 1M and full identities. These mirrors give no access to protected evaluation roles.
 Kaggle3 also holds the source layer `nvoid912/molgap-v5-desktop-runtime` (evidence: `platforms/_records/kaggle/molgap_v5_desktop_runtime_kaggle3_v1/`).
 Its batch API did not allocate TPU v5e-8 despite correct metadata; TPU stays gated by an interactive hardware and framework preflight.
-
-## Frozen route
-
-For gptrans_t/2 only, the frozen submit and retrieval scripts live on git branch `archive` (`archive/gptrans_t2/`). Historical evidence stays in `platforms/_records/kaggle/`.

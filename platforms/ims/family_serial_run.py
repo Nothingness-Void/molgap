@@ -284,7 +284,7 @@ def main(argv=None) -> int:
     ap.add_argument("--training-workers", type=int, default=1, help="0 on Windows rehearsals")
     ap.add_argument("--wall-s", type=float, required=True, help="seconds this job may run (the launcher passes walltime - 120); the clock starts at driver start")
     ap.add_argument("--memory-limit-bytes", type=int, required=True, help="memory share of the job in bytes, ncpus x 1.875e9 (the launcher passes it)")
-    ap.add_argument("--guard-host-memory", action="store_true", help="reject before training when peak process RSS exceeds 85% of the memory share")
+    ap.add_argument("--guard-host-memory", action="store_true", help="reject before training when peak process RSS exceeds 85%% of the memory share")
     ap.add_argument("--reserve-s", type=float, default=1800.0, help="kept free at the end for the last checkpoint")
     ap.add_argument("--max-attempts", type=int, default=2, help="a FAILED item is retried on rerun until it has this many attempts")
     ap.add_argument("--continue-after-pause", action="store_true", help="local rehearsal only: a paused item does not stop the driver")

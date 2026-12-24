@@ -30,6 +30,81 @@ FAILURE_MODES = frozenset({"infra_failure", "gate_or_cost_stop", "lost_at_scale"
     "below_gate", "confounded_change", "comparator_missing", "discriminator_missing", "boundary_pass"})
 
 
+_SHARED_FIELDS = frozenset({"known_trajectory_ids", "known_evidence_ids", "source_commit",
+                            "source_hashes", "policy_sha256", "policy_snapshot"})
+PAIR_SCHEMA = "molgap-same-run-replay-binding-v1"
+PAIR_OBSERVATION_SCHEMA = "molgap-same-run-observation-v1"
+_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+_COMMIT = re.compile(r"[0-9a-f]{40}\Z")
+
+
+def validate_pair_binding(value: Any) -> dict[str, str]:
+    if not isinstance(value, Mapping) or set(value) != {"schema", "spec_identity", "logical_run_id", "arm_id",
+            "comparison_role", "reference_arm_id", "reference_trajectory_id", "reference_trajectory_ref"}:
+        raise ValueError("same-run replay binding fields are incomplete or unknown")
+    binding = dict(value)
+    if binding["schema"] != PAIR_SCHEMA or not isinstance(binding["spec_identity"], str) or not _SHA256.fullmatch(binding["spec_identity"]):
+        raise ValueError("invalid same-run replay binding identity")
+    for field in ("logical_run_id", "arm_id", "reference_arm_id", "reference_trajectory_id", "reference_trajectory_ref"):
+        require(not (not isinstance(binding[field], str) or not binding[field].strip()), f"missing same-run replay binding {field}")
+    require(binding["comparison_role"] in {"candidate", "reference"}, "same-run replay binding role must be candidate or reference")
+    if binding["comparison_role"] == "reference" and (binding["arm_id"] != binding["reference_arm_id"]):
+        raise ValueError("same-run reference arm identity mismatch")
+    pointer = binding["reference_trajectory_ref"]
+    parts = pointer.split("/")
+    if (not pointer.startswith("experiments/") or not pointer.endswith("/trajectory.json")
+            or "\\" in pointer or ":" in pointer or any(part in {"", ".", ".."} for part in parts)):
+        raise ValueError("same-run reference must name a prospective experiment trajectory")
+    return binding
+
+
+def pair_binding(trajectory: Mapping[str, Any]) -> dict[str, str] | None:
+    value = trajectory["state_at_start"].get("same_run_replay")
+    return validate_pair_binding(value) if value is not None else None
+
+
+def validate_pair_observation(value: Any) -> dict[str, str]:
+    required = {"schema", "spec_identity", "logical_run_id", "platform_name", "platform_run_reference", "attempt_id",
+        "source_commit", "source_package_sha256"}
+    require(not (not isinstance(value, Mapping) or set(value) != required), "same-run observation fields are incomplete or unknown")
+    observation = dict(value)
+    require(observation["schema"] == PAIR_OBSERVATION_SCHEMA, "unsupported same-run observation schema")
+    for field in ("spec_identity", "source_package_sha256"):
+        require(not (not isinstance(observation[field], str) or not _SHA256.fullmatch(observation[field])), f"invalid same-run observation {field}")
+    if not isinstance(observation["source_commit"], str) or not _COMMIT.fullmatch(observation["source_commit"]):
+        raise ValueError("invalid same-run observation source_commit")
+    for field in ("logical_run_id", "platform_name", "platform_run_reference", "attempt_id"):
+        require(not (not isinstance(observation[field], str) or not observation[field].strip()), f"missing same-run observation {field}")
+    return observation
+
+
+def validate_decision_state(state: dict[str, Any]) -> None:
+    if state.get("schema") == "molgap-decision-state-v2":
+        require(not (not isinstance(state.get("snapshot_ref"), str) or not state["snapshot_ref"]), "decision state requires shared snapshot_ref")
+        require(SHA256_PATTERN.fullmatch(str(state.get("snapshot_sha256", ""))), "decision state requires shared snapshot_sha256")
+        if "known_evidence_ids" not in state:
+            require(not (_SHARED_FIELDS & state.keys()), "compact decision state cannot override shared knowledge")
+            # Validate arm fields structurally; repository readers validate the resolved view.
+            probe = {**state, "known_trajectory_ids": [], "known_evidence_ids": state.get("active_reference_ids", []),
+                     "source_commit": "shared-snapshot"}
+            probe.pop("schema")
+            validate_decision_state(probe)
+            return
+    elif "schema" in state:
+        raise ValueError("unsupported decision state schema")
+    for key in ("known_trajectory_ids", "known_evidence_ids", "active_reference_ids",
+                "available_actions", "role_snapshot_refs"):
+        values = state.get(key)
+        if not isinstance(values, list) or any(not isinstance(v, str) or not v for v in values):
+            raise ValueError(f"decision_state.{key} must be a string array")
+        require(len(set(values)) == len(values), f"duplicate decision_state.{key}")
+    for key in ("chosen_action", "policy_id", "policy_version", "budget_snapshot_ref",
+                "state_timestamp", "source_commit"):
+        require(not (not isinstance(state.get(key), str) or not state[key]), f"missing decision_state.{key}")
+    require(state["chosen_action"] in state["available_actions"], "chosen action unavailable at decision time")
+    require(set(state["active_reference_ids"]) <= set(state["known_evidence_ids"]), "reference unknown at decision time")
+
+
 def validate_closure_facts(facts: Any) -> dict[str, Any]:
     """Optional per-arm closure facts: interpretation by enum, numbers only from a measured file."""
     num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and abs(x) < float("inf")  # no NaN/inf
@@ -92,7 +167,6 @@ def _measurement(value: Any, label: str) -> dict[str, Any]:
 def validate_trajectory(record: Mapping[str, Any]) -> dict[str, Any]:
     record = _mapping(record, "trajectory")
     if "decision_state" in record:
-        from .plan import validate_decision_state
         validate_decision_state(record["decision_state"])
     require(record.get("schema") == TRAJECTORY_SCHEMA, "unsupported trajectory schema")
     _id(record, "trajectory_id", "trajectory")
@@ -113,8 +187,6 @@ def validate_trajectory(record: Mapping[str, Any]) -> dict[str, Any]:
     prior_trajectory_ids = (_texts(state, "prior_trajectory_ids", "trajectory.state_at_start")
                             if "prior_trajectory_ids" in state else [])
     if "same_run_replay" in state:
-        from .paired import validate_pair_binding
-
         binding = validate_pair_binding(state["same_run_replay"])
         require(record["record_mode"] == "prospective", "same-run replay requires a prospective trajectory")
         if binding["comparison_role"] == "reference" and binding["reference_trajectory_id"] != record["trajectory_id"]:
