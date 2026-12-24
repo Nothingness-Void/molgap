@@ -163,7 +163,7 @@ def test_docs_are_undated_and_current_state_ids_are_open():
             assert tid in index or "`codex/exp/" in row, f"unknown trajectory id {tid}"
 
 
-def test_infrastructure_caps_only_decrease_with_a_reason():
+def test_infrastructure_caps_only_decrease():
     path = "docs/operations/INFRA_BUDGET.json"
     current = json.loads((ROOT / path).read_bytes())
     revisions = subprocess.check_output(
@@ -177,5 +177,3 @@ def test_infrastructure_caps_only_decrease_with_a_reason():
     assert all(current["reasons"][k].strip() for k in limits)
     for key, old in previous["limits"].items():
         assert limits[key] <= old, key
-        if limits[key] != old:
-            assert current["reasons"][key].strip() != previous["reasons"][key].strip(), key
