@@ -1086,26 +1086,39 @@ def test_close_merges_into_the_branch_it_is_told_to(capsys, tmp_path):
     assert (code, out["state"]) == (0, "CLOSED")
 
 
-def test_close_accepts_a_small_experiment_with_only_decision_md(capsys, tmp_path):
-    """No research record: nothing to publish or reclaim. CURRENT_STATE is asked for unless the run is known small."""
+def test_close_accepts_a_small_experiment_with_only_decision_md(capsys, tmp_path, monkeypatch):
+    """Real closure gate: nothing to publish or reclaim; full scale needs a trajectory; a paused pair arm still blocks."""
+    monkeypatch.setenv("MOLGAP_VAULT_ROOT", str(tmp_path.parent / f"{tmp_path.name}_vault"))
+    monkeypatch.setenv("MOLGAP_VAULT_AUTOREFRESH", "0")
     _git_repo(tmp_path)
+    (tmp_path / "platforms/local/close_experiment_gate.py").unlink()  # close then runs the real gate
     (tmp_path / EXP).mkdir(parents=True)
     (tmp_path / EXP / "decision.md").write_text("decision\n", encoding="utf-8")
     (tmp_path / "CURRENT_STATE.md").write_text("nothing here\n", encoding="utf-8")
-    (tmp_path / "gate_out.json").write_text(json.dumps({"ok": True, "gates": [], "reclaim": None}), encoding="utf-8")
-    _sh(tmp_path, "add", "-A")
-    _sh(tmp_path, "commit", "-q", "-m", "experiment")
-    _sh(tmp_path, "push", "-q")
     for declared, required in (({}, True), ({"train_rows": 3_250_000}, True),
                                ({"train_rows": 500_000, "recommended_model_change": True}, True),
                                ({"train_rows": 500_000}, False)):
         (tmp_path / EXP / "recipe.json").write_text(json.dumps(declared), encoding="utf-8")
         assert current_state_missing(tmp_path, tmp_path / EXP, ("synth_q",)) is required, declared
-    _sh(tmp_path, "add", "-A")
-    _sh(tmp_path, "commit", "-q", "-m", "scale")
-    _sh(tmp_path, "push", "-q")
+
+    def commit(message):
+        _sh(tmp_path, "add", "-A")
+        _sh(tmp_path, "commit", "-q", "-m", message)
+        _sh(tmp_path, "push", "-q")
+
+    (tmp_path / EXP / "recipe.json").write_text('{"train_rows": 3250000}', encoding="utf-8")
+    commit("full scale")
+    assert "trajectory.json" in _blocked(capsys, tmp_path)["next"]
+    (tmp_path / EXP / "recipe.json").write_text('{"train_rows": 500000}', encoding="utf-8")
+    (tmp_path / EXP / "pair.json").write_text("{}", encoding="utf-8")
+    commit("small pair")
+    status = _retrieved(tmp_path) / "status.json"
+    status.parent.mkdir(parents=True, exist_ok=True)
+    status.write_text(json.dumps({"status": {"arm": {"paused": True, "complete": False}}}), encoding="utf-8")
+    assert "paused" in _blocked(capsys, tmp_path)["next"]
+    status.unlink()
     code, out = _close(capsys, tmp_path, "KEEP")
-    assert (code, out["state"]) == (0, "CLOSED")
+    assert (code, out["state"]) == (0, "CLOSED"), out
 
 
 def test_close_a_pair_experiment_waits_for_its_kernel_verdict(capsys, tmp_path):

@@ -8,7 +8,7 @@ import re
 import sys
 
 from .common.spec import require
-from .closure_prep import current_state_missing
+from .closure_prep import current_state_missing, needs_trajectory
 from .experiment_cli_parser import _DEFAULT_RECEIPT
 from .experiment_cli_platform import (
     _EPHEMERAL_PREFIXES, _EPHEMERAL_SUFFIXES, _VERDICT_OUTCOMES, _confined_file, _exp_rel, _is_exp_ref, _is_safe, _load_validated_spec, _rml_env, _rml_is_finalized, _run_adapter, fold_job_state)
@@ -205,6 +205,8 @@ def _close_preconditions(args, exp_rel: str, adapter: Path, spec: dict, spec_roo
     if blocked and "retrieve the final weight" in blocked[0]["next"] and _rml_is_finalized(args.repo_root, exp_rel, spec, args.verdict):
         blocked[0]["next"] = f"RML already finalized this experiment (not an open run); weights are absent here. Do not retrieve again; check the rest with close_experiment_gate.py --experiment {exp_rel} --verdict {args.verdict} --no-reclaim"
     if blocked: return blocked
+    if spec.get("small") and not (args.trajectory or args.terminal) and needs_trajectory(spec_root / exp_rel):
+        return _stop("BLOCKED", "a full-scale run or recommended-model change needs its trajectory.json before close")
     name = exp_rel.split("/")[1]
     state_root = spec_root if (spec_root / "CURRENT_STATE.md").is_file() else args.repo_root
     if args.verdict == "KEEP" and current_state_missing(state_root, spec_root / exp_rel, (name, spec.get("trajectory_id"))):

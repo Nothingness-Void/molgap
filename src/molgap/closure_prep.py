@@ -28,10 +28,8 @@ def is_cpu_test(exp: Path) -> bool:
 FULL_SCALE_ROWS = 3_000_000  # the PCQM full training set is 3.25M rows; 100K and 500K runs are small
 
 
-def current_state_missing(root: Path, exp: Path, keys) -> bool:
-    """A full-scale run or a recommended-model change needs a CURRENT_STATE.md line; so does a run of unknown scale."""
-    if is_cpu_test(exp):  # a route test is not project state
-        return False
+def declared_scale(exp: Path) -> tuple[list[int], bool]:
+    """Declared training rows, and whether the experiment says it changes the recommended model."""
     rows, changes = [], False
     for path in (*exp.glob("*.json"), *exp.glob("*/recipe.json")):
         try:
@@ -41,6 +39,20 @@ def current_state_missing(root: Path, exp: Path, keys) -> bool:
         if isinstance(record, dict):
             changes = changes or record.get("recommended_model_change") is True
             rows += [record["train_rows"]] if type(record.get("train_rows")) is int else []
+    return rows, changes
+
+
+def needs_trajectory(exp: Path) -> bool:
+    """A declared full-scale run or recommended-model change is never a small experiment."""
+    rows, changes = declared_scale(exp)
+    return changes or max(rows, default=0) >= FULL_SCALE_ROWS
+
+
+def current_state_missing(root: Path, exp: Path, keys) -> bool:
+    """A full-scale run or a recommended-model change needs a CURRENT_STATE.md line; so does a run of unknown scale."""
+    if is_cpu_test(exp):  # a route test is not project state
+        return False
+    rows, changes = declared_scale(exp)
     if rows and max(rows) < FULL_SCALE_ROWS and not changes:
         return False
     try:
