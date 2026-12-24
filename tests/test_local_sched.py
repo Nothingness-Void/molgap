@@ -4,6 +4,7 @@ Every test uses a temporary queue directory and fake GPU/process readings; the f
 stopped by the test that started them."""
 from __future__ import annotations
 
+import argparse
 import ctypes
 import json
 import os
@@ -348,3 +349,54 @@ def test_a_reused_pid_is_neither_counted_nor_killed(sched, monkeypatch):
     finally:
         for p in [*real(stranger.pid).children(recursive=True), stranger] if stranger.poll() is None else []:
             p.kill()
+
+
+def test_local_scheduler_orders_chains_limits_and_cancels_real_jobs(sched):
+    """Real wrapper processes, fake card: priority and shortest-first order, gap filling, dependencies, RAM limit, cancel, hold."""
+    ls, submit, state = sched.ls, sched.submit, sched.state
+
+    def settle(*ids):
+        for _ in range(200):
+            ls.tick()
+            if all(state(i)["state"] in ls.TERMINAL for i in ids):
+                return
+            time.sleep(0.3)
+        raise AssertionError({i: state(i) for i in ids})
+
+    low, high = submit("low", "pass", "--gpu", "--priority=3"), submit("high", "pass", "--gpu", "--priority=9")
+    child, bad = submit("child", "pass", f"--after={low}"), submit("bad", "raise SystemExit(3)")
+    orphan = submit("orphan", "pass", f"--after={bad}")
+    hog = submit("hog", "b = bytearray(400 * 2**20); import time; time.sleep(60)", "--ram-gb=0.1")
+    held, sleeper = submit("held", "pass", "--priority=9"), submit("sleeper", "import time; time.sleep(60)")
+    ls.cmd_request(argparse.Namespace(id=held, verb="hold"))
+    settle(low, high, child, bad, orphan, hog)
+    assert state(high)["started"] < state(low)["started"] and state(low)["state"] == state(high)["state"] == "DONE"
+    assert state(child)["state"] == "DONE" and state(child)["started"] >= state(low)["ended"]
+    assert state(bad)["rc"] == 3 and "dependency" in state(orphan)["reason"] and state(orphan)["state"] == "FAILED"
+    assert state(hog)["state"] == "FAILED" and "RAM" in state(hog)["reason"]
+    assert state(held)["state"] == "QUEUED" and state(held)["reason"] == "held"
+    ls.cmd_request(argparse.Namespace(id=sleeper, verb="cancel"))
+    ls.cmd_request(argparse.Namespace(id=held, verb="cancel"))
+    settle(sleeper, held)
+    assert state(sleeper)["state"] == state(held)["state"] == "CANCELLED"
+    # shortest first within a priority; a short GPU job fills the gap before a reserved job, a long one does not
+    big, small = submit("big", "pass", "--gpu", "--est-min=500"), submit("small", "pass", "--gpu", "--est-min=5")
+    settle(small, big)
+    assert state(small)["started"] < state(big)["started"]
+    late = submit("late", "pass", "--gpu", "--priority=9", "--not-before=+60m", "--est-min=5")
+    quick, slow = submit("quick", "pass", "--gpu", "--est-min=5"), submit("slow", "pass", "--gpu", "--est-min=120")
+    settle(quick)
+    assert state(slow)["state"] == "QUEUED" and "behind GPU job" in state(slow)["reason"]
+    assert ls.estimator(ls.load())(state(low))[1] == "history of 1"
+    for jid in (late, slow):
+        ls.cmd_request(argparse.Namespace(id=jid, verb="cancel"))
+    settle(late, slow)
+    # neither a shorter follow-up nor a held job may keep the card from the job ahead of it
+    parked = submit("parked", "pass", "--gpu", "--priority=9")
+    ls.cmd_request(argparse.Namespace(id=parked, verb="hold"))
+    first = submit("first", "pass", "--gpu", "--est-min=280")
+    follow_up = submit("follow", "pass", "--gpu", "--est-min=120", f"--after={first}")
+    settle(first, follow_up)
+    assert state(follow_up)["state"] == "DONE" and state(parked)["state"] == "QUEUED"
+    ls.cmd_request(argparse.Namespace(id=parked, verb="cancel"))
+    settle(parked)

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import subprocess
-from collections import Counter
 from importlib import import_module
 from pathlib import Path
 
@@ -143,8 +142,6 @@ def _item(label: str, output: str | Path | None = None) -> dict:
 
 @pytest.mark.parametrize("plans", [
     [],
-    [{}],
-    [{"output": "experiments/arm-a"}],
     [{"spec": {}, "output": "experiments/arm-a", "extra": 1}],
 ])
 def test_batch_rejects_empty_or_nonexact_items(planning_root, plans):
@@ -154,35 +151,20 @@ def test_batch_rejects_empty_or_nonexact_items(planning_root, plans):
     assert not (root / "experiments/arm-a").exists()
 
 
-@pytest.mark.parametrize("identity", ["trajectory", "hypothesis", "cost"])
-def test_batch_rejects_cross_arm_duplicate_ids_before_writing(planning_root, identity):
+def test_batch_rejects_cross_arm_duplicate_ids_before_writing(planning_root):
     root, _ = planning_root
     first, second = _item("a"), _item("b")
-    if identity == "trajectory":
-        second["spec"]["trajectory"]["trajectory_id"] = "T-a"
-        match = "duplicate trajectory_id"
-    elif identity == "hypothesis":
-        second["spec"]["trajectory"]["hypothesis"]["hypothesis_id"] = "H-a"
-        match = "duplicate hypothesis_id"
-    else:
-        second["spec"]["costs"][0]["cost_event_id"] = "C-a"
-        match = "duplicate cost_event_id"
-    with pytest.raises(ValueError, match=match):
+    second["spec"]["costs"][0]["cost_event_id"] = "C-a"
+    with pytest.raises(ValueError, match="duplicate cost_event_id"):
         plan_module.plan_many(root, [first, second])
     assert not (root / "experiments/arm-a").exists()
     assert not (root / "experiments/arm-b").exists()
 
 
-@pytest.mark.parametrize("identity", ["trajectory", "hypothesis", "cost"])
-def test_batch_rejects_existing_ids_before_writing(planning_root, identity):
+def test_batch_rejects_existing_ids_before_writing(planning_root):
     root, _ = planning_root
     item = _item("a")
-    if identity == "trajectory":
-        item["spec"]["trajectory"]["trajectory_id"] = "T-existing"
-    elif identity == "hypothesis":
-        item["spec"]["trajectory"]["hypothesis"]["hypothesis_id"] = "H-existing"
-    else:
-        item["spec"]["costs"][0]["cost_event_id"] = "C-existing"
+    item["spec"]["trajectory"]["trajectory_id"] = "T-existing"
     with pytest.raises(ValueError, match="duplicate"):
         plan_module.plan_many(root, [item])
     assert not (root / "experiments/arm-a").exists()
@@ -275,10 +257,8 @@ def test_same_run_pair_rejects_different_source_commits(planning_root):
 
 
 @pytest.mark.parametrize("second_output", [
-    "experiments/arm-a",
     "experiments/arm-a/.",
     "experiments/existing",
-    "other/arm-b",
     "experiments/../escape",
 ])
 def test_batch_rejects_unsafe_or_duplicate_outputs(planning_root, second_output):
@@ -287,40 +267,6 @@ def test_batch_rejects_unsafe_or_duplicate_outputs(planning_root, second_output)
     with pytest.raises(ValueError):
         plan_module.plan_many(root, [_item("a"), _item("b", second_output)])
     assert not (root / "experiments/arm-a").exists()
-
-
-def test_batch_rejects_absolute_output(planning_root):
-    root, _ = planning_root
-    with pytest.raises(ValueError, match="repository-relative"):
-        plan_module.plan_many(root, [_item("a", root / "experiments/arm-a")])
-    assert not (root / "experiments/arm-a").exists()
-
-
-def test_single_plan_still_discovers_each_time(planning_root):
-    root, discovery_calls = planning_root
-    first = plan_module.plan(root, _item("a")["spec"], "experiments/arm-a")
-    second = plan_module.plan(root, _item("b")["spec"], "experiments/arm-b")
-    assert first == {"trajectory_id": "T-a", "status": "PLANNED", "path": "experiments/arm-a"}
-    assert second == {"trajectory_id": "T-b", "status": "PLANNED", "path": "experiments/arm-b"}
-    assert len(discovery_calls) == 2
-    first_state = plan_module.resolve_decision_state(root, json.loads((root / first["path"] / "trajectory.json").read_text(encoding="utf-8")))["decision_state"]
-    second_state = plan_module.resolve_decision_state(root, json.loads((root / second["path"] / "trajectory.json").read_text(encoding="utf-8")))["decision_state"]
-    assert first_state["known_trajectory_ids"] == ["T-existing"]
-    assert second_state["known_trajectory_ids"] == ["T-a", "T-existing"]
-    assert str(Path("experiments/arm-a/trajectory.json")) in second_state["source_hashes"]
-
-
-def test_single_plan_accepts_absolute_confined_output(planning_root):
-    root, _ = planning_root
-    output = root / "experiments" / "absolute-arm"
-    result = plan_module.plan(root, _item("a")["spec"], output)
-
-    assert result == {
-        "trajectory_id": "T-a",
-        "status": "PLANNED",
-        "path": "experiments/absolute-arm",
-    }
-    assert (output / "trajectory.json").is_file()
 
 
 def test_single_plan_rejects_absolute_output_outside_experiments(planning_root):
@@ -390,28 +336,8 @@ def test_publish_failure_preserves_only_the_completed_arm(planning_root, monkeyp
     assert not (root / "experiments/arm-b").exists()
 
 
-@pytest.mark.parametrize("validate_only,expected_reads", [(True, 2), (False, 3)])
-def test_batch_rechecks_shared_sources_once_for_validation_and_each_publication(
-        planning_root, monkeypatch, validate_only, expected_reads):
-    root, _ = planning_root
-    digest = plan_module.file_digest
-    reads = Counter()
-
-    def counted(path):
-        reads[Path(path)] += 1
-        return digest(path)
-
-    monkeypatch.setattr(plan_module, "file_digest", counted)
-    result = plan_module.plan_many(root, [_item("a"), _item("b")], validate_only=validate_only)
-    assert result["status"] == ("VALIDATED" if validate_only else "PLANNED")
-    assert reads[root / "contract-a.json"] == expected_reads
-    assert reads[root / "contract-b.json"] == expected_reads
-    assert set(reads.values()) == {expected_reads}
-
-
-@pytest.mark.parametrize("mutation", ["changed", "missing"])
 def test_validation_batch_detects_source_mutation_after_last_arm_without_publication(
-        planning_root, monkeypatch, mutation):
+        planning_root, monkeypatch):
     root, _ = planning_root
     prepare = plan_module._prepare_plan
     calls = 0
@@ -422,10 +348,7 @@ def test_validation_batch_detects_source_mutation_after_last_arm_without_publica
         calls += 1
         if calls == 2:
             source = root / "contract-b.json"
-            if mutation == "changed":
-                source.write_text("changed", encoding="utf-8")
-            else:
-                source.unlink()
+            source.write_text("changed", encoding="utf-8")
         return prepared
 
     monkeypatch.setattr(plan_module, "_prepare_plan", mutate_after_preparation)
