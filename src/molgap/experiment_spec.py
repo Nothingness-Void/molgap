@@ -156,7 +156,7 @@ def training_adapter(arm: dict) -> TrainingAdapter:
 
 def validate_family_addons(family, addons):
     """Reuse static Spec/execution registrations for accelerated slot composition."""
-    adapter = TRAINING_ADAPTERS[(family, "2")]
+    adapter = shared_training_adapters()[family]
     names, groups = set(), set()
     for addon in addons:
         require(not (type(addon) is not dict or set(addon) != {'name', 'version', 'config', 'source_sha256'}), "Invalid reviewed slot declaration")

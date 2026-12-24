@@ -27,13 +27,17 @@ def _dispatch(args) -> tuple[dict, int]:
         from dataclasses import asdict
         from .experiment_spec import TRAINING_ADAPTERS, shared_training_adapters
         from .experiment_catalog import FAMILIES,ADDONS
+        from .common.spec import EXECUTION_RUNTIME_FIELDS
         # The scientific input compiler accepts exactly the shared recipe owners
         # (family_training_runner.INTERFACES) and only the addons they register.
         compiler={a.family:a for a in shared_training_adapters().values()}
         families=[]
         for key,contract in FAMILIES.items():
             adapter=TRAINING_ADAPTERS.get(key)
-            families.append({**asdict(contract),"execution_support":
+            row=asdict(contract)
+            for field in EXECUTION_RUNTIME_FIELDS if contract.execution is not None else ():
+                row["execution"].pop(field)
+            families.append({**row,"execution_support":
                 "DECLARATION_ONLY" if adapter is None else
                 "CPU_SYNTHETIC_ONLY" if adapter.cpu_synthetic_only else "REGISTERED_REQUIRES_QUALIFICATION",
                 "runnable_via_compiler":key in compiler,

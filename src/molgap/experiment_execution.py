@@ -104,8 +104,7 @@ def build_addon_declaration(family, addon, *, repo_root, config=None, version="1
     if config is None:
         if any(field.kind not in {"literal", "initialization_seed"} for field in contract.config_fields):
             raise ValueError("This addon requires an explicit bounded configuration")
-        config = {field.name: initialization_seed if field.kind == "initialization_seed" and family[1] == "3"
-                  else field.value for field in contract.config_fields}
+        config = {field.name: field.value for field in contract.config_fields}
     validate_addon_config(contract, config, name=addon, family_version=family[1],
                           initialization_seed=initialization_seed)
     source = _source(Path(repo_root).resolve(), "src/" + contract.source_module.replace(".", "/") + ".py")
@@ -146,8 +145,6 @@ def workflow_capabilities(spec: ExperimentSpec) -> dict:
 def build_family_recipe(family: tuple[str, str], *, addon: str | tuple[str, ...] | None = None,
                         addon_version: str = "1", recipe_config: dict | None = None,
                         source_idx_sha256: str | None = None, target_sha256: str | None = None,
-                        seed: int | None = None, initialization_sha256: str | None = None,
-                        execution_torch_version: str | None = None,
                         configuration=None, train_role_identity=None, development_role_identity=None,
                         logging=None, resume_keep_count=None) -> dict:
     """Build owned constants before freezing the Spec; never read development rows."""
@@ -167,16 +164,13 @@ def build_family_recipe(family: tuple[str, str], *, addon: str | tuple[str, ...]
     else:
         mode = "reference" if addon is None else adapter.addon(addon, addon_version).mode
     if adapter.model_factory is not None:
-        if any(value is not None for value in (seed, initialization_sha256, execution_torch_version,
-                                               configuration, train_role_identity, development_role_identity)):
+        if any(value is not None for value in (configuration, train_role_identity, development_role_identity)):
             raise ValueError("Generic graph recipes require their explicit recipe_config")
         return import_module(adapter.module).build_screen_recipe(mode, family=family,
             source_idx_sha256=source_idx_sha256, target_sha256=target_sha256,
             recipe_config=recipe_config)
     require(recipe_config is None, "Owned family configuration must use its existing recipe interface")
     if adapter.module == "molgap.family_training_runner":
-        if any(value is not None for value in (seed, initialization_sha256, execution_torch_version)):
-            raise ValueError("Shared recipe pins seed/initialization/runtime in configuration")
         names = addon if isinstance(addon, tuple) else (() if addon is None else (addon,))
         if configuration is None or tuple(a["name"] for a in configuration.addons) != (
                 names if mode == "composed" else ()):
@@ -190,18 +184,8 @@ def build_family_recipe(family: tuple[str, str], *, addon: str | tuple[str, ...]
             resume_keep_count=resume_keep_count)
     if configuration is not None or train_role_identity is not None or development_role_identity is not None:
         raise ValueError("Explicit shared configuration requires the shared family interface")
-    options = {}
-    if execution_torch_version is not None:
-        require(family == ('neural_atom_k1', '2'), "Execution runtime pin requires K1")
-        options["execution_torch_version"] = execution_torch_version
-    if seed is not None or initialization_sha256 is not None:
-        require(family == ('neural_atom_k1', '2'), "Explicit seed initialization is not supported by this trainer")
-        if seed is not None:
-            options["seed"] = seed
-        if initialization_sha256 is not None:
-            options["initialization_sha256"] = initialization_sha256
     return import_module(adapter.module).build_screen_recipe(mode,
-        source_idx_sha256=source_idx_sha256, target_sha256=target_sha256, **options)
+        source_idx_sha256=source_idx_sha256, target_sha256=target_sha256)
 
 
 def check_family_recipes(spec, repo_root, recipes):
@@ -336,8 +320,7 @@ def execute_training_phase(*, spec, job, phase, source_root, package_dir,
         # Retained family trainers keep their frozen completion call. The owning
         # inspection applies the explicit contract encoding at dispatch closure.
         from .experiment_family_workflow import inspect_output
-        normalized = Path(output) / "normalized" if adapter.artifact_adapter == "gptrans-v1" else Path(output)
         import json
         expected = json.loads(recipe.read_text(encoding="utf-8"))["acceptance_requirements"]
-        return inspect_output(normalized, context=context, expected=expected, target_identity=target_identity)
+        return inspect_output(Path(output), context=context, expected=expected, target_identity=target_identity)
     return result

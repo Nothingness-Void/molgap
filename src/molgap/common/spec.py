@@ -36,6 +36,19 @@ class FamilyExecution:
     target_identity_in_completion: bool = False
     profile_adapter: str | None = None
     cpu_synthetic_only: bool = False
+    # Everything below is runtime-only and stays out of the catalog listing.
+    resume_keys: tuple[str, ...] = ("model", "optimizer", "scheduler", "rng_state")
+    ema_required: bool = False
+    artifact_protocol: str = "family-session"
+    inspector: str = "molgap.family_training_outputs:inspect_session_output"
+    batch_size: int = 128
+    prepared_loader: bool = False
+    substrate: bool = False
+    backbone: str | None = None  # "module:function(variant=)" for policies without their own construct
+
+
+EXECUTION_RUNTIME_FIELDS = ("resume_keys", "ema_required", "artifact_protocol", "inspector",
+                            "batch_size", "prepared_loader", "substrate", "backbone")
 
 
 @dataclass(frozen=True)

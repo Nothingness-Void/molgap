@@ -36,7 +36,7 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 ### Model Registry, Active Backbones & Shared Training
 | Path | Owns |
 |---|---|
-| `src/molgap/experiment_catalog.py`, `src/molgap/experiment_execution.py` | Single family/addon declarations, compiler runnable status, worker dispatch |
+| `src/molgap/model_families/`, `src/molgap/experiment_catalog.py`, `src/molgap/experiment_execution.py` | One data-only contract file per family, their discovery, worker dispatch |
 | `src/molgap/gptrans.py`, `src/molgap/gptrans_bond_local.py`, `src/molgap/pcqm_gptrans_v4.py`, `src/molgap/gptrans_execution_*.py` | GPTrans-T node/pair core, true-bond residual addon, V4 100K reference, accelerated backend |
 | `src/molgap/family_training_*.py`, `src/molgap/training/`, `src/molgap/data/`, `src/molgap/models/` | Shared K1/GPTrans training loop/state/loaders/policy, packed fixed records, model substrate |
 | `src/molgap/training_logging.py`, `src/molgap/model_substrate.py`, `src/molgap/source_dependencies.py` | Frozen training log cadence ([family core](docs/operations/FAMILY_TRAINING_CORE.md#code-owners)), addon slots, AST source closure |

@@ -341,7 +341,7 @@ def _compile_scientific_input(path, root, value):
         _identifier(item["arm_id"], "arm_id")
         _object(item["model"], "family version addons", "model")
         family = (item["model"]["family"], item["model"]["version"])
-        require(family in {('neural_atom_k1', '3'), ('gptrans_t', '2')}, "Scientific compiler supports reviewed shared K1/3 and GPTrans/2 only")
+        require(family in INTERFACES.values(), "Scientific compiler supports registered shared recipe families only")
         record, baseline = read_recipe(local(item["recipe_ref"]))
         if preset is not None and baseline.initialization_sha256 != preset["initialization_state_sha256"]:
             raise ValueError("Preset initialization differs from its frozen recipe")
