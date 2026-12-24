@@ -16,7 +16,7 @@ from .common.transport import download_pinned_files as _download_selected
 from .experiment_launch import _safe_local
 from .experiment_terminal import _path
 from .common.paths import repo_local_path
-from .research_memory.trace import file_digest
+from .common.io import file_digest
 
 
 def _need(ok, exc, *args):

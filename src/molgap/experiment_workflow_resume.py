@@ -80,7 +80,7 @@ def _repair_payloads(spec, root, package, manifest, declaration):
 def resolve_terminal_resume(resolved, prepared, authority=None, *, strict_inputs=None):
     """Reuse prepared resume pins at acceptance; do not rerun release checks."""
     from .common.paths import repo_local_path
-    from .research_memory.trace import file_digest
+    from .common.io import file_digest
 
     options, spec = resolved["options"], resolved["spec"]
     root = Path(options["repo_root"])
