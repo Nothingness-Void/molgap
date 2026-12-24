@@ -16,7 +16,7 @@ for workflow order read [LIFECYCLE_MAP.md](docs/operations/LIFECYCLE_MAP.md) and
 ## The 500K distance-front / Gap-back chain
 
 `src/molgap/front_back/` owns the three stages `pretrain` (M2), `front` (M1, or the 3.0M half front) and `back` (C1),
-polar-H nodes and the compiled forward; `run.py --help` text lists the choices. A new experiment keeps only its own
+polar-H nodes and the compiled forward; the entry script's `--help` lists the choices. A new experiment keeps only its own
 folder: its entry script calls `main`, fixing what it changes, and a new loss is a subclass of a task in `tasks.py`,
 whose file joins the checkpoint identity.
 Experiments before 2026-12-24 keep their own copies; their checkpoints load here but do not resume here.

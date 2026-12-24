@@ -5,6 +5,7 @@ Construction order is part of the numbers: the pair head (and the back's distanc
 import hashlib
 import inspect
 import json
+from copy import copy
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,8 @@ from torch import nn
 from torch.nn import functional as F
 
 from molgap.common.io import atomic_json_write
+from molgap.gptrans_execution_hotpath import MODEL_FIELDS, development_cpu_view
+from molgap.training_reproducibility import sha256_file
 
 from .data import BIN_CENTERS, DEV_START, dense_positions, noisy_distances, pair_index, to_device, true_bins
 from .model import HALF, ExpectedRBFDistanceInput, TGTNet, molecule_mean_ce, weight_hash
@@ -155,7 +158,8 @@ class BackTask(Task):
         self.model.eval()
         raw = np.empty((draws, len(self.truth)), dtype=np.float32)
         for cpu, rows in self.dev:
-            batch = to_device(cpu, self.device)
+            # model fields only: no DFT coordinate or validity flag reaches a dev prediction
+            batch = copy(development_cpu_view(cpu)).to(self.device, *MODEL_FIELDS, non_blocking=True)
             for draw in range(draws):
                 gap, _ = self.forward(batch)
                 raw[draw, rows] = (gap.float() * self.norm[1] + self.norm[0]).cpu().numpy()
@@ -173,18 +177,20 @@ class BackTask(Task):
         return dict(dev_k1_mae_meV=self.mae_mev(self.predictions(1)[0]), frozen_m1_unchanged=self.check_frozen())
 
     def finalize(self, engine):
-        """Write dev_predictions.npz and gate3_cloud.json (the names the stored scorers read)."""
+        """Write dev_predictions.npz and gate3_cloud.json, under the names the stored scorers use."""
         self.model.load_state_dict(engine.ema.state_dict(), strict=True)
         one, eight = self.predictions(1), self.predictions(8).astype(np.float64)
         mean, median = eight.mean(0), np.median(eight, axis=0)
         record = dict(engine.identity, inference_dev_rows=len(self.truth), mae_k1_single_meV=self.mae_mev(one[0]),
                       mae_k8_m1_dropout_mean_meV=self.mae_mev(mean), mae_k8_m1_dropout_median_meV=self.mae_mev(median),
                       frozen_m1_unchanged=self.check_frozen(), m1_weight_sha256=self.front_sha,
-                      m3_weight_sha256=weight_hash(self.model))
+                      m3_weight_sha256=weight_hash(self.model),
+                      m3_checkpoint_sha256=sha256_file(engine.out / "final_ema.pt"))
         temp = engine.out / ".dev_predictions.tmp.npz"
         np.savez_compressed(temp, source_idx=np.arange(DEV_START, DEV_START + len(self.truth)), truth_eV=self.truth,
                             k1_single=one[0], k8_m1_dropout_mean=mean, k8_m1_dropout_median=median,
-                            k1_draws_eV=one, k8_m1_dropout_draws_eV=eight)
+                            k1_draws_eV=one, k8_m1_dropout_draws_eV=eight,
+                            metadata_json=json.dumps(record))
         temp.replace(engine.out / "dev_predictions.npz")
         atomic_json_write(record, engine.out / "gate3_cloud.json")
         print("GATE3_CLOUD " + json.dumps(record), flush=True)
