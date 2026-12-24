@@ -285,3 +285,40 @@ def test_submit_refuses_reserved_rows_and_queues_nothing(sched, monkeypatch, cap
         assert sched.ls.main() == 2 and "tail holdout" in capsys.readouterr().err
     assert not list(sched.root.glob("jobs/*.json"))
     sched.submit("fine", "pass", "--env", "ROWS=3250000")
+
+
+def test_wake_tells_each_event_once_and_keeps_the_idle_clock(sched, monkeypatch, capsys):
+    ls, root, now = sched.ls, sched.root, time.time()
+    monkeypatch.setenv("MOLGAP_ARTIFACT_ROOT", str(root))
+    monkeypatch.setattr(ls.gpu_lock, "card_free", lambda: (True, "idle"))
+    done = sched.submit("ran", "pass", "--gpu")
+    ls.put(ls.jp(done), {**sched.state(done), "state": "DONE", "started": now - 90, "ended": now - 30})
+
+    def wake(at):
+        monkeypatch.setattr(ls.time, "time", lambda: at)
+        naps = []
+        monkeypatch.setattr(ls.time, "sleep", lambda s: naps.append(s) if len(naps) < 2 else (_ for _ in ()).throw(TimeoutError))
+        monkeypatch.setattr(sys, "argv", ["x", "wake"])
+        try:
+            assert ls.main() == 0
+        except TimeoutError:
+            pass  # still waiting after three looks
+        return capsys.readouterr().out
+
+    assert f"job DONE {done}" in wake(now)
+    assert wake(now + 1) == ""  # a restart does not report it again
+    assert "GPU idle 5 min" in wake(now + 301) and wake(now + 600) == ""
+    queued = sched.submit("later", "pass", "--gpu")
+    ls.put(ls.jp(queued), {**sched.state(queued), "submitted": now - 2000})
+    text = wake(now + 700)
+    assert f"queued 45 min {queued}" in text and "scheduler dead" not in text  # dead only after DOWN_S
+    assert "scheduler dead" in wake(now + 730) and wake(now + 740) == ""
+    ls.put(ls.jp(queued), {**sched.state(queued), "state": "FAILED", "started": now + 750, "ended": now + 800, "reason": "exit 1"})
+    (root / "watch").mkdir()
+    state = {"experiment": "e", "arm": "a", "done": False, "state": "RUNNING", "since": now, "alerts": [], "pid": 1, "pid_started": 0}
+    (root / "watch" / "e.a.json").write_text(json.dumps(state), encoding="utf-8")
+    text = wake(now + 900)
+    assert f"job FAILED {queued}: exit 1" in text and "watcher dead e.a" in text
+    assert "GPU idle 5 min" in wake(now + 1201)  # a new idle spell after the job, timed from the look at +900
+    (root / "watch" / "e.a.json").write_text(json.dumps({**state, "done": True, "state": "COMPLETE"}), encoding="utf-8")
+    assert "watch COMPLETE e.a" in wake(time.time())
