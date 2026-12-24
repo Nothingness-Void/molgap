@@ -23,13 +23,13 @@ Declare capabilities once in `src/molgap/model_families/<family>.py`; every regi
 
 ## New addon checklist
 
-For a slot addon on K1/3 or GPTrans/2, once its model is *repeated*
+For a slot addon on GPTrans/2, once its model is *repeated*
 ([stages](EXPERIMENT_QUICKSTART.md#storage-addons-and-tests)):
 
 1. **Module** `src/molgap/<name>.py`: first docstring line is its `catalog --compact` purpose; define
    `apply_addon(model, config)` as in `substrate_scale_addon.py`; start parameters at zero or identity.
 2. **Contract:** one `(name, "1"): AddonContract(...)` in its family file's `ADDONS`: `family`, a new `exclusive_group`,
-   `source_module`, `config_fields`, `family_versions=("3",)`, `execution_modes=(("3", "composed"),)`,
+   `source_module`, `config_fields`, `family_versions=("2",)`, `execution_modes=(("2", "composed"),)`,
    `apply_hook="molgap.<name>:apply_addon"`.
 3. **Nothing else to register.**
 4. **Check** on CPU: `platforms/local/run.py -- catalog --compact` shows it `runnable=true`.
@@ -44,7 +44,8 @@ closed.
    (artifact adapter name, batch size, loader, substrate and backbone flags) and `ADDONS`; copy
    `gptrans_t.py`. Import only `common.spec`.
 2. The model module, flat in `src/molgap/`. A whole model: an addon whose `policy_hook` returns
-   `FamilyModePolicy(construct=..., standalone_model=True)`; without `backbone`, mode `reference`
-   does not run.
+   `FamilyModePolicy(construct=..., standalone_model=True)`. `FamilyExecution.backbone` (used by
+   mode `reference`) works only for a model with the GPTrans layout interface (`bind_model_layout`);
+   any other model takes the standalone route and, without `backbone`, has no runnable `reference`.
 3. The frozen family runner still hashes `gptrans.py` and `pcqm_gptrans_v4.py` as the arm base of
    every family; a new family's own code is bound by its addon `source_sha256`.

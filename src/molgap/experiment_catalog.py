@@ -24,6 +24,8 @@ def _discover():
         families[key] = contract
         addons.update(module.ADDONS)
         sources.append("src/molgap/model_families/" + name + ".py")
+    if not families:
+        raise ImportError("model_families holds no contract file; the source package is incomplete")
     return MappingProxyType(families), MappingProxyType(addons), ("src/molgap/model_families/__init__.py", *sources)
 
 
