@@ -19,7 +19,7 @@ protected role or promote a model.
 | Retrieve known Kaggle outputs | `platforms/kaggle/pair.py retrieve` (frozen family route: `retrieve_family_outputs.py --all-arms`); it pins the receipt version's manifests itself |
 | Diagnose/accept a retrieved run | `platforms/local/accept_run.py`; run identity, reviewed closure input and `--strict` where applicable |
 | Local single-model exercise or closure | `platforms/local/train.py`; its `--accept-only` route handles local prepared runs |
-| IMS / SCNet workload | Its platform skill and existing adapter, not Kaggle's front door |
+| IMS workload | Its platform skill and existing adapter, not Kaggle's front door |
 | Change a model or Addon | Existing family trainer, catalog and output owners; read the applicable section of `docs/operations/EXPERIMENT_ADDON_GUIDE.md` |
 
 Routine use does not require inspecting Python signatures or reading tests.

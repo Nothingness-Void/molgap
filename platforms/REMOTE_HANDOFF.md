@@ -117,28 +117,17 @@ Remote root:
 
 `/lustre/home/users/sm2/chou/molgap-pcqm-route-b`
 
-Adapter:
-
-`platforms/ims/pcqm_route_b/README.md`
-
-Submission order and scripts: the adapter README above.
-
-Do not rerun the sequence blindly. The four encoders and embeddings are
+The four encoders and embeddings are
 already accepted; inspect `CURRENT_STATE.md`,
 `experiments/pcqm_route_b/results/run_plan.json`, and
 `platforms/_records/ims/pcqm_route_b_migration/remote_acceptance/` first.
-`train_encoder.py` resumes only when `outputs/<encoder>/last.pt` matches the
-current configuration exactly. A completion manifest means that encoder should
-not be rerun.
+The route scripts were removed on 2026-12-24; restore them from tag
+`pre-repo-cleanup-20261224` only to replay old evidence.
 
 The environment depends on the versioned
 `molgap_portable_torch_radius_v1` shim being first on `PYTHONPATH`. The official
 `torch_cluster` wheel is incompatible with this host's glibc. Do not remove or
 reorder the shim.
-
-At handoff time no new PCQM Fusion job had been submitted. The next authorized
-step is a development-only identity screen; official-validation labels,
-official test, sealed 20K, and the production registry remain untouched.
 
 ## Kaggle
 

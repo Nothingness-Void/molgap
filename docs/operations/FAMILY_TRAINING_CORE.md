@@ -213,7 +213,7 @@ prospective hashes. Preparation neither submits nor supplies full admission.
 The platform skill supplies account/observed job identity, mounts, isolated
 devices, scheduler/Notebook metadata, platform release and durable retrieval.
 It invokes the same `experiment_training_worker` preflight/train phases and
-`execute_training_phase` on local/Kaggle/IMS/SCNet/Colab. Separate source/data roots
+`execute_training_phase` on local/Kaggle/IMS/Colab. Separate source/data roots
 are supported. No new submitter, polling or takeover is introduced. The older
 Kaggle-only `prepare-workflow` retains its strict development-comparison plan;
 it is not renamed into a supposedly universal submission command.
