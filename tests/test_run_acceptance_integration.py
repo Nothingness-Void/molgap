@@ -20,7 +20,6 @@ from molgap.family_training_outputs import SessionOutputs
 from test_family_training_session import events, make_session
 from run_acceptance_fixtures import frozen_shared_acceptance_run, frozen_trajectory
 from test_experiment_package import repo
-from molgap.screen_policy import canonical_fingerprint
 from molgap.research_memory.validate import validate_repository_records
 
 

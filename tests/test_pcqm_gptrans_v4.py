@@ -23,7 +23,7 @@ from molgap.pcqm_gptrans_v4 import (
 )
 from molgap.gptrans import OGBGPTransTiny
 from molgap.screen_policy import REFERENCE_MATCH_FIELDS, validate_screen_arm
-from molgap.training_reproducibility import configure_fp32_determinism, sha256_file
+from molgap.training_reproducibility import configure_fp32_determinism
 from types import ModuleType
 from unittest.mock import Mock
 import pytest

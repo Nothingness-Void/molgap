@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from molgap.common import io, paths, spec as common_spec, wire
+from molgap.common import paths, spec as common_spec
 from molgap import experiment_launch, experiment_spec
 from test_experiment_spec import payload
 from test_research_memory_plan_batch import _item, planning_root, plan_module

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
-from pathlib import Path
 
 import pytest
 import torch
@@ -11,7 +10,6 @@ from molgap.experiment_attribution import (
     ATTRIBUTION_FORMAT, _compare_paired_errors, _optimal_constant_shift, analyze_family_pair,
 )
 from molgap.experiment_cli import main as cli_main
-from molgap.models.substrate import ModelSubstrate
 from molgap.training_reproducibility import sha256_file
 from test_family_training_runner import contract_file, context
 from test_family_training_session import SyntheticKernel, events, make_session
