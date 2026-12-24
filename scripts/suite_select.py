@@ -162,7 +162,7 @@ def select(base, data):
     # An import added since the map was recorded is not in it: follow it from the file that gained it.
     newer = {p: (ROOT / p).read_text("utf-8", "replace") for p in moved if p.endswith(".py") and (ROOT / p).is_file()}
     for path in (p for p in changed if p.endswith(".py")):
-        imported = re.compile(rf"^\s*(import|from)\b.*\b{re.escape(Path(path).stem)}\b", re.M)
+        imported = re.compile(rf"^\s*(import|from)\b.*(?<!as )\b{re.escape(Path(path).stem)}\b", re.M)
         wanted |= {f"m:{other}" for other, source in newer.items() if other != path and imported.search(source)}
     modules = {f"m:{i.split(':')[1]}" for i in wanted if i.startswith("u:")}
     # A folder listing counts for the test that did it, not for everything that imports a module that listed.
