@@ -711,7 +711,7 @@ def stage_incomplete_run(profile, repo_root, run_id, attempt_id, *, retrieved_ro
                          execution_state, outcome, decision_ref, output):
     """Use retained failed-worker metadata to stage the existing terminal package."""
     from .experiment_run import resolve_run_acceptance_inputs
-    from .experiment_family_workflow import build_incomplete_terminal_descriptor, incomplete_observations_from_execution
+    from .experiment_terminal import build_incomplete_terminal_descriptor, incomplete_observations_from_execution
     from .experiment_retention import validate_execution_retention_manifest, validate_allocation_ledger
     if any(value is None for value in (retrieved_root, execution_state, outcome, decision_ref)):
         raise ValueError("Incomplete run staging requires --retrieved-root, --execution-state, --outcome and --decision-ref")

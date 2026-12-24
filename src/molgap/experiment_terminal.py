@@ -14,12 +14,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .common.io import _safe_local, read_memo
+from .experiment_family_workflow import RunContext, _artifact_path, _finite_number, inspect_terminal_output, terminal_attempt_id
 from .experiment_spec import (
     ExperimentSpec, SCHEMA_VERSION_V2, TERMINAL_PROTOCOL, _canonical, _digest, _identifier,
     _text, _unique_object,
 )
 from .screen_policy import canonical_fingerprint
-from .research_memory.paths import bound_artifact_path, repo_local_path, verify_bound_artifact
+from .research_memory import paths as _rml_paths
+from .research_memory.paths import artifact_locator, bound_artifact_path, repo_local_path, verify_bound_artifact
 from .research_memory.schemas import validate_id, validate_trajectory
 from .research_memory.trace import FIELDS, validate_canonical_trace
 from .common.spec import require
@@ -412,3 +415,226 @@ def execute_terminal_descriptor(
     results = close_terminal_multi_arm(repo_root, ordered)
     by_arm = {arm["arm_identifier"]: result for arm, result in zip(ordered, results)}
     return [by_arm[arm["arm_identifier"]] for arm in translated]
+
+
+def close_verified_outputs(repo_root: Path, spec: ExperimentSpec, descriptor, *, outputs: dict,
+                           execute: bool = False, _reports: dict | None = None) -> dict:
+    """Reinspect every arm, then delegate the unchanged terminal/RML transaction.
+
+    outputs maps arm_id to {context, output_dir, expected}. Descriptor artifact
+    paths and SHA must agree with the inspected raw files before any RML write.
+    """
+    require(type(execute) is bool, "Expected explicit boolean execution switch")
+    arms = spec.to_dict()["arms"]
+    require(set(outputs) == {a["arm_id"] for a in arms}, "Closure requires independent output inputs for every arm")
+    # Execution translates immediately before the RML transaction. A dry run
+    # needs the same binding checks here, without a second full artifact scan.
+    if not execute:
+        translate_terminal_descriptor(repo_root, spec, descriptor)
+    reports = {}
+    for arm in descriptor.to_dict()["arms"]:
+        item = outputs[arm["arm_id"]]
+        report = inspect_terminal_output(item) if _reports is None else _reports[arm["arm_id"]]
+        reports[arm["arm_id"]] = report
+        if report["status"] == "BLOCKED":
+            continue
+        ctx = item["context"]
+        expected_arm = next(a for a in arms if a["arm_id"] == ctx.arm_id)
+        require(ctx.spec_identity == spec.identity and ctx.arm_identity == canonical_fingerprint(expected_arm), "Verified output/Spec mismatch")
+        identity = arm["observed"]["identity"]
+        for key, value in (("source_commit", ctx.source_commit), ("source_package_sha256", ctx.source_archive_sha256)):
+            require(identity[key]["value"] == value, "Descriptor/verified source identity mismatch")
+        require(identity["platform"]["run_reference"]["value"] == ctx.run_reference, "Descriptor/verified physical run mismatch")
+        for role, output_role in (("predictions", "predictions"), ("checkpoint", "selected_model"), ("trace", "trace")):
+            binding = arm["observed"]["artifacts"][role]
+            checked = report["observed"]["artifacts"][output_role]
+            require(binding["sha256"] == checked["sha256"], "Descriptor/verified artifact mismatch: " + role)
+            inspected_path = _artifact_path(Path(item["output_dir"]).absolute(), checked["path"])
+            require(_rml_paths.bound_artifact_path(repo_root, binding["locator"]) == inspected_path, "Descriptor/verified artifact path mismatch: " + role)
+            require(role != "trace" or "trace" in arm and _rml_paths.bound_artifact_path(repo_root, arm["trace"]) == inspected_path, "Descriptor closure trace differs from the inspected trace")
+        pass_counter = "completed_passes" if "completed_passes" in report["observed"]["progress"] else "epochs"
+        for field, counter in (("epoch", pass_counter), ("step", "optimizer_steps"), ("samples", "sample_presentations")):
+            require(arm["observed"]["progress"][field]["value"] == report["observed"]["progress"][counter], "Descriptor/verified progress mismatch")
+    if any(r["status"] == "BLOCKED" for r in reports.values()):
+        return {"status": "BLOCKED", "arms": reports, "executed": False}
+    if not execute:
+        return {"status": "MECHANICALLY_VERIFIED", "arms": reports, "executed": False}
+    results = execute_terminal_descriptor(repo_root, spec, descriptor)
+    complete = all(r.get("pipeline_status") == "COMPLETE" for r in results)
+    return {"status": "COMPLETE" if complete else "INCOMPLETE",
+            "arms": reports, "results": results, "executed": True, "closure_complete": complete}
+
+
+@read_memo()
+def prepare_terminal_outputs(spec: ExperimentSpec, repo_root: Path, supplied: dict, *,
+                             receipt_path: Path, package_dir: Path,
+                             expected_package_identity: str, _verification=None) -> dict:
+    """Confine CLI output inputs in the owning core, keeping CLI dispatch thin."""
+    require(type(supplied) is dict and set(supplied) == {a["arm_id"] for a in spec.to_dict()["arms"]}, "Expected every independent Spec arm")
+    outputs = {}
+    for arm_id, item in supplied.items():
+        require(type(item) is dict and set(item) == {"output_dir", "expected"}, "Expected per-arm output_dir/expected inputs")
+        output_dir = Path(item["output_dir"])
+        output_dir = output_dir if output_dir.is_absolute() else Path(repo_root) / output_dir
+        _safe_local(output_dir.absolute())
+        outputs[arm_id] = {
+            "context": RunContext.from_launch(spec, receipt_path, package_dir,
+                expected_package_identity=expected_package_identity, arm_id=arm_id,
+                **({"_verification": _verification} if _verification is not None else {})),
+            "expected": item["expected"], "output_dir": output_dir.absolute()}
+    return outputs
+
+
+def build_verified_terminal_descriptor(repo_root: Path, spec: ExperimentSpec, *, outputs: dict,
+                                       locations: dict, _reports: dict | None = None):
+    """Translate mechanical observations without per-experiment evidence glue.
+
+    locations supplies existing trajectory, terminal, canonical trace and run ID.
+    Scientific acceptance/V5/cost/role records remain the owning pipeline inputs;
+    this helper neither invents nor rewrites their decisions.
+    """
+    root = Path(repo_root).resolve()
+    declaration = spec.to_dict()
+    ids = {a["arm_id"] for a in declaration["arms"]}
+    require(set(outputs) == ids and set(locations) == ids, "Descriptor requires every independently inspected arm")
+    entries = []
+    fact = lambda value: {"value": value, "missing_reason": None}
+    for arm in declaration["arms"]:
+        arm_id = arm["arm_id"]
+        item = outputs[arm_id]
+        ctx = item["context"]
+        require(ctx.spec_identity == spec.identity and ctx.arm_identity == canonical_fingerprint(arm), "Output/Spec arm binding mismatch")
+        report = inspect_terminal_output(item) if _reports is None else _reports[arm_id]
+        if report["status"] != "MECHANICALLY_VERIFIED":
+            raise ValueError("Output inspection blocked: " + "; ".join(report["blockers"]))
+        where = locations[arm_id]
+        require(set(where) == {"trajectory_id", "run_id", "trajectory", "terminal", "trace"}, "Expected existing per-arm trajectory/terminal/trace locations")
+        observation = report["observed"]
+        def binding(role):
+            entry = observation["artifacts"][role]
+            path = _artifact_path(Path(item["output_dir"]).absolute(), entry["path"])
+            relative = artifact_locator(root, path)
+            return {"status": "available", "locator": relative, "sha256": entry["sha256"], "missing_reason": None}
+        progress = observation["progress"]
+        identity = _terminal_identity(spec, ctx)
+        # A contract binding is a declaration. Completion has independent file,
+        # shape and exposure checks above; causal validity is still unevaluated.
+        costs = [{"metric": c["metric"], "unit": c["unit"], "value": c["value"],
+                  "status": "measurement_missing" if c["status"] == "missing" else c["status"],
+                  "reason": None if c["status"] == "measured" else c.get("reason",
+                      "Producer retained no native " + c["hardware"] + " " + c["metric"] + " measurement (" + c["semantics"] + ")")}
+                 for c in observation["costs"]]
+        missing = ["runtime_qualification_not_evaluated", "scientific_comparison_not_evaluated"]
+        if observation.get("producer_platform_version") is None:
+            missing.append("producer_platform_version_not_observed")
+        metrics = {"status": "missing", "locator": None, "sha256": None,
+                   "missing_reason": "Owning scientific metric record is separate from mechanical inspection"}
+        entry = {"arm_id": arm_id, "arm_identity": ctx.arm_identity, **where,
+                 "observed": {"identity": identity,
+                    "terminal": {"status": fact("complete"), "exit_reason": fact("verified_outputs_complete")},
+                    "artifacts": {"metrics": metrics, "predictions": binding("predictions"),
+                                  "checkpoint": binding("selected_model"), "trace": binding("trace")},
+                    "progress": {"epoch": fact(progress["completed_passes"] if "completed_passes" in progress else progress["epochs"]), "step": fact(progress["optimizer_steps"]),
+                                 "samples": fact(progress["sample_presentations"])},
+                    "costs": costs, "missing_evidence": missing}}
+        require(_rml_paths.bound_artifact_path(root, where["trace"]) == _rml_paths.bound_artifact_path(root, entry["observed"]["artifacts"]["trace"]["locator"]), "Descriptor closure trace differs from the inspected trace")
+        entries.append(entry)
+    descriptor = _descriptor(spec, entries)
+    translate_terminal_descriptor(root, spec, descriptor)
+    return descriptor
+
+
+def _descriptor(spec, entries):
+    declaration = spec.to_dict()
+    return TerminalDescriptor(spec, {"schema_version": TERMINAL_PROTOCOL, "spec_identity": spec.identity,
+        "experiment_id": declaration["experiment_id"], "logical_run_id": declaration["logical_run_id"], "arms": entries})
+
+
+def _terminal_identity(spec, context):
+    """One translator owns identity fields for complete and incomplete runs."""
+    arm = next(a for a in spec.to_dict()["arms"] if a["arm_id"] == context.arm_id)
+    require(context.spec_identity == spec.identity and context.arm_identity == canonical_fingerprint(arm), "Terminal context/Spec mismatch")
+    fact = lambda value: {"value": value, "missing_reason": None}
+    return {
+        "experiment_id": context.experiment_id, "logical_run_id": context.logical_run_id,
+        "arm_id": context.arm_id, "spec_identity": context.spec_identity,
+        "family": fact(arm["family"]),
+        "recipe_identity": fact(canonical_fingerprint(arm["training"]["recipe"])),
+        "data_identity": fact(canonical_fingerprint(arm["data"])),
+        "split_identity": fact(canonical_fingerprint({"split": arm["data"]["split"], "roles": arm["data"]["roles"]})),
+        "feature_identity": fact(arm["data"]["feature_sha256"]), "target": fact(arm["data"]["target"]),
+        "initialization_identity": fact(canonical_fingerprint(arm["initialization"])),
+        "source_commit": fact(context.source_commit), "source_package_sha256": fact(context.source_archive_sha256),
+        "attempt_id": fact(terminal_attempt_id(spec, context.arm_id, context.platform_version)) if context.platform_version else
+            {"value": None, "missing_reason": "Platform attempt version not observed"},
+        "platform": {"name": context.platform, "run_reference": fact(context.run_reference)},
+    }
+
+
+def build_incomplete_terminal_descriptor(spec: ExperimentSpec, *, contexts: dict,
+                                         locations: dict, observations: dict):
+    """Build the existing descriptor for truthful failures/cancellation/interrupts.
+
+    The caller supplies scheduler observations and existing canonical terminal
+    inputs. Missing progress/cost/artifacts stay unknown; zero requires an
+    explicit observation. This never fabricates acceptance or finalizes RML.
+    """
+    ids = {a["arm_id"] for a in spec.to_dict()["arms"]}
+    require(not any((set(mapping) != ids for mapping in (contexts, locations, observations))), "Incomplete closure requires every independent arm")
+    entries = []
+    fact = lambda value, reason: {"value": value, "missing_reason": reason if value is None else None}
+    for arm in spec.to_dict()["arms"]:
+        arm_id = arm["arm_id"]
+        observed, where = observations[arm_id], locations[arm_id]
+        require(type(observed) is dict and {"status", "exit_reason"} <= set(observed) and not (set(observed) - {"status", "exit_reason", "progress", "costs", "artifacts", "missing_evidence"}), "Expected terminal status/exit_reason and optional observed progress/cost/artifacts")
+        require(observed["status"] in {"failed", "cancelled", "interrupted"}, "Complete runs require independently verified family outputs")
+        require(set(where) in ({"trajectory_id", "run_id", "trajectory", "terminal"},
+                              {"trajectory_id", "run_id", "trajectory", "terminal", "trace"}), "Expected existing canonical terminal locations")
+        progress = observed.get("progress", {})
+        require(type(progress) is dict and (not set(progress) - {"epoch", "step", "samples"}), "Unsupported observed progress counters")
+        artifacts = observed.get("artifacts", {})
+        require(type(artifacts) is dict and not (set(artifacts) - {"metrics", "predictions", "checkpoint", "trace"}), "Unsupported terminal artifact roles")
+        missing_artifact = {"status": "missing", "locator": None, "sha256": None,
+                            "missing_reason": "Not retained for this incomplete attempt"}
+        costs = observed.get("costs", [{"metric": "wall_seconds", "unit": "seconds", "value": None,
+            "status": "measurement_missing", "reason": "No retained native cost measurement for this attempt"}])
+        entries.append({"arm_id": arm_id, "arm_identity": contexts[arm_id].arm_identity, **where,
+            "observed": {"identity": _terminal_identity(spec, contexts[arm_id]),
+                "terminal": {"status": fact(observed["status"], "Terminal state not observed"),
+                             "exit_reason": fact(observed["exit_reason"], "Exit reason not retained")},
+                "artifacts": {role: artifacts.get(role, dict(missing_artifact)) for role in
+                              ("metrics", "predictions", "checkpoint", "trace")},
+                "progress": {key: fact(progress.get(key), "Progress counter not retained")
+                             for key in ("epoch", "step", "samples")},
+                "costs": costs, "missing_evidence": observed.get("missing_evidence", ["incomplete_attempt"])} })
+    return _descriptor(spec, entries)
+
+
+def incomplete_observations_from_execution(spec: ExperimentSpec, state: dict) -> dict:
+    """Translate retained failed orchestration facts; no scientific disposition."""
+    ids = {a["arm_id"] for a in spec.to_dict()["arms"]}
+    from .platform_registry import get
+    declaration = spec.to_dict()
+    platform = get(declaration["platform"]["name"])
+    require("execution_format" in platform and state.get("format") == platform["execution_format"] and state.get("spec_identity") == spec.identity and state.get("status") == "failed" and type(state.get("arms")) is dict and set(state["arms"]) == ids, "Expected the exact failed execution state for every arm")
+    model = platform["device_model"]
+    hardware = state.get("hardware")
+    count = declaration["platform"]["device_count"]
+    require(type(hardware) is list and len(hardware) == count and not any(type(name) is not str or model not in name for name in hardware), f"Missing matching observed {model} allocation")
+    devices = [arm.get("device") for arm in state["arms"].values()]
+    require(not any(type(device) is not int or not 0 <= device < count for device in devices) and len(set(devices)) == len(devices), "Missing distinct observed arm device assignment")
+    observations = {}
+    for arm_id, arm in state["arms"].items():
+        require(type(arm.get("training_started")) is bool, "Training-start state is unknown")
+        status = arm.get("terminal_status")
+        require(status in {"failed", "cancelled", "interrupted"}, "Completed/unknown arms require their owning artifact inspection")
+        seconds = arm.get("worker_wall_seconds")
+        require(type(seconds) in (float, int) and _finite_number(seconds), "Missing retained worker allocation window")
+        observations[arm_id] = {"status": status, "exit_reason": arm["exit_reason"],
+            "progress": {key: None if arm["training_started"] else 0 for key in ("epoch", "step", "samples")},
+            "costs": [{"metric": "wall_seconds", "unit": "seconds", "value": seconds,
+                       "status": "measured", "reason": None},
+                      {"metric": "device_seconds", "unit": "seconds", "value": seconds,
+                       "status": "measured", "reason": None}],
+            "missing_evidence": ["training_progress_not_retained"] if arm["training_started"] else ["formal_training_not_started"]}
+    return observations

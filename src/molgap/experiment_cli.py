@@ -592,8 +592,8 @@ def _dispatch(args) -> tuple[dict, int]:
         return result, 0 if result["status"] == "SOURCE_INPUTS_PREPARED" else 1
     if args.command == "build-terminal":
         require(args.locations is not None, "Explicit Spec terminal descriptor requires --locations")
-        from .experiment_family_workflow import (RunContext, build_incomplete_terminal_descriptor,
-                                                 incomplete_observations_from_execution)
+        from .experiment_family_workflow import RunContext
+        from .experiment_terminal import build_incomplete_terminal_descriptor, incomplete_observations_from_execution
         from .common.io import publish_immutable_bytes
         contexts = {arm["arm_id"]: RunContext.from_launch(spec, args.receipt, args.package,
             expected_package_identity=args.expected_package_identity, arm_id=arm["arm_id"])
@@ -616,10 +616,8 @@ def _dispatch(args) -> tuple[dict, int]:
             **({"execution_root": args.execution_root} if args.execution_root is not None else {}))
         return result, 0 if result["status"] in _SUCCESS else 1
     if args.command in {"check-acceptance", "inspect-output", "accept-terminal"}:
-        from .experiment_family_workflow import (
-            RunContext, check_acceptance_plan, inspect_output, close_verified_outputs,
-            prepare_terminal_outputs,
-        )
+        from .experiment_family_workflow import RunContext, check_acceptance_plan, inspect_output
+        from .experiment_terminal import close_verified_outputs, prepare_terminal_outputs
         if args.command == "check-acceptance":
             result = check_acceptance_plan(spec, args.repo_root, _json(args.plan))
             return result, 1 if result["status"] == "BLOCKED" else 0

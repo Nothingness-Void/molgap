@@ -177,7 +177,8 @@ _HOST_ONLY = frozenset({"src/molgap/common/transport.py",
     "src/molgap/local_runtime.py", "src/molgap/local_training.py", "src/molgap/experiment_input.py",
     "src/molgap/artifact_inventory.py", "src/molgap/experiment_run.py", "src/molgap/experiment_timings.py",
     "src/molgap/server_control.py", "src/molgap/server_acceptance.py",
-    "src/molgap/experiment_attribution.py", *field_union("host_only_files")})
+    "src/molgap/experiment_attribution.py",
+    "src/molgap/experiment_qualification.py", *field_union("host_only_files")})
 
 
 def runtime_source_files(repo_root, records=()):

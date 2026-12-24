@@ -136,7 +136,7 @@ def test_outcome_cannot_be_supplied_without_decision(tmp_path):
 @pytest.mark.parametrize("read_only", [False, True])
 def test_missing_strict_evidence_cannot_execute_terminal_closure(tmp_path, monkeypatch, read_only):
     from molgap import experiment_workflow as workflow
-    from molgap import experiment_family_workflow as family
+    from molgap import experiment_qualification as qualification
     spec = Mock(identity="f" * 64)
     spec.to_dict.return_value = {"prospective": {}}
     resolved = {"spec": spec, "options": {}, "outputs": {}, "contexts": {}, "locations": {}}
@@ -146,7 +146,7 @@ def test_missing_strict_evidence_cannot_execute_terminal_closure(tmp_path, monke
     monkeypatch.setattr(runs, "inspect_run_strict_evidence", Mock(return_value={
         "status": "BLOCKED", "closure_ready": False, "blockers": ["native_proof_dependencies_missing"]}))
     qualify = Mock(return_value={"locations": {}})
-    monkeypatch.setattr(family, "qualify_same_run_terminal_packages", qualify)
+    monkeypatch.setattr(qualification, "qualify_same_run_terminal_packages", qualify)
     stage = Mock(return_value={"locations": {}, "blockers": []})
     monkeypatch.setattr("molgap.experiment_terminal_staging.stage_verified_terminal_packages",
         stage)

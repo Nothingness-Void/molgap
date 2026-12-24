@@ -27,10 +27,8 @@ from molgap.experiment_execution import (
     validate_execution_plan,
     validate_staged_trajectory,
 )
-from molgap.experiment_family_workflow import (
-    RunContext,
-    build_incomplete_terminal_descriptor,
-)
+from molgap.experiment_family_workflow import RunContext
+from molgap.experiment_terminal import build_incomplete_terminal_descriptor
 from molgap.experiment_launch import canonical_json
 from molgap.experiment_preflight import check_workflow_binding
 from molgap.experiment_spec import (
@@ -1110,7 +1108,7 @@ def test_pair_runtime_preflight_failure_terminates_peer_and_never_starts_trainin
     assert all((output / arm["arm_id"] / "preflight.log").is_file()
                for arm in spec.to_dict()["arms"])
     assert all(not arm["training_started"] for arm in state["arms"].values())
-    from molgap.experiment_family_workflow import incomplete_observations_from_execution
+    from molgap.experiment_terminal import incomplete_observations_from_execution
     observations = incomplete_observations_from_execution(spec, state)
     assert all(observed["progress"] == {key: 0 for key in ("epoch", "step", "samples")}
                for observed in observations.values())

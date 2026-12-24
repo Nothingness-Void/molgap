@@ -209,7 +209,7 @@ def accept_run_workflow(profile, repo_root, run_id, attempt_id, *, supplied=None
     same_run = spec.to_dict().get("prospective", {}).get("same_run_replay")
     has_strict_plan = same_run is not None or resolved.get("acceptance_plan", {}).get("format") == "molgap-family-acceptance-plan-v1"
     if strict_inputs is not None and not read_only_strict and has_strict_plan:
-        from .experiment_family_workflow import resolve_strict_target_transforms
+        from .experiment_qualification import resolve_strict_target_transforms
         target_transforms = resolve_strict_target_transforms(repo_root, resolved, strict_inputs)
         if target_transforms["status"] == "BLOCKED":
             return {**result, "status": "BLOCKED", "executed": False,
@@ -311,7 +311,7 @@ def accept_run_workflow(profile, repo_root, run_id, attempt_id, *, supplied=None
                 target_identities=resolved.get("target_identities"), _reports=result["arms"], **options)
             return {**result, **closed, **identity, "diagnosis": result.get("diagnosis"), "terminal_staging": staged}
     if strict_inputs is not None:
-        from .experiment_family_workflow import qualify_same_run_terminal_packages
+        from .experiment_qualification import qualify_same_run_terminal_packages
         active_locations = result.get("terminal_staging", {}).get("locations", resolved["locations"])
         if has_strict_plan:
             qualification = qualify_same_run_terminal_packages(repo_root, resolved, active_locations, native,
@@ -442,7 +442,7 @@ def inspect_run_strict_evidence(repo_root, resolved, inputs, *, require_finalize
                 raise metadata_error
             _bindings(root, terminal.get("artifact_hashes"))
             if require_finalized and "mechanical_reports" in resolved:
-                from .experiment_family_workflow import _verify_canonical_output
+                from .experiment_qualification import _verify_canonical_output
                 _verify_canonical_output(root, resolved["spec"], context, terminal,
                     resolved["mechanical_reports"][arm_id]["observed"], output)
             if terminal.get("continuation_ref") is not None:
