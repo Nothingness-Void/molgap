@@ -186,3 +186,12 @@ def test_leak_guard_block_ci_is_wider_on_clustered_rows():
         assert_disjoint_split(np.arange(0, 500_000), np.arange(500_000, 550_000))
     with pytest.raises(ValueError):
         assert_disjoint_split(np.arange(0, 500_000), np.array([3_250_000]))
+
+
+@pytest.mark.parametrize("relative", ["tail_holdout_v1/predictions.npy", "official_valid/predictions.npy"])
+def test_retrieved_paths_under_protected_roles_are_refused_before_any_read(tmp_path, relative):
+    from molgap.experiment_cli_platform import _refuse_protected
+
+    with pytest.raises(ValueError, match="protected-role"):
+        _refuse_protected(tmp_path / relative)
+    assert _refuse_protected(tmp_path / "development" / "predictions.npy").name == "predictions.npy"

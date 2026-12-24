@@ -266,3 +266,56 @@ def frozen_shared_acceptance_run(tmp_path, repo, *, retain_training_target=True,
         expected={arm["arm_id"]: item["expected"] for arm, item in zip(declaration["arms"], entries)},
         training_target_sha256=training_target_sha256,
         generated=generated, original=(profile, repo, declaration["logical_run_id"], "v1"))
+
+
+def frozen_trajectory(binding, arm, context, recipe_path):
+    run_id = context.logical_run_id + ":" + context.arm_id + ":downstream"
+    action_id = "action-" + context.arm_id.replace("_", "-")
+    return {
+        "schema": "molgap-trajectory-v1",
+        "trajectory_id": binding["trajectory_id"],
+        "record_mode": "prospective",
+        "track": "B",
+        "owner": "desktop",
+        "family_id": "family-" + context.arm_id,
+        "question": "Verify frozen run-ID acceptance wiring with synthetic CPU outputs.",
+        "hypothesis": {
+            "hypothesis_id": "hyp-" + context.arm_id.replace("_", "-"),
+            "supporting_evidence_ids": ["ev-reference"],
+            "alternative_explanations": ["synthetic fixture"],
+            "related_closed_family_ids": ["family-previous"],
+            "observed_deficiency": "Only the joined local acceptance path is under test.",
+            "changed_mechanism": "Exercise the frozen resolver and existing output owners.",
+            "cheapest_falsifier": "The retained output fails mechanical inspection.",
+            "expected_native_cost_ref": "cost-synthetic",
+            "decision_changed_if_positive": "The local wiring is mechanically coherent.",
+            "decision_changed_if_negative": "Keep the wiring blocked for repair.",
+        },
+        "state_at_start": {
+            "source_commit": context.source_commit,
+            "source_config_identity": canonical_fingerprint(arm),
+            "contract_refs": [recipe_path],
+            "reference_ids": ["ev-reference"],
+            "parent_trajectory_ids": [],
+            "prior_evidence_ids": ["ev-reference"],
+            "role_snapshot_refs": ["experiments/synthetic/roles.json"],
+            "budget_snapshot_ref": "experiments/synthetic/budget.json",
+        },
+        "actions": [{
+            "action_id": action_id,
+            "type": "TRAIN",
+            "source_commit": context.source_commit,
+            "run_ids": [run_id],
+            "attempt_ids": [context.logical_run_id + "-v7"],
+            "evidence_refs": ["experiments/synthetic/acceptance.json"],
+            "cost_event_ids": [],
+        }],
+        "result": {"evidence_ids": [], "evidence_refs": []},
+        "decision": {
+            "outcome": "ACTIVE",
+            "final": False,
+            "decision_ref": "experiments/synthetic/decision.md",
+            "next_allowed_actions": ["INSPECT"],
+            "reopen_conditions": [],
+        },
+    }

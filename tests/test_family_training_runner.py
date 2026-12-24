@@ -279,9 +279,9 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
     from molgap.experiment_family_workflow import terminal_attempt_id
     trace_run_id = ctx.logical_run_id + ":" + ctx.arm_id + ":downstream"
     origin_attempt_id = terminal_attempt_id(spec, ctx.arm_id, "1")
-    from test_run_acceptance_integration import _trajectory
+    from run_acceptance_fixtures import frozen_trajectory
     binding = declaration["prospective"]["arms"][0]
-    trajectory = _trajectory(binding, arm, ctx, "experiments/synthetic/training_contract.json")
+    trajectory = frozen_trajectory(binding, arm, ctx, "experiments/synthetic/training_contract.json")
     trajectory["actions"][0]["run_ids"] = [trace_run_id]
     trajectory["actions"][0]["attempt_ids"] = [origin_attempt_id]
     trajectory_path = tmp_path / binding["output"] / "trajectory.json"
