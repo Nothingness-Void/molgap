@@ -157,6 +157,10 @@ def test_watch_stops_at_its_limits(tmp_path, monkeypatch, capsys):
     run, calls, _, _ = _watched(tmp_path / "cap", monkeypatch, capsys, {"status": ["RUNNING"]}, rates={"L4": 1e12, "T4": 1e12})
     code, state, alerts = run()
     assert (code, state["state"], alerts) == (1, "GAVE_UP", ["gave_up"]) and len(calls("stop")) == 1 and len(calls("submit")) == 1
+    # a runtime at its wall goes on in a new one from the checkpoint; the same checkpoint twice ends the arm
+    run, calls, _, _ = _watched(tmp_path / "wall", monkeypatch, capsys, {"status": ["LOST"], "retrieve": ["torn", "ck1", "ck1"]}, wall_h=1e-9)
+    assert run()[1]["state"] == "GAVE_UP" and len(calls("stop")) == 2
+    assert ["--resume-from" in c for c in calls("submit")] == [False, True]
     run, calls, _, _ = _watched(tmp_path / "kept", monkeypatch, capsys, {"submit": ["FAILED"]})
     assert run()[1]["state"] == "GAVE_UP" and len(calls("submit")) == 4 and len(calls("stop")) == 1  # a kept runtime is stopped
     # no stop verb, no rates: a blocked pull of a failed job does not block the one retry; the unit cap bounds launches

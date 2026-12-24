@@ -655,7 +655,7 @@ def _remote_status(args, exp_rel: str, exp_dir: Path, arm_ids: list[str]) -> int
     burn = _burn(out)
     if not out.get("active"):
         state = "UNKNOWN" if out.get("unnamed") else "LOST"
-        return reply(state, f"no runtime named {session} ({out.get('assignments', 0)} other assignments, {out.get('unnamed', 0)} unnamed; {burn})")
+        return reply(state, f"no runtime named {session} ({out.get('assignments', 0)} other assignments, {out.get('unnamed', 0)} unnamed; {burn})", active=False)
     pr = out.get("probe") or {}
     state = _state_of(pr, old)
     nxt = {"RUNNING": f"retrieve --keep-running pulls a copy; {burn}", "PAUSED": f"retrieve --keep-running, then submit --resume to run the next segment; {burn}"}.get(state, f"retrieve --experiment {exp_rel} --arm {arm} (pulls and stops); {burn}")

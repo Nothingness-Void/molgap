@@ -11,7 +11,7 @@ Pulls: watch/pull/<experiment>.<arm>/ (earlier runtimes: .old<n>); resume only f
 
 Rules: a runtime is stopped only after a clean pull (torn or blocked: alert, keep it until the cap) and counts as
 stopped only when `stop` says STOPPED and status says LOST. PAUSED -> resume (give up if the checkpoint did not advance
-since the last pause). LOST 3 polls in a row -> resume from the last clean copy (4 times at most). FAILED 2 polls, or a
+since the last pause); a runtime at its wall_h is pulled, stopped and resumed the same way. LOST 3 polls in a row -> resume from the last clean copy (4 times at most). FAILED 2 polls, or a
 heartbeat older than 120 s 3 polls -> one retry unless FAILED.json says {"retry": false}. No capacity -> next allowed
 card, for window_h. An unconfirmed submission (RECONCILE, SUBMIT_UNKNOWN, killed mid-submit) is polled and adopted,
 never resubmitted. Refused without a unit cap or a rate for every allowed card. Units add up over runtimes and restarts,
@@ -166,15 +166,18 @@ class Watch:
     def check_cap(self):
         """From the local clock, every cycle and in every state."""
         s, used = self.s, self.s["cu_used"]
-        text = f"cap reached: used {used:.2f} of {self.cap} {self.cfg.get('unit')}, wall {self.wall} h"
+        text = f"cap reached: used {used:.2f} of {self.cap} {self.cfg.get('unit')}"
         over = self.cap is not None and self.rates and used >= self.cap
         if not s["live"]:
             if over:
                 self.give_up(text)
-        elif self.cfg["has_stop"] and not s["pulled"] and (over or (self.wall and time.time() - s["started"] >= self.wall * 3600)):
-            if s["closing"] != "GIVE_UP":
+        elif self.cfg["has_stop"] and not s["pulled"]:
+            if over and s["closing"] != "GIVE_UP":
                 self.log(text)
                 s.update(closing="GIVE_UP", reason=text)
+            elif not s["closing"] and not s["uncertain"] and self.wall and time.time() - s["started"] >= self.wall * 3600:
+                self.log(f"wall {self.wall} h reached: pull, stop, go on in a new runtime")
+                s["closing"] = "WALL"
 
     def give_up(self, reason):
         """A runtime kept by a failed start still bills: it goes through the same pull and stop as any other."""
@@ -202,8 +205,16 @@ class Watch:
     def resume_flags(self) -> list[str]:
         if self.cfg.get("resume") == "flag":
             return ["--resume"] if self.s["ran"] else []
+        self.recover_good()
         held = self.resume_files and all((self.good / r).is_file() for r in self.resume_files)
         return ["--resume-from", str(self.good)] if held else []
+
+    def recover_good(self) -> Path:
+        """good/ is swapped by renames; a watcher killed in between left the last clean copy in good.old."""
+        old = self.good.with_name(self.good.name + ".old")
+        if old.is_dir() and not self.good.is_dir():
+            old.rename(self.good)
+        return old
 
     def archive(self):
         if self.pulled.is_dir():  # an earlier runtime's files and markers must not judge the next one
@@ -296,7 +307,10 @@ class Watch:
                 for rel in self.resume_files:
                     (part / rel).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(self.pulled / rel, part / rel)
-                shutil.rmtree(self.good, ignore_errors=True)
+                old = self.recover_good()
+                if self.good.is_dir():
+                    shutil.rmtree(old, ignore_errors=True)
+                    self.good.rename(old)
                 part.rename(self.good)
             elif self.s["closing"] == "PAUSED" and self.resume_files:
                 good = False  # a pause without its checkpoint: the runtime holds the only copy
@@ -306,7 +320,8 @@ class Watch:
 
     def stop(self) -> bool:
         reply = self.adapter("stop", "--execute")
-        if self.status()[0] != "LOST":
+        state, out = self.status()
+        if state != "LOST" and not (out.get("active") is False and reply.get("state") == "STOPPED"):
             self.reset("gone")
             return False
         return reply.get("state") == "STOPPED" or self.count("gone") >= 3
@@ -344,19 +359,19 @@ class Watch:
             return poll
         self.clear("stop_failed")
         s.update(live=False, closing=None, pulled=False)
-        if why == "COMPLETE" or (why == "GIVE_UP" and self.finished_files()):
+        if why == "COMPLETE" or (why in ("GIVE_UP", "WALL") and self.finished_files()):
             self.finish("COMPLETE", "complete", f"pulled to {self.pulled}")
         elif why == "GIVE_UP" and not self.finished_files():
             kept = "pulled and stopped" if s["pull_good"] else "stopped WITHOUT a clean pull"
             self.finish("GAVE_UP", "gave_up", f"{s.get('reason')}; {kept}")
-        elif why == "PAUSED":
+        elif why in ("PAUSED", "WALL"):
             held = [r for r in self.resume_files if (self.pulled / r).is_file()]
             sig = [hashlib.sha256((self.pulled / r).read_bytes()).hexdigest() for r in held]
             if sig == s["paused_sig"]:
-                self.finish("GAVE_UP", "gave_up", "paused twice and the checkpoint did not advance")
+                self.finish("GAVE_UP", "gave_up", "two runtimes ended and the checkpoint did not advance")
             else:
                 s["paused_sig"] = sig
-                self.again("paused", 20, "paused")
+                self.again("paused", 20, why.lower())
         elif any(_read(d / "FAILED.json").get("retry") is False for d in (self.pulled, self.pulled / s["arm"])):
             self.finish("FAILED", "gave_up", "FAILED.json says retry false")
         else:
