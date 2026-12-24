@@ -140,21 +140,6 @@ At handoff time no new PCQM Fusion job had been submitted. The next authorized
 step is a development-only identity screen; official-validation labels,
 official test, sealed 20K, and the production registry remain untouched.
 
-### Repaired-2M secondary conformers
-
-Remote root:
-
-`/lustre/home/users/sm2/chou/molgap-phase8-secondary`
-
-Adapter:
-
-`platforms/ims/repaired_2m_secondary/README.md`
-
-Each 20K shard is independent and atomic. Inspect existing shard reports before
-submission. The prior broad array was stopped after excessive concurrency;
-future IMS work is capped at four concurrent shard tasks. Do not cancel another
-platform's builder until the corresponding replacement shards are accepted.
-
 ## Kaggle
 
 Read the `kaggle-molgap-workloads` skill before acting. The account credential

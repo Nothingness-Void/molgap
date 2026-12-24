@@ -14,7 +14,6 @@ These are the acquisition-stage CLIs, all under `production/01_acquire/scripts/`
 | `clean.py` | Deduplicate, filter, and validate SMILES |
 | `features.py` | Build RDKit descriptors and Morgan fingerprints |
 | `feature_selection.py` | Run variance/correlation feature pruning |
-| `build_model_experiment_db.py` | Build the normalized model/evidence inventory |
 
 Later stages keep their own CLIs under `production/<stage>/scripts/`; see
 `production/README.md` for the stage order. Experiment-specific runners live with

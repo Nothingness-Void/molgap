@@ -24,8 +24,7 @@ with only `num_layers` changed.
 
 `edge_state_metadata()` is a lightweight declaration lookup;
 `build_edge_state_model()` constructs with caller-controlled RNG and does not
-load checkpoint state. `experiment_runner` supports `adapter_probe` and
-`construct` for this family. The shared preflight can now inspect one selected
+load checkpoint state. The shared preflight can now inspect one selected
 train/development topology shard per role from an accepted fixed manifest and
 returns `PARTIAL_LOADER_VERIFIED_ONLY`, never a full-role pass. The Spec's
 `edge_state_model_only_v1` recipe name marks this construction boundary, **not

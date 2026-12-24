@@ -5,25 +5,7 @@ evidence. It is packaging, not a new experiment.
 
 ## Build
 
-```powershell
-.venv\Scripts\python.exe production\04_evaluate\scripts\evaluation\build_presentation_figures.py
-```
-
-For the dark interview deck, use the same frozen evidence with the high-contrast
-slide palette:
-
-```powershell
-.venv\Scripts\python.exe production\04_evaluate\scripts\evaluation\build_presentation_figures.py `
-  --theme dark --output production\04_evaluate\project_freeze\figures_dark
-```
-
-The default remains the light evidence-report palette; `--theme dark` changes
-only presentation styling and does not change any reported values.
-
-The builder reads `presentation_evidence/presentation_evidence.json` and the
-accepted latency records. It compiles the TikZ sources under `source/` with
-MiKTeX and writes each figure as PDF, SVG, and PNG. The machine-readable
-inventory is `figure_manifest.json`.
+These figures are frozen; their builder is gone. Removed on 2026-12-24; restore from tag `pre-repo-cleanup-20261224` if needed.
 
 ## Figure Map
 
