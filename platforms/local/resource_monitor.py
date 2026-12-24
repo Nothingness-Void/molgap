@@ -11,7 +11,7 @@ ART, DAY, RECENT_S, STALE_S, BLOCKED_S = Path(os.environ.get("MOLGAP_ARTIFACT_RO
 def collect(alert):
     """This machine: the card, the scheduler queue and the watchers."""
     jobs, mem, held, now = gpu_lock.jobs(), gpu_lock.used_mib(), gpu_lock.holder(), time.time()
-    queue = sorted(local_sched.load(), key=lambda j: j["submitted"])
+    queue = sorted(({"submitted": 0, "label": j["id"], "gpu": False, "held": False, **j} for j in local_sched.load()), key=lambda j: j["submitted"])
     newest = {j["label"]: j["submitted"] for j in queue if j["state"] in ("DONE", "RUNNING", "QUEUED")}
     failed = {j["label"]: j for j in queue if j["state"] == "FAILED" and now - (j.get("ended") or 0) < DAY}  # one per label
     alerts = [alert("job_failed", j["id"], j.get("reason") or f"exit {j.get('rc')}") for label, j in failed.items()
