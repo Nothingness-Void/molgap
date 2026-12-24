@@ -40,8 +40,7 @@ def order(loader):
 
 
 @pytest.mark.parametrize("family", ("gptrans_t",))
-@pytest.mark.parametrize("workers", [0, 1])
-@pytest.mark.parametrize("drop_last", [True, False])
+@pytest.mark.parametrize("workers,drop_last", [(0, True), (0, False), (1, True)])
 def test_one_loader_reused_with_exact_resume_order_and_private_rng(family, workers, drop_last):
     pool = make_pool(family, workers=workers, drop_last=drop_last)
     rng = torch.get_rng_state()

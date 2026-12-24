@@ -87,6 +87,12 @@ def test_v4_spec_rejects_contract_drift(field, value):
         launcher.validate_spec(spec, DATASETS, RUNTIMES)
 
 
+def test_authorized_boundary_is_the_ims_user_directory():
+    assert launcher.BOUNDARY.as_posix() == "/lustre/home/users/sm2/chou"
+    with pytest.raises(RuntimeError, match="escapes authorized root"):
+        launcher.require_below(launcher.BOUNDARY.parent / "other", launcher.BOUNDARY)
+
+
 def test_v4_spec_rejects_sealed_role_and_path_escape():
     spec = valid_spec()
     spec["sealed_roles"]["test_dev_read"] = True

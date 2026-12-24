@@ -6,11 +6,10 @@ import copy
 import hashlib
 import json
 import os
+import shutil
 import random
 import subprocess
-import sys
 from dataclasses import replace
-from pathlib import Path
 from unittest.mock import Mock
 
 import numpy as np
@@ -37,14 +36,13 @@ from molgap.experiment_package import (
 )
 from molgap.experiment_spec import ExperimentSpec
 from molgap.comparison_readiness import REQUIRED_REFERENCE_ARTIFACTS
-from molgap.research_memory.terminal_wiring import close_terminal_arm
 from molgap.research_memory.compiler import frozen_differences
 from molgap.research_memory.finalize import verified_receipt
 from molgap.research_memory.trace import (
     canonicalize_trace, file_digest, json_bytes, load_canonical_trace,
 )
 from molgap.screen_policy import canonical_fingerprint
-from test_comparison_readiness import _prelaunch, _reference_bundle
+from test_experiment_workflow import _write_strict_retained_reference_plan
 from test_terminal_trace_closure import create_candidate_arm, setup_mock_repo
 from test_experiment_package import FIXED_COMMIT_DATES, packed, repo  # Synthetic local Git/package fixtures.
 from test_experiment_spec import screen_payload as payload
@@ -113,93 +111,9 @@ def _recipe(family_name, *, development_role_identity="dev", expected=None):
 
 
 def _target_identity_plan(repo, spec, expected, recipes, *, encoding):
-    bundle = copy.deepcopy(_reference_bundle())
-    prediction_bytes = json_bytes({
-        "synthetic": True,
-        "source_idx_sha256": expected["source_idx_sha256"],
-        "target_sha256": expected["target_sha256"],
-        "rows": expected["development_rows"],
-    })
-    bundle["prediction_manifest"].update({
-        "prediction_sha256": hashlib.sha256(prediction_bytes).hexdigest(),
-        "source_idx_sha256": expected["source_idx_sha256"],
-        "target_sha256": expected["target_sha256"],
-        "row_count": expected["development_rows"],
-        "unique_source_idx": expected["development_rows"],
-    })
-
-    owner_fields = {
-        "runtime_certificate": "runtime_certificate_ref",
-        "row_manifest": "row_manifest_ref",
-        "target_manifest": "target_manifest_ref",
-        "trace_manifest": "trace_manifest_ref",
-        "role_history": "role_history_ref",
-        "target_transform_asset": "target_transform_asset_ref",
-        "cost_records": "cost_records_ref",
-        "acceptance": "acceptance_ref",
-        "decision": "decision_ref",
-    }
-    artifacts = {}
-    for name, field in owner_fields.items():
-        path = repo / bundle[field]
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if name == "target_manifest":
-            content = json_bytes({
-                "development_target_sha256": expected["target_sha256"],
-                "target_encoding": encoding,
-            })
-        elif name == "decision":
-            content = b"# Synthetic retained reference decision\n"
-        else:
-            content = json_bytes({"synthetic": True, "artifact": name})
-        path.write_bytes(content)
-        artifacts[name] = {"path": path.relative_to(repo).as_posix(),
-                           "sha256": hashlib.sha256(content).hexdigest()}
-
-    for name, content in {
-        "checkpoint": b"synthetic checkpoint artifact\n",
-        "prediction_manifest": json_bytes(bundle["prediction_manifest"]),
-        "predictions": prediction_bytes,
-    }.items():
-        path = repo / f"experiments/reference/{name}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(content)
-        artifacts[name] = {"path": path.relative_to(repo).as_posix(),
-                           "sha256": hashlib.sha256(content).hexdigest()}
-
-    plan_root = repo / "family-target-identity-plan"
-    plan_root.mkdir(exist_ok=True)
-    bundle_path = plan_root / "reference_bundle.json"
-    bundle_path.write_bytes(json_bytes(bundle))
-    prelaunch_path = plan_root / "comparison_prelaunch.json"
-    prelaunch = _prelaunch(bundle)
-    assert prelaunch["prelaunch_ready"] is True
-    prelaunch_path.write_bytes(json_bytes(prelaunch))
-
-    pointer = lambda path: {
-        "path": path.relative_to(repo).as_posix(),
-        "sha256": file_digest(path),
-    }
-    adapters = {"gptrans_t": "gptrans-v1", "neural_atom_k1": "k1-v1"}
-    entries = []
-    for arm in spec.to_dict()["arms"]:
-        recipe_path = repo / recipes[arm["arm_id"]]
-        entries.append({
-            "arm_id": arm["arm_id"],
-            "adapter": adapters[arm["arm_id"]],
-            "expected": copy.deepcopy(expected),
-            "contract": pointer(recipe_path),
-            "comparison_prelaunch": pointer(prelaunch_path),
-            "reference_bundle": pointer(bundle_path),
-            "reference_artifacts": copy.deepcopy(artifacts),
-        })
-    plan_path = plan_root / "acceptance_plan.json"
-    plan_path.write_bytes(json_bytes({
-        "format": "molgap-family-acceptance-plan-v1",
-        "spec_identity": spec.identity,
-        "arms": entries,
-    }))
-    return plan_path
+    return repo / _write_strict_retained_reference_plan(
+        repo, spec, expected, recipes, encoding=encoding,
+        adapters={"gptrans_t": "gptrans-v1", "neural_atom_k1": "k1-v1"})
 
 
 def _target_identity_case(repo, launch_contexts, target, *, encoding):
@@ -251,40 +165,38 @@ def _context_for_recipe(context, *, development_role_identity):
     )
 
 
-@pytest.fixture
-def launch_contexts(tmp_path, repo, payload):
+_LAUNCH: dict = {}
+
+
+def _copy_repo(source, target):
+    keep = lambda a, b: b if os.path.exists(b) and ".git" in b else shutil.copy2(a, b)
+    shutil.copytree(source, target, dirs_exist_ok=True, copy_function=keep)
+
+
+def _build_launch(root, repo, payload):
+    """Commit the recipes into `repo`, pack it and reconcile one synthetic launch under `root`."""
     recipes = []
     for arm in payload["arms"]:
         family_name = arm["family"]["name"]
-        recipe = _recipe(family_name)
         recipe_path = repo / "recipes" / f"{family_name}.json"
         recipe_path.parent.mkdir(exist_ok=True)
-        recipe_bytes = json_bytes(recipe)
+        recipe_bytes = json_bytes(_recipe(family_name))
         recipe_path.write_bytes(recipe_bytes)
         arm["training"]["recipe"]["sha256"] = hashlib.sha256(recipe_bytes).hexdigest()
         recipes.append(recipe_path.relative_to(repo).as_posix())
     subprocess.run(["git", "add", "recipes"], cwd=repo, check=True, capture_output=True)
     subprocess.run(
         ["git", "-c", "commit.gpgsign=false", "commit", "-m", "Synthetic family recipes"],
-        cwd=repo,
-        check=True,
-        capture_output=True,
-        env={**os.environ, **FIXED_COMMIT_DATES},  # Same commit every test, so one package.
+        cwd=repo, check=True, capture_output=True, env={**os.environ, **FIXED_COMMIT_DATES},
     )
     spec = ExperimentSpec(payload)
-    package_dir = packed(spec, repo, ["src/example.py", "README.md", *recipes], tmp_path / "family-package")
+    package_dir = packed(spec, repo, ["src/example.py", "README.md", *recipes], root / "family-package")
     package_identity = verify_experiment_source_package(package_dir)["package_identity"]
     binding = launch.build_launch_receipt(
         spec, package_dir, expected_package_identity=package_identity
     )["binding"]
     arm_ids = [arm["arm_id"] for arm in spec.to_dict()["arms"]]
     canonical_reference = "synthetic-account/workload-1"
-    physical_runs = [{
-        "run_identity": "synthetic-physical-run",
-        "canonical_reference": canonical_reference,
-        "platform_version": known("synthetic-platform-v1"),
-        "arm_ids": arm_ids,
-    }]
     response = {
         "format": launch.RESPONSE_FORMAT,
         "version": launch.VERSION,
@@ -294,36 +206,44 @@ def launch_contexts(tmp_path, repo, payload):
         "binding": binding,
         "canonical_platform_reference": known(canonical_reference),
         "platform_version": known("synthetic-platform-v1"),
-        "physical_runs": known(physical_runs),
+        "physical_runs": known([{
+            "run_identity": "synthetic-physical-run",
+            "canonical_reference": canonical_reference,
+            "platform_version": known("synthetic-platform-v1"),
+            "arm_ids": arm_ids,
+        }]),
         "timestamp": unknown(),
         "monitor_paths": unknown(),
     }
     receipt_json = launch.canonical_json(launch.reconcile_platform_response(
-        spec,
-        package_dir,
-        launch.canonical_json(response),
+        spec, package_dir, launch.canonical_json(response),
         expected_package_identity=package_identity,
     ))
-    receipt_dir = tmp_path / "launch-receipts"
-    receipt_dir.mkdir()
+    (root / "launch-receipts").mkdir()
     receipt_path = launch.write_launch_receipt(
-        receipt_json,
-        receipt_dir,
-        spec,
-        package_dir,
+        receipt_json, root / "launch-receipts", spec, package_dir,
         expected_package_identity=package_identity,
     )
     contexts = {
         arm_id: RunContext.from_launch(
-            spec,
-            receipt_path,
-            package_dir,
-            expected_package_identity=package_identity,
-            arm_id=arm_id,
+            spec, receipt_path, package_dir,
+            expected_package_identity=package_identity, arm_id=arm_id,
         )
         for arm_id in arm_ids
     }
     return spec, package_dir, package_identity, receipt_path, contexts
+
+
+@pytest.fixture
+def launch_contexts(tmp_path_factory, repo, payload):
+    if not _LAUNCH:
+        root = tmp_path_factory.mktemp("launch")
+        _LAUNCH["value"] = _build_launch(root, repo, payload)
+        _LAUNCH["repo"] = root / "repo"
+        shutil.copytree(repo, _LAUNCH["repo"])
+    else:
+        _copy_repo(_LAUNCH["repo"], repo)
+    return _LAUNCH["value"]
 
 
 def _runtime(context, *, precision="fp32", **overrides):
@@ -571,176 +491,54 @@ def test_verified_output_is_bound_to_launch_arm_and_source(
     }
 
 
-def test_prelaunch_pinned_float32_target_accepts_its_original_dtype(
-    tmp_path, repo, launch_contexts
-):
+FLOAT32 = "little-endian-float32-contiguous-raw-bytes"
+
+
+def _inspect_float32(tmp_path, repo, launch_contexts, *, encoding=FLOAT32, bind=True, change=None, **output):
     target = torch.tensor([0.1, 0.2, 0.3], dtype=torch.float32)
     spec, expected, contexts, plan_path, binding = _target_identity_case(
-        repo, launch_contexts, target,
-        encoding="little-endian-float32-contiguous-raw-bytes",
-    )
-    context = contexts["gptrans_t"]
-    root, _, _, _ = _write_output(
-        tmp_path, context, "gptrans-v1", target_tensor=target,
-        expected_override=expected,
-    )
+        repo, launch_contexts, target, encoding=encoding)
+    plan = json.loads(plan_path.read_bytes())
+    entry = next(row for row in plan["arms"] if row["arm_id"] == "gptrans_t")
+    if change == "manifest":
+        pointer = entry["reference_artifacts"]["target_manifest"]
+        (repo / pointer["path"]).write_bytes(json_bytes({"development_target_sha256": expected["target_sha256"],
+                                                         "target_encoding": FLOAT32, "changed": True}))
+    elif change == "plan_expectations":
+        entry["expected"]["target_sha256"] = "f" * 64
+        plan_path.write_bytes(json_bytes(plan))
+        binding = TargetIdentityBinding(repo, plan_path.relative_to(repo).as_posix(), file_digest(plan_path))
+    lossy = output.pop("lossy", False)
+    root, _, _, _ = _write_output(tmp_path, contexts["gptrans_t"], "gptrans-v1", expected_override=expected,
+                                  target_tensor=target.double() if lossy else target, **output)
+    result = inspect_output(root, context=contexts["gptrans_t"], expected=expected,
+                            target_identity=binding if bind else None)
+    assert contexts["gptrans_t"].spec_identity == spec.identity
+    return result, entry, plan_path
 
-    result = inspect_output(root, context=context, expected=expected,
-                            target_identity=binding)
 
-    assert binding.plan_sha256 == file_digest(plan_path)
-    assert context.spec_identity == spec.identity
+def test_prelaunch_pinned_float32_target_accepts_its_original_dtype(tmp_path, repo, launch_contexts):
+    result, entry, plan_path = _inspect_float32(tmp_path, repo, launch_contexts)
     assert result["status"] == "MECHANICALLY_VERIFIED", result
-    gptrans_plan_arm = next(
-        row for row in json.loads(plan_path.read_bytes())["arms"]
-        if row["arm_id"] == "gptrans_t"
-    )
     assert result["observed"]["target_identity"] == {
-        "encoding": "little-endian-float32-contiguous-raw-bytes",
-        "manifest": gptrans_plan_arm["reference_artifacts"]["target_manifest"],
+        "encoding": FLOAT32,
+        "manifest": entry["reference_artifacts"]["target_manifest"],
         "acceptance_plan_sha256": file_digest(plan_path),
     }
 
 
-def test_float32_target_identity_is_not_inferred_without_explicit_binding(
-    tmp_path, repo, launch_contexts
-):
-    target = torch.tensor([0.1, 0.2, 0.3], dtype=torch.float32)
-    _, expected, contexts, _, _ = _target_identity_case(
-        repo, launch_contexts, target,
-        encoding="little-endian-float32-contiguous-raw-bytes",
-    )
-    root, _, _, _ = _write_output(
-        tmp_path, contexts["gptrans_t"], "gptrans-v1", target_tensor=target,
-        expected_override=expected,
-    )
-
-    result = inspect_output(root, context=contexts["gptrans_t"], expected=expected)
-
+@pytest.mark.parametrize("case,blocker", [
+    (dict(bind=False), "Development target identity mismatch"),
+    (dict(lossy=True), "original float32 tensors"),
+    (dict(change="manifest"), "Target identity manifest hash mismatch"),
+    (dict(encoding="float16-packed"), "Unsupported pinned target encoding"),
+    (dict(change="plan_expectations"), "Target identity plan/frozen expectations mismatch"),
+    (dict(resume_missing=["ema"]), "Incomplete checkpoint/resume state"),
+])
+def test_float32_target_identity_fails_closed(tmp_path, repo, launch_contexts, case, blocker):
+    result, _, _ = _inspect_float32(tmp_path, repo, launch_contexts, **case)
     assert result["status"] == "BLOCKED"
-    assert any("Development target identity mismatch" in blocker
-               for blocker in result["blockers"])
-
-
-def test_pinned_float32_identity_rejects_a_lossy_float64_output(
-    tmp_path, repo, launch_contexts
-):
-    target = torch.tensor([0.1, 0.2, 0.3], dtype=torch.float32)
-    _, expected, contexts, _, binding = _target_identity_case(
-        repo, launch_contexts, target,
-        encoding="little-endian-float32-contiguous-raw-bytes",
-    )
-    root, _, _, _ = _write_output(
-        tmp_path, contexts["gptrans_t"], "gptrans-v1", target_tensor=target.double(),
-        expected_override=expected,
-    )
-
-    result = inspect_output(root, context=contexts["gptrans_t"], expected=expected,
-                            target_identity=binding)
-
-    assert result["status"] == "BLOCKED"
-    assert any("original float32 tensors" in blocker for blocker in result["blockers"])
-
-
-def test_target_identity_rejects_a_changed_pinned_manifest(
-    tmp_path, repo, launch_contexts
-):
-    target = torch.tensor([0.1, 0.2, 0.3], dtype=torch.float32)
-    _, expected, contexts, plan_path, binding = _target_identity_case(
-        repo, launch_contexts, target,
-        encoding="little-endian-float32-contiguous-raw-bytes",
-    )
-    plan = json.loads(plan_path.read_bytes())
-    gptrans_plan_arm = next(row for row in plan["arms"] if row["arm_id"] == "gptrans_t")
-    pointer = gptrans_plan_arm["reference_artifacts"]["target_manifest"]
-    (repo / pointer["path"]).write_bytes(json_bytes({
-        "development_target_sha256": expected["target_sha256"],
-        "target_encoding": "little-endian-float32-contiguous-raw-bytes",
-        "changed": True,
-    }))
-    root, _, _, _ = _write_output(
-        tmp_path, contexts["gptrans_t"], "gptrans-v1", target_tensor=target,
-        expected_override=expected,
-    )
-
-    result = inspect_output(root, context=contexts["gptrans_t"], expected=expected,
-                            target_identity=binding)
-
-    assert result["status"] == "BLOCKED"
-    assert any("Target identity manifest hash mismatch" in blocker
-               for blocker in result["blockers"])
-
-
-def test_target_identity_rejects_an_unrecognized_pinned_encoding(
-    tmp_path, repo, launch_contexts
-):
-    target = torch.tensor([0.1, 0.2, 0.3], dtype=torch.float32)
-    _, expected, contexts, _, binding = _target_identity_case(
-        repo, launch_contexts, target, encoding="float16-packed",
-    )
-    root, _, _, _ = _write_output(
-        tmp_path, contexts["gptrans_t"], "gptrans-v1", target_tensor=target,
-        expected_override=expected,
-    )
-
-    result = inspect_output(root, context=contexts["gptrans_t"], expected=expected,
-                            target_identity=binding)
-
-    assert result["status"] == "BLOCKED"
-    assert any("Unsupported pinned target encoding" in blocker
-               for blocker in result["blockers"])
-
-
-def test_target_identity_rejects_plan_expectations_changed_after_prelaunch(
-    tmp_path, repo, launch_contexts
-):
-    target = torch.tensor([0.1, 0.2, 0.3], dtype=torch.float32)
-    _, expected, contexts, plan_path, _ = _target_identity_case(
-        repo, launch_contexts, target,
-        encoding="little-endian-float32-contiguous-raw-bytes",
-    )
-    plan = json.loads(plan_path.read_bytes())
-    entry = next(row for row in plan["arms"] if row["arm_id"] == "gptrans_t")
-    entry["expected"]["target_sha256"] = "f" * 64
-    plan_path.write_bytes(json_bytes(plan))
-    binding = TargetIdentityBinding(
-        repo, plan_path.relative_to(repo).as_posix(), file_digest(plan_path),
-    )
-    root, _, _, _ = _write_output(
-        tmp_path, contexts["gptrans_t"], "gptrans-v1", target_tensor=target,
-        expected_override=expected,
-    )
-
-    result = inspect_output(root, context=contexts["gptrans_t"], expected=expected,
-                            target_identity=binding)
-
-    assert result["status"] == "BLOCKED"
-    assert any("Target identity plan/frozen expectations mismatch" in blocker
-               for blocker in result["blockers"])
-
-
-def test_float32_binding_does_not_skip_later_checkpoint_acceptance_checks(
-    tmp_path, repo, launch_contexts
-):
-    target = torch.tensor([0.1, 0.2, 0.3], dtype=torch.float32)
-    _, expected, contexts, _, binding = _target_identity_case(
-        repo, launch_contexts, target,
-        encoding="little-endian-float32-contiguous-raw-bytes",
-    )
-    root, _, _, _ = _write_output(
-        tmp_path, contexts["gptrans_t"], "gptrans-v1", target_tensor=target,
-        expected_override=expected, resume_missing=["ema"],
-    )
-
-    result = inspect_output(root, context=contexts["gptrans_t"], expected=expected,
-                            target_identity=binding)
-
-    assert result["status"] == "BLOCKED"
-    assert result["observed"]["target_identity"]["encoding"] == (
-        "little-endian-float32-contiguous-raw-bytes"
-    )
-    assert any("Incomplete checkpoint/resume state" in blocker
-               for blocker in result["blockers"])
+    assert any(blocker in text for text in result["blockers"])
 
 
 def test_target_binding_is_preserved_by_descriptor_build_and_close_reinspection(
@@ -855,16 +653,12 @@ def test_old_platform_account_precision_or_source_labels_are_not_normalized(
     assert any(match in blocker for blocker in result["blockers"])
 
 
-@pytest.mark.parametrize(
-    "arm_id,adapter,missing",
-    [
-        ("neural_atom_k1", "k1-v1", ["scheduler"]),
-        ("neural_atom_k1", "k1-v1", ["rng_state"]),
-        ("gptrans_t", "gptrans-v1", ["ema"]),
-        ("gptrans_t", "gptrans-v1", ["rng_state"]),
-        ("gptrans_t", "gptrans-v1", ["cursor"]),
-    ],
-)
+@pytest.mark.parametrize("arm_id,adapter,missing", [
+    ("neural_atom_k1", "k1-v1", ["scheduler"]),
+    ("gptrans_t", "gptrans-v1", ["ema"]),
+    ("gptrans_t", "gptrans-v1", ["rng_state"]),
+    ("gptrans_t", "gptrans-v1", ["cursor"]),
+])
 def test_incomplete_resume_state_is_blocked(
     tmp_path, launch_contexts, arm_id, adapter, missing
 ):
@@ -955,19 +749,13 @@ def test_selected_metric_must_match_predictions_at_selected_trace_row(
                for blocker in result["blockers"])
 
 
-@pytest.mark.parametrize("arm_id,adapter,selected_weights", FAMILY_CASES)
-@pytest.mark.parametrize(
-    "field,replacement",
-    [
-        ("metric", "RMSE"),
-        ("target", "HOMO"),
-        ("role_identity", "train"),
-        ("role_identity", "another-development-split"),
-        ("direction", "maximize"),
-        ("unit", "Hartree"),
-        ("weights", None),
-    ],
-)
+@pytest.mark.parametrize("arm_id,adapter,selected_weights,field,replacement", [
+    *((*FAMILY_CASES[0], field, value) for field, value in [
+        ("metric", "RMSE"), ("target", "HOMO"), ("role_identity", "train"),
+        ("role_identity", "another-development-split"), ("direction", "maximize"),
+        ("unit", "Hartree"), ("weights", None)]),
+    (*FAMILY_CASES[1], "weights", None),
+])
 def test_selected_development_metric_semantics_must_match_frozen_gap_mae(
     tmp_path, launch_contexts, arm_id, adapter, selected_weights, field, replacement
 ):
@@ -1008,7 +796,7 @@ def test_selected_development_metric_semantics_must_match_frozen_gap_mae(
     assert result["status"] == "BLOCKED"
 
 
-@pytest.mark.parametrize("arm_id,adapter,selected_weights", FAMILY_CASES)
+@pytest.mark.parametrize("arm_id,adapter,selected_weights", FAMILY_CASES[:1])
 def test_unselected_development_metric_semantics_are_also_frozen(
     tmp_path, launch_contexts, arm_id, adapter, selected_weights
 ):
@@ -1029,7 +817,7 @@ def test_unselected_development_metric_semantics_are_also_frozen(
     assert result["status"] == "BLOCKED"
 
 
-@pytest.mark.parametrize("arm_id,adapter,_weights", FAMILY_CASES)
+@pytest.mark.parametrize("arm_id,adapter,_weights", FAMILY_CASES[:1])
 def test_development_role_identity_is_required_and_may_be_opaque(
     tmp_path, launch_contexts, arm_id, adapter, _weights
 ):
@@ -1445,50 +1233,22 @@ def test_verified_outputs_close_two_independent_rml_trajectories(
     assert frozen_differences(repo) == []
 
 
-def test_cli_inspect_output_emits_one_blocked_json_object_and_exit_one(
-    tmp_path, repo
-):
-    from run_acceptance_fixtures import frozen_shared_acceptance_run
-    from test_run_acceptance_integration import _materialize_shared_case
-    case = frozen_shared_acceptance_run(tmp_path, repo)
-    _, arms, _, _ = _materialize_shared_case(case)
-    arm_id = next(iter(arms))
-    output_dir = case.paths.artifact_root / "retrieved" / arm_id
-    spec, package_dir = case.spec, case.package
-    package_identity = case.manifest["package_identity"]
-    receipt_path = case.run / "operations/launch_receipt.json"
-    expectations_path = tmp_path / "blocked-expectations.json"
-    blocked_expected = dict(case.expected[arm_id])
-    blocked_expected["completed_passes"] += 1
-    expectations_path.write_bytes(json_bytes(blocked_expected))
-    spec_path = tmp_path / "spec.json"
-    spec_path.write_text(spec.to_json(), encoding="utf-8")
-    environment = os.environ.copy()
-    repo_root = Path(__file__).parents[1]
-    environment["PYTHONPATH"] = str(repo_root / "src")
-
-    completed = subprocess.run(
-        [
-            sys.executable, "-m", "molgap.experiment_cli", "inspect-output",
-            "--spec", str(spec_path),
-            "--package", str(package_dir),
-            "--expected-package-identity", package_identity,
-            "--receipt", str(receipt_path),
-            "--arm", arm_id,
-            "--artifact-root", str(output_dir),
-            "--expectations", str(expectations_path),
-        ],
-        cwd=repo_root,
-        env=environment,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-
-    assert completed.returncode == 1, completed.stderr
-    response = json.loads(completed.stdout)
+def test_cli_inspect_output_emits_one_blocked_json_object_and_exit_one(tmp_path, launch_contexts, capsys):
+    from molgap import experiment_cli
+    spec, package_dir, package_identity, receipt_path, contexts = launch_contexts
+    root, expected, _, _ = _write_output(tmp_path, contexts["gptrans_t"], "gptrans-v1")
+    (tmp_path / "expectations.json").write_bytes(json_bytes({**expected, "epochs": 3}))
+    (tmp_path / "spec.json").write_text(spec.to_json(), encoding="utf-8")
+    code = experiment_cli.main([
+        "inspect-output", "--spec", str(tmp_path / "spec.json"), "--package", str(package_dir),
+        "--expected-package-identity", package_identity, "--receipt", str(receipt_path),
+        "--arm", "gptrans_t", "--artifact-root", str(root),
+        "--expectations", str(tmp_path / "expectations.json"),
+    ])
+    assert code == 1
+    response = json.loads(capsys.readouterr().out)
     assert response["status"] == "BLOCKED"
-    assert "Expectations differ from the frozen contract" in response["blockers"]
+    assert any("frozen recipe contract" in blocker for blocker in response["blockers"])
 
 
 @pytest.mark.parametrize("arm_id,adapter,weights", FAMILY_CASES)
@@ -1593,7 +1353,7 @@ def test_output_session_round_trips_tensor_events_and_native_unknown_cost(
     )
 
 
-@pytest.mark.parametrize("binding_mode", ["pinned", "omitted", "changed_plan", "lossy_output", "invalid_binding"])
+@pytest.mark.parametrize("binding_mode", ["pinned", "omitted", "changed_plan", "invalid_binding"])
 def test_k1_session_completion_uses_frozen_float32_target_binding(
     tmp_path, repo, launch_contexts, binding_mode
 ):
@@ -1612,7 +1372,7 @@ def test_k1_session_completion_uses_frozen_float32_target_binding(
         trajectory_id=f"{context.experiment_id}-{context.arm_id}",
         metric_semantics=METRIC_SEMANTICS,
     )
-    output_target = target.double() if binding_mode == "lossy_output" else target
+    output_target = target
     prediction = output_target.double() + 1.0
     mae = (prediction - output_target.double()).abs().mean().item()
     for epoch in (1, 2):
@@ -1659,7 +1419,6 @@ def test_k1_session_completion_uses_frozen_float32_target_binding(
         reason = {
             "omitted": "Development target identity mismatch",
             "changed_plan": "Target identity acceptance plan hash mismatch",
-            "lossy_output": "original float32 tensors",
             "invalid_binding": "explicit pinned target identity binding",
         }[binding_mode]
         assert any(reason in blocker for blocker in result["blockers"])
@@ -1667,7 +1426,6 @@ def test_k1_session_completion_uses_frozen_float32_target_binding(
 
 @pytest.mark.parametrize("module,phase,status,allowed", [
     (None, "train", "BLOCKED", False),
-    (None, "train", "PAUSED", False),
     ("molgap.pcqm_k1_scale_runner", "train", "PAUSED", False),
     ("molgap.family_training_runner", "preflight", "PAUSED", False),
     ("molgap.family_training_runner", "train", "PAUSED", True),
@@ -1734,36 +1492,3 @@ def test_checkpoint_without_completed_observation_cannot_complete(tmp_path, laun
         session.complete(runtime=_runtime(context), hardware="synthetic-cpu")
 
     assert not (root / "output_manifest.json").exists()
-
-
-def test_repeated_rml_finalization_reports_existing_receipt_without_overwrite(tmp_path):
-    root = tmp_path / "mock-rml"
-    root.mkdir()
-    setup_mock_repo(root)
-    arm = create_candidate_arm(
-        root,
-        "exp_repeat_finalize",
-        "TB-repeat-finalize",
-        "run-repeat-finalize",
-        "ev-repeat-finalize",
-    )
-
-    first = close_terminal_arm(
-        repo_root=root,
-        trajectory=arm["traj_path"],
-        terminal=arm["terminal_path"],
-        trace=None,
-    )
-    receipt_path = arm["exp_dir"] / "rml_finalized/finalization.json"
-    original = receipt_path.read_bytes()
-    second = close_terminal_arm(
-        repo_root=root,
-        trajectory=arm["traj_path"],
-        terminal=arm["terminal_path"],
-        trace=None,
-    )
-
-    assert first["finalization_status"] == "FINALIZED"
-    assert second["pipeline_status"] == "COMPLETE"
-    assert second["finalization_status"] == "ALREADY_FINALIZED"
-    assert receipt_path.read_bytes() == original

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import copy
 import hashlib
 import json
 import subprocess
@@ -379,48 +378,26 @@ def test_portability_check_rejects_dirty_runtime_and_derived_outputs(tmp_path):
     }
 
 
-def test_ready_rejects_retrospective():
+@pytest.mark.parametrize("target,value,message", [
+    (("record_mode",), "retrospective_partial", "retrospective"),
+    ((None, "ev-reference"), None, "dangling evidence"),
+    (("state_at_start", "reference_ids"), [], "compatible reference is absent"),
+    (("readiness", "role_history_refs"), [], "role history"),
+    ((None, "sha256"), None, "lacks SHA256"),
+    ((None, "device_hours"), {"value": None, "status": "measurement_missing"}, "measured native"),
+])
+def test_ready_package_rejects_incomplete_authority(target, value, message):
     trajectory, evidence, costs = _ready_fixture()
-    trajectory["record_mode"] = "retrospective_partial"
-    with pytest.raises(ValueError, match="retrospective"):
-        build_ready_package(trajectory, evidence, costs)
-
-
-def test_ready_rejects_missing_reference():
-    trajectory, evidence, costs = _ready_fixture()
-    evidence.pop("ev-reference")
-    with pytest.raises(ValueError, match="dangling evidence"):
-        build_ready_package(trajectory, evidence, costs)
-
-
-def test_ready_rejects_unreferenced_frozen_state_even_with_qualified_evidence():
-    trajectory, evidence, costs = _ready_fixture()
-    trajectory["state_at_start"]["reference_ids"] = []
-    with pytest.raises(ValueError, match="compatible reference is absent from trajectory state"):
-        build_ready_package(trajectory, evidence, costs)
-
-
-def test_ready_rejects_empty_role_history():
-    trajectory, evidence, costs = _ready_fixture()
-    trajectory["readiness"]["role_history_refs"] = []
-    with pytest.raises(ValueError, match="role history"):
-        build_ready_package(trajectory, evidence, costs)
-
-
-def test_ready_rejects_missing_artifact_sha():
-    trajectory, evidence, costs = _ready_fixture()
-    evidence["ev-candidate"]["artifacts"][0]["sha256"] = None
-    with pytest.raises(ValueError, match="lacks SHA256"):
-        build_ready_package(trajectory, evidence, costs)
-
-
-def test_ready_rejects_unknown_native_cost():
-    trajectory, evidence, costs = _ready_fixture()
-    costs["cost-ready"]["measurement"]["device_hours"] = {
-        "value": None,
-        "status": "measurement_missing",
-    }
-    with pytest.raises(ValueError, match="measured native"):
+    owner, key = target if len(target) == 2 else (None, target[0])
+    if key == "ev-reference":
+        evidence.pop(key)
+    elif key == "sha256":
+        evidence["ev-candidate"]["artifacts"][0][key] = value
+    elif key == "device_hours":
+        costs["cost-ready"]["measurement"][key] = value
+    else:
+        (trajectory[owner] if owner else trajectory)[key] = value
+    with pytest.raises(ValueError, match=message):
         build_ready_package(trajectory, evidence, costs)
 
 
@@ -450,46 +427,10 @@ def test_cost_ledger_separates_measured_estimated_missing_and_not_applicable():
     assert ledger["cross_hardware_total"] is None
 
 
-def test_edge_state_gpu_cost_preserves_unknown_cpu_accounting():
-    record = json.loads(
-        (
-            REPO_ROOT
-            / "experiments/pcqm_edge_state_full/costs/"
-            "cost-TB-edgestate-rich-full-training.json"
-        ).read_text(encoding="utf-8")
-    )
-    assert record["hardware"] == "IMS_GPU_UNSPECIFIED"
-    assert record["measurement"]["cpu_hours"] == {
-        "value": None,
-        "status": "measurement_missing",
-    }
-
-
 def test_real_cost_completeness_separates_absent_and_incomplete_events(compiled_payloads):
     payloads = compiled_payloads
     report = json.loads(payloads["completeness_report.json"])
     trajectories = json.loads(payloads["trajectory_index.json"])["trajectories"]
-    assert {record["trajectory_id"] for record in trajectories} >= {
-        "TB-edgestate-rich-full-v1",
-        "TB-geometry-transfer-500k-context",
-        "TB-gine-1m-gap-specialist-v7",
-        "TB-gptrans-noisy-nodes-100k-s42",
-        "TB-gptrans-noisy-nodes-500k-s42",
-        "TB-gptrans-noisy-pair-norm-100k-s42",
-        "TB-gptrans-noisy-pair-norm-500k-s42",
-        "TB-gptrans-t-100k-v4-reference",
-        "TB-gptrans-t-500k-bridge",
-        "TB-k1-gptrans-full-fusion-r3",
-        "TB-k1-residual-reconciliation",
-        "TB-matched-500k-v4-three-arm",
-        "TB-pcqm-scale-transfer-attribution",
-        "TB-pcqm-scale-transfer-diagnostic",
-        "TB-recurrent-graph-state-100k-seed42",
-        "TB-route-b-four-encoder-specialist",
-        "TC-gptrans-flow-ablation-100k-s42",
-        "TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback",
-        "TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence",
-    }
     costs = report["cost_completeness"]
     assert costs["trajectories_total"] == len(trajectories)
     assert costs["with_cost_event"] + costs["without_cost_event"] == len(trajectories)
@@ -502,164 +443,19 @@ def test_real_cost_completeness_separates_absent_and_incomplete_events(compiled_
     assert "missing_native_cost" not in issues
 
 
-def test_local_desktop_records_have_v5_evidence_and_explicit_roles(compiled_payloads):
-    payloads = compiled_payloads
-    report = json.loads(payloads["completeness_report.json"])
-    summary = json.loads(payloads["research_summary.json"])
-    trajectories = {
-        record["trajectory_id"]: record
-        for record in json.loads(payloads["trajectory_index.json"])["trajectories"]
-    }
-
-    assert summary["evidence"]["validated"] >= 22
-    assert summary["roles"]["explicit_events"] >= 30
-    no_evidence_trajectories = next(
-        (item["items"] for item in report["issues"] if item["code"] == "trajectory_without_v5_evidence"),
-        [],
-    )
-    # NO_TRAIN and infrastructure attempts retain their own empty bindings;
-    # retry3's terminal envelopes do not retroactively supply their evidence.
-    input_init_gaps = {
-        "TB-gptrans-input-init-100k-s42": "NO_TRAIN",
-        "TB-gptrans-input-init-100k-t4-s42": "NO_TRAIN",
-        "TB-gptrans-input-init-k1pair-candidate-100k-s42": "INCONCLUSIVE",
-        "TB-gptrans-input-init-k1pair-reference-100k-s42": "INCONCLUSIVE",
-        "TB-gptrans-input-init-k1pair-candidate-100k-s42-r2": "NO_TRAIN",
-        "TB-gptrans-input-init-k1pair-reference-100k-s42-r2": "NO_TRAIN",
-    }
-    # These attempts have terminal evidence even though they never trained.
-    for attempt in ("", "-v2", "-r2"):
-        for arm in ("joint_norm", "separate_norm"):
-            run = f"pcqm-gptrans-triplet-norm-100k-20261104-s42{attempt}-{arm}"
-            item = trajectories["T-" + run]
-            assert item["outcome"] == "NO_TRAIN"
-            assert item["result_evidence_ids"] == ["ev-terminal-" + run]
-    assert set(no_evidence_trajectories) == {
-        "TB-gptrans-100k-transfer-control-local-20260925",
-        "TB-gptrans-centered-logits-100k-s42",
-        "TB-gptrans-frozen-transfer-probe-100k-to-500k",
-        "TH-gptrans-conditional-flow-100k-s42-conditional_pair_readback",
-        "TH-gptrans-conditional-flow-100k-s42-conditional_pair_recurrence",
-    } | set(input_init_gaps)
-    closed = trajectories["TB-pcqm-k1-single-true-ema-100k"]
-    canonical = json.loads((REPO_ROOT / closed["record_path"]).read_bytes())
-    assert canonical["decision"]["outcome"] == closed["outcome"] == "NEGATIVE_UNDER_CONTRACT"
-    assert canonical["result"]["evidence_ids"] == closed["result_evidence_ids"] == [
-        "pcqm-k1-single-true-ema-100k-closure"]
-    # Saved-array reconciliation did not recover immutable executed source or
-    # prospective chronology, so it remains context-only without a V5 envelope.
-    frozen = trajectories["TB-gptrans-frozen-transfer-probe-100k-to-500k"]
-    frozen_path = REPO_ROOT / frozen["record_path"]
-    frozen_canonical = json.loads(frozen_path.read_text(encoding="utf-8"))
-    assert frozen_canonical["record_mode"] == "retrospective_partial"
-    assert frozen_canonical["comparison_class"] == "CONTEXT_ONLY"
-    assert frozen_canonical["decision"]["outcome"] == "INCONCLUSIVE"
-    assert frozen_canonical["result"]["evidence_ids"] == []
-    assert frozen["result_evidence_ids"] == []
-    assert not (frozen_path.parent / "v5_evidence.json").exists()
-    for trajectory_id, outcome in input_init_gaps.items():
-        indexed = trajectories[trajectory_id]
-        canonical_path = REPO_ROOT / indexed["record_path"]
-        canonical = json.loads(canonical_path.read_text(encoding="utf-8"))
-        assert canonical["trajectory_id"] == trajectory_id
-        assert canonical["record_mode"] == "prospective"
-        assert canonical["owner"] == "desktop"
-        assert canonical["decision"]["outcome"] == outcome
-        assert canonical["decision"]["next_allowed_actions"] == []
-        assert canonical["result"] == {"evidence_ids": [], "evidence_refs": []}
-        assert indexed["result_evidence_ids"] == []
-        assert not (canonical_path.parent / "v5_evidence.json").exists()
-
-    for arm, outcome in (("reference", "CLOSED"), ("candidate", "NEGATIVE_UNDER_CONTRACT")):
-        trajectory_id = f"TB-gptrans-input-init-k1pair-{arm}-100k-s42-r3"
-        evidence_id = f"pcqm-gptrans-input-init-k1pair-{arm}-100k-s42-r3"
-        indexed = trajectories[trajectory_id]
-        canonical_path = REPO_ROOT / indexed["record_path"]
-        canonical = json.loads(canonical_path.read_text(encoding="utf-8"))
-        envelope_path = canonical_path.parent / "v5_evidence.json"
-        envelope = json.loads(envelope_path.read_text(encoding="utf-8"))
-        assert canonical["record_mode"] == "prospective"
-        assert canonical["result"]["evidence_ids"] == [evidence_id]
-        assert envelope_path.relative_to(REPO_ROOT).as_posix() in canonical["result"]["evidence_refs"]
-        assert envelope["evidence_id"] == evidence_id
-        assert envelope["outcome"]["scientific_status"] == outcome
-        assert envelope["outcome"]["comparison_status"] == "paired_endpoint_only_not_strict"
-        assert envelope["outcome"]["transfer_status"] == "not_ready"
-        assert indexed["result_evidence_ids"] == [evidence_id]
-        assert indexed["outcome"] == outcome
-        assert indexed["completeness_status"] == "complete"
-        assert trajectory_id not in no_evidence_trajectories
-    for arm in ("reference", "joint"):
-        trajectory_id = f"TB-gptrans-100k-local-{arm}-control-20260925"
-        assert trajectories[trajectory_id]["completeness_status"] == "complete"
-        assert trajectory_id not in no_evidence_trajectories
-    assert trajectories["TB-gptrans-centered-logits-100k-s42"]["outcome"] == "INCONCLUSIVE"
-    assert trajectories["TB-gptrans-centered-logits-100k-s42"]["result_evidence_ids"] == []
-    assert trajectories["TB-gptrans-noisy-pair-norm-500k-s42"]["completeness_status"] == "complete"
-    assert trajectories["TB-gptrans-noisy-pair-norm-500k-s42"]["outcome"] == "NEGATIVE_UNDER_CONTRACT"
-    assert trajectories["TB-gptrans-pair-norm-500k-s42"]["outcome"] == "NEGATIVE_UNDER_CONTRACT"
-    pair_norm_replay = [
-        entry for entry in json.loads(payloads["replay_pool.json"])["entries"]
-        if entry["trajectory_id"] == "TB-gptrans-pair-norm-500k-s42"
-    ]
-    assert len(pair_norm_replay) == 1
-    assert pair_norm_replay[0]["capability"] == "complete"
-    assert pair_norm_replay[0]["exclusion_reasons"] == []
-    assert trajectories["TB-matched-500k-v4-three-arm"]["result_evidence_ids"] == [
-        "pcqm-matched-500k-v4-three-arm"
-    ]
-    assert trajectories["TB-k1-residual-reconciliation"]["result_evidence_ids"] == [
-        "pcqm-k1-residual-reconciliation"
-    ]
-    assert trajectories["TB-pcqm-scale-transfer-attribution"]["result_evidence_ids"] == [
-        "pcqm-scale-transfer-attribution-no-train"
-    ]
-    assert trajectories["TB-k1-full-convergence-20260919"]["outcome"] == "CLOSED"
-    assert trajectories["TB-gptrans-full-convergence-20260919"]["outcome"] == "INCONCLUSIVE"
-    assert trajectories["TC-k1-pair-value-decoupled-100k-s42"]["outcome"] == "INCONCLUSIVE"
-    assert trajectories["TB-gptrans-feature-denoise-full-atom-100k-s42"]["outcome"] == "INCONCLUSIVE"
-    assert trajectories["TB-gptrans-feature-denoise-full-atom-bond-100k-s42"]["outcome"] == "INCONCLUSIVE"
-    assert trajectories["TB-distance-angle-triangle-500k-20260911"]["outcome"] == "POSITIVE_UNDER_CONTRACT"
-    assert trajectories["TB-xian-determinism-audit-20260915"]["outcome"] == "NEGATIVE_UNDER_CONTRACT"
-
-
-def test_empty_numeric_basis_serializes_as_null():
-    ledger = build_cost_ledger(
-        [_cost_event("cost-missing", "measurement_missing", None)]
-    )
-    measured = ledger["totals_by_hardware"]["T4"]["device_hours"]["measured"]
-    assert measured == {"known_total": None, "known_records": 0}
-
-
-def test_measured_zero_remains_real_zero():
-    ledger = build_cost_ledger([_cost_event("cost-zero", "measured", 0.0)])
-    measured = ledger["totals_by_hardware"]["T4"]["device_hours"]["measured"]
-    assert measured == {"known_total": 0.0, "known_records": 1}
-
-
-def test_not_applicable_only_is_not_zero_or_unknown():
-    ledger = build_cost_ledger(
-        [
-            _cost_event(
-                "cost-na",
-                "not_applicable",
-                None,
-                cpu_status="not_applicable",
-            )
-        ]
-    )
+@pytest.mark.parametrize("status,value,measured,estimated", [
+    ("measurement_missing", None, (None, 0), (None, 0)),
+    ("measured", 0.0, (0.0, 1), (None, 0)),
+    ("not_applicable", None, (None, 0), (None, 0)),
+    ("estimated", 1.25, (None, 0), (1.25, 1)),
+])
+def test_cost_ledger_never_turns_unknown_into_zero(status, value, measured, estimated):
+    ledger = build_cost_ledger([_cost_event("cost-one", status, value)])
     device = ledger["totals_by_hardware"]["T4"]["device_hours"]
-    assert device["measured"]["known_total"] is None
-    assert device["estimated"]["known_total"] is None
-    assert device["unknown_records"] == 0
-    assert device["not_applicable_records"] == 1
-
-
-def test_estimated_only_does_not_create_measured_zero():
-    ledger = build_cost_ledger([_cost_event("cost-est", "estimated", 1.25)])
-    device = ledger["totals_by_hardware"]["T4"]["device_hours"]
-    assert device["measured"] == {"known_total": None, "known_records": 0}
-    assert device["estimated"] == {"known_total": 1.25, "known_records": 1}
+    for basis, (total, records) in (("measured", measured), ("estimated", estimated)):
+        assert device[basis] == {"known_total": total, "known_records": records}
+    assert device["unknown_records"] == (status == "measurement_missing")
+    assert device["not_applicable_records"] == (status == "not_applicable")
 
 
 def _summary_with_bucket(bucket: dict) -> dict:

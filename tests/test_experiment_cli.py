@@ -36,7 +36,8 @@ def invoke(capsys, args, expected=0):
 @pytest.mark.parametrize("command", [None, "validate-spec", "package",
                                      "launch-receipt", "terminal",
                                      "plan-prospective", "check-release",
-                                     "source-dependencies", "whoami", "submit", "status"])
+                                     "source-dependencies", "whoami", "submit", "status",
+                                     "prepare-workflow", "accept-workflow", "build-terminal"])
 def test_help(capsys, command):
     with pytest.raises(SystemExit) as error:
         cli.main(([command] if command else []) + ["--help"])

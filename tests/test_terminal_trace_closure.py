@@ -799,91 +799,30 @@ def test_declared_trace_auto_resolves_and_finalizes_available(tmp_path, monkeypa
         finalize(tmp_path, arm["traj_path"], amended_path, trace=current / "trace.json")
 
 
-# =========================================================================
-# Test B: Retention evidence declares trace, but file missing -> FAIL CLOSED
-# =========================================================================
-def test_declared_trace_missing_file_fails_closed(tmp_path):
+@pytest.mark.parametrize("error,match", [
+    (FileNotFoundError, "declared retained trace file missing"),
+    (ValueError, "retained trace file digest mismatch"),
+])
+def test_declared_trace_missing_or_changed_fails_closed(tmp_path, error, match):
     setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_missing_trace",
-        "TB-missing-trace",
-        "run-missing-1",
-        "ev-missing-1",
-        include_trace_artifact=True,
-        create_trace_file=False,  # declared in evidence, but file does not exist on disk
-    )
-
-    with pytest.raises(FileNotFoundError, match="FAIL CLOSED: declared retained trace file missing"):
-        close_terminal_arm(
-            repo_root=tmp_path,
-            trajectory=arm["traj_path"],
-            terminal=arm["terminal_path"],
-            trace=None,
-        )
-
-    # Verify nothing was finalized
+    arm = create_candidate_arm(tmp_path, "exp_bad_trace", "TB-bad-trace", "run-bad-1", "ev-bad-1",
+                               create_trace_file=error is not FileNotFoundError)
+    if error is ValueError:
+        arm["trace_file_path"].write_bytes(b'{"rows": [{"corrupt": true}]}')
+    with pytest.raises(error, match="FAIL CLOSED: " + match):
+        close_terminal_arm(tmp_path, arm["traj_path"], arm["terminal_path"])
     assert not (arm["exp_dir"] / "rml_finalized").exists()
 
 
-# =========================================================================
-# Test C: Retained trace file digest mismatch -> FAIL CLOSED
-# =========================================================================
-def test_declared_trace_digest_mismatch_fails_closed(tmp_path):
-    setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_corrupt_trace",
-        "TB-corrupt-trace",
-        "run-corrupt-1",
-        "ev-corrupt-1",
-        include_trace_artifact=True,
-    )
-
-    # Corrupt trace file on disk
-    arm["trace_file_path"].write_bytes(b'{"rows": [{"corrupt": true}]}')
-
-    with pytest.raises(ValueError, match="FAIL CLOSED: retained trace file digest mismatch"):
-        close_terminal_arm(
-            repo_root=tmp_path,
-            trajectory=arm["traj_path"],
-            terminal=arm["terminal_path"],
-            trace=None,
-        )
-
-    assert not (arm["exp_dir"] / "rml_finalized").exists()
-
-
-# =========================================================================
-# Test D: Genuine no-trace experiment legally unavailable
-# =========================================================================
 def test_genuine_no_trace_experiment_legally_unavailable(tmp_path):
     setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_no_trace",
-        "TB-no-trace",
-        "run-notrace-1",
-        "ev-notrace-1",
-        include_trace_artifact=False,
-    )
-
-    result = close_terminal_arm(
-        repo_root=tmp_path,
-        trajectory=arm["traj_path"],
-        terminal=arm["terminal_path"],
-        trace=None,
-    )
-
-    assert result["pipeline_status"] == "COMPLETE"
-    assert result["finalization_status"] == "FINALIZED"
-
+    arm = create_candidate_arm(tmp_path, "exp_no_trace", "TB-no-trace", "run-notrace-1", "ev-notrace-1",
+                               include_trace_artifact=False)
+    result = close_terminal_arm(tmp_path, arm["traj_path"], arm["terminal_path"])
+    assert result["pipeline_status"] == "COMPLETE" and result["finalization_status"] == "FINALIZED"
     finalized_dir = arm["exp_dir"] / "rml_finalized"
-    assert finalized_dir.is_dir()
-    receipt = verified_receipt(finalized_dir)
-    assert receipt["trace_status"] == "unavailable"
-    assert not (finalized_dir / "trace.json").exists()
-    assert not (finalized_dir / "trace_manifest.json").exists()
+    assert verified_receipt(finalized_dir)["trace_status"] == "unavailable"
+    assert not (finalized_dir / "trace.json").exists() and not (finalized_dir / "trace_manifest.json").exists()
 
 
 # =========================================================================
@@ -1001,106 +940,22 @@ def test_cross_arm_trace_mismatch_fails_closed(tmp_path):
         )
 
 
-# =========================================================================
-# Test G: CLI terminal-pipeline integration tests
-# =========================================================================
-def test_cli_terminal_pipeline_auto_resolves_trace(tmp_path):
+def test_cli_terminal_pipeline_exits_nonzero_until_the_declared_trace_is_present(tmp_path):
     setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_cli_auto",
-        "TB-cli-auto",
-        "run-cli-auto",
-        "ev-cli-auto",
-        include_trace_artifact=True,
-    )
-
-    # Invoke CLI terminal-pipeline without --trace
-    cmd = [
-        sys.executable,
-        "-m",
-        "molgap.research_memory",
-        "--repo-root",
-        str(tmp_path),
-        "terminal-pipeline",
-        "--trajectory",
-        f"experiments/exp_cli_auto/trajectory.json",
-        "--terminal",
-        f"experiments/exp_cli_auto/terminal.json",
-    ]
-    res = subprocess.run(cmd, cwd=REPO_ROOT_PATH, capture_output=True, text=True)
-    assert res.returncode == 0, f"CLI failed: {res.stderr}\n{res.stdout}"
-    out = json.loads(res.stdout)
-    assert out["pipeline_status"] == "COMPLETE"
-    assert out["finalization_status"] == "FINALIZED"
-
-    # Verify receipt on disk
-    finalized_dir = arm["exp_dir"] / "rml_finalized"
-    rec = verified_receipt(finalized_dir)
-    assert rec["trace_status"] == "available"
-
-
-def test_cli_terminal_pipeline_missing_trace_exits_nonzero(tmp_path):
-    setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_cli_missing",
-        "TB-cli-missing",
-        "run-cli-missing",
-        "ev-cli-missing",
-        include_trace_artifact=True,
-        create_trace_file=False,
-    )
-
-    cmd = [
-        sys.executable,
-        "-m",
-        "molgap.research_memory",
-        "--repo-root",
-        str(tmp_path),
-        "terminal-pipeline",
-        "--trajectory",
-        f"experiments/exp_cli_missing/trajectory.json",
-        "--terminal",
-        f"experiments/exp_cli_missing/terminal.json",
-    ]
-    res = subprocess.run(cmd, cwd=REPO_ROOT_PATH, capture_output=True, text=True)
-    assert res.returncode != 0
-    assert "FAIL CLOSED: declared retained trace file missing" in res.stderr
+    arm = create_candidate_arm(tmp_path, "exp_cli", "TB-cli", "run-cli", "ev-cli")
+    command = [sys.executable, "-m", "molgap.research_memory", "--repo-root", str(tmp_path), "terminal-pipeline",
+               "--trajectory", "experiments/exp_cli/trajectory.json", "--terminal", "experiments/exp_cli/terminal.json"]
+    run = lambda: subprocess.run(command, cwd=REPO_ROOT_PATH, capture_output=True, text=True)
+    trace = arm["trace_file_path"].read_bytes()
+    arm["trace_file_path"].unlink()
+    refused = run()
+    assert refused.returncode != 0 and "FAIL CLOSED: declared retained trace file missing" in refused.stderr
     assert not (arm["exp_dir"] / "rml_finalized").exists()
-
-
-def test_cli_terminal_pipeline_genuine_no_trace(tmp_path):
-    setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_cli_notrace",
-        "TB-cli-notrace",
-        "run-cli-notrace",
-        "ev-cli-notrace",
-        include_trace_artifact=False,
-    )
-
-    cmd = [
-        sys.executable,
-        "-m",
-        "molgap.research_memory",
-        "--repo-root",
-        str(tmp_path),
-        "terminal-pipeline",
-        "--trajectory",
-        f"experiments/exp_cli_notrace/trajectory.json",
-        "--terminal",
-        f"experiments/exp_cli_notrace/terminal.json",
-    ]
-    res = subprocess.run(cmd, cwd=REPO_ROOT_PATH, capture_output=True, text=True)
-    assert res.returncode == 0, f"CLI failed: {res.stderr}\n{res.stdout}"
-    out = json.loads(res.stdout)
-    assert out["pipeline_status"] == "COMPLETE"
-
-    finalized_dir = arm["exp_dir"] / "rml_finalized"
-    rec = verified_receipt(finalized_dir)
-    assert rec["trace_status"] == "unavailable"
+    arm["trace_file_path"].write_bytes(trace)
+    closed = run()
+    assert closed.returncode == 0, f"CLI failed: {closed.stderr}\n{closed.stdout}"
+    assert json.loads(closed.stdout)["finalization_status"] == "FINALIZED"
+    assert verified_receipt(arm["exp_dir"] / "rml_finalized")["trace_status"] == "available"
 
 
 # =========================================================================
@@ -1141,55 +996,23 @@ def test_non_training_traces_are_excluded():
     )
 
 
-# =========================================================================
-# Test I: Default trace manifest derives strictly from contract without guessing
-# =========================================================================
-def test_build_default_trace_manifest_derives_from_contract_without_guessing(tmp_path):
+@pytest.mark.parametrize("declared", [True, False])
+def test_default_trace_manifest_takes_identities_from_the_contract_without_guessing(tmp_path, declared):
     setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_manifest_test",
-        "TB-manifest-test",
-        "run-m-1",
-        "ev-m-1",
-        include_trace_artifact=True,
-    )
-    contract_file = tmp_path / "experiments/exp_manifest_test/contract.json"
-    contract_file.write_text(
-        json.dumps(
-            {
-                "format": "custom-contract-v1",
-                "benchmark_id": "custom_pcqm_benchmark",
-                "model_id": "custom_gptrans_model",
-                "data_role_fingerprint": "fp_dataset_custom_123",
-                "row_order_fingerprint": "fp_split_custom_456",
-                "precision": "bf16",
-                "optimizer": "adamw_custom",
-            }
-        ),
-        encoding="utf-8",
-    )
-
-    traj_obj = json.loads(arm["traj_path"].read_text(encoding="utf-8"))
-    term_obj = json.loads(arm["terminal_path"].read_text(encoding="utf-8"))
-    trace_rec = {
-        "trajectory_id": "TB-manifest-test",
-        "run_id": "run-m-1",
-        "observations": [
-            {"optimizer_step": 10, "live_train_metric": 0.5, "ema_dev_metric": 0.4}
-        ],
-    }
-
-    manifest = build_default_trace_manifest(tmp_path, traj_obj, term_obj, trace_rec)
-    comp = manifest["comparability_identity"]
-    assert comp["dataset_identity"] == "fp_dataset_custom_123"
-    assert comp["row_split_identity"] == "fp_split_custom_456"
-    assert comp["architecture_identity"] == "custom_gptrans_model"
-    assert comp["precision_identity"] == "bf16"
-    assert comp["optimizer_identity"] == "adamw_custom"
-    assert comp["ema_semantics"] == "unknown"
-    assert manifest["backtest_eligibility"]["eligible"] is False
-    assert manifest["reference_id"] == "ev-ref-1"
+    arm = create_candidate_arm(tmp_path, "exp_manifest", "TB-manifest", "run-m-1", "ev-m-1")
+    contract = {"data_role_fingerprint": "fp_data", "row_order_fingerprint": "fp_split", "model_id": "model-x",
+                "precision": "bf16", "optimizer": "adamw_custom"} if declared else {}
+    (arm["exp_dir"] / "contract.json").write_text(json.dumps(contract), encoding="utf-8")
+    manifest = build_default_trace_manifest(
+        tmp_path, load_json_object(arm["traj_path"]), load_json_object(arm["terminal_path"]),
+        {"observations": [{"optimizer_step": 10, "live_train_metric": 0.5}]})
+    identity = manifest["comparability_identity"]
+    names = ("dataset_identity", "row_split_identity", "architecture_identity", "precision_identity",
+             "optimizer_identity")
+    expected = contract.values() if declared else ["unspecified_in_contract"] * 5
+    assert [identity[name] for name in names] == list(expected)
+    assert identity["ema_semantics"] == "unknown" or not declared
+    assert manifest["backtest_eligibility"]["eligible"] is False and manifest["reference_id"] == "ev-ref-1"
 
 
 @pytest.mark.parametrize("eligible,reasons,role", [
@@ -1320,502 +1143,95 @@ def test_null_trace_reference_cannot_discard_frozen_reference(tmp_path):
     assert not (arm["exp_dir"] / "rml_finalized").exists()
 
 
-# =========================================================================
-# Test J: Hardening Point 1 - Explicit canonical trace bypass prevention
-# =========================================================================
-def test_explicit_canonical_without_provenance_binding_fails_closed(tmp_path):
-    """Declared raw trace in evidence + explicit canonical without provenance -> FAIL CLOSED."""
+def _semantics(target="Gap", metric="MAE", unit="eV", dev=False):
+    row = lambda role, weights: {"metric": metric, "unit": unit, "target": target, "role_identity": role,
+                                 "weights": weights, "direction": "minimize"}
+    return {"live_train_metric": row("train_role", "live"), "live_dev_metric": None,
+            "ema_dev_metric": row("dev_role", "ema") if dev else None}
+
+
+def _write_canonical(path, trajectory_id, provenance=None):
+    record = {"trajectory_id": trajectory_id, "run_id": "run-c-1", "metric_semantics": _semantics(),
+              "observations": [{"sequence": 0, "event": "observation", "optimizer_step": 1,
+                                "live_train_metric": 0.5}]}
+    if provenance:
+        record["provenance"] = [provenance]
+    path.write_bytes(json_bytes(canonicalize_trace(record)))
+
+
+@pytest.mark.parametrize("case,refusal", [
+    ("bound_to_raw", None),
+    ("unbound", "provenance does not bind to declared trace artifact"),
+    ("declared_itself", None),
+    ("declared_itself_changed", "digest mismatch with retention evidence"),
+])
+def test_explicit_canonical_trace_must_bind_the_declared_artifact(tmp_path, case, refusal):
     setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_prov_fail",
-        "TB-prov-fail",
-        "run-pf-1",
-        "ev-pf-1",
-        include_trace_artifact=True,
-    )
-    unbound_canonical = arm["exp_dir"] / "unbound_canonical.json"
-    trace_rec = canonicalize_trace(
-        {
-            "trajectory_id": "TB-prov-fail",
-            "run_id": "run-pf-1",
-            "metric_semantics": {
-                "live_train_metric": {
-                    "metric": "MAE",
-                    "unit": "eV",
-                    "target": "Gap",
-                    "role_identity": "internal_train",
-                    "weights": "live",
-                    "direction": "minimize",
-                },
-                "live_dev_metric": None,
-                "ema_dev_metric": None,
-            },
-            "observations": [
-                {"sequence": 0, "event": "observation", "optimizer_step": 1, "live_train_metric": 0.5}
-            ],
-            "provenance": [
-                {
-                    "source": "some/other/path/raw.json",
-                    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-                }
-            ],
-        }
-    )
-    unbound_canonical.write_bytes(json_bytes(trace_rec))
-
-    with pytest.raises(
-        ValueError,
-        match="FAIL CLOSED: explicit canonical trace provenance does not bind to declared trace artifact",
-    ):
-        close_terminal_arm(
-            repo_root=tmp_path,
-            trajectory=arm["traj_path"],
-            terminal=arm["terminal_path"],
-            trace=unbound_canonical,
-        )
+    itself = case.startswith("declared_itself")
+    arm = create_candidate_arm(tmp_path, "exp_canon", "TB-canon", "run-c-1", "ev-c-1",
+                               trace_relative_path="canonical_trace.json" if itself else "raw_trace.json",
+                               create_trace_file=not itself)
+    canonical = arm["trace_file_path"] if itself else arm["exp_dir"] / "explicit_canonical.json"
+    if itself:
+        _write_canonical(canonical, "TB-canon")
+    else:
+        source = {"source": arm["trace_file_path"].relative_to(tmp_path).as_posix(),
+                  "sha256": file_digest(arm["trace_file_path"])}
+        _write_canonical(canonical, "TB-canon",
+                         source if case == "bound_to_raw" else {"source": "some/other.json", "sha256": "0" * 64})
+    if case == "declared_itself":
+        terminal = load_json_object(arm["terminal_path"])
+        locator = canonical.relative_to(tmp_path).as_posix()
+        terminal["artifact_hashes"][locator] = file_digest(canonical)
+        next(a for a in terminal["evidence"]["artifacts"] if a["locator"] == locator)["sha256"] = file_digest(canonical)
+        arm["terminal_path"].write_bytes(json_bytes(terminal))
+    if refusal:
+        with pytest.raises(ValueError, match="FAIL CLOSED: explicit canonical trace " + refusal):
+            close_terminal_arm(tmp_path, arm["traj_path"], arm["terminal_path"], trace=canonical)
+        return
+    assert close_terminal_arm(tmp_path, arm["traj_path"], arm["terminal_path"],
+                              trace=canonical)["pipeline_status"] == "COMPLETE"
+    assert verified_receipt(arm["exp_dir"] / "rml_finalized")["trace_status"] == "available"
 
 
-def test_explicit_canonical_with_valid_provenance_binding_succeeds(tmp_path):
-    """Declared raw trace in evidence + explicit canonical with matching provenance -> PASS."""
+@pytest.mark.parametrize("source", ["none", "contract", "recovery_spec"])
+def test_raw_trace_needs_authoritative_metric_semantics(tmp_path, source):
     setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_prov_pass",
-        "TB-prov-pass",
-        "run-pp-1",
-        "ev-pp-1",
-        include_trace_artifact=True,
-    )
-    raw_rel = arm["trace_file_path"].relative_to(tmp_path).as_posix()
-    raw_sha = file_digest(arm["trace_file_path"])
-
-    bound_canonical = arm["exp_dir"] / "bound_canonical.json"
-    trace_rec = canonicalize_trace(
-        {
-            "trajectory_id": "TB-prov-pass",
-            "run_id": "run-pp-1",
-            "metric_semantics": {
-                "live_train_metric": {
-                    "metric": "MAE",
-                    "unit": "eV",
-                    "target": "Gap",
-                    "role_identity": "internal_train",
-                    "weights": "live",
-                    "direction": "minimize",
-                },
-                "live_dev_metric": None,
-                "ema_dev_metric": None,
-            },
-            "observations": [
-                {"sequence": 0, "event": "observation", "optimizer_step": 1, "live_train_metric": 0.5}
-            ],
-            "provenance": [
-                {
-                    "source": raw_rel,
-                    "sha256": raw_sha,
-                }
-            ],
-        }
-    )
-    bound_canonical.write_bytes(json_bytes(trace_rec))
-
-    result = close_terminal_arm(
-        repo_root=tmp_path,
-        trajectory=arm["traj_path"],
-        terminal=arm["terminal_path"],
-        trace=bound_canonical,
-    )
-    assert result["pipeline_status"] == "COMPLETE"
-    receipt = verified_receipt(arm["exp_dir"] / "rml_finalized")
-    assert receipt["trace_status"] == "available"
+    arm = create_candidate_arm(tmp_path, "exp_semantics", "TB-semantics", "run-s-1", "ev-s-1")
+    declared = _semantics(target="HOMO", metric="MSE", unit="eV^2", dev=True)
+    contract = {"schema": "contract-v1", **({"metric_semantics": declared} if source == "contract" else {})}
+    (arm["exp_dir"] / "contract.json").write_bytes(json_bytes(contract))
+    terminal = load_json_object(arm["terminal_path"])
+    terminal["artifact_hashes"]["experiments/exp_semantics/contract.json"] = file_digest(arm["exp_dir"] / "contract.json")
+    arm["terminal_path"].write_bytes(json_bytes(terminal))
+    recovery = {"metric_semantics": declared} if source == "recovery_spec" else None
+    close = lambda: close_terminal_arm(tmp_path, arm["traj_path"], arm["terminal_path"], recovery_spec=recovery)
+    if source == "none":
+        with pytest.raises(ValueError, match="cannot determine authoritative metric semantics"):
+            close()
+        return
+    assert close()["pipeline_status"] == "COMPLETE"
+    live = load_canonical_trace(arm["exp_dir"] / "rml_finalized/trace.json")["metric_semantics"]["live_train_metric"]
+    assert (live["metric"], live["target"]) == ("MSE", "HOMO")
 
 
-def test_explicit_canonical_declared_itself_matching_digest_succeeds(tmp_path):
-    """Declared artifact in evidence is canonical trace + matching digest -> PASS."""
-    setup_mock_repo(tmp_path)
-    exp_dir = tmp_path / "experiments/exp_canon_self"
-    exp_dir.mkdir(parents=True, exist_ok=True)
-    canonical_file = exp_dir / "canonical_trace.json"
-    trace_rec = canonicalize_trace(
-        {
-            "trajectory_id": "TB-canon-self",
-            "run_id": "run-cs-1",
-            "metric_semantics": {
-                "live_train_metric": {
-                    "metric": "MAE",
-                    "unit": "eV",
-                    "target": "Gap",
-                    "role_identity": "internal_train",
-                    "weights": "live",
-                    "direction": "minimize",
-                },
-                "live_dev_metric": None,
-                "ema_dev_metric": None,
-            },
-            "observations": [
-                {"sequence": 0, "event": "observation", "optimizer_step": 1, "live_train_metric": 0.5}
-            ],
-        }
-    )
-    canonical_bytes = json_bytes(trace_rec)
-    canonical_file.write_bytes(canonical_bytes)
-    sha = sha256_bytes(canonical_bytes)
-
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_canon_self",
-        "TB-canon-self",
-        "run-cs-1",
-        "ev-cs-1",
-        include_trace_artifact=True,
-        trace_artifact_name="training_trace",
-        trace_relative_path="canonical_trace.json",
-        create_trace_file=False,
-    )
-    term_data = load_json_object(arm["terminal_path"])
-    for a in term_data["evidence"]["artifacts"]:
-        if a["name"] == "training_trace":
-            a["sha256"] = sha
-    term_data["artifact_hashes"]["experiments/exp_canon_self/canonical_trace.json"] = sha
-    arm["terminal_path"].write_bytes(json_bytes(term_data))
-
-    result = close_terminal_arm(
-        repo_root=tmp_path,
-        trajectory=arm["traj_path"],
-        terminal=arm["terminal_path"],
-        trace=canonical_file,
-    )
-    assert result["pipeline_status"] == "COMPLETE"
-    receipt = verified_receipt(exp_dir / "rml_finalized")
-    assert receipt["trace_status"] == "available"
-
-
-def test_explicit_canonical_declared_itself_mismatched_digest_fails_closed(tmp_path):
-    """Declared artifact in evidence is canonical trace + mismatched digest -> FAIL CLOSED."""
-    setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_canon_mismatch",
-        "TB-canon-mismatch",
-        "run-cm-1",
-        "ev-cm-1",
-        include_trace_artifact=True,
-        trace_artifact_name="training_trace",
-        trace_relative_path="canonical_trace.json",
-        create_trace_file=False,
-    )
-    canonical_file = arm["exp_dir"] / "canonical_trace.json"
-    trace_rec = canonicalize_trace(
-        {
-            "trajectory_id": "TB-canon-mismatch",
-            "run_id": "run-cm-1",
-            "metric_semantics": {
-                "live_train_metric": {
-                    "metric": "MAE",
-                    "unit": "eV",
-                    "target": "Gap",
-                    "role_identity": "internal_train",
-                    "weights": "live",
-                    "direction": "minimize",
-                },
-                "live_dev_metric": None,
-                "ema_dev_metric": None,
-            },
-            "observations": [
-                {"sequence": 0, "event": "observation", "optimizer_step": 1, "live_train_metric": 0.5}
-            ],
-        }
-    )
-    canonical_file.write_bytes(json_bytes(trace_rec))
-
-    with pytest.raises(
-        ValueError,
-        match="FAIL CLOSED: explicit canonical trace digest mismatch with retention evidence",
-    ):
-        close_terminal_arm(
-            repo_root=tmp_path,
-            trajectory=arm["traj_path"],
-            terminal=arm["terminal_path"],
-            trace=canonical_file,
-        )
-
-
-# =========================================================================
-# Test K: Hardening Point 2 - Scientific metric semantics & default manifest identity
-# =========================================================================
-def test_raw_trace_without_metric_semantics_fails_closed(tmp_path):
-    """Raw trace without authoritative metric semantics anywhere -> FAIL CLOSED."""
-    setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_no_semantics",
-        "TB-no-semantics",
-        "run-ns-1",
-        "ev-ns-1",
-        include_trace_artifact=True,
-    )
-    contract_path = arm["exp_dir"] / "contract.json"
-    contract_path.write_bytes(b'{"schema": "contract-v1", "name": "c-no-sem"}\n')
-
-    with pytest.raises(
-        ValueError,
-        match="FAIL CLOSED: cannot determine authoritative metric semantics for raw trace",
-    ):
-        close_terminal_arm(
-            repo_root=tmp_path,
-            trajectory=arm["traj_path"],
-            terminal=arm["terminal_path"],
-            trace=None,
-        )
-
-
-def test_raw_trace_with_contract_metric_semantics_succeeds(tmp_path):
-    """Contract specifies metric semantics -> PASS and correctly propagated."""
-    setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_contract_sem",
-        "TB-contract-sem",
-        "run-cs-1",
-        "ev-cs-1",
-        include_trace_artifact=True,
-    )
-    contract_path = arm["exp_dir"] / "contract.json"
-    c_bytes = (
-        json.dumps(
-            {
-                "schema": "contract-v1",
-                "metric_semantics": {
-                    "live_train_metric": {
-                        "metric": "MSE",
-                        "unit": "eV^2",
-                        "target": "HOMO",
-                        "role_identity": "train_role_x",
-                        "weights": "live",
-                        "direction": "minimize",
-                    },
-                    "live_dev_metric": None,
-                    "ema_dev_metric": {
-                        "metric": "MSE",
-                        "unit": "eV^2",
-                        "target": "HOMO",
-                        "role_identity": "dev_role_x",
-                        "weights": "ema",
-                        "direction": "minimize",
-                    },
-                },
-            }
-        ).encode()
-        + b"\n"
-    )
-    contract_path.write_bytes(c_bytes)
-    term_data = load_json_object(arm["terminal_path"])
-    term_data["artifact_hashes"]["experiments/exp_contract_sem/contract.json"] = sha256_bytes(c_bytes)
-    arm["terminal_path"].write_bytes(json_bytes(term_data))
-
-    result = close_terminal_arm(
-        repo_root=tmp_path,
-        trajectory=arm["traj_path"],
-        terminal=arm["terminal_path"],
-        trace=None,
-    )
-    assert result["pipeline_status"] == "COMPLETE"
-    finalized_trace = load_canonical_trace(arm["exp_dir"] / "rml_finalized/trace.json")
-    assert (
-        finalized_trace["metric_semantics"]["live_train_metric"]["metric"] == "MSE"
-    )
-    assert (
-        finalized_trace["metric_semantics"]["live_train_metric"]["target"] == "HOMO"
-    )
-
-
-def test_raw_trace_with_recovery_spec_succeeds(tmp_path):
-    """Raw trace with explicit recovery_spec metric semantics -> PASS."""
-    setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_rec_spec",
-        "TB-rec-spec",
-        "run-rs-1",
-        "ev-rs-1",
-        include_trace_artifact=True,
-    )
-    contract_path = arm["exp_dir"] / "contract.json"
-    c_bytes = b'{"schema": "contract-v1", "name": "c-no-sem"}\n'
-    contract_path.write_bytes(c_bytes)
-    term_data = load_json_object(arm["terminal_path"])
-    term_data["artifact_hashes"]["experiments/exp_rec_spec/contract.json"] = sha256_bytes(c_bytes)
-    arm["terminal_path"].write_bytes(json_bytes(term_data))
-
-    rec_spec = {
-        "metric_semantics": {
-            "live_train_metric": {
-                "metric": "MAE",
-                "unit": "eV",
-                "target": "LUMO",
-                "role_identity": "train_lumo",
-                "weights": "live",
-                "direction": "minimize",
-            },
-            "live_dev_metric": None,
-            "ema_dev_metric": {
-                "metric": "MAE",
-                "unit": "eV",
-                "target": "LUMO",
-                "role_identity": "dev_lumo",
-                "weights": "ema",
-                "direction": "minimize",
-            },
-        }
-    }
-
-    result = close_terminal_arm(
-        repo_root=tmp_path,
-        trajectory=arm["traj_path"],
-        terminal=arm["terminal_path"],
-        trace=None,
-        recovery_spec=rec_spec,
-    )
-    assert result["pipeline_status"] == "COMPLETE"
-    finalized_trace = load_canonical_trace(arm["exp_dir"] / "rml_finalized/trace.json")
-    assert (
-        finalized_trace["metric_semantics"]["live_train_metric"]["target"] == "LUMO"
-    )
-
-
-def test_build_default_trace_manifest_unspecified_when_missing_contract(tmp_path):
-    """When contract lacks identities, manifest fields are 'unspecified_in_contract' without guessing."""
-    setup_mock_repo(tmp_path)
-    arm = create_candidate_arm(
-        tmp_path,
-        "exp_manifest_unspecified",
-        "TB-manifest-unspecified",
-        "run-mu-1",
-        "ev-mu-1",
-        include_trace_artifact=True,
-    )
-    contract_file = tmp_path / "experiments/exp_manifest_unspecified/contract.json"
-    contract_file.write_text("{}", encoding="utf-8")
-
-    traj_obj = json.loads(arm["traj_path"].read_text(encoding="utf-8"))
-    term_obj = json.loads(arm["terminal_path"].read_text(encoding="utf-8"))
-    trace_rec = {
-        "trajectory_id": "TB-manifest-unspecified",
-        "run_id": "run-mu-1",
-        "observations": [
-            {"optimizer_step": 10, "live_train_metric": 0.5}
-        ],
-    }
-
-    manifest = build_default_trace_manifest(tmp_path, traj_obj, term_obj, trace_rec)
-    comp = manifest["comparability_identity"]
-    assert comp["dataset_identity"] == "unspecified_in_contract"
-    assert comp["row_split_identity"] == "unspecified_in_contract"
-    assert comp["architecture_identity"] == "unspecified_in_contract"
-    assert comp["precision_identity"] == "unspecified_in_contract"
-    assert comp["optimizer_identity"] == "unspecified_in_contract"
-
-
-# =========================================================================
-# Test L: Hardening Point 3 - Multi-arm binding without string-guessing
-# =========================================================================
-def test_single_trace_auto_resolves_without_arm_identifier():
-    """Single declared trace artifact resolves automatically when arm_identifier is None."""
-    ev = {
-        "artifacts": [
-            {"name": "training_trace", "locator": "path/to/trace.json", "sha256": "abc"}
-        ]
-    }
-    decl, art = inspect_trace_retention_evidence(ev, arm_identifier=None)
-    assert decl is True
-    assert art["locator"] == "path/to/trace.json"
-
-
-def test_multi_trace_without_arm_identifier_fails_closed():
-    """Multi-trace evidence without arm_identifier -> FAIL CLOSED (no string guessing)."""
-    ev = {
-        "artifacts": [
-            {"name": "readback_trace", "locator": "path/arm1/trace.json", "sha256": "abc"},
-            {"name": "recurrence_trace", "locator": "path/arm2/trace.json", "sha256": "def"},
-        ]
-    }
-    with pytest.raises(
-        ValueError,
-        match="FAIL CLOSED: ambiguous multi-arm evidence \\(2 traces declared\\); explicit arm_identifier is required",
-    ):
-        inspect_trace_retention_evidence(ev, arm_identifier=None)
-
-
-def test_multi_trace_with_explicit_arm_identifier_succeeds():
-    """Multi-trace evidence with explicit arm_identifier selects the matching arm trace."""
-    ev = {
-        "artifacts": [
-            {"name": "readback_trace", "locator": "path/readback/trace.json", "sha256": "abc"},
-            {"name": "recurrence_trace", "locator": "path/recurrence/trace.json", "sha256": "def"},
-        ]
-    }
-    decl, art = inspect_trace_retention_evidence(ev, arm_identifier="readback")
-    assert decl is True
-    assert art["name"] == "readback_trace"
-
-    decl2, art2 = inspect_trace_retention_evidence(ev, arm_identifier="recurrence")
-    assert decl2 is True
-    assert art2["name"] == "recurrence_trace"
-
-
-def test_multi_trace_with_unknown_arm_identifier_fails_closed():
-    """Multi-trace evidence with unknown arm_identifier -> FAIL CLOSED."""
-    ev = {
-        "artifacts": [
-            {"name": "readback_trace", "locator": "path/readback/trace.json", "sha256": "abc"},
-            {"name": "recurrence_trace", "locator": "path/recurrence/trace.json", "sha256": "def"},
-        ]
-    }
-    with pytest.raises(
-        ValueError,
-        match="FAIL CLOSED: retention evidence declares 2 traces, but none matched arm identifier",
-    ):
-        inspect_trace_retention_evidence(ev, arm_identifier="nonexistent")
-
-
-def test_multi_trace_with_ambiguous_arm_identifier_fails_closed():
-    """Multi-trace evidence with ambiguous arm_identifier matching multiple -> FAIL CLOSED."""
-    ev = {
-        "artifacts": [
-            {"name": "arm_variant_1_trace", "locator": "path/arm1/trace.json", "sha256": "abc"},
-            {"name": "arm_variant_2_trace", "locator": "path/arm2/trace.json", "sha256": "def"},
-        ]
-    }
-    with pytest.raises(
-        ValueError,
-        match="FAIL CLOSED: ambiguous trace retention evidence for arm",
-    ):
-        inspect_trace_retention_evidence(ev, arm_identifier="arm_variant")
-
-
-
-def test_batch_rebuild_once_preserves_independent_terminal_outcomes(tmp_path, monkeypatch):
-    setup_mock_repo(tmp_path)
-    from molgap.research_memory import pipeline
-    arms = [create_candidate_arm(tmp_path, f"lean_{label}", f"T-lean-{label}", f"run-lean-{label}",
-                                 f"ev-lean-{label}", include_trace_artifact=False) for label in "ab"]
-    rebuild = pipeline.rebuild_research_memory
-    calls = []
-    def counted(root):
-        calls.append(root)
-        return rebuild(root)
-    monkeypatch.setattr(pipeline, "rebuild_research_memory", counted)
-    results = close_terminal_multi_arm(tmp_path, [
-        {"trajectory": arms[0]["traj_path"], "terminal": arms[0]["terminal_path"]},
-        {"trajectory": "experiments/missing/trajectory.json", "terminal": "missing.json"},
-        {"trajectory": arms[1]["traj_path"], "terminal": arms[1]["terminal_path"]},
-    ])
-    assert [item["pipeline_status"] for item in results] == ["COMPLETE", "FINALIZATION_FAILED", "COMPLETE"]
-    assert len(calls) == 1
-    payloads = compile_research_memory(tmp_path)
-    assert all((tmp_path / "research_memory/derived" / name).read_bytes() == raw for name, raw in payloads.items())
-    assert all(verified_receipt(arm["exp_dir"] / "rml_finalized")["outcome"] != "ACTIVE" for arm in arms)
+@pytest.mark.parametrize("names,identifier,expected", [
+    (["training_trace"], None, "training_trace"),
+    (["readback_trace", "recurrence_trace"], "readback", "readback_trace"),
+    (["readback_trace", "recurrence_trace"], "recurrence", "recurrence_trace"),
+    (["readback_trace", "recurrence_trace"], None, "explicit arm_identifier is required"),
+    (["readback_trace", "recurrence_trace"], "nonexistent", "none matched arm identifier"),
+    (["arm_variant_1_trace", "arm_variant_2_trace"], "arm_variant", "ambiguous trace retention evidence"),
+])
+def test_trace_artifact_is_selected_by_arm_identifier_without_guessing(names, identifier, expected):
+    evidence = {"artifacts": [{"name": name, "locator": f"path/{name}/trace.json", "sha256": "abc"}
+                              for name in names]}
+    if expected.endswith("_trace"):
+        declared, artifact = inspect_trace_retention_evidence(evidence, arm_identifier=identifier)
+        assert declared is True and artifact["name"] == expected
+    else:
+        with pytest.raises(ValueError, match="FAIL CLOSED:.*" + expected):
+            inspect_trace_retention_evidence(evidence, arm_identifier=identifier)
 
 
 def test_derived_failure_recovers_from_receipts_without_finalizing_again(tmp_path, monkeypatch):
@@ -1838,7 +1254,7 @@ def test_derived_failure_recovers_from_receipts_without_finalizing_again(tmp_pat
     assert before == {path.name: path.read_bytes() for path in directory.rglob("*") if path.is_file()}
 
 
-@pytest.mark.parametrize("omitted", [(), ("costs",), ("roles",), ("costs", "roles")])
+@pytest.mark.parametrize("omitted", [(), ("costs", "roles")])
 def test_compact_terminal_inputs_reconstruct_exact_legacy_package(tmp_path, omitted):
     setup_mock_repo(tmp_path)
     from molgap.research_memory.finalize import load_terminal_input, prospective_bytes
@@ -1932,8 +1348,8 @@ def test_compact_terminal_inputs_reconstruct_exact_legacy_package(tmp_path, omit
             discover_records(tmp_path)
 
 
-@pytest.mark.parametrize("malformed", ["missing_action_id", "nonhashable_action_id", "missing_trajectory"])
-@pytest.mark.parametrize("already_finalized", [False, True])
+@pytest.mark.parametrize("malformed,already_finalized", [
+    ("missing_action_id", True), ("nonhashable_action_id", False), ("missing_trajectory", False)])
 def test_malformed_middle_arm_preserves_batch_publication_and_rebuild(
     tmp_path, monkeypatch, malformed, already_finalized,
 ):

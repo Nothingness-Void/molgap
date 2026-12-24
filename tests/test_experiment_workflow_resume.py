@@ -366,136 +366,76 @@ def test_build_then_prepare_resume_reuses_original_release_without_planning(
         tampered_path.write_bytes(original_payload)
 
 
-def test_build_resume_requires_a_reconciled_receipt(tmp_path, resume_case):
-    case = resume_case
-    pending = launch.build_launch_receipt(
-        case["spec"], case["package"], expected_package_identity=case["package_identity"]
-    )
-    pending_dir = case["repo"] / "pending-receipt"
-    pending_dir.mkdir()
-    pending_path = launch.write_launch_receipt(
-        launch.canonical_json(pending),
-        pending_dir,
-        case["spec"],
-        case["package"],
-        expected_package_identity=case["package_identity"],
-    )
-    arm_id = next(iter(case["bundles"]))
-    with pytest.raises(ValueError, match="reconciled observed launch"):
-        build_workflow_resume(
-            case["spec"], case["repo"], case["prepared"], case["package"],
-            case["package_identity"], pending_path, tmp_path / "pending-bundle",
-            arm_id=arm_id, source_output=case["sources"][arm_id],
-        )
-
-
-def test_changed_canonical_trajectory_rejects_resume_export(resume_case):
+def test_resume_export_and_preparation_refuse_unreconciled_changed_or_tampered_inputs(
+    resume_case, tmp_path, monkeypatch,
+):
     case = resume_case
     arm_id = next(iter(case["bundles"]))
-    binding = next(item for item in case["spec"].to_dict()["prospective"]["arms"]
-                   if item["arm_id"] == arm_id)
-    trajectory_path = case["repo"] / binding["output"] / "trajectory.json"
+    trajectory_path = case["repo"] / next(
+        item for item in case["spec"].to_dict()["prospective"]["arms"] if item["arm_id"] == arm_id
+    )["output"] / "trajectory.json"
     original = trajectory_path.read_bytes()
+
+    def export(destination, receipt=case["receipt"]):
+        return build_workflow_resume(
+            case["spec"], case["repo"], case["prepared"], case["package"], case["package_identity"],
+            receipt, destination, arm_id=arm_id, source_output=case["sources"][arm_id])
+
+    def prepare(name, plan=None):
+        return prepare_resumed_workflow(
+            case["spec"], case["repo"], case["prepared"], case["package"], case["package_identity"],
+            case["receipt"], tmp_path / name, plan=plan or _recovery_plan(case))
+
+    pending = launch.build_launch_receipt(
+        case["spec"], case["package"], expected_package_identity=case["package_identity"])
+    (case["repo"] / "pending-receipt").mkdir()
+    pending_path = launch.write_launch_receipt(
+        launch.canonical_json(pending), case["repo"] / "pending-receipt", case["spec"], case["package"],
+        expected_package_identity=case["package_identity"])
+    with pytest.raises(ValueError, match="reconciled observed launch"):
+        export(tmp_path / "pending-bundle", pending_path)
+
     for disposition in ("changed", "completed"):
         changed = json.loads(original)
         if disposition == "changed":
             changed["question"] = "changed after original release"
         else:
             changed["decision"]["outcome"] = "COMPLETE"
-        try:
-            trajectory_path.write_bytes(json_bytes(changed))
-            with pytest.raises(ValueError, match="exact original ACTIVE canonical prospective trajectory"):
-                build_workflow_resume(
-                    case["spec"], case["repo"], case["prepared"], case["package"],
-                    case["package_identity"], case["receipt"], case["repo"] / (disposition + "-bundle"),
-                    arm_id=arm_id, source_output=case["sources"][arm_id],
-                )
-        finally:
-            trajectory_path.write_bytes(original)
+        trajectory_path.write_bytes(json_bytes(changed))
+        with pytest.raises(ValueError, match="exact original ACTIVE canonical prospective trajectory"):
+            export(case["repo"] / (disposition + "-bundle"))
+        trajectory_path.write_bytes(original)
 
-
-def test_build_resume_rejects_active_trajectory_replaced_before_bundle_export(
-    resume_case, tmp_path, monkeypatch,
-):
-    case = resume_case
-    arm_id = next(iter(case["bundles"]))
-    trajectory_path = case["repo"] / next(
-        item for item in case["spec"].to_dict()["prospective"]["arms"]
-        if item["arm_id"] == arm_id
-    )["output"] / "trajectory.json"
-    original_create = resume_workflow.create_resume_bundle
-
-    def replace_then_export(*args, **kwargs):
-        _replace_active_trajectory(case, arm_id, "changed before bundle export")
-        return original_create(*args, **kwargs)
-
-    monkeypatch.setattr(resume_workflow, "create_resume_bundle", replace_then_export)
-    with pytest.raises(ValueError, match="(?i)(trajectory|prospective)"):
-        build_workflow_resume(
-            case["spec"], case["repo"], case["prepared"], case["package"],
-            case["package_identity"], case["receipt"], tmp_path / "raced-bundle",
-            arm_id=arm_id, source_output=case["sources"][arm_id],
-        )
-    assert trajectory_path.read_bytes() != case["prepared"].joinpath(
-        "source_dataset", "prospective", arm_id, "trajectory.json"
-    ).read_bytes()
-
-
-def test_prepare_resume_requires_all_spec_arms(resume_case, tmp_path):
-    case = resume_case
-    arm_id = next(iter(case["bundles"]))
     with pytest.raises(ValueError, match="bind every Spec arm exactly once"):
-        prepare_resumed_workflow(
-            case["spec"], case["repo"], case["prepared"], case["package"],
-            case["package_identity"], case["receipt"], tmp_path / "missing-arm",
-            plan=_recovery_plan(case, arms={arm_id: case["bundles"][arm_id]["manifest"]}),
-        )
+        prepare("missing-arm", _recovery_plan(case, arms={arm_id: case["bundles"][arm_id]["manifest"]}))
 
+    # A trajectory replaced between the check and the export or freeze must still be caught.
+    for owner, name, refused in (
+        (resume_workflow, "create_resume_bundle", lambda: export(tmp_path / "raced-bundle")),
+        (kaggle_workflow, "freeze_inputs", lambda: prepare("raced-resume")),
+    ):
+        real = getattr(owner, name)
+        def replace_first(*args, _real=real, **kwargs):
+            _replace_active_trajectory(case, arm_id, "changed during resume")
+            return _real(*args, **kwargs)
+        with monkeypatch.context() as patched:
+            patched.setattr(owner, name, replace_first)
+            with pytest.raises(ValueError, match="(?i)(trajectory|prospective)"):
+                refused()
+        trajectory_path.write_bytes(original)
 
-def test_prepare_resume_rejects_active_trajectory_replaced_before_freeze(
-    resume_case, tmp_path, monkeypatch,
-):
-    case = resume_case
-    arm_id = next(iter(case["bundles"]))
-    original_freeze = kaggle_workflow.freeze_inputs
-
-    def replace_then_freeze(stage, trajectories):
-        _replace_active_trajectory(case, arm_id, "changed before resume freeze")
-        return original_freeze(stage, trajectories)
-
-    monkeypatch.setattr(kaggle_workflow, "freeze_inputs", replace_then_freeze)
-    with pytest.raises(ValueError, match="(?i)(trajectory|prospective)"):
-        prepare_resumed_workflow(
-            case["spec"], case["repo"], case["prepared"], case["package"],
-            case["package_identity"], case["receipt"], tmp_path / "raced-resume",
-            plan=_recovery_plan(case),
-        )
-
-
-def test_resume_checkpoint_modified_after_stage_is_rejected_before_post(resume_case, tmp_path, monkeypatch):
-    case = resume_case
-    original_freeze = kaggle_workflow.freeze_inputs
-    arm_id = next(iter(case["bundles"]))
+    freeze = kaggle_workflow.freeze_inputs
 
     def freeze_then_tamper(stage, trajectories):
-        original_freeze(stage, trajectories)
+        freeze(stage, trajectories)
         checkpoint = stage["input_root"] / "resume" / arm_id / "files" / "last_checkpoint.pt"
         checkpoint.write_bytes(checkpoint.read_bytes() + b"tampered-after-stage")
 
     monkeypatch.setattr(kaggle_workflow, "freeze_inputs", freeze_then_tamper)
-    output = tmp_path / "tampered-resume"
-    resumed = prepare_resumed_workflow(
-        case["spec"], case["repo"], case["prepared"], case["package"],
-        case["package_identity"], case["receipt"], output,
-        plan=_recovery_plan(case),
-    )
-
-    assert resumed["status"] == "BLOCKED", resumed
-    assert resumed["submitted"] is False
-    assert resumed["errors"]
+    resumed = prepare("tampered-resume")
+    assert resumed["status"] == "BLOCKED" and resumed["submitted"] is False, resumed
     assert any("Resume artifact hash mismatch" in error["message"] for error in resumed["errors"])
-    assert (output / "release_report.json").is_file()
-    assert json.loads((output / "release_report.json").read_bytes())["errors"]
+    assert json.loads((tmp_path / "tampered-resume" / "release_report.json").read_bytes())["errors"]
 
 
 class _ImmediateWorker:
@@ -678,40 +618,19 @@ def test_resumed_pair_runtime_restores_bundles_and_binds_resume_paths_and_retent
             output=runtime_root, manifest=manifest,
         )
 
-
-def test_failed_resumed_preflight_retains_training_started_and_unknown_progress(
-    tmp_path, resume_case, monkeypatch,
-):
-    case = resume_case
-    resumed_root = tmp_path / "resumed-failure"
-    resumed = prepare_resumed_workflow(
-        case["spec"], case["repo"], case["prepared"], case["package"],
-        case["package_identity"], case["receipt"], resumed_root,
-        plan=_recovery_plan(case),
-    )
-    assert resumed["status"] == "RESUME_INPUTS_PREPARED", resumed
-
-    commands: list[list[str]] = []
-    _patch_pair_runtime(monkeypatch, commands, failed_phase="preflight")
-    manifest = verify_experiment_source_package(case["package"])
-    runtime_root = tmp_path / "execution-failure"
+    # A failed resumed preflight keeps training_started and reports progress as unknown, not zero.
+    failed_root = tmp_path / "execution-failure"
+    _patch_pair_runtime(monkeypatch, [], failed_phase="preflight")
     with pytest.raises(RuntimeError, match="Arm failed during preflight"):
         kaggle_pair_runtime.run_two_phase_pair(
-            source_root=case["repo"],
-            package_dir=case["package"],
-            input_root=resumed_root / "source_dataset",
-            launch_path=resumed_root / "source_dataset" / "experiment_launch.json",
-            output=runtime_root,
-            manifest=manifest,
+            source_root=case["repo"], package_dir=case["package"],
+            input_root=launch_path.parent, launch_path=launch_path,
+            output=failed_root, manifest=manifest,
         )
-
-    state = json.loads((runtime_root / "pair_state.json").read_bytes())
+    state = json.loads((failed_root / "pair_state.json").read_bytes())
     assert state["status"] == "failed"
-    assert all(arm["training_started"] is True for arm in state["arms"].values())
-    assert all(arm["terminal_status"] == "failed" for arm in state["arms"].values())
+    assert all(arm["training_started"] is True and arm["terminal_status"] == "failed"
+               for arm in state["arms"].values())
     observations = incomplete_observations_from_execution(case["spec"], state)
-    assert all(
-        all(value is None for value in observation["progress"].values())
-        for observation in observations.values()
-    )
-    assert all(0 not in observation["progress"].values() for observation in observations.values())
+    assert all(value is None for observation in observations.values()
+               for value in observation["progress"].values())

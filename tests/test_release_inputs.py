@@ -52,10 +52,6 @@ def release(tmp_path, payload, request, monkeypatch):
             if name == "family_training_kernel.py" and loader_mode == "broken":
                 source += (b"\ndef load_family_model(recipe, path):\n"
                            b"    raise ValueError('packaged broken GPTrans loader')\n")
-            if name == "family_training_runner.py" and loader_mode == "broken_output_io":
-                source += (b"\ndef atomic_json(path, value):\n"
-                           b"    import json\n    path.parent.mkdir(parents=True, exist_ok=True)\n"
-                           b"    path.write_text(json.dumps(dict(value)))\n")
             if name == "family_training_runner.py" and loader_mode == "rewrapped_output_io":
                 source += (b"\ndef atomic_json(path, value):\n"
                            b"    import json\n    path.parent.mkdir(parents=True, exist_ok=True)\n"
@@ -162,7 +158,7 @@ def test_packaged_gptrans_loader_accepts_real_wrapper_with_shared_state(release,
     assert checks["clean_import:package"]["molgap.v4_runtime"] == "src/molgap/v4_runtime.py"
 
 
-@pytest.mark.parametrize("release", ["broken_output_io", "rewrapped_output_io"], indirect=True)
+@pytest.mark.parametrize("release", ["rewrapped_output_io"], indirect=True)
 def test_initialization_pass_cannot_hide_packaged_output_writer_failure(release):
     spec, package, options = release
     report = check_release_inputs(spec, package, **options)

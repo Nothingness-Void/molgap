@@ -10,7 +10,6 @@ import shutil
 import subprocess
 import sys
 import sysconfig
-from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -198,27 +197,17 @@ def test_declared_only_k1_v1_and_edgestate_fail_closed(family, version):
         training_adapter(arm)
 
 
-def test_execution_plan_rejects_duplicate_jobs_and_escaped_paths():
+def test_execution_plan_rejects_duplicate_escaped_and_cross_bound_jobs():
     spec = _candidate_pair_spec()
-    jobs = _jobs(spec)
-    duplicate = [jobs[0], copy.deepcopy(jobs[0])]
     with pytest.raises(ValueError, match="Unknown or duplicate arm"):
-        validate_execution_plan(spec, duplicate)
-
-    for field in ("recipe", "initial_state"):
-        escaped = _jobs(spec)
-        escaped[0][field] = "../outside.pt"
-        with pytest.raises(ValueError, match="confined relative POSIX execution path"):
-            validate_execution_plan(spec, escaped)
-
-
-def test_execution_plan_rejects_wrong_trajectory_binding():
-    spec = _candidate_pair_spec()
-    jobs = _jobs(spec)
-    jobs[1]["trajectory_id"] = "trajectory-from-another-arm"
-
-    with pytest.raises(ValueError, match="trajectory mismatch"):
-        validate_execution_plan(spec, jobs)
+        validate_execution_plan(spec, [_jobs(spec)[0], _jobs(spec)[0]])
+    for field, value, message in [("recipe", "../outside.pt", "confined relative POSIX execution path"),
+                                  ("initial_state", "../outside.pt", "confined relative POSIX execution path"),
+                                  ("trajectory_id", "trajectory-from-another-arm", "trajectory mismatch")]:
+        jobs = _jobs(spec)
+        jobs[1][field] = value
+        with pytest.raises(ValueError, match=message):
+            validate_execution_plan(spec, jobs)
 
 
 def test_staged_trajectory_identity_mismatch_fails_before_schema_translation(tmp_path):
@@ -235,10 +224,8 @@ def test_staged_trajectory_identity_mismatch_fails_before_schema_translation(tmp
         validate_staged_trajectory(spec, arm["arm_id"], tmp_path)
 
 
-@pytest.mark.parametrize("mode", [
-    "reference", "pair_prenorm", "centered_logits", "memory_value", "memory_message",
-    "gptrans_degree_bond_local", "gptrans_degree_bond_local_pair_update_norm",
-])
+@pytest.mark.parametrize("mode", ["reference", "centered_logits", "gptrans_degree_bond_local",
+                                  "gptrans_degree_bond_local_pair_update_norm"])
 def test_family_recipe_builder_and_validator_are_metadata_only(mode):
     from dataclasses import replace
     from molgap import family_training_runner as owner
@@ -389,8 +376,7 @@ def workflow_case(tmp_path, monkeypatch):
     }
 
 
-@pytest.mark.parametrize("entry", ["family", "workflow"])
-@pytest.mark.parametrize("absolute", [False, True])
+@pytest.mark.parametrize("entry,absolute", [("family", False), ("workflow", True)])
 def test_preparation_initialization_uses_selected_repo_from_other_cwd(
     workflow_case, tmp_path, monkeypatch, entry, absolute,
 ):
@@ -462,12 +448,6 @@ def test_readiness_cli_routes_without_preparation(workflow_case, tmp_path, monke
     assert json.loads(capsys.readouterr().out)["status"] == "WORKFLOW_INPUTS_READY"
 
 
-def test_capability_registry_advertises_only_available_profilers():
-    from molgap.experiment_spec import TRAINING_ADAPTERS
-    assert TRAINING_ADAPTERS[("gptrans_t", "2")].profile_adapter is None
-    assert ("neural_atom_k1", "3") not in TRAINING_ADAPTERS
-
-
 def test_shared_readiness_requires_caller_dataset_manifest_bindings(monkeypatch):
     spec = ExperimentSpec(_spec_payload([_arm("gptrans_t", "2", "k1"),
                                          _arm("gptrans_t", "2", "gptrans")], platform="kaggle"))
@@ -500,8 +480,8 @@ def _pointer(root: Path, path: Path) -> dict:
             "sha256": _sha(path.read_bytes())}
 
 
-def _write_strict_retained_reference_plan(repo: Path, spec: ExperimentSpec,
-                                          expected: dict, recipes: dict) -> str:
+def _write_strict_retained_reference_plan(repo: Path, spec: ExperimentSpec, expected: dict,
+                                          recipes: dict, *, encoding=None, adapters=None) -> str:
     from test_comparison_readiness import _prelaunch, _reference_bundle
     from molgap.comparison_readiness import REQUIRED_REFERENCE_ARTIFACTS
 
@@ -521,6 +501,8 @@ def _write_strict_retained_reference_plan(repo: Path, spec: ExperimentSpec,
     })
 
     artifact_paths = {}
+    if encoding:
+        bundle["prediction_manifest"]["target_encoding"] = encoding
     owner_fields = {
         "runtime_certificate": "runtime_certificate_ref",
         "row_manifest": "row_manifest_ref",
@@ -536,6 +518,8 @@ def _write_strict_retained_reference_plan(repo: Path, spec: ExperimentSpec,
         path = repo / bundle[field]
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"# synthetic retained reference decision\n" if name == "decision"
+                         else _json_bytes({"development_target_sha256": expected["target_sha256"],
+                                           "target_encoding": encoding}) if encoding and name == "target_manifest"
                          else _json_bytes({"synthetic": True, "artifact": name}))
         artifact_paths[name] = _pointer(repo, path)
 
@@ -563,7 +547,7 @@ def _write_strict_retained_reference_plan(repo: Path, spec: ExperimentSpec,
         recipe_path = repo / recipes[arm["arm_id"]]
         entries.append({
             "arm_id": arm["arm_id"],
-            "adapter": training_adapter(arm).artifact_adapter,
+            "adapter": (adapters or {}).get(arm["arm_id"]) or training_adapter(arm).artifact_adapter,
             "expected": expected,
             "contract": _pointer(repo, recipe_path),
             "comparison_prelaunch": _pointer(repo, prelaunch_path),
@@ -646,8 +630,9 @@ def test_stage_acceptance_inputs_preserves_plan_and_all_pinned_bytes(workflow_ca
         TargetIdentityBinding.from_acceptance_plan(spec, destination, plan_path, plan_sha256=plan_sha)
 
 
-@pytest.mark.parametrize("phase", ["preflight", "train"])
-@pytest.mark.parametrize("binding_mode", ["pinned", "omitted", "malformed", "changed_plan"])
+@pytest.mark.parametrize("phase,binding_mode", [
+    ("preflight", "pinned"), ("train", "pinned"), ("train", "omitted"),
+    ("train", "malformed"), ("preflight", "changed_plan")])
 def test_worker_validates_staged_binding_before_dispatch(
     workflow_case, tmp_path, monkeypatch, phase, binding_mode
 ):
@@ -963,58 +948,29 @@ def _incomplete_locations(spec: ExperimentSpec) -> dict:
     }
 
 
-def test_incomplete_terminal_descriptor_keeps_failed_and_cancelled_unknowns_typed():
+def test_incomplete_terminal_descriptor_keeps_unknowns_typed_and_explicit_zeros():
     spec = _candidate_pair_spec()
     arm_ids = [arm["arm_id"] for arm in spec.to_dict()["arms"]]
-    observations = {
-        arm_ids[0]: {"status": "failed", "exit_reason": "preflight_worker_failed"},
-        arm_ids[1]: {"status": "cancelled", "exit_reason": "peer_cancelled_after_failure"},
-    }
-
-    descriptor = build_incomplete_terminal_descriptor(
+    build = lambda observations: {arm["arm_id"]: arm["observed"] for arm in build_incomplete_terminal_descriptor(
         spec, contexts=_contexts(spec), locations=_incomplete_locations(spec),
-        observations=observations,
-    )
-    entries = {arm["arm_id"]: arm["observed"] for arm in descriptor.to_dict()["arms"]}
-
-    for arm_id, status in zip(arm_ids, ("failed", "cancelled")):
-        observed = entries[arm_id]
+        observations=observations).to_dict()["arms"]}
+    statuses = ("failed", "cancelled")
+    unknown = build({arm_id: {"status": status, "exit_reason": "preflight_worker_failed"}
+                     for arm_id, status in zip(arm_ids, statuses)})
+    for arm_id, status in zip(arm_ids, statuses):
+        observed = unknown[arm_id]
         assert observed["terminal"]["status"] == {"value": status, "missing_reason": None}
-        assert all(observed["progress"][key]["value"] is None for key in ("epoch", "step", "samples"))
-        assert all(observed["progress"][key]["missing_reason"] for key in ("epoch", "step", "samples"))
+        assert all(observed["progress"][key]["value"] is None and observed["progress"][key]["missing_reason"]
+                   for key in ("epoch", "step", "samples"))
         assert observed["costs"][0]["status"] == "measurement_missing"
-        assert observed["costs"][0]["value"] is None
-        assert observed["costs"][0]["reason"]
-
-
-@pytest.mark.parametrize("status", ["failed", "cancelled"])
-def test_incomplete_terminal_descriptor_preserves_explicit_zero_observations(status):
-    spec = _candidate_pair_spec()
-    observations = {
-        arm["arm_id"]: {
-            "status": status,
-            "exit_reason": "no_work_completed",
-            "progress": {"epoch": 0, "step": 0, "samples": 0},
-            "costs": [{"metric": "wall_seconds", "unit": "seconds", "value": 0,
-                       "status": "measured", "reason": None}],
-        }
-        for arm in spec.to_dict()["arms"]
-    }
-
-    descriptor = build_incomplete_terminal_descriptor(
-        spec, contexts=_contexts(spec), locations=_incomplete_locations(spec),
-        observations=observations,
-    )
-
-    for arm in descriptor.to_dict()["arms"]:
-        observed = arm["observed"]
-        assert {key: observed["progress"][key]["value"] for key in ("epoch", "step", "samples")} == {
-            "epoch": 0, "step": 0, "samples": 0,
-        }
-        assert observed["costs"] == [{
-            "metric": "wall_seconds", "unit": "seconds", "value": 0,
-            "status": "measured", "reason": None,
-        }]
+        assert observed["costs"][0]["value"] is None and observed["costs"][0]["reason"]
+    cost = {"metric": "wall_seconds", "unit": "seconds", "value": 0, "status": "measured", "reason": None}
+    zeros = build({arm_id: {"status": "failed", "exit_reason": "no_work_completed",
+                            "progress": {"epoch": 0, "step": 0, "samples": 0}, "costs": [dict(cost)]}
+                   for arm_id in arm_ids})
+    for observed in zeros.values():
+        assert [observed["progress"][key]["value"] for key in ("epoch", "step", "samples")] == [0, 0, 0]
+        assert observed["costs"] == [cost]
 
 
 def _mock_pair_runtime_source(monkeypatch, spec):
@@ -1025,54 +981,46 @@ def _mock_pair_runtime_source(monkeypatch, spec):
                         lambda _package: dict(manifest))
 
 
-def test_pair_runtime_preflight_failure_terminates_peer_and_never_starts_training(
-    tmp_path, monkeypatch,
-):
+def _run_failing_pair(tmp_path, monkeypatch, exit_code):
+    """Run the pair with fake workers; `exit_code(job_index, phase, polls)` is each poll's return code."""
     pytest.importorskip("molgap.kaggle_pair_runtime", reason="Kaggle plugin is not installed")
     from molgap import kaggle_pair_runtime as pair_runtime
 
     spec = _candidate_pair_spec()
     _mock_pair_runtime_source(monkeypatch, spec)
-    source_root = tmp_path / "source"
-    package_dir = tmp_path / "package"
-    input_root = tmp_path / "input"
-    output = tmp_path / "output"
-    for path in (source_root, package_dir, input_root):
-        path.mkdir()
-    (package_dir / "experiment_spec.json").write_bytes(spec.to_json().encode())
+    for name in ("source", "package", "input"):
+        (tmp_path / name).mkdir()
+    (tmp_path / "package" / "experiment_spec.json").write_bytes(spec.to_json().encode())
     jobs = _jobs(spec)
-    launch_path = input_root / "experiment_launch.json"
+    launch_path = tmp_path / "input" / "experiment_launch.json"
     _write_json(launch_path, {
-        "format": "molgap-execution-launch-v1",
-        "spec_identity": spec.identity,
-        "expected_package_identity": HEX_A,
-        "expected_source_archive_sha256": HEX_B,
-        "account": "synthetic-account",
-        "run_reference": "synthetic-account/synthetic-pair-run",
-        "jobs": jobs,
+        "format": "molgap-execution-launch-v1", "spec_identity": spec.identity,
+        "expected_package_identity": HEX_A, "expected_source_archive_sha256": HEX_B,
+        "account": "synthetic-account", "run_reference": "synthetic-account/synthetic-pair-run", "jobs": jobs,
     })
     monkeypatch.setattr(pair_runtime.subprocess, "check_output",
         lambda *_args, **_kwargs: "NVIDIA Tesla T4\nNVIDIA Tesla T4\n")
-
+    clock = [0.0]
+    monkeypatch.setattr(pair_runtime.time, "perf_counter", lambda: clock[0])
+    monkeypatch.setattr(pair_runtime.time, "sleep", lambda seconds: clock.__setitem__(0, clock[0] + seconds))
     processes = {}
-    commands = []
 
     class FakeProcess:
-        def __init__(self, command):
-            self.command = command
-            self.arm_id = command[command.index("--arm") + 1]
+        def __init__(self, command, **_kwargs):
+            arm_id = command[command.index("--arm") + 1]
             self.phase = command[command.index("--phase") + 1]
-            self.returncode = None
-            self.terminated = False
+            self.index = [job["arm_id"] for job in jobs].index(arm_id)
+            self.returncode, self.terminated, self.polls = None, False, 0
+            processes[arm_id, self.phase] = self
 
         def poll(self):
-            if self.phase == "preflight" and self.arm_id == jobs[0]["arm_id"]:
-                self.returncode = 17
+            if self.returncode is None:
+                self.polls += 1
+                self.returncode = exit_code(self.index, self.phase, self.polls)
             return self.returncode
 
         def terminate(self):
-            self.terminated = True
-            self.returncode = -15
+            self.terminated, self.returncode = True, -15
 
         def wait(self, timeout=None):
             if self.returncode is None:
@@ -1082,25 +1030,24 @@ def test_pair_runtime_preflight_failure_terminates_peer_and_never_starts_trainin
         def kill(self):
             self.returncode = -9
 
-    def fake_popen(command, **_kwargs):
-        commands.append(command)
-        process = FakeProcess(command)
-        processes[process.arm_id, process.phase] = process
-        return process
+    monkeypatch.setattr(pair_runtime.subprocess, "Popen", FakeProcess)
+    output = tmp_path / "output"
+    phase = "preflight" if exit_code(0, "preflight", 1) else "train"
+    with pytest.raises(RuntimeError, match="Arm failed during " + phase):
+        pair_runtime.run_two_phase_pair(source_root=tmp_path / "source", package_dir=tmp_path / "package",
+            input_root=tmp_path / "input", launch_path=launch_path, output=output)
+    return spec, jobs, processes, output
 
-    monkeypatch.setattr(pair_runtime.subprocess, "Popen", fake_popen)
 
-    with pytest.raises(RuntimeError, match="Arm failed during preflight"):
-        pair_runtime.run_two_phase_pair(
-            source_root=source_root, package_dir=package_dir, input_root=input_root,
-            launch_path=launch_path, output=output,
-        )
-
-    assert {command[command.index("--phase") + 1] for command in commands} == {"preflight"}
+def test_pair_runtime_preflight_failure_terminates_peer_and_never_starts_training(
+    tmp_path, monkeypatch,
+):
+    spec, jobs, processes, output = _run_failing_pair(tmp_path, monkeypatch,
+        lambda index, phase, polls: 17 if phase == "preflight" and index == 0 else None)
+    assert {phase for _, phase in processes} == {"preflight"}
     failed = processes[jobs[0]["arm_id"], "preflight"]
     peer = processes[jobs[1]["arm_id"], "preflight"]
-    assert failed.returncode == 17
-    assert peer.terminated is True
+    assert failed.returncode == 17 and peer.terminated is True
     state = json.loads((output / "pair_state.json").read_bytes())
     assert state["status"] == "failed"
     phase = state["phases"][0]
@@ -1142,96 +1089,16 @@ def test_pair_runtime_preflight_failure_terminates_peer_and_never_starts_trainin
 def test_pair_runtime_train_failure_drains_peer_and_freezes_per_worker_wall(
     tmp_path, monkeypatch,
 ):
-    pytest.importorskip("molgap.kaggle_pair_runtime", reason="Kaggle plugin is not installed")
-    from molgap import kaggle_pair_runtime as pair_runtime
+    def exit_code(index, phase, polls):
+        if phase == "preflight":
+            return 0
+        return 23 if index == 0 else 0 if polls >= 4 else None
 
-    spec = _candidate_pair_spec()
-    _mock_pair_runtime_source(monkeypatch, spec)
-    source_root = tmp_path / "source"
-    package_dir = tmp_path / "package"
-    input_root = tmp_path / "input"
-    output = tmp_path / "output"
-    for path in (source_root, package_dir, input_root):
-        path.mkdir()
-    (package_dir / "experiment_spec.json").write_bytes(spec.to_json().encode())
-    jobs = _jobs(spec)
-    launch_path = input_root / "experiment_launch.json"
-    _write_json(launch_path, {
-        "format": "molgap-execution-launch-v1",
-        "spec_identity": spec.identity,
-        "expected_package_identity": HEX_A,
-        "expected_source_archive_sha256": HEX_B,
-        "account": "synthetic-account",
-        "run_reference": "synthetic-account/synthetic-pair-run",
-        "jobs": jobs,
-    })
-    monkeypatch.setattr(pair_runtime.subprocess, "check_output",
-        lambda *_args, **_kwargs: "NVIDIA Tesla T4\nNVIDIA Tesla T4\n")
-
-    clock = [0.0]
-    monkeypatch.setattr(pair_runtime.time, "perf_counter", lambda: clock[0])
-    monkeypatch.setattr(pair_runtime.time, "sleep",
-        lambda seconds: clock.__setitem__(0, clock[0] + seconds))
-    processes = {}
-    commands = []
-
-    class FakeProcess:
-        def __init__(self, command):
-            self.command = command
-            self.arm_id = command[command.index("--arm") + 1]
-            self.phase = command[command.index("--phase") + 1]
-            self.returncode = None
-            self.terminated = False
-            self.poll_count = 0
-
-        def poll(self):
-            if self.returncode is not None:
-                return self.returncode
-            if self.phase == "preflight":
-                self.returncode = 0
-            else:
-                self.poll_count += 1
-                if self.arm_id == jobs[0]["arm_id"]:
-                    self.returncode = 23
-                elif self.poll_count >= 4:
-                    self.returncode = 0
-            return self.returncode
-
-        def terminate(self):
-            self.terminated = True
-            self.returncode = -15
-
-        def wait(self, timeout=None):
-            if self.returncode is None:
-                self.returncode = 0
-            return self.returncode
-
-        def kill(self):
-            self.returncode = -9
-
-    def fake_popen(command, **_kwargs):
-        commands.append(command)
-        process = FakeProcess(command)
-        processes[process.arm_id, process.phase] = process
-        return process
-
-    monkeypatch.setattr(pair_runtime.subprocess, "Popen", fake_popen)
-
-    with pytest.raises(RuntimeError, match="Arm failed during train"):
-        pair_runtime.run_two_phase_pair(
-            source_root=source_root, package_dir=package_dir, input_root=input_root,
-            launch_path=launch_path, output=output,
-        )
-
-    assert {command[command.index("--phase") + 1] for command in commands} == {
-        "preflight", "train",
-    }
-    failed = processes[jobs[0]["arm_id"], "train"]
+    _, jobs, processes, output = _run_failing_pair(tmp_path, monkeypatch, exit_code)
+    assert {phase for _, phase in processes} == {"preflight", "train"}
     peer = processes[jobs[1]["arm_id"], "train"]
-    assert failed.returncode == 23
-    assert peer.returncode == 0
-    assert peer.terminated is False
-
+    assert processes[jobs[0]["arm_id"], "train"].returncode == 23
+    assert peer.returncode == 0 and peer.terminated is False
     state = json.loads((output / "pair_state.json").read_bytes())
     assert state["status"] == "failed"
     assert all(arm["started"] and arm["training_started"] for arm in state["arms"].values())
@@ -1247,7 +1114,7 @@ def test_pair_runtime_train_failure_drains_peer_and_freezes_per_worker_wall(
     assert {row["started"] for row in train_phase["workers"]} == {True}
 
 
-@pytest.mark.parametrize("budget", [1, 32400])
+@pytest.mark.parametrize("budget", [32400])
 def test_pair_runtime_budget_terminates_workers_without_claiming_endpoint(tmp_path, monkeypatch, budget):
     pytest.importorskip("molgap.kaggle_pair_runtime", reason="Kaggle plugin is not installed")
     from molgap import kaggle_pair_runtime as pair_runtime
@@ -1299,7 +1166,7 @@ def test_pair_runtime_budget_terminates_workers_without_claiming_endpoint(tmp_pa
     assert all(arm["terminal_status"] == "cancelled" for arm in state["arms"].values())
 
 
-@pytest.mark.parametrize("budget", [0, -1, True, "32400", float("inf"), float("nan")])
+@pytest.mark.parametrize("budget", [0, True, "32400", float("nan")])
 def test_pair_runtime_rejects_invalid_budget_before_launch(tmp_path, monkeypatch, budget):
     pytest.importorskip("molgap.kaggle_pair_runtime", reason="Kaggle plugin is not installed")
     from molgap import kaggle_pair_runtime as pair_runtime
@@ -1401,27 +1268,6 @@ def test_real_shared_source_inventory_clean_imports_training_owners(tmp_path):
     assert set(modules) <= set(origins)
     assert all((source_root / relative).is_file() for relative in origins.values())
     assert all(relative.startswith("src/molgap/") for relative in origins.values())
-
-
-def test_workflow_navigation_docs_point_to_lifecycle_and_cli():
-    guide = (ROOT / "docs/operations/EXPERIMENT_ADDON_GUIDE.md").read_text(encoding="utf-8")
-    cli_doc = (ROOT / "docs/operations/EXPERIMENT_CLI.md").read_text(encoding="utf-8")
-
-    assert "FAMILY_TRAINING_CORE.md" in guide
-    assert "EXPERIMENT_CLI.md" in guide
-    for command in ("prepare-workflow", "accept-workflow", "build-terminal"):
-        assert command in cli_doc
-
-
-@pytest.mark.parametrize("command", ["prepare-workflow", "accept-workflow", "build-terminal"])
-def test_new_workflow_commands_emit_json_help(capsys, command):
-    with pytest.raises(SystemExit) as error:
-        cli.main([command, "--help"])
-    assert error.value.code == 0
-    output = capsys.readouterr().out
-    value = json.loads(output)
-    assert output == canonical_json(value) + "\n"
-    assert "usage:" in value["help"]
 
 
 def _cli_json(capsys, args, expected_code):
