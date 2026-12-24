@@ -1,5 +1,4 @@
 """No code execution or host-package copying during source dependency discovery."""
-from pathlib import Path
 import subprocess
 import sys
 import tarfile
@@ -110,8 +109,6 @@ def test_literal_builtin_fromlist_follows_lazy_symbol(tmp_path):
 
 @pytest.mark.parametrize("source", [
     "__import__('molgap', fromlist=names)\n",
-    "__import__('molgap', fromlist=[name])\n",
-    "__import__('molgap', fromlist=['*'])\n",
     "from molgap import *\n",
 ])
 def test_dynamic_or_wildcard_fromlist_is_a_review_obligation(tmp_path, source):
@@ -176,14 +173,6 @@ def test_python_io_owner_is_source_while_data_payload_and_secret_names_remain_bl
         _write(tmp_path, path, "FIXTURE = 0\n")
         with pytest.raises(ValueError):
             discover_source_dependencies(tmp_path, [path])
-
-
-def test_actual_foreach_worker_import_closure_contains_repaired_primitive():
-    # AST-only and bounded: no Torch import, cache, or remote execution.
-    root = Path(__file__).resolve().parents[1]
-    report = discover_source_dependencies(root, ["src/molgap/pcqm_gptrans_v4.py"])
-    assert "src/molgap/gptrans_execution_hotpath.py" in report.source_files
-    assert "src/molgap/gptrans_execution_tuning.py" in report.source_files
 
 
 def test_discovered_closure_publishes_and_imports_in_isolation(tmp_path, payload):

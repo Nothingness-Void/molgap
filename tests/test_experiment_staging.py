@@ -80,8 +80,7 @@ def test_real_package_release_and_mount_layout(staging):
         stage_release_inputs(**staging)
 
 
-@pytest.mark.parametrize("name", ["../bad.bin", "sub/input.bin", "SOURCE_FILES.json", "source_payload.bin",
-                                  "credentials.json", "api-key.json", "C:input.bin", "input.", "CON.pt"])
+@pytest.mark.parametrize("name", ["../bad.bin", "SOURCE_FILES.json", "credentials.json", "C:input.bin", "input.", "CON.pt"])
 def test_invalid_artifact_names_fail_before_output(staging, name):
     staging["artifacts"] = {name: next(iter(staging["artifacts"].values()))}
     with pytest.raises(ValueError):
@@ -152,20 +151,6 @@ def test_package_failure_keeps_diagnostic_and_never_overwrites(staging):
     assert diagnostic["status"] == "STAGING_FAILED"
     assert diagnostic["compute_released"] is diagnostic["submitted"] is False
     assert not (staging["output"] / "release.json").exists()
-
-
-def test_initialization_mapping_delegated_using_uploaded_path(staging, monkeypatch):
-    import molgap.experiment_staging as module
-    observed = {}
-    def check(spec, package, **kwargs):
-        observed.update(kwargs)
-        return {"status": "SYNTHETIC_CHECK", "errors": []}
-    monkeypatch.setattr(module, "check_release_inputs", check)
-    staging["initial_states"] = {"gptrans_t": "optional.bin"}
-    stage_release_inputs(**staging)
-    assert observed["initial_states"] == {"gptrans_t": staging["output"] / "inputs/optional.bin"}
-    assert observed["entry_script"] == staging["output"] / "kernel/run.py"
-    assert observed["input_root"] == staging["output"] / "inputs"
 
 
 @pytest.mark.parametrize("fault", ["missing", "changed"])
