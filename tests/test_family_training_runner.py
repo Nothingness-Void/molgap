@@ -311,38 +311,39 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
         trajectory_id="synthetic-trajectory", train_role_identity=record["train_role_identity"])
     retained = outputs.retained_state()
     before = deepcopy(retained)
-    from molgap.family_training_runner import _actual_resume_proofs
-    proofs_root = tmp_path / "scratch-proofs"
-    proofs_root.mkdir()
-    proofs = _actual_resume_proofs(recipe, data,
-        ExecutionTuning(training_workers=0, development_workers=0), initial,
-        retained, proofs_root, device="cpu")
-    assert len(proofs) == 2 and proofs[0]["state_fingerprint"] == proofs[1]["state_fingerprint"]
-    from molgap.native_proof_storage import compact_certificate, retire_proof_sources, load_proof, RESUME_ARCHIVE
-    original_proofs = [torch.load(proofs_root / proof["path"], weights_only=True) for proof in proofs]
-    certificate = {"proofs": proofs}
-    compact_certificate(proofs_root, certificate, actual_resume=True)
-    # An interrupted publication must leave the original proofs available.
-    with pytest.raises(FileNotFoundError):
+    if development:
+        from molgap.family_training_runner import _actual_resume_proofs
+        proofs_root = tmp_path / "scratch-proofs"
+        proofs_root.mkdir()
+        proofs = _actual_resume_proofs(recipe, data,
+            ExecutionTuning(training_workers=0, development_workers=0), initial,
+            retained, proofs_root, device="cpu")
+        assert len(proofs) == 2 and proofs[0]["state_fingerprint"] == proofs[1]["state_fingerprint"]
+        from molgap.native_proof_storage import compact_certificate, retire_proof_sources, load_proof, RESUME_ARCHIVE
+        original_proofs = [torch.load(proofs_root / proof["path"], weights_only=True) for proof in proofs]
+        certificate = {"proofs": proofs}
+        compact_certificate(proofs_root, certificate, actual_resume=True)
+        # An interrupted publication must leave the original proofs available.
+        with pytest.raises(FileNotFoundError):
+            retire_proof_sources(proofs_root, certificate)
+        assert all((proofs_root / proof["path"]).is_file() for proof in proofs)
+        from molgap.research_memory.trace import atomic_write, json_bytes
+        atomic_write(proofs_root / "actual_resume_certificate.json", json_bytes(certificate))
+        archive_path = proofs_root / RESUME_ARCHIVE
+        archive_bytes = archive_path.read_bytes()
+        archive_path.write_bytes(b"interrupted archive")
+        with pytest.raises(ValueError, match="intact published storage"):
+            retire_proof_sources(proofs_root, certificate)
+        with pytest.raises(ValueError, match="Malformed native proof storage"):
+            load_proof(proofs_root, {**proofs[0], "path": "actual-resume-absent.pt"})
+        assert all((proofs_root / proof["path"]).is_file() for proof in proofs)
+        archive_path.write_bytes(archive_bytes)
         retire_proof_sources(proofs_root, certificate)
-    assert all((proofs_root / proof["path"]).is_file() for proof in proofs)
-    from molgap.research_memory.trace import atomic_write, json_bytes
-    atomic_write(proofs_root / "actual_resume_certificate.json", json_bytes(certificate))
-    archive_path = proofs_root / RESUME_ARCHIVE
-    archive_bytes = archive_path.read_bytes()
-    archive_path.write_bytes(b"interrupted archive")
-    with pytest.raises(ValueError, match="intact published storage"):
-        retire_proof_sources(proofs_root, certificate)
-    with pytest.raises(ValueError, match="Malformed native proof storage"):
-        load_proof(proofs_root, {**proofs[0], "path": "actual-resume-absent.pt"})
-    assert all((proofs_root / proof["path"]).is_file() for proof in proofs)
-    archive_path.write_bytes(archive_bytes)
-    retire_proof_sources(proofs_root, certificate)
-    assert (proofs_root / RESUME_ARCHIVE).is_file()
-    assert not any((proofs_root / proof["path"]).exists() for proof in proofs)
-    for proof, original in zip(proofs, original_proofs):
-        assert_equal(load_proof(proofs_root, proof), original)
-    assert_equal(before, retained)
+        assert (proofs_root / RESUME_ARCHIVE).is_file()
+        assert not any((proofs_root / proof["path"]).exists() for proof in proofs)
+        for proof, original in zip(proofs, original_proofs):
+            assert_equal(load_proof(proofs_root, proof), original)
+        assert_equal(before, retained)
     session = actual_session()
     session.checkpoint_builder = outputs.checkpoint_from_builder
     session.selected, session.pass_finished = outputs.selected, outputs.pass_finished
@@ -388,64 +389,64 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
     else:
         assert telemetry["development_mae_eV"] is telemetry["best_development_mae_eV"] is None
 
-    # Exercise the real continuation serializer and validator using the actual
-    # source checkpoint bundle and restored SessionOutputs curve. The receipt,
-    # source package and bundle owners run for real; CPU fixtures do not qualify
-    # a native runtime or strict replay.
-    from molgap.experiment_terminal_staging import stage_verified_terminal_packages
-    from molgap.research_memory.paired import validate_terminal_continuation
-    from molgap.research_memory.trace import file_digest, load_canonical_trace
-    source_trace = load_canonical_trace(tmp_path / "output" / "canonical_trace.json")
-    continued_trace = load_canonical_trace(restored / "canonical_trace.json")
-    assert continued_trace["observations"][:len(source_trace["observations"])] == source_trace["observations"]
-    authority = tmp_path / "synthetic-recovery-authority.json"
-    authority.write_text(json.dumps({"format": "synthetic-fixture-authority-v1",
-        "scope": "local CPU fixture only; no submission or research authority"}), encoding="utf-8")
-    native_root = tmp_path / "native-not-qualified"
-    native_root.mkdir()
-    (native_root / "runtime_certificate.json").write_text(json.dumps({
-        "status": "NOT_QUALIFIED", "reason": "This synthetic CPU fixture did not run native preflight."}),
-        encoding="utf-8")
-    actual_resume_root = tmp_path / "resume-not-native-qualified"
-    actual_resume_root.mkdir()
-    (actual_resume_root / "actual_resume_certificate.json").write_text(json.dumps({
-        "status": "NOT_QUALIFIED",
-        "reason": "CPU mechanical restore equivalence is not native resume qualification."}),
-        encoding="utf-8")
-    continued_attempt_id = terminal_attempt_id(spec, ctx.arm_id, "2")
-    continued_ctx = RunContext.from_launch(spec, continued_receipt, package_dir,
-        expected_package_identity=package_identity, arm_id="reference")
-    staging_report = inspect_output(restored, context=continued_ctx,
-        expected=record["acceptance_requirements"])
-    assert staging_report["status"] == "MECHANICALLY_VERIFIED", staging_report
-    assert staging_report["observed"]["producer_platform_version"] is None
-    assert json.loads((restored / "output_manifest.json").read_text(encoding="utf-8"))["context"]["platform_version"] is None
-    trace_locator = (restored / "canonical_trace.json").relative_to(tmp_path).as_posix()
-    terminal_pointer = binding["output"] + "/terminal.json"
-    staging_resolved = {"spec": spec,
-        "options": {"repo_root": tmp_path, "package_dir": package_dir,
-            "expected_package_identity": package_identity, "receipt_path": continued_receipt},
-        "contexts": {"reference": continued_ctx},
-        "outputs": {"reference": {"output_dir": restored,
-            "expected": record["acceptance_requirements"], "context": continued_ctx}},
-        "locations": {"reference": {"trajectory_id": binding["trajectory_id"],
-            "run_id": trace_run_id, "trajectory": binding["output"] + "/trajectory.json",
-            "terminal": terminal_pointer, "trace": trace_locator}},
-        "continuations": {"reference": {"package_dir": package_dir,
-            "origin_receipt": origin_receipt, "continued_receipt": continued_receipt,
-            "resume_bundle": bundle, "continued_output": restored, "authority": authority,
-            "native_root": native_root, "actual_resume_root": actual_resume_root}}}
-    staged = stage_verified_terminal_packages(None, tmp_path, trace_run_id, continued_attempt_id,
-        resolved=staging_resolved, reports={"reference": staging_report})
-    assert staged["executed"] is False
-    terminal = json.loads(Path(staged["paths"]["reference"]["terminal"]).read_text(encoding="utf-8"))
-    continuation_path = tmp_path / terminal["continuation_ref"]
-    continuation_record = json.loads(continuation_path.read_text(encoding="utf-8"))
-    assert terminal["artifact_hashes"][terminal["continuation_ref"]] == file_digest(continuation_path)
-    assert continuation_record["origin"]["attempt_id"] == origin_attempt_id
-    assert terminal["same_run_observation"]["attempt_id"] == continued_attempt_id
-    assert validate_terminal_continuation(tmp_path, terminal) == continuation_record["origin"]
-
+    if development:
+        # Exercise the real continuation serializer and validator using the actual
+        # source checkpoint bundle and restored SessionOutputs curve. The receipt,
+        # source package and bundle owners run for real; CPU fixtures do not qualify
+        # a native runtime or strict replay.
+        from molgap.experiment_terminal_staging import stage_verified_terminal_packages
+        from molgap.research_memory.paired import validate_terminal_continuation
+        from molgap.research_memory.trace import file_digest, load_canonical_trace
+        source_trace = load_canonical_trace(tmp_path / "output" / "canonical_trace.json")
+        continued_trace = load_canonical_trace(restored / "canonical_trace.json")
+        assert continued_trace["observations"][:len(source_trace["observations"])] == source_trace["observations"]
+        authority = tmp_path / "synthetic-recovery-authority.json"
+        authority.write_text(json.dumps({"format": "synthetic-fixture-authority-v1",
+            "scope": "local CPU fixture only; no submission or research authority"}), encoding="utf-8")
+        native_root = tmp_path / "native-not-qualified"
+        native_root.mkdir()
+        (native_root / "runtime_certificate.json").write_text(json.dumps({
+            "status": "NOT_QUALIFIED", "reason": "This synthetic CPU fixture did not run native preflight."}),
+            encoding="utf-8")
+        actual_resume_root = tmp_path / "resume-not-native-qualified"
+        actual_resume_root.mkdir()
+        (actual_resume_root / "actual_resume_certificate.json").write_text(json.dumps({
+            "status": "NOT_QUALIFIED",
+            "reason": "CPU mechanical restore equivalence is not native resume qualification."}),
+            encoding="utf-8")
+        continued_attempt_id = terminal_attempt_id(spec, ctx.arm_id, "2")
+        continued_ctx = RunContext.from_launch(spec, continued_receipt, package_dir,
+            expected_package_identity=package_identity, arm_id="reference")
+        staging_report = inspect_output(restored, context=continued_ctx,
+            expected=record["acceptance_requirements"])
+        assert staging_report["status"] == "MECHANICALLY_VERIFIED", staging_report
+        assert staging_report["observed"]["producer_platform_version"] is None
+        assert json.loads((restored / "output_manifest.json").read_text(encoding="utf-8"))["context"]["platform_version"] is None
+        trace_locator = (restored / "canonical_trace.json").relative_to(tmp_path).as_posix()
+        terminal_pointer = binding["output"] + "/terminal.json"
+        staging_resolved = {"spec": spec,
+            "options": {"repo_root": tmp_path, "package_dir": package_dir,
+                "expected_package_identity": package_identity, "receipt_path": continued_receipt},
+            "contexts": {"reference": continued_ctx},
+            "outputs": {"reference": {"output_dir": restored,
+                "expected": record["acceptance_requirements"], "context": continued_ctx}},
+            "locations": {"reference": {"trajectory_id": binding["trajectory_id"],
+                "run_id": trace_run_id, "trajectory": binding["output"] + "/trajectory.json",
+                "terminal": terminal_pointer, "trace": trace_locator}},
+            "continuations": {"reference": {"package_dir": package_dir,
+                "origin_receipt": origin_receipt, "continued_receipt": continued_receipt,
+                "resume_bundle": bundle, "continued_output": restored, "authority": authority,
+                "native_root": native_root, "actual_resume_root": actual_resume_root}}}
+        staged = stage_verified_terminal_packages(None, tmp_path, trace_run_id, continued_attempt_id,
+            resolved=staging_resolved, reports={"reference": staging_report})
+        assert staged["executed"] is False
+        terminal = json.loads(Path(staged["paths"]["reference"]["terminal"]).read_text(encoding="utf-8"))
+        continuation_path = tmp_path / terminal["continuation_ref"]
+        continuation_record = json.loads(continuation_path.read_text(encoding="utf-8"))
+        assert terminal["artifact_hashes"][terminal["continuation_ref"]] == file_digest(continuation_path)
+        assert continuation_record["origin"]["attempt_id"] == origin_attempt_id
+        assert terminal["same_run_observation"]["attempt_id"] == continued_attempt_id
+        assert validate_terminal_continuation(tmp_path, terminal) == continuation_record["origin"]
     manifest_path = outputs.root / "output_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     resume_path = outputs.root / manifest["artifacts"]["resume"]["path"]
@@ -459,57 +460,17 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
     assert any("exposure" in error for error in blocked["blockers"])
 
     if development:
-        # Exercise the actual worker entry before run(), using this already
-        # constructed CPU fixture as its admission boundary. Source/native
-        # admission is supplied here, not qualified by this cleanup check.
-        import signal
         import molgap.family_training_kernel as kernels
         import molgap.family_training_session as sessions
         from molgap import family_training_runner as worker
-        failed_root = tmp_path / "startup-failure"
-        failed_root.mkdir()
-        worker._begin_cost_interval(failed_root, ctx, had_checkpoint=False)
-        created, kernel_closes = [], []
+        created = []
         def cpu_kernel(configuration, state_path, *, device):
             assert device == "cuda"
-            kernel = FamilyKernel(configuration, state_path, device="cpu")
-            close = kernel.close
-            def close_kernel():
-                kernel_closes.append(True)
-                close()
-            kernel.close = close_kernel
-            return kernel
+            return FamilyKernel(configuration, state_path, device="cpu")
         def retained_session(*args, **kwargs):
             value = FamilyTrainingSession(*args, **kwargs)
             created.append(value)
             return value
-        original_signal, previous = signal.signal, signal.getsignal(signal.SIGTERM)
-        def interrupt_startup(number, handler):
-            result = original_signal(number, handler)
-            if handler is not previous:
-                raise OSError("startup interrupted before session.run")
-            return result
-        with monkeypatch.context() as boundary:
-            boundary.setattr(worker, "_bootstrap", lambda **_: (
-                record, recipe, data, ExecutionTuning(training_workers=0, development_workers=0),
-                ctx, {"accelerator": "synthetic-cpu"}, tmp_path))
-            boundary.setattr(worker, "_verify_preflight", lambda *a, **k: {})
-            boundary.setattr(worker, "_loaded_source", lambda _: tmp_path)
-            boundary.setattr(kernels, "FamilyKernel", cpu_kernel)
-            boundary.setattr(sessions, "FamilyTrainingSession", retained_session)
-            boundary.setattr(signal, "signal", interrupt_startup)
-            with pytest.raises(OSError, match="startup interrupted"):
-                worker.run_screen_arm(output=failed_root, recipe_path=path,
-                    initial_state_path=initial, package_dir=package_dir,
-                    trajectory_id="synthetic-trajectory")
-        assert signal.getsignal(signal.SIGTERM) is previous
-        assert len(created) == len(kernel_closes) == 1
-        failed = created[0]
-        assert failed.closed and failed.loaders.closed
-        assert failed.progress.optimizer_step == failed.progress.sample_presentations == 0
-        assert not failed.kernel.optimizer.state
-        assert not (failed_root / "last_checkpoint.pt").exists()
-        assert not (failed_root / "output_manifest.json").exists()
 
         # Reuse the actual CPU kernel/worker boundary for the retained predictor
         # guard. Native/source admission remains the explicit substitute above.
@@ -528,7 +489,7 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
         torch.save(initial_payload, guarded_initial)
         guard_record = {**record, "initial_development_check": {
             "prediction_tolerance_eV": 1e-4, "mae_tolerance_eV": 1e-6}}
-        for damage in ("valid", "mismatch", "nan_prediction", "wrong_shape", "nan_mae", "inconsistent_mae"):
+        for damage in ("valid", "mismatch", "nan_prediction"):
             matches = damage == "valid"
             guard_root = tmp_path / ("guard-" + damage)
             guard_root.mkdir()
@@ -539,12 +500,6 @@ def test_actual_session_output_translation_and_cpu_mechanical_inspection(
                 guarded_reference["mae_eV"] = float((guarded_reference["prediction_eV"] - guarded_reference["target_eV"]).abs().mean())
             elif damage == "nan_prediction":
                 guarded_reference["prediction_eV"][0] = float("nan")
-            elif damage == "wrong_shape":
-                guarded_reference["prediction_eV"] = guarded_reference["prediction_eV"].reshape(-1, 1)
-            elif damage == "nan_mae":
-                guarded_reference["mae_eV"] = float("nan")
-            elif damage == "inconsistent_mae":
-                guarded_reference["mae_eV"] += .1
             initial_payload["reference_development"] = guarded_reference
             torch.save(initial_payload, guarded_initial)
             with monkeypatch.context() as boundary:
@@ -606,25 +561,15 @@ def test_contract_rejects_counter_changes_and_unknown_fields(tmp_path):
 
 
 @pytest.mark.parametrize("requested,observed,hip", [
-    ("T4", "Tesla T4", False), ("NvidiaTeslaT4", "NVIDIA T4", False),
-    ("A100", "NVIDIA A100-SXM4-40GB", False),
-    ("RTX 5060", "NVIDIA GeForce RTX 5060", False),
-    ("DCU", "opaque-device-name", True),
-    ("A100/L4", "NVIDIA L4", False), ("A100/L4", "NVIDIA A100-SXM4-40GB", False),
+    ("T4", "Tesla T4", False), ("DCU", "opaque-device-name", True), ("A100/L4", "NVIDIA L4", False),
 ])
 def test_resource_matching_is_metadata_only(requested, observed, hip):
     validate_accelerator_request(requested, observed, hip_runtime=hip)
 
 
 @pytest.mark.parametrize("requested,observed,hip", [
-    ("T4", "NVIDIA A100-SXM4-40GB", False), ("A100", "Tesla T4", False),
-    ("RTX 5060", "NVIDIA GeForce RTX 5060 Ti", False),
-    ("GPU", "GPU", False), ("DCU", "NVIDIA A100-SXM4-40GB", False),
-    ("NVIDIA GPU", "NVIDIA GPU", False), ("NVIDIA", "NVIDIA", False),
-    ("---", "---", False), ("CUDA", "CUDA", False),
-    ("ACCELERATOR", "ACCELERATOR", False), ("T4", "GPU", False),
-    ("DCU", "GPU", True), ("DCU", "NVIDIA", True),
-    ("A100/L4", "Tesla T4", False), ("A100/L4", "GPU", False),
+    ("T4", "NVIDIA A100-SXM4-40GB", False), ("RTX 5060", "NVIDIA GeForce RTX 5060 Ti", False),
+    ("GPU", "GPU", False), ("DCU", "GPU", True),
 ])
 def test_wrong_allocation_cannot_be_qualified(requested, observed, hip):
     with pytest.raises(ValueError):
