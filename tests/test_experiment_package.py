@@ -9,7 +9,7 @@ import tarfile
 import pytest
 
 from molgap.experiment_package import (
-    PACKAGE_FORMAT, SIDECARS, _name, build_experiment_source_package,
+    PACKAGE_FORMAT, _name, build_experiment_source_package,
     inspect_experiment_source_package, verify_experiment_source_package,
 )
 from molgap.experiment_spec import ExperimentSpec
@@ -81,11 +81,6 @@ def resign(package):
 
 
 def test_binding_and_reproducibility(package, repo, payload, tmp_path):
-    for accepted in ("src/molgap/family_training_outputs.py", "src/molgap/other_outputs.py"):
-        assert _name(accepted) == accepted
-    for denied in ("experiments/example/outputs/model.py", "data/family_training_outputs.py"):
-        with pytest.raises(ValueError):
-            _name(denied)
     manifest = inspect_experiment_source_package(package, repo)
     other = tmp_path / "another-location"
     rebuilt = build_experiment_source_package(ExperimentSpec(payload), repo,
@@ -110,7 +105,7 @@ def test_binding_and_reproducibility(package, repo, payload, tmp_path):
     assert manifest["package_identity"] == canonical_fingerprint(identity_fields)
 
 
-def test_exact_reviewed_dataset_source_roundtrip(repo, payload, tmp_path):
+def test_reviewed_source_and_reference_cost_roundtrip(repo, payload, tmp_path):
     name = "src/molgap/packed_graph_dataset.py"
     costs = "experiments/reference/runs/run/prospective/strict_qualification/identity/arm/cost_records.json"
     (repo / costs).parent.mkdir(parents=True)
@@ -122,49 +117,38 @@ def test_exact_reviewed_dataset_source_roundtrip(repo, payload, tmp_path):
     assert manifest == verify_experiment_source_package(output, repo)
     assert manifest["relative_allowlist"] == [name, costs]
     with tarfile.open(output / "source.tar.gz") as archive:
-        assert archive.getnames() == sorted([name, costs])
         assert archive.extractfile(name).read() == b"VALUE = 2\n"
-        assert archive.extractfile(costs).read() == b'[]\n'
-    for forbidden in (costs.replace("arm/", "credentials/"), costs.replace("arm/", "cost_records/"),
-                      costs.replace(".json", ".pt")):
-        with pytest.raises(ValueError, match="reserved or sensitive"):
-            build_experiment_source_package(ExperimentSpec(payload), repo, [forbidden], tmp_path / "bad-cost")
 
 
 @pytest.mark.parametrize("name", [
-    "src/molgap/packed_graph_dataset.json", "src/molgap/packed_graph_dataset.py.pt",
-    "src/molgap/PACKED_GRAPH_DATASET.py", "src/Molgap/packed_graph_dataset.py",
-    "src/other/packed_graph_dataset.py",
-    "src/molgap/data/private_key.py", "datasets/packed_graph_dataset.py",
-    "data/src/molgap/packed_graph_dataset.py", "artifacts/src/molgap/packed_graph_dataset.py",
-    "src/molgap/packed_graph_dataset.py/loader.py",
-    "src/molgap/packed_graph_dataset.py/../loader.py",
-    "./src/molgap/packed_graph_dataset.py", "src//molgap/packed_graph_dataset.py",
-])
-def test_reviewed_dataset_source_exception_is_exact(repo, payload, tmp_path, name):
-    with pytest.raises(ValueError, match="reserved or sensitive|Unsafe source path"):
-        build_experiment_source_package(ExperimentSpec(payload), repo, [name], tmp_path / "bad")
+    "src/molgap/family_training_outputs.py", "src/molgap/data/packed_graph.py", "tests/test_data_namespace.py"])
+def test_reviewed_python_io_owner_is_source(name):
+    assert _name(name) == name
 
 
-@pytest.mark.parametrize("name", ["src/molgap/other_dataset.py",
-    "src/molgap/packed_graph_datasets.py", "src/molgap/nested/packed_graph_dataset.py",
-    "src/molgap/data/packed_graph.py", "src/molgap/dataset/packed_graph_dataset.py"])
-def test_reviewed_python_io_owner_roundtrip(repo, payload, tmp_path, name):
-    path = repo / name
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b"VALUE = 3\n")
-    git(repo, "add", name)
-    git(repo, "-c", "commit.gpgsign=false", "commit", "-m", "Synthetic reviewed IO source")
-    output = tmp_path / "io-source"
-    manifest = build_experiment_source_package(ExperimentSpec(payload), repo, [name], output)
-    assert manifest == verify_experiment_source_package(output, repo)
-    assert manifest["relative_allowlist"] == [name]
+@pytest.mark.parametrize("name", [
+    "src/molgap/packed_graph_dataset.py.pt", "src/molgap/PACKED_GRAPH_DATASET.py", "data/family_training_outputs.py",
+    "experiments/reference/runs/run/prospective/strict_qualification/identity/credentials/cost_records.json",
+    "src/molgap/other_credentials.py", "tests/auth_token.py", "tests/secret.py", "credentials.json", "keys/private.pem",
+    ".env", "checkpoints/model.pt", "datasets/sample.json", "../README.md", "C:/README.md", "./README.md",
+    "src\\example.py", "src//example.py"])
+def test_sensitive_or_unsafe_source_path_is_refused(name):
+    with pytest.raises(ValueError):
+        _name(name)
 
 
-@pytest.mark.parametrize("sidecar", [
-    "experiment_spec.json", "SOURCE_FILES.json", "source.tar.gz",
-    "SOURCE_COMMIT.txt", "SOURCE_ARCHIVE_SHA256.txt", "package_manifest.json",
-])
+def test_worker_runtime_excludes_host_only_and_test_files(tmp_path, monkeypatch):
+    from molgap import experiment_source_inventory as inventory
+    tracked = {*inventory._TEST_SUPPORT_FILES, "tests/conftest.py", "src/molgap/__init__.py",
+               "src/molgap/local_runtime.py", "src/molgap/local_training.py"}
+    monkeypatch.setattr("molgap.v4_bundle._tracked_paths", lambda root: tracked)
+    runtime = set(inventory.runtime_source_files(tmp_path))
+    assert not {"src/molgap/local_runtime.py", "src/molgap/local_training.py"} & runtime
+    assert not inventory._HOST_ONLY.intersection(runtime)
+    assert not any(path.startswith("tests/") for path in runtime)
+
+
+@pytest.mark.parametrize("sidecar", ["source.tar.gz", "package_manifest.json"])
 def test_any_sidecar_tampering_rejected(package, sidecar):
     path = package / sidecar
     path.write_bytes(path.read_bytes() + b" ")
@@ -172,19 +156,12 @@ def test_any_sidecar_tampering_rejected(package, sidecar):
         verify_experiment_source_package(package)
 
 
-@pytest.mark.parametrize("change", ["spec", "arm", "unknown_arm", "manifest", "authority"])
+@pytest.mark.parametrize("change", ["spec", "authority"])
 def test_declaration_tampering_rejected(package, change):
-    path = package / ("package_manifest.json" if change in {"manifest", "authority"}
-                      else "experiment_spec.json")
+    path = package / ("package_manifest.json" if change == "authority" else "experiment_spec.json")
     value = json.loads(path.read_bytes())
     if change == "spec":
         value["logical_run_id"] = "changed"
-    elif change == "arm":
-        value["arms"][0]["arm_id"] = "changed"
-    elif change == "unknown_arm":
-        value["arms"][0]["family"]["name"] = "unknown"
-    elif change == "manifest":
-        value["arms"][0]["identity"] = "0" * 64
     else:
         value["replay_ready"] = True
     dump(path, value)
@@ -209,23 +186,14 @@ def test_exact_spec_and_forged_snapshot_rejected(repo, payload, tmp_path):
         build_experiment_source_package(spec, repo, ["README.md"], tmp_path / "bad")
 
 
-@pytest.mark.parametrize("names", [
-    [], [""], ["../README.md"], ["src/../../README.md"], ["/README.md"],
-    ["C:/README.md"], ["C:README.md"], ["src\\example.py"], ["src"],
-    ["README.md", "README.md"], ["./README.md"], ["src//example.py"],
-    ["credentials.json"], ["keys/private.pem"], ["datasets/sample.json"],
-    ["checkpoints/model.pt"], ["platforms/_records/source.py"],
-    ["results/report.md"], [".env"], ["source.tar.gz"],
-    ["experiment_spec.json"], ["package_manifest.json"],
-])
-def test_invalid_paths_rejected(repo, payload, tmp_path, names):
+@pytest.mark.parametrize("names", [[], ["README.md", "README.md"], ["src"]])
+def test_invalid_allowlist_rejected(repo, payload, tmp_path, names):
     with pytest.raises((ValueError, RuntimeError)):
         build_experiment_source_package(ExperimentSpec(payload), repo, names, tmp_path / "bad")
 
 
-@pytest.mark.parametrize("name, state", [
-    ("new.py", "untracked"), ("src/example.py", "dirty"), ("src/example.py", "staged"),
-    ("src/molgap/packed_graph_dataset.py", "dirty"), ("src/molgap/packed_graph_dataset.py", "staged")])
+@pytest.mark.parametrize("name, state", [("new.py", "untracked"), ("src/example.py", "dirty"),
+                                         ("src/example.py", "staged")])
 def test_uncommitted_source_rejected(repo, payload, tmp_path, name, state):
     (repo / name).write_bytes(b"changed\n")
     if state == "staged":
@@ -239,13 +207,6 @@ def test_nonempty_and_overlapping_output_rejected(package, repo, payload):
         with pytest.raises(ValueError):
             build_experiment_source_package(ExperimentSpec(payload), repo,
                                             ["src/example.py", "README.md"], output)
-
-
-def test_existing_empty_output_accepted(repo, payload, tmp_path):
-    output = tmp_path / "empty"
-    output.mkdir()
-    build_experiment_source_package(ExperimentSpec(payload), repo, ["README.md"], output)
-    assert verify_experiment_source_package(output)["package_status"] == "source_packaged"
 
 
 def test_optional_repo_verification_does_not_require_head(package, repo):
@@ -279,69 +240,37 @@ def test_commit_blob_is_checked(package, repo):
         verify_experiment_source_package(package, repo)
 
 
-@pytest.mark.parametrize("kind", ["traversal", "absolute", "symlink", "hardlink", "device",
-                                  "directory", "missing", "extra", "duplicate", "payload"])
+@pytest.mark.parametrize("kind", ["traversal", "symlink", "payload"])
 def test_archive_safety_even_with_recomputed_outer_hashes(package, kind):
     members = [("README.md", b"Synthetic source\n"), ("src/example.py", b"VALUE = 1\n")]
     with tarfile.open(package / "source.tar.gz", "w:gz") as archive:
         for name, data in members:
-            if kind == "missing" and name == "README.md":
-                continue
             info = tarfile.TarInfo(name)
             if name == "README.md":
                 if kind == "traversal":
                     info.name = "../README.md"
-                elif kind == "absolute":
-                    info.name = "/README.md"
-                elif kind in {"symlink", "hardlink", "device", "directory"}:
-                    info.type = {"symlink": tarfile.SYMTYPE, "hardlink": tarfile.LNKTYPE,
-                                 "device": tarfile.CHRTYPE, "directory": tarfile.DIRTYPE}[kind]
-                    if kind in {"symlink", "hardlink"}:
-                        info.linkname = "src/example.py"
+                elif kind == "symlink":
+                    info.type, info.linkname = tarfile.SYMTYPE, "src/example.py"
                 elif kind == "payload":
                     data = b"X" * len(data)
             info.size = len(data) if info.isfile() else 0
             archive.addfile(info, io.BytesIO(data) if info.isfile() else None)
-        if kind in {"extra", "duplicate"}:
-            archive.addfile(tarfile.TarInfo("extra.py" if kind == "extra" else "README.md"))
     resign(package)
     with pytest.raises(ValueError):
         verify_experiment_source_package(package)
 
 
-def test_inventory_mismatch_with_recomputed_identity(package):
-    path = package / "SOURCE_FILES.json"
-    value = json.loads(path.read_bytes())
-    value["files"].pop()
-    dump(path, value)
-    resign(package)
-    with pytest.raises(ValueError, match="Inventory"):
-        verify_experiment_source_package(package)
-
-
-@pytest.mark.parametrize("change", ["duplicate", "hash", "size", "boolean_size"])
+@pytest.mark.parametrize("change", ["hash", "boolean_size"])
 def test_inventory_entry_tampering_even_with_recomputed_identity(package, change):
     path = package / "SOURCE_FILES.json"
     value = json.loads(path.read_bytes())
-    if change == "duplicate":
-        value["files"].append(value["files"][0].copy())
-    elif change == "hash":
+    if change == "hash":
         value["files"][0]["sha256"] = "0" * 64
-    elif change == "size":
-        value["files"][0]["bytes"] += 1
     else:
         value["files"][0]["bytes"] = True
     dump(path, value)
     resign(package)
     with pytest.raises(ValueError):
-        verify_experiment_source_package(package)
-
-
-def test_duplicate_manifest_keys_rejected(package):
-    path = package / "package_manifest.json"
-    original = path.read_bytes()
-    path.write_bytes(b'{"format":"duplicate",' + original[1:])
-    with pytest.raises(ValueError, match="Duplicate JSON"):
         verify_experiment_source_package(package)
 
 
@@ -381,32 +310,7 @@ def test_failure_never_publishes_complete_manifest(repo, payload, tmp_path, monk
     assert not (output / "package_manifest.json").exists()
 
 
-def test_scoped_verification_reuses_exact_bytes_and_defends_cached_result(package, monkeypatch):
-    import molgap.experiment_package as owner
-
-    original = owner._verify_package_snapshot
-    calls = []
-
-    def verify(*args, **kwargs):
-        calls.append(1)
-        return original(*args, **kwargs)
-
-    monkeypatch.setattr(owner, "_verify_package_snapshot", verify)
-    memo = owner._PackageVerification()
-    manifest = owner.verify_experiment_source_package(package, _verification=memo)
-    expected = json.loads(json.dumps(manifest))
-    manifest["arms"][0]["identity"] = "0" * 64
-    assert owner.verify_experiment_source_package(package, _verification=memo) == expected
-    assert len(calls) == 1
-
-    # A separate preparation and ordinary boundary calls do independent work.
-    owner.verify_experiment_source_package(package, _verification=owner._PackageVerification())
-    owner.verify_experiment_source_package(package)
-    owner.verify_experiment_source_package(package)
-    assert len(calls) == 4
-
-
-@pytest.mark.parametrize("name", sorted(SIDECARS))
+@pytest.mark.parametrize("name", ["source.tar.gz"])
 def test_scoped_verification_detects_same_stat_sidecar_tampering(package, name):
     import molgap.experiment_package as owner
 

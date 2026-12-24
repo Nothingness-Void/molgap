@@ -217,7 +217,7 @@ def testing_source_files(repo_root):
     """Explicit host test distribution; never added to worker runtime-v1.
 
     All tracked active package/test Python is retained, plus the compact inputs
-    needed by local_testing's scopes. Other historical tests may still require
+    needed by the local flow tests. Other historical tests may still require
     their own repository records/assets. No weights, datasets or host accounts
     are discovered or copied. The dependency interpreter supplies pytest and
     the project's normal dependencies.
