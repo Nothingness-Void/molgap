@@ -30,15 +30,6 @@ for platform, suites in {
 # dotted alias -> path relative to the repository root
 CLI_MODULES = {
     "cli.train_encoder": "production/03_train/scripts/training/train_encoder.py",
-    "cli.build_repaired_2m_schnet_ab_subset": (
-        "production/02_graphs/scripts/data/build_repaired_2m_schnet_ab_subset.py"
-    ),
-    "cli.train_three_gps_embedding_residual": (
-        "experiments/_scripts/train_three_gps_embedding_residual.py"
-    ),
-    "cli.train_hierarchical_2d3d_fusion": (
-        "experiments/_scripts/train_hierarchical_2d3d_fusion.py"
-    ),
     "cli.build_database": "production/07_database/scripts/build_database.py",
 }
 
@@ -83,9 +74,10 @@ def cli_module():
 
 
 @pytest.fixture(autouse=True)
-def _no_vault_refresh(monkeypatch):
-    # Terminal closure rebuilds the real vault; tests must not touch it.
+def _no_vault_refresh(monkeypatch, tmp_path_factory):
+    # Terminal closure rebuilds the real vault and every submit appends to the real latency log; tests must touch neither.
     monkeypatch.setenv("MOLGAP_VAULT_AUTOREFRESH", "0")
+    monkeypatch.setenv("MOLGAP_SUBMIT_LATENCY", str(tmp_path_factory.getbasetemp() / "submit_latency.jsonl"))
 
 
 # Infra tests that touch no data and no network, kept under ~5 minutes in total (U9). Add a file here only after timing it;

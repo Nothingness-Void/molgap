@@ -3,7 +3,7 @@
 Without --execute it only checks. --judgement is the JSON you write for a real run (keys: see `pair.py close --help`); a cpu_test experiment
 (run_spec.json top-level cpu_test true) needs none, its judgement, decision.md and RML trajectory are generated and marked cpu_test.
 Wall hours come from training/completion.json elapsed_s; a run without it is refused (a close never invents a wall time).
-Then run the printed `cli close` line; its --execute commits, merges and pushes: only with the user's yes."""
+Then run the printed `cli close` line: its --execute registers and commits locally; --execute --push merges, archives and pushes, only with the user's yes."""
 from __future__ import annotations
 
 import argparse

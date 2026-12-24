@@ -12,7 +12,7 @@ from molgap.experiment_package import build_experiment_source_package
 from molgap.experiment_preflight import check_release_inputs
 from molgap.experiment_spec import ExperimentSpec
 from molgap.v4_runtime import state_dict_sha256, inspect_frozen_state_artifact
-from test_experiment_package import git
+from test_experiment_package import FIXED_COMMIT_DATES, git, packed
 from test_experiment_spec import arm, screen_payload as payload
 from test_family_training_kernel import initial_states
 from test_family_training_recipe import recipe
@@ -21,7 +21,9 @@ from molgap.family_training_runner import build_screen_recipe
 
 
 @pytest.fixture
-def release(tmp_path, payload, request):
+def release(tmp_path, payload, request, monkeypatch):
+    for name, date in FIXED_COMMIT_DATES.items():
+        monkeypatch.setenv(name, date)  # Same commit per content, so each package packs once.
     loader_mode = getattr(request, "param", "generic")
     root = tmp_path / "repo"
     root.mkdir()
@@ -104,8 +106,8 @@ def release(tmp_path, payload, request):
         states[arm_id] = path
     spec = ExperimentSpec(payload)
     package = tmp_path / "package"
-    manifest = build_experiment_source_package(spec, root,
-        allowlist, package)
+    packed(spec, root, allowlist, package)
+    manifest = json.loads((package / "package_manifest.json").read_bytes())
     options = {"expected_package_identity": manifest["package_identity"],
         "recipe_files": {a["arm_id"]: "recipe.json" for a in payload["arms"]},
         "initial_states": states, "required_modules": ["molgap.loader"]}

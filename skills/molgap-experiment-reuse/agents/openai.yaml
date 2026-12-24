@@ -1,3 +1,0 @@
-interface:
-  display_name: "MolGap Experiment Reuse"
-  short_description: "Route experiment work through existing MolGap infrastructure"

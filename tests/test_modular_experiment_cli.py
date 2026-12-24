@@ -185,9 +185,13 @@ def test_protected_roles_reclaim_alignment_and_fold_job_state(capsys, monkeypatc
     shutil.copy(REPO_ROOT / "platforms/adapter_core.py", tmp_path / "platforms/adapter_core.py")
     for f in (REPO_ROOT / "platforms").glob("*.py"): shutil.copy(f, tmp_path / "platforms" / f.name)  # the scheduler module imports its helpers
     for f in (REPO_ROOT / "platforms/local").glob("*.py"): shutil.copy(f, tmp_path / "platforms/local" / f.name)
+    queued = []
+    real_adapter = cli._run_adapter
+    monkeypatch.setattr(cli, "_run_adapter", lambda adapter, verb, *a: queued.append(verb) or ({"ok": True, "state": "SUBMITTED", "next": ""}, 0))
     monkeypatch.setattr(cli, "_local_gpu_preflight", lambda probe=None, device_count=1: (False, {"available": True, "util_pct": 85.0, "free_mib": 2000.0}))
-    assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--execute"]) == 1
-    assert json.loads(capsys.readouterr().out)["reason"] == "gpu_busy"
+    assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--execute"]) == 0  # a busy card queues
+    assert json.loads(capsys.readouterr().out)["state"] == "SUBMITTED" and queued[-1] == "submit"
+    monkeypatch.setattr(cli, "_run_adapter", real_adapter)
     monkeypatch.setattr(cli, "_local_gpu_preflight", lambda probe=None, device_count=1: (False, {"available": False, "error": "FileNotFoundError"}))
     assert cli.main(["submit", "--experiment", exp_rel, "--repo-root", str(tmp_path), "--execute"]) == 1
     assert json.loads(capsys.readouterr().out)["reason"] == "gpu_probe_failed"
@@ -549,12 +553,12 @@ def _inprocess_local_adapter(request, monkeypatch):
     monkeypatch.setattr(cli, "_run_adapter", run)
 
 
-def _close(capsys, repo, verdict="KEEP", *extra, execute=True):
+def _close(capsys, repo, verdict="KEEP", *extra, execute=True, push=True):
     inputs = repo.parent / f"{repo.name}_inputs"
     given = ["--trajectory", str(inputs / "trajectory.json"), "--terminal", str(inputs / "terminal.json")] if inputs.is_dir() else []
     code = cli.main(["close", "--experiment", EXP, "--verdict", verdict, "--repo-root", str(repo), *given,
                      "--retrieved-root", str(_retrieved(repo)), "--baseline-receipt", str(repo / "none.json"),
-                     *extra, *(["--execute"] if execute else [])])
+                     *extra, *(["--execute", *(["--push"] if push else [])] if execute else [])])
     return code, json.loads(capsys.readouterr().out)
 
 
@@ -685,7 +689,7 @@ def test_stage3_close_merges_branch_and_resumes_from_real_postconditions(capsys,
     _sh(tmp_path, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
     code, out = _close(capsys, tmp_path, "KEEP", *branch)
     assert (code, out["state"], out["steps_skipped"], out["steps_run"]) == (1, "PUSH_PENDING", ["rml_terminal", "git"], ["gate"]) and out["low_disk_warning"]
-    assert out["next_argv"][-1] == "--execute"
+    assert out["next_argv"][-2:] == ["--execute", "--push"]
     _sh(tmp_path, "remote", "set-url", "origin", str(remote))
     gate.write_text(json.dumps({"ok": False, "gates": []}), encoding="utf-8")  # a cached gate is not asked again
     (tmp_path / "tools").mkdir()
@@ -948,6 +952,9 @@ def test_colab_adapter_never_doubles_a_runtime_and_reports_capacity_and_loss(tmp
     (exp / "colab_job.json").write_text(json.dumps({**job, "code": ["data/shard_0066"]}), encoding="utf-8")
     commit()
     assert "unprotected" in run("submit", "one", "--execute")["error"]
+    (exp / "colab_job.json").write_text(json.dumps({**job, "entry": "python train.py --train-rows 3378606"}), encoding="utf-8")
+    commit()
+    assert "tail holdout" in run("submit", "one", "--execute")["error"]
 
 
 def test_colab_plugin_lookup_decodes_git_path_as_utf8(monkeypatch):
@@ -1040,6 +1047,18 @@ def test_close_accepts_a_hand_queued_layout(capsys, tmp_path):
     assert (code, out["state"], out["steps"]["published"]) == (0, "DRY_RUN", True)
     code, out = _close(capsys, tmp_path, "KEEP")
     assert (code, out["state"]) == (0, "CLOSED")
+
+
+def test_close_execute_registers_and_never_pushes_without_the_push_step(capsys, tmp_path, payload, monkeypatch):
+    remote, wt = _close_repo(tmp_path, payload, shim=monkeypatch, branch="codex/exp/q")
+    pushed, branch = _sh(remote, "rev-parse", "molgap-desktop"), ("--branch", "codex/exp/q")
+    code, out = _close(capsys, tmp_path, "KEEP", *branch, push=False)
+    assert (code, out["state"], out["steps_run"]) == (0, "REGISTERED", ["rml_terminal", "refresh"]) and out["next_argv"][-1] == "--push"
+    assert out["next_needs_user_yes"]
+    assert wt.exists() and not (tmp_path / "gate_argv.json").exists() and _sh(remote, "rev-parse", "molgap-desktop") == pushed
+    assert _sh(tmp_path, "log", "-1", "--format=%s") == f"Close {EXP} (KEEP)"
+    code, out = _close(capsys, tmp_path, "KEEP", *branch)
+    assert (code, out["state"]) == (0, "CLOSED") and not wt.exists() and _sh(remote, "rev-parse", "molgap-desktop") != pushed
 
 
 def test_close_merges_into_the_branch_it_is_told_to(capsys, tmp_path):

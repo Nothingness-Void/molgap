@@ -42,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gpu_lock  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import submit_latency  # noqa: E402
+from adapter_core import tail_holdout_token  # noqa: E402
 
 ROOT = Path(os.environ.get("MOLGAP_SCHED_DIR", "D:/molgap-artifacts/sched"))
 TICK, IDLE_EXIT_S, GIB = 5, 600, 1024 ** 3
@@ -510,6 +511,10 @@ def new_job(a: argparse.Namespace, cmd: list[str]) -> dict:
 
 
 def cmd_submit(a: argparse.Namespace) -> int:
+    scorer = any(Path(t).name == "pcqm_tail_holdout_eval.py" for t in a.command)  # the one sanctioned reader of those rows
+    if not scorer and (bad := tail_holdout_token([*a.command, *a.env, *(a.resume_cmd or "").split(), a.resume_ckpt or ""], Path(a.cwd))):
+        print(f"refused: {bad!r} reaches the tail holdout (rows 3,250,000..3,378,605, shards 0065-0067): never train, tune or select on it", file=sys.stderr)
+        return 2
     ensure_daemon()
     job = new_job(a, a.command)
     put(jp(job["id"]), job)

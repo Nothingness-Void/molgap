@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import ast
 import importlib
+from pathlib import Path
 import sys
 
 import pytest
@@ -69,12 +69,22 @@ def test_shared_validator_rejects_escape_and_overloaded_acceptance(tmp_path):
         validate_v5_evidence_envelope(overloaded)
 
 
-def assignment_literal(path, name):
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(
-            isinstance(target, ast.Name) and target.id == name
-            for target in node.targets
-        ):
-            return ast.literal_eval(node.value)
-    raise AssertionError(f"Missing assignment {name} in {path}")
+QM9_SCREEN = Path(__file__).resolve().parents[1] / "experiments" / "top20_architecture_qm9"
+_QM9_ARMS = ("edge_state_jk_readout_r5", "edge_conditioned_r6", "graph_token_r7",
+             "multihop_edge_state_r8", "directed_edge_state_r10", "sparse_path_attention_r9")
+QM9_SCREEN_SCRIPTS = (
+    *(f"kaggle_{arm}/gpu_validation/run_validation.py" for arm in _QM9_ARMS),
+    *(f"accept_{arm}.py" for arm in _QM9_ARMS),
+    "kaggle_multihop_edge_state_r8/cpu_prep/run_prep.py",
+    "accept_multihop_edge_state_r8_prep.py",
+)
+
+
+@pytest.mark.parametrize("script", QM9_SCREEN_SCRIPTS)
+def test_qm9_r5_to_r10_scripts_never_read_the_test_split(script):
+    source = (QM9_SCREEN / script).read_text(encoding="utf-8")
+    assert '"test_role_read": False' in source
+    assert '"test_role_read": True' not in source
+    assert "split.test" not in source and "evaluate_test=True" not in source
+    if script.endswith("run_validation.py"):
+        assert "evaluate_test=False" in source

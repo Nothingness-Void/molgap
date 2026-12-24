@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))  # this checkout's code, not the primary's
 from adapter import _has_protected_path, _kernel_verdict  # noqa: E402
+from adapter_core import tail_holdout_config, tail_holdout_file, tail_holdout_token  # noqa: E402
 from kernel_download import retrieve_kernels  # noqa: E402
 from molgap.kaggle_unified import (DATA_PRESETS, DEFAULT_PROFILE, stage_dual_t4_bundle, submit_dual_t4_bundle,  # noqa: E402
                                    upload_private_dataset)
@@ -62,6 +63,11 @@ def load(args):
             new = alias if manifest["datasets"].setdefault(alias, ds) == ds else f"{alias}{n}"  # a clash: this lane gets its own alias
             manifest["datasets"][new] = ds
             text = text.replace("{dataset:%s}" % alias, "{dataset:%s}" % new)
+        embedded = lane.get("extra_source_files", [])
+        outgoing = [*(args.repo_root / x for x in embedded), *(args.repo_root / d for d in [(lane.get("resume") or {}).get("local_dir")] if d)]
+        if bad := (tail_holdout_config(json.loads(text)) or tail_holdout_token([*lane.get("args", []), *(x for s in lane.get("stages", []) for x in s.get("args", [])), *embedded], args.repo_root)
+                   or next(filter(None, map(tail_holdout_file, outgoing)), None)):
+            raise ValueError(f"{spec['arm']}: {bad!r} reaches the tail holdout (rows 3,250,000..3,378,605, shards 0065-0067): never train on it or upload it")
         manifest["arms"].append(json.loads(text))
         for key in ("extra_source_files", "pip_packages"):
             manifest[key] += [x for x in lane.get(key, []) if x not in manifest[key]]
@@ -155,6 +161,22 @@ def mount_problems(prov):
     return (bad + [f"resume file {f}" for f in files if Path(f).suffix not in (".pt", ".json", ".jsonl")]) or ([] if prov.get("datasets") else ["no dataset record"])
 
 
+def pair_arms(repo, exp, kernel):
+    """An experiment without experiment.json: the arm ids its lanes carry in the pair file(s) that name this kernel."""
+    arms = {}
+    for path in sorted((repo / "experiments").glob("*/*.json")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if '"lanes"' not in text or f'"{kernel.split("/")[-1]}"' not in text:
+            continue
+        pair, _, lanes = load(argparse.Namespace(pair=path, repo_root=repo))
+        if f"{pair['owner']}/{pair['slug']}" != kernel:
+            continue
+        for item, lane in zip(pair["lanes"], lanes):
+            if (repo / (item["arm"] if isinstance(item, dict) else item)).resolve().is_relative_to(exp):
+                arms[lane["arm_id"]] = None
+    return list(arms)
+
+
 def close(args):
     from molgap.closure_prep import check_judgement, cpu_test_judgement, is_cpu_test, write_package
     from molgap.research_memory.roles import TERMINAL_AUDIT_ROLES
@@ -171,11 +193,12 @@ def close(args):
     run, kernel = _kernel_verdict(args.retrieved)
     if (exp / "rml_closure").exists():
         raise ValueError("this experiment already has an rml_closure folder; a closure is never overwritten")
-    spec = json.loads((exp / "experiment.json").read_text(encoding="utf-8"))
-    arms = [a["arm_id"] for a in spec["arms"]]
-    if not set(arms) <= set(kernel):
-        raise ValueError("no status.json in the retrieved folder for this experiment's arms")
-    jd = jd or cpu_test_judgement(repo, exp, spec["logical_run_id"])
+    retrieval = json.loads((run.parent / "_kernel_retrieval.json").read_text(encoding="utf-8"))
+    spec = json.loads((exp / "experiment.json").read_text(encoding="utf-8")) if (exp / "experiment.json").is_file() else {}
+    arms = [a["arm_id"] for a in spec["arms"]] if spec else pair_arms(repo, exp, retrieval["kernel"])
+    if not arms or not set(arms) <= set(kernel):
+        raise ValueError("no status.json in the retrieved folder for this experiment's arms (without experiment.json they come from the pair file naming this kernel)")
+    jd = jd or cpu_test_judgement(repo, exp, spec.get("logical_run_id") or exp.name)
     done, facts, others = all(kernel[a].get("complete") for a in arms), jd.get("facts") or {}, sorted(set(kernel) - set(arms))
     check_judgement(jd, done, cpu)
     prov = json.loads((run / "run_provenance.json").read_text(encoding="utf-8")) if (run / "run_provenance.json").is_file() else {}
@@ -185,7 +208,6 @@ def close(args):
         raise ValueError("the protected roles cannot be shown untouched (" + "; ".join(problems) + "); declare roles in the judgement")
     if any(v not in ("untouched", "consumed", "not_applicable") for v in roles["role_use"].values()):
         raise ValueError("each protected role is untouched, consumed or not_applicable")
-    retrieval = json.loads((run.parent / "_kernel_retrieval.json").read_text(encoding="utf-8"))
     hours = json.loads((run / "status.json").read_text(encoding="utf-8"))["elapsed_s"] / 3600  # the kernel's wall time, shared by its arms
     measure = lambda value, status: {"value": value, "status": status}  # noqa: E731
     costs = {"events": [{"attempt_id": f"{retrieval['kernel'].split('/')[-1]}-v{retrieval['version']}", "platform": "KAGGLE", "hardware": "CPU only" if cpu else "T4",
@@ -194,7 +216,7 @@ def close(args):
                          "queue_hours": measure(None, "measurement_missing")}} for i in range(len(arms))]}
     rel = lambda p: p.relative_to(repo).as_posix()  # noqa: E731
     command = (f"cli close --experiment {rel(exp)} --verdict {jd['verdict']}" + (" --route archive" if jd["verdict"] == "INCONCLUSIVE" else "")
-               + f" --retrieved-root {run} --trajectory {jd['trajectory']} --terminal {rel(exp)}/rml_closure/terminal.json  # --execute commits, merges and pushes: only with the user's yes")
+               + f" --retrieved-root {run} --trajectory {jd['trajectory']} --terminal {rel(exp)}/rml_closure/terminal.json  # --execute registers and commits locally; adding --push merges, archives and pushes: only with the user's yes")
     note = {"shared_kernel_with": others, "note": "wall hours are the whole kernel's; each experiment closing from it records them"} if others else {}
     weightless = [a for a in arms if not any(f.name.startswith(("selected_model", "best_model", "ema")) for f in (run / a).rglob("*")) if not cpu]
     if not args.execute:
@@ -213,6 +235,9 @@ def close(args):
 
 
 def upload(args):
+    for root in [*args.source, *(Path(m.split("=", 1)[-1]) for m in args.mount)]:
+        if bad := tail_holdout_file(root):
+            raise ValueError(f"{bad} is tail holdout or protected data: it is never uploaded")
     result, code = upload_private_dataset(
         slug=args.slug, title=args.title, sources=args.source, mounts=args.mount, includes=args.include, wrapper=args.wrapper,
         require_paths=args.require_path, credentials=args.credentials, profile_path=args.profile, key_dir=args.key_dir,
@@ -227,10 +252,12 @@ Without --execute it only checks. --judgement is a JSON file you write; the comm
 (top-level cpu_test true) needs none: give --experiment and close generates a judgement, decision.md and RML trajectory marked cpu_test (INFRASTRUCTURE_ONLY, no effect, roles not_applicable). Keys: trajectory, action_id,
 run_id (frozen in that trajectory), evidence_id, scope, outcome (a trajectory outcome), v5_outcome (the 7 status keys), facts {effect_meV, ci_meV,
 failure_mode, search_terms, source}, next_allowed_actions, reopen_conditions, decision_ref (experiments/<q>/decision.md), verdict (KEEP, STOP,
-INCONCLUSIVE), gate {batch_size, passes, precision}; optional finalized_at and roles {"role_use": {role: untouched|consumed|not_applicable}, "events": [...]}.
+INCONCLUSIVE; improved but below the line, POSITIVE_BELOW_GATE, is STOP), gate {batch_size, passes, precision}; optional finalized_at and roles {"role_use": {role: untouched|consumed|not_applicable}, "events": [...]}.
 A positive outcome needs every arm finished plus effect_meV and ci_meV, and an unfinished arm needs facts.failure_mode; KEEP needs a positive outcome. The protected roles are set to
 untouched only when every mounted dataset is the kernel owner's own copy of a fixed mirror (owner, name, and witness digest where recorded) and resumes carry only weights and logs; otherwise give roles.
-It writes closure_in/, evidence/pair_run.json, rml_closure/ and, if absent, train_config.json, then prints the cli close command; that command's --execute commits, merges and pushes: only with the user's yes."""
+An experiment without experiment.json takes its arms from the pair file that names the retrieved kernel.
+It writes closure_in/, evidence/pair_run.json, rml_closure/ and, if absent, train_config.json, then prints the cli close command. That command's --execute only
+registers (RML and a local commit); --execute --push merges or archives and pushes: only with the user's yes."""
 
 
 def build_parser():

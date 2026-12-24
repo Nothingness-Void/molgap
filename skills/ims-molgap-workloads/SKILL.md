@@ -47,10 +47,10 @@ experiment-input frontend does not submit IMS jobs.
 
 - Group related, authorized items in the serial single-job mode when suitable.
   It runs one training job. Single-recipe V4 keeps an afterok preflight.
-- Finish every check **locally before queueing**: run the whole chain a few steps
-  on the local machine, including resume after a kill and the early-exit checks.
-  Inside the job keep only cheap data and identity checks at the start (exit 3).
-  Never use the queued job to find code errors.
+- Before queueing, run only a few small steps (20-50) of the exact submitted
+  code locally, with one pause and resume if the job can be interrupted. No
+  full-chain rehearsal. Every other check goes at the start of the job, which
+  keeps cheap data and identity checks (exit 3).
 - Every A100 has **80 GB of GPU memory**. The local GPU has 8 GB, so local runs
   check logic and equivalence only; size capacity for 80 GB.
 - Host RAM is bound to cores: 1.875 GB per core, at most 16 cores per GPU
@@ -60,15 +60,15 @@ experiment-input frontend does not submit IMS jobs.
   index on the device. Do not buy cores or cards for host RAM.
 - Look up IMS limits yourself (this file, `platforms/REMOTE_HANDOFF.md`, the RCCS
   manual, read-only `jobinfo`/`showlim`). Do not ask the user for resource values.
-- For serial-chain spec and local rehearsal, use the committed-worktree
-  instructions under Serial chain in platforms/ims/v4_submit/README.md.
+- For a serial-chain spec, use the committed-worktree instructions under Serial
+  chain in platforms/ims/v4_submit/README.md.
 
 ## No hand-written glue
 
 A test that runs exactly once may be hand-written. Anything that will repeat in
 later submissions must not be.
-Anything that repeats (spec generation, local rehearsal, gate/skip/pause/resume
-checks, packaging, submit, retrieve) is an infrastructure command. If a command
+Anything that repeats (spec generation, gate/skip/pause/resume checks,
+packaging, submit, retrieve) is an infrastructure command. If a command
 is missing, extend the infrastructure first, then run it. A new throwaway script
 in an agent report is a defect: fold it into the infrastructure.
 
@@ -92,10 +92,11 @@ Legacy closure of a retrieved run (no strict acceptance): `platforms/ims/close.p
 
 ## Scientific and hardware boundaries
 
-The repository owns branch, role and resource authority. A new question needs
-prior RML review and a prospective trajectory before diagnostics or training.
+The repository owns branch, role and resource authority. Look a new question up
+in RML first. A prospective trajectory before training is needed only for a
+full-scale run or a change to the recommended model.
 Use CPU for graph construction and acceptance before A100 training. Follow the
 owning artifact acceptance and terminal workflow; scheduler completion is not
 scientific acceptance. Keep native CPU/A100 costs and missing evidence explicit.
-Read `platforms/V4_EXECUTION_CONTRACT.md` when changing V4 bindings, and
-`research_memory/LIFECYCLE.md` when closing terminal evidence.
+Read `platforms/ims/v4_submit/README.md` when changing V4 bindings, and
+`docs/operations/RML_INTERFACES.md` when closing terminal evidence.

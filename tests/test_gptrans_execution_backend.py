@@ -7,7 +7,8 @@ from torch_geometric.data import Batch, Data
 from torch_geometric.utils import to_dense_batch
 
 from molgap.gptrans_execution_backend import (prepare_layout,
-    buffered_evaluate, assert_static_dataset)
+    buffered_evaluate, assert_static_dataset, prepared_shortest_path)
+from molgap.gptrans import OGBGPTransTiny
 
 
 def batch():
@@ -127,3 +128,33 @@ def test_native_ema_rejects_unreviewed_decay(decay):
     from molgap.pcqm_gptrans_v4 import ExponentialMovingAverage
     with pytest.raises(ValueError, match='reviewed frozen'):
         ExponentialMovingAverage(torch.nn.Linear(1, 1), decay)
+
+
+# Operation removal keeps exact results (not a speed claim).
+
+
+@pytest.mark.parametrize("cap", [1, 2, 20])
+@pytest.mark.parametrize("maximum", [1, 7, 18])
+def test_shortest_path_keeps_exact_codes_and_skips_impossible_expansions(monkeypatch, cap, maximum):
+    generator = torch.Generator().manual_seed(42)
+    adjacency = torch.rand(3, maximum, maximum, generator=generator) > .8
+    mask = torch.ones_like(adjacency)
+    if maximum > 1:
+        mask[-1, -1, :] = False
+        mask[-1, :, -1] = False
+        adjacency[-1, -1, :] = False
+        adjacency[-1, :, -1] = False
+    model = type("DistanceOwner", (), {"shortest_path_cap": cap})()
+    calls = []
+    native = torch.bmm
+    def bmm(left, right):
+        calls.append(True)
+        return native(left, right)
+    monkeypatch.setattr(torch, "bmm", bmm)
+    expected = OGBGPTransTiny._shortest_path(model, adjacency, mask)
+    assert len(calls) == cap
+    calls.clear()
+    rng = torch.get_rng_state().clone()
+    actual = prepared_shortest_path(model, adjacency, mask)
+    assert len(calls) == max(0, min(cap, maximum - 1) - 1)
+    assert torch.equal(expected, actual) and torch.equal(rng, torch.get_rng_state())

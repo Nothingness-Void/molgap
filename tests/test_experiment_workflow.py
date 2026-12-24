@@ -270,15 +270,7 @@ def test_family_recipe_builder_and_validator_are_metadata_only(mode):
     assert result["mode"] == selected
 
 
-@pytest.fixture
-def workflow_case(tmp_path, monkeypatch):
-    if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file():
-        pytest.skip("This fixture stages a two-device kernel with the Kaggle workflow")
-    # These orchestration fixtures deliberately omit scientific policy/hypothesis.
-    # Real RML read-only validation has separate plan/prospective regression tests.
-    monkeypatch.setattr(workflow, "check_prospective", lambda *_: {"status": "synthetic"})
-    repo = tmp_path / "synthetic-repo"
-    repo.mkdir()
+def _build_workflow_repo(repo, recipes, recipe_bytes):
     source_names = sorted(source_inventory.SHARED_SOURCE_FILES)
     for name in source_names:
         path = repo / name
@@ -289,7 +281,27 @@ def workflow_case(tmp_path, monkeypatch):
             else b"# synthetic source package input\n"
         )
         path.write_bytes(content)
+    for name in recipes:
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_bytes(recipe_bytes)
+    _git(repo, "init")
+    _git(repo, "config", "user.email", "synthetic@example.invalid")
+    _git(repo, "config", "user.name", "Synthetic workflow fixture")
+    _git(repo, "config", "core.autocrlf", "false")
+    (repo / ".gitattributes").write_bytes(b"* -text -filter -ident -working-tree-encoding\n")
+    _git(repo, "add", "--", ".gitattributes", *source_names, *recipes)
+    _git(repo, "-c", "commit.gpgsign=false", "commit", "-m", "Synthetic workflow sources")
 
+
+@pytest.fixture
+def workflow_case(tmp_path, monkeypatch):
+    if not (Path(__file__).resolve().parents[1] / "platforms/kaggle/platform.json").is_file():
+        pytest.skip("This fixture stages a two-device kernel with the Kaggle workflow")
+    # These orchestration fixtures deliberately omit scientific policy/hypothesis.
+    # Real RML read-only validation has separate plan/prospective regression tests.
+    monkeypatch.setattr(workflow, "check_prospective", lambda *_: {"status": "synthetic"})
+    from conftest import copy_template
+    repo = tmp_path / "synthetic-repo"
     expected = {
         "epochs": 2,
         "optimizer_steps": 4,
@@ -299,22 +311,17 @@ def workflow_case(tmp_path, monkeypatch):
         "target_sha256": TARGET_SHA256,
         "precision": "fp32",
     }
+    recipe_bytes = _json_bytes({
+        "format": "synthetic-screen-recipe-v1",
+        "development_role_identity": "synthetic-development-role",
+        "acceptance_requirements": expected,
+    })
     recipes, initial_states, arms = {}, {}, []
     for index, (family, version, arm_id, addon) in enumerate([
         ("gptrans_t", "2", "k1_candidate", "centered_logits"),
         ("gptrans_t", "2", "gptrans_candidate", "pair_prenorm"),
     ]):
-        recipe_path = repo / "recipes" / f"{arm_id}.json"
-        recipe = {
-            "format": "synthetic-screen-recipe-v1",
-            "development_role_identity": "synthetic-development-role",
-            "acceptance_requirements": expected,
-        }
-        recipe_bytes = _json_bytes(recipe)
-        recipe_path.parent.mkdir(parents=True, exist_ok=True)
-        recipe_path.write_bytes(recipe_bytes)
-        recipes[arm_id] = recipe_path.relative_to(repo).as_posix()
-
+        recipes[arm_id] = f"recipes/{arm_id}.json"
         state_path = tmp_path / f"{arm_id}.pt"
         torch.save({"weight": torch.tensor([float(index + 1)])}, state_path)
         state_sha = _sha(state_path.read_bytes())
@@ -324,14 +331,7 @@ def workflow_case(tmp_path, monkeypatch):
             recipe_sha256=_sha(recipe_bytes), state_sha256=state_sha,
             addon=addon,
         ))
-
-    _git(repo, "init")
-    _git(repo, "config", "user.email", "synthetic@example.invalid")
-    _git(repo, "config", "user.name", "Synthetic workflow fixture")
-    _git(repo, "config", "core.autocrlf", "false")
-    (repo / ".gitattributes").write_bytes(b"* -text -filter -ident -working-tree-encoding\n")
-    _git(repo, "add", "--", ".gitattributes", *source_names, *recipes.values())
-    _git(repo, "-c", "commit.gpgsign=false", "commit", "-m", "Synthetic workflow sources")
+    copy_template("workflow-repo", lambda root: _build_workflow_repo(root, recipes.values(), recipe_bytes), repo)
 
     payload = _spec_payload(arms, platform="kaggle")
     source_commit = _git(repo, "rev-parse", "HEAD").strip()
@@ -1407,7 +1407,7 @@ def test_workflow_navigation_docs_point_to_lifecycle_and_cli():
     guide = (ROOT / "docs/operations/EXPERIMENT_ADDON_GUIDE.md").read_text(encoding="utf-8")
     cli_doc = (ROOT / "docs/operations/EXPERIMENT_CLI.md").read_text(encoding="utf-8")
 
-    assert "EXPERIMENT_WORKFLOW.md" in guide
+    assert "FAMILY_TRAINING_CORE.md" in guide
     assert "EXPERIMENT_CLI.md" in guide
     for command in ("prepare-workflow", "accept-workflow", "build-terminal"):
         assert command in cli_doc

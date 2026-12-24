@@ -34,7 +34,7 @@ import tempfile
 import time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, run_adapter
+from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, run_adapter, TAIL_SHARD, tail_holdout_file, tail_holdout_token
 
 ACCELERATORS = ("CPU", "T4", "L4", "G4", "A100", "H100", "V5E1", "V6E1")
 PLUGIN_REL = ".agents/plugins/colab-monitor/server"
@@ -82,7 +82,7 @@ def _clean_remote(path, what: str) -> str:
 
 def _refused(path: Path) -> bool:
     """Protected roles and the tail-holdout shards never leave this machine."""
-    return _has_protected_path(path) or bool(re.search(r"shard_006[5-7]", path.as_posix()))
+    return _has_protected_path(path) or bool(TAIL_SHARD.search(path.as_posix()))
 
 
 def _sha256(path: Path) -> str:
@@ -454,7 +454,7 @@ def _job_inputs(job: dict, cfg: dict, args) -> list[dict]:
         if not local:
             raise ValueError(f"input {name} has no local path: build it and pass --input {name}=PATH")
         path = Path(local) if Path(local).is_absolute() else args.repo_root / local
-        if not path.is_file() or _is_reparse(path) or _refused(path):
+        if not path.is_file() or _is_reparse(path) or _refused(path) or tail_holdout_file(path):
             raise ValueError(f"input {name} is not a plain, unprotected file: {path}")
         digest = _sha256(path)
         if (sha and sha != digest) or (nbytes is not None and nbytes != path.stat().st_size):
@@ -477,7 +477,7 @@ def _code_bundle(paths: list, cfg: dict, args, commit: str) -> dict:
             raise ValueError(f"git archive of code failed: {done.stderr[-200:]}")
         os.replace(tmp, out)
     with tarfile.open(out) as tar:
-        if bad := [n for n in tar.getnames() if re.search(r"shard_006[5-7]", n)]:
+        if bad := [n for n in tar.getnames() if TAIL_SHARD.search(n)]:
             raise ValueError(f"code holds tail-holdout shards: {bad[:3]}")
     return {"name": "code_bundle_git", "local": str(out), "remote": f"{cfg['remote_root']}/code_{commit[:12]}.tar.gz", "sha256": _sha256(out), "bytes": out.stat().st_size}
 
@@ -584,6 +584,8 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     if re.search(r"\{\w+\}|<[\w|. -]+>", entry):
         raise ValueError(f"entry still has an unfilled placeholder: {entry}")
     entry += "".join(" " + shlex.quote(t) for t in shlex.split(args.entry_args or ""))
+    if bad := tail_holdout_token(re.findall(r"""[^\s'"]+""", " ".join([entry, *(_fmt(c, **fill) for c in job.get("setup", []))])), args.repo_root):
+        raise ValueError(f"{bad!r} reaches the tail holdout (rows 3,250,000..3,378,605, shards 0065-0067): never train on it or upload it")
     view.update(entry=entry, inputs={i["name"]: {"bytes": i["bytes"], "sha256": i["sha256"]} for i in inputs}, code=job.get("code") or [])
     if not args.execute:
         return reply("DRY_RUN", f"CONFIRM_COLAB -> submit --experiment {exp_rel} --arm {arm} --execute")
