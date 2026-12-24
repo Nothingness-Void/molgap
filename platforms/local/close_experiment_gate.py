@@ -129,7 +129,7 @@ def main(argv=None):
     ap.add_argument("--experiment", required=True, help="experiments/<q> directory")
     ap.add_argument("--verdict", choices=("KEEP", "STOP", "INCONCLUSIVE"), help="must equal the recorded verdict")
     ap.add_argument("--repo-root", default=str(REPO))
-    ap.add_argument("--require-merged", action="store_true", help="default for KEEP; KEEP: commit on molgap-desktop and CURRENT_STATE.md names it")
+    ap.add_argument("--require-merged", action="store_true", help="default for KEEP; KEEP: commit on molgap-desktop; CURRENT_STATE.md names it unless declared small")
     ap.add_argument("--require-archived", action="store_true", help="default for STOP; STOP: commit reachable from archive")
     ap.add_argument("--branch", help="experiment branch whose worktree must be gone")
     ap.add_argument("--target-branch", default="molgap-desktop", help="branch a KEEP closure must be reachable from")
