@@ -12,11 +12,7 @@ machine profiles keep new data, run artifacts and scratch outside the repository
 For explicitly authorized same-owner platform migration, connection-independent
 resume and bootstrap rules, read [REMOTE_HANDOFF](REMOTE_HANDOFF.md).
 This does not authorize automatic desktop/server job takeover.
-For the shared immutable-source, run-spec, runtime-certificate, and submission
-workflow used by V4 screens, read `V4_EXECUTION_CONTRACT.md`.
-For the stable V5 machine topology, desktop offline behavior, and evidence
-handoff boundary, read the [V5 common contract](../docs/operations/MOLGAP_COMMON_DIRECTION_V5_FINAL.md)
-and [desktop handoff](../docs/operations/DESKTOP_AGENT_HANDOFF_V5_FINAL.md).
+For desktop/server roles and what each branch may take, read [BRANCHES](../BRANCHES.md).
 
 To add a platform (one directory, `platform.json` descriptor, no shared-code edits) read [ADD_A_PLATFORM](ADD_A_PLATFORM.md).
 

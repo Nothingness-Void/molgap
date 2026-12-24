@@ -8,7 +8,7 @@ being investigated belongs in `experiments/`. Which model is recommended right
 now is in `CURRENT_STATE.md`, never here.
 
 This is the delivery line for **Track A - Production**. Track definitions live
-only in `TRACKS.md`.
+only in the [root README](../README.md#work-tracks).
 
 | Stage | Question it answers | Contents |
 |---|---|---|

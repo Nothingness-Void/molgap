@@ -21,9 +21,8 @@ the owning experiment.
 
 Shared K1/GPTrans uses [the same family worker](run_family_training.py) with an
 explicit index inside scheduler-assigned `CUDA_VISIBLE_DEVICES`. This is a thin
-entrypoint, not a submitter. See the [prepared bundle boundary](../../docs/operations/FAMILY_TRAINING_EXAMPLES.md#sandbox-to-package-to-platform):
-neutral sidecar transport, native preflight and actual PBS execution require
-their owning IMS release; the Git-archive uploader does not stage arbitrary bundles.
+entrypoint, not a submitter; the Git-archive uploader does not stage arbitrary bundles, and native
+preflight and PBS execution need their own IMS release.
 
 Standalone models with a frozen recipe skip that package route and use `family_recipe_run.py`
 (see the [V4 resume notes](v4_submit/README.md#standalone-family-models-and-resume)).

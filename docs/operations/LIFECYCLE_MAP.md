@@ -2,98 +2,78 @@
 
 Verified by: tests/test_documentation_navigation.py::test_lifecycle_map_commands_exist
 
-Five stages: research, plan, propose, accept, archive. The archive feeds the
-next round of research. This page owns the command order. Flags live in the
-[CLI reference](EXPERIMENT_CLI.md); gates and attribution live in the
-[research protocol](RESEARCH_PROTOCOL.md). A command change must change its row
-here (the documentation navigation test above checks it; it runs in the `accept` scope of `molgap.local_testing`).
+The path people use: look up, write a short protocol, submit, watch, retrieve, decide, file.
+The rules and limits are in [AGENTS.md](../../AGENTS.md); this page owns the command order.
+Every script explains its flags with `--help`. A command change must change its row here.
 
-## Where to start
-
-- **Retrieve, accept, close:** the platform skill ([Kaggle](../../skills/kaggle-molgap-workloads/SKILL.md),
-  [IMS](../../skills/ims-molgap-workloads/SKILL.md)), this page, [families.md](../../research_memory/derived/families.md),
-  that family's page under `research_memory/derived/families/`, then the
-  [closure format](RML_INTERFACES.md#decisionfacts-molgap-closure-facts-v1).
-- **Plan research:** [families.md](../../research_memory/derived/families.md), the family page
-  (for example [gptrans](../../research_memory/derived/families/gptrans.md)), this page,
-  the [research protocol](RESEARCH_PROTOCOL.md), then [planning with RML](RML_INTERFACES.md#planning-with-the-evidence).
-- **Change infrastructure:** this page, [families.md](../../research_memory/derived/families.md),
-  [execution_infra](../../research_memory/derived/families/execution_infra.md),
-  the [quickstart](EXPERIMENT_QUICKSTART.md), then the [reuse map](EXPERIMENT_ADDON_GUIDE.md#pick-the-operation).
-
-## Commands
 `rml` means `platforms/local/run.py --module molgap.research_memory -- --repo-root .`;
 `cli` means `platforms/local/run.py -- ` (runs `molgap.experiment_cli`).
-Who: M = machine does it, H = a person (or the reviewing agent) decides.
 
-| Stage | Command | Who | Reads | Writes | Next reader |
-|---|---|---|---|---|---|
-| Research | `rml lookup` | M | derived indexes, cards | stdout | the planner |
-| Research | `rml cards` | M | derived indexes | stdout | the planner |
-| Research | `rml levers --family F` | M | family cards | stdout (tested levers, noise) | the planner |
-| Research | `rml gaps` | M | derived indexes | stdout (untested ground) | the planner |
-| Research | `cli catalog` | M | addon catalog | stdout (usable addons) | the planner |
-| Plan | `cli freeze-input` | M | committed `experiment.json`, `protocol.md`, `decision.md` | frozen inputs under the artifact root, bound to HEAD | the submitter |
-| Plan | `cli check-workflow` | M | frozen spec, RML policy | stdout (blockers) | the planner |
-| Observe | `cli whoami` | M | machine profile, disk, GPU, `platforms/*/adapter.py` | stdout (1-line JSON) | the planner |
-| Propose | `cli submit [--resume]` (local: queued in `local_sched`; Kaggle: pair file from `submit`; IMS: `run_spec.json`/`serial_spec.json`; Colab and Modal, unattended: `platforms/watch.py run --execute`, see the [Colab](../../skills/colab-molgap-workloads/SKILL.md) and [Modal](../../skills/modal-molgap-workloads/SKILL.md) skills) | M | committed `experiments/<q>/experiment.json` (IMS: its spec file) | dry-run submit file (`artifact`) or adapter submit (`--execute`; refuses finished experiments with `TERMINAL`; a lost Kaggle push response is `PUSH_STATE_UNKNOWN`, read with `pair.py status`) | `cli status` |
-| Observe | What runs on every platform and what needs attention (各平台状态): `platforms/local/resources.py`, nothing else. One experiment: `cli status`; Colab/Modal arm to its end: `platforms/watch.py run`, then `wait`/`show` | M | local receipts (`--remote` for remote status; Colab status never starts a runtime) | stdout (folded job state); watch state and pulls under the artifact root | the watcher / the planner |
-| Retrieve | `cli retrieve --destination <dir>` | M | adapter outputs (`--execute` to copy) | `evidence_pack.json` beside the retrieved files (read-only pack, refuses protected roles; a pair run retrieves with `pair.py retrieve`; `--paused` stays in the frozen `retrieve_family_outputs.py`) | verdict `KEEP` or `STOP` |
-| Observe | `platforms/kaggle/check_quota.py` / `platforms/kaggle/dashboard.py live` / [collect and web with `--full-snapshot`](../../platforms/kaggle/dashboard/README.md) | M | accounts and bound kernels | stdout or read-only HTTP | the viewer |
-| Propose | `platforms/kaggle/pair.py push` (backend of `cli submit` for Kaggle) | M | pair file, committed lane scripts | staged bundle, `push_intent.json`, kernel version | `pair.py retrieve` |
-| Propose | `platforms/ims/v4_submit/submit_from_windows.py` (backend of `cli submit`) | M | run spec, payload | IMS job, payload store | the same script with `--retrieve-to` |
-| Observe | `platforms/ims/check_queue.py --collect` with optional `--config` / `--web --snapshot`, both with `--full-snapshot` for the server | M | scheduler and authorized V4 records / snapshot | atomic snapshot / read-only HTTP | [dashboard](../../platforms/ims/dashboard/README.md) |
-| Accept | `platforms/kaggle/check_logs.py` | M | live kernel log | stdout (progress) | the watcher |
-| Accept | `platforms/kaggle/pair.py retrieve`, then `close` (judgement file to RML package; IMS: `platforms/ims/close.py`; a `cpu_test` experiment needs `--experiment`, no judgement; optional gptrans_t/2 plugin: `retrieve_family_outputs.py`) | M | stage dir, latest kernel version | retrieved lane files, `_summary.json`, closure package | `cli close` |
-| Accept | `rml analyze` | M | saved predictions | analysis files | the decision |
-| Accept | `platforms/local/accept_run.py` (`--diagnose`) | M | retrieved files | diagnosis, staged draft | the decision |
-| Accept | `cli draft-closure` | M | retrieved files, role records | `closure_input.draft.json`, facts, role audit | the person who fills it |
-| Accept | `platforms/local/accept_run.py` (`--closure-input`) | M | filled closure input | terminal records, derived RML | `rml check` |
-| Archive | `rml check --frozen` (`--portable` skips and lists artifacts of records in `research_memory/archived_artifacts.json`) | M | all RML records | stdout (pass or fail) | the committer |
-| Archive | `cli close --experiment experiments/<q> --verdict KEEP\|STOP\|INCONCLUSIVE` (`--execute`; INCONCLUSIVE needs `--route archive`) | M | terminal arms, retained final weight, RML inputs | Fixed order: weights retrieved, RML terminal, decision hash check, index and vault from the primary checkout, commit/merge, worktree removal (refused while another checkout names it), closure gate, allowlist-only push; a pair run takes the `pair.py retrieve` destination; reruns resume from real git/RML state; `PUSH_PENDING` or `CLOSED_RECLAIM_FAILED` exit 1 | the reporter |
-| Archive | `platforms/local/close_experiment_gate.py --experiment experiments/<q>` (`--help`, `--no-reclaim`; auto-runs `platforms/local/reclaim_storage.py`) | M | evidence, RML, git, vault, nav tests, budget | per-gate PASS/FAIL + post-closure reclaim, exit 0 only if all pass | the reporter |
-| Archive | `rml doctor` (read-only; only `--clean-staging --apply` deletes) | M | derived indexes | stdout (reads `completeness_report.json`) | the maintainer |
-| Archive | `cli import-closure`; `cli reindex` (`--execute`; `--rml` also rebuilds `research_memory/derived` and the vault) | M | experiment branch; `experiments/*/` entry files | evidence paths on the parent branch; missing lines in `experiments/README.md` | the next planner |
-| Archive | `rml terminal-rebuild --trajectory PATH` | M | trajectory | derived RML (recovery only) | `rml check` |
+## The path
 
-Stage 5 feeds stage 1: closure regenerates
-[families.md](../../research_memory/derived/families.md), so the next round starts
-from it. Closure also runs the vault refresh hook (see [VAULT](VAULT.md)).
+1. **Look up** (`rml lookup`), then write `experiments/<q>/protocol.md` and commit it with the code.
+2. **Local GPU:** `platforms/local/local_sched.py submit --label X --gpu -- <command>`; `status`,
+   `wait ID`, `log ID`. A busy card queues the job.
+3. **Kaggle:** `platforms/kaggle/pair.py` `plan`, `push --execute`, `status --remote`, `retrieve`,
+   `close` ([skill](../../skills/kaggle-molgap-workloads/SKILL.md)).
+4. **Colab or Modal, unattended:** `platforms/watch.py run --execute`, then `wait` or `show`
+   ([Colab](../../skills/colab-molgap-workloads/SKILL.md), [Modal](../../skills/modal-molgap-workloads/SKILL.md)).
+5. **IMS:** the [skill](../../skills/ims-molgap-workloads/SKILL.md), after
+   [REMOTE_HANDOFF](../../platforms/REMOTE_HANDOFF.md).
+6. **Decide:** score, write `decision.md`. File in batches: `cli reindex` for the experiment index,
+   `cli close` for experiments with a `trajectory.json`, then merge and remove the worktree
+   ([branches](../../BRANCHES.md)).
+
+`cli submit` is the other front door for an experiment that has an `experiment.json`
+([quickstart](EXPERIMENT_QUICKSTART.md)).
+
+## Commands
+
+Who: M = machine, H = a person or reviewing agent decides.
+
+| Stage | Command | Who | Reads | Writes |
+|---|---|---|---|---|
+| Research | `rml lookup`, `rml cards` | M | derived indexes | stdout: prior work |
+| Research | `rml levers --family F`, `rml gaps` | M | derived indexes | stdout: tested levers, noise, gaps |
+| Research | `cli catalog` | M | addon catalog | stdout: usable addons |
+| Plan | `cli freeze-input`, `cli check-workflow` | M | committed `experiment.json` | frozen inputs; blockers |
+| Observe | `platforms/local/resources.py` (各平台状态: what runs everywhere and what needs attention; exit 3 means alerts) | M | local receipts | stdout |
+| Observe | `cli whoami`, `cli status` (`--remote` for remote state) | M | machine profile, receipts | stdout |
+| Propose | `platforms/local/local_sched.py submit --label X --gpu` | M | command after `--` | queued job |
+| Propose | `platforms/kaggle/pair.py push --execute` | M | pair file, lane files | staged bundle, `push_intent.json`, kernel version |
+| Propose | `platforms/watch.py run --experiment experiments/<q> --repo-root . --arm A --execute` | M | `experiment.json`, job file | watch state and pulls under the artifact root |
+| Propose | `cli submit [--resume]` (dry run unless `--execute`; calls `platforms/<name>/adapter.py`; IMS uses `platforms/ims/v4_submit/submit_from_windows.py`) | M | committed `experiments/<q>/experiment.json` | submit file or submission. A lost Kaggle push response is `PUSH_STATE_UNKNOWN`: read `pair.py status`, never push blind |
+| Observe | `platforms/kaggle/check_quota.py`, `platforms/kaggle/check_logs.py`, `platforms/kaggle/dashboard.py live` ([full snapshot](../../platforms/kaggle/dashboard/README.md)) | M | accounts, kernels | stdout |
+| Observe | `platforms/ims/check_queue.py --collect` with optional `--web --snapshot` ([dashboard](../../platforms/ims/dashboard/README.md)) | M | scheduler | snapshot |
+| Retrieve | `cli retrieve --destination <dir>` (`--execute` to copy; refuses protected roles), or `pair.py retrieve` | M | remote outputs | retrieved files, `_summary.json` or `evidence_pack.json` |
+| Accept | `rml analyze` | M | saved predictions | post-hoc numbers |
+| Accept | `platforms/local/accept_run.py` (`--diagnose`, `--closure-input`), `cli draft-closure` (run-keyed runs) | M | retrieved files | diagnosis, closure draft, terminal records |
+| Accept | `platforms/kaggle/pair.py close` (IMS: `platforms/ims/close.py`) | H | your judgement file | RML closure package; prints the `cli close` command |
+| Archive | `rml check --frozen` (`--portable` lists missing artifacts) | M | RML records | pass or fail |
+| Archive | `cli close --experiment experiments/<q> --verdict KEEP\|STOP\|INCONCLUSIVE` (`--execute` registers; adding `--push` afterwards merges or archives, removes the worktree and pushes, only with the user's yes; INCONCLUSIVE needs `--route archive`) | M | terminal arms, final weight, RML inputs | RML terminal, index, local commit; merge and push only with `--push` |
+| Archive | `platforms/local/close_experiment_gate.py --experiment experiments/<q>` (full-scale run or recommended-model change only) | M | evidence, RML, git | per-gate PASS/FAIL, storage reclaim |
+| Archive | `cli reindex` (`--execute`), `cli import-closure`, `rml doctor`, `rml terminal-rebuild --trajectory PATH` | M | entry files, branch, trajectory | index lines, imported evidence, derived RML repair |
 
 ## What a person decides
 
-The commands never decide these. Each leaves a file that a later command checks
-for shape, not for truth.
+1. **Question and decision line**, written in `protocol.md` before the first result. Read noise from
+   `rml levers`; do not copy a gate from an older run.
+2. **Review of new training code:** one pass over the diff. The frozen Kaggle route also reads
+   `pre_submit_review.json`.
+3. **Outcome and reason** in `decision.md`; never edit a decision after closing it.
+4. **Role states:** give `--protected-role-use` only from observed facts.
+5. **Push:** only on the user's word.
 
-1. **Question and gate.** Write `experiment.json`, `protocol.md` and `decision.md`
-   before `freeze-input`. Read the noise from `rml levers` and the family page;
-   do not copy a gate from an older run.
-2. **Pre-submit review.** A reviewer writes `pre_submit_review.json` (reviewer,
-   verdict, reviewed commit, frozen source hash) after reading the frozen
-   source. The hash covers the frozen `.py` files and `experiment.json`. The Kaggle
-   submitter accepts the verdicts `APPROVE` and `APPROVE_WITH_CHANGES` only and checks
-   the hash and commit, not the review's quality. This gate covers Kaggle only; the
-   IMS submit script builds from a run template and does not read the record.
-3. **Outcome and reason.** Choose each arm's outcome from the diagnosis and the
-   gate, and write the decision file before `accept_run.py --closure-input`.
-   Do not edit the decision after closure.
-4. **Role states.** Give `--protected-role-use` only from observed facts.
+## Obsidian vault
 
-### User phrase to action
-| User phrase | Action |
-|---|---|
-| `GO` / "去做吧" | Run `cli submit --execute` on committed `experiments/<q>` (Kaggle or local; Colab or Modal: `platforms/watch.py run --execute`) |
-| `CONFIRM_IMS` + job spec in same message | Read `platforms/REMOTE_HANDOFF.md`, then run `cli submit --execute` for IMS matching that spec |
-| `PUSH_OK` | Perform one push outside the closure allowlist |
-| `TAIL_EVAL <checkpoint>` | Run `platforms/local/pcqm_tail_holdout_eval.py` on that single named checkpoint only |
-| Verdict `KEEP` or `STOP` | `cli close --verdict KEEP` (to `molgap-desktop`) or `STOP` (to `archive`) |
-| Verdict `INCONCLUSIVE` routed to `archive` | `cli close --verdict INCONCLUSIVE --route archive` (keeps resume files) |
+A read-only view at `D:/molgap-artifacts/molgap-vault`, never an authority or prior-evidence source
+([skill](../../skills/molgap-obsidian-vault/SKILL.md)). Closure refreshes it; a vault failure never
+blocks closure. Write only in its hand-written zones. `MOLGAP_VAULT_AUTOREFRESH=0` skips the refresh.
 
 ## Not in this table
 
-`rml rebuild` (rerun only after a standalone canonical edit; closure already
-rebuilds), `cli prepare-resume` and the paused-run path (see the
-[quickstart](EXPERIMENT_QUICKSTART.md#paused-stop_for_cost-runs)).
+`rml rebuild` (only after a standalone canonical edit; closure already rebuilds), `cli prepare-resume`
+and the paused frozen route ([CLI](EXPERIMENT_CLI.md)).
 
-Other `rml` commands (rare or called by the commands above): `validate`, `status`, `package-ready`, `backtest-screening`, `plan`, `finalize`, `terminal-pipeline`, `legacy-terminal` (no `input_binding.json`: reviewed decision file to `terminal.json`), `recover-trace`, `replay-pool`, `backtest-policy`.
+Other `rml` commands (rare or called by the commands above): `validate`, `status`, `package-ready`, `backtest-screening`, `plan`, `finalize`, `terminal-pipeline`, `legacy-terminal`, `recover-trace`, `replay-pool`, `backtest-policy`.
 Other `cli` commands (called by the workflow scripts; see the [CLI reference](EXPERIMENT_CLI.md)): `locate-run`, `draft-role-audit`, `diagnose`, `validate-spec`, `package`, `preflight`, `launch-receipt`, `terminal`, `plan-prospective`, `check-release`, `check-acceptance`, `inspect-output`, `accept-terminal`, `prepare-workflow`, `prepare-family-training`, `accept-workflow`, `build-terminal`, `prepare-release`, `check-preparation`, `workflow-info`, `build-resume`, `source-dependencies`.
