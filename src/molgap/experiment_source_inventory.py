@@ -234,24 +234,3 @@ def testing_source_files(repo_root):
     names.update(p for p in tracked if p.endswith(".json") and
                  p.startswith(_TEST_METADATA_PREFIXES))
     return _allowlist(sorted(names | _TEST_SUPPORT_FILES))
-
-
-def build_testing_source_package(repo_root, output_dir):
-    """Reuse the committed V4 source bundle without inventing a scientific Spec."""
-    from pathlib import Path
-    from .common.io import _safe_local
-    from .experiment_package import _git, _source
-    from .v4_bundle import build_v4_source_bundle
-    root, output = Path(repo_root).resolve(), Path(output_dir).absolute()
-    _safe_local(root)
-    _safe_local(output)
-    if output == root or root.is_relative_to(output):
-        raise ValueError("Test package output must not contain the selected checkout")
-    if output.exists() and (not output.is_dir() or any(output.iterdir())):
-        raise ValueError("Test package output must be absent or empty")
-    names = testing_source_files(root)
-    for name in names:
-        _source(root, name)
-    commit = _git(root, "rev-parse", "HEAD").decode().strip()
-    return build_v4_source_bundle(repo_root=root, relative_paths=names,
-                                 output_dir=output, source_commit=commit)
