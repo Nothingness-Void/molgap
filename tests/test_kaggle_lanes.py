@@ -66,12 +66,17 @@ def test_pair_refuses_reserved_rows_in_a_lane_and_in_an_upload(tmp_path, capsys)
     (tmp_path / "p.json").write_text(json.dumps({"owner": "o", "slug": "s", "lanes": ["arm.json"]}), encoding="utf-8")
     load = lambda *args: (tmp_path / "arm.json").write_text(json.dumps({"entry": "t.py", "args": list(args)}), encoding="utf-8") and pair.load(  # noqa: E731
         Namespace(pair=tmp_path / "p.json", repo_root=tmp_path))
-    assert load("--train-rows", "3250000", "--dev-range", "500000:550000")
+    assert load("--train-rows", "3250000", "--dev-range", "500000:550000", "--shards", "0:65", "--shard-size", "50000")
     (tmp_path / "config.json").write_text('{"data": {"train_rows": 3378606}}', encoding="utf-8")
     for bad in (("--train-rows", "3378606"), ("--train-rows", "3400000"), ("--row-start", "3250000"), ("--shard", "shard_0066.pt"),
-                ("--shards", "0064", "0065"), ("--dev-range=3200000:3300000",), ("--config", "{source}/config.json")):
+                ("--shards", "0064", "0065"), ("--dev-range=3200000:3300000",), ("--config", "{source}/config.json"),
+                ("--shards", "64", "65"), ("--shards", "66"), ("--num-shards", "68"), ("--shards", "60-70"), ("--shards", "0:68"),
+                ("--train-rows", "3,378,606"), ("--rows", "3.3e6")):
         with pytest.raises(ValueError, match="tail holdout"):
             load(*bad)
+    from adapter_core import tail_holdout_config
+    assert all(map(tail_holdout_config, ({"num_shards": 68}, {"shards": [64, 65]}, {"shard_range": [0, 68]}, {"limit": 3378606})))
+    assert not any(map(tail_holdout_config, ({"shards": [0, 64]}, {"shard_range": [0, 65]}, {"memory_limit": 8000000})))
     (tmp_path / "data").mkdir()
     for name, text in (("manifest.json", '{"source_idx_max": 3249999}'), ("rows.pt", "")):
         (tmp_path / "data" / name).write_text(text, encoding="utf-8")
