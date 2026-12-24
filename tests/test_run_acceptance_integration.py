@@ -392,7 +392,7 @@ def _seed_reference_records(case):
 
 @pytest.mark.parametrize("comparison_purpose", ["single_module_ablation", "optimizer_comparison", "initialization_comparison"])
 def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, monkeypatch, capsys, comparison_purpose):
-    canonical_purpose = "mechanism_comparison" if comparison_purpose == "single_module_ablation" else comparison_purpose
+    canonical_purpose, full = ("mechanism_comparison" if comparison_purpose == "single_module_ablation" else comparison_purpose), comparison_purpose == "optimizer_comparison"  # purpose-independent steps run once
     case = frozen_shared_acceptance_run(tmp_path, repo, retain_training_target=False,
                                        comparison_purpose=comparison_purpose)
     declaration, arms, locations, contexts = _materialize_shared_case(case)
@@ -431,7 +431,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     # "record_absent": the package has the recorder (it is current) but no record was kept.
     # Legacy packages without the recorder are covered by structural evidence instead;
     # a current one must stay unknown.
-    for damage in ("tampered", "missing_selected_shard", "protected_file_opened", "record_absent"):
+    for damage in ("tampered", "missing_selected_shard", "protected_file_opened", "record_absent") if full else ():
         broken = json.loads(intact)
         if damage == "missing_selected_shard":
             broken["invocations"][0]["opened"].remove("development.pt")
@@ -601,7 +601,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     manifest_path = case.paths.artifact_root / "retrieved" / one_arm / "output_manifest.json"
     original_manifest = manifest_path.read_bytes()
     try:
-        for status, hardware in (("measured", "Tesla T4"), ("estimated", "Tesla T4"), ("measured", "unknown")):
+        for status, hardware in (("measured", "Tesla T4"), ("estimated", "Tesla T4"), ("measured", "unknown")) if full else ():
             native = json.loads(original_manifest)
             native["costs"].append({"metric": "device_seconds", "unit": "seconds", "value": 0.5,
                 "status": status, "semantics": "allocated_device", "hardware": hardware})
@@ -627,7 +627,7 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
     output = case.paths.artifact_root / "retrieved" / next(iter(arms))
     manifest = json.loads((output / "output_manifest.json").read_bytes())
     checkpoint = output / manifest["artifacts"]["selected_model"]["path"]
-    for path in (checkpoint, retention_root / "allocation_ledger.json", retention_root / "execution_retention.json"):
+    for path in (checkpoint, retention_root / "allocation_ledger.json", retention_root / "execution_retention.json") if full else ():
         retained_bytes = path.read_bytes()
 
         def change_after_staging(*args, **kwargs):
@@ -656,8 +656,8 @@ def test_top_level_execute_restores_frozen_generated_metadata(tmp_path, repo, mo
             assert {arm_id: path.read_bytes() for arm_id, path in receipts.items()} == retained
         finally:
             path.write_bytes(retained_bytes)
-    assert inspected == Counter({arm_id: 8 for arm_id in arms})
-    assert len(validations) == 8
+    assert inspected == Counter({arm_id: 8 if full else 2 for arm_id in arms})
+    assert len(validations) == (8 if full else 2)
     assert {arm_id: path.read_bytes() for arm_id, path in receipts.items()} == retained
     validated = validate_repository_records(case.repo)
     assert validated["root"] == case.repo.resolve()
