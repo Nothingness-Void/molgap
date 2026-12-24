@@ -8,13 +8,12 @@ import json
 import re
 
 from .common.io import _safe_local, publish_immutable_bytes
-from .common.paths import MachinePaths, validate_relative_path
+from .common.paths import MachinePaths, repo_local_path, validate_relative_path
 from .common.wire import canonical_fingerprint
 from .family_training_recipe import optimizer_identity
 from .common.spec import require, _object, _identifier, _unique_object
 from . import platform_registry as reg
 from .experiment_spec import ExperimentSpec
-from .common.paths import repo_local_path
 
 
 def _read(path):

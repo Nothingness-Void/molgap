@@ -434,18 +434,18 @@ def test_scoped_verification_never_reuses_repository_comparison(package, repo):
 
 
 def test_source_staging_publishes_verified_snapshot_when_package_changes(package, tmp_path, monkeypatch):
-    import molgap.experiment_launch as launch
+    import molgap.common.io as io
     import molgap.experiment_package as owner
 
     expected = {name: (package / name).read_bytes() for name in owner.SIDECARS}
-    publish = launch.publish_immutable_bytes
+    publish = io.publish_immutable_bytes
 
     def mutate_after_publish(path, raw):
         result = publish(path, raw)
         (package / "source.tar.gz").write_bytes(b"changed during staging")
         return result
 
-    monkeypatch.setattr(launch, "publish_immutable_bytes", mutate_after_publish)
+    monkeypatch.setattr(io, "publish_immutable_bytes", mutate_after_publish)
     initial_states = {arm: tmp_path / (arm + ".pt") for arm in ("second", "first", "different")}
     for arm, path in initial_states.items():
         path.write_bytes(b"different state" if arm == "different" else b"identical state")

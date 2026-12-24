@@ -7,7 +7,8 @@ import re
 import shutil
 
 from .experiment_family_workflow import _artifact_path
-from .experiment_launch import canonical_json, publish_immutable_bytes
+from .common.io import publish_immutable_bytes
+from .experiment_launch import canonical_json
 from .experiment_launch_config import ALLOCATION_OPTION_FIELDS, validate_allocation_budget
 from .experiment_package import read_packaged_text
 

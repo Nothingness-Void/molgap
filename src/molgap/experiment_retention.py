@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 from typing import Any
 
-from .experiment_launch import _safe_local, publish_immutable_bytes
+from .common.io import _safe_local, publish_immutable_bytes
 from .experiment_spec import ExperimentSpec
 from .common.spec import require
 

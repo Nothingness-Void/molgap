@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import stat
 
-from .experiment_launch import _safe_local
+from .common.io import _safe_local
 from .common.identity import validate_execution_identity
 from .experiment_spec import ExperimentSpec, SCHEMA_VERSION_V2, _canonical, _unique_object
 from .evidence_pointers import load_json_object

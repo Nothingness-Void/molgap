@@ -8,7 +8,8 @@ from pathlib import Path
 import subprocess
 from time import perf_counter
 
-from .experiment_launch import _safe_local, build_launch_receipt
+from .common.io import _safe_local
+from .experiment_launch import build_launch_receipt
 from .experiment_package import _allowlist, _name, _source, _spec, build_experiment_source_package
 from .experiment_prospective import check_prospective, plan_prospective
 from .experiment_spec import SCHEMA_VERSION_V2, _digest, _unique_object
@@ -215,7 +216,7 @@ def prepare_family_training(spec, repo_root, plan, output):
     """
     from .experiment_package import stage_source_inputs
     from .experiment_source_inventory import registered_source_files
-    from .experiment_launch import publish_immutable_bytes
+    from .common.io import publish_immutable_bytes
     from .research_memory.trace import file_digest
     from .family_training_runner import INTERFACES
     if (type(plan) is not dict or set(plan) != {"format", "spec_identity", "arms", "source_files"}

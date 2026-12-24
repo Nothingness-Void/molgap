@@ -13,7 +13,7 @@ import shutil
 from tempfile import TemporaryDirectory
 
 from .experiment_family_workflow import RunContext, TargetIdentityBinding, _artifact_path, _check_context, _json
-from .experiment_launch import _safe_local
+from .common.io import _safe_local
 from .experiment_launch_config import validate_launch_config, RECOVERY_REPAIR_PATHS, validate_recovery_repair
 from .experiment_package import _PackageVerification, verify_experiment_source_package, read_packaged_text
 from .experiment_preflight import check_release_inputs, _atomic

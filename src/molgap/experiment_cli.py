@@ -11,10 +11,11 @@ import shutil
 import sys
 
 from . import platform_registry as _reg
+from .common.io import _safe_local
 from .common.spec import require
 from .closure_prep import is_cpu_test
 from .experiment_launch import (
-    _safe_local, build_launch_receipt, canonical_json,
+    build_launch_receipt, canonical_json,
     reconcile_platform_response, write_launch_receipt,
 )
 from .experiment_package import build_experiment_source_package
@@ -593,7 +594,7 @@ def _dispatch(args) -> tuple[dict, int]:
         require(args.locations is not None, "Explicit Spec terminal descriptor requires --locations")
         from .experiment_family_workflow import (RunContext, build_incomplete_terminal_descriptor,
                                                  incomplete_observations_from_execution)
-        from .experiment_launch import publish_immutable_bytes
+        from .common.io import publish_immutable_bytes
         contexts = {arm["arm_id"]: RunContext.from_launch(spec, args.receipt, args.package,
             expected_package_identity=args.expected_package_identity, arm_id=arm["arm_id"])
             for arm in spec.to_dict()["arms"]}
@@ -1052,7 +1053,7 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
 def _cmd_retrieve(args) -> tuple[dict, int]:
     import shutil
     from .local_storage import TIER1_LOW_DISK_WARN_GB
-    from .experiment_launch import publish_immutable_bytes
+    from .common.io import publish_immutable_bytes
     from .common.paths import repo_local_path
     _, exp_rel, adapter = _load_validated_spec(args.repo_root, args.experiment)
     destination = _refuse_protected(args.destination)
