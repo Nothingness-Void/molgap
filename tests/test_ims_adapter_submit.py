@@ -118,10 +118,9 @@ def _cpu_repo(tmp_path: Path, **edit) -> tuple[Path, Path]:
 
 
 def _cpu_submit(repo, exp, capsys, cpu_test, execute=False):
-    from adapter_core import _ims_layout
     rel = "experiments/infra_cpu_test_ims_20261217"
     args = Namespace(execute=execute, resume=False, repo_root=repo, cpu_test=cpu_test)
-    code = ims._cmd_submit(args, rel, exp, _ims_layout(rel, exp), ["cputest-ims-20261217"])
+    code = ims._cmd_submit(args, rel, exp, ims._ims_layout(rel, exp), ["cputest-ims-20261217"])
     return code, json.loads(capsys.readouterr().out)
 
 

@@ -1,7 +1,24 @@
 """Read-only Colab accounts: CU balance, burn rate and running instances, via the plugin Python."""
+import json
+import os
+from pathlib import Path
+
 from . import adapter
 
 LOW_CU = 10
+ART = Path(os.environ.get("MOLGAP_ARTIFACT_ROOT", "D:/molgap-artifacts"))
+
+
+def _waiting_watch():
+    """The first live platforms/watch.py arm of Colab that waits for a card."""
+    for path in sorted((ART / "watch").glob("*.json")):
+        try:
+            watch = json.loads(path.read_bytes())
+        except (OSError, ValueError):
+            continue
+        if (watch.get("platform") == "colab" and not watch.get("done") and "waiting_capacity" in watch.get("raised", ["waiting_capacity"])
+                and any(a["kind"] == "waiting_capacity" for a in watch.get("alerts", []))):
+            return path.stem
 
 
 def _scan():
@@ -21,6 +38,9 @@ def collect(alert):
     balances = [r["balance"] for r in rows if r["balance"] is not None]
     if balances and max(balances) < LOW_CU:
         alerts.append(alert("low_balance", "colab", f"best account has {max(balances):g} CU, under {LOW_CU}"))
+    if name := _waiting_watch():  # who could pay for a card
+        alerts += [alert("colab_account_unused", r["id"], f"{r['balance']:g} CU and no runtime while {name} waits for a card")
+                   for r in rows if (r["balance"] or 0) >= 1 and not r["active"]]
     return alerts, {"balance_cu": round(sum(balances), 2), "active_instances": sum(len(r["active"]) for r in rows), "a100_cu_per_hour": a100,
                     "accounts": [{k: r[k] for k in ("id", "balance", "rate_hourly", "gpus", "active", "error")} for r in rows]}
 

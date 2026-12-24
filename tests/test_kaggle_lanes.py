@@ -61,6 +61,20 @@ def test_a_single_arm_still_needs_allow_idle_gpu_after_the_config_gains_submit(t
     assert code == 1 and out["state"] == "BLOCKED" and "allow-idle-gpu" in out["next"]
 
 
+def test_cpu_test_config_builds_cpu_family_lane():
+    import lanes
+    EXP = REPO / "experiments/infra_cpu_test_family_20261217"
+    spec = json.loads((EXP / "experiment.json").read_text(encoding="utf-8"))
+    cpu = lanes.lane(spec, EXP, REPO, "demol_cpu")
+    args = cpu["args"]
+    assert args[args.index("--accelerator") + 1] == "cpu" and args[args.index("--cpus") + 1] == "4"
+    assert args[args.index("--training-workers") + 1] == "0" and "--source-commit" in args and "{dataset:fixed}" in args
+    assert cpu["data_preset"] == "pcqm100k" and cpu["entry"] == lanes.SHARED_ENTRY
+    assert "src/molgap/demol_cin.py" in cpu["extra_source_files"]  # the mode's policy hook is imported by name at run time
+    plain = lanes.lane({k: v for k, v in spec.items() if k != "cpu_test"}, EXP, REPO, "demol_cpu")["args"]
+    assert "--accelerator" not in plain and plain[plain.index("--cpus") + 1] == "2"
+
+
 def test_pair_refuses_reserved_rows_in_a_lane_and_in_an_upload(tmp_path, capsys):
     """rows 3,250,000..3,378,605 and shards 0065-0067 never reach Kaggle; a stop of exactly 3,250,000 is legal."""
     (tmp_path / "p.json").write_text(json.dumps({"owner": "o", "slug": "s", "lanes": ["arm.json"]}), encoding="utf-8")

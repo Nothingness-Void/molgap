@@ -62,6 +62,17 @@ def backend(name, repo_root=None):
     return import_module(module)
 
 
+def resources(root) -> dict:
+    """{name: the descriptor's "resources" facts} of the tree at root only: a copied tree must not reach other monitors."""
+    return {name: desc["resources"] for name, desc in _scan(str(Path(root).resolve())).items() if "resources" in desc}
+
+
+def platform_name(spec) -> str | None:
+    """experiment.json names its platform as platform.name or, in the prospective form, profile.platform."""
+    return next((part[key] for block, key in (("platform", "name"), ("profile", "platform"))
+                 if isinstance(part := spec.get(block), dict) and part.get(key)), None)
+
+
 def resource_monitor(name):
     return import_module(f"platforms.{name}.resource_monitor")
 

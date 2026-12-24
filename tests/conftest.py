@@ -9,6 +9,7 @@ directory layout, which is the thing most likely to move again.
 from __future__ import annotations
 
 import importlib.util
+import re
 import shutil
 import sys
 import tempfile
@@ -17,14 +18,12 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-# Do not collect an absent plugin's own integration tests. Installed plugins must import.
-collect_ignore_glob = []
-for platform, suites in {
-    "kaggle": ["test_kaggle_*.py", "test_package_check.py", "test_experiment_workflow_resume.py", "test_family_cpu_lane.py"],
-    "ims": ["test_ims_*.py"],
-}.items():
-    if not (REPO_ROOT / "platforms" / platform / "platform.json").is_file():
-        collect_ignore_glob.extend(suites)
+# Do not collect an absent plugin's own tests: test_<name>_*.py that names platforms/<name>. Installed plugins must import.
+collect_ignore_glob = [
+    suite.name for suite in (REPO_ROOT / "tests").glob("test_*_*.py")
+    if not (REPO_ROOT / "platforms" / (name := suite.name.split("_")[1]) / "platform.json").is_file()
+    and re.search(rf"platforms\W+{name}\b", suite.read_text(encoding="utf-8"))
+]
 
 
 # dotted alias -> path relative to the repository root

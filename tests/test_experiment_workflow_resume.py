@@ -20,7 +20,7 @@ pytest_plugins = ["test_experiment_workflow"]
 from molgap import experiment_launch as launch
 from molgap import experiment_workflow as workflow
 from molgap import experiment_workflow_resume as resume_workflow
-from molgap import kaggle_workflow
+kaggle_workflow = pytest.importorskip("molgap.kaggle_workflow")  # the resume path under test is the Kaggle backend's
 from molgap import kaggle_pair_runtime
 from molgap.experiment_family_workflow import RunContext, incomplete_observations_from_execution
 from molgap.experiment_package import read_packaged_text, verify_experiment_source_package

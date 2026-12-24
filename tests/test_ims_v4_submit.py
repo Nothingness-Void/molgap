@@ -624,3 +624,26 @@ def test_cpu_job_local_rehearsal_submit_pause_resume_complete(tmp_path, monkeypa
     done = json.loads((run_root / "output/training/completion.json").read_text(encoding="utf-8"))
     assert done["status"] == "COMPLETE" and done["steps"] == 300
     print(json.dumps({"jobs": [" ".join(c) for c in jobs], "preflight": final["stages"]["preflight"]["status"], "train": final["stages"]["train"], "completion": done}, indent=1))
+
+
+def test_ims_archive_missing_a_project_module_is_refused(tmp_path: Path) -> None:
+    sys.path.insert(0, str(ROOT / "platforms" / "ims" / "v4_submit"))
+    try:
+        import submit_from_windows as ims
+    finally:
+        sys.path.pop(0)
+    repo = tmp_path / "repo"
+    for rel, text in {"src/molgap/__init__.py": "", "exp/run.py": "import hidden_helper\n", "exp/hidden_helper.py": "X = 1\n", "exp/contract.json": "{}", ".gitignore": "hidden_helper.py\n"}.items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(text, encoding="utf-8")
+    for step in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
+        subprocess.run(["git", "-C", str(repo), *step], check=True, capture_output=True)
+    template = tmp_path / "spec.json"
+    template.write_text('{"run_id": "probe-run", "contract": {"path": "exp/contract.json"}, "stages": {"train": {"entrypoint": "exp/run.py"}}}', encoding="utf-8")
+    with pytest.raises(RuntimeError, match="hidden_helper"):
+        ims.package(repo, template, tmp_path / "payload")  # git archive leaves out what .gitignore hides, and the entry needs it
+    assert not (tmp_path / "payload").exists()  # a rejected payload is not left to be reused
+    (repo / ".gitignore").write_text("", encoding="utf-8")
+    for step in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "y"]):
+        subprocess.run(["git", "-C", str(repo), *step], check=True, capture_output=True)
+    assert ims.package(repo, template, tmp_path / "payload2")["run_id"] == "probe-run"

@@ -184,24 +184,7 @@ def _count_arm_files(root: Path, arm_ids: list[str]) -> dict[str, dict[str, int]
         out[aid] = {"files": len(files), "bytes": sum(f.stat().st_size for f in files)}
     return out
 
-def _ims_layout(exp_rel: str, exp_dir: Path) -> dict | None:
-    """An IMS experiment has no experiment.json: its spec is serial_spec.json (preferred) or run_spec.json. Returns a spec the adapter can use."""
-    serial, run = exp_dir / "serial_spec.json", exp_dir / "run_spec.json"
-    for path, key in ((serial, "items"), (run, None)):
-        if not path.is_file() or _is_reparse(path):
-            continue
-        data = json.loads(path.read_text(encoding="utf-8"))
-        fmt = str(data.get("format", "")) if isinstance(data, dict) else ""
-        if not fmt.startswith("molgap-ims-"):
-            continue
-        ids = [i["name"] for i in data[key]] if key else [data.get("run_id")]
-        if not ids or not all(isinstance(i, str) and SAFE_ID.fullmatch(i) for i in ids):
-            raise ValueError(f"{path.name}: unsafe or missing item names / run_id")
-        return {"platform": {"name": "ims"}, "arms": [{"arm_id": i} for i in ids], "logical_run_id": data.get("run_id") or exp_dir.name,
-                "ims": {"kind": "serial" if key else "run", "spec": f"{exp_rel}/{path.name}"}}
-    return None
-
-def _safe_experiment(repo_root: Path, experiment: str) -> tuple[str, Path, dict, list[str]]:
+def _safe_experiment(repo_root: Path, experiment: str, layout=None) -> tuple[str, Path, dict, list[str]]:
     exp_rel = experiment.replace("\\", "/").rstrip("/")
     parts = exp_rel.split("/")
     if len(parts) != 2 or parts[0] != "experiments" or not SAFE_ID.fullmatch(parts[1]) or ":" in exp_rel:
@@ -214,8 +197,8 @@ def _safe_experiment(repo_root: Path, experiment: str) -> tuple[str, Path, dict,
     if _is_reparse(exp_dir) or not exp_dir.resolve().is_relative_to(exp_root):
         raise ValueError(f"Experiment path escapes experiments/: {experiment!r}")
     spec_path = exp_dir / "experiment.json"
-    if not spec_path.is_file() and (ims := _ims_layout(exp_rel, exp_dir)):
-        return exp_rel, exp_dir, ims, [a["arm_id"] for a in ims["arms"]]
+    if not spec_path.is_file() and layout and (own := layout(exp_rel, exp_dir)):
+        return exp_rel, exp_dir, own, [a["arm_id"] for a in own["arms"]]
     if not spec_path.is_file() or _is_reparse(spec_path):
         raise ValueError(f"Missing {spec_path}")
     text = spec_path.read_text(encoding="utf-8")
@@ -303,11 +286,12 @@ def _git_clean_head(repo_root: Path) -> str | None:
     return hd.stdout.strip() if hd.returncode == 0 and hd.stdout.strip() else None
 
 
-def run_adapter(doc: str, submit, status, retrieve, argv=None, extend=None) -> int:
+def run_adapter(doc: str, submit, status, retrieve, argv=None, extend=None, layout=None) -> int:
     """The command line every platform adapter shares: parse, check the experiment, call the platform's three handlers.
 
     Each handler takes (args, exp_rel, exp_dir, spec, arm_ids) and returns the exit code.
-    extend(sub, parsers) may add flags or verbs and returns {verb: handler} for the verbs it added."""
+    extend(sub, parsers) may add flags or verbs and returns {verb: handler} for the verbs it added.
+    layout(exp_rel, exp_dir) may give the spec of an experiment that has no experiment.json (platform.json layout_files), or None."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = _JsonArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -333,7 +317,7 @@ def run_adapter(doc: str, submit, status, retrieve, argv=None, extend=None) -> i
         args = ap.parse_args(argv)
         args.repo_root = args.repo_root.resolve()
         return handlers[args.verb](
-            args, *_safe_experiment(args.repo_root, args.experiment))
+            args, *_safe_experiment(args.repo_root, args.experiment, layout))
     except SystemExit as exc:
         if exc.code == 0:
             raise
