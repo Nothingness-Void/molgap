@@ -49,7 +49,7 @@ When records disagree: remote scheduler and durable artifacts, then `decision.md
 
 - Line caps only warn: test caps are exact, the others have 3% headroom.
 - Turn a repeated manual step into one command. Reuse `src/molgap/` and existing adapters; keep one experiment's code in `experiments/<q>/`.
-- After a change, test with `.venv\Scripts\python.exe scripts/run_suite.py --changed` (the one default: only the tests the change can affect) and run `.venv\Scripts\python.exe platforms/local/infra_budget.py`. Run the full CPU suite once, before pushing, with `scripts/run_suite.py` (it also refreshes the map `--changed` uses). Do not repeat it per platform.
+- After a change, test with `.venv\Scripts\python.exe scripts/run_suite.py --changed` (the one default: only the tests the change can affect) and run `.venv\Scripts\python.exe platforms/local/infra_budget.py`. Run the full CPU suite once, before pushing, with `scripts/run_suite.py` (add `--record` to refresh the map `--changed` uses; it also does so itself 30 commits on). Do not repeat it per platform.
 - After a failure, fix it. Add a test only when the same failure returns; delete one when it has nothing left to protect.
 - If you changed a command or skill agents use, run `platforms/local/agent_infra_bench.py` once; only a task that newly fails blocks. A new module is complete only when a fresh agent can use it from the repository docs alone.
 
