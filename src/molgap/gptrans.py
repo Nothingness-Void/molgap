@@ -8,8 +8,6 @@ triplet updates, and handcrafted pair descriptors.
 """
 from __future__ import annotations
 
-import math
-
 import torch
 import torch.nn as nn
 from torch_geometric.utils import to_dense_batch

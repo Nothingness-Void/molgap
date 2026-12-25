@@ -318,8 +318,8 @@ def _run_lane(release, source, mounts, output, deadline, gpu, build, procs, out)
         code = proc.wait()
         with contextlib.suppress(OSError, AttributeError):  # stray workers must not hold the card for the next stage
             os.killpg(proc.pid, 9)
-        # argparse also exits 2: a real pause leaves files behind
-        paused = code == 2 and any(arm_out.iterdir()) or (code == 0 and any((arm_out / n).is_file() for n in ("PAUSED.json", "pause_receipt.json")))
+        paused = code == 2 and any(arm_out.iterdir()) or (  # argparse also exits 2, but leaves no files
+            code == 0 and any((arm_out / n).is_file() for n in ("PAUSED.json", "pause_receipt.json")))
         out.update(exit_code=code, paused=paused, complete=code == 0 and not paused)
         if code or paused:
             return
@@ -513,8 +513,7 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
                "pip_packages": packages, "datasets": datasets, "arms": arms,
                "embedded_files": names, "archive_digest": hashlib.sha256(archive).hexdigest(), "source_commit": commit, "source_dirty": dirty,
                "payload": base64.b85encode(archive).decode("ascii")}
-    lane_h = release["wall_cap_hours"] - (release["slack_seconds"] + release["startup_seconds"]) / 3600
-    _need(lane_h > 0, ValueError, f"wall_cap_hours leaves the lanes {lane_h:.2f} h after slack_seconds and startup_seconds: nothing would start")
+    _need((lane_h := release["wall_cap_hours"] - (release["slack_seconds"] + release["startup_seconds"]) / 3600) > 0, ValueError, f"wall_cap_hours leaves the lanes {lane_h:.2f} h after slack_seconds and startup_seconds: nothing would start")
     kernel = (_KERNEL_HEADER + "\n\n".join(inspect.getsource(f) for f in _BOOTSTRAP)
               + f"\n\nRELEASE = {release!r}\n\nif __name__ == '__main__':\n    run_kernel(RELEASE, sys.argv[1:])\n")
     compile(kernel, "kernel.py", "exec")

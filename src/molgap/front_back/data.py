@@ -3,7 +3,6 @@
 Only the 11 fixed shards (rows [0, 550000)) and the matching 11 sidecar shards can be opened. The ETKDG/MMFF
 coordinates inside the fixed shards are dropped by topology_only() and never reach a model.
 """
-import hashlib
 import json
 from copy import copy
 from pathlib import Path
