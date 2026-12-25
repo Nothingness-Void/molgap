@@ -567,6 +567,23 @@ def render(show_all: bool = False) -> list[dict]:
     return out
 
 
+def progress(jid: str) -> str:
+    """The job's newest log line; a trainer's TRAIN_LOG record is shortened to pass, dev error and time per pass."""
+    try:
+        with open(ROOT / "logs" / f"{jid}.log", "rb") as log:
+            log.seek(max(0, log.seek(0, 2) - 20000))
+            tail = [t.strip() for t in log.read().decode("utf-8", "replace").splitlines() if t.strip()]
+        done = next((t for t in reversed(tail) if "TRAIN_LOG {" in t), None)
+        if done is None:
+            return tail[-1][:160] if tail else ""
+        row = json.loads(done.split("TRAIN_LOG ", 1)[1])
+        mae = next((f", {k} {v:.2f}" for k, v in row.items() if "mae" in k.lower() and isinstance(v, float)), "")
+        took = f", {row['pass_seconds'] / 60:.1f} min/pass" if "pass_seconds" in row else ""
+        return f"pass {row.get('epoch', row.get('completed_passes', '?'))} done{mae}{took}"
+    except (OSError, ValueError):
+        return ""
+
+
 def lines(show_all: bool = False) -> list[str]:
     jobs, vm = render(show_all), psutil.virtual_memory()
     run = [j for j in jobs if j["state"] == "RUNNING"]
@@ -598,7 +615,7 @@ def lines(show_all: bool = False) -> list[str]:
         when = f"~{(now - j['started']) / 60:.0f}/{m:.0f} min" if j["state"] == "RUNNING" else (
             f"est {m:.0f} min ({src})" if j["state"] == "QUEUED" else "")
         start = f"  ~start {time.strftime('%H:%M', time.localtime(eta[j['id']]))}" if j["id"] in eta else ""
-        out.append(f"  {j['state']:9} {j['id']}  p{j['priority']}{' GPU' if j['gpu'] else ''} {j['cpus']}c  {when}{start}  {j.get('reason') or ''}")
+        out.append(f"  {j['state']:9} {j['id']}  p{j['priority']}{' GPU' if j['gpu'] else ''} {j['cpus']}c  {when}{start}  {j.get('reason') or (progress(j['id']) if j['state'] == 'RUNNING' else '')}")
     return out
 
 
@@ -614,7 +631,7 @@ def cmd_status(a: argparse.Namespace) -> int:
 
 def cmd_wait(a: argparse.Namespace) -> int:
     ensure_daemon()
-    deadline = time.time() + a.timeout_min * 60 if a.timeout_min else None
+    deadline, shown = time.time() + a.timeout_min * 60 if a.timeout_min else None, None
     while True:
         ensure_daemon()  # cheap while it runs; a long wait must not outlive its daemon
         j = get(jp(a.id))
@@ -627,6 +644,9 @@ def cmd_wait(a: argparse.Namespace) -> int:
         if deadline and time.time() > deadline:
             print(f"still {j['state']}: {j.get('reason') or ''}")
             return 124
+        if (now := f"{j['state']} {progress(a.id) if j['state'] == 'RUNNING' else j.get('reason') or ''}") != shown:
+            print(time.strftime("%H:%M ") + now, flush=True)
+            shown = now
         time.sleep(5)
 
 
@@ -731,7 +751,7 @@ def main() -> int:
     st.add_argument("--all", action="store_true", help="also show every finished job (default: the last 4)")
     st.add_argument("--json", action="store_true", help="machine-readable job list")
     st.set_defaults(fn=cmd_status)
-    w = sub.add_parser("wait", help="block until the job ends (use under Monitor)")
+    w = sub.add_parser("wait", help="block until the job ends, printing each new pass (or log line) as it comes")
     w.add_argument("id", help="job id printed by submit")
     w.add_argument("--timeout-min", type=float, help="stop waiting after this long (exit 124); the job keeps running")
     w.set_defaults(fn=cmd_wait)
