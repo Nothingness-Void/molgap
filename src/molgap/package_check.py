@@ -45,19 +45,22 @@ def check_entries(command, source: Path, entries, pythonpath, *, project_names=N
     return [f"{b['entry']} imports {b['module']}: {b['error']}" for b in bad]
 
 
-def _inert(node) -> bool:
+def _inert(node, local) -> bool:
+    """local: names of the functions this file defines; `result = train()` runs one, `ROOT = Path(...)` does not."""
     if isinstance(node, (ast.If, ast.Try)):  # an `if __name__ == "__main__":` block is a start
-        return "__main__" not in ast.dump(node) and all(map(_inert, [*node.body, *node.orelse, *getattr(node, "finalbody", ())]))
+        return "__main__" not in ast.dump(node) and all(_inert(n, local) for n in [*node.body, *node.orelse, *getattr(node, "finalbody", ())])
     if isinstance(node, ast.Expr):
         return isinstance(node.value, ast.Constant) or "sys.path" in ast.unparse(node)
-    return isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Pass))
+    if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+        return not any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in local for n in ast.walk(node))
+    return isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Pass))
 
 
 def starts_nothing(path) -> str | None:
     """Why running this Python file would exit 0 without doing anything, and how to fix it; None when it does something."""
     body = ast.parse(Path(path).read_text(encoding="utf-8-sig")).body
     functions = [n.name for n in body if isinstance(n, ast.FunctionDef)]
-    if not functions and not any(isinstance(n, ast.ClassDef) for n in body) or not all(map(_inert, body)):
+    if not functions and not any(isinstance(n, ast.ClassDef) for n in body) or not all(_inert(n, functions) for n in body):
         return None
     fix = ('add at the end of the file:\n    if __name__ == "__main__":\n        raise SystemExit(main())' if "main" in functions else
            "this is a library file; run the script that imports it")

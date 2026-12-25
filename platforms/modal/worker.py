@@ -119,7 +119,8 @@ def run_job(job_dir, source, data_root, job: dict, commit=lambda: None, beat_s: 
     attempt.update(end=time.time(), returncode=code)
     _write(job_dir / "attempts.json", ledger)
     files = inventory(out)
-    silent = code in STATES and not set(files) - {"worker.log"}
+    fresh = [n for n in files if n != "worker.log" and (out / n).stat().st_mtime >= attempt["start"]]
+    silent = not fresh and (code == 0 and not set(files) - {"worker.log"} or code == 2 and time.time() - attempt["start"] < 120)
     record = {"state": "FAILED" if silent else STATES.get(code, "FAILED"), "returncode": code, "job_id": job["job_id"], "launch_id": job["launch_id"],
               "source_commit": job["source_commit"], "gpu": attempt["gpu"], "attempts": ledger, "files": files}
     if silent:

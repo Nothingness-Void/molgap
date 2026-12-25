@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tarfile
 import tempfile
 from datetime import datetime, timedelta
@@ -551,9 +552,10 @@ def worker(run_root: Path, stage_name: str) -> None:
     status_path = run_root / "output" / stage_name / "stage_status.json"
     atomic_json(status_path, {"status": "running", "stage": stage_name, "command": command})
     try:
+        launched = time.time()
         code = subprocess.run(command, cwd=run_root, env=environment).returncode
         if code == PAUSED_EXIT and stage_name == "train":
-            _need(any(p.is_file() and p.name != "stage_status.json" for d in {status_path.parent, Path(context["training_output"])} for p in d.rglob("*")), RuntimeError,
+            _need(time.time() - launched > 120 or any(p.is_file() and p.name != "stage_status.json" and p.stat().st_mtime >= launched for d in {status_path.parent, Path(context["training_output"])} for p in d.rglob("*")), RuntimeError,
                   f"NOTHING RAN: {entrypoint} exited {code} but saved nothing in {context['training_output']}: a wrong argument (argparse exits 2), not a pause")
             atomic_json(status_path, {"status": "paused", "stage": stage_name})
             sys.exit(PAUSED_EXIT)

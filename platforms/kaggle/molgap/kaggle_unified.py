@@ -310,6 +310,7 @@ def _run_lane(release, source, mounts, output, deadline, gpu, build, procs, out)
         command = [sys.executable, "-u", str(source / stage.get("entry", arm["entry"])), *(_expand(a, values) for a in stage["args"])]
         building = any("{ready_file}" in a for a in stage["args"])
         print(f"Launching GPU {gpu} {arm['arm_id']}/{stage['name']} (wall budget {wall / 3600:.2f} h)", flush=True)
+        launched = time.time()
         with build if building else contextlib.nullcontext():  # one data build at a time
             procs[gpu] = proc = subprocess.Popen(command, env=env, start_new_session=True)
             limit = time.time() + release["startup_seconds"]
@@ -319,11 +320,14 @@ def _run_lane(release, source, mounts, output, deadline, gpu, build, procs, out)
         with contextlib.suppress(OSError, AttributeError):  # stray workers must not hold the card for the next stage
             os.killpg(proc.pid, 9)
         paused = any(arm_out.iterdir()) if code == 2 else code == 0 and any((arm_out / n).is_file() for n in ("PAUSED.json", "pause_receipt.json"))
-        if code in (0, 2) and any("{arm_out}" in a for a in stage["args"]) and not any(arm_out.iterdir()):
-            out["error"] = (f"NOTHING RAN: {command[2]} exited {code} but wrote no file to {arm_out}. Exit 0 without output: the script never called "
+        own = any("{arm_out}" in a for a in stage["args"])
+        where = arm_out if own else output
+        fresh = any(p.is_file() and p.stat().st_mtime >= launched for p in where.rglob("*"))  # restored files are older
+        if not fresh and (code == 0 and not (own and any(arm_out.iterdir())) or code == 2 and time.time() - launched < 120):
+            out["error"] = (f"NOTHING RAN: {command[2]} exited {code} but wrote no file to {where}. Exit 0 without output: the script never called "
                             "its main(). Exit 2 without output: a wrong argument (argparse), not a pause. Read the lines above this one in the kernel log.")
             print(out["error"], flush=True)
-            code = 1
+            code, paused = 1, False
         out.update(exit_code=code, paused=paused, complete=code == 0 and not paused)
         if code or paused:
             return

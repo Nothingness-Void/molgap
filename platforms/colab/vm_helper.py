@@ -7,7 +7,10 @@ WRAP = ("import os, subprocess, sys, threading, time\n"
         "    while True:\n"
         "        open(d + '/alive.tmp', 'w').write(str(time.time())); os.replace(d + '/alive.tmp', d + '/alive'); time.sleep(20)\n"
         "threading.Thread(target=beat, daemon=True).start()\n"
-        "rc = subprocess.call(cmd, shell=True, cwd=root)\n"
+        "t0 = time.time(); rc = subprocess.call(cmd, shell=True, cwd=root)\n"
+        "new = lambda: any(os.path.getmtime(os.path.join(b, f)) >= t0 for b, _, fs in os.walk(root) if '.job' not in b and '__pycache__' not in b for f in fs)\n"
+        "if rc == 2 and time.time() - t0 < 120 and not new():\n"
+        "    print('NOTHING RAN: exit 2 within two minutes and no file written: a wrong argument (argparse), not a pause', flush=True); rc = 1\n"
         "open(d + '/exit_code.tmp', 'w').write(str(rc)); os.replace(d + '/exit_code.tmp', d + '/exit_code')\n")
 
 

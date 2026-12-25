@@ -316,6 +316,9 @@ def run_stream(files, chunk_bytes, max_records, max_files, append):
                      fname, file_seen, file_kept, total_kept)
 
     _summary(total_seen, total_kept, t0)
+    if not total_kept:
+        log.error("FAILED: no record was kept from %d files; see the skipped files above", len(files_to_do))
+        return 1
     return 0
 
 
@@ -371,9 +374,7 @@ def main(argv=None):
         return run_stream(files, args.chunk_bytes, args.max_records,
                           args.max_files, args.append)
 
-    p.print_help()
-    print("\nNothing to do. Pass --selfcheck or --run.")
-    return 0
+    p.error("nothing to do: pass --selfcheck or --run")
 
 
 if __name__ == "__main__":
