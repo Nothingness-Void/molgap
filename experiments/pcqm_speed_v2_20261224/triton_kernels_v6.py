@@ -273,7 +273,7 @@ if HAS_TRITON:
         tl.store(PRE_ACT_OUT + oe[:, None] * D_H + od[None, :], pre, mask=me[:, None])
 
         # Exact GELU: 0.5 * x * (1 + erf(x / sqrt(2)))
-        act = 0.5 * pre * (1.0 + tl.extra.cuda.libdevice.erf(pre * 0.7071067811865476))
+        act = 0.5 * pre * (1.0 + tl.math.erf(pre * 0.7071067811865476))
         if HAS_MASK:
             em = tl.load(EDGE_MASK + oe, mask=me, other=0) != 0
             act = tl.where(em[:, None], act, 0.0)
@@ -298,7 +298,7 @@ if HAS_TRITON:
         pre = tl.load(PRE_ACT + oe[:, None] * D_H + od[None, :], mask=me[:, None], other=0.0).to(tl.float32)
 
         # Exact GELU derivative: 0.5*(1+erf(x/sqrt(2))) + x*exp(-0.5*x^2)/sqrt(2*pi)
-        cdf = 0.5 * (1.0 + tl.extra.cuda.libdevice.erf(pre * 0.7071067811865476))
+        cdf = 0.5 * (1.0 + tl.math.erf(pre * 0.7071067811865476))
         pdf = tl.exp(-0.5 * pre * pre) * 0.3989422804014327
         g_pre = g_agg * (cdf + pre * pdf)
         if HAS_MASK:
@@ -653,7 +653,7 @@ def _op_bond_ggs_fwd(
         agg = torch.zeros((N, D_H), device=hs.device, dtype=torch.float32)
         pre = torch.empty((E, D_H), device=hs.device, dtype=torch.float32)
         em = edge_mask.contiguous().to(torch.int8) if edge_mask is not None else si
-        BLOCK_E = 128
+        BLOCK_E = 64
         grid = (triton.cdiv(E, BLOCK_E),)
         _v6_bond_gather_gelu_scatter_fwd[grid](
             hs, ht, fe, si, ti, em, agg, pre, E, D_H,
@@ -700,7 +700,7 @@ def _op_bond_ggs_bwd(
         ght = torch.zeros((num_nodes, D_H), device=ga.device, dtype=torch.float32)
         gfe = torch.empty((E, D_H), device=ga.device, dtype=in_dtype)
         em = edge_mask.contiguous().to(torch.int8) if edge_mask is not None else si
-        BLOCK_E = 128
+        BLOCK_E = 64
         grid = (triton.cdiv(E, BLOCK_E),)
         _v6_bond_gather_gelu_scatter_bwd[grid](
             ga, pa, si, ti, em, ghs, ght, gfe, E, D_H,

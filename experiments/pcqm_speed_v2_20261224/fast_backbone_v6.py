@@ -281,9 +281,9 @@ def _block_v6(
         pair_update = F.linear(apl_cl, back.weight.flatten(1), back.bias)
     else:
         logits = (query @ key.transpose(-2, -1)) * attention.scale + p_bias_cl.permute(0, 3, 1, 2)
-        # Native dtype=high_dtype fused softmax avoids allocating a full FP32 `logits` copy!
+        logits_hi = logits.to(high_dtype)
         weights = attention.attention_dropout(
-            torch.softmax(logits.masked_fill(pad_attention, float("-inf")), dim=-1, dtype=high_dtype)
+            torch.softmax(logits_hi.masked_fill(pad_attention, float("-inf")), dim=-1)
         ).to(value.dtype)
         node_update = (weights @ value).transpose(1, 2).reshape(batch, length, channels)
         pair_update = F.linear((weights + logits.to(weights.dtype)).permute(0, 2, 3, 1), back.weight.flatten(1), back.bias)
@@ -291,12 +291,6 @@ def _block_v6(
     if use_triton_v6 and high_dtype == torch.float32 and length <= 32 and pair.shape[-1] <= 64:
         pair_node, pair = tk6.fused_pair_epilogue_v6(pair, pair_update.to(res_dtype), key_valid_mask)
         pair_node = pair_node.to(node_update.dtype)
-    elif high_dtype == torch.float32 and res_dtype == torch.float16:
-        # Zero-FP32-copy pair epilogue: fused-dtype softmax + native FP16-I/O LayerNorm (FP32 internal stats!)
-        pu16 = pair_update.to(torch.float16)
-        pw = torch.softmax(pu16.masked_fill(pad_pair, float("-inf")), dim=2, dtype=torch.float32)
-        pair_node = (pw * pu16).sum(2).to(node_update.dtype)
-        pair = pair + F.layer_norm(pu16, (pair.shape[-1],))
     else:
         pair_update_hi = pair_update.to(high_dtype)
         pair_weights = torch.softmax(pair_update_hi.masked_fill(pad_pair, float("-inf")), dim=2)
