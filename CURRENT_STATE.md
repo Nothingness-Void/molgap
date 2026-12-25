@@ -20,7 +20,7 @@ This file owns the recommendation, blockers and queue observations, not evidence
 - TPU execution was never established; qualification stays pending under `platforms/_records/kaggle/preflight/`.
 
 ## Open acceptance items
-- Real-tri-pair 500K: decision is on desktop, snapshot `5224ba52…` is missing, so `runs/` stays archived on `codex/exp/gptrans-real-tri-pair-500k-20261118`.
+- Real-tri-pair 500K is final: the decision is on desktop; snapshot `5224ba52…` is lost, so `runs/` stays on `codex/exp/gptrans-real-tri-pair-500k-20261118`. Nothing left to do.
 - DeMol full scale: a second seed or an official-validation read needs user authority. SSWL 500K is `INCONCLUSIVE`; a second seed needs user authority.
 
 ## Queue and storage
