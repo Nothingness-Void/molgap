@@ -1,0 +1,8 @@
+{
+ "format": "molgap-scientific-experiment-v1",
+ "experiment_id": "pcqm_n1_polar_ffn4x_recipe_500k_20261225",
+ "logical_run_id": "pcqm-n1-polar-ffn4x-recipe-500k-20261225",
+ "attempt_id": "v1",
+ "profile": {"owner": "desktop", "track": "B", "platform": "colab", "hardware": "T4", "estimated_wall_hours": 1.2},
+ "arms": [{"arm_id": "s45"}, {"arm_id": "s46"}]
+}
