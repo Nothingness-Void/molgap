@@ -136,3 +136,14 @@
 2. **ADOPT immediately for ensemble inference**: `polar_h_2d_fast` (`3.99x`, bit-exact) + `shared_m1_ensemble_predict` (`1.53x` exact at K=8; `18.88x` at K=1 TF32 with `0.10 meV` drift; `20.52x` at K=1 FP16+TF32 with `0.22 meV` drift).
 3. **REJECT**: BF16 (`v2_bf16` and `v2_bf16_fp32res`) for C1 training or inference.
 4. **NEXT PHASE**: Integrate V3-1 `BondLocalBlock` algebraic factorization (`1.80x` at `d256`, `2.38x` at `d384`, `2.71x` at `d512` on T4 FP16) into `fast_backbone_v2.py` (with full backward/grad parity test), then run paired accuracy-parity + width-scaling experiments (`W1` zero-VRAM FFN `2.67x SwiGLU` expansion, `W2/W3` `d384/p64` once `bridge-15m` scores, and `3.25M DeMol3D-ExRBF`).
+
+## Addition 2026-12-25 (independent review; the text above is unchanged)
+
+- **Local FP16 without Triton, measured after the fix** (`D:/molgap-artifacts/fast-local-parity-20261225/`, landed code,
+  stored weights, dropout off, 8 train batches, RTX 5060). Relative gradient error of `--fast` against FP32, mean gradient:
+  back 0.25 %, front 1.0 %, pretrain 3.6 % (up to 7.7 % on one batch). The 0.048 in `v6_gpu_report.json` predates the fix.
+  Until a full training run is compared, run pretrain locally in FP32.
+- **Silent divergence fixed:** under FP16 an all-NaN run skipped every step and still ended COMPLETE; it now stops with the reason.
+- The recipe gain (about 0.5 meV) rests on two seeds; seed 42 alone reaches 0. Treat it as not yet confirmed.
+- Open, not changed because running experiments use this code: split batches can reuse another batch's noise seed, and the
+  full batch is moved to the card before it is split.
