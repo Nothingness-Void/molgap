@@ -292,7 +292,7 @@ def build_evidence_pack(repo_root: Path, exp_rel: str, retrieved_root: Path, spe
             raw_p = torch.load(pred, map_location="cpu", weights_only=True)
             diff = raw_p["prediction_eV"].reshape(-1).double() - raw_p["target_eV"].reshape(-1).double()
             if torch.isfinite(diff).all() and len(diff) == len(raw_p["source_idx"].reshape(-1)): arms[aid]["saved_pred_mae_meV"] = float(diff.abs().mean().item() * 1000.0)
-        except Exception: pass
+        except Exception as exc: arms[aid]["saved_pred_error"] = f"{type(exc).__name__}: {exc}"
     return {"pack": 1, "experiment": exp_rel, "retrieved_root": str(root), "arms": arms,
             "pairs": pairs_out, "pairs_note": note,
             "rml_baselines": [{"line": ln, "comparable": "unchecked"} for ln in _rml_baseline_lines(Path(repo_root))],

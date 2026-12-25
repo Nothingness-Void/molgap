@@ -448,8 +448,8 @@ def cleanup_tier1_on_closure(repo_root, *, profile=None):
         return _tier1_closure_summary(clean_tier1_storage(
             profile if profile is not None else TIER1_DEFAULT_PROFILE,
             repo_root, execute=True, reason="closure"))
-    except Exception:
-        return _tier1_closure_summary({"status": "FAILED"})
+    except Exception as error:
+        return {**_tier1_closure_summary({"status": "FAILED"}), "error": f"{type(error).__name__}: {error}"}
 
 
 def _inspect(path, paths):

@@ -44,7 +44,7 @@ def sched(tmp_path, monkeypatch):
 
     def submit(label, code, *opts):
         known = set(tmp_path.glob("jobs/*.json"))
-        monkeypatch.setattr(sys, "argv", ["x", "submit", "--label", label, *opts, "--", "python", "-c", code])
+        monkeypatch.setattr(sys, "argv", ["x", "submit", "--label", label, *opts, "--", "python", "-c", "print(1)\n" + code])  # a silent job counts as failed
         assert ls.main() == 0
         (new,) = set(tmp_path.glob("jobs/*.json")) - known
         return new.stem

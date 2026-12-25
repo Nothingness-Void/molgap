@@ -45,6 +45,8 @@ def check_archive(archive: Path, spec: dict, repo: Path) -> list[str]:
     with TemporaryDirectory(prefix="molgap-ims-check-") as temp:
         with tarfile.open(archive, "r:gz") as handle:
             handle.extractall(temp)
+        if problems := [p for e in entries if (p := package_check.starts_nothing(Path(temp) / e))]:
+            return problems
         names = {p.stem for d in dirs if (repo / d).is_dir() for p in (repo / d).iterdir() if p.suffix == ".py" or p.is_dir()}
         return package_check.check_entries([sys.executable, "-I"], Path(temp), entries, dirs, project_names=names) if entries else []
 
@@ -62,7 +64,7 @@ def package(repo: Path, template: Path, output: Path) -> dict:
     run(["git", "archive", "--format=tar.gz", "-o", str(archive), commit], cwd=repo)
     if problems := check_archive(archive, spec, repo):
         shutil.rmtree(output)  # this call just made it; a rejected payload must not be reused
-        raise RuntimeError("The archive cannot import a project module its entrypoints need (is it ignored by git?):\n" + "\n".join(problems))
+        raise RuntimeError("An entrypoint would do nothing, or needs a project module missing from the archive (is it ignored by git?):\n" + "\n".join(problems))
     spec["source"] = {"commit": commit, "archive_sha256": sha256_file(archive)}
     contract_path = spec["contract"]["path"]
     with tarfile.open(archive, "r:gz") as handle:

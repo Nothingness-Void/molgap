@@ -144,7 +144,10 @@ class Engine:
     def run(self, batches, wall_seconds=0, stop=lambda: False):
         """True when all passes are complete, False when paused (the last pass boundary is the resume point)."""
         passes = self.cfg["passes"]
+        if not len(batches):
+            raise ValueError("No training batches: the data selection is empty, nothing would be trained")
         started, last_pass = time.perf_counter(), 0.0
+        print(f"PASSES {self.completed} of {passes} already done in {self.out}" + (": nothing left to train" if self.completed >= passes else ""), flush=True)
         for epoch in range(self.completed, passes):
             if stop() or (wall_seconds and time.perf_counter() - started + 1.05 * last_pass > wall_seconds):
                 atomic_json_write(dict(status="PAUSED", completed=self.completed, passes=passes), self.out / "PAUSED.json")

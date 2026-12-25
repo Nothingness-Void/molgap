@@ -115,7 +115,10 @@ def main(argv=None) -> int:
     out = args.output.absolute()
     out.mkdir(parents=True, exist_ok=True)
     if args.phase == "train" and (out / "completion_manifest.json").is_file():
-        print("training already complete; nothing to do", flush=True)
+        done = json.loads((out / "completion_manifest.json").read_text(encoding="utf-8"))
+        if done.get("recipe_sha256") not in (None, sha256(args.recipe)):
+            raise ValueError(f"NOTHING RAN: {out} holds a finished run of another recipe ({done.get('arm')}, commit {done.get('source_commit')}); use a new --output")
+        print(f"training already complete in {out}; nothing to do", flush=True)
         return 0
     if importlib.util.find_spec("ogb") is None and args.ogb_zip is not None:
         sys.path.append(str(args.ogb_zip))

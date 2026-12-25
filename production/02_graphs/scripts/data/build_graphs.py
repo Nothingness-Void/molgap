@@ -315,6 +315,10 @@ def main():
     )
     _atomic_write_text(report_path, json.dumps(report, indent=2))
     print(f"Report -> {report_path}", flush=True)
+    for r in report["results"]:
+        print(f"{r['kind']}: {r['graphs']} graphs, {r['failed']} of {r['processed']} molecules failed", flush=True)
+    if empty := [r["kind"] for r in report["results"] if not r["graphs"]]:
+        raise SystemExit(f"FAILED: no graph was built for {empty}; the input rows are empty or every molecule failed (see {report_path})")
 
 
 if __name__ == "__main__":

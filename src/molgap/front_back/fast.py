@@ -17,10 +17,10 @@ from molgap.gptrans_execution_backend import prepared_shortest_path
 try:
     import triton
     import triton.language as tl
-    HAS_TRITON = True
-except Exception:
+    HAS_TRITON, TRITON_ERROR = True, None
+except Exception as error:
     triton = tl = None
-    HAS_TRITON = False
+    HAS_TRITON, TRITON_ERROR = False, f"{type(error).__name__}: {error}"
 
 
 def configure_compile_cache(cache_dir):

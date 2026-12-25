@@ -34,7 +34,7 @@ import tempfile
 import time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, run_adapter, TAIL_SHARD, tail_holdout_file, tail_holdout_token
+from adapter_core import SAFE_ID, _count_arm_files, _emit, _find_arm_dir, _fold, _git_clean_head, _has_protected_path, _is_reparse, _no_reparse_between, _read_arm_state, command_starts_nothing, run_adapter, TAIL_SHARD, tail_holdout_file, tail_holdout_token
 
 ACCELERATORS = ("CPU", "T4", "L4", "G4", "A100", "H100", "V5E1", "V6E1")
 PLUGIN_REL = ".agents/plugins/colab-monitor/server"
@@ -488,6 +488,8 @@ def _job_state(pr: dict) -> str:
         return "RUNNING"
     if rc not in (None, 0, 2) or names & set(FAIL_MARKERS):
         return "FAILED"
+    if rc == 2 and not any(n in (*PAUSE_MARKERS, "completion.json") or n.endswith((".pt", ".pth", ".ckpt")) for n in names):
+        return "FAILED"  # argparse exits 2 on a wrong argument: nothing was saved, so nothing is paused
     if rc == 2 or names & set(PAUSE_MARKERS):  # a stale completion.json never outranks a pause
         return "PAUSED"
     if rc is None:  # never launched, or the wrapper died without an exit code; a young heartbeat may only be late
@@ -584,6 +586,8 @@ def _cmd_submit(args, exp_rel: str, exp_dir: Path, spec: dict, arm_ids: list[str
     if re.search(r"\{\w+\}|<[\w|. -]+>", entry):
         raise ValueError(f"entry still has an unfilled placeholder: {entry}")
     entry += "".join(" " + shlex.quote(t) for t in shlex.split(args.entry_args or ""))
+    if problem := command_starts_nothing(shlex.split(entry), args.repo_root):
+        raise ValueError(problem)
     if bad := tail_holdout_token(re.findall(r"""[^\s'"]+""", " ".join([entry, *(_fmt(c, **fill) for c in job.get("setup", []))])), args.repo_root):
         raise ValueError(f"{bad!r} reaches the tail holdout (rows 3,250,000..3,378,605, shards 0065-0067): never train on it or upload it")
     view.update(entry=entry, inputs={i["name"]: {"bytes": i["bytes"], "sha256": i["sha256"]} for i in inputs}, code=job.get("code") or [])
