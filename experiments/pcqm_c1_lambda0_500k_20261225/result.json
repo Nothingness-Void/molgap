@@ -1,0 +1,33 @@
+{
+ "verdict": "KEEP_0.1",
+ "primary": {
+  "delta_meV": 0.034,
+  "ci95_meV": [
+   -0.289,
+   0.394
+  ],
+  "claim": "not proven (interval reaches 0)"
+ },
+ "seeds": {
+  "45": {
+   "new_meV": 89.714,
+   "control_meV": 89.464,
+   "delta_meV": 0.251,
+   "ci95_meV": [
+    -0.176,
+    0.713
+   ],
+   "claim": "not proven (interval reaches 0)"
+  },
+  "46": {
+   "new_meV": 89.556,
+   "control_meV": 89.74,
+   "delta_meV": -0.183,
+   "ci95_meV": [
+    -0.584,
+    0.222
+   ],
+   "claim": "not proven (interval reaches 0)"
+  }
+ }
+}
