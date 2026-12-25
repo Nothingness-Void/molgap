@@ -319,6 +319,11 @@ def _run_lane(release, source, mounts, output, deadline, gpu, build, procs, out)
         with contextlib.suppress(OSError, AttributeError):  # stray workers must not hold the card for the next stage
             os.killpg(proc.pid, 9)
         paused = any(arm_out.iterdir()) if code == 2 else code == 0 and any((arm_out / n).is_file() for n in ("PAUSED.json", "pause_receipt.json"))
+        if code in (0, 2) and any("{arm_out}" in a for a in stage["args"]) and not any(arm_out.iterdir()):
+            out["error"] = (f"NOTHING RAN: {command[2]} exited {code} but wrote no file to {arm_out}. Exit 0 without output: the script never called "
+                            "its main(). Exit 2 without output: a wrong argument (argparse), not a pause. Read the lines above this one in the kernel log.")
+            print(out["error"], flush=True)
+            code = 1
         out.update(exit_code=code, paused=paused, complete=code == 0 and not paused)
         if code or paused:
             return
@@ -489,6 +494,9 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
     _need(not output.exists() or next(output.iterdir(), None) is None, ValueError, f"Refusing to overwrite non-empty {output}")
     lanes = [([a["entry"], *(s["entry"] for s in a.get("stages", ()) if "entry" in s)], [p for p in a["pythonpath"] if p != "src"])
              for a in arms]
+    from .package_check import starts_nothing
+    if problems := [p for entries, _ in lanes for e in entries if (repo_root / e).is_file() and (p := starts_nothing(repo_root / e))]:
+        raise ValueError("\n".join(problems))
     refs = {r for ds in datasets.values() for shard in _local_shards(ds["ref"].split("/")[-1]) for r in package_check.pickle_refs(shard)}
     pickled, pickled_external = package_check.shard_sources(refs, repo_root)
     needed = [p for ds in datasets.values() for p in DATASET_SOURCES.get(ds["ref"].split("/")[-1], ())] + pickled

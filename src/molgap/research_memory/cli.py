@@ -225,3 +225,7 @@ def main(argv: list[str] | None = None) -> None:
         print(json.dumps(report if args.full else {**report, "issues": [cut(i) for i in report["issues"]]}, indent=2))
         failing = {"ERROR"} | ({"WARN"} if args.strict else set())
         sys.exit(any(issue["severity"] in failing for issue in report["issues"]))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

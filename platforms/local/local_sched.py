@@ -19,7 +19,8 @@ when no other launcher holds the card (the lock file of gpu_lock.py is held whil
 `gpu_lock.py run` waiters still work). A waiting GPU job that could run keeps the card against later ones. Nothing is
 ever paused or killed for another job. Per-job limits, enforced by the job's own wrapper: --max-wall-min, --ram-gb
 (killed above 1.2x), --gpu-mib (killed above 1.25x growth). --retries N requeues after a reboot or a lost wrapper
-only; the command must then be safe to re-run (resume). `python` as the first word means this interpreter.
+only; the command must then be safe to re-run (resume). A script that would do nothing is refused at submit, and a job
+that exits 0 without printing a line is FAILED, not DONE. `python` as the first word means this interpreter.
 shutdown-when-idle adds a last job that shuts the PC down once nothing else is queued or running; only when the user asks.
 """
 from __future__ import annotations
@@ -43,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gpu_lock  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import submit_latency  # noqa: E402
-from adapter_core import tail_holdout_token  # noqa: E402
+from adapter_core import command_starts_nothing, tail_holdout_token  # noqa: E402
 
 ROOT = Path(os.environ.get("MOLGAP_SCHED_DIR", "D:/molgap-artifacts/sched"))
 TICK, IDLE_EXIT_S, GIB = 5, 600, 1024 ** 3
@@ -197,6 +198,9 @@ def wrap(jid: str) -> int:
         tail = logfile.read_bytes()[log_start:][-20000:].decode("utf-8", "replace")
         if PREEMPT_RE.search(tail):
             return finish(rc, "memory watchdog", preempted=True, peak_gb=peak / GIB)
+    if rc == 0 and not reason and logfile.stat().st_size == log_start + len(note.encode() if note else b""):
+        rc, reason = 1, "NOTHING RAN? exit 0 but the job printed nothing: check that the script calls its main(); a job that works prints at least one line"
+        return finish(rc, reason, peak_gb=peak / GIB)
     return finish(130 if reason == "cancelled" else (124 if reason else rc), reason or (f"exit {rc}" if rc else None),
                   peak_gb=peak / GIB)
 
@@ -533,6 +537,9 @@ def cmd_submit(a: argparse.Namespace) -> int:
     scorer = any(Path(t).name == "pcqm_tail_holdout_eval.py" for t in a.command)  # the one sanctioned reader of those rows
     if not scorer and (bad := tail_holdout_token([*a.command, *a.env, *(a.resume_cmd or "").split(), a.resume_ckpt or ""], Path(a.cwd))):
         print(f"refused: {bad!r} reaches the tail holdout (rows 3,250,000..3,378,605, shards 0065-0067): never train, tune or select on it", file=sys.stderr)
+        return 2
+    if problem := command_starts_nothing(a.command, a.cwd):
+        print(f"refused: {problem}", file=sys.stderr)
         return 2
     ensure_daemon()
     job = new_job(a, a.command)

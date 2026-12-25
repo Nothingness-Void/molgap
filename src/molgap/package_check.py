@@ -1,4 +1,5 @@
-"""Validate packed entry imports in an isolated interpreter."""
+"""Checks before a job starts: does the script do anything when run, and do its imports resolve in a clean interpreter."""
+import ast
 import json
 from pathlib import Path
 import subprocess
@@ -42,3 +43,32 @@ def check_entries(command, source: Path, entries, pythonpath, *, project_names=N
     if project_names is not None:
         bad = [b for b in bad if (b["name"] or b["module"]).split(".")[0] in project_names | {"molgap"}]
     return [f"{b['entry']} imports {b['module']}: {b['error']}" for b in bad]
+
+
+def _inert(node) -> bool:
+    if isinstance(node, (ast.If, ast.Try)):  # an `if __name__ == "__main__":` block is a start
+        return "__main__" not in ast.dump(node) and all(map(_inert, [*node.body, *node.orelse, *getattr(node, "finalbody", ())]))
+    if isinstance(node, ast.Expr):
+        return isinstance(node.value, ast.Constant) or "sys.path" in ast.unparse(node)
+    return isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Pass))
+
+
+def starts_nothing(path) -> str | None:
+    """Why running this Python file would exit 0 without doing anything, and how to fix it; None when it does something."""
+    body = ast.parse(Path(path).read_text(encoding="utf-8-sig")).body
+    functions = [n.name for n in body if isinstance(n, ast.FunctionDef)]
+    if not functions and not any(isinstance(n, ast.ClassDef) for n in body) or not all(map(_inert, body)):
+        return None
+    fix = ('add at the end of the file:\n    if __name__ == "__main__":\n        raise SystemExit(main())' if "main" in functions else
+           "this is a library file; run the script that imports it")
+    return f"NOTHING WOULD RUN: {path} only defines functions and classes, so it would exit 0 (\"success\") without doing any work.\n  Fix: {fix}"
+
+
+def command_starts_nothing(tokens, root) -> str | None:
+    """starts_nothing for the script of a `python script.py ...` command; root is the directory it runs in."""
+    tokens = list(map(str, tokens))
+    script = next((t for t in tokens if t.endswith(".py")), None)
+    if "-m" in tokens[1:-1] and not script:
+        script = "src/" + tokens[tokens.index("-m") + 1].replace(".", "/") + ".py"
+    path = Path(root) / script if script else None
+    return starts_nothing(path) if path and path.is_file() else None

@@ -51,7 +51,7 @@ def _retrieve(args, exp_rel, exp_dir, spec, arm_ids): # args.destination, args.e
 def main(argv=None): return run_adapter(__doc__, _submit, _status, _retrieve, argv)
 if __name__ == "__main__": raise SystemExit(main())
 ```
-Rules: exactly one stdout line of JSON (`ok`, `state`, `next` always), exit code 0 only when `ok` is true; dry run is the default and must change nothing; arm states are `COMPLETE`, `PAUSED`, `FAILED`, `UNKNOWN`; never touch paths with protected markers (`adapter_core._has_protected_path`).
+Rules: exactly one stdout line of JSON (`ok`, `state`, `next` always), exit code 0 only when `ok` is true; dry run is the default and must change nothing; before submitting call `adapter_core.command_starts_nothing`, and never report exit 0 or 2 without output files as done or paused; arm states are `COMPLETE`, `PAUSED`, `FAILED`, `UNKNOWN`; never touch paths with protected markers (`adapter_core._has_protected_path`).
 
 ## 4. Check it works
 1. `.venv\Scripts\python.exe platforms/local/run.py -- whoami --repo-root .` lists your name under `adapters`.

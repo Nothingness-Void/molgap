@@ -44,6 +44,7 @@ def sched(tmp_path, monkeypatch):
 
     def submit(label, code, *opts):
         known = set(tmp_path.glob("jobs/*.json"))
+        code = "print(1)\n" + code  # a job that prints nothing counts as failed
         monkeypatch.setattr(sys, "argv", ["x", "submit", "--label", label, *opts, "--", "python", "-c", code])
         assert ls.main() == 0
         (new,) = set(tmp_path.glob("jobs/*.json")) - known

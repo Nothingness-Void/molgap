@@ -112,6 +112,7 @@ def _output_log_lines(username: str, key: str, ref: str, *, include_worker_error
     resp = session.get("https://www.kaggle.com/api/v1/kernels/output",
                        params={"userName": owner, "kernelSlug": slug}, timeout=(6, 15))
     if not resp.ok:
+        print(f"WARNING {ref}: Kaggle refused the log request (HTTP {resp.status_code}); no lines below does not mean an empty log", file=sys.stderr)
         return []
     payload = resp.json()
     lines = _decode_kaggle_log_text(str(payload.get("log") or ""))

@@ -29,7 +29,7 @@ codes.
   `PUSH_STATE_UNKNOWN` (exit 1), also when it happened at an earlier commit: read `status`. `push_intent.json` is written just before the POST.
   While any version of the kernel is unfinished a push is BLOCKED (exit 2); `--new-push` pushes another version after you read why, and the quota and owner checks still apply.
 - `pair.py` exits 0 ok, 1 push or verification failure, 2 blocked or invalid input. Inside the kernel a lane script that exits 2, or exits 0 leaving `PAUSED.json` /
-  `pause_receipt.json`, has paused, not failed; finished stages (`stage_<name>.done`) are skipped next time. Resume: read `status`, then `push --execute --new-push` (or push at a
+  `pause_receipt.json`, has paused, not failed; exit 0 or 2 with an empty `{arm_out}` is `NOTHING RAN` (failed); finished stages (`stage_<name>.done`) are skipped next time. Resume: read `status`, then `push --execute --new-push` (or push at a
   new commit). `resume.required_files` (default `last_checkpoint.pt`, `train_log.jsonl`) are restored for each stage.
 - `cli submit | status | retrieve --experiment experiments/<q>` validates `experiment.json`, builds the pair file from its `submit` field (`platforms/kaggle/lanes.py`) and calls the same adapter; `submit --resume` checks local pause markers in dry runs and, with `--execute`, only that the kernel is not running or queued, then adds `--new-push`. `upload-dataset` is always
   private.

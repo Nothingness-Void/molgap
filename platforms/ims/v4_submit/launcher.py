@@ -553,6 +553,8 @@ def worker(run_root: Path, stage_name: str) -> None:
     try:
         code = subprocess.run(command, cwd=run_root, env=environment).returncode
         if code == PAUSED_EXIT and stage_name == "train":
+            _need(any(p.is_file() and p.name != "stage_status.json" for d in {status_path.parent, Path(context["training_output"])} for p in d.rglob("*")), RuntimeError,
+                  f"NOTHING RAN: {entrypoint} exited {code} but saved nothing in {context['training_output']}: a wrong argument (argparse exits 2), not a pause")
             atomic_json(status_path, {"status": "paused", "stage": stage_name})
             sys.exit(PAUSED_EXIT)
         if code == 3 and is_chain(spec):

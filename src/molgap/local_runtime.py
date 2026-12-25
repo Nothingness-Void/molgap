@@ -7,6 +7,7 @@ import sys
 import tempfile
 
 from .common.io import _safe_local
+from .package_check import starts_nothing
 
 
 _BOOTSTRAP = """
@@ -41,10 +42,15 @@ def launch_local(repo_root, module, arguments=(), *, python=None, package_identi
         if not entry.is_file():
             raise ValueError("Selected script is missing")
         kind = "script"
+        if problem := starts_nothing(entry):
+            raise ValueError(problem)
     else:
         if not isinstance(module, str) or re.fullmatch(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*", module) is None:
             raise ValueError("Expected an explicit Python module")
         entry, kind = module, "module"
+        file = source / (module.replace(".", "/") + ".py")
+        if file.is_file() and (problem := starts_nothing(file)):
+            raise ValueError(problem)
     interpreter = Path(python or sys.executable).absolute()
     _safe_local(interpreter)
     if package_identity is not None:
@@ -85,3 +91,7 @@ def main(argv=None):
     module = args.module or (None if args.script else "molgap.experiment_cli")
     return launch_local(args.repo_root, module, rest, python=python, script=args.script,
                         scratch_root=paths.scratch_root if paths else None)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -118,9 +118,14 @@ def run_job(job_dir, source, data_root, job: dict, commit=lambda: None, beat_s: 
     print((out / "worker.log").read_text(encoding="utf-8", errors="replace")[-3000:], flush=True)
     attempt.update(end=time.time(), returncode=code)
     _write(job_dir / "attempts.json", ledger)
-    record = {"state": STATES.get(code, "FAILED"), "returncode": code, "job_id": job["job_id"], "launch_id": job["launch_id"],
-              "source_commit": job["source_commit"], "gpu": attempt["gpu"], "attempts": ledger, "files": inventory(out)}
-    if record["state"] == "FAILED":
+    files = inventory(out)
+    silent = code in STATES and not set(files) - {"worker.log"}
+    record = {"state": "FAILED" if silent else STATES.get(code, "FAILED"), "returncode": code, "job_id": job["job_id"], "launch_id": job["launch_id"],
+              "source_commit": job["source_commit"], "gpu": attempt["gpu"], "attempts": ledger, "files": files}
+    if silent:
+        record["reason"] = (f"NOTHING RAN: {job['entry']} exited {code} but wrote no file to its output. Exit 0: the script never called its main(). "
+                            "Exit 2: a wrong argument (argparse), not a pause. See worker.log.")
+    elif record["state"] == "FAILED":
         record["reason"] = ((out / "worker.log").read_text(encoding="utf-8", errors="replace").strip().splitlines() or [""])[-1][-300:]
     _write(manifest, record)
     commit()

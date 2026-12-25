@@ -126,6 +126,14 @@ def _emit(payload: dict, code: int) -> int:
     print(json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=False))
     return code
 
+def command_starts_nothing(tokens, root) -> str | None:
+    """Why the script in this command would exit 0 without doing anything (molgap.package_check), else None."""
+    if (src := str(Path(__file__).resolve().parents[1] / "src")) not in sys.path:
+        sys.path.insert(0, src)  # this checkout, not the shared junction
+    from molgap.package_check import command_starts_nothing as check
+    return check(tokens, root)
+
+
 def _is_reparse(path: Path) -> bool:
     try:
         info = os.lstat(path)
