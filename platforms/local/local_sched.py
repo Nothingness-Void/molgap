@@ -103,7 +103,7 @@ def kill_tree(seen: dict[int, float]) -> None:
 
 
 def tree_bytes(seen: dict[int, float]) -> int:
-    """Private bytes of a job's processes; `seen` (pid -> start time, what kill_tree kills) is brought up to date.
+    """Physical RAM of a job's processes (not private bytes: CUDA reserves GBs it never touches); `seen` (pid -> start time, what kill_tree kills) is brought up to date.
 
     Windows reuses pids quickly: an entry that ended, or whose pid now belongs to another program, is dropped (start
     times compared exactly). Children are taken one level at a time, so psutil checks each against its own parent's start
@@ -119,8 +119,7 @@ def tree_bytes(seen: dict[int, float]) -> int:
                 if c.pid not in seen:
                     seen[c.pid] = c.create_time()
                     todo.append(c.pid)
-            mi = pr.memory_info()
-            total += getattr(mi, "private", mi.rss)
+            total += pr.memory_info().rss
         except psutil.NoSuchProcess:
             seen.pop(pid, None)
         except psutil.Error:  # cannot be read just now: keep it, kill_tree checks again
@@ -176,14 +175,14 @@ def wrap(jid: str) -> int:
             time.sleep(2)
             now = time.time()
             ran, last = ran + min(now - last, 4), now  # a sleep or hibernate gap must not count as run time
-            private = tree_bytes(seen)
-            peak = max(peak, private)
+            used_ram = tree_bytes(seen)
+            peak = max(peak, used_ram)
             if jp(jid, "stop").exists():
                 reason = "cancelled"
             elif job["max_wall_min"] and ran > job["max_wall_min"] * 60:
                 reason = f"wall limit {job['max_wall_min']} min"
-            elif job["ram_gb"] and private > job["ram_gb"] * 1.2 * GIB:
-                reason = f"RAM {private / GIB:.1f} GB over the {job['ram_gb']} GB limit"
+            elif job["ram_gb"] and used_ram > job["ram_gb"] * 1.2 * GIB:
+                reason = f"RAM {used_ram / GIB:.1f} GB over the {job['ram_gb']} GB limit"
             elif job["gpu"] and job["gpu_mib"]:
                 used = gpu_lock.used_mib()
                 if base_mib is None:  # the reading before the start failed: never count the desktop's share as growth
@@ -706,7 +705,7 @@ def main() -> int:
     s.add_argument("--gpu", action="store_true", help="needs the whole card")
     s.add_argument("--gpu-mib", type=int, help="declared VRAM; killed above 1.25x growth")
     s.add_argument("--cpus", type=int, default=1, help="cores to reserve; also sets the thread-count variables")
-    s.add_argument("--ram-gb", type=float, help="declared RAM; killed above 1.2x (default: reserve 2, no kill)")
+    s.add_argument("--ram-gb", type=float, help="physical RAM it needs (a C1 run: 3.5); killed above 1.2x (default: reserve 2, no kill)")
     s.add_argument("--priority", type=int, default=5, choices=range(10), help="9 first")
     s.add_argument("--after", action="append", default=[], metavar="ID", help="start only after ID is DONE (else this job FAILs)")
     s.add_argument("--not-before", metavar="HH:MM|+90m|+2h")
