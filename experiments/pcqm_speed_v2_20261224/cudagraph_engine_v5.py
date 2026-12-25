@@ -27,6 +27,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 import fast_backbone_v2 as fb2
+import fast_backbone_v6 as fb6
 from bench_v4_ideas import FrozenM1PrepackedFP16
 
 
@@ -64,11 +65,18 @@ class BucketedCUDAGraphTrainer:
         ema_decays: tuple[float, ...] = (0.996, 0.999),
         precision_mode: str = "fp16",
         use_triton_v4: bool = False,
+        use_v6: bool = False,
+        use_triton_v6: bool = False,
         device: torch.device | None = None,
     ):
         self.device = device or next(models_list[0].parameters()).device
         self.m1 = m1
-        self.m1_fast = FrozenM1PrepackedFP16(m1) if precision_mode == "fp16" else None
+        self.use_v6 = bool(use_v6)
+        self.use_triton_v6 = bool(use_triton_v6)
+        if precision_mode == "fp16":
+            self.m1_fast = fb6.FrozenM1UltraFP16(m1, use_triton_v6=use_triton_v6) if use_v6 else FrozenM1PrepackedFP16(m1)
+        else:
+            self.m1_fast = None
         self.models = list(models_list)
         self.precision_mode = precision_mode
         self.use_triton_v4 = use_triton_v4
@@ -81,6 +89,7 @@ class BucketedCUDAGraphTrainer:
         self.scale_tensor = torch.tensor(float(loss_scale), dtype=torch.float32, device=self.device)
         self.inv_scale_tensor = torch.tensor(1.0 / float(loss_scale), dtype=torch.float32, device=self.device)
         self.bad_steps = torch.zeros(len(self.models), dtype=torch.int32, device=self.device)
+        self.found_inf_tensors = [torch.zeros((1,), dtype=torch.float32, device=self.device) for _ in self.models]
 
         self.optimizers = [
             torch.optim.AdamW(
@@ -92,6 +101,8 @@ class BucketedCUDAGraphTrainer:
             )
             for m in self.models
         ]
+        for opt, fi in zip(self.optimizers, self.found_inf_tensors):
+            opt.found_inf = fi
         self.params_list = [tuple(m.parameters()) for m in self.models]
         self.emas = [CapturableMultiEMA(m, ema_decays) for m in self.models] if ema_decays else []
 
@@ -199,14 +210,24 @@ class BucketedCUDAGraphTrainer:
                     spatial=buf["sp"],
                 ),
             ))()
-            probs = self.m1_fast.probs(sb_proxy, consts, use_nchw_softmax=False, edge_mask=buf["real_edges_mask"])
+            if self.use_v6:
+                probs = self.m1_fast.probs(sb_proxy, consts, edge_mask=buf["real_edges_mask"])
+            else:
+                probs = self.m1_fast.probs(sb_proxy, consts, use_nchw_softmax=False, edge_mask=buf["real_edges_mask"])
         else:
             with torch.no_grad():
-                _, pair_m1 = fb2.pair_core_v2(
-                    self.m1.backbone, buf["x"], buf["edge_attr"], buf["flat_index"], mask,
-                    buf["g"], buf["src"], buf["tgt"], buf["sp"], None, self.precision_mode,
-                    use_triton_v4=self.use_triton_v4, edge_mask=buf["real_edges_mask"],
-                )
+                if self.use_v6:
+                    _, pair_m1 = fb6.pair_core_v6(
+                        self.m1.backbone, buf["x"], buf["edge_attr"], buf["flat_index"], mask,
+                        buf["g"], buf["src"], buf["tgt"], buf["sp"], None, self.precision_mode,
+                        use_triton_v6=self.use_triton_v6, edge_mask=buf["real_edges_mask"],
+                    )
+                else:
+                    _, pair_m1 = fb2.pair_core_v2(
+                        self.m1.backbone, buf["x"], buf["edge_attr"], buf["flat_index"], mask,
+                        buf["g"], buf["src"], buf["tgt"], buf["sp"], None, self.precision_mode,
+                        use_triton_v4=self.use_triton_v4, edge_mask=buf["real_edges_mask"],
+                    )
                 probs = fb2.pair_logits_cl(self.m1, pair_m1, consts).softmax(-1)
 
         losses = []
@@ -214,11 +235,18 @@ class BucketedCUDAGraphTrainer:
         denom = valid_f.sum().clamp_min(1.0)
         for idx, (c1, opt, params) in enumerate(zip(self.models, self.optimizers, self.params_list)):
             delta_cl = fb2.sync_free_expected_rbf_delta_cl(c1.dist_in, probs, pmask, sz, wd, consts, amp_dtype=amp_dtype)
-            gap, pair_cl = fb2.pair_core_v2(
-                c1.backbone, buf["x"], buf["edge_attr"], buf["flat_index"], mask,
-                buf["g"], buf["src"], buf["tgt"], buf["sp"], delta_cl, self.precision_mode,
-                use_triton_v4=self.use_triton_v4, edge_mask=buf["real_edges_mask"],
-            )
+            if self.use_v6:
+                gap, pair_cl = fb6.pair_core_v6(
+                    c1.backbone, buf["x"], buf["edge_attr"], buf["flat_index"], mask,
+                    buf["g"], buf["src"], buf["tgt"], buf["sp"], delta_cl, self.precision_mode,
+                    use_triton_v6=self.use_triton_v6, edge_mask=buf["real_edges_mask"],
+                )
+            else:
+                gap, pair_cl = fb2.pair_core_v2(
+                    c1.backbone, buf["x"], buf["edge_attr"], buf["flat_index"], mask,
+                    buf["g"], buf["src"], buf["tgt"], buf["sp"], delta_cl, self.precision_mode,
+                    use_triton_v4=self.use_triton_v4, edge_mask=buf["real_edges_mask"],
+                )
             l1 = ((gap.view(-1) - (buf["y"] - mean) / std).abs() * valid_f).sum() / denom
             ce, _ = fb2.sync_free_molecule_ce(
                 fb2.pair_logits_cl(c1, pair_cl, consts), bins, pmask, buf["valid_mol"], consts["g"], sz
@@ -231,9 +259,11 @@ class BucketedCUDAGraphTrainer:
             else:
                 loss.backward()
             grad_norm = torch.nn.utils.clip_grad_norm_(params, self.clip_norm, foreach=True)
-            # Zero-sync non-finite guard: if grad_norm is non-finite, zero grads before step & increment bad_steps
+            # Zero-sync GPU-side non-finite guard: native fused AdamW `found_inf` skips the
+            # entire parameter/momentum/variance update on GPU with zero host sync!
             is_bad = ~torch.isfinite(grad_norm)
             self.bad_steps[idx] += is_bad.to(torch.int32)
+            self.found_inf_tensors[idx].copy_(is_bad.to(torch.float32).view(1))
             opt.step()
             if self.emas:
                 self.emas[idx].update()
@@ -318,9 +348,11 @@ class BucketedCUDAGraphTrainer:
 class CUDAGraphSharedM1Infer:
     """Whole-batch CUDA Graph inference for prepacked FP16 M1 + N-member C1 (K=1 or K=8 mean/median)."""
 
-    def __init__(self, m1: nn.Module, c1_models: list[nn.Module], device: torch.device):
+    def __init__(self, m1: nn.Module, c1_models: list[nn.Module], device: torch.device, *, use_v6: bool = False, use_triton_v6: bool = False):
         self.device = device
-        self.m1_fast = FrozenM1PrepackedFP16(m1)
+        self.use_v6 = bool(use_v6)
+        self.use_triton_v6 = bool(use_triton_v6)
+        self.m1_fast = fb6.FrozenM1UltraFP16(m1, use_triton_v6=use_triton_v6) if use_v6 else FrozenM1PrepackedFP16(m1)
         self.c1_models = c1_models
         self.graphs: dict[tuple[int, int, int], dict] = {}
         self.pool = None
@@ -358,16 +390,26 @@ class CUDAGraphSharedM1Infer:
             ))()
             all_preds = []
             for _ in range(k_draws):
-                probs = self.m1_fast.probs(sb_proxy, consts, use_nchw_softmax=False, edge_mask=buf["edge_mask"])
+                if self.use_v6:
+                    probs = self.m1_fast.probs(sb_proxy, consts, edge_mask=buf["edge_mask"])
+                else:
+                    probs = self.m1_fast.probs(sb_proxy, consts, use_nchw_softmax=False, edge_mask=buf["edge_mask"])
                 for c1 in self.c1_models:
                     delta_cl = fb2.sync_free_expected_rbf_delta_cl(
                         c1.dist_in, probs, pmask, batch_size, width, consts, amp_dtype=torch.float16
                     )
-                    gap, _ = fb2.pair_core_v2(
-                        c1.backbone, buf["x"], buf["edge_attr"], buf["flat_index"], mask,
-                        buf["g"], buf["src"], buf["tgt"], buf["sp"], delta_cl, "fp16",
-                        edge_mask=buf["edge_mask"],
-                    )
+                    if self.use_v6:
+                        gap, _ = fb6.pair_core_v6(
+                            c1.backbone, buf["x"], buf["edge_attr"], buf["flat_index"], mask,
+                            buf["g"], buf["src"], buf["tgt"], buf["sp"], delta_cl, "fp16",
+                            use_triton_v6=self.use_triton_v6, edge_mask=buf["edge_mask"],
+                        )
+                    else:
+                        gap, _ = fb2.pair_core_v2(
+                            c1.backbone, buf["x"], buf["edge_attr"], buf["flat_index"], mask,
+                            buf["g"], buf["src"], buf["tgt"], buf["sp"], delta_cl, "fp16",
+                            edge_mask=buf["edge_mask"],
+                        )
                     all_preds.append(gap.view(-1))
             stacked = torch.stack(all_preds, dim=0)  # (K * N, B)
             return stacked.median(dim=0).values if agg == "median" else stacked.mean(dim=0)

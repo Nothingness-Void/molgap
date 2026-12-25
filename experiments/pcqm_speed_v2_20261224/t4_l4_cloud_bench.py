@@ -132,11 +132,12 @@ def main(argv=None) -> int:
     parser.add_argument("--shapes", type=Path, default=None)
     parser.add_argument("--precision", choices=("fp32", "fp16", "bf16_fp32res"), default="fp16")
     parser.add_argument("--batch-size", type=int, default=1024)
-    parser.add_argument("--width-threshold", type=int, default=21)
+    parser.add_argument("--width-threshold", type=int, default=24)
     parser.add_argument("--micro-splits", type=int, default=2)
     parser.add_argument("--steps", type=int, default=24)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--compile", action="store_true")
+    parser.add_argument("--use-v6", action="store_true")
     parser.add_argument("--test-warm-cache", action="store_true")
     parser.add_argument("--warm-child", action="store_true")
     parser.add_argument("--ready-file", type=Path, default=None)
@@ -206,10 +207,15 @@ def main(argv=None) -> int:
     use_scaler = is_cuda and args.precision == "fp16"
     scaler = torch.amp.GradScaler("cuda", init_scale=2 ** 10) if use_scaler else None
 
+    import fast_backbone_v6 as fb6
+    def _pair_core_v6_triton(*a, **kw):
+        return fb6.pair_core_v6(*a, use_triton_v6=True, **kw)
+
+    core_fn = _pair_core_v6_triton if args.use_v6 else fb2.pair_core_v2
     run_core = (
-        torch.compile(fb2.pair_core_v2, dynamic=True, backend="inductor")
+        torch.compile(core_fn, dynamic=True, backend="inductor")
         if (is_cuda and args.compile)
-        else fb2.pair_core_v2
+        else core_fn
     )
     checker = fb2.DeferredFiniteChecker(check_every=25)
     amp_dtype = torch.bfloat16 if args.precision.startswith("bf16") else (torch.float16 if args.precision == "fp16" else None)
@@ -315,6 +321,7 @@ def main(argv=None) -> int:
         gpu=torch.cuda.get_device_name(0) if is_cuda else "cpu",
         torch=torch.__version__,
         precision=eff_mode,
+        use_v6=bool(args.use_v6),
         compiled=bool(is_cuda and args.compile),
         warm_child=bool(args.warm_child),
         width_threshold=args.width_threshold,
@@ -416,6 +423,8 @@ def main(argv=None) -> int:
         ])
         if args.compile:
             child_cmd.append("--compile")
+        if args.use_v6:
+            child_cmd.append("--use-v6")
         if args.smoke:
             child_cmd.append("--smoke")
         proc = subprocess.run(child_cmd, capture_output=True, text=True, check=False)

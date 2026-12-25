@@ -10,6 +10,21 @@
 
 ## Measured Results Summary
 
+### 0f. Speed-v6 Zero-Graph-Break 3-Op Custom Triton Suite + Zero-Copy Native-FP32-Accum LayerNorm (`v6_cpu_report.json`)
+- **Three first-class `torch.library.custom_op` SRAM Triton kernels (`triton_kernels_v6.py`, covering `89.3%` of 12-layer backbone)**:
+  1. `molgap_v6::pair_epilogue_fwd/bwd`: `torch.library.opcheck` **PASS**, FP64 fwd `1.33e-15`, bwd `1.76e-16`.
+  2. `molgap_v6::gpa_fwd/bwd` (with GPU-side stateless Philox dropout tensor `seed_t` -> zero Dynamo recompiles, fresh mask every CUDA Graph replay, FP16 Tensor Core `dv`): `torch.library.opcheck` **PASS**, FP64 fwd `1.11e-15`, bwd `dQ 2.69e-16`, `dBias 1.59e-16`.
+  3. `molgap_v6::bond_gather_gelu_scatter_fwd/bwd` (with `edge_mask` support): `torch.library.opcheck` **PASS**, FP64 fwd `0.0`, bwd `dHs 1.47e-17`, `dFe 1.21e-17`.
+- **Full 12-Block `torch.compile(backend="aot_eager", fullgraph=True)` Forward + Backward (`fast_backbone_v6.py`)**:
+  - **`graph_count = 1`, `graph_break_count = 0`, `fwd_bwd_finite = true`, `dropout_varies_per_step = true`**.
+- **Zero-FP32-Copy Backbone & Frozen M1 (`FrozenM1UltraFP16` + `_block_v6` + `cudagraph_engine_v5.py use_v6=True`)**:
+  - Replaces explicit `.float()/.half()` LayerNorm and softmax copies with native CUDA FP16-I/O `LayerNorm` (FP32 internal mean/var) and fused-dtype `torch.softmax(..., dtype=torch.float32)`.
+  - Upgraded `BucketedCUDAGraphTrainer` with zero-sync GPU-side `opt.found_inf` protection so any non-finite gradient skips the entire fused AdamW parameter/momentum/variance update on GPU with zero host sync.
+  - Raised cloud FP16 micro-batch threshold to `width_threshold = 24` (`t4_l4_cloud_bench.py --use-v6`), eliminating unnecessary micro-batch splitting on `w=21..23`.
+- **Pending GPU Runs**:
+  - Local RTX 5060 GPU parity & speed benchmark (`bench_v6_local.py --mode gpu`) is queued in `local_sched.py` (`1225-122246-speed-v6-local-gpu`, waiting for host free RAM `>= 4 GB`, currently `3 GB` free).
+  - Linux cloud T4/L4 Triton 3-op `fullgraph=True` compile benchmark (`t4_l4_cloud_bench.py --use-v6 --compile --precision fp16`) awaits user approval (~10 min, `< 1 CU`).
+
 ### 0e. Colab Tesla T4 End-to-End Verification — Task 1 + 2 + 3 (`D:/molgap-artifacts/speed-v2-20261224/colab_runs/`, Total Cost: `14.20 / 50.0 CU`, Stopped `0.00 CU/h`)
 - **Task 1 — Linux Triton (`triton 3.8.0`, `torch 2.14.1+cu130`) + Full 3.25M Polar-H Ballast (`B=1024`, `848x30`)**:
   - Triton kernels numerical parity ALL PASS: `FusedPairEpilogue` FP32 `<= 1.16e-7` / FP16 `<= 2.10e-4`; `FusedGPA` FP32 `<= 1.99e-7` / FP16 `<= 2.97e-4`.
