@@ -10,6 +10,21 @@
 
 ## Measured Results Summary
 
+### 0e. Colab Tesla T4 End-to-End Verification — Task 1 + 2 + 3 (`D:/molgap-artifacts/speed-v2-20261224/colab_runs/`, Total Cost: `14.20 / 50.0 CU`, Stopped `0.00 CU/h`)
+- **Task 1 — Linux Triton (`triton 3.8.0`, `torch 2.14.1+cu130`) + Full 3.25M Polar-H Ballast (`B=1024`, `848x30`)**:
+  - Triton kernels numerical parity ALL PASS: `FusedPairEpilogue` FP32 `<= 1.16e-7` / FP16 `<= 2.10e-4`; `FusedGPA` FP32 `<= 1.99e-7` / FP16 `<= 2.97e-4`.
+  - `v3_fp16_compiled`: 3.25M weighted pass `919.9 s` (`5.11 h` / 20p, `1.25x` vs `v2` T4, `2.23x` vs prior compiled baseline), peak VRAM `6.963 GB` (`0` skips).
+  - `v4_fp16_compiled` (`dynamo.disable` on Triton epilogue; direct compile needs `custom_op` wrapper on torch 2.14): extra `+5%–10%` speed (`w=14 218.0 ms`, `w=18 324.7 ms`, `848x30 523.7 ms`), peak VRAM **`6.122 GB`** (`-60%` vs old `15.26 GB`!).
+  - Wide models `B=1024` + 3.25M ballast ALL fit single 15.6 GB T4 (`0` skips): `d256_ffn4x` `8.057 GB`, `d384_p32` `8.284 GB`, `d384_p64` `9.976 GB`, `d512_p32` `9.689 GB`.
+- **Task 2 — 500K Two-Seed (`s42/s43`, 20 passes, `B=256`, `v3_fp16` shared-M1 dual-arm, `frozen_m1_unchanged=true`, `7–9` skips)**:
+  - **Arm 0 (FP16 parity control, `lr=2.75e-4, wd=0.05, lambda=0.5, cosine, ema=0.999`)**: 50K dev `[500K,550K)` K=1 `91.9560 / 91.8745` (mean `91.9153`, `+0.239 meV <= +0.3` bar vs stored FP32 C1 `91.676` -> **PARITY PASS**). 49K dev `[501K,550K)` K=1 `92.2898 / 92.2090`, K=8m `91.7446 / 91.7040`.
+  - **Arm 1 (Top-10 recipe bundle: `wd=1e-3, 6% warmup + 3.0e-4->1e-8 linear, lambda 0.3->0.02, ema=0.999`)**: 49K K=1 `91.8781 / 91.8865` (vs Arm 0: `-0.4117 / -0.3225`, 2-seed pooled **`-0.3671 [-0.9498, +0.1624]`** `P=90.8%`), K=8m `91.3868 / 91.4120` (pooled `-0.3249`); 50K K=1 **`91.5613 / 91.5639`** / K=8m **`91.0946 / 91.1144`** (beats old FP32 `91.676` by `0.11 meV`).
+  - Zero-train inference check across all 6 models: K=8 `mean` beats `median` by `0.19–0.23 meV` -> keep `mean`.
+- **Task 3 — Lossless `FFN4x` (`10.61M`, `expand_ffn_width`) + Arm 1 recipe (`s42/s43`, `173.3 s/pass`, `1.78–1.86 GB`)**:
+  - 49K K=1 `91.9103 / 91.5585` (50K `91.5690 / 91.2464`), K=8m `91.3730 / 91.0990` (50K `91.0511 / 90.8061`).
+  - **Combined Arm2 (`FFN4x + Top10`) vs Arm0 (FP16 baseline)**: 2-seed pooled K=1 **`-0.5151 [-1.0404, -0.0060]` (`P=98.0%`, CI < 0!)**, K=8m **`-0.4883 [-0.9953, -0.0155]` (`P=97.9%`, CI < 0!)**; 2-seed equal ensemble 49K `91.2454` (K=1) / **`90.7808`** (K=8m) vs Arm0 `91.9285 / 91.4234`.
+  - Marginal `Arm2 - Arm1` (FFN4x alone at 500K C1-only): pooled K=1 `-0.1480 [-0.6242, +0.3011]` (`+0.032 / -0.328`), weak/noisy at 500K C1-only; full width payoff requires 3.25M data and/or widening Stage 2 M2 jointly.
+
 ### 0d. Speed-v5 Multi-Bucket CUDA Graph Trainer, Lossless Width Expansion, Graph Inference & Blackwell FP8 Probe (`v5_gpu_report.json`)
 - **Lossless Function-Preserving Width Expansion (`width_expand_v5.py`, verified on real 500K C1 weights)**:
   - `5.89M -> 10.61M` (`expand_ffn_width` 4x GELU, zero `O(N^2)` VRAM): step-0 max Gap diff = **`0.000277 meV`**, pair diff `6.0e-6`.
