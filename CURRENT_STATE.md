@@ -21,7 +21,6 @@ This file owns the recommendation, blockers and queue observations, not evidence
 
 ## Open acceptance items
 - Real-tri-pair 500K: decision is on desktop, snapshot `5224ba52…` is missing, so `runs/` stays archived on `codex/exp/gptrans-real-tri-pair-500k-20261118`.
-- DeMol capacity width screen is pending; evidence on `codex/exp/demol-capacity-500k-kaggle-20261130`.
 - DeMol full scale: a second seed or an official-validation read needs user authority. SSWL 500K is `INCONCLUSIVE`; a second seed needs user authority.
 
 ## Queue and storage

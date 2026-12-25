@@ -71,24 +71,14 @@ def validate_optimizer_schedule(recipe, optimizer, scheduler, *, step, pass_inde
     from ..family_training_recipe import ADAMW_BETAS, ADAMW_EPSILON
     groups = optimizer.get("param_groups")
     expected_decays = (recipe.weight_decay, 0.0) if recipe.no_decay_modules else (recipe.weight_decay,)
-    if recipe.optimizer != "adamw":
-        expected_decays = (recipe.weight_decay, recipe.weight_decay)
     if not isinstance(groups, list) or len(groups) != len(expected_decays) or any(type(g) is not dict for g in groups):
         raise ValueError("Optimizer parameter-group count differs from recipe")
     ids = []
-    muon_ids = set()
-    soap_ids = set()
-    for index, (g, wd) in enumerate(zip(groups, expected_decays)):
-        soap = recipe.optimizer == "k1-soap-adamw-fp32-v1" and index == 0
-        hidden_algorithm = "soap" if recipe.optimizer == "k1-soap-adamw-fp32-v1" else "muon"
-        if recipe.optimizer != "adamw" and g.get("algorithm") != (hidden_algorithm, "adamw")[index]:
-            raise ValueError("Resume changed frozen optimizer partition")
+    for g, wd in zip(groups, expected_decays):
         frozen = {"betas": ADAMW_BETAS, "eps": ADAMW_EPSILON, "weight_decay": wd,
             "amsgrad": False, "maximize": False, "capturable": False, "differentiable": False,
             "foreach": None if recipe.family == "neural_atom_k1" else True,
             "fused": None if recipe.family == "neural_atom_k1" else False}
-        if soap:
-            raise RuntimeError("K1 SOAP optimizer archived at git tag pre-infra-slim-20261209")
         for name, value in frozen.items():
             if name not in g or type(g[name]) is not type(value) or g[name] != value:
                 raise ValueError("Resume changed frozen AdamW field: " + name)
@@ -97,42 +87,20 @@ def validate_optimizer_schedule(recipe, optimizer, scheduler, *, step, pass_inde
         if not isinstance(g_ids, list) or not g_ids or any(type(v) is not int for v in g_ids) or g_ids != list(range(len(ids), len(ids) + len(g_ids))):
             raise ValueError("Resume parameter mapping differs from frozen group ordering")
         ids.extend(g_ids)
-        if recipe.optimizer != "adamw" and index == 0:
-            (soap_ids if soap else muon_ids).update(g_ids)
     group = groups[0]
     require(not any((g.get('lr') != group.get('lr') for g in groups[1:])), "Resume parameter groups diverge in learning rate")
     moments = optimizer.get("state")
     require(not (not isinstance(moments, dict) or not moments or (not set(moments) <= set(ids))), "Missing or unbound optimizer moments")
     for parameter_id, record in moments.items():
-        keys = ("momentum_buffer",) if parameter_id in muon_ids else ("exp_avg", "exp_avg_sq")
-        required = {"step", *keys}
-        if parameter_id in soap_ids:
-            required.update(("GG", "Q", "precondition_frequency", "shampoo_beta"))
-        require(not (type(record) is not dict or set(record) != required), "Incomplete optimizer moments")
+        require(not (type(record) is not dict or set(record) != {"step", "exp_avg", "exp_avg_sq"}), "Incomplete optimizer moments")
         count = record["step"]
-        if parameter_id in soap_ids:
-            require(not (type(count) is not int or not 0 <= count < step), "SOAP update exposure is outside acknowledged work")
-        elif (not isinstance(count, torch.Tensor) or count.ndim != 0 or not count.is_floating_point() or
+        if (not isinstance(count, torch.Tensor) or count.ndim != 0 or not count.is_floating_point() or
                 not bool(torch.isfinite(count)) or not 1 <= float(count) <= step or float(count) != int(float(count))):
             raise ValueError("Optimizer update exposure is outside acknowledged work")
-        first, second = record[keys[0]], record[keys[-1]]
+        first, second = record["exp_avg"], record["exp_avg_sq"]
         if (not isinstance(first, torch.Tensor) or not isinstance(second, torch.Tensor) or
                 not first.is_floating_point() or first.shape != second.shape or first.dtype != second.dtype):
             raise ValueError("Optimizer moment tensor schema differs")
-        if parameter_id in soap_ids:
-            require(not (first.ndim != 2 or first.dtype != torch.float32), "SOAP moments require FP32 hidden matrices")
-            for name in ("precondition_frequency", "shampoo_beta"):
-                if type(record[name]) is not type(SOAP_POLICY[name]) or record[name] != SOAP_POLICY[name]:
-                    raise ValueError("Resume changed frozen SOAP state: " + name)
-            for name in ("GG", "Q"):
-                matrices = record[name]
-                require(not (type(matrices) is not list or len(matrices) != first.ndim), "SOAP preconditioner dimensions differ")
-                for size, matrix in zip(first.shape, matrices):
-                    if size > SOAP_POLICY["max_precond_dim"]:
-                        require(not (type(matrix) is not list or matrix), "SOAP excluded preconditioner dimension changed")
-                    elif (not isinstance(matrix, torch.Tensor) or matrix.shape != (size, size)
-                            or matrix.dtype != torch.float32):
-                        raise ValueError("SOAP preconditioner tensor schema differs")
     schedule = recipe.schedule
     units = pass_index if schedule.epoch_based else step
     if (type(scheduler) is not dict or set(scheduler) != {"completed_units", "native"}
@@ -375,10 +343,8 @@ class FamilyTrainingSession:
                     not (self.recipe.mode == "ssma" and names[id(parameter)].startswith("k1_joint_aggregation."))):
                 raise ValueError("Resume lost required parameter moments")
             if moments is not None:
-                moment_keys = (("exp_avg", "exp_avg_sq") if self.recipe.optimizer == "k1-soap-adamw-fp32-v1"
-                    else tuple(key for key in moments if key != "step"))
                 if any(moments[key].shape != parameter.shape or moments[key].dtype != parameter.dtype
-                        for key in moment_keys):
+                        for key in ("exp_avg", "exp_avg_sq")):
                     raise ValueError("Resume optimizer moments do not match the live parameter schema")
         _finite_tree(state, "family.resume")
         _validate_rng_state(state["rng_state"])

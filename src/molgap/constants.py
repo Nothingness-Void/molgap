@@ -267,18 +267,47 @@ MODEL_REGISTRY = {
 SEED = 42
 
 
-# Historical exports load on access; registry and inference paths stay above.
-_LEGACY_CONSTANTS = frozenset(('AB_ENCODERS', 'DATA_PHASE3', 'DATA_PHASE6_LARGE', 'GRAPHS_PHASE4', 'MODEL_PHASE4', 'PARAMS_AB_SCHNET', 'PARAMS_PHASE4', 'PARAMS_TENSORNET', 'PARAMS_VISNET'))
+# Historical exports, kept for closed experiment scripts.
+DATA_PHASE3 = LEGACY_RAW_DIR / "phase3_chonsfcl_mw200_500_30k.csv"
 
-__all__ = [name for name in globals() if not name.startswith("_")] + sorted(_LEGACY_CONSTANTS)
+DATA_PHASE6_LARGE = LEGACY_RAW_DIR / "phase6_chonsfcl_mw500_1000_15k.csv"
 
+GRAPHS_PHASE4 = LEGACY_CACHE_DIR / "pyg_3d_graphs_etkdg.pt"
 
-def __getattr__(name):
-    if name in _LEGACY_CONSTANTS:
-        from .compat import legacy_constants
-        return getattr(legacy_constants, name)
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+MODEL_PHASE4 = LEGACY_MODEL_DIR / "gnn_schnet_3d_tuned.pt"
 
+PARAMS_PHASE4 = {
+    "hidden_channels": 192,
+    "num_filters": 256,
+    "num_interactions": 6,
+    "num_gaussians": 100,
+    "cutoff": 6.0,
+    "dropout": 0.2,
+}
 
-def __dir__():
-    return sorted(set(globals()) | _LEGACY_CONSTANTS)
+PARAMS_AB_SCHNET = dict(PARAMS_SCHNET_300K)  # invariant baseline, deployed form
+
+PARAMS_VISNET = {
+    "hidden_channels": 128,
+    "num_layers": 4,
+    "num_heads": 8,      # 128 % 8 == 0
+    "num_rbf": 32,
+    "cutoff": 5.0,
+    "dropout": 0.0,
+}
+
+PARAMS_TENSORNET = {
+    "hidden_channels": 128,
+    "num_layers": 2,
+    "num_rbf": 32,
+    "cutoff": 5.0,
+    "dropout": 0.0,
+}
+
+AB_ENCODERS = {
+    "schnet":    {"kind": "schnet",    "params": PARAMS_AB_SCHNET,  "use_charges": True},
+    "visnet":    {"kind": "visnet",    "params": PARAMS_VISNET,     "use_charges": False},
+    "tensornet": {"kind": "tensornet", "params": PARAMS_TENSORNET,  "use_charges": False},
+}
+
+__all__ = [name for name in globals() if not name.startswith("_")]

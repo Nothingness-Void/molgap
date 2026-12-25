@@ -31,6 +31,7 @@
   "src/molgap/k1_frozen_inference.py",
   "src/molgap/k1_screen_training.py",
   "src/molgap/pcqm_gap_architecture.py",
+  "src/molgap/pcqm_gptrans_v4.py",
   "src/molgap/pcqm_k1_gptrans_fusion.py",
   "src/molgap/pcqm_official_edge_state.py",
   "src/molgap/qm9_neural_atom.py",

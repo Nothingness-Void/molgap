@@ -1,6 +1,6 @@
 # MolGap common direction v5 — FINAL CONTRACT
 
-Date: 2026-09-17 (Asia/Tokyo)
+Date: 2026-09-17 (Asia/Tokyo). Historical: `AGENTS.md` replaced this contract; kept for old records only.
 Document ID: MOLGAP-COMMON-V5-FINAL
 
 This document supersedes all previous common-direction contracts, including V3 and V4. V5 is the stable final architecture contract for future MolGap screening and scale-up unless the user explicitly authorizes a future contract version.

@@ -66,7 +66,7 @@ if __name__ == "__main__":
 |---|---|
 | `src/molgap/research_memory/` | RML compiler & CLI ([RML_INTERFACES.md](docs/operations/RML_INTERFACES.md)): `cli.py`, `schemas.py` (`TRAJECTORY_OUTCOMES`, `FAILURE_MODES`, closure facts), `cards.py`, `saved_analysis.py`, `validate.py` |
 | `src/molgap/v5_common.py`, `src/molgap/evidence_pointers.py`, `research_memory/sealed_comparisons.json` | V5 evidence envelopes, SHA pointers, sealed hashes of the old strict comparison records |
-| `src/molgap/common/`, `src/molgap/compat/` | Cross-host identity/IO/path/spec/transport helpers and lazy legacy import aliases |
+| `src/molgap/common/` | Cross-host identity/IO/path/spec/transport helpers |
 
 ### Public Inference & Production (Track A)
 | Path | Owns |

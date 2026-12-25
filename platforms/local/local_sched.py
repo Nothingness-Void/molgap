@@ -585,6 +585,8 @@ def lines(show_all: bool = False) -> list[str]:
                 eta[k["id"]], cur = cur, cur + est(k)[0] * 60
                 queue.remove(k)
         eta[j["id"]], t = start, start + est(j)[0] * 60
+    if any(j["state"] == "QUEUED" and "free RAM" in (j["reason"] or "") for j in jobs):
+        eta = {}  # nobody knows when other programs give memory back
     for j in jobs:
         m, src = est(j)
         when = f"~{(now - j['started']) / 60:.0f}/{m:.0f} min" if j["state"] == "RUNNING" else (

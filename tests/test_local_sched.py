@@ -356,7 +356,7 @@ def test_local_scheduler_orders_chains_limits_and_cancels_real_jobs(sched):
     ls, submit, state = sched.ls, sched.submit, sched.state
 
     def settle(*ids):
-        for _ in range(200):
+        for _ in range(1000):  # real processes start slowly on a loaded machine
             ls.tick()
             if all(state(i)["state"] in ls.TERMINAL for i in ids):
                 return
