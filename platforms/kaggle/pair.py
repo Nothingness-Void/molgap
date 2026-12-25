@@ -122,7 +122,7 @@ def plan(args):
                       "embedded_molgap_files": sum(n.startswith("src/molgap/") for n in receipt["embedded_files"]),
                       "lanes": [{"arm_id": a["arm_id"], "stages": [s["name"] for s in lane.get("stages", [])] or ["main"], "est_hours": h,
                                  "compare_key": lane.get("compare_key"), "resume": (lane.get("resume") or {}).get("kernel") or (lane.get("resume") or {}).get("dataset")} for a, lane, h in zip(manifest["arms"], lanes, hours)],
-                      "fits_one_run": max(hours) <= cap if known else None,
+                      "fits_one_run": max(hours) <= receipt["lane_hours"] if known else None,
                       "idle_share_of_shorter_lane": round(1 - min(hours) / max(hours), 2) if known and len(hours) == 2 else None,
                       "lanes_not_comparable": len({json.dumps(lane.get("compare_key")) for lane in lanes}) > 1,
                       "note": "import closure and path arguments are complete; that is not a promise the run succeeds"}, indent=1))

@@ -318,7 +318,8 @@ def _run_lane(release, source, mounts, output, deadline, gpu, build, procs, out)
         code = proc.wait()
         with contextlib.suppress(OSError, AttributeError):  # stray workers must not hold the card for the next stage
             os.killpg(proc.pid, 9)
-        paused = code == 2 or (code == 0 and any((arm_out / n).is_file() for n in ("PAUSED.json", "pause_receipt.json")))
+        # argparse also exits 2: a real pause leaves files behind
+        paused = code == 2 and any(arm_out.iterdir()) or (code == 0 and any((arm_out / n).is_file() for n in ("PAUSED.json", "pause_receipt.json")))
         out.update(exit_code=code, paused=paused, complete=code == 0 and not paused)
         if code or paused:
             return
@@ -387,7 +388,7 @@ def run_kernel(release, argv, root="/kaggle"):
         status = _launch_arms(release, source, mounts, output, started)
         (output / "status.json").write_text(json.dumps({"status": status, "elapsed_s": time.time() - started,
                                                         "paused": any(s["paused"] for s in status.values())}, indent=2))
-        _need(not any(s["exit_code"] not in (0, 2) for s in status.values()), RuntimeError, f"Arm failed: {status}")
+        _need(all(s["complete"] or s["paused"] for s in status.values()), RuntimeError, f"Arm failed: {status}")
 
 
 _BOOTSTRAP = (_need, _mount, restore_resume_files, _expand, _check_imports, _run_lane, _launch_arms, run_kernel)
@@ -512,6 +513,8 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
                "pip_packages": packages, "datasets": datasets, "arms": arms,
                "embedded_files": names, "archive_digest": hashlib.sha256(archive).hexdigest(), "source_commit": commit, "source_dirty": dirty,
                "payload": base64.b85encode(archive).decode("ascii")}
+    lane_h = release["wall_cap_hours"] - (release["slack_seconds"] + release["startup_seconds"]) / 3600
+    _need(lane_h > 0, ValueError, f"wall_cap_hours leaves the lanes {lane_h:.2f} h after slack_seconds and startup_seconds: nothing would start")
     kernel = (_KERNEL_HEADER + "\n\n".join(inspect.getsource(f) for f in _BOOTSTRAP)
               + f"\n\nRELEASE = {release!r}\n\nif __name__ == '__main__':\n    run_kernel(RELEASE, sys.argv[1:])\n")
     compile(kernel, "kernel.py", "exec")
@@ -540,7 +543,7 @@ def stage_dual_t4_bundle(manifest: dict, output: Path, *, repo_root: Path, allow
                 "kernel_sources": sources("kernel"), "competition_sources": [], "model_sources": []}
     atomic_json(output / "kernel" / "kernel-metadata.json", metadata)
     receipt = {"status": "STAGED", "pushed": False, "kernel": metadata["id"], "accelerator": "cpu" if cpu else ACCELERATOR, "cpu": cpu,
-               "arms": [{k: a[k] for k in ("arm_id", "entry", "resume")} for a in arms], "idle_gpu": len(arms) == 1 and not cpu, "wall_cap_hours": release["wall_cap_hours"],
+               "arms": [{k: a[k] for k in ("arm_id", "entry", "resume")} for a in arms], "idle_gpu": len(arms) == 1 and not cpu, "wall_cap_hours": release["wall_cap_hours"], "lane_hours": lane_h,
                "archive_digest": release["archive_digest"], "source_commit": commit, "source_dirty": dirty,
                "embedded_files": names, "import_check": probe, "clean_check": clean, "kernel_py_digest": sha256_file(output / "kernel" / "kernel.py"),
                "metadata_digest": sha256_file(output / "kernel" / "kernel-metadata.json"), "staged_at": _now()}
