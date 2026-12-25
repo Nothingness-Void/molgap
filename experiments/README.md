@@ -302,3 +302,4 @@ freezes the single-seed protocol before any result: both members train on rows
 closed FAIL at the 500K tail gate (E2, candidate mean 107.801 meV vs 104.94);
 only the closure record is on this branch, the evidence is on its experiment branch.
 - [pcqm_tgt_325m_s2s3_colab_20261207](pcqm_tgt_325m_s2s3_colab_20261207/decision.md)
+- [pcqm_c1_lambda0_500k_20261225](pcqm_c1_lambda0_500k_20261225/decision.md)
