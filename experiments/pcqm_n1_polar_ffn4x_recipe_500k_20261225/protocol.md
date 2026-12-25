@@ -12,4 +12,4 @@
   - `> -0.4 meV`: stop.
 - **Seeds**: `45`, `46` (same-seed archived polar-H M1/M2 weights).
 - **Data**: Official 500K train `[0, 500000)`, dev `[500000, 550000)` scored on `[501000, 550000)` (49,000 rows), polar-H overlay `polar_h_550k.pt`. Zero `tail_holdout_v1`, official valid, or test rows.
-- **Budget & hardware**: Colab T4 (`high_mem=true`, fallback L4), `cu_cap = 5.5 CU` per seed (~1.0–1.2h T4 expected, ~2.5 CU/seed, <= 11 CU total).
+- **Budget & hardware**: Colab L4 preferred (fallback T4), `cu_cap = 6.0 CU` per seed (up to 2.0h L4 / 3.2h T4; <= 12 CU total).

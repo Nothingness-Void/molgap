@@ -7,17 +7,17 @@
    "session": "molgap-n1-s45",
    "account": "auto",
    "remote_root": "/content/molgap_runs/n1_polar_ffn4x_recipe/s45",
-   "cu_cap": 5.5
+   "cu_cap": 6.0
   },
   "s46": {
    "config": "46",
    "session": "molgap-n1-s46",
    "account": "auto",
    "remote_root": "/content/molgap_runs/n1_polar_ffn4x_recipe/s46",
-   "cu_cap": 5.5
+   "cu_cap": 6.0
   }
  },
- "gpu": {"preferred": "T4", "fallback": ["L4"], "forbidden": [], "high_mem": true},
+ "gpu": {"preferred": "L4", "fallback": ["T4"], "forbidden": [], "high_mem": false},
  "packages": ["torch-geometric==2.6.1", "ogb==1.3.6"],
  "code": [
   "src/molgap",
