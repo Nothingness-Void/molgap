@@ -131,7 +131,11 @@ class Engine:
             before = self.scaler.get_scale()
             self.scaler.step(self.optimizer)
             self.scaler.update()
-            skipped = int(self.scaler.get_scale() < before)
+            scale = self.scaler.get_scale()
+            skipped = int(scale < before)
+            if scale < 2.0 ** -10:  # from 1024: at least 20 more skipped than recovered steps, so the values themselves are bad
+                raise RuntimeError(f"FP16 training is not learning: loss scale fell to {scale:g} because loss or gradients keep being NaN/inf "
+                                   f"(pass {epoch + 1}, step {index}). Check the data and learning rate, or run --set precision='\"fp32\"'")
         else:
             norm = torch.nn.utils.clip_grad_norm_(self.params, self.cfg["clip"])
             self.optimizer.step()
@@ -189,6 +193,8 @@ class Engine:
                 record["gradscaler_skips"] = skips
             with self.view.use(self.model, self.ema, "ema"), torch.no_grad():
                 record.update(self.task.evaluate())
+            if bad := [k for k, v in record.items() if "mae" in k and not np.isfinite(v)]:
+                raise RuntimeError(f"Pass {epoch + 1} ended with non-finite {bad}; the last good checkpoint is kept")
             record.update(telemetry(self.out, self.device))
             self.completed = epoch + 1
             self.logs.append(record)

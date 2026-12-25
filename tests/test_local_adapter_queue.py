@@ -18,15 +18,12 @@ def _submit(repo, *flags):
 
 def test_dry_run_writes_only_a_temp_job_and_starts_nothing(tmp_path):
     repo = make_fixture(tmp_path, EXP)
-    before = REAL_QUEUE.stat().st_mtime if REAL_QUEUE.exists() else None
-    jobs_before = sorted(p.name for p in (REAL_QUEUE / "jobs").glob("*")) if REAL_QUEUE.exists() else None
     code, out = _submit(repo, "--allow-idle-gpu")
     assert code == 0 and out["state"] == "DRY_RUN"
     job = json.loads(Path(out["artifact"]).read_text(encoding="utf-8"))
     assert job["label"] == EXP and job["gpu"] is True and job["cmd"][1:2] == [f"experiments/{EXP}/train_chain.py"] and job["state"] == "QUEUED"
     assert not Path(out["artifact"]).resolve().is_relative_to(REAL_QUEUE)
-    assert (REAL_QUEUE.stat().st_mtime if REAL_QUEUE.exists() else None) == before
-    assert (sorted(p.name for p in (REAL_QUEUE / "jobs").glob("*")) if REAL_QUEUE.exists() else None) == jobs_before
+    assert not (REAL_QUEUE / "jobs" / f"{job['id']}.json").exists()  # other jobs there may change while this runs
 
 
 def test_resume_needs_a_paused_arm_and_carries_a_resume_command(tmp_path):
