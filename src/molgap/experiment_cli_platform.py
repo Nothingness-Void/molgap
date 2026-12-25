@@ -142,7 +142,7 @@ def _run_adapter(adapter: Path, verb: str, repo_root: Path, exp_rel: str, extra:
     if (not isinstance(data, dict) or not isinstance(data.get("ok"), bool)
             or not isinstance(data.get("state"), str) or not isinstance(data.get("next"), str)
             or ((proc.returncode == 0) is not data["ok"])):
-        raise RuntimeError(f"Adapter {adapter.parent.name} violated response contract")
+        raise RuntimeError(f"Adapter {adapter.parent.name} (exit {proc.returncode}): reply needs ok, state, next, and exit 0 only when ok: {str(data)[:300]}")
     return data, proc.returncode
 
 

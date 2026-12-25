@@ -55,6 +55,7 @@ def test_local_scheduler_records_submit_and_start_when_a_job_starts(tmp_path, mo
     job["submitted"] = time.time() - 30
     sched.put(sched.jp(job["id"]), job)
     monkeypatch.setattr(sched.subprocess, "Popen", lambda *a, **k: SimpleNamespace(pid=os.getpid()))
+    monkeypatch.setattr(sched.psutil, "virtual_memory", lambda: SimpleNamespace(total=64 * 2**30, available=64 * 2**30))
     sched.admit([job], [], time.time())
     (row,) = rows(log)
     assert (row["platform"], row["experiment"], row["start_source"]) == ("local", "lat-job", "scheduler")

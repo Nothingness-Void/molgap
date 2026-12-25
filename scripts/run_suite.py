@@ -138,11 +138,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("-n", type=int, default=5, help="parallel processes (default 5)")
     ap.add_argument("--changed", nargs="?", const="", metavar="BASE", help="run only tests the change can affect")
-    ap.add_argument("--list", action="store_true", help="with --changed: print the selection and run nothing")
+    ap.add_argument("--list", action="store_true", help="print what --changed would run, and run nothing")
     ap.add_argument("--record", action="store_true", help="full run: record the test map even if it is recent")
     ap.add_argument("--timeout", type=int, default=1800, help="seconds before a test process is killed (default 1800)")
     args = ap.parse_args()
-    env = {**os.environ, "CUDA_VISIBLE_DEVICES": "-1",
+    if args.list and args.changed is None:
+        args.changed = ""
+    env = {**os.environ, "CUDA_VISIBLE_DEVICES": "-1", "COLUMNS": "400",  # keeps the reason on each FAILED line
            "PYTHONPATH": os.pathsep.join(filter(None, [str(RECORDER), os.environ.get("PYTHONPATH")]))}
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="molgap-suite-", ignore_cleanup_errors=True) as scratch:

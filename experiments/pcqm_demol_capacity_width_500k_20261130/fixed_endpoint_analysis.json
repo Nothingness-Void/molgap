@@ -1,0 +1,41 @@
+{
+  "arms": {
+    "control": {
+      "best_pass": 44,
+      "best_meV": 97.7063775062561,
+      "final_meV": 98.3804315328598,
+      "giveback_meV": 0.6740540266036987,
+      "process_wall_seconds": 10002.49062992,
+      "process_wall_hours": 2.778469619422222,
+      "process_updates_per_second": 5.854541850289978,
+      "final_predictions_sha256": "5e0bdf5b22e130029c592411b14c7a382d186c30c73f9cd8c598f528f7c96305"
+    },
+    "w192": {
+      "best_pass": 38,
+      "best_meV": 99.04929995536804,
+      "final_meV": 100.47642886638641,
+      "giveback_meV": 1.4271289110183716,
+      "process_wall_seconds": 15055.640602799,
+      "process_wall_hours": 4.182122389666389,
+      "process_updates_per_second": 3.8895721241587746,
+      "final_predictions_sha256": "202205a2d9c764ddc67b031f0ec4416bd58a98038b6fbea525ba567bc7d724aa"
+    }
+  },
+  "paired": {
+    "n_molecules": 50000,
+    "baseline_mae_eV": 0.09838043594360352,
+    "candidate_mae_eV": 0.10047642838478088,
+    "mean_delta_eV": 0.002095992441177368,
+    "lower_95_eV": 0.0015200736731290816,
+    "upper_95_eV": 0.002674781534075737,
+    "probability_candidate_better": 0.0,
+    "threshold_eV": 0.0025,
+    "noninferiority_margin_eV": 0.0005,
+    "passes_material_gate": false,
+    "passes_noninferiority_gate": false,
+    "n_bootstrap": 2000,
+    "seed": 42
+  },
+  "pair_process_wall_seconds": 15480.657585849,
+  "pair_process_wall_hours": 4.300182662735833
+}

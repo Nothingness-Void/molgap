@@ -37,6 +37,6 @@ For a slot addon on GPTrans/2, once its model is *repeated*
    (batch size, loader, substrate and backbone flags) and `ADDONS`; copy
    `gptrans_t.py`. Import only `common.spec`.
 2. The model module, flat in `src/molgap/`. A whole model: an addon whose `policy_hook` returns
-   `FamilyModePolicy(construct=..., standalone_model=True)`. `FamilyExecution.backbone` (used by
+   `FamilyModePolicy(construct=lambda recipe, state: Model(), standalone_model=True)`; `forward(batch)` returns one value per molecule. `FamilyExecution.backbone` (used by
    mode `reference`) works only for a model with the GPTrans layout interface (`bind_model_layout`);
    any other model takes the standalone route and, without `backbone`, has no runnable `reference`.

@@ -33,8 +33,7 @@ def load_family_model(recipe, initial_state):
         with torch.random.fork_rng(devices=[]):
             torch.random.default_generator.manual_seed(recipe.seed)
             model = policy.construct(recipe, None)
-        if not getattr(model, "accepts_prepared_batch", False):
-            raise ValueError("Standalone family model must set accepts_prepared_batch = True")
+        model.accepts_prepared_batch = True  # forward(batch) -> one value per molecule
     else:
         from .gptrans_execution_backend import bind_model_layout
         construct = policy.construct
