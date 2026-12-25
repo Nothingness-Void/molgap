@@ -25,7 +25,7 @@ from .model import load
 from .tasks import TASKS
 
 BASE = dict(seed=42, init_seed=42, batch_size=256, lr=1e-3, min_lr=1e-6, weight_decay=0.05, ema=0.999, clip=1.0,
-            warmup=4)
+            warmup=4, precision="fp32", lr_schedule="cosine", lambda_end=None, micro_width_threshold=0)
 STAGES = dict(
     pretrain=dict(passes=50, lambda_denoise=1.0, noise_sigma=0.15, noise_nu=1.0, noise_normalize=True),
     front=dict(passes=35, half=False),
@@ -44,9 +44,25 @@ def config(stage, overrides=None):
 
 
 def run(stage, out, *, task=None, overrides=None, data=None, front=None, pretrained=None, polar_h=None, compile=None,
+        fast_mode=False, compile_cache=None, triton_epilogue=False,
         rows=None, dev_rows=None, wall_seconds=0, deterministic=False, ready_file=None, device="cuda"):
-    """Returns 0 when complete, 2 when paused. task: a subclass of the stage's task; overrides: recipe values."""
-    cfg = config(stage, overrides)
+    """Returns 0 when complete, 2 when paused. task: a subclass of the stage's task; overrides: recipe values.
+
+    fast_mode=True (--fast) activates the verified Speed-v6 optimal stack on CUDA: FP16+FP32 guards, Op1 zero-break
+    Triton pair epilogue (Linux), FrozenM1UltraFP16 (back), width>=24 micro-batching, and persistent compile cache.
+    """
+    ov = dict(overrides or {})
+    if fast_mode and device != "cpu":
+        ov.setdefault("precision", "fp16")
+        ov.setdefault("micro_width_threshold", 24)
+        triton_epilogue = True
+        if compile is None:
+            compile = "inductor" if fast.HAS_TRITON else "eager"
+        if compile_cache is None and compile == "inductor":
+            compile_cache = Path(out) / ".compile_cache"
+    cfg = config(stage, ov)
+    if compile_cache is not None:
+        fast.configure_compile_cache(compile_cache)
     paths = dict(LOCAL, **{k: v for k, v in (data or {}).items() if v is not None})
     if stage == "back" and not (front and pretrained):
         raise ValueError("The back needs front and pretrained checkpoints")
@@ -65,6 +81,8 @@ def run(stage, out, *, task=None, overrides=None, data=None, front=None, pretrai
         add_polar_h(dev, overlay)
     if compile:
         extra["compile"] = compile
+    if triton_epilogue and fast.HAS_TRITON and device != "cpu":
+        extra["triton_epilogue"] = True
     if rows or dev_rows:
         extra.update(rows=rows, dev_rows=dev_rows)
     prepare = lambda: fast.cached_paths() if compile else None  # noqa: E731  # one path cache per cohort
@@ -77,9 +95,13 @@ def run(stage, out, *, task=None, overrides=None, data=None, front=None, pretrai
                       data={name: sha256_file(paths[key]) for name, key in
                             (("train_dft", "train_manifest"), ("dev_dft", "dev_manifest"))})
     job = (task or TASKS[stage])(cfg, dev_batches, norm, device, **kwargs)
-    if compile:
-        for net in (job.front, job.model) if stage == "back" else (getattr(job, "net", job.model),):
-            fast.enable(net, compile)
+    if compile or cfg["precision"] == "fp16":
+        mode = compile or "eager"
+        if stage == "back":
+            fast.enable(job.front, mode, precision=cfg["precision"], use_triton=triton_epilogue, frozen_ultra=fast_mode)
+            fast.enable(job.model, mode, precision=cfg["precision"], use_triton=triton_epilogue)
+        else:
+            fast.enable(getattr(job, "net", job.model), mode, precision=cfg["precision"], use_triton=triton_epilogue)
     engine = Engine(job, dict(cfg, **extra), out, device)
     batches = Batches(train, cfg["batch_size"], cfg["seed"], keep=stage != "back", prepare=prepare())
     if ready_file:  # lets another arm of the node start its own data build
@@ -113,6 +135,10 @@ def main(argv=None, **fixed):
     parser.add_argument("--pretrained", type=Path)
     parser.add_argument("--polar-h", type=Path)
     parser.add_argument("--compile", choices=("inductor", "aot_eager", "eager"))
+    parser.add_argument("--fast", dest="fast_mode", action="store_true",
+                        help="Speed-v6 optimal stack (FP16+guards, Op1 Triton epilogue, FrozenM1UltraFP16, w>=24 micro-batch, cache)")
+    parser.add_argument("--compile-cache", type=Path)
+    parser.add_argument("--triton-epilogue", action="store_true")
     parser.add_argument("--rows", type=int, help="smoke: first N train molecules")
     parser.add_argument("--dev-rows", type=int)
     parser.add_argument("--wall-seconds", type=float, default=0)

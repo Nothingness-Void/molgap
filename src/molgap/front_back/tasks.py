@@ -107,7 +107,8 @@ class PretrainTask(Task):
         g, i, j = pair_index(batch)
         _, bins = true_bins(batch, g, i, j)
         denoise, _ = molecule_mean_ce(self.model.logits(pair, g, i, j), bins, g, batch.num_graphs)
-        return gap_l1 + self.cfg["lambda_denoise"] * denoise, dict(gap_l1=gap_l1.detach(), denoise_ce=denoise.detach())
+        lam = getattr(self, "current_lambda", self.cfg["lambda_denoise"])
+        return gap_l1 + lam * denoise, dict(gap_l1=gap_l1.detach(), denoise_ce=denoise.detach())
 
     def evaluate(self):
         self.model.eval()
@@ -135,8 +136,9 @@ class BackTask(Task):
 
     def forward(self, batch):
         indices = pair_index(batch, only_valid=False)
-        _, pair = self.front(batch)
-        probs = self.front.logits(pair, *indices).log_softmax(-1).exp()
+        with torch.no_grad():
+            _, pair = self.front(batch)
+            probs = self.front.logits(pair, *indices).log_softmax(-1).exp()
         return self.model(batch, delta=self.model.dist_in(probs, batch.execution_layout["mask"], indices))
 
     def loss(self, batch, rows, step):
@@ -148,7 +150,8 @@ class BackTask(Task):
         g, i, j = pair_index(batch)
         _, bins = true_bins(batch, g, i, j)
         denoise, _ = molecule_mean_ce(self.model.logits(pair, g, i, j), bins, g, batch.num_graphs)
-        return gap_l1 + self.cfg["lambda_denoise"] * denoise, dict(gap_l1=gap_l1.detach(), denoise_ce=denoise.detach())
+        lam = getattr(self, "current_lambda", self.cfg["lambda_denoise"])
+        return gap_l1 + lam * denoise, dict(gap_l1=gap_l1.detach(), denoise_ce=denoise.detach())
 
     @torch.no_grad()
     def predictions(self, draws):

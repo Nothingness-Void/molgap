@@ -139,31 +139,39 @@ def add_polar_h(cohort, overlay):
     """Append one node per polar H after the heavy atoms of its molecule; fix the parent's degree and H count."""
     parent, position, pointer = (overlay[k].numpy() for k in ("polar_parent", "polar_pos", "polar_ptr"))
     molecules, offset = len(cohort.labels), cohort.start
-    counts = np.diff(pointer[offset:offset + molecules + 1])
+    counts = np.diff(pointer[offset:offset + molecules + 1]).astype(np.int64)
     x, edge, bond, pos, xptr, eptr = cohort.x, cohort.edge, cohort.bond, cohort.pos, cohort.xptr, cohort.eptr
-    atoms, edges = int(xptr[-1] + counts.sum()), int(eptr[-1] + 2 * counts.sum())
+    h_cum = np.r_[0, counts.cumsum()]
+    total_h = int(h_cum[-1])
+    new_xptr, new_eptr = xptr + h_cum, eptr + 2 * h_cum
+    atoms, edges = int(new_xptr[-1]), int(new_eptr[-1])
+    if total_h == 0:
+        print(f"POLAR_H {cohort.role}: rows {offset}+{molecules}, atoms {int(xptr[-1])} -> {atoms}", flush=True)
+        return
     new_x = np.empty((atoms, x.shape[1]), dtype=x.dtype)
     new_pos = np.empty((atoms, 3), dtype=pos.dtype)
     new_edge = np.empty((2, edges), dtype=edge.dtype)
     new_bond = np.empty((edges, bond.shape[1]), dtype=bond.dtype)
-    new_xptr = xptr + np.r_[0, counts.cumsum()]
-    new_eptr = eptr + 2 * np.r_[0, counts.cumsum()]
-    for row in range(molecules):
-        x0, x1, e0, e1 = int(xptr[row]), int(xptr[row + 1]), int(eptr[row]), int(eptr[row + 1])
-        n0, m0, heavy, directed, k = int(new_xptr[row]), int(new_eptr[row]), x1 - x0, e1 - e0, int(counts[row])
-        new_x[n0:n0 + heavy], new_pos[n0:n0 + heavy] = x[x0:x1], pos[x0:x1]
-        new_edge[:, m0:m0 + directed], new_bond[m0:m0 + directed] = edge[:, e0:e1], bond[e0:e1]
-        if not k:
-            continue
-        first = int(pointer[offset + row])
-        new_x[n0 + heavy:n0 + heavy + k] = H_FEATURES
-        new_pos[n0 + heavy:n0 + heavy + k] = position[first:first + k]
-        for h, p in enumerate(parent[first:first + k].astype(np.int64)):
-            new_x[n0 + p, 2] = min(11, int(new_x[n0 + p, 2]) + 1)
-            new_x[n0 + p, 4] = max(0, int(new_x[n0 + p, 4]) - 1)
-            at = m0 + directed + 2 * h
-            new_edge[:, at], new_edge[:, at + 1] = (p, heavy + h), (heavy + h, p)
-            new_bond[at:at + 2] = H_BOND
+    sizes, e_sizes = np.diff(xptr).astype(np.int64), np.diff(eptr).astype(np.int64)
+    heavy_dst = np.arange(int(xptr[-1]), dtype=np.int64) + np.repeat(h_cum[:-1], sizes)
+    new_x[heavy_dst], new_pos[heavy_dst] = x, pos
+    e_dst = np.arange(int(eptr[-1]), dtype=np.int64) + 2 * np.repeat(h_cum[:-1], e_sizes)
+    new_edge[:, e_dst], new_bond[e_dst] = edge, bond
+    p0, p1 = int(pointer[offset]), int(pointer[offset + molecules])
+    p_slice = parent[p0:p1].astype(np.int64)
+    h_mol = np.repeat(np.arange(molecules, dtype=np.int64), counts)
+    h_k = np.arange(total_h, dtype=np.int64) - h_cum[h_mol]
+    h_local = sizes[h_mol] + h_k
+    h_dst = new_xptr[h_mol] + h_local
+    new_x[h_dst], new_pos[h_dst] = H_FEATURES, position[p0:p1]
+    deg_add = np.bincount(new_xptr[h_mol] + p_slice, minlength=atoms)
+    p_mask = deg_add > 0
+    new_x[p_mask, 2] = np.minimum(11, new_x[p_mask, 2].astype(np.int64) + deg_add[p_mask]).astype(x.dtype)
+    new_x[p_mask, 4] = np.maximum(0, new_x[p_mask, 4].astype(np.int64) - deg_add[p_mask]).astype(x.dtype)
+    he_base = new_eptr[h_mol] + e_sizes[h_mol] + 2 * h_k
+    new_edge[0, he_base], new_edge[1, he_base] = p_slice, h_local
+    new_edge[0, he_base + 1], new_edge[1, he_base + 1] = h_local, p_slice
+    new_bond[he_base], new_bond[he_base + 1] = H_BOND, H_BOND
     cohort.x, cohort.pos, cohort.edge, cohort.bond = new_x, new_pos, new_edge, new_bond
     cohort.xptr, cohort.eptr = new_xptr, new_eptr
     print(f"POLAR_H {cohort.role}: rows {offset}+{molecules}, atoms {int(xptr[-1])} -> {atoms}", flush=True)

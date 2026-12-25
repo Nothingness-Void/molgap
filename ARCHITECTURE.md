@@ -32,7 +32,7 @@ class Weighted(BackTask):
         return total + 1e-4 * self.model.dist_in.mlp[2].weight.square().sum(), metrics  # your change
 
 if __name__ == "__main__":
-    raise SystemExit(main(stage="back", task=Weighted, overrides={"lambda_denoise": 0.1}))
+    raise SystemExit(main(stage="back", task=Weighted, fast_mode=True, overrides={"lambda_denoise": 0.1}))
 ```
 
 ## Active Core Ownership
