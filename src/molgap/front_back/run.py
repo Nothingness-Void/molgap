@@ -66,8 +66,10 @@ def run(stage, out, *, task=None, overrides=None, data=None, front=None, pretrai
     """
     if triton_epilogue and not fast.HAS_TRITON:
         raise RuntimeError(f"--triton-epilogue needs Triton, which does not load here: {fast.TRITON_ERROR}. Drop the flag, or use --fast, which falls back")
+    if fast_mode and device == "cpu":
+        raise ValueError("--fast needs a GPU; drop it for a CPU run")
     ov = dict(overrides or {})
-    if fast_mode and device != "cpu":
+    if fast_mode:
         ov.setdefault("precision", "fp16")
         ov.setdefault("micro_width_threshold", 24)
         triton_epilogue = True

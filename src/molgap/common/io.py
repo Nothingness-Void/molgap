@@ -61,7 +61,7 @@ def atomic_json_write(value: dict, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.tmp")
     temporary.write_text(json.dumps(value, indent=2), encoding="utf-8")
-    os.replace(temporary, path)
+    replace_retrying(temporary, path)
 
 
 def atomic_torch_save(value: object, path: Path) -> None:
@@ -69,7 +69,7 @@ def atomic_torch_save(value: object, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.tmp")
     torch.save(value, temporary)
-    os.replace(temporary, path)
+    replace_retrying(temporary, path)
 
 
 _WIN_RESERVED = frozenset({"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(10)),
@@ -100,8 +100,11 @@ def _safe_local(path):
 
 
 def replace_retrying(source, target) -> None:
-    """os.replace that rides out Windows scanners briefly holding the target open."""
+    """os.replace that survives a power cut (the data reaches the disk before the name) and Windows scanners holding the target."""
     import time
+    if os.path.isfile(source):
+        with open(source, "r+b") as handle:
+            os.fsync(handle.fileno())
     for attempt in range(5):
         try:
             os.replace(source, target)
