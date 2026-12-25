@@ -1,0 +1,11 @@
+{
+ "owner": "kaseichou",
+ "slug": "molgap-speed-v2-t4-verify",
+ "wall_cap_hours": 0.45,
+ "lanes": [
+  "experiments/pcqm_speed_v2_20261224/lane_fp32.json",
+  "experiments/pcqm_speed_v2_20261224/lane_fp16.json"
+ ],
+ "slack_seconds": 120,
+ "startup_seconds": 120
+}
