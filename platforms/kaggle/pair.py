@@ -38,7 +38,7 @@ EPILOG = """examples:
   pair.py push experiments/a/pair.json --execute        stage at HEAD, check the quota, push once
   pair.py status experiments/a/pair.json --remote
   pair.py retrieve experiments/a/pair.json --destination D:/molgap-artifacts/<run>/out
-exit codes: 0 ok, 1 push or verification failure, 2 blocked or invalid input. Inside the kernel a lane script that exits 2 has paused, not failed."""
+exit codes: 0 ok, 1 push or verification failure, 2 blocked or invalid input. Inside the kernel a lane script that exits 2 and left files has paused, not failed."""
 
 
 def load(args):
@@ -116,14 +116,13 @@ def plan(args):
         receipt = stage_dual_t4_bundle(manifest, Path(tmp) / "stage", repo_root=args.repo_root,
                                        allow_idle_gpu=args.allow_idle_gpu, check_imports=False, cpu=args.cpu)
     hours = [lane_hours(lane) for lane in lanes]
-    cap, known = receipt["wall_cap_hours"], all(hours)
-    print(json.dumps({"kernel": receipt["kernel"], "wall_cap_hours": cap,
+    print(json.dumps({"kernel": receipt["kernel"], "wall_cap_hours": receipt["wall_cap_hours"],
                       "embedded_files": [n for n in receipt["embedded_files"] if not n.startswith("src/molgap/")],
                       "embedded_molgap_files": sum(n.startswith("src/molgap/") for n in receipt["embedded_files"]),
                       "lanes": [{"arm_id": a["arm_id"], "stages": [s["name"] for s in lane.get("stages", [])] or ["main"], "est_hours": h,
                                  "compare_key": lane.get("compare_key"), "resume": (lane.get("resume") or {}).get("kernel") or (lane.get("resume") or {}).get("dataset")} for a, lane, h in zip(manifest["arms"], lanes, hours)],
-                      "fits_one_run": max(hours) <= receipt["lane_hours"] if known else None,
-                      "idle_share_of_shorter_lane": round(1 - min(hours) / max(hours), 2) if known and len(hours) == 2 else None,
+                      "fits_one_run": max(hours) <= receipt["lane_hours"] if all(hours) else None,
+                      "idle_share_of_shorter_lane": round(1 - min(hours) / max(hours), 2) if all(hours) and len(hours) == 2 else None,
                       "lanes_not_comparable": len({json.dumps(lane.get("compare_key")) for lane in lanes}) > 1,
                       "note": "import closure and path arguments are complete; that is not a promise the run succeeds"}, indent=1))
     return 0

@@ -318,8 +318,7 @@ def _run_lane(release, source, mounts, output, deadline, gpu, build, procs, out)
         code = proc.wait()
         with contextlib.suppress(OSError, AttributeError):  # stray workers must not hold the card for the next stage
             os.killpg(proc.pid, 9)
-        paused = code == 2 and any(arm_out.iterdir()) or (  # argparse also exits 2, but leaves no files
-            code == 0 and any((arm_out / n).is_file() for n in ("PAUSED.json", "pause_receipt.json")))
+        paused = any(arm_out.iterdir()) if code == 2 else code == 0 and any((arm_out / n).is_file() for n in ("PAUSED.json", "pause_receipt.json"))
         out.update(exit_code=code, paused=paused, complete=code == 0 and not paused)
         if code or paused:
             return

@@ -12,13 +12,13 @@
     "format_version_strings": 40,
     "docs_operations_files": 11,
     "docs_operations_lines": 1064,
-    "platforms_py_lines": 14723,
+    "platforms_py_lines": 14721,
     "kaggle_doc_lines": 92,
     "kaggle_test_lines": 1093,
-    "core_plus_platforms_lines": 34624,
+    "core_plus_platforms_lines": 34622,
     "active_test_lines": 12729,
     "archive_py_lines": 0,
-    "total_py_lines": 35234,
+    "total_py_lines": 35232,
     "test_functions": 459
   },
   "reasons": {
