@@ -1,0 +1,79 @@
+{
+ "format": "molgap-colab-job-spec-v1",
+ "experiment_id": "pcqm_n1_polar_ffn4x_recipe_500k_20261225",
+ "members": {
+  "s45": {
+   "config": "45",
+   "session": "molgap-n1-s45",
+   "account": "auto",
+   "remote_root": "/content/molgap_runs/n1_polar_ffn4x_recipe/s45",
+   "cu_cap": 5.5
+  },
+  "s46": {
+   "config": "46",
+   "session": "molgap-n1-s46",
+   "account": "auto",
+   "remote_root": "/content/molgap_runs/n1_polar_ffn4x_recipe/s46",
+   "cu_cap": 5.5
+  }
+ },
+ "gpu": {"preferred": "T4", "fallback": ["L4"], "forbidden": [], "high_mem": true},
+ "packages": ["torch-geometric==2.6.1", "ogb==1.3.6"],
+ "code": [
+  "src/molgap",
+  "experiments/pcqm_n1_polar_ffn4x_recipe_500k_20261225",
+  "experiments/pcqm_speed_v2_20261224/width_expand_v5.py"
+ ],
+ "inputs_outward": [
+  {
+   "name": "data_500k_polar",
+   "local": "D:/molgap-artifacts/colab_500k_polar_pack_20261225/data_500k_polar.zip",
+   "bytes": 510127702,
+   "sha256": "62b2e7b841985a3651b0509a92fbef69f71a0c58dd52bfac37147d5616112b35",
+   "remote": "/content/data/data_500k_polar.zip"
+  },
+  {
+   "name": "m1_s45",
+   "local": "D:/molgap-artifacts/polar-h-replicate-20261216/out/s45/molgap-polar-h-replicate-500k-s45/polar45/B/M1_molmean/final_ema.pt",
+   "bytes": 23651135,
+   "sha256": "d0a0bbfc42ab5310a7ab99c4b7cbb17448c670ca419298ef19e10377b07178e3",
+   "remote": "/content/data/m1_s45.pt"
+  },
+  {
+   "name": "m2_s45",
+   "local": "D:/molgap-artifacts/polar-h-replicate-20261216/out/s45/molgap-polar-h-replicate-500k-s45/polar45/A/M2_sigma015/final_ema.pt",
+   "bytes": 23664847,
+   "sha256": "7fcaddf06c52317aabf0ac722b5d9ca7f4aea6ec1fca7923123ccc4a96bbf566",
+   "remote": "/content/data/m2_s45.pt"
+  },
+  {
+   "name": "m1_s46",
+   "local": "D:/molgap-artifacts/polar-h-replicate-20261216/out/s46/molgap-polar-h-replicate-500k-s46/polar46/B/M1_molmean/final_ema.pt",
+   "bytes": 23651135,
+   "sha256": "6fc8f196428e1fd7f22c684c5cc86f2c648b288ab187c462cb6690359c7c1869",
+   "remote": "/content/data/m1_s46.pt"
+  },
+  {
+   "name": "m2_s46",
+   "local": "D:/molgap-artifacts/polar-h-replicate-20261216/out/s46/molgap-polar-h-replicate-500k-s46/polar46/A/M2_sigma015/final_ema.pt",
+   "bytes": 23664847,
+   "sha256": "bcd9a7e87a8f4282c4ee441a1824a1445310746ae0f5fe59b37dc759e8703fd1",
+   "remote": "/content/data/m2_s46.pt"
+  }
+ ],
+ "setup": [
+  "unzip -q -o /content/data/data_500k_polar.zip -d /content/data"
+ ],
+ "entry": "PYTHONPATH=src python -u experiments/pcqm_n1_polar_ffn4x_recipe_500k_20261225/train.py --out {arm} --fixed /content/data/fixed --sidecar-dir /content/data/sidecar --train-manifest /content/data/sidecar/train_manifest.json --dev-dir /content/data/sidecar --dev-manifest /content/data/sidecar/dev_manifest.json --polar-h /content/data/polar_h_550k.pt --front /content/data/m1_s{config}.pt --pretrained /content/data/m2_s{config}.pt --fast --set seed={config}",
+ "outputs": [
+  "{arm}/last_checkpoint.pt",
+  "{arm}/final_ema.pt",
+  "{arm}/dev_predictions.npz",
+  "{arm}/gate3_cloud.json",
+  "{arm}/train_log.jsonl",
+  "{arm}/completion.json"
+ ],
+ "resume_files": [
+  "{arm}/last_checkpoint.pt"
+ ]
+}
