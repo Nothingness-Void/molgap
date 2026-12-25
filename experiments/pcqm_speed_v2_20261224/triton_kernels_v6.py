@@ -736,7 +736,7 @@ def _setup_bond_ggs_ctx(ctx, inputs, output):
     agg, pre = output
     ctx.save_for_backward(pre, src_idx, tgt_idx, edge_mask if edge_mask is not None else torch.empty(0, device=h_src.device))
     ctx.has_mask = edge_mask is not None
-    ctx.num_nodes = int(h_src.shape[0])
+    ctx.num_nodes = h_src.shape[0]
     ctx.in_dtype = h_src.dtype
 
 

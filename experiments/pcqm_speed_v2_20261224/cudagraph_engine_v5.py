@@ -89,7 +89,7 @@ class BucketedCUDAGraphTrainer:
         self.scale_tensor = torch.tensor(float(loss_scale), dtype=torch.float32, device=self.device)
         self.inv_scale_tensor = torch.tensor(1.0 / float(loss_scale), dtype=torch.float32, device=self.device)
         self.bad_steps = torch.zeros(len(self.models), dtype=torch.int32, device=self.device)
-        self.found_inf_tensors = [torch.zeros((1,), dtype=torch.float32, device=self.device) for _ in self.models]
+        self.found_inf_tensors = [torch.zeros((), dtype=torch.float32, device=self.device) for _ in self.models]
 
         self.optimizers = [
             torch.optim.AdamW(
@@ -263,7 +263,7 @@ class BucketedCUDAGraphTrainer:
             # entire parameter/momentum/variance update on GPU with zero host sync!
             is_bad = ~torch.isfinite(grad_norm)
             self.bad_steps[idx] += is_bad.to(torch.int32)
-            self.found_inf_tensors[idx].copy_(is_bad.to(torch.float32).view(1))
+            self.found_inf_tensors[idx].copy_(is_bad.to(torch.float32))
             opt.step()
             if self.emas:
                 self.emas[idx].update()

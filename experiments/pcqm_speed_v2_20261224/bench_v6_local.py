@@ -158,6 +158,7 @@ def run_cpu_opchecks() -> dict:
             n, p = fb6._block_v6(
                 blk, n, p, pa, pp, kv, sf, tf, ef, deg,
                 torch.float32, True, True, None, -1,
+                use_triton_gpa=True, use_triton_bond=True,
             )
         return n, p
 

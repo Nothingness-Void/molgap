@@ -22,7 +22,10 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+REPO_SRC = HERE.parent.parent / "src"
+for _p in (REPO_SRC, HERE):
+    if _p.exists() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 import fast_backbone_v2 as fb2
 

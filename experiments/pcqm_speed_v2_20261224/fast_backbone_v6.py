@@ -33,9 +33,17 @@ import triton_kernels_v6 as tk6
 class FrozenM1UltraFP16:
     """Zero-copy, zero-autocast, native-FP32-accum LayerNorm FP16 Frozen M1."""
 
-    def __init__(self, m1: nn.Module, use_triton_v6: bool = False):
+    def __init__(
+        self,
+        m1: nn.Module,
+        use_triton_v6: bool = False,
+        use_triton_gpa: bool = False,
+        use_triton_bond: bool = False,
+    ):
         self.m1 = m1
         self.use_triton_v6 = bool(use_triton_v6 and tk6.HAS_TRITON)
+        self.use_triton_gpa = bool(use_triton_gpa and self.use_triton_v6)
+        self.use_triton_bond = bool(use_triton_bond and self.use_triton_v6)
         bb = m1.backbone
         self.cap = bb.shortest_path_cap
         self.atom_encoder = bb.atom_encoder
@@ -152,7 +160,7 @@ class FrozenM1UltraFP16:
             clean = F.layer_norm(node, (channels,), b["bn_w"], b["bn_b"], b["bn_eps"])
             h_src, h_tgt = F.linear(clean, b["w_st"]).chunk(2, dim=-1)
             from_edge = F.linear(pair.reshape(size * length * length, p_dim).index_select(0, edge_flat), b["w_e"], b["b_in"])
-            if self.use_triton_v6:
+            if self.use_triton_bond:
                 agg = tk6.fused_bond_gather_gelu_scatter_v6(
                     h_src.reshape(size * length, -1), h_tgt.reshape(size * length, -1),
                     from_edge, source_flat, target_flat, edge_mask,
@@ -175,7 +183,7 @@ class FrozenM1UltraFP16:
                 size, length, 3, b["num_heads"], b["head_channels"]
             ).permute(2, 0, 3, 1, 4).unbind(0)
             p_bias_cl = F.linear(pair, b["p2a_w"], b["p2a_b"])
-            if self.use_triton_v6 and length <= 32:
+            if self.use_triton_gpa and length <= 32:
                 dp = b["attn_drop"].p if b["attn_drop"].training else 0.0
                 node_upd, apl_cl = tk6.fused_gpa_v6(q, k, v, p_bias_cl, full, b["scale"], dp, -1)
                 pair_upd = F.linear(apl_cl, b["a2p_w"], b["a2p_b"])
@@ -224,6 +232,8 @@ def _block_v6(
     use_triton_v6: bool,
     edge_mask: torch.Tensor | None,
     philox_seed: int,
+    use_triton_gpa: bool = False,
+    use_triton_bond: bool = False,
 ):
     batch, length, channels = node.shape
     first = block.message[0]
@@ -235,7 +245,7 @@ def _block_v6(
         first.weight[:, 2 * channels:],
         first.bias,
     )
-    if use_triton_v6 and bond_sum_fp32:
+    if use_triton_bond and bond_sum_fp32:
         agg = tk6.fused_bond_gather_gelu_scatter_v6(
             h_src.reshape(batch * length, -1), h_tgt.reshape(batch * length, -1),
             from_edge, source_flat, target_flat, edge_mask,
@@ -273,7 +283,7 @@ def _block_v6(
     high_dtype = torch.float64 if res_dtype == torch.float64 else torch.float32
     back = attention.attention_to_pair
 
-    if use_triton_v6 and high_dtype == torch.float32 and length <= 32:
+    if use_triton_gpa and high_dtype == torch.float32 and length <= 32:
         dp = attention.attention_dropout.p if attention.attention_dropout.training else 0.0
         node_update, apl_cl = tk6.fused_gpa_v6(
             query, key, value, p_bias_cl, key_valid_mask, attention.scale, dp, philox_seed
@@ -319,8 +329,12 @@ def pair_core_v6(
     use_triton_v6: bool = False,
     edge_mask: torch.Tensor | None = None,
     step_seed: int = -1,
+    use_triton_gpa: bool = False,
+    use_triton_bond: bool = False,
 ):
-    """Speed-v6 compiled/CUDA-graph backbone core (zero-copy FP16 + zero-graph-break Triton custom_ops)."""
+    """Speed-v6 compiled/CUDA-graph backbone core (empirically optimal: Op1 PairEpilogue Triton custom_op
+    on by default when `use_triton_v6=True`; Op2 GPA and Op3 BondGGS opt-in via `use_triton_gpa`/`use_triton_bond`
+    because T4 benchmarks proved cuBLAS + Inductor beat 32x32-padded GPA & atomic BondGGS on w=14..18 while saving 0.9 GB!)."""
     size, widest = mask.shape
     length = widest + 1
     use_amp = precision_mode in ("bf16", "bf16_fp32res", "fp16", "fp16_fp32res")
@@ -330,6 +344,8 @@ def pair_core_v6(
     res_dtype = amp_dtype if true_half_res else base_dtype
     bond_sum_fp32 = precision_mode != "bf16" and base_dtype != torch.float64
     triton_on = bool(use_triton_v6 and tk6.HAS_TRITON and mask.is_cuda)
+    triton_gpa_on = bool(triton_on and use_triton_gpa)
+    triton_bond_on = bool(triton_on and use_triton_bond)
 
     with torch.autocast(mask.device.type, dtype=amp_dtype, enabled=use_amp):
         atoms = backbone.atom_encoder(x)
@@ -373,6 +389,8 @@ def pair_core_v6(
                 res_dtype=res_dtype, bond_sum_fp32=bond_sum_fp32,
                 use_triton_v6=triton_on, edge_mask=edge_mask,
                 philox_seed=(step_seed * 31 + b_idx) if step_seed >= 0 else -1,
+                use_triton_gpa=triton_gpa_on,
+                use_triton_bond=triton_bond_on,
             )
 
     high_dtype = torch.float64 if base_dtype == torch.float64 else torch.float32
